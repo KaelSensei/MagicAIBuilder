@@ -23,6 +23,21 @@ import {
 } from "@/lib/ai/fixtures/provider-envelopes-v1";
 import { TALRAND_BUILD_REQUEST } from "@/lib/ai/fixtures/talrand-requests";
 import { logger } from "@/lib/logger";
+import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
+
+const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
+const OPENAI_CALL = modelCallIdentity("openai", "gpt-4o-mini");
+const DEMO_CALL = modelCallIdentity("mock", "placeholder");
+
+/** The event without its reproducibility line, so two providers can be compared. */
+function withoutReproduction(event: unknown): unknown {
+  if (typeof event !== "object" || event === null || !("reproduction" in event)) {
+    return event;
+  }
+  return Object.fromEntries(
+    Object.entries(event).filter(([key]) => key !== "reproduction")
+  );
+}
 import { BLUE_GAME_CHANGERS } from "@/lib/scryfall/fixtures/game-changers-v1";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
@@ -158,6 +173,7 @@ describe("POST /api/ai/build event stream", () => {
         type: "done",
         totalCards: 99,
         source: "ai",
+        reproduction: ANTHROPIC_CALL,
         corrections: [
           {
             action: "removed",
@@ -207,7 +223,13 @@ describe("POST /api/ai/build event stream", () => {
         [ANTHROPIC_MESSAGES_URL, "test-anthropic-key"],
         [OPENAI_CHAT_URL, "Bearer test-openai-key"],
       ]);
-      expect(fromOpenAI).toEqual(fromAnthropic);
+      expect(fromOpenAI.map(withoutReproduction)).toEqual(
+        fromAnthropic.map(withoutReproduction)
+      );
+      expect(fromAnthropic.at(-1)).toMatchObject({
+        reproduction: ANTHROPIC_CALL,
+      });
+      expect(fromOpenAI.at(-1)).toMatchObject({ reproduction: OPENAI_CALL });
     });
 
     it("streams the placeholder deck as a demo, without the oracle status line, when no provider key is set", async () => {
@@ -227,6 +249,7 @@ describe("POST /api/ai/build event stream", () => {
         type: "done",
         totalCards: 99,
         source: "demo",
+        reproduction: DEMO_CALL,
         corrections: [],
       });
       await expect(body).toMatchFileSnapshot(
@@ -270,7 +293,13 @@ describe("POST /api/ai/build event stream", () => {
           category: "commander",
           quantity: 1,
         },
-        { type: "done", totalCards: 99, source: "ai", corrections: [] },
+        {
+          type: "done",
+          totalCards: 99,
+          source: "ai",
+          reproduction: ANTHROPIC_CALL,
+          corrections: [],
+        },
       ]);
     });
 
@@ -319,6 +348,7 @@ describe("POST /api/ai/build event stream", () => {
         type: "done",
         totalCards: 99,
         source: "ai",
+        reproduction: ANTHROPIC_CALL,
         corrections: [
           {
             action: "removed",

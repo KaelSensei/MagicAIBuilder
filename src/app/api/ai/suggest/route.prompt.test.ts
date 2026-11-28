@@ -17,6 +17,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { delay, HttpResponse } from "msw";
 import { anthropicMessage } from "@/lib/ai/fixtures/provider-envelopes-v1";
+import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
 import { TALRAND_SUGGEST_REQUEST } from "@/lib/ai/fixtures/talrand-requests";
 import { logger } from "@/lib/logger";
 import {
@@ -149,7 +150,10 @@ async function promptFor(
 ): Promise<string> {
   const response = await POST(suggestRequest(body, headers));
   const events = await readNdjsonEvents(response);
-  expect(events.at(-1)).toEqual({ type: "done" });
+  expect(events.at(-1)).toEqual({
+    type: "done",
+    reproduction: modelCallIdentity("anthropic", "claude-haiku-4-5"),
+  });
   const request = sent.at(-1);
   if (!request) throw new Error("The route sent nothing to the provider.");
   return request.prompt;

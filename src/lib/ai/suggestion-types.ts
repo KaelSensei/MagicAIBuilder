@@ -38,6 +38,12 @@ export interface AISuggestionResult {
   removals: CardRemoval[];
   analysis: string;
   provider: "anthropic" | "openai" | "mock";
+  /** The call behind the suggestions, when the done event stated one. */
+  reproduction?: {
+    readonly provider: string;
+    readonly model: string;
+    readonly sampled: boolean;
+  } | null;
 }
 
 /** Optional knobs sent with an analysis request. */

@@ -38,6 +38,7 @@ import { deckBuildFailureMessageKey } from "@/lib/ai/build-failure";
 import { buildStepMessageKey, type BuildStep } from "@/lib/ai/build-step";
 import type { BuildRequest } from "@/app/api/ai/build/types";
 import { GeneratedDeckCorrections } from "./GeneratedDeckCorrections";
+import { ReproductionLine } from "./ReproductionLine";
 import { UnfinishedDeckNotice } from "./UnfinishedDeckNotice";
 import { useBuiltDeckSave } from "./use-built-deck-save";
 
@@ -936,6 +937,9 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                       corrections={correctedDeck.corrections}
                       onOpenDeck={() => onComplete(correctedDeck.deckId)}
                     />
+                  )}
+                  {buildState.reproduction && (
+                    <ReproductionLine statement={buildState.reproduction} />
                   )}
                   {!unfinishedDeck && !correctedDeck && (
                     <>

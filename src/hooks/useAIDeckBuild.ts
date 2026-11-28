@@ -24,6 +24,11 @@ import {
 } from "@/lib/ai/build-failure";
 import { isBuildStep, type BuildStep } from "@/lib/ai/build-step";
 import {
+  readModelCallIdentity,
+  reproductionStatement,
+  type ReproductionStatement,
+} from "@/lib/ai/reproduction-statement";
+import {
   readAiCallDenialResponse,
   type AiCallDenial,
 } from "@/lib/ai/usage/denial";
@@ -55,6 +60,8 @@ export interface BuildResult {
   source: BuildSource;
   /** What the server's card-data check changed in the model's list, for the player to see. */
   corrections: readonly DeckCorrection[];
+  /** The reproducibility statement, or null when the server did not send one. */
+  reproduction: ReproductionStatement | null;
 }
 
 export interface AIDeckBuildState {
@@ -69,6 +76,8 @@ export interface AIDeckBuildState {
   failure: DeckBuildFailure | null;
   /** Why the server refused the build before calling a model, if it did. */
   denial: AiCallDenial | null;
+  /** Set from the done event. Null before that, and when the server sent none. */
+  reproduction: ReproductionStatement | null;
 }
 
 export type AIDeckBuildParams = BuildRequest;
@@ -82,6 +91,7 @@ const EMPTY_STATE: AIDeckBuildState = {
   isLoading: false,
   failure: null,
   denial: null,
+  reproduction: null,
 };
 
 // ---------------------------------------------------------------------------
@@ -94,6 +104,7 @@ type BuildAcc = {
   totalCards: number | null;
   source: BuildSource | null;
   corrections: readonly DeckCorrection[];
+  reproduction: ReproductionStatement | null;
 };
 
 /** Total copies accumulated so far, so the progress bar counts cards not entries. */
@@ -126,6 +137,7 @@ type ReceivedBuildEvent =
       readonly totalCards?: unknown;
       readonly source?: unknown;
       readonly corrections?: unknown;
+      readonly reproduction?: unknown;
     };
 
 /** Every reason the server gives for removing copies; the key set is checked against the type. */
@@ -216,6 +228,12 @@ function applyDone(
   acc.corrections = Array.isArray(corrections)
     ? corrections.filter(isDeckCorrection)
     : [];
+  const identity = readModelCallIdentity(event.reproduction);
+  acc.reproduction = identity
+    ? reproductionStatement(identity)
+    : event.reproduction === undefined
+      ? null
+      : reproductionStatement({ provider: "", model: "", sampled: false });
 }
 
 /**
@@ -284,6 +302,7 @@ async function processBuildStream(
     totalCards: null,
     source: null,
     corrections: [],
+    reproduction: null,
   };
 
   for await (const event of readNdjsonEvents(reader, isBuildEvent)) {
@@ -371,6 +390,7 @@ export function useAIDeckBuild() {
             cards: [...a.cards],
             totalCards: a.totalCards,
             source: a.source,
+            reproduction: a.reproduction,
           }));
         });
 
@@ -380,6 +400,7 @@ export function useAIDeckBuild() {
           cards: [...acc.cards],
           totalCards: acc.totalCards,
           source: acc.source,
+          reproduction: acc.reproduction,
           isLoading: false,
         }));
 
@@ -388,6 +409,7 @@ export function useAIDeckBuild() {
           cards: acc.cards,
           source: acc.source ?? "ai",
           corrections: acc.corrections,
+          reproduction: acc.reproduction,
         };
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return null;

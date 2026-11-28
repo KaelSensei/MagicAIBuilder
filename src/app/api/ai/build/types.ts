@@ -95,6 +95,15 @@ export type BuildEvent =
       source: BuildSource;
       /** Every change the card-data check made; empty when the list was legal as generated. */
       corrections: readonly DeckCorrection[];
+      /**
+       * The call that produced the list, when the server states it (I-02 slice 5).
+       * Absent on a server that predates the statement.
+       */
+      reproduction?: {
+        readonly provider: string;
+        readonly model: string;
+        readonly sampled: boolean;
+      };
     }
   | { type: "error"; message: string };
 

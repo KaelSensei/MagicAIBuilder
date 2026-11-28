@@ -14,6 +14,8 @@ import {
   validateGeneratedDeck,
 } from "@/lib/ai/generated-deck-validation";
 import { verifyGeneratedDeck } from "@/lib/ai/generated-deck-legality";
+import { identityForModelCall } from "@/lib/ai/reproduction-statement";
+import { streamDeck } from "./stream-deck";
 import {
   createDeckPlan,
   describeBracket,
@@ -39,7 +41,6 @@ import type {
   BuildEvent,
   BuildRequest,
   BuildSource,
-  DeckCorrection,
 } from "./types";
 
 export const runtime = "nodejs";
@@ -235,49 +236,6 @@ async function generateDeck(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Stream helper
-// ---------------------------------------------------------------------------
-/**
- * Emits one event per decklist entry, carrying the entry's quantity so basics
- * survive the trip. There is deliberately no artificial per-card delay: it used
- * to burn three seconds of the function budget for a cosmetic effect.
- *
- * Not exported. A Next.js `route.ts` may only export the HTTP verbs and a
- * fixed set of config fields, so an exported helper fails the build with
- * "streamDeck is not a valid Route export field" — a check `tsc --noEmit`
- * does not run, which is why it passed locally and failed in CI.
- */
-function streamDeck(
-  emit: (event: BuildEvent) => void,
-  deck: AIDeckResponse,
-  source: BuildSource,
-  corrections: readonly DeckCorrection[]
-): void {
-  emit({ type: "commander", name: deck.commander });
-  emit(statusEvent("building"));
-
-  let total = 0;
-  for (const card of deck.cards) {
-    // Guard against a model returning 0, a negative, or a non-integer.
-    const quantity = Math.max(1, Math.floor(card.quantity || 1));
-    total += quantity;
-    emit({ type: "card", name: card.name, category: card.category, quantity });
-  }
-
-  if (deck.partner) {
-    total += 1;
-    emit({
-      type: "card",
-      name: deck.partner,
-      category: "commander",
-      quantity: 1,
-    });
-  }
-
-  emit({ type: "done", totalCards: total, source, corrections });
-}
-
 /** Narrows the validated bracket number to the Bracket union without a cast. */
 function toBracket(value: number): Bracket {
   switch (value) {
@@ -381,7 +339,13 @@ export async function POST(request: Request) {
           );
         }
 
-        streamDeck(emit, verdict.deck, source, verdict.corrections);
+        streamDeck(emit, verdict.deck, {
+          source,
+          corrections: verdict.corrections,
+          reproduction: identityForModelCall(
+            origin.kind === "model" ? origin.target.call : null
+          ),
+        });
       } catch (error) {
         // The cause is logged; the client gets a fixed line so provider
         // errors (quota, model names, stack fragments) never reach the UI.
