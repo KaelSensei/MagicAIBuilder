@@ -442,6 +442,10 @@ async function generateDeckInFrench(): Promise<void> {
 }
 
 async function waitForDeckOpened(): Promise<void> {
+  const open = await screen.findByRole("button", {
+    name: /^(Open the deck|Ouvrir le deck)$/,
+  });
+  fireEvent.click(open);
   await waitFor(() => expect(onComplete).toHaveBeenCalledWith(DECK_ID));
 }
 
@@ -1369,6 +1373,9 @@ describe("DeckWizard flow (characterization)", () => {
         await screen.findByRole("button", { name: TRY_SAVING_AGAIN })
       );
 
+      fireEvent.click(
+        await screen.findByRole("button", { name: OPEN_THE_DECK })
+      );
       await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
       expect(storedDeckIds).toEqual([DECK_ID]);
       expect(onComplete).toHaveBeenCalledWith(DECK_ID);
@@ -1388,6 +1395,9 @@ describe("DeckWizard flow (characterization)", () => {
       await screen.findByRole("heading", { name: HEADINGS.plan });
       generate();
 
+      fireEvent.click(
+        await screen.findByRole("button", { name: OPEN_THE_DECK })
+      );
       await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(2));
       expect(storedDeckIds).toEqual([DECK_ID, "deck-ai-2"]);
       expect(onComplete).toHaveBeenLastCalledWith("deck-ai-2");
@@ -1755,6 +1765,9 @@ describe("DeckWizard flow (characterization)", () => {
     /** Lets the reopened wizard's build finish, and waits for its deck to open. */
     async function finishTheNextBuild(nextBuild: HeldRequest): Promise<void> {
       nextBuild.answer(ndjson(buildEvents()));
+      fireEvent.click(
+        await screen.findByRole("button", { name: OPEN_THE_DECK })
+      );
       await waitFor(() =>
         expect(onComplete).toHaveBeenCalledWith(NEXT_DECK_ID)
       );
@@ -1797,6 +1810,9 @@ describe("DeckWizard flow (characterization)", () => {
         HttpResponse.json(
           collectionAnswer(EARLIER_BUILD_CARDS.map((card) => card.name))
         )
+      );
+      fireEvent.click(
+        await screen.findByRole("button", { name: OPEN_THE_DECK })
       );
       await waitFor(() =>
         expect(onComplete).toHaveBeenCalledWith(NEXT_DECK_ID)
