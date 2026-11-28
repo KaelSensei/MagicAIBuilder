@@ -8,54 +8,10 @@ import { NextResponse } from "next/server";
 import { httpGet } from "@/lib/http";
 import { isRecord } from "@/lib/guards";
 import { logger } from "@/lib/logger";
-import {
-  cardPlatformInfo,
-  rememberSetCodes,
-  type CardPlatformInfo,
-  type PlatformCardSource,
-  type PlatformSetSource,
-} from "@/lib/scryfall/card-platform";
+import { rememberSetCodes, type PlatformCardSource, type PlatformSetSource } from "@/lib/scryfall/card-platform";
+import { platformResponse } from "@/lib/scryfall/platform-response";
 import { getCardById } from "@/lib/scryfall/client";
 import { SCRYFALL_API } from "@/lib/scryfall/constants";
-
-/** The most printings one request may ask for. */
-export const MAX_PLATFORM_IDS = 250;
-
-/**
- * Answer platform facts for the ids on the query string.
- *
- * @param url - the request URL
- * @param loadCard - one printing, or null when it cannot be read
- * @param lookupSet - the set's platform codes, or null when the set is unknown
- * @returns the known printings, or 400 when the id list is empty or too long
- */
-export async function platformResponse(
-  url: URL,
-  loadCard: (id: string) => Promise<PlatformCardSource | null>,
-  lookupSet: (code: string) => Promise<PlatformSetSource | null>
-): Promise<NextResponse> {
-  const ids = url.searchParams.getAll("id").filter((id) => id.length > 0);
-  if (ids.length === 0) {
-    return NextResponse.json({ error: "missing-ids" }, { status: 400 });
-  }
-  if (ids.length > MAX_PLATFORM_IDS) {
-    return NextResponse.json({ error: "too-many-ids" }, { status: 400 });
-  }
-
-  const cards: CardPlatformInfo[] = [];
-  for (const id of ids) {
-    const card = await loadCard(id);
-    if (card === null) continue;
-    const setCode = card.set;
-    const set =
-      setCode === undefined || setCode === null || setCode.length === 0
-        ? null
-        : await lookupSet(setCode);
-    const info = cardPlatformInfo(card, set);
-    if (info.kind === "known") cards.push(info);
-  }
-  return NextResponse.json({ cards });
-}
 
 /** Platform facts for the requested printings. */
 export async function GET(request: Request): Promise<NextResponse> {

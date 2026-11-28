@@ -3,7 +3,7 @@
  * refuses an empty or oversized id list before asking for cards.
  */
 import { describe, expect, it, vi } from "vitest";
-import { MAX_PLATFORM_IDS, platformResponse } from "./route";
+import { MAX_PLATFORM_IDS, platformResponse } from "@/lib/scryfall/platform-response";
 
 const DOMINARIA = {
   id: "dom-card",
