@@ -28,5 +28,14 @@
   "invalid": "The sheet could not be saved. Check the declared fields.",
   "unavailable": "The sheet could not be saved. Try again.",
   "signIn": "Sign in to record a rule 0 sheet.",
-  "loading": "Loading the rule 0 sheet"
+  "loading": "Loading the rule 0 sheet",
+  "calculated": {
+    "declared": "Declared",
+    "label": "Calculated bracket",
+    "estimate": "Bracket {level}",
+    "method": "Method version {version}",
+    "rules": "Rules {version}",
+    "notChecked": "Not checked yet",
+    "audit": "How this estimate was reached"
+  }
 }
