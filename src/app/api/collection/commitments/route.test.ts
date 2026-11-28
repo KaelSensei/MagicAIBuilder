@@ -5,7 +5,10 @@
  */
 import { NextResponse } from "next/server";
 import { describe, expect, it, vi } from "vitest";
-import { commitmentsResponse, type CommitmentSourceRows } from "./route";
+import {
+  commitmentsResponse,
+  type CommitmentSourceRows,
+} from "@/lib/collection/commitments-response";
 
 const ROWS: CommitmentSourceRows = {
   decks: [
