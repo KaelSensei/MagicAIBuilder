@@ -1,6 +1,7 @@
+// @vitest-environment node
 /**
  * I-50 slice 1: the platform route lists the printings it could read and
- * refuses an empty or oversized id list before asking for cards.
+ * refuses an empty, malformed or oversized id list before asking for cards.
  *
  * Sociable from the route's answer down: `platformResponse` runs the real
  * platform lookup over the in-memory card and set readers, which pass the
@@ -8,10 +9,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { aScryfallCard } from "@/test/builders/scryfall";
-import {
-  MAX_PLATFORM_IDS,
-  platformResponse,
-} from "@/lib/scryfall/platform-response";
+import { MAX_PLATFORM_IDS } from "@/lib/scryfall/platform-ids";
+import { platformResponse } from "@/lib/scryfall/platform-response";
 import {
   inMemoryPlatformCards,
   inMemoryPlatformSets,
@@ -23,7 +22,7 @@ function printingId(n: number): string {
 }
 
 const DOMINARIA_CARD = aScryfallCard({
-  id: printingId(1),
+  id: "d0d0d0d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d",
   name: "Llanowar Elves",
   oracle_id: "oracle-1",
   set: "dom",
@@ -73,6 +72,50 @@ describe("platformResponse", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "too-many-ids" });
     expect(readers.cards.asked).toEqual([]);
+  });
+
+  it("refuses a malformed id with 400 before reading a card", async () => {
+    const readers = readersHolding(DOMINARIA_CARD);
+
+    const response = await platformResponse(
+      platformUrl([DOMINARIA_CARD.id, "not-a-printing-id"]),
+      readers
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid-id" });
+    expect(readers.cards.asked).toEqual([]);
+  });
+
+  it("asks once for a printing named twice, in either letter case", async () => {
+    const readers = readersHolding(DOMINARIA_CARD);
+
+    const response = await platformResponse(
+      platformUrl([
+        DOMINARIA_CARD.id,
+        DOMINARIA_CARD.id.toUpperCase(),
+        DOMINARIA_CARD.id,
+      ]),
+      readers
+    );
+
+    expect(readers.cards.asked).toEqual([[DOMINARIA_CARD.id]]);
+    expect((await response.json()).cards).toHaveLength(1);
+  });
+
+  it("accepts 250 distinct ids however often each is repeated", async () => {
+    const ids = Array.from({ length: MAX_PLATFORM_IDS }, (_, n) =>
+      printingId(n)
+    );
+    const readers = readersHolding(DOMINARIA_CARD);
+
+    const response = await platformResponse(
+      platformUrl([...ids, ids[0] ?? ""]),
+      readers
+    );
+
+    expect(response.status).toBe(200);
+    expect(readers.cards.asked[0]).toHaveLength(MAX_PLATFORM_IDS);
   });
 
   it("returns Dominaria's Arena code and skips a printing it could not read", async () => {

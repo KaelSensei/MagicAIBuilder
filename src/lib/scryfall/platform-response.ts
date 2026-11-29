@@ -7,34 +7,30 @@
  *
  * @module scryfall/platform-response
  */
+import "server-only";
 import { NextResponse } from "next/server";
+import { jsonError } from "@/lib/api/route-kit";
 import {
   lookUpCardPlatforms,
   type PlatformReaders,
 } from "./card-platform-lookup";
-
-/** The most printings one request may ask for. */
-export const MAX_PLATFORM_IDS = 250;
+import { parsePlatformIds } from "./platform-ids";
 
 /**
  * Answer platform facts for the ids on the query string.
  *
  * @param url - the request URL
  * @param readers - where printings and sets are read from
- * @returns the known printings, or 400 when the id list is empty or too long
+ * @returns the known printings; 400 `{ error }` when the id list is empty,
+ *   holds an id that is not a Scryfall id, or names more than 250 printings
  */
 export async function platformResponse(
   url: URL,
   readers: PlatformReaders
 ): Promise<NextResponse> {
-  const ids = url.searchParams.getAll("id").filter((id) => id.length > 0);
-  if (ids.length === 0) {
-    return NextResponse.json({ error: "missing-ids" }, { status: 400 });
-  }
-  if (ids.length > MAX_PLATFORM_IDS) {
-    return NextResponse.json({ error: "too-many-ids" }, { status: 400 });
-  }
+  const parsed = parsePlatformIds(url.searchParams);
+  if (!parsed.ok) return jsonError(400, parsed.reason);
 
-  const lookup = await lookUpCardPlatforms(ids, readers);
+  const lookup = await lookUpCardPlatforms(parsed.ids, readers);
   return NextResponse.json({ cards: lookup.cards });
 }
