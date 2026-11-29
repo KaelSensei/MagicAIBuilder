@@ -17,19 +17,17 @@
  * @module rule-zero/calculated-column
  */
 import type { BracketLevel } from "@/lib/constants/brackets";
-import type {
-  BracketAssessment,
-  BracketFloorRow,
-} from "@/lib/deck/bracket-assessment";
-
-/** A floor row the method could not check. */
-type UncheckedFloorRow = Extract<BracketFloorRow, { status: "notChecked" }>;
+import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
+import {
+  notCheckedComboReason,
+  type NotCheckedReason,
+} from "@/lib/deck/explain-bracket";
 
 /**
  * Why an estimate is not complete: the combo lookup has not answered yet, or
  * it failed, so the two-card-combo floor was not checked (I-77 4.3).
  */
-export type IncompleteReason = UncheckedFloorRow["reason"];
+export type IncompleteReason = NotCheckedReason;
 
 /** I-77's estimate, with the method and rules versions that reached it. */
 interface BracketEstimateFields {
@@ -80,25 +78,31 @@ export function calculatedBracketColumn(
   };
 }
 
-/** The assessment's estimate, marked incomplete with its reason when it is. */
+/**
+ * The assessment's estimate, marked incomplete with its reason when it is.
+ * Method version 1 leaves an estimate incomplete only when its combo source
+ * has not answered (I-77 4.3), so the source's kind decides the reading.
+ */
 function readingOf(assessment: BracketAssessment): BracketReading {
   const fields: BracketEstimateFields = {
     estimate: assessment.estimate,
     methodVersion: assessment.methodVersion,
     rulesVersionId: assessment.rulesVersionId,
   };
-  if (assessment.complete) return { ...fields, complete: true };
-  return { ...fields, complete: false, reason: incompleteReason(assessment) };
-}
-
-/**
- * The reason the unchecked floor row gives. Should an incomplete assessment
- * name none, it reads as made without combo data, the wording I-77 4.3 gives
- * every incomplete estimate.
- */
-function incompleteReason(assessment: BracketAssessment): IncompleteReason {
-  const unchecked = assessment.floors.find(
-    (row): row is UncheckedFloorRow => row.status === "notChecked"
-  );
-  return unchecked?.reason ?? "comboDataUnavailable";
+  const source = assessment.comboSource;
+  switch (source.kind) {
+    case "commanderSpellbook":
+      return { ...fields, complete: true };
+    case "pending":
+    case "unavailable":
+      return {
+        ...fields,
+        complete: false,
+        reason: notCheckedComboReason(source.kind),
+      };
+    default: {
+      const unknownSource: never = source;
+      return unknownSource;
+    }
+  }
 }
