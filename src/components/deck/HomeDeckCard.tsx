@@ -220,6 +220,7 @@ export function HomeDeckCard({
 
       <DeckCardActions
         deck={deck}
+        placement="card"
         onDelete={onDelete}
         onDuplicate={onDuplicate}
         isDeleting={deletingId === deck.id}
