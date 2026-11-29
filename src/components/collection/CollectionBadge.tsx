@@ -2,6 +2,7 @@
 // Badge showing collection ownership status on a card
 import { useTranslations } from "next-intl";
 import { CheckCircle } from "lucide-react";
+import { CopyAvailabilityNote } from "@/components/collection/CopyAvailabilityNote";
 import { useCollectionStore } from "@/lib/collection/store";
 import { cn } from "@/components/ui/utils";
 
@@ -29,6 +30,7 @@ export function CollectionBadge({ scryfallId, className, compact = false }: Coll
       >
         <CheckCircle className="w-2.5 h-2.5" />
         {total}
+        <CopyAvailabilityNote scryfallId={scryfallId} />
       </span>
     );
   }
@@ -42,6 +44,7 @@ export function CollectionBadge({ scryfallId, className, compact = false }: Coll
     >
       <CheckCircle className="w-3 h-3" />
       {t("ownership.inCollection", { count: total })}
+      <CopyAvailabilityNote scryfallId={scryfallId} />
     </span>
   );
 }

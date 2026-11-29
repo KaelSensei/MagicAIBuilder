@@ -15,6 +15,7 @@
 import { useTranslations } from "next-intl";
 import { Package, ShoppingCart } from "lucide-react";
 import { cn } from "@/components/ui/utils";
+import { CopyAvailabilityNote } from "@/components/collection/CopyAvailabilityNote";
 import { deckCardOwnership } from "@/lib/collection/deck-card-ownership";
 import {
   useHasCollectionCards,
@@ -51,6 +52,7 @@ export function DeckCardOwnershipBadge({
   const shown = useDeckRowPreferencesStore((s) => s.showCollectionBadges);
   if (!hasCollection || !shown) return null;
 
+  const printingId = card.scryfallId ?? card.id;
   const ownership = deckCardOwnership(card, ownedQuantity);
   switch (ownership.kind) {
     case "basicLand":
@@ -59,6 +61,7 @@ export function DeckCardOwnershipBadge({
       return (
         <OwnedBadge
           ownedQuantity={ownership.ownedQuantity}
+          scryfallId={printingId}
           className={className}
         />
       );
@@ -67,6 +70,7 @@ export function DeckCardOwnershipBadge({
         <BuyBadge
           ownedQuantity={ownership.ownedQuantity}
           missingQuantity={ownership.missingQuantity}
+          scryfallId={printingId}
           className={className}
         />
       );
@@ -79,9 +83,11 @@ export function DeckCardOwnershipBadge({
 
 function OwnedBadge({
   ownedQuantity,
+  scryfallId,
   className,
 }: {
   readonly ownedQuantity: number;
+  readonly scryfallId: string;
   readonly className?: string;
 }) {
   const t = useTranslations("collection.ownership");
@@ -98,6 +104,7 @@ function OwnedBadge({
     >
       <Package className="w-2.5 h-2.5" aria-hidden="true" />
       <span aria-hidden="true">{t("owned")}</span>
+      <CopyAvailabilityNote scryfallId={scryfallId} />
       <span className="sr-only">{detail}</span>
     </span>
   );
@@ -106,10 +113,12 @@ function OwnedBadge({
 function BuyBadge({
   ownedQuantity,
   missingQuantity,
+  scryfallId,
   className,
 }: {
   readonly ownedQuantity: number;
   readonly missingQuantity: number;
+  readonly scryfallId: string;
   readonly className?: string;
 }) {
   const t = useTranslations("collection.ownership");
@@ -125,6 +134,7 @@ function BuyBadge({
     >
       <ShoppingCart className="w-2.5 h-2.5" aria-hidden="true" />
       <span aria-hidden="true">{t("buy")}</span>
+      <CopyAvailabilityNote scryfallId={scryfallId} />
       <span className="sr-only">{detail}</span>
     </span>
   );
