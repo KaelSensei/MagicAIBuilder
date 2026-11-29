@@ -6,6 +6,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { RuleZeroSheetEditor } from "@/components/deck/RuleZeroSheetEditor";
+import { calculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
 import { renderWithIntl } from "@/test/render-with-intl";
 
@@ -112,5 +113,66 @@ describe("RuleZeroSheetEditor", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "The sheet could not be saved. Check the declared fields."
     );
+  });
+
+  it("shows the calculated bracket beside the declared speed and does not save it", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const calculated = calculatedBracketColumn({
+      kind: "estimated",
+      estimate: 4,
+      methodVersion: 1,
+      rulesVersionId: "wotc-brackets-2025-10-21",
+    });
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        calculated={calculated}
+        onSave={onSave}
+      />
+    );
+
+    expect(screen.getByText("Declared")).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Intended speed" })
+    ).toHaveValue("optimized");
+    const calculatedColumn = screen.getByRole("complementary", {
+      name: "Calculated bracket",
+    });
+    expect(calculatedColumn).toHaveTextContent("Bracket 4");
+    expect(calculatedColumn).toHaveTextContent("Method version 1");
+    expect(
+      screen.getByRole("link", { name: "How this estimate was reached" })
+    ).toHaveAttribute("href", "#bracket-estimate");
+
+    await user.click(screen.getByRole("button", { name: "Save sheet" }));
+    expect(onSave).toHaveBeenCalledWith(DRAFT);
+  });
+
+  it("says the calculated bracket is not checked, in French", () => {
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        calculated={calculatedBracketColumn({ kind: "notChecked" })}
+        onSave={vi.fn()}
+      />,
+      { locale: "fr" }
+    );
+
+    expect(screen.getByText("Déclaré")).toBeInTheDocument();
+    expect(
+      screen.getByRole("complementary", { name: "Catégorie calculée" })
+    ).toHaveTextContent("Pas encore vérifiée");
+    expect(
+      screen.queryByRole("button", { name: /copier/i })
+    ).not.toBeInTheDocument();
   });
 });
