@@ -4,13 +4,12 @@
  * refused.
  */
 import { describe, expect, it } from "vitest";
-import { buildNaturalLanguageSearchContext } from "./natural-language-query";
 import {
-  describesFlavourText,
-  flavourPromptClause,
+  buildNaturalLanguageSearchContext,
+  buildTranslationPrompt,
   prepareDescribedQuery,
-  translationPrompt,
-} from "./flavour-text-query";
+} from "./natural-language-query";
+import { describesFlavourText } from "./flavour-text-query";
 
 const SIMIC = buildNaturalLanguageSearchContext({
   format: "commander",
@@ -31,6 +30,23 @@ describe("describesFlavourText", () => {
     expect(describesFlavourText("cartes dont le texte d’ambiance mentionne Ravnica")).toBe(true);
   });
 
+  it("recognises the plural, hyphenated and joined forms, and the modifier-letter apostrophe", () => {
+    expect(
+      describesFlavourText(
+        "cartes dont les textes d'ambiance parlent de Ravnica"
+      )
+    ).toBe(true);
+    expect(
+      describesFlavourText("cards whose flavor-text mentions Ravnica")
+    ).toBe(true);
+    expect(
+      describesFlavourText("cards whose flavortext mentions Ravnica")
+    ).toBe(true);
+    expect(
+      describesFlavourText("cartes dont le texte dʼambiance mentionne Ravnica")
+    ).toBe(true);
+  });
+
   it("does not treat oracle text or a draw spell as flavour text", () => {
     expect(describesFlavourText("cards whose oracle text mentions draw")).toBe(false);
     expect(describesFlavourText("sorts qui font piocher")).toBe(false);
@@ -42,13 +58,11 @@ describe("prepareDescribedQuery", () => {
   it("keeps one flavour query for the English and French descriptions", () => {
     const english = prepareDescribedQuery({
       description: ENGLISH_FLAVOUR,
-      locale: "en",
       modelText: FLAVOUR_REPLY,
       context: SIMIC,
     });
     const french = prepareDescribedQuery({
       description: FRENCH_FLAVOUR,
-      locale: "fr",
       modelText: FLAVOUR_REPLY,
       context: SIMIC,
     });
@@ -64,7 +78,6 @@ describe("prepareDescribedQuery", () => {
     expect(
       prepareDescribedQuery({
         description: ENGLISH_FLAVOUR,
-        locale: "en",
         modelText: '{"query":"flavor:ravnica"}',
         context: SIMIC,
       })
@@ -74,11 +87,28 @@ describe("prepareDescribedQuery", () => {
     });
   });
 
+  it.each([
+    ["a negated", "-ft:ravnica"],
+    ["a grouped", "(ft:ravnica) t:creature"],
+    ["an equals-sign", "ft=ravnica"],
+    ["a negated long", "t:creature -flavor:ravnica"],
+  ])(
+    "accepts %s flavour operator, as the query check reads it",
+    (_form, query) => {
+      expect(
+        prepareDescribedQuery({
+          description: FRENCH_FLAVOUR,
+          modelText: JSON.stringify({ query }),
+          context: SIMIC,
+        })
+      ).toEqual({ ok: true, query: `${query} id<=UG legal:commander` });
+    }
+  );
+
   it("refuses a flavour description answered with oracle text", () => {
     expect(
       prepareDescribedQuery({
         description: ENGLISH_FLAVOUR,
-        locale: "en",
         modelText: '{"query":"o:ravnica"}',
         context: SIMIC,
       })
@@ -86,7 +116,6 @@ describe("prepareDescribedQuery", () => {
     expect(
       prepareDescribedQuery({
         description: FRENCH_FLAVOUR,
-        locale: "fr",
         modelText: '{"query":"o:ravnica"}',
         context: SIMIC,
       })
@@ -97,7 +126,6 @@ describe("prepareDescribedQuery", () => {
     expect(
       prepareDescribedQuery({
         description: ENGLISH_FLAVOUR,
-        locale: "en",
         modelText: "Sol Ring",
         context: SIMIC,
       })
@@ -105,7 +133,6 @@ describe("prepareDescribedQuery", () => {
     expect(
       prepareDescribedQuery({
         description: "instants that draw a card",
-        locale: "en",
         modelText: '{"query":"o:\\"draw a card\\" t:instant"}',
         context: SIMIC,
       }).ok
@@ -113,18 +140,36 @@ describe("prepareDescribedQuery", () => {
   });
 });
 
-describe("flavourPromptClause", () => {
-  it("names the flavour operator for both languages, and the prompt the model receives includes it", () => {
-    expect(flavourPromptClause("en")).toContain("ft:");
-    expect(flavourPromptClause("en")).toContain("flavor:");
-    expect(flavourPromptClause("fr")).toContain("texte d'ambiance");
-    expect(flavourPromptClause("fr")).toContain("ft:");
-
-    const english = translationPrompt(ENGLISH_FLAVOUR, "en");
-    const french = translationPrompt(FRENCH_FLAVOUR, "fr");
+describe("the flavour rule in the prompt", () => {
+  it("sits in the rule list, before the description, for an English or French flavour request", () => {
+    const english = buildTranslationPrompt(ENGLISH_FLAVOUR, "en");
+    const french = buildTranslationPrompt(FRENCH_FLAVOUR, "fr");
     expect(english.ok && french.ok).toBe(true);
     if (!english.ok || !french.ok) return;
-    expect(english.prompt).toContain(flavourPromptClause("en"));
-    expect(french.prompt).toContain(flavourPromptClause("fr"));
+    expect(rulesOf(english.prompt)).toContain("ft: or flavor:");
+    expect(rulesOf(french.prompt)).toContain("ft: or flavor:");
+    expect(descriptionSlotOf(english.prompt)).toBe(
+      `DESCRIPTION:\n${ENGLISH_FLAVOUR}`
+    );
+    expect(descriptionSlotOf(french.prompt)).toBe(
+      `DESCRIPTION:\n${FRENCH_FLAVOUR}`
+    );
+  });
+
+  it("is left out for a description that is not about flavour text", () => {
+    const built = buildTranslationPrompt("instants that draw a card", "en");
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(built.prompt).not.toContain("ft:");
   });
 });
+
+/** The rule list the model reads before the player's text. */
+function rulesOf(prompt: string): string {
+  return prompt.slice(0, prompt.indexOf("DESCRIPTION:"));
+}
+
+/** The player's slot: its label, then everything after it. */
+function descriptionSlotOf(prompt: string): string {
+  return prompt.slice(prompt.indexOf("DESCRIPTION:"));
+}

@@ -1,3 +1,13 @@
+/**
+ * The Scryfall query lexer for natural-language search (I-14): whether a
+ * model's text is one bounded query, and which keywords its clauses use.
+ *
+ * Reads the model's JSON reply, refuses prose, injection markers and
+ * unbalanced quotes or parentheses, and requires one known keyword clause.
+ * Not responsible for deck context or for running the query.
+ *
+ * @module search/scryfall-query-syntax
+ */
 import { z } from "zod";
 
 /** The query the player reads and edits stays short enough to check. */
@@ -24,7 +34,32 @@ const SCRYFALL_KEYWORDS = new Set([
   "reprint", "fo",
 ]);
 
+/**
+ * One keyword clause: at the start, or after a space or `(`, an optional `-`
+ * negation, the keyword, then a comparison or `:`.
+ */
+const SEARCH_KEYWORD = /(?:^|[\s(])-?([a-z]{1,12})\s*(?:<=|>=|!=|:|=|<|>)/gi;
+
 const modelQuerySchema = z.object({ query: z.string() });
+
+/**
+ * The keywords a query's clauses use, as this lexer reads them.
+ *
+ * Unknown words are returned too: `isAcceptableScryfallQuery` decides which
+ * keywords count, and a caller asking about one keyword reads the same
+ * clauses that check accepts (a negated `-ft:` or grouped `(ft:` included).
+ *
+ * @param query - Scryfall query text
+ * @returns each clause's keyword, lower-cased, in query order
+ */
+export function readSearchKeywords(query: string): readonly string[] {
+  const keywords: string[] = [];
+  for (const match of query.matchAll(SEARCH_KEYWORD)) {
+    const keyword = match[1];
+    if (keyword) keywords.push(keyword.toLowerCase());
+  }
+  return keywords;
+}
 
 /**
  * Checks that a string is one bounded Scryfall query.
@@ -112,12 +147,9 @@ function hasSearchIntent(query: string): boolean {
 }
 
 function hasKnownKeyword(query: string): boolean {
-  const pattern = /(?:^|[\s(])-?([a-z]{1,12})\s*(?:<=|>=|!=|:|=|<|>)/gi;
-  for (const match of query.matchAll(pattern)) {
-    const keyword = match[1]?.toLowerCase();
-    if (keyword && SCRYFALL_KEYWORDS.has(keyword)) return true;
-  }
-  return false;
+  return readSearchKeywords(query).some((keyword) =>
+    SCRYFALL_KEYWORDS.has(keyword)
+  );
 }
 
 function stripCodeFence(text: string): string {
