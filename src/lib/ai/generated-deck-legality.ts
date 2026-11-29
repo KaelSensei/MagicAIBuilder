@@ -51,7 +51,7 @@ import { isBasicLand } from "@/lib/scryfall/type-line";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
   commanderLegalityProblem,
-  describeLegalityProblem,
+  type LegalityProblem,
 } from "./commander-legality-problem";
 import {
   commandZoneIdentityOf,
@@ -60,11 +60,16 @@ import {
   type CommandZoneIdentity,
 } from "./generated-deck-construction";
 import { gameChangerSlots } from "./generated-deck-game-changers";
-import { fitToDeckSize, type KeptCard } from "./generated-deck-size";
+import { fitToDeckSizeCoded, type KeptCard } from "./generated-deck-size";
 import { producedColoursOf, sourceNeeds } from "./generated-deck-sources";
+import { describeRejectionRule, type RejectionRule } from "./rejection-rule";
 
-/** The outcome of checking a generated deck against card data. */
-export type GeneratedDeckVerdict =
+/**
+ * The outcome of checking a generated deck against card data. A rejection's
+ * reasons are English sentences by default, coded rules (`RejectionRule`)
+ * from `checkGeneratedDeckLegalityCoded`.
+ */
+export type GeneratedDeckVerdict<Reason = string> =
   | {
       readonly status: "accepted";
       /** The list after repair: every card resolves and is legal, at the exact deck size. */
@@ -72,9 +77,12 @@ export type GeneratedDeckVerdict =
       /** What changed between the model's list and `deck`, in list order. */
       readonly corrections: readonly DeckCorrection[];
     }
-  | { readonly status: "rejected"; readonly reasons: readonly string[] };
+  | { readonly status: "rejected"; readonly reasons: readonly Reason[] };
 
-type Rejected = Extract<GeneratedDeckVerdict, { status: "rejected" }>;
+type Rejected = Extract<
+  GeneratedDeckVerdict<RejectionRule>,
+  { status: "rejected" }
+>;
 
 /** The resolved commander and, when the deck has one, its partner or Background. */
 interface CommandZone {
@@ -97,8 +105,8 @@ interface CardData extends GeneratedDeckCheck {
   readonly resolve: Resolve;
 }
 
-function rejected(reason: string): Rejected {
-  return { status: "rejected", reasons: [reason] };
+function rejected(rule: RejectionRule): Rejected {
+  return { status: "rejected", reasons: [rule] };
 }
 
 function removal(
@@ -124,20 +132,31 @@ function canShareCommandZone(
   );
 }
 
+/** The rule a command-zone card breaks when Scryfall keeps it out of Commander. */
+function legalityRule(card: string, problem: LegalityProblem): RejectionRule {
+  return problem.reason === "preview"
+    ? { code: "preview", params: { card, releasesOn: problem.releasesOn } }
+    : { code: problem.reason, params: { card } };
+}
+
 /** Why a command-zone card is not legal, or null when it is. */
-function legalitySentence(card: ScryfallCard, today: Date): string | null {
+function commandZoneLegality(
+  card: ScryfallCard,
+  today: Date
+): RejectionRule | null {
   const problem = commanderLegalityProblem(card, today);
-  return problem
-    ? `${card.name} is ${describeLegalityProblem(problem)}.`
-    : null;
+  return problem ? legalityRule(card.name, problem) : null;
 }
 
 /** Why a resolved commander cannot lead the deck, or null when it can. */
-function commanderProblem(commander: ScryfallCard, today: Date): string | null {
+function commanderProblem(
+  commander: ScryfallCard,
+  today: Date
+): RejectionRule | null {
   if (!isCommanderEligible(commander)) {
-    return `${commander.name} cannot be a commander.`;
+    return { code: "not_a_commander", params: { card: commander.name } };
   }
-  return legalitySentence(commander, today);
+  return commandZoneLegality(commander, today);
 }
 
 /** Why a resolved partner cannot join the commander, or null when it can. */
@@ -145,11 +164,14 @@ function partnerProblem(
   partner: ScryfallCard,
   commander: ScryfallCard,
   today: Date
-): string | null {
+): RejectionRule | null {
   if (!canShareCommandZone(commander, partner)) {
-    return `${partner.name} cannot share the command zone with ${commander.name}.`;
+    return {
+      code: "cannot_share_command_zone",
+      params: { card: partner.name, commander: commander.name },
+    };
   }
-  return legalitySentence(partner, today);
+  return commandZoneLegality(partner, today);
 }
 
 /** Resolves the commander and partner, or rejects a command zone no repair can fix. */
@@ -159,9 +181,10 @@ function resolveCommandZone(
 ): CommandZone | Rejected {
   const commander = resolve(deck.commander);
   if (!commander) {
-    return rejected(
-      `The commander ${deck.commander.trim()} is not a known card.`
-    );
+    return rejected({
+      code: "unknown_commander",
+      params: { card: deck.commander.trim() },
+    });
   }
   const commanderIssue = commanderProblem(commander, today);
   if (commanderIssue) return rejected(commanderIssue);
@@ -170,7 +193,7 @@ function resolveCommandZone(
   if (!partnerName) return { status: "resolved", commander, partner: null };
   const partner = resolve(partnerName);
   if (!partner) {
-    return rejected(`The partner ${partnerName} is not a known card.`);
+    return rejected({ code: "unknown_partner", params: { card: partnerName } });
   }
   const partnerIssue = partnerProblem(partner, commander, today);
   if (partnerIssue) return rejected(partnerIssue);
@@ -297,13 +320,36 @@ function filterListedCards(
  * @param check - `today` is now, read as its UTC day: a card Scryfall does not
  *   mark legal whose set releases later is removed as a `preview` with its
  *   release day, not as `not_legal` (I-73 3.5)
- * @returns The repaired deck with every correction made, or the reasons it cannot be repaired
+ * @returns The repaired deck with every correction made, or the reasons it cannot be repaired,
+ *   as the English sentences of the server log
  */
 export function checkGeneratedDeckLegality(
   deck: AIDeckResponse,
   cardData: ReadonlyMap<string, ScryfallCard>,
   check: GeneratedDeckCheck
 ): GeneratedDeckVerdict {
+  const verdict = checkGeneratedDeckLegalityCoded(deck, cardData, check);
+  if (verdict.status === "accepted") return verdict;
+  return {
+    status: "rejected",
+    reasons: verdict.reasons.map((rule) => describeRejectionRule(rule)),
+  };
+}
+
+/**
+ * `checkGeneratedDeckLegality`, with the reasons a deck cannot be repaired as
+ * coded rules, so the build stream can carry them.
+ *
+ * @param deck - The model's reply, already past the shape check of `validateGeneratedDeck`
+ * @param cardData - Scryfall cards indexed by `buildScryfallNameIndex`
+ * @param check - the bracket the player asked for, and `today`, as in `checkGeneratedDeckLegality`
+ * @returns The repaired deck with every correction made, or the rules it breaks
+ */
+export function checkGeneratedDeckLegalityCoded(
+  deck: AIDeckResponse,
+  cardData: ReadonlyMap<string, ScryfallCard>,
+  check: GeneratedDeckCheck
+): GeneratedDeckVerdict<RejectionRule> {
   const data: CardData = {
     ...check,
     resolve: (name) => cardData.get(normalizeImportedName(name)),
@@ -314,7 +360,7 @@ export function checkGeneratedDeckLegality(
   const { commander, partner } = commandZone;
   const commandCards = partner ? [commander, partner] : [commander];
   const listed = filterListedCards(deck.cards, commandCards, data);
-  const sized = fitToDeckSize(
+  const sized = fitToDeckSizeCoded(
     listed.kept,
     repairedListSize(commandCards, listed.kept),
     sourceNeeds(commandCards, listed.keptCards)
