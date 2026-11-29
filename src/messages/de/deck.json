@@ -615,7 +615,8 @@
       "synergy": "Empfehlungen mit hoher Synergie",
       "tournament": "Turnierbeobachtungen",
       "ai": "KI-Vorschläge"
-    }
+    },
+    "provenanceLabel": "Recommendation provenance: {kind}"
   },
   "snapshots": {
     "title": "History",
