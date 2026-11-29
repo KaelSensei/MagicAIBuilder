@@ -187,17 +187,91 @@ async function readFresh(
   return now.getTime() - row.cachedAt.getTime() <= cache.ttlMs ? row : null;
 }
 
-async function storeOwnCopy(
+/** A copy the server fetched from Scryfall itself, under its row key. */
+export type OwnCopy = { readonly rowKey: string; readonly value: unknown };
+
+function byteSize(value: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(value)).byteLength;
+}
+
+/**
+ * Stores each copy no larger than the cache's byte cap, as long as the table
+ * has room under its row cap. Expired and retired rows are pruned once first,
+ * then the table is counted once for the whole batch.
+ */
+async function storeOwnCopies(
   cache: SharedCache,
-  rowKey: string,
-  value: unknown,
+  copies: readonly OwnCopy[],
   now: Date
 ): Promise<void> {
-  const bytes = new TextEncoder().encode(JSON.stringify(value)).byteLength;
-  if (bytes > cache.maxBytes) return;
+  const storable = copies.filter(
+    (copy) => byteSize(copy.value) <= cache.maxBytes
+  );
+  if (storable.length === 0) return;
   await cache.table.prune(new Date(now.getTime() - cache.ttlMs));
-  if ((await cache.table.count()) >= cache.maxRows) return;
-  await cache.table.save(rowKey, toJsonPayload(value), now);
+  const room = cache.maxRows - (await cache.table.count());
+  await Promise.all(
+    storable
+      .slice(0, Math.max(room, 0))
+      .map((copy) =>
+        cache.table.save(copy.rowKey, toJsonPayload(copy.value), now)
+      )
+  );
+}
+
+/**
+ * The fresh entries of many row keys, read together, for a caller that fills
+ * its misses in batches. A database failure never fails the read: it is
+ * logged, and every key then reads as a miss.
+ *
+ * @param cache - the cache to read
+ * @param rowKeys - namespaced row keys
+ * @param now - the instant each entry's age is measured at
+ * @returns the stored body of each fresh entry, by row key
+ */
+export async function readFreshEntries(
+  cache: SharedCache,
+  rowKeys: readonly string[],
+  now: Date
+): Promise<ReadonlyMap<string, Prisma.JsonValue>> {
+  const fresh = new Map<string, Prisma.JsonValue>();
+  try {
+    await Promise.all(
+      rowKeys.map(async (rowKey) => {
+        const row = await readFresh(cache, rowKey, now);
+        if (row) fresh.set(rowKey, row.data);
+      })
+    );
+    return fresh;
+  } catch (error) {
+    logDbError(cache, "read", error);
+    return new Map();
+  }
+}
+
+/**
+ * Stores copies the server fetched from Scryfall itself, within the cache's
+ * byte and row caps. A database failure is logged, never thrown: the caller
+ * has its copies whether or not they were stored.
+ *
+ * Each row is written by its own upsert, all of them at once and not in a
+ * transaction: each row is a self-contained cache entry, so a partial batch
+ * leaves only fewer entries cached.
+ *
+ * @param cache - the cache to write
+ * @param copies - each copy under its namespaced row key
+ * @param now - the instant the copies were fetched
+ */
+export async function storeServerCopies(
+  cache: SharedCache,
+  copies: readonly OwnCopy[],
+  now: Date
+): Promise<void> {
+  try {
+    await storeOwnCopies(cache, copies, now);
+  } catch (error) {
+    logDbError(cache, "write", error);
+  }
 }
 
 /**
@@ -242,7 +316,7 @@ export async function readThrough<T>(
   }
 
   try {
-    await storeOwnCopy(cache, rowKey, upstream.data, now);
+    await storeOwnCopies(cache, [{ rowKey, value: upstream.data }], now);
   } catch (error) {
     dbFailed = true;
     logDbError(cache, "write", error);

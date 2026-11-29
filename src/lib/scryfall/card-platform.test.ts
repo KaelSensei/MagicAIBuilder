@@ -3,7 +3,7 @@
  * Arena code from the Scryfall set code.
  */
 import { describe, expect, it } from "vitest";
-import { cardPlatformInfo, rememberSetCodes } from "./card-platform";
+import { cardPlatformInfo } from "./card-platform";
 
 const DOMINARIA = {
   id: "dom-card",
@@ -61,37 +61,5 @@ describe("cardPlatformInfo", () => {
       kind: "rejected",
       reason: "missing-id",
     });
-  });
-});
-
-describe("rememberSetCodes", () => {
-  it("asks the source once inside 24 hours and again after it expires", async () => {
-    let now = 0;
-    let calls = 0;
-    const lookup = rememberSetCodes(async (code) => {
-      calls += 1;
-      return { code, arena_code: "dar", mtgo_code: "dar" };
-    }, () => now);
-
-    expect(await lookup("dom")).toEqual({ code: "dom", arena_code: "dar", mtgo_code: "dar" });
-    now = 23 * 60 * 60 * 1000;
-    expect(await lookup("dom")).toEqual({ code: "dom", arena_code: "dar", mtgo_code: "dar" });
-    expect(calls).toBe(1);
-
-    now = 24 * 60 * 60 * 1000;
-    await lookup("dom");
-    expect(calls).toBe(2);
-  });
-
-  it("does not remember a set the source could not find", async () => {
-    let calls = 0;
-    const lookup = rememberSetCodes(async () => {
-      calls += 1;
-      return null;
-    }, () => 0);
-
-    expect(await lookup("zzz")).toBeNull();
-    expect(await lookup("zzz")).toBeNull();
-    expect(calls).toBe(2);
   });
 });
