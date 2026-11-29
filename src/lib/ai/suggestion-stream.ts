@@ -5,6 +5,8 @@
 import type { StreamEvent } from "@/app/api/ai/suggest/route";
 import { readNdjsonEvents } from "@/lib/async/ndjson-lines";
 import { isRecordOrArray } from "@/lib/guards";
+import { readModelCallIdentity } from "./reproduction-statement";
+import type { ModelCallIdentity } from "./reproduction-statement";
 import type {
   AISuggestionResult,
   CardRemoval,
@@ -17,6 +19,7 @@ export interface SuggestionStreamAcc {
   removals: CardRemoval[];
   analysis: string;
   provider: AISuggestionResult["provider"];
+  reproduction: ModelCallIdentity | null;
 }
 
 /**
@@ -98,8 +101,13 @@ function applyStreamEvent(event: StreamEvent, acc: SuggestionStreamAcc): boolean
     case "removal":
       acc.removals.push(event.data);
       return true;
-    case "done":
-      return false;
+    case "done": {
+      const identity = readModelCallIdentity(
+        "reproduction" in event ? event.reproduction : undefined
+      );
+      acc.reproduction = identity;
+      return identity !== null;
+    }
     case "error":
       throw new Error(event.message);
     default: {
@@ -128,6 +136,7 @@ export async function processStream(
     removals: [],
     analysis: "",
     provider: "mock",
+    reproduction: null,
   };
 
   for await (const event of readNdjsonEvents(reader, isStreamEvent)) {

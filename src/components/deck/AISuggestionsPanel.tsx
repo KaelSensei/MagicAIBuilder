@@ -32,6 +32,16 @@ import type { DeckQuestion } from "@/lib/ai/deck-question";
 import type { DeckCard } from "@/lib/deck/types";
 import { SuggestionImpactPreview } from "./SuggestionImpactPreview";
 import { BlockedSuggestions } from "./BlockedSuggestions";
+import { ReproductionLine } from "./ReproductionLine";
+import {
+  reproductionStatement,
+  type ReproductionStatement,
+} from "@/lib/ai/reproduction-statement";
+
+const UNSTATED_REPRODUCTION: ReproductionStatement = {
+  kind: "unstated",
+  missing: "model",
+};
 import {
   buildSuggestionDiff,
   filterSuggestionsByPriority,
@@ -649,6 +659,15 @@ export function AISuggestionsPanel({
                 </div>
               )}
 
+              {result && (
+                <ReproductionLine
+                  statement={
+                    result.reproduction
+                      ? reproductionStatement(result.reproduction)
+                      : UNSTATED_REPRODUCTION
+                  }
+                />
+              )}
               {result && (
                 <p className="text-[10px] text-[var(--text-secondary)] text-center">
                   {result.provider === "mock"

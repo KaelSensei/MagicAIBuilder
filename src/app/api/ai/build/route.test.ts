@@ -26,6 +26,9 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 
 import { ALL_GENERATED_DECK_CARDS } from "@/lib/ai/fixtures/generated-deck-cards";
 import { logger } from "@/lib/logger";
+import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
+
+const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
 import {
   buildScryfallNameIndex,
   normalizeImportedName,
@@ -360,6 +363,7 @@ describe("POST /api/ai/build card-data check", () => {
       type: "done",
       totalCards: 99,
       source: "ai",
+      reproduction: ANTHROPIC_CALL,
       corrections: [
         {
           action: "removed",
@@ -503,6 +507,7 @@ describe("POST /api/ai/build monthly allowance and metering", () => {
       type: "done",
       totalCards: 99,
       source: "ai",
+      reproduction: ANTHROPIC_CALL,
       corrections: [],
     });
     expect(db.aiUsage.create).toHaveBeenCalledTimes(1);

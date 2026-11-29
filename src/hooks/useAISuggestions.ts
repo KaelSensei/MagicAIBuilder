@@ -104,6 +104,7 @@ export function useAISuggestions() {
             removals: [...current.removals],
             analysis: current.analysis,
             provider: current.provider,
+            reproduction: current.reproduction,
           });
         });
         lastHash.current = hash;
@@ -112,6 +113,7 @@ export function useAISuggestions() {
           removals: acc.removals,
           analysis: acc.analysis,
           provider: acc.provider,
+          reproduction: acc.reproduction,
         };
         setAnalysedAt(new Date());
       } catch (err) {
