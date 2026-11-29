@@ -1,5 +1,6 @@
 import React from "react";
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { apiDeckToStoreDeck } from "@/lib/deck/store-factories";
 import type { Deck, DeckCard } from "@/lib/deck/types";
@@ -287,5 +288,80 @@ describe("DeckListTable deck size state", () => {
     expect(
       screen.getByRole("cell", { name: "98 / 100 (2 cartes manquantes)" })
     ).toBeInTheDocument();
+  });
+});
+
+// I-04 slice 15 (WCAG 2.2 SC 2.4.7, https://www.w3.org/TR/WCAG22/#focus-visible,
+// read 2026-11-29): the list row hid Duplicate and Delete until a pointer
+// hovered it, so a keyboard user tabbed onto two invisible buttons and a touch
+// screen, which cannot hover, never showed them. The grid card's rule (#1633)
+// now holds in both views. jsdom computes no stylesheet, so the Tailwind classes
+// are the rule here; `e2e/deck-list.authed.spec.ts` measures the opacity.
+describe("DeckListTable row actions", () => {
+  function renderRow(handlers: {
+    readonly onDelete?: () => void;
+    readonly onDuplicate?: () => void;
+  } = {}): void {
+    renderWithProviders(
+      <DeckListTable
+        decks={[makeDeck(["U"])]}
+        deletingId={null}
+        duplicatingId={null}
+        onDelete={handlers.onDelete ?? vi.fn()}
+        onDuplicate={handlers.onDuplicate ?? vi.fn()}
+      />
+    );
+  }
+
+  function rowActions(): readonly HTMLElement[] {
+    return [
+      screen.getByRole("button", { name: "Duplicate Test Deck" }),
+      screen.getByRole("button", { name: "Delete Test Deck" }),
+    ];
+  }
+
+  /**
+   * The class lists, from `control` up to its row, whose unconditional
+   * `opacity-0` hides it on every device, pointer or touch, focused or not.
+   */
+  function hiddenOnEveryDevice(control: HTMLElement): readonly string[] {
+    const row = control.closest("tr");
+    const hidden: string[] = [];
+    for (let node: Element | null = control; node !== null && node !== row; node = node.parentElement) {
+      if (node.classList.contains("opacity-0")) hidden.push(node.className);
+    }
+    return hidden;
+  }
+
+  it("shows Duplicate and Delete on a touch screen, which cannot hover", () => {
+    renderRow();
+
+    for (const action of rowActions()) {
+      expect(hiddenOnEveryDevice(action)).toEqual([]);
+    }
+  });
+
+  it("shows Duplicate and Delete while the row holds keyboard focus or a pointer, on a device that can hover", () => {
+    renderRow();
+
+    expect(screen.getByRole("row", { name: /Test Deck/ })).toHaveClass("group");
+    for (const action of rowActions()) {
+      expect(action).toHaveClass(
+        "[@media(hover:hover)]:group-focus-within:opacity-100",
+        "[@media(hover:hover)]:group-hover:opacity-100"
+      );
+    }
+  });
+
+  it("characterization: Duplicate and Delete call back with the row's deck id", async () => {
+    const onDuplicate = vi.fn();
+    const onDelete = vi.fn();
+    renderRow({ onDuplicate, onDelete });
+
+    await userEvent.click(screen.getByRole("button", { name: "Duplicate Test Deck" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete Test Deck" }));
+
+    expect(onDuplicate).toHaveBeenCalledWith(expect.anything(), "deck-1");
+    expect(onDelete).toHaveBeenCalledWith(expect.anything(), "deck-1");
   });
 });
