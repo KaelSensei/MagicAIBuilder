@@ -47,6 +47,7 @@ vi.mock("./providers", () => ({
   Providers: ({ children }: { children: ReactNode }) => children,
 }));
 
+import englishManifest from "@/app/manifest";
 import { generateMetadata, viewport } from "./layout";
 
 /**
@@ -92,6 +93,32 @@ it("titles and describes the site in French under /fr", async () => {
       description:
         "Créez des decks Commander avec le scoring de bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
     },
+  });
+});
+
+/**
+ * The page links the install manifest of its own locale, with its text read
+ * from that locale's catalogue (ADR 0008).
+ */
+describe("install manifest", () => {
+  it("links an English page to /manifest.webmanifest, which is in English", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: "en" }),
+    });
+
+    expect(metadata.manifest).toBe("/manifest.webmanifest");
+    expect(await englishManifest()).toMatchObject({
+      lang: "en",
+      name: "MagicAIBuilder",
+      short_name: "MagicAI",
+      description: "Build Commander decks with a bracket you can check.",
+      start_url: "/",
+      shortcuts: [
+        { name: "Deck library", url: "/decks" },
+        { name: "New deck", url: "/decks" },
+        { name: "Collection", url: "/collection" },
+      ],
+    });
   });
 });
 

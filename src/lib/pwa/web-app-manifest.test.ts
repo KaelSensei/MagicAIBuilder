@@ -1,9 +1,14 @@
 /**
  * I-40 slice 1: an installable web app manifest, with no service worker.
+ *
+ * The manifests are built from the real `metadata.manifest` catalogue
+ * entries, so a renamed key or a lost translation fails here.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import enMetadata from "@/messages/en/metadata.json";
+import frMetadata from "@/messages/fr/metadata.json";
 import { colourAt, readPng, translucentPixelCount, type Png } from "@/test/png";
 import { buildWebAppManifest } from "./web-app-manifest";
 
@@ -13,11 +18,9 @@ function pngSize(relativePath: string): { readonly width: number; readonly heigh
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
-describe("buildWebAppManifest", () => {
+describe("install manifest", () => {
   it("meets the install list in English, with Lumen colours and no service worker", () => {
-    const manifest = buildWebAppManifest("en");
-    expect(manifest).not.toEqual({ kind: "unsupported-locale" });
-    if ("kind" in manifest) return;
+    const manifest = buildWebAppManifest("en", enMetadata.manifest);
 
     expect(manifest.name).toBe("MagicAIBuilder");
     expect(manifest.display).toBe("standalone");
@@ -40,10 +43,12 @@ describe("buildWebAppManifest", () => {
   });
 
   it("names the shortcuts in French and opens the French home", () => {
-    const manifest = buildWebAppManifest("fr");
-    expect(manifest).not.toEqual({ kind: "unsupported-locale" });
-    if ("kind" in manifest) return;
+    const manifest = buildWebAppManifest("fr", frMetadata.manifest);
 
+    expect(manifest.lang).toBe("fr");
+    expect(manifest.description).toBe(
+      "Construisez des decks Commander, avec un bracket que vous pouvez vérifier."
+    );
     expect(manifest.start_url).toBe("/fr");
     expect(manifest.shortcuts?.map((shortcut) => shortcut.name)).toEqual([
       "Bibliothèque de decks",
@@ -57,8 +62,34 @@ describe("buildWebAppManifest", () => {
     ]);
   });
 
-  it("refuses a locale the product does not ship", () => {
-    expect(buildWebAppManifest("de")).toEqual({ kind: "unsupported-locale" });
+  /**
+   * Text a person sees lives in the message catalogues (ADR 0008), so the
+   * builder writes whatever copy it is handed and owns only the addresses.
+   */
+  it("takes its name, description and shortcut labels from the copy it is given", () => {
+    const manifest = buildWebAppManifest("fr", {
+      name: "Test name",
+      shortName: "Test",
+      description: "Test description",
+      shortcuts: {
+        library: "Test library",
+        newDeck: "Test new deck",
+        collection: "Test collection",
+      },
+    });
+
+    expect(manifest).toMatchObject({
+      name: "Test name",
+      short_name: "Test",
+      description: "Test description",
+      lang: "fr",
+      start_url: "/fr",
+      shortcuts: [
+        { name: "Test library", url: "/fr/decks" },
+        { name: "Test new deck", url: "/fr/decks" },
+        { name: "Test collection", url: "/fr/collection" },
+      ],
+    });
   });
 });
 
