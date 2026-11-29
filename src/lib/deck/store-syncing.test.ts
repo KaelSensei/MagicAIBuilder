@@ -520,11 +520,12 @@ describe("save failures the store does not surface", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
-  it("puts a deck card back and says it could not be added when the save fails", async () => {
+  it("puts a deck card back, says it could not be added, and answers that it was refused, when the save fails", async () => {
     server.fail(`POST ${CARDS_ROUTE}`);
 
-    await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
+    const outcome = await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
 
+    expect(outcome).toBe("refused");
     expect(
       deck()?.cards.find((card) => card.name === "Arcane Signet")
     ).toBeUndefined();
@@ -539,9 +540,25 @@ describe("save failures the store does not surface", () => {
     }
   });
 
-  it("keeps a deck card the server saved and says nothing about a failure", async () => {
-    await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
+  // The AI deck wizard counts a refused copy in its unfinished-deck notice instead (I-01 slice 5).
+  it("puts a deck card back with no toast when the caller reports a refusal itself", async () => {
+    server.fail(`POST ${CARDS_ROUTE}`);
 
+    const outcome = await useDeckStore
+      .getState()
+      .addDeckCard(ARCANE_SIGNET, { quiet: true });
+
+    expect(toastMessages()).toEqual([]);
+    expect(
+      deck()?.cards.find((card) => card.name === "Arcane Signet")
+    ).toBeUndefined();
+    expect(outcome).toBe("refused");
+  });
+
+  it("keeps a deck card the server saved, says nothing about a failure, and answers that it was added", async () => {
+    const outcome = await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
+
+    expect(outcome).toBe("added");
     expect(deck()?.cards.map((card) => card.name)).toContain("Arcane Signet");
     expect(toastMessages()).toEqual([]);
   });

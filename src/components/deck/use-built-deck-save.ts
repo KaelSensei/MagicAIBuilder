@@ -16,12 +16,14 @@
  * lookup, or a step that throws, stops on that deck instead (`unfinishedDeck`), with the build's
  * corrections: the player opens it to finish it by hand, and nothing offers a save that would store
  * a second deck (I-02). A commander the store could not save is swallowed, so the deck still
- * opens without it (B2-36). A card the server refused is taken back and the player is told, and
- * the deck still opens (I-01 slice 5).
+ * opens without it (B2-36). A card the server refused is taken back and counted with the copies
+ * not added, so the deck ends as unfinished, and the notice is the only word of it: the import's
+ * adds raise no toast (I-01 slice 5).
  *
  * A save belongs to the session it started in, and `reset` starts a new one. A save still running
  * from an earlier session (the player reopened the wizard, or chose "Try again") changes nothing
- * the wizard shows and opens no deck when it ends. Nor does it touch the store's active deck, by
+ * the wizard shows and opens no deck when it ends, and a refusal of one of its cards shows nothing
+ * either, since its notice is never set. Nor does it touch the store's active deck, by
  * then the deck the player works on: its deck is created without being made the active deck, it
  * is opened only while its session is current, and its import stops at its next write. The deck
  * keeps what it already received. When its deck was created, its end is logged at info for
@@ -328,9 +330,9 @@ async function fillCreatedDeck(
 
 /**
  * Logs, at info, how a save from an earlier session ended: nothing reaches the player, so this
- * line is support's trail. It holds the deck's id; `cardsAdded`, the copies the import handed to
- * the store for that deck, and `cardsNotAdded`, the copies it did not (both null when a step threw
- * before they were counted, and the store may still have dropped an added copy, B2-36); and
+ * line is support's trail. It holds the deck's id; `cardsAdded`, the copies the store took for that
+ * deck, and `cardsNotAdded`, the copies it did not, a copy the server refused included (both null
+ * when a step threw before they were counted); and
  * `stoppedBy`, why the import stopped writing before its end, or null when it ran to its end.
  */
 function logLateEnd(

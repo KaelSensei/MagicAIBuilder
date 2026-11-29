@@ -9,6 +9,7 @@
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import type { DeckCardAddOptions, DeckCardAddOutcome } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
 import { logger } from "@/lib/logger";
 import { WIZARD_COLLECTION_RECORDED } from "@/lib/scryfall/fixtures/deck-wizard-v1";
@@ -49,15 +50,41 @@ function collectionAnswer(
  */
 function deckRefusing(refused: string) {
   const written: string[] = [];
-  const addDeckCard = (card: DeckCard): Promise<void> => {
+  const addDeckCard = (card: DeckCard): Promise<DeckCardAddOutcome> => {
     if (card.name === refused) {
       return Promise.reject(new Error("addDeckCard threw"));
     }
     written.push(card.name);
-    return Promise.resolve();
+    return Promise.resolve("added");
   };
   return {
     written,
+    addDeckCard,
+    onProgress: () => undefined,
+    mayWrite: () => true,
+  };
+}
+
+/**
+ * An import target whose `addDeckCard` answers as the deck store does when the server refuses the
+ * row of the card named `refused`: `refused`, the card taken back. Every other card is `added`. It
+ * records the options of each add, and may always write.
+ */
+function deckWhoseServerRefuses(refused: string) {
+  const written: string[] = [];
+  const optionsSent: DeckCardAddOptions[] = [];
+  const addDeckCard = (
+    card: DeckCard,
+    options: DeckCardAddOptions
+  ): Promise<DeckCardAddOutcome> => {
+    optionsSent.push(options);
+    if (card.name === refused) return Promise.resolve("refused");
+    written.push(card.name);
+    return Promise.resolve("added");
+  };
+  return {
+    written,
+    optionsSent,
     addDeckCard,
     onProgress: () => undefined,
     mayWrite: () => true,
@@ -122,6 +149,24 @@ describe("importCardsInBatches", () => {
       "DeckWizard",
       expect.any(Error)
     );
+  });
+
+  // The wizard tells the player in its unfinished-deck notice, so each add asks for no toast.
+  it("counts a copy the server refused as not added, asks for quiet adds, and goes on with the rest of its batch", async () => {
+    const deck = deckWhoseServerRefuses("Sol Ring");
+
+    const report = await importCardsInBatches(
+      [entry("Sol Ring"), entry("Island", 30), entry("Counterspell")],
+      deck
+    );
+
+    expect(report).toEqual({ copiesAdded: 31, copiesNotAdded: 1 });
+    expect(deck.written).toEqual(["Island", "Counterspell"]);
+    expect(deck.optionsSent).toEqual([
+      { quiet: true },
+      { quiet: true },
+      { quiet: true },
+    ]);
   });
 
   it("does not count a name Scryfall does not know when a save throws later in its batch", async () => {
