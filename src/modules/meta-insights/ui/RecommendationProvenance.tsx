@@ -24,7 +24,9 @@ const PROVENANCE_STYLES: Record<MetaEvidenceKind, string> = {
 
 /**
  * The badge for one evidence kind, labelled "Recommendation provenance: <kind>"
- * for assistive technology. The kinds are not equally strong evidence, which
+ * for assistive technology. The label comes from the player's catalogue
+ * (`deck.meta.provenanceLabel`), so a French page never reads an English name
+ * aloud (I-04). The kinds are not equally strong evidence, which
  * is why the badge exists: a reader should see at a glance whether a card is
  * recommended by inclusion counts, by a tournament result or by a model.
  */
@@ -38,7 +40,7 @@ export function RecommendationProvenance({
 
   return (
     <span
-      aria-label={`Recommendation provenance: ${label}`}
+      aria-label={t("meta.provenanceLabel", { kind: label })}
       className={cn(
         "inline-flex rounded-full border px-1.5 py-0.5 text-[9px] font-semibold leading-none",
         PROVENANCE_STYLES[kind]

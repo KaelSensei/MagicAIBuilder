@@ -615,7 +615,8 @@
       "synergy": "高シナジーのおすすめ",
       "tournament": "大会での観測",
       "ai": "AIの提案"
-    }
+    },
+    "provenanceLabel": "Recommendation provenance: {kind}"
   },
   "snapshots": {
     "title": "History",
