@@ -6,20 +6,17 @@
  *
  * Context: deck building (ui), inside `BracketIndicator`. It reads the
  * sentences of the "To reach Bracket N" list (`builder.details.bracketPath`),
- * so the badge and the list word the same state the same way.
+ * through the list's own map, so the badge and the list word the same state
+ * the same way.
  *
  * @module deck/ComboLookupNote
  */
 import { useTranslations } from "next-intl";
-import type { ComboData } from "@/lib/deck/explain-bracket";
-
-/** The catalogue key of each combo data kind that needs a note. */
-const NOTE_KEY = {
-  pending: "comboFloorPending",
-  unavailable: "comboFloorNotChecked",
-} as const satisfies Readonly<
-  Record<Exclude<ComboData["kind"], "found">, string>
->;
+import {
+  notCheckedComboReason,
+  type ComboData,
+} from "@/lib/deck/explain-bracket";
+import { UNCHECKED_COMBO_FLOOR_NOTE } from "@/lib/deck/path-to-bracket";
 
 interface ComboLookupNoteProps {
   /** The deck's combo data from `comboDataOf`; absent when the caller has none. */
@@ -32,7 +29,7 @@ export function ComboLookupNote({ comboData }: ComboLookupNoteProps) {
   if (comboData === undefined || comboData.kind === "found") return null;
   return (
     <p className="text-xs text-[var(--text-secondary)]">
-      {t(NOTE_KEY[comboData.kind])}
+      {t(UNCHECKED_COMBO_FLOOR_NOTE[notCheckedComboReason(comboData.kind)])}
     </p>
   );
 }

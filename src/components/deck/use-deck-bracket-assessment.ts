@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * The open deck's bracket assessment, read the same way as the "to reach
- * bracket N" list: deck stats, then `explainBracket`, with the combos
- * `useCombos` found.
+ * The open deck's bracket assessment, computed as the builder's badge does:
+ * `computeDeckStats`, then `explainBracket`, with the combos `useCombos`
+ * found, mapped by the same `comboDataOf`.
  *
- * Deck building, ui. Shared so the Rule 0 calculated column and that list
- * do not each invent a reading. A format without bracket scoring yields null.
+ * Deck building, ui. `DeckDetailsPanel` calls it once and hands the result to
+ * the "To reach Bracket N" list and to the Rule 0 sheet's calculated column,
+ * so both read one estimate. A format without bracket scoring yields null.
  *
  * @module deck/use-deck-bracket-assessment
  */
