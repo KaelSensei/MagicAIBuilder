@@ -6,7 +6,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { RuleZeroSheetEditor } from "@/components/deck/RuleZeroSheetEditor";
-import { calculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
+import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
 import { renderWithIntl } from "@/test/render-with-intl";
 
@@ -18,6 +18,17 @@ const DRAFT: RuleZeroSheetDraft = {
   resourceDenial: { present: true, note: "Winter Orb" },
   proxyCount: 3,
   houseRules: "We stop at turn 8.",
+};
+
+/** A complete Bracket 4 estimate, as `calculatedBracketColumn` builds it. */
+const BRACKET_4: CalculatedBracketColumn = {
+  label: "calculated",
+  auditHref: "#bracket-estimate",
+  reading: {
+    estimate: 4,
+    methodVersion: 1,
+    rulesVersionId: "wotc-brackets-2025-10-21",
+  },
 };
 
 describe("RuleZeroSheetEditor", () => {
@@ -118,12 +129,6 @@ describe("RuleZeroSheetEditor", () => {
   it("shows the calculated bracket beside the declared speed and does not save it", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
-    const calculated = calculatedBracketColumn({
-      kind: "estimated",
-      estimate: 4,
-      methodVersion: 1,
-      rulesVersionId: "wotc-brackets-2025-10-21",
-    });
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
@@ -131,7 +136,7 @@ describe("RuleZeroSheetEditor", () => {
         saving={false}
         problem={null}
         saved={false}
-        calculated={calculated}
+        calculated={BRACKET_4}
         onSave={onSave}
       />
     );
@@ -153,7 +158,7 @@ describe("RuleZeroSheetEditor", () => {
     expect(onSave).toHaveBeenCalledWith(DRAFT);
   });
 
-  it("says the calculated bracket is not checked, in French", () => {
+  it("names the calculated bracket in French", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
@@ -161,7 +166,7 @@ describe("RuleZeroSheetEditor", () => {
         saving={false}
         problem={null}
         saved={false}
-        calculated={calculatedBracketColumn({ kind: "notChecked" })}
+        calculated={BRACKET_4}
         onSave={vi.fn()}
       />,
       { locale: "fr" }
@@ -170,7 +175,7 @@ describe("RuleZeroSheetEditor", () => {
     expect(screen.getByText("Déclaré")).toBeInTheDocument();
     expect(
       screen.getByRole("complementary", { name: "Catégorie calculée" })
-    ).toHaveTextContent("Pas encore vérifiée");
+    ).toHaveTextContent("Catégorie 4");
     expect(
       screen.queryByRole("button", { name: /copier/i })
     ).not.toBeInTheDocument();

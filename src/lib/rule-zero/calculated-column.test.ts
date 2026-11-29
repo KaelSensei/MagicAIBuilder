@@ -1,8 +1,17 @@
 /**
  * I-15 slice 2: the calculated bracket sits beside the declared speed and
  * never becomes a declared field.
+ *
+ * The column is built from `explainBracket`'s real output, so it reads the
+ * estimate the "To reach Bracket N" list shows.
  */
 import { describe, expect, it } from "vitest";
+import { BRACKET_RULES_VERSION } from "@/lib/constants/brackets";
+import { explainBracket, type ComboData } from "@/lib/deck/explain-bracket";
+import { computeDeckStats } from "@/lib/deck/stats";
+import type { Deck } from "@/lib/deck/types";
+import { aDeckCard } from "@/test/builders/card";
+import { aDeck } from "@/test/builders/deck";
 import { parseSheetDraft, type RuleZeroSheetDraft } from "./sheet";
 import { calculatedBracketColumn } from "./calculated-column";
 
@@ -16,33 +25,38 @@ const DECLARED: RuleZeroSheetDraft = {
   houseRules: "We play to turn 9.",
 };
 
-const ESTIMATED = calculatedBracketColumn({
-  kind: "estimated",
-  estimate: 4,
-  methodVersion: 1,
-  rulesVersionId: "wotc-brackets-2025-10-21",
-});
+/** Two Game Changers: Bracket 3 at least, by the Game Changer floor (I-77 2.1). */
+const TWO_GAME_CHANGERS = ["Rhystic Study", "Smothering Tithe"].map((name) =>
+  aDeckCard({ id: name, name, cmc: 3, isGameChanger: true })
+);
+
+/** The combo lookup answered and found no combo. */
+const NO_COMBO: ComboData = { kind: "found", combos: [], fetchedAt: null };
+
+/** The calculated column of `deck`, read through the real assessment. */
+function columnOf(deck: Deck, comboData: ComboData) {
+  return calculatedBracketColumn(
+    explainBracket({ deck, stats: computeDeckStats(deck), comboData })
+  );
+}
 
 describe("calculatedBracketColumn", () => {
   it("shows the estimate, its method version and the audit link, labelled calculated", () => {
-    expect(ESTIMATED).toEqual({
+    expect(columnOf(aDeck({ cards: TWO_GAME_CHANGERS }), NO_COMBO)).toEqual({
       label: "calculated",
       auditHref: "#bracket-estimate",
       reading: {
-        kind: "estimated",
-        estimate: 4,
+        estimate: 3,
         methodVersion: 1,
-        rulesVersionId: "wotc-brackets-2025-10-21",
+        rulesVersionId: BRACKET_RULES_VERSION,
       },
     });
   });
 
-  it("names no estimate when the deck has not been checked", () => {
-    expect(calculatedBracketColumn({ kind: "notChecked" })).toEqual({
-      label: "calculated",
-      auditHref: "#bracket-estimate",
-      reading: { kind: "notChecked" },
-    });
+  it("has no column for a format without bracket scoring", () => {
+    expect(
+      columnOf(aDeck({ format: "modern", cards: TWO_GAME_CHANGERS }), NO_COMBO)
+    ).toBeUndefined();
   });
 });
 

@@ -62,16 +62,6 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
   const setTargetBracket = useDeckStore((state) => state.setTargetBracket);
   const setBudget = useDeckStore((state) => state.setBudget);
   const assessment = useDeckBracketAssessment(deck);
-  const calculated = calculatedBracketColumn(
-    assessment === null
-      ? { kind: "notChecked" }
-      : {
-          kind: "estimated",
-          estimate: assessment.estimate,
-          methodVersion: assessment.methodVersion,
-          rulesVersionId: assessment.rulesVersionId,
-        }
-  );
 
   return (
     <section
@@ -106,7 +96,10 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
         value={deck.budget}
         onCommit={(budget) => void setBudget(budget)}
       />
-      <RuleZeroSheetSection deckId={deck.id} calculated={calculated} />
+      <RuleZeroSheetSection
+        deckId={deck.id}
+        calculated={calculatedBracketColumn(assessment)}
+      />
       <ThemePanel deck={deck} />
     </section>
   );

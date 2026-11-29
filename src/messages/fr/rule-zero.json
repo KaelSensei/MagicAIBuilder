@@ -35,7 +35,6 @@
     "estimate": "Catégorie {level}",
     "method": "Version de la méthode {version}",
     "rules": "Règles {version}",
-    "notChecked": "Pas encore vérifiée",
     "audit": "Comment cette estimation a été obtenue"
   }
 }
