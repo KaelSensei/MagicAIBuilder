@@ -1,21 +1,18 @@
 /**
  * The install manifest of a served locale, at `/{locale}/manifest.webmanifest`
  * (I-40 slice 1). The French layout links `/fr/manifest.webmanifest`; English
- * pages link Next's `/manifest.webmanifest` (`src/app/manifest.ts`), the
- * unprefixed address that matches how English pages are served.
+ * pages link `/manifest.webmanifest` (`src/app/manifest.webmanifest/route.ts`),
+ * the unprefixed address that matches how English pages are served.
  *
  * The dot in the path keeps the middleware off it (`src/middleware.ts`
  * matcher), so next-intl never rewrites it and a signed-out visitor is never
  * sent to sign in.
  */
 import type { RouteParams } from "@/lib/api/route-kit";
-import { localizedWebAppManifest } from "@/lib/pwa/localized-web-app-manifest";
+import { webAppManifestResponse } from "@/lib/pwa/localized-web-app-manifest";
 import { isSupportedLocale } from "@/lib/seo/alternates";
 
-/**
- * Rendered once per locale and cached, as Next renders `manifest.ts`: the
- * text changes only with a deploy.
- */
+/** Rendered at build and cached: the text changes only with a deploy. */
 export const dynamic = "force-static";
 
 /**
@@ -33,7 +30,5 @@ export async function GET(
   const { locale } = await params;
   if (!isSupportedLocale(locale)) return new Response(null, { status: 404 });
 
-  return Response.json(await localizedWebAppManifest(locale), {
-    headers: { "Content-Type": "application/manifest+json" },
-  });
+  return webAppManifestResponse(locale);
 }

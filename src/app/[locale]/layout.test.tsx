@@ -47,7 +47,8 @@ vi.mock("./providers", () => ({
   Providers: ({ children }: { children: ReactNode }) => children,
 }));
 
-import englishManifest from "@/app/manifest";
+import { GET as englishManifest } from "@/app/manifest.webmanifest/route";
+import { fileBasedManifestLink } from "@/test/next-file-metadata";
 import { generateMetadata, viewport } from "./layout";
 import { GET as localeManifest } from "./manifest.webmanifest/route";
 
@@ -103,26 +104,35 @@ it("titles and describes the site in French under /fr", async () => {
  */
 describe("install manifest", () => {
   /**
-   * What a browser receives when it fetches the manifest a page links: Next's
-   * metadata route answers `/manifest.webmanifest`, and the `[locale]` route
-   * handler answers a locale-prefixed one.
+   * What a browser receives when it fetches the manifest a page links.
    *
    * @param href The `manifest` the page's metadata links.
    * @param locale The locale of that page.
-   * @returns The manifest served at that address.
+   * @returns The manifest served at that address, checked to be served as
+   *   `application/manifest+json`.
    */
-  async function manifestServedAt(href: unknown, locale: string) {
-    if (href === "/manifest.webmanifest") return englishManifest();
-    expect(href).toBe(`/${locale}/manifest.webmanifest`);
-
-    const response = await localeManifest(
-      new Request(`http://localhost${String(href)}`),
-      { params: Promise.resolve({ locale }) }
-    );
+  async function manifestServedAt(
+    href: unknown,
+    locale: string
+  ): Promise<unknown> {
+    const response = await routeAnswering(href, locale);
     expect(response.headers.get("content-type")).toBe(
       "application/manifest+json"
     );
-    return response.json();
+    const manifest: unknown = await response.json();
+    return manifest;
+  }
+
+  /**
+   * The answer of the route handler that serves `href`: the English route
+   * for `/manifest.webmanifest`, the `[locale]` route for a prefixed one.
+   */
+  function routeAnswering(href: unknown, locale: string): Promise<Response> {
+    if (href === "/manifest.webmanifest") return englishManifest();
+    expect(href).toBe(`/${locale}/manifest.webmanifest`);
+    return localeManifest(new Request(`http://localhost${String(href)}`), {
+      params: Promise.resolve({ locale }),
+    });
   }
 
   it("links a French page to a manifest named, described and with shortcuts in French", async () => {
@@ -144,6 +154,17 @@ describe("install manifest", () => {
         { name: "Collection", url: "/fr/collection" },
       ],
     });
+  });
+
+  /**
+   * Next links a file-based manifest from every page, over the layout's own
+   * link. A production build served `/fr` with the English
+   * `/manifest.webmanifest` while `generateMetadata` returned the French one
+   * (QA of the #2004 review fixes, 2026-11-29).
+   */
+  it("keeps the layout's link the only one: Next finds no file-based manifest to put over it", async () => {
+    expect(await fileBasedManifestLink()).toBeUndefined();
+    expect(await fileBasedManifestLink("[locale]")).toBeUndefined();
   });
 
   it("links an English page to /manifest.webmanifest, which is in English", async () => {
