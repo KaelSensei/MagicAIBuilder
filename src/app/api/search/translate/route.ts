@@ -162,7 +162,6 @@ function interpretQuery(
 ): ReplyInterpretation<string> {
   const prepared = prepareDescribedQuery({
     description: input.description,
-    locale: input.locale,
     modelText: text,
     context,
   });

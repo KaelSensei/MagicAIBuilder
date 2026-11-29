@@ -42,13 +42,11 @@ describe("prepareDescribedQuery", () => {
   it("keeps one flavour query for the English and French descriptions", () => {
     const english = prepareDescribedQuery({
       description: ENGLISH_FLAVOUR,
-      locale: "en",
       modelText: FLAVOUR_REPLY,
       context: SIMIC,
     });
     const french = prepareDescribedQuery({
       description: FRENCH_FLAVOUR,
-      locale: "fr",
       modelText: FLAVOUR_REPLY,
       context: SIMIC,
     });
@@ -64,7 +62,6 @@ describe("prepareDescribedQuery", () => {
     expect(
       prepareDescribedQuery({
         description: ENGLISH_FLAVOUR,
-        locale: "en",
         modelText: '{"query":"flavor:ravnica"}',
         context: SIMIC,
       })
@@ -78,7 +75,6 @@ describe("prepareDescribedQuery", () => {
     expect(
       prepareDescribedQuery({
         description: ENGLISH_FLAVOUR,
-        locale: "en",
         modelText: '{"query":"o:ravnica"}',
         context: SIMIC,
       })
@@ -86,7 +82,6 @@ describe("prepareDescribedQuery", () => {
     expect(
       prepareDescribedQuery({
         description: FRENCH_FLAVOUR,
-        locale: "fr",
         modelText: '{"query":"o:ravnica"}',
         context: SIMIC,
       })
@@ -97,7 +92,6 @@ describe("prepareDescribedQuery", () => {
     expect(
       prepareDescribedQuery({
         description: ENGLISH_FLAVOUR,
-        locale: "en",
         modelText: "Sol Ring",
         context: SIMIC,
       })
@@ -105,7 +99,6 @@ describe("prepareDescribedQuery", () => {
     expect(
       prepareDescribedQuery({
         description: "instants that draw a card",
-        locale: "en",
         modelText: '{"query":"o:\\"draw a card\\" t:instant"}',
         context: SIMIC,
       }).ok

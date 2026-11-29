@@ -21,9 +21,6 @@ import {
   type TranslationPrompt,
 } from "./natural-language-query";
 
-/** English or French, the two languages a description is tagged with. */
-type DescriptionLocale = SearchDescriptionLocale;
-
 /** English "flavour text" or the American spelling, as a whole phrase. */
 const ENGLISH_FLAVOUR_TEXT = /flavou?r text/i;
 
@@ -46,7 +43,7 @@ export function describesFlavourText(description: string): boolean {
  * @param locale - English or French, the language the description is tagged with
  * @returns one sentence the provider prompt includes for that locale
  */
-export function flavourPromptClause(locale: DescriptionLocale): string {
+export function flavourPromptClause(locale: SearchDescriptionLocale): string {
   switch (locale) {
     case "en":
       return 'When the description asks for flavour text ("flavour text" or "flavor text") or French "texte d\'ambiance", the query must contain ft: or flavor:. Do not answer that request with oracle text (o:).';
@@ -91,37 +88,20 @@ export function translationPrompt(
  *
  * A flavour-text description is refused when the query has neither `ft:` nor
  * `flavor:`. Any other description is unchanged from `prepareExecutableQuery`.
- * A reply that is not a query is refused before that flavour check.
+ * A reply that is not a query is refused before that flavour check. The
+ * description's locale plays no part: the phrase is read in either language.
  *
- * @param input - the description, its locale, the model completion and the deck context
+ * @param input - the description, the model completion and the deck context
  * @returns the query to display, or why the completion was refused
  */
 export function prepareDescribedQuery(input: {
   readonly description: string;
-  readonly locale: SearchDescriptionLocale;
   readonly modelText: string;
   readonly context: NaturalLanguageSearchContext;
 }): PreparedScryfallQuery {
   const prepared = prepareExecutableQuery(input.modelText, input.context);
   if (!prepared.ok) return prepared;
-  if (!isFlavourRequest(input.description, input.locale)) return prepared;
+  if (!describesFlavourText(input.description)) return prepared;
   if (queryHasFlavourOperator(prepared.query)) return prepared;
   return { ok: false, reason: "invalid" };
-}
-
-/**
- * A flavour-text request in the tagged language, or in the other one.
- *
- * @param description - the player's words
- * @param locale - English or French
- * @returns whether the description asks for flavour text
- */
-function isFlavourRequest(description: string, locale: SearchDescriptionLocale): boolean {
-  switch (locale) {
-    case "en":
-    case "fr":
-      return describesFlavourText(description);
-  }
-  const exhaustive: never = locale;
-  return exhaustive;
 }
