@@ -401,14 +401,16 @@ describe("POST /api/ai/build card-data check", () => {
         step: "consulting",
         message: "Consulting the AI oracle…",
       },
-      { type: "error", message: "AI deck build failed" },
+      {
+        type: "rejected",
+        rules: ["Grizzly Bears cannot be a commander."],
+      },
     ]);
-    expect(logError).toHaveBeenCalledWith(
-      expect.objectContaining({
-        message: expect.stringContaining("Grizzly Bears cannot be a commander"),
-      }),
-      "POST /api/ai/build"
-    );
+    expect(events).not.toContainEqual({
+      type: "error",
+      message: "AI deck build failed",
+    });
+    expect(logError).not.toHaveBeenCalled();
   });
 });
 
