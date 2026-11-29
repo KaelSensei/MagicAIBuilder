@@ -1,20 +1,32 @@
 "use client";
 
 /**
- * The Duplicate and Delete buttons of a deck card on `/decks`.
+ * The Duplicate and Delete buttons of a deck on `/decks`, in the grid card's
+ * corner and in the list row's last cell.
  *
- * They sit beside the card's link, never inside it (WCAG 4.1.2: a button nested
+ * They sit beside the deck's link, never inside it (WCAG 4.1.2: a button nested
  * in a link has no reliable role, and its name leaks into the link's name).
- * On a device that can hover they appear while the card is hovered or holds
- * focus; on a touch screen, which cannot hover, they are always shown.
+ * On a device that can hover they appear while the card or the row is hovered
+ * or holds focus; on a touch screen, which cannot hover, they are always shown.
+ * Both views read this one rule (I-04 slice 15): the list row used to hide them
+ * until hovered, so keyboard focus landed on invisible buttons (WCAG 2.4.7).
  */
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Copy, Loader2, Trash2 } from "lucide-react";
 import type { Deck } from "@/lib/deck/types";
 
+/** Where the buttons sit: the grid card's top-right corner, or a list row's cell. */
+export type DeckActionsPlacement = "card" | "row";
+
+const PLACEMENT_CLASS: Readonly<Record<DeckActionsPlacement, string>> = {
+  card: "absolute right-3 top-3 z-10 flex items-center gap-1",
+  row: "inline-flex items-center gap-1",
+};
+
 interface DeckCardActionsProps {
   readonly deck: Pick<Deck, "id" | "name">;
+  readonly placement: DeckActionsPlacement;
   readonly onDelete: (e: React.MouseEvent, id: string) => void;
   readonly onDuplicate: (e: React.MouseEvent, id: string) => void;
   readonly isDeleting: boolean;
@@ -31,8 +43,8 @@ interface ActionButtonProps {
 
 /**
  * size-7 is a 28 px target around a 14 px icon (WCAG 2.5.8 asks for 24 px).
- * Shown on touch screens; hidden on hover-capable pointers until the card is
- * hovered or holds focus.
+ * Shown on touch screens; hidden on hover-capable pointers until the card or
+ * row, the caller's Tailwind `group`, is hovered or holds focus.
  */
 const ACTION_BUTTON_CLASS =
   "inline-flex size-7 items-center justify-center rounded-[var(--lumen-radius-pill)] text-[var(--text-secondary)] transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 disabled:opacity-60";
@@ -59,10 +71,13 @@ function ActionButton({
 }
 
 /**
- * The deck card's Duplicate and Delete buttons, for the top-right corner of a
- * positioned card wrapper that holds the card's link as a sibling.
+ * A deck's Duplicate and Delete buttons, placed inside an element with
+ * Tailwind's `group` class that also holds the deck's link as a sibling: a
+ * positioned grid card, or a list row.
  *
  * @param props.deck The deck the buttons act on; its name goes into each label.
+ * @param props.placement `card` pins them to the positioned card's top-right
+ *   corner; `row` lays them inline in a table cell.
  * @param props.onDelete Called with the click and the deck id; the caller owns
  *   the confirmation and the request.
  * @param props.onDuplicate Called with the click and the deck id.
@@ -71,6 +86,7 @@ function ActionButton({
  */
 export function DeckCardActions({
   deck,
+  placement,
   onDelete,
   onDuplicate,
   isDeleting,
@@ -79,7 +95,7 @@ export function DeckCardActions({
   const t = useTranslations("deck");
 
   return (
-    <div className="absolute right-3 top-3 z-10 flex items-center gap-1">
+    <div className={PLACEMENT_CLASS[placement]}>
       <ActionButton
         label={t("card.duplicate", { name: deck.name })}
         isBusy={isDuplicating}
