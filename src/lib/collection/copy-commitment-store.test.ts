@@ -12,6 +12,7 @@ import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrintingCommitment } from "./commitment-index";
 import { useCopyCommitmentStore } from "./copy-commitment-store";
+import { useDeckStore } from "@/lib/deck/store";
 import { setupMsw } from "@/test/msw";
 
 const COMMITMENTS_ROUTE = "/api/collection/commitments";
@@ -185,6 +186,74 @@ describe("useCopyCommitmentStore", () => {
 
     expect(reads).toBe(4);
     expect(mindStoneHeld()).toEqual(mindStone(2, 2));
+  });
+
+  describe("a store reset", () => {
+    /** Empties the store, as a test's setup or a sign-out does. */
+    function resetStore(): void {
+      useCopyCommitmentStore.setState(
+        useCopyCommitmentStore.getInitialState(),
+        true
+      );
+    }
+
+    it("forgets the read in flight and the one more read asked during it", async () => {
+      answers = [mindStone(2, 1), mindStone(3, 1)];
+      await useCopyCommitmentStore.getState().load();
+      const heldRead = aGate();
+      server.use(
+        http.get(
+          COMMITMENTS_ROUTE,
+          async () => {
+            reads += 1;
+            await heldRead.opened;
+            return answer(mindStone(2, 2));
+          },
+          { once: true }
+        )
+      );
+      const inFlight = useCopyCommitmentStore.getState().invalidate();
+      await useCopyCommitmentStore.getState().invalidate();
+
+      resetStore();
+      heldRead.open();
+      await inFlight;
+      expect(reads).toBe(2);
+      expect(useCopyCommitmentStore.getState().status).toBe("idle");
+
+      await useCopyCommitmentStore.getState().load();
+
+      expect(reads).toBe(3);
+      expect(mindStoneHeld()).toEqual(mindStone(3, 1));
+    });
+
+    it("forgets the read due once the deck writes have settled", async () => {
+      answers = [mindStone(2, 1)];
+      await useCopyCommitmentStore.getState().load();
+      useDeckStore.setState({ isSyncing: true });
+      useDeckStore.setState({ isSyncing: false });
+
+      resetStore();
+      const heldRead = aGate();
+      server.use(
+        http.get(
+          COMMITMENTS_ROUTE,
+          async () => {
+            reads += 1;
+            await heldRead.opened;
+            return answer(mindStone(3, 1));
+          },
+          { once: true }
+        )
+      );
+      const loading = useCopyCommitmentStore.getState().load();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      heldRead.open();
+      await loading;
+
+      expect(reads).toBe(2);
+      expect(mindStoneHeld()).toEqual(mindStone(3, 1));
+    });
   });
 
   it("drops the counts it held when a read after an edit fails", async () => {
