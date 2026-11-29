@@ -49,9 +49,28 @@ describe("calculatedBracketColumn", () => {
         estimate: 3,
         methodVersion: 1,
         rulesVersionId: BRACKET_RULES_VERSION,
+        complete: true,
       },
     });
   });
+
+  it.each([
+    ["has not answered", { kind: "pending" }, "comboLookupPending"],
+    ["failed", { kind: "unavailable" }, "comboDataUnavailable"],
+  ] as const)(
+    "marks the estimate incomplete while the combo lookup %s (I-77 4.3)",
+    (_state, comboData, reason) => {
+      expect(
+        columnOf(aDeck({ cards: TWO_GAME_CHANGERS }), comboData)?.reading
+      ).toEqual({
+        estimate: 3,
+        methodVersion: 1,
+        rulesVersionId: BRACKET_RULES_VERSION,
+        complete: false,
+        reason,
+      });
+    }
+  );
 
   it("has no column for a format without bracket scoring", () => {
     expect(

@@ -28,6 +28,7 @@ const BRACKET_4: CalculatedBracketColumn = {
     estimate: 4,
     methodVersion: 1,
     rulesVersionId: "wotc-brackets-2025-10-21",
+    complete: true,
   },
 };
 

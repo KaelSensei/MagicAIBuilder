@@ -857,6 +857,66 @@ describe("DeckDetailsPanel", () => {
       await within(details).findByRole("button", { name: "Save sheet" });
     }
 
+    /** The calculated column of the open sheet. */
+    function calculatedColumn(details: HTMLElement): HTMLElement {
+      return within(details).getByRole("complementary", {
+        name: "Calculated bracket",
+      });
+    }
+
+    it("says the calculated bracket does not count combos yet while the lookup has not answered", async () => {
+      combosStatus = "pending";
+      openDeck({ targetBracket: 2, cards: tenCards });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+
+      await openRuleZeroSheet(details);
+
+      const column = calculatedColumn(details);
+      expect(column).toHaveTextContent("Bracket 3");
+      expect(column).toHaveTextContent(
+        "Two-card combos: still being checked. The estimate does not count them yet."
+      );
+    });
+
+    it("says the calculated bracket was made without combo data once the lookup fails", async () => {
+      combosStatus = 503;
+      openDeck({ targetBracket: 2, cards: tenCards });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+
+      await openRuleZeroSheet(details);
+
+      expect(
+        await within(calculatedColumn(details)).findByText(
+          "Two-card combos: not checked. The estimate was made without combo data."
+        )
+      ).toBeInTheDocument();
+      expect(calculatedColumn(details)).toHaveTextContent("Bracket 3");
+    });
+
+    it("shows a complete estimate as Bracket N, linked to the list that explains it", async () => {
+      openDeck({ targetBracket: 2, cards: tenCards });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+
+      await openRuleZeroSheet(details);
+
+      const column = calculatedColumn(details);
+      await waitFor(() =>
+        expect(column).not.toHaveTextContent(/Two-card combos/)
+      );
+      expect(column).toHaveTextContent("Bracket 3");
+      expect(
+        within(column).getByRole("link", {
+          name: "How this estimate was reached",
+        })
+      ).toHaveAttribute("href", "#bracket-estimate");
+      expect(
+        within(details).getByRole("region", { name: "To reach Bracket 2" })
+      ).toHaveAttribute("id", "bracket-estimate");
+    });
+
     it("shows no calculated column and no estimate link for a format without brackets", async () => {
       openDeck({ format: "modern", cards: tenCards });
       renderPanel();
