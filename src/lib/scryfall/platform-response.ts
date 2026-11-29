@@ -21,7 +21,8 @@ import { parsePlatformIds } from "./platform-ids";
  *
  * @param url - the request URL
  * @param readers - where printings and sets are read from
- * @returns the known printings; 400 `{ error }` when the id list is empty,
+ * @returns `{ cards, missing }`: the facts of each printing found, and the
+ *   ids no printing was found for; 400 `{ error }` when the id list is empty,
  *   holds an id that is not a Scryfall id, or names more than 250 printings
  */
 export async function platformResponse(
@@ -32,5 +33,5 @@ export async function platformResponse(
   if (!parsed.ok) return jsonError(400, parsed.reason);
 
   const lookup = await lookUpCardPlatforms(parsed.ids, readers);
-  return NextResponse.json({ cards: lookup.cards });
+  return NextResponse.json({ cards: lookup.cards, missing: lookup.missing });
 }

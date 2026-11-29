@@ -53,6 +53,11 @@ export interface PlatformLookup {
   readonly kind: "found";
   /** The facts of each printing found, in the order the ids were asked. */
   readonly cards: readonly CardPlatformInfo[];
+  /**
+   * The asked ids no printing was found for, in the order they were asked:
+   * Scryfall does not know them, or the request for them failed.
+   */
+  readonly missing: readonly string[];
 }
 
 /**
@@ -72,13 +77,14 @@ export async function lookUpCardPlatforms(
   const { sets } = await readers.sets.read(setCodesOf(cards));
   const byId = new Map(cards.map((card) => [card.id, card]));
   const found: CardPlatformInfo[] = [];
+  const missing: string[] = [];
   for (const id of ids) {
     const card = byId.get(id);
-    if (card === undefined) continue;
-    const info = cardPlatformInfo(card, setOf(card, sets));
-    if (info.kind === "known") found.push(info);
+    const info = card ? cardPlatformInfo(card, setOf(card, sets)) : null;
+    if (info?.kind === "known") found.push(info);
+    else missing.push(id);
   }
-  return { kind: "found", cards: found };
+  return { kind: "found", cards: found, missing };
 }
 
 function setCodesOf(cards: readonly PlatformCardSource[]): readonly string[] {

@@ -118,7 +118,7 @@ describe("platformResponse", () => {
     expect(readers.cards.asked[0]).toHaveLength(MAX_PLATFORM_IDS);
   });
 
-  it("returns Dominaria's Arena code and skips a printing it could not read", async () => {
+  it("returns Dominaria's Arena code and lists a printing it could not read as missing", async () => {
     const response = await platformResponse(
       platformUrl([DOMINARIA_CARD.id, UNKNOWN_ID]),
       readersHolding(DOMINARIA_CARD)
@@ -129,6 +129,16 @@ describe("platformResponse", () => {
     expect(body.cards).toHaveLength(1);
     expect(body.cards[0].arenaSetCode).toBe("dar");
     expect(body.cards[0].mtgoId).toBeNull();
+    expect(body.missing).toEqual([UNKNOWN_ID]);
+  });
+
+  it("lists nothing as missing when every printing was read", async () => {
+    const response = await platformResponse(
+      platformUrl([DOMINARIA_CARD.id]),
+      readersHolding(DOMINARIA_CARD)
+    );
+
+    expect(await response.json()).toMatchObject({ missing: [] });
   });
 
   it("reads every card in one call and every set in one call", async () => {
