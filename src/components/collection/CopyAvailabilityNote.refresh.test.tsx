@@ -58,6 +58,15 @@ function saveWrite(answer: JsonBodyType) {
   return HttpResponse.json(answer);
 }
 
+/** One promise a handler waits on, and the call that lets it go on. */
+function aGate() {
+  let open: () => void = () => undefined;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { opened, open: () => open() };
+}
+
 const MIND_STONE_ROW: DeckCard = aDeckCard({
   id: "row-mind-stone",
   scryfallId: "mind-stone",
@@ -78,7 +87,11 @@ const OWNED_ROW: CollectionCard = {
   imageUri: "",
   createdAt: new Date("2026-11-01T00:00:00.000Z"),
 };
-const OWNED_FOIL_ROW: CollectionCard = { ...OWNED_ROW, id: "owned-foil", foil: true };
+const OWNED_FOIL_ROW: CollectionCard = {
+  ...OWNED_ROW,
+  id: "owned-foil",
+  foil: true,
+};
 
 /** A collection row as the collection routes answer it. */
 function collectionRowBody(row: CollectionCard): JsonBodyType {
@@ -101,7 +114,12 @@ interface EditCase {
 function openDeck(cards: readonly DeckCard[]): void {
   useDeckStore.setState({
     decks: {
-      "deck-1": aDeck({ id: "deck-1", name: "Artifacts", format: "modern", cards: [...cards] }),
+      "deck-1": aDeck({
+        id: "deck-1",
+        name: "Artifacts",
+        format: "modern",
+        cards: [...cards],
+      }),
     },
     activeDeckId: "deck-1",
     isSyncing: false,
@@ -115,7 +133,9 @@ describe("CopyAvailabilityNote after an edit", () => {
       commitmentReads += 1;
       return HttpResponse.json({ printings: [mindStoneIndex(held)] });
     }),
-    http.post("/api/decks/:deckId/cards", () => saveWrite({ id: "row-mind-stone-saved" })),
+    http.post("/api/decks/:deckId/cards", () =>
+      saveWrite({ id: "row-mind-stone-saved" })
+    ),
     http.patch("/api/decks/:deckId/cards/:cardId", () => saveWrite({})),
     http.delete("/api/decks/:deckId/cards/:cardId", () => saveWrite({})),
     http.delete("/api/decks/:deckId", () => saveWrite({})),
@@ -132,7 +152,10 @@ describe("CopyAvailabilityNote after an edit", () => {
     held = { owned: 2, inOpenDeck: 1 };
     heldAfterWrite = held;
     commitmentReads = 0;
-    useCopyCommitmentStore.setState(useCopyCommitmentStore.getInitialState(), true);
+    useCopyCommitmentStore.setState(
+      useCopyCommitmentStore.getInitialState(),
+      true
+    );
     openDeck([MIND_STONE_ROW]);
     useCollectionStore.setState({
       collectionCards: { "mind-stone": OWNED_ROW },
@@ -156,7 +179,8 @@ describe("CopyAvailabilityNote after an edit", () => {
       cards: [MIND_STONE_ROW],
       before: { owned: 2, inOpenDeck: 1 },
       after: { owned: 2, inOpenDeck: 2 },
-      write: () => useDeckStore.getState().updateCardQuantity("row-mind-stone", 1),
+      write: () =>
+        useDeckStore.getState().updateCardQuantity("row-mind-stone", 1),
       shownBefore: "1 of 2 free, 0 in other decks",
       shownAfter: "0 of 2 free, 0 in other decks",
     },
@@ -167,7 +191,11 @@ describe("CopyAvailabilityNote after an edit", () => {
       after: { owned: 2, inOpenDeck: 1 },
       write: () =>
         useDeckStore.getState().addCard(
-          aScryfallCard({ id: "mind-stone", name: "Mind Stone", type_line: "Artifact" })
+          aScryfallCard({
+            id: "mind-stone",
+            name: "Mind Stone",
+            type_line: "Artifact",
+          })
         ),
       shownBefore: "2 of 2 free, 0 in other decks",
       shownAfter: "1 of 2 free, 0 in other decks",
@@ -207,7 +235,8 @@ describe("CopyAvailabilityNote after an edit", () => {
       cards: [MIND_STONE_ROW],
       before: { owned: 2, inOpenDeck: 1 },
       after: { owned: 1, inOpenDeck: 1 },
-      write: () => useCollectionStore.getState().removeFromCollection("owned-foil"),
+      write: () =>
+        useCollectionStore.getState().removeFromCollection("owned-foil"),
       shownBefore: "1 of 2 free, 0 in other decks",
       shownAfter: "0 of 1 free, 0 in other decks",
     },
@@ -241,12 +270,48 @@ describe("CopyAvailabilityNote after an edit", () => {
     }
   );
 
+  it("reads the index again once the last of two overlapping collection writes is saved", async () => {
+    const removal = aGate();
+    server.use(
+      http.delete("/api/collection/:id", async () => {
+        await removal.opened;
+        held = { ...held, owned: held.owned - 1 };
+        return HttpResponse.json({});
+      }),
+      http.patch("/api/collection/:id", () => {
+        held = { ...held, owned: held.owned + 2 };
+        return HttpResponse.json({
+          merged: false,
+          card: collectionRowBody(OWNED_ROW),
+        });
+      })
+    );
+    renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
+    expect(
+      await screen.findByText("1 of 2 free, 0 in other decks")
+    ).toBeInTheDocument();
+
+    const removing = useCollectionStore
+      .getState()
+      .removeFromCollection("owned-foil");
+    await act(() => useCollectionStore.getState().updateQuantity("owned-1", 3));
+    removal.open();
+    await act(() => removing);
+
+    expect(
+      await screen.findByText("2 of 3 free, 0 in other decks")
+    ).toBeInTheDocument();
+  });
+
   describe("after a failed load", () => {
     beforeEach(() => {
       server.use(
         http.get(COMMITMENTS_ROUTE, () => {
           commitmentReads += 1;
-          return HttpResponse.json({ error: "commitments-unavailable" }, { status: 500 });
+          return HttpResponse.json(
+            { error: "commitments-unavailable" },
+            { status: 500 }
+          );
         })
       );
     });
