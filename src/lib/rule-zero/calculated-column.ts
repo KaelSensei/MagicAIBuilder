@@ -23,12 +23,6 @@ import {
   type NotCheckedReason,
 } from "@/lib/deck/explain-bracket";
 
-/**
- * Why an estimate is not complete: the combo lookup has not answered yet, or
- * it failed, so the two-card-combo floor was not checked (I-77 4.3).
- */
-export type IncompleteReason = NotCheckedReason;
-
 /** I-77's estimate, with the method and rules versions that reached it. */
 interface BracketEstimateFields {
   readonly estimate: BracketLevel;
@@ -37,15 +31,16 @@ interface BracketEstimateFields {
 }
 
 /**
- * The estimate the column shows. `complete` is the assessment's own flag;
- * an incomplete reading names its reason, so it is worded as an estimate
- * without combo data and never as a final bracket (I-77 4.3).
+ * The estimate the column shows. `complete` follows the combo source: when
+ * the combo lookup has not answered yet, or failed, the two-card-combo floor
+ * was not checked, and the reading names that reason. It is then worded as an
+ * estimate without combo data, never as a final bracket (I-77 4.3).
  */
 export type BracketReading =
   | (BracketEstimateFields & { readonly complete: true })
   | (BracketEstimateFields & {
       readonly complete: false;
-      readonly reason: IncompleteReason;
+      readonly reason: NotCheckedReason;
     });
 
 /**
