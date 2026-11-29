@@ -98,7 +98,8 @@ export interface BuiltDeckSave {
   readonly saveFailed: boolean;
   /**
    * Stores a built deck the check accepted; a rejected build saved nothing and never reaches it.
-   * It opens no deck: it sets `passedDeck`, `correctedDeck` or `unfinishedDeck`, and the wizard
+   * It never calls the wizard's `onComplete`: it makes the created deck active (`DeckClaim.open`)
+   * and sets `passedDeck`, `correctedDeck` or `unfinishedDeck`; the wizard's panel
    * opens that deck when the player asks (I-02 slice 3). Never throws. When the server cannot
    * create the deck, it holds the deck and sets `saveFailed`; when the deck was created but a
    * card lookup failed or a later step threw, it sets `unfinishedDeck`, with the build's

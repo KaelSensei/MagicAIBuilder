@@ -131,20 +131,25 @@ describe("BuildVerdictPanel", () => {
       .mockImplementation(() => undefined);
     const nameless = { code: "card_without_name", params: {} } as const;
 
-    renderWithIntl(
-      <BuildVerdictPanel
-        verdict={{ status: "rejected", rules: [nameless, nameless] }}
-      />
-    );
+    try {
+      renderWithIntl(
+        <BuildVerdictPanel
+          verdict={{ status: "rejected", rules: [nameless, nameless] }}
+        />
+      );
 
-    expect(
-      screen.getAllByText("The generated deck contains a card without a name.")
-    ).toHaveLength(2);
-    const duplicateKeyWarnings = consoleError.mock.calls.filter((call) =>
-      call.some((arg) => typeof arg === "string" && arg.includes("same key"))
-    );
-    expect(duplicateKeyWarnings).toEqual([]);
-    consoleError.mockRestore();
+      expect(
+        screen.getAllByText(
+          "The generated deck contains a card without a name."
+        )
+      ).toHaveLength(2);
+      const duplicateKeyWarnings = consoleError.mock.calls.filter((call) =>
+        call.some((arg) => typeof arg === "string" && arg.includes("same key"))
+      );
+      expect(duplicateKeyWarnings).toEqual([]);
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 
   it("shows a card name from the model as text, never as markup", () => {
