@@ -561,18 +561,19 @@ describe("characterization: DeckEditor commands", () => {
       ).toBeInTheDocument();
     });
 
-    // The banner's button is named after its commander since TT-11. The row's
-    // own remove button, in MainZoneContent, still reads as its "×" content.
-    it("names the banner's remove button after its commander; currently the row's is still '×' (pinned)", () => {
+    // The banner's button is named after its commander since TT-11; the grid
+    // tile's own remove button, in MainZoneContent, by its slot since I-04
+    // accessibility bundle 5. Neither reads as its "×" content.
+    it("names the banner's remove button after its commander and the grid tile's after its slot", () => {
       renderEditor(talrandDeck());
 
       expect(
         screen.getByRole("button", { name: "Remove Talrand, Sky Summoner" })
       ).toHaveAttribute("title", "Remove Talrand, Sky Summoner");
-      const unnamed = screen.getAllByRole("button", { name: "×" });
-      expect(unnamed.map((button) => button.getAttribute("title"))).toEqual([
-        "Remove commander",
-      ]);
+      expect(
+        screen.getByRole("button", { name: "Remove commander" })
+      ).toHaveAttribute("title", "Remove commander");
+      expect(screen.queryByRole("button", { name: "×" })).not.toBeInTheDocument();
     });
 
     it("removes the partner through the store from its banner", async () => {
