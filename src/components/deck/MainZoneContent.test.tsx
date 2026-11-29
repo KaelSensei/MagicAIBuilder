@@ -207,6 +207,90 @@ describe("MainZoneContent", () => {
       expect(screen.getByRole("button", { name: "Remove Sol Ring" }))
         .toHaveClass("[@media(hover:none)]:opacity-100");
     });
+
+    // I-04 accessibility bundle 5: the command zone's remove buttons read as
+    // "×" and only the commander's appeared to the keyboard.
+    describe("command zone", () => {
+      function renderCommandZone() {
+        const clearCommander = vi.fn();
+        const setPartner = vi.fn();
+        const clearCompanion = vi.fn();
+        renderWithIntl(
+          <MainZoneContent
+            {...baseProps}
+            viewMode="grid"
+            deck={deck({
+              commander: card("cmd", "Tymna the Weaver"),
+              partner: card("ptn", "Thrasios, Triton Hero"),
+              companion: card("cmp", "Lurrus of the Dream-Den"),
+            })}
+            clearCommander={clearCommander}
+            setPartner={setPartner}
+            clearCompanion={clearCompanion}
+          />
+        );
+        return { clearCommander, setPartner, clearCompanion };
+      }
+
+      it("removes the commander from a button named for it", () => {
+        const { clearCommander } = renderCommandZone();
+
+        fireEvent.click(screen.getByRole("button", { name: "Remove commander" }));
+
+        expect(clearCommander).toHaveBeenCalledTimes(1);
+      });
+
+      it("removes the partner from a button named for it", () => {
+        const { setPartner } = renderCommandZone();
+
+        fireEvent.click(screen.getByRole("button", { name: "Remove partner" }));
+
+        expect(setPartner).toHaveBeenCalledWith(null);
+      });
+
+      it("removes the companion from a button named for it", () => {
+        const { clearCompanion } = renderCommandZone();
+
+        fireEvent.click(screen.getByRole("button", { name: "Remove companion" }));
+
+        expect(clearCompanion).toHaveBeenCalledTimes(1);
+      });
+
+      it.each(["Remove commander", "Remove partner", "Remove companion"])(
+        "shows %s to a keyboard user who focuses it",
+        (name) => {
+          renderCommandZone();
+
+          expect(screen.getByRole("button", { name })).toHaveClass("focus-visible:opacity-100");
+        }
+      );
+
+      it.each(["Remove commander", "Remove partner", "Remove companion"])(
+        "keeps %s visible on touch devices",
+        (name) => {
+          renderCommandZone();
+
+          expect(screen.getByRole("button", { name }))
+            .toHaveClass("[@media(hover:none)]:opacity-100");
+        }
+      );
+
+      // WCAG 2.2 SC 2.5.8: 24 px at least, and the 32 px of the 99's touch
+      // targets on a screen without hover.
+      it.each(["Remove commander", "Remove partner", "Remove companion"])(
+        "gives %s a target of at least 24 px",
+        (name) => {
+          renderCommandZone();
+
+          expect(screen.getByRole("button", { name })).toHaveClass(
+            "h-6",
+            "w-6",
+            "[@media(hover:none)]:h-8",
+            "[@media(hover:none)]:w-8"
+          );
+        }
+      );
+    });
   });
 
   describe("list view", () => {
