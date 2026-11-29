@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReplyInterpretation } from "@/lib/ai/metered-model";
-import { countsAgainstAllowance, type AiCallOutcome } from "@/lib/ai/usage/policy";
+import {
+  countsAgainstAllowance,
+  type AiCallOutcome,
+} from "@/lib/ai/usage/policy";
 
 const mocks = vi.hoisted(() => {
   const allow = ():
@@ -51,7 +54,10 @@ describe("POST /api/search/translate", () => {
     mocks.modelText = '{"query":"t:instant o:\\"draw a card\\" legal:vintage"}';
     mocks.settledOutcomes.length = 0;
     mocks.callModelMetered.mockImplementation(
-      async (request: { prompt: string; interpret: (text: string) => ReplyInterpretation<string> }) => {
+      async (request: {
+        prompt: string;
+        interpret: (text: string) => ReplyInterpretation<string>;
+      }) => {
         const interpreted = request.interpret(mocks.modelText);
         // As callModelMetered does: the ticket settles with the interpretation's outcome.
         mocks.settledOutcomes.push(interpreted.ok ? "ok" : interpreted.outcome);
@@ -140,7 +146,11 @@ describe("POST /api/search/translate", () => {
   it("checks the description the model reads, so a flavour phrase split across lines is still a flavour request", async () => {
     mocks.modelText = '{"query":"o:ravnica"}';
     const response = await POST(
-      post({ ...BODY, locale: "fr", description: "cartes dont le texte\nd'ambiance parle de Ravnica" })
+      post({
+        ...BODY,
+        locale: "fr",
+        description: "cartes dont le texte\nd'ambiance parle de Ravnica",
+      })
     );
     expect(descriptionSlotOf(sentPrompt())).toBe(
       "DESCRIPTION:\ncartes dont le texte d'ambiance parle de Ravnica"

@@ -137,7 +137,9 @@ function hasSearchIntent(query: string): boolean {
 }
 
 function hasKnownKeyword(query: string): boolean {
-  return readSearchKeywords(query).some((keyword) => SCRYFALL_KEYWORDS.has(keyword));
+  return readSearchKeywords(query).some((keyword) =>
+    SCRYFALL_KEYWORDS.has(keyword)
+  );
 }
 
 function stripCodeFence(text: string): string {

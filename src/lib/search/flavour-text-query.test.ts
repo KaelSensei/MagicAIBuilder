@@ -31,10 +31,20 @@ describe("describesFlavourText", () => {
   });
 
   it("recognises the plural, hyphenated and joined forms, and the modifier-letter apostrophe", () => {
-    expect(describesFlavourText("cartes dont les textes d'ambiance parlent de Ravnica")).toBe(true);
-    expect(describesFlavourText("cards whose flavor-text mentions Ravnica")).toBe(true);
-    expect(describesFlavourText("cards whose flavortext mentions Ravnica")).toBe(true);
-    expect(describesFlavourText("cartes dont le texte dʼambiance mentionne Ravnica")).toBe(true);
+    expect(
+      describesFlavourText(
+        "cartes dont les textes d'ambiance parlent de Ravnica"
+      )
+    ).toBe(true);
+    expect(
+      describesFlavourText("cards whose flavor-text mentions Ravnica")
+    ).toBe(true);
+    expect(
+      describesFlavourText("cards whose flavortext mentions Ravnica")
+    ).toBe(true);
+    expect(
+      describesFlavourText("cartes dont le texte dʼambiance mentionne Ravnica")
+    ).toBe(true);
   });
 
   it("does not treat oracle text or a draw spell as flavour text", () => {
@@ -82,15 +92,18 @@ describe("prepareDescribedQuery", () => {
     ["a grouped", "(ft:ravnica) t:creature"],
     ["an equals-sign", "ft=ravnica"],
     ["a negated long", "t:creature -flavor:ravnica"],
-  ])("accepts %s flavour operator, as the query check reads it", (_form, query) => {
-    expect(
-      prepareDescribedQuery({
-        description: FRENCH_FLAVOUR,
-        modelText: JSON.stringify({ query }),
-        context: SIMIC,
-      })
-    ).toEqual({ ok: true, query: `${query} id<=UG legal:commander` });
-  });
+  ])(
+    "accepts %s flavour operator, as the query check reads it",
+    (_form, query) => {
+      expect(
+        prepareDescribedQuery({
+          description: FRENCH_FLAVOUR,
+          modelText: JSON.stringify({ query }),
+          context: SIMIC,
+        })
+      ).toEqual({ ok: true, query: `${query} id<=UG legal:commander` });
+    }
+  );
 
   it("refuses a flavour description answered with oracle text", () => {
     expect(
@@ -135,8 +148,12 @@ describe("the flavour rule in the prompt", () => {
     if (!english.ok || !french.ok) return;
     expect(rulesOf(english.prompt)).toContain("ft: or flavor:");
     expect(rulesOf(french.prompt)).toContain("ft: or flavor:");
-    expect(descriptionSlotOf(english.prompt)).toBe(`DESCRIPTION:\n${ENGLISH_FLAVOUR}`);
-    expect(descriptionSlotOf(french.prompt)).toBe(`DESCRIPTION:\n${FRENCH_FLAVOUR}`);
+    expect(descriptionSlotOf(english.prompt)).toBe(
+      `DESCRIPTION:\n${ENGLISH_FLAVOUR}`
+    );
+    expect(descriptionSlotOf(french.prompt)).toBe(
+      `DESCRIPTION:\n${FRENCH_FLAVOUR}`
+    );
   });
 
   it("is left out for a description that is not about flavour text", () => {

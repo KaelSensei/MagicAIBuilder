@@ -162,7 +162,11 @@ function interpretQuery(
   description: string,
   context: NaturalLanguageSearchContext
 ): ReplyInterpretation<string> {
-  const prepared = prepareDescribedQuery({ description, modelText: text, context });
+  const prepared = prepareDescribedQuery({
+    description,
+    modelText: text,
+    context,
+  });
   if (!prepared.ok) {
     return {
       ok: false,

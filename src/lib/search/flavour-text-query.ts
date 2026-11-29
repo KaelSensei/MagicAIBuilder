@@ -67,5 +67,7 @@ export function flavourTextPromptRules(description: string): readonly string[] {
  * @returns true when a clause uses `ft` or `flavor`
  */
 export function queryHasFlavourOperator(query: string): boolean {
-  return readSearchKeywords(query).some((keyword) => FLAVOUR_KEYWORDS.has(keyword));
+  return readSearchKeywords(query).some((keyword) =>
+    FLAVOUR_KEYWORDS.has(keyword)
+  );
 }
