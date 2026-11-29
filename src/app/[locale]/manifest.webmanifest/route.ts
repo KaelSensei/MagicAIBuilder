@@ -28,11 +28,12 @@ export const dynamicParams = false;
  * does not inherit the `[locale]` layout's `generateStaticParams`, so it
  * names them itself.
  *
+ * The array is not `readonly`: `next build` checks route exports and wants
+ * `any[] | Promise<any[]>` here; `tsc --noEmit` does not run that check.
+ *
  * @returns one `locale` param per served locale
  */
-export function generateStaticParams(): readonly {
-  readonly locale: SupportedLocale;
-}[] {
+export function generateStaticParams(): { readonly locale: SupportedLocale }[] {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
 }
 
