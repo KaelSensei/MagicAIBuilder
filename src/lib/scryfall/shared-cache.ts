@@ -187,17 +187,36 @@ async function readFresh(
   return now.getTime() - row.cachedAt.getTime() <= cache.ttlMs ? row : null;
 }
 
-async function storeOwnCopy(
+/** A copy the server fetched from Scryfall itself, under its row key. */
+type OwnCopy = { readonly rowKey: string; readonly value: unknown };
+
+function byteSize(value: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(value)).byteLength;
+}
+
+/**
+ * Stores each copy no larger than the cache's byte cap, as long as the table
+ * has room under its row cap. Expired and retired rows are pruned once first,
+ * then the table is counted once for the whole batch.
+ */
+async function storeOwnCopies(
   cache: SharedCache,
-  rowKey: string,
-  value: unknown,
+  copies: readonly OwnCopy[],
   now: Date
 ): Promise<void> {
-  const bytes = new TextEncoder().encode(JSON.stringify(value)).byteLength;
-  if (bytes > cache.maxBytes) return;
+  const storable = copies.filter(
+    (copy) => byteSize(copy.value) <= cache.maxBytes
+  );
+  if (storable.length === 0) return;
   await cache.table.prune(new Date(now.getTime() - cache.ttlMs));
-  if ((await cache.table.count()) >= cache.maxRows) return;
-  await cache.table.save(rowKey, toJsonPayload(value), now);
+  const room = cache.maxRows - (await cache.table.count());
+  await Promise.all(
+    storable
+      .slice(0, Math.max(room, 0))
+      .map((copy) =>
+        cache.table.save(copy.rowKey, toJsonPayload(copy.value), now)
+      )
+  );
 }
 
 /**
@@ -242,7 +261,7 @@ export async function readThrough<T>(
   }
 
   try {
-    await storeOwnCopy(cache, rowKey, upstream.data, now);
+    await storeOwnCopies(cache, [{ rowKey, value: upstream.data }], now);
   } catch (error) {
     dbFailed = true;
     logDbError(cache, "write", error);
