@@ -13,6 +13,10 @@
  * at zero. No internal module is mocked: the store's requests reach a fake of
  * the deck API routes through a stubbed `fetch`, which can hold a request
  * until the test releases it.
+ *
+ * A failed add of a deck card or a Considering card, and a failed removal from
+ * Considering, put the card back and tell the player with a catalogue message
+ * (I-01 slice 5, AC-01-04). The raw server error never becomes that message.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as StoreModule from "@/lib/deck/store";
@@ -516,18 +520,33 @@ describe("save failures the store does not surface", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
-  it("addDeckCard currently keeps the optimistic row under its temporary id and shows no error when the save fails (pinned; see B2-36)", async () => {
+  it("puts a deck card back and says it could not be added when the save fails", async () => {
     server.fail(`POST ${CARDS_ROUTE}`);
 
     await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
 
     expect(
-      deck()?.cards.find((card) => card.name === "Arcane Signet")?.id
-    ).toBe(ARCANE_SIGNET.id);
+      deck()?.cards.find((card) => card.name === "Arcane Signet")
+    ).toBeUndefined();
+    expect(toastMessages()).toEqual(["Could not add card. Please retry."]);
+    expect(toastMessages().join(" ")).not.toContain("Simulated failure");
+    const raised = useToastStore.getState().toasts[0]?.message;
+    expect(raised).toBeDefined();
+    if (raised) {
+      expect(toastText(raised, "fr")).toBe(
+        "Impossible d’ajouter la carte. Réessayez."
+      );
+    }
+  });
+
+  it("keeps a deck card the server saved and says nothing about a failure", async () => {
+    await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
+
+    expect(deck()?.cards.map((card) => card.name)).toContain("Arcane Signet");
     expect(toastMessages()).toEqual([]);
   });
 
-  it("addToMaybeboard currently takes the row back but shows no error when the save fails (pinned; see B2-36)", async () => {
+  it("says a Considering card could not be added when the save fails, and leaves the list as it was", async () => {
     server.fail(`POST ${CARDS_ROUTE}`);
 
     await useDeckStore.getState().addToMaybeboard(GRIZZLY_BEARS);
@@ -535,16 +554,20 @@ describe("save failures the store does not surface", () => {
     expect(deck()?.maybeboard.map((card) => card.name)).toEqual([
       "Counterspell",
     ]);
-    expect(toastMessages()).toEqual([]);
+    expect(toastMessages()).toEqual(["Could not add card. Please retry."]);
+    expect(toastMessages().join(" ")).not.toContain("Simulated failure");
   });
 
-  it("removeFromMaybeboard currently keeps the row removed and shows no error when the delete fails (pinned; see B2-36)", async () => {
+  it("puts a Considering card back and says it could not be removed when the delete fails", async () => {
     server.fail(`DELETE ${CARDS_ROUTE}/${COUNTERSPELL.id}`);
 
     await useDeckStore.getState().removeFromMaybeboard(COUNTERSPELL.id);
 
-    expect(deck()?.maybeboard).toEqual([]);
-    expect(toastMessages()).toEqual([]);
+    expect(deck()?.maybeboard.map((card) => card.name)).toEqual([
+      "Counterspell",
+    ]);
+    expect(toastMessages()).toEqual(["Could not remove card. Please retry."]);
+    expect(toastMessages().join(" ")).not.toContain("Simulated failure");
   });
 
   it("setCompanion currently shows the new companion only once its save succeeds (pinned; see B2-36)", async () => {
