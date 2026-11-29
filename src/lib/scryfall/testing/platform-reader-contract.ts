@@ -101,8 +101,9 @@ export const PLATFORM_CARD_READER_CONTRACT: readonly ReaderContractCase<
       const cards = foundCards(
         await holding([BOLT, OPT]).read([BOLT.id, OPT.id])
       );
-      expect(cards.map((card) => card.id).sort()).toEqual(
-        [BOLT.id, OPT.id].sort()
+      const byId = (a: string, b: string): number => a.localeCompare(b);
+      expect(cards.map((card) => card.id).sort(byId)).toEqual(
+        [BOLT.id, OPT.id].sort(byId)
       );
       expect(cards.find((card) => card.id === OPT.id)?.set).toBe("dom");
     },
