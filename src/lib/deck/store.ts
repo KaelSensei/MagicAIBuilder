@@ -616,7 +616,8 @@ export type CardAdditionResult =
  *
  * - `added`: the deck holds the card: the server saved its new row, or the zone already held the
  *   card and took one more copy (that step reports its own failure).
- * - `refused`: the server did not save the new row, so the store took it back off the deck.
+ * - `refused`: the server did not confirm the new row (it refused it, or the request failed or timed
+ *   out), so the store took it back off the deck.
  * - `not-sent`: nothing was sent and the deck is as it was: no deck is open, or the deck already
  *   holds every copy the format allows (CR 100.2a, CR 903.5b).
  */

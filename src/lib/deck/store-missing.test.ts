@@ -509,7 +509,9 @@ describe("useDeckStore — removeFromMaybeboard error path", () => {
     await useDeckStore.getState().removeFromMaybeboard("maybe-1");
 
     const state = useDeckStore.getState().decks["deck-1"];
-    expect(state.maybeboard.map((held) => held.name)).toEqual(["Lightning Bolt"]);
+    expect(state.maybeboard.map((held) => held.name)).toEqual([
+      "Lightning Bolt",
+    ]);
   });
 });
 
