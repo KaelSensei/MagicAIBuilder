@@ -2,22 +2,10 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import type { DeckCorrection } from "@/app/api/ai/build/types";
+import { releaseDayText } from "./release-day-text";
 
 type Translate = ReturnType<typeof useTranslations>;
 type Format = ReturnType<typeof useFormatter>;
-
-/**
- * A release day, "YYYY-MM-DD", in the player's language. Read in UTC, the
- * convention of `releaseDayOf`, so no time zone moves it a day.
- */
-function releaseDayText(format: Format, releasesOn: string): string {
-  return format.dateTime(new Date(`${releasesOn}T00:00:00Z`), {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 /** The player-facing rule behind one correction. */
 function reasonText(

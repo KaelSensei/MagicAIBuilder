@@ -6,6 +6,7 @@
  */
 
 import type { BuildStep } from "@/lib/ai/build-step";
+import type { RejectionRule } from "@/lib/ai/rejection-rule";
 import type { BracketLevel } from "@/lib/constants/brackets";
 
 export type BuildColor = "W" | "U" | "B" | "R" | "G" | "C";
@@ -109,8 +110,11 @@ export type BuildEvent =
   | {
       /** The validator refused the list. The deck is not saved. */
       type: "rejected";
-      /** The rules it named, in its order. Empty when it named none. */
-      rules: readonly string[];
+      /**
+       * The rules it named, in its order, each as a code and the values its
+       * sentence names; never as English text. Empty when it named none.
+       */
+      rules: readonly RejectionRule[];
     };
 
 export interface AICard {

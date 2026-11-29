@@ -28,6 +28,8 @@ import {
   verdictForRejectedDeck,
   type ShownBuildVerdict,
 } from "@/lib/ai/build-verdict";
+import type { RejectionRule } from "@/lib/ai/rejection-rule";
+import { readRejectionRules } from "@/lib/ai/rejection-rule-wire";
 import {
   readReproductionStatement,
   type ReproductionStatement,
@@ -111,8 +113,8 @@ type BuildAcc = {
   source: BuildSource | null;
   corrections: readonly DeckCorrection[];
   reproduction: ReproductionStatement | null;
-  /** Set when the validator refused the list. Null until then. */
-  rules: readonly string[] | null;
+  /** Set when the validator refused the list: the rules this client can word. Null until then. */
+  rules: readonly RejectionRule[] | null;
 };
 
 /** Total copies accumulated so far, so the progress bar counts cards not entries. */
@@ -134,7 +136,9 @@ type CardEvent = Extract<BuildEvent, { type: "card" }>;
  * since, is skipped, so the wizard keeps the last step it can word. A card's
  * `quantity` and every field of `done` stay `unknown` here: a server that
  * predates them sends none, and the reader falls back as if a field it cannot
- * read were absent, so a `done` event always completes the build.
+ * read were absent, so a `done` event always completes the build. A rejected
+ * event needs a `rules` array; each rule in it is read on its own and skipped
+ * when unreadable (`rejection-rule-wire`), so the build still ends rejected.
  */
 type ReceivedBuildEvent =
   | Exclude<BuildEvent, { type: "status" | "card" | "done" | "rejected" }>
@@ -147,7 +151,7 @@ type ReceivedBuildEvent =
       readonly corrections?: unknown;
       readonly reproduction?: unknown;
     }
-  | { readonly type: "rejected"; readonly rules: readonly string[] };
+  | { readonly type: "rejected"; readonly rules: readonly unknown[] };
 
 /** Every reason the server gives for removing copies; the key set is checked against the type. */
 const REMOVAL_REASONS: Readonly<Record<DeckRemovalReason, true>> = {
@@ -182,10 +186,7 @@ function isBuildEvent(value: unknown): value is ReceivedBuildEvent {
     case "done":
       return true;
     case "rejected":
-      return (
-        Array.isArray(value.rules) &&
-        value.rules.every((rule) => typeof rule === "string")
-      );
+      return Array.isArray(value.rules);
     default:
       return false;
   }
@@ -286,7 +287,7 @@ function applyBuildEvent(
     case "error":
       throw new DeckBuildServerError(event.message);
     case "rejected":
-      acc.rules = event.rules;
+      acc.rules = readRejectionRules(event.rules);
       onUpdate(acc);
       return true;
     default: {
