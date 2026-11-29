@@ -497,7 +497,7 @@ describe("useDeckStore — addToMaybeboard error path", () => {
 // ── removeFromMaybeboard error path ──────────────────────────────────────────
 
 describe("useDeckStore — removeFromMaybeboard error path", () => {
-  it("keeps optimistic removal when API throws", async () => {
+  it("puts the Considering card back when the removal fails", async () => {
     vi.mocked(deckApi.removeCard).mockRejectedValueOnce(new Error("api error"));
 
     const card = makeDeckCard("maybe-1", "Lightning Bolt");
@@ -509,7 +509,7 @@ describe("useDeckStore — removeFromMaybeboard error path", () => {
     await useDeckStore.getState().removeFromMaybeboard("maybe-1");
 
     const state = useDeckStore.getState().decks["deck-1"];
-    expect(state.maybeboard).toHaveLength(0);
+    expect(state.maybeboard.map((held) => held.name)).toEqual(["Lightning Bolt"]);
   });
 });
 
