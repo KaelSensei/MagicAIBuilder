@@ -2976,6 +2976,26 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   },
 }));
 
+/**
+ * Runs `work` as one deck write in flight: `isSyncing` stays up from its
+ * start until it settles, the network lookups between its writes included.
+ *
+ * Why: the commitment index reads again once the deck's writes have all
+ * settled. A sequence of writes with lookups between them, such as the AI
+ * wizard's save, would otherwise let a read through in each lookup's gap.
+ *
+ * @param work - The writes and lookups to run; its rejection passes through
+ * @returns What `work` resolves to
+ */
+export async function asOneDeckWrite<T>(work: () => Promise<T>): Promise<T> {
+  const settleWrite = beginWrite(useDeckStore.setState);
+  try {
+    return await work();
+  } finally {
+    settleWrite();
+  }
+}
+
 if (typeof window !== "undefined") {
   useDeckStore.subscribe((state) => {
     const guestDeck = state.decks[GUEST_DECK_ID];
