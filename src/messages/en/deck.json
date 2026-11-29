@@ -749,7 +749,8 @@
       "synergy": "high-synergy recommendations",
       "tournament": "tournament observations",
       "ai": "AI suggestions"
-    }
+    },
+    "provenanceLabel": "Recommendation provenance: {kind}"
   },
   "snapshots": {
     "title": "History",
@@ -960,6 +961,12 @@
     "buildStepBuilding": "Building card list…",
     "demoDeckNotice": "Demo deck — no AI provider is configured on this deployment, so this is a placeholder list.",
     "correctionsTitle": "Checked against card data: {count, plural, one {# correction} other {# corrections}}",
+    "verdictPassedTitle": "Checked against card data: passed",
+    "verdictPassedDetail": "No corrections. The list was legal as generated.",
+    "verdictCorrected": "Corrected",
+    "verdictRejectedTitle": "Checked against card data: rejected",
+    "verdictRejectedDetail": "The deck was not saved. The check rejected it for these rules.",
+    "verdictNoRule": "The check rejected the deck and named no rule.",
     "correctionsIntro": "The AI's list broke Commander rules. These changes were made before the deck was saved.",
     "correctionRemoved": "Removed {quantity, plural, =1 {{name}} other {{name} ×#}}: {reason}",
     "correctionAdded": "Added {quantity, plural, =1 {{name}} other {{name} ×#}}: {reason}",

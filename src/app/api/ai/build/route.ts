@@ -9,6 +9,7 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { mockDeck } from "./mock-deck";
+import { GeneratedDeckRejectedError } from "@/lib/ai/generated-deck-rejected";
 import {
   isAIDeckResponse,
   validateGeneratedDeck,
@@ -188,7 +189,7 @@ function interpretDeckReply(text: string): ReplyInterpretation<AIDeckResponse> {
     return {
       ok: false,
       outcome: "rejectedByValidator",
-      error: new Error(`Generated deck rejected: ${issues.join(" ")}`),
+      error: new GeneratedDeckRejectedError(issues),
     };
   }
   return { ok: true, value: parsed };
@@ -225,7 +226,7 @@ async function generateDeck(
       await recordPlaceholderAnswer(userId, "build");
       const issues = validateGeneratedDeck(deck);
       if (issues.length > 0) {
-        throw new Error(`Generated deck rejected: ${issues.join(" ")}`);
+        throw new GeneratedDeckRejectedError(issues);
       }
       return deck;
     }
@@ -334,9 +335,7 @@ export async function POST(request: Request) {
           bracket: body.bracket,
         });
         if (verdict.status === "rejected") {
-          throw new Error(
-            `Generated deck rejected: ${verdict.reasons.join(" ")}`
-          );
+          throw new GeneratedDeckRejectedError(verdict.reasons);
         }
 
         streamDeck(emit, verdict.deck, {
@@ -347,15 +346,19 @@ export async function POST(request: Request) {
           ),
         });
       } catch (error) {
-        // The cause is logged; the client gets a fixed line so provider
-        // errors (quota, model names, stack fragments) never reach the UI.
-        // The Error itself is logged so a typed failure such as a reply cut
-        // off at the token cap keeps its name and fields in the log line.
-        logger.error(
-          error instanceof Error ? error : String(error),
-          "POST /api/ai/build"
-        );
-        emit({ type: "error", message: "AI deck build failed" });
+        // A validator refusal is the verdict, not a broken build: the panel
+        // shows its rules. Anything else stays a fixed line, so provider
+        // errors never reach the UI. The Error is logged so a typed failure
+        // such as a reply cut off at the token cap keeps its name.
+        if (error instanceof GeneratedDeckRejectedError) {
+          emit({ type: "rejected", rules: error.rules });
+        } else {
+          logger.error(
+            error instanceof Error ? error : String(error),
+            "POST /api/ai/build"
+          );
+          emit({ type: "error", message: "AI deck build failed" });
+        }
       } finally {
         controller.close();
       }

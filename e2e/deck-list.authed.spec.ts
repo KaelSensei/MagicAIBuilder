@@ -1,5 +1,20 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { openBuilder } from "./helpers";
+
+/**
+ * How opaque `control` is drawn: its own computed opacity times every
+ * ancestor's, since a parent at opacity 0 hides a child at 1. Playwright's
+ * `toBeVisible` ignores opacity, so it cannot see a button hidden this way.
+ */
+async function drawnOpacity(control: Locator): Promise<number> {
+  return control.evaluate((element) => {
+    let opacity = 1;
+    for (let node: Element | null = element; node !== null; node = node.parentElement) {
+      opacity *= Number.parseFloat(getComputedStyle(node).opacity);
+    }
+    return opacity;
+  });
+}
 
 /**
  * The deck list, seen by a signed-in user.
@@ -51,5 +66,24 @@ test.describe("Deck list (signed in)", () => {
     // clicks in the first run of this file while every visible-element check
     // still passed. This one names the dialog.
     await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  // I-04 slice 15 (WCAG 2.2 SC 2.4.7): the list row hid Duplicate and Delete
+  // until a pointer hovered it, so Tab landed on a button drawn at opacity 0.
+  // jsdom computes no stylesheet; this is where the opacity is measured.
+  test("the list view shows a row's Duplicate button to a keyboard user", async ({ page }) => {
+    await openBuilder(page);
+    await page.goto("/decks");
+    // The pointer stays on the view switch, away from every row, so only
+    // keyboard focus can reveal the row's buttons.
+    await page.getByRole("button", { name: "List", exact: true }).click();
+
+    const row = page.getByRole("row").filter({ hasText: "New Deck" }).first();
+    await row.getByRole("link").focus();
+    await page.keyboard.press("Tab");
+
+    const duplicate = row.getByRole("button", { name: /^Duplicate / });
+    await expect(duplicate).toBeFocused();
+    await expect.poll(() => drawnOpacity(duplicate)).toBe(1);
   });
 });

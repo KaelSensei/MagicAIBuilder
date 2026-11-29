@@ -105,7 +105,13 @@ export type BuildEvent =
         readonly sampled: boolean;
       };
     }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  | {
+      /** The validator refused the list. The deck is not saved. */
+      type: "rejected";
+      /** The rules it named, in its order. Empty when it named none. */
+      rules: readonly string[];
+    };
 
 export interface AICard {
   name: string;

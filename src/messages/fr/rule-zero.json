@@ -28,5 +28,14 @@
   "invalid": "La feuille n'a pas pu être enregistrée. Vérifiez les champs déclarés.",
   "unavailable": "La feuille n'a pas pu être enregistrée. Réessayez.",
   "signIn": "Connectez-vous pour écrire une feuille de règle 0.",
-  "loading": "Chargement de la feuille de règle 0"
+  "loading": "Chargement de la feuille de règle 0",
+  "calculated": {
+    "declared": "Déclaré",
+    "label": "Catégorie calculée",
+    "estimate": "Catégorie {level}",
+    "method": "Version de la méthode {version}",
+    "rules": "Règles {version}",
+    "notChecked": "Pas encore vérifiée",
+    "audit": "Comment cette estimation a été obtenue"
+  }
 }

@@ -21,9 +21,11 @@
  * Nor is a deck the wizard created but could not finish (I-02): after a failed card lookup, or a
  * step that throws once the deck exists, it says so in an alert, with the count of copies not
  * added when known and the build's corrections under it, and offers only "Open the deck". A
- * commander the store could not save, and a card the server refused (B2-36), still open the deck
- * in silence; both stay pinned below. A save left running when the player reopens the wizard ends
- * without a word: its deck stays stored, but its notice, its hold and its import count never reach
+ * commander the store could not save still opens the deck in silence; that stays pinned below.
+ * A card the server refused (I-01 slice 5) is taken back off the deck, the player is told in a
+ * catalogue message, and the rest of the deck still opens. A save left running when the player
+ * reopens the wizard ends without a word: its deck stays stored, but its notice, its hold and its
+ * import count never reach
  * the new build's screen, it opens no deck, and it writes no more card into any deck, the new
  * build's included (I-02, #1984's QA).
  */
@@ -45,7 +47,9 @@ import type { BuildEvent, DeckCorrection } from "@/app/api/ai/build/types";
 import type { BuildStep } from "@/lib/ai/build-step";
 import { aiCallDenialBody } from "@/lib/ai/usage/denial";
 import { makeDeckCard } from "@/lib/deck/store-card-faces";
+import { useToastStore } from "@/hooks/useToast";
 import { useDeckStore } from "@/lib/deck/store";
+import { toastText } from "@/test/toast-text";
 import type { DeckCard } from "@/lib/deck/types";
 import { logger } from "@/lib/logger";
 import {
@@ -442,6 +446,10 @@ async function generateDeckInFrench(): Promise<void> {
 }
 
 async function waitForDeckOpened(): Promise<void> {
+  const open = await screen.findByRole("button", {
+    name: /^(Open the deck|Ouvrir le deck)$/,
+  });
+  fireEvent.click(open);
   await waitFor(() => expect(onComplete).toHaveBeenCalledWith(DECK_ID));
 }
 
@@ -1369,6 +1377,9 @@ describe("DeckWizard flow (characterization)", () => {
         await screen.findByRole("button", { name: TRY_SAVING_AGAIN })
       );
 
+      fireEvent.click(
+        await screen.findByRole("button", { name: OPEN_THE_DECK })
+      );
       await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
       expect(storedDeckIds).toEqual([DECK_ID]);
       expect(onComplete).toHaveBeenCalledWith(DECK_ID);
@@ -1388,6 +1399,9 @@ describe("DeckWizard flow (characterization)", () => {
       await screen.findByRole("heading", { name: HEADINGS.plan });
       generate();
 
+      fireEvent.click(
+        await screen.findByRole("button", { name: OPEN_THE_DECK })
+      );
       await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(2));
       expect(storedDeckIds).toEqual([DECK_ID, "deck-ai-2"]);
       expect(onComplete).toHaveBeenLastCalledWith("deck-ai-2");
@@ -1691,7 +1705,7 @@ describe("DeckWizard flow (characterization)", () => {
       }
     );
 
-    it("currently keeps a card the server refused to save, and still opens the deck (pinned; see B2-36)", async () => {
+    it("takes back a card the server refused to save, says so, and still opens the deck", async () => {
       server.use(
         http.post("/api/decks/:id/cards", async ({ request }) => {
           const body = CardBody.parse(await request.json());
@@ -1706,13 +1720,18 @@ describe("DeckWizard flow (characterization)", () => {
               );
         })
       );
+      useToastStore.setState({ toasts: [] });
 
       await generateDeck();
 
       await waitForDeckOpened();
-      // Never saved, so it keeps the Scryfall id the wizard gave it instead of a row id.
-      expect(storedCard("Sol Ring")?.id).toBe(recordedCard("Sol Ring").id);
+      expect(storedCard("Sol Ring")).toBeUndefined();
       expect(storedCard("Island")?.id).toBe("row-Island");
+      const messages = useToastStore
+        .getState()
+        .toasts.map((toast) => toastText(toast.message));
+      expect(messages).toContain("Could not add card. Please retry.");
+      expect(messages.join(" ")).not.toContain("Database unavailable");
     });
   });
 
@@ -1755,6 +1774,9 @@ describe("DeckWizard flow (characterization)", () => {
     /** Lets the reopened wizard's build finish, and waits for its deck to open. */
     async function finishTheNextBuild(nextBuild: HeldRequest): Promise<void> {
       nextBuild.answer(ndjson(buildEvents()));
+      fireEvent.click(
+        await screen.findByRole("button", { name: OPEN_THE_DECK })
+      );
       await waitFor(() =>
         expect(onComplete).toHaveBeenCalledWith(NEXT_DECK_ID)
       );
@@ -1797,6 +1819,9 @@ describe("DeckWizard flow (characterization)", () => {
         HttpResponse.json(
           collectionAnswer(EARLIER_BUILD_CARDS.map((card) => card.name))
         )
+      );
+      fireEvent.click(
+        await screen.findByRole("button", { name: OPEN_THE_DECK })
       );
       await waitFor(() =>
         expect(onComplete).toHaveBeenCalledWith(NEXT_DECK_ID)

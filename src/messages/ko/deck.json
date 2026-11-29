@@ -618,7 +618,8 @@
       "synergy": "높은 시너지 추천",
       "tournament": "토너먼트 관찰",
       "ai": "AI 제안"
-    }
+    },
+    "provenanceLabel": "Recommendation provenance: {kind}"
   },
   "snapshots": {
     "title": "History",
@@ -782,6 +783,12 @@
     "buildStepBuilding": "Building card list…",
     "demoDeckNotice": "데모 덱 — 이 배포에는 AI 제공자가 설정되어 있지 않아 임시 목록입니다.",
     "correctionsTitle": "Checked against card data: {count, plural, one {# correction} other {# corrections}}",
+    "verdictPassedTitle": "Checked against card data: passed",
+    "verdictPassedDetail": "No corrections. The list was legal as generated.",
+    "verdictCorrected": "Corrected",
+    "verdictRejectedTitle": "Checked against card data: rejected",
+    "verdictRejectedDetail": "The deck was not saved. The check rejected it for these rules.",
+    "verdictNoRule": "The check rejected the deck and named no rule.",
     "correctionsIntro": "The AI's list broke Commander rules. These changes were made before the deck was saved.",
     "correctionRemoved": "Removed {quantity, plural, =1 {{name}} other {{name} ×#}}: {reason}",
     "correctionAdded": "Added {quantity, plural, =1 {{name}} other {{name} ×#}}: {reason}",

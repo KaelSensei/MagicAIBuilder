@@ -37,7 +37,8 @@ import { createDeckPlan } from "@/lib/ai/deck-plan";
 import { deckBuildFailureMessageKey } from "@/lib/ai/build-failure";
 import { buildStepMessageKey, type BuildStep } from "@/lib/ai/build-step";
 import type { BuildRequest } from "@/app/api/ai/build/types";
-import { GeneratedDeckCorrections } from "./GeneratedDeckCorrections";
+import type { ShownBuildVerdict } from "@/lib/ai/build-verdict";
+import { BuildVerdictPanel } from "./BuildVerdictPanel";
 import { ReproductionLine } from "./ReproductionLine";
 import { UnfinishedDeckNotice } from "./UnfinishedDeckNotice";
 import { useBuiltDeckSave } from "./use-built-deck-save";
@@ -714,8 +715,15 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
 
   const { state: buildState, build, reset: resetBuild } = useAIDeckBuild();
   const describeDenial = useAiDenialMessage();
-  const builtDeck = useBuiltDeckSave(onComplete);
-  const { correctedDeck, unfinishedDeck, reset: resetSave } = builtDeck;
+  const builtDeck = useBuiltDeckSave();
+  const {
+    correctedDeck,
+    passedDeck,
+    unfinishedDeck,
+    reset: resetSave,
+  } = builtDeck;
+  const [rejectedVerdict, setRejectedVerdict] =
+    useState<Extract<ShownBuildVerdict, { status: "rejected" }> | null>(null);
 
   // Reset wizard on open
   useEffect(() => {
@@ -734,6 +742,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
       setIsDemoDeck(false);
       resetSave();
       resetBuild();
+      setRejectedVerdict(null);
     }
   }, [open, resetBuild, resetSave]);
 
@@ -811,6 +820,11 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
         return;
       }
 
+      if (result.verdict.status === "rejected") {
+        setRejectedVerdict(result.verdict);
+        return;
+      }
+
       setIsDemoDeck(result.source === "demo");
 
       // Stored once, in the creator's locale, with the strategy's label
@@ -837,6 +851,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
     setBuildError(null);
     resetSave();
     resetBuild();
+    setRejectedVerdict(null);
   };
 
   // The server's own text never reaches the player: a failed build gets the
@@ -932,16 +947,39 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                       onOpenDeck={onComplete}
                     />
                   )}
+                  {rejectedVerdict && (
+                    <BuildVerdictPanel verdict={rejectedVerdict} />
+                  )}
+                  {passedDeck && !rejectedVerdict && (
+                    <>
+                      <BuildVerdictPanel
+                        verdict={{ status: "passed", correctionCount: 0 }}
+                        onOpenDeck={() => onComplete(passedDeck.deckId)}
+                      />
+                      {isDemoDeck && (
+                        <p className="text-sm text-center text-[var(--text-secondary)] max-w-md">
+                          {t("wizard.demoDeckNotice")}
+                        </p>
+                      )}
+                    </>
+                  )}
                   {correctedDeck && (
-                    <GeneratedDeckCorrections
-                      corrections={correctedDeck.corrections}
+                    <BuildVerdictPanel
+                      verdict={{
+                        status: "corrected",
+                        correctionCount: correctedDeck.corrections.length,
+                        corrections: correctedDeck.corrections,
+                      }}
                       onOpenDeck={() => onComplete(correctedDeck.deckId)}
                     />
                   )}
                   {buildState.reproduction && (
                     <ReproductionLine statement={buildState.reproduction} />
                   )}
-                  {!unfinishedDeck && !correctedDeck && (
+                  {!unfinishedDeck &&
+                    !correctedDeck &&
+                    !passedDeck &&
+                    !rejectedVerdict && (
                     <>
                       <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-8">
                         {t("wizard.aiBuilding")}

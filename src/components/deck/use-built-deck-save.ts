@@ -15,8 +15,9 @@
  * creating a second one (#1855). Only the creation is retried. Once the deck exists, a failed card
  * lookup, or a step that throws, stops on that deck instead (`unfinishedDeck`), with the build's
  * corrections: the player opens it to finish it by hand, and nothing offers a save that would store
- * a second deck (I-02). A commander the store could not save and a card the server refused are
- * swallowed by the store, so the deck still opens without them (B2-36).
+ * a second deck (I-02). A commander the store could not save is swallowed, so the deck still
+ * opens without it (B2-36). A card the server refused is taken back and the player is told, and
+ * the deck still opens (I-01 slice 5).
  *
  * A save belongs to the session it started in, and `reset` starts a new one. A save still running
  * from an earlier session (the player reopened the wizard, or chose "Try again") changes nothing
@@ -84,13 +85,19 @@ export interface BuiltDeckSave {
   readonly importTotal: number;
   /** Set once a corrected deck is stored; the wizard shows its corrections. */
   readonly correctedDeck: CorrectedDeck | null;
+  /**
+   * Set once a deck the check did not change is stored. The wizard shows the
+   * passed verdict and opens the deck only when the player asks (I-02 slice 3).
+   */
+  readonly passedDeck: { readonly deckId: string } | null;
   /** Set once a stored deck could not be filled; the wizard offers to open it. */
   readonly unfinishedDeck: UnfinishedDeck | null;
   /** True while a built deck the server could not create waits for `retry`. */
   readonly saveFailed: boolean;
   /**
-   * Stores the built deck, then calls `onComplete` with its id, unless it carries corrections or
-   * could not be filled. Throws only what `onComplete` throws. When the server cannot create the
+   * Stores the built deck. It calls `onComplete` only for a deck the player then opens from a
+   * verdict: a passed or corrected deck waits, and a deck that could not be filled waits too.
+   * Throws only what `onComplete` throws. When the server cannot create the
    * deck, it holds the deck and sets `saveFailed`; when the deck was created but a card lookup
    * failed or a later step threw, it sets `unfinishedDeck`, with the build's corrections. When a
    * `reset` came while it ran, it does none of this: its import writes nothing more and, when its
@@ -346,11 +353,10 @@ function logLateEnd(
 /**
  * Holds the save step's progress and runs it.
  *
- * @param onComplete - Opens the stored deck
+ * Opening the stored deck is the wizard's, from the verdict panel. This hook
+ * only records which deck is ready.
  */
-export function useBuiltDeckSave(
-  onComplete: (deckId: string) => void
-): BuiltDeckSave {
+export function useBuiltDeckSave(): BuiltDeckSave {
   const { createDeck, setActiveDeck, addDeckCard, setCommander } =
     useDeckStore();
   const progress = useImportProgress();
@@ -360,6 +366,9 @@ export function useBuiltDeckSave(
   const [correctedDeck, setCorrectedDeck] = useState<CorrectedDeck | null>(
     null
   );
+  const [passedDeck, setPassedDeck] = useState<{
+    readonly deckId: string;
+  } | null>(null);
   const [unsavedDeck, setUnsavedDeck] = useState<DeckToCreate | null>(null);
   const [unfinishedDeck, setUnfinishedDeck] = useState<UnfinishedDeck | null>(
     null
@@ -395,7 +404,7 @@ export function useBuiltDeckSave(
     } else if (corrections.length > 0) {
       setCorrectedDeck({ deckId, corrections });
     } else {
-      onComplete(deckId);
+      setPassedDeck({ deckId });
     }
   };
 
@@ -410,6 +419,7 @@ export function useBuiltDeckSave(
     renewSession();
     startImport(0);
     setCorrectedDeck(null);
+    setPassedDeck(null);
     setUnsavedDeck(null);
     setUnfinishedDeck(null);
   }, [renewSession, startImport]);
@@ -418,6 +428,7 @@ export function useBuiltDeckSave(
     importedCount: progress.importedCount,
     importTotal: progress.importTotal,
     correctedDeck,
+    passedDeck,
     unfinishedDeck,
     saveFailed: unsavedDeck !== null,
     save,
