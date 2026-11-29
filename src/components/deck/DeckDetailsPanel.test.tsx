@@ -65,6 +65,11 @@ let serverStatus = 200;
  * `"pending"` never answers, so the lookup stays pending.
  */
 let combosStatus: number | "pending" = 200;
+/**
+ * The status of `GET /api/decks/:id/rule-zero`, which finds no stored sheet;
+ * a 500 answers as the route does when the sheet table is missing.
+ */
+let ruleZeroStatus = 200;
 
 /** Bodies of the deck metadata saves, in the order they were sent. */
 function deckPatches(): readonly unknown[] {
@@ -106,6 +111,7 @@ beforeEach(() => {
   sent = [];
   serverStatus = 200;
   combosStatus = 200;
+  ruleZeroStatus = 200;
   bannedIn = {};
   vi.stubGlobal(
     "fetch",
@@ -119,6 +125,12 @@ beforeEach(() => {
         return Response.json({ combos: [] }, { status: combosStatus });
       }
       if (url.pathname === `/api/decks/${DECK_ID}/rule-zero`) {
+        if (ruleZeroStatus !== 200) {
+          return Response.json(
+            { error: "Internal server error" },
+            { status: ruleZeroStatus }
+          );
+        }
         return Response.json({ sheet: null });
       }
       sent.push({
@@ -932,6 +944,42 @@ describe("DeckDetailsPanel", () => {
       expect(
         within(details).queryByRole("link", {
           name: "How this estimate was reached",
+        })
+      ).toBeNull();
+    });
+
+    // The column is computed in the browser, so a failing sheet API (a 500,
+    // as when the sheet table is missing) must cost the sheet only, never
+    // the panel or the estimate it shows. QA probed it for #1999; this pins it.
+    it("keeps the details panel and its bracket estimate when the Rule 0 sheet API fails", async () => {
+      ruleZeroStatus = 500;
+      openDeck({ targetBracket: 2, cards: tenCards });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+      const toggle = within(details).getByRole("button", {
+        name: "Rule 0 sheet",
+      });
+
+      await userEvent.setup().click(toggle);
+      await waitFor(() =>
+        expect(
+          within(details).queryByText("Loading the rule 0 sheet")
+        ).toBeNull()
+      );
+
+      expect(screen.getByRole("region", { name: "Deck details" })).toBe(
+        details
+      );
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        within(details).getByRole("region", { name: "To reach Bracket 2" })
+      ).toHaveTextContent("Estimated bracket of this list: 3");
+      expect(
+        within(details).queryByRole("button", { name: "Save sheet" })
+      ).toBeNull();
+      expect(
+        within(details).queryByRole("complementary", {
+          name: "Calculated bracket",
         })
       ).toBeNull();
     });
