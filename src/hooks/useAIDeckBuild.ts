@@ -17,11 +17,11 @@ import type {
 import {
   DeckBuildRefusedError,
   DeckBuildServerError,
-  DeckBuildUnreachableError,
   deckBuildFailureLogLevel,
   deckBuildFailureOf,
   type DeckBuildFailure,
 } from "@/lib/ai/build-failure";
+import { postBuildRequest } from "@/lib/ai/build-request";
 import { isBuildStep, type BuildStep } from "@/lib/ai/build-step";
 import {
   verdictForAcceptedDeck,
@@ -29,8 +29,7 @@ import {
   type ShownBuildVerdict,
 } from "@/lib/ai/build-verdict";
 import {
-  readModelCallIdentity,
-  reproductionStatement,
+  readReproductionStatement,
   type ReproductionStatement,
 } from "@/lib/ai/reproduction-statement";
 import {
@@ -243,12 +242,7 @@ function applyDone(
   acc.corrections = Array.isArray(corrections)
     ? corrections.filter(isDeckCorrection)
     : [];
-  const identity = readModelCallIdentity(event.reproduction);
-  acc.reproduction = identity
-    ? reproductionStatement(identity)
-    : event.reproduction === undefined
-      ? null
-      : reproductionStatement({ provider: "", model: "", sampled: false });
+  acc.reproduction = readReproductionStatement(event.reproduction);
 }
 
 /**
@@ -333,34 +327,6 @@ async function processBuildStream(
   // the response was cut short (function timeout, dropped connection). Surface
   // it instead of importing a half deck the user would have to repair by hand.
   throw new Error("The AI build ended early");
-}
-
-/**
- * Posts the build request: the one step where a failure means the server
- * could not be reached.
- *
- * @param params - the player's answers
- * @param signal - cancels the request
- * @returns the route's response, whatever its status
- * @throws DeckBuildUnreachableError when `fetch` rejected without an answer;
- *   the abort's own error when the build was cancelled, so it stays silent
- */
-async function postBuildRequest(
-  params: AIDeckBuildParams,
-  signal: AbortSignal
-): Promise<Response> {
-  const body = JSON.stringify(params);
-  try {
-    return await fetch("/api/ai/build", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-      signal,
-    });
-  } catch (error) {
-    if (signal.aborted) throw error;
-    throw new DeckBuildUnreachableError(error);
-  }
 }
 
 /**

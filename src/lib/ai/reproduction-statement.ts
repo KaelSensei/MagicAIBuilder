@@ -102,3 +102,21 @@ export function readModelCallIdentity(value: unknown): ModelCallIdentity | null 
   if (typeof sampled !== "boolean") return null;
   return { provider, model, sampled };
 }
+
+/**
+ * The statement a done event's `reproduction` field makes.
+ *
+ * @param value - the field as received, untrusted
+ * @returns null when the event has no such field (a server that predates
+ *   it); unstated when the field names no complete call, so the result never
+ *   claims a plan it cannot back; otherwise the call's statement
+ */
+export function readReproductionStatement(
+  value: unknown
+): ReproductionStatement | null {
+  if (value === undefined) return null;
+  const identity = readModelCallIdentity(value);
+  return reproductionStatement(
+    identity ?? { provider: "", model: "", sampled: false }
+  );
+}
