@@ -82,6 +82,7 @@ export function BracketPathList({ deck }: BracketPathListProps) {
   const lines = pathToBracket(assessment, deck.targetBracket);
   return (
     <section
+      id="bracket-estimate"
       aria-labelledby={headingId}
       className="space-y-1 border-b border-[var(--border)] px-3 py-2 text-xs"
     >

@@ -31,6 +31,7 @@ import { useTranslations } from "next-intl";
 import { getFormatConfig } from "@/lib/deck/formats";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck } from "@/lib/deck/types";
+import { calculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import { BracketPathList } from "./BracketPathList";
 import { DeckBudgetInput } from "./DeckBudgetInput";
 import { DeckDatesLine } from "./DeckDatesLine";
@@ -40,6 +41,7 @@ import { DeckTagsEditor } from "./DeckTagsEditor";
 import { DeckTargetBracketPicker } from "./DeckTargetBracketPicker";
 import { RuleZeroSheetSection } from "./RuleZeroSheetSection";
 import { ThemePanel } from "./ThemePanel";
+import { useDeckBracketAssessment } from "./use-deck-bracket-assessment";
 
 interface DeckDetailsPanelProps {
   /**
@@ -57,6 +59,17 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
   const headingId = useId();
   const setTargetBracket = useDeckStore((state) => state.setTargetBracket);
   const setBudget = useDeckStore((state) => state.setBudget);
+  const assessment = useDeckBracketAssessment(deck);
+  const calculated = calculatedBracketColumn(
+    assessment === null
+      ? { kind: "notChecked" }
+      : {
+          kind: "estimated",
+          estimate: assessment.estimate,
+          methodVersion: assessment.methodVersion,
+          rulesVersionId: assessment.rulesVersionId,
+        }
+  );
 
   return (
     <section
@@ -91,7 +104,7 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
         value={deck.budget}
         onCommit={(budget) => void setBudget(budget)}
       />
-      <RuleZeroSheetSection deckId={deck.id} />
+      <RuleZeroSheetSection deckId={deck.id} calculated={calculated} />
       <ThemePanel deck={deck} />
     </section>
   );

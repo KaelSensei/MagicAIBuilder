@@ -4,16 +4,18 @@
  * The form for one deck's Rule 0 sheet (I-15 slice 1).
  *
  * Deck building, ui. It shows the fields the player declared and saves only
- * those. It has no share control and no computed bracket: the sheet is
- * private, and a calculated column is a later slice.
+ * those. When a calculated column is passed, it sits beside the declared
+ * speed and is not part of the save. The sheet stays private.
  *
  * @module deck/RuleZeroSheetEditor
  */
 import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { RuleZeroCalculatedColumn } from "@/components/deck/RuleZeroCalculatedColumn";
 import { RuleZeroDraftFields } from "@/components/deck/RuleZeroDraftFields";
 import { useRuleZeroForm } from "@/components/deck/use-rule-zero-form";
+import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
 
 interface RuleZeroSheetEditorProps {
@@ -25,6 +27,8 @@ interface RuleZeroSheetEditorProps {
   readonly problem: "invalid" | "unavailable" | null;
   readonly saved: boolean;
   readonly onSave: (draft: RuleZeroSheetDraft) => void;
+  /** The calculated bracket beside the declared speed. Absent until the deck is known. */
+  readonly calculated?: CalculatedBracketColumn;
 }
 
 /** The `ruleZero` message the status line reads, or null when it stays empty. */
@@ -72,7 +76,19 @@ export function RuleZeroSheetEditor(props: RuleZeroSheetEditorProps) {
       {props.empty ? (
         <p className="text-sm text-[var(--text-secondary)]">{t("empty")}</p>
       ) : null}
-      <RuleZeroDraftFields titleId={titleId} form={form} />
+      {props.calculated ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-[var(--text-primary)]">
+              {t("calculated.declared")}
+            </p>
+            <RuleZeroDraftFields titleId={titleId} form={form} />
+          </div>
+          <RuleZeroCalculatedColumn column={props.calculated} />
+        </div>
+      ) : (
+        <RuleZeroDraftFields titleId={titleId} form={form} />
+      )}
       <Button type="submit" disabled={props.saving}>
         {props.saving ? t("saving") : t("save")}
       </Button>
