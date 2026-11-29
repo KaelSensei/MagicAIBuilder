@@ -27,7 +27,10 @@ interface RuleZeroSheetEditorProps {
   readonly problem: "invalid" | "unavailable" | null;
   readonly saved: boolean;
   readonly onSave: (draft: RuleZeroSheetDraft) => void;
-  /** The calculated bracket beside the declared speed. Absent until the deck is known. */
+  /**
+   * The calculated bracket beside the declared speed. Absent for a format
+   * without bracket scoring, which has no estimate to show.
+   */
   readonly calculated?: CalculatedBracketColumn;
 }
 

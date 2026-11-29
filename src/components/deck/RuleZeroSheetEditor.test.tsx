@@ -1,6 +1,7 @@
 /**
- * I-15 slice 1: the rule 0 form shows declared fields, in English and French,
- * and does not offer a share or a computed bracket.
+ * I-15 slices 1 and 2: the rule 0 form shows the declared fields, in English
+ * and French, and offers no share. When given a calculated bracket, it shows
+ * it beside the declared speed, labelled calculated, and never saves it.
  */
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
