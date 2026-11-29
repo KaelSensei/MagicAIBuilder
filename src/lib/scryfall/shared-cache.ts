@@ -188,7 +188,7 @@ async function readFresh(
 }
 
 /** A copy the server fetched from Scryfall itself, under its row key. */
-type OwnCopy = { readonly rowKey: string; readonly value: unknown };
+export type OwnCopy = { readonly rowKey: string; readonly value: unknown };
 
 function byteSize(value: unknown): number {
   return new TextEncoder().encode(JSON.stringify(value)).byteLength;
@@ -217,6 +217,61 @@ async function storeOwnCopies(
         cache.table.save(copy.rowKey, toJsonPayload(copy.value), now)
       )
   );
+}
+
+/**
+ * The fresh entries of many row keys, read together, for a caller that fills
+ * its misses in batches. A database failure never fails the read: it is
+ * logged, and every key then reads as a miss.
+ *
+ * @param cache - the cache to read
+ * @param rowKeys - namespaced row keys
+ * @param now - the instant each entry's age is measured at
+ * @returns the stored body of each fresh entry, by row key
+ */
+export async function readFreshEntries(
+  cache: SharedCache,
+  rowKeys: readonly string[],
+  now: Date
+): Promise<ReadonlyMap<string, Prisma.JsonValue>> {
+  const fresh = new Map<string, Prisma.JsonValue>();
+  try {
+    await Promise.all(
+      rowKeys.map(async (rowKey) => {
+        const row = await readFresh(cache, rowKey, now);
+        if (row) fresh.set(rowKey, row.data);
+      })
+    );
+    return fresh;
+  } catch (error) {
+    logDbError(cache, "read", error);
+    return new Map();
+  }
+}
+
+/**
+ * Stores copies the server fetched from Scryfall itself, within the cache's
+ * byte and row caps. A database failure is logged, never thrown: the caller
+ * has its copies whether or not they were stored.
+ *
+ * The rows are written one by one, not in a transaction: each row is a
+ * self-contained cache entry and the write is an upsert, so a partial batch
+ * leaves only fewer entries cached.
+ *
+ * @param cache - the cache to write
+ * @param copies - each copy under its namespaced row key
+ * @param now - the instant the copies were fetched
+ */
+export async function storeServerCopies(
+  cache: SharedCache,
+  copies: readonly OwnCopy[],
+  now: Date
+): Promise<void> {
+  try {
+    await storeOwnCopies(cache, copies, now);
+  } catch (error) {
+    logDbError(cache, "write", error);
+  }
 }
 
 /**
