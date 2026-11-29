@@ -15,7 +15,7 @@
  */
 
 import { afterAll, afterEach, beforeAll } from "vitest";
-import type { AnyHandler } from "msw";
+import { http, HttpResponse, type AnyHandler } from "msw";
 import { setupServer, type SetupServer } from "msw/node";
 
 /**
@@ -40,7 +40,13 @@ import { setupServer, type SetupServer } from "msw/node";
  * @returns the running server, for `server.use(...)` overrides that last one test
  */
 export function setupMsw(...handlers: readonly AnyHandler[]): SetupServer {
-  const server = setupServer(...handlers);
+  const server = setupServer(
+    ...handlers,
+    // Deck rows and search load this index when a collection badge renders.
+    // An empty index shows no free-or-committed line. A file that needs rows
+    // passes its own handler first, and that one matches before this fallback.
+    http.get("/api/collection/commitments", () => HttpResponse.json({ printings: [] }))
+  );
   const unserved: string[] = [];
   server.events.on("request:unhandled", ({ request }) => {
     unserved.push(`${request.method} ${request.url}`);
