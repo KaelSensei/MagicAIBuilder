@@ -7,15 +7,17 @@
  * fills it; deck rows and search results read it.
  *
  * - It follows the player's edits. Once something has asked for the index, it
- *   reads it again each time the deck store or the collection store has no
- *   write left in flight, that is when their `isSyncing` falls back to false.
+ *   reads it again when the deck store or the collection store has no write
+ *   left in flight, that is when their `isSyncing` falls back to false.
  *   Every deck write and every collection write raises that flag, so one rule
  *   covers them all, including an add to another deck and a snapshot restore:
  *   both end with a deck read through the deck store. A plain deck read ends
- *   the same way and costs one more read of the index. The counts on screen
- *   stay until the new ones arrive.
- * - Of overlapping reads, the newest wins: an older answer that arrives last
- *   is dropped.
+ *   the same way. The counts on screen stay until the new ones arrive.
+ * - It reads once per burst of edits, not once per edit. The read waits for
+ *   the next task and is not sent if a write has started by then, so an
+ *   import, which saves its cards one after another, asks once after its last
+ *   card. One read is in flight at most: the edits saved during it ask for
+ *   one more read after it, however many they are.
  * - A failed load empties it, so the line stays absent instead of showing a
  *   made-up zero or an outdated count. It is not asked again before the wait
  *   of `commitmentRetryDelay` has passed; after that, the next row that mounts,
@@ -51,9 +53,11 @@ export interface CopyCommitmentStore {
   readonly load: () => Promise<void>;
   /**
    * Reads the index again, because a write may have changed it. Does nothing
-   * before the first load, or while it waits after a failure.
+   * before the first load, or while it waits after a failure. During a read,
+   * it asks for one more read after it instead of sending a second one.
    *
-   * @returns a promise settled once the read this call sent, if any, is settled
+   * @returns a promise settled once the read this call sent, and the one more
+   *   read asked for during it, are settled; at once when it sent none
    */
   readonly invalidate: () => Promise<void>;
 }
@@ -74,10 +78,21 @@ interface WriteSource {
   ) => unknown;
 }
 
-/** Number of the newest read of the index; an older read's answer is dropped. */
+/** Number of the newest read of the index; an answer from before a store reset is dropped. */
 let latestRead = 0;
 /** Whether the index follows the deck and collection writes yet. */
 let followingWrites = false;
+/** Whether an edit saved during the read in flight asked for one more read after it. */
+let rereadAsked = false;
+/** The check, on the next task, of whether the writes are still settled; undefined when none is due. */
+let quietCheck: ReturnType<typeof setTimeout> | undefined;
+
+/** Whether the deck store or the collection store has a write in flight. */
+function isWriting(): boolean {
+  return (
+    useDeckStore.getState().isSyncing || useCollectionStore.getState().isSyncing
+  );
+}
 
 /** @returns the printings the route answered, or null when the read failed or the body is not the index */
 async function fetchPrintings(): Promise<readonly PrintingCommitment[] | null> {
@@ -128,14 +143,34 @@ const commitmentStore: StateCreator<CopyCommitmentStore> = (set, get) => {
     const printings = await fetchPrintings();
     if (thisRead !== latestRead) return;
     set(printings === null ? failed(get().failures) : loaded(printings));
+    await readAgainIfAsked();
+  }
+
+  /** Sends the one read that the edits saved during the last read asked for. */
+  async function readAgainIfAsked(): Promise<void> {
+    if (!rereadAsked) return;
+    rereadAsked = false;
+    await get().invalidate();
+  }
+
+  /**
+   * Reads the index again on the next task, unless a write has started by
+   * then: an import saves its cards one after another and starts the next one
+   * in the same task, so it asks for one read, once its last card is saved.
+   */
+  function rereadOnceSettled(): void {
+    if (quietCheck !== undefined) return;
+    quietCheck = setTimeout(() => {
+      quietCheck = undefined;
+      if (!isWriting()) void get().invalidate();
+    }, 0);
   }
 
   function followWrites(): void {
     if (followingWrites) return;
     followingWrites = true;
-    const reread = () => void get().invalidate();
-    whenWritesSettle(useDeckStore, reread);
-    whenWritesSettle(useCollectionStore, reread);
+    whenWritesSettle(useDeckStore, rereadOnceSettled);
+    whenWritesSettle(useCollectionStore, rereadOnceSettled);
   }
 
   return {
@@ -152,6 +187,10 @@ const commitmentStore: StateCreator<CopyCommitmentStore> = (set, get) => {
     },
     invalidate() {
       const state = get();
+      if (state.status === "loading") {
+        rereadAsked = true;
+        return Promise.resolve();
+      }
       const unread = state.status === "idle";
       if (unread || isWaitingAfterFailure(state)) return Promise.resolve();
       return read();

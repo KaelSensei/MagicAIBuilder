@@ -1,7 +1,8 @@
 /**
- * I-16 slice 6: the browser's copy of the commitment index. It keeps the
- * newest answer when reads overlap, and it asks again after a failed load
- * only once the back-off has passed.
+ * I-16 slice 6: the browser's copy of the commitment index. It keeps one
+ * read in flight and asks once more for the edits saved during it, holds the
+ * newest answer, and asks again after a failed load only once the back-off
+ * has passed.
  *
  * Sociable at the HTTP boundary: the real store, MSW serving the commitment
  * route (ADR 0005, rule 4). Only `Date` is faked, so the back-off can pass
@@ -107,6 +108,34 @@ describe("useCopyCommitmentStore", () => {
     lateRead.open();
     await older;
 
+    expect(mindStoneHeld()).toEqual(mindStone(3, 2));
+    expect(useCopyCommitmentStore.getState().status).toBe("ready");
+  });
+
+  it("asks once more, not once per edit, for edits saved while a read is in flight", async () => {
+    answers = [mindStone(2, 1), mindStone(2, 2), mindStone(3, 2)];
+    await useCopyCommitmentStore.getState().load();
+    const heldRead = aGate();
+    server.use(
+      http.get(
+        COMMITMENTS_ROUTE,
+        async () => {
+          reads += 1;
+          await heldRead.opened;
+          return answer(mindStone(2, 2));
+        },
+        { once: true }
+      )
+    );
+
+    const inFlight = useCopyCommitmentStore.getState().invalidate();
+    await useCopyCommitmentStore.getState().invalidate();
+    await useCopyCommitmentStore.getState().invalidate();
+    await useCopyCommitmentStore.getState().invalidate();
+    heldRead.open();
+    await inFlight;
+
+    expect(reads).toBe(3);
     expect(mindStoneHeld()).toEqual(mindStone(3, 2));
     expect(useCopyCommitmentStore.getState().status).toBe("ready");
   });

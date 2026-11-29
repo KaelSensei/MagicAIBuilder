@@ -12,12 +12,18 @@ import { act, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse, type JsonBodyType } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { CopyAvailabilityNote } from "@/components/collection/CopyAvailabilityNote";
+import {
+  importIntoDeck,
+  type DeckImportActions,
+  type DeckImportPlan,
+} from "@/components/deck/deck-import";
 import type { PrintingCommitment } from "@/lib/collection/commitment-index";
 import { useCopyCommitmentStore } from "@/lib/collection/copy-commitment-store";
 import { useCollectionStore } from "@/lib/collection/store";
 import type { CollectionCard } from "@/lib/collection/types";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
+import type { ScryfallCard } from "@/lib/scryfall/types";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
@@ -118,6 +124,57 @@ interface EditCase {
   readonly write: () => Promise<unknown>;
   readonly shownBefore: string;
   readonly shownAfter: string;
+}
+
+const MIND_STONE = aScryfallCard({
+  id: "mind-stone",
+  name: "Mind Stone",
+  type_line: "Artifact",
+});
+
+/** A decklist line of one copy of `card` in the main deck. */
+function oneCopyOf(card: ScryfallCard): DeckImportPlan["lines"][number] {
+  return { card, quantity: 1, zone: "main" };
+}
+
+/** Nineteen other artifacts, then Mind Stone: twenty lines, one copy each. */
+const TWENTY_CARD_IMPORT: DeckImportPlan = {
+  commandZone: [],
+  lines: [
+    ...Array.from({ length: 19 }, (_, index) =>
+      oneCopyOf(
+        aScryfallCard({
+          id: `artifact-${index + 1}`,
+          name: `Artifact ${index + 1}`,
+          type_line: "Artifact",
+        })
+      )
+    ),
+    oneCopyOf(MIND_STONE),
+  ],
+};
+
+/** The deck store's actions, as the import dialogs hand them to `importIntoDeck`. */
+function deckImportActions(): DeckImportActions {
+  const { addCard, setCommander, setPartner, setCompanion } =
+    useDeckStore.getState();
+  return {
+    addCard,
+    setCommander,
+    setPartner,
+    setCompanion,
+    openDeck: () => useDeckStore.getState().decks["deck-1"],
+  };
+}
+
+/** Whether a card row the deck routes receive is Mind Stone. */
+function isMindStoneRow(body: unknown): boolean {
+  return (
+    typeof body === "object" &&
+    body !== null &&
+    "scryfallId" in body &&
+    body.scryfallId === "mind-stone"
+  );
 }
 
 /** Opens "deck-1" holding `cards`. Modern allows four copies of a card (CR 100.2a). */
@@ -343,6 +400,52 @@ describe("CopyAvailabilityNote after an edit", () => {
     expect(
       await screen.findByText("2 of 2 free, 0 in other decks")
     ).toBeInTheDocument();
+  });
+
+  describe("how often it reads the index", () => {
+    it("reads it once for one edit, and shows the new count", async () => {
+      heldAfterWrite = { owned: 2, inOpenDeck: 0 };
+      renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
+      expect(
+        await screen.findByText("1 of 2 free, 0 in other decks")
+      ).toBeInTheDocument();
+      const readsBefore = commitmentReads;
+
+      await act(() => useDeckStore.getState().removeCard("row-mind-stone"));
+
+      expect(
+        await screen.findByText("2 of 2 free, 0 in other decks")
+      ).toBeInTheDocument();
+      expect(commitmentReads - readsBefore).toBe(1);
+    });
+
+    it("reads it at most twice for a 20-card import, and shows the count once the last card is saved", async () => {
+      openDeck([]);
+      held = { owned: 2, inOpenDeck: 0 };
+      let savedRows = 0;
+      server.use(
+        http.post("/api/decks/:deckId/cards", async ({ request }) => {
+          savedRows += 1;
+          if (isMindStoneRow(await request.json())) {
+            held = { ...held, inOpenDeck: 1 };
+          }
+          return HttpResponse.json({ id: `row-saved-${savedRows}` });
+        })
+      );
+      renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
+      expect(
+        await screen.findByText("2 of 2 free, 0 in other decks")
+      ).toBeInTheDocument();
+      const readsBefore = commitmentReads;
+
+      await act(() => importIntoDeck(TWENTY_CARD_IMPORT, deckImportActions()));
+
+      expect(savedRows).toBe(20);
+      expect(
+        await screen.findByText("1 of 2 free, 0 in other decks")
+      ).toBeInTheDocument();
+      expect(commitmentReads - readsBefore).toBeLessThanOrEqual(2);
+    });
   });
 
   describe("after a failed load", () => {
