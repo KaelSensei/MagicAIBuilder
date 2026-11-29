@@ -17,6 +17,18 @@ import {
 import { parsePlatformIds } from "./platform-ids";
 
 /**
+ * Requests one client address may send per window. A request that misses all
+ * 250 ids sends ceil(250 / 75) = 4 collection requests, 500 ms apart in the
+ * Scryfall queue (`ENDPOINT_SPACING_MS`): 2 s of the queue. Six such
+ * requests hold it 12 s a minute, the same as `/api/cache/cards`'s budget of
+ * 120 fills a minute at the queue's 100 ms spacing.
+ */
+export const PLATFORM_READS_PER_CLIENT = 6;
+
+/** The window `PLATFORM_READS_PER_CLIENT` counts over: one minute. */
+export const PLATFORM_READ_WINDOW_MS = 60_000;
+
+/**
  * Answer platform facts for the ids on the query string.
  *
  * @param url - the request URL
