@@ -49,6 +49,7 @@ vi.mock("./providers", () => ({
 
 import englishManifest from "@/app/manifest";
 import { generateMetadata, viewport } from "./layout";
+import { GET as localeManifest } from "./manifest.webmanifest/route";
 
 /**
  * The layout's title and description are what every page without its own
@@ -101,13 +102,57 @@ it("titles and describes the site in French under /fr", async () => {
  * from that locale's catalogue (ADR 0008).
  */
 describe("install manifest", () => {
+  /**
+   * What a browser receives when it fetches the manifest a page links: Next's
+   * metadata route answers `/manifest.webmanifest`, and the `[locale]` route
+   * handler answers a locale-prefixed one.
+   *
+   * @param href The `manifest` the page's metadata links.
+   * @param locale The locale of that page.
+   * @returns The manifest served at that address.
+   */
+  async function manifestServedAt(href: unknown, locale: string) {
+    if (href === "/manifest.webmanifest") return englishManifest();
+    expect(href).toBe(`/${locale}/manifest.webmanifest`);
+
+    const response = await localeManifest(
+      new Request(`http://localhost${String(href)}`),
+      { params: Promise.resolve({ locale }) }
+    );
+    expect(response.headers.get("content-type")).toBe(
+      "application/manifest+json"
+    );
+    return response.json();
+  }
+
+  it("links a French page to a manifest named, described and with shortcuts in French", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: "fr" }),
+    });
+
+    expect(metadata.manifest).toBe("/fr/manifest.webmanifest");
+    expect(await manifestServedAt(metadata.manifest, "fr")).toMatchObject({
+      lang: "fr",
+      name: "MagicAIBuilder",
+      short_name: "MagicAI",
+      description:
+        "Construisez des decks Commander, avec un bracket que vous pouvez vérifier.",
+      start_url: "/fr",
+      shortcuts: [
+        { name: "Bibliothèque de decks", url: "/fr/decks" },
+        { name: "Nouveau deck", url: "/fr/decks" },
+        { name: "Collection", url: "/fr/collection" },
+      ],
+    });
+  });
+
   it("links an English page to /manifest.webmanifest, which is in English", async () => {
     const metadata = await generateMetadata({
       params: Promise.resolve({ locale: "en" }),
     });
 
     expect(metadata.manifest).toBe("/manifest.webmanifest");
-    expect(await englishManifest()).toMatchObject({
+    expect(await manifestServedAt(metadata.manifest, "en")).toMatchObject({
       lang: "en",
       name: "MagicAIBuilder",
       short_name: "MagicAI",

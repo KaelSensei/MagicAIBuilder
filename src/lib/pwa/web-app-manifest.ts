@@ -76,6 +76,18 @@ const ICONS: readonly InstallIcon[] = [
 ];
 
 /**
+ * Where a locale's manifest is served: `/manifest.webmanifest` for English,
+ * `/{locale}/manifest.webmanifest` for the others, the same prefix rule as
+ * the pages. The dot keeps the path out of the middleware's matcher.
+ *
+ * @param locale - a served locale
+ * @returns the root-relative address the page's `<link rel="manifest">` names
+ */
+export function manifestPathFor(locale: SupportedLocale): string {
+  return localePath(locale, "/manifest.webmanifest");
+}
+
+/**
  * Build the manifest for one served locale.
  *
  * @param locale - the served locale; its home and shortcuts carry its prefix

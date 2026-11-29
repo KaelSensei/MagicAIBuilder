@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { siteUrl } from "@/lib/seo/alternates";
+import { manifestPathFor } from "@/lib/pwa/web-app-manifest";
+import { servedLocaleFor, siteUrl } from "@/lib/seo/alternates";
 import {
   metadataTranslations,
   type LocaleMetadataProps,
@@ -66,7 +67,7 @@ export async function generateMetadata({
       "EDH",
       "deck builder",
     ],
-    manifest: "/manifest.webmanifest",
+    manifest: manifestPathFor(servedLocaleFor(locale)),
     // "default", not "black-translucent": a translucent status bar lets the
     // page draw under it, and nothing pads by the safe-area inset until
     // I-40 slice 2.
