@@ -17,17 +17,21 @@ import type {
 import {
   DeckBuildRefusedError,
   DeckBuildServerError,
-  DeckBuildUnreachableError,
   deckBuildFailureLogLevel,
   deckBuildFailureOf,
   type DeckBuildFailure,
 } from "@/lib/ai/build-failure";
+import { postBuildRequest } from "@/lib/ai/build-request";
 import { isBuildStep, type BuildStep } from "@/lib/ai/build-step";
 import {
   verdictForAcceptedDeck,
   verdictForRejectedDeck,
   type ShownBuildVerdict,
 } from "@/lib/ai/build-verdict";
+import {
+  readReproductionStatement,
+  type ReproductionStatement,
+} from "@/lib/ai/reproduction-statement";
 import {
   readAiCallDenialResponse,
   type AiCallDenial,
@@ -62,6 +66,8 @@ export interface BuildResult {
   corrections: readonly DeckCorrection[];
   /** Passed, corrected or rejected. A rejected build saved no deck. */
   verdict: ShownBuildVerdict;
+  /** The reproducibility statement, or null when the server did not send one. */
+  reproduction: ReproductionStatement | null;
 }
 
 export interface AIDeckBuildState {
@@ -76,6 +82,8 @@ export interface AIDeckBuildState {
   failure: DeckBuildFailure | null;
   /** Why the server refused the build before calling a model, if it did. */
   denial: AiCallDenial | null;
+  /** Set from the done event. Null before that, and when the server sent none. */
+  reproduction: ReproductionStatement | null;
 }
 
 export type AIDeckBuildParams = BuildRequest;
@@ -89,6 +97,7 @@ const EMPTY_STATE: AIDeckBuildState = {
   isLoading: false,
   failure: null,
   denial: null,
+  reproduction: null,
 };
 
 // ---------------------------------------------------------------------------
@@ -101,6 +110,7 @@ type BuildAcc = {
   totalCards: number | null;
   source: BuildSource | null;
   corrections: readonly DeckCorrection[];
+  reproduction: ReproductionStatement | null;
   /** Set when the validator refused the list. Null until then. */
   rules: readonly string[] | null;
 };
@@ -135,6 +145,7 @@ type ReceivedBuildEvent =
       readonly totalCards?: unknown;
       readonly source?: unknown;
       readonly corrections?: unknown;
+      readonly reproduction?: unknown;
     }
   | { readonly type: "rejected"; readonly rules: readonly string[] };
 
@@ -231,6 +242,7 @@ function applyDone(
   acc.corrections = Array.isArray(corrections)
     ? corrections.filter(isDeckCorrection)
     : [];
+  acc.reproduction = readReproductionStatement(event.reproduction);
 }
 
 /**
@@ -303,6 +315,7 @@ async function processBuildStream(
     totalCards: null,
     source: null,
     corrections: [],
+    reproduction: null,
     rules: null,
   };
 
@@ -314,34 +327,6 @@ async function processBuildStream(
   // the response was cut short (function timeout, dropped connection). Surface
   // it instead of importing a half deck the user would have to repair by hand.
   throw new Error("The AI build ended early");
-}
-
-/**
- * Posts the build request: the one step where a failure means the server
- * could not be reached.
- *
- * @param params - the player's answers
- * @param signal - cancels the request
- * @returns the route's response, whatever its status
- * @throws DeckBuildUnreachableError when `fetch` rejected without an answer;
- *   the abort's own error when the build was cancelled, so it stays silent
- */
-async function postBuildRequest(
-  params: AIDeckBuildParams,
-  signal: AbortSignal
-): Promise<Response> {
-  const body = JSON.stringify(params);
-  try {
-    return await fetch("/api/ai/build", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-      signal,
-    });
-  } catch (error) {
-    if (signal.aborted) throw error;
-    throw new DeckBuildUnreachableError(error);
-  }
 }
 
 /**
@@ -391,6 +376,7 @@ export function useAIDeckBuild() {
             cards: [...a.cards],
             totalCards: a.totalCards,
             source: a.source,
+            reproduction: a.reproduction,
           }));
         });
 
@@ -400,6 +386,7 @@ export function useAIDeckBuild() {
           cards: [...acc.cards],
           totalCards: acc.totalCards,
           source: acc.source,
+          reproduction: acc.reproduction,
           isLoading: false,
         }));
 
@@ -410,6 +397,7 @@ export function useAIDeckBuild() {
             source: acc.source ?? "ai",
             corrections: [],
             verdict: verdictForRejectedDeck(acc.rules),
+            reproduction: acc.reproduction,
           };
         }
         return {
@@ -418,6 +406,7 @@ export function useAIDeckBuild() {
           source: acc.source ?? "ai",
           corrections: acc.corrections,
           verdict: verdictForAcceptedDeck(acc.corrections),
+          reproduction: acc.reproduction,
         };
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return null;

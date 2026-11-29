@@ -11,4 +11,4 @@
 {"type":"removal","data":{"name":"Murmuring Mystic","reason":"A third payoff the deck cannot protect; the slot is better spent on protection."}}
 {"type":"removal","data":{"name":"Mystic Remora","reason":"Its upkeep cost slows the deck down in long games at bracket 3."}}
 {"type":"removal","data":{"name":"Opt","reason":"The weakest cantrip once Brainstorm, Ponder and Preordain are in."}}
-{"type":"done"}
+{"type":"done","reproduction":{"provider":"OpenAI","model":"gpt-4o-mini","sampled":true}}
