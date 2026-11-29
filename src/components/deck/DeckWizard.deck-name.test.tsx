@@ -23,7 +23,13 @@ const aiBuild = vi.hoisted(() => ({
     isLoading: false,
     error: null,
   },
-  build: vi.fn(async () => ({ commander: null, cards: [], source: "demo" })),
+  build: vi.fn(async () => ({
+    commander: null,
+    cards: [],
+    source: "demo",
+    corrections: [],
+    verdict: { status: "passed", correctionCount: 0 },
+  })),
   reset: vi.fn(),
 }));
 

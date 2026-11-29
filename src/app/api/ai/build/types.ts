@@ -96,7 +96,13 @@ export type BuildEvent =
       /** Every change the card-data check made; empty when the list was legal as generated. */
       corrections: readonly DeckCorrection[];
     }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  | {
+      /** The validator refused the list. The deck is not saved. */
+      type: "rejected";
+      /** The rules it named, in its order. Empty when it named none. */
+      rules: readonly string[];
+    };
 
 export interface AICard {
   name: string;
