@@ -117,7 +117,7 @@
   },
   "src/app/api/ai/build/route.ts": {
     "@typescript-eslint/max-params": {
-      "count": 2
+      "count": 1
     },
     "max-lines-per-function": {
       "count": 1
