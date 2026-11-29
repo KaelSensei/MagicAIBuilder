@@ -10,10 +10,8 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
+  buildTranslationPrompt,
   prepareDescribedQuery,
-  translationPrompt,
-} from "@/lib/search/flavour-text-query";
-import {
   type NaturalLanguageSearchContext,
   type NaturalLanguageSearchRequest,
   type SearchQueryErrorCode,
@@ -118,7 +116,7 @@ async function translate(
   userId: string,
   input: NaturalLanguageSearchRequest
 ): Promise<NextResponse> {
-  const built = translationPrompt(input.description, input.locale);
+  const built = buildTranslationPrompt(input.description, input.locale);
   if (!built.ok) return jsonCode("invalid_description", 400);
   const target = chooseModelTarget(TRANSLATE_CALLS);
   if (!target) return jsonCode("unavailable", 503);

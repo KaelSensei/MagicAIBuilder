@@ -9,18 +9,12 @@
  * A description may be either language whichever locale the player has
  * selected, because the prompt already says so.
  *
- * Not responsible for running the query or teaching the syntax.
+ * Owns the policy only: the prompt builder and the query check in
+ * `natural-language-query` apply it. Not responsible for running the query
+ * or teaching the syntax.
  *
  * @module search/flavour-text-query
  */
-import {
-  buildTranslationPrompt,
-  prepareExecutableQuery,
-  type NaturalLanguageSearchContext,
-  type PreparedScryfallQuery,
-  type SearchDescriptionLocale,
-  type TranslationPrompt,
-} from "./natural-language-query";
 import { readSearchKeywords } from "./scryfall-query-syntax";
 
 /**
@@ -36,10 +30,17 @@ const ENGLISH_FLAVOUR_TEXT = /flavou?r[\s-]?text/i;
  */
 const FRENCH_FLAVOUR_TEXT = /textes? d['’ʼ]ambiance/i;
 
+/** The prompt rule a flavour-text request adds, in the prompt's English. */
+const FLAVOUR_TEXT_RULE =
+  "Search flavour text (texte d'ambiance in French) with ft: or flavor:, never with oracle text (o:).";
+
+/** Scryfall's flavour keywords. `flavour` is not one of them. */
+const FLAVOUR_KEYWORDS: ReadonlySet<string> = new Set(["ft", "flavor"]);
+
 /**
  * Whether a description asks for cards by their flavour text.
  *
- * @param description - the player's words, already length-bounded by the route
+ * @param description - the sanitised description the model reads
  * @returns true for the English or French flavour-text phrase
  */
 export function describesFlavourText(description: string): boolean {
@@ -47,24 +48,14 @@ export function describesFlavourText(description: string): boolean {
 }
 
 /**
- * The prompt sentence that names the flavour operator in the player's language.
+ * The prompt rules a description adds to the rule list.
  *
- * @param locale - English or French, the language the description is tagged with
- * @returns one sentence the provider prompt includes for that locale
+ * @param description - the sanitised description the model reads
+ * @returns the flavour-operator rule for a flavour-text request, none otherwise
  */
-export function flavourPromptClause(locale: SearchDescriptionLocale): string {
-  switch (locale) {
-    case "en":
-      return 'When the description asks for flavour text ("flavour text" or "flavor text") or French "texte d\'ambiance", the query must contain ft: or flavor:. Do not answer that request with oracle text (o:).';
-    case "fr":
-      return 'When the description asks for French "texte d\'ambiance" or English flavour text ("flavour text" or "flavor text"), the query must contain ft: or flavor:. Do not answer that request with oracle text (o:).';
-  }
-  const exhaustive: never = locale;
-  return exhaustive;
+export function flavourTextPromptRules(description: string): readonly string[] {
+  return describesFlavourText(description) ? [FLAVOUR_TEXT_RULE] : [];
 }
-
-/** Scryfall's flavour keywords. `flavour` is not one of them. */
-const FLAVOUR_KEYWORDS: ReadonlySet<string> = new Set(["ft", "flavor"]);
 
 /**
  * Whether a query the player would see searches flavour text.
@@ -77,43 +68,4 @@ const FLAVOUR_KEYWORDS: ReadonlySet<string> = new Set(["ft", "flavor"]);
  */
 export function queryHasFlavourOperator(query: string): boolean {
   return readSearchKeywords(query).some((keyword) => FLAVOUR_KEYWORDS.has(keyword));
-}
-
-/**
- * The provider prompt, including the flavour-operator sentence for the locale.
- *
- * @param rawDescription - text the player typed
- * @param locale - whether that text is English or French
- * @returns the prompt, or invalid_description when nothing usable remains
- */
-export function translationPrompt(
-  rawDescription: string,
-  locale: SearchDescriptionLocale
-): TranslationPrompt {
-  const built = buildTranslationPrompt(rawDescription, locale);
-  if (!built.ok) return built;
-  return { ...built, prompt: `${built.prompt}\n${flavourPromptClause(locale)}` };
-}
-
-/**
- * Turns model text into the query for one description.
- *
- * A flavour-text description is refused when the query has neither `ft:` nor
- * `flavor:`. Any other description is unchanged from `prepareExecutableQuery`.
- * A reply that is not a query is refused before that flavour check. The
- * description's locale plays no part: the phrase is read in either language.
- *
- * @param input - the description, the model completion and the deck context
- * @returns the query to display, or why the completion was refused
- */
-export function prepareDescribedQuery(input: {
-  readonly description: string;
-  readonly modelText: string;
-  readonly context: NaturalLanguageSearchContext;
-}): PreparedScryfallQuery {
-  const prepared = prepareExecutableQuery(input.modelText, input.context);
-  if (!prepared.ok) return prepared;
-  if (!describesFlavourText(input.description)) return prepared;
-  if (queryHasFlavourOperator(prepared.query)) return prepared;
-  return { ok: false, reason: "invalid" };
 }

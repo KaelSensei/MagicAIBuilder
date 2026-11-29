@@ -1,15 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReplyInterpretation } from "@/lib/ai/metered-model";
+import { countsAgainstAllowance, type AiCallOutcome } from "@/lib/ai/usage/policy";
 
 const mocks = vi.hoisted(() => {
   const allow = ():
     | { readonly allowed: true }
     | { readonly allowed: false; readonly retryAfterMs: number } => ({ allowed: true });
+  const settledOutcomes: AiCallOutcome[] = [];
   return {
     requireAuth: vi.fn(),
     checkRateLimit: vi.fn(allow),
     reserve: vi.fn(),
     callModelMetered: vi.fn(),
     modelText: '{"query":"t:instant o:\\"draw a card\\" legal:vintage"}',
+    settledOutcomes,
   };
 });
 
@@ -45,10 +49,13 @@ describe("POST /api/search/translate", () => {
     mocks.checkRateLimit.mockReturnValue({ allowed: true });
     mocks.reserve.mockResolvedValue({ ok: true, ticket: { userId: "user-1", route: "translate" } });
     mocks.modelText = '{"query":"t:instant o:\\"draw a card\\" legal:vintage"}';
+    mocks.settledOutcomes.length = 0;
     mocks.callModelMetered.mockImplementation(
-      async (request: { prompt: string; interpret: (text: string) => { ok: boolean; value?: string; error?: Error } }) => {
+      async (request: { prompt: string; interpret: (text: string) => ReplyInterpretation<string> }) => {
         const interpreted = request.interpret(mocks.modelText);
-        if (!interpreted.ok) throw interpreted.error ?? new Error("invalid");
+        // As callModelMetered does: the ticket settles with the interpretation's outcome.
+        mocks.settledOutcomes.push(interpreted.ok ? "ok" : interpreted.outcome);
+        if (!interpreted.ok) throw interpreted.error;
         return interpreted.value;
       }
     );
@@ -118,6 +125,26 @@ describe("POST /api/search/translate", () => {
     await expect(response.json()).resolves.toEqual({ code: "invalid_query" });
   });
 
+  it("refuses a French flavour-text description answered with oracle text, and gives the unit back", async () => {
+    const description = "cartes dont le texte d'ambiance parle de Ravnica";
+    mocks.modelText = '{"query":"o:ravnica"}';
+    const response = await POST(post({ ...BODY, locale: "fr", description }));
+    expect(response.status).toBe(422);
+    await expect(response.json()).resolves.toEqual({ code: "invalid_query" });
+    expect(mocks.settledOutcomes.map(countsAgainstAllowance)).toEqual([false]);
+    const prompt = sentPrompt();
+    expect(rulesOf(prompt)).toContain("ft: or flavor:");
+    expect(descriptionSlotOf(prompt)).toBe(`DESCRIPTION:\n${description}`);
+  });
+
+  it("sends a description that is not about flavour text with no flavour rule", async () => {
+    const response = await POST(post());
+    expect(response.status).toBe(200);
+    const prompt = sentPrompt();
+    expect(prompt).not.toContain("ft:");
+    expect(descriptionSlotOf(prompt)).toBe(`DESCRIPTION:\n${BODY.description}`);
+  });
+
   it("widens the identity clause to what a rulebreaker commander admits (CR 903.5e)", async () => {
     mocks.modelText = '{"query":"t:angel"}';
     const response = await POST(
@@ -138,3 +165,18 @@ describe("POST /api/search/translate", () => {
     await expect(response.json()).resolves.toEqual({ code: "rate_limited" });
   });
 });
+
+/** The prompt of the first model call. */
+function sentPrompt(): string {
+  return String(mocks.callModelMetered.mock.calls[0]?.[0]?.prompt);
+}
+
+/** The rule list the model reads before the player's text. */
+function rulesOf(prompt: string): string {
+  return prompt.slice(0, prompt.indexOf("DESCRIPTION:"));
+}
+
+/** The player's slot: its label, then everything after it. */
+function descriptionSlotOf(prompt: string): string {
+  return prompt.slice(prompt.indexOf("DESCRIPTION:"));
+}

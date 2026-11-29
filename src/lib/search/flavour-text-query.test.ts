@@ -4,13 +4,12 @@
  * refused.
  */
 import { describe, expect, it } from "vitest";
-import { buildNaturalLanguageSearchContext } from "./natural-language-query";
 import {
-  describesFlavourText,
-  flavourPromptClause,
+  buildNaturalLanguageSearchContext,
+  buildTranslationPrompt,
   prepareDescribedQuery,
-  translationPrompt,
-} from "./flavour-text-query";
+} from "./natural-language-query";
+import { describesFlavourText } from "./flavour-text-query";
 
 const SIMIC = buildNaturalLanguageSearchContext({
   format: "commander",
@@ -128,18 +127,32 @@ describe("prepareDescribedQuery", () => {
   });
 });
 
-describe("flavourPromptClause", () => {
-  it("names the flavour operator for both languages, and the prompt the model receives includes it", () => {
-    expect(flavourPromptClause("en")).toContain("ft:");
-    expect(flavourPromptClause("en")).toContain("flavor:");
-    expect(flavourPromptClause("fr")).toContain("texte d'ambiance");
-    expect(flavourPromptClause("fr")).toContain("ft:");
-
-    const english = translationPrompt(ENGLISH_FLAVOUR, "en");
-    const french = translationPrompt(FRENCH_FLAVOUR, "fr");
+describe("the flavour rule in the prompt", () => {
+  it("sits in the rule list, before the description, for an English or French flavour request", () => {
+    const english = buildTranslationPrompt(ENGLISH_FLAVOUR, "en");
+    const french = buildTranslationPrompt(FRENCH_FLAVOUR, "fr");
     expect(english.ok && french.ok).toBe(true);
     if (!english.ok || !french.ok) return;
-    expect(english.prompt).toContain(flavourPromptClause("en"));
-    expect(french.prompt).toContain(flavourPromptClause("fr"));
+    expect(rulesOf(english.prompt)).toContain("ft: or flavor:");
+    expect(rulesOf(french.prompt)).toContain("ft: or flavor:");
+    expect(descriptionSlotOf(english.prompt)).toBe(`DESCRIPTION:\n${ENGLISH_FLAVOUR}`);
+    expect(descriptionSlotOf(french.prompt)).toBe(`DESCRIPTION:\n${FRENCH_FLAVOUR}`);
+  });
+
+  it("is left out for a description that is not about flavour text", () => {
+    const built = buildTranslationPrompt("instants that draw a card", "en");
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(built.prompt).not.toContain("ft:");
   });
 });
+
+/** The rule list the model reads before the player's text. */
+function rulesOf(prompt: string): string {
+  return prompt.slice(0, prompt.indexOf("DESCRIPTION:"));
+}
+
+/** The player's slot: its label, then everything after it. */
+function descriptionSlotOf(prompt: string): string {
+  return prompt.slice(prompt.indexOf("DESCRIPTION:"));
+}
