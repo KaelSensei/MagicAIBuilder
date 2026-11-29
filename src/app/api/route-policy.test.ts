@@ -616,6 +616,30 @@ describe("a caller with no session", () => {
     expect(response.headers.get("retry-after")).not.toBeNull();
     expect(fake.auth).toHaveBeenCalledTimes(PUBLIC_DECK_READS_PER_CLIENT);
   });
+
+  it("GET /api/cards/platform (public): a client past its budget gets 429 with Retry-After", async () => {
+    const { GET } = await import("@/app/api/cards/platform/route");
+    const { PLATFORM_READS_PER_CLIENT } =
+      await import("@/lib/scryfall/platform-response");
+    // No id, so each request within the budget ends with a 400 before any
+    // read. The budget is per client address, so this client has its own.
+    const read = () =>
+      GET(
+        new Request("http://localhost/api/cards/platform", {
+          headers: { "x-real-ip": "203.0.113.50" },
+        })
+      );
+
+    const responses = await Promise.all(
+      Array.from({ length: PLATFORM_READS_PER_CLIENT + 1 }, read)
+    );
+
+    expect(responses.map((response) => response.status)).toEqual([
+      ...Array.from({ length: PLATFORM_READS_PER_CLIENT }, () => 400),
+      429,
+    ]);
+    expect(responses.at(-1)?.headers.get("retry-after")).not.toBeNull();
+  });
 });
 
 /**

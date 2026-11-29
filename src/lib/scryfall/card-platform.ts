@@ -87,29 +87,6 @@ export function cardPlatformInfo(
   };
 }
 
-/**
- * Remember set codes for 24 hours. A miss is not remembered, so a later call
- * can try again.
- *
- * @param load - reads one set from the source
- * @param now - the clock, in milliseconds
- * @returns a lookup that reuses a found set until the TTL passes
- */
-export function rememberSetCodes(
-  load: (code: string) => Promise<PlatformSetSource | null>,
-  now: () => number
-): (code: string) => Promise<PlatformSetSource | null> {
-  const found = new Map<string, { readonly at: number; readonly set: PlatformSetSource }>();
-  return async (code) => {
-    const cached = found.get(code);
-    if (cached !== undefined && now() - cached.at < SET_CODE_TTL_MS) return cached.set;
-    const set = await load(code);
-    if (set === null) return null;
-    found.set(code, { at: now(), set });
-    return set;
-  };
-}
-
 function textOrNull(value: string | null | undefined): string | null {
   if (value === undefined || value === null || value.length === 0) return null;
   return value;

@@ -1592,11 +1592,6 @@
       "count": 1
     }
   },
-  "src/lib/scryfall/shared-cache.ts": {
-    "@typescript-eslint/max-params": {
-      "count": 1
-    }
-  },
   "src/lib/seo/page-metadata.test.ts": {
     "vitest/prefer-import-in-mock": {
       "count": 1
