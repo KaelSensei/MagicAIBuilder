@@ -1,8 +1,8 @@
 /**
  * Visual stability of the deck editor: the commander banner keeps its box while
  * the warnings open and close, hovering a row opens a fixed preview that does
- * not push the row, and the view and density toggles are targets of 24 px or
- * more.
+ * not push the row, the view and density toggles are targets of 24 px or more,
+ * and the grid's commander tile shows its 24 px remove button to the keyboard.
  *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
@@ -146,5 +146,38 @@ test.describe("Deck editor visual stability", () => {
       .slice(1)
       .map((centre, index) => centre - (centres[index] ?? 0));
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7, 4.1.2 and 2.5.8): the grid
+  // tile's remove button read as "×", was 20 px, and the partner's and the
+  // companion's stayed invisible when focused.
+  test("shows the commander tile's remove button to the keyboard, named and 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await suppressOnboarding(page);
+    await page.goto(`/builder/${deckId}`);
+    await waitForBuilder(page);
+    await page
+      .getByRole("toolbar", { name: "Deck view" })
+      .getByRole("button", { name: "Grid view" })
+      .click();
+    const remove = page.getByRole("button", {
+      name: "Remove commander",
+      exact: true,
+    });
+
+    // Reach the button by keyboard, so that it matches :focus-visible.
+    await remove.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+
+    await expect(remove).toBeFocused();
+    await expect(remove).toHaveCSS("opacity", "1");
+    const box = await remove.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
   });
 });
