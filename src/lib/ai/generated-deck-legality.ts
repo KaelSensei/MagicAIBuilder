@@ -385,7 +385,7 @@ export function checkGeneratedDeckLegalityCoded(
  * @param deck - The model's reply, already past the shape check of `validateGeneratedDeck`
  * @param check - The bracket the player asked for, and `today`, the day a
  *   preview card's status is read on (now when absent)
- * @returns The verdict of `checkGeneratedDeckLegality`
+ * @returns The verdict of `checkGeneratedDeckLegalityCoded`: a rejection names coded rules
  * @throws When Scryfall cannot be reached: a deck that was not checked is never accepted
  */
 export async function verifyGeneratedDeck(
@@ -394,14 +394,14 @@ export async function verifyGeneratedDeck(
     bracket,
     today = new Date(),
   }: Pick<GeneratedDeckCheck, "bracket"> & Partial<GeneratedDeckCheck>
-): Promise<GeneratedDeckVerdict> {
+): Promise<GeneratedDeckVerdict<RejectionRule>> {
   const names = new Set(
     [deck.commander, deck.partner ?? "", ...deck.cards.map((card) => card.name)]
       .map((name) => name.trim())
       .filter((name) => name.length > 0)
   );
   const cards = await fetchInBatches([...names].map((name) => ({ name })));
-  return checkGeneratedDeckLegality(deck, buildScryfallNameIndex(cards), {
+  return checkGeneratedDeckLegalityCoded(deck, buildScryfallNameIndex(cards), {
     today,
     bracket,
   });

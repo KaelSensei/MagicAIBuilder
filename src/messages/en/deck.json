@@ -877,6 +877,20 @@
     "view": "View",
     "noUsername": "No username set"
   },
+  "rejectedRule": {
+    "invalid_structure": "The AI returned an invalid deck structure.",
+    "no_commander": "The generated deck has no commander.",
+    "card_without_name": "The generated deck contains a card without a name.",
+    "invalid_quantity": "{card} has an invalid quantity.",
+    "unknown_commander": "The commander {card} is not a known card.",
+    "not_a_commander": "{card} cannot be a commander.",
+    "unknown_partner": "The partner {card} is not a known card.",
+    "cannot_share_command_zone": "{card} cannot share the command zone with {commander}.",
+    "banned": "{card} is banned in Commander.",
+    "not_legal": "{card} is not legal in Commander.",
+    "preview": "{card} is a preview card, legal in Commander from {date}.",
+    "too_many_cards": "The generated deck has {count, plural, one {# card} other {# cards}} too many and not enough basic lands to trim."
+  },
   "wizard": {
     "title": "AI Deck Builder",
     "closeWizard": "Close wizard",

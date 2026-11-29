@@ -70,14 +70,13 @@ describe("BuildVerdictPanel", () => {
     expect(screen.queryByText("passed")).not.toBeInTheDocument();
   });
 
-  it("shows a rejected deck's rules and offers no deck to open", () => {
-    renderWithIntl(
-      <BuildVerdictPanel
-        verdict={{
-          status: "rejected",
-          rules: ["Island has an invalid quantity."],
-        }}
-      />
+  it("shows a rejected deck's rules in the player's language and offers no deck to open", () => {
+    const rejected = {
+      status: "rejected",
+      rules: [{ code: "invalid_quantity", params: { card: "Island" } }],
+    } as const;
+    const { unmount } = renderWithIntl(
+      <BuildVerdictPanel verdict={rejected} />
     );
     expect(
       screen.getByRole("heading", {
@@ -90,6 +89,82 @@ describe("BuildVerdictPanel", () => {
     expect(
       screen.queryByRole("button", { name: "Open the deck" })
     ).not.toBeInTheDocument();
+    unmount();
+
+    renderWithIntl(<BuildVerdictPanel verdict={rejected} />, { locale: "fr" });
+    expect(
+      screen.getByText("Island a un nombre d’exemplaires invalide.")
+    ).toBeInTheDocument();
+  });
+
+  it("words the release day of a preview card and the count of cards too many", () => {
+    renderWithIntl(
+      <BuildVerdictPanel
+        verdict={{
+          status: "rejected",
+          rules: [
+            {
+              code: "preview",
+              params: { card: "Tidewater Admiral", releasesOn: "2027-02-05" },
+            },
+            { code: "too_many_cards", params: { count: 1 } },
+          ],
+        }}
+      />,
+      { locale: "fr" }
+    );
+    expect(
+      screen.getByText(
+        "Tidewater Admiral est une carte en avant-première, légale en Commander à partir du 5 février 2027."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Le deck généré a 1 carte de trop et pas assez de terrains de base à retirer."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("lists a rule once per time the check named it, each with its own key", () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    const nameless = { code: "card_without_name", params: {} } as const;
+
+    renderWithIntl(
+      <BuildVerdictPanel
+        verdict={{ status: "rejected", rules: [nameless, nameless] }}
+      />
+    );
+
+    expect(
+      screen.getAllByText("The generated deck contains a card without a name.")
+    ).toHaveLength(2);
+    const duplicateKeyWarnings = consoleError.mock.calls.filter((call) =>
+      call.some((arg) => typeof arg === "string" && arg.includes("same key"))
+    );
+    expect(duplicateKeyWarnings).toEqual([]);
+    consoleError.mockRestore();
+  });
+
+  it("shows a card name from the model as text, never as markup", () => {
+    renderWithIntl(
+      <BuildVerdictPanel
+        verdict={{
+          status: "rejected",
+          rules: [
+            {
+              code: "unknown_commander",
+              params: { card: "<b>Bold</b> {name}" },
+            },
+          ],
+        }}
+      />
+    );
+    expect(
+      screen.getByText("The commander <b>Bold</b> {name} is not a known card.")
+    ).toBeInTheDocument();
+    expect(document.querySelector("b")).toBeNull();
   });
 
   it("stays rejected when the check named no rule, and does not say the deck passed", () => {
