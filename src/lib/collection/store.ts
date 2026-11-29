@@ -15,6 +15,7 @@ let collectionLoadVersion = 0;
  * Collection writes in flight, by key. `isSyncing` stays true until the last
  * one settles, so the first of two overlapping writes to end does not report
  * the collection saved; the commitment index reads again on that signal.
+ * Emptied whenever `isSyncing` falls, a store reset included.
  */
 const writesInFlight = new Set<string>();
 /** Count behind each write's own key. */
@@ -267,3 +268,10 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
     }
   },
 }));
+
+// `isSyncing` false means no write is in flight. A store reset sets it false
+// (`getInitialState()`, a test's setup), so the writes the set still held are
+// forgotten with it: a write that never settled cannot keep the flag up.
+useCollectionStore.subscribe(({ isSyncing }) => {
+  if (!isSyncing) writesInFlight.clear();
+});

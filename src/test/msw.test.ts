@@ -74,10 +74,15 @@ describe("setupMsw", () => {
   // answers it, so a missing handler fails that file instead of getting an empty index.
   describe("a request to the app's own API that the file did not register", () => {
     let outcome: "answered" | "rejected" | "not sent" = "not sent";
+    let failures: readonly string[] = [];
 
     it.fails(
       "fails the test that sent it, the commitment index included",
-      async () => {
+      async ({ onTestFailed }) => {
+        onTestFailed(({ task }) => {
+          failures = (task.result?.errors ?? []).map((error) => error.message);
+        });
+
         outcome = await fetch("/api/collection/commitments").then(
           () => "answered",
           () => "rejected"
@@ -85,8 +90,13 @@ describe("setupMsw", () => {
       }
     );
 
-    it("was not answered", () => {
+    it("was not answered, and the failure names it", () => {
       expect(outcome).toBe("rejected");
+      expect(failures).toEqual([
+        expect.stringContaining(
+          "GET http://localhost:3000/api/collection/commitments"
+        ),
+      ]);
     });
   });
 });
