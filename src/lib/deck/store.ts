@@ -2128,8 +2128,20 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       }));
     } catch (err) {
       logger.error("Unexpected error", "addDeckCard", err);
-      // No rollback and no toast today (B2-36); a stale copy still reloads.
-      await settleFailedWrite(activeDeckId, err);
+      // The optimistic row never reached the server, so it leaves the deck.
+      // A stale refusal reloads instead of toasting (settleFailedWrite).
+      if (get().decks[activeDeckId]) {
+        set((state) => ({
+          decks: {
+            ...state.decks,
+            [activeDeckId]: updateDeckCards(
+              state.decks[activeDeckId],
+              (cards) => withoutCard(cards, enriched.id)
+            ),
+          },
+        }));
+        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardAddition);
+      }
     } finally {
       set({ isSyncing: hasPendingSaves() });
     }
@@ -2764,14 +2776,25 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           },
         };
       });
-      // No toast today for the maybeboard; a stale copy still reloads.
-      await settleFailedWrite(activeDeckId, err);
+      await settleFailedWrite(
+        activeDeckId,
+        err,
+        get().decks[activeDeckId] ? DECK_FAILURE_TOASTS.cardAddition : undefined
+      );
     }
   },
 
   removeFromMaybeboard: async (cardId: string) => {
-    const { activeDeckId } = get();
+    const { activeDeckId, decks } = get();
     if (!activeDeckId) return;
+    const deck = decks[activeDeckId];
+    if (!deck) return;
+    const heldCards = uniqueDeckCards(deck);
+    const removedIndex = heldCards.findIndex((card) => card.id === cardId);
+    const removedCard = removedIndex < 0 ? null : heldCards[removedIndex] ?? null;
+    const followingCardIds = new Set(
+      heldCards.slice(removedIndex + 1).map((card) => card.id)
+    );
 
     set((state) => ({
       decks: {
@@ -2788,8 +2811,21 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       );
     } catch (err) {
       logger.error("Unexpected error", "removeFromMaybeboard", err);
-      // No rollback and no toast today; a stale copy still reloads.
-      await settleFailedWrite(activeDeckId, err);
+      if (removedCard && get().decks[activeDeckId]) {
+        set((state) => {
+          const currentDeck = state.decks[activeDeckId];
+          if (!currentDeck) return state;
+          return {
+            decks: {
+              ...state.decks,
+              [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
+                restoreRemovedCard(cards, removedCard, followingCardIds)
+              ),
+            },
+          };
+        });
+        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardRemoval);
+      }
     }
   },
 
