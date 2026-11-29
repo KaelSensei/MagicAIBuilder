@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { siteUrl } from "@/lib/seo/alternates";
 import {
   metadataTranslations,
@@ -66,9 +66,18 @@ export async function generateMetadata({
       "EDH",
       "deck builder",
     ],
+    manifest: "/manifest.webmanifest",
+    appleWebApp: {
+      title: "MagicAIBuilder",
+      statusBarStyle: "black-translucent",
+    },
     icons: {
-      icon: "/favicon.svg",
-      shortcut: "/favicon.svg",
+      icon: [
+        { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
     },
     openGraph: {
       title,
@@ -78,6 +87,18 @@ export async function generateMetadata({
     },
   };
 }
+
+/**
+ * Theme colour and the cover viewport, so an installed window can draw into
+ * the safe area. Colours are the Lumen backgrounds.
+ */
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f5fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1628" },
+  ],
+};
 
 /** Pre-render all supported locales at build time. */
 export function generateStaticParams() {

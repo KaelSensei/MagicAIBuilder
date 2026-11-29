@@ -114,4 +114,11 @@ describe("middleware matcher", () => {
     expect(runsMiddleware("/api/deck/deck-1")).toBe(false);
     expect(runsMiddleware("/og-image.svg")).toBe(false);
   });
+
+  it("leaves the install manifest and its icons to signed-out visitors", () => {
+    expect(runsMiddleware("/manifest.webmanifest")).toBe(false);
+    expect(runsMiddleware("/icons/icon-192.png")).toBe(false);
+    expect(runsMiddleware("/icons/icon-512-maskable.png")).toBe(false);
+    expect(runsMiddleware("/icons/apple-touch-icon.png")).toBe(false);
+  });
 });
