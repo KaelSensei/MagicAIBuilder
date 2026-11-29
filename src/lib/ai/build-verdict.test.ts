@@ -47,12 +47,14 @@ describe("verdictForAcceptedDeck", () => {
 
 describe("verdictForRejectedDeck", () => {
   it("reports the rules that rejected the deck, and does not call it passed", () => {
-    const verdict = verdictForRejectedDeck([
-      "Island has an invalid quantity.",
-    ]);
+    const invalidQuantity = {
+      code: "invalid_quantity",
+      params: { card: "Island" },
+    } as const;
+    const verdict = verdictForRejectedDeck([invalidQuantity]);
     expect(verdict).toEqual({
       status: "rejected",
-      rules: ["Island has an invalid quantity."],
+      rules: [invalidQuantity],
     });
     expect(verdict.status).not.toBe("passed");
   });

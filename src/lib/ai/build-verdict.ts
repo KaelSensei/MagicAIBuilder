@@ -9,6 +9,7 @@
  *
  * @module ai/build-verdict
  */
+import type { RejectionRule } from "./rejection-rule";
 
 /** What the player is shown after a generated deck is checked. */
 export type ShownBuildVerdict<Correction = unknown> =
@@ -18,7 +19,7 @@ export type ShownBuildVerdict<Correction = unknown> =
       readonly correctionCount: number;
       readonly corrections: readonly Correction[];
     }
-  | { readonly status: "rejected"; readonly rules: readonly string[] };
+  | { readonly status: "rejected"; readonly rules: readonly RejectionRule[] };
 
 /**
  * The verdict for a deck the check accepted.
@@ -42,11 +43,11 @@ export function verdictForAcceptedDeck<Correction>(
 /**
  * The verdict for a deck the check refused.
  *
- * @param rules - the rules the check named; empty when it named none
+ * @param rules - the rules the check named, as codes; empty when it named none
  * @returns rejected, including when `rules` is empty
  */
 export function verdictForRejectedDeck(
-  rules: readonly string[]
+  rules: readonly RejectionRule[]
 ): Extract<ShownBuildVerdict<never>, { status: "rejected" }> {
   return { status: "rejected", rules };
 }

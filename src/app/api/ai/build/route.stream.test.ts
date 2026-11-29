@@ -436,10 +436,46 @@ describe("POST /api/ai/build event stream", () => {
         ...MODEL_STATUS,
         {
           type: "rejected",
-          rules: ["Island has an invalid quantity."],
+          rules: [{ code: "invalid_quantity", params: { card: "Island" } }],
         },
       ]);
       expect(events).not.toContainEqual(BUILD_FAILED);
+      expect(logError).not.toHaveBeenCalled();
+    });
+
+    it("logs a rejected build at warn, with its rule codes and the English sentences the player never reads", async () => {
+      const logError = vi
+        .spyOn(logger, "error")
+        .mockImplementation(() => undefined);
+      const logWarn = vi
+        .spyOn(logger, "warn")
+        .mockImplementation(() => undefined);
+      server.use(
+        anthropicAnswers(
+          JSON.stringify({
+            commander: "Talrand, Sky Summoner",
+            partner: null,
+            cards: [
+              { name: "Island", quantity: 0, category: "land" },
+              { name: " ", quantity: 1, category: "other" },
+            ],
+          })
+        )
+      );
+
+      await readNdjsonEvents(await POST(buildRequest()));
+
+      expect(logWarn).toHaveBeenCalledWith(
+        "AI deck build rejected",
+        "POST /api/ai/build",
+        {
+          codes: ["invalid_quantity", "card_without_name"],
+          reasons: [
+            "Island has an invalid quantity.",
+            "The generated deck contains a card without a name.",
+          ],
+        }
+      );
       expect(logError).not.toHaveBeenCalled();
     });
 
