@@ -12,9 +12,13 @@ import { mockDeck } from "./mock-deck";
 import { GeneratedDeckRejectedError } from "@/lib/ai/generated-deck-rejected";
 import {
   isAIDeckResponse,
-  validateGeneratedDeck,
+  validateGeneratedDeckCoded,
 } from "@/lib/ai/generated-deck-validation";
 import { verifyGeneratedDeck } from "@/lib/ai/generated-deck-legality";
+import {
+  describeRejectionRule,
+  type RejectionRule,
+} from "@/lib/ai/rejection-rule";
 import { identityForModelCall } from "@/lib/ai/reproduction-statement";
 import { streamDeck } from "./stream-deck";
 import {
@@ -184,7 +188,7 @@ function interpretDeckReply(text: string): ReplyInterpretation<AIDeckResponse> {
   } catch (error) {
     return replyParseFailed(error);
   }
-  const issues = validateGeneratedDeck(parsed);
+  const issues = validateGeneratedDeckCoded(parsed);
   if (issues.length > 0 || !isAIDeckResponse(parsed)) {
     return {
       ok: false,
@@ -224,7 +228,7 @@ async function generateDeck(
       // placeholder list, and flag it on "done" so the UI can say so.
       const deck = mockDeck(body);
       await recordPlaceholderAnswer(userId, "build");
-      const issues = validateGeneratedDeck(deck);
+      const issues = validateGeneratedDeckCoded(deck);
       if (issues.length > 0) {
         throw new GeneratedDeckRejectedError(issues);
       }
@@ -235,6 +239,26 @@ async function generateDeck(
       return unreachable;
     }
   }
+}
+
+/**
+ * Streams the validator's refusal as the verdict, and logs it at warn: a
+ * model's list the validator caught is the product working, not an incident
+ * for Sentry. The log keeps the codes and the English sentences; only the
+ * codes leave the server, for the wizard to word in the player's language.
+ *
+ * @param rules - the rules the validator named; empty when it named none
+ * @param emit - sends one event on the build stream
+ */
+function emitRejection(
+  rules: readonly RejectionRule[],
+  emit: (event: BuildEvent) => void
+): void {
+  logger.warn("AI deck build rejected", "POST /api/ai/build", {
+    codes: rules.map((rule) => rule.code),
+    reasons: rules.map((rule) => describeRejectionRule(rule)),
+  });
+  emit({ type: "rejected", rules });
 }
 
 /** Narrows the validated bracket number to the Bracket union without a cast. */
@@ -351,7 +375,7 @@ export async function POST(request: Request) {
         // errors never reach the UI. The Error is logged so a typed failure
         // such as a reply cut off at the token cap keeps its name.
         if (error instanceof GeneratedDeckRejectedError) {
-          emit({ type: "rejected", rules: error.rules });
+          emitRejection(error.rules, emit);
         } else {
           logger.error(
             error instanceof Error ? error : String(error),
