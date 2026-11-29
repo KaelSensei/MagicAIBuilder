@@ -254,8 +254,8 @@ export async function readFreshEntries(
  * byte and row caps. A database failure is logged, never thrown: the caller
  * has its copies whether or not they were stored.
  *
- * The rows are written one by one, not in a transaction: each row is a
- * self-contained cache entry and the write is an upsert, so a partial batch
+ * Each row is written by its own upsert, all of them at once and not in a
+ * transaction: each row is a self-contained cache entry, so a partial batch
  * leaves only fewer entries cached.
  *
  * @param cache - the cache to write
