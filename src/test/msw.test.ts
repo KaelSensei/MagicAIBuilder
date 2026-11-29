@@ -69,4 +69,24 @@ describe("setupMsw", () => {
       ]);
     });
   });
+
+  // The kit serves no route of its own: a file whose components load the commitment index
+  // answers it, so a missing handler fails that file instead of getting an empty index.
+  describe("a request to the app's own API that the file did not register", () => {
+    let outcome: "answered" | "rejected" | "not sent" = "not sent";
+
+    it.fails(
+      "fails the test that sent it, the commitment index included",
+      async () => {
+        outcome = await fetch("/api/collection/commitments").then(
+          () => "answered",
+          () => "rejected"
+        );
+      }
+    );
+
+    it("was not answered", () => {
+      expect(outcome).toBe("rejected");
+    });
+  });
 });
