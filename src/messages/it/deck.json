@@ -615,7 +615,8 @@
       "synergy": "raccomandazioni ad alta sinergia",
       "tournament": "osservazioni dei tornei",
       "ai": "suggerimenti IA"
-    }
+    },
+    "provenanceLabel": "Recommendation provenance: {kind}"
   },
   "snapshots": {
     "title": "History",
