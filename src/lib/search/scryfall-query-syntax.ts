@@ -1,3 +1,13 @@
+/**
+ * The Scryfall query lexer for natural-language search (I-14): whether a
+ * model's text is one bounded query, and which keywords its clauses use.
+ *
+ * Reads the model's JSON reply, refuses prose, injection markers and
+ * unbalanced quotes or parentheses, and requires one known keyword clause.
+ * Not responsible for deck context or for running the query.
+ *
+ * @module search/scryfall-query-syntax
+ */
 import { z } from "zod";
 
 /** The query the player reads and edits stays short enough to check. */

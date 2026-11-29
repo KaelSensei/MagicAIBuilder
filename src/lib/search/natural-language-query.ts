@@ -1,3 +1,16 @@
+/**
+ * Natural-language card search (I-14): a player's English or French
+ * description becomes one Scryfall query they read before it runs.
+ *
+ * Builds the provider prompt, turns the model's reply into a checked query
+ * with the open deck's format and colour identity, and reads the route's
+ * response on the client. The lexer is `scryfall-query-syntax`, the deck
+ * context `natural-language-context` and the flavour-text policy
+ * `flavour-text-query`; `POST /api/search/translate` calls the model.
+ * Not responsible for running the query against Scryfall.
+ *
+ * @module search/natural-language-query
+ */
 import { z } from "zod";
 import { PIP_COLORS, type PipColor } from "@/lib/deck/mana-alignment";
 import { ALL_FORMATS, getFormatConfig, type DeckFormat } from "@/lib/deck/formats";

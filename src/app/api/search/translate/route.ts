@@ -1,3 +1,15 @@
+/**
+ * `/api/search/translate`: a signed-in player's description becomes one
+ * Scryfall query (I-14).
+ *
+ * GET says whether the feature is available. POST rate-limits, reserves one
+ * AI allowance unit, calls the model through `callModelMetered` and returns
+ * the checked query with the deck context, or a stable error code. The
+ * prompt and the checks live in `@/lib/search/natural-language-query`.
+ * Does not search Scryfall.
+ *
+ * @module app/api/search/translate/route
+ */
 import { NextResponse } from "next/server";
 import {
   callModelMetered,
