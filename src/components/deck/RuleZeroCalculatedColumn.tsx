@@ -9,21 +9,14 @@
  *
  * An incomplete estimate says so under the number, in the sentence the
  * "To reach Bracket N" list and the badge's `ComboLookupNote` use for the
- * same state (I-77 4.3), so every surface words it the same way.
+ * same state (I-77 4.3), read through the list's own map, so every surface
+ * words it the same way.
  *
  * @module deck/RuleZeroCalculatedColumn
  */
 import { useTranslations } from "next-intl";
-import type {
-  CalculatedBracketColumn,
-  IncompleteReason,
-} from "@/lib/rule-zero/calculated-column";
-
-/** The `builder.details.bracketPath` sentence for each incomplete reason. */
-const INCOMPLETE_NOTE_KEY = {
-  comboLookupPending: "comboFloorPending",
-  comboDataUnavailable: "comboFloorNotChecked",
-} as const satisfies Readonly<Record<IncompleteReason, string>>;
+import { UNCHECKED_COMBO_FLOOR_NOTE } from "@/lib/deck/path-to-bracket";
+import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 
 interface RuleZeroCalculatedColumnProps {
   readonly column: CalculatedBracketColumn;
@@ -50,7 +43,7 @@ export function RuleZeroCalculatedColumn({
       </p>
       {reading.complete ? null : (
         <p className="text-xs text-[var(--text-secondary)]">
-          {tPath(INCOMPLETE_NOTE_KEY[reading.reason])}
+          {tPath(UNCHECKED_COMBO_FLOOR_NOTE[reading.reason])}
         </p>
       )}
       <p className="text-xs text-[var(--text-secondary)]">
