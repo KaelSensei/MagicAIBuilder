@@ -9,9 +9,10 @@
  * that (ADR 0005, rule 4). A request no handler serves fails the test.
  */
 import { act, screen, waitFor } from "@testing-library/react";
-import { http, HttpResponse, type JsonBodyType } from "msw";
+import { delay, http, HttpResponse, type JsonBodyType } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { CopyAvailabilityNote } from "@/components/collection/CopyAvailabilityNote";
+import { importCardsInBatches } from "@/components/deck/built-deck-import";
 import {
   importIntoDeck,
   type DeckImportActions,
@@ -47,6 +48,8 @@ let held: Held = { owned: 2, inOpenDeck: 1 };
 /** What the server holds once the write under test is saved. */
 let heldAfterWrite: Held = held;
 let commitmentReads = 0;
+/** Owned printings the deck store looked up in the shared card cache. */
+let ownedPrintingLookups = 0;
 
 /** Mind Stone in the commitment index, as the route answers it for `copies`. */
 function mindStoneIndex({
@@ -137,22 +140,76 @@ function oneCopyOf(card: ScryfallCard): DeckImportPlan["lines"][number] {
   return { card, quantity: 1, zone: "main" };
 }
 
+/** Nineteen artifacts other than Mind Stone. */
+const NINETEEN_ARTIFACTS: readonly ScryfallCard[] = Array.from(
+  { length: 19 },
+  (_, index) =>
+    aScryfallCard({
+      id: `artifact-${index + 1}`,
+      name: `Artifact ${index + 1}`,
+      type_line: "Artifact",
+    })
+);
+
 /** Nineteen other artifacts, then Mind Stone: twenty lines, one copy each. */
 const TWENTY_CARD_IMPORT: DeckImportPlan = {
   commandZone: [],
-  lines: [
-    ...Array.from({ length: 19 }, (_, index) =>
-      oneCopyOf(
-        aScryfallCard({
-          id: `artifact-${index + 1}`,
-          name: `Artifact ${index + 1}`,
-          type_line: "Artifact",
-        })
-      )
-    ),
-    oneCopyOf(MIND_STONE),
-  ],
+  lines: [...NINETEEN_ARTIFACTS, MIND_STONE].map(oneCopyOf),
 };
+
+/** The printing of each of the nineteen artifacts the player owns: same name, another Scryfall id. */
+const OWNED_OTHER_PRINTINGS: readonly ScryfallCard[] = NINETEEN_ARTIFACTS.map(
+  (card) =>
+    aScryfallCard({
+      id: `${card.id}-owned`,
+      name: card.name,
+      type_line: card.type_line,
+    })
+);
+
+/** Mind Stone as the player owns it, and one other printing of each of the nineteen artifacts. */
+function collectionOwningOtherPrintings(): Record<string, CollectionCard> {
+  return Object.fromEntries([
+    ["mind-stone", OWNED_ROW],
+    ...OWNED_OTHER_PRINTINGS.map((printing) => [
+      printing.id,
+      {
+        ...OWNED_ROW,
+        id: `owned-${printing.id}`,
+        scryfallId: printing.id,
+        name: printing.name,
+      },
+    ]),
+  ]);
+}
+
+/** How long each owned-printing lookup takes, as a request over the network does. */
+const LOOKUP_LATENCY_MS = 20;
+
+/** The shared card cache, which the deck store asks for the owned printing of each card it adds. */
+const OWNED_PRINTING_LOOKUP = http.get(
+  "/api/cache/cards",
+  async ({ request }) => {
+    ownedPrintingLookups += 1;
+    const id = new URL(request.url).searchParams.get("id");
+    const printing = OWNED_OTHER_PRINTINGS.find((owned) => owned.id === id);
+    await delay(LOOKUP_LATENCY_MS);
+    return printing
+      ? HttpResponse.json({ hit: true, data: printing })
+      : HttpResponse.json({ error: "not-cached" }, { status: 404 });
+  }
+);
+
+/** Scryfall's answer to the wizard's lookup: every name it asked for. */
+const WIZARD_LOOKUP = http.post(
+  "https://api.scryfall.com/cards/collection",
+  () =>
+    HttpResponse.json({
+      object: "list",
+      not_found: [],
+      data: [...NINETEEN_ARTIFACTS, MIND_STONE],
+    })
+);
 
 /** The deck store's actions, as the import dialogs hand them to `importIntoDeck`. */
 function deckImportActions(): DeckImportActions {
@@ -219,6 +276,7 @@ describe("CopyAvailabilityNote after an edit", () => {
     held = { owned: 2, inOpenDeck: 1 };
     heldAfterWrite = held;
     commitmentReads = 0;
+    ownedPrintingLookups = 0;
     useCopyCommitmentStore.setState(
       useCopyCommitmentStore.getInitialState(),
       true
@@ -403,6 +461,25 @@ describe("CopyAvailabilityNote after an edit", () => {
   });
 
   describe("how often it reads the index", () => {
+    /**
+     * Saves every card row an import sends; Mind Stone's commits one copy.
+     *
+     * @returns the rows saved so far
+     */
+    function saveImportedRows(): () => number {
+      let savedRows = 0;
+      server.use(
+        http.post("/api/decks/:deckId/cards", async ({ request }) => {
+          savedRows += 1;
+          if (isMindStoneRow(await request.json())) {
+            held = { ...held, inOpenDeck: 1 };
+          }
+          return HttpResponse.json({ id: `row-saved-${savedRows}` });
+        })
+      );
+      return () => savedRows;
+    }
+
     it("reads it once for one edit, and shows the new count", async () => {
       heldAfterWrite = { owned: 2, inOpenDeck: 0 };
       renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
@@ -422,16 +499,7 @@ describe("CopyAvailabilityNote after an edit", () => {
     it("reads it at most twice for a 20-card import, and shows the count once the last card is saved", async () => {
       openDeck([]);
       held = { owned: 2, inOpenDeck: 0 };
-      let savedRows = 0;
-      server.use(
-        http.post("/api/decks/:deckId/cards", async ({ request }) => {
-          savedRows += 1;
-          if (isMindStoneRow(await request.json())) {
-            held = { ...held, inOpenDeck: 1 };
-          }
-          return HttpResponse.json({ id: `row-saved-${savedRows}` });
-        })
-      );
+      const savedRows = saveImportedRows();
       renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
       expect(
         await screen.findByText("2 of 2 free, 0 in other decks")
@@ -440,11 +508,70 @@ describe("CopyAvailabilityNote after an edit", () => {
 
       await act(() => importIntoDeck(TWENTY_CARD_IMPORT, deckImportActions()));
 
-      expect(savedRows).toBe(20);
+      expect(savedRows()).toBe(20);
       expect(
         await screen.findByText("1 of 2 free, 0 in other decks")
       ).toBeInTheDocument();
       expect(commitmentReads - readsBefore).toBeLessThanOrEqual(2);
+    });
+
+    describe("when the player owns another printing of each imported card", () => {
+      let savedRows: () => number = () => 0;
+
+      beforeEach(async () => {
+        openDeck([]);
+        held = { owned: 2, inOpenDeck: 0 };
+        useCollectionStore.setState({
+          collectionCards: collectionOwningOtherPrintings(),
+        });
+        savedRows = saveImportedRows();
+        server.use(OWNED_PRINTING_LOOKUP, WIZARD_LOOKUP);
+        renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
+        expect(
+          await screen.findByText("2 of 2 free, 0 in other decks")
+        ).toBeInTheDocument();
+      });
+
+      it("reads it at most twice for a 20-card text import, the owned-printing lookups included", async () => {
+        const readsBefore = commitmentReads;
+
+        await act(() =>
+          importIntoDeck(TWENTY_CARD_IMPORT, deckImportActions())
+        );
+
+        expect(savedRows()).toBe(20);
+        expect(ownedPrintingLookups).toBe(19);
+        expect(
+          await screen.findByText("1 of 2 free, 0 in other decks")
+        ).toBeInTheDocument();
+        expect(commitmentReads - readsBefore).toBeLessThanOrEqual(2);
+      });
+
+      it("reads it at most twice for a 20-card wizard import, the owned-printing lookups included", async () => {
+        const readsBefore = commitmentReads;
+
+        await act(() =>
+          importCardsInBatches(
+            [...NINETEEN_ARTIFACTS, MIND_STONE].map(({ name }) => ({
+              name,
+              category: "other",
+              quantity: 1,
+            })),
+            {
+              addDeckCard: useDeckStore.getState().addDeckCard,
+              onProgress: () => undefined,
+              mayWrite: () => true,
+            }
+          )
+        );
+
+        expect(savedRows()).toBe(20);
+        expect(ownedPrintingLookups).toBe(19);
+        expect(
+          await screen.findByText("1 of 2 free, 0 in other decks")
+        ).toBeInTheDocument();
+        expect(commitmentReads - readsBefore).toBeLessThanOrEqual(2);
+      });
     });
   });
 

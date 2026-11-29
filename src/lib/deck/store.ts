@@ -2090,71 +2090,80 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       return { kind: "added" };
     }
 
-    const selectedCard = await printingToAdd(card, printing);
-    const deckCard = makeDeckCard(selectedCard);
-    // The first add clamps to the copy limit, as an edit does (CR 100.2a, CR 903.5b).
-    deckCard.quantity = copiesWithinLimit(quantity, room);
-    // Apply target zone (sideboard / maybeboard / main)
-    deckCard.zone = zone;
-    deckCard.isMaybeboard = zone === "maybeboard";
-    deckCard.isGameChanger = gameChangerNames.has(selectedCard.name);
-    deckCard.isBanned = bannedNames.has(selectedCard.name);
-
-    warnIfGameChangerAdded(deck, deckCard);
-
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: updateDeckCards(state.decks[activeDeckId], (cards) => [
-          ...cards,
-          deckCard,
-        ]),
-      },
-    }));
-
+    // Counted from before the owned-printing lookup, which may go over the
+    // network: an import starts its next card as the last one settles, and
+    // the commitment index must not be read in that gap.
     pendingCardAdditionsAndRemovals += 1;
     set({ isSyncing: true });
     try {
-      const saved = await deckWrites.send(activeDeckId, (target) =>
-        deckApi.addCard(target, addCardPayload(deckCard))
-      );
-      // Update the card's local id to the DB-generated CUID for future ops
+      const selectedCard = await printingToAdd(card, printing);
+      const deckCard = makeDeckCard(selectedCard);
+      // The first add clamps to the copy limit, as an edit does (CR 100.2a, CR 903.5b).
+      deckCard.quantity = copiesWithinLimit(quantity, room);
+      // Apply target zone (sideboard / maybeboard / main)
+      deckCard.zone = zone;
+      deckCard.isMaybeboard = zone === "maybeboard";
+      deckCard.isGameChanger = gameChangerNames.has(selectedCard.name);
+      deckCard.isBanned = bannedNames.has(selectedCard.name);
+
+      warnIfGameChangerAdded(deck, deckCard);
+
+      // Optimistic update
       set((state) => ({
         decks: {
           ...state.decks,
-          [activeDeckId]: {
-            ...state.decks[activeDeckId],
-            ...updateDeckCards(state.decks[activeDeckId], (cards) =>
-              cards.map((c) =>
-                c.id === deckCard.id ? { ...c, id: saved.id } : c
-              )
-            ),
-          },
+          [activeDeckId]: updateDeckCards(
+            state.decks[activeDeckId],
+            (cards) => [...cards, deckCard]
+          ),
         },
-        // Record in undo stack (use saved id)
-        undoStack: [
-          ...state.undoStack,
-          {
-            type: "ADD_CARD" as const,
-            deckId: activeDeckId,
-            card: { ...deckCard, id: saved.id },
-          },
-        ],
       }));
-    } catch (err) {
-      logger.error("Unexpected error", "addCard", err);
-      if (get().decks[activeDeckId]) {
+
+      try {
+        const saved = await deckWrites.send(activeDeckId, (target) =>
+          deckApi.addCard(target, addCardPayload(deckCard))
+        );
+        // Update the card's local id to the DB-generated CUID for future ops
         set((state) => ({
           decks: {
             ...state.decks,
-            [activeDeckId]: updateDeckCards(
-              state.decks[activeDeckId],
-              (cards) => withoutCard(cards, deckCard.id)
-            ),
+            [activeDeckId]: {
+              ...state.decks[activeDeckId],
+              ...updateDeckCards(state.decks[activeDeckId], (cards) =>
+                cards.map((c) =>
+                  c.id === deckCard.id ? { ...c, id: saved.id } : c
+                )
+              ),
+            },
           },
+          // Record in undo stack (use saved id)
+          undoStack: [
+            ...state.undoStack,
+            {
+              type: "ADD_CARD" as const,
+              deckId: activeDeckId,
+              card: { ...deckCard, id: saved.id },
+            },
+          ],
         }));
-        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardAddition);
+      } catch (err) {
+        logger.error("Unexpected error", "addCard", err);
+        if (get().decks[activeDeckId]) {
+          set((state) => ({
+            decks: {
+              ...state.decks,
+              [activeDeckId]: updateDeckCards(
+                state.decks[activeDeckId],
+                (cards) => withoutCard(cards, deckCard.id)
+              ),
+            },
+          }));
+          await settleFailedWrite(
+            activeDeckId,
+            err,
+            DECK_FAILURE_TOASTS.cardAddition
+          );
+        }
       }
     } finally {
       pendingCardAdditionsAndRemovals -= 1;
@@ -2177,58 +2186,62 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       await get().updateCardQuantity(exists.id, 1);
       return "added";
     }
-    const ownedPrinting = card.scryfallId
-      ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
-      : null;
-    const enriched = {
-      ...(ownedPrinting ? makeDeckCard(ownedPrinting) : card),
-      category: card.category,
-      quantity: copiesWithinLimit(card.quantity, room),
-      zone: card.zone,
-      isGameChanger: gameChangerNames.has(card.name),
-      isBanned: bannedNames.has(card.name),
-      isMaybeboard: card.zone === "maybeboard",
-    };
-
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: updateDeckCards(state.decks[activeDeckId], (cards) => [
-          ...cards,
-          enriched,
-        ]),
-      },
-    }));
-
+    // Counted from before the owned-printing lookup, as in `addCard`: the
+    // wizard starts its next card as the last one settles.
     const settleWrite = beginWrite(set);
     try {
-      const saved = await deckWrites.send(activeDeckId, (target) =>
-        deckApi.addCard(target, addCardPayload(enriched))
-      );
+      const ownedPrinting = card.scryfallId
+        ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
+        : null;
+      const enriched = {
+        ...(ownedPrinting ? makeDeckCard(ownedPrinting) : card),
+        category: card.category,
+        quantity: copiesWithinLimit(card.quantity, room),
+        zone: card.zone,
+        isGameChanger: gameChangerNames.has(card.name),
+        isBanned: bannedNames.has(card.name),
+        isMaybeboard: card.zone === "maybeboard",
+      };
+
+      // Optimistic update
       set((state) => ({
         decks: {
           ...state.decks,
-          [activeDeckId]: {
-            ...state.decks[activeDeckId],
-            ...updateDeckCards(state.decks[activeDeckId], (cards) =>
-              cards.map((c) =>
-                c.id === enriched.id ? { ...c, id: saved.id } : c
-              )
-            ),
-          },
+          [activeDeckId]: updateDeckCards(
+            state.decks[activeDeckId],
+            (cards) => [...cards, enriched]
+          ),
         },
       }));
-    } catch (err) {
-      logger.error("Unexpected error", "addDeckCard", err);
-      // The optimistic row never reached the server, so it leaves the deck.
-      await takeBackRefusedCardRow({
-        deckId: activeDeckId,
-        cardId: enriched.id,
-        error: err,
-        options,
-      });
-      return "refused";
+
+      try {
+        const saved = await deckWrites.send(activeDeckId, (target) =>
+          deckApi.addCard(target, addCardPayload(enriched))
+        );
+        set((state) => ({
+          decks: {
+            ...state.decks,
+            [activeDeckId]: {
+              ...state.decks[activeDeckId],
+              ...updateDeckCards(state.decks[activeDeckId], (cards) =>
+                cards.map((c) =>
+                  c.id === enriched.id ? { ...c, id: saved.id } : c
+                )
+              ),
+            },
+          },
+        }));
+      } catch (err) {
+        logger.error("Unexpected error", "addDeckCard", err);
+        // The optimistic row never reached the server, so it leaves the deck.
+        await takeBackRefusedCardRow({
+          deckId: activeDeckId,
+          cardId: enriched.id,
+          error: err,
+          options,
+        });
+        return "refused";
+      }
     } finally {
       settleWrite();
     }
