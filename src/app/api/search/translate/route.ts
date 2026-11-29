@@ -1,3 +1,15 @@
+/**
+ * `/api/search/translate`: a signed-in player's description becomes one
+ * Scryfall query (I-14).
+ *
+ * GET says whether the feature is available. POST rate-limits, reserves one
+ * AI allowance unit, calls the model through `callModelMetered` and returns
+ * the checked query with the deck context, or a stable error code. The
+ * prompt and the checks live in `@/lib/search/natural-language-query`.
+ * Does not search Scryfall.
+ *
+ * @module app/api/search/translate/route
+ */
 import { NextResponse } from "next/server";
 import {
   callModelMetered,
@@ -10,10 +22,8 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
+  buildTranslationPrompt,
   prepareDescribedQuery,
-  translationPrompt,
-} from "@/lib/search/flavour-text-query";
-import {
   type NaturalLanguageSearchContext,
   type NaturalLanguageSearchRequest,
   type SearchQueryErrorCode,
@@ -118,7 +128,7 @@ async function translate(
   userId: string,
   input: NaturalLanguageSearchRequest
 ): Promise<NextResponse> {
-  const built = translationPrompt(input.description, input.locale);
+  const built = buildTranslationPrompt(input.description, input.locale);
   if (!built.ok) return jsonCode("invalid_description", 400);
   const target = chooseModelTarget(TRANSLATE_CALLS);
   if (!target) return jsonCode("unavailable", 503);
@@ -132,7 +142,7 @@ async function translate(
       ticket: gate.ticket,
       target,
       prompt: built.prompt,
-      interpret: (text) => interpretQuery(text, input, context),
+      interpret: (text) => interpretQuery(text, built.description, context),
     });
     return NextResponse.json({
       query,
@@ -155,14 +165,17 @@ function searchContext(input: NaturalLanguageSearchRequest): NaturalLanguageSear
   };
 }
 
+/**
+ * @param description - the sanitised description the prompt carried, so the
+ *   flavour check reads what the model read
+ */
 function interpretQuery(
   text: string,
-  input: NaturalLanguageSearchRequest,
+  description: string,
   context: NaturalLanguageSearchContext
 ): ReplyInterpretation<string> {
   const prepared = prepareDescribedQuery({
-    description: input.description,
-    locale: input.locale,
+    description,
     modelText: text,
     context,
   });
