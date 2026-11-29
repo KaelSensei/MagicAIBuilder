@@ -67,9 +67,12 @@ export async function generateMetadata({
       "deck builder",
     ],
     manifest: "/manifest.webmanifest",
+    // "default", not "black-translucent": a translucent status bar lets the
+    // page draw under it, and nothing pads by the safe-area inset until
+    // I-40 slice 2.
     appleWebApp: {
       title: "MagicAIBuilder",
-      statusBarStyle: "black-translucent",
+      statusBarStyle: "default",
     },
     icons: {
       icon: [
@@ -89,11 +92,13 @@ export async function generateMetadata({
 }
 
 /**
- * Theme colour and the cover viewport, so an installed window can draw into
- * the safe area. Colours are the Lumen backgrounds.
+ * Theme colour for light and dark schemes, the Lumen backgrounds.
+ *
+ * No `viewportFit: "cover"` yet: it lets an installed window draw under the
+ * notch and the home indicator, and nothing pads by `env(safe-area-inset-*)`
+ * until I-40 slice 2 adds that padding.
  */
 export const viewport: Viewport = {
-  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f5fb" },
     { media: "(prefers-color-scheme: dark)", color: "#1b1628" },

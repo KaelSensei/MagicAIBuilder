@@ -47,7 +47,7 @@ vi.mock("./providers", () => ({
   Providers: ({ children }: { children: ReactNode }) => children,
 }));
 
-import { generateMetadata } from "./layout";
+import { generateMetadata, viewport } from "./layout";
 
 /**
  * The layout's title and description are what every page without its own
@@ -92,6 +92,26 @@ it("titles and describes the site in French under /fr", async () => {
       description:
         "Créez des decks Commander avec le scoring de bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
     },
+  });
+});
+
+/**
+ * An installed iPhone app with `viewport-fit=cover` and a `black-translucent`
+ * status bar draws the page under the status bar. Nothing pads by
+ * `env(safe-area-inset-top)` until I-40 slice 2, so the header would sit under
+ * the clock and the battery.
+ */
+describe("installed app on an iPhone", () => {
+  it("keeps the page below the status bar until slice 2 pads the safe area", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: "en" }),
+    });
+
+    expect(viewport).not.toHaveProperty("viewportFit");
+    expect(metadata.appleWebApp).toEqual({
+      title: "MagicAIBuilder",
+      statusBarStyle: "default",
+    });
   });
 });
 
