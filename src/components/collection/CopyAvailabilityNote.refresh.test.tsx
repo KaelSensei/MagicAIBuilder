@@ -26,10 +26,14 @@ import { renderWithProviders } from "@/test/render";
 
 const COMMITMENTS_ROUTE = "/api/collection/commitments";
 
-/** Copies of Mind Stone the server holds: owned, and in the open deck "deck-1". */
+/**
+ * Copies of Mind Stone the server holds: owned, in the open deck "deck-1",
+ * and in "deck-2" (none when left out).
+ */
 interface Held {
   readonly owned: number;
   readonly inOpenDeck: number;
+  readonly inAnotherDeck?: number;
 }
 
 /** What the server holds now. */
@@ -39,16 +43,22 @@ let heldAfterWrite: Held = held;
 let commitmentReads = 0;
 
 /** Mind Stone in the commitment index, as the route answers it for `copies`. */
-function mindStoneIndex({ owned, inOpenDeck }: Held): PrintingCommitment {
+function mindStoneIndex({
+  owned,
+  inOpenDeck,
+  inAnotherDeck = 0,
+}: Held): PrintingCommitment {
+  const committed = inOpenDeck + inAnotherDeck;
+  const decks = [
+    { deckId: "deck-1", deckName: "Artifacts", quantity: inOpenDeck },
+    { deckId: "deck-2", deckName: "Elves", quantity: inAnotherDeck },
+  ];
   return {
     scryfallId: "mind-stone",
     owned,
-    committed: inOpenDeck,
-    free: owned - inOpenDeck,
-    decks:
-      inOpenDeck === 0
-        ? []
-        : [{ deckId: "deck-1", deckName: "Artifacts", quantity: inOpenDeck }],
+    committed,
+    free: owned - committed,
+    decks: decks.filter((deck) => deck.quantity > 0),
   };
 }
 
@@ -300,6 +310,38 @@ describe("CopyAvailabilityNote after an edit", () => {
 
     expect(
       await screen.findByText("2 of 3 free, 0 in other decks")
+    ).toBeInTheDocument();
+  });
+
+  it("reads the index again once a deck deletion that overlapped an edit of the open deck is saved", async () => {
+    held = { owned: 2, inOpenDeck: 1, inAnotherDeck: 1 };
+    const deletion = aGate();
+    server.use(
+      http.delete("/api/decks/deck-2", async () => {
+        await deletion.opened;
+        held = { ...held, inAnotherDeck: 0 };
+        return HttpResponse.json({});
+      }),
+      http.delete("/api/decks/deck-1/cards/:cardId", () => {
+        held = { ...held, inOpenDeck: 0 };
+        return HttpResponse.json({});
+      })
+    );
+    renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
+    expect(
+      await screen.findByText("0 of 2 free, 1 in another deck")
+    ).toBeInTheDocument();
+
+    const deleting = useDeckStore.getState().deleteDeck("deck-2");
+    await act(() => useDeckStore.getState().removeCard("row-mind-stone"));
+    await waitFor(() =>
+      expect(useCopyCommitmentStore.getState().status).toBe("ready")
+    );
+    deletion.open();
+    await act(() => deleting);
+
+    expect(
+      await screen.findByText("2 of 2 free, 0 in other decks")
     ).toBeInTheDocument();
   });
 

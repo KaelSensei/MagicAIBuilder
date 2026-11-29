@@ -351,6 +351,14 @@ const deckDetailSaves = createDeckDetailSaves();
 let pendingFormatWrites = 0;
 let pendingBulkRemovals = 0;
 let pendingCardAdditionsAndRemovals = 0;
+/**
+ * The other deck writes in flight: the command zone, the tags, a whole deck
+ * card, a printing swap, a bulk edit, and creating, duplicating or deleting a
+ * deck. Without this count, the first of two overlapping writes to settle
+ * reported the deck saved, and the commitment index was read on that signal
+ * before the second write was saved.
+ */
+let pendingOtherWrites = 0;
 
 /**
  * The decks map with one deck's version replaced; the map itself when the
@@ -577,8 +585,26 @@ function hasPendingSaves(): boolean {
     deckDetailSaves.hasPending() ||
     pendingFormatWrites > 0 ||
     pendingBulkRemovals > 0 ||
-    pendingCardAdditionsAndRemovals > 0
+    pendingCardAdditionsAndRemovals > 0 ||
+    pendingOtherWrites > 0
   );
+}
+
+/**
+ * Counts one more deck write in flight and raises `isSyncing`, for a write
+ * that no other count follows.
+ *
+ * @param set - The store's update
+ * @returns The call that counts the write settled and sets `isSyncing` from
+ *   every count; call it once, in the write's `finally`
+ */
+function beginWrite(set: StoreApi<DeckStore>["setState"]): () => void {
+  pendingOtherWrites += 1;
+  set({ isSyncing: true });
+  return () => {
+    pendingOtherWrites -= 1;
+    set({ isSyncing: hasPendingSaves() });
+  };
 }
 
 /** How {@link DeckStore.addCard} adds a card. Every field has a default. */
@@ -1231,7 +1257,7 @@ async function seatCommander(
     };
   });
 
-  set({ isSyncing: true });
+  const settleWrite = beginWrite(set);
   try {
     const slots: CommandSlotEdit[] = [{ slot: "commander", card: commander }];
     if (partnerLeaves) slots.push({ slot: "partner", card: null });
@@ -1266,7 +1292,7 @@ async function seatCommander(
     }
     await recoverCommanderSave({ set, get }, { activeDeckId: deckId, attempted, previous }, err);
   } finally {
-    set({ isSyncing: hasPendingSaves() });
+    settleWrite();
   }
 }
 
@@ -1286,7 +1312,7 @@ async function saveDeckTags(
       [deckId]: { ...state.decks[deckId], tags, updatedAt: new Date() },
     },
   }));
-  set({ isSyncing: true });
+  const settleWrite = beginWrite(set);
   try {
     await deckApi.updateDeck(deckId, { tags });
   } catch (err) {
@@ -1299,7 +1325,7 @@ async function saveDeckTags(
     });
   } finally {
     if (latestTagSaves.get(deckId) === request) latestTagSaves.delete(deckId);
-    set({ isSyncing: hasPendingSaves() });
+    settleWrite();
   }
 }
 
@@ -1595,7 +1621,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       isBanned: bannedNames.has(card.name),
     });
     const commandCards = edit.commandZone?.cards ?? [];
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       // New lines take an owned printing when there is one, as a hand-added card does.
       const additions = await Promise.all(
@@ -1635,7 +1661,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       await settleFailedWrite(activeDeckId, err);
       throw err;
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1684,7 +1710,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       return GUEST_DECK_ID;
     }
 
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       const apiDeck = await deckApi.createDeck(name, {
         isAIGenerated: opts?.isAIGenerated,
@@ -1701,12 +1727,12 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       }));
       return apiDeck.id;
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
   deleteDeck: async (id: string) => {
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       const deletion = await deleteOnServer(() => deckApi.deleteDeck(id));
       set((state) => {
@@ -1720,7 +1746,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       });
       return deletion;
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1753,7 +1779,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   },
 
   duplicateDeck: async (id: string, copyName?: string) => {
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       const copy = await deckApi.duplicateDeck(id, copyName);
       // Set new deck as active before reloading
@@ -1761,7 +1787,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       await get().loadDecks();
       return { id: copy.id, name: copy.name };
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1857,7 +1883,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       pairingType: "none",
     };
     showCommandZone(set, activeDeckId, attempted);
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       await sendCommandZoneChange(set, activeDeckId, {
         slots: [
@@ -1875,7 +1901,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       logger.error("Unexpected error", "clearCommander", err);
       await recoverCommanderSave({ set, get }, { activeDeckId, attempted, previous }, err);
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1912,7 +1938,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       partner: deckCard,
       pairingType: effectivePairingType,
     });
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       await sendCommandZoneChange(set, activeDeckId, {
         slots: [{ slot: "partner", card: deckCard }],
@@ -1933,7 +1959,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.partner);
       }
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1945,7 +1971,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
 
     if (card === null) {
       if (!deck.companion) return;
-      set({ isSyncing: true });
+      const settleWrite = beginWrite(set);
       try {
         await sendCommandZoneChange(set, activeDeckId, {
           slots: [{ slot: "companion", card: null }],
@@ -1965,7 +1991,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         logger.error("Unexpected error", "setCompanion", err);
         await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.companionRemoval);
       } finally {
-        set({ isSyncing: hasPendingSaves() });
+        settleWrite();
       }
       return;
     }
@@ -2002,7 +2028,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const deckCard: DeckCard = { ...makeDeckCard(card), category: "companion" };
 
     // The companion appears once saved (B2-36 covers making it optimistic).
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       const saved = await sendCommandZoneChange(set, activeDeckId, {
         slots: [{ slot: "companion", card: deckCard }],
@@ -2027,7 +2053,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       logger.error("Unexpected error", "setCompanion", err);
       await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.companion);
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -2175,7 +2201,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       },
     }));
 
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       const saved = await deckWrites.send(activeDeckId, (target) =>
         deckApi.addCard(target, addCardPayload(enriched))
@@ -2204,7 +2230,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       });
       return "refused";
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
     return "added";
   },
@@ -2455,7 +2481,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         ),
       },
     }));
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       await deckWrites.send(activeDeckId, (target) =>
         patchCardRow(target, cardId, swapped)
@@ -2488,7 +2514,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       });
       await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardPrinting);
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
