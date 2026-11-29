@@ -1434,6 +1434,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           ),
         },
       }));
+      // Counted, so the commitment index reads again once the undo is saved.
+      const settleWrite = beginWrite(set);
       try {
         await deckWrites.send(activeDeckId, (target) =>
           deckApi.removeCard(target, card.id)
@@ -1457,6 +1459,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         });
         await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.undoAddition);
         return;
+      } finally {
+        settleWrite();
       }
       return true;
     };
@@ -1480,6 +1484,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           ),
         },
       }));
+      // Counted, so the commitment index reads again once the undo is saved.
+      const settleWrite = beginWrite(set);
       try {
         const saved = await deckWrites.send(activeDeckId, (target) =>
           deckApi.addCard(target, addCardPayload(last.card))
@@ -1515,6 +1521,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         });
         await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.undoRemoval);
         return;
+      } finally {
+        settleWrite();
       }
       return true;
     };

@@ -11,7 +11,9 @@
  * The command-zone, tag, whole-card, printing, bulk-edit and whole-deck
  * writes were flipped by the I-16 slice 6 review fixes: when one of them
  * overlapped a counted write that ended first, the commitment index was read
- * before it was saved.
+ * before it was saved. The undo of an addition and of a removal were flipped
+ * from never raising the flag by the third round of those fixes: the index
+ * was not read again after an undo at all.
  *
  * Every test loads a fresh store module, so the module-level counters start
  * at zero. No internal module is mocked: the store's requests reach a fake of
@@ -414,6 +416,8 @@ const TRACKED: readonly SavePath[] = [
   { call: "createDeck", route: "POST /api/decks", run: (s) => s.createDeck("Elves") },
   { call: "duplicateDeck", route: `POST ${DECK_ROUTE}/duplicate`, run: (s) => s.duplicateDeck(DECK_ID) },
   { call: "deleteDeck", route: `DELETE ${DECK_ROUTE}`, run: (s) => s.deleteDeck(DECK_ID) },
+  { call: "undo of an addition", route: deleteCard(SOL_RING), run: (s) => s.undo(), given: UNDO_ADDITION },
+  { call: "undo of a removal", route: POST_CARD, run: (s) => s.undo(), given: UNDO_REMOVAL },
 ];
 
 /**
@@ -428,13 +432,15 @@ const UNTRACKED: readonly SavePath[] = [
   { call: "reloadActiveDeck", route: `GET ${DECK_ROUTE}`, run: (s) => s.reloadActiveDeck() },
 ];
 
-/** Never raise the flag at all. */
+/**
+ * Never raise the flag at all. A Considering card commits no copy
+ * (`commitment-index.ts`, `commits`), so the commitment index does not need
+ * these writes to settle before it reads again.
+ */
 // prettier-ignore
 const SILENT: readonly SavePath[] = [
   { call: "addToMaybeboard", route: POST_CARD, run: (s) => s.addToMaybeboard(GRIZZLY_BEARS) },
   { call: "removeFromMaybeboard", route: deleteCard(COUNTERSPELL), run: (s) => s.removeFromMaybeboard(COUNTERSPELL.id) },
-  { call: "undo of an addition", route: deleteCard(SOL_RING), run: (s) => s.undo(), given: UNDO_ADDITION },
-  { call: "undo of a removal", route: POST_CARD, run: (s) => s.undo(), given: UNDO_REMOVAL },
 ];
 
 function cases(paths: readonly SavePath[]): [string, SavePath][] {

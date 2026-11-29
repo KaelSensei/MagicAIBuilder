@@ -251,6 +251,28 @@ function openDeck(cards: readonly DeckCard[]): void {
   });
 }
 
+/** A deck write the player can undo: removing Mind Stone from the open deck. */
+const REMOVING_FROM_OPEN_DECK: EditCase = {
+  edit: "removing the card from the open deck",
+  cards: [MIND_STONE_ROW],
+  before: { owned: 2, inOpenDeck: 1 },
+  after: { owned: 2, inOpenDeck: 0 },
+  write: () => useDeckStore.getState().removeCard("row-mind-stone"),
+  shownBefore: "1 of 2 free, 0 in other decks",
+  shownAfter: "2 of 2 free, 0 in other decks",
+};
+
+/** A deck write the player can undo: adding Mind Stone to the open deck. */
+const ADDING_TO_OPEN_DECK: EditCase = {
+  edit: "adding the card to the open deck",
+  cards: [],
+  before: { owned: 2, inOpenDeck: 0 },
+  after: { owned: 2, inOpenDeck: 1 },
+  write: () => useDeckStore.getState().addCard(MIND_STONE),
+  shownBefore: "2 of 2 free, 0 in other decks",
+  shownAfter: "1 of 2 free, 0 in other decks",
+};
+
 describe("CopyAvailabilityNote after an edit", () => {
   const server = setupMsw(
     http.get(COMMITMENTS_ROUTE, () => {
@@ -290,15 +312,7 @@ describe("CopyAvailabilityNote after an edit", () => {
   });
 
   it.each<EditCase>([
-    {
-      edit: "removing the card from the open deck",
-      cards: [MIND_STONE_ROW],
-      before: { owned: 2, inOpenDeck: 1 },
-      after: { owned: 2, inOpenDeck: 0 },
-      write: () => useDeckStore.getState().removeCard("row-mind-stone"),
-      shownBefore: "1 of 2 free, 0 in other decks",
-      shownAfter: "2 of 2 free, 0 in other decks",
-    },
+    REMOVING_FROM_OPEN_DECK,
     {
       edit: "raising its quantity in the open deck",
       cards: [MIND_STONE_ROW],
@@ -309,22 +323,7 @@ describe("CopyAvailabilityNote after an edit", () => {
       shownBefore: "1 of 2 free, 0 in other decks",
       shownAfter: "0 of 2 free, 0 in other decks",
     },
-    {
-      edit: "adding the card to the open deck",
-      cards: [],
-      before: { owned: 2, inOpenDeck: 0 },
-      after: { owned: 2, inOpenDeck: 1 },
-      write: () =>
-        useDeckStore.getState().addCard(
-          aScryfallCard({
-            id: "mind-stone",
-            name: "Mind Stone",
-            type_line: "Artifact",
-          })
-        ),
-      shownBefore: "2 of 2 free, 0 in other decks",
-      shownAfter: "1 of 2 free, 0 in other decks",
-    },
+    ADDING_TO_OPEN_DECK,
     {
       edit: "deleting the open deck",
       cards: [MIND_STONE_ROW],
@@ -392,6 +391,24 @@ describe("CopyAvailabilityNote after an edit", () => {
       await act(write);
 
       expect(await screen.findByText(shownAfter)).toBeInTheDocument();
+    }
+  );
+
+  it.each<EditCase>([ADDING_TO_OPEN_DECK, REMOVING_FROM_OPEN_DECK])(
+    "follows the undo of $edit without a page reload",
+    async ({ cards, before, after, write, shownBefore, shownAfter }) => {
+      openDeck(cards);
+      held = before;
+      heldAfterWrite = after;
+      renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
+      expect(await screen.findByText(shownBefore)).toBeInTheDocument();
+      await act(write);
+      expect(await screen.findByText(shownAfter)).toBeInTheDocument();
+      heldAfterWrite = before;
+
+      await act(() => useDeckStore.getState().undo());
+
+      expect(await screen.findByText(shownBefore)).toBeInTheDocument();
     }
   );
 
