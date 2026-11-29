@@ -746,7 +746,8 @@
       "synergy": "high-synergy recommendations",
       "tournament": "tournament observations",
       "ai": "AI suggestions"
-    }
+    },
+    "provenanceLabel": "Recommendation provenance: {kind}"
   },
   "snapshots": {
     "title": "History",
