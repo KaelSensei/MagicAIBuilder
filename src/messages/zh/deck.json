@@ -615,7 +615,8 @@
       "synergy": "高协同推荐",
       "tournament": "赛事观察",
       "ai": "AI 建议"
-    }
+    },
+    "provenanceLabel": "Recommendation provenance: {kind}"
   },
   "snapshots": {
     "title": "History",
