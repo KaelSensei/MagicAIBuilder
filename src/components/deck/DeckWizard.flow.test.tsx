@@ -2041,9 +2041,9 @@ describe("DeckWizard flow (characterization)", () => {
         screen.queryByText(`${STREAMED_COPIES} / ${STREAMED_COPIES} cards…`)
       ).toBeNull();
       expect(screen.getByText("Generating deck…")).toBeInTheDocument();
-      expect(useDeckStore.getState().decks[EARLIER_DECK_ID]?.commander).toBe(
-        null
-      );
+      expect(
+        useDeckStore.getState().decks[EARLIER_DECK_ID]?.commander
+      ).toBeNull();
 
       await finishTheNextBuild(nextBuild);
     });
