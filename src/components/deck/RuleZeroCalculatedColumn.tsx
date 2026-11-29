@@ -14,6 +14,7 @@
  *
  * @module deck/RuleZeroCalculatedColumn
  */
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { UNCHECKED_COMBO_FLOOR_NOTE } from "@/lib/deck/path-to-bracket";
 import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
@@ -28,14 +29,18 @@ export function RuleZeroCalculatedColumn({
 }: RuleZeroCalculatedColumnProps) {
   const t = useTranslations("ruleZero.calculated");
   const tPath = useTranslations("builder.details.bracketPath");
+  const labelId = useId();
   const reading = column.reading;
 
   return (
     <aside
-      aria-label={t("label")}
+      aria-labelledby={labelId}
       className="space-y-1 rounded border border-[var(--border)] p-2"
     >
-      <p className="text-sm font-medium text-[var(--text-primary)]">
+      <p
+        id={labelId}
+        className="text-sm font-medium text-[var(--text-primary)]"
+      >
         {t("label")}
       </p>
       <p className="text-sm text-[var(--text-secondary)]">

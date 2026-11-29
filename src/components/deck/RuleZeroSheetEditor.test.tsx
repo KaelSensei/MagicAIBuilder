@@ -224,4 +224,27 @@ describe("RuleZeroSheetEditor", () => {
       within(column).getByText("Rules wotc-brackets-2025-10-21")
     ).toHaveClass("break-words");
   });
+
+  it("names the calculated column by its visible label, not by a second copy of it", () => {
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        calculated={BRACKET_4}
+        onSave={vi.fn()}
+      />
+    );
+
+    const column = screen.getByRole("complementary", {
+      name: "Calculated bracket",
+    });
+    expect(column).not.toHaveAttribute("aria-label");
+    expect(column).toHaveAttribute(
+      "aria-labelledby",
+      within(column).getByText("Calculated bracket").id
+    );
+  });
 });
