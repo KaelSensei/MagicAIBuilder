@@ -7,4 +7,4 @@
 {"type":"removal","data":{"name":"Arcane Signet","reason":"Configure ANTHROPIC_API_KEY or OPENAI_API_KEY for personalized removal suggestions."}}
 {"type":"removal","data":{"name":"Brainstorm","reason":"Configure ANTHROPIC_API_KEY or OPENAI_API_KEY for personalized removal suggestions."}}
 {"type":"removal","data":{"name":"Ponder","reason":"Configure ANTHROPIC_API_KEY or OPENAI_API_KEY for personalized removal suggestions."}}
-{"type":"done"}
+{"type":"done","reproduction":{"provider":"MagicAIBuilder demo","model":"placeholder","sampled":false}}

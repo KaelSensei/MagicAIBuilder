@@ -17,6 +17,7 @@ import {
   anthropicMessage,
   openAIChatCompletion,
 } from "@/lib/ai/fixtures/provider-envelopes-v1";
+import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
 import {
   SUGGEST_REPLY_CARDS_V1,
   SUGGEST_REPLY_TEXT_V1,
@@ -282,8 +283,12 @@ describe("POST /api/ai/suggest event stream", () => {
       expect(result.analysis).toMatch(/^Talrand wants a dense stream/);
       expect(result.suggestions.map(({ name }) => name)).toHaveLength(8);
       expect(result.removals).toHaveLength(4);
-      // Published once for the analysis and once per suggestion and removal.
-      expect(updates).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+      expect(result.reproduction).toEqual(
+        modelCallIdentity("anthropic", "claude-haiku-4-5")
+      );
+      // Once for the analysis, once per suggestion and removal, then once
+      // when done carries the reproducibility statement.
+      expect(updates).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12]);
     });
   });
 
@@ -416,7 +421,10 @@ describe("POST /api/ai/suggest event stream", () => {
 
       expect(events.map(({ event }) => event)).toEqual([
         { type: "analysis", content: "", provider: "anthropic" },
-        { type: "done" },
+        {
+          type: "done",
+          reproduction: modelCallIdentity("anthropic", "claude-haiku-4-5"),
+        },
       ]);
     });
 
