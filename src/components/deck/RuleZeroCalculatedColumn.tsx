@@ -49,7 +49,7 @@ export function RuleZeroCalculatedColumn({
       <p className="text-xs text-[var(--text-secondary)]">
         {t("method", { version: reading.methodVersion })}
       </p>
-      <p className="text-xs text-[var(--text-secondary)]">
+      <p className="break-words text-xs text-[var(--text-secondary)]">
         {t("rules", { version: reading.rulesVersionId })}
       </p>
       <a

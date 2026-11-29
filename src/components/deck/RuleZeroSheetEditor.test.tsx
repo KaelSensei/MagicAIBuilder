@@ -2,7 +2,7 @@
  * I-15 slice 1: the rule 0 form shows declared fields, in English and French,
  * and does not offer a share or a computed bracket.
  */
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { RuleZeroSheetEditor } from "@/components/deck/RuleZeroSheetEditor";
@@ -191,5 +191,37 @@ describe("RuleZeroSheetEditor", () => {
     expect(
       screen.queryByRole("button", { name: /copier/i })
     ).not.toBeInTheDocument();
+  });
+
+  // Review of #1999 (2026-11-29): `sm:grid-cols-2` split the sheet from 640 px
+  // of screen width, but on desktop the builder's side panel is 280 px wide
+  // (`src/app/[locale]/builder/[deckId]/page.tsx`), so each half got about
+  // 105 px and the rules version spilled out of the column. jsdom computes no
+  // layout, so the Tailwind classes are the rule here: the split reads the
+  // form's own width (a container query), and the rules line wraps.
+  it("splits the declared and calculated halves on the sheet's own width, so the 280 px builder panel stacks them", () => {
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        calculated={BRACKET_4}
+        onSave={vi.fn()}
+      />
+    );
+
+    const column = screen.getByRole("complementary", {
+      name: "Calculated bracket",
+    });
+    expect(screen.getByRole("form", { name: "Rule 0 sheet" })).toHaveClass(
+      "@container"
+    );
+    expect(column.parentElement).toHaveClass("@md:grid-cols-2");
+    expect(column.parentElement).not.toHaveClass("sm:grid-cols-2");
+    expect(
+      within(column).getByText("Rules wotc-brackets-2025-10-21")
+    ).toHaveClass("break-words");
   });
 });

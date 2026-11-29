@@ -59,10 +59,13 @@ export function RuleZeroSheetEditor(props: RuleZeroSheetEditorProps) {
   const statusKey = sheetStatusKey(form.localInvalid, props);
   const status = statusKey === null ? "" : t(statusKey);
 
+  // The form is a size container: the declared and calculated halves sit side
+  // by side only when the sheet itself is wide enough, not the screen. On
+  // desktop the builder's side panel is 280 px wide, so there they stack.
   return (
     <form
       aria-labelledby={titleId}
-      className="space-y-3 p-3"
+      className="@container space-y-3 p-3"
       onSubmit={form.save}
     >
       <h3
@@ -77,7 +80,7 @@ export function RuleZeroSheetEditor(props: RuleZeroSheetEditorProps) {
         <p className="text-sm text-[var(--text-secondary)]">{t("empty")}</p>
       ) : null}
       {props.calculated ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 @md:grid-cols-2">
           <div className="space-y-1">
             <p className="text-sm font-medium text-[var(--text-primary)]">
               {t("calculated.declared")}
