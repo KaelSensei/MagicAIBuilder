@@ -455,11 +455,17 @@ export default function DecksPage() {
   );
 }
 
-/** The session request timed out: nothing is listed until it is asked again. */
+/**
+ * The session request timed out: nothing is listed until it is asked again.
+ * An alert, so a screen reader announces it as it appears (WCAG 4.1.3).
+ */
 function SessionTimeoutPanel({ onRetry }: { readonly onRetry: () => void }) {
   const t = useTranslations("deck");
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-center">
+    <div
+      role="alert"
+      className="flex flex-col items-center justify-center py-24 text-center"
+    >
       <AlertTriangle className="mb-4 h-12 w-12 text-red-400 opacity-80" />
       <h2 className="mb-2 text-lg font-semibold text-[var(--text-primary)]">
         {t("home.sessionTimeoutTitle")}
@@ -483,12 +489,14 @@ function SessionTimeoutPanel({ onRetry }: { readonly onRetry: () => void }) {
  * The listing failed with no deck to fall back on. A failed listing must not
  * read as an empty account, so the failure is told with a reload. The raw
  * error is diagnostic English text: the store logs it, and the player reads
- * only the translated message (I-04).
+ * only the translated message (I-04). The panel is an alert, announced as it
+ * appears, as the refresh notice over cached decks is (WCAG 4.1.3).
  */
 function LoadFailedPanel({ onRetry }: { readonly onRetry: () => void }) {
   const t = useTranslations("deck");
   return (
     <motion.div
+      role="alert"
       className="flex flex-col items-center justify-center py-24 text-center"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
