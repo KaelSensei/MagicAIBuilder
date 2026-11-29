@@ -100,7 +100,8 @@
     "buy": "Buy",
     "ownedDetail": "Owned: {owned, plural, one {# copy} other {# copies}} of this printing in your collection",
     "buyDetail": "Buy: {missing, plural, one {# more copy} other {# more copies}} of this printing needed, {owned} in your collection",
-    "inCollection": "In Collection ×{count}"
+    "inCollection": "In Collection ×{count}",
+    "freeCommitted": "{free} of {owned} free, {inOtherDecks} in other decks"
   },
   "dialog": {
     "trigger": "Add Card",
