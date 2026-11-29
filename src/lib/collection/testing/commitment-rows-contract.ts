@@ -158,4 +158,40 @@ export const COMMITMENT_ROWS_CONTRACT_CASES: readonly CommitmentRowsContractCase
         expect(rows).toEqual({ decks: [], collection: [] });
       },
     },
+    {
+      name: "never reads another player's deck rows or collection rows (security rule 2)",
+      run: async (harness) => {
+        const playerId = await harness.seedPlayer();
+        const otherId = await harness.seedPlayer();
+        const ownDeckId = await harness.seedDeck({
+          ownerId: playerId,
+          name: "Mine",
+          cards: [aDeckRowSeed()],
+        });
+        await harness.seedDeck({
+          ownerId: otherId,
+          name: "Theirs",
+          cards: [aDeckRowSeed({ scryfallId: "mana-crypt" })],
+        });
+        await harness.seedOwned({
+          ownerId: playerId,
+          scryfallId: "sol-ring",
+          quantity: 1,
+          foil: false,
+        });
+        await harness.seedOwned({
+          ownerId: otherId,
+          scryfallId: "mana-crypt",
+          quantity: 4,
+          foil: false,
+        });
+
+        const rows = await harness.rows.rowsOf(playerId);
+
+        expect(rows).toEqual({
+          decks: [{ deckId: ownDeckId, deckName: "Mine", ...aDeckRowSeed() }],
+          collection: [{ scryfallId: "sol-ring", quantity: 1 }],
+        });
+      },
+    },
   ];

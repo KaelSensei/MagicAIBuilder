@@ -84,6 +84,31 @@ describe("commitmentsResponse", () => {
     });
   });
 
+  it("answers with the signed-in player's rows and never another player's (security rule 6)", async () => {
+    const rows = inMemoryCommitmentRows();
+    const playerId = await rows.seedPlayer();
+    const otherId = await rows.seedPlayer();
+    await rows.seedDeck({
+      ownerId: otherId,
+      name: "Someone else's deck",
+      cards: [aDeckRowSeed({ scryfallId: "mana-crypt" })],
+    });
+    await rows.seedOwned({
+      ownerId: otherId,
+      scryfallId: "mana-crypt",
+      quantity: 1,
+      foil: false,
+    });
+
+    const response = await commitmentsResponse(
+      signedIn(playerId),
+      indexReader(rows)
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ printings: [] });
+  });
+
   it("refuses a quantity that is not a copy count and returns no partial index", async () => {
     const rows = inMemoryCommitmentRows();
     const playerId = await rows.seedPlayer();
