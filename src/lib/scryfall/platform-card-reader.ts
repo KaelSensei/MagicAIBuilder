@@ -8,17 +8,18 @@
  * batches of at most 75 ids, one request after another in the runtime's
  * Scryfall queue, with the ids in the request body. Each answer is read as
  * untrusted: an entry that is not a card carrying one of the asked ids is
- * skipped, and the cards left are stored as the server's own copies.
+ * skipped, and the cards left are stored as the server's own copies. A
+ * request Scryfall refuses for its rate limit ends the read `blocked`.
  *
  * @module scryfall/platform-card-reader
  */
 import "server-only";
-import { forEachSequential } from "@/lib/async/sequential";
 import { isRecord } from "@/lib/guards";
 import { logger } from "@/lib/logger";
 import type { PlatformCardReader } from "./card-platform-lookup";
 import { getCardCollection } from "./client";
 import { isScryfallCard } from "./guards";
+import { rateLimitWaitMs } from "./rate-limit-wait";
 import {
   CARD_CACHE,
   readFreshEntries,
@@ -54,7 +55,9 @@ export interface CardCacheSource {
  * A card reader that serves stored printings and fetches only the misses.
  *
  * A collection request that fails is logged, and its ids are read as not
- * found; the other batches still run.
+ * found; the other batches still run. A request Scryfall refuses for its
+ * rate limit ends the read `blocked`: the batches after it are not sent, and
+ * the cards already fetched are stored.
  *
  * @param source - the cache, Scryfall's collection request and the clock
  */
@@ -71,13 +74,16 @@ export function cardsThroughCardCache(
       );
       await storeServerCopies(
         source.cache,
-        fetched.map((card) => ({
+        fetched.cards.map((card) => ({
           rowKey: cardCacheRowKey(card.id),
           value: card,
         })),
         now
       );
-      return { kind: "read", cards: [...stored.values(), ...fetched] };
+      if (fetched.waitMs !== null) {
+        return { kind: "blocked", retryAfterMs: fetched.waitMs };
+      }
+      return { kind: "read", cards: [...stored.values(), ...fetched.cards] };
     },
   };
 }
@@ -105,28 +111,48 @@ async function storedCards(
   return cards;
 }
 
-async function fetchMisses(
+/** The cards the collection requests brought back, and why they stopped. */
+interface Fetched {
+  readonly cards: readonly ScryfallCard[];
+  /** The wait Scryfall's rate limit asks for, when it refused a request. */
+  readonly waitMs: number | null;
+}
+
+/** One collection request's answer, or Scryfall's refusal of it. */
+type CollectionAnswer =
+  | { readonly kind: "answered"; readonly body: unknown }
+  | { readonly kind: "refused"; readonly waitMs: number };
+
+/** Asks for the batches one after another, until Scryfall refuses one. */
+function fetchMisses(
   source: CardCacheSource,
   ids: readonly string[]
-): Promise<readonly ScryfallCard[]> {
+): Promise<Fetched> {
   const asked = new Set(ids);
-  const found: ScryfallCard[] = [];
-  await forEachSequential(batchesOf(ids), async (batch) => {
+  const none: Fetched = { cards: [], waitMs: null };
+  return batchesOf(ids).reduce<Promise<Fetched>>(async (previous, batch) => {
+    const fetched = await previous;
+    if (fetched.waitMs !== null) return fetched;
     const answer = await askCollection(source, batch);
-    found.push(...cardsIn(answer, asked));
-  });
-  return found;
+    if (answer.kind === "refused") return { ...fetched, waitMs: answer.waitMs };
+    return {
+      cards: [...fetched.cards, ...cardsIn(answer.body, asked)],
+      waitMs: null,
+    };
+  }, Promise.resolve(none));
 }
 
 async function askCollection(
   source: CardCacheSource,
   batch: readonly string[]
-): Promise<unknown> {
+): Promise<CollectionAnswer> {
   try {
-    return await source.fetchCollection(batch);
+    return { kind: "answered", body: await source.fetchCollection(batch) };
   } catch (error) {
+    const waitMs = rateLimitWaitMs(error, source.now().getTime());
+    if (waitMs !== null) return { kind: "refused", waitMs };
     logger.warn("Scryfall collection request failed", LOG_CONTEXT, error);
-    return null;
+    return { kind: "answered", body: null };
   }
 }
 

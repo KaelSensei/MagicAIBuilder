@@ -2,6 +2,8 @@
 /**
  * I-50 slice 1: set codes come from one sets list, Scryfall's `/sets`, read
  * once and reused for 24 hours, never from one request per card or per set.
+ * While Scryfall refuses requests for its rate limit, the read ends `blocked`
+ * with the time left.
  *
  * Sociable at the adapter boundary: a recording stand-in answers the sets
  * list, and the clock is a variable.
@@ -12,7 +14,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { logger } from "@/lib/logger";
 import { SET_CODE_TTL_MS } from "./card-platform";
 import { setsFromScryfall } from "./platform-set-reader";
-import { PLATFORM_SET_READER_CONTRACT } from "./testing/platform-reader-contract";
+import { ScryfallBlockedError } from "./request-queue";
+import {
+  foundSets,
+  PLATFORM_SET_READER_CONTRACT,
+} from "./testing/platform-reader-contract";
 
 const DOMINARIA = { code: "dom", arena_code: "dar", mtgo_code: "dar" };
 const MAGIC_2010 = { code: "m10", mtgo_code: "m10" };
@@ -24,9 +30,12 @@ interface SetListStandIn {
   readonly loadSets: () => Promise<readonly unknown[]>;
 }
 
-/** @param answers - one answer per request, in order; a string rejects with it */
+/**
+ * @param answers - one answer per request, in order, the last one repeated;
+ *   an `Error` rejects the request with it
+ */
 function setListStandIn(
-  ...answers: readonly (readonly unknown[] | string)[]
+  ...answers: readonly (readonly unknown[] | Error)[]
 ): SetListStandIn {
   const requests: string[] = [];
   return {
@@ -34,10 +43,15 @@ function setListStandIn(
     loadSets: async () => {
       const answer = answers[Math.min(requests.length, answers.length - 1)];
       requests.push("/sets");
-      if (typeof answer === "string") throw new Error(answer);
+      if (answer instanceof Error) throw answer;
       return answer ?? [];
     },
   };
+}
+
+/** A reader on a clock stopped at 0 ms. */
+function readerOver(standIn: SetListStandIn) {
+  return setsFromScryfall({ loadSets: standIn.loadSets, now: () => 0 });
 }
 
 afterEach(() => {
@@ -47,18 +61,15 @@ afterEach(() => {
 describe("setsFromScryfall", () => {
   it("reads Scryfall's sets list once for the sets of many cards", async () => {
     const standIn = setListStandIn([DOMINARIA, MAGIC_2010, ELDRAINE]);
-    const reader = setsFromScryfall({
-      loadSets: standIn.loadSets,
-      now: () => 0,
-    });
+    const reader = readerOver(standIn);
 
-    const first = await reader.read(["dom", "m10"]);
-    const second = await reader.read(["eld"]);
+    const first = foundSets(await reader.read(["dom", "m10"]));
+    const second = foundSets(await reader.read(["eld"]));
 
     expect(standIn.requests).toHaveLength(1);
-    expect(first.sets.get("dom")?.arena_code).toBe("dar");
-    expect(first.sets.get("m10")?.arena_code).toBeNull();
-    expect(second.sets.get("eld")?.mtgo_code).toBe("eld");
+    expect(first.get("dom")?.arena_code).toBe("dar");
+    expect(first.get("m10")?.arena_code).toBeNull();
+    expect(second.get("eld")?.mtgo_code).toBe("eld");
   });
 
   it("reads the list again once 24 hours have passed", async () => {
@@ -81,35 +92,43 @@ describe("setsFromScryfall", () => {
 
   it("knows no set after a failed read, and asks again on the next one", async () => {
     const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
-    const standIn = setListStandIn("Scryfall did not answer", [DOMINARIA]);
-    const reader = setsFromScryfall({
-      loadSets: standIn.loadSets,
-      now: () => 0,
-    });
+    const standIn = setListStandIn(new Error("Scryfall did not answer"), [
+      DOMINARIA,
+    ]);
+    const reader = readerOver(standIn);
 
-    const failed = await reader.read(["dom"]);
-    const retried = await reader.read(["dom"]);
+    const failed = foundSets(await reader.read(["dom"]));
+    const retried = foundSets(await reader.read(["dom"]));
 
     expect(warn).toHaveBeenCalledWith(
       "Scryfall sets list failed",
       "Platform set reader",
       expect.any(Error)
     );
-    expect(failed.sets.size).toBe(0);
-    expect(retried.sets.get("dom")?.arena_code).toBe("dar");
+    expect(failed.size).toBe(0);
+    expect(retried.get("dom")?.arena_code).toBe("dar");
     expect(standIn.requests).toHaveLength(2);
+  });
+
+  it("answers blocked while the Scryfall queue refuses the list, and asks again later", async () => {
+    const standIn = setListStandIn(new ScryfallBlockedError(9_000), [
+      DOMINARIA,
+    ]);
+    const reader = readerOver(standIn);
+
+    const blocked = await reader.read(["dom"]);
+    const retried = foundSets(await reader.read(["dom"]));
+
+    expect(blocked).toEqual({ kind: "blocked", retryAfterMs: 9_000 });
+    expect(retried.get("dom")?.arena_code).toBe("dar");
   });
 
   it("asks for no list when no card names a set", async () => {
     const standIn = setListStandIn([DOMINARIA]);
-    const reader = setsFromScryfall({
-      loadSets: standIn.loadSets,
-      now: () => 0,
-    });
 
-    const read = await reader.read([]);
+    const read = foundSets(await readerOver(standIn).read([]));
 
-    expect(read.sets.size).toBe(0);
+    expect(read.size).toBe(0);
     expect(standIn.requests).toHaveLength(0);
   });
 });
@@ -117,12 +136,11 @@ describe("setsFromScryfall", () => {
 describe("setsFromScryfall honours the PlatformSetReader contract", () => {
   it.each(PLATFORM_SET_READER_CONTRACT)("$name", async ({ run }) => {
     await expect(
-      run((held) =>
-        setsFromScryfall({
-          loadSets: setListStandIn(held).loadSets,
-          now: () => 0,
-        })
-      )
+      run({
+        holding: (held) => readerOver(setListStandIn(held)),
+        blockedFor: (ms) =>
+          readerOver(setListStandIn(new ScryfallBlockedError(ms))),
+      })
     ).resolves.toBeUndefined();
   });
 });

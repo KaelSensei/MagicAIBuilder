@@ -9,7 +9,7 @@
  */
 import "server-only";
 import { NextResponse } from "next/server";
-import { jsonError } from "@/lib/api/route-kit";
+import { jsonError, retryAfterHeaders } from "@/lib/api/route-kit";
 import {
   lookUpCardPlatforms,
   type PlatformReaders,
@@ -23,7 +23,9 @@ import { parsePlatformIds } from "./platform-ids";
  * @param readers - where printings and sets are read from
  * @returns `{ cards, missing }`: the facts of each printing found, and the
  *   ids no printing was found for; 400 `{ error }` when the id list is empty,
- *   holds an id that is not a Scryfall id, or names more than 250 printings
+ *   holds an id that is not a Scryfall id, or names more than 250 printings;
+ *   503 `{ error: "scryfall-unavailable" }` with `Retry-After` while
+ *   Scryfall refuses requests for its rate limit
  */
 export async function platformResponse(
   url: URL,
@@ -33,5 +35,22 @@ export async function platformResponse(
   if (!parsed.ok) return jsonError(400, parsed.reason);
 
   const lookup = await lookUpCardPlatforms(parsed.ids, readers);
-  return NextResponse.json({ cards: lookup.cards, missing: lookup.missing });
+  switch (lookup.kind) {
+    case "found":
+      return NextResponse.json({
+        cards: lookup.cards,
+        missing: lookup.missing,
+      });
+    case "blocked": {
+      const response = jsonError(503, "scryfall-unavailable");
+      for (const [name, value] of Object.entries(retryAfterHeaders(lookup))) {
+        response.headers.set(name, value);
+      }
+      return response;
+    }
+    default: {
+      const unreachable: never = lookup;
+      return unreachable;
+    }
+  }
 }

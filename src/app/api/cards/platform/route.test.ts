@@ -141,6 +141,33 @@ describe("platformResponse", () => {
     expect(await response.json()).toMatchObject({ missing: [] });
   });
 
+  it("answers 503 with Retry-After while Scryfall refuses the card reads", async () => {
+    const readers = {
+      cards: inMemoryPlatformCards([], { blockedForMs: 12_000 }),
+      sets: inMemoryPlatformSets([DOMINARIA_SET]),
+    };
+
+    const response = await platformResponse(
+      platformUrl([DOMINARIA_CARD.id]),
+      readers
+    );
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Retry-After")).toBe("12");
+    expect(await response.json()).toEqual({ error: "scryfall-unavailable" });
+    expect(readers.sets.asked).toEqual([]);
+  });
+
+  it("answers 503 with Retry-After while Scryfall refuses the sets list", async () => {
+    const response = await platformResponse(platformUrl([DOMINARIA_CARD.id]), {
+      cards: inMemoryPlatformCards([DOMINARIA_CARD]),
+      sets: inMemoryPlatformSets([], { blockedForMs: 2_500 }),
+    });
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Retry-After")).toBe("3");
+  });
+
   it("reads every card in one call and every set in one call", async () => {
     const readers = readersHolding(DOMINARIA_CARD);
 

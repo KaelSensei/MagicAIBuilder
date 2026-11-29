@@ -16,12 +16,24 @@ import {
 
 describe("the in-memory card reader honours the PlatformCardReader contract", () => {
   it.each(PLATFORM_CARD_READER_CONTRACT)("$name", async ({ run }) => {
-    await expect(run(inMemoryPlatformCards)).resolves.toBeUndefined();
+    await expect(
+      run({
+        holding: inMemoryPlatformCards,
+        blockedFor: (blockedForMs) =>
+          inMemoryPlatformCards([], { blockedForMs }),
+      })
+    ).resolves.toBeUndefined();
   });
 });
 
 describe("the in-memory set reader honours the PlatformSetReader contract", () => {
   it.each(PLATFORM_SET_READER_CONTRACT)("$name", async ({ run }) => {
-    await expect(run(inMemoryPlatformSets)).resolves.toBeUndefined();
+    await expect(
+      run({
+        holding: inMemoryPlatformSets,
+        blockedFor: (blockedForMs) =>
+          inMemoryPlatformSets([], { blockedForMs }),
+      })
+    ).resolves.toBeUndefined();
   });
 });

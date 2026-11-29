@@ -2,7 +2,8 @@
 /**
  * I-50 slice 1: the platform route reads printings through the shared card
  * cache, and asks Scryfall's `/cards/collection` only for the misses, at most
- * 75 ids per request.
+ * 75 ids per request. While Scryfall refuses requests for its rate limit, the
+ * read ends `blocked` with the time left.
  *
  * Sociable at the adapter boundary: the real read-through helpers of
  * `shared-cache.ts` run against an in-memory card cache table, and a
@@ -16,8 +17,13 @@ import {
   inMemoryCardCache,
   type InMemorySharedCache,
 } from "@/test/in-memory-shared-cache";
+import { ScryfallApiError } from "./api-error";
 import { cardsThroughCardCache } from "./platform-card-reader";
-import { PLATFORM_CARD_READER_CONTRACT } from "./testing/platform-reader-contract";
+import { RATE_LIMIT_BLOCK_MS, ScryfallBlockedError } from "./request-queue";
+import {
+  foundCards,
+  PLATFORM_CARD_READER_CONTRACT,
+} from "./testing/platform-reader-contract";
 import type { ScryfallCard } from "./types";
 
 const NOW = new Date("2026-11-29T12:00:00.000Z");
@@ -44,13 +50,18 @@ interface CollectionStandIn {
   readonly fetchCollection: (ids: readonly string[]) => Promise<unknown>;
 }
 
-/**
- * @param held - the printings Scryfall knows
- * @param extra - entries appended to every answer's `data`, as sent
- */
+/** How the stand-in departs from a plain answer. */
+interface StandInQuirks {
+  /** Entries appended to every answer's `data`, as sent. */
+  readonly extra?: readonly unknown[];
+  /** Rejects every request from this one (0-based) on, with `error`. */
+  readonly refusal?: { readonly fromRequest: number; readonly error: Error };
+}
+
+/** @param held - the printings Scryfall knows */
 function collectionStandIn(
   held: readonly ScryfallCard[],
-  extra: readonly unknown[] = []
+  { extra = [], refusal }: StandInQuirks = {}
 ): CollectionStandIn {
   const requests: (readonly string[])[] = [];
   const byId = new Map(held.map((card) => [card.id, card]));
@@ -58,10 +69,18 @@ function collectionStandIn(
     requests,
     fetchCollection: async (ids) => {
       requests.push(ids);
+      if (refusal && requests.length > refusal.fromRequest) {
+        throw refusal.error;
+      }
       const found = ids.flatMap((id) => byId.get(id) ?? []);
       return { object: "list", not_found: [], data: [...found, ...extra] };
     },
   };
+}
+
+/** The queue's refusal while a 429 block runs `ms` past `NOW`. */
+function queueRefusal(ms: number): ScryfallBlockedError {
+  return new ScryfallBlockedError(NOW.getTime() + ms);
 }
 
 function readerOver(
@@ -86,7 +105,7 @@ describe("cardsThroughCardCache", () => {
     );
 
     expect(standIn.requests.map((ids) => ids.length)).toEqual([75, 45]);
-    expect(read.cards).toHaveLength(120);
+    expect(foundCards(read)).toHaveLength(120);
   });
 
   it("asks Scryfall only for the printings the card cache does not hold", async () => {
@@ -101,7 +120,7 @@ describe("cardsThroughCardCache", () => {
       idsOf(cards.slice(0, 45)),
       idsOf(cards.slice(45)),
     ]);
-    expect(read.cards).toHaveLength(120);
+    expect(foundCards(read)).toHaveLength(120);
   });
 
   it("asks Scryfall again for a stored printing older than 24 hours", async () => {
@@ -119,21 +138,77 @@ describe("cardsThroughCardCache", () => {
   it("skips a collection entry without an id instead of failing the read", async () => {
     const cards = printings(1);
     const store = inMemoryCardCache();
-    const standIn = collectionStandIn(cards, [
-      { object: "card", name: "No id" },
-    ]);
+    const standIn = collectionStandIn(cards, {
+      extra: [{ object: "card", name: "No id" }],
+    });
 
     const read = await readerOver(store, standIn).read(idsOf(cards));
 
-    expect(read.cards.map((card) => card.id)).toEqual(idsOf(cards));
+    expect(foundCards(read).map((card) => card.id)).toEqual(idsOf(cards));
     expect(store.rows.size).toBe(1);
+  });
+
+  it("answers blocked, with the time left, when the Scryfall queue refuses a request", async () => {
+    const cards = printings(1);
+    const standIn = collectionStandIn(cards, {
+      refusal: { fromRequest: 0, error: queueRefusal(12_000) },
+    });
+
+    const read = await readerOver(inMemoryCardCache(), standIn).read(
+      idsOf(cards)
+    );
+
+    expect(read).toEqual({ kind: "blocked", retryAfterMs: 12_000 });
+  });
+
+  it("stops at the refused batch, and stores the printings it already fetched", async () => {
+    const cards = printings(200);
+    const store = inMemoryCardCache();
+    const standIn = collectionStandIn(cards, {
+      refusal: { fromRequest: 1, error: queueRefusal(12_000) },
+    });
+
+    const read = await readerOver(store, standIn).read(idsOf(cards));
+
+    expect(read.kind).toBe("blocked");
+    expect(standIn.requests).toHaveLength(2);
+    expect(store.rows.size).toBe(75);
+  });
+
+  it("waits Scryfall's documented 30 seconds after Scryfall itself answers 429", async () => {
+    const cards = printings(1);
+    const standIn = collectionStandIn(cards, {
+      refusal: {
+        fromRequest: 0,
+        error: new ScryfallApiError(429, "Too Many Requests"),
+      },
+    });
+
+    const read = await readerOver(inMemoryCardCache(), standIn).read(
+      idsOf(cards)
+    );
+
+    expect(read).toEqual({
+      kind: "blocked",
+      retryAfterMs: RATE_LIMIT_BLOCK_MS,
+    });
   });
 });
 
 describe("cardsThroughCardCache honours the PlatformCardReader contract", () => {
   it.each(PLATFORM_CARD_READER_CONTRACT)("$name", async ({ run }) => {
     await expect(
-      run((held) => readerOver(inMemoryCardCache(), collectionStandIn(held)))
+      run({
+        holding: (held) =>
+          readerOver(inMemoryCardCache(), collectionStandIn(held)),
+        blockedFor: (ms) =>
+          readerOver(
+            inMemoryCardCache(),
+            collectionStandIn([], {
+              refusal: { fromRequest: 0, error: queueRefusal(ms) },
+            })
+          ),
+      })
     ).resolves.toBeUndefined();
   });
 });

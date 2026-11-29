@@ -7,6 +7,7 @@
  * name. It is asked through `getAllSets`, in its turn in the runtime's
  * Scryfall queue. A failed read is logged and not remembered: the cards are
  * then answered without platform set codes, and the next lookup asks again.
+ * A read Scryfall refuses for its rate limit ends `blocked`, with the wait.
  *
  * @module scryfall/platform-set-reader
  */
@@ -16,6 +17,7 @@ import { logger } from "@/lib/logger";
 import { SET_CODE_TTL_MS, type PlatformSetSource } from "./card-platform";
 import type { PlatformSetReader } from "./card-platform-lookup";
 import { getAllSets } from "./client";
+import { rateLimitWaitMs } from "./rate-limit-wait";
 
 const LOG_CONTEXT = "Platform set reader";
 
@@ -67,6 +69,8 @@ export function setsFromScryfall(
       try {
         return { kind: "read", sets: pick(await currentSets(), codes) };
       } catch (error) {
+        const waitMs = rateLimitWaitMs(error, source.now());
+        if (waitMs !== null) return { kind: "blocked", retryAfterMs: waitMs };
         logger.warn("Scryfall sets list failed", LOG_CONTEXT, error);
         return { kind: "read", sets: new Map() };
       }
