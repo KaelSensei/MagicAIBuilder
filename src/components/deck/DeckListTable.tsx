@@ -4,10 +4,11 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Clock, Copy, Loader2, Trash2 } from "lucide-react";
+import { Clock } from "lucide-react";
 import { deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { deckCardCount } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
+import { DeckCardActions } from "./DeckCardActions";
 import { DeckCardCount } from "./DeckCardCount";
 import { getDeckPresentationManaColors } from "./HomeDeckCard";
 
@@ -160,34 +161,14 @@ function DeckListRow({
       </td>
 
       <td className="min-w-[120px] text-right">
-        <div className="inline-flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-          <button
-            type="button"
-            onClick={(e) => onDuplicate(e, deck.id)}
-            disabled={duplicatingId === deck.id}
-            className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--accent)]/20 hover:text-[var(--accent-text)] disabled:opacity-60"
-            aria-label={t("card.duplicate", { name: deck.name })}
-          >
-            {duplicatingId === deck.id ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Copy className="h-4 w-4" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={(e) => onDelete(e, deck.id)}
-            disabled={deletingId === deck.id}
-            className="rounded p-1 text-[var(--text-secondary)] hover:bg-red-500/20 hover:text-red-400 disabled:opacity-60"
-            aria-label={t("card.delete", { name: deck.name })}
-          >
-            {deletingId === deck.id ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Trash2 className="h-4 w-4" />
-            )}
-          </button>
-        </div>
+        <DeckCardActions
+          deck={deck}
+          placement="row"
+          onDelete={onDelete}
+          onDuplicate={onDuplicate}
+          isDeleting={deletingId === deck.id}
+          isDuplicating={duplicatingId === deck.id}
+        />
       </td>
     </tr>
   );
