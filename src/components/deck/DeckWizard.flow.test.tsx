@@ -22,12 +22,11 @@
  * step that throws once the deck exists, it says so in an alert, with the count of copies not
  * added when known and the build's corrections under it, and offers only "Open the deck". A
  * commander the store could not save still opens the deck in silence; that stays pinned below.
- * A card the server refused (I-01 slice 5) is taken back off the deck, the player is told in a
- * catalogue message, and the rest of the deck still opens. A save left running when the player
- * reopens the wizard ends without a word: its deck stays stored, but its notice, its hold and its
- * import count never reach
- * the new build's screen, it opens no deck, and it writes no more card into any deck, the new
- * build's included (I-02, #1984's QA).
+ * A card the server refused (I-01 slice 5) is taken back off the deck and counted with the copies
+ * not added, so the deck ends as unfinished, with no toast for the card. A save left running when
+ * the player reopens the wizard ends without a word: its deck stays stored, but its notice, its
+ * hold, its import count and a refusal of its cards never reach the new build's screen, it opens
+ * no deck, and it writes no more card into any deck, the new build's included (I-02, #1984's QA).
  */
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { MotionGlobalConfig } from "framer-motion";
@@ -480,6 +479,16 @@ const DECK_NOT_FINISHED =
 function deckNotFinishedWithout(copies: number): string {
   return `Your deck was created, but ${copies} cards could not be added. Open it to finish it.`;
 }
+/** `wizard.deckNotFinishedCards` when a single copy could not be added. */
+const DECK_NOT_FINISHED_WITHOUT_ONE_CARD =
+  "Your deck was created, but 1 card could not be added. Open it to finish it.";
+
+/** The toasts raised so far, as the English words the player reads. */
+function toastMessages(): readonly string[] {
+  return useToastStore
+    .getState()
+    .toasts.map((toast) => toastText(toast.message));
+}
 /** The copies `STREAMED_CARDS` holds: 30 Islands and four single cards. */
 const STREAMED_COPIES = 34;
 const OPEN_THE_DECK = "Open the deck";
@@ -618,6 +627,7 @@ describe("DeckWizard flow (characterization)", () => {
   beforeEach(() => {
     localStorage.clear();
     useDeckStore.setState(useDeckStore.getInitialState(), true);
+    useToastStore.setState({ toasts: [] });
     renderedWizard = null;
     sent = [];
     buildBodies = [];
@@ -1705,7 +1715,9 @@ describe("DeckWizard flow (characterization)", () => {
       }
     );
 
-    it("takes back a card the server refused to save, says so, and still opens the deck", async () => {
+    // Was pinned as "currently keeps a card the server refused to save, and still opens the deck
+    // (pinned; see B2-36)": a refused copy now counts as not added (I-01 slice 5).
+    it("takes back a card the server refused to save, counts it as not added, and offers the unfinished deck without a toast", async () => {
       server.use(
         http.post("/api/decks/:id/cards", async ({ request }) => {
           const body = CardBody.parse(await request.json());
@@ -1720,18 +1732,21 @@ describe("DeckWizard flow (characterization)", () => {
               );
         })
       );
-      useToastStore.setState({ toasts: [] });
 
       await generateDeck();
 
-      await waitForDeckOpened();
+      expect(
+        await screen.findByText(DECK_NOT_FINISHED_WITHOUT_ONE_CARD)
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByRole("button", { name: OPEN_THE_DECK })
+      ).toHaveLength(1);
+      expect(onComplete).not.toHaveBeenCalled();
       expect(storedCard("Sol Ring")).toBeUndefined();
       expect(storedCard("Island")?.id).toBe("row-Island");
-      const messages = useToastStore
-        .getState()
-        .toasts.map((toast) => toastText(toast.message));
-      expect(messages).toContain("Could not add card. Please retry.");
-      expect(messages.join(" ")).not.toContain("Database unavailable");
+      // The notice reports the refusal: no toast for the card, and never the server's words.
+      expect(toastMessages()).toEqual([]);
+      expect(screen.queryByText(/Database unavailable/)).toBeNull();
     });
   });
 
@@ -1959,6 +1974,46 @@ describe("DeckWizard flow (characterization)", () => {
       nextBuild.answer(ndjson(buildEvents()));
       await waitForDeckOpened();
       expect(onComplete).toHaveBeenCalledOnce();
+    });
+
+    it("raises no toast on the new build's screen when the server refuses a card the earlier save sent before the reset", async () => {
+      const info = vi.spyOn(logger, "info").mockImplementation(() => undefined);
+      serveDeckCreatesAsTheRoute();
+      server.use(
+        http.post(
+          BUILD_URL,
+          () => ndjson(buildEvents({ cards: EARLIER_BUILD_CARDS })),
+          { once: true }
+        )
+      );
+      const earlierCardWrite = holdNext("post", "/api/decks/:id/cards");
+      await generateDeck();
+      await earlierCardWrite.asked;
+      const nextBuild = await buildAgainInTheReopenedWizard();
+
+      earlierCardWrite.answer(
+        HttpResponse.json({ error: "Database unavailable" }, { status: 500 })
+      );
+      await waitFor(() =>
+        expect(info).toHaveBeenCalledWith(
+          LATE_SAVE_LOG,
+          "DeckWizard",
+          expect.objectContaining({ deckId: EARLIER_DECK_ID })
+        )
+      );
+
+      expect(toastMessages()).toEqual([]);
+      // Support's trail counts the refused Sol Ring with the 30 Islands the reset left unwritten.
+      expect(info).toHaveBeenCalledWith(LATE_SAVE_LOG, "DeckWizard", {
+        deckId: EARLIER_DECK_ID,
+        cardsAdded: 0,
+        cardsNotAdded: EARLIER_BUILD_COPIES,
+        stoppedBy: "wizardReset",
+      });
+      expect(screen.getByText("Generating deck…")).toBeInTheDocument();
+
+      await finishTheNextBuild(nextBuild);
+      expect(toastMessages()).toEqual([]);
     });
 
     it("keeps the earlier deck's import progress off the new build's screen", async () => {

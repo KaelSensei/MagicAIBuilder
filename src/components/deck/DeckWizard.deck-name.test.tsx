@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import type { DeckCardAddOutcome } from "@/lib/deck/store";
 import { renderWithProviders } from "@/test/render";
 import { DeckWizard } from "./DeckWizard";
 
@@ -8,7 +9,7 @@ const store = vi.hoisted(() => ({
     async (_name: string, _options?: { isAIGenerated?: boolean }) => "deck-ai"
   ),
   setActiveDeck: vi.fn(async (_id: string) => undefined),
-  addDeckCard: vi.fn(async () => undefined),
+  addDeckCard: vi.fn(async (): Promise<DeckCardAddOutcome> => "added"),
   setCommander: vi.fn(async () => undefined),
 }));
 

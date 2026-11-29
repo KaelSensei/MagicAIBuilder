@@ -481,6 +481,39 @@ function reportFailure(message: ToastMessage | undefined): void {
   if (message !== undefined) useToastStore.getState().add("error", message);
 }
 
+/** A new deck card row the server did not save, and how the add that sent it reports that. */
+interface RefusedCardRow {
+  readonly deckId: string;
+  readonly cardId: string;
+  readonly error: unknown;
+  readonly options: DeckCardAddOptions | undefined;
+}
+
+/**
+ * Takes a new deck card row the server did not save back off the deck, then settles the failure
+ * (`settleFailedWrite`): a write refused as stale reloads the deck, and any other failure raises
+ * "Could not add card", unless the add was quiet. A deck the store no longer holds is left alone.
+ */
+async function takeBackRefusedCardRow({
+  deckId,
+  cardId,
+  error,
+  options,
+}: RefusedCardRow): Promise<void> {
+  if (!useDeckStore.getState().decks[deckId]) return;
+  useDeckStore.setState((state) => ({
+    decks: {
+      ...state.decks,
+      [deckId]: updateDeckCards(state.decks[deckId], (cards) =>
+        withoutCard(cards, cardId)
+      ),
+    },
+  }));
+  const failureToast =
+    options?.quiet === true ? undefined : DECK_FAILURE_TOASTS.cardAddition;
+  await settleFailedWrite(deckId, error, failureToast);
+}
+
 /**
  * One single-row PATCH the store still sends itself (`updateCardQuantity`,
  * `swapCardPrinting`; DB-16 moves them into the deck client), with the deck
@@ -577,6 +610,27 @@ export type CardAdditionResult =
   | { readonly kind: "at-copy-limit"; readonly format: DeckFormat }
   | { readonly kind: "basic-land-held" }
   | { readonly kind: "no-open-deck" };
+
+/**
+ * What {@link DeckStore.addDeckCard} did with a card, so a caller that adds many can count them.
+ *
+ * - `added`: the deck holds the card: the server saved its new row, or the zone already held the
+ *   card and took one more copy (that step reports its own failure).
+ * - `refused`: the server did not save the new row, so the store took it back off the deck.
+ * - `not-sent`: nothing was sent and the deck is as it was: no deck is open, or the deck already
+ *   holds every copy the format allows (CR 100.2a, CR 903.5b).
+ */
+export type DeckCardAddOutcome = "added" | "refused" | "not-sent";
+
+/** How {@link DeckStore.addDeckCard} tells the player about a card the server refused. */
+export interface DeckCardAddOptions {
+  /**
+   * True when the caller reports a refusal itself, as the AI deck wizard counts it in its
+   * unfinished-deck notice (I-01 slice 5): the store raises no "Could not add card" toast, one per
+   * card. A write refused as stale still reloads the deck and says so.
+   */
+  readonly quiet?: boolean;
+}
 
 /** The copy {@link DeckStore.duplicateDeck} made: the deck to open, and the name to announce. */
 export interface DuplicatedDeck {
@@ -725,7 +779,19 @@ export interface DeckStore {
     card: ScryfallCard,
     addition?: CardAddition
   ) => Promise<CardAdditionResult>;
-  addDeckCard: (card: DeckCard) => Promise<void>;
+  /**
+   * Adds a deck card row as given (the AI deck wizard's import), or one more copy when its zone
+   * already holds the card. A row the server refuses is taken back off the deck, and the player is
+   * told, unless the add is `quiet`.
+   *
+   * @param card - The row to add; its quantity is cut to the copies the format still allows
+   * @param options - Whether the caller reports a refusal itself; the store does when omitted
+   * @returns What the add did; only `added` leaves the card in the deck
+   */
+  addDeckCard: (
+    card: DeckCard,
+    options?: DeckCardAddOptions
+  ) => Promise<DeckCardAddOutcome>;
   removeCard: (cardId: string) => Promise<void>;
   updateCardCategory: (cardId: string, category: CardCategory) => Promise<void>;
   updateCardQuantity: (cardId: string, delta: number) => Promise<void>;
@@ -2070,19 +2136,19 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     return { kind: "added" };
   },
 
-  addDeckCard: async (card: DeckCard) => {
+  addDeckCard: async (card: DeckCard, options?: DeckCardAddOptions) => {
     const { activeDeckId, decks, gameChangerNames, bannedNames } = get();
-    if (!activeDeckId) return;
+    if (!activeDeckId) return "not-sent";
     const deck = decks[activeDeckId];
-    if (!deck) return;
+    if (!deck) return "not-sent";
     const room = copyRoom(deck, card, card.zone);
-    if (room < 1) return;
+    if (room < 1) return "not-sent";
     const exists = uniqueDeckCards(deck).find(
       (c) => c.name === card.name && c.zone === card.zone
     );
     if (exists) {
       await get().updateCardQuantity(exists.id, 1);
-      return;
+      return "added";
     }
     const ownedPrinting = card.scryfallId
       ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
@@ -2129,22 +2195,17 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     } catch (err) {
       logger.error("Unexpected error", "addDeckCard", err);
       // The optimistic row never reached the server, so it leaves the deck.
-      // A stale refusal reloads instead of toasting (settleFailedWrite).
-      if (get().decks[activeDeckId]) {
-        set((state) => ({
-          decks: {
-            ...state.decks,
-            [activeDeckId]: updateDeckCards(
-              state.decks[activeDeckId],
-              (cards) => withoutCard(cards, enriched.id)
-            ),
-          },
-        }));
-        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardAddition);
-      }
+      await takeBackRefusedCardRow({
+        deckId: activeDeckId,
+        cardId: enriched.id,
+        error: err,
+        options,
+      });
+      return "refused";
     } finally {
       set({ isSyncing: hasPendingSaves() });
     }
+    return "added";
   },
 
   removeCard: async (cardId: string) => {
@@ -2791,7 +2852,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     if (!deck) return;
     const heldCards = uniqueDeckCards(deck);
     const removedIndex = heldCards.findIndex((card) => card.id === cardId);
-    const removedCard = removedIndex < 0 ? null : heldCards[removedIndex] ?? null;
+    const removedCard =
+      removedIndex < 0 ? null : (heldCards[removedIndex] ?? null);
     const followingCardIds = new Set(
       heldCards.slice(removedIndex + 1).map((card) => card.id)
     );
@@ -2811,7 +2873,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       );
     } catch (err) {
       logger.error("Unexpected error", "removeFromMaybeboard", err);
-      if (removedCard && get().decks[activeDeckId]) {
+      const restoredCard = get().decks[activeDeckId] ? removedCard : null;
+      if (restoredCard) {
         set((state) => {
           const currentDeck = state.decks[activeDeckId];
           if (!currentDeck) return state;
@@ -2819,13 +2882,18 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
             decks: {
               ...state.decks,
               [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
-                restoreRemovedCard(cards, removedCard, followingCardIds)
+                restoreRemovedCard(cards, restoredCard, followingCardIds)
               ),
             },
           };
         });
-        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardRemoval);
       }
+      // Settled even when no card came back: a write refused as stale still reloads the deck.
+      await settleFailedWrite(
+        activeDeckId,
+        err,
+        restoredCard ? DECK_FAILURE_TOASTS.cardRemoval : undefined
+      );
     }
   },
 
