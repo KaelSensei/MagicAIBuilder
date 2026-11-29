@@ -71,6 +71,21 @@ describe("prepareDescribedQuery", () => {
     });
   });
 
+  it.each([
+    ["a negated", "-ft:ravnica"],
+    ["a grouped", "(ft:ravnica) t:creature"],
+    ["an equals-sign", "ft=ravnica"],
+    ["a negated long", "t:creature -flavor:ravnica"],
+  ])("accepts %s flavour operator, as the query check reads it", (_form, query) => {
+    expect(
+      prepareDescribedQuery({
+        description: FRENCH_FLAVOUR,
+        modelText: JSON.stringify({ query }),
+        context: SIMIC,
+      })
+    ).toEqual({ ok: true, query: `${query} id<=UG legal:commander` });
+  });
+
   it("refuses a flavour description answered with oracle text", () => {
     expect(
       prepareDescribedQuery({

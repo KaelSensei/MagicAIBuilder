@@ -20,6 +20,7 @@ import {
   type SearchDescriptionLocale,
   type TranslationPrompt,
 } from "./natural-language-query";
+import { readSearchKeywords } from "./scryfall-query-syntax";
 
 /** English "flavour text" or the American spelling, as a whole phrase. */
 const ENGLISH_FLAVOUR_TEXT = /flavou?r text/i;
@@ -54,17 +55,20 @@ export function flavourPromptClause(locale: SearchDescriptionLocale): string {
   return exhaustive;
 }
 
-/** Scryfall's flavour operators. `flavour:` is not one of them. */
-const FLAVOUR_OPERATOR = /(?:^|\s)(?:ft|flavor):/i;
+/** Scryfall's flavour keywords. `flavour` is not one of them. */
+const FLAVOUR_KEYWORDS: ReadonlySet<string> = new Set(["ft", "flavor"]);
 
 /**
  * Whether a query the player would see searches flavour text.
  *
+ * Reads clauses with the lexer `isAcceptableScryfallQuery` uses, so a
+ * negated (`-ft:`), grouped (`(ft:`) or `ft=` clause counts as it does there.
+ *
  * @param query - a Scryfall query, after deck context has been applied
- * @returns true when it contains `ft:` or `flavor:`
+ * @returns true when a clause uses `ft` or `flavor`
  */
 export function queryHasFlavourOperator(query: string): boolean {
-  return FLAVOUR_OPERATOR.test(query);
+  return readSearchKeywords(query).some((keyword) => FLAVOUR_KEYWORDS.has(keyword));
 }
 
 /**
