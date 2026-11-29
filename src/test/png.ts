@@ -205,12 +205,37 @@ export function decodePng(bytes: Buffer, source: string): Png {
     height: header.readUInt32BE(4),
     channels,
   };
+  return { ...size, pixels: unfilter(imageStream(chunks, size, source), size) };
+}
+
+/**
+ * The inflated image stream, checked against the header: each of `height`
+ * lines is one filter byte, then `width × channels` samples.
+ *
+ * @param chunks Every chunk of the file; the IDAT ones hold the stream.
+ * @param png The image's size and channel count, from its header.
+ * @param source What the bytes are, for the error message.
+ * @returns The stream, ready to unfilter.
+ * @throws When the stream is shorter or longer than the header implies,
+ *   which would leave pixels unread or read past the image.
+ */
+function imageStream(
+  chunks: readonly Chunk[],
+  { width, height, channels }: Omit<Png, "pixels">,
+  source: string
+): Buffer {
   const stream = inflateSync(
     Buffer.concat(
       chunks.filter(({ type }) => type === "IDAT").map(({ data }) => data)
     )
   );
-  return { ...size, pixels: unfilter(stream, size) };
+  const expected = height * (width * channels + 1);
+  if (stream.length !== expected) {
+    throw new Error(
+      `${source} inflates to ${stream.length} bytes, not the ${expected} its header implies`
+    );
+  }
+  return stream;
 }
 
 /**
