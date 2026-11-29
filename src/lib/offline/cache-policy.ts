@@ -21,12 +21,6 @@ export const OFFLINE_CACHE_PREFIX = "magicaibuilder-offline-";
  */
 export const OFFLINE_CACHE_VERSION = 1;
 
-/** Registration stays off. Slice 6's airplane-mode test is what turns it on. */
-export type OfflineWorkerRegistration = "off";
-
-/** The worker is not registered from the app. */
-export const OFFLINE_WORKER_REGISTRATION: OfflineWorkerRegistration = "off";
-
 /**
  * The cache name for one generation.
  *
@@ -35,35 +29,6 @@ export const OFFLINE_WORKER_REGISTRATION: OfflineWorkerRegistration = "off";
  */
 export function offlineCacheName(version: number = OFFLINE_CACHE_VERSION): string {
   return `${OFFLINE_CACHE_PREFIX}v${version}`;
-}
-
-/**
- * Caches an activation should delete.
- *
- * @param existing - names currently in Cache Storage
- * @param current - the name this generation uses
- * @returns offline caches from another generation
- */
-export function cachesToDelete(
-  existing: readonly string[],
-  current: string
-): readonly string[] {
-  return existing.filter(
-    (name) => name.startsWith(OFFLINE_CACHE_PREFIX) && name !== current
-  );
-}
-
-/** What the worker does with one request. Slice 1 never answers from cache. */
-export type OfflineFetchDecision = { readonly kind: "network" };
-
-/**
- * Decide a request. A deck URL is treated like any other: the network.
- *
- * @param _request - the request URL, ignored until a later slice stores a deck
- * @returns network, always
- */
-export function decideOfflineFetch(_request: { readonly url: string }): OfflineFetchDecision {
-  return { kind: "network" };
 }
 
 /**
