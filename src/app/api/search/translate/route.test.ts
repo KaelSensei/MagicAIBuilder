@@ -137,6 +137,19 @@ describe("POST /api/search/translate", () => {
     expect(descriptionSlotOf(prompt)).toBe(`DESCRIPTION:\n${description}`);
   });
 
+  it("checks the description the model reads, so a flavour phrase split across lines is still a flavour request", async () => {
+    mocks.modelText = '{"query":"o:ravnica"}';
+    const response = await POST(
+      post({ ...BODY, locale: "fr", description: "cartes dont le texte\nd'ambiance parle de Ravnica" })
+    );
+    expect(descriptionSlotOf(sentPrompt())).toBe(
+      "DESCRIPTION:\ncartes dont le texte d'ambiance parle de Ravnica"
+    );
+    expect(rulesOf(sentPrompt())).toContain("ft: or flavor:");
+    expect(response.status).toBe(422);
+    await expect(response.json()).resolves.toEqual({ code: "invalid_query" });
+  });
+
   it("sends a description that is not about flavour text with no flavour rule", async () => {
     const response = await POST(post());
     expect(response.status).toBe(200);

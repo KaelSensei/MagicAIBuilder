@@ -130,7 +130,7 @@ async function translate(
       ticket: gate.ticket,
       target,
       prompt: built.prompt,
-      interpret: (text) => interpretQuery(text, input, context),
+      interpret: (text) => interpretQuery(text, built.description, context),
     });
     return NextResponse.json({
       query,
@@ -153,16 +153,16 @@ function searchContext(input: NaturalLanguageSearchRequest): NaturalLanguageSear
   };
 }
 
+/**
+ * @param description - the sanitised description the prompt carried, so the
+ *   flavour check reads what the model read
+ */
 function interpretQuery(
   text: string,
-  input: NaturalLanguageSearchRequest,
+  description: string,
   context: NaturalLanguageSearchContext
 ): ReplyInterpretation<string> {
-  const prepared = prepareDescribedQuery({
-    description: input.description,
-    modelText: text,
-    context,
-  });
+  const prepared = prepareDescribedQuery({ description, modelText: text, context });
   if (!prepared.ok) {
     return {
       ok: false,

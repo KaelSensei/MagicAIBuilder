@@ -176,7 +176,8 @@ export function prepareExecutableQuery(
  * A reply that is not a query is refused before that flavour check. The
  * description's locale plays no part: the phrase is read in either language.
  *
- * @param input - the description, the model completion and the deck context
+ * @param input - the sanitised description the model read
+ *   (`TranslationPrompt.description`), the model completion and the deck context
  * @returns the query to display, or why the completion was refused
  */
 export function prepareDescribedQuery(input: {
