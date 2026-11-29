@@ -634,6 +634,60 @@ describe("useAIDeckBuild with lines outside the build event contract", () => {
       expect.objectContaining({ source: "ai", corrections: [] })
     );
   });
+
+  it("skips a rejected event's rule with no code, an unknown code or a value of the wrong kind, and still rejects the build", async () => {
+    const banned = { code: "banned", params: { card: "Mana Crypt" } };
+    const tooMany = { code: "too_many_cards", params: { count: 2 } };
+    const { state, built } = await buildFrom([
+      JSON.stringify({
+        type: "rejected",
+        rules: [
+          banned,
+          { params: { card: "Opt" } },
+          { code: "too_spicy", params: {} },
+          { code: "banned", params: { card: 42 } },
+          { code: "banned" },
+          { code: "too_many_cards", params: { count: "2" } },
+          { code: "preview", params: { card: "Opt", releasesOn: "soon" } },
+          "Mana Crypt is banned in Commander.",
+          tooMany,
+        ],
+      }),
+    ]);
+
+    expect(state.failure).toBeNull();
+    expect(built).toEqual(
+      expect.objectContaining({
+        cards: [],
+        verdict: { status: "rejected", rules: [banned, tooMany] },
+      })
+    );
+  });
+
+  it("keeps the first 80 characters of a card name in a rejected rule", async () => {
+    const { built } = await buildFrom([
+      JSON.stringify({
+        type: "rejected",
+        rules: [
+          { code: "unknown_commander", params: { card: "A".repeat(500) } },
+        ],
+      }),
+    ]);
+
+    expect(built).toEqual(
+      expect.objectContaining({
+        verdict: {
+          status: "rejected",
+          rules: [
+            {
+              code: "unknown_commander",
+              params: { card: `${"A".repeat(80)}…` },
+            },
+          ],
+        },
+      })
+    );
+  });
 });
 
 /**

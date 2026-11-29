@@ -407,7 +407,7 @@ describe("POST /api/ai/build card-data check", () => {
       },
       {
         type: "rejected",
-        rules: ["Grizzly Bears cannot be a commander."],
+        rules: [{ code: "not_a_commander", params: { card: "Grizzly Bears" } }],
       },
     ]);
     expect(events).not.toContainEqual({

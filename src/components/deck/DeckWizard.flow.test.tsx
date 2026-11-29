@@ -27,6 +27,9 @@
  * the player reopens the wizard ends without a word: its deck stays stored, but its notice, its
  * hold, its import count and a refusal of its cards never reach the new build's screen, it opens
  * no deck, and it writes no more card into any deck, the new build's included (I-02, #1984's QA).
+ * A build the validator rejected shows the verdict panel with each rule in the player's language,
+ * creates no deck, and offers "Try again", which returns to the plan with the answers kept
+ * (I-02 slice 3).
  */
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { MotionGlobalConfig } from "framer-motion";
@@ -132,6 +135,22 @@ function buildEvents({
     STATUS_EVENTS.building,
     ...cards,
     { type: "done", totalCards, source, corrections },
+  ];
+}
+
+type RejectedEvent = Extract<BuildEvent, { type: "rejected" }>;
+
+/**
+ * The events of a build the validator refused, as the route sends them: its status lines, then the
+ * rejected event with `rules`, and no card and no "done".
+ */
+function rejectedBuildEvents(
+  rules: RejectedEvent["rules"]
+): readonly BuildEvent[] {
+  return [
+    STATUS_EVENTS.thinking,
+    STATUS_EVENTS.consulting,
+    { type: "rejected", rules },
   ];
 }
 
@@ -1163,6 +1182,84 @@ describe("DeckWizard flow (characterization)", () => {
           commanderName: null,
         },
       ]);
+    });
+
+    it("shows each rule of a build the validator rejected, creates no deck, and Try again returns to the plan with the answers kept", async () => {
+      server.use(
+        http.post(BUILD_URL, () =>
+          ndjson(
+            rejectedBuildEvents([
+              { code: "card_without_name", params: {} },
+              { code: "invalid_quantity", params: { card: "Sol Ring" } },
+              { code: "card_without_name", params: {} },
+            ])
+          )
+        )
+      );
+
+      await generateDeck();
+
+      expect(
+        await screen.findByText("Sol Ring has an invalid quantity.")
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByText(
+          "The generated deck contains a card without a name."
+        )
+      ).toHaveLength(2);
+      expect(screen.queryByRole("button", { name: OPEN_THE_DECK })).toBeNull();
+      expect(sent).toEqual(["POST /api/ai/build"]);
+      expect(deckBodies).toEqual([]);
+
+      server.resetHandlers();
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      await screen.findByRole("heading", { name: HEADINGS.plan });
+      generate();
+
+      await waitForDeckOpened();
+      expect(buildBodies).toEqual([
+        {
+          budget: 50,
+          colors: ["U"],
+          strategy: "Control",
+          bracket: 3,
+          commanderName: null,
+        },
+      ]);
+    });
+
+    it("shows a French player the rule of a rejected build in French, never the server's English, and offers Réessayer", async () => {
+      server.use(
+        http.post(BUILD_URL, () =>
+          ndjson(
+            rejectedBuildEvents([
+              {
+                code: "cannot_share_command_zone",
+                params: {
+                  card: "Thrasios, Triton Hero",
+                  commander: "Talrand, Sky Summoner",
+                },
+              },
+            ])
+          )
+        )
+      );
+
+      await generateDeckInFrench();
+
+      expect(
+        await screen.findByText(
+          "Thrasios, Triton Hero ne peut pas partager la zone de commandement avec Talrand, Sky Summoner."
+        )
+      ).toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent(/cannot share/);
+      expect(
+        screen.queryByRole("button", { name: "Ouvrir le deck" })
+      ).toBeNull();
+      expect(
+        screen.getByRole("button", { name: "Réessayer" })
+      ).toBeInTheDocument();
+      expect(deckBodies).toEqual([]);
     });
 
     it.each([
