@@ -38,4 +38,4 @@
 {"type":"card","name":"Rogue's Passage","category":"land","quantity":1}
 {"type":"card","name":"Bonders' Enclave","category":"land","quantity":1}
 {"type":"card","name":"Island","category":"land","quantity":63}
-{"type":"done","totalCards":99,"source":"demo","corrections":[]}
+{"type":"done","totalCards":99,"source":"demo","corrections":[],"reproduction":{"provider":"MagicAIBuilder demo","model":"placeholder","sampled":false}}
