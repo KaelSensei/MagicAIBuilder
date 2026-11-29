@@ -16,6 +16,7 @@ import { logger } from "@/lib/logger";
 import type { BuildCard } from "@/hooks/useAIDeckBuild";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { categorizeCard } from "@/lib/deck/categories";
+import type { DeckCardAddOptions, DeckCardAddOutcome } from "@/lib/deck/store";
 import { getCardImageUri } from "@/lib/scryfall/images";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import type { CardCategory, DeckCard } from "@/lib/deck/types";
@@ -99,19 +100,26 @@ export function collapseEntries(
 /** What an import wrote into the deck, and what it did not. */
 export interface CardImportReport {
   /**
-   * Copies handed to the store's `addDeckCard`, each while the caller still allowed the write. The
-   * store may still have dropped one: a card the deck had no room for, or one the server refused
-   * (B2-36); neither throws.
+   * Copies the store's `addDeckCard` took, each while the caller still allowed the write. A copy
+   * the deck had no room for (`not-sent`) is counted here too: the format allows no more of it
+   * (CR 903.5b), so it is not a card left to add by hand.
    */
   readonly copiesAdded: number;
   /**
    * Copies left unwritten: all of a batch whose lookup failed, or that was never looked up because
    * the import could no longer write; the copies of the cards Scryfall found but the save did not
-   * reach. Zero when every batch went through; a name Scryfall does not know is never counted once
-   * Scryfall answered, it was never a card to add.
+   * reach; the copies of a card the server refused (I-01 slice 5). Zero when every batch went
+   * through; a name Scryfall does not know is never counted once Scryfall answered, it was never a
+   * card to add.
    */
   readonly copiesNotAdded: number;
 }
+
+/**
+ * How the import asks the store to add each card: quietly, since the wizard reports a refused copy
+ * once, in its unfinished-deck notice, instead of a toast per card (I-01 slice 5).
+ */
+const QUIET_ADD: DeckCardAddOptions = { quiet: true };
 
 /** The copies a batch of entries asks for. */
 function copiesOf(batch: readonly ImportEntry[]): number {
@@ -120,8 +128,11 @@ function copiesOf(batch: readonly ImportEntry[]): number {
 
 /** Where an import writes its cards, who hears of its progress, and whether it may still write. */
 export interface ImportTarget {
-  /** The deck store's `addDeckCard`: adds one card to the store's active deck. */
-  readonly addDeckCard: (card: DeckCard) => Promise<void>;
+  /** The deck store's `addDeckCard`: adds one card to the store's active deck, and says how it went. */
+  readonly addDeckCard: (
+    card: DeckCard,
+    options: DeckCardAddOptions
+  ) => Promise<DeckCardAddOutcome>;
   /** Told the copies written so far, after each card. */
   readonly onProgress: (imported: number) => void;
   /**
@@ -136,7 +147,8 @@ export interface ImportTarget {
  *
  * A batch whose lookup or save fails is logged and skipped, so the import never throws; its copies
  * are counted in the report, so the wizard can tell the player the deck is not complete (I-02).
- * Once `mayWrite` answers false, the import stops writing and looking up, and counts the rest.
+ * A card the server refuses is counted the same way, and its batch goes on (I-01 slice 5). Once
+ * `mayWrite` answers false, the import stops writing and looking up, and counts the rest.
  */
 export async function importCardsInBatches(
   entries: readonly ImportEntry[],
@@ -190,7 +202,9 @@ export async function importCardsInBatches(
           quantity: copiesAskedFor(sc),
           zone: "main",
         };
-        await addDeckCard(deckCard);
+        const outcome = await addDeckCard(deckCard, QUIET_ADD);
+        // The server refused it, so its copies stay among those left to add.
+        if (outcome === "refused") return;
         copiesLeft -= deckCard.quantity;
         imported += deckCard.quantity;
         onProgress(imported);

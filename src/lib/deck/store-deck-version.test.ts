@@ -289,6 +289,18 @@ describe("deck store — a write the server refuses as stale", () => {
     expect(store().isSyncing).toBe(false);
   });
 
+  // A second press on a Considering card's remove: the first already took the card off the list.
+  it("reloads the deck when the removal of a Considering card the deck no longer shows is refused as stale", async () => {
+    api.removeCard.mockRejectedValueOnce(new DeckApiRefusal(409));
+
+    await store().removeFromMaybeboard("row-no-longer-shown");
+
+    expect(api.fetchDeck).toHaveBeenCalledTimes(1);
+    expect(heldDeck()?.version).toBe(READ_VERSION + 1);
+    expect(heldCardIds()).toEqual([ISLAND.id, SOL_RING.id]);
+    expect(toasts.mock.calls).toEqual([["warning", CONFLICT_TOAST]]);
+  });
+
   it("reports the conflict once for a command-zone change", async () => {
     await store().setCommander(KENRITH);
 
