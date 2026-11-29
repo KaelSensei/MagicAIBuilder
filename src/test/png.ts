@@ -162,14 +162,25 @@ function unfilter(
  *
  * @param path The file, relative to the working directory or absolute.
  * @returns The decoded image.
- * @throws When the file is not a PNG, or is a kind this reader does not
+ * @throws As {@link decodePng} does.
+ */
+export function readPng(path: string): Png {
+  return decodePng(readFileSync(path), path);
+}
+
+/**
+ * Decodes the bytes of a PNG file into its samples.
+ *
+ * @param bytes The whole file, signature included.
+ * @param source What the bytes are, such as the file's path, for error messages.
+ * @returns The decoded image.
+ * @throws When the bytes are not a PNG, or are a kind this reader does not
  *   decode: another bit depth or colour type, interlacing, or a `tRNS`
  *   colour key that would make some RGB pixels transparent.
  */
-export function readPng(path: string): Png {
-  const bytes = readFileSync(path);
+export function decodePng(bytes: Buffer, source: string): Png {
   if (!bytes.subarray(0, SIGNATURE.length).equals(SIGNATURE)) {
-    throw new Error(`${path} is not a PNG file`);
+    throw new Error(`${source} is not a PNG file`);
   }
   const chunks = chunksOf(bytes);
   const header = chunks.find(({ type }) => type === "IHDR")?.data;
@@ -180,11 +191,13 @@ export function readPng(path: string): Png {
     header[8] !== 8 ||
     header[12] !== 0
   ) {
-    throw new Error(`${path} is not an 8-bit, non-interlaced RGB or RGBA PNG`);
+    throw new Error(
+      `${source} is not an 8-bit, non-interlaced RGB or RGBA PNG`
+    );
   }
   if (chunks.some(({ type }) => type === "tRNS")) {
     throw new Error(
-      `${path} has a tRNS chunk, which this reader does not apply`
+      `${source} has a tRNS chunk, which this reader does not apply`
     );
   }
   const size = {
