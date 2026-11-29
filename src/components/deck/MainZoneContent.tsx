@@ -20,6 +20,7 @@ import { useTranslations } from "next-intl";
 import { CardImage } from "@/components/card/CardImage";
 import { CardListItem } from "@/components/card/CardListItem";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
+import { CommandZoneRemoveButton } from "@/components/deck/CommandZoneRemoveButton";
 import { GridZoneCard } from "@/components/deck/GridZoneCard";
 import { GroupPriceSubtotal } from "@/components/deck/GroupPriceSubtotal";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
@@ -373,18 +374,10 @@ export function MainZoneContent({
             <div className="absolute bottom-1 left-1 bg-yellow-400/90 text-black text-[9px] font-bold px-1 rounded leading-tight">
               {t("badges.cmd")}
             </div>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                clearCommander();
-              }}
-              className="absolute top-1 left-1 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg z-10"
-              aria-label={t("actions.removeCommander")}
-              title={t("actions.removeCommander")}
-            >
-              ×
-            </button>
+            <CommandZoneRemoveButton
+              label={t("actions.removeCommander")}
+              onRemove={clearCommander}
+            />
           </div>
         )}
         {deck.partner && deck.partner.name !== deck.commander?.name && (
@@ -405,18 +398,10 @@ export function MainZoneContent({
             <div className="absolute bottom-1 left-1 bg-yellow-400/90 text-black text-[9px] font-bold px-1 rounded leading-tight">
               {t("badges.cmd")}
             </div>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setPartner(null);
-              }}
-              className="absolute top-1 left-1 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg z-10"
-              aria-label={t("actions.removePartner")}
-              title={t("actions.removePartner")}
-            >
-              ×
-            </button>
+            <CommandZoneRemoveButton
+              label={t("actions.removePartner")}
+              onRemove={() => setPartner(null)}
+            />
           </div>
         )}
         {deck.companion &&
@@ -442,18 +427,10 @@ export function MainZoneContent({
                 >
                   {t("badges.comp")}
                 </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    clearCompanion();
-                  }}
-                  className="absolute top-1 left-1 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg z-10"
-                  aria-label={t("actions.removeCompanion")}
-                  title={t("actions.removeCompanion")}
-                >
-                  ×
-                </button>
+                <CommandZoneRemoveButton
+                  label={t("actions.removeCompanion")}
+                  onRemove={clearCompanion}
+                />
               </div>
             );
           })()}
