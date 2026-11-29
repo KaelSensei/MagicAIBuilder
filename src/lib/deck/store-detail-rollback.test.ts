@@ -168,6 +168,42 @@ describe("overlapping saves of one deck detail", () => {
   );
 });
 
+describe("overlapping saves of two deck details", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
+  it("keeps a budget the server saved when the description save fails", async () => {
+    const descriptionSave = holdNextSave();
+    const budgetSave = holdNextSave();
+    const description = store().updateDeckDescription(DECK_ID, "Go wide");
+    const budget = store().setBudget(150);
+
+    descriptionSave.reject(new Error("offline"));
+    await description;
+    budgetSave.resolve(await deckApi.createDeck("Test Deck"));
+    await budget;
+
+    expect(openDeck().description).toBe("");
+    expect(openDeck().budget).toBe(150);
+  });
+
+  it("keeps a description the server saved when the budget save fails", async () => {
+    const descriptionSave = holdNextSave();
+    const budgetSave = holdNextSave();
+    const description = store().updateDeckDescription(DECK_ID, "Go wide");
+    const budget = store().setBudget(150);
+
+    descriptionSave.resolve(await deckApi.createDeck("Test Deck"));
+    await description;
+    budgetSave.reject(new Error("offline"));
+    await budget;
+
+    expect(openDeck().description).toBe("Go wide");
+    expect(openDeck().budget).toBeNull();
+  });
+});
+
 describe("the save indicator while deck detail saves overlap", () => {
   it("stays on until both a description save and a budget save finish", async () => {
     const descriptionSave = holdNextSave();

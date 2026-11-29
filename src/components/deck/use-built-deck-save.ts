@@ -15,8 +15,9 @@
  * creating a second one (#1855). Only the creation is retried. Once the deck exists, a failed card
  * lookup, or a step that throws, stops on that deck instead (`unfinishedDeck`), with the build's
  * corrections: the player opens it to finish it by hand, and nothing offers a save that would store
- * a second deck (I-02). A commander the store could not save and a card the server refused are
- * swallowed by the store, so the deck still opens without them (B2-36).
+ * a second deck (I-02). A commander the store could not save is swallowed, so the deck still
+ * opens without it (B2-36). A card the server refused is taken back and the player is told, and
+ * the deck still opens (I-01 slice 5).
  *
  * A save belongs to the session it started in, and `reset` starts a new one. A save still running
  * from an earlier session (the player reopened the wizard, or chose "Try again") changes nothing
