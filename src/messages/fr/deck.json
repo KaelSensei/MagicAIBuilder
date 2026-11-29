@@ -830,6 +830,20 @@
     "view": "Voir",
     "noUsername": "Aucun nom d’utilisateur défini"
   },
+  "rejectedRule": {
+    "invalid_structure": "L’IA a renvoyé une liste de deck mal formée.",
+    "no_commander": "Le deck généré n’a pas de commandant.",
+    "card_without_name": "Le deck généré contient une carte sans nom.",
+    "invalid_quantity": "{card} a un nombre d’exemplaires invalide.",
+    "unknown_commander": "Le commandant {card} n’est pas une carte connue.",
+    "not_a_commander": "{card} ne peut pas être commandant.",
+    "unknown_partner": "Le partenaire {card} n’est pas une carte connue.",
+    "cannot_share_command_zone": "{card} ne peut pas partager la zone de commandement avec {commander}.",
+    "banned": "{card} est une carte bannie en Commander.",
+    "not_legal": "{card} est une carte non légale en Commander.",
+    "preview": "{card} est une carte en avant-première, légale en Commander à partir du {date}.",
+    "too_many_cards": "Le deck généré a {count, plural, one {# carte} other {# cartes}} de trop et pas assez de terrains de base à retirer."
+  },
   "wizard": {
     "title": "Constructeur de deck IA",
     "closeWizard": "Fermer l’assistant",

@@ -947,8 +947,16 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                       onOpenDeck={onComplete}
                     />
                   )}
+                  {/* A rejected build saved no deck: "Try again" goes back to the plan, answers kept. */}
                   {rejectedVerdict && (
-                    <BuildVerdictPanel verdict={rejectedVerdict} />
+                    <>
+                      <BuildVerdictPanel verdict={rejectedVerdict} />
+                      <BuildFailureActions
+                        saveFailed={false}
+                        onRetrySave={retrySave}
+                        onStartOver={startOver}
+                      />
+                    </>
                   )}
                   {passedDeck && !rejectedVerdict && (
                     <>
