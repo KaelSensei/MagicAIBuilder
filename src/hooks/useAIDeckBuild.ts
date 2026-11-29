@@ -24,6 +24,11 @@ import {
 } from "@/lib/ai/build-failure";
 import { isBuildStep, type BuildStep } from "@/lib/ai/build-step";
 import {
+  verdictForAcceptedDeck,
+  verdictForRejectedDeck,
+  type ShownBuildVerdict,
+} from "@/lib/ai/build-verdict";
+import {
   readAiCallDenialResponse,
   type AiCallDenial,
 } from "@/lib/ai/usage/denial";
@@ -55,6 +60,8 @@ export interface BuildResult {
   source: BuildSource;
   /** What the server's card-data check changed in the model's list, for the player to see. */
   corrections: readonly DeckCorrection[];
+  /** Passed, corrected or rejected. A rejected build saved no deck. */
+  verdict: ShownBuildVerdict;
 }
 
 export interface AIDeckBuildState {
@@ -94,6 +101,8 @@ type BuildAcc = {
   totalCards: number | null;
   source: BuildSource | null;
   corrections: readonly DeckCorrection[];
+  /** Set when the validator refused the list. Null until then. */
+  rules: readonly string[] | null;
 };
 
 /** Total copies accumulated so far, so the progress bar counts cards not entries. */
@@ -118,7 +127,7 @@ type CardEvent = Extract<BuildEvent, { type: "card" }>;
  * read were absent, so a `done` event always completes the build.
  */
 type ReceivedBuildEvent =
-  | Exclude<BuildEvent, { type: "status" | "card" | "done" }>
+  | Exclude<BuildEvent, { type: "status" | "card" | "done" | "rejected" }>
   | { readonly type: "status"; readonly step: BuildStep }
   | (Omit<CardEvent, "quantity"> & { readonly quantity?: unknown })
   | {
@@ -126,7 +135,8 @@ type ReceivedBuildEvent =
       readonly totalCards?: unknown;
       readonly source?: unknown;
       readonly corrections?: unknown;
-    };
+    }
+  | { readonly type: "rejected"; readonly rules: readonly string[] };
 
 /** Every reason the server gives for removing copies; the key set is checked against the type. */
 const REMOVAL_REASONS: Readonly<Record<DeckRemovalReason, true>> = {
@@ -160,6 +170,11 @@ function isBuildEvent(value: unknown): value is ReceivedBuildEvent {
       );
     case "done":
       return true;
+    case "rejected":
+      return (
+        Array.isArray(value.rules) &&
+        value.rules.every((rule) => typeof rule === "string")
+      );
     default:
       return false;
   }
@@ -258,6 +273,10 @@ function applyBuildEvent(
       return true;
     case "error":
       throw new DeckBuildServerError(event.message);
+    case "rejected":
+      acc.rules = event.rules;
+      onUpdate(acc);
+      return true;
     default: {
       const unhandled: never = event;
       return unhandled;
@@ -284,6 +303,7 @@ async function processBuildStream(
     totalCards: null,
     source: null,
     corrections: [],
+    rules: null,
   };
 
   for await (const event of readNdjsonEvents(reader, isBuildEvent)) {
@@ -383,11 +403,21 @@ export function useAIDeckBuild() {
           isLoading: false,
         }));
 
+        if (acc.rules) {
+          return {
+            commander: null,
+            cards: [],
+            source: acc.source ?? "ai",
+            corrections: [],
+            verdict: verdictForRejectedDeck(acc.rules),
+          };
+        }
         return {
           commander: acc.commander,
           cards: acc.cards,
           source: acc.source ?? "ai",
           corrections: acc.corrections,
+          verdict: verdictForAcceptedDeck(acc.corrections),
         };
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return null;

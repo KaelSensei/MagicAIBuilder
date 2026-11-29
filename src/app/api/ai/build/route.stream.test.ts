@@ -386,7 +386,7 @@ describe("POST /api/ai/build event stream", () => {
       }
     );
 
-    it("streams the status lines then the generic error for a list with a zero quantity", async () => {
+    it("streams the status lines then the rejected verdict for a list with a zero quantity", async () => {
       const logError = vi
         .spyOn(logger, "error")
         .mockImplementation(() => undefined);
@@ -402,13 +402,15 @@ describe("POST /api/ai/build event stream", () => {
 
       const events = await readNdjsonEvents(await POST(buildRequest()));
 
-      expect(events).toEqual([...MODEL_STATUS, BUILD_FAILED]);
-      expect(logError).toHaveBeenCalledWith(
-        expect.objectContaining({
-          message: "Generated deck rejected: Island has an invalid quantity.",
-        }),
-        "POST /api/ai/build"
-      );
+      expect(events).toEqual([
+        ...MODEL_STATUS,
+        {
+          type: "rejected",
+          rules: ["Island has an invalid quantity."],
+        },
+      ]);
+      expect(events).not.toContainEqual(BUILD_FAILED);
+      expect(logError).not.toHaveBeenCalled();
     });
 
     it("never streams a list Scryfall could not check", async () => {
