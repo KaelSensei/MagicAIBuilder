@@ -1,0 +1,292 @@
+/**
+ * I-16 slice 6: the free and committed counts follow the player's edits
+ * without a page reload, and a failed load is not asked again for every row
+ * that mounts.
+ *
+ * Sociable at the HTTP boundary: the real note, commitment store, deck store
+ * and collection store. MSW plays the server: the commitment route answers
+ * what the server holds, and each deck or collection write it serves changes
+ * that (ADR 0005, rule 4). A request no handler serves fails the test.
+ */
+import { act, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse, type JsonBodyType } from "msw";
+import { beforeEach, describe, expect, it } from "vitest";
+import { CopyAvailabilityNote } from "@/components/collection/CopyAvailabilityNote";
+import type { PrintingCommitment } from "@/lib/collection/commitment-index";
+import { useCopyCommitmentStore } from "@/lib/collection/copy-commitment-store";
+import { useCollectionStore } from "@/lib/collection/store";
+import type { CollectionCard } from "@/lib/collection/types";
+import { useDeckStore } from "@/lib/deck/store";
+import type { DeckCard } from "@/lib/deck/types";
+import { aDeckCard } from "@/test/builders/card";
+import { aDeck } from "@/test/builders/deck";
+import { aScryfallCard } from "@/test/builders/scryfall";
+import { setupMsw } from "@/test/msw";
+import { renderWithProviders } from "@/test/render";
+
+const COMMITMENTS_ROUTE = "/api/collection/commitments";
+
+/** Copies of Mind Stone the server holds: owned, and in the open deck "deck-1". */
+interface Held {
+  readonly owned: number;
+  readonly inOpenDeck: number;
+}
+
+/** What the server holds now. */
+let held: Held = { owned: 2, inOpenDeck: 1 };
+/** What the server holds once the write under test is saved. */
+let heldAfterWrite: Held = held;
+let commitmentReads = 0;
+
+/** Mind Stone in the commitment index, as the route answers it for `copies`. */
+function mindStoneIndex({ owned, inOpenDeck }: Held): PrintingCommitment {
+  return {
+    scryfallId: "mind-stone",
+    owned,
+    committed: inOpenDeck,
+    free: owned - inOpenDeck,
+    decks:
+      inOpenDeck === 0
+        ? []
+        : [{ deckId: "deck-1", deckName: "Artifacts", quantity: inOpenDeck }],
+  };
+}
+
+/** Saves the write under test: from now on the server holds `heldAfterWrite`. */
+function saveWrite(answer: JsonBodyType) {
+  held = heldAfterWrite;
+  return HttpResponse.json(answer);
+}
+
+const MIND_STONE_ROW: DeckCard = aDeckCard({
+  id: "row-mind-stone",
+  scryfallId: "mind-stone",
+  name: "Mind Stone",
+  typeLine: "Artifact",
+});
+
+/** One non-foil copy and one foil copy: two owned. */
+const OWNED_ROW: CollectionCard = {
+  id: "owned-1",
+  scryfallId: "mind-stone",
+  name: "Mind Stone",
+  quantity: 1,
+  foil: false,
+  condition: null,
+  acquiredAt: null,
+  price: null,
+  imageUri: "",
+  createdAt: new Date("2026-11-01T00:00:00.000Z"),
+};
+const OWNED_FOIL_ROW: CollectionCard = { ...OWNED_ROW, id: "owned-foil", foil: true };
+
+/** A collection row as the collection routes answer it. */
+function collectionRowBody(row: CollectionCard): JsonBodyType {
+  return { ...row, createdAt: row.createdAt.toISOString(), acquiredAt: null };
+}
+
+/** One deck or collection write, and the line before and after it is saved. */
+interface EditCase {
+  readonly edit: string;
+  /** The open deck's rows before the write. */
+  readonly cards: readonly DeckCard[];
+  readonly before: Held;
+  readonly after: Held;
+  readonly write: () => Promise<unknown>;
+  readonly shownBefore: string;
+  readonly shownAfter: string;
+}
+
+/** Opens "deck-1" holding `cards`. Modern allows four copies of a card (CR 100.2a). */
+function openDeck(cards: readonly DeckCard[]): void {
+  useDeckStore.setState({
+    decks: {
+      "deck-1": aDeck({ id: "deck-1", name: "Artifacts", format: "modern", cards: [...cards] }),
+    },
+    activeDeckId: "deck-1",
+    isSyncing: false,
+    undoStack: [],
+  });
+}
+
+describe("CopyAvailabilityNote after an edit", () => {
+  const server = setupMsw(
+    http.get(COMMITMENTS_ROUTE, () => {
+      commitmentReads += 1;
+      return HttpResponse.json({ printings: [mindStoneIndex(held)] });
+    }),
+    http.post("/api/decks/:deckId/cards", () => saveWrite({ id: "row-mind-stone-saved" })),
+    http.patch("/api/decks/:deckId/cards/:cardId", () => saveWrite({})),
+    http.delete("/api/decks/:deckId/cards/:cardId", () => saveWrite({})),
+    http.delete("/api/decks/:deckId", () => saveWrite({})),
+    http.post("/api/collection", () =>
+      saveWrite(collectionRowBody({ ...OWNED_ROW, id: "owned-2" }))
+    ),
+    http.patch("/api/collection/:id", () =>
+      saveWrite({ merged: false, card: collectionRowBody(OWNED_ROW) })
+    ),
+    http.delete("/api/collection/:id", () => saveWrite({}))
+  );
+
+  beforeEach(() => {
+    held = { owned: 2, inOpenDeck: 1 };
+    heldAfterWrite = held;
+    commitmentReads = 0;
+    useCopyCommitmentStore.setState(useCopyCommitmentStore.getInitialState(), true);
+    openDeck([MIND_STONE_ROW]);
+    useCollectionStore.setState({
+      collectionCards: { "mind-stone": OWNED_ROW },
+      collectionCardsFoil: { "mind-stone": OWNED_FOIL_ROW },
+      isSyncing: false,
+    });
+  });
+
+  it.each<EditCase>([
+    {
+      edit: "removing the card from the open deck",
+      cards: [MIND_STONE_ROW],
+      before: { owned: 2, inOpenDeck: 1 },
+      after: { owned: 2, inOpenDeck: 0 },
+      write: () => useDeckStore.getState().removeCard("row-mind-stone"),
+      shownBefore: "1 of 2 free, 0 in other decks",
+      shownAfter: "2 of 2 free, 0 in other decks",
+    },
+    {
+      edit: "raising its quantity in the open deck",
+      cards: [MIND_STONE_ROW],
+      before: { owned: 2, inOpenDeck: 1 },
+      after: { owned: 2, inOpenDeck: 2 },
+      write: () => useDeckStore.getState().updateCardQuantity("row-mind-stone", 1),
+      shownBefore: "1 of 2 free, 0 in other decks",
+      shownAfter: "0 of 2 free, 0 in other decks",
+    },
+    {
+      edit: "adding the card to the open deck",
+      cards: [],
+      before: { owned: 2, inOpenDeck: 0 },
+      after: { owned: 2, inOpenDeck: 1 },
+      write: () =>
+        useDeckStore.getState().addCard(
+          aScryfallCard({ id: "mind-stone", name: "Mind Stone", type_line: "Artifact" })
+        ),
+      shownBefore: "2 of 2 free, 0 in other decks",
+      shownAfter: "1 of 2 free, 0 in other decks",
+    },
+    {
+      edit: "deleting the open deck",
+      cards: [MIND_STONE_ROW],
+      before: { owned: 2, inOpenDeck: 1 },
+      after: { owned: 2, inOpenDeck: 0 },
+      write: () => useDeckStore.getState().deleteDeck("deck-1"),
+      shownBefore: "1 of 2 free, 0 in other decks",
+      shownAfter: "2 of 2 free, 0 in other decks",
+    },
+    {
+      edit: "adding a copy to the collection",
+      cards: [MIND_STONE_ROW],
+      before: { owned: 2, inOpenDeck: 1 },
+      after: { owned: 3, inOpenDeck: 1 },
+      write: () =>
+        useCollectionStore
+          .getState()
+          .addToCollection({ scryfallId: "mind-stone", name: "Mind Stone" }),
+      shownBefore: "1 of 2 free, 0 in other decks",
+      shownAfter: "2 of 3 free, 0 in other decks",
+    },
+    {
+      edit: "changing an owned quantity",
+      cards: [MIND_STONE_ROW],
+      before: { owned: 2, inOpenDeck: 1 },
+      after: { owned: 4, inOpenDeck: 1 },
+      write: () => useCollectionStore.getState().updateQuantity("owned-1", 3),
+      shownBefore: "1 of 2 free, 0 in other decks",
+      shownAfter: "3 of 4 free, 0 in other decks",
+    },
+    {
+      edit: "removing a row from the collection",
+      cards: [MIND_STONE_ROW],
+      before: { owned: 2, inOpenDeck: 1 },
+      after: { owned: 1, inOpenDeck: 1 },
+      write: () => useCollectionStore.getState().removeFromCollection("owned-foil"),
+      shownBefore: "1 of 2 free, 0 in other decks",
+      shownAfter: "0 of 1 free, 0 in other decks",
+    },
+    {
+      edit: "moving an owned copy to another printing",
+      cards: [MIND_STONE_ROW],
+      before: { owned: 2, inOpenDeck: 1 },
+      after: { owned: 1, inOpenDeck: 1 },
+      write: () =>
+        useCollectionStore.getState().swapPrinting("owned-foil", {
+          scryfallId: "mind-stone-c21",
+          name: "Mind Stone",
+          imageUri: "",
+          price: null,
+        }),
+      shownBefore: "1 of 2 free, 0 in other decks",
+      shownAfter: "0 of 1 free, 0 in other decks",
+    },
+  ])(
+    "follows $edit without a page reload",
+    async ({ cards, before, after, write, shownBefore, shownAfter }) => {
+      openDeck(cards);
+      held = before;
+      heldAfterWrite = after;
+      renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
+      expect(await screen.findByText(shownBefore)).toBeInTheDocument();
+
+      await act(write);
+
+      expect(await screen.findByText(shownAfter)).toBeInTheDocument();
+    }
+  );
+
+  describe("after a failed load", () => {
+    beforeEach(() => {
+      server.use(
+        http.get(COMMITMENTS_ROUTE, () => {
+          commitmentReads += 1;
+          return HttpResponse.json({ error: "commitments-unavailable" }, { status: 500 });
+        })
+      );
+    });
+
+    it("asks once, however many rows mount, and shows no count", async () => {
+      const { rerender } = renderWithProviders(
+        <CopyAvailabilityNote scryfallId="mind-stone" />
+      );
+      await waitFor(() =>
+        expect(useCopyCommitmentStore.getState().status).toBe("unavailable")
+      );
+
+      rerender(
+        <>
+          <CopyAvailabilityNote scryfallId="mind-stone" />
+          <CopyAvailabilityNote scryfallId="mana-crypt" />
+          <CopyAvailabilityNote scryfallId="arcane-signet" />
+        </>
+      );
+      await waitFor(() =>
+        expect(useCopyCommitmentStore.getState().status).not.toBe("loading")
+      );
+
+      expect(commitmentReads).toBe(1);
+      expect(screen.queryByText(/free/)).not.toBeInTheDocument();
+    });
+
+    it("does not ask again for an edit saved during the back-off", async () => {
+      renderWithProviders(<CopyAvailabilityNote scryfallId="mind-stone" />);
+      await waitFor(() =>
+        expect(useCopyCommitmentStore.getState().status).toBe("unavailable")
+      );
+
+      await act(() => useDeckStore.getState().removeCard("row-mind-stone"));
+      await waitFor(() =>
+        expect(useCopyCommitmentStore.getState().status).not.toBe("loading")
+      );
+
+      expect(commitmentReads).toBe(1);
+      expect(screen.queryByText(/free/)).not.toBeInTheDocument();
+    });
+  });
+});
