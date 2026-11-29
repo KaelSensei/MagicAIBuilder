@@ -3,17 +3,19 @@
  * once it answers, and once it fails (I-77 4.3, issue #1840).
  *
  * Sociable: the real `useCombos` query, the real combo API client and the
- * real assessment run; only `fetch` is replaced. `POST /api/combos` answers
- * with `combosAnswer`, which a test may leave unsettled to hold the lookup
- * pending.
+ * real assessment run, fed to the list by `useDeckBracketAssessment` as
+ * `DeckDetailsPanel` feeds it; only `fetch` is replaced. `POST /api/combos`
+ * answers with `combosAnswer`, which a test may leave unsettled to hold the
+ * lookup pending.
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { DeckCard } from "@/lib/deck/types";
+import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
 import { renderWithProviders } from "@/test/render";
 import { BracketPathList } from "./BracketPathList";
+import { useDeckBracketAssessment } from "./use-deck-bracket-assessment";
 
 /** A two-card infinite combo as `POST /api/combos` sends it. */
 const SCEPTER_REVERSAL = {
@@ -39,9 +41,15 @@ const TEN_CARDS: readonly DeckCard[] = [
 /** The answer of the next combo lookup; a never-settling promise holds it pending. */
 let combosAnswer: () => Promise<Response>;
 
+/** The list as `DeckDetailsPanel` mounts it: fed the deck's one assessment. */
+function DeckBracketPath({ deck }: { readonly deck: Deck }) {
+  const assessment = useDeckBracketAssessment(deck);
+  return <BracketPathList deck={deck} assessment={assessment} />;
+}
+
 function renderList(): HTMLElement {
   renderWithProviders(
-    <BracketPathList
+    <DeckBracketPath
       deck={aDeck({ targetBracket: 2, cards: [...TEN_CARDS] })}
     />
   );
