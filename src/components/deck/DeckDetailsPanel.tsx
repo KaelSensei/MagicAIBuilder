@@ -16,7 +16,9 @@
  * saved it lists what the cards would break under the new format.
  *
  * Under the target bracket, `BracketPathList` (I-77 slice 4) lists what
- * stands between the deck's estimated bracket and that target.
+ * stands between the deck's estimated bracket and that target. The panel
+ * computes that assessment once and also hands it to the Rule 0 sheet, whose
+ * calculated column (I-15 slice 2) shows the same estimate.
  *
  * The Theme panel (I-102 slice 3) closes the section: it counts the cards on
  * the player's theme and keeps the theme in its own state, unsaved.
@@ -60,16 +62,6 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
   const setTargetBracket = useDeckStore((state) => state.setTargetBracket);
   const setBudget = useDeckStore((state) => state.setBudget);
   const assessment = useDeckBracketAssessment(deck);
-  const calculated = calculatedBracketColumn(
-    assessment === null
-      ? { kind: "notChecked" }
-      : {
-          kind: "estimated",
-          estimate: assessment.estimate,
-          methodVersion: assessment.methodVersion,
-          rulesVersionId: assessment.rulesVersionId,
-        }
-  );
 
   return (
     <section
@@ -97,14 +89,17 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
             value={deck.targetBracket}
             onChange={(bracket) => void setTargetBracket(bracket)}
           />
-          <BracketPathList deck={deck} />
+          <BracketPathList deck={deck} assessment={assessment} />
         </>
       )}
       <DeckBudgetInput
         value={deck.budget}
         onCommit={(budget) => void setBudget(budget)}
       />
-      <RuleZeroSheetSection deckId={deck.id} calculated={calculated} />
+      <RuleZeroSheetSection
+        deckId={deck.id}
+        calculated={calculatedBracketColumn(assessment)}
+      />
       <ThemePanel deck={deck} />
     </section>
   );

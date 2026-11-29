@@ -35,7 +35,6 @@
     "estimate": "Bracket {level}",
     "method": "Method version {version}",
     "rules": "Rules {version}",
-    "notChecked": "Not checked yet",
     "audit": "How this estimate was reached"
   }
 }
