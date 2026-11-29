@@ -66,6 +66,7 @@ const ROUTE_POLICIES: Readonly<
   "auth/signup": { POST: "public" },
   "cache/cards": { GET: "public" },
   "cache/search": { GET: "public" },
+  "cards/platform": { GET: "public" },
   collection: { GET: "session", POST: "session" },
   "collection/[id]": { PATCH: "session", DELETE: "session" },
   "collection/acquisition-plan": { GET: "session" },
