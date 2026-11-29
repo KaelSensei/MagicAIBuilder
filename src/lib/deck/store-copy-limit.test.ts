@@ -160,11 +160,12 @@ describe("adding a deck card (addDeckCard)", () => {
     expect(deckApi.updateCardQuantity).toHaveBeenCalledTimes(1);
   });
 
-  it("lets a Commander deck refuse a second Sol Ring", async () => {
+  it("lets a Commander deck refuse a second Sol Ring, and answers that nothing was sent", async () => {
     openDeck("commander", solRing(1));
 
-    await useDeckStore.getState().addDeckCard(solRing(1));
+    const outcome = await useDeckStore.getState().addDeckCard(solRing(1));
 
+    expect(outcome).toBe("not-sent");
     expect(copiesOf("Sol Ring")).toBe(1);
     expect(deckApi.updateCardQuantity).not.toHaveBeenCalled();
   });
