@@ -59,6 +59,15 @@ describe("readRejectionRule", () => {
         params: { card: "Tidewater Admiral", releasesOn: "2027-13-45" },
       },
     ],
+    [
+      "a preview released on a day the calendar lacks",
+      {
+        code: "preview",
+        params: { card: "Tidewater Admiral", releasesOn: "2027-02-30" },
+      },
+    ],
+    ["a card with an empty name", { code: "banned", params: { card: "" } }],
+    ["a card with a blank name", { code: "banned", params: { card: "   " } }],
     ["no card too many", { code: "too_many_cards", params: { count: 0 } }],
     [
       "part of a card too many",

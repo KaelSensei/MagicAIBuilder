@@ -27,20 +27,23 @@ type WireValues = Readonly<Record<string, unknown>>;
 
 /** A card name as plain text, its first `CARD_NAME_LIMIT` characters then "…" when longer. */
 function cardName(value: unknown): string | null {
-  if (typeof value !== "string") return null;
+  // A blank name would read as " is banned in Commander.": skip the rule rather than show it.
+  if (typeof value !== "string" || value.trim() === "") return null;
   // Counted in code points, so a cut never splits a character in two.
   const characters = Array.from(value);
   if (characters.length <= CARD_NAME_LIMIT) return value;
   return `${characters.slice(0, CARD_NAME_LIMIT).join("")}…`;
 }
 
-/** A release day the panel can format; anything else would make an invalid date. */
+/**
+ * A release day the panel can format; anything else would make an invalid date. A day the
+ * calendar lacks fails too: V8 parses "2027-02-30" as 2 March, so the day must read back as given.
+ */
 function releaseDay(value: unknown): string | null {
-  return typeof value === "string" &&
-    RELEASE_DAY.test(value) &&
-    !Number.isNaN(Date.parse(value))
-    ? value
-    : null;
+  if (typeof value !== "string" || !RELEASE_DAY.test(value)) return null;
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) return null;
+  return new Date(time).toISOString().slice(0, 10) === value ? value : null;
 }
 
 function noValues(): RejectionRuleValues["no_commander"] {
