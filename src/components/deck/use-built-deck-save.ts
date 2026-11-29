@@ -5,8 +5,8 @@
  *
  * Deck building context. Kept out of `DeckWizard.tsx` so the wizard holds the questions and the
  * screens, and this hook holds the writes: create the deck, activate it, resolve the commander,
- * import the cards, then show what could not be added, or the build's corrections, or open the
- * deck.
+ * import the cards, then show what could not be added, or the build's corrections, or that the
+ * deck passed; the wizard opens the deck when the player asks.
  *
  * When the server cannot create the deck, the built deck is held so the player can save it again:
  * a fresh build would cost another AI build from the player's allowance and another model call.
@@ -97,19 +97,19 @@ export interface BuiltDeckSave {
   /** True while a built deck the server could not create waits for `retry`. */
   readonly saveFailed: boolean;
   /**
-   * Stores the built deck. It calls `onComplete` only for a deck the player then opens from a
-   * verdict: a passed or corrected deck waits, and a deck that could not be filled waits too.
-   * Throws only what `onComplete` throws. When the server cannot create the
-   * deck, it holds the deck and sets `saveFailed`; when the deck was created but a card lookup
-   * failed or a later step threw, it sets `unfinishedDeck`, with the build's corrections. When a
-   * `reset` came while it ran, it does none of this: its import writes nothing more and, when its
-   * deck was created, it logs at info the deck's id, the copies the import added and did not add,
-   * and why it stopped. A late failed create is logged at error only.
+   * Stores a built deck the check accepted; a rejected build saved nothing and never reaches it.
+   * It opens no deck: it sets `passedDeck`, `correctedDeck` or `unfinishedDeck`, and the wizard
+   * opens that deck when the player asks (I-02 slice 3). Never throws. When the server cannot
+   * create the deck, it holds the deck and sets `saveFailed`; when the deck was created but a
+   * card lookup failed or a later step threw, it sets `unfinishedDeck`, with the build's
+   * corrections. When a `reset` came while it ran, it does none of this: its import writes nothing
+   * more and, when its deck was created, it logs at info the deck's id, the copies the import
+   * added and did not add, and why it stopped. A late failed create is logged at error only.
    */
   readonly save: (deck: BuiltDeck) => Promise<void>;
   /**
    * Saves the held deck again: the same name, cards, commander and corrections, with no new build.
-   * Does nothing when no deck is held. Throws only what `onComplete` throws, as `save`.
+   * Does nothing when no deck is held. Never throws, as `save`.
    */
   readonly retry: () => Promise<void>;
   /**
