@@ -31,6 +31,13 @@ describe("describesFlavourText", () => {
     expect(describesFlavourText("cartes dont le texte d’ambiance mentionne Ravnica")).toBe(true);
   });
 
+  it("recognises the plural, hyphenated and joined forms, and the modifier-letter apostrophe", () => {
+    expect(describesFlavourText("cartes dont les textes d'ambiance parlent de Ravnica")).toBe(true);
+    expect(describesFlavourText("cards whose flavor-text mentions Ravnica")).toBe(true);
+    expect(describesFlavourText("cards whose flavortext mentions Ravnica")).toBe(true);
+    expect(describesFlavourText("cartes dont le texte dʼambiance mentionne Ravnica")).toBe(true);
+  });
+
   it("does not treat oracle text or a draw spell as flavour text", () => {
     expect(describesFlavourText("cards whose oracle text mentions draw")).toBe(false);
     expect(describesFlavourText("sorts qui font piocher")).toBe(false);

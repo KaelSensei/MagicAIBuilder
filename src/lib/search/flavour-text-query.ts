@@ -4,7 +4,8 @@
  * Scryfall's flavour operator is `ft:` or `flavor:` (syntax page, read
  * 2026-11-20, https://scryfall.com/docs/syntax). Oracle text (`o:`) is a
  * different request. English "flavour text" / "flavor text" and French
- * "texte d'ambiance" are the phrases this slice treats as that request.
+ * "texte(s) d'ambiance", in the written forms listed below, are the phrases
+ * this slice treats as that request.
  * A description may be either language whichever locale the player has
  * selected, because the prompt already says so.
  *
@@ -22,11 +23,18 @@ import {
 } from "./natural-language-query";
 import { readSearchKeywords } from "./scryfall-query-syntax";
 
-/** English "flavour text" or the American spelling, as a whole phrase. */
-const ENGLISH_FLAVOUR_TEXT = /flavou?r text/i;
+/**
+ * English "flavour text" or the American spelling, written with a space, a
+ * hyphen ("flavor-text") or joined ("flavortext").
+ */
+const ENGLISH_FLAVOUR_TEXT = /flavou?r[\s-]?text/i;
 
-/** French "texte d'ambiance", straight or curly apostrophe. */
-const FRENCH_FLAVOUR_TEXT = /texte d['’]ambiance/iu;
+/**
+ * French "texte d'ambiance" or the plural "textes d'ambiance", with a
+ * straight apostrophe, a right single quote (U+2019) or the modifier-letter
+ * apostrophe (U+02BC) some French keyboards type.
+ */
+const FRENCH_FLAVOUR_TEXT = /textes? d['’ʼ]ambiance/i;
 
 /**
  * Whether a description asks for cards by their flavour text.
