@@ -159,7 +159,7 @@ describe("RuleZeroSheetEditor", () => {
     expect(onSave).toHaveBeenCalledWith(DRAFT);
   });
 
-  it("names the calculated bracket in French", () => {
+  it("names the calculated bracket in French, as the French catalogue names a bracket, and says it was made without combo data", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
@@ -167,16 +167,27 @@ describe("RuleZeroSheetEditor", () => {
         saving={false}
         problem={null}
         saved={false}
-        calculated={BRACKET_4}
+        calculated={{
+          ...BRACKET_4,
+          reading: {
+            ...BRACKET_4.reading,
+            complete: false,
+            reason: "comboDataUnavailable",
+          },
+        }}
         onSave={vi.fn()}
       />,
       { locale: "fr" }
     );
 
     expect(screen.getByText("Déclaré")).toBeInTheDocument();
-    expect(
-      screen.getByRole("complementary", { name: "Catégorie calculée" })
-    ).toHaveTextContent("Catégorie 4");
+    const column = screen.getByRole("complementary", {
+      name: "Bracket calculé",
+    });
+    expect(column).toHaveTextContent("Bracket 4");
+    expect(column).toHaveTextContent(
+      "Combos à deux cartes : non vérifiés. L'estimation a été faite sans les données de combos."
+    );
     expect(
       screen.queryByRole("button", { name: /copier/i })
     ).not.toBeInTheDocument();

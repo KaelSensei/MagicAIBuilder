@@ -31,8 +31,8 @@
   "loading": "Chargement de la feuille de règle 0",
   "calculated": {
     "declared": "Déclaré",
-    "label": "Catégorie calculée",
-    "estimate": "Catégorie {level}",
+    "label": "Bracket calculé",
+    "estimate": "Bracket {level}",
     "method": "Version de la méthode {version}",
     "rules": "Règles {version}",
     "audit": "Comment cette estimation a été obtenue"
