@@ -12,7 +12,6 @@
  * @module rule-zero/calculated-column
  */
 import type { BracketLevel } from "@/lib/constants/brackets";
-import type { RuleZeroSheetDraft } from "./sheet";
 
 /** I-77's estimate, or the explicit absence of one. */
 export type BracketReading =
@@ -43,21 +42,4 @@ export interface CalculatedBracketColumn {
  */
 export function calculatedBracketColumn(reading: BracketReading): CalculatedBracketColumn {
   return { label: "calculated", auditHref: "#bracket-estimate", reading };
-}
-
-/**
- * The draft that sits beside the column.
- *
- * The column is an argument so a caller cannot forget it, and the return is
- * the draft unchanged: the estimate is not a declared field.
- *
- * @param draft - the fields the player declared
- * @param _column - the calculated column shown beside those fields
- * @returns the same draft
- */
-export function declaredDraftBesideColumn(
-  draft: RuleZeroSheetDraft,
-  _column: CalculatedBracketColumn
-): RuleZeroSheetDraft {
-  return draft;
 }

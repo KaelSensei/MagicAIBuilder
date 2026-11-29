@@ -4,10 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { parseSheetDraft, type RuleZeroSheetDraft } from "./sheet";
-import {
-  calculatedBracketColumn,
-  declaredDraftBesideColumn,
-} from "./calculated-column";
+import { calculatedBracketColumn } from "./calculated-column";
 
 const DECLARED: RuleZeroSheetDraft = {
   speed: "exhibition",
@@ -49,12 +46,7 @@ describe("calculatedBracketColumn", () => {
   });
 });
 
-describe("declaredDraftBesideColumn", () => {
-  it("leaves the declared speed in place when the estimate is a different bracket", () => {
-    expect(declaredDraftBesideColumn(DECLARED, ESTIMATED)).toEqual(DECLARED);
-    expect(DECLARED.speed).toBe("exhibition");
-  });
-
+describe("the declared draft beside the column", () => {
   it("does not accept a calculated bracket as a declared field", () => {
     const parsed = parseSheetDraft({
       ...DECLARED,
