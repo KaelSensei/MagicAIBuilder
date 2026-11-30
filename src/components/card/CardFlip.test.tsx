@@ -13,7 +13,7 @@
  * @module components/card/CardFlip.test
  */
 import { describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import type { CardFace } from "@/lib/deck/types";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { CardFlip } from "./CardFlip";
@@ -51,5 +51,19 @@ describe("CardFlip — the turn-over button", () => {
     expect(
       screen.getByRole("button", { name: "Turn over: Insectile Aberration" })
     ).toHaveClass("[@media(hover:none)]:opacity-100");
+  });
+
+  it("is named in the player's language after the face it turns to", () => {
+    renderWithIntl(<CardFlip frontFace={DELVER_FRONT} backFace={DELVER_BACK} />, {
+      locale: "fr",
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Retourner : Insectile Aberration" })
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Voir le recto : Delver of Secrets" })
+    ).toBeInTheDocument();
   });
 });
