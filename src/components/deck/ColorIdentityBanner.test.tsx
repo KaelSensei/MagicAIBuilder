@@ -51,6 +51,28 @@ describe("ColorIdentityBanner", () => {
     expect(screen.getByTitle("Remove Atraxa")).toHaveClass("focus-visible:opacity-100");
   });
 
+  // I-04 accessibility bundle 5: a touch screen has no hover, so a control
+  // revealed on hover alone never appears there (WCAG 2.2 SC 2.5.8 and 2.4.7).
+  it("keeps the remove control visible on touch screens", () => {
+    renderWithIntl(<ColorIdentityBanner name="Atraxa" colorIdentity={["W"]} onRemove={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Remove Atraxa" }))
+      .toHaveClass("[@media(hover:none)]:opacity-100");
+  });
+
+  // WCAG 2.2 SC 2.5.8: 24 px at least, and the 32 px of the command zone's
+  // touch targets on a screen without hover. The button was 20 px.
+  it("gives the remove control a target of at least 24 px", () => {
+    renderWithIntl(<ColorIdentityBanner name="Atraxa" colorIdentity={["W"]} onRemove={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Remove Atraxa" })).toHaveClass(
+      "h-6",
+      "w-6",
+      "[@media(hover:none)]:h-8",
+      "[@media(hover:none)]:w-8"
+    );
+  });
+
   /**
    * `getDisplayColorIdentity` normalises before rendering, and none of that was
    * covered — the identity arrives from deck data and from imports, so it is
