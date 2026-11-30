@@ -40,6 +40,14 @@ const itemVariants = {
   show: { opacity: 1, y: 0 },
 };
 
+/**
+ * Where a tile puts its "Own" quick-add button, and when it shows. Hidden until
+ * a pointer hovers the tile, it still shows when a keyboard focuses it and on
+ * screens without hover (WCAG 2.2 SC 2.4.7, I-04 accessibility bundle 5).
+ */
+const QUICK_ADD_ON_TILE =
+  "absolute bottom-6 right-1 z-10 opacity-0 group-hover/gridcard:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity";
+
 export function CardGrid({
   cards,
   onCardClick,
@@ -104,10 +112,7 @@ export function CardGrid({
               compact
               className="absolute bottom-6 left-1 z-10"
             />
-            <QuickAddCollectionButton
-              card={card}
-              className="absolute bottom-6 right-1 z-10 opacity-0 group-hover/gridcard:opacity-100 transition-opacity"
-            />
+            <QuickAddCollectionButton card={card} className={QUICK_ADD_ON_TILE} />
             {onAddToZone && (
               <SearchZoneMenu
                 card={card}
