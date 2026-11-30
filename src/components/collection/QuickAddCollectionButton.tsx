@@ -18,6 +18,16 @@ interface QuickAddCollectionButtonProps {
   readonly className?: string;
 }
 
+/**
+ * Adds one copy of a search result to the signed-in player's collection.
+ *
+ * The button is at least 24 px tall (WCAG 2.2 SC 2.5.8, I-04 accessibility
+ * bundle 5): it sits over the card image's own button, so the spacing
+ * exception for a smaller target does not apply.
+ *
+ * @param props - The card to add, and the placement classes of the caller
+ * @returns The "Own" button, the owned count once the card is owned, or nothing for a guest
+ */
 export function QuickAddCollectionButton({
   card,
   className,
@@ -68,7 +78,7 @@ export function QuickAddCollectionButton({
       type="button"
       onClick={handleClick}
       className={cn(
-        "inline-flex items-center gap-0.5 text-[10px] font-medium text-[var(--accent-text)] bg-[var(--accent)]/10 border border-[var(--accent)]/30 rounded px-1.5 py-0.5 hover:bg-[var(--accent)]/20 transition-colors",
+        "inline-flex min-h-6 items-center gap-0.5 text-[10px] font-medium text-[var(--accent-text)] bg-[var(--accent)]/10 border border-[var(--accent)]/30 rounded px-1.5 py-0.5 hover:bg-[var(--accent)]/20 transition-colors",
         className
       )}
       title={t("add")}

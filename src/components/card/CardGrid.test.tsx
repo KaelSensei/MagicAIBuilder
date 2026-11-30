@@ -3,9 +3,10 @@
  *
  * `CardGrid` builds the two faces with the catalog's `buildCardFaces` (`lib/scryfall/faces.ts`,
  * moved there by CC-04) and hands them to `CardImage`, which renders `CardFlip`. These tests pin
- * the surface a player sees, so the face mapping can change home without changing it. The
- * collection badge and the quick-add button are out of scope here: the collection store is empty
- * and the viewer is a guest, so both render nothing.
+ * the surface a player sees, so the face mapping can change home without changing it. Those
+ * tests render for a guest with an empty collection store, so the collection badge and the
+ * quick-add button render nothing; the last block signs a player in to check how the tile reveals
+ * the quick-add button.
  *
  * The transform, modal and split cards are the recorded catalog fixtures; the expected URLs are
  * written out so a test reads as what the player's browser requests.
@@ -155,5 +156,37 @@ describe("CardGrid — a double-faced card", () => {
     );
     expect(screen.queryByRole("button", { name: /^Turn over:/ })).toBeNull();
     expect(screen.queryByTitle("Double-faced card")).toBeNull();
+  });
+});
+
+/** A signed-in player, for whom each tile offers the "Own" quick-add button. */
+const SIGNED_IN = {
+  user: { id: "player-1", name: "Player" },
+  expires: "2099-01-01T00:00:00.000Z",
+};
+
+/**
+ * I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7): the tile hides the "Own"
+ * button until a pointer hovers it. jsdom computes no stylesheet, so these
+ * tests read the reveal classes; `e2e/collection.authed.spec.ts` measures the
+ * real page.
+ */
+describe("CardGrid — the quick-add-to-collection button", () => {
+  it("shows the Own button when keyboard focus reaches it", () => {
+    renderWithProviders(<CardGrid cards={[FIRE_ICE]} />, { session: SIGNED_IN });
+
+    expect(screen.getByRole("button", { name: "Own" })).toHaveClass(
+      "focus-visible:opacity-100"
+    );
+  });
+
+  // A touch screen has no hover, so a control revealed on hover alone never
+  // appears there.
+  it("keeps the Own button visible on screens without hover", () => {
+    renderWithProviders(<CardGrid cards={[FIRE_ICE]} />, { session: SIGNED_IN });
+
+    expect(screen.getByRole("button", { name: "Own" })).toHaveClass(
+      "[@media(hover:none)]:opacity-100"
+    );
   });
 });
