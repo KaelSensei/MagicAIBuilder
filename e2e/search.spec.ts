@@ -122,4 +122,32 @@ test.describe("Card Search Flow", () => {
       page.getByText("No cards found. Try a different search.")
     ).toHaveCount(0);
   });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7): the turn-over button of
+  // a double-faced card stayed at opacity 0 until a pointer hovered the card.
+  // The unit tests read its classes; this one reads what Chromium draws.
+  test("shows a double-faced result's turn-over button to the keyboard", async ({
+    page,
+  }) => {
+    await openBuilder(page);
+    await page.getByTestId("search-input").fill("delver of secrets");
+    await page
+      .getByRole("group", { name: "Result view" })
+      .getByRole("button", { name: "Grid view" })
+      .click();
+    const turnOver = page.getByRole("button", {
+      name: "Turn over: Insectile Aberration",
+    });
+    await expect(turnOver).toBeAttached({ timeout: 15000 });
+
+    // No pointer over the card, so only focus can reveal the button; reach
+    // it by keyboard, so that it matches :focus-visible.
+    await page.mouse.move(0, 0);
+    await turnOver.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+
+    await expect(turnOver).toBeFocused();
+    await expect(turnOver).toHaveCSS("opacity", "1");
+  });
 });
