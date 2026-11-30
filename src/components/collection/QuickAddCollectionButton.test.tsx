@@ -79,3 +79,15 @@ describe("QuickAddCollectionButton price", () => {
     );
   });
 });
+
+describe("QuickAddCollectionButton target size", () => {
+  // WCAG 2.2 SC 2.5.8 (I-04 accessibility bundle 5): the 10 px label and its
+  // padding made a button about 21 px tall, over the card image's own button.
+  it("is a target at least 24 px tall", () => {
+    renderWithProviders(<QuickAddCollectionButton card={aScryfallCard()} />, {
+      session: SIGNED_IN,
+    });
+
+    expect(screen.getByRole("button", { name: "Own" })).toHaveClass("min-h-6");
+  });
+});
