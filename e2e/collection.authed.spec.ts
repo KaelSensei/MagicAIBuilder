@@ -113,6 +113,38 @@ test.describe("Collection page (signed in)", () => {
     await expect(page.getByText("Your collection is empty.")).toBeVisible();
   });
 
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a list row's
+  // Change art and Remove buttons showed on hover only, and Remove was 22 px.
+  test("shows a list row's Change art and Remove buttons to the keyboard at 24 px or more", async ({
+    page,
+    seededCollection,
+  }) => {
+    await seededCollection.add({
+      scryfallId: OWNED_PRINTING_ID,
+      name: "Grizzly Bears",
+    });
+
+    await page.goto("/collection");
+    await expect(quantityOf(page, "Grizzly Bears")).toHaveValue("1");
+
+    for (const action of [
+      page.getByRole("button", { name: "Change art for Grizzly Bears" }),
+      page.getByRole("button", { name: "Remove from collection" }),
+    ]) {
+      // Reach the button by keyboard, so that it matches :focus-visible.
+      // Back then forward, as Remove is the row's last control.
+      await action.focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+
+      await expect(action).toBeFocused();
+      await expect(action).toHaveCSS("opacity", "1");
+      const box = await action.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(24);
+      expect(box?.height).toBeGreaterThanOrEqual(24);
+    }
+  });
+
   test("the Collection only search lists owned cards and says when none match", async ({
     page,
     seededCollection,
