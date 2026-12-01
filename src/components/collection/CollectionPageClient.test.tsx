@@ -233,6 +233,44 @@ it("keeps focused list-row actions visible for keyboard users", async () => {
   expect(remove).toHaveClass("focus-visible:opacity-100");
 });
 
+/**
+ * I-04 accessibility bundle 5: a list row's "Change art" button, beside the
+ * card's name, and its "Remove" button, in the row's last column.
+ */
+describe("list-row actions on touch screens", () => {
+  /** @returns the two action buttons of a one-row collection list */
+  async function listRowActions(): Promise<readonly HTMLElement[]> {
+    vi.stubGlobal("fetch", serveCollection([ownedRow({})]));
+    render(<CollectionPageClient />);
+
+    return [
+      await screen.findByRole("button", { name: "actions.changeArtFor" }),
+      screen.getByRole("button", { name: "actions.removeFromCollection" }),
+    ];
+  }
+
+  // A touch screen has no hover, so a control revealed on hover alone never
+  // shows there (WCAG 2.2 SC 2.4.7).
+  it("shows Change art and Remove on screens without hover", async () => {
+    for (const action of await listRowActions()) {
+      expect(action).toHaveClass("[@media(hover:none)]:opacity-100");
+    }
+  });
+
+  // WCAG 2.2 SC 2.5.8: 24 px at least, and the 32 px of the deck editor's
+  // remove buttons on a screen without hover. Remove was 22 px.
+  it("makes Change art and Remove targets of 24 px, and 32 px on touch screens", async () => {
+    for (const action of await listRowActions()) {
+      expect(action).toHaveClass(
+        "h-6",
+        "w-6",
+        "[@media(hover:none)]:h-8",
+        "[@media(hover:none)]:w-8"
+      );
+    }
+  });
+});
+
 describe("collection figures and list (characterization, COL-01)", () => {
   it("counts each foil and plain row as a unique card, sums copies, and values unpriced copies at zero", async () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
