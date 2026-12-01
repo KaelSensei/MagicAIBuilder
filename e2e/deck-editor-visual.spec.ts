@@ -2,8 +2,8 @@
  * Visual stability of the deck editor: the commander banner keeps its box while
  * the warnings open and close, hovering a row opens a fixed preview that does
  * not push the row, the view and density toggles are targets of 24 px or more,
- * and the grid's commander tile, a sideboard grid tile and the commander
- * banner show their 24 px remove buttons to the keyboard.
+ * and the grid's commander tile, a sideboard grid tile, the commander banner
+ * and a list row show their 24 px move and remove buttons to the keyboard.
  *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
@@ -255,5 +255,34 @@ test.describe("Deck editor visual stability", () => {
     const box = await remove.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(24);
     expect(box?.height).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a list row's
+  // Move to Considering, Move to Sideboard and Remove buttons were 16 px.
+  test("shows a list row's move and remove buttons to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await openDeckInListView(page, deckId);
+    await expect(deckCardRow(page, "Visual Spell")).toBeAttached();
+
+    for (const action of [
+      page.getByRole("button", { name: "Move Visual Spell to Considering" }),
+      page.getByRole("button", { name: "Move Visual Spell to Sideboard" }),
+      deckCardRow(page, "Visual Spell"),
+    ]) {
+      // Reach the button by keyboard, so that it matches :focus-visible.
+      await action.focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+
+      await expect(action).toBeFocused();
+      await expect(action).toHaveCSS("opacity", "1");
+      const box = await action.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(24);
+      expect(box?.height).toBeGreaterThanOrEqual(24);
+    }
   });
 });
