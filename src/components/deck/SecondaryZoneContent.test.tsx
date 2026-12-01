@@ -99,6 +99,54 @@ describe("SecondaryZoneContent", () => {
     });
   });
 
+  /**
+   * I-04 accessibility bundle 5: the red "×" in a grid tile's top-left corner
+   * takes the card out of the Sideboard or Considering zone.
+   */
+  describe("grid remove button", () => {
+    // A touch screen has no hover, so a control revealed on hover alone never
+    // appears there (WCAG 2.2 SC 2.4.7 and 2.5.8).
+    it("stays visible on touch screens", () => {
+      renderWithIntl(
+        <SecondaryZoneContent {...baseProps} zone="sideboard" viewMode="grid" />
+      );
+
+      expect(screen.getByRole("button", { name: "Remove Sol Ring" }))
+        .toHaveClass("[@media(hover:none)]:opacity-100");
+    });
+
+    // WCAG 2.2 SC 2.5.8: 24 px at least, and the 32 px of the main zone's and
+    // the command zone's remove buttons on a screen without hover. It was 20 px.
+    it("is a target of at least 24 px, and 32 px on touch screens", () => {
+      renderWithIntl(
+        <SecondaryZoneContent {...baseProps} zone="maybeboard" viewMode="grid" />
+      );
+
+      expect(screen.getByRole("button", { name: "Remove Sol Ring" })).toHaveClass(
+        "h-6",
+        "w-6",
+        "[@media(hover:none)]:h-8",
+        "[@media(hover:none)]:w-8"
+      );
+    });
+
+    it("removes the tile's card", () => {
+      const onRemoveCard = vi.fn();
+      renderWithIntl(
+        <SecondaryZoneContent
+          {...baseProps}
+          zone="sideboard"
+          viewMode="grid"
+          onRemoveCard={onRemoveCard}
+        />
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Remove Sol Ring" }));
+
+      expect(onRemoveCard).toHaveBeenCalledWith("c1");
+    });
+  });
+
   it("renders every card in the zone", () => {
     renderWithIntl(
       <SecondaryZoneContent
