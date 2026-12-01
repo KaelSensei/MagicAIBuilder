@@ -28,6 +28,37 @@ interface CardListItemProps {
   readonly className?: string;
   readonly showNotes?: boolean;
 }
+
+/**
+ * The row's move and remove icon buttons. Shown on hover, on keyboard focus
+ * and on screens without hover, where a hover-only control never appears;
+ * 24 px, and 32 px on touch, as the editor's other remove buttons (WCAG 2.2
+ * SC 2.4.7, 2.5.8).
+ */
+const ROW_ICON_BUTTON_CLASS =
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-0 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 transition-opacity text-[var(--text-secondary)]";
+
+/** A move button: dimmed while the row is hovered, full under the pointer. */
+const MOVE_BUTTON_CLASS = cn(
+  ROW_ICON_BUTTON_CLASS,
+  "group-hover:opacity-60 hover:!opacity-100"
+);
+
+const MOVE_TO_MAYBEBOARD_CLASS = cn(
+  MOVE_BUTTON_CLASS,
+  "hover:bg-amber-500/20 hover:text-amber-400"
+);
+
+const MOVE_TO_SIDEBOARD_CLASS = cn(
+  MOVE_BUTTON_CLASS,
+  "hover:bg-sky-500/20 hover:text-sky-400"
+);
+
+const REMOVE_CLASS = cn(
+  ROW_ICON_BUTTON_CLASS,
+  "group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-400"
+);
+
 function TurnOverButton({
   isFlipped,
   frontName,
@@ -207,7 +238,7 @@ export function CardListItem({
           <button
             type="button"
             onClick={() => onMoveToMaybeboard(card.id)}
-            className="opacity-0 group-hover:opacity-60 focus-visible:opacity-100 hover:!opacity-100 transition-opacity p-0.5 rounded hover:bg-amber-500/20 text-[var(--text-secondary)] hover:text-amber-400"
+            className={MOVE_TO_MAYBEBOARD_CLASS}
             aria-label={t("moveNamedToMaybeboard", { name: card.name })}
             title={tBuilder("zoneMoveTargets.toMaybeboard")}
           >
@@ -218,7 +249,7 @@ export function CardListItem({
           <button
             type="button"
             onClick={() => onMoveToSideboard(card.id)}
-            className="opacity-0 group-hover:opacity-60 focus-visible:opacity-100 hover:!opacity-100 transition-opacity p-0.5 rounded hover:bg-sky-500/20 text-[var(--text-secondary)] hover:text-sky-400"
+            className={MOVE_TO_SIDEBOARD_CLASS}
             aria-label={t("moveNamedToSideboard", { name: card.name })}
             title={tBuilder("zoneMoveTargets.toSideboard")}
           >
@@ -229,7 +260,7 @@ export function CardListItem({
           <button
             type="button"
             onClick={() => onRemove(card.id)}
-            className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-0.5 rounded hover:bg-red-500/20 text-[var(--text-secondary)] hover:text-red-400"
+            className={REMOVE_CLASS}
             aria-label={t("removeNamed", { name: card.name })}
           >
             <X className="w-3 h-3" />
