@@ -6,8 +6,9 @@
  * Deck-building context. Both actions need an account, so a guest, and a
  * signed-out visitor on the guest deck, see no menu. The menu is a Radix
  * dropdown, reachable by keyboard and named after the card; its trigger shows
- * on hover and on focus, as the row's other buttons do. A failed add to the
- * collection leaves a retry button on the row until an add is saved.
+ * on hover, on focus and on screens without hover, at the row's 24 px icon
+ * button size (`row-icon-button`). A failed add to the collection leaves a
+ * retry button on the row until an add is saved.
  *
  * @module card/CardRowMoreMenu
  */
@@ -15,6 +16,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { MoreHorizontal, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
 import { AddToOtherDeckDialog } from "@/components/deck/AddToOtherDeckDialog";
 import { cn } from "@/components/ui/utils";
 import { useAddRowToCollection } from "@/hooks/useAddRowToCollection";
@@ -23,8 +25,15 @@ import { isGuestDeckId } from "@/lib/deck/guest-deck";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
 
-const ROW_BUTTON =
-  "opacity-0 group-hover:opacity-60 focus-visible:opacity-100 hover:!opacity-100 data-[state=open]:opacity-100 transition-opacity p-0.5 rounded text-[var(--text-secondary)] hover:text-[var(--accent-text)]";
+/**
+ * The "More actions" trigger and the retry button: dimmed row icon buttons in
+ * the accent colour under the pointer. The trigger stays shown while its menu
+ * is open.
+ */
+const ROW_BUTTON = cn(
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  "data-[state=open]:opacity-100 hover:text-[var(--accent-text)]"
+);
 const MENU_ITEM =
   "cursor-pointer select-none rounded px-2 py-1.5 text-sm text-[var(--text-primary)] outline-none data-[highlighted]:bg-[var(--surface-hover)]";
 
