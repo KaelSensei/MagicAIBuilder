@@ -5,6 +5,8 @@
  * and the grid's commander tile, a sideboard grid tile, the commander banner
  * and a list row show their 24 px move and remove buttons to the keyboard.
  *
+ * A main-deck grid tile's remove button gets the same keyboard and 24 px check.
+ *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
  * unique: the "Card to explain" select in the stats panel repeats it as an
@@ -244,6 +246,35 @@ test.describe("Deck editor visual stability", () => {
       .click();
     await page.getByRole("button", { name: /^Sideboard \(\d+\)$/ }).click();
     const remove = deckCardRow(page, "Visual Sideboard Card");
+
+    // Reach the button by keyboard, so that it matches :focus-visible.
+    await remove.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+
+    await expect(remove).toBeFocused();
+    await expect(remove).toHaveCSS("opacity", "1");
+    const box = await remove.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a main-deck
+  // grid tile's remove button was 20 px.
+  test("shows a main-deck grid tile's remove button to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await suppressOnboarding(page);
+    await page.goto(`/builder/${deckId}`);
+    await waitForBuilder(page);
+    await page
+      .getByRole("toolbar", { name: "Deck view" })
+      .getByRole("button", { name: "Grid view" })
+      .click();
+    const remove = deckCardRow(page, "Visual Spell");
 
     // Reach the button by keyboard, so that it matches :focus-visible.
     await remove.focus();
