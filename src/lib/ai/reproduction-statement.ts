@@ -112,10 +112,12 @@ export function modelCallIdentity(
 }
 
 /**
- * Reads a done event's identity. Anything else is not a call.
+ * Reads the call identity a done or rejected event carries. Anything else is
+ * not a call.
  *
- * @param value - the event field
- * @returns the identity, or null when the field is absent or incomplete
+ * @param value - the event's `reproduction` field
+ * @returns the identity, or null when the field is absent, incomplete or of
+ *   the wrong type
  */
 export function readModelCallIdentity(value: unknown): ModelCallIdentity | null {
   if (typeof value !== "object" || value === null) return null;

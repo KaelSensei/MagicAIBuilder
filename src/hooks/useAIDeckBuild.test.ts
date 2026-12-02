@@ -929,7 +929,12 @@ describe("useAIDeckBuild when the build does not finish", () => {
  * exposes its statement, and ignores a field it cannot read, as it does every field of "done".
  */
 describe("useAIDeckBuild names the call that produced the list", () => {
-  const SOL_RING = { type: "card", name: "Sol Ring", category: "ramp", quantity: 1 };
+  const SOL_RING = {
+    type: "card",
+    name: "Sol Ring",
+    category: "ramp",
+    quantity: 1,
+  };
   const ANTHROPIC_CALL = {
     provider: "Anthropic",
     model: "claude-haiku-4-5",
@@ -976,7 +981,12 @@ describe("useAIDeckBuild names the call that produced the list", () => {
   it("exposes the provider and model a done event names, and that the same brief would not produce the same plan", async () => {
     const { state, built } = await buildStreaming([
       SOL_RING,
-      { type: "done", totalCards: 1, source: "ai", reproduction: ANTHROPIC_CALL },
+      {
+        type: "done",
+        totalCards: 1,
+        source: "ai",
+        reproduction: ANTHROPIC_CALL,
+      },
     ]);
 
     expect(state.reproduction).toEqual(ANTHROPIC_STATEMENT);
@@ -985,12 +995,18 @@ describe("useAIDeckBuild names the call that produced the list", () => {
     );
   });
 
-  it.each([
+  /** Reproduction fields the hook cannot read, each with the words its test name shows. */
+  const MALFORMED_CALLS: [string, unknown][] = [
     ["an incomplete call", { provider: "Anthropic" }],
     ["a sentence", "Anthropic, claude-haiku-4-5"],
-    ["a name that is not text", { provider: 7, model: "claude-haiku-4-5", sampled: true }],
+    [
+      "a name that is not text",
+      { provider: 7, model: "claude-haiku-4-5", sampled: true },
+    ],
     ["null", null],
-  ])(
+  ];
+
+  it.each(MALFORMED_CALLS)(
     "ignores a done event's reproduction field that is %s, and still completes the build",
     async (_kind, reproduction) => {
       const { state, built } = await buildStreaming([
@@ -1023,4 +1039,23 @@ describe("useAIDeckBuild names the call that produced the list", () => {
       })
     );
   });
+
+  it.each(MALFORMED_CALLS)(
+    "ignores a rejected event's reproduction field that is %s, and still shows the rejection",
+    async (_kind, reproduction) => {
+      const banned = { code: "banned", params: { card: "Mana Crypt" } };
+      const { state, built } = await buildStreaming([
+        { type: "rejected", rules: [banned], reproduction },
+      ]);
+
+      expect(state.failure).toBeNull();
+      expect(state.reproduction).toBeNull();
+      expect(built).toEqual(
+        expect.objectContaining({
+          verdict: { status: "rejected", rules: [banned] },
+          reproduction: null,
+        })
+      );
+    }
+  );
 });

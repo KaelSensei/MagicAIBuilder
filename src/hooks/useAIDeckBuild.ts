@@ -68,7 +68,10 @@ export interface BuildResult {
   corrections: readonly DeckCorrection[];
   /** Passed, corrected or rejected. A rejected build saved no deck. */
   verdict: ShownBuildVerdict;
-  /** The reproducibility statement, or null when the server did not send one. */
+  /**
+   * The reproducibility statement from the done or rejected event, or null
+   * when the server sent none or one this client cannot read.
+   */
   reproduction: ReproductionStatement | null;
 }
 
@@ -84,7 +87,7 @@ export interface AIDeckBuildState {
   failure: DeckBuildFailure | null;
   /** Why the server refused the build before calling a model, if it did. */
   denial: AiCallDenial | null;
-  /** Set from the done or rejected event. Null before that, and when the server sent none. */
+  /** Set from the done or rejected event. Null before that, and when the server sent none or one this client cannot read. */
   reproduction: ReproductionStatement | null;
 }
 

@@ -54,7 +54,7 @@ describe("ReproductionLine", () => {
     ).toBeInTheDocument();
   });
 
-  it("says a placeholder produces the same plan", () => {
+  it("shows a stated provider and model as the server names them, and that the same brief produces the same plan", () => {
     renderWithIntl(
       <ReproductionLine
         statement={{

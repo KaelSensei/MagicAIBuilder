@@ -47,6 +47,7 @@ import {
 import { z } from "zod";
 import type { BuildEvent, DeckCorrection } from "@/app/api/ai/build/types";
 import type { BuildStep } from "@/lib/ai/build-step";
+import type { ModelCallIdentity } from "@/lib/ai/reproduction-statement";
 import { aiCallDenialBody } from "@/lib/ai/usage/denial";
 import { makeDeckCard } from "@/lib/deck/store-card-faces";
 import { useToastStore } from "@/hooks/useToast";
@@ -141,7 +142,7 @@ function buildEvents({
 type RejectedEvent = Extract<BuildEvent, { type: "rejected" }>;
 
 /** The call a build on Anthropic names on its last event (I-02 3.1). */
-const ANTHROPIC_CALL: RejectedEvent["reproduction"] = {
+const ANTHROPIC_CALL: ModelCallIdentity = {
   provider: "Anthropic",
   model: "claude-haiku-4-5",
   sampled: true,
