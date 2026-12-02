@@ -56,19 +56,40 @@ async function metadataFile(
 export async function fileBasedManifestLink(
   ...segments: readonly [] | readonly [string]
 ): Promise<string | undefined> {
-  const found = await createStaticMetadataFromRoute(
-    join(APP_DIR, ...segments),
-    {
-      segment: segments.join("/"),
-      metadataResolver: metadataFile,
-      isRootLayoutOrRootPage: true,
-      pageExtensions: PAGE_EXTENSIONS,
-      basePath: "",
-    }
-  );
+  return fileBasedManifestLinkIn(APP_DIR, ...segments);
+}
+
+/**
+ * {@link fileBasedManifestLink} on any app folder, so a test can run Next's
+ * discovery on a folder that does hold a manifest file. Without that positive
+ * control, a Next upgrade that changed the discovery's answer would read as
+ * "no manifest" and pass silently.
+ *
+ * @param appDir The absolute path of an app folder.
+ * @param segments The folders under it, as for {@link fileBasedManifestLink}.
+ * @returns The address, or `undefined` when Next finds no manifest file.
+ * @throws Error when Next describes the address as anything but a JSON
+ *   string, so a change in its output fails the test that relies on it.
+ */
+export async function fileBasedManifestLinkIn(
+  appDir: string,
+  ...segments: readonly [] | readonly [string]
+): Promise<string | undefined> {
+  const found = await createStaticMetadataFromRoute(join(appDir, ...segments), {
+    segment: segments.join("/"),
+    metadataResolver: metadataFile,
+    isRootLayoutOrRootPage: true,
+    pageExtensions: PAGE_EXTENSIONS,
+    basePath: "",
+  });
   if (found?.manifest === undefined) return undefined;
   // Next writes the address as a JSON string literal into the generated
   // loader code (`createMetadataExportsCode`).
   const link: unknown = JSON.parse(found.manifest);
-  return typeof link === "string" ? link : undefined;
+  if (typeof link !== "string") {
+    throw new Error(
+      `Next described the manifest address as ${found.manifest}, not a string`
+    );
+  }
+  return link;
 }
