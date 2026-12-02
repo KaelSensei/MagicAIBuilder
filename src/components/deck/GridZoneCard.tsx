@@ -123,13 +123,16 @@ export function GridZoneCard({
       >
         <Layers className="h-3.5 w-3.5" />
       </button>
+      {/* 24 px, 32 px on touch, as the command zone's and the sideboard tiles'
+          removes (WCAG 2.2 SC 2.5.8, https://www.w3.org/TR/WCAG22/#target-size-minimum,
+          read 2026-12-02). */}
       <button
         type="button"
         onClick={(event) => {
           event.stopPropagation();
           onRemoveCard(card.id);
         }}
-        className="absolute top-1 left-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-red-600/80 text-xs text-white opacity-0 shadow-lg transition-opacity hover:bg-red-600 focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100"
+        className="absolute top-1 left-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-600/80 text-xs text-white opacity-0 shadow-lg transition-opacity hover:bg-red-600 focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100"
         aria-label={t("actions.removeCard", { name: card.name })}
       >
         ×
