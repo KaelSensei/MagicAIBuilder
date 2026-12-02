@@ -112,6 +112,11 @@ export type BuildEvent =
        * sentence names; never as English text. Empty when it named none.
        */
       rules: readonly RejectionRule[];
+      /**
+       * The call that produced the refused list (I-02 3.1), as on "done".
+       * Absent on a server that predates it.
+       */
+      reproduction?: ModelCallIdentity;
     };
 
 export interface AICard {

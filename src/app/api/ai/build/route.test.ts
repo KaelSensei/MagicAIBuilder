@@ -389,7 +389,7 @@ describe("POST /api/ai/build card-data check", () => {
     expect(cardDataCalls).toBe(1);
   });
 
-  it("rejects a reply whose commander cannot lead a deck, before any card is streamed", async () => {
+  it("rejects a reply whose commander cannot lead a deck, before any card is streamed, and names the provider and model", async () => {
     const logError = vi.spyOn(logger, "error").mockImplementation(() => {});
 
     const { events } = await eventsFor({
@@ -408,6 +408,7 @@ describe("POST /api/ai/build card-data check", () => {
       {
         type: "rejected",
         rules: [{ code: "not_a_commander", params: { card: "Grizzly Bears" } }],
+        reproduction: ANTHROPIC_CALL,
       },
     ]);
     expect(events).not.toContainEqual({

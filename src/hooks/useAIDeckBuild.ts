@@ -84,7 +84,7 @@ export interface AIDeckBuildState {
   failure: DeckBuildFailure | null;
   /** Why the server refused the build before calling a model, if it did. */
   denial: AiCallDenial | null;
-  /** Set from the done event. Null before that, and when the server sent none. */
+  /** Set from the done or rejected event. Null before that, and when the server sent none. */
   reproduction: ReproductionStatement | null;
 }
 
@@ -139,6 +139,7 @@ type CardEvent = Extract<BuildEvent, { type: "card" }>;
  * read were absent, so a `done` event always completes the build. A rejected
  * event needs a `rules` array; each rule in it is read on its own and skipped
  * when unreadable (`rejection-rule-wire`), so the build still ends rejected.
+ * Its `reproduction` is read as the done event's is.
  */
 type ReceivedBuildEvent =
   | Exclude<BuildEvent, { type: "status" | "card" | "done" | "rejected" }>
@@ -151,7 +152,11 @@ type ReceivedBuildEvent =
       readonly corrections?: unknown;
       readonly reproduction?: unknown;
     }
-  | { readonly type: "rejected"; readonly rules: readonly unknown[] };
+  | {
+      readonly type: "rejected";
+      readonly rules: readonly unknown[];
+      readonly reproduction?: unknown;
+    };
 
 /** Every reason the server gives for removing copies; the key set is checked against the type. */
 const REMOVAL_REASONS: Readonly<Record<DeckRemovalReason, true>> = {
@@ -288,6 +293,7 @@ function applyBuildEvent(
       throw new DeckBuildServerError(event.message);
     case "rejected":
       acc.rules = readRejectionRules(event.rules);
+      acc.reproduction = readReproductionStatement(event.reproduction);
       onUpdate(acc);
       return true;
     default: {

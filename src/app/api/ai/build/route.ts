@@ -19,7 +19,10 @@ import {
   describeRejectionRule,
   type RejectionRule,
 } from "@/lib/ai/rejection-rule";
-import { identityForModelCall } from "@/lib/ai/reproduction-statement";
+import {
+  identityForModelCall,
+  type ModelCallIdentity,
+} from "@/lib/ai/reproduction-statement";
 import { streamDeck } from "./stream-deck";
 import {
   createDeckPlan,
@@ -246,19 +249,23 @@ async function generateDeck(
  * model's list the validator caught is the product working, not an incident
  * for Sentry. The log keeps the codes and the English sentences; only the
  * codes leave the server, for the wizard to word in the player's language.
+ * The refusal names the call that produced the list, as a built deck does
+ * (I-02 3.1).
  *
  * @param rules - the rules the validator named; empty when it named none
+ * @param reproduction - the call that produced the refused list
  * @param emit - sends one event on the build stream
  */
 function emitRejection(
   rules: readonly RejectionRule[],
+  reproduction: ModelCallIdentity,
   emit: (event: BuildEvent) => void
 ): void {
   logger.warn("AI deck build rejected", "POST /api/ai/build", {
     codes: rules.map((rule) => rule.code),
     reasons: rules.map((rule) => describeRejectionRule(rule)),
   });
-  emit({ type: "rejected", rules });
+  emit({ type: "rejected", rules, reproduction });
 }
 
 /** Narrows the validated bracket number to the Bracket union without a cast. */
@@ -341,6 +348,9 @@ export async function POST(request: Request) {
   }
 
   const encoder = new TextEncoder();
+  const reproduction = identityForModelCall(
+    origin.kind === "model" ? origin.target.call : null
+  );
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -365,9 +375,7 @@ export async function POST(request: Request) {
         streamDeck(emit, verdict.deck, {
           source,
           corrections: verdict.corrections,
-          reproduction: identityForModelCall(
-            origin.kind === "model" ? origin.target.call : null
-          ),
+          reproduction,
         });
       } catch (error) {
         // A validator refusal is the verdict, not a broken build: the panel
@@ -375,7 +383,7 @@ export async function POST(request: Request) {
         // errors never reach the UI. The Error is logged so a typed failure
         // such as a reply cut off at the token cap keeps its name.
         if (error instanceof GeneratedDeckRejectedError) {
-          emitRejection(error.rules, emit);
+          emitRejection(error.rules, reproduction, emit);
         } else {
           logger.error(
             error instanceof Error ? error : String(error),

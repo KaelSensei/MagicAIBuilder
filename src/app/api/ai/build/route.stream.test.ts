@@ -416,7 +416,7 @@ describe("POST /api/ai/build event stream", () => {
       }
     );
 
-    it("streams the status lines then the rejected verdict for a list with a zero quantity", async () => {
+    it("streams the status lines then the rejected verdict, naming the provider and model, for a list with a zero quantity", async () => {
       const logError = vi
         .spyOn(logger, "error")
         .mockImplementation(() => undefined);
@@ -437,6 +437,7 @@ describe("POST /api/ai/build event stream", () => {
         {
           type: "rejected",
           rules: [{ code: "invalid_quantity", params: { card: "Island" } }],
+          reproduction: ANTHROPIC_CALL,
         },
       ]);
       expect(events).not.toContainEqual(BUILD_FAILED);
