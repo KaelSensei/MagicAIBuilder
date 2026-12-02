@@ -985,6 +985,30 @@ describe("useAIDeckBuild names the call that produced the list", () => {
     );
   });
 
+  it.each([
+    ["an incomplete call", { provider: "Anthropic" }],
+    ["a sentence", "Anthropic, claude-haiku-4-5"],
+    ["a name that is not text", { provider: 7, model: "claude-haiku-4-5", sampled: true }],
+    ["null", null],
+  ])(
+    "ignores a done event's reproduction field that is %s, and still completes the build",
+    async (_kind, reproduction) => {
+      const { state, built } = await buildStreaming([
+        SOL_RING,
+        { type: "done", totalCards: 1, source: "ai", reproduction },
+      ]);
+
+      expect(state.failure).toBeNull();
+      expect(state.reproduction).toBeNull();
+      expect(built).toEqual(
+        expect.objectContaining({
+          cards: [{ name: "Sol Ring", category: "ramp", quantity: 1 }],
+          reproduction: null,
+        })
+      );
+    }
+  );
+
   it("exposes the provider and model a rejected event names, with the rejected verdict", async () => {
     const banned = { code: "banned", params: { card: "Mana Crypt" } };
     const { state, built } = await buildStreaming([

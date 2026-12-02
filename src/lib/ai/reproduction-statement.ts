@@ -106,19 +106,21 @@ export function readModelCallIdentity(value: unknown): ModelCallIdentity | null 
 }
 
 /**
- * The statement a done event's `reproduction` field makes.
+ * The statement a build event's `reproduction` field makes.
+ *
+ * A field this client cannot read counts as absent, as every other field of
+ * the event does (`useAIDeckBuild`), so the result neither names a call nor
+ * claims a plan from a field it could not read.
  *
  * @param value - the field as received, untrusted
- * @returns null when the event has no such field (a server that predates
- *   it); unstated when the field names no complete call, so the result never
- *   claims a plan it cannot back; otherwise the call's statement
+ * @returns null when the event has no such field (a server that predates it)
+ *   or one that is not a complete call; otherwise the call's statement,
+ *   unstated when a name is blank
  */
 export function readReproductionStatement(
   value: unknown
 ): ReproductionStatement | null {
-  if (value === undefined) return null;
   const identity = readModelCallIdentity(value);
-  return reproductionStatement(
-    identity ?? { provider: "", model: "", sampled: false }
-  );
+  if (identity === null) return null;
+  return reproductionStatement(identity);
 }
