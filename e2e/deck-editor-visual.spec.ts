@@ -3,7 +3,8 @@
  * the warnings open and close, hovering a row opens a fixed preview that does
  * not push the row, the view and density toggles are targets of 24 px or more,
  * and the grid's commander tile, a sideboard grid tile, the commander banner
- * and a list row show their 24 px move and remove buttons to the keyboard.
+ * and a list row show their 24 px move, remove, "Set as commander" and
+ * "Change printing" buttons to the keyboard.
  *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
@@ -57,6 +58,26 @@ const VISUAL_CARDS: readonly DeckCardSeed[] = [
 ];
 
 const VISUAL_DECK: DeckSeed = { name: "Deck Editor Visual", cards: VISUAL_CARDS };
+
+const LEGEND_ID = "00000000-0000-4000-8000-000000000304";
+
+/** The visual deck plus a legendary creature in the main deck, so its row offers "Set as commander". */
+const LEGEND_DECK: DeckSeed = {
+  name: "Deck Editor Visual Legend",
+  cards: [
+    ...VISUAL_CARDS,
+    {
+      ...RED_ONE_DROP,
+      scryfallId: LEGEND_ID,
+      name: "Visual Legend",
+      zone: "main",
+      isCommander: false,
+      category: "creature",
+      typeLine: "Legendary Creature — Goblin",
+      colorIdentity: ["R"],
+    },
+  ],
+};
 
 const SIDEBOARD_ID = "00000000-0000-4000-8000-000000000303";
 
@@ -272,6 +293,36 @@ test.describe("Deck editor visual stability", () => {
       page.getByRole("button", { name: "Move Visual Spell to Considering" }),
       page.getByRole("button", { name: "Move Visual Spell to Sideboard" }),
       deckCardRow(page, "Visual Spell"),
+    ]) {
+      // Reach the button by keyboard, so that it matches :focus-visible.
+      await action.focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+
+      await expect(action).toBeFocused();
+      await expect(action).toHaveCSS("opacity", "1");
+      const box = await action.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(24);
+      expect(box?.height).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a list row's
+  // Set as commander and Change printing buttons were 16 px.
+  test("shows a list row's Set as commander and Change printing buttons to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(LEGEND_DECK);
+
+    await openDeckInListView(page, deckId);
+    await expect(deckCardRow(page, "Visual Legend")).toBeAttached();
+
+    for (const action of [
+      page.getByRole("button", { name: "Set Visual Legend as commander" }),
+      page.getByRole("button", {
+        name: "Change the printing of Visual Legend",
+      }),
     ]) {
       // Reach the button by keyboard, so that it matches :focus-visible.
       await action.focus();
