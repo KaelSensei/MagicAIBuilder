@@ -101,7 +101,7 @@
     "ownedDetail": "Possédée : {owned, plural, one {# exemplaire} other {# exemplaires}} de cette édition dans votre collection",
     "buyDetail": "À acheter : {missing, plural, one {# exemplaire manquant} other {# exemplaires manquants}} de cette édition, {owned} dans votre collection",
     "inCollection": "En collection ×{count}",
-    "freeCommitted": "{free} sur {owned} libre, {inOtherDecks} dans d'autres decks"
+    "freeCommitted": "{free, plural, one {# sur {owned} libre} other {# sur {owned} libres}}, {inOtherDecks, plural, =0 {# dans d'autres decks} one {# dans un autre deck} other {# dans d'autres decks}}"
   },
   "dialog": {
     "trigger": "Ajouter une carte",
