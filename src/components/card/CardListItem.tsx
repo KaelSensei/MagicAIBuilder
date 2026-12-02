@@ -20,6 +20,10 @@ import {
   CardQuantityStepper,
   CardRowActions,
 } from "@/components/card/CardRowActions";
+import {
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  ROW_ICON_BUTTON_CLASS,
+} from "@/components/card/row-icon-button";
 interface CardListItemProps {
   readonly card: DeckCard;
   readonly onRemove?: (id: string) => void;
@@ -29,28 +33,13 @@ interface CardListItemProps {
   readonly showNotes?: boolean;
 }
 
-/**
- * The row's move and remove icon buttons. Shown on hover, on keyboard focus
- * and on screens without hover, where a hover-only control never appears;
- * 24 px, and 32 px on touch, as the editor's other remove buttons (WCAG 2.2
- * SC 2.4.7, 2.5.8).
- */
-const ROW_ICON_BUTTON_CLASS =
-  "flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-0 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 transition-opacity text-[var(--text-secondary)]";
-
-/** A move button: dimmed while the row is hovered, full under the pointer. */
-const MOVE_BUTTON_CLASS = cn(
-  ROW_ICON_BUTTON_CLASS,
-  "group-hover:opacity-60 hover:!opacity-100"
-);
-
 const MOVE_TO_MAYBEBOARD_CLASS = cn(
-  MOVE_BUTTON_CLASS,
+  DIMMED_ROW_ICON_BUTTON_CLASS,
   "hover:bg-amber-500/20 hover:text-amber-400"
 );
 
 const MOVE_TO_SIDEBOARD_CLASS = cn(
-  MOVE_BUTTON_CLASS,
+  DIMMED_ROW_ICON_BUTTON_CLASS,
   "hover:bg-sky-500/20 hover:text-sky-400"
 );
 
