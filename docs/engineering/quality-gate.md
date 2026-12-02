@@ -48,10 +48,10 @@ The column is the CI analysis of `main` at `a6db8d1b`, read on 2026-11-11 from t
 
 Two figures, with two scopes. They must not be compared. The decision and its reasons are in [ADR 0010](../adr/0010-coverage-scope-by-layer.md).
 
-| Figure                       | Scope                                                                                                 | Last measured                                                | Source                                                                                                                                   |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Vitest, `pnpm test:coverage` | all of `src`, except generated files, type-only files, `src/lib/db/prisma.ts` and `src/middleware.ts` | 83.01% lines, 86.19% branches, 88.74% functions (2026-11-11) | CI run [43040973372](https://github.com/KaelSensei/MagicAIBuilder/actions/runs/43040973372) (PR #1386; its `src` is `dev` at `de2bedff`) |
-| SonarCloud                   | `src`, except `src/app/**`, `src/components/**`, `src/modules/*/ui/**` and `src/generated/**`         | 93.8%: 95.7% lines, 88.4% branches (2026-11-08)              | the analysis of `main` at `a6db8d1b` (see above)                                                                                         |
+| Figure                       | Scope                                                                                                                                                                  | Last measured                                                | Source                                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Vitest, `pnpm test:coverage` | all of `src`, except generated files, type-only files, `src/lib/db/prisma.ts` and `src/middleware.ts`                                                                  | 83.01% lines, 86.19% branches, 88.74% functions (2026-11-11) | CI run [43040973372](https://github.com/KaelSensei/MagicAIBuilder/actions/runs/43040973372) (PR #1386; its `src` is `dev` at `de2bedff`) |
+| SonarCloud                   | `src`, except test code (see [Test support is test code](#test-support-is-test-code)), `src/app/**`, `src/components/**`, `src/modules/*/ui/**` and `src/generated/**` | 93.8%: 95.7% lines, 88.4% branches (2026-11-08)              | the analysis of `main` at `a6db8d1b` (see above)                                                                                         |
 
 The Vitest figure is the repository's coverage. By folder, from the same run: `src/lib` about 98% of lines, `src/hooks` about 95%, `src/components` about 75% (32 of 201 files at 0%), `src/app` about 71% (17 of 108 files at 0%). The comment in `vitest.config.ts` keeps this breakdown, and ADR 0010 says how it was derived.
 
@@ -364,6 +364,12 @@ Not blocking current merges, but to be addressed:
 ---
 
 ## SonarCloud rule exclusions
+
+### Test support is test code
+
+SonarCloud analyses the test-support folders as test code, like the test files. They are `src/test/` and every `testing/` and `fixtures/` folder under `src/`. `sonar-project.properties` lists them in both `sonar.exclusions` and `sonar.test.inclusions`, so rules written for shipped code (Sonar scope MAIN) do not run on fakes, contract suites or recorded data. Two such findings had turned gates red: S2871 in `src/lib/scryfall/testing/platform-reader-contract.ts` on #2015 (fixed in #2017), and S1523 in `src/test/service-worker-fake.ts` on the #2019 promotion. The rules written for tests (scope TEST) now run there instead, so the two suppressions for test files, S5976 and S8980, use the resource key `src/**` to reach them. These folders also leave the Sonar coverage figure, while Vitest still counts them. `src/test/sonar-test-scope.test.ts` pins the split.
+
+The split holds only while production code never imports these folders. ESLint's `testSupport` import ban and dependency-cruiser's `testing-only-from-tests` rule enforce that for `src/test/` and `testing/`. Nothing enforces it for `fixtures/` yet.
 
 ### S6747 — "Unknown property" (no longer suppressed)
 
