@@ -16,12 +16,12 @@
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useCollectionStore } from "@/lib/collection/store";
-import type { CollectionCard } from "@/lib/collection/types";
 import { addCardToOtherDeck } from "@/lib/deck/add-to-other-deck-write";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { aDeckCard } from "@/test/builders/card";
+import { aCollectionCard } from "@/test/builders/collection";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { deckApiHandlers } from "@/test/fake-deck-client";
@@ -79,18 +79,12 @@ beforeEach(() => {
 
 /** Records `quantity` non-foil copies of `printing` in the player's collection. */
 function own(printing: ScryfallCard, quantity: number): void {
-  const copies: CollectionCard = {
+  const copies = aCollectionCard({
     id: `collection-${printing.id}`,
     scryfallId: printing.id,
     name: printing.name,
     quantity,
-    foil: false,
-    condition: null,
-    acquiredAt: null,
-    price: null,
-    imageUri: "",
-    createdAt: new Date(0),
-  };
+  });
   useCollectionStore.setState({ collectionCards: { [printing.id]: copies } });
 }
 

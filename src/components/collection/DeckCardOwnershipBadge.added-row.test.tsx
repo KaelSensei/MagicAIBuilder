@@ -19,6 +19,7 @@ import { useCopyCommitmentStore } from "@/lib/collection/copy-commitment-store";
 import { useCollectionStore } from "@/lib/collection/store";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
+import { aCollectionCard } from "@/test/builders/collection";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { deckApiHandlers } from "@/test/fake-deck-client";
@@ -58,18 +59,12 @@ beforeEach(() => {
   useCopyCommitmentStore.setState({ status: "idle", byId: new Map() });
   useCollectionStore.setState({
     collectionCards: {
-      [SOL_RING.id]: {
+      [SOL_RING.id]: aCollectionCard({
         id: "collection-sol-ring",
         scryfallId: SOL_RING.id,
         name: SOL_RING.name,
         quantity: 2,
-        foil: false,
-        condition: null,
-        acquiredAt: null,
-        price: null,
-        imageUri: "",
-        createdAt: new Date(0),
-      },
+      }),
     },
     collectionCardsFoil: {},
   });
