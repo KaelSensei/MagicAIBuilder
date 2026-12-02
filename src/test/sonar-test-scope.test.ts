@@ -139,30 +139,56 @@ function isTestCode(path: string): boolean {
   );
 }
 
-/** One `sonar.issue.ignore.multicriteria` entry: a rule lifted on the files a pattern selects. */
-interface LiftedRule {
+/** One criterion of a `sonar.issue.*.multicriteria` property: a rule and the files one pattern selects. */
+interface RuleCriterion {
   readonly ruleKey: string;
   readonly resourceKey: string;
 }
 
-const LIFTED_RULES: readonly LiftedRule[] = itemsOf(
-  "sonar.issue.ignore.multicriteria"
-).map((id) => ({
-  ruleKey: valueOf(`sonar.issue.ignore.multicriteria.${id}.ruleKey`),
-  resourceKey: valueOf(`sonar.issue.ignore.multicriteria.${id}.resourceKey`),
-}));
+/**
+ * The criteria of `sonar.issue.ignore.multicriteria` (issues lifted) or
+ * `sonar.issue.enforce.multicriteria` (rules held to some files). A property
+ * the file lacks has no criteria.
+ */
+function criteriaOf(kind: "ignore" | "enforce"): readonly RuleCriterion[] {
+  const property = `sonar.issue.${kind}.multicriteria`;
+  if (!PROPERTIES.has(property)) return [];
+  return itemsOf(property).map((id) => ({
+    ruleKey: valueOf(`${property}.${id}.ruleKey`),
+    resourceKey: valueOf(`${property}.${id}.resourceKey`),
+  }));
+}
 
-/** True when an entry of `sonar.issue.ignore.multicriteria` lifts `ruleKey` on `path`. */
+const IGNORE_CRITERIA = criteriaOf("ignore");
+const ENFORCE_CRITERIA = criteriaOf("enforce");
+
+/** True when a `sonar.issue.ignore.multicriteria` criterion lifts `ruleKey` on `path`. */
 function isLifted(ruleKey: string, path: string): boolean {
-  return LIFTED_RULES.some(
-    (lifted) =>
-      lifted.ruleKey === ruleKey && matchesWildcard(lifted.resourceKey, path)
+  return IGNORE_CRITERIA.some(
+    (criterion) =>
+      criterion.ruleKey === ruleKey &&
+      matchesWildcard(criterion.resourceKey, path)
   );
 }
 
-/** Every file under `src/`, as a POSIX path from the repository root. */
-function filesUnderSrc(): readonly string[] {
-  return readdirSync(join(REPO_ROOT, "src"), {
+/**
+ * True when `ruleKey` may raise an issue on `path`. A rule that no
+ * `sonar.issue.enforce.multicriteria` criterion names applies to every file;
+ * a rule that some criteria name applies only to the files they select.
+ */
+function isInRuleScope(ruleKey: string, path: string): boolean {
+  const criteria = ENFORCE_CRITERIA.filter(
+    (criterion) => criterion.ruleKey === ruleKey
+  );
+  return (
+    criteria.length === 0 ||
+    criteria.some((criterion) => matchesWildcard(criterion.resourceKey, path))
+  );
+}
+
+/** Every file under the top-level `folder`, as a POSIX path from the repository root. */
+function filesUnder(folder: string): readonly string[] {
+  return readdirSync(join(REPO_ROOT, folder), {
     recursive: true,
     withFileTypes: true,
   })
@@ -186,18 +212,26 @@ function isTestSupport(path: string): boolean {
   );
 }
 
-const SRC_FILES = filesUnderSrc();
+const SRC_FILES = filesUnder("src");
 const TEST_SUPPORT_FILES = SRC_FILES.filter(isTestSupport);
 const PRODUCTION_FILES = SRC_FILES.filter(
   (path) => !isTestSupport(path) && !TEST_FILE_NAME.test(path)
 );
+/** The Vitest test files under `src/` and the Playwright specs under `e2e/`. */
+const NAMED_TEST_FILES = [...SRC_FILES, ...filesUnder("e2e")].filter((path) =>
+  TEST_FILE_NAME.test(path)
+);
+
+/** Sonar's "Test files should contain at least one test case" (BLOCKER, scope TEST). */
+const EMPTY_TEST_FILE_RULE = "typescript:S2187";
 
 describe("SonarCloud's split of src/ into production and test code", () => {
-  it("finds files on both sides, so the checks below are not vacuous", () => {
+  it("finds files of every kind, so the checks below are not vacuous", () => {
     expect([
       TEST_SUPPORT_FILES.length > 0,
       PRODUCTION_FILES.length > 0,
-    ]).toEqual([true, true]);
+      NAMED_TEST_FILES.length > 0,
+    ]).toEqual([true, true, true]);
   });
 
   it("analyses every file of src/test/, testing/ and fixtures/ folders as test code", () => {
@@ -237,6 +271,25 @@ describe("SonarCloud's split of src/ into production and test code", () => {
       expect(stillRaised).toEqual([]);
     }
   );
+
+  // S2187 reports every test file that registers no test case. A fake, a builder or a
+  // fixture registers none by design, so the rule is held to the files named as tests.
+  it("holds S2187 (a test file must hold a test case) to files named as tests, so test support raises none", () => {
+    const supportInScope = TEST_SUPPORT_FILES.filter(
+      (path) =>
+        !TEST_FILE_NAME.test(path) && isInRuleScope(EMPTY_TEST_FILE_RULE, path)
+    );
+
+    expect(supportInScope).toEqual([]);
+  });
+
+  it("still holds S2187 to every test file under src/ and every Playwright spec under e2e/", () => {
+    const testFilesOutOfScope = NAMED_TEST_FILES.filter(
+      (path) => !isInRuleScope(EMPTY_TEST_FILE_RULE, path)
+    );
+
+    expect(testFilesOutOfScope).toEqual([]);
+  });
 });
 
 describe("Sonar wildcards, as this test reads them", () => {
