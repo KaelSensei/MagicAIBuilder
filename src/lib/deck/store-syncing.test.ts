@@ -3,11 +3,17 @@
  * concurrent writes, and for the save failures the player is never told about.
  *
  * `isSyncing` is set to `hasPendingSaves()` when a write settles
- * (`store.ts:219-226`). Only some writes are counted there, so the flag
- * depends on which writes overlap. This suite pins that truth table, gaps
- * included, before DB-11 replaces the nine counters and maps with one save
- * tracker that must keep the same membership. B2-36 then flips the rows named
- * "currently … (pinned; see B2-36)" one by one.
+ * (`store.ts`, `hasPendingSaves`). Every deck write is counted there; the deck
+ * reads are not, so the flag depends on which requests overlap. This suite
+ * pins that truth table, gaps included, before DB-11 replaces the counters
+ * and maps with one save tracker that must keep the same membership. B2-36
+ * then flips the rows named "currently … (pinned; see B2-36)" one by one.
+ * The command-zone, tag, whole-card, printing, bulk-edit and whole-deck
+ * writes were flipped by the I-16 slice 6 review fixes: when one of them
+ * overlapped a counted write that ended first, the commitment index was read
+ * before it was saved. The undo of an addition and of a removal were flipped
+ * from never raising the flag by the third round of those fixes: the index
+ * was not read again after an undo at all.
  *
  * Every test loads a fresh store module, so the module-level counters start
  * at zero. No internal module is mocked: the store's requests reach a fake of
@@ -398,11 +404,6 @@ const TRACKED: readonly SavePath[] = [
   { call: "setBudget", route: PATCH_DECK, run: (s) => s.setBudget(150) },
   { call: "updateDeckDescription", route: PATCH_DECK, run: (s) => s.updateDeckDescription(DECK_ID, "Go wide") },
   { call: "setTargetBracket", route: PATCH_DECK, run: (s) => s.setTargetBracket(3) },
-];
-
-/** Raise the flag, but are not counted: another write settling first clears it. */
-// prettier-ignore
-const UNTRACKED: readonly SavePath[] = [
   { call: "setCommander", route: PATCH_COMMAND_ZONE, run: (s) => s.setCommander(PURPHOROS) },
   { call: "clearCommander", route: PATCH_COMMAND_ZONE, run: (s) => s.clearCommander() },
   { call: "setPartner", route: PATCH_COMMAND_ZONE, run: (s) => s.setPartner(null) },
@@ -415,18 +416,31 @@ const UNTRACKED: readonly SavePath[] = [
   { call: "createDeck", route: "POST /api/decks", run: (s) => s.createDeck("Elves") },
   { call: "duplicateDeck", route: `POST ${DECK_ROUTE}/duplicate`, run: (s) => s.duplicateDeck(DECK_ID) },
   { call: "deleteDeck", route: `DELETE ${DECK_ROUTE}`, run: (s) => s.deleteDeck(DECK_ID) },
+  { call: "undo of an addition", route: deleteCard(SOL_RING), run: (s) => s.undo(), given: UNDO_ADDITION },
+  { call: "undo of a removal", route: POST_CARD, run: (s) => s.undo(), given: UNDO_REMOVAL },
+];
+
+/**
+ * Deck reads: they raise the flag, but are not counted, so another write
+ * settling first clears it. A read changes nothing on the server, so the
+ * commitment index read on that signal is not stale.
+ */
+// prettier-ignore
+const UNTRACKED: readonly SavePath[] = [
   { call: "loadDecks", route: "GET /api/decks", run: (s) => s.loadDecks() },
   { call: "forceSave", route: `GET ${DECK_ROUTE}`, run: (s) => s.forceSave() },
   { call: "reloadActiveDeck", route: `GET ${DECK_ROUTE}`, run: (s) => s.reloadActiveDeck() },
 ];
 
-/** Never raise the flag at all. */
+/**
+ * Never raise the flag at all. A Considering card commits no copy
+ * (`commitment-index.ts`, `commits`), so the commitment index does not need
+ * these writes to settle before it reads again.
+ */
 // prettier-ignore
 const SILENT: readonly SavePath[] = [
   { call: "addToMaybeboard", route: POST_CARD, run: (s) => s.addToMaybeboard(GRIZZLY_BEARS) },
   { call: "removeFromMaybeboard", route: deleteCard(COUNTERSPELL), run: (s) => s.removeFromMaybeboard(COUNTERSPELL.id) },
-  { call: "undo of an addition", route: deleteCard(SOL_RING), run: (s) => s.undo(), given: UNDO_ADDITION },
-  { call: "undo of a removal", route: POST_CARD, run: (s) => s.undo(), given: UNDO_REMOVAL },
 ];
 
 function cases(paths: readonly SavePath[]): [string, SavePath][] {
