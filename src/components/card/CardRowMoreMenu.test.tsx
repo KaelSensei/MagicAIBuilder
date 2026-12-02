@@ -73,7 +73,11 @@ const server = setupMsw(
       },
       { status: 201 }
     );
-  })
+  }),
+  // An owned row's badge loads the commitment index; no other deck commits a copy here.
+  http.get("/api/collection/commitments", () =>
+    HttpResponse.json({ printings: [] })
+  )
 );
 const toasts = recordToasts();
 

@@ -7,7 +7,8 @@
  *
  * Sociable: the editor, its toolbar, its rows, the deck store, the collection
  * store and the persisted row preferences are the real ones. MSW answers the
- * shared Scryfall cache the rows may read.
+ * shared Scryfall cache the rows may read and the commitment index an owned
+ * row's badge loads.
  */
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -82,6 +83,19 @@ function ownPrintings(...scryfallIds: readonly string[]): void {
   });
 }
 
+/** This file's MSW answers: an empty Scryfall cache, and no copy committed to another deck. */
+function rowHandlers() {
+  return [
+    http.get("/api/cache/search", () =>
+      HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
+    ),
+    // An owned row's badge loads the commitment index.
+    http.get("/api/collection/commitments", () =>
+      HttpResponse.json({ printings: [] })
+    ),
+  ];
+}
+
 /** Opens `deck` in the store and renders the editor on it, in the list view. */
 function renderList(deck: Deck) {
   renderInView(deck, "list");
@@ -110,11 +124,7 @@ beforeEach(() => {
 });
 
 describe("the Collection switch on the deck's rows", () => {
-  setupMsw(
-    http.get("/api/cache/search", () =>
-      HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
-    )
-  );
+  setupMsw(...rowHandlers());
 
   it("with the switch off, a row the collection owns shows no Owned badge", async () => {
     ownPrintings("sol-ring-c21");
@@ -252,11 +262,7 @@ describe("the Collection switch on the deck's rows", () => {
 });
 
 describe("the Owned and Buy badges on the Grid view's cards", () => {
-  setupMsw(
-    http.get("/api/cache/search", () =>
-      HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
-    )
-  );
+  setupMsw(...rowHandlers());
 
   it("marks a grid card the collection owns as Owned, named as on its list row", () => {
     ownPrintings("sol-ring-c21");

@@ -370,6 +370,10 @@ describe("characterization: builder page shell", () => {
     http.get("/api/search/translate", () =>
       HttpResponse.json({ available: false })
     ),
+    // An owned row's badge loads the commitment index; no other deck commits a copy here.
+    http.get("/api/collection/commitments", () =>
+      HttpResponse.json({ printings: [] })
+    ),
     http.get("/api/meta/:slug/history", () =>
       HttpResponse.json({ report: null, snapshotCount: 0, windowDays: 90 })
     )
