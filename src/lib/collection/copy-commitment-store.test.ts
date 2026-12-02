@@ -189,7 +189,7 @@ describe("useCopyCommitmentStore", () => {
   });
 
   describe("a store reset", () => {
-    /** Empties the store, as a test's setup or a sign-out does. */
+    /** Empties the store, as a test's setup does. */
     function resetStore(): void {
       useCopyCommitmentStore.setState(
         useCopyCommitmentStore.getInitialState(),
