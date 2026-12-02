@@ -5,16 +5,20 @@
  * printing must then still be in its `scryfallId`, as it is after a reload
  * (`apiDeckToStoreDeck`): every reader of `card.scryfallId ?? card.id` (the
  * collection badge, the shopping list, the acquisition plan) and every write
- * that sends it (an undo, "Set as commander", "Add to another deck") would
- * otherwise take the row id for a printing.
+ * that sends it (an undo, "Set as commander", "Add to another deck", "Add to
+ * my collection") would otherwise take the row id for a printing.
  *
- * Sociable: the real deck store, deck client and Scryfall client, with the
- * in-memory deck API and the shared card cache answering over MSW. No internal
- * module is mocked. The add-card bodies are read from the in-memory deck API,
- * which receives each one as the route would.
+ * Sociable: the real deck store, deck client, Scryfall client and collection
+ * store, with the in-memory deck API, the shared card cache and a stand-in
+ * collection route answering over MSW. No internal module is mocked. The
+ * add-card bodies are read from the in-memory deck API, which receives each one
+ * as the route would. The panel's writes (a shopping-list deferral, "Mark all
+ * owned") are in `CollectionStatsPanel.added-row.test.tsx`.
  */
+import { act } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
+import { useAddRowToCollection } from "@/hooks/useAddRowToCollection";
 import { useCollectionStore } from "@/lib/collection/store";
 import { addCardToOtherDeck } from "@/lib/deck/add-to-other-deck-write";
 import { useDeckStore } from "@/lib/deck/store";
@@ -27,6 +31,7 @@ import { aScryfallCard } from "@/test/builders/scryfall";
 import { deckApiHandlers } from "@/test/fake-deck-client";
 import { createInMemoryDeckApi, emptyApiDeck } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
+import { renderHookWithProviders } from "@/test/render";
 
 const DECK_ID = "deck-1";
 const OTHER_DECK_ID = "deck-2";
@@ -54,6 +59,8 @@ const KRENKO = aScryfallCard({
 });
 
 const deckApi = createInMemoryDeckApi();
+/** The bodies `POST /api/collection` received, in order. */
+const collectionBodies: unknown[] = [];
 setupMsw(
   ...deckApiHandlers(deckApi),
   // The shared card cache answers the owned printing an add looks up.
@@ -61,10 +68,21 @@ setupMsw(
     new URL(request.url).searchParams.get("id") === OWNED_SOL_RING.id
       ? HttpResponse.json({ data: OWNED_SOL_RING })
       : HttpResponse.json({ error: "miss" }, { status: 404 })
-  )
+  ),
+  // The collection route saves any non-empty id (`api/collection/route.ts`),
+  // so the body is the only place a row id taken for a printing shows.
+  http.post("/api/collection", async ({ request }) => {
+    const body: unknown = await request.json();
+    collectionBodies.push(body);
+    return HttpResponse.json(
+      aCollectionCard({ scryfallId: SOL_RING.id, name: SOL_RING.name }),
+      { status: 201 }
+    );
+  })
 );
 
 beforeEach(() => {
+  collectionBodies.length = 0;
   deckApi.reset();
   deckApi.seedDeck(emptyApiDeck(DECK_ID));
   useCollectionStore.setState({ collectionCards: {}, collectionCardsFoil: {} });
@@ -196,5 +214,18 @@ describe("a later write of a just-added row sends its printing's Scryfall id, no
       deckId: OTHER_DECK_ID,
     });
     expect(lastAddedScryfallId()).toBe(SOL_RING.id);
+  });
+
+  it("adds the printing to the collection when the player picks Add to my collection", async () => {
+    await useDeckStore.getState().addCard(SOL_RING);
+    const { result } = renderHookWithProviders(() =>
+      useAddRowToCollection(rowNamed("Sol Ring"))
+    );
+
+    await act(() => result.current.add());
+
+    expect(collectionBodies).toEqual([
+      expect.objectContaining({ scryfallId: SOL_RING.id, quantity: 1 }),
+    ]);
   });
 });
