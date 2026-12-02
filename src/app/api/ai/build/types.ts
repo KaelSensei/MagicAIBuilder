@@ -7,6 +7,7 @@
 
 import type { BuildStep } from "@/lib/ai/build-step";
 import type { RejectionRule } from "@/lib/ai/rejection-rule";
+import type { ModelCallIdentity } from "@/lib/ai/reproduction-statement";
 import type { BracketLevel } from "@/lib/constants/brackets";
 
 export type BuildColor = "W" | "U" | "B" | "R" | "G" | "C";
@@ -100,11 +101,7 @@ export type BuildEvent =
        * The call that produced the list, when the server states it (I-02 slice 5).
        * Absent on a server that predates the statement.
        */
-      reproduction?: {
-        readonly provider: string;
-        readonly model: string;
-        readonly sampled: boolean;
-      };
+      reproduction?: ModelCallIdentity;
     }
   | { type: "error"; message: string }
   | {

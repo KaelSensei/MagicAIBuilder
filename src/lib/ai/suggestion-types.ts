@@ -1,6 +1,7 @@
 import type { Archetype } from "@/lib/ai/archetypes";
 import type { DeckBrief } from "@/lib/ai/deck-brief";
 import type { DeckQuestion } from "@/lib/ai/deck-question";
+import type { ModelCallIdentity } from "@/lib/ai/reproduction-statement";
 import type { CopilotClaim } from "@/lib/ai/suggestion-claims";
 import type { SuggestionEvidence } from "@/lib/ai/suggestion-evidence";
 
@@ -39,11 +40,7 @@ export interface AISuggestionResult {
   analysis: string;
   provider: "anthropic" | "openai" | "mock";
   /** The call behind the suggestions, when the done event stated one. */
-  reproduction?: {
-    readonly provider: string;
-    readonly model: string;
-    readonly sampled: boolean;
-  } | null;
+  reproduction?: ModelCallIdentity | null;
 }
 
 /** Optional knobs sent with an analysis request. */
