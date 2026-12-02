@@ -186,11 +186,7 @@ export type StreamEvent =
   | {
       type: "done";
       /** The call behind the suggestions (I-02 slice 5). */
-      reproduction: {
-        readonly provider: string;
-        readonly model: string;
-        readonly sampled: boolean;
-      };
+      reproduction: ModelCallIdentity;
     }
   | { type: "error"; message: string };
 

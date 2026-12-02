@@ -24,20 +24,6 @@ import {
 import { TALRAND_BUILD_REQUEST } from "@/lib/ai/fixtures/talrand-requests";
 import { logger } from "@/lib/logger";
 import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
-
-const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
-const OPENAI_CALL = modelCallIdentity("openai", "gpt-4o-mini");
-const DEMO_CALL = modelCallIdentity("mock", "placeholder");
-
-/** The event without its reproducibility line, so two providers can be compared. */
-function withoutReproduction(event: unknown): unknown {
-  if (typeof event !== "object" || event === null || !("reproduction" in event)) {
-    return event;
-  }
-  return Object.fromEntries(
-    Object.entries(event).filter(([key]) => key !== "reproduction")
-  );
-}
 import { BLUE_GAME_CHANGERS } from "@/lib/scryfall/fixtures/game-changers-v1";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
@@ -70,6 +56,20 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 });
 
 import { POST } from "./route";
+
+const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
+const OPENAI_CALL = modelCallIdentity("openai", "gpt-4o-mini");
+const DEMO_CALL = modelCallIdentity("mock", "placeholder");
+
+/** The event without its reproducibility line, so two providers can be compared. */
+function withoutReproduction(event: unknown): unknown {
+  if (typeof event !== "object" || event === null || !("reproduction" in event)) {
+    return event;
+  }
+  return Object.fromEntries(
+    Object.entries(event).filter(([key]) => key !== "reproduction")
+  );
+}
 
 /**
  * The status events every model build streams before the reply arrives: each names its step, and
@@ -416,7 +416,7 @@ describe("POST /api/ai/build event stream", () => {
       }
     );
 
-    it("streams the status lines then the rejected verdict for a list with a zero quantity", async () => {
+    it("streams the status lines then the rejected verdict, naming the provider and model, for a list with a zero quantity", async () => {
       const logError = vi
         .spyOn(logger, "error")
         .mockImplementation(() => undefined);
@@ -437,6 +437,7 @@ describe("POST /api/ai/build event stream", () => {
         {
           type: "rejected",
           rules: [{ code: "invalid_quantity", params: { card: "Island" } }],
+          reproduction: ANTHROPIC_CALL,
         },
       ]);
       expect(events).not.toContainEqual(BUILD_FAILED);
