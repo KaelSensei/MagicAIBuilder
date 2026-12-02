@@ -1,0 +1,38 @@
+/**
+ * The look of an icon button at the end of a deck card row in the editor's
+ * list view: its reveal and its target size.
+ *
+ * Deck-building context. `CardListItem` draws the row's move and remove
+ * buttons with these classes, and its controls (`CardRowActions`,
+ * `CardRowMoreMenu`) share them, so every icon button of one row appears and
+ * measures the same.
+ *
+ * Why they look the way they do:
+ * - A button shows on hover, on keyboard focus and on screens without hover,
+ *   where a control revealed by hover alone never appears (WCAG 2.2 SC 2.4.7,
+ *   https://www.w3.org/TR/WCAG22/#focus-visible, read 2026-12-01).
+ * - It is 24 px square, above the 24 px of SC 2.5.8
+ *   (https://www.w3.org/TR/WCAG22/#target-size-minimum, read 2026-12-01),
+ *   and 32 px on a touch screen, as the editor's other remove buttons
+ *   (#2018, #2021, #2025).
+ *
+ * @module card/row-icon-button
+ */
+import { cn } from "@/components/ui/utils";
+
+/**
+ * A row icon button: hidden at rest, shown on keyboard focus and on screens
+ * without hover, 24 px and 32 px on touch. The caller adds how the row's
+ * hover reveals it and the button's hover colours.
+ */
+export const ROW_ICON_BUTTON_CLASS =
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-0 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 transition-opacity text-[var(--text-secondary)]";
+
+/**
+ * A row icon button that is dimmed while the row is hovered and full under
+ * the pointer, for the row's secondary actions.
+ */
+export const DIMMED_ROW_ICON_BUTTON_CLASS = cn(
+  ROW_ICON_BUTTON_CLASS,
+  "group-hover:opacity-60 hover:!opacity-100"
+);

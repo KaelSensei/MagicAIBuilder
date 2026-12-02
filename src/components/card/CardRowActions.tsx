@@ -20,6 +20,7 @@ import { useState } from "react";
 import { CardNoteInline } from "@/components/card/CardNoteInline";
 import { CardRowMoreMenu } from "@/components/card/CardRowMoreMenu";
 import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
+import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
 import { isCommanderEligible } from "@/lib/deck/commander-eligibility";
 import { commandZoneExceptions } from "@/lib/deck/color-identity";
@@ -33,8 +34,18 @@ const STEP_BUTTON =
 const STEP_BUTTON_ENABLED =
   "group-hover:opacity-60 hover:!opacity-100 focus-visible:opacity-100 hover:text-[var(--accent-text)]";
 const STEP_BUTTON_DISABLED = "group-hover:opacity-20 cursor-not-allowed";
-const ROW_BUTTON =
-  "opacity-0 group-hover:opacity-60 focus-visible:opacity-100 hover:!opacity-100 transition-opacity p-0.5 rounded text-[var(--text-secondary)]";
+
+/** "Set as commander": a dimmed row icon button that turns gold under the pointer. */
+const SET_AS_COMMANDER_CLASS = cn(
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  "hover:text-yellow-400"
+);
+
+/** "Change printing": a dimmed row icon button in the accent colour under the pointer. */
+const CHANGE_PRINTING_CLASS = cn(
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  "hover:text-[var(--accent-text)]"
+);
 
 /**
  * The row's card in the Scryfall shape that the catalogue rules and the
@@ -166,7 +177,7 @@ function SetAsCommanderButton({ card }: { readonly card: DeckCard }) {
       onClick={() => void promoteToCommander(card.id)}
       aria-label={t("setAsCommanderNamed", { name: card.name })}
       title={t("setAsCommander")}
-      className={cn(ROW_BUTTON, "hover:text-yellow-400")}
+      className={SET_AS_COMMANDER_CLASS}
     >
       <Crown className="w-3 h-3" aria-hidden="true" />
     </button>
@@ -188,7 +199,7 @@ function ChangePrintingButton({ card }: { readonly card: DeckCard }) {
         onClick={() => setIsOpen(true)}
         aria-label={t("changePrintingNamed", { name: card.name })}
         title={t("changePrinting")}
-        className={cn(ROW_BUTTON, "hover:text-[var(--accent-text)]")}
+        className={CHANGE_PRINTING_CLASS}
       >
         <ImageIcon className="w-3 h-3" aria-hidden="true" />
       </button>
