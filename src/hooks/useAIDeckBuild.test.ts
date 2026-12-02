@@ -923,3 +923,139 @@ describe("useAIDeckBuild when the build does not finish", () => {
     expect(logger.error).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * The call that produced the list, as the done or rejected event names it (I-02 3.1): the hook
+ * exposes its statement, and ignores a field it cannot read, as it does every field of "done".
+ */
+describe("useAIDeckBuild names the call that produced the list", () => {
+  const SOL_RING = {
+    type: "card",
+    name: "Sol Ring",
+    category: "ramp",
+    quantity: 1,
+  };
+  const ANTHROPIC_CALL = {
+    provider: "Anthropic",
+    model: "claude-haiku-4-5",
+    sampled: true,
+  };
+  const ANTHROPIC_STATEMENT = {
+    kind: "stated",
+    provider: "Anthropic",
+    model: "claude-haiku-4-5",
+    sameBrief: "not-reproducible",
+  };
+
+  beforeEach(() => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** Runs one build whose response streams `events`, one per line. */
+  async function buildStreaming(events: readonly object[]) {
+    const lines = events.map((event) => JSON.stringify(event));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, body: makeStream(lines) })
+    );
+    const { result } = renderHook(() => useAIDeckBuild());
+    let built: BuildResult | null = null;
+    await act(async () => {
+      built = await result.current.build({
+        colors: ["U"],
+        strategy: "control",
+        bracket: 2,
+        commanderName: null,
+        budget: null,
+      });
+    });
+    return { state: result.current.state, built };
+  }
+
+  it("exposes the provider and model a done event names, and that the same brief would not produce the same plan", async () => {
+    const { state, built } = await buildStreaming([
+      SOL_RING,
+      {
+        type: "done",
+        totalCards: 1,
+        source: "ai",
+        reproduction: ANTHROPIC_CALL,
+      },
+    ]);
+
+    expect(state.reproduction).toEqual(ANTHROPIC_STATEMENT);
+    expect(built).toEqual(
+      expect.objectContaining({ reproduction: ANTHROPIC_STATEMENT })
+    );
+  });
+
+  /** Reproduction fields the hook cannot read, each with the words its test name shows. */
+  const MALFORMED_CALLS: [string, unknown][] = [
+    ["an incomplete call", { provider: "Anthropic" }],
+    ["a sentence", "Anthropic, claude-haiku-4-5"],
+    [
+      "a name that is not text",
+      { provider: 7, model: "claude-haiku-4-5", sampled: true },
+    ],
+    ["null", null],
+  ];
+
+  it.each(MALFORMED_CALLS)(
+    "ignores a done event's reproduction field that is %s, and still completes the build",
+    async (_kind, reproduction) => {
+      const { state, built } = await buildStreaming([
+        SOL_RING,
+        { type: "done", totalCards: 1, source: "ai", reproduction },
+      ]);
+
+      expect(state.failure).toBeNull();
+      expect(state.reproduction).toBeNull();
+      expect(built).toEqual(
+        expect.objectContaining({
+          cards: [{ name: "Sol Ring", category: "ramp", quantity: 1 }],
+          reproduction: null,
+        })
+      );
+    }
+  );
+
+  it("exposes the provider and model a rejected event names, with the rejected verdict", async () => {
+    const banned = { code: "banned", params: { card: "Mana Crypt" } };
+    const { state, built } = await buildStreaming([
+      { type: "rejected", rules: [banned], reproduction: ANTHROPIC_CALL },
+    ]);
+
+    expect(state.reproduction).toEqual(ANTHROPIC_STATEMENT);
+    expect(built).toEqual(
+      expect.objectContaining({
+        verdict: { status: "rejected", rules: [banned] },
+        reproduction: ANTHROPIC_STATEMENT,
+      })
+    );
+  });
+
+  it.each(MALFORMED_CALLS)(
+    "ignores a rejected event's reproduction field that is %s, and still shows the rejection",
+    async (_kind, reproduction) => {
+      const banned = { code: "banned", params: { card: "Mana Crypt" } };
+      const { state, built } = await buildStreaming([
+        { type: "rejected", rules: [banned], reproduction },
+      ]);
+
+      expect(state.failure).toBeNull();
+      expect(state.reproduction).toBeNull();
+      expect(built).toEqual(
+        expect.objectContaining({
+          verdict: { status: "rejected", rules: [banned] },
+          reproduction: null,
+        })
+      );
+    }
+  );
+});
