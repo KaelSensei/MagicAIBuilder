@@ -38,7 +38,7 @@ const TEST_SUPPORT_FOLDERS: ReadonlySet<string> = new Set([
  */
 const WILDCARDS: ReadonlyMap<string, string> = new Map([
   ["**/", "(?:.*/)?"],
-  ["/**", "(?:/.*)?"],
+  ["/**", "/.*"],
   ["**", ".*"],
   ["*", "[^/]*"],
   ["?", "[^/]"],
@@ -70,6 +70,11 @@ function isAtOrUnder(folder: string, path: string): boolean {
 /**
  * The properties of `sonar-project.properties`. The file writes one
  * `key=value` per line, and a line that starts with `#` is a comment.
+ *
+ * @throws Error on a line this reader cannot take as one `key=value`: one
+ *   without `=`, or one that continues on the next line with a trailing `\`,
+ *   which Java properties allow. The test would otherwise read a wrong value
+ *   and could pass for the wrong reason.
  */
 function readSonarProperties(): ReadonlyMap<string, string> {
   const text = readFileSync(
@@ -82,6 +87,11 @@ function readSonarProperties(): ReadonlyMap<string, string> {
     .filter((line) => line !== "" && !line.startsWith("#"))
     .map((line): [string, string] => {
       const separator = line.indexOf("=");
+      if (separator < 1 || line.endsWith("\\")) {
+        throw new Error(
+          `sonar-project.properties: cannot read "${line}" as one key=value line`
+        );
+      }
       return [line.slice(0, separator), line.slice(separator + 1)];
     });
   return new Map(entries);
