@@ -37,11 +37,6 @@ import {
   reproductionStatement,
   type ReproductionStatement,
 } from "@/lib/ai/reproduction-statement";
-
-const UNSTATED_REPRODUCTION: ReproductionStatement = {
-  kind: "unstated",
-  missing: "model",
-};
 import {
   buildSuggestionDiff,
   filterSuggestionsByPriority,
@@ -49,6 +44,11 @@ import {
   toggleSuggestionSelection,
   type SuggestionPriorityFilter,
 } from "@/lib/ai/suggestion-review";
+
+const UNSTATED_REPRODUCTION: ReproductionStatement = {
+  kind: "unstated",
+  missing: "model",
+};
 
 const BUDGET_OPTIONS: readonly (number | null)[] = [null, 1, 5, 10, 25];
 

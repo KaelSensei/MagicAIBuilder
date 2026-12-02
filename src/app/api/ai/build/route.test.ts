@@ -27,14 +27,14 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 import { ALL_GENERATED_DECK_CARDS } from "@/lib/ai/fixtures/generated-deck-cards";
 import { logger } from "@/lib/logger";
 import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
-
-const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
 import {
   buildScryfallNameIndex,
   normalizeImportedName,
 } from "@/lib/scryfall/name-index";
 import { resetAiUsageDb } from "@/test/ai-usage-db";
 import { POST } from "./route";
+
+const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
 
 beforeEach(() => {
   resetAiUsageDb(db);
