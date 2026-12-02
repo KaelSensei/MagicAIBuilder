@@ -49,13 +49,6 @@ export function reproductionStatement(
 }
 
 /**
- * The identity a build or suggestion route puts on its done event.
- *
- * @param provider - the route's provider, or `mock` for the placeholder
- * @param model - the model id the route called; ignored for `mock`
- * @returns the identity the result states
- */
-/**
  * The identity for a metered call, or the placeholder when there was no model.
  *
  * @param call - the route's model call, or null for the built-in list
@@ -68,6 +61,15 @@ export function identityForModelCall(
   return modelCallIdentity(call.provider, call.model);
 }
 
+/**
+ * The identity a build or suggestion route puts on its done event. A provider
+ * is named by its brand, which no locale translates; a model by its id.
+ *
+ * @param provider - the route's provider, or `mock` for the placeholder
+ * @param model - the model id the route called; ignored for `mock`
+ * @returns the identity the result states: sampled for a provider, not for
+ *   the placeholder, which returns the same list for the same brief
+ */
 export function modelCallIdentity(
   provider: "anthropic" | "openai" | "mock",
   model: string
