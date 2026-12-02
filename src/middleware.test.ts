@@ -22,7 +22,9 @@ vi.mock(import("next-intl/middleware"), () => ({
 }));
 
 import middleware, { config } from "./middleware";
+import { SUPPORTED_LOCALES } from "@/i18n/routing";
 import { sanitizeCallbackUrl } from "@/lib/auth/callback-url";
+import { manifestPathFor } from "@/lib/pwa/web-app-manifest";
 
 /**
  * Runs the middleware the way a signed-out visitor or a crawler reaches it.
@@ -120,5 +122,18 @@ describe("middleware matcher", () => {
     expect(runsMiddleware("/icons/icon-192.png")).toBe(false);
     expect(runsMiddleware("/icons/icon-512-maskable.png")).toBe(false);
     expect(runsMiddleware("/icons/apple-touch-icon.png")).toBe(false);
+  });
+
+  /**
+   * next-intl would rewrite `/fr/manifest.webmanifest` to a page path no
+   * route answers, and a protected-page check would send it to sign-in.
+   */
+  it("leaves every served locale's install manifest to signed-out visitors", () => {
+    const paths = SUPPORTED_LOCALES.map(manifestPathFor);
+
+    expect(paths).toContain("/fr/manifest.webmanifest");
+    for (const path of paths) {
+      expect(runsMiddleware(path), path).toBe(false);
+    }
   });
 });

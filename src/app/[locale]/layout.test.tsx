@@ -47,7 +47,10 @@ vi.mock("./providers", () => ({
   Providers: ({ children }: { children: ReactNode }) => children,
 }));
 
-import { generateMetadata } from "./layout";
+import { GET as englishManifest } from "@/app/manifest.webmanifest/route";
+import { fileBasedManifestLink } from "@/test/next-file-metadata";
+import { generateMetadata, viewport } from "./layout";
+import { GET as localeManifest } from "./manifest.webmanifest/route";
 
 /**
  * The layout's title and description are what every page without its own
@@ -92,6 +95,116 @@ it("titles and describes the site in French under /fr", async () => {
       description:
         "Créez des decks Commander avec le scoring de bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
     },
+  });
+});
+
+/**
+ * The page links the install manifest of its own locale, with its text read
+ * from that locale's catalogue (ADR 0008).
+ */
+describe("install manifest", () => {
+  /**
+   * What a browser receives when it fetches the manifest a page links.
+   *
+   * @param href The `manifest` the page's metadata links.
+   * @param locale The locale of that page.
+   * @returns The manifest served at that address, checked to be served as
+   *   `application/manifest+json`.
+   */
+  async function manifestServedAt(
+    href: unknown,
+    locale: string
+  ): Promise<unknown> {
+    const response = await routeAnswering(href, locale);
+    expect(response.headers.get("content-type")).toBe(
+      "application/manifest+json"
+    );
+    const manifest: unknown = await response.json();
+    return manifest;
+  }
+
+  /**
+   * The answer of the route handler that serves `href`: the English route
+   * for `/manifest.webmanifest`, the `[locale]` route for a prefixed one.
+   */
+  function routeAnswering(href: unknown, locale: string): Promise<Response> {
+    if (href === "/manifest.webmanifest") return englishManifest();
+    expect(href).toBe(`/${locale}/manifest.webmanifest`);
+    return localeManifest(new Request(`http://localhost${String(href)}`), {
+      params: Promise.resolve({ locale }),
+    });
+  }
+
+  it("links a French page to a manifest named, described and with shortcuts in French", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: "fr" }),
+    });
+
+    expect(metadata.manifest).toBe("/fr/manifest.webmanifest");
+    expect(await manifestServedAt(metadata.manifest, "fr")).toMatchObject({
+      lang: "fr",
+      name: "MagicAIBuilder",
+      short_name: "MagicAI",
+      description:
+        "Construisez des decks Commander, avec un bracket que vous pouvez vérifier.",
+      start_url: "/fr",
+      shortcuts: [
+        { name: "Bibliothèque de decks", url: "/fr/decks" },
+        { name: "Nouveau deck", url: "/fr/decks" },
+        { name: "Collection", url: "/fr/collection" },
+      ],
+    });
+  });
+
+  /**
+   * Next links a file-based manifest from every page, over the layout's own
+   * link. A production build served `/fr` with the English
+   * `/manifest.webmanifest` while `generateMetadata` returned the French one
+   * (QA of the #2004 review fixes, 2026-11-29).
+   */
+  it("keeps the layout's link the only one: Next finds no file-based manifest to put over it", async () => {
+    expect(await fileBasedManifestLink()).toBeUndefined();
+    expect(await fileBasedManifestLink("[locale]")).toBeUndefined();
+  });
+
+  it("links an English page to /manifest.webmanifest, which is in English", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: "en" }),
+    });
+
+    expect(metadata.manifest).toBe("/manifest.webmanifest");
+    expect(await manifestServedAt(metadata.manifest, "en")).toMatchObject({
+      lang: "en",
+      name: "MagicAIBuilder",
+      short_name: "MagicAI",
+      description: "Build Commander decks with a bracket you can check.",
+      start_url: "/",
+      shortcuts: [
+        { name: "Deck library", url: "/decks" },
+        { name: "New deck", url: "/decks" },
+        { name: "Collection", url: "/collection" },
+      ],
+    });
+  });
+});
+
+/**
+ * An installed iPhone app with `viewport-fit=cover` and a `black-translucent`
+ * status bar draws the page under the status bar. Nothing pads by
+ * `env(safe-area-inset-top)` until I-40 slice 2, so the header would sit under
+ * the clock and the battery.
+ */
+describe("installed app on an iPhone", () => {
+  it("keeps the page below the status bar until slice 2 pads the safe area", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: "en" }),
+    });
+
+    expect(viewport).not.toHaveProperty("viewportFit");
+    expect(metadata.appleWebApp).toEqual({
+      title: "MagicAIBuilder",
+      statusBarStyle: "default",
+    });
   });
 });
 

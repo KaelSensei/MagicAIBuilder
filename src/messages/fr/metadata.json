@@ -3,6 +3,16 @@
     "title": "MagicAIBuilder — Créateur de decks Commander",
     "description": "Créez des decks Commander avec le scoring de bracket en direct, des suggestions par IA et l’intégration de Scryfall."
   },
+  "manifest": {
+    "name": "MagicAIBuilder",
+    "shortName": "MagicAI",
+    "description": "Construisez des decks Commander, avec un bracket que vous pouvez vérifier.",
+    "shortcuts": {
+      "library": "Bibliothèque de decks",
+      "newDeck": "Nouveau deck",
+      "collection": "Collection"
+    }
+  },
   "deck": {
     "title": "{name} par {author} — MagicAIBuilder",
     "description": "Commandant : {commander} · Bracket {bracket} · {format}",
