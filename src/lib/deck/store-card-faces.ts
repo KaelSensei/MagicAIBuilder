@@ -57,8 +57,14 @@ export function printingColumns(printing: ScryfallCard): PrintingColumns {
 /**
  * Turns a Scryfall card into the deck card the store keeps.
  *
+ * The printing is held in `scryfallId` from the start, as a loaded row holds
+ * it. `id` is provisional: the printing's id until the save answers, then the
+ * server's row id, which the store swaps in with `{ ...row, id }`. Without
+ * `scryfallId`, every `scryfallId ?? id` read took that row id for a printing
+ * until the next reload (I-01).
+ *
  * @param scryfallCard - card returned by Scryfall
- * @returns a main-deck card with quantity 1
+ * @returns a main-deck card with quantity 1, addressed by its printing until saved
  */
 export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
   const cardFaces = buildCardFaces(scryfallCard);
@@ -66,6 +72,7 @@ export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
   const backType = cardFaces?.[1].typeLine ?? "";
   return {
     id: scryfallCard.id,
+    scryfallId: scryfallCard.id,
     name: scryfallCard.name,
     manaCost: scryfallCard.mana_cost ?? cardFaces?.[0].manaCost ?? "",
     cmc: scryfallCard.cmc,
