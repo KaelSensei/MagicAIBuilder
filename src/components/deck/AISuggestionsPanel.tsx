@@ -659,7 +659,8 @@ export function AISuggestionsPanel({
                 </div>
               )}
 
-              {result && (
+              {/* The done event names the call: until it arrives, there is nothing to state. */}
+              {result && !isLoading && (
                 <ReproductionLine
                   statement={
                     result.reproduction
