@@ -24,12 +24,24 @@ describe("reproductionStatement", () => {
     });
   });
 
-  it("names the placeholder and says the same brief produces the same plan", () => {
+  it("states the placeholder as such, for the player's language to name, since no model was asked", () => {
     expect(reproductionStatement(modelCallIdentity("mock", "unused"))).toEqual({
+      kind: "placeholder",
+    });
+  });
+
+  it("states a call that only shares the placeholder's provider as a named call", () => {
+    expect(
+      reproductionStatement({
+        provider: "MagicAIBuilder demo",
+        model: "claude-haiku-4-5",
+        sampled: true,
+      })
+    ).toEqual({
       kind: "stated",
       provider: "MagicAIBuilder demo",
-      model: "placeholder",
-      sameBrief: "reproducible",
+      model: "claude-haiku-4-5",
+      sameBrief: "not-reproducible",
     });
   });
 

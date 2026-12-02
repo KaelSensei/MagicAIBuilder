@@ -6,6 +6,10 @@
  * model was asked. A result that names neither a provider nor a model is
  * unstated: it must not claim the plan would come back the same.
  *
+ * A provider's brand and a model's id are proper names, shown as sent. The
+ * placeholder's provider and model are words, so the player's language names
+ * them (`deck.ai.reproductionPlaceholderProvider` and `…Model`).
+ *
  * @module ai/reproduction-statement
  */
 
@@ -17,6 +21,18 @@ export interface ModelCallIdentity {
   readonly sampled: boolean;
 }
 
+/**
+ * The identity a route states when no model was asked and it answered with
+ * its built-in list. On the wire it is an identifier, never shown: its values
+ * are the English words earlier releases displayed, kept so a page loaded
+ * before this one still reads a name.
+ */
+const PLACEHOLDER_CALL: ModelCallIdentity = {
+  provider: "MagicAIBuilder demo",
+  model: "placeholder",
+  sampled: false,
+};
+
 /** What the result may say about reproducing the same brief. */
 export type ReproductionStatement =
   | {
@@ -25,17 +41,30 @@ export type ReproductionStatement =
       readonly model: string;
       readonly sameBrief: "reproducible" | "not-reproducible";
     }
+  /** The built-in list: the same brief returns the same list. */
+  | { readonly kind: "placeholder" }
   | { readonly kind: "unstated"; readonly missing: "provider" | "model" };
+
+/** True when the call is the placeholder, every field included. */
+function isPlaceholderCall(call: ModelCallIdentity): boolean {
+  return (
+    call.provider === PLACEHOLDER_CALL.provider &&
+    call.model === PLACEHOLDER_CALL.model &&
+    call.sampled === PLACEHOLDER_CALL.sampled
+  );
+}
 
 /**
  * The statement for one call.
  *
  * @param call - the provider, the model and whether the call was sampled
- * @returns stated with the names, or unstated when a name is blank
+ * @returns placeholder for the built-in list; stated with the names; or
+ *   unstated when a name is blank
  */
 export function reproductionStatement(
   call: ModelCallIdentity
 ): ReproductionStatement {
+  if (isPlaceholderCall(call)) return { kind: "placeholder" };
   const provider = call.provider.trim();
   const model = call.model.trim();
   if (provider.length === 0) return { kind: "unstated", missing: "provider" };
@@ -74,13 +103,7 @@ export function modelCallIdentity(
   provider: "anthropic" | "openai" | "mock",
   model: string
 ): ModelCallIdentity {
-  if (provider === "mock") {
-    return {
-      provider: "MagicAIBuilder demo",
-      model: "placeholder",
-      sampled: false,
-    };
-  }
+  if (provider === "mock") return PLACEHOLDER_CALL;
   return {
     provider: provider === "openai" ? "OpenAI" : "Anthropic",
     model,

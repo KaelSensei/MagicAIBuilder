@@ -7,6 +7,8 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AISuggestionResult } from "@/hooks/useAISuggestions";
+import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
+import type { TestLocale } from "@/test/intl-catalogs";
 import { renderWithProviders } from "@/test/render";
 import { AISuggestionsPanel } from "./AISuggestionsPanel";
 
@@ -24,7 +26,10 @@ const STREAMING: AISuggestionResult = {
 
 function renderPanel(
   result: AISuggestionResult,
-  { isLoading }: { readonly isLoading: boolean }
+  {
+    isLoading,
+    locale = "en",
+  }: { readonly isLoading: boolean; readonly locale?: TestLocale }
 ) {
   return renderWithProviders(
     <AISuggestionsPanel
@@ -34,7 +39,8 @@ function renderPanel(
       onAnalyze={vi.fn()}
       onAddCard={vi.fn()}
       onRemoveCard={vi.fn()}
-    />
+    />,
+    { locale }
   );
 }
 
@@ -72,5 +78,23 @@ describe("AISuggestionsPanel reproducibility line", () => {
         "Anthropic, claude-haiku-4-5. The same brief would not produce the same plan."
       )
     ).toBeInTheDocument();
+  });
+
+  it("names the built-in suggestions' provider and model in French, never in the server's English", () => {
+    renderPanel(
+      {
+        ...STREAMING,
+        provider: "mock",
+        reproduction: modelCallIdentity("mock", "placeholder"),
+      },
+      { isLoading: false, locale: "fr" }
+    );
+
+    expect(
+      screen.getByText(
+        "Démo MagicAIBuilder, liste d’exemple. Le même brief produit le même plan."
+      )
+    ).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/MagicAIBuilder demo/);
   });
 });
