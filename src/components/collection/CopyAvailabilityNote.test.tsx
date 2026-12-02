@@ -9,6 +9,7 @@ import { useCopyCommitmentStore } from "@/lib/collection/copy-commitment-store";
 import type { PrintingCommitment } from "@/lib/collection/commitment-index";
 import { useDeckStore } from "@/lib/deck/store";
 import { renderWithIntl } from "@/test/render-with-intl";
+import { renderWithProviders } from "@/test/render";
 
 const SOL: PrintingCommitment = {
   scryfallId: "sol-ring",
@@ -57,6 +58,62 @@ describe("CopyAvailabilityNote", () => {
     renderWithIntl(<CopyAvailabilityNote scryfallId="sol-ring" />, { locale: "fr" });
 
     expect(screen.getByText("1 sur 3 libre, 2 dans d'autres decks")).toBeInTheDocument();
+  });
+
+  describe.each([
+    {
+      locale: "en",
+      lines: [
+        "0 of 2 free, 2 in other decks",
+        "1 of 2 free, 1 in another deck",
+        "2 of 2 free, 0 in other decks",
+      ],
+    },
+    {
+      locale: "fr",
+      lines: [
+        "0 sur 2 libre, 2 dans d'autres decks",
+        "1 sur 2 libre, 1 dans un autre deck",
+        "2 sur 2 libres, 0 dans d'autres decks",
+      ],
+    },
+  ] as const)("in $locale", ({ locale, lines }) => {
+    /** Two owned copies, `committed` of them in deck-a, no deck open. */
+    function twoOwnedWith(committed: number): PrintingCommitment {
+      return {
+        scryfallId: "sol-ring",
+        owned: 2,
+        committed,
+        free: 2 - committed,
+        decks:
+          committed === 0
+            ? []
+            : [
+                {
+                  deckId: "deck-a",
+                  deckName: "Artifacts",
+                  quantity: committed,
+                },
+              ],
+      };
+    }
+
+    it.each([
+      { committed: 2, line: lines[0] },
+      { committed: 1, line: lines[1] },
+      { committed: 0, line: lines[2] },
+    ])("agrees in number with each count: $line", ({ committed, line }) => {
+      useCopyCommitmentStore.setState({
+        status: "ready",
+        byId: new Map([["sol-ring", twoOwnedWith(committed)]]),
+      });
+
+      renderWithProviders(<CopyAvailabilityNote scryfallId="sol-ring" />, {
+        locale,
+      });
+
+      expect(screen.getByText(line)).toBeInTheDocument();
+    });
   });
 
   it("does not invent a zero line when the printing is absent or the load failed", () => {
