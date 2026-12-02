@@ -2,40 +2,41 @@
  * The installable web app manifest (I-40 slice 1).
  *
  * No service worker ships with it. Installing is optional: every feature
- * still works in a browser tab. Shortcut labels exist for the two locales
- * the product serves. "New deck" opens the deck library, because creating a
- * deck is a button on that page, not an address.
+ * still works in a browser tab. Each served locale has its own manifest, at
+ * its own address, so a French visitor installs an app named, described and
+ * with shortcuts in French. "New deck" opens the deck library, because
+ * creating a deck is a button on that page, not an address.
+ *
+ * The text comes from the locale's catalogue (`metadata.manifest`, ADR 0008);
+ * this module owns the addresses, colours and icons.
  *
  * Colours are the Lumen tokens in `src/styles/globals.css`: accent `#7c3aed`
  * in both themes, and the dark background `#1b1628` behind the launch screen.
  *
  * @module pwa/web-app-manifest
  */
+import type { SupportedLocale } from "@/i18n/routing";
+import { localePath } from "@/lib/seo/alternates";
 
-/** A locale the install manifest is translated for. */
-export type InstallLocale = "en" | "fr";
+/** The install text of one locale, from `metadata.manifest` in its catalogue. */
+export interface InstallCopy {
+  /** The app's name under its icon and in the task switcher. */
+  readonly name: string;
+  /** The name a launcher shows when the full name does not fit. */
+  readonly shortName: string;
+  readonly description: string;
+  readonly shortcuts: {
+    readonly library: string;
+    readonly newDeck: string;
+    readonly collection: string;
+  };
+}
 
 /** One home-screen shortcut. */
 export interface InstallShortcut {
   readonly name: string;
   /** The deck library holds New deck, so that shortcut and the library share its address. */
   readonly url: string;
-}
-
-/** The manifest a browser installs. */
-export interface WebAppManifest {
-  readonly name: "MagicAIBuilder";
-  readonly short_name: "MagicAI";
-  readonly description: string;
-  readonly id: "/";
-  readonly scope: "/";
-  readonly display: "standalone";
-  readonly start_url: string;
-  readonly lang: InstallLocale;
-  readonly theme_color: "#7c3aed";
-  readonly background_color: "#1b1628";
-  readonly icons: readonly InstallIcon[];
-  readonly shortcuts: readonly InstallShortcut[];
 }
 
 /** One PNG icon. */
@@ -46,30 +47,22 @@ export interface InstallIcon {
   readonly purpose: "any" | "maskable";
 }
 
-/** A locale this manifest does not translate. */
-export type UnsupportedInstallLocale = { readonly kind: "unsupported-locale" };
-
-const INSTALL_LOCALES: readonly InstallLocale[] = ["en", "fr"];
-
-interface ShortcutCopy {
-  readonly library: string;
-  readonly newDeck: string;
-  readonly collection: string;
+/** The manifest a browser installs. */
+export interface WebAppManifest {
+  readonly name: string;
+  readonly short_name: string;
+  readonly description: string;
+  /** The same in every locale, so installing from `/` or `/fr` is one app. */
+  readonly id: "/";
+  readonly scope: "/";
+  readonly display: "standalone";
+  readonly start_url: string;
+  readonly lang: SupportedLocale;
+  readonly theme_color: "#7c3aed";
+  readonly background_color: "#1b1628";
+  readonly icons: readonly InstallIcon[];
+  readonly shortcuts: readonly InstallShortcut[];
 }
-
-const SHORTCUT_COPY: Readonly<Record<InstallLocale, ShortcutCopy>> = {
-  en: { library: "Deck library", newDeck: "New deck", collection: "Collection" },
-  fr: {
-    library: "Bibliothèque de decks",
-    newDeck: "Nouveau deck",
-    collection: "Collection",
-  },
-};
-
-const DESCRIPTION: Readonly<Record<InstallLocale, string>> = {
-  en: "Build Commander decks with a bracket you can check.",
-  fr: "Construisez des decks Commander, avec un bracket que vous pouvez vérifier.",
-};
 
 const ICONS: readonly InstallIcon[] = [
   { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
@@ -83,43 +76,47 @@ const ICONS: readonly InstallIcon[] = [
 ];
 
 /**
- * Whether `locale` is English or French.
+ * Where a locale's manifest is served: `/manifest.webmanifest` for English,
+ * `/{locale}/manifest.webmanifest` for the others, the same prefix rule as
+ * the pages. The dot keeps the path out of the middleware's matcher.
  *
- * @param locale - a locale code
- * @returns true for a shipped locale
+ * @param locale - a served locale
+ * @returns the root-relative address the page's `<link rel="manifest">` names
  */
-function isInstallLocale(locale: string): locale is InstallLocale {
-  return INSTALL_LOCALES.some((shipped) => shipped === locale);
+export function manifestPathFor(locale: SupportedLocale): string {
+  return localePath(locale, "/manifest.webmanifest");
 }
 
 /**
- * Build the manifest for one shipped locale.
+ * Build the manifest for one served locale.
  *
- * @param locale - `en`, `fr`, or any other code
- * @returns the manifest, or `unsupported-locale` when the product does not serve that locale
+ * @param locale - the served locale; its home and shortcuts carry its prefix
+ * @param copy - that locale's install text, read from its catalogue
+ * @returns the manifest
  */
 export function buildWebAppManifest(
-  locale: string
-): WebAppManifest | UnsupportedInstallLocale {
-  if (!isInstallLocale(locale)) return { kind: "unsupported-locale" };
-  const prefix = locale === "fr" ? "/fr" : "";
-  const copy = SHORTCUT_COPY[locale];
+  locale: SupportedLocale,
+  copy: InstallCopy
+): WebAppManifest {
   return {
-    name: "MagicAIBuilder",
-    short_name: "MagicAI",
-    description: DESCRIPTION[locale],
+    name: copy.name,
+    short_name: copy.shortName,
+    description: copy.description,
     id: "/",
     scope: "/",
     display: "standalone",
-    start_url: prefix === "" ? "/" : prefix,
+    start_url: localePath(locale, "/"),
     lang: locale,
     theme_color: "#7c3aed",
     background_color: "#1b1628",
     icons: ICONS,
     shortcuts: [
-      { name: copy.library, url: `${prefix}/decks` },
-      { name: copy.newDeck, url: `${prefix}/decks` },
-      { name: copy.collection, url: `${prefix}/collection` },
+      { name: copy.shortcuts.library, url: localePath(locale, "/decks") },
+      { name: copy.shortcuts.newDeck, url: localePath(locale, "/decks") },
+      {
+        name: copy.shortcuts.collection,
+        url: localePath(locale, "/collection"),
+      },
     ],
   };
 }
