@@ -3,6 +3,16 @@
     "title": "MagicAIBuilder — Commander Deck Builder",
     "description": "Build Commander decks with live bracket scoring, AI suggestions, and Scryfall integration."
   },
+  "manifest": {
+    "name": "MagicAIBuilder",
+    "shortName": "MagicAI",
+    "description": "Build Commander decks with a bracket you can check.",
+    "shortcuts": {
+      "library": "Deck library",
+      "newDeck": "New deck",
+      "collection": "Collection"
+    }
+  },
   "deck": {
     "title": "{name} by {author} — MagicAIBuilder",
     "description": "Commander: {commander} · Bracket {bracket} · {format}",
