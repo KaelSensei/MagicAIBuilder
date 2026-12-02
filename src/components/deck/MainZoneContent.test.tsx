@@ -208,6 +208,25 @@ describe("MainZoneContent", () => {
         .toHaveClass("[@media(hover:none)]:opacity-100");
     });
 
+    // I-04 accessibility bundle 5, WCAG 2.2 SC 2.5.8: 24 px at least, and the
+    // 32 px of the tile's other controls on a screen without hover. It was 20 px.
+    it("gives card removal a target of at least 24 px, and 32 px on touch devices", () => {
+      renderWithIntl(
+        <MainZoneContent
+          {...baseProps}
+          viewMode="grid"
+          mainCards={[card("c1", "Sol Ring")]}
+        />
+      );
+
+      expect(screen.getByRole("button", { name: "Remove Sol Ring" })).toHaveClass(
+        "h-6",
+        "w-6",
+        "[@media(hover:none)]:h-8",
+        "[@media(hover:none)]:w-8"
+      );
+    });
+
     // I-04 accessibility bundle 5: the command zone's remove buttons read as
     // "×" and only the commander's appeared to the keyboard.
     describe("command zone", () => {
