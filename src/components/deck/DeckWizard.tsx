@@ -947,10 +947,14 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                       onOpenDeck={onComplete}
                     />
                   )}
-                  {/* A rejected build saved no deck: "Try again" goes back to the plan, answers kept. */}
+                  {/* A rejected build saved no deck: "Try again" goes back to the plan, answers kept.
+                      It names its provider and model as a built deck does (I-02 3.1). */}
                   {rejectedVerdict && (
                     <>
                       <BuildVerdictPanel verdict={rejectedVerdict} />
+                      {buildState.reproduction && (
+                        <ReproductionLine statement={buildState.reproduction} />
+                      )}
                       <BuildFailureActions
                         saveFailed={false}
                         onRetrySave={retrySave}
@@ -981,7 +985,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                       onOpenDeck={() => onComplete(correctedDeck.deckId)}
                     />
                   )}
-                  {buildState.reproduction && (
+                  {buildState.reproduction && !rejectedVerdict && (
                     <ReproductionLine statement={buildState.reproduction} />
                   )}
                   {!unfinishedDeck &&

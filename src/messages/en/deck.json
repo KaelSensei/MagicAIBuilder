@@ -655,6 +655,8 @@
     "reproductionWouldNotRepeat": "{provider}, {model}. The same brief would not produce the same plan.",
     "reproductionWouldRepeat": "{provider}, {model}. The same brief produces the same plan.",
     "reproductionUnstated": "This result does not name its provider and model, so it does not say the same brief would produce the same plan.",
+    "reproductionPlaceholderProvider": "MagicAIBuilder demo",
+    "reproductionPlaceholderModel": "placeholder list",
     "priorityHigh": "High",
     "priorityMedium": "Med",
     "priorityAll": "All",
