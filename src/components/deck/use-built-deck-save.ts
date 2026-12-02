@@ -37,7 +37,7 @@
 import { useCallback, useRef, useState } from "react";
 import { countCopies } from "@/hooks/useAIDeckBuild";
 import type { BuildResult } from "@/hooks/useAIDeckBuild";
-import { useDeckStore, type DeckStore } from "@/lib/deck/store";
+import { asOneDeckWrite, useDeckStore, type DeckStore } from "@/lib/deck/store";
 import { logger } from "@/lib/logger";
 import {
   collapseEntries,
@@ -387,12 +387,17 @@ export function useBuiltDeckSave(): BuiltDeckSave {
     if (deckId === null) return;
     const { result } = attempt.deck;
     const claim = claimDeck(deckId, session, setActiveDeck);
-    const report = await fillCreatedDeck(result, {
-      claim,
-      setCommander,
-      addDeckCard,
-      progress: countedWithin(session, progress),
-    });
+    // One deck write from opening the deck to its last card: the commander
+    // and card lookups between the writes go over the network, and the
+    // commitment index must not be read in their gaps (I-16 slice 6).
+    const report = await asOneDeckWrite(() =>
+      fillCreatedDeck(result, {
+        claim,
+        setCommander,
+        addDeckCard,
+        progress: countedWithin(session, progress),
+      })
+    );
     if (!session.isCurrent()) {
       logLateEnd(deckId, report, claim.stoppedBy());
       return;
