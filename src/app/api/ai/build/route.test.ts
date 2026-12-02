@@ -27,14 +27,14 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 import { ALL_GENERATED_DECK_CARDS } from "@/lib/ai/fixtures/generated-deck-cards";
 import { logger } from "@/lib/logger";
 import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
-
-const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
 import {
   buildScryfallNameIndex,
   normalizeImportedName,
 } from "@/lib/scryfall/name-index";
 import { resetAiUsageDb } from "@/test/ai-usage-db";
 import { POST } from "./route";
+
+const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
 
 beforeEach(() => {
   resetAiUsageDb(db);
@@ -389,7 +389,7 @@ describe("POST /api/ai/build card-data check", () => {
     expect(cardDataCalls).toBe(1);
   });
 
-  it("rejects a reply whose commander cannot lead a deck, before any card is streamed", async () => {
+  it("rejects a reply whose commander cannot lead a deck, before any card is streamed, and names the provider and model", async () => {
     const logError = vi.spyOn(logger, "error").mockImplementation(() => {});
 
     const { events } = await eventsFor({
@@ -408,6 +408,7 @@ describe("POST /api/ai/build card-data check", () => {
       {
         type: "rejected",
         rules: [{ code: "not_a_commander", params: { card: "Grizzly Bears" } }],
+        reproduction: ANTHROPIC_CALL,
       },
     ]);
     expect(events).not.toContainEqual({

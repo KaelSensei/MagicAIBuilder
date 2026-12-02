@@ -68,7 +68,10 @@ export interface BuildResult {
   corrections: readonly DeckCorrection[];
   /** Passed, corrected or rejected. A rejected build saved no deck. */
   verdict: ShownBuildVerdict;
-  /** The reproducibility statement, or null when the server did not send one. */
+  /**
+   * The reproducibility statement from the done or rejected event, or null
+   * when the server sent none or one this client cannot read.
+   */
   reproduction: ReproductionStatement | null;
 }
 
@@ -84,7 +87,7 @@ export interface AIDeckBuildState {
   failure: DeckBuildFailure | null;
   /** Why the server refused the build before calling a model, if it did. */
   denial: AiCallDenial | null;
-  /** Set from the done event. Null before that, and when the server sent none. */
+  /** Set from the done or rejected event. Null before that, and when the server sent none or one this client cannot read. */
   reproduction: ReproductionStatement | null;
 }
 
@@ -139,6 +142,7 @@ type CardEvent = Extract<BuildEvent, { type: "card" }>;
  * read were absent, so a `done` event always completes the build. A rejected
  * event needs a `rules` array; each rule in it is read on its own and skipped
  * when unreadable (`rejection-rule-wire`), so the build still ends rejected.
+ * Its `reproduction` is read as the done event's is.
  */
 type ReceivedBuildEvent =
   | Exclude<BuildEvent, { type: "status" | "card" | "done" | "rejected" }>
@@ -151,7 +155,11 @@ type ReceivedBuildEvent =
       readonly corrections?: unknown;
       readonly reproduction?: unknown;
     }
-  | { readonly type: "rejected"; readonly rules: readonly unknown[] };
+  | {
+      readonly type: "rejected";
+      readonly rules: readonly unknown[];
+      readonly reproduction?: unknown;
+    };
 
 /** Every reason the server gives for removing copies; the key set is checked against the type. */
 const REMOVAL_REASONS: Readonly<Record<DeckRemovalReason, true>> = {
@@ -288,6 +296,7 @@ function applyBuildEvent(
       throw new DeckBuildServerError(event.message);
     case "rejected":
       acc.rules = readRejectionRules(event.rules);
+      acc.reproduction = readReproductionStatement(event.reproduction);
       onUpdate(acc);
       return true;
     default: {
@@ -331,6 +340,26 @@ async function processBuildStream(
 }
 
 /**
+ * The build's fields the hook's state shows, listed once for the progress
+ * published while the stream runs and for the state it ends on.
+ *
+ * @param acc - the accumulator as the stream left it
+ * @returns those fields, with a copy of the card list
+ */
+function shownProgress(
+  acc: BuildAcc
+): Omit<AIDeckBuildState, "isLoading" | "failure" | "denial"> {
+  return {
+    step: acc.step,
+    commander: acc.commander,
+    cards: [...acc.cards],
+    totalCards: acc.totalCards,
+    source: acc.source,
+    reproduction: acc.reproduction,
+  };
+}
+
+/**
  * Runs one AI deck build at a time.
  *
  * `build` resolves to the finished build, or to null when there is none: the
@@ -369,27 +398,12 @@ export function useAIDeckBuild() {
         }
         if (!response.body) throw new Error("No response body");
 
-        const acc = await processBuildStream(response.body.getReader(), (a) => {
-          setState((prev) => ({
-            ...prev,
-            step: a.step,
-            commander: a.commander,
-            cards: [...a.cards],
-            totalCards: a.totalCards,
-            source: a.source,
-            reproduction: a.reproduction,
-          }));
-        });
+        const acc = await processBuildStream(response.body.getReader(), (a) =>
+          setState((prev) => ({ ...prev, ...shownProgress(a) }))
+        );
 
-        setState((prev) => ({
-          ...prev,
-          commander: acc.commander,
-          cards: [...acc.cards],
-          totalCards: acc.totalCards,
-          source: acc.source,
-          reproduction: acc.reproduction,
-          isLoading: false,
-        }));
+        const shown = shownProgress(acc);
+        setState((prev) => ({ ...prev, ...shown, isLoading: false }));
 
         if (acc.rules) {
           return {

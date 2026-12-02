@@ -47,6 +47,7 @@ import {
 import { z } from "zod";
 import type { BuildEvent, DeckCorrection } from "@/app/api/ai/build/types";
 import type { BuildStep } from "@/lib/ai/build-step";
+import type { ModelCallIdentity } from "@/lib/ai/reproduction-statement";
 import { aiCallDenialBody } from "@/lib/ai/usage/denial";
 import { makeDeckCard } from "@/lib/deck/store-card-faces";
 import { useToastStore } from "@/hooks/useToast";
@@ -140,17 +141,26 @@ function buildEvents({
 
 type RejectedEvent = Extract<BuildEvent, { type: "rejected" }>;
 
+/** The call a build on Anthropic names on its last event (I-02 3.1). */
+const ANTHROPIC_CALL: ModelCallIdentity = {
+  provider: "Anthropic",
+  model: "claude-haiku-4-5",
+  sampled: true,
+};
+
 /**
  * The events of a build the validator refused, as the route sends them: its status lines, then the
- * rejected event with `rules`, and no card and no "done".
+ * rejected event with `rules` and, when given, the call that produced the list; no card and no
+ * "done".
  */
 function rejectedBuildEvents(
-  rules: RejectedEvent["rules"]
+  rules: RejectedEvent["rules"],
+  reproduction?: RejectedEvent["reproduction"]
 ): readonly BuildEvent[] {
   return [
     STATUS_EVENTS.thinking,
     STATUS_EVENTS.consulting,
-    { type: "rejected", rules },
+    { type: "rejected", rules, reproduction },
   ];
 }
 
@@ -1261,6 +1271,45 @@ describe("DeckWizard flow (characterization)", () => {
       ).toBeInTheDocument();
       expect(deckBodies).toEqual([]);
     });
+
+    it.each([
+      {
+        language: "English",
+        generateIn: generateDeck,
+        line: "Anthropic, claude-haiku-4-5. The same brief would not produce the same plan.",
+        tryAgain: "Try again",
+      },
+      {
+        language: "French",
+        generateIn: generateDeckInFrench,
+        line: "Anthropic, claude-haiku-4-5. Le même brief ne produirait pas le même plan.",
+        tryAgain: "Réessayer",
+      },
+    ])(
+      "names the provider and model of a rejected build above $tryAgain, in $language",
+      async ({ generateIn, line, tryAgain }) => {
+        server.use(
+          http.post(BUILD_URL, () =>
+            ndjson(
+              rejectedBuildEvents(
+                [{ code: "invalid_quantity", params: { card: "Sol Ring" } }],
+                ANTHROPIC_CALL
+              )
+            )
+          )
+        );
+
+        await generateIn();
+
+        const statement = await screen.findByText(line);
+        const button = screen.getByRole("button", { name: tryAgain });
+        expect(
+          statement.compareDocumentPosition(button) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(deckBodies).toEqual([]);
+      }
+    );
 
     it.each([
       ["ends without a done event", buildEvents().slice(0, -1)],
