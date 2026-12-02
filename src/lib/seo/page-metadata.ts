@@ -33,7 +33,13 @@ export type FixedPageNamespace = (typeof FIXED_PAGE_NAMESPACES)[number];
 
 /** A page's entry in the `metadata` message namespace. */
 export type MetadataNamespace =
-  FixedPageNamespace | "commanderDecks" | "deck" | "profile" | "share" | "site";
+  | FixedPageNamespace
+  | "commanderDecks"
+  | "deck"
+  | "manifest"
+  | "profile"
+  | "share"
+  | "site";
 
 /**
  * Translator for one page's metadata messages.
