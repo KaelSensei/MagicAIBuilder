@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, CheckCircle2, AlertCircle, FileText } from "lucide-react";
+import { useTimeouts } from "@/hooks/useTimeouts";
 import { exportToText, parseTextDecklist, type ImportResult } from "@/lib/deck/import";
 import {
   isEmptyBulkEdit,
@@ -96,6 +97,7 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
   const [typedText, setTypedText] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [message, setMessage] = useState("");
+  const schedule = useTimeouts();
 
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
   const applyBulkEdit = useDeckStore((s) => s.applyBulkEdit);
@@ -179,10 +181,8 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
       setStatus("done");
       setMessage(t("bulkEdit.saved", { count: lineCount }));
 
-      // Auto-close after a short delay
-      setTimeout(() => {
-        handleClose();
-      }, 1200);
+      // Auto-close after a short delay; unmounting first cancels it.
+      schedule(handleClose, 1200);
     } catch (err) {
       // The thrown text is diagnostic: it goes to the log, never on screen
       // (I-01). After a stale copy the store reloads the deck behind the
@@ -197,7 +197,7 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
 
   const handleClose = () => {
     setOpen(false);
-    setTimeout(() => {
+    schedule(() => {
       setStatus("idle");
       setMessage("");
     }, 200);
