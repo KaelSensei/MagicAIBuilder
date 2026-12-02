@@ -47,7 +47,6 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     passHref,
     legacyBehavior,
     onNavigate,
-    transitionTypes,
     ...anchor
   },
   ref
