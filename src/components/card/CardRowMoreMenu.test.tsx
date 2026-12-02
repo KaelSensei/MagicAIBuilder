@@ -256,3 +256,53 @@ describe("the deck row's More menu", () => {
     ).toBeInTheDocument();
   });
 });
+
+/** I-04 accessibility bundle 5: the row's "More actions" and retry buttons. */
+describe("the deck row's More menu on touch screens", () => {
+  /** The classes of a 24 px target that grows to 32 px on a screen without hover. */
+  const TARGET_CLASSES = [
+    "h-6",
+    "w-6",
+    "[@media(hover:none)]:h-8",
+    "[@media(hover:none)]:w-8",
+  ] as const;
+
+  // A touch screen has no hover, so a control revealed on hover alone never
+  // shows there (WCAG 2.2 SC 2.4.7). WCAG 2.2 SC 2.5.8: 24 px at least, and
+  // 32 px on touch, as the row's move and remove buttons. It was 16 px.
+  it("shows More actions on screens without hover, as a 24 px target and 32 px on touch", () => {
+    renderWithProviders(<CardListItem card={SMOTHERING_TITHE} />, {
+      session: PLAYER,
+    });
+
+    const more = screen.getByRole("button", {
+      name: "More actions for Smothering Tithe",
+    });
+
+    expect(more).toHaveClass("[@media(hover:none)]:opacity-100");
+    expect(more).toHaveClass(...TARGET_CLASSES);
+  });
+
+  // The retry button stays shown once an add fails; it was 16 px.
+  it("makes the retry after a failed add a 24 px target, and 32 px on touch", async () => {
+    server.use(
+      http.post("/api/collection", () =>
+        HttpResponse.json({ error: "Failed" }, { status: 500 })
+      )
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<CardListItem card={SMOTHERING_TITHE} />, {
+      session: PLAYER,
+    });
+
+    const menu = await openMoreMenu(user);
+    await user.click(
+      within(menu).getByRole("menuitem", { name: "Add to my collection" })
+    );
+    const retry = await screen.findByRole("button", {
+      name: "Retry adding Smothering Tithe to your collection",
+    });
+
+    expect(retry).toHaveClass("opacity-100", ...TARGET_CLASSES);
+  });
+});

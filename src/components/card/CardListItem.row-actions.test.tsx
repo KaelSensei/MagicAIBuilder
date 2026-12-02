@@ -716,3 +716,52 @@ describe("move and remove on a deck row on touch screens", () => {
     }
   });
 });
+
+/**
+ * I-04 accessibility bundle 5: the row's "Set as commander" and "Change
+ * printing" buttons, before its move and remove buttons.
+ */
+describe("set as commander and change printing on a deck row on touch screens", () => {
+  /** @returns the Set as commander and Change printing buttons of a legendary creature's row */
+  function editButtons(): readonly HTMLElement[] {
+    const row = deckRow({
+      id: "row-krenko",
+      name: "Krenko, Mob Boss",
+      typeLine: "Legendary Creature — Goblin Warrior",
+      oracleText:
+        "{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.",
+      colorIdentity: ["R"],
+      category: "creature",
+    });
+    openSavedDeck(row);
+    renderWithIntl(<CardListItem card={row} />);
+
+    return [
+      screen.getByRole("button", { name: "Set Krenko, Mob Boss as commander" }),
+      screen.getByRole("button", {
+        name: "Change the printing of Krenko, Mob Boss",
+      }),
+    ];
+  }
+
+  // A touch screen has no hover, so a control revealed on hover alone never
+  // shows there (WCAG 2.2 SC 2.4.7).
+  it("shows Set as commander and Change printing on screens without hover", () => {
+    for (const action of editButtons()) {
+      expect(action).toHaveClass("[@media(hover:none)]:opacity-100");
+    }
+  });
+
+  // WCAG 2.2 SC 2.5.8: 24 px at least, and 32 px on a screen without hover,
+  // as the row's move and remove buttons. Each was 16 px.
+  it("makes Set as commander and Change printing targets of 24 px, and 32 px on touch screens", () => {
+    for (const action of editButtons()) {
+      expect(action).toHaveClass(
+        "h-6",
+        "w-6",
+        "[@media(hover:none)]:h-8",
+        "[@media(hover:none)]:w-8"
+      );
+    }
+  });
+});
