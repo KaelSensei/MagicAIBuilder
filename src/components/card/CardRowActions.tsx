@@ -20,7 +20,10 @@ import { useState } from "react";
 import { CardNoteInline } from "@/components/card/CardNoteInline";
 import { CardRowMoreMenu } from "@/components/card/CardRowMoreMenu";
 import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
-import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
+import {
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  ROW_ICON_BUTTON_CLASS,
+} from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
 import { isCommanderEligible } from "@/lib/deck/commander-eligibility";
 import { commandZoneExceptions } from "@/lib/deck/color-identity";
@@ -29,22 +32,29 @@ import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
-const STEP_BUTTON =
-  "flex h-4 w-4 shrink-0 items-center justify-center rounded text-[var(--text-secondary)] transition-opacity opacity-0";
-const STEP_BUTTON_ENABLED =
-  "group-hover:opacity-60 hover:!opacity-100 focus-visible:opacity-100 hover:text-[var(--accent-text)]";
-const STEP_BUTTON_DISABLED = "group-hover:opacity-20 cursor-not-allowed";
+/**
+ * A dimmed row icon button in the accent colour under the pointer: "Change
+ * printing", and a − or + the deck accepts.
+ */
+const ACCENT_ROW_ICON_BUTTON_CLASS = cn(
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  "hover:text-[var(--accent-text)]"
+);
+
+/**
+ * A − or + the deck refuses: a row icon button kept faint under a hovered row
+ * and on screens without hover alike, so the stepper keeps its shape there and
+ * shows which way the count cannot go.
+ */
+const STEP_BUTTON_DISABLED_CLASS = cn(
+  ROW_ICON_BUTTON_CLASS,
+  "group-hover:opacity-20 [@media(hover:none)]:opacity-20 cursor-not-allowed"
+);
 
 /** "Set as commander": a dimmed row icon button that turns gold under the pointer. */
 const SET_AS_COMMANDER_CLASS = cn(
   DIMMED_ROW_ICON_BUTTON_CLASS,
   "hover:text-yellow-400"
-);
-
-/** "Change printing": a dimmed row icon button in the accent colour under the pointer. */
-const CHANGE_PRINTING_CLASS = cn(
-  DIMMED_ROW_ICON_BUTTON_CLASS,
-  "hover:text-[var(--accent-text)]"
 );
 
 /**
@@ -128,10 +138,9 @@ export function CardQuantityStepper({ card }: { readonly card: DeckCard }) {
         disabled={!canRemove}
         onClick={() => void updateCardQuantity(card.id, -1)}
         aria-label={t("remove", { name: card.name })}
-        className={cn(
-          STEP_BUTTON,
-          canRemove ? STEP_BUTTON_ENABLED : STEP_BUTTON_DISABLED
-        )}
+        className={
+          canRemove ? ACCENT_ROW_ICON_BUTTON_CLASS : STEP_BUTTON_DISABLED_CLASS
+        }
       >
         <Minus className="w-2.5 h-2.5" aria-hidden="true" />
       </button>
@@ -141,10 +150,9 @@ export function CardQuantityStepper({ card }: { readonly card: DeckCard }) {
         disabled={!canAdd}
         onClick={() => void updateCardQuantity(card.id, 1)}
         aria-label={t("add", { name: card.name })}
-        className={cn(
-          STEP_BUTTON,
-          canAdd ? STEP_BUTTON_ENABLED : STEP_BUTTON_DISABLED
-        )}
+        className={
+          canAdd ? ACCENT_ROW_ICON_BUTTON_CLASS : STEP_BUTTON_DISABLED_CLASS
+        }
       >
         <Plus className="w-2.5 h-2.5" aria-hidden="true" />
       </button>
@@ -199,7 +207,7 @@ function ChangePrintingButton({ card }: { readonly card: DeckCard }) {
         onClick={() => setIsOpen(true)}
         aria-label={t("changePrintingNamed", { name: card.name })}
         title={t("changePrinting")}
-        className={CHANGE_PRINTING_CLASS}
+        className={ACCENT_ROW_ICON_BUTTON_CLASS}
       >
         <ImageIcon className="w-3 h-3" aria-hidden="true" />
       </button>
