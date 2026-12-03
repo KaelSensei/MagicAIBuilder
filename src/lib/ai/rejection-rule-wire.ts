@@ -5,7 +5,8 @@
  * know, or a value of the wrong kind is skipped, never shown raw. A card name comes from the model,
  * so it is cut to `CARD_NAME_LIMIT` characters; it stays plain text, which the verdict panel hands
  * to next-intl as a value, never as markup.
- * Not responsible for: the codes themselves (`rejection-rule`), their wording (`BuildVerdictPanel`).
+ * Not responsible for: the codes themselves (`rejection-rule-code`), their wording
+ * (`BuildVerdictPanel`).
  *
  * @module ai/rejection-rule-wire
  */
@@ -15,7 +16,7 @@ import {
   type RejectionRule,
   type RejectionRuleCode,
   type RejectionRuleValues,
-} from "./rejection-rule";
+} from "./rejection-rule-code";
 
 /** The most characters of a card name a rule keeps. The longest printed names run to about 40. */
 const CARD_NAME_LIMIT = 80;

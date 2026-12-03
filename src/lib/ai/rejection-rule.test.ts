@@ -16,13 +16,13 @@ import { aScryfallCard } from "@/test/builders/scryfall";
 import { ALL_GENERATED_DECK_CARDS } from "./fixtures/generated-deck-cards";
 import { checkGeneratedDeckLegalityCoded } from "./generated-deck-legality";
 import { validateGeneratedDeckCoded } from "./generated-deck-validation";
+import { describeRejectionRule } from "./rejection-rule";
 import {
   REJECTION_RULE_CODES,
-  describeRejectionRule,
   rejectionRuleMessageKey,
   type RejectionRule,
   type RejectionRuleCode,
-} from "./rejection-rule";
+} from "./rejection-rule-code";
 
 /** A legendary creature Scryfall marks not legal in Commander, in a set already out. */
 const NOT_LEGAL_LEGEND = aScryfallCard({

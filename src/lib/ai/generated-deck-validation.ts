@@ -1,13 +1,14 @@
 /**
  * Shape check of an AI deck reply, before any card data is read (I-02).
  *
- * Each issue is a coded rule (`rejection-rule`); `validateGeneratedDeck` words
- * them as the English sentences of the server log.
+ * Each issue is a coded rule (`rejection-rule-code`); `validateGeneratedDeck`
+ * words them as the English sentences of the server log (`rejection-rule`).
  *
  * @module ai/generated-deck-validation
  */
 import type { AIDeckResponse } from "@/app/api/ai/build/types";
-import { describeRejectionRule, type RejectionRule } from "./rejection-rule";
+import { describeRejectionRule } from "./rejection-rule";
+import type { RejectionRule } from "./rejection-rule-code";
 
 /**
  * Validate the shape of an AI deck reply before it is checked against card data.

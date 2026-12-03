@@ -15,10 +15,8 @@ import {
   validateGeneratedDeckCoded,
 } from "@/lib/ai/generated-deck-validation";
 import { verifyGeneratedDeck } from "@/lib/ai/generated-deck-legality";
-import {
-  describeRejectionRule,
-  type RejectionRule,
-} from "@/lib/ai/rejection-rule";
+import { describeRejectionRule } from "@/lib/ai/rejection-rule";
+import type { RejectionRule } from "@/lib/ai/rejection-rule-code";
 import {
   identityForModelCall,
   type ModelCallIdentity,

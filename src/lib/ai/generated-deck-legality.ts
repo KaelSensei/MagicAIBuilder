@@ -62,7 +62,8 @@ import {
 import { gameChangerSlots } from "./generated-deck-game-changers";
 import { fitToDeckSizeCoded, type KeptCard } from "./generated-deck-size";
 import { producedColoursOf, sourceNeeds } from "./generated-deck-sources";
-import { describeRejectionRule, type RejectionRule } from "./rejection-rule";
+import { describeRejectionRule } from "./rejection-rule";
+import type { RejectionRule } from "./rejection-rule-code";
 
 /**
  * The outcome of checking a generated deck against card data. A rejection's
