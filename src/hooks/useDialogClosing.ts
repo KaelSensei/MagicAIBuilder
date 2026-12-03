@@ -6,8 +6,10 @@
  * runs gets it at once and never shows the last session's result.
  *
  * No timer outlives the moment it was set for: unmounting cancels the pending
- * close and the pending reset, and reopening cancels the pending close, which
- * belonged to the session the player has already closed.
+ * close and the pending reset, a success reported after unmount (a save still
+ * running when the dialog went away) schedules nothing, and reopening cancels
+ * the pending close, which belonged to the session the player has already
+ * closed.
  *
  * @module hooks/useDialogClosing
  */
@@ -31,7 +33,7 @@ export interface DialogClosing {
 /**
  * Closes a dialog by hand or a moment after a success, then resets it.
  *
- * `reset` must keep its identity across renders.
+ * `setOpen` and `reset` must keep their identity across renders.
  *
  * @param open - whether the dialog is open now
  * @param setOpen - sets whether the dialog is open
@@ -48,12 +50,22 @@ export function useDialogClosing(
     undefined
   );
 
+  // A save still running at unmount calls closeSoon later; it must then
+  // schedule nothing.
+  const mounted = useRef(false);
+
   const cancelClose = useCallback(() => {
     clearTimeout(pendingClose.current);
     pendingClose.current = undefined;
   }, []);
 
-  useEffect(() => cancelClose, [cancelClose]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      cancelClose();
+    };
+  }, [cancelClose]);
 
   useLayoutEffect(() => {
     if (open) cancelClose();
@@ -66,6 +78,7 @@ export function useDialogClosing(
 
   const closeSoon = useCallback(() => {
     cancelClose();
+    if (!mounted.current) return;
     pendingClose.current = setTimeout(() => {
       pendingClose.current = undefined;
       close();
