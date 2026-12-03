@@ -2,9 +2,10 @@
  * The card name a rejection rule carries, cut to a bounded length (I-02 slice 3).
  *
  * AI copilot, pure, shared by the server and the wizard. A name in a rule can come from the
- * model, which may write any length. The wizard cuts every name it reads off the untrusted build
- * stream; this is that cut, kept in one place so any other reader of a rule keeps the same limit
- * and the same mark.
+ * model, which may write any length. The server cuts such a name once, where it builds the rule
+ * from the model's list (`generated-deck-validation`, `generated-deck-legality`), so the build
+ * stream and the warn log carry the same name. The wizard cuts every name it reads off the
+ * stream again, since the stream is untrusted input; one limit and one mark keep both cuts equal.
  * Not responsible for: refusing a blank name (`rejection-rule-wire`).
  *
  * @module ai/rejection-rule-card-name

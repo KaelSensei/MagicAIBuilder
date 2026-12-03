@@ -63,6 +63,7 @@ import { gameChangerSlots } from "./generated-deck-game-changers";
 import { fitToDeckSizeCoded, type KeptCard } from "./generated-deck-size";
 import { producedColoursOf, sourceNeeds } from "./generated-deck-sources";
 import { describeRejectionRule } from "./rejection-rule";
+import { cutCardName } from "./rejection-rule-card-name";
 import type { RejectionRule } from "./rejection-rule-code";
 
 /**
@@ -175,7 +176,11 @@ function partnerProblem(
   return commandZoneLegality(partner, today);
 }
 
-/** Resolves the commander and partner, or rejects a command zone no repair can fix. */
+/**
+ * Resolves the commander and partner, or rejects a command zone no repair can fix. A name no
+ * card has is the model's own, at any length, so it is cut once here and the stream and the log
+ * carry the same name; a resolved card's name is Scryfall's.
+ */
 function resolveCommandZone(
   deck: AIDeckResponse,
   { resolve, today }: CardData
@@ -184,7 +189,7 @@ function resolveCommandZone(
   if (!commander) {
     return rejected({
       code: "unknown_commander",
-      params: { card: deck.commander.trim() },
+      params: { card: cutCardName(deck.commander.trim()) },
     });
   }
   const commanderIssue = commanderProblem(commander, today);
@@ -194,7 +199,10 @@ function resolveCommandZone(
   if (!partnerName) return { status: "resolved", commander, partner: null };
   const partner = resolve(partnerName);
   if (!partner) {
-    return rejected({ code: "unknown_partner", params: { card: partnerName } });
+    return rejected({
+      code: "unknown_partner",
+      params: { card: cutCardName(partnerName) },
+    });
   }
   const partnerIssue = partnerProblem(partner, commander, today);
   if (partnerIssue) return rejected(partnerIssue);

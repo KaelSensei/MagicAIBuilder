@@ -8,6 +8,7 @@
  */
 import type { AIDeckResponse } from "@/app/api/ai/build/types";
 import { describeRejectionRule } from "./rejection-rule";
+import { cutCardName } from "./rejection-rule-card-name";
 import type { RejectionRule } from "./rejection-rule-code";
 
 /**
@@ -53,7 +54,11 @@ export function validateGeneratedDeckCoded(
     if (name.length === 0) {
       issues.push({ code: "card_without_name", params: {} });
     } else if (!Number.isInteger(card.quantity) || card.quantity < 1) {
-      issues.push({ code: "invalid_quantity", params: { card: name } });
+      // The model wrote the name, at any length: cut once here, so the stream and the log agree.
+      issues.push({
+        code: "invalid_quantity",
+        params: { card: cutCardName(name) },
+      });
     }
   }
 
