@@ -137,7 +137,10 @@ describe("the checks above, run against workers held here as text", () => {
   });
 });
 
-/** Code files that ship: test files run in Vitest only, so they may name the worker. */
+/**
+ * Code files that ship. Test files run in Vitest only, so they may name the
+ * worker or hold a registration as a sample; no other file under `src/` may.
+ */
 const SHIPPED_CODE = /\.(?:[cm]?js|jsx|tsx?)$/;
 const TEST_CODE = /\.test\.tsx?$/;
 
@@ -170,10 +173,8 @@ describe("offline worker registration", () => {
     expect(shippedSourcesMatching(SERVICE_WORKER_REGISTRATION)).toEqual([]);
   });
 
-  it("names the worker file only in the cache policy, whose template documents the file it produces", () => {
-    expect(shippedSourcesMatching(/offline-sw/)).toEqual([
-      "src/lib/offline/cache-policy.ts",
-    ]);
+  it("is named by no shipped code in src/, so no shipped code points at its path", () => {
+    expect(shippedSourcesMatching(/offline-sw/)).toEqual([]);
   });
 });
 
