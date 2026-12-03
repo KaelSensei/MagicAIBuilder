@@ -87,7 +87,11 @@ describe("POST /api/collection", () => {
     expect(await response.json()).toEqual({ id: "card-1", quantity: 2 });
     expect(update).toHaveBeenCalledWith({
       where: {
-        scryfallId_foil_userId: { scryfallId: SOL_RING_PRINTING, foil: false, userId: "user-1" },
+        scryfallId_foil_userId: {
+          scryfallId: SOL_RING_PRINTING,
+          foil: false,
+          userId: "user-1",
+        },
       },
       data: { quantity: { increment: 1 } },
     });
@@ -138,7 +142,10 @@ describe("POST /api/collection: the printing a row is keyed on", () => {
 
     expect(response.status).toBe(201);
     expect(create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ scryfallId: SOL_RING_PRINTING, userId: "user-1" }),
+      data: expect.objectContaining({
+        scryfallId: SOL_RING_PRINTING,
+        userId: "user-1",
+      }),
     });
   });
 });

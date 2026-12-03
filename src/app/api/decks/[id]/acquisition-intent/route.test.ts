@@ -70,13 +70,18 @@ describe("PUT /api/decks/[id]/acquisition-intent", () => {
     );
 
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "Invalid acquisition intent" });
+    expect(await response.json()).toEqual({
+      error: "Invalid acquisition intent",
+    });
     expect(upsertIntent).not.toHaveBeenCalled();
     expect(deleteIntent).not.toHaveBeenCalled();
   });
 
   it("refuses an empty printing id and writes nothing, as it always has (characterization)", async () => {
-    const response = await PUT(request({ scryfallId: "", mode: "buy_later" }), params);
+    const response = await PUT(
+      request({ scryfallId: "", mode: "buy_later" }),
+      params
+    );
 
     expect(response.status).toBe(400);
     expect(upsertIntent).not.toHaveBeenCalled();
@@ -84,13 +89,27 @@ describe("PUT /api/decks/[id]/acquisition-intent", () => {
   });
 
   it("stores the intention for a real Scryfall id exactly as sent (characterization)", async () => {
-    const response = await PUT(request({ scryfallId: PRINTING, mode: "buy_later" }), params);
+    const response = await PUT(
+      request({ scryfallId: PRINTING, mode: "buy_later" }),
+      params
+    );
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ mode: "buy_later" });
     expect(upsertIntent).toHaveBeenCalledWith({
-      where: { userId_deckId_scryfallId: { userId: "user-1", deckId: "deck-1", scryfallId: PRINTING } },
-      create: { userId: "user-1", deckId: "deck-1", scryfallId: PRINTING, mode: "buy_later" },
+      where: {
+        userId_deckId_scryfallId: {
+          userId: "user-1",
+          deckId: "deck-1",
+          scryfallId: PRINTING,
+        },
+      },
+      create: {
+        userId: "user-1",
+        deckId: "deck-1",
+        scryfallId: PRINTING,
+        mode: "buy_later",
+      },
       update: { mode: "buy_later" },
     });
   });

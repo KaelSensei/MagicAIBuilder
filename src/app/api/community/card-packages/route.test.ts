@@ -134,9 +134,19 @@ describe("/api/community/card-packages", () => {
         name: "Blue interaction",
         category: "interaction",
         cards: [
-          { scryfallId: COUNTERSPELL_PRINTING, name: "Counterspell", quantity: 1, colorIdentity: ["U"] },
+          {
+            scryfallId: COUNTERSPELL_PRINTING,
+            name: "Counterspell",
+            quantity: 1,
+            colorIdentity: ["U"],
+          },
           // A deck row id as Prisma's `cuid()` writes it, not a printing.
-          { scryfallId: "clx9f2k3a0001qz8h7d6c5b4a", name: "Negate", quantity: 1, colorIdentity: ["U"] },
+          {
+            scryfallId: "clx9f2k3a0001qz8h7d6c5b4a",
+            name: "Negate",
+            quantity: 1,
+            colorIdentity: ["U"],
+          },
         ],
       })
     );
@@ -151,7 +161,14 @@ describe("/api/community/card-packages", () => {
       postRequest({
         name: "Blue interaction",
         category: "interaction",
-        cards: [{ scryfallId: "", name: "Counterspell", quantity: 1, colorIdentity: ["U"] }],
+        cards: [
+          {
+            scryfallId: "",
+            name: "Counterspell",
+            quantity: 1,
+            colorIdentity: ["U"],
+          },
+        ],
       })
     );
 
