@@ -27,6 +27,9 @@ import { DELETE, PATCH } from "./route";
 
 const SOL_RING = collectionRow();
 
+/** Another Sol Ring printing, well formed: the route moves a row only to a Scryfall id. */
+const SOL_RING_ALT_PRINTING = "00000000-0000-4000-8000-000000000002";
+
 /**
  * @param id - Collection row to edit.
  * @param body - JSON body of the PATCH.
@@ -82,7 +85,7 @@ describe("PATCH /api/collection/[id]", () => {
 
   it("moves the row to a printing the user does not own yet and keeps its id", async () => {
     const response = await patch(SOL_RING.id, {
-      scryfallId: "printing-sol-ring-alt",
+      scryfallId: SOL_RING_ALT_PRINTING,
       name: "Sol Ring",
       imageUri: "https://img.example/alt.jpg",
       price: 2,
@@ -92,7 +95,7 @@ describe("PATCH /api/collection/[id]", () => {
       merged: false,
       card: wireRow({
         ...SOL_RING,
-        scryfallId: "printing-sol-ring-alt",
+        scryfallId: SOL_RING_ALT_PRINTING,
         imageUri: "https://img.example/alt.jpg",
         price: 2,
       }),
@@ -102,7 +105,7 @@ describe("PATCH /api/collection/[id]", () => {
   it("merges into the row that already holds the target printing and answers with that row", async () => {
     const owned = collectionRow({
       id: "row-sol-ring-alt",
-      scryfallId: "printing-sol-ring-alt",
+      scryfallId: SOL_RING_ALT_PRINTING,
       quantity: 2,
     });
     collectionDb.reset([SOL_RING, owned]);
@@ -126,7 +129,7 @@ describe("PATCH /api/collection/[id]", () => {
   it("keeps both rows as they were when the merge cannot delete the source row", async () => {
     const owned = collectionRow({
       id: "row-sol-ring-alt",
-      scryfallId: "printing-sol-ring-alt",
+      scryfallId: SOL_RING_ALT_PRINTING,
       quantity: 2,
     });
     collectionDb.reset([SOL_RING, owned]);

@@ -30,6 +30,9 @@ const request = (body: unknown) =>
 
 const params = { params: Promise.resolve({ id: "deck-1" }) };
 
+/** A well-formed Scryfall printing id, the only kind the route stores. */
+const PRINTING = "00000000-0000-4000-8000-000000000001";
+
 beforeEach(() => {
   vi.clearAllMocks();
   requireDeckOwner.mockResolvedValue({ userId: "user-1", deck: { id: "deck-1", userId: "user-1" } });
@@ -40,26 +43,26 @@ beforeEach(() => {
 
 describe("PUT /api/decks/[id]/acquisition-intent", () => {
   it("persists proxy-now for the signed-in deck owner", async () => {
-    const response = await PUT(request({ scryfallId: "printing-1", mode: "proxy_now" }), params);
+    const response = await PUT(request({ scryfallId: PRINTING, mode: "proxy_now" }), params);
 
     expect(response.status).toBe(200);
     expect(upsertIntent).toHaveBeenCalledWith(expect.objectContaining({
-      where: { userId_deckId_scryfallId: { userId: "user-1", deckId: "deck-1", scryfallId: "printing-1" } },
-      create: { userId: "user-1", deckId: "deck-1", scryfallId: "printing-1", mode: "proxy_now" },
+      where: { userId_deckId_scryfallId: { userId: "user-1", deckId: "deck-1", scryfallId: PRINTING } },
+      create: { userId: "user-1", deckId: "deck-1", scryfallId: PRINTING, mode: "proxy_now" },
     }));
   });
 
   it("removes the choice to restore the default buy-now state", async () => {
-    const response = await PUT(request({ scryfallId: "printing-1", mode: "buy_now" }), params);
+    const response = await PUT(request({ scryfallId: PRINTING, mode: "buy_now" }), params);
 
     expect(response.status).toBe(200);
     expect(deleteIntent).toHaveBeenCalledWith({
-      where: { userId_deckId_scryfallId: { userId: "user-1", deckId: "deck-1", scryfallId: "printing-1" } },
+      where: { userId_deckId_scryfallId: { userId: "user-1", deckId: "deck-1", scryfallId: PRINTING } },
     });
   });
 
   it("rejects invalid intent modes without writing", async () => {
-    const response = await PUT(request({ scryfallId: "printing-1", mode: "later" }), params);
+    const response = await PUT(request({ scryfallId: PRINTING, mode: "later" }), params);
 
     expect(response.status).toBe(400);
     expect(upsertIntent).not.toHaveBeenCalled();

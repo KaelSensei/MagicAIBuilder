@@ -16,6 +16,9 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 
 import { GET, POST } from "./route";
 
+/** A well-formed Scryfall printing id, the only kind a package card stores. */
+const COUNTERSPELL_PRINTING = "00000000-0000-4000-8000-000000000001";
+
 const postRequest = (body: unknown) =>
   new Request("http://localhost/api/community/card-packages", {
     method: "POST",
@@ -93,8 +96,8 @@ describe("/api/community/card-packages", () => {
         category: "interaction",
         isPublic: true,
         cards: [
-          { scryfallId: "card-1", name: "Counterspell", quantity: 1, colorIdentity: ["U"] },
-          { scryfallId: "card-1", name: "Counterspell", quantity: 2, colorIdentity: ["U"] },
+          { scryfallId: COUNTERSPELL_PRINTING, name: "Counterspell", quantity: 1, colorIdentity: ["U"] },
+          { scryfallId: COUNTERSPELL_PRINTING, name: "Counterspell", quantity: 2, colorIdentity: ["U"] },
         ],
       })
     );
@@ -110,7 +113,7 @@ describe("/api/community/card-packages", () => {
         cards: {
           create: [
             {
-              scryfallId: "card-1",
+              scryfallId: COUNTERSPELL_PRINTING,
               name: "Counterspell",
               quantity: 3,
               colorIdentity: ["U"],

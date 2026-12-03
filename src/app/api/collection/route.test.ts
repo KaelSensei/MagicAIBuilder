@@ -21,12 +21,15 @@ vi.mock(import("@/lib/logger"), () => ({
 
 import { POST } from "./route";
 
+/** A well-formed Scryfall printing id, the only kind the route stores. */
+const SOL_RING_PRINTING = "00000000-0000-4000-8000-000000000001";
+
 function postCard(quantity = 1) {
   return new Request("http://localhost/api/collection", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      scryfallId: "sf-1",
+      scryfallId: SOL_RING_PRINTING,
       name: "Sol Ring",
       quantity,
       foil: false,
@@ -76,7 +79,9 @@ describe("POST /api/collection", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ id: "card-1", quantity: 2 });
     expect(update).toHaveBeenCalledWith({
-      where: { scryfallId_foil_userId: { scryfallId: "sf-1", foil: false, userId: "user-1" } },
+      where: {
+        scryfallId_foil_userId: { scryfallId: SOL_RING_PRINTING, foil: false, userId: "user-1" },
+      },
       data: { quantity: { increment: 1 } },
     });
   });
