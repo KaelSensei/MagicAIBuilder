@@ -128,6 +128,37 @@ describe("/api/community/card-packages", () => {
     });
   });
 
+  it("refuses a package whose card names a deck row id as its printing, and creates nothing", async () => {
+    const response = await POST(
+      postRequest({
+        name: "Blue interaction",
+        category: "interaction",
+        cards: [
+          { scryfallId: COUNTERSPELL_PRINTING, name: "Counterspell", quantity: 1, colorIdentity: ["U"] },
+          // A deck row id as Prisma's `cuid()` writes it, not a printing.
+          { scryfallId: "clx9f2k3a0001qz8h7d6c5b4a", name: "Negate", quantity: 1, colorIdentity: ["U"] },
+        ],
+      })
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Invalid card package" });
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it("refuses a card with an empty printing id and creates nothing, as it always has (characterization)", async () => {
+    const response = await POST(
+      postRequest({
+        name: "Blue interaction",
+        category: "interaction",
+        cards: [{ scryfallId: "", name: "Counterspell", quantity: 1, colorIdentity: ["U"] }],
+      })
+    );
+
+    expect(response.status).toBe(400);
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
   it("rejects an empty card package", async () => {
     const response = await POST(
       postRequest({ name: "Empty", category: "other", isPublic: false, cards: [] })
