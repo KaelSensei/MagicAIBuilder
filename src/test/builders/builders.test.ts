@@ -1,8 +1,9 @@
 /**
- * Pins the defaults of the shared card and deck builders. Tests across the suite rely on them, and
+ * Pins the defaults of the shared card, deck and collection builders. Tests across the suite rely on them, and
  * their TSDoc promises them, so a change here is a change to every test that omits a field.
  */
 import { describe, expect, it } from "vitest";
+import { aCollectionCard } from "@/test/builders/collection";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
 import { aScryfallCard } from "@/test/builders/scryfall";
@@ -127,5 +128,34 @@ describe("aScryfallCard", () => {
       quantity: 1,
       zone: "main",
     });
+  });
+});
+
+describe("aCollectionCard", () => {
+  it("is one plain, non-foil copy of aScryfallCard's default printing", () => {
+    expect(aCollectionCard()).toEqual({
+      id: "collection-1",
+      scryfallId: aScryfallCard().id,
+      name: "Card",
+      quantity: 1,
+      foil: false,
+      condition: null,
+      acquiredAt: null,
+      price: null,
+      imageUri: "",
+      createdAt: new Date(0),
+    });
+  });
+
+  it("takes any field from the overrides, and returns a new date each time", () => {
+    const first = aCollectionCard({
+      name: "Sol Ring",
+      quantity: 2,
+      foil: true,
+    });
+    first.createdAt.setFullYear(2030);
+
+    expect(first).toMatchObject({ name: "Sol Ring", quantity: 2, foil: true });
+    expect(aCollectionCard().createdAt).toEqual(new Date(0));
   });
 });
