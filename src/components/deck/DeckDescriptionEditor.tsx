@@ -15,9 +15,19 @@ import { useTranslations } from "next-intl";
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, ChevronRight, Edit3 } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
+import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
+import { cn } from "@/components/ui/utils";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
 import { DeckPrimerEditorDialog } from "./DeckPrimerEditorDialog";
+
+/**
+ * The Edit button at the end of the description's header row: a dimmed row
+ * icon button, shown on the row's hover, on keyboard focus and on screens
+ * without hover, 24 px and 32 px on touch (I-04 accessibility bundle 5). Its
+ * 8 px margin keeps the icon where the 16 px button drew it.
+ */
+const EDIT_BUTTON_CLASS = cn(DIMMED_ROW_ICON_BUTTON_CLASS, "mr-2");
 
 interface DeckDescriptionEditorProps {
   readonly deckId: string;
@@ -113,7 +123,7 @@ export function DeckDescriptionEditor({
         <button
           type="button"
           onClick={handleEdit}
-          className="mr-3 rounded p-0.5 opacity-0 transition-opacity group-hover:opacity-60 focus-visible:opacity-100 hover:!opacity-100"
+          className={EDIT_BUTTON_CLASS}
           aria-label={t("description.edit")}
         >
           <Edit3 className="w-3 h-3 text-[var(--text-secondary)]" />

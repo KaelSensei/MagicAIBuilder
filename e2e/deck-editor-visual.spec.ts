@@ -6,7 +6,8 @@
  * and a list row show their 24 px move, remove, "Set as commander",
  * "Change printing" and "Add a note" buttons to the keyboard.
  *
- * A main-deck grid tile's remove button gets the same keyboard and 24 px check.
+ * A main-deck grid tile's remove button and the deck description's Edit button
+ * get the same keyboard and 24 px check.
  *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
@@ -390,6 +391,35 @@ test.describe("Deck editor visual stability", () => {
     await expect(addNote).toBeFocused();
     await expect(addNote).toHaveCSS("opacity", "1");
     const box = await addNote.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): the deck
+  // description's Edit button, in the details panel, showed on hover alone and
+  // was 16 px.
+  test("shows the deck description's Edit button to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await suppressOnboarding(page);
+    await page.goto(`/builder/${deckId}`);
+    await waitForBuilder(page);
+
+    const edit = page.getByRole("button", {
+      name: "Edit description",
+      exact: true,
+    });
+    // Reach the button by keyboard, so that it matches :focus-visible.
+    await edit.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+
+    await expect(edit).toBeFocused();
+    await expect(edit).toHaveCSS("opacity", "1");
+    const box = await edit.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(24);
     expect(box?.height).toBeGreaterThanOrEqual(24);
   });

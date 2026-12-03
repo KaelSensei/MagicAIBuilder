@@ -85,6 +85,22 @@ describe("GET /api/decks/[id]", () => {
     await expect(response.json()).resolves.toMatchObject({ id: "deck-1" });
   });
 
+  // Without an order, Postgres answers rows in storage order, which moves
+  // after updates and deletes: the builder's export listed two cards the other
+  // way round in e2e/deck-export.spec.ts. Card ids are cuids, which begin with
+  // their creation time, so the order by id is the order the cards were added.
+  it("reads the deck's cards in the order they were added", async () => {
+    signedInAs(OWNER);
+    mockFindUnique.mockResolvedValueOnce({ id: "deck-1", userId: OWNER, cards: [] });
+
+    await GET(new Request("http://localhost:3000"), params());
+
+    expect(mockFindUnique).toHaveBeenCalledWith({
+      where: { id: "deck-1" },
+      include: { cards: { orderBy: { id: "asc" } } },
+    });
+  });
+
   it("refuses another account's deck", async () => {
     signedInAs(INTRUDER);
     mockFindUnique.mockResolvedValueOnce({ id: "deck-1", userId: OWNER, cards: [] });
