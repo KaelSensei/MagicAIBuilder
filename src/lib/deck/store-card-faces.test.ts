@@ -61,6 +61,15 @@ const delver: ScryfallCard = {
   ],
 };
 
+describe("makeDeckCard printing", () => {
+  // I-01: the save swaps `id` for the server's row id; the printing must survive it.
+  it("holds the card's printing in scryfallId as well as in the provisional id", () => {
+    const card = makeDeckCard(solRing);
+
+    expect(card).toMatchObject({ id: SOL_RING_ID, scryfallId: SOL_RING_ID });
+  });
+});
+
 describe("makeDeckCard images", () => {
   it("keeps the grid and art WebP Scryfall lists for a single-faced card", () => {
     const card = makeDeckCard(solRing);
