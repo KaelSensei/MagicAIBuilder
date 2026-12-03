@@ -12,7 +12,30 @@
 import { useState, useRef, useEffect, useId } from "react";
 import { useTranslations } from "next-intl";
 import { FileText } from "lucide-react";
+import {
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  ROW_ICON_BUTTON_CLASS,
+} from "@/components/card/row-icon-button";
+import { cn } from "@/components/ui/utils";
 import { useDeckStore } from "@/lib/deck/store";
+
+/**
+ * The note button of a card with a note: a row icon button that never hides,
+ * in amber, since the note marks the row.
+ */
+const NOTED_BUTTON_CLASS = cn(
+  ROW_ICON_BUTTON_CLASS,
+  "opacity-100 text-amber-400"
+);
+
+/**
+ * "Add a note": a dimmed row icon button, as the row's other secondary
+ * actions, that turns amber under the pointer.
+ */
+const ADD_NOTE_BUTTON_CLASS = cn(
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  "hover:text-amber-400"
+);
 
 interface CardNoteInlineProps {
   readonly cardId: string;
@@ -91,11 +114,7 @@ export function CardNoteInline({
         type="button"
         onClick={handleOpen}
         title={hasNote ? noteText : t("add")}
-        className={`p-0.5 rounded transition-opacity hover:text-amber-400 focus-visible:opacity-100 ${
-          hasNote
-            ? "text-amber-400"
-            : "opacity-0 group-hover:opacity-60 text-[var(--text-secondary)]"
-        }`}
+        className={hasNote ? NOTED_BUTTON_CLASS : ADD_NOTE_BUTTON_CLASS}
         aria-label={
           hasNote
             ? t("editNamed", { name: cardName })
