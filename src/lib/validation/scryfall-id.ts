@@ -1,6 +1,6 @@
 /**
- * The request-body field for a Scryfall printing id, shared by every route
- * that stores one.
+ * The request-body field for a Scryfall printing id, shared by the deck card,
+ * collection, acquisition-intent and card-package routes.
  *
  * Card catalog context. A row keyed on something that is not a printing, such
  * as a deck row id, never matches a card and survives reloads, so the routes
