@@ -26,9 +26,13 @@ export async function GET(_req: Request, { params }: RouteParams<"id">) {
     const result = await requireAuth();
     if (result.error) return result.error;
 
+    // Cards in the order they were added: card ids are cuids, which begin with
+    // their creation time. Without an order Postgres answers storage order,
+    // which moves after updates and deletes, and the builder's exports list
+    // cards in the order this route returns them.
     const deck = await prisma.deck.findUnique({
       where: { id },
-      include: { cards: true },
+      include: { cards: { orderBy: { id: "asc" } } },
     });
 
     if (!deck) {
