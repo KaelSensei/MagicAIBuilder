@@ -16,7 +16,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runServiceWorkerScript } from "@/test/service-worker-fake";
-import { offlineCacheName } from "./cache-policy";
+import { OFFLINE_CACHE_PREFIX, offlineCacheName } from "./cache-policy";
 
 const WORKER_SOURCE = readFileSync(
   join(process.cwd(), "public/offline-sw.js"),
@@ -44,12 +44,32 @@ async function cachesOpenedByInstall(
   return worker.caches.opened();
 }
 
+/**
+ * Installs then activates a worker over an older generation of the offline
+ * cache and two caches the product does not own.
+ *
+ * @returns the caches left when the activation ended
+ */
+async function cachesLeftByActivation(
+  source: string
+): Promise<readonly string[]> {
+  const worker = runServiceWorkerScript(source, [
+    offlineCacheName(0),
+    "sentry-replay",
+    "workbox-precache-v2",
+  ]);
+  await worker.scope.dispatch("install");
+  await worker.scope.dispatch("activate");
+  return worker.caches.names();
+}
+
 /** A fetch handler that answers a request from Cache Storage. */
 const ANSWER_FROM_CACHE =
   "(event) => event.respondWith(caches.match(event.request))";
 
-/** The current cache name, as a JavaScript string literal for a worker held here as text. */
+/** The current cache name and the prefix, as JavaScript string literals for a worker held here as text. */
 const CURRENT_CACHE = JSON.stringify(offlineCacheName());
+const PREFIX = JSON.stringify(OFFLINE_CACHE_PREFIX);
 
 describe("the shipped offline worker", () => {
   it("opens only the current versioned cache when it installs", async () => {
@@ -59,16 +79,7 @@ describe("the shipped offline worker", () => {
   });
 
   it("deletes the older offline caches when it activates, and keeps the current one and every other cache", async () => {
-    const worker = runServiceWorkerScript(WORKER_SOURCE, [
-      offlineCacheName(0),
-      "sentry-replay",
-      "workbox-precache-v2",
-    ]);
-
-    await worker.scope.dispatch("install");
-    await worker.scope.dispatch("activate");
-
-    expect(worker.caches.names()).toEqual([
+    expect(await cachesLeftByActivation(WORKER_SOURCE)).toEqual([
       "sentry-replay",
       "workbox-precache-v2",
       offlineCacheName(),
@@ -94,17 +105,36 @@ describe("the checks above, run against workers held here as text", () => {
     );
   });
 
-  it.each([
-    ["self.oninstall", "self.oninstall"],
-    ["a bare oninstall", "oninstall"],
-  ])(
+  it.each(["self.oninstall", "oninstall"])(
     "judge a worker that installs through %s by what it does",
-    async (_form, handler) => {
+    async (handler) => {
       const source = `${handler} = (event) => event.waitUntil(caches.open(${CURRENT_CACHE}));`;
 
       expect(await cachesOpenedByInstall(source)).toEqual([offlineCacheName()]);
     }
   );
+
+  it("catch a worker that opens its cache outside waitUntil, so the browser may move on before the cache exists", async () => {
+    const source = `self.addEventListener("install", () => {
+  caches.open(${CURRENT_CACHE});
+});`;
+
+    expect(await cachesOpenedByInstall(source)).toEqual([]);
+  });
+
+  it("catch a worker that deletes the older caches outside waitUntil, so the browser may move on while they remain", async () => {
+    const source = `self.addEventListener("activate", () => {
+  caches.keys().then((keys) =>
+    Promise.all(
+      keys
+        .filter((key) => key.startsWith(${PREFIX}) && key !== ${CURRENT_CACHE})
+        .map((key) => caches.delete(key))
+    )
+  );
+});`;
+
+    expect(await cachesLeftByActivation(source)).toContain(offlineCacheName(0));
+  });
 });
 
 /** Code files that ship: test files run in Vitest only, so they may name the worker. */

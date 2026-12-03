@@ -8,13 +8,16 @@
  * globals are `addEventListener` and the fake `caches`. So the fake sees a
  * listener however the worker sets it: `self.addEventListener`, a bare
  * `addEventListener`, `self.onfetch = …` or a bare `onfetch = …`. The test
- * then dispatches lifecycle events and reads which caches exist. The `Cache`
+ * then dispatches lifecycle events and reads which caches exist. Cache Storage
+ * operations settle on a later macrotask, so the work a worker keeps out of
+ * `waitUntil` is still unfinished when `dispatch` returns. The `Cache`
  * objects are not modelled: `open` resolves to nothing, so a worker that tries
  * to store a response fails its install. That is deliberate while the offline
  * cache stores nothing (I-19 slice 1).
  *
  * @module test/service-worker-fake
  */
+import { setImmediate as nextMacrotask } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 
 /** The lifecycle events a test can send. No slice answers requests yet, so `fetch` is not one. */
@@ -38,7 +41,22 @@ function isListener(value: unknown): value is ExtendableEventListener {
   return typeof value === "function";
 }
 
-/** Cache Storage held in memory. Names keep their creation order, as `caches.keys()` does. */
+/**
+ * Makes one Cache Storage change on a later macrotask. The browser moves a
+ * worker on once the promises it passed to `waitUntil` settle, and may stop it
+ * then. Settling later, not at once, leaves the work the worker kept out of
+ * `waitUntil` unfinished when `dispatch` returns, so a check sees it missing.
+ */
+async function settleLater<T>(change: () => T): Promise<T> {
+  await nextMacrotask();
+  return change();
+}
+
+/**
+ * Cache Storage held in memory. Names keep their creation order, as
+ * `caches.keys()` does. Each operation takes effect when its promise settles,
+ * on a later macrotask.
+ */
 export class InMemoryCacheStorage {
   readonly #names: Set<string>;
   readonly #opened: string[] = [];
@@ -48,21 +66,22 @@ export class InMemoryCacheStorage {
     this.#names = new Set(existing);
   }
 
-  /** Records the call and creates the cache when it is new. */
+  /** Creates the cache when it is new, and records the opening, once it settles. */
   open(name: string): Promise<void> {
-    this.#opened.push(name);
-    this.#names.add(name);
-    return Promise.resolve();
+    return settleLater(() => {
+      this.#opened.push(name);
+      this.#names.add(name);
+    });
   }
 
-  /** The cache names, in creation order. */
+  /** The cache names, in creation order, as they are when the call settles. */
   keys(): Promise<string[]> {
-    return Promise.resolve([...this.#names]);
+    return settleLater(() => [...this.#names]);
   }
 
-  /** Deletes one cache; resolves to whether it existed. */
+  /** Deletes one cache once the call settles; resolves to whether it existed. */
   delete(name: string): Promise<boolean> {
-    return Promise.resolve(this.#names.delete(name));
+    return settleLater(() => this.#names.delete(name));
   }
 
   /** The caches that exist now, in creation order. */
@@ -70,7 +89,7 @@ export class InMemoryCacheStorage {
     return [...this.#names];
   }
 
-  /** Every name the worker opened, in call order. */
+  /** Every name the worker has finished opening, in the order the openings settled. */
   opened(): readonly string[] {
     return [...this.#opened];
   }
