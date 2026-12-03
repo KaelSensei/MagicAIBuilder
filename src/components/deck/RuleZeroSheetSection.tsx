@@ -5,44 +5,39 @@
  *
  * Deck building, ui, mounted from the deck details panel. The sheet is not
  * fetched until the player opens it. A signed-out response asks them to sign
- * in and does not show a form that would fail.
+ * in and does not show a form that would fail. A load that fails says so and
+ * offers to load again; it never claims a save failed, since nothing was
+ * saved. The requests, and the phase each answer leads to, live in
+ * `rule-zero-sheet-requests.ts`.
  *
  * @module deck/RuleZeroSheetSection
  */
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
 import { RuleZeroSheetEditor } from "@/components/deck/RuleZeroSheetEditor";
-import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
-import { parseSheetResponse } from "@/lib/rule-zero/sheet-response";
 import {
-  type RuleZeroSheetDraft,
-  type SheetSpeed,
-} from "@/lib/rule-zero/sheet";
+  loadSheet,
+  saveSheet,
+  type SheetPhase,
+} from "@/components/deck/rule-zero-sheet-requests";
+import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
+import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
 
-/** A blank sheet a player can fill before the first save. */
-const EMPTY_DRAFT: RuleZeroSheetDraft = {
-  speed: "core" satisfies SheetSpeed,
-  winConditions: [],
-  combos: { present: false, note: "" },
-  extraTurns: { present: false, note: "" },
-  resourceDenial: { present: false, note: "" },
-  proxyCount: 0,
-  houseRules: "",
+/**
+ * The `ruleZero` message the status line reads in each phase, or null where
+ * there is no line: closed shows nothing, and ready shows the editor, which
+ * has its own status line for saves.
+ */
+const STATUS_KEY: Readonly<
+  Record<SheetPhase["kind"], "loading" | "signIn" | "loadFailed" | null>
+> = {
+  closed: null,
+  loading: "loading",
+  "sign-in": "signIn",
+  "load-failed": "loadFailed",
+  ready: null,
 };
-
-type Load =
-  | { readonly kind: "closed" }
-  | { readonly kind: "loading" }
-  | { readonly kind: "sign-in" }
-  | { readonly kind: "invalid" }
-  | {
-      readonly kind: "ready";
-      readonly id: string | null;
-      readonly draft: RuleZeroSheetDraft;
-      readonly saving: boolean;
-      readonly problem: "invalid" | "unavailable" | null;
-      readonly saved: boolean;
-    };
 
 interface RuleZeroSheetSectionProps {
   /** The deck whose sheet this is. */
@@ -57,15 +52,20 @@ export function RuleZeroSheetSection({
   calculated,
 }: RuleZeroSheetSectionProps) {
   const t = useTranslations("ruleZero");
-  const [load, setLoad] = useState<Load>({ kind: "closed" });
+  const [load, setLoad] = useState<SheetPhase>({ kind: "closed" });
+  const statusKey = STATUS_KEY[load.kind];
+
+  async function fetchSheet() {
+    setLoad({ kind: "loading" });
+    setLoad(await loadSheet(deckId));
+  }
 
   async function toggle() {
     if (load.kind !== "closed") {
       setLoad({ kind: "closed" });
       return;
     }
-    setLoad({ kind: "loading" });
-    setLoad(await loadSheet(deckId));
+    await fetchSheet();
   }
 
   async function save(draft: RuleZeroSheetDraft) {
@@ -89,15 +89,26 @@ export function RuleZeroSheetSection({
       >
         {t("open")}
       </button>
-      {load.kind === "loading" ? (
-        <p className="px-3 pb-3 text-sm">{t("loading")}</p>
-      ) : null}
-      {load.kind === "sign-in" ? (
-        <p className="px-3 pb-3 text-sm">{t("signIn")}</p>
-      ) : null}
-      {load.kind === "invalid" ? (
-        <p className="px-3 pb-3 text-sm">{t("unavailable")}</p>
-      ) : null}
+      {statusKey === null ? null : (
+        <div className="space-y-2 px-3 pb-3">
+          {/* A native <output> is a polite status (Sonar S6819), as in the
+              editor. One element carries the loading line and the outcome,
+              so a failure is announced when its text replaces the loading
+              line, after Try again as on the first open. */}
+          <p className="text-sm">
+            <output>{t(statusKey)}</output>
+          </p>
+          {load.kind === "load-failed" ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => void fetchSheet()}
+            >
+              {t("retry")}
+            </Button>
+          ) : null}
+        </div>
+      )}
       {load.kind === "ready" ? (
         <RuleZeroSheetEditor
           initial={load.draft}
@@ -111,111 +122,4 @@ export function RuleZeroSheetSection({
       ) : null}
     </section>
   );
-}
-
-/** @returns the phase after GET. */
-async function loadSheet(deckId: string): Promise<Load> {
-  try {
-    const response = await fetch(
-      `/api/decks/${encodeURIComponent(deckId)}/rule-zero`
-    );
-    if (response.status === 401 || response.status === 403)
-      return { kind: "sign-in" };
-    if (!response.ok) return { kind: "invalid" };
-    return readyFrom(await response.json());
-  } catch {
-    return { kind: "invalid" };
-  }
-}
-
-/** @returns the phase after POST or PATCH. */
-async function saveSheet(
-  deckId: string,
-  id: string | null,
-  draft: RuleZeroSheetDraft
-): Promise<Load> {
-  try {
-    const response = await fetch(
-      `/api/decks/${encodeURIComponent(deckId)}/rule-zero`,
-      {
-        method: id === null ? "POST" : "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(draft),
-      }
-    );
-    if (response.status === 400) {
-      return {
-        kind: "ready",
-        id,
-        draft,
-        saving: false,
-        problem: "invalid",
-        saved: false,
-      };
-    }
-    if (!response.ok) {
-      return {
-        kind: "ready",
-        id,
-        draft,
-        saving: false,
-        problem: "unavailable",
-        saved: false,
-      };
-    }
-    const stored = parseSheetResponse(await response.json());
-    if (stored.kind !== "sheet") {
-      return {
-        kind: "ready",
-        id,
-        draft,
-        saving: false,
-        problem: "unavailable",
-        saved: false,
-      };
-    }
-    return {
-      kind: "ready",
-      id: stored.id,
-      draft: stored.draft,
-      saving: false,
-      problem: null,
-      saved: true,
-    };
-  } catch {
-    return {
-      kind: "ready",
-      id,
-      draft,
-      saving: false,
-      problem: "unavailable",
-      saved: false,
-    };
-  }
-}
-
-/** @returns a ready phase, or invalid when the body is not a sheet. */
-function readyFrom(body: unknown): Load {
-  const parsed = parseSheetResponse(body);
-  if (parsed.kind === "empty") {
-    return {
-      kind: "ready",
-      id: null,
-      draft: EMPTY_DRAFT,
-      saving: false,
-      problem: null,
-      saved: false,
-    };
-  }
-  if (parsed.kind === "sheet") {
-    return {
-      kind: "ready",
-      id: parsed.id,
-      draft: parsed.draft,
-      saving: false,
-      problem: null,
-      saved: false,
-    };
-  }
-  return { kind: "invalid" };
 }
