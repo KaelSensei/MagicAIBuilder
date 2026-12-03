@@ -9,6 +9,10 @@
  * Sentry and Speed Insights caches do not use this prefix, so activation
  * never deletes them.
  *
+ * The worker served from `public/` is plain JavaScript that repeats this name
+ * and prefix by hand. `offline-worker.test.ts` runs it and ties both to this
+ * module.
+ *
  * @module offline/cache-policy
  */
 
@@ -16,8 +20,8 @@
 export const OFFLINE_CACHE_PREFIX = "magicaibuilder-offline-";
 
 /**
- * The cache generation. Bump it when a later slice changes what may be stored.
- * Slice 1 stores nothing.
+ * The cache generation. Bump it, and the worker's `CACHE` constant with it,
+ * when a later slice changes what may be stored. Slice 1 stores nothing.
  */
 export const OFFLINE_CACHE_VERSION = 1;
 
@@ -29,33 +33,4 @@ export const OFFLINE_CACHE_VERSION = 1;
  */
 export function offlineCacheName(version: number = OFFLINE_CACHE_VERSION): string {
   return `${OFFLINE_CACHE_PREFIX}v${version}`;
-}
-
-/**
- * The service worker source. It opens the versioned cache and deletes older
- * generations. It has no fetch listener.
- *
- * @returns the script published at `/offline-sw.js`
- */
-export function offlineWorkerSource(): string {
-  const cache = offlineCacheName();
-  return `const CACHE = ${JSON.stringify(cache)};
-const PREFIX = ${JSON.stringify(OFFLINE_CACHE_PREFIX)};
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE));
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith(PREFIX) && key !== CACHE)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-});
-`;
 }
