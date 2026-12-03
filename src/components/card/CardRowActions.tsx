@@ -33,10 +33,10 @@ import type { DeckCard } from "@/lib/deck/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
 /**
- * A − or + the deck accepts: a dimmed row icon button, 24 px and 32 px on
- * touch, in the accent colour under the pointer.
+ * A dimmed row icon button in the accent colour under the pointer: "Change
+ * printing", and a − or + the deck accepts.
  */
-const STEP_BUTTON_ENABLED_CLASS = cn(
+const ACCENT_ROW_ICON_BUTTON_CLASS = cn(
   DIMMED_ROW_ICON_BUTTON_CLASS,
   "hover:text-[var(--accent-text)]"
 );
@@ -55,12 +55,6 @@ const STEP_BUTTON_DISABLED_CLASS = cn(
 const SET_AS_COMMANDER_CLASS = cn(
   DIMMED_ROW_ICON_BUTTON_CLASS,
   "hover:text-yellow-400"
-);
-
-/** "Change printing": a dimmed row icon button in the accent colour under the pointer. */
-const CHANGE_PRINTING_CLASS = cn(
-  DIMMED_ROW_ICON_BUTTON_CLASS,
-  "hover:text-[var(--accent-text)]"
 );
 
 /**
@@ -145,7 +139,7 @@ export function CardQuantityStepper({ card }: { readonly card: DeckCard }) {
         onClick={() => void updateCardQuantity(card.id, -1)}
         aria-label={t("remove", { name: card.name })}
         className={
-          canRemove ? STEP_BUTTON_ENABLED_CLASS : STEP_BUTTON_DISABLED_CLASS
+          canRemove ? ACCENT_ROW_ICON_BUTTON_CLASS : STEP_BUTTON_DISABLED_CLASS
         }
       >
         <Minus className="w-2.5 h-2.5" aria-hidden="true" />
@@ -157,7 +151,7 @@ export function CardQuantityStepper({ card }: { readonly card: DeckCard }) {
         onClick={() => void updateCardQuantity(card.id, 1)}
         aria-label={t("add", { name: card.name })}
         className={
-          canAdd ? STEP_BUTTON_ENABLED_CLASS : STEP_BUTTON_DISABLED_CLASS
+          canAdd ? ACCENT_ROW_ICON_BUTTON_CLASS : STEP_BUTTON_DISABLED_CLASS
         }
       >
         <Plus className="w-2.5 h-2.5" aria-hidden="true" />
@@ -213,7 +207,7 @@ function ChangePrintingButton({ card }: { readonly card: DeckCard }) {
         onClick={() => setIsOpen(true)}
         aria-label={t("changePrintingNamed", { name: card.name })}
         title={t("changePrinting")}
-        className={CHANGE_PRINTING_CLASS}
+        className={ACCENT_ROW_ICON_BUTTON_CLASS}
       >
         <ImageIcon className="w-3 h-3" aria-hidden="true" />
       </button>
