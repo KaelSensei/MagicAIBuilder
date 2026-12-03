@@ -58,6 +58,10 @@ function openDialog(): void {
   fireEvent.click(screen.getByRole("button", { name: "Open bulk edit" }));
 }
 
+function closeByHand(): void {
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+}
+
 /** Keeps only the Sol Ring line, saves, and waits for the saved line. */
 async function saveWithoutSignet(): Promise<void> {
   fireEvent.change(screen.getByRole("textbox"), {
@@ -133,6 +137,20 @@ describe("BulkEditModal — closing after a save", () => {
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
 
+  it("shows no saved line, and an enabled Save button, when reopened before the reset", async () => {
+    renderOpenDialog();
+    await saveWithoutSignet();
+
+    closeByHand();
+    advance(RESET_AFTER_CLOSE_MS / 2);
+    openDialog();
+
+    expect(
+      screen.queryByText("Saved 1 card successfully.")
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+  });
+
   // The list is saved as shown, so no request is sent: the deck client's
   // request timeout and the HTTP stack's own timers would stay in the count.
   it("leaves no close running once it is unmounted after a save, so nothing updates after it is gone", async () => {
@@ -149,7 +167,7 @@ describe("BulkEditModal — closing after a save", () => {
   it("leaves no status reset running once it is unmounted after a close", () => {
     const { unmount } = renderOpenDialog();
 
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    closeByHand();
 
     expect(pendingTimersAfterUnmount(unmount)).toBe(0);
   });

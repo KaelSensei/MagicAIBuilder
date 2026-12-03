@@ -101,7 +101,7 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
     setStatus("idle");
     setMessage("");
   }, []);
-  const closing = useDialogClosing(setOpen, resetStatus);
+  const closing = useDialogClosing(open, setOpen, resetStatus);
 
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
   const applyBulkEdit = useDeckStore((s) => s.applyBulkEdit);
