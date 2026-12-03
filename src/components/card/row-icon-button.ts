@@ -4,8 +4,8 @@
  *
  * Deck-building context. `CardListItem` draws the row's move and remove
  * buttons with these classes, and its controls (`CardRowActions`,
- * `CardRowMoreMenu`) share them, so every icon button of one row appears and
- * measures the same.
+ * `CardRowMoreMenu`, the note button of `CardNoteInline`) share them, so
+ * every icon button of one row appears and measures the same.
  *
  * Why they look the way they do:
  * - A button shows on hover, on keyboard focus and on screens without hover,
