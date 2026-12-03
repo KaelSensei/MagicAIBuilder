@@ -1,12 +1,24 @@
+/**
+ * `/api/decks/[id]/acquisition-intent`: the deck owner's private plan for each
+ * missing printing (proxy now, buy later). GET lists the saved plans; PUT saves
+ * one, or clears it to return to the default, buy now.
+ *
+ * Deck owner only (`requireDeckOwner`). A plan is keyed on its printing, a
+ * Scryfall id: one keyed on anything else would never match a card, so PUT
+ * refuses it with 400 before it writes.
+ *
+ * @module api/decks/acquisition-intent
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireDeckOwner } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
 import type { RouteParams } from "@/lib/api/route-kit";
+import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
 const IntentSchema = z.object({
-  scryfallId: z.string().min(1).max(100),
+  scryfallId: scryfallIdSchema,
   mode: z.enum(["proxy_now", "buy_later", "buy_now"]),
 });
 

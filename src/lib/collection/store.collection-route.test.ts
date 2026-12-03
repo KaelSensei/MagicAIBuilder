@@ -41,6 +41,9 @@ vi.mock(import("@/lib/auth/helpers"), async () => {
 
 const SOL_RING = collectionRow();
 
+/** Another Sol Ring printing, well formed: the route moves a row only to a Scryfall id. */
+const SOL_RING_ALT_PRINTING = "00000000-0000-4000-8000-000000000002";
+
 /** Sends the store's `fetch` calls to the real route handlers. */
 function routeFetchToCollectionRoute(): void {
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
@@ -125,21 +128,21 @@ describe("Collection store against /api/collection/[id]", () => {
     seed([SOL_RING]);
 
     await useCollectionStore.getState().swapPrinting(SOL_RING.id, {
-      scryfallId: "printing-sol-ring-alt",
+      scryfallId: SOL_RING_ALT_PRINTING,
       name: "Sol Ring",
       imageUri: "https://img.example/alt.jpg",
       price: 2,
     });
 
     const { collectionCards } = useCollectionStore.getState();
-    expect(Object.keys(collectionCards)).toEqual(["printing-sol-ring-alt"]);
-    expect(collectionCards["printing-sol-ring-alt"]?.id).toBe(SOL_RING.id);
+    expect(Object.keys(collectionCards)).toEqual([SOL_RING_ALT_PRINTING]);
+    expect(collectionCards[SOL_RING_ALT_PRINTING]?.id).toBe(SOL_RING.id);
   });
 
   it("replaces the edited row by the surviving row when a swap merges two printings", async () => {
     const owned = collectionRow({
       id: "row-sol-ring-alt",
-      scryfallId: "printing-sol-ring-alt",
+      scryfallId: SOL_RING_ALT_PRINTING,
       quantity: 2,
     });
     seed([SOL_RING, owned]);
