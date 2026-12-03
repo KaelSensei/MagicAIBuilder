@@ -33,10 +33,14 @@ type ExtendableEventListener = (event: FakeExtendableEvent) => void;
 /**
  * An event handler attribute: `on` and the event type. Every service-worker
  * event type is lowercase (`oninstall`, `onfetch`, `onnotificationclick`), so
- * a helper the worker names `onRequest` is not mistaken for one.
+ * a helper the worker names `onRequest` is not mistaken for one. An all
+ * lowercase helper such as `function online() {}` does read as a handler for
+ * an event named "line"; the check that lists the events then fails loudly,
+ * so rename the helper.
  */
 const EVENT_HANDLER_ATTRIBUTE = /^on([a-z]+)$/;
 
+/** True when an `on<type>` property holds a function, as a handler does. */
 function isListener(value: unknown): value is ExtendableEventListener {
   return typeof value === "function";
 }
@@ -157,8 +161,11 @@ export class FakeServiceWorkerScope {
   /** The `on<type>` handlers set through `self.on<type>` or a bare `on<type>`, by event type. */
   #handlers(): ReadonlyMap<string, ExtendableEventListener> {
     const handlers = new Map<string, ExtendableEventListener>();
-    for (const [name, value] of Object.entries(this.#global)) {
+    // Own property names, not Object.entries: a handler defined as
+    // non-enumerable (Object.defineProperty) still answers its event.
+    for (const name of Object.getOwnPropertyNames(this.#global)) {
       const type = EVENT_HANDLER_ATTRIBUTE.exec(name)?.[1];
+      const value: unknown = Reflect.get(this.#global, name);
       if (type !== undefined && isListener(value)) handlers.set(type, value);
     }
     return handlers;

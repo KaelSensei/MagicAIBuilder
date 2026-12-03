@@ -96,6 +96,10 @@ describe("the checks above, run against workers held here as text", () => {
     ["self.onfetch", `self.onfetch = ${ANSWER_FROM_CACHE};`],
     ["a bare onfetch", `onfetch = ${ANSWER_FROM_CACHE};`],
     [
+      "a non-enumerable onfetch",
+      `Object.defineProperty(self, "onfetch", { value: ${ANSWER_FROM_CACHE} });`,
+    ],
+    [
       "addEventListener",
       `self.addEventListener("fetch", ${ANSWER_FROM_CACHE});`,
     ],
@@ -147,6 +151,10 @@ const TEST_CODE = /\.test\.tsx?$/;
 /**
  * A call that registers a service worker: written plainly, through optional
  * chaining, or broken across lines, since `\s` also matches a line break.
+ * It reads raw text, so a comment or a string that names the call also
+ * fails the guard, the safe direction. Bracket access
+ * (`serviceWorker["register"]`), a comment between the tokens and an alias
+ * escape it; the `offline-sw` mention guard still catches our worker's URL.
  */
 const SERVICE_WORKER_REGISTRATION = /serviceWorker\s*\??\.\s*register\b/;
 
