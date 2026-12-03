@@ -452,6 +452,67 @@ describe("quantity stepper on a deck row", () => {
       screen.getByRole("button", { name: "Ajouter un exemplaire de Forest" })
     ).toBeEnabled();
   });
+
+  /**
+   * I-04 accessibility bundle 5: the stepper's − and + sit before the card's
+   * name, at the start of the row.
+   */
+  describe("on touch screens", () => {
+    /** @returns the − and + of a row of `quantity` Forests */
+    function stepButtons(quantity: number): readonly HTMLElement[] {
+      openSavedDeck(forest(quantity));
+      renderWithIntl(<CardListItem card={forest(quantity)} />);
+
+      return [
+        screen.getByRole("button", { name: "Remove a copy of Forest" }),
+        screen.getByRole("button", { name: "Add a copy of Forest" }),
+      ];
+    }
+
+    // Pins the look a refused step had before the touch reveal: dimmed while
+    // the row is hovered, never full under the pointer, a not-allowed cursor.
+    it("keeps a step the deck refuses dimmed under a hovered row, with a not-allowed cursor", () => {
+      const [removeACopy] = stepButtons(1);
+
+      expect(removeACopy).toBeDisabled();
+      expect(removeACopy).toHaveClass(
+        "group-hover:opacity-20",
+        "cursor-not-allowed"
+      );
+      expect(removeACopy).not.toHaveClass("hover:!opacity-100");
+    });
+
+    // A touch screen has no hover, so a control revealed on hover alone never
+    // shows there (WCAG 2.2 SC 2.4.7).
+    it("shows Remove a copy and Add a copy on screens without hover", () => {
+      for (const step of stepButtons(3)) {
+        expect(step).toHaveClass("[@media(hover:none)]:opacity-100");
+      }
+    });
+
+    // Without hover, a refused step shows as dimmed as under a hovered row,
+    // so the stepper keeps its shape and says which way it cannot go.
+    it("shows a step the deck refuses dimmed on screens without hover", () => {
+      const [removeACopy] = stepButtons(1);
+
+      expect(removeACopy).toHaveClass("[@media(hover:none)]:opacity-20");
+      expect(removeACopy).not.toHaveClass("[@media(hover:none)]:opacity-100");
+    });
+
+    // WCAG 2.2 SC 2.5.8: 24 px at least, and 32 px on a screen without hover,
+    // as the row's other icon buttons. Each was 16 px. At one Forest, − is
+    // refused and + offered, so both looks are measured.
+    it("makes Remove a copy and Add a copy targets of 24 px, and 32 px on touch screens", () => {
+      for (const step of stepButtons(1)) {
+        expect(step).toHaveClass(
+          "h-6",
+          "w-6",
+          "[@media(hover:none)]:h-8",
+          "[@media(hover:none)]:w-8"
+        );
+      }
+    });
+  });
 });
 
 describe("set as commander on a deck row", () => {
