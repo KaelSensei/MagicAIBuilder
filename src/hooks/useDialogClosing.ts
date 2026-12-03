@@ -5,14 +5,14 @@
  * closed. The reset is `useResetAfterClose`'s, so a dialog reopened before it
  * runs gets it at once and never shows the last session's result.
  *
- * No timer outlives the dialog: unmounting cancels the pending close and the
- * pending reset.
+ * No timer outlives the moment it was set for: unmounting cancels the pending
+ * close and the pending reset, and reopening cancels the pending close, which
+ * belonged to the session the player has already closed.
  *
  * @module hooks/useDialogClosing
  */
-import { useCallback } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useResetAfterClose } from "@/hooks/useResetAfterClose";
-import { useTimeouts } from "@/hooks/useTimeouts";
 
 /** How long a success stays on screen before the dialog closes itself. */
 const CLOSE_AFTER_SUCCESS_MS = 1200;
@@ -21,7 +21,10 @@ const CLOSE_AFTER_SUCCESS_MS = 1200;
 export interface DialogClosing {
   /** Closes the dialog now, and resets its content once it has closed. */
   readonly close: () => void;
-  /** Closes the dialog a moment from now, once the player has read the success. */
+  /**
+   * Closes the dialog a moment from now, once the player has read the
+   * success, unless it is reopened or unmounted first.
+   */
   readonly closeSoon: () => void;
 }
 
@@ -40,8 +43,21 @@ export function useDialogClosing(
   setOpen: (open: boolean) => void,
   reset: () => void
 ): DialogClosing {
-  const schedule = useTimeouts();
   const scheduleReset = useResetAfterClose(open, reset);
+  const pendingClose = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
+
+  const cancelClose = useCallback(() => {
+    clearTimeout(pendingClose.current);
+    pendingClose.current = undefined;
+  }, []);
+
+  useEffect(() => cancelClose, [cancelClose]);
+
+  useLayoutEffect(() => {
+    if (open) cancelClose();
+  }, [open, cancelClose]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -49,8 +65,12 @@ export function useDialogClosing(
   }, [setOpen, scheduleReset]);
 
   const closeSoon = useCallback(() => {
-    schedule(close, CLOSE_AFTER_SUCCESS_MS);
-  }, [schedule, close]);
+    cancelClose();
+    pendingClose.current = setTimeout(() => {
+      pendingClose.current = undefined;
+      close();
+    }, CLOSE_AFTER_SUCCESS_MS);
+  }, [cancelClose, close]);
 
   return { close, closeSoon };
 }

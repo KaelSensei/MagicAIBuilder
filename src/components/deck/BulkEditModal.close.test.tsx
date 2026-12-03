@@ -151,6 +151,18 @@ describe("BulkEditModal — closing after a save", () => {
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
 
+  it("stays open when reopened within 1.2 s of a save", async () => {
+    renderOpenDialog();
+    await saveWithoutSignet();
+
+    closeByHand();
+    advance(500);
+    openDialog();
+    advance(CLOSE_AFTER_SAVE_MS);
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
   // The list is saved as shown, so no request is sent: the deck client's
   // request timeout and the HTTP stack's own timers would stay in the count.
   it("leaves no close running once it is unmounted after a save, so nothing updates after it is gone", async () => {
