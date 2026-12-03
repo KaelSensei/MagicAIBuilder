@@ -268,3 +268,51 @@ describe("DeckDescriptionEditor", () => {
     });
   });
 });
+
+/**
+ * I-04 accessibility bundle 5: the Edit description button at the end of the
+ * description's header row, which a hover over the row reveals, as the deck
+ * list row's icon buttons (#2027, #2028, #2041).
+ */
+describe("the Edit description button on touch screens", () => {
+  // characterization: a keyboard user who reaches the button sees it
+  // (WCAG 2.2 SC 2.4.7).
+  it("shows Edit description on keyboard focus", () => {
+    renderWithIntl(
+      <DeckDescriptionEditor deckId="deck-1" description="Go wide" />
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Edit description" })
+    ).toHaveClass("focus-visible:opacity-100");
+  });
+
+  // A touch screen has no hover, so a control revealed on hover alone never
+  // shows there (WCAG 2.2 SC 2.4.7).
+  it("shows Edit description on screens without hover", () => {
+    renderWithIntl(
+      <DeckDescriptionEditor deckId="deck-1" description="Go wide" />
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Edit description" })
+    ).toHaveClass("[@media(hover:none)]:opacity-100");
+  });
+
+  // WCAG 2.2 SC 2.5.8: 24 px at least, and the 32 px of the editor's other
+  // icon buttons on a screen without hover. It was 16 px.
+  it("makes Edit description a target of 24 px, and 32 px on touch screens", () => {
+    renderWithIntl(
+      <DeckDescriptionEditor deckId="deck-1" description="Go wide" />
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Edit description" })
+    ).toHaveClass(
+      "h-6",
+      "w-6",
+      "[@media(hover:none)]:h-8",
+      "[@media(hover:none)]:w-8"
+    );
+  });
+});
