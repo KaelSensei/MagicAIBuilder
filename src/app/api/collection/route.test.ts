@@ -24,12 +24,19 @@ import { POST } from "./route";
 /** A well-formed Scryfall printing id, the only kind the route stores. */
 const SOL_RING_PRINTING = "00000000-0000-4000-8000-000000000001";
 
-function postCard(quantity = 1) {
+/**
+ * A deck row id as Prisma's `cuid()` writes it. Until the added-row printing
+ * fix, "Add to my collection" sent one as the printing of a card just added in
+ * the builder.
+ */
+const DECK_ROW_ID = "clx9f2k3a0001qz8h7d6c5b4a";
+
+function postCard({ scryfallId = SOL_RING_PRINTING, quantity = 1 } = {}) {
   return new Request("http://localhost/api/collection", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      scryfallId: SOL_RING_PRINTING,
+      scryfallId,
       name: "Sol Ring",
       quantity,
       foil: false,
@@ -94,5 +101,44 @@ describe("POST /api/collection", () => {
 
     expect(response.status).toBe(500);
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/collection: the printing a row is keyed on", () => {
+  beforeEach(() => {
+    // An empty collection that would accept any row it is handed.
+    findUnique.mockResolvedValue(null);
+    create.mockResolvedValue({ id: "card-1" });
+  });
+
+  it("refuses a deck row id as the printing and stores nothing", async () => {
+    const response = await POST(postCard({ scryfallId: DECK_ROW_ID }));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error: "Invalid input",
+      details: ["Invalid Scryfall ID"],
+    });
+    expect(findUnique).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("refuses an empty printing id and stores nothing, as it always has (characterization)", async () => {
+    const response = await POST(postCard({ scryfallId: "" }));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: "Invalid input" });
+    expect(create).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("stores a real Scryfall id exactly as sent (characterization)", async () => {
+    const response = await POST(postCard({ scryfallId: SOL_RING_PRINTING }));
+
+    expect(response.status).toBe(201);
+    expect(create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ scryfallId: SOL_RING_PRINTING, userId: "user-1" }),
+    });
   });
 });
