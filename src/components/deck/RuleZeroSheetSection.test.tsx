@@ -1,12 +1,20 @@
 /**
  * I-15 slice 1: opening the sheet loads it, and a signed-out player is told
  * to sign in instead of being shown a form.
+ *
+ * Sociable: the section, its editor and the response parser run for real.
+ * MSW answers the deck's Rule 0 route, and fails a test that sends a request
+ * no handler serves.
  */
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { beforeEach, describe, expect, it } from "vitest";
 import { RuleZeroSheetSection } from "@/components/deck/RuleZeroSheetSection";
-import { renderWithIntl } from "@/test/render-with-intl";
+import { setupMsw } from "@/test/msw";
+import { renderWithProviders } from "@/test/render";
+
+const RULE_ZERO_ROUTE = "/api/decks/:deckId/rule-zero";
 
 const SHEET = {
   id: "sheet-1",
@@ -22,38 +30,47 @@ const SHEET = {
   updatedAt: "2026-11-20T12:00:00.000Z",
 };
 
-afterEach(() => {
-  vi.unstubAllGlobals();
+const server = setupMsw();
+
+/** Every request the section sent, as "METHOD /path", in order. */
+const sent: string[] = [];
+server.events.on("request:start", ({ request }) => {
+  sent.push(`${request.method} ${new URL(request.url).pathname}`);
 });
+
+beforeEach(() => {
+  sent.splice(0);
+});
+
+/** The Rule 0 route answers every load with `answer()`. */
+function loadAnswers(answer: () => Response): void {
+  server.use(http.get(RULE_ZERO_ROUTE, answer));
+}
 
 describe("RuleZeroSheetSection", () => {
   it("does not fetch until the player opens the sheet, then shows the declared house rules", async () => {
-    const fetchMock = vi.fn(async () => Response.json({ sheet: SHEET }));
-    vi.stubGlobal("fetch", fetchMock);
+    loadAnswers(() => HttpResponse.json({ sheet: SHEET }));
     const user = userEvent.setup();
-    renderWithIntl(<RuleZeroSheetSection deckId="deck-1" />);
+    renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sent).toEqual([]);
     await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
 
     expect(
       await screen.findByRole("textbox", { name: "House rules" })
     ).toHaveValue("No mass land denial.");
-    expect(fetchMock).toHaveBeenCalledWith("/api/decks/deck-1/rule-zero");
+    expect(sent).toEqual(["GET /api/decks/deck-1/rule-zero"]);
     expect(
       screen.queryByRole("button", { name: /share/i })
     ).not.toBeInTheDocument();
   });
 
   it("asks a signed-out player to sign in and does not show the form", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        Response.json({ error: "Unauthorized" }, { status: 401 })
-      )
+    loadAnswers(() =>
+      HttpResponse.json({ error: "Unauthorized" }, { status: 401 })
     );
     const user = userEvent.setup();
-    renderWithIntl(<RuleZeroSheetSection deckId="deck-1" />);
+    renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
 
     await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
 
@@ -66,12 +83,9 @@ describe("RuleZeroSheetSection", () => {
   });
 
   it("shows the empty state when the owner has no sheet", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json({ sheet: null }))
-    );
+    loadAnswers(() => HttpResponse.json({ sheet: null }));
     const user = userEvent.setup();
-    renderWithIntl(<RuleZeroSheetSection deckId="deck-1" />);
+    renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
 
     await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
 
