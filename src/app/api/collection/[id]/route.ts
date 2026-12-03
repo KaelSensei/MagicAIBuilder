@@ -5,14 +5,20 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
+import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
+/**
+ * Body of PATCH: each key is optional. `scryfallId` moves the row to another
+ * printing, so it must be a Scryfall id; a row keyed on anything else would
+ * never match a card.
+ */
 const patchSchema = z.object({
   quantity: z.number().int().min(0).optional(),
   condition: z.enum(CARD_CONDITIONS).nullable().optional(),
   foil: z.boolean().optional(),
   price: z.number().positive().nullable().optional(),
   acquiredAt: z.iso.datetime().nullable().optional(),
-  scryfallId: z.string().min(1).optional(),
+  scryfallId: scryfallIdSchema.optional(),
   name: z.string().min(1).optional(),
   imageUri: z.string().optional(),
 });

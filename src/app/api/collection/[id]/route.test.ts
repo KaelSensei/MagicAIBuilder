@@ -174,6 +174,28 @@ describe("PATCH /api/collection/[id]", () => {
     expect(collectionDb.row(SOL_RING.id)?.quantity).toBe(1);
   });
 
+  it("refuses to move a row to a deck row id and keeps its printing", async () => {
+    const response = await patch(SOL_RING.id, {
+      // A deck row id as Prisma's `cuid()` writes it, not a printing.
+      scryfallId: "clx9f2k3a0001qz8h7d6c5b4a",
+      name: "Sol Ring",
+    });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error: "Invalid input",
+      details: ["Invalid Scryfall ID"],
+    });
+    expect(collectionDb.all()).toEqual([SOL_RING]);
+  });
+
+  it("refuses to move a row to an empty printing id, as it always has (characterization)", async () => {
+    const response = await patch(SOL_RING.id, { scryfallId: "" });
+
+    expect(response.status).toBe(400);
+    expect(collectionDb.all()).toEqual([SOL_RING]);
+  });
+
   it("rejects a condition outside the five card conditions", async () => {
     const response = await patch(SOL_RING.id, { condition: "Mint" });
 
