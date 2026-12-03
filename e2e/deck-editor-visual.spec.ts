@@ -3,8 +3,8 @@
  * the warnings open and close, hovering a row opens a fixed preview that does
  * not push the row, the view and density toggles are targets of 24 px or more,
  * and the grid's commander tile, a sideboard grid tile, the commander banner
- * and a list row show their 24 px move, remove, "Set as commander" and
- * "Change printing" buttons to the keyboard.
+ * and a list row show their 24 px move, remove, "Set as commander",
+ * "Change printing" and "Add a note" buttons to the keyboard.
  *
  * A main-deck grid tile's remove button gets the same keyboard and 24 px check.
  *
@@ -366,5 +366,31 @@ test.describe("Deck editor visual stability", () => {
       expect(box?.width).toBeGreaterThanOrEqual(24);
       expect(box?.height).toBeGreaterThanOrEqual(24);
     }
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a list row's
+  // Add a note button showed on hover alone and was 16 px.
+  test("shows a list row's Add a note button to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await openDeckInListView(page, deckId);
+    await expect(deckCardRow(page, "Visual Spell")).toBeAttached();
+
+    const addNote = page.getByRole("button", {
+      name: "Add a note to Visual Spell",
+    });
+    // Reach the button by keyboard, so that it matches :focus-visible.
+    await addNote.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+
+    await expect(addNote).toBeFocused();
+    await expect(addNote).toHaveCSS("opacity", "1");
+    const box = await addNote.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
   });
 });
