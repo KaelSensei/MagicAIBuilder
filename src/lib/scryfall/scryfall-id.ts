@@ -4,9 +4,9 @@
  *
  * Card catalog context. A Scryfall id names one printing. Scryfall types it
  * as a UUID (https://scryfall.com/docs/api/cards, field `id`, read 2026-11-11)
- * and writes it in lower case. The deck card schemas (`lib/validation/card.ts`) and the shared
- * cache's card key (`shared-cache-keys.ts`) both check ids with this one
- * pattern.
+ * and writes it in lower case. The request field of every route that stores
+ * one (`lib/validation/scryfall-id.ts`) and the shared cache's card key
+ * (`shared-cache-keys.ts`) both check ids with this one pattern.
  *
  * @module scryfall/scryfall-id
  */
