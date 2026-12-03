@@ -1,10 +1,10 @@
 "use client";
 // Bulk Edit modal — edit the entire deck as plain text, Moxfield-style
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, CheckCircle2, AlertCircle, FileText } from "lucide-react";
-import { useTimeouts } from "@/hooks/useTimeouts";
+import { useDialogClosing } from "@/hooks/useDialogClosing";
 import { exportToText, parseTextDecklist, type ImportResult } from "@/lib/deck/import";
 import {
   isEmptyBulkEdit,
@@ -97,7 +97,11 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
   const [typedText, setTypedText] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [message, setMessage] = useState("");
-  const schedule = useTimeouts();
+  const resetStatus = useCallback(() => {
+    setStatus("idle");
+    setMessage("");
+  }, []);
+  const closing = useDialogClosing(setOpen, resetStatus);
 
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
   const applyBulkEdit = useDeckStore((s) => s.applyBulkEdit);
@@ -180,9 +184,7 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
 
       setStatus("done");
       setMessage(t("bulkEdit.saved", { count: lineCount }));
-
-      // Auto-close after a short delay; unmounting first cancels it.
-      schedule(handleClose, 1200);
+      closing.closeSoon();
     } catch (err) {
       // The thrown text is diagnostic: it goes to the log, never on screen
       // (I-01). After a stale copy the store reloads the deck behind the
@@ -195,21 +197,13 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
     }
   };
 
-  const handleClose = () => {
-    setOpen(false);
-    schedule(() => {
-      setStatus("idle");
-      setMessage("");
-    }, 200);
-  };
-
   // Count non-empty lines for the line counter
   const lineCount = text.split("\n").filter((l) => l.trim()).length;
 
   return (
     <Dialog.Root
       open={open}
-      onOpenChange={(v) => (v ? handleOpen() : handleClose())}
+      onOpenChange={(v) => (v ? handleOpen() : closing.close())}
     >
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
 
@@ -266,7 +260,7 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
           <div className="flex items-center justify-end gap-2 shrink-0">
             <button
               type="button"
-              onClick={handleClose}
+              onClick={closing.close}
               disabled={status === "saving"}
               className="px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] rounded hover:border-[var(--text-secondary)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
