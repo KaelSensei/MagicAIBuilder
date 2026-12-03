@@ -61,6 +61,40 @@ describe("PUT /api/decks/[id]/acquisition-intent", () => {
     });
   });
 
+  it("refuses a deck row id as the printing and writes nothing", async () => {
+    // A deck row id as Prisma's `cuid()` writes it. Until the added-row
+    // printing fix, a shopping-list deferral sent one for a card just added.
+    const response = await PUT(
+      request({ scryfallId: "clx9f2k3a0001qz8h7d6c5b4a", mode: "buy_later" }),
+      params
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Invalid acquisition intent" });
+    expect(upsertIntent).not.toHaveBeenCalled();
+    expect(deleteIntent).not.toHaveBeenCalled();
+  });
+
+  it("refuses an empty printing id and writes nothing, as it always has (characterization)", async () => {
+    const response = await PUT(request({ scryfallId: "", mode: "buy_later" }), params);
+
+    expect(response.status).toBe(400);
+    expect(upsertIntent).not.toHaveBeenCalled();
+    expect(deleteIntent).not.toHaveBeenCalled();
+  });
+
+  it("stores the intention for a real Scryfall id exactly as sent (characterization)", async () => {
+    const response = await PUT(request({ scryfallId: PRINTING, mode: "buy_later" }), params);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ mode: "buy_later" });
+    expect(upsertIntent).toHaveBeenCalledWith({
+      where: { userId_deckId_scryfallId: { userId: "user-1", deckId: "deck-1", scryfallId: PRINTING } },
+      create: { userId: "user-1", deckId: "deck-1", scryfallId: PRINTING, mode: "buy_later" },
+      update: { mode: "buy_later" },
+    });
+  });
+
   it("rejects invalid intent modes without writing", async () => {
     const response = await PUT(request({ scryfallId: PRINTING, mode: "later" }), params);
 
