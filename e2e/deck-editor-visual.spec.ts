@@ -6,8 +6,8 @@
  * and a list row show their 24 px move, remove, "Set as commander",
  * "Change printing" and "Add a note" buttons to the keyboard.
  *
- * A main-deck grid tile's remove button and the deck description's Edit button
- * get the same keyboard and 24 px check.
+ * A main-deck grid tile's remove button, a list row's quantity stepper and the
+ * deck description's Edit button get the same keyboard and 24 px check.
  *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
@@ -78,6 +78,28 @@ const LEGEND_DECK: DeckSeed = {
       category: "creature",
       typeLine: "Legendary Creature — Goblin",
       colorIdentity: ["R"],
+    },
+  ],
+};
+
+const MOUNTAIN_ID = "00000000-0000-4000-8000-000000000305";
+
+/** The visual deck plus three Mountains, so the land's row offers both − and +. */
+const MOUNTAIN_DECK: DeckSeed = {
+  name: "Deck Editor Visual Mountains",
+  cards: [
+    ...VISUAL_CARDS,
+    {
+      scryfallId: MOUNTAIN_ID,
+      name: "Mountain",
+      manaCost: "",
+      cmc: 0,
+      quantity: 3,
+      zone: "main",
+      isCommander: false,
+      category: "land",
+      typeLine: "Basic Land — Mountain",
+      colorIdentity: [],
     },
   ],
 };
@@ -393,6 +415,34 @@ test.describe("Deck editor visual stability", () => {
     const box = await addNote.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(24);
     expect(box?.height).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a list row's
+  // quantity stepper, − and +, showed on hover alone and was 16 px.
+  test("shows a list row's Remove a copy and Add a copy buttons to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(MOUNTAIN_DECK);
+
+    await openDeckInListView(page, deckId);
+    await expect(deckCardRow(page, "Mountain")).toBeAttached();
+
+    for (const step of [
+      page.getByRole("button", { name: "Remove a copy of Mountain" }),
+      page.getByRole("button", { name: "Add a copy of Mountain" }),
+    ]) {
+      // Reach the button by keyboard, so that it matches :focus-visible.
+      await step.focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+
+      await expect(step).toBeFocused();
+      await expect(step).toHaveCSS("opacity", "1");
+      const box = await step.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(24);
+      expect(box?.height).toBeGreaterThanOrEqual(24);
+    }
   });
 
   // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): the deck
