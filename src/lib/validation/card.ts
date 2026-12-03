@@ -4,8 +4,8 @@
  * domain's tuple.
  */
 import { z } from "zod";
-import { SCRYFALL_ID_PATTERN } from "@/lib/scryfall/scryfall-id";
 import { deckCardIdSchema, pairingTypeSchema } from "./deck";
+import { scryfallIdSchema } from "./scryfall-id";
 import { CARD_CATEGORIES } from "@/lib/deck/types";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
 
@@ -19,7 +19,7 @@ const cardPriceSchema = z.number().min(0).max(100000).nullable();
 
 // Schema for POST /api/decks/[id]/cards
 export const addCardSchema = z.object({
-  scryfallId: z.string().regex(SCRYFALL_ID_PATTERN, "Invalid Scryfall ID"),
+  scryfallId: scryfallIdSchema,
   name: z
     .string()
     .min(1)
@@ -112,7 +112,7 @@ export const patchCardSchema = z.object({
   category: z.enum(CARD_CATEGORIES).optional(),
   zone: z.enum(VALID_ZONES).optional(),
   quantity: z.number().int().min(1).max(99).optional(),
-  scryfallId: z.string().regex(SCRYFALL_ID_PATTERN, "Invalid Scryfall ID").optional(),
+  scryfallId: scryfallIdSchema.optional(),
   imageUri: z.url().max(500).optional(),
   artCropUri: z.url().max(500).optional(),
   price: cardPriceSchema.optional(),

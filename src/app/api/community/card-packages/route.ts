@@ -1,3 +1,13 @@
+/**
+ * `/api/community/card-packages`: reusable card packages. GET lists the public
+ * ones, or the signed-in author's own with `?scope=mine`; POST creates one.
+ *
+ * Each package card is keyed on its printing, a Scryfall id: applying the
+ * package copies it into deck rows, and a card keyed on anything else would
+ * never match one. POST refuses such a package with 400 before it writes.
+ *
+ * @module api/community/card-packages
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJsonBody } from "@/lib/api/json-body";
@@ -5,9 +15,10 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
+import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
 const PackageCardSchema = z.object({
-  scryfallId: z.string().trim().min(1).max(100),
+  scryfallId: scryfallIdSchema,
   name: z.string().trim().min(1).max(200),
   quantity: z.number().int().min(1).max(99),
   colorIdentity: z.array(z.enum(COLOR_SYMBOLS)).max(6),

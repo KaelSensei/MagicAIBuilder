@@ -1,7 +1,9 @@
 /**
  * `/api/collection`: the signed-in player's collection cards. GET lists them,
  * newest first; POST adds copies of one printing, merging into the row that
- * already holds that printing and finish.
+ * already holds that printing and finish. The printing must be a Scryfall id:
+ * a row keyed on anything else, such as a deck row id, would never match a
+ * card, so POST refuses it with 400 before it reads the collection.
  *
  * Signed-in users only (`requireAuth`); a user reads and writes only their own
  * rows. Single rows are edited and removed by `/api/collection/[id]`.
@@ -16,9 +18,10 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
+import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
 const addCardSchema = z.object({
-  scryfallId: z.string().min(1),
+  scryfallId: scryfallIdSchema,
   name: z.string().min(1),
   quantity: z.number().int().min(1).default(1),
   foil: z.boolean().default(false),
