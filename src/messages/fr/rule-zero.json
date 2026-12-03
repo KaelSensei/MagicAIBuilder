@@ -29,6 +29,8 @@
   "unavailable": "La feuille n'a pas pu être enregistrée. Réessayez.",
   "signIn": "Connectez-vous pour écrire une feuille de règle 0.",
   "loading": "Chargement de la feuille de règle 0",
+  "loadFailed": "La feuille de règle 0 n'a pas pu être chargée.",
+  "retry": "Réessayer",
   "calculated": {
     "declared": "Déclaré",
     "label": "Bracket calculé",
