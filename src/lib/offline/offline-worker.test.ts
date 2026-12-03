@@ -142,11 +142,17 @@ const SHIPPED_CODE = /\.(?:[cm]?js|jsx|tsx?)$/;
 const TEST_CODE = /\.test\.tsx?$/;
 
 /**
- * The shipped code files under `src/` whose text contains `needle`.
+ * A call that registers a service worker: written plainly, through optional
+ * chaining, or broken across lines, since `\s` also matches a line break.
+ */
+const SERVICE_WORKER_REGISTRATION = /serviceWorker\s*\??\.\s*register\b/;
+
+/**
+ * The shipped code files under `src/` whose text matches `pattern`.
  *
  * @returns repository paths, sorted
  */
-function shippedSourcesContaining(needle: string): readonly string[] {
+function shippedSourcesMatching(pattern: RegExp): readonly string[] {
   return readdirSync(join(process.cwd(), "src"), {
     recursive: true,
     withFileTypes: true,
@@ -154,19 +160,43 @@ function shippedSourcesContaining(needle: string): readonly string[] {
     .filter((entry) => entry.isFile() && SHIPPED_CODE.test(entry.name))
     .filter((entry) => !TEST_CODE.test(entry.name))
     .map((entry) => join(entry.parentPath, entry.name))
-    .filter((path) => readFileSync(path, "utf8").includes(needle))
+    .filter((path) => pattern.test(readFileSync(path, "utf8")))
     .map((path) => relative(process.cwd(), path))
     .sort((a, b) => a.localeCompare(b));
 }
 
 describe("offline worker registration", () => {
   it("is called by no shipped code in src/, so the worker stays off until slice 6's airplane-mode test passes", () => {
-    expect(shippedSourcesContaining("serviceWorker.register")).toEqual([]);
+    expect(shippedSourcesMatching(SERVICE_WORKER_REGISTRATION)).toEqual([]);
   });
 
   it("names the worker file only in the cache policy, whose template documents the file it produces", () => {
-    expect(shippedSourcesContaining("offline-sw")).toEqual([
+    expect(shippedSourcesMatching(/offline-sw/)).toEqual([
       "src/lib/offline/cache-policy.ts",
     ]);
+  });
+});
+
+describe("the registration check, run against code held here as text", () => {
+  it.each([
+    ["the plain call", 'navigator.serviceWorker.register("/offline-sw.js");'],
+    [
+      "optional chaining",
+      'navigator.serviceWorker?.register("/offline-sw.js");',
+    ],
+    [
+      "a call broken across lines",
+      'navigator.serviceWorker\n  .register("/offline-sw.js");',
+    ],
+  ])("sees %s", (_form, code) => {
+    expect(SERVICE_WORKER_REGISTRATION.test(code)).toBe(true);
+  });
+
+  it("does not take a call that only reads the registrations for one", () => {
+    expect(
+      SERVICE_WORKER_REGISTRATION.test(
+        "navigator.serviceWorker.getRegistrations();"
+      )
+    ).toBe(false);
   });
 });
