@@ -34,7 +34,7 @@ export type SheetPhase =
   | { readonly kind: "closed" }
   | { readonly kind: "loading" }
   | { readonly kind: "sign-in" }
-  | { readonly kind: "invalid" }
+  | { readonly kind: "load-failed" }
   | {
       readonly kind: "ready";
       readonly id: string | null;
@@ -48,7 +48,9 @@ export type SheetPhase =
  * Loads the deck owner's sheet.
  *
  * @param deckId - the deck whose sheet is read
- * @returns the phase after GET. Never throws.
+ * @returns the phase after GET: sign-in for 401 or 403, load-failed for any
+ *   other error status, a network error or a body that is not a sheet.
+ *   Never throws.
  */
 export async function loadSheet(deckId: string): Promise<SheetPhase> {
   try {
@@ -57,10 +59,10 @@ export async function loadSheet(deckId: string): Promise<SheetPhase> {
     );
     if (response.status === 401 || response.status === 403)
       return { kind: "sign-in" };
-    if (!response.ok) return { kind: "invalid" };
+    if (!response.ok) return { kind: "load-failed" };
     return readyFrom(await response.json());
   } catch {
-    return { kind: "invalid" };
+    return { kind: "load-failed" };
   }
 }
 
@@ -137,7 +139,7 @@ export async function saveSheet(
   }
 }
 
-/** @returns a ready phase, or invalid when the body is not a sheet. */
+/** @returns a ready phase, or load-failed when the body is not a sheet. */
 function readyFrom(body: unknown): SheetPhase {
   const parsed = parseSheetResponse(body);
   if (parsed.kind === "empty") {
@@ -160,5 +162,5 @@ function readyFrom(body: unknown): SheetPhase {
       saved: false,
     };
   }
-  return { kind: "invalid" };
+  return { kind: "load-failed" };
 }

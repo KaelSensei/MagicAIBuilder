@@ -5,13 +5,16 @@
  *
  * Deck building, ui, mounted from the deck details panel. The sheet is not
  * fetched until the player opens it. A signed-out response asks them to sign
- * in and does not show a form that would fail. The requests, and the phase
- * each answer leads to, live in `rule-zero-sheet-requests.ts`.
+ * in and does not show a form that would fail. A load that fails says so and
+ * offers to load again; it never claims a save failed, since nothing was
+ * saved. The requests, and the phase each answer leads to, live in
+ * `rule-zero-sheet-requests.ts`.
  *
  * @module deck/RuleZeroSheetSection
  */
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
 import { RuleZeroSheetEditor } from "@/components/deck/RuleZeroSheetEditor";
 import {
   loadSheet,
@@ -20,6 +23,21 @@ import {
 } from "@/components/deck/rule-zero-sheet-requests";
 import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
+
+/**
+ * The `ruleZero` message the status line reads in each phase, or null where
+ * there is no line: closed shows nothing, and ready shows the editor, which
+ * has its own status line for saves.
+ */
+const STATUS_KEY: Readonly<
+  Record<SheetPhase["kind"], "loading" | "signIn" | "loadFailed" | null>
+> = {
+  closed: null,
+  loading: "loading",
+  "sign-in": "signIn",
+  "load-failed": "loadFailed",
+  ready: null,
+};
 
 interface RuleZeroSheetSectionProps {
   /** The deck whose sheet this is. */
@@ -35,14 +53,19 @@ export function RuleZeroSheetSection({
 }: RuleZeroSheetSectionProps) {
   const t = useTranslations("ruleZero");
   const [load, setLoad] = useState<SheetPhase>({ kind: "closed" });
+  const statusKey = STATUS_KEY[load.kind];
+
+  async function fetchSheet() {
+    setLoad({ kind: "loading" });
+    setLoad(await loadSheet(deckId));
+  }
 
   async function toggle() {
     if (load.kind !== "closed") {
       setLoad({ kind: "closed" });
       return;
     }
-    setLoad({ kind: "loading" });
-    setLoad(await loadSheet(deckId));
+    await fetchSheet();
   }
 
   async function save(draft: RuleZeroSheetDraft) {
@@ -66,15 +89,26 @@ export function RuleZeroSheetSection({
       >
         {t("open")}
       </button>
-      {load.kind === "loading" ? (
-        <p className="px-3 pb-3 text-sm">{t("loading")}</p>
-      ) : null}
-      {load.kind === "sign-in" ? (
-        <p className="px-3 pb-3 text-sm">{t("signIn")}</p>
-      ) : null}
-      {load.kind === "invalid" ? (
-        <p className="px-3 pb-3 text-sm">{t("unavailable")}</p>
-      ) : null}
+      {statusKey === null ? null : (
+        <div className="space-y-2 px-3 pb-3">
+          {/* A native <output> is a polite status (Sonar S6819), as in the
+              editor. One element carries the loading line and the outcome,
+              so a failure is announced when its text replaces the loading
+              line, after Try again as on the first open. */}
+          <p className="text-sm">
+            <output>{t(statusKey)}</output>
+          </p>
+          {load.kind === "load-failed" ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => void fetchSheet()}
+            >
+              {t("retry")}
+            </Button>
+          ) : null}
+        </div>
+      )}
       {load.kind === "ready" ? (
         <RuleZeroSheetEditor
           initial={load.draft}
