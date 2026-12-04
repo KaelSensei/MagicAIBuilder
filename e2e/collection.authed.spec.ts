@@ -184,8 +184,9 @@ test.describe("Collection page (signed in)", () => {
 
     await page.getByTestId("search-input").fill("lightning bolt");
     // Opacity alone does not hide an element from Playwright, so this waits
-    // for the result tile, not for the button to show.
-    const own = page.getByRole("button", { name: "Own", exact: true }).first();
+    // for the result tile, not for the button to show. The button is named
+    // after its card ("Own Lightning Bolt"), so each tile's reads differently.
+    const own = page.getByRole("button", { name: /^Own \S/ }).first();
     await expect(own).toBeVisible();
 
     // Reach the button by keyboard, so that it matches :focus-visible.
