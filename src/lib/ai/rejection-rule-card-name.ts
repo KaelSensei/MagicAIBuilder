@@ -13,11 +13,11 @@
  * @module ai/rejection-rule-card-name
  */
 
-/** The most characters of a card name a rule keeps. The longest printed names run to about 40. */
+/** The most characters of a card name a rule or a correction keeps. The longest printed names run to about 40. */
 export const CARD_NAME_LIMIT = 80;
 
 /**
- * A card name as a rule carries it: as written when it fits, else its first `CARD_NAME_LIMIT`
+ * A card name as a rule or a correction carries it: as written when it fits, else its first `CARD_NAME_LIMIT`
  * characters then "…". Counted in code points, so a cut never splits a character in two.
  *
  * @param name - a card name, as the model or Scryfall wrote it
