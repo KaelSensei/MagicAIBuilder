@@ -6,8 +6,9 @@
  *
  * Deck building (ui). It words what the assessment holds and computes
  * nothing: the rule ids come from `estimatedCountRules`, the Spellbook date
- * from `comboSource`. A date the assessment does not hold is left out, never
- * guessed.
+ * from `comboSource`, the Game Changers list's date from
+ * `gameChangersSource`. A date the assessment does not hold is never guessed:
+ * the sentence says it has none.
  *
  * @module deck/use-bracket-count-detail
  */
@@ -43,6 +44,10 @@ export function useBracketCountDetail(
   const { comboSource } = assessment;
   const spellbookDate =
     comboSource.kind === "commanderSpellbook" ? comboSource.fetchedAt : null;
+  const gameChangersDate = format.dateTime(
+    new Date(assessment.gameChangersSource.date),
+    AUDIT_DATE_FORMAT
+  );
 
   const estimatedDetail = (key: CountKey): string => {
     const ruleIds = (rules[key] ?? []).join(", ");
@@ -55,7 +60,9 @@ export function useBracketCountDetail(
   return (key, certainty) => {
     switch (certainty) {
       case "exact":
-        return key === "gameChangers" ? t("gameChangers") : t("cardData");
+        return key === "gameChangers"
+          ? t("gameChangers", { date: gameChangersDate })
+          : t("cardData");
       case "sourced":
         return t("sourced");
       case "estimated":

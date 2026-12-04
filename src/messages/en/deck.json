@@ -632,8 +632,8 @@
       "estimated": "Estimated"
     },
     "source": {
-      "gameChangers": "From Wizards' Game Changers list, as Scryfall's card data marks each card.",
-      "cardData": "From printed card data (Scryfall).",
+      "gameChangers": "From Wizards' Game Changers list of {date}, as Scryfall's card data marks each card.",
+      "cardData": "From printed card data (Scryfall), with no date recorded.",
       "rules": "Matched by our Oracle-text rules: {ruleIds}.",
       "spellbook": "Combos Commander Spellbook listed on {date}, read by our rules: {ruleIds}.",
       "spellbookUndated": "Combos Commander Spellbook listed for this list, read by our rules: {ruleIds}.",

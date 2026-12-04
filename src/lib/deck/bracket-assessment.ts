@@ -215,7 +215,8 @@ export type BracketBlindSpot = (typeof BRACKET_BLIND_SPOTS)[number];
  * `unclassified` names the cards no rule placed in a role (4.2).
  *
  * What the audit view names beside the counts (slice 2): `rulesSource`, the
- * dated text the floors read (2.1); `estimateFloors`, the floor rows this
+ * dated text the floors read (2.1); `gameChangersSource`, the dated Wizards
+ * list behind the Game Changer count (3.1, 3.3); `estimateFloors`, the floor rows this
  * method lets set `floor`, the others being shown for the record; and
  * `estimatedCountRules`, the rule ids behind each estimated count (3.3).
  */
@@ -223,6 +224,7 @@ export interface BracketAssessment {
   readonly methodVersion: typeof BRACKET_METHOD_VERSION;
   readonly rulesVersionId: string;
   readonly rulesSource: BracketRulesSource;
+  readonly gameChangersSource: BracketRulesSource;
   readonly comboSource: ComboSource;
   readonly floors: readonly BracketFloorRow[];
   readonly estimateFloors: readonly BracketRestriction[];

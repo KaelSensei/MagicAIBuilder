@@ -23,12 +23,25 @@
  */
 export const BRACKET_RULES_VERSION = "wotc-brackets-2025-10-21";
 
-/** Where a rules state comes from: Wizards' bracket text, by its date and address. */
+/** Where a rules state comes from: a Wizards text, by its date and address. */
 export interface BracketRulesSource {
   /** The publication date of Wizards' text, `YYYY-MM-DD`. */
   readonly date: string;
   readonly url: string;
 }
+
+/**
+ * The Wizards update that last changed the Game Changers list (53 cards), the
+ * date the audit gives the Game Changer count (I-77 3.1, 3.3). Membership is
+ * read from Scryfall's `game_changer` flag, which Scryfall applies on the day
+ * Wizards publishes; the history, re-verified on 2026-11-08 against Wizards'
+ * announcements, is in docs/references/game-changers.md. Change it when
+ * Wizards changes the list (roadmap I-48 tracks the announcements).
+ */
+export const GAME_CHANGERS_LIST_SOURCE: BracketRulesSource = {
+  date: "2026-02-09",
+  url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026",
+};
 
 /**
  * The source of `BRACKET_RULES_VERSION`, which the audit names beside every

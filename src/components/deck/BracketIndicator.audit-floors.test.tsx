@@ -55,7 +55,7 @@ describe("the bracket audit — the floor decides", () => {
       name: "Game Changers",
     });
     expect(definitionOf(gameChangers, "Count")).toHaveTextContent(
-      "1 Exact From Wizards' Game Changers list, as Scryfall's card data marks each card."
+      "1 Exact From Wizards' Game Changers list of February 9, 2026, as Scryfall's card data marks each card."
     );
     expect(namesIn(definitionOf(gameChangers, "Cards"))).toEqual([
       "Drannith Magistrate",

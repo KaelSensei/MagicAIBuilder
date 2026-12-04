@@ -59,7 +59,7 @@ describe("the bracket audit — the heuristic decides", () => {
       "8 Estimated Matched by our Oracle-text rules: categories/ramp."
     );
     expect(definitionOf(ramp, "Average mana value")).toHaveTextContent(
-      /^3\.65 Exact From printed card data \(Scryfall\)\./
+      /^3\.65 Exact From printed card data \(Scryfall\), with no date recorded\./
     );
     expect(
       within(ramp).getByText(

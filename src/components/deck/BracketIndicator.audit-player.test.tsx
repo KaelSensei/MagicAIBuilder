@@ -103,7 +103,9 @@ describe("the bracket audit — in French", () => {
     const gameChangers = within(audit).getByRole("listitem", {
       name: "Game Changers",
     });
-    expect(definitionOf(gameChangers, "Nombre")).toHaveTextContent(/^1 Exact /);
+    expect(definitionOf(gameChangers, "Nombre")).toHaveTextContent(
+      /^1 Exact D'après la liste des Game Changers de Wizards du 9 février 2026, /
+    );
     const combos = within(audit).getByRole("listitem", {
       name: "Combos à deux cartes",
     });

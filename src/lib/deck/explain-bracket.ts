@@ -24,6 +24,7 @@
 import {
   BRACKET_RULES_SOURCE,
   BRACKET_RULES_VERSION,
+  GAME_CHANGERS_LIST_SOURCE,
   parseBracketLevel,
   type BracketLevel,
   type BracketRestriction,
@@ -365,6 +366,7 @@ export function explainBracket(
     methodVersion: BRACKET_METHOD_VERSION,
     rulesVersionId: BRACKET_RULES_VERSION,
     rulesSource: BRACKET_RULES_SOURCE,
+    gameChangersSource: GAME_CHANGERS_LIST_SOURCE,
     comboSource: comboSourceOf(comboData),
     floors,
     estimateFloors: ESTIMATE_FLOORS,
