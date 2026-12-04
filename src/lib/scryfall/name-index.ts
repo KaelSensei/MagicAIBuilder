@@ -42,10 +42,49 @@ export function scryfallCollectionLookupName(decklistName: string): string {
 }
 
 /**
+ * The part before a bare slash, for a lookup name that has no `//` left
+ * (`Fire` for `Fire/Ice`), or null when there is none.
+ */
+function partBeforeSlash(lookupName: string): string | null {
+  const [front, ...rest] = lookupName.split("/");
+  if (rest.length === 0) return null;
+  return front || null;
+}
+
+/**
+ * Every name to ask Scryfall's collection endpoint for one decklist name.
+ *
+ * Magic Online writes a split card's halves joined by a bare slash
+ * (`Fire/Ice`, I-50 requirement 3.4), in its `.dek` files and its text
+ * lists. Scryfall finds neither that spelling nor `Fire // Ice`, only the
+ * first half (recorded 2026-12-04 in `fixtures/layout-collection-v1.ts`).
+ * Some cards hold a slash in their own name (`Summon: Choco/Mog`, FIN 35),
+ * so a name with a bare slash is asked for as written first, then by the
+ * part before its slash; `buildScryfallNameIndex` keeps the exact name's
+ * card when both are found. The conversion lives here, in the shared
+ * lookup, and not in the `.dek` reader: turning `A/B` into `A // B` there
+ * would make the text parser drop ` // Mog` as a comment and lose the card.
+ *
+ * @param decklistName - the name as the decklist wrote it
+ * @returns one name, or two for a name with a bare slash: as written, then
+ *   the part before the slash
+ */
+export function scryfallCollectionLookupNames(
+  decklistName: string
+): readonly string[] {
+  const lookupName = scryfallCollectionLookupName(decklistName);
+  const front = partBeforeSlash(lookupName);
+  return front === null ? [lookupName] : [lookupName, front];
+}
+
+/**
  * Build a lookup map for resolving imported names to Scryfall cards.
  *
  * Scryfall uses full names for multi-part cards (e.g. "A // B"). Many deck
- * sources export only the front face ("A"). This index maps both variants.
+ * sources export only the front face ("A"), and Magic Online joins the parts
+ * with a bare slash ("A/B", I-50 requirement 3.4). This index maps all three.
+ * The slash spelling only fills a key no card's own name or front face took,
+ * so a card whose name holds a slash (`Summon: Choco/Mog`) keeps its match.
  *
  * @param cards Scryfall cards returned from collection/search APIs
  * @returns Map of normalized name keys to card objects
@@ -63,6 +102,11 @@ export function buildScryfallNameIndex(
 
     const face0 = card.card_faces?.[0]?.name;
     if (face0?.trim()) index.set(normalizeNameKey(face0), card);
+  }
+
+  for (const card of cards) {
+    const slashKey = normalizeNameKey(card.name.split(" // ").join("/"));
+    if (!index.has(slashKey)) index.set(slashKey, card);
   }
 
   return index;
