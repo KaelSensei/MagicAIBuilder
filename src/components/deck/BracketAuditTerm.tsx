@@ -1,7 +1,8 @@
 "use client";
 /**
  * One heuristic term in the bracket audit: its score, each input with its
- * count and badge, its bounds, and its cards with the rule that placed each
+ * count and badge, the value each bound line compares (removal's weighted
+ * count, not its inputs), its bounds, and its cards with the rule that placed each
  * or "placed by you" (I-77 requirements 2.2, 2.4, 2.5 and 3.2).
  *
  * Deck building (ui). It words a `BracketTerm` and computes nothing. An
@@ -66,6 +67,10 @@ export function BracketAuditTerm({
           <li key={threshold.measure}>
             {t(`heuristic.bounds.${threshold.direction}`, {
               measure: t(`measure.${threshold.measure}`),
+              // The value the bounds compare, weighted where the term weighs it (removal).
+              value: format.number(threshold.value, {
+                maximumFractionDigits: 2,
+              }),
               bounds: threshold.bounds
                 .map((bound) => format.number(bound))
                 .join(" / "),

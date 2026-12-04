@@ -662,8 +662,8 @@
       "deckSize": "Cartes comptées",
       "termTitle": "{term}, note {score}",
       "bounds": {
-        "higherIsStronger": "{measure} : seuils {bounds} ; plus il y en a, plus c'est fort.",
-        "lowerIsStronger": "{measure} : seuils {bounds} ; plus c'est bas, plus c'est fort."
+        "higherIsStronger": "{measure} : {value} face aux seuils {bounds} ; plus il y en a, plus c'est fort.",
+        "lowerIsStronger": "{measure} : {value} face aux seuils {bounds} ; plus c'est bas, plus c'est fort."
       },
       "shared": "Partagé : plusieurs termes le lisent.",
       "placedByOwner": "{count, plural, one {# carte placée par vous} other {# cartes placées par vous}}",

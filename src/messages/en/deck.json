@@ -662,8 +662,8 @@
       "deckSize": "Cards counted",
       "termTitle": "{term}, score {score}",
       "bounds": {
-        "higherIsStronger": "{measure}: bounds {bounds}; more is stronger.",
-        "lowerIsStronger": "{measure}: bounds {bounds}; lower is stronger."
+        "higherIsStronger": "{measure}: {value} against bounds {bounds}; more is stronger.",
+        "lowerIsStronger": "{measure}: {value} against bounds {bounds}; lower is stronger."
       },
       "shared": "Shared: several terms read it.",
       "placedByOwner": "{count, plural, one {# card placed by you} other {# cards placed by you}}",

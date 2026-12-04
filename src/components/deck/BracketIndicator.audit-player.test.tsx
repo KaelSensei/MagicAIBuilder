@@ -116,4 +116,18 @@ describe("the bracket audit — in French", () => {
     expect(within(audit).getByText("Bracket estimé")).toBeInTheDocument();
     expect(within(audit).getByText("Bêta")).toBeInTheDocument();
   });
+
+  it("writes each value a term compares with its bounds in French, with a decimal comma", async () => {
+    renderBadge({ deck: aDeckOf(aCoreList()), locale: "fr" });
+    const audit = await openAudit(
+      "Comment cette estimation est-elle obtenue ?",
+      "Audit de l'estimation du bracket"
+    );
+
+    expect(
+      within(audit).getAllByText(
+        "Valeur de mana moyenne : 3,65 face aux seuils 2,5 / 3 / 3,5 ; plus c'est bas, plus c'est fort."
+      ).length
+    ).toBeGreaterThan(0);
+  });
 });

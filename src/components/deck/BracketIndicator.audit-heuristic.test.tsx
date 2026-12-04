@@ -18,6 +18,7 @@ import {
   armageddon,
 } from "@/lib/deck/testing/bracket-decks";
 import type { DeckCard } from "@/lib/deck/types";
+import { aDeckCard } from "@/test/builders/card";
 import {
   aDeckOf,
   definitionOf,
@@ -25,6 +26,18 @@ import {
   openAudit,
   renderBadge,
 } from "./testing/bracket-audit";
+
+/** A board wipe the owner filed as one: the removal term weighs it 1.5. */
+function aBoardWipe(): DeckCard {
+  return aDeckCard({
+    id: "wrath",
+    name: "Wrath of God",
+    cmc: 4,
+    typeLine: "Sorcery",
+    oracleText: "Destroy all creatures. They can't be regenerated.",
+    category: "boardWipe",
+  });
+}
 
 describe("the bracket audit — the heuristic decides", () => {
   it("writes the sum of the five terms and names the heuristic as the block that decided", async () => {
@@ -49,15 +62,31 @@ describe("the bracket audit — the heuristic decides", () => {
       /^3\.65 Exact From printed card data \(Scryfall\)\./
     );
     expect(
-      within(ramp).getByText("Ramp cards: bounds 5 / 8 / 12; more is stronger.")
+      within(ramp).getByText(
+        "Ramp cards: 8 against bounds 5 / 8 / 12; more is stronger."
+      )
     ).toBeInTheDocument();
     expect(
       within(ramp).getByText(
-        "Average mana value: bounds 2.5 / 3 / 3.5; lower is stronger."
+        "Average mana value: 3.65 against bounds 2.5 / 3 / 3.5; lower is stronger."
       )
     ).toBeInTheDocument();
     expect(
       within(ramp).getByText("Mana Rock 0: rule categories/ramp")
+    ).toBeInTheDocument();
+  });
+
+  it("prints the weighted removal the bounds compare: six spells and a board wipe weigh 7.5", async () => {
+    renderBadge({ deck: aDeckOf([...aCoreList().slice(0, -1), aBoardWipe()]) });
+    const audit = await openAudit();
+
+    const removal = within(audit).getByRole("listitem", {
+      name: "Removal, score 3",
+    });
+    expect(
+      within(removal).getByText(
+        "Removal, each board wipe weighing 1.5: 7.5 against bounds 4 / 7 / 10; more is stronger."
+      )
     ).toBeInTheDocument();
   });
 
