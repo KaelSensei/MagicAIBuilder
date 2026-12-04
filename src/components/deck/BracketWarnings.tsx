@@ -1,0 +1,70 @@
+"use client";
+/**
+ * The warnings under the bracket badge: the deck's legality errors and the
+ * optional advice `scoreBracket` gives, which the player can fold away.
+ *
+ * Deck building (ui), inside `BracketIndicator`. A changed list of warnings
+ * comes back into view even after the player folded the last one away; the
+ * score itself never depends on it.
+ *
+ * @module deck/BracketWarnings
+ */
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { AlertTriangle, X } from "lucide-react";
+import { GroupedDeckWarnings } from "./GroupedDeckWarnings";
+
+interface BracketWarningsProps {
+  /** The English warnings of `BracketScore.warnings`; none renders nothing. */
+  readonly warnings: readonly string[];
+}
+
+/** Shows the warnings, or a one-line toggle once the player folded them away. */
+export function BracketWarnings({ warnings }: BracketWarningsProps) {
+  const t = useTranslations("deck");
+  const [dismissed, setDismissed] = useState(false);
+  const warningKey = warnings.join("\u0000");
+
+  // Bring new or changed warnings back into view without changing the
+  // deterministic score calculation itself.
+  useEffect(() => {
+    setDismissed(false);
+  }, [warningKey]);
+
+  if (warnings.length === 0) return null;
+  if (dismissed) {
+    return (
+      <div className="border-t border-[var(--border)] pt-3">
+        <button
+          type="button"
+          onClick={() => setDismissed(false)}
+          className="flex w-full items-center gap-1.5 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+          aria-label={t("banlist.toggleWarnings")}
+        >
+          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span>{t("bracket.warnings")}</span>
+          <span className="ml-auto">{warnings.length}</span>
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-1.5 border-t border-[var(--border)] pt-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
+          {t("bracket.warnings")}
+        </p>
+        <button
+          type="button"
+          onClick={() => setDismissed(true)}
+          className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)] transition-colors"
+          aria-label={t("banlist.dismissWarnings")}
+          title={t("banlist.dismissWarnings")}
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+      <GroupedDeckWarnings warnings={warnings} />
+    </div>
+  );
+}

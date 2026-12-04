@@ -1,8 +1,10 @@
 /**
- * The bracket score the builder shows (`useBracketScore`, `BracketIndicator`)
- * and the warnings beside it: a projection of `explainBracket`, which owns the
- * floors, the terms and the estimate (I-77 slice 1). This module adds only the
- * English warnings, unchanged.
+ * The bracket score behind the builder's term bars, combo and Game Changer
+ * badges and warnings (`useBracketScore`, `BracketIndicator`): a projection of
+ * `explainBracket`, which owns the floors, the terms and the estimate (I-77
+ * slice 1). The badge's number is the assessment's `estimate` (slice 2), not
+ * this score's `overall`. This module adds only the English warnings,
+ * unchanged.
  *
  * @module deck/bracket
  */

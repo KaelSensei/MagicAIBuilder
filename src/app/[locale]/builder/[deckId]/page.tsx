@@ -1409,7 +1409,6 @@ export default function BuilderPage() {
         </div>
         <DeckSummaryBar
           deck={deck}
-          bracketScore={bracketScore}
           assessment={bracketAssessment}
           comboData={comboData}
         />

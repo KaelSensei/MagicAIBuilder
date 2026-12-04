@@ -9,12 +9,13 @@
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { useBracketScore } from "@/hooks/useBracketScore";
-import type { BracketLevel } from "@/lib/constants/brackets";
-import type { BracketScore } from "@/lib/deck/analysis-types";
-import { explainBracket, type ComboData } from "@/lib/deck/explain-bracket";
-import { computeDeckStats } from "@/lib/deck/stats";
+import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
+import type { ComboData } from "@/lib/deck/explain-bracket";
 import { useDeckStore } from "@/lib/deck/store";
+import {
+  anAssessmentEstimating,
+  assessed,
+} from "@/lib/deck/testing/bracket-assessments";
 import { aThirtyCardList } from "@/lib/deck/testing/bracket-decks";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
@@ -26,17 +27,6 @@ import { DeckSummaryBar } from "./DeckSummaryBar";
 
 // The deck API behind the store's writes; a deck it does not hold accepts every write.
 installFakeDeckClient();
-
-/** A bracket estimate with neutral signals; only `overall` is read by the bar. */
-function anEstimate(overall: BracketLevel): BracketScore {
-  return {
-    overall,
-    dimensions: { ramp: 1, draw: 1, removal: 1, winSpeed: 1, avgCmc: 3 },
-    gameChangers: 0,
-    twoCardInfiniteCombos: 0,
-    warnings: [],
-  };
-}
 
 /** A combo lookup that answered and found no combo. */
 const FOUND_NO_COMBO: ComboData = {
@@ -107,10 +97,13 @@ function openInStore(deck: Deck): void {
 }
 
 /** Renders the bar for `deck`, held as the store's active deck. */
-function renderBar(deck: Deck, score: BracketScore | null = anEstimate(3)) {
+function renderBar(
+  deck: Deck,
+  assessment: BracketAssessment | null = anAssessmentEstimating(3)
+) {
   openInStore(deck);
   return renderWithProviders(
-    <DeckSummaryBar deck={deck} bracketScore={score} />
+    <DeckSummaryBar deck={deck} assessment={assessment} />
   );
 }
 
@@ -164,7 +157,7 @@ describe("DeckSummaryBar", () => {
   });
 
   it("shows a manual bracket instead of the estimate, and says the player set it", () => {
-    renderBar(aFullDeck({ manualBracket: 4 }), anEstimate(2));
+    renderBar(aFullDeck({ manualBracket: 4 }), anAssessmentEstimating(2));
 
     expect(
       within(bar()).getByText("Commander · Bracket 4, set by you")
@@ -179,7 +172,7 @@ describe("DeckSummaryBar", () => {
         aDeckCard({ typeLine: "Basic Land — Island", quantity: 60, price: 0 }),
       ],
     });
-    renderBar(standard, anEstimate(2));
+    renderBar(standard, anAssessmentEstimating(2));
 
     expect(within(bar()).getByText("Standard")).toBeInTheDocument();
     expect(within(bar()).queryByText(/Bracket/)).not.toBeInTheDocument();
@@ -274,7 +267,7 @@ describe("DeckSummaryBar", () => {
       screen.queryByRole("region", { name: "Deck summary" })
     ).not.toBeInTheDocument();
 
-    rerender(<DeckSummaryBar deck={null} bracketScore={null} />);
+    rerender(<DeckSummaryBar deck={null} assessment={null} />);
 
     expect(
       screen.queryByRole("region", { name: "Deck summary" })
@@ -297,7 +290,7 @@ describe("DeckSummaryBar", () => {
     renderWithProviders(
       <DeckSummaryBar
         deck={aFullDeck({ manualBracket: 3 })}
-        bracketScore={anEstimate(3)}
+        assessment={anAssessmentEstimating(3)}
       />,
       { locale: "fr" }
     );
@@ -315,22 +308,17 @@ describe("DeckSummaryBar", () => {
 
   it("shows the estimate the bracket badge shows and its audit explains: floors only for a list under 60 cards (I-77 2.6)", () => {
     const deck = aDeck({ cards: aThirtyCardList() });
-    const assessment = explainBracket({
-      deck,
-      stats: computeDeckStats(deck),
-      comboData: FOUND_NO_COMBO,
-    });
+    const assessment = assessed(deck);
     openInStore(deck);
     renderWithProviders(
       <DeckSummaryBar
         deck={deck}
-        bracketScore={anEstimate(3)}
         assessment={assessment}
         comboData={FOUND_NO_COMBO}
       />
     );
 
-    expect(assessment?.estimate).toBe(1);
+    expect(assessment.heuristicPart.reading).toBe(3);
     expect(
       within(bar()).getByText("Commander · Bracket 1")
     ).toBeInTheDocument();
@@ -343,7 +331,7 @@ describe("DeckSummaryBar", () => {
       renderWithProviders(
         <DeckSummaryBar
           deck={deck}
-          bracketScore={anEstimate(2)}
+          assessment={anAssessmentEstimating(2)}
           comboData={{ kind: "pending" }}
         />,
         { locale: "fr" }
@@ -400,14 +388,19 @@ function renderBarWith(deck: Deck, comboData: ComboData | undefined) {
   return renderWithProviders(
     <DeckSummaryBar
       deck={deck}
-      bracketScore={anEstimate(2)}
+      assessment={anAssessmentEstimating(2)}
       comboData={comboData}
     />
   );
 }
 
-/** The bar as the builder page mounts it: the deck and its estimate read from the store. */
+/** The bar as the builder page mounts it: the deck and its assessment read from the store. */
 function StoreDeckSummaryBar({ deckId }: { readonly deckId: string }) {
   const deck = useDeckStore((state) => state.decks[deckId] ?? null);
-  return <DeckSummaryBar deck={deck} bracketScore={useBracketScore(deck)} />;
+  return (
+    <DeckSummaryBar
+      deck={deck}
+      assessment={deck === null ? null : assessed(deck)}
+    />
+  );
 }

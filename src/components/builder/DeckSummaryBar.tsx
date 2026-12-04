@@ -18,7 +18,6 @@ import { cn } from "@/components/ui/utils";
 import { useDeckPrice } from "@/hooks/useDeckPrice";
 import { formatUsdPrice } from "@/i18n/number-format";
 import type { BracketLevel } from "@/lib/constants/brackets";
-import type { BracketScore } from "@/lib/deck/analysis-types";
 import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
 import { countDeckCards, deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { countDeckCardTypes } from "@/lib/deck/deck-type-counts";
@@ -31,13 +30,12 @@ import type { Deck } from "@/lib/deck/types";
 export interface DeckSummaryBarProps {
   /** The deck the builder shows; `null` while it is missing */
   readonly deck: Deck | null;
-  /** The deck's bracket estimate (`useBracketScore`), `null` when there is none */
-  readonly bracketScore: BracketScore | null;
   /**
    * The deck's assessment (`explainBracket`), the one the bracket badge shows and its audit
-   * explains. When given, the bar shows its estimate, floors only under 60 cards (I-77 2.6).
+   * explains: the bar shows its estimate, floors only under 60 cards (I-77 2.6). `null` when
+   * there is none.
    */
-  readonly assessment?: BracketAssessment | null;
+  readonly assessment: BracketAssessment | null;
   /**
    * The state of the deck's combo lookup (`comboDataOf`), the one the bracket badge reads. While
    * it is `pending` or `unavailable` the estimate counts no combo, and the bar says so; absent
@@ -54,7 +52,6 @@ export interface DeckSummaryBarProps {
  */
 export function DeckSummaryBar({
   deck,
-  bracketScore,
   assessment,
   comboData,
 }: DeckSummaryBarProps) {
@@ -78,7 +75,7 @@ export function DeckSummaryBar({
       />
       <FormatAndBracket
         deck={deck}
-        estimate={assessment ? assessment.estimate : bracketScore?.overall}
+        estimate={assessment?.estimate}
         comboData={comboData}
       />
       <DeckPrice />

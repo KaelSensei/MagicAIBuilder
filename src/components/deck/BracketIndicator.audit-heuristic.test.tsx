@@ -1,0 +1,157 @@
+/**
+ * The bracket audit the builder's badge opens: its heuristic part, a list
+ * under 60 cards, and the badge on every count (I-77 slice 2, requirements
+ * 2.2 to 2.6, 3.2 and 3.4).
+ *
+ * Sociable, through the shared harness (`testing/bracket-audit`): each
+ * fixture deck goes through `computeDeckStats`, `explainBracket` and
+ * `scoreBracket` as the builder runs them. Nothing is mocked.
+ */
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { assessed } from "@/lib/deck/testing/bracket-assessments";
+import {
+  aCoreList,
+  aCoreListWithOneGameChanger,
+  aCreature,
+  aThirtyCardList,
+  armageddon,
+} from "@/lib/deck/testing/bracket-decks";
+import type { DeckCard } from "@/lib/deck/types";
+import {
+  aDeckOf,
+  definitionOf,
+  HEURISTIC_DECIDES,
+  openAudit,
+  renderBadge,
+} from "./testing/bracket-audit";
+
+describe("the bracket audit — the heuristic decides", () => {
+  it("writes the sum of the five terms and names the heuristic as the block that decided", async () => {
+    renderBadge({ deck: aDeckOf(aCoreList()) });
+    const audit = await openAudit();
+
+    expect(within(audit).getByText(HEURISTIC_DECIDES)).toBeInTheDocument();
+    expect(
+      within(audit).getByText("Heuristic: (2 + 2 + 2 + 1 + 1) ÷ 5 = 1.6 → 2")
+    ).toBeInTheDocument();
+  });
+
+  it("shows each term's inputs with their badges, its bounds, its score and its cards with the rule that placed each", async () => {
+    renderBadge({ deck: aDeckOf(aCoreList()) });
+    const audit = await openAudit();
+
+    const ramp = within(audit).getByRole("listitem", { name: "Ramp, score 2" });
+    expect(definitionOf(ramp, "Ramp cards")).toHaveTextContent(
+      "8 Estimated Matched by our Oracle-text rules: categories/ramp."
+    );
+    expect(definitionOf(ramp, "Average mana value")).toHaveTextContent(
+      /^3\.65 Exact From printed card data \(Scryfall\)\./
+    );
+    expect(
+      within(ramp).getByText("Ramp cards: bounds 5 / 8 / 12; more is stronger.")
+    ).toBeInTheDocument();
+    expect(
+      within(ramp).getByText(
+        "Average mana value: bounds 2.5 / 3 / 3.5; lower is stronger."
+      )
+    ).toBeInTheDocument();
+    expect(
+      within(ramp).getByText("Mana Rock 0: rule categories/ramp")
+    ).toBeInTheDocument();
+  });
+
+  it("marks the average mana value in each term that reads it, and nowhere else", async () => {
+    renderBadge({ deck: aDeckOf(aCoreList()) });
+    const audit = await openAudit();
+
+    for (const term of [
+      "Ramp, score 2",
+      "Win Speed, score 1",
+      "Avg CMC, score 1",
+    ]) {
+      expect(
+        definitionOf(
+          within(audit).getByRole("listitem", { name: term }),
+          "Average mana value"
+        )
+      ).toHaveTextContent("Shared: several terms read it.");
+    }
+    expect(
+      definitionOf(
+        within(audit).getByRole("listitem", { name: "Ramp, score 2" }),
+        "Ramp cards"
+      )
+    ).not.toHaveTextContent("Shared");
+  });
+
+  it("says which cards the owner placed in a term, and how many", async () => {
+    const movedBear: DeckCard = {
+      ...aCreature(0),
+      id: "moved-bear",
+      category: "ramp",
+    };
+    renderBadge({ deck: aDeckOf([...aCoreList(), movedBear]) });
+    const audit = await openAudit();
+
+    const ramp = within(audit).getByRole("listitem", { name: "Ramp, score 2" });
+    expect(within(ramp).getByText("Bear 0: placed by you")).toBeInTheDocument();
+    expect(within(ramp).getByText("1 card placed by you")).toBeInTheDocument();
+  });
+});
+
+describe("the bracket audit — a list under 60 cards", () => {
+  it("shows the floors only and says the list has too few cards for the heuristic part", async () => {
+    renderBadge({ deck: aDeckOf(aThirtyCardList()) });
+    const audit = await openAudit();
+
+    expect(
+      within(audit).getByText(
+        "Estimate = the floor (1) = 1: too few cards for the heuristic part, so the official floors decided."
+      )
+    ).toBeInTheDocument();
+    expect(
+      within(audit).getByText(
+        "This list has 30 cards: too few cards for the heuristic part, so only the official rules above set the estimate."
+      )
+    ).toBeInTheDocument();
+    expect(within(audit).queryByText(/^Heuristic: \(/)).toBeNull();
+    expect(
+      within(audit).queryByRole("listitem", { name: /, score \d$/ })
+    ).toBeNull();
+  });
+
+  it("puts on the badge the estimate the audit explains, not the heuristic reading", () => {
+    renderBadge({ deck: aDeckOf(aThirtyCardList()) });
+
+    const header = screen.getByText("Bracket Score").parentElement;
+    if (header === null) throw new Error("the badge has a header");
+    expect(within(header).getByText("1")).toBeInTheDocument();
+    expect(within(header).getByText("Exhibition")).toBeInTheDocument();
+  });
+});
+
+describe("the bracket audit — badges", () => {
+  it("puts a badge on every count it shows (I-77 3.4)", async () => {
+    const deck = aDeckOf([...aCoreListWithOneGameChanger(), armageddon()]);
+    renderBadge({ deck });
+    const audit = await openAudit();
+
+    const counts = within(audit)
+      .getAllByRole("definition")
+      .filter((value) => /^\d/.test(value.textContent ?? ""));
+    const assessment = assessed(deck);
+    const countsHeld =
+      assessment.floors.length +
+      1 +
+      assessment.heuristicPart.terms.flatMap((term) => term.inputs).length;
+
+    expect(counts).toHaveLength(countsHeld);
+    expect(
+      counts.filter(
+        (value) =>
+          !/^[\d.]+ (Exact|Sourced|Estimated) /.test(value.textContent ?? "")
+      )
+    ).toEqual([]);
+  });
+});

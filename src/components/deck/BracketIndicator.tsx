@@ -1,6 +1,6 @@
 "use client";
 // Bracket score with breakdown — supports manual override with amber warning badge
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/components/ui/utils";
@@ -12,17 +12,19 @@ import { AlertTriangle, Zap, X, Infinity } from "lucide-react";
 import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
 import type { ComboData } from "@/lib/deck/explain-bracket";
 import { BracketAuditButton } from "./BracketAuditButton";
+import { BracketWarnings } from "./BracketWarnings";
 import { ComboLookupNote } from "./ComboLookupNote";
-import { GroupedDeckWarnings } from "./GroupedDeckWarnings";
 
 interface BracketIndicatorProps {
+  /** The term bars, the combo and Game Changer badges and the warnings (`scoreBracket`). */
   readonly score: BracketScore | null;
   /**
-   * The deck's assessment from `explainBracket`. When given, the badge shows
-   * its estimate and opens its audit (I-77 slice 2), so the number shown is
-   * the one the audit explains, floors only under 60 cards (2.6).
+   * The deck's assessment from `explainBracket`, the one source of the
+   * estimate: the badge shows its `estimate` and opens its audit (I-77 slice
+   * 2), floors only under 60 cards (2.6). Null, like `score`, for a format
+   * without bracket scoring.
    */
-  readonly assessment?: BracketAssessment | null;
+  readonly assessment: BracketAssessment | null;
   /**
    * The deck's combo lookup, from `comboDataOf`: pending or failed adds a note
    * that the score does not count combos (issue #1840).
@@ -99,17 +101,6 @@ function MiniBar({
   );
 }
 
-/**
- * The computed bracket the badge shows: the assessment's estimate when the
- * caller has one, else the score's heuristic reading.
- */
-function estimateShown(
-  score: BracketScore,
-  assessment: BracketAssessment | null | undefined
-): BracketLevel {
-  return assessment ? assessment.estimate : score.overall;
-}
-
 export function BracketIndicator({
   score,
   assessment,
@@ -122,16 +113,8 @@ export function BracketIndicator({
   const t = useTranslations("deck");
   // Controls visibility of the inline bracket-picker when no override is active
   const [showPicker, setShowPicker] = useState(false);
-  const [warningsDismissed, setWarningsDismissed] = useState(false);
-  const warningKey = score?.warnings.join("\u0000") ?? "";
 
-  // Bring new or changed warnings back into view without changing the
-  // deterministic score calculation itself.
-  useEffect(() => {
-    setWarningsDismissed(false);
-  }, [warningKey]);
-
-  if (!score) {
+  if (!score || !assessment) {
     return (
       <div className={cn("rounded-lg bg-[var(--surface)] p-4", className)}>
         <p className="text-xs text-[var(--text-secondary)]">
@@ -143,9 +126,7 @@ export function BracketIndicator({
 
   // When a manual override is active, use it as the displayed bracket
   const isOverridden = manualBracket != null;
-  const displayBracket = isOverridden
-    ? manualBracket
-    : estimateShown(score, assessment);
+  const displayBracket = isOverridden ? manualBracket : assessment.estimate;
 
   const bracketColor = BRACKET_DEFINITIONS[displayBracket].color;
   const bgClass = BRACKET_BG[displayBracket];
@@ -375,41 +356,7 @@ export function BracketIndicator({
         </div>
       )}
 
-      {/* Warnings */}
-      {score.warnings.length > 0 && (
-        warningsDismissed ? (
-          <div className="border-t border-[var(--border)] pt-3">
-            <button
-              type="button"
-              onClick={() => setWarningsDismissed(false)}
-              className="flex w-full items-center gap-1.5 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-              aria-label={t("banlist.toggleWarnings")}
-            >
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span>{t("bracket.warnings")}</span>
-              <span className="ml-auto">{score.warnings.length}</span>
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-1.5 border-t border-[var(--border)] pt-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
-                {t("bracket.warnings")}
-              </p>
-              <button
-                type="button"
-                onClick={() => setWarningsDismissed(true)}
-                className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)] transition-colors"
-                aria-label={t("banlist.dismissWarnings")}
-                title={t("banlist.dismissWarnings")}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <GroupedDeckWarnings warnings={score.warnings} />
-          </div>
-        )
-      )}
+      <BracketWarnings warnings={score.warnings} />
     </div>
   );
 }

@@ -27,8 +27,8 @@ import { BracketAuditSummary } from "./BracketAuditSummary";
 import { useBracketCountDetail } from "./use-bracket-count-detail";
 
 interface BracketAuditButtonProps {
-  /** The deck's assessment; absent or null renders nothing. */
-  readonly assessment: BracketAssessment | null | undefined;
+  /** The deck's assessment, the one the badge shows the estimate of. */
+  readonly assessment: BracketAssessment;
   /** The bracket the owner set by hand, kept beside the estimate (I-77 1.6). */
   readonly manualBracket?: BracketLevel | null;
   /** The deck's target bracket; a declared 5 adds the cEDH line (1.3). */
@@ -43,7 +43,6 @@ export function BracketAuditButton({
 }: BracketAuditButtonProps) {
   const t = useTranslations("deck.bracketAudit");
   const [open, setOpen] = useState(false);
-  if (!assessment) return null;
   return (
     <>
       <button
