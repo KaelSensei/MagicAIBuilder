@@ -116,14 +116,14 @@ RosterVerdict        deckId, verdict: happy | workOnIt | rest | retire, setAt   
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                                  | Depends on                     |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 1   | The stage vocabulary and its counting rules as data; a pure `stageRules` with fixtures (which stages commit copies, feed the plan, appear in pickers, count as active) | None                           |
-| 2   | `Deck.stage` and `stageChangedAt`, an owner route, a library filter, and the three readers changed (plan, index, usage); a snapshot on retire                          | 1; D-107                       |
-| 3   | The retire and rest dialogs with their preview, restore with its preview, and the retired shelf, in `en` and `fr`                                                      | 2                              |
-| 4   | The review page: facts from shipped modules, a roster target, the owner's verdicts, batch changes with undo                                                            | 3                              |
-| 5   | After I-35 slice 6: last played, games in 12 months and the average fun rating on the review, labelled "self-reported casual games"                                    | 4; I-35 slice 6                |
-| 6   | After I-43 slice 6: retire hands off to the put-back list, restore to the pull list; after I-108: a "given away" stage that offers, row by row, to remove copies       | 3; I-43 slice 6; I-108 slice 1 |
+| #   | Slice                                                                                                                                                                                | Depends on                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| 1   | The stage vocabulary and its counting rules as data; a pure `stageRules` with fixtures (which stages commit copies, feed the plan, appear in pickers, count as active) Done (#1654). | None                           |
+| 2   | `Deck.stage` and `stageChangedAt`, an owner route, a library filter, and the three readers changed (plan, index, usage); a snapshot on retire                                        | 1; D-107                       |
+| 3   | The retire and rest dialogs with their preview, restore with its preview, and the retired shelf, in `en` and `fr`                                                                    | 2                              |
+| 4   | The review page: facts from shipped modules, a roster target, the owner's verdicts, batch changes with undo                                                                          | 3                              |
+| 5   | After I-35 slice 6: last played, games in 12 months and the average fun rating on the review, labelled "self-reported casual games"                                                  | 4; I-35 slice 6                |
+| 6   | After I-43 slice 6: retire hands off to the put-back list, restore to the pull list; after I-108: a "given away" stage that offers, row by row, to remove copies                     | 3; I-43 slice 6; I-108 slice 1 |
 
 Slice 1 can start now: it is pure and needs no migration.
 

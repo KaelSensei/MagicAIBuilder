@@ -218,30 +218,30 @@ DeckChangeSetApply  id, deckId, kind (manaBase|completion|substitute), appliedAt
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                              | Depends on                                                         |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 0   | Owner answers D-88 (signals that may order candidates; model-free completion free per deck) and names the owner of role targets under D-64         | — (owner; no code)                                                 |
-| 1   | Slot-role definitions as versioned data in I-65's format, Oracle-pattern and keyword clauses, `slotRolesOf`, 40-card fixture                       | I-65 slice 1                                                       |
-| 2   | `RoleTarget` for Brackets 1 to 5 from the guide's tables, with labels, anchors and the consistency test; `roleGaps`                                | 1; I-28 slice 2                                                    |
-| 3   | `isLegalCandidate` in format rules: identity, legality, copy limits, Game Changer limit, conservative classes below Bracket 4, companion           | I-28 slice 2                                                       |
-| 4   | Owned pool: owned counts by name from `CollectionCard`, Considering cards, card data through the cache; "owned (may be in another deck)"           | —                                                                  |
-| 5   | `proposeCompletion` with ranking rule v1, fill order, templated reasons in English and French, shortfall, basics by source target; read-only route | 0, 2, 3, 4; I-58 slice 4                                           |
-| 6   | Two-card combo guard on the projected deck, at proposal and before apply                                                                           | 5                                                                  |
-| 7   | Fixture set and before-and-after report as a CI gate                                                                                               | 5                                                                  |
-| 8   | Review panel: role meter, slot by slot with alternatives, fill this role, fill the rest, summary                                                   | 5, 6                                                               |
-| 9   | Apply and revert through the reviewed change set                                                                                                   | 8; I-58 slice 16                                                   |
-| 10  | Owned substitute: engine, route and the deck-row action                                                                                            | 5, 9                                                               |
-| 11  | Free copies first and the "free copies only" pool                                                                                                  | 5; I-16 slice 4                                                    |
-| 12  | Per-card cap and budget to acquire (USD; EUR after I-32 slices 2 and 3)                                                                            | 5                                                                  |
-| 13  | "Owned first" and "any card" pools from the local catalogue; guest and pasted proposals                                                            | 5; I-67 slice 2                                                    |
-| 14  | Printings through I-57's resolver                                                                                                                  | 9; I-57 slice 2                                                    |
-| 15  | "Another proposal" with a visible seed                                                                                                             | 5; I-21 slice 1                                                    |
-| 16  | EDHREC inclusion column with sample and date, where I-09 holds it                                                                                  | 0, 8                                                               |
-| 17  | Acceptance events and the owner view (group 12)                                                                                                    | 9; I-39 slices 10 and 12                                           |
-| 18  | Measured norms replace Recommended ranges, per style and bracket, after owner approval                                                             | 2; I-68 slice 12                                                   |
-| 19  | Model rewording of reasons with the post-check and label                                                                                           | 8; I-30 slices 1 and 2                                             |
-| 20  | AI mode: numbered picks from the legal pool, re-checked, bench cases                                                                               | 13; I-02 slice 9; I-30 slices 1 and 2; I-70 slice 4                |
-| 21  | Collection-wide allocation across decks (paid candidate)                                                                                           | 11; **Blocked** on I-30's decision gate (slice 0) and legal review |
+| #   | Slice                                                                                                                                                                                                                                                             | Depends on                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 0   | Owner answers D-88 (signals that may order candidates; model-free completion free per deck) and names the owner of role targets under D-64                                                                                                                        | — (owner; no code)                                                 |
+| 1   | Slot-role definitions as versioned data in I-65's format, Oracle-pattern and keyword clauses, `slotRolesOf`, 40-card fixture                                                                                                                                      | I-65 slice 1                                                       |
+| 2   | `RoleTarget` for Brackets 1 to 5 from the guide's tables, with labels, anchors and the consistency test; `roleGaps`                                                                                                                                               | 1; I-28 slice 2                                                    |
+| 3   | `isLegalCandidate` in format rules: identity, legality, copy limits, Game Changer limit, conservative classes below Bracket 4, companion                                                                                                                          | I-28 slice 2                                                       |
+| 4   | Owned pool: owned counts by name from `CollectionCard`, Considering cards, card data through the cache; "owned (may be in another deck)". #1886 builds the pool as a pure `ownedPool`; card data through the cache and the server read come with slice 5's route. | —                                                                  |
+| 5   | `proposeCompletion` with ranking rule v1, fill order, templated reasons in English and French, shortfall, basics by source target; read-only route                                                                                                                | 0, 2, 3, 4; I-58 slice 4                                           |
+| 6   | Two-card combo guard on the projected deck, at proposal and before apply                                                                                                                                                                                          | 5                                                                  |
+| 7   | Fixture set and before-and-after report as a CI gate                                                                                                                                                                                                              | 5                                                                  |
+| 8   | Review panel: role meter, slot by slot with alternatives, fill this role, fill the rest, summary                                                                                                                                                                  | 5, 6                                                               |
+| 9   | Apply and revert through the reviewed change set                                                                                                                                                                                                                  | 8; I-58 slice 16                                                   |
+| 10  | Owned substitute: engine, route and the deck-row action                                                                                                                                                                                                           | 5, 9                                                               |
+| 11  | Free copies first and the "free copies only" pool                                                                                                                                                                                                                 | 5; I-16 slice 4                                                    |
+| 12  | Per-card cap and budget to acquire (USD; EUR after I-32 slices 2 and 3)                                                                                                                                                                                           | 5                                                                  |
+| 13  | "Owned first" and "any card" pools from the local catalogue; guest and pasted proposals                                                                                                                                                                           | 5; I-67 slice 2                                                    |
+| 14  | Printings through I-57's resolver                                                                                                                                                                                                                                 | 9; I-57 slice 2                                                    |
+| 15  | "Another proposal" with a visible seed                                                                                                                                                                                                                            | 5; I-21 slice 1                                                    |
+| 16  | EDHREC inclusion column with sample and date, where I-09 holds it                                                                                                                                                                                                 | 0, 8                                                               |
+| 17  | Acceptance events and the owner view (group 12)                                                                                                                                                                                                                   | 9; I-39 slices 10 and 12                                           |
+| 18  | Measured norms replace Recommended ranges, per style and bracket, after owner approval                                                                                                                                                                            | 2; I-68 slice 12                                                   |
+| 19  | Model rewording of reasons with the post-check and label                                                                                                                                                                                                          | 8; I-30 slices 1 and 2                                             |
+| 20  | AI mode: numbered picks from the legal pool, re-checked, bench cases                                                                                                                                                                                              | 13; I-02 slice 9; I-30 slices 1 and 2; I-70 slice 4                |
+| 21  | Collection-wide allocation across decks (paid candidate)                                                                                                                                                                                                          | 11; **Blocked** on I-30's decision gate (slice 0) and legal review |
 
 Slice 4 can start now. Slice 1 waits for I-65 slice 1, which can start now; slices 2 and 3 wait for I-28 slice 2, which is in flight. Slices 5 to 10 give the owned-only completion and the substitute without I-67, because the owned pool is the collection itself. Slice 17 is Later because I-39's event store waits for I-39's legal slice 0.
 
@@ -539,22 +539,22 @@ Then the player sees an empty state that names what is missing, and the page doe
 
 The player-visible outcome is: a player with a commander and part of a deck asks the product to finish it, reviews the proposals slot by slot (owned and free copies first, each with its role and reason, inside colour identity, legality, the target bracket and the budget), applies them as one reviewed change and reverts it in one action; any missing card in a deck, precon copy or import offers an owned card that does the same job.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -606,6 +606,7 @@ Nothing fills the remaining slots of the player's own deck. No file under `src/a
 **User story.** As a player with a half-built deck, I want the open slots filled from cards I own, so that I can accept or reject each line.
 
 **Acceptance.**
+
 - Every proposed line names the role and the owned card.
 - Nothing is written until the player applies.
 - Apply and revert are one change set.
@@ -627,4 +628,3 @@ Nothing fills the remaining slots of the player's own deck. No file under `src/a
 A player with a commander, 40 chosen cards and an imported collection presses "Complete", accepts proposals slot by slot, each naming its role, the bracket's range and whether a free copy is owned, applies them as one change that keeps the deck inside its bracket's hard rules, and reverts it in one action; a missing Rhystic Study offers up to three owned cards that draw cards, each with its reason.
 
 ---
-

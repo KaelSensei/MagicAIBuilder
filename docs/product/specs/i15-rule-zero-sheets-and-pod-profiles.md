@@ -89,13 +89,13 @@ PodShare      podSheetId, podId, consentedAt, revokedAt?
 
 ## Delivery slices
 
-| #   | Slice                                                                | Depends on      |
-| --- | -------------------------------------------------------------------- | --------------- |
-| 1   | Sheet model, per-deck create and edit, private only Done (#1612).    | —               |
-| 2   | The computed bracket shown beside declared intent, visibly separated | 1; I-77 slice 1 |
-| 3   | Pod creation, explicit consent share, revoke                         | 1               |
-| 4   | Four-way comparison with the mismatch prompts                        | 2, 3            |
-| 5   | Salt-style score as a labelled, dated community signal               | 4               |
+| #   | Slice                                                                                     | Depends on      |
+| --- | ----------------------------------------------------------------------------------------- | --------------- |
+| 1   | Sheet model, per-deck create and edit, private only Done (#1612).                         | —               |
+| 2   | The computed bracket shown beside declared intent, visibly separated Done (#1999, #2013). | 1; I-77 slice 1 |
+| 3   | Pod creation, explicit consent share, revoke                                              | 1               |
+| 4   | Four-way comparison with the mismatch prompts                                             | 2, 3            |
+| 5   | Salt-style score as a labelled, dated community signal                                    | 4               |
 
 Slice 5 depends on I-09's source-and-freshness disclosure already being applied to EDHREC data; do not start it before that is true.
 
