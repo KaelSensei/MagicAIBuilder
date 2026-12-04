@@ -1146,6 +1146,32 @@ describe("characterization: builder page shell", () => {
   });
 
   describe("stats panel", () => {
+    it("opens the audit of the open deck's bracket estimate from the bracket badge, and the summary bar shows that estimate (I-77 2.7)", async () => {
+      await openSavedDeck();
+      expect(
+        within(
+          screen.getByRole("region", { name: "Deck summary" })
+        ).getByText("Commander · Bracket 1")
+      ).toBeInTheDocument();
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "How is this estimated?" })
+      );
+
+      // The open dialog hides the rest of the page from assistive technology.
+      const audit = await screen.findByRole("dialog", {
+        name: "Bracket estimate audit",
+      });
+      expect(
+        within(audit).getByText(
+          "This list has 14 cards: too few cards for the heuristic part, so only the official rules above set the estimate."
+        )
+      ).toBeInTheDocument();
+      expect(
+        within(audit).getByText(/^Estimate = the floor \(1\) = 1:/)
+      ).toBeInTheDocument();
+    });
+
     it("mounts the deck details panel, whose target bracket saves on this deck", async () => {
       await openSavedDeck();
       const details = screen.getByRole("region", { name: "Deck details" });

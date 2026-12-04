@@ -19,6 +19,7 @@ import { useDeckPrice } from "@/hooks/useDeckPrice";
 import { formatUsdPrice } from "@/i18n/number-format";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import type { BracketScore } from "@/lib/deck/analysis-types";
+import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
 import { countDeckCards, deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { countDeckCardTypes } from "@/lib/deck/deck-type-counts";
 import type { ComboData } from "@/lib/deck/explain-bracket";
@@ -32,6 +33,11 @@ export interface DeckSummaryBarProps {
   readonly deck: Deck | null;
   /** The deck's bracket estimate (`useBracketScore`), `null` when there is none */
   readonly bracketScore: BracketScore | null;
+  /**
+   * The deck's assessment (`explainBracket`), the one the bracket badge shows and its audit
+   * explains. When given, the bar shows its estimate, floors only under 60 cards (I-77 2.6).
+   */
+  readonly assessment?: BracketAssessment | null;
   /**
    * The state of the deck's combo lookup (`comboDataOf`), the one the bracket badge reads. While
    * it is `pending` or `unavailable` the estimate counts no combo, and the bar says so; absent
@@ -49,6 +55,7 @@ export interface DeckSummaryBarProps {
 export function DeckSummaryBar({
   deck,
   bracketScore,
+  assessment,
   comboData,
 }: DeckSummaryBarProps) {
   const t = useTranslations("builder.summary");
@@ -71,7 +78,7 @@ export function DeckSummaryBar({
       />
       <FormatAndBracket
         deck={deck}
-        bracketScore={bracketScore}
+        estimate={assessment ? assessment.estimate : bracketScore?.overall}
         comboData={comboData}
       />
       <DeckPrice />
@@ -94,16 +101,17 @@ const ESTIMATE_KEY = {
 /** The deck's format, with the bracket the builder shows for it. */
 function FormatAndBracket({
   deck,
-  bracketScore,
+  estimate,
   comboData,
 }: {
   readonly deck: Deck;
-  readonly bracketScore: BracketScore | null;
+  /** The estimated bracket the badge shows; absent when there is none. */
+  readonly estimate: BracketLevel | undefined;
   readonly comboData: ComboData | undefined;
 }) {
   const t = useTranslations("builder.summary");
   const format = useTranslations("deck.format.name")(deck.format);
-  const bracket = shownBracket(deck, bracketScore);
+  const bracket = shownBracket(deck, estimate);
   if (!bracket) return <span>{format}</span>;
   // The player's own bracket is a choice, not an estimate: the combo lookup does not change it.
   const key = bracket.setByPlayer
@@ -124,14 +132,14 @@ interface ShownBracket {
  */
 function shownBracket(
   deck: Deck,
-  bracketScore: BracketScore | null
+  estimate: BracketLevel | undefined
 ): ShownBracket | null {
   if (!getFormatConfig(deck.format).hasBracketScoring) return null;
   if (deck.manualBracket !== null) {
     return { level: deck.manualBracket, setByPlayer: true };
   }
-  if (!bracketScore) return null;
-  return { level: bracketScore.overall, setByPlayer: false };
+  if (estimate === undefined) return null;
+  return { level: estimate, setByPlayer: false };
 }
 
 /**

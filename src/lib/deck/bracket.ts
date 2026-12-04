@@ -137,7 +137,8 @@ function generateWarnings(
  * The projection of `explainBracket` with the combos Spellbook found, so the
  * builder and the audit read one computation. `overall` is the heuristic
  * reading at every deck size: on a list under 60 cards the audit's estimate
- * is the floor alone, a gap slice 2 closes by showing the estimate.
+ * is the floor alone, so the builder's badge and summary bar show the
+ * assessment's `estimate` instead (I-77 slice 2).
  *
  * @param deck - the deck; only Commander formats are scored
  * @param stats - the stats `computeDeckStats` gives that deck

@@ -12,8 +12,10 @@ import { describe, expect, it } from "vitest";
 import { useBracketScore } from "@/hooks/useBracketScore";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import type { BracketScore } from "@/lib/deck/analysis-types";
-import type { ComboData } from "@/lib/deck/explain-bracket";
+import { explainBracket, type ComboData } from "@/lib/deck/explain-bracket";
+import { computeDeckStats } from "@/lib/deck/stats";
 import { useDeckStore } from "@/lib/deck/store";
+import { aThirtyCardList } from "@/lib/deck/testing/bracket-decks";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
@@ -308,6 +310,29 @@ describe("DeckSummaryBar", () => {
     expect(within(summary).getByText("1 planeswalker")).toBeInTheDocument();
     expect(
       within(summary).getByRole("button", { name: "Types" })
+    ).toBeInTheDocument();
+  });
+
+  it("shows the estimate the bracket badge shows and its audit explains: floors only for a list under 60 cards (I-77 2.6)", () => {
+    const deck = aDeck({ cards: aThirtyCardList() });
+    const assessment = explainBracket({
+      deck,
+      stats: computeDeckStats(deck),
+      comboData: FOUND_NO_COMBO,
+    });
+    openInStore(deck);
+    renderWithProviders(
+      <DeckSummaryBar
+        deck={deck}
+        bracketScore={anEstimate(3)}
+        assessment={assessment}
+        comboData={FOUND_NO_COMBO}
+      />
+    );
+
+    expect(assessment?.estimate).toBe(1);
+    expect(
+      within(bar()).getByText("Commander · Bracket 1")
     ).toBeInTheDocument();
   });
 

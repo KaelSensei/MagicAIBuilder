@@ -271,8 +271,9 @@ function unclassifiedCards(deck: Deck): readonly string[] {
 /**
  * The bracket the floor and the heuristic read together, whatever the deck's
  * size: the higher of the two, rounded and capped at 4. It is the estimate of
- * a list of 60 cards or more; the builder's badge shows it for every list
- * until the audit view (slice 2) switches it to `estimate`.
+ * a list of 60 cards or more. `scoreBracket` keeps it as `overall`; the
+ * builder's badge and summary bar show `estimate` since the audit view
+ * (slice 2), so a shorter list shows its floor there.
  *
  * @param assessment - an assessment from `explainBracket`
  * @returns a bracket from 1 to 4

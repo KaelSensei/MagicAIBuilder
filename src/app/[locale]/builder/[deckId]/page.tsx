@@ -64,6 +64,7 @@ import { DeckStats } from "@/components/deck/DeckStats";
 import { DrawOddsPanel } from "@/components/deck/DrawOddsPanel";
 import { BracketIndicator } from "@/components/deck/BracketIndicator";
 import { DeckDetailsPanel } from "@/components/deck/DeckDetailsPanel";
+import { useDeckBracketAssessment } from "@/components/deck/use-deck-bracket-assessment";
 import { DeckSummaryBar } from "@/components/builder/DeckSummaryBar";
 import { SharePopover } from "@/components/deck/SharePopover";
 import { GameChangersBadge } from "@/components/deck/GameChangersBadge";
@@ -416,6 +417,8 @@ export default function BuilderPage() {
     dataUpdatedAt: combosUpdatedAt,
   } = useCombos(deck);
   const bracketScore = useBracketScore(deck, combos);
+  // The estimate the badge shows and its audit explains (I-77 slice 2).
+  const bracketAssessment = useDeckBracketAssessment(deck);
   const comboData = comboDataOf({
     data: combos,
     isLoading: combosLoading,
@@ -1313,6 +1316,7 @@ export default function BuilderPage() {
 
             <BracketIndicator
               score={bracketScore}
+              assessment={bracketAssessment}
               comboData={comboData}
               targetBracket={deck.targetBracket}
               manualBracket={deck.manualBracket}
@@ -1406,6 +1410,7 @@ export default function BuilderPage() {
         <DeckSummaryBar
           deck={deck}
           bracketScore={bracketScore}
+          assessment={bracketAssessment}
           comboData={comboData}
         />
       </div>
