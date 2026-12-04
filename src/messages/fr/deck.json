@@ -224,6 +224,10 @@
       "sideboard": "Réserve",
       "total": "Total : {count}"
     },
+    "names": {
+      "checking": "Vérification des noms de cartes…",
+      "unchecked": "Les noms des cartes n’ont pas pu être vérifiés pour cet export. Les cartes à plusieurs faces gardent leur nom complet."
+    },
     "notices": {
       "leftOut": "{format} n’exporte pas {count, plural, one {# carte} other {# cartes}}",
       "moved": "{format} place {count, plural, one {# carte} other {# cartes}} dans son deck principal",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createEmptyDeck } from "./store-factories";
-import { exportArena } from "./export";
+import { exportArena, NO_EXPORT_CONTEXT } from "./export";
 import { parseTextDecklist } from "./import";
 import type { DeckCard, DeckZone } from "./types";
 
@@ -41,7 +41,7 @@ describe("Arena deck export zones", () => {
       card("Counterspell", 2, "maybeboard"),
     ];
 
-    const text = exportArena(deck);
+    const text = exportArena(deck, NO_EXPORT_CONTEXT);
     expect(text).toBe(
       "Companion\n1 Lurrus of the Dream-Den\n\nDeck\n20 Plains\n\nSideboard\n3 Negate\n1 Lurrus of the Dream-Den",
     );
@@ -60,7 +60,7 @@ describe("Arena deck export zones", () => {
     deck.companion = card("Lurrus of the Dream-Den", 1, "main");
     deck.cards = [card("Lurrus of the Dream-Den", 1, "sideboard")];
 
-    expect(exportArena(deck)).toBe(
+    expect(exportArena(deck, NO_EXPORT_CONTEXT)).toBe(
       "Companion\n1 Lurrus of the Dream-Den\n\nDeck\n\nSideboard\n1 Lurrus of the Dream-Den",
     );
     expect(deck.cards).toHaveLength(1);
@@ -74,6 +74,6 @@ describe("Arena deck export zones", () => {
       card("Counterspell", 2, "maybeboard"),
     ];
 
-    expect(exportArena(deck)).toBe("Deck\n1 Sol Ring\n\nSideboard\n3 Negate");
+    expect(exportArena(deck, NO_EXPORT_CONTEXT)).toBe("Deck\n1 Sol Ring\n\nSideboard\n3 Negate");
   });
 });
