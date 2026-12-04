@@ -493,4 +493,65 @@ describe("POST /api/ai/build event stream", () => {
       expect(events).toEqual([...MODEL_STATUS, BUILD_FAILED]);
     });
   });
+
+  describe("a card name the model wrote, in a rejected build", () => {
+    /** A name no card has, at a length only a runaway reply writes. */
+    const RUNAWAY_NAME = "A".repeat(5_000);
+    /** The name as the wizard has always cut it: its first 80 characters, then "…". */
+    const CUT_NAME = `${"A".repeat(80)}…`;
+    const NINETY_NINE_ISLANDS = [
+      { name: "Island", quantity: 99, category: "land" },
+    ];
+
+    it.each([
+      {
+        code: "invalid_quantity",
+        reply: {
+          commander: "Talrand, Sky Summoner",
+          partner: null,
+          cards: [{ name: RUNAWAY_NAME, quantity: 0, category: "other" }],
+        },
+        sentence: `${CUT_NAME} has an invalid quantity.`,
+      },
+      {
+        code: "unknown_commander",
+        reply: {
+          commander: RUNAWAY_NAME,
+          partner: null,
+          cards: NINETY_NINE_ISLANDS,
+        },
+        sentence: `The commander ${CUT_NAME} is not a known card.`,
+      },
+      {
+        code: "unknown_partner",
+        reply: {
+          commander: "Talrand, Sky Summoner",
+          partner: RUNAWAY_NAME,
+          cards: NINETY_NINE_ISLANDS,
+        },
+        sentence: `The partner ${CUT_NAME} is not a known card.`,
+      },
+    ])(
+      "streams and logs the $code rule with the name cut to 80 characters",
+      async ({ code, reply, sentence }) => {
+        const logWarn = vi
+          .spyOn(logger, "warn")
+          .mockImplementation(() => undefined);
+        server.use(anthropicAnswers(JSON.stringify(reply)));
+
+        const events = await readNdjsonEvents(await POST(buildRequest()));
+
+        expect(events.at(-1)).toEqual({
+          type: "rejected",
+          rules: [{ code, params: { card: CUT_NAME } }],
+          reproduction: ANTHROPIC_CALL,
+        });
+        expect(logWarn).toHaveBeenCalledWith(
+          "AI deck build rejected",
+          "POST /api/ai/build",
+          { codes: [code], reasons: [sentence] }
+        );
+      }
+    );
+  });
 });

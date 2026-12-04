@@ -18,7 +18,7 @@ import type { ShownBuildVerdict } from "@/lib/ai/build-verdict";
 import {
   rejectionRuleMessageKey,
   type RejectionRule,
-} from "@/lib/ai/rejection-rule";
+} from "@/lib/ai/rejection-rule-code";
 import { GeneratedDeckCorrections } from "./GeneratedDeckCorrections";
 import { releaseDayText } from "./release-day-text";
 

@@ -6,7 +6,7 @@
  */
 
 import type { BuildStep } from "@/lib/ai/build-step";
-import type { RejectionRule } from "@/lib/ai/rejection-rule";
+import type { RejectionRule } from "@/lib/ai/rejection-rule-code";
 import type { ModelCallIdentity } from "@/lib/ai/reproduction-statement";
 import type { BracketLevel } from "@/lib/constants/brackets";
 
