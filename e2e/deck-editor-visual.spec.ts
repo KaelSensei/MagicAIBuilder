@@ -6,8 +6,9 @@
  * and a list row show their 24 px move, remove, "Set as commander",
  * "Change printing" and "Add a note" buttons to the keyboard.
  *
- * A main-deck grid tile's remove button, a list row's quantity stepper and the
- * deck description's Edit button get the same keyboard and 24 px check.
+ * A main-deck grid tile's remove button, a list row's quantity stepper, a
+ * double-faced row's Turn over button and the deck description's Edit button
+ * get the same keyboard and 24 px check.
  *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
@@ -100,6 +101,32 @@ const MOUNTAIN_DECK: DeckSeed = {
       category: "land",
       typeLine: "Basic Land — Mountain",
       colorIdentity: [],
+    },
+  ],
+};
+
+const DELVER_ID = "00000000-0000-4000-8000-000000000306";
+
+/**
+ * The visual deck plus a double-faced card, so its row offers "Turn over".
+ * The editor rebuilds the faces of a stored row from its `Front // Back` name
+ * and type line.
+ */
+const DOUBLE_FACED_DECK: DeckSeed = {
+  name: "Deck Editor Visual Double-Faced",
+  cards: [
+    ...VISUAL_CARDS,
+    {
+      scryfallId: DELVER_ID,
+      name: "Delver of Secrets // Insectile Aberration",
+      manaCost: "{U}",
+      cmc: 1,
+      quantity: 1,
+      zone: "main",
+      isCommander: false,
+      category: "creature",
+      typeLine: "Creature — Human Wizard // Creature — Human Insect",
+      colorIdentity: ["U"],
     },
   ],
 };
@@ -443,6 +470,35 @@ test.describe("Deck editor visual stability", () => {
       expect(box?.width).toBeGreaterThanOrEqual(24);
       expect(box?.height).toBeGreaterThanOrEqual(24);
     }
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a double-faced
+  // card's row offers Turn over, which showed on hover alone and was about
+  // 14 px tall.
+  test("shows a double-faced list row's Turn over button to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(DOUBLE_FACED_DECK);
+
+    await openDeckInListView(page, deckId);
+    await expect(
+      deckCardRow(page, "Delver of Secrets // Insectile Aberration")
+    ).toBeAttached();
+
+    const turnOver = page.getByRole("button", {
+      name: "Turn over: Insectile Aberration",
+    });
+    // Reach the button by keyboard, so that it matches :focus-visible.
+    await turnOver.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+
+    await expect(turnOver).toBeFocused();
+    await expect(turnOver).toHaveCSS("opacity", "1");
+    const box = await turnOver.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
   });
 
   // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): the deck

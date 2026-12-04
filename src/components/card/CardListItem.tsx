@@ -48,6 +48,17 @@ const REMOVE_CLASS = cn(
   "group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-400"
 );
 
+/**
+ * The row's Turn over text button. It shows on the row's hover, on keyboard
+ * focus and on screens without hover, as the row's icon buttons do
+ * (`row-icon-button.ts`, WCAG 2.2 SC 2.4.7). Its label makes it wider than
+ * 24 px, so only its height has a floor: 24 px, and the 32 px of the row's
+ * icon buttons on a touch screen (SC 2.5.8,
+ * https://www.w3.org/TR/WCAG22/#target-size-minimum, read 2026-12-04).
+ */
+const TURN_OVER_BUTTON_CLASS =
+  "shrink-0 flex items-center gap-1 min-h-6 [@media(hover:none)]:min-h-8 px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors text-[10px] leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
+
 function TurnOverButton({
   isFlipped,
   frontName,
@@ -70,9 +81,7 @@ function TurnOverButton({
       onClick={onFlip}
       aria-label={label}
       title={label}
-      className={cn(
-        "shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors text-[10px] leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-      )}
+      className={TURN_OVER_BUTTON_CLASS}
     >
       <RefreshCw
         className={cn(
