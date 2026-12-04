@@ -8,7 +8,8 @@
  * - the floor: the lowest official bracket whose rules admit the deck's Game
  *   Changers and two-card combos (Wizards' bracket text of 2025-10-21,
  *   https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025,
- *   encoded in `BRACKET_DEFINITIONS` and read by `minimumBracket`);
+ *   encoded in `BRACKET_DEFINITIONS` and read by `minimumBracket`), taken
+ *   from the floor rows the audit prints (`estimateFloorOf`);
  * - the heuristic: the mean of five product terms (`bracket-terms.ts`).
  *
  * Mass land denial and extra turns get their own floor rows (slice 3), read
@@ -228,6 +229,31 @@ function floorRows(
   ];
 }
 
+/**
+ * The floor the estimate reads: the highest floor among the checked rows
+ * `estimateFloors` names, Bracket 1 when none sets one (I-77 1.3). The audit
+ * prints these rows, so the floor it shows and the floor the estimate reads
+ * come from one place, and a rule the method adds to `estimateFloors` moves
+ * the estimate with no second change.
+ *
+ * @param floors - the assessment's floor rows
+ * @param estimateFloors - the rules whose floor sets the estimate
+ * @returns a bracket from 1 to 4
+ */
+export function estimateFloorOf(
+  floors: readonly BracketFloorRow[],
+  estimateFloors: readonly BracketRestriction[]
+): BracketLevel {
+  const counted = new Set(estimateFloors);
+  return floors.reduce<BracketLevel>(
+    (highest, row) =>
+      row.status === "checked" && counted.has(row.rule) && row.floor > highest
+        ? row.floor
+        : highest,
+    1
+  );
+}
+
 function comboSourceOf(comboData: ComboData): ComboSource {
   if (comboData.kind !== "found") return { kind: comboData.kind };
   return {
@@ -329,10 +355,8 @@ export function explainBracket(
   const { deck, stats, comboData } = input;
   if (!getFormatConfig(deck.format).hasBracketScoring) return null;
 
-  const floor = minimumBracket({
-    gameChangers: stats.gameChangersCount,
-    twoCardCombos: twoCardCombosIn(comboData).length,
-  });
+  const floors = floorRows(deck, stats, comboData);
+  const floor = estimateFloorOf(floors, ESTIMATE_FLOORS);
   const heuristicPart = heuristicPartOf(deck, stats);
   const scored = heuristicPart.kind === "scored";
   const decidedByHeuristic = scored && heuristicPart.heuristic > floor;
@@ -342,7 +366,7 @@ export function explainBracket(
     rulesVersionId: BRACKET_RULES_VERSION,
     rulesSource: BRACKET_RULES_SOURCE,
     comboSource: comboSourceOf(comboData),
-    floors: floorRows(deck, stats, comboData),
+    floors,
     estimateFloors: ESTIMATE_FLOORS,
     floor,
     heuristicPart,
