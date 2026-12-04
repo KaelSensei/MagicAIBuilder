@@ -22,6 +22,7 @@
  * @module deck/explain-bracket
  */
 import {
+  BRACKET_LEVELS,
   BRACKET_RULES_SOURCE,
   BRACKET_RULES_VERSION,
   GAME_CHANGERS_LIST_SOURCE,
@@ -246,13 +247,12 @@ export function estimateFloorOf(
   estimateFloors: readonly BracketRestriction[]
 ): BracketLevel {
   const counted = new Set(estimateFloors);
-  return floors.reduce<BracketLevel>(
-    (highest, row) =>
-      row.status === "checked" && counted.has(row.rule) && row.floor > highest
-        ? row.floor
-        : highest,
-    1
+  const countedFloors = new Set(
+    floors.flatMap((row) =>
+      row.status === "checked" && counted.has(row.rule) ? [row.floor] : []
+    )
   );
+  return BRACKET_LEVELS.findLast((level) => countedFloors.has(level)) ?? 1;
 }
 
 function comboSourceOf(comboData: ComboData): ComboSource {
