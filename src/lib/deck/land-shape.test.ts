@@ -68,6 +68,17 @@ describe("landShapeOf, the one land definition (I-58 requirement 2.7)", () => {
     expect(landShapeOf(savedRow(TREASURE_MAP)).kind).toBe("spell");
   });
 
+  it("reads a card by the layout its row kept before its rules text, so a transforming card stays a spell with no text stored", () => {
+    // Without the layout, an empty front text would read as modal.
+    const withoutText = addedRow(TREASURE_MAP, {
+      oracleText: "",
+      cardFaces: undefined,
+    });
+
+    expect(withoutText.layout).toBe("transform");
+    expect(landShapeOf(withoutText).kind).toBe("spell");
+  });
+
   it("counts a modal card with no land face as a spell", () => {
     expect(landShapeOf(addedRow(VALKI_GOD_OF_LIES)).kind).toBe("spell");
   });
