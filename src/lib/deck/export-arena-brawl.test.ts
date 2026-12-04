@@ -124,7 +124,7 @@ describe("MTG Arena Brawl export, card lines", () => {
   it.each([
     ["007", "7"],
     ["0", "0"],
-    ["10", "10"],
+    ["100", "100"],
     ["070a", "70a"],
   ])(
     "writes collector number %s as %s, without leading zeros",
@@ -136,6 +136,21 @@ describe("MTG Arena Brawl export, card lines", () => {
 
       expect(exportArena(deck, context)).toBe(
         `Deck\n1 Teferi, Hero of Dominaria (DAR) ${written}`
+      );
+    }
+  );
+
+  it.each<[string, Partial<CardPlatformInfo>]>([
+    ["no collector number", { collectorNumber: null }],
+    ["no set code at all", { setCode: null, arenaSetCode: null }],
+  ])(
+    "writes a card Arena lists by its name only when the context has %s",
+    (_missing, gap) => {
+      const deck = aDeck({ cards: [TEFERI] });
+      const context = exportContextOf([{ ...TEFERI_ON_ARENA, ...gap }]);
+
+      expect(exportArena(deck, context)).toBe(
+        "Deck\n1 Teferi, Hero of Dominaria"
       );
     }
   );
