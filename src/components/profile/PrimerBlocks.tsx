@@ -5,7 +5,7 @@
  * Community context, mounted by `PublicDeckPrimer` and the editor's `DeckPrimerPreview`. The tree
  * comes from `lib/community/primer-markdown`, where every link already carries
  * `classifyUserLink`'s verdict, so this file only chooses elements and attributes: a link to
- * another site opens in a new tab with {@link EXTERNAL_LINK_REL}, a site link opens in the same
+ * another site is an `OutboundLink` with {@link USER_LINK_REL}, a site link opens in the same
  * tab, and a refused link is its label in a `span`. A card mention the deck holds is a
  * `PrimerCardLink`, opened like a link to another site; any other mention is its name as text.
  * Not responsible for: parsing, resolving a mention (`lib/community/primer-card-links`), the
@@ -26,20 +26,22 @@ import {
   type PrimerCardIndex,
 } from "@/lib/community/primer-card-links";
 import type { UserLink } from "@/lib/community/user-link";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import { PrimerCardLink } from "./PrimerCardLink";
 
 const PRIMER_LINK_CLASS =
   "font-medium text-[var(--accent-text)] underline underline-offset-2";
 
 /**
- * `rel` of an author's link to another site. `noopener` and `noreferrer` keep the new tab from
- * reaching back into this page and from learning its URL. `ugc` and `nofollow` tell search
- * engines the deck owner wrote the link and the site does not vouch for it: Google recommends
- * `ugc` for user-generated links and accepts several values together.
+ * Link types an author's link to another site adds to `OutboundLink`'s own `noopener
+ * noreferrer`, which keep the new tab from reaching back into this page and from learning its
+ * URL. `ugc` and `nofollow` tell search engines the deck owner wrote the link and the site does
+ * not vouch for it: Google recommends `ugc` for user-generated links and accepts several values
+ * together.
  * Source: https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links
  * (read 2026-11-11).
  */
-const EXTERNAL_LINK_REL = "noopener noreferrer nofollow ugc";
+const USER_LINK_REL = "nofollow ugc";
 
 const HEADING_CLASS =
   "mb-2 mt-5 first:mt-0 font-semibold text-[var(--text-primary)] scroll-mt-20";
@@ -55,14 +57,13 @@ function PrimerLink({
   switch (link.kind) {
     case "external":
       return (
-        <a
+        <OutboundLink
           href={link.href}
-          target="_blank"
-          rel={EXTERNAL_LINK_REL}
+          rel={USER_LINK_REL}
           className={PRIMER_LINK_CLASS}
         >
           {label}
-        </a>
+        </OutboundLink>
       );
     case "same-site":
       return (
@@ -96,7 +97,7 @@ function PrimerCardMentionView({
     <PrimerCardLink
       target={target}
       linkClassName={PRIMER_LINK_CLASS}
-      rel={EXTERNAL_LINK_REL}
+      rel={USER_LINK_REL}
     />
   );
 }

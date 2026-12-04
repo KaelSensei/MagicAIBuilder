@@ -210,3 +210,73 @@ body {
 /* 3D card flip */
 @utility backface-hidden { backface-visibility: hidden; }
 @utility preserve-3d { transform-style: preserve-3d; }
+
+/*
+ * Safe areas (I-40 requirement 2.1). The root viewport sets
+ * `viewport-fit=cover`, so the page draws under the notch, the status bar and
+ * the home indicator. That holds in an installed app and in a Safari tab on a
+ * notched iPhone alike: in landscape the side insets are about 44 to 59 px,
+ * and the bottom inset is non-zero once Safari's toolbar collapses. The
+ * insets are 0 on a screen with no notch, on a desktop and in the Desktop
+ * Chrome E2E projects. They are variables so a test can stand in for a notch.
+ * https://webkit.org/blog/7929/designing-websites-for-iphone-x/ and
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/env, read 2026-12-04.
+ *
+ * - The body pads by the side insets, so the content of every page keeps
+ *   clear of them, as iOS kept it without cover. Its background still fills
+ *   the side strips: it paints the whole canvas.
+ * - A bar at the top or bottom edge uses a `safe-*` utility instead of its
+ *   Tailwind twin: `safe-pb-1.5` is `pb-1.5` plus the bottom inset, and
+ *   `safe-h-16` is `h-16` plus the top inset, so a top bar keeps its 4rem of
+ *   content under a `safe-pt-0` padding.
+ * - Only an element fixed to the viewport adds the side insets itself
+ *   (`safe-px-*`, `safe-left-*`, `safe-right-*`): the body's padding does not
+ *   move it. Anything in the flow, or absolute inside it, is already inside
+ *   the body's padding and would pad twice.
+ */
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+}
+
+/* !important: while a Radix dialog or modal menu is open, react-remove-scroll-bar
+   2.3.8 injects `body[data-scroll-locked] { padding-left: 0px; padding-right: 0px }`
+   (its default "margin" gap mode moves the body's margins, which are 0, into its
+   padding). That selector is more specific than `body`, and without !important the
+   page would slide under the notch until the dialog closed. The lock's scrollbar
+   compensation is a margin, which this rule leaves alone. */
+body {
+  padding-left: var(--safe-area-left) !important;
+  padding-right: var(--safe-area-right) !important;
+}
+
+@utility safe-pt-* {
+  padding-top: calc(--spacing(--value(number)) + var(--safe-area-top));
+}
+
+@utility safe-pb-* {
+  padding-bottom: calc(--spacing(--value(number)) + var(--safe-area-bottom));
+}
+
+@utility safe-px-* {
+  padding-left: calc(--spacing(--value(number)) + var(--safe-area-left));
+  padding-right: calc(--spacing(--value(number)) + var(--safe-area-right));
+}
+
+@utility safe-h-* {
+  height: calc(--spacing(--value(number)) + var(--safe-area-top));
+}
+
+@utility safe-bottom-* {
+  bottom: calc(--spacing(--value(number)) + var(--safe-area-bottom));
+}
+
+@utility safe-left-* {
+  left: calc(--spacing(--value(number)) + var(--safe-area-left));
+}
+
+@utility safe-right-* {
+  right: calc(--spacing(--value(number)) + var(--safe-area-right));
+}

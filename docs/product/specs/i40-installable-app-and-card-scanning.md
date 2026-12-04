@@ -82,7 +82,7 @@ Verified on `dev` (`61792c1`) on 2026-11-09:
 
 ### 2. Installed-mode presentation
 
-2.1 Fixed and absolute bottom bars, including the builder's mobile tab bar, pad by `env(safe-area-inset-bottom)`; the header pads by the top inset in standalone display.
+2.1 The bar at the screen's bottom edge pads by `env(safe-area-inset-bottom)`: in the builder, the deck summary bar under the mobile tab bar (the tab bar does not, or an empty strip would sit between the two); a footer that ends a scrolled page pads it too. The header pads by the top inset in standalone display. The body pads by the side insets, so page content keeps clear of a notch in landscape; only an element fixed to the viewport adds the side insets itself.
 2.2 Standalone display has no browser toolbar, so every journey screen in requirement 3 offers its own way back.
 2.3 Links that leave the origin (Scryfall, seller hand-offs from I-32) open outside the app window.
 2.4 Google and email sign-in complete in installed mode on iOS and Android, and the session survives a relaunch.
@@ -152,7 +152,7 @@ Verified on `dev` (`61792c1`) on 2026-11-09:
 ## Testing strategy
 
 - **Unit:** the manifest satisfies Chrome's list [18]; every icon it names exists with the stated pixel size (read from the PNG header); security headers deny the camera everywhere except the scan route.
-- **E2E, `@phone`:** each journey in 3.1 passes in mobile WebKit and mobile Chromium; the tab bar's computed bottom padding includes the safe-area inset; the manifest answers 200 to a signed-out request.
+- **E2E, `@phone`:** each journey in 3.1 passes in mobile WebKit and mobile Chromium; the builder's deck summary bar, its bottom-most bar under the tab bar, has a computed bottom padding that includes the safe-area inset; the manifest answers 200 to a signed-out request.
 - **Manual:** the staging checklist in 3.4 is ticked on real devices before a promotion to `main`.
 - **Recognition:** the in-browser part of the benchmark in 6.2 runs under the production CSP. An index or model change that lowers printing-level top-1 below the previous interval fails the check.
 - **Privacy:** on the scan route, request interception asserts that no request carries image data unless server help was accepted; the assist route leaves nothing on disk.
