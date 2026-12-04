@@ -9,12 +9,20 @@ import type { BracketScore } from "@/lib/deck/analysis-types";
 import { BRACKET_DEFINITIONS, BRACKET_LEVELS } from "@/lib/constants/brackets";
 import { minimumBracket } from "@/lib/deck/bracket-floor";
 import { AlertTriangle, Zap, X, Infinity } from "lucide-react";
+import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
 import type { ComboData } from "@/lib/deck/explain-bracket";
+import { BracketAuditButton } from "./BracketAuditButton";
 import { ComboLookupNote } from "./ComboLookupNote";
 import { GroupedDeckWarnings } from "./GroupedDeckWarnings";
 
 interface BracketIndicatorProps {
   readonly score: BracketScore | null;
+  /**
+   * The deck's assessment from `explainBracket`. When given, the badge shows
+   * its estimate and opens its audit (I-77 slice 2), so the number shown is
+   * the one the audit explains, floors only under 60 cards (2.6).
+   */
+  readonly assessment?: BracketAssessment | null;
   /**
    * The deck's combo lookup, from `comboDataOf`: pending or failed adds a note
    * that the score does not count combos (issue #1840).
@@ -91,8 +99,20 @@ function MiniBar({
   );
 }
 
+/**
+ * The computed bracket the badge shows: the assessment's estimate when the
+ * caller has one, else the score's heuristic reading.
+ */
+function estimateShown(
+  score: BracketScore,
+  assessment: BracketAssessment | null | undefined
+): BracketLevel {
+  return assessment ? assessment.estimate : score.overall;
+}
+
 export function BracketIndicator({
   score,
+  assessment,
   comboData,
   targetBracket,
   manualBracket,
@@ -123,7 +143,9 @@ export function BracketIndicator({
 
   // When a manual override is active, use it as the displayed bracket
   const isOverridden = manualBracket != null;
-  const displayBracket = isOverridden ? manualBracket : score.overall;
+  const displayBracket = isOverridden
+    ? manualBracket
+    : estimateShown(score, assessment);
 
   const bracketColor = BRACKET_DEFINITIONS[displayBracket].color;
   const bgClass = BRACKET_BG[displayBracket];
@@ -200,6 +222,12 @@ export function BracketIndicator({
           </div>
         )}
       </div>
+
+      <BracketAuditButton
+        assessment={assessment}
+        manualBracket={manualBracket}
+        targetBracket={targetBracket}
+      />
 
       {/* Manual override badge — shown when override is active */}
       {isOverridden && (

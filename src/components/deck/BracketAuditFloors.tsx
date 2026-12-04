@@ -1,0 +1,162 @@
+"use client";
+/**
+ * The "Official floors" block of the bracket audit: one row per official
+ * restriction, with its count and badge, its cards and the floor it sets,
+ * under the dated Wizards text the rows read (I-77 requirements 2.1, 3.1 and
+ * 4.3).
+ *
+ * Deck building (ui). It words the assessment's floor rows and computes
+ * nothing. A row method version 1 does not let set the estimate says so; a
+ * combo row the lookup left unchecked says "not checked" in the words the
+ * "To reach Bracket N" list and the summary bar use.
+ *
+ * @module deck/BracketAuditFloors
+ */
+import { useId } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import type {
+  BracketAssessment,
+  BracketFloorRow,
+} from "@/lib/deck/bracket-assessment";
+import { UNCHECKED_COMBO_FLOOR_NOTE } from "@/lib/deck/path-to-bracket";
+import { BracketAuditCardNames } from "./BracketAuditCardNames";
+import { BracketCountValue } from "./BracketCountValue";
+import {
+  AUDIT_DATE_FORMAT,
+  type CountDetail,
+} from "./use-bracket-count-detail";
+
+interface BracketAuditFloorsProps {
+  readonly assessment: BracketAssessment;
+  readonly countDetail: CountDetail;
+}
+
+/** Lists the official floors, each with its count, badge, cards and floor. */
+export function BracketAuditFloors({
+  assessment,
+  countDetail,
+}: BracketAuditFloorsProps) {
+  const t = useTranslations("deck.bracketAudit.floors");
+  const format = useFormatter();
+  const headingId = useId();
+  const { rulesSource } = assessment;
+  const sourceDate = format.dateTime(
+    new Date(rulesSource.date),
+    AUDIT_DATE_FORMAT
+  );
+  return (
+    <section aria-labelledby={headingId} className="space-y-2">
+      <h3
+        id={headingId}
+        className="text-sm font-semibold text-[var(--text-primary)]"
+      >
+        {t("title")}
+      </h3>
+      <p className="text-[var(--text-secondary)]">{t("intro")}</p>
+      <p>
+        <a
+          href={rulesSource.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[var(--accent-text)] underline underline-offset-2"
+        >
+          {t("source", { date: sourceDate })}
+        </a>
+      </p>
+      <ul className="space-y-2">
+        {assessment.floors.map((row) => (
+          <FloorRow
+            key={row.rule}
+            row={row}
+            counted={assessment.estimateFloors.includes(row.rule)}
+            methodVersion={assessment.methodVersion}
+            countDetail={countDetail}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+interface FloorRowProps {
+  readonly row: BracketFloorRow;
+  /** False for a row this method shows for the record only. */
+  readonly counted: boolean;
+  readonly methodVersion: number;
+  readonly countDetail: CountDetail;
+}
+
+function FloorRow({ row, counted, methodVersion, countDetail }: FloorRowProps) {
+  const t = useTranslations("deck.bracketAudit.floors");
+  const headingId = useId();
+  return (
+    <li
+      aria-labelledby={headingId}
+      className="space-y-1 rounded-md border border-[var(--border)] p-2"
+    >
+      <h4 id={headingId} className="font-medium text-[var(--text-primary)]">
+        {t(`rule.${row.rule}`)}
+      </h4>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+        <dt className="text-[var(--text-secondary)]">{t("count")}</dt>
+        <dd>
+          {row.status === "checked" ? (
+            <BracketCountValue
+              count={row.count}
+              certainty={row.certainty}
+              detail={countDetail(row.rule, row.certainty)}
+            />
+          ) : (
+            <NotChecked reason={row.reason} />
+          )}
+        </dd>
+        {row.status === "checked" && <CheckedFloor row={row} />}
+      </dl>
+      {!counted && (
+        <p className="text-xs italic text-[var(--text-secondary)]">
+          {t("notCounted", { version: methodVersion })}
+        </p>
+      )}
+    </li>
+  );
+}
+
+type CheckedRow = Extract<BracketFloorRow, { status: "checked" }>;
+type NotCheckedReason = Extract<
+  BracketFloorRow,
+  { status: "notChecked" }
+>["reason"];
+
+/** The cards behind a checked row and the floor it sets. */
+function CheckedFloor({ row }: { readonly row: CheckedRow }) {
+  const t = useTranslations("deck.bracketAudit.floors");
+  return (
+    <>
+      <dt className="text-[var(--text-secondary)]">{t("cards")}</dt>
+      <dd>
+        <BracketAuditCardNames names={row.cards} />
+      </dd>
+      <dt className="text-[var(--text-secondary)]">{t("floor")}</dt>
+      <dd>{t("floorValue", { floor: row.floor })}</dd>
+    </>
+  );
+}
+
+/**
+ * A combo floor the lookup left unchecked, worded as the "To reach Bracket N"
+ * list words it (I-77 4.3).
+ */
+function NotChecked({ reason }: { readonly reason: NotCheckedReason }) {
+  const t = useTranslations("deck.bracketAudit.floors");
+  const tPath = useTranslations("builder.details.bracketPath");
+  return (
+    <>
+      <span className="font-semibold text-[var(--text-primary)]">
+        {t("notChecked")}
+      </span>{" "}
+      <span className="text-[var(--text-secondary)]">
+        {tPath(UNCHECKED_COMBO_FLOOR_NOTE[reason])}
+      </span>
+    </>
+  );
+}
