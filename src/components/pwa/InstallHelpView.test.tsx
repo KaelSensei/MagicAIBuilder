@@ -53,7 +53,7 @@ describe("the install help page, in English", () => {
     ).toBeInTheDocument();
     expect(stepsUnder("iPhone and iPad, with Safari")).toEqual([
       "Open MagicAIBuilder in Safari.",
-      "Tap “Share”. On iPhone, tap the “Page Menu” button first, unless your tabs layout is “Bottom” or “Top”. On iPad, then tap “View More”.",
+      "On iPhone, tap the “Page Menu” button first, unless your tabs layout is “Bottom” or “Top”. Then tap “Share”. On iPad, also tap “View More” after “Share”.",
       "Tap “Add to Home Screen”. If it is not in the list, scroll to the bottom, tap “Edit Actions” and add it.",
       "Turn on “Open as Web App”, then tap “Add”.",
     ]);
@@ -115,8 +115,8 @@ describe("the install help page, in French", () => {
     ).toBeInTheDocument();
     expect(stepsUnder("iPhone et iPad, avec Safari")).toEqual([
       "Ouvrez MagicAIBuilder dans Safari.",
-      "Touchez « Partager ». Sur l’iPhone, touchez d’abord le bouton « Menu de la page », sauf si vos onglets sont disposés « En bas » ou « En haut ». Sur l’iPad, touchez ensuite « En voir plus ».",
-      "Touchez « Sur l’écran d’accueil ». S’il manque, faites défiler la liste jusqu’en bas, touchez « Modifier les actions » et ajoutez-le.",
+      "Sur l’iPhone, touchez d’abord le bouton « Menu de la page », sauf si vos onglets sont disposés « En bas » ou « En haut ». Touchez ensuite « Partager ». Sur l’iPad, touchez aussi « En voir plus » après « Partager ».",
+      "Touchez « Sur l’écran d’accueil ». Si cette option n’apparaît pas, faites défiler la liste jusqu’en bas, touchez « Modifier les actions » et ajoutez-la.",
       "Activez « Ouvrir comme app web », puis touchez « Ajouter ».",
     ]);
     expect(stepsUnder("Android, avec Chrome")).toEqual([

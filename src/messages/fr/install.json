@@ -1,15 +1,15 @@
 {
   "title": "Installer MagicAIBuilder",
   "intro": "Ajoutez MagicAIBuilder à votre écran d’accueil ou aux applications de votre ordinateur. Il s’ouvre alors dans sa propre fenêtre, sans la barre d’outils du navigateur.",
-  "optional": "L’installation est facultative : toutes les fonctionnalités marchent aussi dans un onglet du navigateur.",
+  "optional": "L’installation est facultative : toutes les fonctionnalités fonctionnent aussi dans un onglet du navigateur.",
   "installed": "Vous utilisez déjà l’application installée.",
   "guides": {
     "safari": {
       "title": "iPhone et iPad, avec Safari",
       "steps": {
         "open": "Ouvrez MagicAIBuilder dans Safari.",
-        "share": "Touchez « Partager ». Sur l’iPhone, touchez d’abord le bouton « Menu de la page », sauf si vos onglets sont disposés « En bas » ou « En haut ». Sur l’iPad, touchez ensuite « En voir plus ».",
-        "addToHomeScreen": "Touchez « Sur l’écran d’accueil ». S’il manque, faites défiler la liste jusqu’en bas, touchez « Modifier les actions » et ajoutez-le.",
+        "share": "Sur l’iPhone, touchez d’abord le bouton « Menu de la page », sauf si vos onglets sont disposés « En bas » ou « En haut ». Touchez ensuite « Partager ». Sur l’iPad, touchez aussi « En voir plus » après « Partager ».",
+        "addToHomeScreen": "Touchez « Sur l’écran d’accueil ». Si cette option n’apparaît pas, faites défiler la liste jusqu’en bas, touchez « Modifier les actions » et ajoutez-la.",
         "openAsWebApp": "Activez « Ouvrir comme app web », puis touchez « Ajouter »."
       }
     },

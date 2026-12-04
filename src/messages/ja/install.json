@@ -8,7 +8,7 @@
       "title": "iPhone and iPad, with Safari",
       "steps": {
         "open": "Open MagicAIBuilder in Safari.",
-        "share": "Tap “Share”. On iPhone, tap the “Page Menu” button first, unless your tabs layout is “Bottom” or “Top”. On iPad, then tap “View More”.",
+        "share": "On iPhone, tap the “Page Menu” button first, unless your tabs layout is “Bottom” or “Top”. Then tap “Share”. On iPad, also tap “View More” after “Share”.",
         "addToHomeScreen": "Tap “Add to Home Screen”. If it is not in the list, scroll to the bottom, tap “Edit Actions” and add it.",
         "openAsWebApp": "Turn on “Open as Web App”, then tap “Add”."
       }
