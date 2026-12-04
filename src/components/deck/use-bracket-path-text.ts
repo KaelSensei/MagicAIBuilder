@@ -15,6 +15,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import type { BracketTermKey } from "@/lib/deck/bracket-assessment";
 import type { BracketPathLine } from "@/lib/deck/path-to-bracket";
+import { UNCHECKED_COMBO_FLOOR_VALUES } from "./use-unchecked-combo-floor-note";
 
 /**
  * Returns a function that words one line of the path.
@@ -55,6 +56,8 @@ export function useBracketPathText(
         return t("comboFloorNotChecked");
       case "comboFloorPending":
         return t("comboFloorPending");
+      case "comboFloorSkipped":
+        return t("comboFloorSkipped", UNCHECKED_COMBO_FLOOR_VALUES);
       case "tooFewCards":
         return t("tooFewCards", { count: line.deckSize });
       case "term":

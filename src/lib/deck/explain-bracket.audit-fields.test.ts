@@ -15,6 +15,7 @@ import type {
 } from "@/lib/deck/bracket-assessment";
 import { explainBracket } from "@/lib/deck/explain-bracket";
 import { computeDeckStats } from "@/lib/deck/stats";
+import { assessed } from "@/lib/deck/testing/bracket-assessments";
 import type { DeckCard } from "@/lib/deck/types";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
@@ -150,5 +151,24 @@ describe("explainBracket — the heuristic as the audit writes it", () => {
 
     expect(termOf(assessment, "ramp")?.placedByOwner).toBe(2);
     expect(termOf(assessment, "draw")?.placedByOwner).toBe(0);
+  });
+});
+
+describe("explainBracket — a combo lookup that never ran", () => {
+  it("leaves the two-card-combo floor not checked, says the lookup never ran, and marks the assessment incomplete (I-77 4.3)", () => {
+    const assessment = assessed(aDeck({ cards: aCoreList().slice(37, 46) }), {
+      kind: "notLookedUp",
+    });
+
+    expect(
+      assessment.floors.find((row) => row.rule === "twoCardCombos")
+    ).toEqual({
+      status: "notChecked",
+      rule: "twoCardCombos",
+      reason: "comboLookupSkipped",
+      ruleRef: "wotc-brackets-2025-10-21#twoCardCombos",
+    });
+    expect(assessment.comboSource).toEqual({ kind: "notLookedUp" });
+    expect(assessment.complete).toBe(false);
   });
 });

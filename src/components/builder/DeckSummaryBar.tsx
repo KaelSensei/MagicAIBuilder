@@ -38,8 +38,8 @@ export interface DeckSummaryBarProps {
   readonly assessment: BracketAssessment | null;
   /**
    * The state of the deck's combo lookup (`comboDataOf`), the one the bracket badge reads. While
-   * it is `pending` or `unavailable` the estimate counts no combo, and the bar says so; absent
-   * reads as `found`.
+   * it is `pending`, `unavailable` or `notLookedUp` the estimate counts no combo, and the bar says
+   * so; absent reads as `found`.
    */
   readonly comboData?: ComboData;
 }
@@ -86,13 +86,15 @@ export function DeckSummaryBar({
 
 /**
  * The catalogue key of an estimated bracket for each combo lookup state, worded as the badge's
- * `ComboLookupNote` words it (`builder.details.bracketPath.comboFloorPending` and
- * `comboFloorNotChecked`), in the bar's shorter form.
+ * `ComboLookupNote` words it (`builder.details.bracketPath.comboFloorPending`,
+ * `comboFloorNotChecked` and `comboFloorSkipped`), in the bar's shorter form. A list too short
+ * for the lookup reads "combos not checked", as its audit does (I-77 4.3).
  */
 const ESTIMATE_KEY = {
   found: "formatWithBracket",
   pending: "formatWithBracketCombosPending",
   unavailable: "formatWithBracketCombosNotChecked",
+  notLookedUp: "formatWithBracketCombosNotChecked",
 } as const satisfies Readonly<Record<ComboData["kind"], string>>;
 
 /** The deck's format, with the bracket the builder shows for it. */

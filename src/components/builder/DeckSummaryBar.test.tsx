@@ -308,17 +308,9 @@ describe("DeckSummaryBar", () => {
 
   it("shows the estimate the bracket badge shows and its audit explains: floors only for a list under 60 cards (I-77 2.6)", () => {
     const deck = aDeck({ cards: aThirtyCardList() });
-    const assessment = assessed(deck);
-    openInStore(deck);
-    renderWithProviders(
-      <DeckSummaryBar
-        deck={deck}
-        assessment={assessment}
-        comboData={FOUND_NO_COMBO}
-      />
-    );
+    renderBar(deck, assessed(deck));
 
-    expect(assessment.heuristicPart.reading).toBe(3);
+    expect(assessed(deck).heuristicPart.reading).toBe(3);
     expect(
       within(bar()).getByText("Commander · Bracket 1")
     ).toBeInTheDocument();
@@ -353,6 +345,14 @@ describe("DeckSummaryBar", () => {
       ).toBeInTheDocument();
     });
 
+    it("says combos were not checked for a list too short for the combo lookup, as the audit does (I-77 4.3)", () => {
+      renderBarWith(aFullDeck(), { kind: "notLookedUp" });
+
+      expect(
+        within(bar()).getByText("Commander · Bracket 2 (combos not checked)")
+      ).toBeInTheDocument();
+    });
+
     it.each<[string, ComboData | undefined]>([
       ["once the combo lookup answered", FOUND_NO_COMBO],
       ["when the caller passes no combo data", undefined],
@@ -367,6 +367,7 @@ describe("DeckSummaryBar", () => {
     it.each<ComboData>([
       { kind: "pending" },
       { kind: "unavailable" },
+      { kind: "notLookedUp" },
       FOUND_NO_COMBO,
     ])(
       "shows the player's own bracket with no caveat while the lookup is $kind",
@@ -397,10 +398,6 @@ function renderBarWith(deck: Deck, comboData: ComboData | undefined) {
 /** The bar as the builder page mounts it: the deck and its assessment read from the store. */
 function StoreDeckSummaryBar({ deckId }: { readonly deckId: string }) {
   const deck = useDeckStore((state) => state.decks[deckId] ?? null);
-  return (
-    <DeckSummaryBar
-      deck={deck}
-      assessment={deck === null ? null : assessed(deck)}
-    />
-  );
+  const assessment = deck === null ? null : assessed(deck);
+  return <DeckSummaryBar deck={deck} assessment={assessment} />;
 }

@@ -204,6 +204,21 @@ describe("BracketIndicator combo lookup", () => {
     expect(screen.queryByText(PENDING)).toBeNull();
   });
 
+  it("says the combo lookup has not run on a list under ten cards, as the audit says (I-77 4.3)", () => {
+    renderWithIntl(
+      <BracketIndicator
+        score={score}
+        assessment={assessment}
+        comboData={{ kind: "notLookedUp" }}
+      />
+    );
+    expect(
+      screen.getByText(
+        "Two-card combos: not checked. The combo lookup starts once the list holds 10 different cards."
+      )
+    ).toBeInTheDocument();
+  });
+
   it("adds no note once the lookup answered", () => {
     renderWithIntl(
       <BracketIndicator

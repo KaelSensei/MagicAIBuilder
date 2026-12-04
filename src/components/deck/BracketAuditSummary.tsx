@@ -18,10 +18,14 @@ import type {
   ComboSource,
 } from "@/lib/deck/bracket-assessment";
 
-/** What the estimate line says when the combo lookup has not answered, or failed. */
+/**
+ * What the estimate line says when the combo lookup has not answered, failed,
+ * or never ran on a list too short for it; the combo row says which (I-77 4.3).
+ */
 const WITHOUT_COMBOS_KEY = {
   pending: "withoutCombosYet",
   unavailable: "withoutCombos",
+  notLookedUp: "withoutCombos",
 } as const satisfies Readonly<
   Record<Exclude<ComboSource["kind"], "commanderSpellbook">, string>
 >;

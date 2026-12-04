@@ -9,15 +9,15 @@
  *
  * An incomplete estimate says so under the number, in the sentence the
  * "To reach Bracket N" list and the badge's `ComboLookupNote` use for the
- * same state (I-77 4.3), read through the list's own map, so every surface
- * words it the same way.
+ * same state (I-77 4.3), read through `useUncheckedComboFloorNote`, so every
+ * surface words it the same way.
  *
  * @module deck/RuleZeroCalculatedColumn
  */
 import { useId } from "react";
 import { useTranslations } from "next-intl";
-import { UNCHECKED_COMBO_FLOOR_NOTE } from "@/lib/deck/path-to-bracket";
 import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
+import { useUncheckedComboFloorNote } from "./use-unchecked-combo-floor-note";
 
 interface RuleZeroCalculatedColumnProps {
   readonly column: CalculatedBracketColumn;
@@ -28,7 +28,7 @@ export function RuleZeroCalculatedColumn({
   column,
 }: RuleZeroCalculatedColumnProps) {
   const t = useTranslations("ruleZero.calculated");
-  const tPath = useTranslations("builder.details.bracketPath");
+  const uncheckedNote = useUncheckedComboFloorNote();
   const labelId = useId();
   const reading = column.reading;
 
@@ -48,7 +48,7 @@ export function RuleZeroCalculatedColumn({
       </p>
       {reading.complete ? null : (
         <p className="text-xs text-[var(--text-secondary)]">
-          {tPath(UNCHECKED_COMBO_FLOOR_NOTE[reading.reason])}
+          {uncheckedNote(reading.reason)}
         </p>
       )}
       <p className="text-xs text-[var(--text-secondary)]">

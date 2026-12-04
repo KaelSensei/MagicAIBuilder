@@ -4,7 +4,8 @@
  * `POST /api/combos` and per server instance towards Commander Spellbook.
  *
  * Domain of the combos context: numbers only, so the route, the browser hook
- * and the Edge-safe `index.ts` can read them. The hook applies the minimum. The route
+ * and the Edge-safe `index.ts` can read them. The hook applies the minimum, and
+ * the bracket audit names it when the lookup never ran (I-77 4.3). The route
  * spends the per-client limit; the `ComboSourceBudget` adapter
  * (`infrastructure/spellbook-budget.ts`) spends the Spellbook one. Both
  * counters live in `lib/rate-limit.ts`, per instance.

@@ -26,8 +26,8 @@ interface BracketIndicatorProps {
    */
   readonly assessment: BracketAssessment | null;
   /**
-   * The deck's combo lookup, from `comboDataOf`: pending or failed adds a note
-   * that the score does not count combos (issue #1840).
+   * The deck's combo lookup, from `comboDataOf`: pending, failed or never run
+   * adds a note that the estimate does not count combos (issue #1840, I-77 4.3).
    */
   readonly comboData?: ComboData;
   readonly targetBracket?: BracketLevel;

@@ -24,16 +24,25 @@ import { useCombos } from "@/modules/combos/client";
 
 /**
  * The deck's combo data: pending while the lookup has not answered,
- * unavailable once it failed, dated by its answer otherwise.
+ * unavailable once it failed, not looked up while the list is too short for
+ * it, dated by its answer otherwise.
  *
  * @param deck - the open deck, or null while none is open
  * @returns the combo reading `explainBracket` accepts
  */
 function useComboData(deck: Deck | null): ComboData {
-  const { data, isLoading, isError, dataUpdatedAt } = useCombos(deck);
+  const { data, isLoading, isError, isEnabled, dataUpdatedAt } =
+    useCombos(deck);
   return useMemo(
-    () => comboDataOf({ data, isLoading, isError, updatedAt: dataUpdatedAt }),
-    [data, isLoading, isError, dataUpdatedAt]
+    () =>
+      comboDataOf({
+        data,
+        isLoading,
+        isError,
+        isEnabled,
+        updatedAt: dataUpdatedAt,
+      }),
+    [data, isLoading, isError, isEnabled, dataUpdatedAt]
   );
 }
 

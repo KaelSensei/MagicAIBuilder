@@ -9,12 +9,14 @@
  */
 import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { comboDataOf } from "@/lib/deck/combo-data-of";
 import {
   aCoreList,
   aCoreListWithOneGameChanger,
   aTwoCardInfinite,
   armageddon,
 } from "@/lib/deck/testing/bracket-decks";
+import type { Deck } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
 import {
   aDeckOf,
@@ -23,6 +25,19 @@ import {
   openAudit,
   renderBadge,
 } from "./testing/bracket-audit";
+
+/** The builder's combo lookup for a list under ten names: disabled, so it never ran. */
+const NEVER_LOOKED_UP = comboDataOf({
+  data: undefined,
+  isLoading: false,
+  isError: false,
+  isEnabled: false,
+});
+
+/** Eight ramp spells and a draw spell: nine names, under the lookup's ten. */
+function aNineCardList(): Deck {
+  return aDeckOf(aCoreList().slice(37, 46));
+}
 
 describe("the bracket audit — the floor decides", () => {
   it("shows a Game Changer lifting a heuristic 2 to an estimate of 3, with its rule, source, count, badge, card and floor", async () => {
@@ -133,6 +148,51 @@ describe("the bracket audit — combo data missing", () => {
     expect(
       within(audit).getByText(
         "Incomplete audit: the two-card combo rule was not checked."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("says the combo floor was not checked for a list under ten cards, and why, and marks the audit incomplete (I-77 4.3)", async () => {
+    renderBadge({ deck: aNineCardList(), comboData: NEVER_LOOKED_UP });
+    const audit = await openAudit();
+
+    const combos = within(audit).getByRole("listitem", {
+      name: "Two-card combos",
+    });
+    expect(definitionOf(combos, "Count")).toHaveTextContent(
+      "Not checked. Two-card combos: not checked. The combo lookup starts once the list holds 10 different cards."
+    );
+    expect(
+      within(audit).getByText("Estimate without combo data.")
+    ).toBeInTheDocument();
+    expect(
+      within(audit).getByText(
+        "Incomplete audit: the two-card combo rule was not checked."
+      )
+    ).toBeInTheDocument();
+    expect(within(audit).queryByText(/Commander Spellbook listed/)).toBeNull();
+  });
+
+  it("gives the reason a short list was not looked up in French", async () => {
+    renderBadge({
+      deck: aNineCardList(),
+      comboData: NEVER_LOOKED_UP,
+      locale: "fr",
+    });
+    const audit = await openAudit(
+      "Comment cette estimation est-elle obtenue ?",
+      "Audit de l'estimation du bracket"
+    );
+
+    const combos = within(audit).getByRole("listitem", {
+      name: "Combos à deux cartes",
+    });
+    expect(definitionOf(combos, "Nombre")).toHaveTextContent(
+      "Combos à deux cartes : non vérifiés. La recherche de combos commence quand la liste compte 10 cartes différentes."
+    );
+    expect(
+      within(audit).getByText(
+        "Audit incomplet : la règle des combos à deux cartes n'a pas été vérifiée."
       )
     ).toBeInTheDocument();
   });

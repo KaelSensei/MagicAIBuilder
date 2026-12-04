@@ -43,7 +43,8 @@ export interface BadgedCount {
 /**
  * Where the two-card-combo floor read its combos: Commander Spellbook, with
  * the fetch date when the caller knows it and the variant ids found, or
- * nothing while the lookup has not answered or once it failed (I-77 4.3).
+ * nothing while the lookup has not answered, once it failed, or when it never
+ * ran because the list is too short to be looked up (I-77 4.3).
  */
 export type ComboSource =
   | {
@@ -52,7 +53,8 @@ export type ComboSource =
       readonly variantIds: readonly string[];
     }
   | { readonly kind: "pending" }
-  | { readonly kind: "unavailable" };
+  | { readonly kind: "unavailable" }
+  | { readonly kind: "notLookedUp" };
 
 /**
  * One official restriction of the floor block (I-77 2.1).
@@ -61,7 +63,8 @@ export type ComboSource =
  * whose rules admit that count; method version 1 lets only the Game Changer
  * and two-card-combo rows set the estimate (mass land denial waits for slice
  * 10). A `notChecked` row says why it is empty: the combo lookup has not
- * answered yet, or it failed.
+ * answered yet, it failed, or it never ran on a list too short to be looked
+ * up (`comboLookupSkipped`).
  * `ruleRef` names the rules version and the restriction it reads.
  */
 export type BracketFloorRow =
@@ -77,7 +80,8 @@ export type BracketFloorRow =
   | {
       readonly status: "notChecked";
       readonly rule: BracketRestriction;
-      readonly reason: "comboLookupPending" | "comboDataUnavailable";
+      readonly reason:
+        "comboLookupPending" | "comboDataUnavailable" | "comboLookupSkipped";
       readonly ruleRef: string;
     };
 

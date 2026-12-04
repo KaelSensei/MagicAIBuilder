@@ -82,7 +82,9 @@ const ESTIMATE_FLOORS: readonly BracketRestriction[] = [
 /**
  * The combos a deck holds as Commander Spellbook found them, with the fetch
  * date when the caller knows it, `pending` while the lookup has not answered,
- * or `unavailable` when it failed.
+ * `unavailable` when it failed, or `notLookedUp` when it never ran: the
+ * builder looks a list up only from `COMBO_LOOKUP_MINIMUM_NAMES` names, and a
+ * list it never asked about holds no known combo, not zero combos (I-77 4.3).
  */
 export type ComboData =
   | {
@@ -91,7 +93,8 @@ export type ComboData =
       readonly fetchedAt: string | null;
     }
   | { readonly kind: "pending" }
-  | { readonly kind: "unavailable" };
+  | { readonly kind: "unavailable" }
+  | { readonly kind: "notLookedUp" };
 
 /** What `explainBracket` reads: the deck, its stats and its combo data. */
 export interface BracketAssessmentInput {
@@ -167,22 +170,30 @@ export type NotCheckedReason = Extract<
   { status: "notChecked" }
 >["reason"];
 
+/** The reason each unanswered combo lookup state gives the two-card-combo floor. */
+const NOT_CHECKED_COMBO_REASON = {
+  pending: "comboLookupPending",
+  unavailable: "comboDataUnavailable",
+  notLookedUp: "comboLookupSkipped",
+} as const satisfies Readonly<Record<UnansweredComboKind, NotCheckedReason>>;
+
 /**
  * The reason an unanswered combo lookup gives the two-card-combo floor: it
- * has not answered yet, or it failed (I-77 4.3).
+ * has not answered yet, it failed, or it never ran on a list too short to be
+ * looked up (I-77 4.3).
  *
- * @param kind - the combo data's kind, `pending` or `unavailable`
+ * @param kind - the combo data's kind, any but `found`
  * @returns the reason the floor row, and every surface that words it, gives
  */
 export function notCheckedComboReason(
   kind: UnansweredComboKind
 ): NotCheckedReason {
-  return kind === "pending" ? "comboLookupPending" : "comboDataUnavailable";
+  return NOT_CHECKED_COMBO_REASON[kind];
 }
 
 /**
  * The two-card-combo row while combo data is missing: the lookup has not
- * answered yet, or it failed (I-77 4.3).
+ * answered yet, it failed, or it never ran (I-77 4.3).
  */
 function comboNotCheckedRow(
   comboData: Exclude<ComboData, { kind: "found" }>
@@ -304,9 +315,9 @@ export function termScores(
  * Explains the bracket estimate of a Commander deck list.
  *
  * The same list, rules version, method version and combo data give the same
- * assessment whatever the card order (I-77 1.5). Combo data that is pending
- * or unavailable leaves the two-card-combo floor unchecked and the assessment
- * incomplete (4.3). A list under 60 cards keeps its terms for the record,
+ * assessment whatever the card order (I-77 1.5). Combo data that is pending,
+ * unavailable or never looked up leaves the two-card-combo floor unchecked and
+ * the assessment incomplete (4.3). A list under 60 cards keeps its terms for the record,
  * but only its floors set the estimate (2.6).
  *
  * @param input - the deck, its stats and the combos Spellbook found for it

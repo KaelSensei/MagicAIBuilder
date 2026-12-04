@@ -32,7 +32,7 @@ interface BracketEstimateFields {
 
 /**
  * The estimate the column shows. `complete` follows the combo source: when
- * the combo lookup has not answered yet, or failed, the two-card-combo floor
+ * the combo lookup has not answered yet, failed or never ran, the two-card-combo floor
  * was not checked, and the reading names that reason. It is then worded as an
  * estimate without combo data, never as a final bracket (I-77 4.3).
  */
@@ -76,7 +76,8 @@ export function calculatedBracketColumn(
 /**
  * The assessment's estimate, marked incomplete with its reason when it is.
  * Method version 1 leaves an estimate incomplete only when its combo source
- * has not answered (I-77 4.3), so the source's kind decides the reading.
+ * has not answered or was never asked (I-77 4.3), so the source's kind
+ * decides the reading.
  */
 function readingOf(assessment: BracketAssessment): BracketReading {
   const fields: BracketEstimateFields = {
@@ -90,6 +91,7 @@ function readingOf(assessment: BracketAssessment): BracketReading {
       return { ...fields, complete: true };
     case "pending":
     case "unavailable":
+    case "notLookedUp":
       return {
         ...fields,
         complete: false,

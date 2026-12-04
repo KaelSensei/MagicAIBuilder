@@ -18,13 +18,13 @@ import type {
   BracketAssessment,
   BracketFloorRow,
 } from "@/lib/deck/bracket-assessment";
-import { UNCHECKED_COMBO_FLOOR_NOTE } from "@/lib/deck/path-to-bracket";
 import { BracketAuditCardNames } from "./BracketAuditCardNames";
 import { BracketCountValue } from "./BracketCountValue";
 import {
   AUDIT_DATE_FORMAT,
   type CountDetail,
 } from "./use-bracket-count-detail";
+import { useUncheckedComboFloorNote } from "./use-unchecked-combo-floor-note";
 
 interface BracketAuditFloorsProps {
   readonly assessment: BracketAssessment;
@@ -148,14 +148,14 @@ function CheckedFloor({ row }: { readonly row: CheckedRow }) {
  */
 function NotChecked({ reason }: { readonly reason: NotCheckedReason }) {
   const t = useTranslations("deck.bracketAudit.floors");
-  const tPath = useTranslations("builder.details.bracketPath");
+  const uncheckedNote = useUncheckedComboFloorNote();
   return (
     <>
       <span className="font-semibold text-[var(--text-primary)]">
         {t("notChecked")}
       </span>{" "}
       <span className="text-[var(--text-secondary)]">
-        {tPath(UNCHECKED_COMBO_FLOOR_NOTE[reason])}
+        {uncheckedNote(reason)}
       </span>
     </>
   );

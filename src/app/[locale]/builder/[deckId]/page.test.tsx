@@ -454,7 +454,9 @@ describe("characterization: builder page shell", () => {
       const summary = screen.getByRole("region", { name: "Deck summary" });
       expect(within(summary).getByText("14/100")).toBeInTheDocument();
       expect(
-        within(summary).getByText(/^Commander · Bracket [1-5]$/)
+        within(summary).getByText(
+          /^Commander · Bracket [1-5] \(combos not checked\)$/
+        )
       ).toBeInTheDocument();
       // No row of the saved deck has a price, so the bar says so rather than "USD 0.00" (I-01).
       expect(within(summary).getByText("Price unknown")).toBeInTheDocument();
@@ -1146,12 +1148,12 @@ describe("characterization: builder page shell", () => {
   });
 
   describe("stats panel", () => {
-    it("opens the audit of the open deck's bracket estimate from the bracket badge, and the summary bar shows that estimate (I-77 2.7)", async () => {
+    it("opens the audit of the open deck's bracket estimate from the bracket badge, and the summary bar shows that estimate, combos not checked under ten names (I-77 2.7, 4.3)", async () => {
       await openSavedDeck();
       expect(
-        within(
-          screen.getByRole("region", { name: "Deck summary" })
-        ).getByText("Commander · Bracket 1")
+        within(screen.getByRole("region", { name: "Deck summary" })).getByText(
+          "Commander · Bracket 1 (combos not checked)"
+        )
       ).toBeInTheDocument();
 
       await userEvent.click(
@@ -1170,6 +1172,7 @@ describe("characterization: builder page shell", () => {
       expect(
         within(audit).getByText(/^Estimate = the floor \(1\) = 1:/)
       ).toBeInTheDocument();
+      expect(within(audit).getByText(/^Incomplete audit:/)).toBeInTheDocument();
     });
 
     it("mounts the deck details panel, whose target bracket saves on this deck", async () => {

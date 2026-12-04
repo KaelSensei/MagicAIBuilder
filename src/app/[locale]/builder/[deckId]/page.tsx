@@ -414,6 +414,7 @@ export default function BuilderPage() {
     data: combos,
     isLoading: combosLoading,
     isError: combosUnavailable,
+    isEnabled: combosLookedUp,
     dataUpdatedAt: combosUpdatedAt,
   } = useCombos(deck);
   const bracketScore = useBracketScore(deck, combos);
@@ -423,6 +424,7 @@ export default function BuilderPage() {
     data: combos,
     isLoading: combosLoading,
     isError: combosUnavailable,
+    isEnabled: combosLookedUp,
   });
   const {
     result: aiResult,
