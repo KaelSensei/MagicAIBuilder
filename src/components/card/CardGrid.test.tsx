@@ -175,7 +175,7 @@ describe("CardGrid — the quick-add-to-collection button", () => {
   it("shows the Own button when keyboard focus reaches it", () => {
     renderWithProviders(<CardGrid cards={[FIRE_ICE]} />, { session: SIGNED_IN });
 
-    expect(screen.getByRole("button", { name: "Own" })).toHaveClass(
+    expect(screen.getByRole("button", { name: "Own Fire // Ice" })).toHaveClass(
       "focus-visible:opacity-100"
     );
   });
@@ -185,7 +185,7 @@ describe("CardGrid — the quick-add-to-collection button", () => {
   it("keeps the Own button visible on screens without hover", () => {
     renderWithProviders(<CardGrid cards={[FIRE_ICE]} />, { session: SIGNED_IN });
 
-    expect(screen.getByRole("button", { name: "Own" })).toHaveClass(
+    expect(screen.getByRole("button", { name: "Own Fire // Ice" })).toHaveClass(
       "[@media(hover:none)]:opacity-100"
     );
   });
