@@ -9,6 +9,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### 2026-12-04: An AI build's rejection reasons ship no English log sentence to the browser, and the server cuts the model's card names
+
+- The wizard reads a rejected build's rule codes from a module that holds no sentence; the English sentences that describe each rule for the server log now live in a server-only module, so they no longer reach the wizard's JavaScript chunk. A card name the model wrote in a rejected build (an invalid quantity, an unknown commander or partner) is cut to 80 characters and "…" on the server, with the same function and limit the wizard already used, so the stream and the warn log carry the same short name; a normal name is unchanged and the wizard shows exactly what it showed before, in English and French (I-02 slice 3, follow-ups of #2014, #2045).
+- #2045: Reds observed (three route tests expecting 80 characters and "…" received the model's 5,000-character name, `3 failed`); the coordinator's QA found the sentences in the wizard's chunk on `dev` and in no `.next/static` file on the branch; the queue's full run passed 11,064 unit tests and skipped 29, across 883 files passed and 3 skipped; the pre-push Docker E2E gate passed on push, with no `SKIP_E2E`. Sonar was left to CI. Follow-ups: a model-written card name that Scryfall does not resolve still reaches the corrections note uncut on a build that succeeds (`src/lib/ai/generated-deck-legality.ts:262`).
+
 ### 2026-12-04: A double-faced list row's Turn over button shows on touch screens and is 24 px tall
 
 - In the deck's list view, a double-faced card's text "Turn over" button shows on screens without hover, like the row's icon buttons, and is at least 24 px tall, 32 px on a touch screen; its label already makes it wider than 24 px. A new Playwright test seeds a double-faced row and checks the button on keyboard focus (WCAG 2.2 SC 2.4.7 and 2.5.8; I-04 slice 15, #2044).
