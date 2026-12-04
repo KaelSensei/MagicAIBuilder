@@ -7,11 +7,16 @@
  * @module deck/exports/moxfield
  */
 import type { Deck } from "@/lib/deck/types";
-import { cardLine } from "./card-line";
-import { textDownload, type ExportResult } from "./contract";
+import { cardLineWriter } from "./card-line";
+import {
+  textDownload,
+  type ExportContext,
+  type ExportResult,
+} from "./contract";
 
 /** Moxfield format — same as plain text, Moxfield parses "1 Card Name" directly */
-export function exportMoxfield(deck: Deck): string {
+export function exportMoxfield(deck: Deck, context: ExportContext): string {
+  const cardLine = cardLineWriter("moxfield", context);
   const lines: string[] = [];
   if (deck.commander) {
     lines.push("// Commander", cardLine(deck.commander), "");
@@ -28,7 +33,9 @@ export function exportMoxfield(deck: Deck): string {
     if (zone !== "main" && zoneCards.length > 0) {
       lines.push("", zone === "sideboard" ? "// Sideboard" : "// Considering");
     }
-    for (const card of zoneCards) lines.push(cardLine(card, card.quantity));
+    for (const card of zoneCards) {
+      lines.push(cardLine(card, card.quantity));
+    }
   }
   return lines.join("\n");
 }
@@ -37,9 +44,12 @@ export function exportMoxfield(deck: Deck): string {
  * The Moxfield export as an {@link ExportResult}. It keeps every zone and the
  * companion, so it has no notice.
  */
-export function moxfieldExport(deck: Deck): ExportResult {
+export function moxfieldExport(
+  deck: Deck,
+  context: ExportContext
+): ExportResult {
   return {
-    content: exportMoxfield(deck),
+    content: exportMoxfield(deck, context),
     ...textDownload(deck, "moxfield"),
     notices: [],
   };

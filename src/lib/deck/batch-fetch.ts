@@ -15,7 +15,7 @@ import type {
   ScryfallCollectionResponse,
 } from "@/lib/scryfall/types";
 import { CardLookupError } from "./card-lookup-error";
-import { scryfallCollectionLookupName } from "@/lib/scryfall/name-index";
+import { scryfallCollectionLookupNames } from "@/lib/scryfall/name-index";
 import { forEachSequential } from "@/lib/async/sequential";
 
 /** Max cards per Scryfall collection request */
@@ -55,7 +55,8 @@ async function collectInBatches(
 /**
  * Fetch Scryfall cards by name in batches of 75 to stay within API limits.
  *
- * @param names - card names as the player wrote them; double-faced names are sent by their front face
+ * @param names - card names as the player wrote them; double-faced names are sent by their front
+ *   face, and Magic Online's `A/B` both as written and as `A` (`scryfallCollectionLookupNames`)
  * @returns the cards Scryfall found; names it did not know are absent
  * @throws {CardLookupError} when a request did not answer
  */
@@ -63,7 +64,9 @@ export async function fetchInBatches(
   names: Array<{ name: string }>
 ): Promise<ScryfallCard[]> {
   return collectInBatches(
-    names.map((n) => ({ name: scryfallCollectionLookupName(n.name) }))
+    names.flatMap((n) =>
+      scryfallCollectionLookupNames(n.name).map((name) => ({ name }))
+    )
   );
 }
 

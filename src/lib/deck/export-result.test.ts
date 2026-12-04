@@ -14,6 +14,8 @@ import {
   exportMTGO,
   exportPlainText,
   exportTappedOut,
+  NO_EXPORT_CONTEXT,
+  type ExportContext,
   type ExportNotice,
   type ExportTarget,
 } from "@/lib/deck/export";
@@ -57,7 +59,9 @@ const CONSIDERING_LEFT_OUT: ExportNotice = {
   from: "maybeboard",
 };
 
-const TEXT_OF: Readonly<Record<ExportTarget, (deck: Deck) => string>> = {
+const TEXT_OF: Readonly<
+  Record<ExportTarget, (deck: Deck, context: ExportContext) => string>
+> = {
   moxfield: exportMoxfield,
   arena: exportArena,
   mtgo: exportMTGO,
@@ -72,58 +76,58 @@ describe("exportDeck", () => {
   it.each(EXPORT_TARGETS)(
     "returns the %s text export as its content",
     (target) => {
-      expect(exportDeck(EVERY_ZONE, target).content).toBe(
-        TEXT_OF[target](EVERY_ZONE)
+      expect(exportDeck(EVERY_ZONE, target, NO_EXPORT_CONTEXT).content).toBe(
+        TEXT_OF[target](EVERY_ZONE, NO_EXPORT_CONTEXT)
       );
     }
   );
 
   it("names a text export after the deck and the target, as plain text", () => {
-    const result = exportDeck(EVERY_ZONE, "tappedout");
+    const result = exportDeck(EVERY_ZONE, "tappedout", NO_EXPORT_CONTEXT);
 
     expect(result.fileName).toBe("kenrith_goodstuff_tappedout.txt");
     expect(result.mimeType).toBe("text/plain");
   });
 
   it("names the MTGO export a .dek XML file", () => {
-    const result = exportDeck(EVERY_ZONE, "mtgo");
+    const result = exportDeck(EVERY_ZONE, "mtgo", NO_EXPORT_CONTEXT);
 
     expect(result.fileName).toBe("kenrith_goodstuff.dek");
     expect(result.mimeType).toBe("application/xml");
   });
 
   it("reports nothing for plain text and Moxfield, which keep every card", () => {
-    expect(exportDeck(EVERY_ZONE, "plaintext").notices).toEqual([]);
-    expect(exportDeck(EVERY_ZONE, "moxfield").notices).toEqual([]);
+    expect(
+      exportDeck(EVERY_ZONE, "plaintext", NO_EXPORT_CONTEXT).notices
+    ).toEqual([]);
+    expect(
+      exportDeck(EVERY_ZONE, "moxfield", NO_EXPORT_CONTEXT).notices
+    ).toEqual([]);
   });
 
   it("reports each companion, Sideboard and Considering card TappedOut leaves out", () => {
-    expect(exportDeck(EVERY_ZONE, "tappedout").notices).toEqual([
-      COMPANION_LEFT_OUT,
-      SIDEBOARD_LEFT_OUT,
-      CONSIDERING_LEFT_OUT,
-    ]);
+    expect(
+      exportDeck(EVERY_ZONE, "tappedout", NO_EXPORT_CONTEXT).notices
+    ).toEqual([COMPANION_LEFT_OUT, SIDEBOARD_LEFT_OUT, CONSIDERING_LEFT_OUT]);
   });
 
   it.each<ExportTarget>(["goldfish", "edhrec"])(
     "reports each companion, Sideboard and Considering card %s leaves out",
     (target) => {
-      expect(exportDeck(EVERY_ZONE, target).notices).toEqual([
-        COMPANION_LEFT_OUT,
-        SIDEBOARD_LEFT_OUT,
-        CONSIDERING_LEFT_OUT,
-      ]);
+      expect(exportDeck(EVERY_ZONE, target, NO_EXPORT_CONTEXT).notices).toEqual(
+        [COMPANION_LEFT_OUT, SIDEBOARD_LEFT_OUT, CONSIDERING_LEFT_OUT]
+      );
     }
   );
 
   it("reports the Considering cards Arena leaves out", () => {
-    expect(exportDeck(EVERY_ZONE, "arena").notices).toEqual([
+    expect(exportDeck(EVERY_ZONE, "arena", NO_EXPORT_CONTEXT).notices).toEqual([
       CONSIDERING_LEFT_OUT,
     ]);
   });
 
   it("reports the commanders MTGO writes into its main deck and the Considering cards it leaves out", () => {
-    expect(exportDeck(EVERY_ZONE, "mtgo").notices).toEqual([
+    expect(exportDeck(EVERY_ZONE, "mtgo", NO_EXPORT_CONTEXT).notices).toEqual([
       {
         kind: "cardMoved",
         cardName: "Sidar Kondo of Jamuraa",
@@ -143,16 +147,18 @@ describe("exportDeck", () => {
   });
 
   it("reports the companion Archidekt leaves out", () => {
-    expect(exportDeck(EVERY_ZONE, "archidekt").notices).toEqual([
-      COMPANION_LEFT_OUT,
-    ]);
+    expect(
+      exportDeck(EVERY_ZONE, "archidekt", NO_EXPORT_CONTEXT).notices
+    ).toEqual([COMPANION_LEFT_OUT]);
   });
 
   it("reports nothing for a deck with only main-deck cards", () => {
     const mainOnly = aDeck({ cards: [card("Sol Ring")] });
 
     expect(
-      EXPORT_TARGETS.flatMap((target) => exportDeck(mainOnly, target).notices)
+      EXPORT_TARGETS.flatMap(
+        (target) => exportDeck(mainOnly, target, NO_EXPORT_CONTEXT).notices
+      )
     ).toEqual([]);
   });
 });
