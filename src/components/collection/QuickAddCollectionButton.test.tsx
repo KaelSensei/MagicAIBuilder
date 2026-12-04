@@ -49,7 +49,7 @@ async function clickAdd(usd: string | null | undefined) {
     />,
     { session: SIGNED_IN }
   );
-  await user.click(screen.getByRole("button", { name: "Own" }));
+  await user.click(screen.getByRole("button", { name: "Own Sol Ring" }));
   await act(async () => settleAdd());
   expect(screen.getByText("Added!")).toBeInTheDocument();
 }
@@ -115,6 +115,6 @@ describe("QuickAddCollectionButton target size", () => {
       session: SIGNED_IN,
     });
 
-    expect(screen.getByRole("button", { name: "Own" })).toHaveClass("min-h-6");
+    expect(screen.getByRole("button", { name: "Own Card" })).toHaveClass("min-h-6");
   });
 });
