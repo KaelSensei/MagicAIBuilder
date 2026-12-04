@@ -171,23 +171,23 @@ Each slice records its focused Red failure, per [`docs/engineering/tdd-with-ai.m
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                            | Depends on                                        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| 1   | Measure and inventory: colour-signal register; zoom, reflow, forced-colours and simulated-vision captures of the six journeys; no product change | —                                                 |
-| 2   | `src/lib/a11y/palette.ts` and the token contrast test reading `globals.css` (Red recorded, failing pairs listed as expected failures)            | —                                                 |
-| 3   | E2E harness: simulated-vision screenshots, forced colours, zoom and reflow, spacing; baselines reviewed                                          | 1                                                 |
-| 4   | Semantic status tokens in both themes and a status icon primitive; fix `DeckStats` warning and error                                             | 2                                                 |
-| 5   | Migrate raw status hues in deck panels and warnings                                                                                              | 4                                                 |
-| 6   | Migrate raw status hues in collection, community and profile                                                                                     | 4                                                 |
-| 7   | Migrate raw status hues in builder, search, playtest and the rest; turn on the lint rule with an empty allowlist                                 | 5, 6                                              |
-| 8   | Chart tokens and `ColorDistribution`: labels on segments, outlines, table view, validated palette                                                | 2                                                 |
-| 9   | `ManaCurve`: one hue, `rem` sizing, grid in both themes, table view                                                                              | 2; bundle 5 (I-04) owns the bars' focus ring      |
-| 10  | Bracket number and token contrast per theme; selected-state markers on the colour filters                                                        | 4                                                 |
-| 11  | Text sizes: replace `text-[7px]` to `text-[11px]` with the `rem` scale; `em`-sized mana pills                                                    | —                                                 |
-| 12  | Reflow and zoom fixes found by slice 1                                                                                                           | 3, 11                                             |
-| 13  | Forced colours and "more contrast" rules                                                                                                         | 4, 8, 9, 10                                       |
-| 14  | Display control (motion, contrast) beside the theme buttons, `en` and `fr`                                                                       | 13; bundle 6 (I-24 roadmap) for the motion wiring |
-| 15  | Review with a colour-blind and a low-vision player, and act on it                                                                                | 7, 8, 9, 10, 12, 13                               |
+| #   | Slice                                                                                                                                                                                   | Depends on                                        |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 1   | Measure and inventory: colour-signal register; zoom, reflow, forced-colours and simulated-vision captures of the six journeys; no product change                                        | —                                                 |
+| 2   | `src/lib/a11y/palette.ts` and the token contrast test reading `globals.css` (Red recorded, failing pairs listed as expected failures) Done (#1872; the token contrast test is #1634's). | —                                                 |
+| 3   | E2E harness: simulated-vision screenshots, forced colours, zoom and reflow, spacing; baselines reviewed                                                                                 | 1                                                 |
+| 4   | Semantic status tokens in both themes and a status icon primitive; fix `DeckStats` warning and error                                                                                    | 2                                                 |
+| 5   | Migrate raw status hues in deck panels and warnings                                                                                                                                     | 4                                                 |
+| 6   | Migrate raw status hues in collection, community and profile                                                                                                                            | 4                                                 |
+| 7   | Migrate raw status hues in builder, search, playtest and the rest; turn on the lint rule with an empty allowlist                                                                        | 5, 6                                              |
+| 8   | Chart tokens and `ColorDistribution`: labels on segments, outlines, table view, validated palette                                                                                       | 2                                                 |
+| 9   | `ManaCurve`: one hue, `rem` sizing, grid in both themes, table view                                                                                                                     | 2; bundle 5 (I-04) owns the bars' focus ring      |
+| 10  | Bracket number and token contrast per theme; selected-state markers on the colour filters                                                                                               | 4                                                 |
+| 11  | Text sizes: replace `text-[7px]` to `text-[11px]` with the `rem` scale; `em`-sized mana pills                                                                                           | —                                                 |
+| 12  | Reflow and zoom fixes found by slice 1                                                                                                                                                  | 3, 11                                             |
+| 13  | Forced colours and "more contrast" rules                                                                                                                                                | 4, 8, 9, 10                                       |
+| 14  | Display control (motion, contrast) beside the theme buttons, `en` and `fr`                                                                                                              | 13; bundle 6 (I-24 roadmap) for the motion wiring |
+| 15  | Review with a colour-blind and a low-vision player, and act on it                                                                                                                       | 7, 8, 9, 10, 12, 13                               |
 
 Slices 1, 2 and 11 can start today and in parallel. Slice 4 fixes the one tier that colour alone separates. Slices 5 and 6 are mechanical and can run in parallel once slice 4 lands; slice 7 closes the migration with the lint rule. Slice 8 is the most visible change.
 

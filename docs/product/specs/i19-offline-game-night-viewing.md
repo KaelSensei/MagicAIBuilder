@@ -79,14 +79,14 @@ Framing matters here. "Offline deck builder" invites a comparison the product lo
 
 ## Delivery slices
 
-| #   | Slice                                                                   | Depends on |
-| --- | ----------------------------------------------------------------------- | ---------- |
-| 1   | Service worker skeleton with a versioned cache, no deck logic           | —          |
-| 2   | Download one deck: list, images, primer, tokens, with size and progress | 1          |
-| 3   | Read-only offline rendering with the cached date                        | 2          |
-| 4   | Sign-out purge, with its test                                           | 2          |
-| 5   | Quota handling, explicit delete, single-deck replacement rule           | 3          |
-| 6   | Airplane-mode E2E coverage in the Docker suite                          | 3, 4       |
+| #   | Slice                                                                                     | Depends on |
+| --- | ----------------------------------------------------------------------------------------- | ---------- |
+| 1   | Service worker skeleton with a versioned cache, no deck logic Done (#2002, #2016, #2037). | —          |
+| 2   | Download one deck: list, images, primer, tokens, with size and progress                   | 1          |
+| 3   | Read-only offline rendering with the cached date                                          | 2          |
+| 4   | Sign-out purge, with its test                                                             | 2          |
+| 5   | Quota handling, explicit delete, single-deck replacement rule                             | 3          |
+| 6   | Airplane-mode E2E coverage in the Docker suite                                            | 3, 4       |
 
 Slice 4 must not lag slice 2 by more than one PR: shipping a cache without the purge creates a privacy problem on shared devices.
 
