@@ -86,10 +86,10 @@ Open in the roadmap: _"Keep the deterministic validator's verdict visible in the
 | #   | Slice                                                                                    | Depends on |
 | --- | ---------------------------------------------------------------------------------------- | ---------- |
 | 1   | Type every claim at the API boundary: `checked` with source, or `reasoned` Done (#1613). | —          |
-| 2   | Render the distinction, non-colour-dependent, in the suggestion panel                    | 1          |
-| 3   | Validator verdict panel: passed, corrected, rejected with rules                          | 1          |
+| 2   | Render the distinction, non-colour-dependent, in the suggestion panel Done (#1987).      | 1          |
+| 3   | Validator verdict panel: passed, corrected, rejected with rules Done (#2001, #2014).     | 1          |
 | 4   | Rejected suggestions shown rather than dropped                                           | 3          |
-| 5   | Provider, model and reproducibility statement on the result                              | 1          |
+| 5   | Provider, model and reproducibility statement on the result Done (#2003, #2034).         | 1          |
 
 Slice 1 landed in #1613 and slice 8 in #1583. Slices 2, 3 and 5 can proceed in parallel; slice 2 is the lowest that can start now.
 
