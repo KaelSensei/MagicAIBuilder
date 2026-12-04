@@ -442,6 +442,24 @@ describe("builder page: the title bar for keyboard and screen-reader players", (
       expect(back).toHaveClass(...focusRingClassName.split(" "));
       expect(back.className).not.toMatch(HIDES_FOCUS_OUTLINE);
     });
+
+    // I-40 requirement 2.2: an installed app has no browser toolbar, so the builder offers its own
+    // way back to the deck library, a link rather than history.back(), named in the player's
+    // language.
+    it.each([
+      { locale: "en", name: "Back to my decks", href: "/decks" },
+      { locale: "fr", name: "Retour à mes decks", href: "/fr/decks" },
+    ] as const)(
+      "leads back to the deck library, named in the player's language ($locale)",
+      async ({ locale, name, href }) => {
+        await openAtraxa(locale);
+
+        expect(screen.getByRole("link", { name })).toHaveAttribute(
+          "href",
+          href
+        );
+      }
+    );
   });
 
   describe("the deck-name button", () => {

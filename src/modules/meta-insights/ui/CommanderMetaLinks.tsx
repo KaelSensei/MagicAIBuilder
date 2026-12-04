@@ -11,6 +11,7 @@
  */
 import { useTranslations } from "next-intl";
 import { ExternalLink, Users } from "lucide-react";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import { Link } from "@/i18n/navigation";
 import { commanderToSlug } from "@/lib/community/commander-slug";
 
@@ -33,15 +34,13 @@ export function CommanderMetaLinks({ commanderName }: CommanderMetaLinksProps) {
         {t("meta.communityDecks")}
       </Link>
 
-      <a
+      <OutboundLink
         href={`https://edhrec.com/commanders/${slug}`}
-        target="_blank"
-        rel="noopener noreferrer"
         className="flex items-center gap-1.5 text-[11px] text-[var(--accent-text)] hover:underline"
       >
         <ExternalLink className="w-3 h-3" aria-hidden="true" />
         {t("meta.viewOnEdhrec")}
-      </a>
+      </OutboundLink>
     </>
   );
 }
