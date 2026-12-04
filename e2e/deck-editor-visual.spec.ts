@@ -7,8 +7,9 @@
  * "Change printing" and "Add a note" buttons to the keyboard.
  *
  * A main-deck grid tile's remove button, a list row's quantity stepper, a
- * double-faced row's Turn over button and the deck description's Edit button
- * get the same keyboard and 24 px check.
+ * double-faced row's Turn over button, the deck description's Edit button and
+ * a sideboard card's selection box, in grid and list view, get the same
+ * keyboard and 24 px check.
  *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
@@ -529,4 +530,40 @@ test.describe("Deck editor visual stability", () => {
     expect(box?.width).toBeGreaterThanOrEqual(24);
     expect(box?.height).toBeGreaterThanOrEqual(24);
   });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): the box that
+  // picks a Sideboard or Considering card for the bulk actions was 20 px in a
+  // grid tile and 16 px in a list row.
+  for (const view of ["Grid view", "List view"] as const) {
+    test(`shows a sideboard card's selection box to the keyboard at 24 px or more (${view})`, async ({
+      page,
+      seededDeck,
+    }) => {
+      const deckId = await seededDeck.create(SIDEBOARD_DECK);
+
+      await suppressOnboarding(page);
+      await page.goto(`/builder/${deckId}`);
+      await waitForBuilder(page);
+      await page
+        .getByRole("toolbar", { name: "Deck view" })
+        .getByRole("button", { name: view })
+        .click();
+      await page.getByRole("button", { name: /^Sideboard \(\d+\)$/ }).click();
+      const select = page.getByRole("button", {
+        name: "Select Visual Sideboard Card",
+        exact: true,
+      });
+
+      // Reach the box by keyboard, so that it matches :focus-visible.
+      await select.focus();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Shift+Tab");
+
+      await expect(select).toBeFocused();
+      await expect(select).toHaveCSS("opacity", "1");
+      const box = await select.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(24);
+      expect(box?.height).toBeGreaterThanOrEqual(24);
+    });
+  }
 });
