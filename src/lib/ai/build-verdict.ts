@@ -9,7 +9,7 @@
  *
  * @module ai/build-verdict
  */
-import type { RejectionRule } from "./rejection-rule";
+import type { RejectionRule } from "./rejection-rule-code";
 
 /** What the player is shown after a generated deck is checked. */
 export type ShownBuildVerdict<Correction = unknown> =

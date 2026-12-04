@@ -1,0 +1,28 @@
+/**
+ * The card name a rejection rule carries, cut to a bounded length (I-02 slice 3).
+ *
+ * AI copilot, pure, shared by the server and the wizard. A name in a rule can come from the
+ * model, which may write any length. The server cuts such a name once, where it builds the rule
+ * from the model's list (`generated-deck-validation`, `generated-deck-legality`), so the build
+ * stream and the warn log carry the same name. The wizard cuts every name it reads off the
+ * stream again, since the stream is untrusted input; one limit and one mark keep both cuts equal.
+ * Not responsible for: refusing a blank name (`rejection-rule-wire`).
+ *
+ * @module ai/rejection-rule-card-name
+ */
+
+/** The most characters of a card name a rule keeps. The longest printed names run to about 40. */
+export const CARD_NAME_LIMIT = 80;
+
+/**
+ * A card name as a rule carries it: as written when it fits, else its first `CARD_NAME_LIMIT`
+ * characters then "…". Counted in code points, so a cut never splits a character in two.
+ *
+ * @param name - a card name, as the model or Scryfall wrote it
+ * @returns the name, cut when longer than `CARD_NAME_LIMIT`
+ */
+export function cutCardName(name: string): string {
+  const characters = Array.from(name);
+  if (characters.length <= CARD_NAME_LIMIT) return name;
+  return `${characters.slice(0, CARD_NAME_LIMIT).join("")}…`;
+}

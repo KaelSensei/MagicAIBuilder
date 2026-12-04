@@ -1,13 +1,15 @@
 /**
  * Shape check of an AI deck reply, before any card data is read (I-02).
  *
- * Each issue is a coded rule (`rejection-rule`); `validateGeneratedDeck` words
- * them as the English sentences of the server log.
+ * Each issue is a coded rule (`rejection-rule-code`); `validateGeneratedDeck`
+ * words them as the English sentences of the server log (`rejection-rule`).
  *
  * @module ai/generated-deck-validation
  */
 import type { AIDeckResponse } from "@/app/api/ai/build/types";
-import { describeRejectionRule, type RejectionRule } from "./rejection-rule";
+import { describeRejectionRule } from "./rejection-rule";
+import { cutCardName } from "./rejection-rule-card-name";
+import type { RejectionRule } from "./rejection-rule-code";
 
 /**
  * Validate the shape of an AI deck reply before it is checked against card data.
@@ -52,7 +54,11 @@ export function validateGeneratedDeckCoded(
     if (name.length === 0) {
       issues.push({ code: "card_without_name", params: {} });
     } else if (!Number.isInteger(card.quantity) || card.quantity < 1) {
-      issues.push({ code: "invalid_quantity", params: { card: name } });
+      // The model wrote the name, at any length: cut once here, so the stream and the log agree.
+      issues.push({
+        code: "invalid_quantity",
+        params: { card: cutCardName(name) },
+      });
     }
   }
 
