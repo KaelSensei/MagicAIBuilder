@@ -91,6 +91,8 @@
   },
   "quickAdd": {
     "add": "Add to collection",
+    "own": "Own",
+    "ownCard": "Own {name}",
     "added": "Added!",
     "owned": "{count, plural, one {You own # copy} other {You own # copies}}"
   },
