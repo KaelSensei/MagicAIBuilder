@@ -37,12 +37,21 @@ import {
   isOpeningHandLand,
 } from "@/lib/playtest/opening-hand-evidence";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { aDeck } from "@/test/builders/deck";
 import { aTestQueryClient, renderHookWithProviders } from "@/test/render";
 import { toastText } from "@/test/toast-text";
 import {
   getColorIdentityViolations,
   isCardOutsideColorIdentity,
 } from "./color-identity";
+import {
+  addedRow,
+  FOREST,
+  KAZUULS_FURY,
+  savedRow,
+  SHATTERSKULL_SMASHING,
+  TREASURE_MAP,
+} from "./fixtures/land-shape-cards";
 import {
   divergenceCard,
   RULE_DIVERGENCE_DECK,
@@ -311,6 +320,37 @@ describe("land count", () => {
     expect(stats.manaCurve).toEqual({ 0: 1, 3: 3, 5: 1 });
     expect(evolvingWilds && isOpeningHandLand(evolvingWilds)).toBe(true);
     expect(analyzeOpeningHandLands(openingHand).landCount).toBe(3);
+  });
+
+  it("computeDeckStats currently counts a spell filed under Lands as a land and a saved Treasure Map as a flexible land, while the playtest takes every type line holding Land, Treasure Map's included, as an opening-hand land (pinned; I-58 slice 3 changes it)", () => {
+    const addedDeck = aDeck({
+      cards: [
+        addedRow(SHATTERSKULL_SMASHING),
+        addedRow(KAZUULS_FURY, { category: "land" }),
+        addedRow(TREASURE_MAP),
+        addedRow(FOREST),
+      ],
+    });
+    const savedDeck = aDeck({
+      cards: [
+        savedRow(SHATTERSKULL_SMASHING),
+        savedRow(TREASURE_MAP),
+        savedRow(FOREST),
+      ],
+    });
+
+    const added = computeDeckStats(addedDeck);
+    const saved = computeDeckStats(savedDeck);
+
+    expect([added.lands, added.flexibleLands]).toEqual([2, 2]);
+    expect([saved.lands, saved.flexibleLands]).toEqual([1, 2]);
+    expect(addedDeck.cards.map(isOpeningHandLand)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(savedDeck.cards.map(isOpeningHandLand)).toEqual([true, true, true]);
   });
 });
 
