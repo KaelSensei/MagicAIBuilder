@@ -643,6 +643,7 @@
       "title": "Official floors",
       "intro": "Each official restriction sets the lowest bracket the list can sit in.",
       "source": "Wizards of the Coast, Commander Brackets beta update of {date}",
+      "opensInNewTab": "(opens in a new tab)",
       "rule": {
         "gameChangers": "Game Changers",
         "twoCardCombos": "Two-card combos",

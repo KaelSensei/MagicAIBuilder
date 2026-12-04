@@ -61,14 +61,14 @@ describe("the bracket audit — the floor decides", () => {
       "Drannith Magistrate",
     ]);
     expect(definitionOf(gameChangers, "Floor")).toHaveTextContent("Bracket 3");
-    expect(
-      within(audit).getByRole("link", {
-        name: "Wizards of the Coast, Commander Brackets beta update of October 21, 2025",
-      })
-    ).toHaveAttribute(
+    const source = within(audit).getByRole("link", {
+      name: "Wizards of the Coast, Commander Brackets beta update of October 21, 2025 (opens in a new tab)",
+    });
+    expect(source).toHaveAttribute(
       "href",
       "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025"
     );
+    expect(source).toHaveAttribute("target", "_blank");
   });
 
   it("calls the bracket estimated and beta, never the player's own", async () => {

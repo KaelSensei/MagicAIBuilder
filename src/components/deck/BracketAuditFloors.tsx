@@ -14,6 +14,7 @@
  */
 import { useId } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import type {
   BracketAssessment,
   BracketFloorRow,
@@ -55,14 +56,13 @@ export function BracketAuditFloors({
       </h3>
       <p className="text-[var(--text-secondary)]">{t("intro")}</p>
       <p>
-        <a
+        <OutboundLink
           href={rulesSource.url}
-          target="_blank"
-          rel="noopener noreferrer"
           className="text-[var(--accent-text)] underline underline-offset-2"
         >
           {t("source", { date: sourceDate })}
-        </a>
+          <span className="sr-only"> {t("opensInNewTab")}</span>
+        </OutboundLink>
       </p>
       <ul className="space-y-2">
         {assessment.floors.map((row) => (

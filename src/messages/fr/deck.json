@@ -643,6 +643,7 @@
       "title": "Planchers officiels",
       "intro": "Chaque restriction officielle fixe le bracket le plus bas où la liste peut se situer.",
       "source": "Wizards of the Coast, mise à jour bêta des Commander Brackets du {date}",
+      "opensInNewTab": "(s'ouvre dans un nouvel onglet)",
       "rule": {
         "gameChangers": "Game Changers",
         "twoCardCombos": "Combos à deux cartes",
