@@ -112,8 +112,9 @@ function HeaderNav() {
  * sit in the bar; on small screens a toggle opens `HeaderMobileMenu`, which
  * holds the same links and actions.
  *
- * In an installed app the bar pads by the top and side safe-area insets and
- * keeps its 4rem of content below them (I-40 requirement 2.1). Its home link
+ * With the cover viewport the bar pads by the top safe-area inset and keeps
+ * its 4rem of content below it (I-40 requirement 2.1). It is in the flow, so
+ * the body's padding already keeps it clear of the side insets. Its home link
  * is the way back from the deck library and the collection (requirement 2.2),
  * so it is named in the player's language even where the wordmark is hidden.
  */
@@ -134,7 +135,7 @@ export function Header({
   }, []);
 
   return (
-    <header className="relative z-40 flex safe-h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 safe-pt-0 safe-px-4 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:gap-6 md:safe-px-6">
+    <header className="relative z-40 flex safe-h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 safe-pt-0 px-4 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:gap-6 md:px-6">
       <Link
         href="/"
         aria-label={t("nav.home")}

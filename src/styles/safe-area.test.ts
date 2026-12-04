@@ -1,20 +1,29 @@
 /**
  * The safe-area utilities of `globals.css` (I-40 requirement 2.1).
  *
- * The root viewport sets `viewport-fit=cover`, so an installed app draws under
- * the notch, the status bar and the home indicator. A bar at an edge of the
- * screen keeps its content clear with a `safe-*` utility: its own spacing, as
- * the matching Tailwind utility would give it, plus the inset of that edge.
- * The inset is 0 in a browser tab and on a screen with no notch, so nothing
- * moves there.
+ * The root viewport sets `viewport-fit=cover`, so the page draws under the
+ * notch, the status bar and the home indicator: in an installed app, and in a
+ * Safari tab on a notched iPhone too, where the side insets are about 44 to
+ * 59 px in landscape and the bottom inset is non-zero once the toolbar
+ * collapses. The insets are 0 on a desktop screen and in the Desktop Chrome
+ * E2E projects.
+ *
+ * The body pads by the side insets, so every page's content keeps clear of
+ * them. A bar at the top or bottom edge keeps its content clear with a
+ * `safe-*` utility: its own spacing, as the matching Tailwind utility would
+ * give it, plus the inset of that edge. Only an element fixed to the viewport
+ * adds the side insets itself, because the body's padding does not move it.
  *
  * Sociable: Tailwind compiles the real stylesheet, as the PostCSS plugin does
- * in `next build`, and the test reads the CSS it writes for each class.
+ * in `next build`, and the test reads the CSS it writes for each class. The
+ * guard on the side insets reads the shipped source, as the other source
+ * guards do.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { compile } from "tailwindcss";
 import { describe, expect, it } from "vitest";
+import { shippedSourcesMatching } from "@/test/shipped-sources";
 
 const STYLES_FOLDER = join(process.cwd(), "src", "styles");
 const TAILWIND_FOLDER = join(process.cwd(), "node_modules", "tailwindcss");
@@ -48,17 +57,51 @@ function selectorOf(className: string): string {
 }
 
 /**
- * The declarations of the rule whose selector is exactly `selector`, as
- * `property: value` lines without their semicolons.
+ * The declarations of every rule whose selector is exactly `selector`, nested
+ * in an at-rule or not, as `property: value` lines without their semicolons.
+ * Each piece of the CSS up to a closing brace ends with one rule's body; its
+ * selector is the text between the brace before it and its opening brace.
  */
 function declarationsOf(css: string, selector: string): readonly string[] {
-  const start = css.indexOf(`${selector} {`);
-  if (start < 0) return [];
-  const body = css.slice(css.indexOf("{", start) + 1, css.indexOf("}", start));
-  return body
-    .split(";")
-    .map((line) => line.trim())
-    .filter((line) => line !== "");
+  return css.split("}").flatMap((piece) => {
+    const open = piece.lastIndexOf("{");
+    if (open < 0) return [];
+    const ruleSelector = piece
+      .slice(piece.lastIndexOf("{", open - 1) + 1, open)
+      .trim();
+    if (ruleSelector !== selector) return [];
+    return piece
+      .slice(open + 1)
+      .split(";")
+      .map((line) => line.trim())
+      .filter((line) => line !== "");
+  });
+}
+
+/** A utility that adds a side inset: `safe-px-*`, `safe-left-*` or `safe-right-*`, any variant. */
+const SIDE_INSET_UTILITY = /\bsafe-(?:px|left|right)-/;
+
+/** A class string, in double quotes or backticks, as one line of source holds it. */
+const CLASS_STRING = /"([^"\n]*)"|`([^`]*)`/g;
+
+/** The `fixed` utility as a whole class, so the element is laid out against the viewport. */
+const FIXED_POSITION = /(?:^|\s)fixed(?:\s|$)/;
+
+/**
+ * Each class string of the shipped source that adds a side inset to an
+ * element that is not fixed, as `path: classes`. The body already pads such an
+ * element by the side insets, so the utility would pad it twice.
+ */
+function sideInsetsOutsideFixedElements(): readonly string[] {
+  return shippedSourcesMatching(SIDE_INSET_UTILITY).flatMap((path) =>
+    Array.from(
+      readFileSync(path, "utf8").matchAll(CLASS_STRING),
+      (match) => match[1] ?? match[2] ?? ""
+    )
+      .filter((classes) => SIDE_INSET_UTILITY.test(classes))
+      .filter((classes) => !FIXED_POSITION.test(classes))
+      .map((classes) => `${path}: ${classes}`)
+  );
 }
 
 describe("the safe-area utilities of globals.css", () => {
@@ -129,5 +172,22 @@ describe("the safe-area utilities of globals.css", () => {
         `--safe-area-${edge}: env(safe-area-inset-${edge}, 0px)`
       );
     }
+  });
+});
+
+describe("the side safe-area insets, padded once", () => {
+  it("pads the body by the side insets, so every page's content keeps clear of a notch in landscape", async () => {
+    const css = await compiledCss([]);
+
+    expect(declarationsOf(css, "body")).toEqual(
+      expect.arrayContaining([
+        "padding-left: var(--safe-area-left)",
+        "padding-right: var(--safe-area-right)",
+      ])
+    );
+  });
+
+  it("adds the side insets only to an element fixed to the viewport, which the body's padding does not move", () => {
+    expect(sideInsetsOutsideFixedElements()).toEqual([]);
   });
 });

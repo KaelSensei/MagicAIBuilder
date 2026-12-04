@@ -18,8 +18,10 @@ const NAV_LINK_CLASS =
 const NAVBAR_PILL_PADDING = "px-4";
 
 /**
- * Landing navigation for the public Commander guide. In an installed app the
- * bar pads by the top and side safe-area insets (I-40 requirement 2.1).
+ * Landing navigation for the public Commander guide. With the cover viewport
+ * the bar pads by the top safe-area inset (I-40 requirement 2.1); it is
+ * sticky, so it stays in the flow and the body's padding keeps it clear of the
+ * side insets.
  *
  * @returns the sticky landing bar
  */
@@ -30,7 +32,7 @@ export function LandingNavbar() {
 
   return (
     <nav
-      className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 safe-px-4 safe-pt-3 pb-3 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:safe-px-8"
+      className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 px-4 safe-pt-3 pb-3 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:px-8"
       aria-label={t("navbar.ariaLabel")}
     >
       <Link

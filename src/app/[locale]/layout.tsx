@@ -97,10 +97,12 @@ export async function generateMetadata({
  * Theme colour for light and dark schemes, the Lumen backgrounds, and an
  * edge-to-edge page.
  *
- * `viewportFit: "cover"` lets an installed window draw under the notch and the
- * home indicator. Each bar at an edge of the screen pads itself by that
- * edge's safe-area inset with the `safe-*` utilities of `globals.css`
- * (I-40 requirement 2.1).
+ * `viewportFit: "cover"` lets the page draw under the notch and the home
+ * indicator, in an installed window and in a Safari tab on a notched iPhone
+ * alike (I-40 requirement 2.1). `globals.css` keeps the content clear: the
+ * body pads by the side insets, each bar at the top or bottom edge pads by
+ * that edge's inset with a `safe-*` utility, and an element fixed to the
+ * viewport adds the side insets itself.
  */
 export const viewport: Viewport = {
   themeColor: [

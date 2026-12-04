@@ -107,13 +107,15 @@ describe("LandingNavbar", () => {
     expect(pill).toHaveClass(...classesOf(NAVBAR_PILL));
   });
 
-  // I-40 requirement 2.1: an installed app draws under the status bar and, in landscape, the
-  // notch, so the sticky bar pads by the top and side insets on top of its own padding.
-  it("pads by the top and side safe-area insets", () => {
+  // I-40 requirement 2.1: with the cover viewport the page draws under the status bar, so the
+  // sticky bar pads by the top inset on top of its own padding. It stays in the flow, so the
+  // body's side padding keeps it off the notch in landscape and it adds no side inset of its own.
+  it("pads by the top safe-area inset and leaves the sides to the body", () => {
     renderLanding(<LandingNavbar />, null);
 
-    expect(
-      screen.getByRole("navigation", { name: "Landing navigation" })
-    ).toHaveClass("safe-pt-3", "pb-3", "safe-px-4", "md:safe-px-8");
+    const bar = screen.getByRole("navigation", { name: "Landing navigation" });
+
+    expect(bar).toHaveClass("safe-pt-3", "pb-3", "px-4", "md:px-8");
+    expect(bar.className).not.toMatch(/safe-px-/);
   });
 });

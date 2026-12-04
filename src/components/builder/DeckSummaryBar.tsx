@@ -56,12 +56,12 @@ export function DeckSummaryBar({
   if (!deck || isDeckStub(deck)) return null;
 
   // Not a live region: a screen reader would otherwise announce every edit's figures. On a phone
-  // the bar is the builder's bottom-most, under the tab bar, so it pads by the bottom and side
-  // safe-area insets of an installed app (I-40 requirement 2.1).
+  // the bar is the builder's bottom-most, under the tab bar, so it pads by the bottom safe-area
+  // inset (I-40 requirement 2.1). It is in the flow: the body's padding keeps it off the sides.
   return (
     <section
       aria-label={t("label")}
-      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border)] bg-[var(--surface)] safe-px-3 pt-1.5 safe-pb-1.5 text-xs text-[var(--text-secondary)] md:safe-px-4"
+      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border)] bg-[var(--surface)] px-3 pt-1.5 safe-pb-1.5 text-xs text-[var(--text-secondary)] md:px-4"
     >
       <DeckCardCount
         cardCount={countDeckCards(deck)}

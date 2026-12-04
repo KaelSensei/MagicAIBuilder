@@ -115,7 +115,8 @@ function ToastItem({ toast }: { readonly toast: Toast }) {
 /**
  * The toasts on screen, bottom right; errors sit nearest the corner. The stack
  * keeps 1rem from the corner on top of the bottom and right safe-area insets
- * of an installed app (I-40 requirement 2.1).
+ * (I-40 requirement 2.1): it is fixed to the viewport, so the body's side
+ * padding does not move it.
  */
 export function ToastContainer() {
   const toasts = useToastStore((state) => state.toasts);

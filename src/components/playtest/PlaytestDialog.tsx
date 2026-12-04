@@ -28,9 +28,10 @@ interface PlaytestDialogProps {
  * goes back to the builder's Playtest button on close. Escape closes it unless
  * the focus is in a text field.
  *
- * It covers the whole screen, so in an installed app the frame pads by every
- * safe-area inset: the header stays clear of the notch and the hand above the
- * home indicator (I-40 requirement 2.1).
+ * It covers the whole screen, so the frame pads by every safe-area inset: the
+ * header stays clear of the notch and the hand above the home indicator (I-40
+ * requirement 2.1). It is fixed to the viewport, so the body's side padding
+ * does not move it, and it adds the side insets itself.
  */
 export function PlaytestDialog({ onClose, children }: PlaytestDialogProps) {
   const focusReturn = useDialogFocusReturn();

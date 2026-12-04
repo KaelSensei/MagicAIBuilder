@@ -42,10 +42,11 @@ export interface BuilderMobileTabBarProps {
  * (SC 1.4.1, https://www.w3.org/TR/WCAG22/#use-of-color). Each tab is at
  * least 48 px tall (design audit S3, 2026-11-25).
  *
- * In an installed app the bar pads by the side safe-area insets, as it spans
- * the screen (I-40 requirement 2.1). It leaves the bottom inset to the deck
- * summary bar, which sits under it on the builder page and is the one at the
- * screen's edge; padding both would leave an empty strip between them.
+ * It pads by no safe-area inset (I-40 requirement 2.1). It is absolute inside
+ * the builder's panels, which sit inside the body's padding, so the side
+ * insets are already kept clear. The deck summary bar sits under it on the
+ * builder page and is the one at the screen's edge, so that bar pads by the
+ * bottom inset; padding both would leave an empty strip between them.
  */
 export function BuilderMobileTabBar({
   activePanel,
@@ -53,7 +54,7 @@ export function BuilderMobileTabBar({
 }: BuilderMobileTabBarProps) {
   const t = useTranslations("builder");
   return (
-    <div className="absolute right-0 bottom-0 left-0 z-30 flex border-t border-[var(--border)] bg-[var(--surface)]/95 safe-px-0 backdrop-blur-md lg:hidden">
+    <div className="absolute right-0 bottom-0 left-0 z-30 flex border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md lg:hidden">
       {MOBILE_TABS.map((tab) => {
         const active = activePanel === tab.id;
         return (
