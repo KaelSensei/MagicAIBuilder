@@ -84,16 +84,16 @@ Rank the initiative on those three, not on coverage percentage, which is table s
 
 ## Delivery slices
 
-| #   | Slice                                                                                | Depends on |
-| --- | ------------------------------------------------------------------------------------ | ---------- |
-| 0   | **I-06 printing-level ownership** — blocking, not part of this initiative            | —          |
-| 1   | Coverage computation over a fixed candidate corpus, Oracle legality, no UI           | 0          |
-| 2   | Read-only ranked route with pagination and unpriced disclosure                       | 1          |
-| 3   | Collection-page surface showing rank, coverage and missing cost                      | 2          |
-| 4   | Commitment index from deck and collection rows (re-pointed 2026-11-11) Done (#1616). | —          |
-| 5   | Provenance labels and the generated-candidate rule                                   | 3          |
-| 6   | Owned copies shown as free or committed in search and on deck rows                   | 4          |
-| 7   | Free-cards ranking mode (moved from slice 4 on 2026-11-11)                           | 2, 4       |
+| #   | Slice                                                                                   | Depends on |
+| --- | --------------------------------------------------------------------------------------- | ---------- |
+| 0   | **I-06 printing-level ownership** — blocking, not part of this initiative               | —          |
+| 1   | Coverage computation over a fixed candidate corpus, Oracle legality, no UI              | 0          |
+| 2   | Read-only ranked route with pagination and unpriced disclosure                          | 1          |
+| 3   | Collection-page surface showing rank, coverage and missing cost                         | 2          |
+| 4   | Commitment index from deck and collection rows (re-pointed 2026-11-11) Done (#1616).    | —          |
+| 5   | Provenance labels and the generated-candidate rule                                      | 3          |
+| 6   | Owned copies shown as free or committed in search and on deck rows Done (#2000, #2032). | 4          |
+| 7   | Free-cards ranking mode (moved from slice 4 on 2026-11-11)                              | 2, 4       |
 
 Slice 0 is the whole risk of this initiative. Slices 4 and 6 need only deck and collection rows, so they may go ahead of slice 0; slice 6 is the roadmap's scope item, added to this table on 2026-11-11 to keep the numbering. Validate demand before starting slice 1: the roadmap already marks this effort as medium-to-large.
 
