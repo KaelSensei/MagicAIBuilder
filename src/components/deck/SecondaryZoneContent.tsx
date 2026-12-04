@@ -22,6 +22,24 @@ import { cn } from "@/components/ui/utils";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckCard, DeckZone } from "@/lib/deck/types";
 
+/**
+ * The box that picks a card for the zone's bulk actions, in a grid tile and in
+ * a list row: 24 px, and 32 px on a touch screen, as the zone's remove buttons
+ * (WCAG 2.2 SC 2.5.8, https://www.w3.org/TR/WCAG22/#target-size-minimum,
+ * read 2026-12-04).
+ */
+const SELECT_BOX_CLASS =
+  "flex h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 items-center justify-center rounded border-2 transition-all";
+
+/**
+ * An unpressed box is hidden at rest and shows on keyboard focus and on
+ * screens without hover, where a box revealed by hover alone never appears
+ * (WCAG 2.2 SC 2.4.7, https://www.w3.org/TR/WCAG22/#focus-visible, read
+ * 2026-12-04). The caller adds how the card's hover reveals it.
+ */
+const UNPRESSED_SELECT_BOX_CLASS =
+  "opacity-0 focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
+
 function DroppableZone({
   zone,
   children,
@@ -185,7 +203,7 @@ export function SecondaryZoneContent({
           const isSelected = selected.has(card.id);
           return (
             <div key={card.id} className="relative group/card">
-              {/* Checkbox overlay */}
+              {/* Selection box: one name, its state in aria-pressed (WAI-ARIA APG button pattern). */}
               <button
                 type="button"
                 onClick={(e) => {
@@ -193,18 +211,22 @@ export function SecondaryZoneContent({
                   toggleSelect(card.id, e.shiftKey);
                 }}
                 className={cn(
-                  "absolute top-1 right-1 z-20 w-5 h-5 rounded border-2 flex items-center justify-center transition-all",
+                  SELECT_BOX_CLASS,
+                  "absolute top-1 right-1 z-20",
                   isSelected
                     ? "border-[var(--accent)] bg-[var(--accent)] opacity-100"
-                    : "border-white/60 bg-black/40 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100"
+                    : [
+                        UNPRESSED_SELECT_BOX_CLASS,
+                        "border-white/60 bg-black/40 group-hover/card:opacity-100",
+                      ]
                 )}
-                aria-label={
-                  isSelected ? `Deselect ${card.name}` : `Select ${card.name}`
-                }
+                aria-label={t("actions.selectCard", { name: card.name })}
                 aria-pressed={isSelected}
               >
                 {isSelected && (
-                  <span className="text-white text-[9px] font-bold">✓</span>
+                  <span className="text-white text-xs font-bold leading-none">
+                    ✓
+                  </span>
                 )}
               </button>
               {/* Highlight ring when selected */}
@@ -271,23 +293,25 @@ export function SecondaryZoneContent({
                 isSelected && "bg-[var(--accent)]/8"
               )}
             >
-              {/* Checkbox */}
+              {/* Selection box, as the grid tile's. */}
               <button
                 type="button"
                 onClick={(e) => toggleSelect(card.id, e.shiftKey)}
                 className={cn(
-                  "shrink-0 w-4 h-4 rounded border-2 flex items-center justify-center transition-all ml-1",
+                  SELECT_BOX_CLASS,
+                  "shrink-0 ml-1",
                   isSelected
                     ? "border-[var(--accent)] bg-[var(--accent)]"
-                    : "border-[var(--border)] opacity-0 group-hover/zone:opacity-100 focus-visible:opacity-100"
+                    : [
+                        UNPRESSED_SELECT_BOX_CLASS,
+                        "border-[var(--border)] group-hover/zone:opacity-100",
+                      ]
                 )}
-                aria-label={
-                  isSelected ? `Deselect ${card.name}` : `Select ${card.name}`
-                }
+                aria-label={t("actions.selectCard", { name: card.name })}
                 aria-pressed={isSelected}
               >
                 {isSelected && (
-                  <span className="text-white text-[8px] font-bold leading-none">
+                  <span className="text-white text-xs font-bold leading-none">
                     ✓
                   </span>
                 )}

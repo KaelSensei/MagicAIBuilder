@@ -111,6 +111,7 @@
     "removePartner": "Remove partner",
     "removeCompanion": "Remove companion",
     "removeCard": "Remove {name}",
+    "selectCard": "Select {name}",
     "dragToReorder": "Drag to reorder",
     "dragToZone": "Drag {name} to another zone",
     "changeCategoryFor": "Change category for {name}",
