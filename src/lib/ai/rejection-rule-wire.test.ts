@@ -4,7 +4,7 @@
  * The hook's own tests cover a rule with no code, an unknown code, and a long card name.
  */
 import { describe, expect, it } from "vitest";
-import type { RejectionRule } from "./rejection-rule";
+import type { RejectionRule } from "./rejection-rule-code";
 import { readRejectionRule } from "./rejection-rule-wire";
 
 /** One rule of each code, as the route sends it. */

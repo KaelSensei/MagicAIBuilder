@@ -7,7 +7,7 @@
  *
  * @module ai/generated-deck-rejected
  */
-import type { RejectionRule } from "./rejection-rule";
+import type { RejectionRule } from "./rejection-rule-code";
 
 export class GeneratedDeckRejectedError extends Error {
   readonly rules: readonly RejectionRule[];
