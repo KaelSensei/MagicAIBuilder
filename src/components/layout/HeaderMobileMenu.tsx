@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * The header's navigation on small screens: the same links, deck actions and
- * account menu as the desktop bar, stacked under it.
+ * The header's navigation below the full bar's width: the same links, deck
+ * actions, language switch and account menu as the full bar, stacked under it.
  *
  * Shell (`components/layout`). The deck actions come from
  * `HeaderDeckActionsSlot`, as in `Header`, and share the header's UI state so
@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { UserMenu } from "@/components/auth/UserMenu";
 import type { HeaderDeckActionsUiState } from "@/components/layout/header-deck-actions-state";
 import { HeaderDeckActionsSlot } from "@/components/layout/HeaderDeckActionsSlot";
+import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import {
   ariaCurrentPage,
   CURRENT_PAGE_LINK_CLASS,
@@ -99,8 +100,11 @@ export function HeaderMobileMenu({
           onUiStateChange={onDeckActionsChange}
           onAction={onClose}
         />
-        <div className="pt-2">
+        {/* The switch sits at the row's right end: its list opens aligned to
+            its right edge, 160 px wide, and would leave the screen at the left. */}
+        <div className="flex items-center justify-between gap-2 pt-2">
           <UserMenu />
+          <LocaleSwitcher />
         </div>
       </nav>
     </div>
