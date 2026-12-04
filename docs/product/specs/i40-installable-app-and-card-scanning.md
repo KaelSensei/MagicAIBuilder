@@ -82,7 +82,7 @@ Verified on `dev` (`61792c1`) on 2026-11-09:
 
 ### 2. Installed-mode presentation
 
-2.1 Fixed and absolute bottom bars pad by `env(safe-area-inset-bottom)`. In the builder that is the deck summary bar, the bottom-most bar, under the mobile tab bar; the tab bar does not pad its bottom, or an empty strip would sit between the two. The header pads by the top inset in standalone display. The body pads by the side insets, so page content keeps clear of a notch in landscape; only an element fixed to the viewport adds the side insets itself.
+2.1 The bar at the screen's bottom edge pads by `env(safe-area-inset-bottom)`: in the builder, the deck summary bar under the mobile tab bar (the tab bar does not, or an empty strip would sit between the two); a footer that ends a scrolled page pads it too. The header pads by the top inset in standalone display. The body pads by the side insets, so page content keeps clear of a notch in landscape; only an element fixed to the viewport adds the side insets itself.
 2.2 Standalone display has no browser toolbar, so every journey screen in requirement 3 offers its own way back.
 2.3 Links that leave the origin (Scryfall, seller hand-offs from I-32) open outside the app window.
 2.4 Google and email sign-in complete in installed mode on iOS and Android, and the session survives a relaunch.

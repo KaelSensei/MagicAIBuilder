@@ -189,10 +189,11 @@ describe("install manifest", () => {
 });
 
 /**
- * An installed app draws edge to edge with `viewport-fit=cover`, under the
- * notch and the home indicator, and each bar at an edge pads itself by the
- * safe-area inset of that edge (`globals.css`, I-40 requirement 2.1). Until
- * slice 2 the viewport left cover out, because nothing padded yet.
+ * The page draws edge to edge with `viewport-fit=cover`, in an installed app
+ * and in a Safari tab, under the notch and the home indicator; `globals.css`
+ * keeps the content clear: the body pads by the side insets, and the top and
+ * bottom bars by their edge's inset (I-40 requirement 2.1). Until slice 2 the
+ * viewport left cover out, because nothing padded yet.
  */
 describe("installed app on an iPhone", () => {
   it("draws edge to edge, so the bars can pad by the safe-area insets", () => {
