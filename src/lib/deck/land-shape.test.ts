@@ -5,6 +5,7 @@ import { aDeckCard } from "@/test/builders/card";
 import {
   addedRow,
   BRIGHTCLIMB_PATHWAY,
+  COMMAND_TOWER_REVERSIBLE,
   EVOLVING_WILDS,
   FOREST,
   KAZUULS_FURY,
@@ -24,13 +25,29 @@ describe("landShapeOf, the one land definition (I-58 requirement 2.7)", () => {
   });
 
   it("counts a nonbasic land as a full land, even filed under Ramp", () => {
-    expect(
-      landShapeOf(addedRow(EVOLVING_WILDS, { category: "ramp" }))
-    ).toEqual({ kind: "land", landShare: 1 });
+    expect(landShapeOf(addedRow(EVOLVING_WILDS, { category: "ramp" }))).toEqual(
+      { kind: "land", landShare: 1 }
+    );
   });
 
   it("counts a land on both faces as a full land", () => {
     expect(landShapeOf(addedRow(BRIGHTCLIMB_PATHWAY)).kind).toBe("land");
+  });
+
+  it("counts a reversible land as a full land when added and once its saved deck is reloaded", () => {
+    // Scryfall sends no card-level type line for a reversible card, so the saved row stores "".
+    expect(landShapeOf(addedRow(COMMAND_TOWER_REVERSIBLE)).kind).toBe("land");
+    expect(landShapeOf(savedRow(COMMAND_TOWER_REVERSIBLE)).kind).toBe("land");
+  });
+
+  it("keeps the category of a saved row whose type line was not stored", () => {
+    const row = aDeckCard({
+      name: "Command Tower // Command Tower",
+      typeLine: "",
+      category: "ramp",
+    });
+
+    expect(landShapeOf(row).kind).toBe("spell");
   });
 
   it("counts a non-mythic modal card with a land back as a spell that can be a land, at 0.38", () => {
@@ -87,7 +104,8 @@ describe("landShapeOf, the one land definition (I-58 requirement 2.7)", () => {
     const row = aDeckCard({
       name: "Bala Ged Recovery // Bala Ged Sanctuary",
       typeLine: "Sorcery // Land",
-      oracleText: "Return target permanent card from your graveyard to your hand.",
+      oracleText:
+        "Return target permanent card from your graveyard to your hand.",
     });
 
     expect(landShapeOf(row).kind).toBe("spell-that-can-be-a-land");

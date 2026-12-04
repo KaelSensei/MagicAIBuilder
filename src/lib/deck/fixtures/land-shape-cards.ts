@@ -84,7 +84,7 @@ export const TREASURE_MAP: ScryfallCard = {
       mana_cost: "{2}",
       type_line: "Artifact",
       oracle_text:
-        "{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+        '{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens. (They\'re artifacts with "{T}, Sacrifice this token: Add one mana of any color.")',
     },
     {
       name: "Treasure Cove",
@@ -118,7 +118,7 @@ export const VALKI_GOD_OF_LIES: ScryfallCard = {
       mana_cost: "{5}{B}{R}",
       type_line: "Legendary Planeswalker — Tibalt",
       oracle_text:
-        "As Tibalt enters, you get an emblem with \"You may play cards exiled with Tibalt, Cosmic Impostor, and you may spend mana as though it were mana of any color to cast those spells.\"\n+2: Exile the top card of each player's library.\n−3: Exile target artifact or creature.\n−8: Exile all graveyards. Add {R}{R}{R}.",
+        'As Tibalt enters, you get an emblem with "You may play cards exiled with Tibalt, Cosmic Impostor, and you may spend mana as though it were mana of any color to cast those spells."\n+2: Exile the top card of each player\'s library.\n−3: Exile target artifact or creature.\n−8: Exile all graveyards. Add {R}{R}{R}.',
     },
   ],
 };
@@ -144,6 +144,37 @@ export const BRIGHTCLIMB_PATHWAY: ScryfallCard = {
       mana_cost: "",
       type_line: "Land",
       oracle_text: "{T}: Add {B}.",
+    },
+  ],
+};
+
+/**
+ * A reversible card (Scryfall layout `reversible_card`): the same land on both faces, with two
+ * arts. Scryfall sends no card-level `type_line` or `oracle_text` for this layout
+ * (`scryfall/schema.ts`), and the cards route stores the missing type line as `""`
+ * (`db/deck-api.ts`), which is what this fixture's empty `type_line` stands for.
+ */
+export const COMMAND_TOWER_REVERSIBLE: ScryfallCard = {
+  id: "00000000-0000-4000-8000-000000000109",
+  name: "Command Tower // Command Tower",
+  layout: "reversible_card",
+  type_line: "",
+  cmc: 0,
+  color_identity: [],
+  card_faces: [
+    {
+      name: "Command Tower",
+      mana_cost: "",
+      type_line: "Land",
+      oracle_text:
+        "{T}: Add one mana of any color in your commander's color identity.",
+    },
+    {
+      name: "Command Tower",
+      mana_cost: "",
+      type_line: "Land",
+      oracle_text:
+        "{T}: Add one mana of any color in your commander's color identity.",
     },
   ],
 };

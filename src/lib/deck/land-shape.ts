@@ -12,11 +12,7 @@
  *
  * @module deck/land-shape
  */
-import {
-  facesOf,
-  hasCardType,
-  type FaceText,
-} from "@/lib/deck-lab/card-faces";
+import { facesOf, hasCardType, type FaceText } from "@/lib/deck-lab/card-faces";
 
 import { mdfcWeights, type MdfcRarity } from "./mana-base-tables";
 import type { DeckCard } from "./types";
@@ -95,6 +91,10 @@ function spellThatCanBeALand(rarity: MdfcRarity | undefined): LandShape {
  */
 export function landShapeOf(card: DeckCard, rarity?: MdfcRarity): LandShape {
   const { front, back } = facesOf(card);
+  // No type line stored: Scryfall sends none at card level for a reversible card, and the saved
+  // row keeps "". The card types are then unknown, so the row's category answers, as it did
+  // before this definition.
+  if (front.typeLine === "") return card.category === "land" ? LAND : SPELL;
   if (hasCardType(front, "Land")) return LAND;
   if (back === undefined || !hasCardType(back, "Land")) return SPELL;
   return isModal(card.layout, front) ? spellThatCanBeALand(rarity) : SPELL;
