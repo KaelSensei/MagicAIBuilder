@@ -129,6 +129,18 @@ describe("PlaytestModal", () => {
     }
   );
 
+  // I-40 requirement 2.1: the playtest covers the whole screen, so in an installed app its frame
+  // pads by every inset: the header stays clear of the notch, the hand above the home indicator.
+  it("pads its full-screen frame by every safe-area inset", () => {
+    renderModal();
+
+    expect(screen.getByRole("dialog", { name: /playtest/i })).toHaveClass(
+      "safe-pt-0",
+      "safe-pb-0",
+      "safe-px-0"
+    );
+  });
+
   it("stacks header feedback controls until there is desktop room", () => {
     renderModal();
     start();

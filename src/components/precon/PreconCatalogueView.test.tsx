@@ -54,6 +54,16 @@ describe("PreconCatalogueView", () => {
     expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
   });
 
+  // I-40 requirement 2.3: MTGJSON is another site, so an installed app opens it outside its
+  // window, where the player has an address bar and the catalogue keeps its place.
+  it("opens a version's source outside the app window", () => {
+    renderWithIntl(<PreconCatalogueView catalogue={[ELDRAZI]} />);
+
+    const source = screen.getByRole("link", { name: "Source" });
+    expect(source).toHaveAttribute("target", "_blank");
+    expect(source).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
   it("uses the French catalogue", () => {
     renderWithIntl(<PreconCatalogueView catalogue={[]} />, { locale: "fr" });
 

@@ -1,0 +1,22 @@
+/**
+ * The legal footer at the bottom of the deck library (I-40 requirement 2.1).
+ *
+ * Sociable: the real next-intl provider and the real UI store render the
+ * footer and its shortcuts trigger. jsdom loads no stylesheet, so the padding
+ * is read from the classes; `src/styles/safe-area.test.ts` compiles the
+ * `safe-*` utilities and checks what they add.
+ */
+import { screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { renderWithIntl } from "@/test/render-with-intl";
+import { Footer } from "./Footer";
+
+describe("Footer", () => {
+  // At the end of a scroll the footer is the screen's bottom edge, so in an installed app its
+  // last line keeps its 1.5rem above the home indicator.
+  it("pads its bottom by the bottom safe-area inset", () => {
+    renderWithIntl(<Footer />);
+
+    expect(screen.getByRole("contentinfo")).toHaveClass("pt-6", "safe-pb-6");
+  });
+});
