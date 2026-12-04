@@ -49,7 +49,7 @@ function sampleRule<Code extends RejectionRuleCode>(
 }
 
 describe("rejection rule codes the wizard reads", () => {
-  it("lists every code the describer words, once each, and no other", () => {
+  it("lists each code once, the same set as the sample table typed by every code", () => {
     expect([...REJECTION_RULE_CODES].toSorted()).toEqual(
       DESCRIBED_CODES.toSorted()
     );
