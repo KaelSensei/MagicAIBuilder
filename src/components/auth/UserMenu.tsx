@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import {
   BarChart3,
   BookOpen,
+  Download,
   KeyRound,
   LogIn,
   LogOut,
@@ -134,6 +135,16 @@ export function UserMenu() {
           >
             <UserCog className="w-4 h-4" />
             {t("userMenu.account")}
+          </Link>
+
+          {/* The install help sits with the settings pages (I-40 requirement 2.5). */}
+          <Link
+            href="/install"
+            onClick={handleClose}
+            className="flex items-center gap-2 px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            {t("userMenu.installApp")}
           </Link>
 
           <button
