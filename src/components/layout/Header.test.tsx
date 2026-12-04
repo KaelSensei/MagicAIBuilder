@@ -498,6 +498,32 @@ describe("Header in an installed app", () => {
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", "/");
     }
   );
+
+  // With the cover viewport an iPhone in landscape lays the page out 844 px
+  // wide, but only 750 px lie between the side insets. The full header needs
+  // 933 px in English and 1,015 px in French, so it switches on at Tailwind's
+  // `lg` (1,024 px), where both fit; below that the menu button serves.
+  it("keeps the compact menu until the full header fits in English and French", async () => {
+    page.pathname = "/decks";
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+    const menuButton = screen.getByRole("button", { name: "Open menu" });
+    await userEvent.click(menuButton);
+    const [desktopNav, mobileMenu] = screen.getAllByRole("navigation", {
+      name: "My Decks",
+    });
+
+    expect(desktopNav).toHaveClass("hidden", "lg:flex");
+    expect(desktopNav.className).not.toMatch(/\bmd:/);
+    expect(screen.getByText("language switch").parentElement).toHaveClass(
+      "hidden",
+      "lg:flex"
+    );
+    expect(menuButton).toHaveClass("lg:hidden");
+    expect(menuButton.className).not.toMatch(/\bmd:hidden/);
+    expect(mobileMenu.parentElement).toHaveClass("lg:hidden");
+  });
 });
 
 /*

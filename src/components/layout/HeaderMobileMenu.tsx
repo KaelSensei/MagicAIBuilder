@@ -63,7 +63,7 @@ export function HeaderMobileMenu({
   if (!open) return null;
 
   return (
-    <div className="absolute top-full right-0 left-0 z-50 border-b border-[var(--border)] bg-[var(--surface)] shadow-[var(--lumen-shadow-md)] md:hidden">
+    <div className="absolute top-full right-0 left-0 z-50 border-b border-[var(--border)] bg-[var(--surface)] shadow-[var(--lumen-shadow-md)] lg:hidden">
       <nav aria-label={t("nav.myDecks")} className="flex flex-col gap-1 p-4">
         <Link
           href="/decks"

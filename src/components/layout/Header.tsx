@@ -10,6 +10,12 @@
  * only owns the UI state those actions share between the desktop bar and the
  * mobile menu, unless the page holds it (`SharedHeaderDeckActions`).
  *
+ * The full bar shows from Tailwind's `lg` (1,024 px), with the menu button
+ * below it. It needs 933 px in English and 1,015 px in French (measured
+ * 2026-12-04). With `viewport-fit=cover`, an iPhone in landscape lays the page
+ * out 844 px wide with only 750 px between its side insets, so an `md` switch
+ * clipped "Sign In" and the language switch there (I-40 slice 2).
+ *
  * @module layout/Header
  */
 
@@ -76,7 +82,7 @@ function HeaderNav() {
   return (
     <nav
       aria-label={t("nav.myDecks")}
-      className="ml-2 hidden items-center gap-1 md:flex"
+      className="ml-2 hidden items-center gap-1 lg:flex"
     >
       <Link
         href="/decks"
@@ -153,7 +159,7 @@ export function Header({
 
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <HeaderDeckActionsSlot
             deckId={deckId}
             layout="desktop"
@@ -166,7 +172,7 @@ export function Header({
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
-          className="rounded-[var(--lumen-radius-pill)] border border-[var(--border)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] md:hidden"
+          className="rounded-[var(--lumen-radius-pill)] border border-[var(--border)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
           aria-label={t("menu.open")}
         >
           {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
