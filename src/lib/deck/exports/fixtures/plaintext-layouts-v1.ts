@@ -4,7 +4,11 @@
  *
  * Unverified as a file: no person has yet recorded a successful import of
  * this content (I-50 requirement 1.4). Its name rule, Scryfall's full name,
- * is verified: the app's own importer resolves it (`exports/name-rules.ts`).
+ * is verified by the app's own import: `deck-import.roundtrip.test.ts` reads
+ * the same six cards back from a plain-text export, main deck only
+ * (`exports/name-rules.ts`).
+ * The layouts come from the fixture's export context, as the export dialog
+ * reads them.
  *
  * @module deck/exports/fixtures/plaintext-layouts-v1
  */

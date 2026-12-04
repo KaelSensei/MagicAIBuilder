@@ -144,10 +144,11 @@ describe("exportName", () => {
 });
 
 describe("NAME_RULES", () => {
-  it("marks verified exactly the rules read in a client's source code", () => {
+  it("marks verified exactly the rules read in a client's source code or proven by the app's own import", () => {
     expect(verifiedPairs()).toEqual([
       "mtgo/split",
       "mtgo/adventure",
+      "mtgo/flip",
       "mtgo/transform",
       "mtgo/modal_dfc",
       "plaintext/split",

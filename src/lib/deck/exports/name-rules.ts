@@ -8,7 +8,8 @@
  * card its own way, and a name its client cannot read becomes a missing card
  * on import. This module holds one rule per target and layout, as data: how the
  * name is written, and whether the rule was read in the source code of a
- * program that reads the target's file (`verified`). An unverified rule waits
+ * program that reads the target's file, or, for the app's own plain text,
+ * proven by the app's own import (`verified`). An unverified rule waits
  * for a person to import the target's `layouts-v1` fixture into its client
  * (the testing strategy's client acceptance check). A card the context has no
  * layout for, a normal layout or a layout outside {@link MULTI_NAME_LAYOUTS}
@@ -24,11 +25,14 @@ import type { ExportContext, ExportTarget } from "./contract";
 /**
  * The Scryfall layouts whose card has more than one name (I-50 requirement
  * 2.5), as Scryfall's `layout` field spells them. Scryfall names a meld card
- * by its own face alone (`Bruna, the Fading Light`, read 2026-12-04): its
- * back is half of an oversized face (CR 712.4), so every rule keeps its name;
- * it is listed so each target states that rule. Aftermath and Room cards are
- * `split` on Scryfall (`Commit // Memory`, `Bottomless Pool // Locker Room`,
- * read 2026-12-04).
+ * by its own face alone (`Bruna, the Fading Light`,
+ * https://scryfall.com/card/inr/14/bruna-the-fading-light, read 2026-12-04):
+ * its back is half of an oversized face (CR 712.4), so every rule keeps its
+ * name; it is listed so each target states that rule. Aftermath and Room
+ * cards are `split` on Scryfall (`Commit // Memory`,
+ * https://scryfall.com/card/lcc/147/commit-memory, and `Bottomless Pool //
+ * Locker Room`, https://scryfall.com/card/dsk/43/bottomless-pool-locker-room,
+ * both read 2026-12-04).
  */
 export const MULTI_NAME_LAYOUTS = [
   "split",
@@ -57,11 +61,14 @@ export type NameForm = "fullName" | "frontFace" | "slashJoined";
 
 /** One target's rule for one layout. */
 export interface NameRule {
+  /** How the target writes the name; see {@link NameForm}. */
   readonly form: NameForm;
   /**
    * True when the rule was read in the source code of a program that reads
-   * the target's file; false until a person imports the target's
-   * `layouts-v1` fixture and records it (I-50 requirement 2.5).
+   * the target's file, or, for the app's own plain text, proven by the
+   * app's import (`deck-import.roundtrip.test.ts`); false until a person
+   * imports the target's `layouts-v1` fixture and records it (I-50
+   * requirement 2.5).
    */
   readonly verified: boolean;
 }
@@ -104,22 +111,27 @@ function sameRuleForEveryLayout(rule: NameRule): LayoutNameRules {
  *   https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/importer/DekDeckImporter.java
  * - XMage's sample `.dek`, an MTGO export with real CatIDs, writes
  *   `Refuse/Cooperate` and `Dead/Gone` (split), `Murderous Rider`
- *   (adventure), `Kessig Prowler` (transform) and `Riverglide Pathway`
- *   (modal double-faced):
+ *   (adventure), `Nezumi Shortfang` (flip: its CatID 21213 is the MTGO id of
+ *   Scryfall's `Nezumi Shortfang // Stabwhisker the Odious`,
+ *   https://scryfall.com/card/chk/131/nezumi-shortfang-stabwhisker-the-odious),
+ *   `Kessig Prowler` (transform) and `Riverglide Pathway` (modal
+ *   double-faced):
  *   https://github.com/magefree/mage/blob/master/Mage.Tests/src/test/data/importer/testdeck.dek
  * - XMage looks every multi-face card but a split one up by its first face
  *   (`CardRepository.findCards`):
  *   https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/repository/CardRepository.java
  *
- * Flip and meld: no MTGO sample. mtg.wtf's MTGO exporter says MTGO "knows
- * everything else by its front face alone"
+ * Meld: no MTGO sample. mtg.wtf's MTGO exporter says MTGO "knows everything
+ * else by its front face alone"
  * (https://github.com/taw/magic-search-engine/blob/master/search-engine/lib/deck_exporter/mtgo.rb),
- * which is a deckbuilder's account, not a client's source.
+ * which is a deckbuilder's account, not a client's source. For a meld card
+ * `frontFace` and `fullName` write the same name, since Scryfall names it by
+ * its own face alone; the rule states `frontFace` as that source does.
  */
 const MTGO_RULES: LayoutNameRules = {
   split: { form: "slashJoined", verified: true },
   adventure: { form: "frontFace", verified: true },
-  flip: { form: "frontFace", verified: false },
+  flip: { form: "frontFace", verified: true },
   transform: { form: "frontFace", verified: true },
   modal_dfc: { form: "frontFace", verified: true },
   meld: { form: "frontFace", verified: false },
@@ -132,16 +144,18 @@ const MTGO_RULES: LayoutNameRules = {
  * under its full name
  * (https://github.com/magefree/mage/blob/master/Mage.Tests/src/test/data/importer/testdeck.mtga,
  * read 2026-12-04). No source shows how Arena spells the other layouts: the
- * Draftsim import guide (updated 2025-12-31, read 2026-12-04) does not cover
- * them, and MTG Arena Zone's guide answered HTTP 429.
+ * Draftsim import guide (https://draftsim.com/mtg-arena-import-deck, updated
+ * 2025-12-31, read 2026-12-04) does not cover them, and MTG Arena Zone's
+ * guide (https://mtgazone.com/import/) answered HTTP 429 on 2026-12-04.
  */
 const ARENA_RULES = sameRuleForEveryLayout(UNVERIFIED_FULL_NAME);
 
 /**
- * The app's own plain text. Verified: the app reads it back, and its name
- * index resolves both Scryfall's full name and the front face alone
- * (`buildScryfallNameIndex` and `scryfallCollectionLookupName` in
- * `src/lib/scryfall/name-index.ts`, read 2026-12-04).
+ * The app's own plain text. Verified by the app's own import:
+ * `src/components/deck/deck-import.roundtrip.test.ts` exports a card of each
+ * layout of {@link MULTI_NAME_LAYOUTS}, imports the file back through the
+ * import dialog's steps against Scryfall answers recorded on 2026-12-04, and
+ * gets the same cards.
  */
 const PLAIN_TEXT_RULES = sameRuleForEveryLayout({
   form: "fullName",
@@ -154,8 +168,9 @@ const PLAIN_TEXT_RULES = sameRuleForEveryLayout({
  *
  * Moxfield, TappedOut, Archidekt, MTGGoldfish and EDHREC are closed source,
  * and no import documentation that covers multi-face names was found
- * (searched 2026-12-04; Moxfield's help pages refuse automated requests, I-50
- * source 23). They keep the full name, unverified, until a person imports
+ * (searched 2026-12-04; Moxfield's help pages refuse automated requests,
+ * https://moxfield.com/help/faq answered HTTP 403, I-50 source 23). They keep
+ * the full name, unverified, until a person imports
  * their `layouts-v1` fixture.
  */
 export const NAME_RULES: Readonly<Record<ExportTarget, LayoutNameRules>> = {

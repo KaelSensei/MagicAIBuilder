@@ -2,10 +2,14 @@
  * `mtgo/layouts-v1`: the Magic Online `.dek` export of
  * {@link EXPORT_LAYOUT_DECK_V1}, one card of each layout a name rule maps.
  *
- * Unverified: no person has yet recorded the Magic Online client version and
- * the date of a successful import of this content (I-50 requirement 1.4). The
- * names follow `exports/name-rules.ts`: a split card's halves joined by a bare
- * slash, every other layout by its front face.
+ * Unverified as a file: no person has yet recorded the Magic Online client
+ * version and the date of a successful import of this content (I-50
+ * requirement 1.4). The names follow `exports/name-rules.ts`: a split card's
+ * halves joined by a bare slash, every other layout by its front face; every
+ * rule but meld's was read in a Magic Online export. The layouts come from
+ * the fixture's export context, as the export dialog reads them. The app's
+ * own import reads the same six cards back from a Magic Online export
+ * (`deck-import.roundtrip.test.ts`, main deck only).
  *
  * @module deck/exports/fixtures/mtgo-layouts-v1
  */
