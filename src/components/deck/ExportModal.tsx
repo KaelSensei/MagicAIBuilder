@@ -4,8 +4,10 @@ import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Copy, Download, Check, Printer } from "lucide-react";
 import { ProxyExportModal } from "./ProxyExportModal";
+import { ExportNameCheck } from "./ExportNameCheck";
 import { ExportNotices } from "./ExportNotices";
 import { RegistrationSheetRow } from "./RegistrationSheetRow";
+import { useExportContext } from "@/hooks/useExportContext";
 import type { Deck } from "@/lib/deck/types";
 import {
   EXPORT_TARGETS,
@@ -46,15 +48,23 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
   const previewId = useId();
   const formatLabel = (format: ExportTarget): string =>
     format === "plaintext" ? t("import.tabText") : BRAND_LABELS[format];
-  // Every target's result, built once per deck: the rows show its notices
-  // before the player copies or downloads (I-50 requirement 1.2).
+  // The names each target reads depend on the printings' layouts, which the
+  // deck does not store: no output is offered until they are read (I-50 2.1).
+  const exportContext = useExportContext(deck);
+  const ready = exportContext.status === "ready";
+  const context =
+    exportContext.status === "ready"
+      ? exportContext.context
+      : NO_EXPORT_CONTEXT;
+  // Every target's result, built once per deck and context: the rows show its
+  // notices before the player copies or downloads (I-50 requirement 1.2).
   const exports = useMemo(
     () =>
       EXPORT_TARGETS.map((format) => ({
         format,
-        result: exportDeck(deck, format, NO_EXPORT_CONTEXT),
+        result: exportDeck(deck, format, context),
       })),
-    [deck]
+    [deck, context]
   );
 
   const handleCopy = async (format: ExportTarget, result: ExportResult) => {
@@ -74,7 +84,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
     (deck.commander ? 1 : 0) +
     (deck.partner ? 1 : 0);
 
-  const previewText = exportPlainText(deck, NO_EXPORT_CONTEXT);
+  const previewText = exportPlainText(deck, context);
   const totalCards =
     deck.cards.reduce((s, c) => s + c.quantity, 0) +
     (deck.commander ? 1 : 0) +
@@ -105,8 +115,12 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
           />
         </div>
 
+        <div className="px-5 pt-3">
+          <ExportNameCheck deck={deck} state={exportContext} />
+        </div>
+
         {/* Export buttons */}
-        <div className="px-5 py-4 space-y-2">
+        <div className="px-5 pb-4 pt-2 space-y-2">
           {exports.map(({ format, result }) => (
             <div key={format}>
               <div className="flex items-center gap-2">
@@ -115,6 +129,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
                   variant="secondary"
                   size="sm"
                   onClick={() => handleCopy(format, result)}
+                  disabled={!ready}
                   className="flex-1 justify-start"
                 >
                   {copied === format ? (
@@ -132,6 +147,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
                   variant="primary"
                   size="sm"
                   onClick={() => handleDownload(result)}
+                  disabled={!ready}
                   title={t("export.downloadFormat", {
                     format: formatLabel(format),
                   })}

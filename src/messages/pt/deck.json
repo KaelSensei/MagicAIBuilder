@@ -224,6 +224,10 @@
       "sideboard": "Sideboard",
       "total": "Total: {count}"
     },
+    "names": {
+      "checking": "Checking card names…",
+      "unchecked": "Card names could not be checked for this export. Cards with several faces keep their full name."
+    },
     "notices": {
       "leftOut": "{format} leaves out {count, plural, one {# card} other {# cards}}",
       "moved": "{format} moves {count, plural, one {# card} other {# cards}} into its main deck",
