@@ -10,6 +10,14 @@
  * only owns the UI state those actions share between the desktop bar and the
  * mobile menu, unless the page holds it (`SharedHeaderDeckActions`).
  *
+ * The full bar shows from Tailwind's `lg` (1,024 px), with the menu button
+ * below it. On one line it needs 1,033 px in English and 1,130 px in French;
+ * from 1,024 px it fits with a few labels wrapping (measured 2026-12-04, as on
+ * `origin/dev` at that width). With `viewport-fit=cover`, an iPhone in
+ * landscape lays the page out 844 px wide with only 750 px between its side
+ * insets, so an `md` switch clipped "Sign In" and the language switch there
+ * (I-40 slice 2). The menu carries the language switch for every width below.
+ *
  * @module layout/Header
  */
 
@@ -76,7 +84,7 @@ function HeaderNav() {
   return (
     <nav
       aria-label={t("nav.myDecks")}
-      className="ml-2 hidden items-center gap-1 md:flex"
+      className="ml-2 hidden items-center gap-1 lg:flex"
     >
       <Link
         href="/decks"
@@ -111,6 +119,12 @@ function HeaderNav() {
  * On wide screens the deck actions, the language switch and the account menu
  * sit in the bar; on small screens a toggle opens `HeaderMobileMenu`, which
  * holds the same links and actions.
+ *
+ * With the cover viewport the bar pads by the top safe-area inset and keeps
+ * its 4rem of content below it (I-40 requirement 2.1). It is in the flow, so
+ * the body's padding already keeps it clear of the side insets. Its home link
+ * is the way back from the deck library and the collection (requirement 2.2),
+ * so it is named in the player's language even where the wordmark is hidden.
  */
 export function Header({
   deckId,
@@ -129,9 +143,10 @@ export function Header({
   }, []);
 
   return (
-    <header className="relative z-40 flex h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 px-4 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:gap-6 md:px-6">
+    <header className="relative z-40 flex safe-h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 safe-pt-0 px-4 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:gap-6 md:px-6">
       <Link
         href="/"
+        aria-label={t("nav.home")}
         className="flex items-center gap-2.5 rounded-[var(--lumen-radius-md)] text-[var(--text-primary)]"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-[var(--lumen-radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
@@ -146,7 +161,7 @@ export function Header({
 
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <HeaderDeckActionsSlot
             deckId={deckId}
             layout="desktop"
@@ -159,7 +174,7 @@ export function Header({
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
-          className="rounded-[var(--lumen-radius-pill)] border border-[var(--border)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] md:hidden"
+          className="rounded-[var(--lumen-radius-pill)] border border-[var(--border)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
           aria-label={t("menu.open")}
         >
           {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}

@@ -93,9 +93,12 @@ export function Modal({
       }}
     >
       <Dialog.Portal>
+        {/* Fixed to the viewport, so the body's side padding does not move it: the overlay pads by
+            the side safe-area insets itself, and a dialog as wide as the screen (the printing
+            selector's max-w-5xl) stays clear of a notch in landscape (I-40 requirement 2.1). */}
         <Dialog.Overlay asChild>
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 safe-px-0 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
