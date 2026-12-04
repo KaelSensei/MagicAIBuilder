@@ -21,6 +21,7 @@
  * @module deck/explain-bracket
  */
 import {
+  BRACKET_RULES_SOURCE,
   BRACKET_RULES_VERSION,
   parseBracketLevel,
   type BracketLevel,
@@ -33,10 +34,13 @@ import {
   BRACKET_METHOD_VERSION,
   type BracketAssessment,
   type BracketFloorRow,
+  type BracketTerm,
   type BracketTermKey,
   type ComboSource,
   type HeuristicPart,
+  type TermMeasure,
 } from "./bracket-assessment";
+import { ESTIMATED_COUNT_RULES } from "./bracket-count-rules";
 import {
   minimumBracket,
   restrictionFloor,
@@ -64,6 +68,16 @@ const ESTIMATE_CEILING = 4;
  * estimate (I-77 2.6, the cut Nerd Leagues uses).
  */
 const HEURISTIC_MINIMUM_CARDS = 60;
+
+/**
+ * The floor rows method version 1 lets set the estimate. Mass land denial
+ * and extra turns are shown for the record until slice 10 brings mass land
+ * denial in through the method-change gate.
+ */
+const ESTIMATE_FLOORS: readonly BracketRestriction[] = [
+  "gameChangers",
+  "twoCardCombos",
+];
 
 /**
  * The combos a deck holds as Commander Spellbook found them, with the fetch
@@ -216,14 +230,26 @@ function mean(values: readonly number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
+/** The measures more than one term reads, in the order terms first read them (I-77 2.4). */
+function sharedInputsOf(terms: readonly BracketTerm[]): readonly TermMeasure[] {
+  const readers = new Map<TermMeasure, number>();
+  for (const input of terms.flatMap((term) => term.inputs)) {
+    readers.set(input.name, (readers.get(input.name) ?? 0) + 1);
+  }
+  return [...readers].filter(([, count]) => count > 1).map(([name]) => name);
+}
+
 function heuristicPartOf(deck: Deck, stats: DeckStats): HeuristicPart {
   const terms = scoreBracketTerms(deck, stats);
+  const heuristic = mean(terms.map((term) => term.score));
   return {
     kind: stats.totalCards < HEURISTIC_MINIMUM_CARDS ? "tooFewCards" : "scored",
     // The card count is printed data: exact (I-77 3.1).
     deckSize: { count: stats.totalCards, certainty: "exact" },
     terms,
-    heuristic: mean(terms.map((term) => term.score)),
+    heuristic,
+    reading: toEstimatedBracket(heuristic),
+    sharedInputs: sharedInputsOf(terms),
   };
 }
 
@@ -302,8 +328,10 @@ export function explainBracket(
   return {
     methodVersion: BRACKET_METHOD_VERSION,
     rulesVersionId: BRACKET_RULES_VERSION,
+    rulesSource: BRACKET_RULES_SOURCE,
     comboSource: comboSourceOf(comboData),
     floors: floorRows(deck, stats, comboData),
+    estimateFloors: ESTIMATE_FLOORS,
     floor,
     heuristicPart,
     estimate: scored
@@ -313,5 +341,6 @@ export function explainBracket(
     unclassified: unclassifiedCards(deck),
     blindSpots: BRACKET_BLIND_SPOTS,
     complete: comboData.kind === "found",
+    estimatedCountRules: ESTIMATED_COUNT_RULES,
   };
 }

@@ -23,6 +23,22 @@
  */
 export const BRACKET_RULES_VERSION = "wotc-brackets-2025-10-21";
 
+/** Where a rules state comes from: Wizards' bracket text, by its date and address. */
+export interface BracketRulesSource {
+  /** The publication date of Wizards' text, `YYYY-MM-DD`. */
+  readonly date: string;
+  readonly url: string;
+}
+
+/**
+ * The source of `BRACKET_RULES_VERSION`, which the audit names beside every
+ * official floor (I-77 2.1). Change it with the version.
+ */
+export const BRACKET_RULES_SOURCE: BracketRulesSource = {
+  date: "2025-10-21",
+  url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025",
+};
+
 /** The official bracket levels, from 1 (Exhibition) to 5 (cEDH). */
 export const BRACKET_LEVELS = [1, 2, 3, 4, 5] as const;
 

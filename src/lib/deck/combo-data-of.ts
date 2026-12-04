@@ -24,17 +24,36 @@ export interface ComboLookupState {
   readonly isLoading: boolean;
   /** True once the lookup failed. */
   readonly isError: boolean;
+  /**
+   * When the lookup last answered, in epoch milliseconds (the query's
+   * `dataUpdatedAt`): 0 or absent while it never has.
+   */
+  readonly updatedAt?: number;
+}
+
+/**
+ * The moment the lookup answered, as the audit's "listed on DATE" reads it
+ * (I-77 3.1), or null when it never answered: a date is never guessed.
+ */
+function answeredAt(updatedAt: number | undefined): string | null {
+  if (updatedAt === undefined || updatedAt <= 0) return null;
+  return new Date(updatedAt).toISOString();
 }
 
 /**
  * The combo data a lookup state gives: `unavailable` once it failed,
- * `pending` while it has not answered, otherwise the combos it found.
+ * `pending` while it has not answered, otherwise the combos it found, dated
+ * by the lookup's answer.
  *
- * @param lookup - the query's `data`, `isLoading` and `isError`
+ * @param lookup - the query's `data`, `isLoading`, `isError` and `dataUpdatedAt`
  * @returns the combo data `explainBracket` and the badge read
  */
 export function comboDataOf(lookup: ComboLookupState): ComboData {
   if (lookup.isError) return { kind: "unavailable" };
   if (lookup.isLoading) return { kind: "pending" };
-  return { kind: "found", combos: lookup.data ?? [], fetchedAt: null };
+  return {
+    kind: "found",
+    combos: lookup.data ?? [],
+    fetchedAt: answeredAt(lookup.updatedAt),
+  };
 }

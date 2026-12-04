@@ -42,6 +42,32 @@ describe("comboDataOf", () => {
     ).toEqual({ kind: "found", combos: [SCEPTER_REVERSAL], fetchedAt: null });
   });
 
+  it("dates the combos found with the moment the lookup answered, for the audit's Spellbook date", () => {
+    expect(
+      comboDataOf({
+        data: [SCEPTER_REVERSAL],
+        isLoading: false,
+        isError: false,
+        updatedAt: Date.UTC(2026, 11, 4, 9, 30),
+      })
+    ).toEqual({
+      kind: "found",
+      combos: [SCEPTER_REVERSAL],
+      fetchedAt: "2026-12-04T09:30:00.000Z",
+    });
+  });
+
+  it("leaves the date unknown while the lookup has never answered", () => {
+    expect(
+      comboDataOf({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+        updatedAt: 0,
+      })
+    ).toEqual({ kind: "found", combos: [], fetchedAt: null });
+  });
+
   it("still reads a lookup that never runs (under ten names) as no combo found, left to I-77 slice 2", () => {
     expect(
       comboDataOf({ data: undefined, isLoading: false, isError: false })

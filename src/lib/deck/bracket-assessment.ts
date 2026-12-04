@@ -14,6 +14,7 @@
 import type {
   BracketLevel,
   BracketRestriction,
+  BracketRulesSource,
 } from "@/lib/constants/brackets";
 
 /**
@@ -111,6 +112,23 @@ export interface TermInput extends BadgedCount {
   readonly name: TermMeasure;
 }
 
+/** Every count an assessment holds: a floor row's, the deck size, or a term input's. */
+export type CountKey = BracketRestriction | "deckSize" | TermMeasure;
+
+/** The counts our Oracle-text rules estimate (I-77 3.1). */
+export type EstimatedCount = Extract<
+  CountKey,
+  | "twoCardCombos"
+  | "massLandDenial"
+  | "extraTurns"
+  | "ramp"
+  | "draw"
+  | "removal"
+  | "boardWipes"
+  | "winConditions"
+  | "fastWins"
+>;
+
 /**
  * The bounds one measure is scored against. Each bound passed moves the
  * score one step: up for `higherIsStronger`, down for `lowerIsStronger`
@@ -137,25 +155,33 @@ export type TermCard =
     }
   | { readonly by: "owner"; readonly cardId: string; readonly name: string };
 
-/** One heuristic term: what it read, the bounds, its score 1–4 and its cards. */
+/**
+ * One heuristic term: what it read, the bounds, its score 1–4 and its cards.
+ * `placedByOwner` is how many of those cards the owner placed (I-77 3.2).
+ */
 export interface BracketTerm {
   readonly key: BracketTermKey;
   readonly inputs: readonly TermInput[];
   readonly thresholds: readonly TermThreshold[];
   readonly score: number;
   readonly cards: readonly TermCard[];
+  readonly placedByOwner: number;
 }
 
 /**
  * The heuristic block (I-77 2.2, 2.6). The terms are always computed, but a
  * list under 60 cards (`tooFewCards`) leaves the estimate to the floors.
- * `heuristic` is the unrounded mean of the five term scores.
+ * `heuristic` is the unrounded mean of the five term scores and `reading`
+ * the bracket it rounds to, the "→ 2" of the written sum. `sharedInputs`
+ * names the measures more than one term reads (2.4).
  */
 export interface HeuristicPart {
   readonly kind: "scored" | "tooFewCards";
   readonly deckSize: BadgedCount;
   readonly terms: readonly BracketTerm[];
   readonly heuristic: number;
+  readonly reading: BracketLevel;
+  readonly sharedInputs: readonly TermMeasure[];
 }
 
 /**
@@ -183,12 +209,19 @@ export type BracketBlindSpot = (typeof BRACKET_BLIND_SPOTS)[number];
  * (I-77 1.3); `decidedBy` names the block that set it (2.3). `complete` is
  * false when a floor this method checks could not be checked (4.3).
  * `unclassified` names the cards no rule placed in a role (4.2).
+ *
+ * What the audit view names beside the counts (slice 2): `rulesSource`, the
+ * dated text the floors read (2.1); `estimateFloors`, the floor rows this
+ * method lets set `floor`, the others being shown for the record; and
+ * `estimatedCountRules`, the rule ids behind each estimated count (3.3).
  */
 export interface BracketAssessment {
   readonly methodVersion: typeof BRACKET_METHOD_VERSION;
   readonly rulesVersionId: string;
+  readonly rulesSource: BracketRulesSource;
   readonly comboSource: ComboSource;
   readonly floors: readonly BracketFloorRow[];
+  readonly estimateFloors: readonly BracketRestriction[];
   readonly floor: BracketLevel;
   readonly heuristicPart: HeuristicPart;
   readonly estimate: BracketLevel;
@@ -196,4 +229,7 @@ export interface BracketAssessment {
   readonly unclassified: readonly string[];
   readonly blindSpots: readonly BracketBlindSpot[];
   readonly complete: boolean;
+  readonly estimatedCountRules: Readonly<
+    Record<EstimatedCount, readonly string[]>
+  >;
 }

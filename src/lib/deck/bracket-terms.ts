@@ -150,29 +150,40 @@ function sorted(cards: readonly TermCard[]): readonly TermCard[] {
   return cards.toSorted(compareTermCards);
 }
 
-function rampTerm(stats: DeckStats, counted: readonly DeckCard[]): BracketTerm {
-  const thresholds = [
-    rising("ramp", stats.ramp, RAMP_BOUNDS),
-    falling("avgCmc", stats.avgCmc, RAMP_CMC_BOUNDS),
-  ];
+/** What a term reads; its score and the owner's placements follow from it. */
+type TermReading = Omit<BracketTerm, "score" | "placedByOwner">;
+
+/**
+ * A term from what it read: the score its bounds give, and how many of its
+ * cards the owner placed there (I-77 3.2).
+ */
+function termFrom(reading: TermReading): BracketTerm {
   return {
-    key: "ramp",
-    inputs: [estimated("ramp", stats.ramp), averageManaValue(stats)],
-    thresholds,
-    score: scoreTerm("ramp", thresholds),
-    cards: sorted(placedIn(counted, ["ramp"])),
+    ...reading,
+    score: scoreTerm(reading.key, reading.thresholds),
+    placedByOwner: reading.cards.filter((card) => card.by === "owner").length,
   };
 }
 
+function rampTerm(stats: DeckStats, counted: readonly DeckCard[]): BracketTerm {
+  return termFrom({
+    key: "ramp",
+    inputs: [estimated("ramp", stats.ramp), averageManaValue(stats)],
+    thresholds: [
+      rising("ramp", stats.ramp, RAMP_BOUNDS),
+      falling("avgCmc", stats.avgCmc, RAMP_CMC_BOUNDS),
+    ],
+    cards: sorted(placedIn(counted, ["ramp"])),
+  });
+}
+
 function drawTerm(stats: DeckStats, counted: readonly DeckCard[]): BracketTerm {
-  const thresholds = [rising("draw", stats.draw, DRAW_BOUNDS)];
-  return {
+  return termFrom({
     key: "draw",
     inputs: [estimated("draw", stats.draw)],
-    thresholds,
-    score: scoreTerm("draw", thresholds),
+    thresholds: [rising("draw", stats.draw, DRAW_BOUNDS)],
     cards: sorted(placedIn(counted, ["draw"])),
-  };
+  });
 }
 
 function removalTerm(
@@ -180,24 +191,35 @@ function removalTerm(
   counted: readonly DeckCard[]
 ): BracketTerm {
   const weighted = stats.removal + stats.boardWipes * BOARD_WIPE_WEIGHT;
-  const thresholds = [rising("weightedRemoval", weighted, REMOVAL_BOUNDS)];
-  return {
+  return termFrom({
     key: "removal",
     inputs: [
       estimated("removal", stats.removal),
       estimated("boardWipes", stats.boardWipes),
     ],
-    thresholds,
-    score: scoreTerm("removal", thresholds),
+    thresholds: [rising("weightedRemoval", weighted, REMOVAL_BOUNDS)],
     cards: sorted(placedIn(counted, ["removal", "boardWipe"])),
-  };
+  });
 }
+
+/** The ids of the rules that read a card as a fast win, in the order they are tried. */
+export const FAST_WIN_RULE_IDS = [
+  "winSpeed/winTheGame",
+  "winSpeed/storm",
+  "winSpeed/infinite",
+  "winSpeed/cheapColourless",
+] as const;
+
+type FastWinRuleId = (typeof FAST_WIN_RULE_IDS)[number];
 
 /**
  * The rule that reads a card as a fast win, or null. A cheap colourless card
  * counts only once the deck holds a win condition.
  */
-function fastWinRule(card: DeckCard, hasWinCondition: boolean): string | null {
+function fastWinRule(
+  card: DeckCard,
+  hasWinCondition: boolean
+): FastWinRuleId | null {
   const text = card.oracleText.toLowerCase();
   if (text.includes("win the game")) return "winSpeed/winTheGame";
   if (text.includes("storm")) return "winSpeed/storm";
@@ -225,34 +247,30 @@ function winSpeedTerm(deck: Deck, stats: DeckStats): BracketTerm {
   const main = deck.cards.filter((card) => card.zone === "main");
   const winConditions = placedIn(main, ["winCondition"]);
   const fastWins = fastWinCards(main, winConditions.length > 0);
-  const thresholds = [
-    rising("fastWins", fastWins.length, FAST_WIN_BOUNDS),
-    rising("winConditions", winConditions.length, [WIN_CONDITION_BOUND]),
-    falling("avgCmc", stats.avgCmc, [FAST_CURVE_BOUND]),
-  ];
-  return {
+  return termFrom({
     key: "winSpeed",
     inputs: [
       estimated("winConditions", winConditions.length),
       estimated("fastWins", fastWins.length),
       averageManaValue(stats),
     ],
-    thresholds,
-    score: scoreTerm("winSpeed", thresholds),
+    thresholds: [
+      rising("fastWins", fastWins.length, FAST_WIN_BOUNDS),
+      rising("winConditions", winConditions.length, [WIN_CONDITION_BOUND]),
+      falling("avgCmc", stats.avgCmc, [FAST_CURVE_BOUND]),
+    ],
     cards: sorted([...winConditions, ...fastWins]),
-  };
+  });
 }
 
 /** Average mana value alone: every nonland card weighs in, so it names none. */
 function avgCmcTerm(stats: DeckStats): BracketTerm {
-  const thresholds = [falling("avgCmc", stats.avgCmc, AVG_CMC_BOUNDS)];
-  return {
+  return termFrom({
     key: "avgCmc",
     inputs: [averageManaValue(stats)],
-    thresholds,
-    score: scoreTerm("avgCmc", thresholds),
+    thresholds: [falling("avgCmc", stats.avgCmc, AVG_CMC_BOUNDS)],
     cards: [],
-  };
+  });
 }
 
 /**
