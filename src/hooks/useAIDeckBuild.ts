@@ -28,7 +28,7 @@ import {
   verdictForRejectedDeck,
   type ShownBuildVerdict,
 } from "@/lib/ai/build-verdict";
-import type { RejectionRule } from "@/lib/ai/rejection-rule";
+import type { RejectionRule } from "@/lib/ai/rejection-rule-code";
 import { readRejectionRules } from "@/lib/ai/rejection-rule-wire";
 import {
   readReproductionStatement,
