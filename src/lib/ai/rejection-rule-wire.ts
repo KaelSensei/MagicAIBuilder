@@ -3,36 +3,32 @@
  *
  * AI copilot, pure. The stream is untrusted input: a rule with no code, a code this build does not
  * know, or a value of the wrong kind is skipped, never shown raw. A card name comes from the model,
- * so it is cut to `CARD_NAME_LIMIT` characters; it stays plain text, which the verdict panel hands
+ * so it is cut (`rejection-rule-card-name`); it stays plain text, which the verdict panel hands
  * to next-intl as a value, never as markup.
- * Not responsible for: the codes themselves (`rejection-rule`), their wording (`BuildVerdictPanel`).
+ * Not responsible for: the codes themselves (`rejection-rule-code`), their wording
+ * (`BuildVerdictPanel`).
  *
  * @module ai/rejection-rule-wire
  */
 import { isRecord } from "@/lib/guards";
+import { cutCardName } from "./rejection-rule-card-name";
 import {
   isRejectionRuleCode,
   type RejectionRule,
   type RejectionRuleCode,
   type RejectionRuleValues,
-} from "./rejection-rule";
-
-/** The most characters of a card name a rule keeps. The longest printed names run to about 40. */
-const CARD_NAME_LIMIT = 80;
+} from "./rejection-rule-code";
 
 /** A release day as `releaseDayOf` writes it, "YYYY-MM-DD". */
 const RELEASE_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 type WireValues = Readonly<Record<string, unknown>>;
 
-/** A card name as plain text, its first `CARD_NAME_LIMIT` characters then "…" when longer. */
+/** A card name as plain text, cut when longer than a rule keeps. */
 function cardName(value: unknown): string | null {
   // A blank name would read as " is banned in Commander.": skip the rule rather than show it.
   if (typeof value !== "string" || value.trim() === "") return null;
-  // Counted in code points, so a cut never splits a character in two.
-  const characters = Array.from(value);
-  if (characters.length <= CARD_NAME_LIMIT) return value;
-  return `${characters.slice(0, CARD_NAME_LIMIT).join("")}…`;
+  return cutCardName(value);
 }
 
 /**

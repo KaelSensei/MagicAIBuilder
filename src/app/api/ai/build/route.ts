@@ -15,10 +15,8 @@ import {
   validateGeneratedDeckCoded,
 } from "@/lib/ai/generated-deck-validation";
 import { verifyGeneratedDeck } from "@/lib/ai/generated-deck-legality";
-import {
-  describeRejectionRule,
-  type RejectionRule,
-} from "@/lib/ai/rejection-rule";
+import { describeRejectionRule } from "@/lib/ai/rejection-rule";
+import type { RejectionRule } from "@/lib/ai/rejection-rule-code";
 import {
   identityForModelCall,
   type ModelCallIdentity,
@@ -249,6 +247,8 @@ async function generateDeck(
  * model's list the validator caught is the product working, not an incident
  * for Sentry. The log keeps the codes and the English sentences; only the
  * codes leave the server, for the wizard to word in the player's language.
+ * A card name the model wrote is already cut where the rule was built
+ * (`rejection-rule-card-name`), so the log and the stream carry the same one.
  * The refusal names the call that produced the list, as a built deck does
  * (I-02 3.1).
  *
