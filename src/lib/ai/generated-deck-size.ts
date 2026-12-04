@@ -13,7 +13,8 @@
  */
 import type { AICard, DeckCorrection } from "@/app/api/ai/build/types";
 import type { PipColor } from "@/lib/deck/mana-alignment";
-import { describeRejectionRule, type RejectionRule } from "./rejection-rule";
+import { describeRejectionRule } from "./rejection-rule";
+import type { RejectionRule } from "./rejection-rule-code";
 
 /** A card kept from the model's list, with what the size step needs to know. */
 export interface KeptCard {
