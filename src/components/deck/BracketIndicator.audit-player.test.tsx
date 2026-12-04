@@ -119,6 +119,34 @@ describe("the bracket audit — in French", () => {
     expect(within(audit).getByText("Bêta")).toBeInTheDocument();
   });
 
+  it("stacks each label above its value until the audit body is 28rem wide, so a 360 px French screen keeps the value readable", async () => {
+    renderBadge({ deck: aDeckOf(aCoreListWithOneGameChanger()), locale: "fr" });
+    const audit = await openAudit(
+      "Comment cette estimation est-elle obtenue ?",
+      "Audit de l'estimation du bracket"
+    );
+
+    const ramp = within(audit).getByRole("listitem", {
+      name: "Rampe, note 2",
+    });
+    const gameChangers = within(audit).getByRole("listitem", {
+      name: "Game Changers",
+    });
+    const pairLists = [
+      definitionOf(gameChangers, "Nombre").parentElement,
+      definitionOf(audit, "Cartes comptées").parentElement,
+      definitionOf(ramp, "Valeur de mana moyenne").parentElement,
+    ];
+    for (const pairs of pairLists) {
+      expect(pairs).toHaveClass(
+        "grid-cols-1",
+        "@md:grid-cols-[auto_minmax(0,1fr)]"
+      );
+      expect(pairs).not.toHaveClass("grid-cols-[auto_minmax(0,1fr)]");
+      expect(pairs?.closest(".\\@container")).not.toBeNull();
+    }
+  });
+
   it("writes each value a term compares with its bounds in French, with a decimal comma", async () => {
     renderBadge({ deck: aDeckOf(aCoreList()), locale: "fr" });
     const audit = await openAudit(

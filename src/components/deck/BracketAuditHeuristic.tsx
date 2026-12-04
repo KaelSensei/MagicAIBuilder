@@ -20,6 +20,7 @@ import type {
 } from "@/lib/deck/bracket-assessment";
 import { BracketAuditTerm } from "./BracketAuditTerm";
 import { BracketCountValue } from "./BracketCountValue";
+import { AUDIT_PAIRS_CLASS } from "./bracket-audit-layout";
 import type { CountDetail } from "./use-bracket-count-detail";
 
 interface BracketAuditHeuristicProps {
@@ -46,7 +47,7 @@ export function BracketAuditHeuristic({
         {t("title")}
       </h3>
       <p className="text-[var(--text-secondary)]">{t("intro")}</p>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+      <dl className={AUDIT_PAIRS_CLASS}>
         <dt className="text-[var(--text-secondary)]">{t("deckSize")}</dt>
         <dd>
           <BracketCountValue

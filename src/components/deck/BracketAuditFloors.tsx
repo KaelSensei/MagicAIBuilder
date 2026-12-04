@@ -20,6 +20,7 @@ import type {
 } from "@/lib/deck/bracket-assessment";
 import { BracketAuditCardNames } from "./BracketAuditCardNames";
 import { BracketCountValue } from "./BracketCountValue";
+import { AUDIT_PAIRS_CLASS } from "./bracket-audit-layout";
 import {
   AUDIT_DATE_FORMAT,
   type CountDetail,
@@ -97,7 +98,7 @@ function FloorRow({ row, counted, methodVersion, countDetail }: FloorRowProps) {
       <h4 id={headingId} className="font-medium text-[var(--text-primary)]">
         {t(`rule.${row.rule}`)}
       </h4>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+      <dl className={AUDIT_PAIRS_CLASS}>
         <dt className="text-[var(--text-secondary)]">{t("count")}</dt>
         <dd>
           {row.status === "checked" ? (

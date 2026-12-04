@@ -18,12 +18,14 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Modal } from "@/components/ui/Modal";
+import { cn } from "@/components/ui/utils";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
 import { BracketAuditBlindSpots } from "./BracketAuditBlindSpots";
 import { BracketAuditFloors } from "./BracketAuditFloors";
 import { BracketAuditHeuristic } from "./BracketAuditHeuristic";
 import { BracketAuditSummary } from "./BracketAuditSummary";
+import { AUDIT_BODY_CONTAINER } from "./bracket-audit-layout";
 import { useBracketCountDetail } from "./use-bracket-count-detail";
 
 interface BracketAuditButtonProps {
@@ -83,7 +85,12 @@ function BracketAudit({
 }: BracketAuditProps) {
   const countDetail = useBracketCountDetail(assessment);
   return (
-    <div className="space-y-4 overflow-y-auto px-5 py-4 text-sm [overflow-wrap:anywhere]">
+    <div
+      className={cn(
+        AUDIT_BODY_CONTAINER,
+        "space-y-4 overflow-y-auto px-5 py-4 text-sm [overflow-wrap:anywhere]"
+      )}
+    >
       <BracketAuditSummary
         assessment={assessment}
         manualBracket={manualBracket}

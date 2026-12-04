@@ -18,6 +18,7 @@ import type {
   TermMeasure,
 } from "@/lib/deck/bracket-assessment";
 import { BracketCountValue } from "./BracketCountValue";
+import { AUDIT_PAIRS_CLASS } from "./bracket-audit-layout";
 import type { CountDetail } from "./use-bracket-count-detail";
 
 interface BracketAuditTermProps {
@@ -45,7 +46,7 @@ export function BracketAuditTerm({
       <h4 id={headingId} className="font-medium text-[var(--text-primary)]">
         {t("heuristic.termTitle", { term: tTerm(term.key), score: term.score })}
       </h4>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+      <dl className={AUDIT_PAIRS_CLASS}>
         {term.inputs.map((input) => (
           <Fragment key={input.name}>
             <dt className="text-[var(--text-secondary)]">
