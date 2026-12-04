@@ -159,5 +159,21 @@ describe("the bracket audit — in French", () => {
         "Valeur de mana moyenne : 3,65 face aux seuils 2,5 / 3 / 3,5 ; plus c'est bas, plus c'est fort."
       ).length
     ).toBeGreaterThan(0);
+    const ramp = within(audit).getByRole("listitem", { name: "Rampe, note 2" });
+    expect(definitionOf(ramp, "Cartes de rampe")).toHaveTextContent(
+      "Compté par nos règles sur le texte Oracle : categories/ramp."
+    );
+    expect(definitionOf(ramp, "Valeur de mana moyenne")).toHaveTextContent(
+      "Entrée partagée : plusieurs termes la lisent."
+    );
+    // Mass land denial and extra turns: shown, not counted.
+    expect(
+      within(audit).getAllByText(
+        "Affiché pour mémoire : la version 1 de la méthode ne compte pas ce plancher dans l'estimation."
+      )
+    ).toHaveLength(2);
+    expect(
+      within(audit).getByText(/^Méthode, version 1\. /)
+    ).toBeInTheDocument();
   });
 });

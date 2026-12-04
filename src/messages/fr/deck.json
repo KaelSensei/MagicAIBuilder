@@ -616,7 +616,7 @@
     "title": "Audit de l'estimation du bracket",
     "estimated": "Bracket estimé",
     "beta": "Bêta",
-    "method": "Méthode version {version}. Wizards of the Coast présente toujours les Commander Brackets comme une bêta.",
+    "method": "Méthode, version {version}. Wizards of the Coast présente toujours les Commander Brackets comme une bêta.",
     "result": {
       "floor": "Estimation = le plus élevé entre le plancher ({floor}) et l'heuristique ({heuristic}) = {estimate}. Les planchers officiels ont décidé.",
       "heuristic": "Estimation = le plus élevé entre le plancher ({floor}) et l'heuristique ({heuristic}) = {estimate}. La partie heuristique a décidé.",
@@ -632,9 +632,9 @@
       "estimated": "Estimé"
     },
     "source": {
-      "gameChangers": "D'après la liste des Game Changers de Wizards du {date}, telle que les données de cartes de Scryfall la marquent.",
+      "gameChangers": "D'après la liste des Game Changers de Wizards du {date}, selon le marquage des cartes dans les données de Scryfall.",
       "cardData": "D'après les données imprimées des cartes (Scryfall), sans date enregistrée.",
-      "rules": "Repéré par nos règles sur le texte Oracle : {ruleIds}.",
+      "rules": "Compté par nos règles sur le texte Oracle : {ruleIds}.",
       "spellbook": "Combos listés par Commander Spellbook le {date}, lus par nos règles : {ruleIds}.",
       "spellbookUndated": "Combos listés par Commander Spellbook pour cette liste, lus par nos règles : {ruleIds}.",
       "sourced": "D'après Commander Spellbook."
@@ -655,7 +655,7 @@
       "floor": "Plancher",
       "floorValue": "Bracket {floor}",
       "notChecked": "Non vérifié.",
-      "notCounted": "Affiché pour mémoire : la méthode version {version} ne compte pas ce plancher dans l'estimation."
+      "notCounted": "Affiché pour mémoire : la version {version} de la méthode ne compte pas ce plancher dans l'estimation."
     },
     "heuristic": {
       "title": "Partie heuristique",
@@ -666,7 +666,7 @@
         "higherIsStronger": "{measure} : {value} face aux seuils {bounds} ; plus il y en a, plus c'est fort.",
         "lowerIsStronger": "{measure} : {value} face aux seuils {bounds} ; plus c'est bas, plus c'est fort."
       },
-      "shared": "Partagé : plusieurs termes le lisent.",
+      "shared": "Entrée partagée : plusieurs termes la lisent.",
       "placedByOwner": "{count, plural, one {# carte placée par vous} other {# cartes placées par vous}}",
       "cardByRule": "{name} : règle {ruleId}",
       "cardByOwner": "{name} : placée par vous",
