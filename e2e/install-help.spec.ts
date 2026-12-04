@@ -3,8 +3,9 @@ import { suppressOnboarding } from "./helpers";
 
 /**
  * The install help page (I-40 slice 3, requirement 2.5) opens without a
- * session, in English and in French, on the built app. This project carries
- * no session, so a page missing from the public list would land on sign-in.
+ * session, in English and in French, on the built app. The gate's test-mode
+ * auth bypass lets every page through, so this spec does not prove the page
+ * is public; `public-paths.test.ts` does.
  */
 test("a signed-out visitor reads the install help in English and in French", async ({
   page,
