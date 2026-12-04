@@ -3,7 +3,7 @@
  *   - exportPlainText now emits card notes as "// note" comments
  */
 import { describe, it, expect } from "vitest";
-import { exportPlainText } from "@/lib/deck/export";
+import { exportPlainText, NO_EXPORT_CONTEXT } from "@/lib/deck/export";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
@@ -31,7 +31,7 @@ describe("exportPlainText — card notes as comments", () => {
     const deck = makeDeck([
       makeCard({ name: "Counterspell", notes: "Counter all threats" }),
     ]);
-    const output = exportPlainText(deck);
+    const output = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(output).toContain("1 Counterspell");
     expect(output).toContain("// Note: Counter all threats");
   });
@@ -40,7 +40,7 @@ describe("exportPlainText — card notes as comments", () => {
     const deck = makeDeck([
       makeCard({ name: "Sol Ring", notes: "Ramp piece" }),
     ]);
-    const lines = exportPlainText(deck).split("\n");
+    const lines = exportPlainText(deck, NO_EXPORT_CONTEXT).split("\n");
     const cardIdx = lines.findIndex((l) => l === "1 Sol Ring");
     expect(cardIdx).toBeGreaterThan(-1);
     expect(lines[cardIdx + 1]).toBe("// Note: Ramp piece");
@@ -48,25 +48,25 @@ describe("exportPlainText — card notes as comments", () => {
 
   it("does NOT emit a comment for cards with null notes", () => {
     const deck = makeDeck([makeCard({ name: "Plains", notes: null })]);
-    const output = exportPlainText(deck);
+    const output = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(output).not.toContain("//");
   });
 
   it("does NOT emit a comment for cards with empty-string notes", () => {
     const deck = makeDeck([makeCard({ name: "Island", notes: "" })]);
-    const output = exportPlainText(deck);
+    const output = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(output).not.toContain("//");
   });
 
   it("does NOT emit a comment for cards with whitespace-only notes", () => {
     const deck = makeDeck([makeCard({ name: "Mountain", notes: "   " })]);
-    const output = exportPlainText(deck);
+    const output = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(output).not.toContain("//");
   });
 
   it("trims note whitespace in the comment", () => {
     const deck = makeDeck([makeCard({ notes: "  win condition  " })]);
-    const output = exportPlainText(deck);
+    const output = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(output).toContain("// Note: win condition");
   });
 
@@ -76,7 +76,7 @@ describe("exportPlainText — card notes as comments", () => {
       makeCard({ id: "c2", name: "Swamp", notes: null }),
       makeCard({ id: "c3", name: "Rhystic Study", notes: "Draw engine" }),
     ]);
-    const output = exportPlainText(deck);
+    const output = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(output).toContain("1 Sol Ring\n// Note: Always include");
     expect(output).not.toMatch(/1 Swamp\n\/\//);
     expect(output).toContain("1 Rhystic Study\n// Note: Draw engine");
@@ -86,7 +86,7 @@ describe("exportPlainText — card notes as comments", () => {
     const deck = makeDeck([], {
       commander: makeCard({ name: "Atraxa, Praetors' Voice" }),
     });
-    const output = exportPlainText(deck);
+    const output = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(output).toContain("Commander");
     expect(output).toContain("1 Atraxa, Praetors' Voice");
   });
@@ -95,13 +95,13 @@ describe("exportPlainText — card notes as comments", () => {
 describe("exportPlainText — deck description / tags not in export", () => {
   it("does not include description in export output", () => {
     const deck = makeDeck([], { description: "My secret strategy" });
-    const output = exportPlainText(deck);
+    const output = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(output).not.toContain("My secret strategy");
   });
 
   it("does not include tags in export output", () => {
     const deck = makeDeck([], { tags: ["cEDH", "budget"] });
-    const output = exportPlainText(deck);
+    const output = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(output).not.toContain("cEDH");
     expect(output).not.toContain("budget");
   });
