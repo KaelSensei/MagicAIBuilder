@@ -1,13 +1,14 @@
 /**
- * The shape of an export target's versioned fixture, `<target>/v1`, and the
- * deck every `v1` fixture exports (I-50 requirement 1.4).
+ * The shape of an export target's versioned fixtures, `<target>/v1` and
+ * `<target>/layouts-v1`, and the deck each kind exports (I-50 requirement 1.4).
  *
  * Deck interchange, test data. A fixture freezes one input deck and the exact
  * result its target gives for it, content byte for byte. A fixture is never
  * edited once a person has verified it: a change of output is a new version.
  * Each fixture stays unverified (`verifiedImport: null`) until a person
  * imports its content into the target's client and records the client
- * version and the date there.
+ * version and the date there. Importing a `layouts-v1` fixture is how an
+ * unverified name rule gets verified (requirement 2.5).
  *
  * @module deck/exports/fixtures/export-fixture
  */
@@ -24,9 +25,12 @@ export interface VerifiedImport {
   readonly date: string;
 }
 
-/** One target's frozen export contract. */
+/**
+ * One target's frozen export contract: `v1` for {@link EXPORT_DECK_V1},
+ * `layouts-v1` for {@link EXPORT_LAYOUT_DECK_V1}.
+ */
 export interface ExportFixture {
-  readonly version: `${ExportTarget}/v1`;
+  readonly version: `${ExportTarget}/v1` | `${ExportTarget}/layouts-v1`;
   readonly target: ExportTarget;
   /** `null` while unverified: no person has recorded a successful import. */
   readonly verifiedImport: VerifiedImport | null;
@@ -61,5 +65,36 @@ export const EXPORT_DECK_V1: Deck = aDeck({
     card("Plains", { category: "land", quantity: 10 }),
     card("Negate", { category: "instant", quantity: 2, zone: "sideboard" }),
     card("Counterspell", { category: "instant", zone: "maybeboard" }),
+  ],
+});
+
+/**
+ * The `layouts-v1` input deck: one card of each layout a name rule maps
+ * (I-50 requirement 2.5), each under Scryfall's full name and `layout`. The
+ * modal double-faced card is the commander, so the command-zone lines go
+ * through the name rule too; the other five sit in the main deck, which every
+ * target writes. Scryfall names a meld card by its own face alone.
+ */
+export const EXPORT_LAYOUT_DECK_V1: Deck = aDeck({
+  name: "Every Layout",
+  commander: card("Esika, God of the Tree // The Prismatic Bridge", {
+    category: "commander",
+    layout: "modal_dfc",
+  }),
+  cards: [
+    card("Fire // Ice", { category: "instant", layout: "split" }),
+    card("Bonecrusher Giant // Stomp", {
+      category: "creature",
+      layout: "adventure",
+    }),
+    card("Akki Lavarunner // Tok-Tok, Volcano Born", {
+      category: "creature",
+      layout: "flip",
+    }),
+    card("Delver of Secrets // Insectile Aberration", {
+      category: "creature",
+      layout: "transform",
+    }),
+    card("Bruna, the Fading Light", { category: "creature", layout: "meld" }),
   ],
 });

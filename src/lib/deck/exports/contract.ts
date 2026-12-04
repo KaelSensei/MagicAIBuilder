@@ -5,9 +5,9 @@
  * no clock, no randomness, so the same deck gives byte-identical output
  * (1.5). It returns the content with its file name and MIME type, and one
  * notice for every card the target drops or moves, so nothing is lost
- * silently (1.2). Not responsible for: per-target name rules (slice 2),
- * printings (slice 1) or showing the notices (`ExportNotices` in the export
- * dialog).
+ * silently (1.2). Not responsible for: per-target name rules
+ * (`name-rules.ts`), printings (slice 1) or showing the notices
+ * (`ExportNotices` in the export dialog).
  *
  * @module deck/exports/contract
  */

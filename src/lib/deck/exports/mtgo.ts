@@ -1,14 +1,17 @@
 /**
  * The Magic Online `.dek` deck export (XML).
  *
- * Deck interchange. `CatID` from `mtgo_id`, single-slash split names and the
- * command-zone placement are I-50 slice 6; every card here has `CatID="0"`.
+ * Deck interchange. Names follow Magic Online's rule in `name-rules.ts`: a
+ * split card as `Fire/Ice`, every other multi-face card by its front face.
+ * `CatID` from `mtgo_id` and the command-zone placement are I-50 slice 6;
+ * every card here has `CatID="0"`.
  *
  * @module deck/exports/mtgo
  */
 import type { Deck } from "@/lib/deck/types";
 import { underscoreFileStem } from "@/lib/text/slug";
 import type { ExportResult } from "./contract";
+import { exportName } from "./name-rules";
 import { commandersMovedToMainDeck, droppedZone } from "./notices";
 
 /** Escape card names used in double-quoted XML attributes. */
@@ -32,19 +35,27 @@ function escapeXmlAttribute(value: string): string {
 /** MTGO .dek format (XML) */
 export function exportMTGO(deck: Deck): string {
   const allCards: { name: string; qty: number; isSideboard?: boolean }[] = [];
-  if (deck.commander) allCards.push({ name: deck.commander.name, qty: 1 });
-  if (deck.partner) allCards.push({ name: deck.partner.name, qty: 1 });
+  if (deck.commander) {
+    allCards.push({ name: exportName("mtgo", deck.commander), qty: 1 });
+  }
+  if (deck.partner) {
+    allCards.push({ name: exportName("mtgo", deck.partner), qty: 1 });
+  }
   const companion = deck.companion;
   const companionIsInSideboard = deck.cards.some(
     (card) => card.zone === "sideboard" && card.name === companion?.name
   );
   if (companion && !companionIsInSideboard) {
-    allCards.push({ name: companion.name, qty: 1, isSideboard: true });
+    allCards.push({
+      name: exportName("mtgo", companion),
+      qty: 1,
+      isSideboard: true,
+    });
   }
   for (const card of deck.cards) {
     if (card.zone === "maybeboard") continue;
     allCards.push({
-      name: card.name,
+      name: exportName("mtgo", card),
       qty: card.quantity,
       isSideboard: card.zone === "sideboard",
     });
