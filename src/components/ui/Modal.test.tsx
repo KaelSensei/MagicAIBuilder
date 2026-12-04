@@ -61,6 +61,20 @@ describe("Modal", () => {
     ).toBeInTheDocument();
   });
 
+  // I-40 requirement 2.1: with viewport-fit=cover a phone in landscape draws under the notch.
+  // The overlay is fixed to the viewport, so the body's side padding does not move it; it pads by
+  // the side insets itself, and a dialog wider than the screen (the printing selector's
+  // max-w-5xl) stays inside them.
+  it("centres the dialog between the side safe-area insets", async () => {
+    await openModal();
+
+    const overlay = screen.getByRole("dialog", {
+      name: "Settings",
+    }).parentElement;
+
+    expect(overlay).toHaveClass("fixed", "inset-0", "safe-px-0");
+  });
+
   it("names its close button in the viewer's language", async () => {
     await openModal("fr");
 

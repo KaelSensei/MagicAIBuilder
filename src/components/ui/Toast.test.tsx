@@ -95,6 +95,17 @@ describe("ToastContainer", () => {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
   );
+
+  // I-40 requirement 2.1: an installed app draws under the home indicator and, in landscape, the
+  // notch, so the stack keeps its 1rem from the corner on top of both insets.
+  it("keeps the stack clear of the bottom and right safe-area insets", () => {
+    raise("info", "Deck saved");
+
+    renderWithIntl(<ToastContainer />);
+
+    const stack = screen.getByText("Deck saved").closest(".fixed");
+    expect(stack).toHaveClass("safe-bottom-4", "safe-right-4");
+  });
 });
 
 describe("ToastContainer — reading time", () => {

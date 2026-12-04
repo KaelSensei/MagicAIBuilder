@@ -27,6 +27,11 @@ interface PlaytestDialogProps {
  * Focus moves to the first control on open, stays inside the playtest, and
  * goes back to the builder's Playtest button on close. Escape closes it unless
  * the focus is in a text field.
+ *
+ * It covers the whole screen, so the frame pads by every safe-area inset: the
+ * header stays clear of the notch and the hand above the home indicator (I-40
+ * requirement 2.1). It is fixed to the viewport, so the body's side padding
+ * does not move it, and it adds the side insets itself.
  */
 export function PlaytestDialog({ onClose, children }: PlaytestDialogProps) {
   const focusReturn = useDialogFocusReturn();
@@ -45,7 +50,7 @@ export function PlaytestDialog({ onClose, children }: PlaytestDialogProps) {
           onEscapeKeyDown={leaveEscapeToTextFields}
         >
           <motion.div
-            className="fixed inset-0 z-50 flex flex-col bg-[var(--background)] text-[var(--text-primary)]"
+            className="fixed inset-0 z-50 flex flex-col bg-[var(--background)] safe-pt-0 safe-pb-0 safe-px-0 text-[var(--text-primary)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >

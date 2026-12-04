@@ -69,8 +69,9 @@ export async function generateMetadata({
     ],
     manifest: manifestPathFor(servedLocaleFor(locale)),
     // "default", not "black-translucent": a translucent status bar lets the
-    // page draw under it, and nothing pads by the safe-area inset until
-    // I-40 slice 2.
+    // page draw under it. The header pads by the top inset since I-40 slice 2,
+    // so it would stay readable, but the status bar's colour is a design
+    // choice that slice left alone.
     appleWebApp: {
       title: "MagicAIBuilder",
       statusBarStyle: "default",
@@ -93,17 +94,22 @@ export async function generateMetadata({
 }
 
 /**
- * Theme colour for light and dark schemes, the Lumen backgrounds.
+ * Theme colour for light and dark schemes, the Lumen backgrounds, and an
+ * edge-to-edge page.
  *
- * No `viewportFit: "cover"` yet: it lets an installed window draw under the
- * notch and the home indicator, and nothing pads by `env(safe-area-inset-*)`
- * until I-40 slice 2 adds that padding.
+ * `viewportFit: "cover"` lets the page draw under the notch and the home
+ * indicator, in an installed window and in a Safari tab on a notched iPhone
+ * alike (I-40 requirement 2.1). `globals.css` keeps the content clear: the
+ * body pads by the side insets, each bar at the top or bottom edge pads by
+ * that edge's inset with a `safe-*` utility, and an element fixed to the
+ * viewport adds the side insets itself.
  */
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f5fb" },
     { media: "(prefers-color-scheme: dark)", color: "#1b1628" },
   ],
+  viewportFit: "cover",
 };
 
 /** Pre-render all supported locales at build time. */

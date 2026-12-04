@@ -253,6 +253,18 @@ describe("DeckSummaryBar", () => {
     expect(types).not.toHaveClass("max-lg:hidden");
   });
 
+  // I-40 requirement 2.1: on a phone the summary bar is the builder's bottom-most bar, under the
+  // tab bar, so it keeps its figures above the home indicator. It is in the flow, so the body's
+  // side padding keeps it off the notch in landscape and it adds no side inset of its own.
+  it("pads by the bottom safe-area inset, as the builder's bottom-most bar, and leaves the sides to the body", () => {
+    renderBar(aFullDeck());
+
+    const bar = screen.getByRole("region", { name: "Deck summary" });
+
+    expect(bar).toHaveClass("pt-1.5", "safe-pb-1.5", "px-3", "md:px-4");
+    expect(bar.className).not.toMatch(/safe-px-/);
+  });
+
   it("shows no bar while the deck is a listing stub or missing", () => {
     const stub = aDeck({ commander: TALRAND, cardRowCount: 99 });
     const { rerender } = renderBar(stub);

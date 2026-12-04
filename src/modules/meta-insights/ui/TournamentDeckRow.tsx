@@ -8,6 +8,7 @@
  * @module meta-insights/ui/TournamentDeckRow
  */
 import { ExternalLink } from "lucide-react";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import type { TournamentDeck } from "@/modules/meta-insights/domain/types";
 
 /** The deck one row links to. */
@@ -22,10 +23,8 @@ export interface TournamentDeckRowProps {
  */
 export function TournamentDeckRow({ deck }: TournamentDeckRowProps) {
   return (
-    <a
+    <OutboundLink
       href={deck.url}
-      target="_blank"
-      rel="noopener noreferrer"
       className="flex items-start gap-2 px-2 py-2 rounded hover:bg-[var(--surface-hover)] transition-colors group"
     >
       <div className="flex-1 min-w-0">
@@ -50,6 +49,6 @@ export function TournamentDeckRow({ deck }: TournamentDeckRowProps) {
         )}
       </div>
       <ExternalLink className="w-3 h-3 text-[var(--text-secondary)] shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-    </a>
+    </OutboundLink>
   );
 }
