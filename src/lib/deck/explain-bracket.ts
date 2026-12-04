@@ -52,7 +52,7 @@ import {
   extraTurnCards,
   massLandDenialCards,
 } from "./bracket-restriction-cards";
-import { scoreBracketTerms } from "./bracket-terms";
+import { BOARD_WIPE_WEIGHT, scoreBracketTerms } from "./bracket-terms";
 import { getFormatConfig } from "./formats";
 import { playedDeckCards } from "./played-deck-cards";
 import { sortedUniqueNames } from "./sorted-unique-names";
@@ -288,6 +288,7 @@ function heuristicPartOf(deck: Deck, stats: DeckStats): HeuristicPart {
     heuristic,
     reading: toEstimatedBracket(heuristic),
     sharedInputs: sharedInputsOf(terms),
+    boardWipeWeight: BOARD_WIPE_WEIGHT,
   };
 }
 

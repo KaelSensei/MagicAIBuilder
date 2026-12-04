@@ -98,7 +98,8 @@ export const BRACKET_TERM_KEYS = [
 export type BracketTermKey = (typeof BRACKET_TERM_KEYS)[number];
 
 /**
- * What a term reads. `weightedRemoval` is removal plus 1.5 per board wipe;
+ * What a term reads. `weightedRemoval` is removal plus
+ * `HeuristicPart.boardWipeWeight` per board wipe;
  * `winConditions` and `fastWins` count main-deck rows, not copies.
  */
 export type TermMeasure =
@@ -177,7 +178,8 @@ export interface BracketTerm {
  * list under 60 cards (`tooFewCards`) leaves the estimate to the floors.
  * `heuristic` is the unrounded mean of the five term scores and `reading`
  * the bracket it rounds to, the "→ 2" of the written sum. `sharedInputs`
- * names the measures more than one term reads (2.4).
+ * names the measures more than one term reads (2.4). `boardWipeWeight` is
+ * what one board wipe counts for in `weightedRemoval`.
  */
 export interface HeuristicPart {
   readonly kind: "scored" | "tooFewCards";
@@ -186,6 +188,7 @@ export interface HeuristicPart {
   readonly heuristic: number;
   readonly reading: BracketLevel;
   readonly sharedInputs: readonly TermMeasure[];
+  readonly boardWipeWeight: number;
 }
 
 /**

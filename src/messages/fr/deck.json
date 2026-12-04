@@ -677,7 +677,7 @@
       "draw": "Cartes de pioche",
       "removal": "Cartes de removal",
       "boardWipes": "Destructions de masse",
-      "weightedRemoval": "Removal, chaque destruction de masse comptant 1,5",
+      "weightedRemoval": "Removal, chaque destruction de masse comptant pour {weight, number}",
       "avgCmc": "Valeur de mana moyenne",
       "winConditions": "Conditions de victoire",
       "fastWins": "Cartes de victoire rapide"

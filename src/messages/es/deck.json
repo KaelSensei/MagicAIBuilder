@@ -1038,7 +1038,7 @@
       "draw": "Draw cards",
       "removal": "Removal cards",
       "boardWipes": "Board wipes",
-      "weightedRemoval": "Removal, each board wipe weighing 1.5",
+      "weightedRemoval": "Removal, each board wipe weighing {weight, number}",
       "avgCmc": "Average mana value",
       "winConditions": "Win conditions",
       "fastWins": "Fast-win cards"

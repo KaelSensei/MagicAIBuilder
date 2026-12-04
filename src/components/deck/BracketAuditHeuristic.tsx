@@ -84,6 +84,7 @@ function ScoredTerms({
             key={term.key}
             term={term}
             sharedInputs={heuristicPart.sharedInputs}
+            boardWipeWeight={heuristicPart.boardWipeWeight}
             countDetail={countDetail}
           />
         ))}

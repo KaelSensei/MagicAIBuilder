@@ -31,8 +31,12 @@ const RAMP_BOUNDS: Bounds = [5, 8, 12];
 const RAMP_CMC_BOUNDS: Bounds = [2.5, 3, 3.5];
 const DRAW_BOUNDS: Bounds = [4, 8, 12];
 const REMOVAL_BOUNDS: Bounds = [4, 7, 10];
-/** A board wipe weighs one and a half spot removal spells. */
-const BOARD_WIPE_WEIGHT = 1.5;
+/**
+ * A board wipe weighs one and a half spot removal spells in the removal term.
+ * The assessment carries it (`HeuristicPart.boardWipeWeight`), so the audit
+ * names the weight this term applies, never a copy of it.
+ */
+export const BOARD_WIPE_WEIGHT = 1.5;
 const AVG_CMC_BOUNDS: Bounds = [2, 2.5, 3.2];
 /** More fast wins than these read as win speed 3, then 4. */
 const FAST_WIN_BOUNDS = [1, 3] as const;

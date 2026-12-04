@@ -161,6 +161,12 @@ describe("explainBracket — the heuristic as the audit writes it", () => {
   });
 });
 
+describe("explainBracket — the weights the audit names", () => {
+  it("names the weight of a board wipe in the removal term, 1.5 spot removal spells", () => {
+    expect(explain(aCoreList()).heuristicPart.boardWipeWeight).toBe(1.5);
+  });
+});
+
 describe("explainBracket — a combo lookup that never ran", () => {
   it("leaves the two-card-combo floor not checked, says the lookup never ran, and marks the assessment incomplete (I-77 4.3)", () => {
     const assessment = assessed(aDeck({ cards: aCoreList().slice(37, 46) }), {

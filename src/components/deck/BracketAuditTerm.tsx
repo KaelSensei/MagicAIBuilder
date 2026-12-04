@@ -25,6 +25,8 @@ interface BracketAuditTermProps {
   readonly term: BracketTerm;
   /** The measures more than one term reads (`HeuristicPart.sharedInputs`). */
   readonly sharedInputs: readonly TermMeasure[];
+  /** What a board wipe counts for in weighted removal (`HeuristicPart.boardWipeWeight`). */
+  readonly boardWipeWeight: number;
   readonly countDetail: CountDetail;
 }
 
@@ -32,6 +34,7 @@ interface BracketAuditTermProps {
 export function BracketAuditTerm({
   term,
   sharedInputs,
+  boardWipeWeight,
   countDetail,
 }: BracketAuditTermProps) {
   const t = useTranslations("deck.bracketAudit");
@@ -67,7 +70,9 @@ export function BracketAuditTerm({
         {term.thresholds.map((threshold) => (
           <li key={threshold.measure}>
             {t(`heuristic.bounds.${threshold.direction}`, {
-              measure: t(`measure.${threshold.measure}`),
+              measure: t(`measure.${threshold.measure}`, {
+                weight: boardWipeWeight,
+              }),
               // The value the bounds compare, weighted where the term weighs it (removal).
               value: format.number(threshold.value, {
                 maximumFractionDigits: 2,
