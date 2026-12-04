@@ -1,9 +1,13 @@
 /**
- * The cut a card name gets inside a rejection rule (I-02 slice 3): one limit and one mark
- * wherever a rule's name is cut, so every reader of a rule shows the same name.
+ * The cut a card name gets inside a rejection rule or a correction (I-02 slice 3): one limit and
+ * one mark wherever such a name is cut, so every reader shows the same name.
  */
 import { describe, expect, it } from "vitest";
-import { CARD_NAME_LIMIT, cutCardName } from "./rejection-rule-card-name";
+import {
+  CARD_NAME_LIMIT,
+  cutCardName,
+  withCutCardName,
+} from "./rejection-rule-card-name";
 
 describe("cutCardName", () => {
   it("keeps a card name as written", () => {
@@ -32,5 +36,22 @@ describe("cutCardName", () => {
 
   it("keeps 80 characters, the cut the wizard has always made", () => {
     expect(CARD_NAME_LIMIT).toBe(80);
+  });
+});
+
+describe("withCutCardName", () => {
+  it("cuts the card name a correction carries and keeps every other field", () => {
+    const correction = {
+      action: "removed",
+      name: "A".repeat(CARD_NAME_LIMIT + 1),
+      quantity: 2,
+      reason: "unknown_card",
+    };
+
+    expect(withCutCardName(correction)).toEqual({
+      ...correction,
+      name: `${"A".repeat(CARD_NAME_LIMIT)}…`,
+    });
+    expect(correction.name).toHaveLength(CARD_NAME_LIMIT + 1);
   });
 });

@@ -28,3 +28,16 @@ export function cutCardName(name: string): string {
   if (characters.length <= CARD_NAME_LIMIT) return name;
   return `${characters.slice(0, CARD_NAME_LIMIT).join("")}…`;
 }
+
+/**
+ * A value that names a card, such as a correction read off the build stream, with that name
+ * cut by `cutCardName`.
+ *
+ * @param named - any value with a card name; it is not changed
+ * @returns a copy with the name cut and every other field as it was
+ */
+export function withCutCardName<Named extends { readonly name: string }>(
+  named: Named
+): Named {
+  return { ...named, name: cutCardName(named.name) };
+}
