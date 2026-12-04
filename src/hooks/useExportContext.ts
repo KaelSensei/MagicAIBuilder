@@ -44,8 +44,12 @@ function printingsOf(deck: Deck): readonly (string | undefined)[] {
  *
  * The query key is the sorted list of printings, so reordering or editing a
  * card's quantity reuses the answer. A printing's layout never changes, so
- * the answer stays fresh for a day; a failed read is not retried, as the
- * route allows six reads a minute per client.
+ * the answer stays fresh, and kept after the dialog closes, for a day; a
+ * failed read is not retried, as the route allows six reads a minute per
+ * client. The read runs even when the browser reports itself offline
+ * (`networkMode: "always"`): TanStack Query would otherwise pause it, and
+ * the dialog would offer no output until the connection came back. Offline,
+ * the read fails at once and every card keeps its stored name.
  *
  * @param deck - the deck to export
  * @returns `loading`, then `ready` with the facts read, or with the empty
@@ -58,7 +62,9 @@ export function useExportContext(deck: Deck): ExportContextState {
     queryFn: () => fetchCardPlatforms(ids),
     enabled: ids.length > 0,
     staleTime: STALE_TIME_24H,
+    gcTime: STALE_TIME_24H,
     retry: false,
+    networkMode: "always",
   });
   const context = useMemo(
     () => (query.data ? exportContextOf(query.data) : NO_EXPORT_CONTEXT),

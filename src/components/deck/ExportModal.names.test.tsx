@@ -9,6 +9,7 @@
  * in-memory printings (`platformRouteStandIn`); the deck is loaded the way
  * the builder holds a saved deck, without a `layout` on any card.
  */
+import { onlineManager } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -93,6 +94,19 @@ describe("ExportModal card names", () => {
 
     expect(text).toContain('Name="Fire/Ice"');
     expect(screen.getByRole("status")).toHaveTextContent("");
+  });
+
+  it("offers the stored names at once when the browser is offline", async () => {
+    server.use(http.get("*/api/cards/platform", () => HttpResponse.error()));
+    onlineManager.setOnline(false);
+    try {
+      const text = await copiedMtgoText("en");
+
+      expect(text).toContain('Name="Fire // Ice"');
+      expect(screen.getAllByText(LABELS.en.unchecked)).toHaveLength(1);
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it.each<WrittenLocale>(["en", "fr"])(
