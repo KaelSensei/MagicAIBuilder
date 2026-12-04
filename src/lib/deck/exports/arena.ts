@@ -16,17 +16,17 @@ import { droppedZone } from "./notices";
 export function exportArena(deck: Deck): string {
   const lines: string[] = [];
   if (deck.companion) {
-    lines.push("Companion", cardLine(deck.companion), "");
+    lines.push("Companion", cardLine("arena", deck.companion), "");
   }
   if (deck.commander || deck.partner) {
     lines.push("Commander");
-    if (deck.commander) lines.push(cardLine(deck.commander));
-    if (deck.partner) lines.push(cardLine(deck.partner));
+    if (deck.commander) lines.push(cardLine("arena", deck.commander));
+    if (deck.partner) lines.push(cardLine("arena", deck.partner));
     lines.push("");
   }
   lines.push("Deck");
   for (const card of deck.cards.filter((card) => card.zone === "main")) {
-    lines.push(cardLine(card, card.quantity));
+    lines.push(cardLine("arena", card, card.quantity));
   }
   const sideboard = deck.cards.filter((card) => card.zone === "sideboard");
   const companion = deck.companion;
@@ -35,7 +35,9 @@ export function exportArena(deck: Deck): string {
   }
   if (sideboard.length > 0) {
     lines.push("", "Sideboard");
-    for (const card of sideboard) lines.push(cardLine(card, card.quantity));
+    for (const card of sideboard) {
+      lines.push(cardLine("arena", card, card.quantity));
+    }
   }
   return lines.join("\n");
 }

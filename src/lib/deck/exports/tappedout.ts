@@ -8,6 +8,7 @@
  */
 import type { Deck } from "@/lib/deck/types";
 import { textDownload, type ExportResult } from "./contract";
+import { exportName } from "./name-rules";
 import { droppedCompanion, droppedZone } from "./notices";
 
 /**
@@ -17,11 +18,13 @@ import { droppedCompanion, droppedZone } from "./notices";
  */
 export function exportTappedOut(deck: Deck): string {
   const lines: string[] = [];
-  if (deck.commander) lines.push(`1x ${deck.commander.name} *CMDR*`);
-  if (deck.partner) lines.push(`1x ${deck.partner.name} *CMDR*`);
+  for (const commander of [deck.commander, deck.partner]) {
+    if (!commander) continue;
+    lines.push(`1x ${exportName("tappedout", commander)} *CMDR*`);
+  }
   for (const card of deck.cards) {
     if (card.zone !== "main") continue;
-    lines.push(`${card.quantity}x ${card.name}`);
+    lines.push(`${card.quantity}x ${exportName("tappedout", card)}`);
   }
   return lines.join("\n");
 }

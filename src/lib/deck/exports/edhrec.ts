@@ -17,11 +17,11 @@ import { droppedCompanion, droppedZone } from "./notices";
  */
 export function exportEdhrec(deck: Deck): string {
   const lines: string[] = [];
-  if (deck.commander) lines.push(cardLine(deck.commander));
-  if (deck.partner) lines.push(cardLine(deck.partner));
+  if (deck.commander) lines.push(cardLine("edhrec", deck.commander));
+  if (deck.partner) lines.push(cardLine("edhrec", deck.partner));
   for (const card of deck.cards) {
     if (card.zone !== "main") continue;
-    lines.push(cardLine(card, card.quantity));
+    lines.push(cardLine("edhrec", card, card.quantity));
   }
   return lines.join("\n");
 }

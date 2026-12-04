@@ -14,13 +14,13 @@ import { textDownload, type ExportResult } from "./contract";
 export function exportMoxfield(deck: Deck): string {
   const lines: string[] = [];
   if (deck.commander) {
-    lines.push("// Commander", cardLine(deck.commander), "");
+    lines.push("// Commander", cardLine("moxfield", deck.commander), "");
   }
   if (deck.partner) {
-    lines.push("// Partner", cardLine(deck.partner), "");
+    lines.push("// Partner", cardLine("moxfield", deck.partner), "");
   }
   if (deck.companion) {
-    lines.push("// Companion", cardLine(deck.companion), "");
+    lines.push("// Companion", cardLine("moxfield", deck.companion), "");
   }
   lines.push("// Deck");
   for (const zone of ["main", "sideboard", "maybeboard"]) {
@@ -28,7 +28,9 @@ export function exportMoxfield(deck: Deck): string {
     if (zone !== "main" && zoneCards.length > 0) {
       lines.push("", zone === "sideboard" ? "// Sideboard" : "// Considering");
     }
-    for (const card of zoneCards) lines.push(cardLine(card, card.quantity));
+    for (const card of zoneCards) {
+      lines.push(cardLine("moxfield", card, card.quantity));
+    }
   }
   return lines.join("\n");
 }

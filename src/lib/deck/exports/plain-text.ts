@@ -12,7 +12,7 @@ import { cardLine } from "./card-line";
 import { textDownload, type ExportResult } from "./contract";
 
 function plainTextCardLines(card: DeckCard): string[] {
-  const lines = [cardLine(card, card.quantity)];
+  const lines = [cardLine("plaintext", card, card.quantity)];
   const note = card.notes?.trim();
   if (note) {
     lines.push(...note.split(/\r\n|\r|\n/).map((line) => `// Note: ${line}`));
@@ -24,13 +24,13 @@ function plainTextCardLines(card: DeckCard): string[] {
 export function exportPlainText(deck: Deck): string {
   const lines: string[] = [];
   if (deck.commander) {
-    lines.push("Commander", cardLine(deck.commander), "");
+    lines.push("Commander", cardLine("plaintext", deck.commander), "");
   }
   if (deck.partner) {
-    lines.push("Partner", cardLine(deck.partner), "");
+    lines.push("Partner", cardLine("plaintext", deck.partner), "");
   }
   if (deck.companion) {
-    lines.push("Companion", cardLine(deck.companion), "");
+    lines.push("Companion", cardLine("plaintext", deck.companion), "");
   }
   lines.push("Deck");
   for (const [zone, heading] of [

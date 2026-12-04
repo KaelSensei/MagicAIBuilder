@@ -19,10 +19,10 @@ import { droppedCompanion, droppedZone } from "./notices";
 export function exportGoldfish(deck: Deck): string {
   const main = deck.cards
     .filter((card) => card.zone === "main")
-    .map((card) => cardLine(card, card.quantity));
+    .map((card) => cardLine("goldfish", card, card.quantity));
   const side: string[] = [];
-  if (deck.commander) side.push(cardLine(deck.commander));
-  if (deck.partner) side.push(cardLine(deck.partner));
+  if (deck.commander) side.push(cardLine("goldfish", deck.commander));
+  if (deck.partner) side.push(cardLine("goldfish", deck.partner));
   return side.length > 0
     ? `${main.join("\n")}\n\n${side.join("\n")}`
     : main.join("\n");

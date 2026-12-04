@@ -8,14 +8,21 @@ import { describe, expect, it } from "vitest";
 import { EXPORT_TARGETS, exportDeck } from "@/lib/deck/export";
 import type { ExportFixture } from "./exports/fixtures/export-fixture";
 import { ARCHIDEKT_EXPORT_V1 } from "./exports/fixtures/archidekt-v1";
+import { ARCHIDEKT_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/archidekt-layouts-v1";
 import { ARENA_EXPORT_V1 } from "./exports/fixtures/arena-v1";
+import { ARENA_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/arena-layouts-v1";
 import { EDHREC_EXPORT_V1 } from "./exports/fixtures/edhrec-v1";
+import { EDHREC_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/edhrec-layouts-v1";
 import { GOLDFISH_EXPORT_V1 } from "./exports/fixtures/goldfish-v1";
+import { GOLDFISH_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/goldfish-layouts-v1";
 import { MOXFIELD_EXPORT_V1 } from "./exports/fixtures/moxfield-v1";
+import { MOXFIELD_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/moxfield-layouts-v1";
 import { MTGO_EXPORT_V1 } from "./exports/fixtures/mtgo-v1";
 import { MTGO_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/mtgo-layouts-v1";
 import { PLAINTEXT_EXPORT_V1 } from "./exports/fixtures/plaintext-v1";
+import { PLAINTEXT_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/plaintext-layouts-v1";
 import { TAPPEDOUT_EXPORT_V1 } from "./exports/fixtures/tappedout-v1";
+import { TAPPEDOUT_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/tappedout-layouts-v1";
 
 const FIXTURES: readonly ExportFixture[] = [
   MOXFIELD_EXPORT_V1,
@@ -60,9 +67,24 @@ describe("export fixtures, version 1", () => {
   );
 });
 
-const LAYOUT_FIXTURES: readonly ExportFixture[] = [MTGO_LAYOUTS_EXPORT_V1];
+const LAYOUT_FIXTURES: readonly ExportFixture[] = [
+  MOXFIELD_LAYOUTS_EXPORT_V1,
+  ARENA_LAYOUTS_EXPORT_V1,
+  MTGO_LAYOUTS_EXPORT_V1,
+  TAPPEDOUT_LAYOUTS_EXPORT_V1,
+  ARCHIDEKT_LAYOUTS_EXPORT_V1,
+  GOLDFISH_LAYOUTS_EXPORT_V1,
+  EDHREC_LAYOUTS_EXPORT_V1,
+  PLAINTEXT_LAYOUTS_EXPORT_V1,
+];
 
 describe("export layout fixtures, version 1", () => {
+  it("cover every shipped target once", () => {
+    expect(LAYOUT_FIXTURES.map((fixture) => fixture.target)).toEqual([
+      ...EXPORT_TARGETS,
+    ]);
+  });
+
   it.each(LAYOUT_FIXTURES)(
     "$version writes each layout's name byte for byte",
     (fixture) => {

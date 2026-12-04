@@ -9,11 +9,18 @@
  */
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { textDownload, type ExportResult } from "./contract";
+import { exportName } from "./name-rules";
 import { droppedCompanion } from "./notices";
 
 /** @returns the app category as an Archidekt bracket tag, e.g. `[Ramp]` */
 function archidektCategoryTag(category: string): string {
   return `[${category.charAt(0).toUpperCase()}${category.slice(1)}]`;
+}
+
+/** @returns `"<qty>x <name> [Category]"`, the name in Archidekt's rule */
+function archidektCardLine(card: DeckCard): string {
+  const name = exportName("archidekt", card);
+  return `${card.quantity}x ${name} ${archidektCategoryTag(card.category)}`;
 }
 
 /**
@@ -31,11 +38,7 @@ function appendArchidektSection(
   if (cards.length === 0) return;
   const count = cards.reduce((sum, card) => sum + card.quantity, 0);
   lines.push("", `${heading} (${count})`);
-  for (const card of cards) {
-    lines.push(
-      `${card.quantity}x ${card.name} ${archidektCategoryTag(card.category)}`
-    );
-  }
+  for (const card of cards) lines.push(archidektCardLine(card));
 }
 
 /**
@@ -49,19 +52,16 @@ export function exportArchidekt(deck: Deck): string {
   if (deck.commander || deck.partner) {
     const cmdCount = (deck.commander ? 1 : 0) + (deck.partner ? 1 : 0);
     lines.push(`Commander (${cmdCount})`);
-    if (deck.commander)
-      lines.push(`1x ${deck.commander.name} [Commander{top}]`);
-    if (deck.partner) lines.push(`1x ${deck.partner.name} [Commander{top}]`);
+    for (const commander of [deck.commander, deck.partner]) {
+      if (!commander) continue;
+      lines.push(`1x ${exportName("archidekt", commander)} [Commander{top}]`);
+    }
     lines.push("");
   }
   const mainCards = deck.cards.filter((card) => card.zone === "main");
   const mainCount = mainCards.reduce((s, c) => s + c.quantity, 0);
   lines.push(`Mainboard (${mainCount})`);
-  for (const card of mainCards) {
-    lines.push(
-      `${card.quantity}x ${card.name} ${archidektCategoryTag(card.category)}`
-    );
-  }
+  for (const card of mainCards) lines.push(archidektCardLine(card));
   appendArchidektSection(
     lines,
     "Sideboard",
