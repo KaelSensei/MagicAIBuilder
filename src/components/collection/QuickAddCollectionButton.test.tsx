@@ -49,7 +49,7 @@ async function clickAdd(usd: string | null | undefined) {
     />,
     { session: SIGNED_IN }
   );
-  await user.click(screen.getByRole("button", { name: "Own" }));
+  await user.click(screen.getByRole("button", { name: "Own Sol Ring" }));
   await act(async () => settleAdd());
   expect(screen.getByText("Added!")).toBeInTheDocument();
 }
@@ -80,6 +80,33 @@ describe("QuickAddCollectionButton price", () => {
   });
 });
 
+// I-04 AC-04-07 and AC-04-08: the label was the fixed English word "Own" on
+// every page, French included, and every tile of a result grid gave a screen
+// reader the same name, so it could not tell which card each button adds.
+describe("QuickAddCollectionButton name", () => {
+  it("names the card it adds", () => {
+    renderWithProviders(
+      <QuickAddCollectionButton card={aScryfallCard({ name: "Sol Ring" })} />,
+      { session: SIGNED_IN }
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Own Sol Ring" })
+    ).toHaveTextContent("Own");
+  });
+
+  it("reads in French on a French page", () => {
+    renderWithProviders(
+      <QuickAddCollectionButton card={aScryfallCard({ name: "Sol Ring" })} />,
+      { session: SIGNED_IN, locale: "fr" }
+    );
+
+    expect(
+      screen.getByRole("button", { name: "J’ai Sol Ring" })
+    ).toHaveTextContent("J’ai");
+  });
+});
+
 describe("QuickAddCollectionButton target size", () => {
   // WCAG 2.2 SC 2.5.8 (I-04 accessibility bundle 5): the 10 px label and its
   // padding made a button about 21 px tall, over the card image's own button.
@@ -88,6 +115,6 @@ describe("QuickAddCollectionButton target size", () => {
       session: SIGNED_IN,
     });
 
-    expect(screen.getByRole("button", { name: "Own" })).toHaveClass("min-h-6");
+    expect(screen.getByRole("button", { name: "Own Card" })).toHaveClass("min-h-6");
   });
 });
