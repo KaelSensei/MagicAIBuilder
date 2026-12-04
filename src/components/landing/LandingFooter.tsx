@@ -11,10 +11,7 @@ const FOOTER_LINK_CLASS =
 
 const DISCLAIMER_TAGS = {
   scryfall: (chunks: ReactNode) => (
-    <OutboundLink
-      href="https://scryfall.com"
-      className={FOOTER_LINK_CLASS}
-    >
+    <OutboundLink href="https://scryfall.com" className={FOOTER_LINK_CLASS}>
       {chunks}
     </OutboundLink>
   ),
@@ -23,7 +20,9 @@ const DISCLAIMER_TAGS = {
 /**
  * Legal attribution for the public landing page, and the link to the install
  * help: the landing page is the one place every visitor reaches without a
- * session (I-40 requirement 2.5).
+ * session (I-40 requirement 2.5). At the end of a scroll the footer is the
+ * screen's bottom edge, so it pads by the bottom safe-area inset (requirement
+ * 2.1).
  *
  * @returns the landing footer
  */
@@ -31,7 +30,7 @@ export function LandingFooter() {
   const t = useTranslations("landing");
 
   return (
-    <footer className="border-t border-[var(--border)] px-4 py-8 text-sm text-[var(--text-secondary)] md:px-8">
+    <footer className="border-t border-[var(--border)] px-4 pt-8 safe-pb-8 text-sm text-[var(--text-secondary)] md:px-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <Link
           href="#top"

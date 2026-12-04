@@ -26,4 +26,12 @@ describe("LandingFooter", () => {
       screen.getByRole("link", { name: "Installer l’application" })
     ).toHaveAttribute("href", "/fr/install");
   });
+
+  // I-40 requirement 2.1: at the end of a scroll the footer is the screen's bottom edge, so in an
+  // installed app its last line keeps its 2rem above the home indicator.
+  it("pads its bottom by the bottom safe-area inset", () => {
+    renderWithIntl(<LandingFooter />);
+
+    expect(screen.getByRole("contentinfo")).toHaveClass("pt-8", "safe-pb-8");
+  });
 });
