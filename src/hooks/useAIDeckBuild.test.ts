@@ -617,6 +617,47 @@ describe("useAIDeckBuild with lines outside the build event contract", () => {
     );
   });
 
+  it.each([
+    {
+      length: "a usual",
+      outcome: "as written",
+      name: "Talrand's Invocation",
+      shown: "Talrand's Invocation",
+    },
+    {
+      length: "a 5,000-character",
+      outcome: "cut to 80 characters and …",
+      name: "A".repeat(5_000),
+      shown: `${"A".repeat(80)}…`,
+    },
+  ])(
+    "gives the wizard a correction under $length card name $outcome",
+    async ({ name, shown }) => {
+      const { built } = await buildFrom([
+        JSON.stringify(SOL_RING),
+        JSON.stringify({
+          ...DONE,
+          corrections: [
+            { action: "removed", name, quantity: 1, reason: "unknown_card" },
+          ],
+        }),
+      ]);
+
+      expect(built).toEqual(
+        expect.objectContaining({
+          corrections: [
+            {
+              action: "removed",
+              name: shown,
+              quantity: 1,
+              reason: "unknown_card",
+            },
+          ],
+        })
+      );
+    }
+  );
+
   it("completes the build with fallbacks when the done event's fields cannot be read", async () => {
     const { state, built } = await buildFrom([
       JSON.stringify({ ...SOL_RING, quantity: 3 }),
