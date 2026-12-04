@@ -181,10 +181,25 @@ describe("the side safe-area insets, padded once", () => {
 
     expect(declarationsOf(css, "body")).toEqual(
       expect.arrayContaining([
-        "padding-left: var(--safe-area-left)",
-        "padding-right: var(--safe-area-right)",
+        "padding-left: var(--safe-area-left) !important",
+        "padding-right: var(--safe-area-right) !important",
       ])
     );
+  });
+
+  // While a Radix dialog or modal menu is open, react-remove-scroll-bar
+  // injects `body[data-scroll-locked] { padding-left: 0px; padding-right: 0px }`,
+  // a more specific selector than `body`. Only `!important` keeps the page
+  // clear of the notch until the dialog closes.
+  it("keeps the side insets on the body while a dialog locks the scroll", async () => {
+    const css = await compiledCss([]);
+
+    for (const declaration of declarationsOf(css, "body")) {
+      if (declaration.startsWith("padding-")) {
+        expect(declaration).toMatch(/ !important$/);
+      }
+    }
+    expect(declarationsOf(css, "body").length).toBeGreaterThan(0);
   });
 
   it("adds the side insets only to an element fixed to the viewport, which the body's padding does not move", () => {

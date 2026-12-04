@@ -241,9 +241,15 @@ body {
   --safe-area-left: env(safe-area-inset-left, 0px);
 }
 
+/* !important: while a Radix dialog or modal menu is open, react-remove-scroll-bar
+   2.3.8 injects `body[data-scroll-locked] { padding-left: 0px; padding-right: 0px }`
+   (its default "margin" gap mode moves the body's margins, which are 0, into its
+   padding). That selector is more specific than `body`, and without !important the
+   page would slide under the notch until the dialog closed. The lock's scrollbar
+   compensation is a margin, which this rule leaves alone. */
 body {
-  padding-left: var(--safe-area-left);
-  padding-right: var(--safe-area-right);
+  padding-left: var(--safe-area-left) !important;
+  padding-right: var(--safe-area-right) !important;
 }
 
 @utility safe-pt-* {
