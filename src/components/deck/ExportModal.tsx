@@ -9,6 +9,7 @@ import { RegistrationSheetRow } from "./RegistrationSheetRow";
 import type { Deck } from "@/lib/deck/types";
 import {
   EXPORT_TARGETS,
+  NO_EXPORT_CONTEXT,
   exportDeck,
   exportPlainText,
   copyToClipboard,
@@ -51,7 +52,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
     () =>
       EXPORT_TARGETS.map((format) => ({
         format,
-        result: exportDeck(deck, format),
+        result: exportDeck(deck, format, NO_EXPORT_CONTEXT),
       })),
     [deck]
   );
@@ -73,7 +74,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
     (deck.commander ? 1 : 0) +
     (deck.partner ? 1 : 0);
 
-  const previewText = exportPlainText(deck);
+  const previewText = exportPlainText(deck, NO_EXPORT_CONTEXT);
   const totalCards =
     deck.cards.reduce((s, c) => s + c.quantity, 0) +
     (deck.commander ? 1 : 0) +

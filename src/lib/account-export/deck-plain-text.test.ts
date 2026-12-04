@@ -4,7 +4,7 @@
  * requirement 7.2), so another deckbuilder imports both the same way.
  */
 import { describe, expect, it } from "vitest";
-import { exportPlainText } from "@/lib/deck/export";
+import { exportPlainText, NO_EXPORT_CONTEXT } from "@/lib/deck/export";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
@@ -90,7 +90,9 @@ describe("a stored deck's plain text", () => {
       aDeck({ commander: thrasios, cards: [islands, maybe] }),
     ],
   ])("matches the builder's plain-text export for %s", (_label, deck) => {
-    expect(deckPlainText(storedRowsOf(deck))).toBe(exportPlainText(deck));
+    expect(deckPlainText(storedRowsOf(deck))).toBe(
+      exportPlainText(deck, NO_EXPORT_CONTEXT)
+    );
   });
 
   it("drops a partner row that repeats the commander's name, as the deck loader does", () => {
@@ -99,7 +101,10 @@ describe("a stored deck's plain text", () => {
     );
 
     expect(deckPlainText(rows)).toBe(
-      exportPlainText(aDeck({ commander: thrasios, cards: [islands] }))
+      exportPlainText(
+        aDeck({ commander: thrasios, cards: [islands] }),
+        NO_EXPORT_CONTEXT
+      )
     );
   });
 

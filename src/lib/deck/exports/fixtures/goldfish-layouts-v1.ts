@@ -9,14 +9,19 @@
  *
  * @module deck/exports/fixtures/goldfish-layouts-v1
  */
-import { EXPORT_LAYOUT_DECK_V1, type ExportFixture } from "./export-fixture";
+import {
+  EXPORT_LAYOUT_CONTEXT_V1,
+  EXPORT_LAYOUT_DECK_V1,
+  type LayoutExportFixture,
+} from "./export-fixture";
 
 /** The MTGGoldfish name contract per layout, version 1. */
-export const GOLDFISH_LAYOUTS_EXPORT_V1: ExportFixture = {
+export const GOLDFISH_LAYOUTS_EXPORT_V1: LayoutExportFixture = {
   version: "goldfish/layouts-v1",
   target: "goldfish",
   verifiedImport: null,
   input: EXPORT_LAYOUT_DECK_V1,
+  context: EXPORT_LAYOUT_CONTEXT_V1,
   expected: {
     content: [
       "1 Fire // Ice",

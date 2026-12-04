@@ -9,14 +9,19 @@
  *
  * @module deck/exports/fixtures/archidekt-layouts-v1
  */
-import { EXPORT_LAYOUT_DECK_V1, type ExportFixture } from "./export-fixture";
+import {
+  EXPORT_LAYOUT_CONTEXT_V1,
+  EXPORT_LAYOUT_DECK_V1,
+  type LayoutExportFixture,
+} from "./export-fixture";
 
 /** The Archidekt name contract per layout, version 1. */
-export const ARCHIDEKT_LAYOUTS_EXPORT_V1: ExportFixture = {
+export const ARCHIDEKT_LAYOUTS_EXPORT_V1: LayoutExportFixture = {
   version: "archidekt/layouts-v1",
   target: "archidekt",
   verifiedImport: null,
   input: EXPORT_LAYOUT_DECK_V1,
+  context: EXPORT_LAYOUT_CONTEXT_V1,
   expected: {
     content: [
       "Commander (1)",

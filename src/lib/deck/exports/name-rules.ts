@@ -3,21 +3,23 @@
  * several faces (I-50 requirement 2.5).
  *
  * Deck interchange. A deck card stores Scryfall's full name, such as
- * `Fire // Ice`, and its `layout`. Each target spells a multi-face card its
- * own way, and a name its client cannot read becomes a missing card on
- * import. This module holds one rule per target and layout, as data: how the
+ * `Fire // Ice`; its layout comes from the export context (`contract.ts`),
+ * read from Scryfall by the card's printing. Each target spells a multi-face
+ * card its own way, and a name its client cannot read becomes a missing card
+ * on import. This module holds one rule per target and layout, as data: how the
  * name is written, and whether the rule was read in the source code of a
  * program that reads the target's file (`verified`). An unverified rule waits
  * for a person to import the target's `layouts-v1` fixture into its client
- * (the testing strategy's client acceptance check). A card with no layout, a
- * normal layout or a layout outside {@link MULTI_NAME_LAYOUTS} keeps its full
- * name. Not responsible for: printings or set codes (slice 1), Arena codes
+ * (the testing strategy's client acceptance check). A card the context has no
+ * layout for, a normal layout or a layout outside {@link MULTI_NAME_LAYOUTS}
+ * keeps its full name. Not responsible for: reading the context (the export
+ * dialog), printings or set codes (slice 1), Arena codes
  * (slice 3), MTGO's `CatID` and command-zone placement (slice 6).
  *
  * @module deck/exports/name-rules
  */
-import type { DeckCard } from "@/lib/deck/types";
-import type { ExportTarget } from "./contract";
+import type { Deck, DeckCard } from "@/lib/deck/types";
+import type { ExportContext, ExportTarget } from "./contract";
 
 /**
  * The Scryfall layouts whose card has more than one name (I-50 requirement
@@ -169,25 +171,69 @@ export const NAME_RULES: Readonly<Record<ExportTarget, LayoutNameRules>> = {
 
 const MULTI_NAME_LAYOUT_SET: ReadonlySet<string> = new Set(MULTI_NAME_LAYOUTS);
 
-function isMultiNameLayout(
-  layout: string | undefined
-): layout is MultiNameLayout {
-  return layout !== undefined && MULTI_NAME_LAYOUT_SET.has(layout);
+function isMultiNameLayout(layout: string | null): layout is MultiNameLayout {
+  return layout !== null && MULTI_NAME_LAYOUT_SET.has(layout);
+}
+
+/** What the name rule reads of a card: its stored name and its printing. */
+export type NamedCard = Pick<DeckCard, "name" | "scryfallId">;
+
+/**
+ * The printing's layout in `context`; null when the card has no Scryfall id,
+ * or the context has no facts or no layout for its printing.
+ */
+function layoutOf(card: NamedCard, context: ExportContext): string | null {
+  if (card.scryfallId === undefined) return null;
+  return context.platforms.get(card.scryfallId)?.layout ?? null;
 }
 
 /**
- * The name `target` reads for `card`. Pure.
+ * The name `target` reads for `card`. Pure. The layout comes from the export
+ * context only, never from the deck card: the deck does not store it, so a
+ * deck exports the same names however its cards reached the store (I-50
+ * requirements 1.5 and 2.1).
  *
  * @param target - the export target the name is written for
- * @param card - the card: Scryfall's full name as stored, and its layout
+ * @param card - the card: Scryfall's full name as stored, and its printing
+ * @param context - the platform facts of the deck's printings
  * @returns the name in the target's spelling; the stored name when the
- *   layout is absent, normal or not one of {@link MULTI_NAME_LAYOUTS}
+ *   context has no layout for the printing, or its layout is normal or not
+ *   one of {@link MULTI_NAME_LAYOUTS}
  */
 export function exportName(
   target: ExportTarget,
-  card: Pick<DeckCard, "name" | "layout">
+  card: NamedCard,
+  context: ExportContext
 ): string {
-  const { layout } = card;
+  const layout = layoutOf(card, context);
   if (!isMultiNameLayout(layout)) return card.name;
   return SPELLINGS[NAME_RULES[target][layout].form](card.name);
+}
+
+/**
+ * The stored names whose spelling the export could not check: each card,
+ * command zone first, then in deck order, whose name joins several faces and
+ * whose printing the context has no layout for, each name once. Such a card is
+ * written under its full name, which a target that spells it otherwise may
+ * not read. A one-name card is never listed: every rule writes it as stored.
+ *
+ * @param deck - the deck exported
+ * @param context - the platform facts the export read
+ * @returns the names, empty when every multi-face name was checked
+ */
+export function uncheckedNames(
+  deck: Pick<Deck, "commander" | "partner" | "companion" | "cards">,
+  context: ExportContext
+): readonly string[] {
+  const unchecked = new Set<string>();
+  for (const card of [
+    deck.commander,
+    deck.partner,
+    deck.companion,
+    ...deck.cards,
+  ]) {
+    if (card === null || !card.name.includes(FACE_SEPARATOR)) continue;
+    if (layoutOf(card, context) === null) unchecked.add(card.name);
+  }
+  return [...unchecked];
 }

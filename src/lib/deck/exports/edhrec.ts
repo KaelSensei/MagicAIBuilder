@@ -6,8 +6,12 @@
  * @module deck/exports/edhrec
  */
 import type { Deck } from "@/lib/deck/types";
-import { cardLine } from "./card-line";
-import { textDownload, type ExportResult } from "./contract";
+import { cardLineWriter } from "./card-line";
+import {
+  textDownload,
+  type ExportContext,
+  type ExportResult,
+} from "./contract";
 import { droppedCompanion, droppedZone } from "./notices";
 
 /**
@@ -15,13 +19,14 @@ import { droppedCompanion, droppedZone } from "./notices";
  * syntax and reads the first legal commander as the deck's commander, so the
  * command zone goes first.
  */
-export function exportEdhrec(deck: Deck): string {
+export function exportEdhrec(deck: Deck, context: ExportContext): string {
+  const cardLine = cardLineWriter("edhrec", context);
   const lines: string[] = [];
-  if (deck.commander) lines.push(cardLine("edhrec", deck.commander));
-  if (deck.partner) lines.push(cardLine("edhrec", deck.partner));
+  if (deck.commander) lines.push(cardLine(deck.commander));
+  if (deck.partner) lines.push(cardLine(deck.partner));
   for (const card of deck.cards) {
     if (card.zone !== "main") continue;
-    lines.push(cardLine("edhrec", card, card.quantity));
+    lines.push(cardLine(card, card.quantity));
   }
   return lines.join("\n");
 }
@@ -31,9 +36,9 @@ export function exportEdhrec(deck: Deck): string {
  * deck only, so the companion, Sideboard and Considering cards each get a
  * `cardDropped` notice.
  */
-export function edhrecExport(deck: Deck): ExportResult {
+export function edhrecExport(deck: Deck, context: ExportContext): ExportResult {
   return {
-    content: exportEdhrec(deck),
+    content: exportEdhrec(deck, context),
     ...textDownload(deck, "edhrec"),
     notices: [
       ...droppedCompanion(deck),

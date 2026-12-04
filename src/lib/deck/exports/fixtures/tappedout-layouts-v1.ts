@@ -9,14 +9,19 @@
  *
  * @module deck/exports/fixtures/tappedout-layouts-v1
  */
-import { EXPORT_LAYOUT_DECK_V1, type ExportFixture } from "./export-fixture";
+import {
+  EXPORT_LAYOUT_CONTEXT_V1,
+  EXPORT_LAYOUT_DECK_V1,
+  type LayoutExportFixture,
+} from "./export-fixture";
 
 /** The TappedOut name contract per layout, version 1. */
-export const TAPPEDOUT_LAYOUTS_EXPORT_V1: ExportFixture = {
+export const TAPPEDOUT_LAYOUTS_EXPORT_V1: LayoutExportFixture = {
   version: "tappedout/layouts-v1",
   target: "tappedout",
   verifiedImport: null,
   input: EXPORT_LAYOUT_DECK_V1,
+  context: EXPORT_LAYOUT_CONTEXT_V1,
   expected: {
     content: [
       "1x Esika, God of the Tree // The Prismatic Bridge *CMDR*",

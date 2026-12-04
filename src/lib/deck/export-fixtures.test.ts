@@ -1,12 +1,20 @@
 /**
  * The `<target>/v1` export fixtures (I-50 requirement 1.4): each target's
- * result for the `v1` deck matches its fixture byte for byte, and the same
- * deck always gives the same result (1.5). The `<target>/layouts-v1`
- * fixtures pin each target's name rule for one card of each layout (2.5).
+ * result for the `v1` deck, exported with no platform facts, matches its
+ * fixture byte for byte, and the same deck always gives the same result
+ * (1.5). The `<target>/layouts-v1` fixtures pin each target's name rule for
+ * one card of each layout (2.5), with the export context each one carries.
  */
 import { describe, expect, it } from "vitest";
-import { EXPORT_TARGETS, exportDeck } from "@/lib/deck/export";
-import type { ExportFixture } from "./exports/fixtures/export-fixture";
+import {
+  EXPORT_TARGETS,
+  NO_EXPORT_CONTEXT,
+  exportDeck,
+} from "@/lib/deck/export";
+import type {
+  ExportFixture,
+  LayoutExportFixture,
+} from "./exports/fixtures/export-fixture";
 import { ARCHIDEKT_EXPORT_V1 } from "./exports/fixtures/archidekt-v1";
 import { ARCHIDEKT_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/archidekt-layouts-v1";
 import { ARENA_EXPORT_V1 } from "./exports/fixtures/arena-v1";
@@ -43,31 +51,31 @@ describe("export fixtures, version 1", () => {
   });
 
   it.each(FIXTURES)("$version matches its content byte for byte", (fixture) => {
-    expect(exportDeck(fixture.input, fixture.target).content).toBe(
-      fixture.expected.content
-    );
+    expect(
+      exportDeck(fixture.input, fixture.target, NO_EXPORT_CONTEXT).content
+    ).toBe(fixture.expected.content);
   });
 
   it.each(FIXTURES)(
     "$version matches its file name, MIME type and notices",
     (fixture) => {
-      expect(exportDeck(fixture.input, fixture.target)).toEqual(
-        fixture.expected
-      );
+      expect(
+        exportDeck(fixture.input, fixture.target, NO_EXPORT_CONTEXT)
+      ).toEqual(fixture.expected);
     }
   );
 
   it.each(FIXTURES)(
     "$version gives the same result on every run",
     (fixture) => {
-      expect(exportDeck(fixture.input, fixture.target)).toEqual(
-        exportDeck(fixture.input, fixture.target)
-      );
+      expect(
+        exportDeck(fixture.input, fixture.target, NO_EXPORT_CONTEXT)
+      ).toEqual(exportDeck(fixture.input, fixture.target, NO_EXPORT_CONTEXT));
     }
   );
 });
 
-const LAYOUT_FIXTURES: readonly ExportFixture[] = [
+const LAYOUT_FIXTURES: readonly LayoutExportFixture[] = [
   MOXFIELD_LAYOUTS_EXPORT_V1,
   ARENA_LAYOUTS_EXPORT_V1,
   MTGO_LAYOUTS_EXPORT_V1,
@@ -88,18 +96,27 @@ describe("export layout fixtures, version 1", () => {
   it.each(LAYOUT_FIXTURES)(
     "$version writes each layout's name byte for byte",
     (fixture) => {
-      expect(exportDeck(fixture.input, fixture.target).content).toBe(
-        fixture.expected.content
-      );
+      expect(
+        exportDeck(fixture.input, fixture.target, fixture.context).content
+      ).toBe(fixture.expected.content);
     }
   );
 
   it.each(LAYOUT_FIXTURES)(
     "$version matches its file name, MIME type and notices",
     (fixture) => {
-      expect(exportDeck(fixture.input, fixture.target)).toEqual(
-        fixture.expected
-      );
+      expect(
+        exportDeck(fixture.input, fixture.target, fixture.context)
+      ).toEqual(fixture.expected);
+    }
+  );
+
+  it.each(LAYOUT_FIXTURES)(
+    "$version gives the same result on every run",
+    (fixture) => {
+      expect(
+        exportDeck(fixture.input, fixture.target, fixture.context)
+      ).toEqual(exportDeck(fixture.input, fixture.target, fixture.context));
     }
   );
 });

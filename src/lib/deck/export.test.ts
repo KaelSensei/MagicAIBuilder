@@ -8,6 +8,7 @@ import {
   exportArchidekt,
   exportGoldfish,
   exportEdhrec,
+  NO_EXPORT_CONTEXT,
 } from "@/lib/deck/export";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { parseTextDecklist } from "@/lib/deck/import";
@@ -39,7 +40,7 @@ describe("exportPlainText", () => {
       ],
     });
 
-    const text = exportPlainText(deck);
+    const text = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("// Note: Core ramp\n// Note: Sideboard\n// Note: 2 Negate\n// Note: Commander");
     expect(parseTextDecklist(text)).toMatchObject({
       commander: null,
@@ -56,7 +57,7 @@ describe("exportPlainText", () => {
       commander: makeCard("Atraxa, Praetor's Voice"),
       cards: [makeCard("Sol Ring"), makeCard("Command Tower")],
     });
-    const text = exportPlainText(deck);
+    const text = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("Commander");
     expect(text).toContain("1 Atraxa, Praetor's Voice");
     expect(text).toContain("Deck");
@@ -66,7 +67,7 @@ describe("exportPlainText", () => {
 
   it("exports a deck without commander", () => {
     const deck = makeDeck({ cards: [makeCard("Sol Ring")] });
-    const text = exportPlainText(deck);
+    const text = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(text).not.toContain("Commander");
     expect(text).toContain("Deck");
     expect(text).toContain("1 Sol Ring");
@@ -78,7 +79,7 @@ describe("exportPlainText", () => {
       partner: makeCard("Vial Smasher the Fierce"),
       cards: [],
     });
-    const text = exportPlainText(deck);
+    const text = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("Partner");
     expect(text).toContain("1 Vial Smasher the Fierce");
   });
@@ -87,13 +88,13 @@ describe("exportPlainText", () => {
     const deck = makeDeck({
       cards: [makeCard("Sol Ring", 1, { notes: "Core ramp piece" })],
     });
-    const text = exportPlainText(deck);
+    const text = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("// Note: Core ramp piece");
   });
 
   it("respects quantity", () => {
     const deck = makeDeck({ cards: [makeCard("Forest", 10)] });
-    const text = exportPlainText(deck);
+    const text = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("10 Forest");
   });
 
@@ -106,7 +107,7 @@ describe("exportPlainText", () => {
         makeCard("Counterspell", 2, { zone: "maybeboard" }),
       ],
     });
-    const text = exportPlainText(deck);
+    const text = exportPlainText(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("Companion\n1 Lurrus of the Dream-Den");
     expect(text).toContain("Deck\n1 Sol Ring");
     expect(text).toContain("Sideboard\n3 Negate");
@@ -127,7 +128,7 @@ describe("exportMoxfield", () => {
       ],
     });
 
-    const text = exportMoxfield(deck);
+    const text = exportMoxfield(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("// Companion\n1 Umori, the Collector");
     expect(text).toContain("// Sideboard\n3 Negate");
     expect(text).toContain("// Considering\n2 Counterspell");
@@ -149,7 +150,7 @@ describe("exportMoxfield", () => {
       commander: makeCard("Atraxa, Praetor's Voice"),
       cards: [makeCard("Sol Ring")],
     });
-    const text = exportMoxfield(deck);
+    const text = exportMoxfield(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("// Commander");
     expect(text).toContain("1 Atraxa, Praetor's Voice");
     expect(text).toContain("// Deck");
@@ -158,7 +159,7 @@ describe("exportMoxfield", () => {
 
   it("exports without commander section when no commander", () => {
     const deck = makeDeck({ cards: [makeCard("Sol Ring")] });
-    const text = exportMoxfield(deck);
+    const text = exportMoxfield(deck, NO_EXPORT_CONTEXT);
     expect(text).not.toContain("// Commander");
     expect(text).toContain("// Deck");
   });
@@ -170,7 +171,7 @@ describe("exportArena", () => {
       commander: makeCard("Atraxa, Praetor's Voice"),
       cards: [makeCard("Sol Ring")],
     });
-    const text = exportArena(deck);
+    const text = exportArena(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("Commander");
     expect(text).toContain("1 Atraxa, Praetor's Voice");
     expect(text).toContain("Deck");
@@ -179,7 +180,7 @@ describe("exportArena", () => {
 
   it("does not emit Commander section when no commander or partner", () => {
     const deck = makeDeck({ cards: [makeCard("Sol Ring")] });
-    const text = exportArena(deck);
+    const text = exportArena(deck, NO_EXPORT_CONTEXT);
     expect(text).not.toMatch(/^Commander$/m);
   });
 });
@@ -194,7 +195,7 @@ describe("exportMTGO", () => {
       ],
     });
 
-    const xml = exportMTGO(deck);
+    const xml = exportMTGO(deck, NO_EXPORT_CONTEXT);
 
     expect(xml).toContain('Quantity="1" Sideboard="true" Name="Lurrus of the Dream-Den"');
     expect(xml).toContain('Quantity="3" Sideboard="true" Name="Negate"');
@@ -208,7 +209,7 @@ describe("exportMTGO", () => {
         makeCard("Counterspell", 2, { zone: "maybeboard" }),
       ],
     });
-    const xml = exportMTGO(deck);
+    const xml = exportMTGO(deck, NO_EXPORT_CONTEXT);
     expect(xml).toContain('Quantity="1" Sideboard="false" Name="Sol Ring"');
     expect(xml).toContain('Quantity="3" Sideboard="true" Name="Negate"');
     expect(xml).not.toContain('Name="Counterspell"');
@@ -219,7 +220,7 @@ describe("exportMTGO", () => {
       commander: makeCard("Atraxa, Praetor's Voice"),
       cards: [makeCard("Sol Ring")],
     });
-    const xml = exportMTGO(deck);
+    const xml = exportMTGO(deck, NO_EXPORT_CONTEXT);
     expect(xml).toContain('<?xml version="1.0"');
     expect(xml).toContain('<Deck');
     expect(xml).toContain('Name="Atraxa, Praetor\'s Voice"');
@@ -230,13 +231,16 @@ describe("exportMTGO", () => {
     const deck = makeDeck({
       cards: [makeCard('Kongming, "Sleeping Dragon"')],
     });
-    const xml = exportMTGO(deck);
+    const xml = exportMTGO(deck, NO_EXPORT_CONTEXT);
     expect(xml).toContain("&quot;");
   });
 
   it("exports XML-special card names without changing the name", () => {
     const name = 'A & B <C> "D"';
-    const xml = exportMTGO(makeDeck({ cards: [makeCard(name)] }));
+    const xml = exportMTGO(
+      makeDeck({ cards: [makeCard(name)] }),
+      NO_EXPORT_CONTEXT
+    );
     const document = new DOMParser().parseFromString(xml, "application/xml");
 
     expect(document.querySelector("parsererror")).toBeNull();
@@ -250,7 +254,7 @@ describe("exportTappedOut", () => {
       commander: makeCard("Atraxa, Praetor's Voice"),
       cards: [makeCard("Sol Ring")],
     });
-    const text = exportTappedOut(deck);
+    const text = exportTappedOut(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("1x Atraxa, Praetor's Voice *CMDR*");
     expect(text).toContain("1x Sol Ring");
   });
@@ -261,7 +265,7 @@ describe("exportTappedOut", () => {
       partner: makeCard("Vial Smasher the Fierce"),
       cards: [],
     });
-    const text = exportTappedOut(deck);
+    const text = exportTappedOut(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("1x Vial Smasher the Fierce *CMDR*");
   });
 
@@ -271,7 +275,7 @@ describe("exportTappedOut", () => {
       cards: [makeCard("Sol Ring"), makeCard("Counterspell", 2, { zone: "maybeboard" })],
     });
 
-    expect(exportTappedOut(deck)).toBe("1x Atraxa, Praetor's Voice *CMDR*\n1x Sol Ring");
+    expect(exportTappedOut(deck, NO_EXPORT_CONTEXT)).toBe("1x Atraxa, Praetor's Voice *CMDR*\n1x Sol Ring");
   });
 
   it("TappedOut export leaves Sideboard cards out of the main list", () => {
@@ -279,7 +283,7 @@ describe("exportTappedOut", () => {
       cards: [makeCard("Sol Ring"), makeCard("Negate", 3, { zone: "sideboard" })],
     });
 
-    expect(exportTappedOut(deck)).toBe("1x Sol Ring");
+    expect(exportTappedOut(deck, NO_EXPORT_CONTEXT)).toBe("1x Sol Ring");
   });
 });
 
@@ -294,7 +298,7 @@ describe("exportArchidekt", () => {
       ],
     });
 
-    expect(exportArchidekt(deck)).toBe(
+    expect(exportArchidekt(deck, NO_EXPORT_CONTEXT)).toBe(
       "Mainboard (6)\n1x Sol Ring [Other]\n5x Forest [Other]\n\nSideboard (2)\n2x Negate [Other]\n\nConsidering (3)\n3x Counterspell [Other]",
     );
   });
@@ -304,7 +308,7 @@ describe("exportArchidekt", () => {
       commander: makeCard("Atraxa, Praetor's Voice"),
       cards: [makeCard("Sol Ring"), makeCard("Forest", 5)],
     });
-    const text = exportArchidekt(deck);
+    const text = exportArchidekt(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("Commander (1)");
     expect(text).toContain("Mainboard (6)"); // 1 Sol Ring + 5 Forest
   });
@@ -315,13 +319,13 @@ describe("exportArchidekt", () => {
       partner: makeCard("Vial Smasher the Fierce"),
       cards: [],
     });
-    const text = exportArchidekt(deck);
+    const text = exportArchidekt(deck, NO_EXPORT_CONTEXT);
     expect(text).toContain("Commander (2)");
   });
 
   it("does not include Commander section when no commander", () => {
     const deck = makeDeck({ cards: [makeCard("Sol Ring")] });
-    const text = exportArchidekt(deck);
+    const text = exportArchidekt(deck, NO_EXPORT_CONTEXT);
     expect(text).not.toContain("Commander");
     expect(text).toContain("Mainboard (1)");
   });
@@ -334,7 +338,7 @@ describe("exportArchidekt", () => {
         makeCard("Forest", 5, { category: "land" }),
       ],
     });
-    const text = exportArchidekt(deck);
+    const text = exportArchidekt(deck, NO_EXPORT_CONTEXT);
     // {top} pins the premier category so Archidekt shows the commander first.
     expect(text).toContain("1x Atraxa, Praetor's Voice [Commander{top}]");
     expect(text).toContain("1x Sol Ring [Ramp]");
@@ -353,7 +357,7 @@ describe("exportGoldfish", () => {
       ],
     });
 
-    expect(exportGoldfish(deck)).toBe("1 Sol Ring\n\n1 Atraxa");
+    expect(exportGoldfish(deck, NO_EXPORT_CONTEXT)).toBe("1 Sol Ring\n\n1 Atraxa");
   });
 
   it("lists the main deck, then the commander in the sideboard slot", () => {
@@ -363,7 +367,7 @@ describe("exportGoldfish", () => {
       commander: makeCard("Atraxa, Praetor's Voice"),
       cards: [makeCard("Sol Ring"), makeCard("Forest", 5)],
     });
-    const text = exportGoldfish(deck);
+    const text = exportGoldfish(deck, NO_EXPORT_CONTEXT);
     const [main, side, ...rest] = text.split("\n\n");
     expect(rest).toEqual([]);
     expect(main.split("\n")).toEqual(["1 Sol Ring", "5 Forest"]);
@@ -376,7 +380,7 @@ describe("exportGoldfish", () => {
       partner: makeCard("Vial Smasher the Fierce"),
       cards: [makeCard("Sol Ring")],
     });
-    const [, side] = exportGoldfish(deck).split("\n\n");
+    const [, side] = exportGoldfish(deck, NO_EXPORT_CONTEXT).split("\n\n");
     expect(side.split("\n")).toEqual([
       "1 Sidar Kondo of Jamuraa",
       "1 Vial Smasher the Fierce",
@@ -385,7 +389,7 @@ describe("exportGoldfish", () => {
 
   it("emits no sideboard block without a commander", () => {
     const deck = makeDeck({ cards: [makeCard("Sol Ring")] });
-    expect(exportGoldfish(deck)).toBe("1 Sol Ring");
+    expect(exportGoldfish(deck, NO_EXPORT_CONTEXT)).toBe("1 Sol Ring");
   });
 });
 
@@ -400,7 +404,7 @@ describe("exportEdhrec", () => {
       ],
     });
 
-    expect(exportEdhrec(deck)).toBe("1 Atraxa\n1 Sol Ring");
+    expect(exportEdhrec(deck, NO_EXPORT_CONTEXT)).toBe("1 Atraxa\n1 Sol Ring");
   });
 
   it("puts the commander first as a plain line", () => {
@@ -410,7 +414,7 @@ describe("exportEdhrec", () => {
       commander: makeCard("Atraxa, Praetor's Voice"),
       cards: [makeCard("Sol Ring")],
     });
-    expect(exportEdhrec(deck).split("\n")).toEqual([
+    expect(exportEdhrec(deck, NO_EXPORT_CONTEXT).split("\n")).toEqual([
       "1 Atraxa, Praetor's Voice",
       "1 Sol Ring",
     ]);
@@ -422,7 +426,7 @@ describe("exportEdhrec", () => {
       partner: makeCard("Vial Smasher the Fierce"),
       cards: [makeCard("Forest", 5)],
     });
-    expect(exportEdhrec(deck).split("\n")).toEqual([
+    expect(exportEdhrec(deck, NO_EXPORT_CONTEXT).split("\n")).toEqual([
       "1 Sidar Kondo of Jamuraa",
       "1 Vial Smasher the Fierce",
       "5 Forest",

@@ -1,12 +1,32 @@
 /**
  * The name each export target reads for a card, from Scryfall's full name and
- * the card's layout (I-50 requirement 2.5). Solitary: the rule table is a pure
- * policy.
+ * the layout the export context holds for the card's printing (I-50
+ * requirements 2.1 and 2.5). Solitary: the rule table is a pure policy.
  */
 import { describe, expect, it } from "vitest";
 import { aDeckCard } from "@/test/builders/card";
-import { EXPORT_TARGETS } from "./contract";
+import { aCardPlatformInfo } from "@/test/builders/platform";
+import type { DeckCard } from "@/lib/deck/types";
+import {
+  EXPORT_TARGETS,
+  NO_EXPORT_CONTEXT,
+  exportContextOf,
+  type ExportContext,
+} from "./contract";
 import { exportName, MULTI_NAME_LAYOUTS, NAME_RULES } from "./name-rules";
+
+const PRINTING_ID = "00000000-0000-4000-8000-000000000001";
+
+/** A card of one printing, and an export context giving that printing `layout`. */
+function laidOut(
+  name: string,
+  layout: string | null
+): readonly [DeckCard, ExportContext] {
+  return [
+    aDeckCard({ name, scryfallId: PRINTING_ID }),
+    exportContextOf([aCardPlatformInfo({ scryfallId: PRINTING_ID, layout })]),
+  ];
+}
 
 /** Every `target/layout` pair whose rule is marked verified, in table order. */
 function verifiedPairs(): readonly string[] {
@@ -19,9 +39,9 @@ function verifiedPairs(): readonly string[] {
 
 describe("exportName", () => {
   it("writes a split card's halves with a bare slash for Magic Online", () => {
-    const fireIce = aDeckCard({ name: "Fire // Ice", layout: "split" });
+    const [fireIce, context] = laidOut("Fire // Ice", "split");
 
-    expect(exportName("mtgo", fireIce)).toBe("Fire/Ice");
+    expect(exportName("mtgo", fireIce, context)).toBe("Fire/Ice");
   });
 
   it.each([
@@ -52,49 +72,74 @@ describe("exportName", () => {
   ])(
     "writes $kind by its front face for Magic Online",
     ({ layout, name, frontFace }) => {
-      const card = aDeckCard({ name, layout });
+      const [card, context] = laidOut(name, layout);
 
-      expect(exportName("mtgo", card)).toBe(frontFace);
+      expect(exportName("mtgo", card, context)).toBe(frontFace);
     }
   );
 
   it.each(EXPORT_TARGETS)(
     "keeps a meld card's name, already one face on Scryfall, for %s",
     (target) => {
-      const bruna = aDeckCard({
-        name: "Bruna, the Fading Light",
-        layout: "meld",
-      });
+      const [bruna, context] = laidOut("Bruna, the Fading Light", "meld");
 
-      expect(exportName(target, bruna)).toBe("Bruna, the Fading Light");
+      expect(exportName(target, bruna, context)).toBe(
+        "Bruna, the Fading Light"
+      );
     }
   );
 
   it.each(EXPORT_TARGETS)(
-    "keeps the full name of a card stored without a layout for %s",
+    "keeps the full name of a card the context has no facts for, for %s",
     (target) => {
+      const fireIce = aDeckCard({
+        name: "Fire // Ice",
+        scryfallId: PRINTING_ID,
+      });
+
+      expect(exportName(target, fireIce, NO_EXPORT_CONTEXT)).toBe(
+        "Fire // Ice"
+      );
+    }
+  );
+
+  it.each(EXPORT_TARGETS)(
+    "keeps the full name of a card stored without a Scryfall id, for %s",
+    (target) => {
+      const [, context] = laidOut("Fire // Ice", "split");
       const fireIce = aDeckCard({ name: "Fire // Ice" });
 
-      expect(exportName(target, fireIce)).toBe("Fire // Ice");
+      expect(exportName(target, fireIce, context)).toBe("Fire // Ice");
+    }
+  );
+
+  it.each(EXPORT_TARGETS)(
+    "keeps the full name of a printing the context knows without a layout, for %s",
+    (target) => {
+      const [fireIce, context] = laidOut("Fire // Ice", null);
+
+      expect(exportName(target, fireIce, context)).toBe("Fire // Ice");
     }
   );
 
   it.each(EXPORT_TARGETS)(
     "keeps the full name of a card whose layout no rule covers for %s",
     (target) => {
-      const propaganda = aDeckCard({
-        name: "Propaganda // Propaganda",
-        layout: "reversible_card",
-      });
+      const [propaganda, context] = laidOut(
+        "Propaganda // Propaganda",
+        "reversible_card"
+      );
 
-      expect(exportName(target, propaganda)).toBe("Propaganda // Propaganda");
+      expect(exportName(target, propaganda, context)).toBe(
+        "Propaganda // Propaganda"
+      );
     }
   );
 
   it.each(EXPORT_TARGETS)("keeps a normal card's name for %s", (target) => {
-    const solRing = aDeckCard({ name: "Sol Ring", layout: "normal" });
+    const [solRing, context] = laidOut("Sol Ring", "normal");
 
-    expect(exportName(target, solRing)).toBe("Sol Ring");
+    expect(exportName(target, solRing, context)).toBe("Sol Ring");
   });
 });
 

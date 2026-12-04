@@ -9,14 +9,19 @@
  *
  * @module deck/exports/fixtures/moxfield-layouts-v1
  */
-import { EXPORT_LAYOUT_DECK_V1, type ExportFixture } from "./export-fixture";
+import {
+  EXPORT_LAYOUT_CONTEXT_V1,
+  EXPORT_LAYOUT_DECK_V1,
+  type LayoutExportFixture,
+} from "./export-fixture";
 
 /** The Moxfield name contract per layout, version 1. */
-export const MOXFIELD_LAYOUTS_EXPORT_V1: ExportFixture = {
+export const MOXFIELD_LAYOUTS_EXPORT_V1: LayoutExportFixture = {
   version: "moxfield/layouts-v1",
   target: "moxfield",
   verifiedImport: null,
   input: EXPORT_LAYOUT_DECK_V1,
+  context: EXPORT_LAYOUT_CONTEXT_V1,
   expected: {
     content: [
       "// Commander",

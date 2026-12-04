@@ -9,14 +9,19 @@
  *
  * @module deck/exports/fixtures/mtgo-layouts-v1
  */
-import { EXPORT_LAYOUT_DECK_V1, type ExportFixture } from "./export-fixture";
+import {
+  EXPORT_LAYOUT_CONTEXT_V1,
+  EXPORT_LAYOUT_DECK_V1,
+  type LayoutExportFixture,
+} from "./export-fixture";
 
 /** The Magic Online name contract per layout, version 1. */
-export const MTGO_LAYOUTS_EXPORT_V1: ExportFixture = {
+export const MTGO_LAYOUTS_EXPORT_V1: LayoutExportFixture = {
   version: "mtgo/layouts-v1",
   target: "mtgo",
   verifiedImport: null,
   input: EXPORT_LAYOUT_DECK_V1,
+  context: EXPORT_LAYOUT_CONTEXT_V1,
   expected: {
     content: [
       '<?xml version="1.0" encoding="utf-8"?>',

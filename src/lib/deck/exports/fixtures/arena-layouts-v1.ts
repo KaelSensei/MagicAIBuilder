@@ -9,14 +9,19 @@
  *
  * @module deck/exports/fixtures/arena-layouts-v1
  */
-import { EXPORT_LAYOUT_DECK_V1, type ExportFixture } from "./export-fixture";
+import {
+  EXPORT_LAYOUT_CONTEXT_V1,
+  EXPORT_LAYOUT_DECK_V1,
+  type LayoutExportFixture,
+} from "./export-fixture";
 
 /** The MTG Arena name contract per layout, version 1. */
-export const ARENA_LAYOUTS_EXPORT_V1: ExportFixture = {
+export const ARENA_LAYOUTS_EXPORT_V1: LayoutExportFixture = {
   version: "arena/layouts-v1",
   target: "arena",
   verifiedImport: null,
   input: EXPORT_LAYOUT_DECK_V1,
+  context: EXPORT_LAYOUT_CONTEXT_V1,
   expected: {
     content: [
       "Commander",

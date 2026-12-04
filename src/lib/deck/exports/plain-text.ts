@@ -8,11 +8,18 @@
  * @module deck/exports/plain-text
  */
 import type { Deck, DeckCard } from "@/lib/deck/types";
-import { cardLine } from "./card-line";
-import { textDownload, type ExportResult } from "./contract";
+import { cardLineWriter, type CardLineWriter } from "./card-line";
+import {
+  textDownload,
+  type ExportContext,
+  type ExportResult,
+} from "./contract";
 
-function plainTextCardLines(card: DeckCard): string[] {
-  const lines = [cardLine("plaintext", card, card.quantity)];
+function plainTextCardLines(
+  card: DeckCard,
+  cardLine: CardLineWriter
+): string[] {
+  const lines = [cardLine(card, card.quantity)];
   const note = card.notes?.trim();
   if (note) {
     lines.push(...note.split(/\r\n|\r|\n/).map((line) => `// Note: ${line}`));
@@ -21,16 +28,17 @@ function plainTextCardLines(card: DeckCard): string[] {
 }
 
 /** Plain text export — simple "1 Card Name" format, with optional // note lines */
-export function exportPlainText(deck: Deck): string {
+export function exportPlainText(deck: Deck, context: ExportContext): string {
+  const cardLine = cardLineWriter("plaintext", context);
   const lines: string[] = [];
   if (deck.commander) {
-    lines.push("Commander", cardLine("plaintext", deck.commander), "");
+    lines.push("Commander", cardLine(deck.commander), "");
   }
   if (deck.partner) {
-    lines.push("Partner", cardLine("plaintext", deck.partner), "");
+    lines.push("Partner", cardLine(deck.partner), "");
   }
   if (deck.companion) {
-    lines.push("Companion", cardLine("plaintext", deck.companion), "");
+    lines.push("Companion", cardLine(deck.companion), "");
   }
   lines.push("Deck");
   for (const [zone, heading] of [
@@ -40,7 +48,9 @@ export function exportPlainText(deck: Deck): string {
   ] as const) {
     const zoneCards = deck.cards.filter((card) => card.zone === zone);
     if (zone !== "main" && zoneCards.length > 0) lines.push("", heading);
-    for (const card of zoneCards) lines.push(...plainTextCardLines(card));
+    for (const card of zoneCards) {
+      lines.push(...plainTextCardLines(card, cardLine));
+    }
   }
   return lines.join("\n");
 }
@@ -49,9 +59,12 @@ export function exportPlainText(deck: Deck): string {
  * The plain-text export as an {@link ExportResult}. It keeps every zone and
  * the companion, so it has no notice.
  */
-export function plainTextExport(deck: Deck): ExportResult {
+export function plainTextExport(
+  deck: Deck,
+  context: ExportContext
+): ExportResult {
   return {
-    content: exportPlainText(deck),
+    content: exportPlainText(deck, context),
     ...textDownload(deck, "plaintext"),
     notices: [],
   };
