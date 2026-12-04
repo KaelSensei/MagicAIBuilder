@@ -28,6 +28,7 @@ import {
   verdictForRejectedDeck,
   type ShownBuildVerdict,
 } from "@/lib/ai/build-verdict";
+import { withCutCardName } from "@/lib/ai/rejection-rule-card-name";
 import type { RejectionRule } from "@/lib/ai/rejection-rule-code";
 import { readRejectionRules } from "@/lib/ai/rejection-rule-wire";
 import {
@@ -239,7 +240,10 @@ function copiesOf(quantity: unknown): number {
     : 1;
 }
 
-/** Records the done event's totals, falling back for each field it cannot read. */
+/**
+ * Records the done event's totals, falling back for each field it cannot read. A correction's
+ * name can be the model's own and the stream is untrusted input, so it is cut as the server cuts it.
+ */
 function applyDone(
   event: Extract<ReceivedBuildEvent, { type: "done" }>,
   acc: BuildAcc
@@ -249,7 +253,7 @@ function applyDone(
     typeof totalCards === "number" ? totalCards : countCopies(acc.cards);
   acc.source = source === "ai" || source === "demo" ? source : "ai";
   acc.corrections = Array.isArray(corrections)
-    ? corrections.filter(isDeckCorrection)
+    ? corrections.filter(isDeckCorrection).map(withCutCardName)
     : [];
   acc.reproduction = readReproductionStatement(event.reproduction);
 }

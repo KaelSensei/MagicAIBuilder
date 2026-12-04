@@ -233,7 +233,11 @@ function removalCause(
   return null;
 }
 
-/** Keeps the legal copies of each listed card and records every copy removed. */
+/**
+ * Keeps the legal copies of each listed card and records every copy removed. A removal names
+ * Scryfall's card, except an unknown card's: that name is the model's own, at any length, so it
+ * is cut once here, as a rule's is, and the stream carries the same name the wizard shows.
+ */
 function filterListedCards(
   entries: readonly AICard[],
   commandZone: readonly ScryfallCard[],
@@ -259,7 +263,7 @@ function filterListedCards(
     const card = resolve(entry.name);
     if (!card) {
       corrections.push(
-        removal(entry.name.trim(), entry.quantity, "unknown_card")
+        removal(cutCardName(entry.name.trim()), entry.quantity, "unknown_card")
       );
       continue;
     }

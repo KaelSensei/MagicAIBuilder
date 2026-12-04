@@ -1009,6 +1009,48 @@ describe("DeckWizard flow (characterization)", () => {
       expect(onComplete).toHaveBeenCalledWith(DECK_ID);
     });
 
+    // The stream is untrusted input: a name the model wrote is shown cut, whatever the server sent.
+    it.each([
+      {
+        language: "English",
+        generateIn: () => generateDeck(),
+        removal: "Removed {name}: no card has this name",
+      },
+      {
+        language: "French",
+        generateIn: generateDeckInFrench,
+        removal: "Retrait de {name} : aucune carte ne porte ce nom",
+      },
+    ])(
+      "shows an unknown card's 5,000-character name cut to 80 characters and … in $language",
+      async ({ generateIn, removal }) => {
+        server.use(
+          http.post(BUILD_URL, () =>
+            ndjson(
+              buildEvents({
+                corrections: [
+                  {
+                    action: "removed",
+                    name: "A".repeat(5_000),
+                    quantity: 1,
+                    reason: "unknown_card",
+                  },
+                ],
+              })
+            )
+          )
+        );
+
+        await generateIn();
+
+        expect(
+          await screen.findByText(
+            removal.replace("{name}", `${"A".repeat(80)}…`)
+          )
+        ).toBeInTheDocument();
+      }
+    );
+
     it("tells the player when the list is a demo deck", async () => {
       server.use(
         http.post(BUILD_URL, () => ndjson(buildEvents({ source: "demo" })))

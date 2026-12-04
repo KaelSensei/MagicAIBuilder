@@ -91,6 +91,16 @@ const BUILD_FAILED = {
   message: "AI deck build failed",
 } as const;
 
+/** A name no card has, at a length only a runaway reply writes. */
+const RUNAWAY_NAME = "A".repeat(5_000);
+/** The name as the wizard has always cut it: its first 80 characters, then "…". */
+const CUT_NAME = `${"A".repeat(80)}…`;
+
+/** Keeps an `Error`'s message when a log call's arguments are written out as JSON. */
+function withErrorMessages(_key: string, value: unknown): unknown {
+  return value instanceof Error ? value.message : value;
+}
+
 let player = 0;
 const sent: SentModelRequest[] = [];
 
@@ -495,10 +505,6 @@ describe("POST /api/ai/build event stream", () => {
   });
 
   describe("a card name the model wrote, in a rejected build", () => {
-    /** A name no card has, at a length only a runaway reply writes. */
-    const RUNAWAY_NAME = "A".repeat(5_000);
-    /** The name as the wizard has always cut it: its first 80 characters, then "…". */
-    const CUT_NAME = `${"A".repeat(80)}…`;
     const NINETY_NINE_ISLANDS = [
       { name: "Island", quantity: 99, category: "land" },
     ];
@@ -553,5 +559,80 @@ describe("POST /api/ai/build event stream", () => {
         );
       }
     );
+  });
+
+  describe("a card name the model wrote, in a corrected build", () => {
+    /** The model answering with Talrand, one copy of `name`, and 98 Islands. */
+    function modelListsOneCopyOf(name: string) {
+      return anthropicAnswers(
+        JSON.stringify({
+          commander: "Talrand, Sky Summoner",
+          partner: null,
+          cards: [
+            { name, quantity: 1, category: "other" },
+            { name: "Island", quantity: 98, category: "land" },
+          ],
+        })
+      );
+    }
+
+    it.each([
+      {
+        length: "a usual",
+        outcome: "as written",
+        name: "Talrand's Invocation",
+        shown: "Talrand's Invocation",
+      },
+      {
+        length: "a 5,000-character",
+        outcome: "cut to 80 characters and …",
+        name: RUNAWAY_NAME,
+        shown: CUT_NAME,
+      },
+    ])(
+      "removes a card under $length name Scryfall does not know, and names it in done $outcome",
+      async ({ name, shown }) => {
+        server.use(modelListsOneCopyOf(name));
+
+        const events = await readNdjsonEvents(await POST(buildRequest()));
+
+        expect(events.at(-1)).toEqual({
+          type: "done",
+          totalCards: 99,
+          source: "ai",
+          reproduction: ANTHROPIC_CALL,
+          corrections: [
+            {
+              action: "removed",
+              name: shown,
+              quantity: 1,
+              reason: "unknown_card",
+            },
+            {
+              action: "added",
+              name: "Island",
+              quantity: 1,
+              reason: "fill_to_size",
+            },
+          ],
+        });
+      }
+    );
+
+    it("prints no log line with the 5,000-character name", async () => {
+      const logs = [
+        vi.spyOn(logger, "info").mockImplementation(() => undefined),
+        vi.spyOn(logger, "warn").mockImplementation(() => undefined),
+        vi.spyOn(logger, "error").mockImplementation(() => undefined),
+      ];
+      server.use(modelListsOneCopyOf(RUNAWAY_NAME));
+
+      await readNdjsonEvents(await POST(buildRequest()));
+
+      const logged = logs.map((log) => log.mock.calls);
+      expect(JSON.stringify(logged, withErrorMessages)).not.toContain(
+        RUNAWAY_NAME
+      );
+    });
   });
 });
