@@ -1,0 +1,153 @@
+"use client";
+/**
+ * The Mana base check section of the Stats panel (I-58 slice 3): the deck's land count, Karsten's
+ * formula with the deck's numbers in it, and the reference lines, each figure naming its source.
+ * Outside Commander it says, in one line, that the check models Commander only (1.1).
+ *
+ * Read-only: it offers no button and changes nothing in the deck. It renders
+ * `buildManaBaseCheck`'s model (`lib/deck/mana-base-check.ts`) and computes nothing; it shows no
+ * probability and no score.
+ *
+ * @module components/deck/ManaBaseCheckPanel
+ */
+import { useId } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+
+import { AVERAGE_MANA_VALUE_FORMAT } from "@/lib/deck/average-mana-value";
+import type {
+  CommanderManaBaseCheck,
+  FormulaLine,
+  LandCount,
+  ManaBaseCheck,
+  SpellThatCanBeALandLine,
+} from "@/lib/deck/mana-base-check";
+import { LAND_FORMULA, mdfcWeights } from "@/lib/deck/mana-base-tables";
+
+import {
+  FigureRow,
+  LANDS_FORMAT,
+  ManaBaseReferences,
+  NOTE_CLASS,
+  SourceLink,
+} from "./ManaBaseReferences";
+
+/** The message key of each rarity a spell that can be a land is weighed at. */
+const RARITY_KEY: Readonly<
+  Record<SpellThatCanBeALandLine["rarity"], "mythic" | "nonMythic" | "unknown">
+> = { mythic: "mythic", "non-mythic": "nonMythic", unknown: "unknown" };
+
+/** The 99's lands, each spell that can be a land with its weight, and the rule that counts them. */
+function LandCountRows({ landCount }: { readonly landCount: LandCount }) {
+  const t = useTranslations("deck.manaBaseCheck.lands");
+  const format = useFormatter();
+  const weight = (share: number) => format.number(share, LANDS_FORMAT);
+  const lines = landCount.spellsThatCanBeLands;
+  return (
+    <div>
+      <FigureRow label={t("label")} value={weight(landCount.total)} />
+      <p className={NOTE_CLASS}>
+        {t("breakdown", { lands: landCount.lands, spells: lines.length })}
+      </p>
+      <ul className={NOTE_CLASS}>
+        {lines.map((line) => (
+          <li key={line.name}>
+            {t("line", {
+              name: line.name,
+              copies: line.copies,
+              weight: weight(line.landShare),
+              rarity: t(`rarity.${RARITY_KEY[line.rarity]}`),
+            })}
+          </li>
+        ))}
+      </ul>
+      {lines.some((line) => line.rarity === "unknown") && (
+        <p className={NOTE_CLASS}>
+          {t("rarityNote", {
+            nonMythic: weight(mdfcWeights("non-mythic").land),
+            mythic: weight(mdfcWeights("mythic").land),
+          })}
+        </p>
+      )}
+      <SourceLink source="landCount" />
+    </div>
+  );
+}
+
+/** Karsten's formula with the deck's numbers, what each number reads, and the source. */
+function FormulaRows({ formula }: { readonly formula: FormulaLine }) {
+  const t = useTranslations("deck.manaBaseCheck.formula");
+  const format = useFormatter();
+  const number = (value: number) => format.number(value, LANDS_FORMAT);
+  const average = format.number(formula.averageManaValue, AVERAGE_MANA_VALUE_FORMAT);
+  const { count, names } = formula.cheapRampAndDraw;
+  const { target } = formula;
+  return (
+    <div className="mt-2">
+      <FigureRow
+        label={t("label")}
+        value={target.kind === "known" ? number(target.lands) : t("noAnswer")}
+      />
+      <p className={NOTE_CLASS}>
+        {target.kind === "known"
+          ? t("withNumbers", {
+              intercept: number(LAND_FORMULA.intercept),
+              perAverage: number(LAND_FORMULA.perAverageManaValue),
+              average,
+              perCheap: number(-LAND_FORMULA.perCheapRampOrDraw),
+              cheap: count,
+              target: number(target.lands),
+            })
+          : t("noAnswerNote")}
+      </p>
+      <p className={NOTE_CLASS}>{t("average", { average })}</p>
+      <p className={NOTE_CLASS}>{t("cheap", { count })}</p>
+      {names.length > 0 && (
+        <p className={NOTE_CLASS}>
+          {t("cheapCards", { names: format.list(names, { type: "conjunction" }) })}
+        </p>
+      )}
+      <SourceLink source="landCount" />
+    </div>
+  );
+}
+
+/** The check of a Commander deck. */
+function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
+  const t = useTranslations("deck.manaBaseCheck");
+  return (
+    <>
+      <LandCountRows landCount={check.landCount} />
+      <FormulaRows formula={check.formula} />
+      <ManaBaseReferences references={check.references} cedhCaveat={check.cedhCaveat} />
+      <p className={`mt-2 ${NOTE_CLASS} opacity-70`}>{t("readOnly")}</p>
+    </>
+  );
+}
+
+/**
+ * The Mana base check section: the check of a Commander deck, or one line for another format.
+ *
+ * @param props.check - the model `buildManaBaseCheck` returned for the deck
+ */
+export function ManaBaseCheckPanel({ check }: { readonly check: ManaBaseCheck }) {
+  const t = useTranslations("deck.manaBaseCheck");
+  const titleId = useId();
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4"
+    >
+      <h3
+        id={titleId}
+        className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2"
+      >
+        {t("title")}
+      </h3>
+      {check.kind === "commander" ? (
+        <CommanderCheck check={check} />
+      ) : (
+        <p className="text-xs text-[var(--text-secondary)]">{t("notModelled")}</p>
+      )}
+    </section>
+  );
+}

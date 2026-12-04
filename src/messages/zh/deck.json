@@ -347,6 +347,47 @@
     "selectedCount": "{count, plural, one {1 card selected} other {{count} cards selected}}",
     "delete": "Delete"
   },
+  "manaBaseCheck": {
+    "title": "Mana base check",
+    "notModelled": "The mana base check models Commander only: Karsten's land counts are for 99-card Commander decks.",
+    "readOnly": "Read-only: this check changes nothing in your deck.",
+    "lands": {
+      "label": "Lands in the 99",
+      "breakdown": "{lands, plural, one {# land} other {# lands}} by card type, {spells, plural, =0 {and no spell that can be a land} one {plus # spell that can be a land, at its weight} other {plus # spells that can be lands, at their weight}}. The card type decides, not the category a card is filed under.",
+      "line": "{name} ×{copies}: spell that can be a land, {weight} of a land each ({rarity})",
+      "rarity": {
+        "mythic": "mythic",
+        "nonMythic": "non-mythic",
+        "unknown": "rarity not stored"
+      },
+      "rarityNote": "Karsten counts such a card as {nonMythic} of a land, or {mythic} when it is mythic. Deck rows do not store a card's rarity yet, so the check counts {nonMythic}."
+    },
+    "formula": {
+      "label": "Karsten's formula",
+      "withNumbers": "{intercept} + {perAverage} × {average} − {perCheap} × {cheap} = {target}",
+      "noAnswer": "No answer",
+      "noAnswerNote": "The formula needs an average mana value and a whole number of cheap ramp and draw cards.",
+      "average": "Average mana value {average}: the nonland cards of the 99, commander excluded, as the stats above compute it.",
+      "cheap": "{count, plural, =0 {No cheap ramp or draw} one {# cheap ramp or draw card} other {# cheap ramp and draw cards}}: mana value 2 or less, adding mana, searching for a land or drawing cards, read from each card's rules text.",
+      "cheapCards": "Counted: {names}."
+    },
+    "references": {
+      "title": "Reference lines",
+      "ruleOfThumb": "Karsten's rule of thumb",
+      "ruleOfThumbNote": "42 lands with a Sol Ring, one fewer for every 2 to 3 other mana rocks ({rocks} here) and every 3 to 4 cheap cantrips or mana dorks ({cheap} here), never below 37.",
+      "commandZone": "The Command Zone's template",
+      "commandZoneNote": "The land count of their 2025 deckbuilding template.",
+      "range": "{fewest}–{most}",
+      "unknown": "No answer",
+      "differs": "More than two lands from the formula's target. The check does not choose between them."
+    },
+    "cedh": "Bracket 5: Karsten writes that his model “won't be useful for cEDH”. The formula above still runs, as his estimate.",
+    "sources": {
+      "landCount": "Frank Karsten, “How Many Lands Do You Need in Your Deck? An Updated Analysis”, TCGplayer, 2022-07-29, updated 2025-02-13",
+      "ruleOfThumb": "Frank Karsten, “What's an Optimal Mana Curve and Land/Ramp Count for Commander?”, TCGplayer, 2022-07-15",
+      "commandZone": "The Command Zone #658, “Commander Deckbuilding Template for the New Era”, 2025-02-18"
+    }
+  },
   "stats": {
     "buildToSee": "Build your deck to see stats",
     "tokenLibrary": "Token library",
