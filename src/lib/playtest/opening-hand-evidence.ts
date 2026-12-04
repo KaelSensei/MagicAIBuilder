@@ -1,4 +1,5 @@
 import type { DeckCard } from "@/lib/deck/types";
+import { landShapeOf } from "@/lib/deck/land-shape";
 import { colorsProducedBy, PIP_COLORS, type PipColor } from "@/lib/deck/mana-alignment";
 import { parseManaCost, type ManaToken } from "@/lib/mana/parse";
 
@@ -27,16 +28,21 @@ const LAND_LIGHT_MAX = 1;
 const LAND_HEAVY_MIN = 5;
 
 /**
- * Whether a card counts as a land in an opening hand.
+ * Whether a card counts as a land in an opening hand, by the one land
+ * definition the stats share (`landShapeOf`, I-58 requirement 2.7), whatever
+ * category the player filed it under.
  *
- * Double-faced cards with a land face count as lands because their type line
- * contains `Land`, even when the deck category was customized by the player.
+ * A land counts, and so does a modal double-faced card with a land back: the
+ * player may play it as its land face (CR 712.12). A card that only
+ * transforms into a land, such as Treasure Map, does not: in the hand it has
+ * its front face's characteristics only (CR 712.8a), so it is not a land
+ * card the player can play (CR 305.1).
  *
  * @param card - a card in hand
- * @returns true for lands and land-faced cards
+ * @returns true for a land and for a spell that can be a land
  */
 export function isOpeningHandLand(card: DeckCard): boolean {
-  return card.typeLine.includes("Land");
+  return landShapeOf(card).kind !== "spell";
 }
 
 /**

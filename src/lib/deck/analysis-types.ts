@@ -27,6 +27,7 @@ import type { TurnOnePlayability } from "./turn-one";
  */
 export interface DeckStats {
   totalCards: number;
+  /** Copies of lands by their card type (`landShapeOf`), not by the category they are filed under */
   lands: number;
   creatures: number;
   ramp: number;
@@ -45,6 +46,7 @@ export interface DeckStats {
   /** Main-deck cards whose rules text cannot work with this commander (deterministic rules check) */
   commanderRuleIssues: readonly CommanderRuleIssue[];
   themes?: DetectedTheme[];
+  /** Copies of spells that can be lands: modal double-faced cards with a land back (`landShapeOf`) */
   flexibleLands: number;
   /** Curve / threat / interaction measures; null for Commander (bracket scoring instead) */
   formatStats: FormatStats | null;

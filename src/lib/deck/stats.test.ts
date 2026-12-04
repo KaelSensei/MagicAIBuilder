@@ -94,10 +94,10 @@ describe("computeDeckStats", () => {
   it("does NOT count maybeboard lands in lands count", () => {
     const deck = emptyDeck();
     deck.cards = [
-      makeDeckCard({ id: "l1", name: "Forest", category: "land", cmc: 0, colorIdentity: ["G"], zone: "main" }),
+      makeDeckCard({ id: "l1", name: "Forest", typeLine: "Basic Land — Forest", category: "land", cmc: 0, colorIdentity: ["G"], zone: "main" }),
     ];
     deck.maybeboard = [
-      makeDeckCard({ id: "ml1", name: "Maybe Forest", category: "land", cmc: 0, colorIdentity: ["G"], zone: "maybeboard" }),
+      makeDeckCard({ id: "ml1", name: "Maybe Forest", typeLine: "Basic Land — Forest", category: "land", cmc: 0, colorIdentity: ["G"], zone: "maybeboard" }),
     ];
     const stats = computeDeckStats(deck);
     expect(stats.lands).toBe(1);

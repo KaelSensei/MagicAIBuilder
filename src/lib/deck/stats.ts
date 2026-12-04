@@ -11,6 +11,7 @@ import { buildFormatStats } from "./format-stats";
 import { buildManaAlignment } from "./mana-alignment";
 import { buildTurnOnePlayability } from "./turn-one";
 import { compareByNameThenId, type NamedCardRow } from "./card-name-order";
+import { landShapeOf, type LandShape } from "./land-shape";
 
 function buildManaCurve(
   nonLandCards: readonly DeckCard[]
@@ -56,6 +57,20 @@ function namesByNameThenId(cards: readonly DeckCard[]): string[] {
     .map((row) => row.name);
 }
 
+/**
+ * Copies of the cards of one land shape, by the one land definition the
+ * playtest and the Mana base check share (`landShapeOf`, I-58 requirement
+ * 2.7): the card type decides, not the category the player filed it under.
+ */
+function copiesOfShape(
+  cards: readonly DeckCard[],
+  kind: LandShape["kind"]
+): number {
+  return cards
+    .filter((card) => landShapeOf(card).kind === kind)
+    .reduce((sum, card) => sum + card.quantity, 0);
+}
+
 /** Compute comprehensive deck statistics (maybeboard cards are excluded) */
 export function computeDeckStats(deck: Deck): DeckStats {
   const mainCards = deck.cards.filter((c) => c.zone === "main");
@@ -69,7 +84,7 @@ export function computeDeckStats(deck: Deck): DeckStats {
   const roundedAvgCmc = averageManaValue(deck.cards);
 
   // Category counts
-  const lands = allCards.filter((c) => c.category === "land").reduce((s, c) => s + c.quantity, 0);
+  const lands = copiesOfShape(allCards, "land");
   const creatures = allCards.filter((c) => c.category === "creature").reduce((s, c) => s + c.quantity, 0);
   const ramp = allCards.filter((c) => c.category === "ramp").reduce((s, c) => s + c.quantity, 0);
   const draw = allCards.filter((c) => c.category === "draw").reduce((s, c) => s + c.quantity, 0);
@@ -103,7 +118,7 @@ export function computeDeckStats(deck: Deck): DeckStats {
   // Theme detection (on all non-land cards)
   const themes = detectThemes(allCards.filter((c) => c.category !== "land"));
 
-  const flexibleLands = allCards.filter((c) => c.isFlexibleLand === true).reduce((s, c) => s + c.quantity, 0);
+  const flexibleLands = copiesOfShape(allCards, "spell-that-can-be-a-land");
 
   return {
     formatStats: buildFormatStats(deck.format, allCards, roundedAvgCmc),

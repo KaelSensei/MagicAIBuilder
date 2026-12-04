@@ -22,6 +22,10 @@
  * - The deck price scope (B2-40): `computeDeckStats`, `useDeckPrice` and the
  *   shopping list read `playedDeckCards`, the command zone and the main deck
  *   (I-32). The "deck price" test below now pins that they agree.
+ * - The land count (B2-39, in part): `computeDeckStats` and the playtest's
+ *   opening-hand land test call `landShapeOf` (I-58 slice 3), so the "land
+ *   count" tests below pin that they agree. The curve and the ramp count still
+ *   read the category.
  *
  * @module deck/rule-divergences.characterization.test
  */
@@ -304,7 +308,7 @@ describe("colour identity", () => {
 });
 
 describe("land count", () => {
-  it("computeDeckStats currently counts lands by deck category, so a land filed as ramp leaves the land count and joins the curve, while the playtest reads the type line (pinned; see B2-39)", () => {
+  it("computeDeckStats and the playtest both read the card type, so a land filed as ramp stays in the land count, while the ramp count and the curve still file it by category (land count unified by I-58 slice 3; the curve still pinned, see B2-39)", () => {
     const stats = computeDeckStats(DECK);
     const evolvingWilds = DECK.cards.find(
       (card) => card.name === "Evolving Wilds"
@@ -315,14 +319,14 @@ describe("land count", () => {
       )
     );
 
-    expect(stats.lands).toBe(19);
+    expect(stats.lands).toBe(20);
     expect(stats.ramp).toBe(3);
     expect(stats.manaCurve).toEqual({ 0: 1, 3: 3, 5: 1 });
     expect(evolvingWilds && isOpeningHandLand(evolvingWilds)).toBe(true);
     expect(analyzeOpeningHandLands(openingHand).landCount).toBe(3);
   });
 
-  it("computeDeckStats currently counts a spell filed under Lands as a land and a saved Treasure Map as a flexible land, while the playtest takes every type line holding Land, Treasure Map's included, as an opening-hand land (pinned; I-58 slice 3 changes it)", () => {
+  it("computeDeckStats and the playtest share one land definition: a spell filed under Lands is not a land, Treasure Map is a spell whether added or saved, and a modal card with a land back is a flexible land the opening hand may play (I-58 slice 3)", () => {
     const addedDeck = aDeck({
       cards: [
         addedRow(SHATTERSKULL_SMASHING),
@@ -342,15 +346,19 @@ describe("land count", () => {
     const added = computeDeckStats(addedDeck);
     const saved = computeDeckStats(savedDeck);
 
-    expect([added.lands, added.flexibleLands]).toEqual([2, 2]);
-    expect([saved.lands, saved.flexibleLands]).toEqual([1, 2]);
+    expect([added.lands, added.flexibleLands]).toEqual([1, 2]);
+    expect([saved.lands, saved.flexibleLands]).toEqual([1, 1]);
     expect(addedDeck.cards.map(isOpeningHandLand)).toEqual([
       true,
       true,
-      true,
+      false,
       true,
     ]);
-    expect(savedDeck.cards.map(isOpeningHandLand)).toEqual([true, true, true]);
+    expect(savedDeck.cards.map(isOpeningHandLand)).toEqual([
+      true,
+      false,
+      true,
+    ]);
   });
 });
 
