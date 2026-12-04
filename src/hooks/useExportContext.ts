@@ -49,7 +49,10 @@ function printingsOf(deck: Deck): readonly (string | undefined)[] {
  * client. The read runs even when the browser reports itself offline
  * (`networkMode: "always"`): TanStack Query would otherwise pause it, and
  * the dialog would offer no output until the connection came back. Offline,
- * the read fails at once and every card keeps its stored name.
+ * the read fails at once and every card keeps its stored name. This mode also
+ * turns off the re-read on reconnect, on purpose: an open dialog keeps the
+ * stored names rather than going back to "Checking…" with its buttons
+ * disabled; reopening it reads again, since a failed read is never cached.
  *
  * @param deck - the deck to export
  * @returns `loading`, then `ready` with the facts read, or with the empty

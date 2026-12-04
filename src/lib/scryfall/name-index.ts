@@ -58,12 +58,15 @@ function partBeforeSlash(lookupName: string): string | null {
  * (`Fire/Ice`, I-50 requirement 3.4), in its `.dek` files and its text
  * lists. Scryfall finds neither that spelling nor `Fire // Ice`, only the
  * first half (recorded 2026-12-04 in `fixtures/layout-collection-v1.ts`).
- * Some cards hold a slash in their own name (`Summon: Choco/Mog`, FIN 35),
- * so a name with a bare slash is asked for as written first, then by the
- * part before its slash; `buildScryfallNameIndex` keeps the exact name's
- * card when both are found. The conversion lives here, in the shared
- * lookup, and not in the `.dek` reader: turning `A/B` into `A // B` there
- * would make the text parser drop ` // Mog` as a comment and lose the card.
+ * Some cards hold a slash in their own name (`Summon: Choco/Mog`, FIN 35,
+ * https://scryfall.com/card/fin/35, read 2026-12-04), so a name with a bare
+ * slash is asked for as written first, then by the part before its slash;
+ * `buildScryfallNameIndex` keeps the exact name's card when both are found.
+ * The conversion lives here, in the shared lookup, and not in the `.dek`
+ * reader: turning `A/B` into `A // B` there would turn `Summon: Choco/Mog`
+ * into `Summon: Choco // Mog`, which `scryfallCollectionLookupName` cuts at
+ * ` // ` to `Summon: Choco`, a name Scryfall does not find, so the card
+ * would be lost.
  *
  * @param decklistName - the name as the decklist wrote it
  * @returns one name, or two for a name with a bare slash: as written, then
