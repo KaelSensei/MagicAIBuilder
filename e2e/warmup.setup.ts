@@ -25,6 +25,7 @@ const ROUTES = [
   "/u/warmup-nonexistent-user",
   "/commanders/warmup-nonexistent/decks",
   "/rules/game-changers",
+  "/install",
   "/fr",
   "/fr/decks",
 ] as const;

@@ -37,6 +37,7 @@ const PUBLIC_EXACT_PAGE_PATHS: ReadonlySet<string> = new Set([
   "/",
   "/builder/guest",
   "/api-changelog",
+  "/install", // install help, linked from the landing page (I-40 slice 3)
 ]);
 
 /**

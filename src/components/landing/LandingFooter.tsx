@@ -4,13 +4,17 @@ import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
+/** The footer's text links: the Scryfall credit and the install help. */
+const FOOTER_LINK_CLASS =
+  "font-medium text-[var(--accent-text)] underline decoration-[var(--accent-soft)] underline-offset-4";
+
 const DISCLAIMER_TAGS = {
   scryfall: (chunks: ReactNode) => (
     <a
       href="https://scryfall.com"
       target="_blank"
       rel="noopener noreferrer"
-      className="font-medium text-[var(--accent-text)] underline decoration-[var(--accent-soft)] underline-offset-4"
+      className={FOOTER_LINK_CLASS}
     >
       {chunks}
     </a>
@@ -18,7 +22,9 @@ const DISCLAIMER_TAGS = {
 };
 
 /**
- * Legal attribution for the public landing page.
+ * Legal attribution for the public landing page, and the link to the install
+ * help: the landing page is the one place every visitor reaches without a
+ * session (I-40 requirement 2.5).
  *
  * @returns the landing footer
  */
@@ -33,6 +39,9 @@ export function LandingFooter() {
           className="font-semibold text-[var(--text-primary)]"
         >
           MagicAIBuilder
+        </Link>
+        <Link href="/install" className={FOOTER_LINK_CLASS}>
+          {t("footer.installApp")}
         </Link>
         <p>{t("footer.copyright")}</p>
       </div>

@@ -12,10 +12,11 @@
  * `public/`: a worker that is wrong in a way the check must catch, or one
  * written another way that it must still accept.
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runServiceWorkerScript } from "@/test/service-worker-fake";
+import { shippedSourcesMatching } from "@/test/shipped-sources";
 import { OFFLINE_CACHE_PREFIX, offlineCacheName } from "./cache-policy";
 
 const WORKER_SOURCE = readFileSync(
@@ -142,13 +143,6 @@ describe("the checks above, run against workers held here as text", () => {
 });
 
 /**
- * Code files that ship. Test files run in Vitest only, so they may name the
- * worker or hold a registration as a sample; no other file under `src/` may.
- */
-const SHIPPED_CODE = /\.(?:[cm]?js|jsx|tsx?)$/;
-const TEST_CODE = /\.test\.tsx?$/;
-
-/**
  * A call that registers a service worker: written plainly, through optional
  * chaining, or broken across lines, since `\s` also matches a line break.
  * It reads raw text, so a comment or a string that names the call also
@@ -157,24 +151,6 @@ const TEST_CODE = /\.test\.tsx?$/;
  * escape it; the `offline-sw` mention guard still catches our worker's URL.
  */
 const SERVICE_WORKER_REGISTRATION = /serviceWorker\s*\??\.\s*register\b/;
-
-/**
- * The shipped code files under `src/` whose text matches `pattern`.
- *
- * @returns repository paths, sorted
- */
-function shippedSourcesMatching(pattern: RegExp): readonly string[] {
-  return readdirSync(join(process.cwd(), "src"), {
-    recursive: true,
-    withFileTypes: true,
-  })
-    .filter((entry) => entry.isFile() && SHIPPED_CODE.test(entry.name))
-    .filter((entry) => !TEST_CODE.test(entry.name))
-    .map((entry) => join(entry.parentPath, entry.name))
-    .filter((path) => pattern.test(readFileSync(path, "utf8")))
-    .map((path) => relative(process.cwd(), path))
-    .sort((a, b) => a.localeCompare(b));
-}
 
 describe("offline worker registration", () => {
   it("is called by no shipped code in src/, so the worker stays off until slice 6's airplane-mode test passes", () => {

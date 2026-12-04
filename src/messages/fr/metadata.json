@@ -76,5 +76,9 @@
   "precons": {
     "title": "Precons Commander — MagicAIBuilder",
     "description": "Listes officielles de precons datées, en lecture seule."
+  },
+  "installHelp": {
+    "title": "Installer l’application — MagicAIBuilder",
+    "description": "Ajoutez MagicAIBuilder à votre écran d’accueil ou à votre ordinateur, étape par étape, avec Safari, Chrome ou Edge."
   }
 }

@@ -53,6 +53,7 @@
   },
   "footer": {
     "copyright": "© 2026 MagicAIBuilder",
+    "installApp": "Install the app",
     "disclaimer": "Magic: The Gathering, the mana symbols, and all associated card names and images are trademarks of Wizards of the Coast LLC. MagicAIBuilder is not produced by, endorsed by, supported by, or affiliated with Wizards of the Coast. Card data provided by <scryfall>Scryfall</scryfall>."
   }
 }
