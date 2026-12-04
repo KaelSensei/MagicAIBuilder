@@ -573,6 +573,19 @@ import) keep working, and Esc still closes dialogs.
 
 ---
 
+## Installing the App
+
+MagicAIBuilder can sit on your phone's home screen or among your computer's
+apps. It then opens in its own window, without the browser's toolbar.
+Installing is optional: everything also works in a browser tab.
+
+The **Install the app** page gives the steps for Safari on iPhone and iPad,
+Chrome on Android, and Chrome or Edge on a computer, in English and French.
+Open it from the user menu, or from the home page's footer when you are not
+signed in. The app itself never asks you to install it.
+
+---
+
 ## Troubleshooting
 
 **Cards not showing prices:** Prices come from Scryfall and may be null for some cards. Enter a price manually in the collection.
