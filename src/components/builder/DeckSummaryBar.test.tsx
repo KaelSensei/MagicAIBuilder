@@ -253,6 +253,19 @@ describe("DeckSummaryBar", () => {
     expect(types).not.toHaveClass("max-lg:hidden");
   });
 
+  // I-40 requirement 2.1: on a phone the summary bar is the builder's bottom-most bar, under the
+  // tab bar, so it keeps its figures above the home indicator and, in landscape, off the notch.
+  it("pads by the bottom and side safe-area insets, as the builder's bottom-most bar", () => {
+    renderBar(aFullDeck());
+
+    expect(screen.getByRole("region", { name: "Deck summary" })).toHaveClass(
+      "pt-1.5",
+      "safe-pb-1.5",
+      "safe-px-3",
+      "md:safe-px-4"
+    );
+  });
+
   it("shows no bar while the deck is a listing stub or missing", () => {
     const stub = aDeck({ commander: TALRAND, cardRowCount: 99 });
     const { rerender } = renderBar(stub);

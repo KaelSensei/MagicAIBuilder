@@ -30,9 +30,10 @@ interface GuestDeckClaimOfferProps {
 }
 
 const PLACEMENT_CLASSES: Readonly<Record<GuestDeckClaimPlacement, string>> = {
-  // Below z-40 so an open dialog's overlay still covers it.
+  // Below z-40 so an open dialog's overlay still covers it. Its 1rem margins sit on top of the
+  // bottom and side safe-area insets of an installed app (I-40 requirement 2.1).
   floating:
-    "fixed inset-x-4 bottom-4 z-30 shadow-[var(--lumen-shadow-lg)] sm:right-auto sm:w-96",
+    "fixed safe-left-4 safe-right-4 safe-bottom-4 z-30 shadow-[var(--lumen-shadow-lg)] sm:right-auto sm:w-96",
   inline: "mb-6",
 };
 

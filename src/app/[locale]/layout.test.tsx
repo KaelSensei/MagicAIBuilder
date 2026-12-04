@@ -189,18 +189,21 @@ describe("install manifest", () => {
 });
 
 /**
- * An installed iPhone app with `viewport-fit=cover` and a `black-translucent`
- * status bar draws the page under the status bar. Nothing pads by
- * `env(safe-area-inset-top)` until I-40 slice 2, so the header would sit under
- * the clock and the battery.
+ * An installed app draws edge to edge with `viewport-fit=cover`, under the
+ * notch and the home indicator, and each bar at an edge pads itself by the
+ * safe-area inset of that edge (`globals.css`, I-40 requirement 2.1). Until
+ * slice 2 the viewport left cover out, because nothing padded yet.
  */
 describe("installed app on an iPhone", () => {
-  it("keeps the page below the status bar until slice 2 pads the safe area", async () => {
+  it("draws edge to edge, so the bars can pad by the safe-area insets", () => {
+    expect(viewport).toMatchObject({ viewportFit: "cover" });
+  });
+
+  it("keeps the status bar opaque, so the page starts below it", async () => {
     const metadata = await generateMetadata({
       params: Promise.resolve({ locale: "en" }),
     });
 
-    expect(viewport).not.toHaveProperty("viewportFit");
     expect(metadata.appleWebApp).toEqual({
       title: "MagicAIBuilder",
       statusBarStyle: "default",

@@ -465,6 +465,42 @@ describe("Header current page", () => {
 });
 
 /*
+ * I-40 requirement 2: an installed app draws under the status bar and the
+ * notch, and has no browser toolbar. The header pads itself by the insets,
+ * and its home link is the way back from the deck library and the collection,
+ * so it carries a name on a phone too, where the wordmark is hidden.
+ */
+describe("Header in an installed app", () => {
+  it("pads by the top and side safe-area insets and keeps its 4rem of content", async () => {
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+
+    expect(screen.getByRole("banner")).toHaveClass(
+      "safe-h-16",
+      "safe-pt-0",
+      "safe-px-4",
+      "md:safe-px-6"
+    );
+  });
+
+  it.each([
+    { locale: "en", name: "MagicAIBuilder home" },
+    { locale: "fr", name: "Accueil MagicAIBuilder" },
+  ] as const)(
+    "names its home link in the player's language ($locale), wordmark or not",
+    async ({ locale, name }) => {
+      page.pathname = "/decks";
+      const { Header } = await import("./Header");
+
+      renderWithIntl(React.createElement(Header), { locale });
+
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", "/");
+    }
+  );
+});
+
+/*
  * A failed creation used to reject unhandled: the button spun, then came back,
  * and the player saw nothing. The header then reported it in a toast that
  * carried the client's diagnostic text ("— [createDeck] HTTP 500: …"); it now

@@ -111,6 +111,11 @@ function HeaderNav() {
  * On wide screens the deck actions, the language switch and the account menu
  * sit in the bar; on small screens a toggle opens `HeaderMobileMenu`, which
  * holds the same links and actions.
+ *
+ * In an installed app the bar pads by the top and side safe-area insets and
+ * keeps its 4rem of content below them (I-40 requirement 2.1). Its home link
+ * is the way back from the deck library and the collection (requirement 2.2),
+ * so it is named in the player's language even where the wordmark is hidden.
  */
 export function Header({
   deckId,
@@ -129,9 +134,10 @@ export function Header({
   }, []);
 
   return (
-    <header className="relative z-40 flex h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 px-4 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:gap-6 md:px-6">
+    <header className="relative z-40 flex safe-h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 safe-pt-0 safe-px-4 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:gap-6 md:safe-px-6">
       <Link
         href="/"
+        aria-label={t("nav.home")}
         className="flex items-center gap-2.5 rounded-[var(--lumen-radius-md)] text-[var(--text-primary)]"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-[var(--lumen-radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)]">

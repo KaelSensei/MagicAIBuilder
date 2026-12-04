@@ -106,4 +106,14 @@ describe("LandingNavbar", () => {
     expect(pill).toHaveAttribute("href", "/decks");
     expect(pill).toHaveClass(...classesOf(NAVBAR_PILL));
   });
+
+  // I-40 requirement 2.1: an installed app draws under the status bar and, in landscape, the
+  // notch, so the sticky bar pads by the top and side insets on top of its own padding.
+  it("pads by the top and side safe-area insets", () => {
+    renderLanding(<LandingNavbar />, null);
+
+    expect(
+      screen.getByRole("navigation", { name: "Landing navigation" })
+    ).toHaveClass("safe-pt-3", "pb-3", "safe-px-4", "md:safe-px-8");
+  });
 });

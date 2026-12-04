@@ -210,3 +210,50 @@ body {
 /* 3D card flip */
 @utility backface-hidden { backface-visibility: hidden; }
 @utility preserve-3d { transform-style: preserve-3d; }
+
+/*
+ * Safe areas (I-40 requirement 2.1). The root viewport sets
+ * `viewport-fit=cover`, so an installed app draws under the notch, the status
+ * bar and the home indicator. A bar at an edge of the screen uses a `safe-*`
+ * utility instead of its Tailwind twin: `safe-pb-1.5` is `pb-1.5` plus the
+ * bottom inset, `safe-h-16` is `h-16` plus the top inset, so a top bar keeps
+ * its 4rem of content under a `safe-pt-0` padding. The insets are 0 in a
+ * browser tab and on a screen with no notch, where nothing moves. They are
+ * variables so a test can stand in for a notch.
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/env, read 2026-12-04.
+ */
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+}
+
+@utility safe-pt-* {
+  padding-top: calc(--spacing(--value(number)) + var(--safe-area-top));
+}
+
+@utility safe-pb-* {
+  padding-bottom: calc(--spacing(--value(number)) + var(--safe-area-bottom));
+}
+
+@utility safe-px-* {
+  padding-left: calc(--spacing(--value(number)) + var(--safe-area-left));
+  padding-right: calc(--spacing(--value(number)) + var(--safe-area-right));
+}
+
+@utility safe-h-* {
+  height: calc(--spacing(--value(number)) + var(--safe-area-top));
+}
+
+@utility safe-bottom-* {
+  bottom: calc(--spacing(--value(number)) + var(--safe-area-bottom));
+}
+
+@utility safe-left-* {
+  left: calc(--spacing(--value(number)) + var(--safe-area-left));
+}
+
+@utility safe-right-* {
+  right: calc(--spacing(--value(number)) + var(--safe-area-right));
+}

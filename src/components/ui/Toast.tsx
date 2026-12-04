@@ -112,13 +112,17 @@ function ToastItem({ toast }: { readonly toast: Toast }) {
   );
 }
 
-/** The toasts on screen, bottom right; errors sit nearest the corner. */
+/**
+ * The toasts on screen, bottom right; errors sit nearest the corner. The stack
+ * keeps 1rem from the corner on top of the bottom and right safe-area insets
+ * of an installed app (I-40 requirement 2.1).
+ */
 export function ToastContainer() {
   const toasts = useToastStore((state) => state.toasts);
   const { polite, assertive } = byAnnouncement(toasts);
 
   return (
-    <div className="fixed bottom-4 right-4 z-[9999] flex flex-col pointer-events-none">
+    <div className="fixed safe-bottom-4 safe-right-4 z-[9999] flex flex-col pointer-events-none">
       <div className="flex flex-col gap-2" aria-live="polite">
         <AnimatePresence>
           {polite.map((toast) => (
