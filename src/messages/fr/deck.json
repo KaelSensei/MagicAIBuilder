@@ -374,7 +374,7 @@
     "references": {
       "title": "Repères",
       "ruleOfThumb": "Règle empirique de Karsten",
-      "ruleOfThumbNote": "42 terrains avec un Sol Ring, un de moins toutes les 2 à 3 autres pierres de mana ({rocks} ici) et toutes les 3 à 4 cantrips ou créatures de mana bon marché ({cheap} ici), jamais moins de 37.",
+      "ruleOfThumbNote": "42 terrains avec un Sol Ring, un de moins toutes les 2 à 3 autres pierres de mana ({rocks} ici) et tous les 3 à 4 cantrips ou créatures de mana bon marché ({cheap} ici), jamais moins de 37.",
       "commandZone": "Modèle de The Command Zone",
       "commandZoneNote": "Le nombre de terrains de leur modèle de construction de 2025.",
       "range": "{fewest}–{most}",
