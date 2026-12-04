@@ -1,0 +1,46 @@
+{
+  "title": "Installer MagicAIBuilder",
+  "intro": "Ajoutez MagicAIBuilder à votre écran d’accueil ou aux applications de votre ordinateur. Il s’ouvre alors dans sa propre fenêtre, sans la barre d’outils du navigateur.",
+  "optional": "L’installation est facultative : toutes les fonctionnalités marchent aussi dans un onglet du navigateur.",
+  "installed": "Vous utilisez déjà l’application installée.",
+  "guides": {
+    "safari": {
+      "title": "iPhone et iPad, avec Safari",
+      "steps": {
+        "open": "Ouvrez MagicAIBuilder dans Safari.",
+        "share": "Touchez « Partager ». Sur l’iPhone, touchez d’abord le bouton « Menu de la page », sauf si vos onglets sont disposés « En bas » ou « En haut ». Sur l’iPad, touchez ensuite « En voir plus ».",
+        "addToHomeScreen": "Touchez « Sur l’écran d’accueil ». S’il manque, faites défiler la liste jusqu’en bas, touchez « Modifier les actions » et ajoutez-le.",
+        "openAsWebApp": "Activez « Ouvrir comme app web », puis touchez « Ajouter »."
+      }
+    },
+    "chromeAndroid": {
+      "title": "Android, avec Chrome",
+      "steps": {
+        "open": "Ouvrez MagicAIBuilder dans Chrome.",
+        "menu": "À droite de la barre d’adresse, appuyez sur « Plus », puis sur « Installer et créer un raccourci ».",
+        "install": "Appuyez sur « Installer », puis suivez les instructions à l’écran."
+      }
+    },
+    "chromeComputer": {
+      "title": "Ordinateur, avec Chrome",
+      "steps": {
+        "open": "Ouvrez MagicAIBuilder dans Chrome.",
+        "install": "Sélectionnez « Installer » dans la barre d’adresse. S’il n’y est pas, sélectionnez « Plus » en haut à droite, puis « Caster, enregistrer et partager », puis « Installer la page en tant qu’appli ».",
+        "confirm": "Suivez les instructions à l’écran."
+      }
+    },
+    "edgeComputer": {
+      "title": "Ordinateur, avec Edge",
+      "steps": {
+        "open": "Ouvrez MagicAIBuilder dans Edge.",
+        "appAvailable": "Sélectionnez l’icône « Application disponible » dans la barre d’adresse.",
+        "install": "Sélectionnez « Installer »."
+      }
+    }
+  },
+  "noInstall": {
+    "title": "Si votre navigateur ne propose pas d’installation",
+    "otherBrowser": "Si votre navigateur n’affiche aucune de ces étapes, il n’installe peut-être pas les sites. Ouvrez MagicAIBuilder dans l’un des navigateurs ci-dessus pour l’installer.",
+    "keepTab": "Vous pouvez aussi continuer dans un onglet et ajouter la page à vos favoris pour y revenir."
+  }
+}

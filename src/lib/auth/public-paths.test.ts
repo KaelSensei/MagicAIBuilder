@@ -12,6 +12,14 @@ describe("the API changelog page", () => {
   });
 });
 
+describe("the install help page", () => {
+  it("is public in English and in French, and nowhere below that path (I-40 slice 3)", () => {
+    expect(isPublicPagePath("/install")).toBe(true);
+    expect(isPublicPagePath(stripLocalePrefix("/fr/install"))).toBe(true);
+    expect(isPublicPagePath("/install/deck-1")).toBe(false);
+  });
+});
+
 describe("the player statistics page", () => {
   it("needs a session in English and in French (I-60 requirement 2.1)", () => {
     expect(isPublicPagePath("/stats")).toBe(false);

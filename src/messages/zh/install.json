@@ -1,0 +1,46 @@
+{
+  "title": "Install MagicAIBuilder",
+  "intro": "Add MagicAIBuilder to your home screen or to your computer's apps. It then opens in its own window, without the browser's toolbar.",
+  "optional": "Installing is optional: every feature also works in a browser tab.",
+  "installed": "You are already using the installed app.",
+  "guides": {
+    "safari": {
+      "title": "iPhone and iPad, with Safari",
+      "steps": {
+        "open": "Open MagicAIBuilder in Safari.",
+        "share": "Tap “Share”. On iPhone, tap the “Page Menu” button first, unless your tabs layout is “Bottom” or “Top”. On iPad, then tap “View More”.",
+        "addToHomeScreen": "Tap “Add to Home Screen”. If it is not in the list, scroll to the bottom, tap “Edit Actions” and add it.",
+        "openAsWebApp": "Turn on “Open as Web App”, then tap “Add”."
+      }
+    },
+    "chromeAndroid": {
+      "title": "Android, with Chrome",
+      "steps": {
+        "open": "Open MagicAIBuilder in Chrome.",
+        "menu": "To the right of the address bar, tap “More”, then “Install and create shortcut”.",
+        "install": "Tap “Install”, then follow the on-screen instructions."
+      }
+    },
+    "chromeComputer": {
+      "title": "Computer, with Chrome",
+      "steps": {
+        "open": "Open MagicAIBuilder in Chrome.",
+        "install": "Select “Install” in the address bar. If it is not there, select “More” at the top right, then “Cast, save, and share”, then “Install page as app”.",
+        "confirm": "Follow the on-screen instructions."
+      }
+    },
+    "edgeComputer": {
+      "title": "Computer, with Edge",
+      "steps": {
+        "open": "Open MagicAIBuilder in Edge.",
+        "appAvailable": "Select the “App available” icon in the address bar.",
+        "install": "Select “Install”."
+      }
+    }
+  },
+  "noInstall": {
+    "title": "When your browser offers no install",
+    "otherBrowser": "If your browser shows none of these steps, it may not install sites. Open MagicAIBuilder in one of the browsers above to install it.",
+    "keepTab": "Or keep using it in a tab, and bookmark the page to come back to it."
+  }
+}
