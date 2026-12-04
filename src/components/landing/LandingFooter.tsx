@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 
 /** The footer's text links: the Scryfall credit and the install help. */
 const FOOTER_LINK_CLASS =
@@ -10,14 +11,12 @@ const FOOTER_LINK_CLASS =
 
 const DISCLAIMER_TAGS = {
   scryfall: (chunks: ReactNode) => (
-    <a
+    <OutboundLink
       href="https://scryfall.com"
-      target="_blank"
-      rel="noopener noreferrer"
       className={FOOTER_LINK_CLASS}
     >
       {chunks}
-    </a>
+    </OutboundLink>
   ),
 };
 

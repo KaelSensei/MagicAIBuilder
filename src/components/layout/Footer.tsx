@@ -1,18 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import { KeyboardShortcutsTrigger } from "./KeyboardShortcutsModal";
 
 const LINK_TAG = {
   link: (chunks: React.ReactNode) => (
-    <a
+    <OutboundLink
       href="https://company.wizards.com/"
-      target="_blank"
-      rel="noopener noreferrer"
       className="underline hover:text-[var(--text-primary)] transition-colors"
     >
       {chunks}
-    </a>
+    </OutboundLink>
   ),
 };
 
