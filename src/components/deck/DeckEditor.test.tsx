@@ -478,7 +478,7 @@ describe("characterization: DeckEditor commands", () => {
       ).toBeInTheDocument();
     });
 
-    it("currently names the sideboard's selection boxes in English in every locale (pinned)", async () => {
+    it("names the sideboard's selection boxes in the player's language", async () => {
       renderEditor(talrandDeck(), "fr");
 
       await userEvent.click(
@@ -486,7 +486,7 @@ describe("characterization: DeckEditor commands", () => {
       );
 
       expect(
-        screen.getByRole("button", { name: "Select Negate" })
+        screen.getByRole("button", { name: "Sélectionner Negate" })
       ).toHaveAttribute("aria-pressed", "false");
     });
   });

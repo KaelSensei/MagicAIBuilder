@@ -140,6 +140,7 @@
     "removePartner": "Remove partner",
     "removeCompanion": "Remove companion",
     "removeCard": "Remove {name}",
+    "selectCard": "Select {name}",
     "dragToReorder": "Drag to reorder",
     "dragToZone": "Перетащить {name} в другую зону",
     "changeCategoryFor": "Change category for {name}",
