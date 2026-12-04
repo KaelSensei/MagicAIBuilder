@@ -119,7 +119,7 @@ SlotFill      slotKey, deckId?, alsoFits[], state: built | planned | empty | ski
 
 | #   | Slice                                                                                                                                                         | Depends on                              |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| 1   | Templates as data and a pure `fillProject` with fit, pins and skips, over fixtures, reading I-60's identity rule; no schema, no route                         | None (I-60 slice 1 done)                |
+| 1   | Templates as data and a pure `fillProject` with fit, pins and skips, over fixtures, reading I-60's identity rule; no schema, no route Done (#1653).           | None (I-60 slice 1 done)                |
 | 2   | `DeckProject` and `ProjectSlot`, owner routes, the project page in `en` and `fr` with identities in words as well as symbols (I-49); deletion changes no deck | 1                                       |
 | 3   | A printable and CSV checklist, blank or filled                                                                                                                | 2                                       |
 | 4   | "Find a commander for this slot": I-54's finder with exact identity and "not like my decks"                                                                   | 2; I-54 slices 3 and 7                  |
