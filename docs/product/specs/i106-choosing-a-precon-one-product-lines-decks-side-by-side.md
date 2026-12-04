@@ -106,14 +106,14 @@ PreconComparison  lineId, decks[], rows[]{row, cells[]}
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                         | Depends on                    |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| 1   | `comparePrecons` read model: colour identity, sealed list size and the I-77 floors the sealed list trips; `notComputedYet` cells for the rest | I-17 slice 1; I-77 slice 1    |
-| 2   | The signed-out comparison page per product line, with entry points from the catalogue; English and French                                     | 1                             |
-| 3   | Play styles and the route line                                                                                                                | 2; I-54 slice 2; I-65 slice 3 |
-| 4   | Pilot load band with its factors                                                                                                              | 2; I-99 slice 3               |
-| 5   | Singles value against sealed price, and the first bundle's cost                                                                               | 2; I-32 slice 2; I-17 slice 5 |
-| 6   | Entry points from I-39's sample decks and I-54's next steps                                                                                   | 2; I-39 4.2; I-54 slice 3     |
+| #   | Slice                                                                                                                                                       | Depends on                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| 1   | `comparePrecons` read model: colour identity, sealed list size and the I-77 floors the sealed list trips; `notComputedYet` cells for the rest Done (#1655). | I-17 slice 1; I-77 slice 1    |
+| 2   | The signed-out comparison page per product line, with entry points from the catalogue; English and French                                                   | 1                             |
+| 3   | Play styles and the route line                                                                                                                              | 2; I-54 slice 2; I-65 slice 3 |
+| 4   | Pilot load band with its factors                                                                                                                            | 2; I-99 slice 3               |
+| 5   | Singles value against sealed price, and the first bundle's cost                                                                                             | 2; I-32 slice 2; I-17 slice 5 |
+| 6   | Entry points from I-39's sample decks and I-54's next steps                                                                                                 | 2; I-39 4.2; I-54 slice 3     |
 
 No slice can start now: slice 1 waits for I-17 slice 1's catalogue and I-77 slice 1's floors.
 
