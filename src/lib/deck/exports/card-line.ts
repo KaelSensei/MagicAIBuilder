@@ -4,7 +4,8 @@
  * Deck interchange. Used by the plain-text, Moxfield, Arena, MTGGoldfish and
  * EDHREC exporters. The name follows the target's name rule
  * (`name-rules.ts`), with the layout the export context holds. Not
- * responsible for printing codes, which no export writes yet.
+ * responsible for printing codes: the Arena export appends its own
+ * (`arena.ts`).
  *
  * @module deck/exports/card-line
  */

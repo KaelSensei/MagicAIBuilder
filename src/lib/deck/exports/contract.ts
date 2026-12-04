@@ -6,9 +6,10 @@
  * context give byte-identical output (1.5). It returns the content with its
  * file name and MIME type, and one
  * notice for every card the target drops or moves, so nothing is lost
- * silently (1.2). Not responsible for: per-target name rules
- * (`name-rules.ts`), printings (slice 1) or showing the notices
- * (`ExportNotices` in the export dialog).
+ * silently (1.2), and for every card it writes that its platform or format
+ * may refuse (2.3, 3.5). Not responsible for: per-target name rules
+ * (`name-rules.ts`), reading the printings' facts (slice 1) or showing the
+ * notices (`ExportNotices` in the export dialog).
  *
  * @module deck/exports/contract
  */
@@ -93,7 +94,10 @@ export interface ExportResult {
   readonly fileName: string;
   /** The download's MIME type. */
   readonly mimeType: string;
-  /** One notice per card dropped or moved, in deck order; empty when none. */
+  /**
+   * One notice per card dropped, moved or flagged, in the order the target
+   * lists them (each exporter says which); empty when none.
+   */
   readonly notices: readonly ExportNotice[];
 }
 
