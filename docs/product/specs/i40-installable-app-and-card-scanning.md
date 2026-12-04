@@ -160,20 +160,20 @@ Verified on `dev` (`61792c1`) on 2026-11-09:
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                                                                       | Depends on                                     |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| 1   | Manifest, PNG and maskable icons, apple-touch-icon, theme colour, `viewportFit`, `appleWebApp`, localized shortcuts; tests Done (#2004, #2031), except `viewportFit: cover`, which #2031 leaves to slice 2. | —                                              |
-| 2   | Safe-area insets on bottom bars and header, in-app back on journey screens, external links outside the app window                                                                                           | 1                                              |
-| 3   | Install help page in English and French, linked from settings; no automatic prompt                                                                                                                          | 1                                              |
-| 4   | Playwright mobile WebKit and Chromium projects running `@phone` journeys; Lighthouse mobile preset                                                                                                          | —                                              |
-| 5   | Real-device staging checklist in `quality-gate.md`, including sign-in in installed mode                                                                                                                     | 1, 4                                           |
-| 6   | Recognition benchmark under `scripts/research/` with committed photos; go or no-go recorded by the owner                                                                                                    | — (owner's photos)                             |
-| 7   | Written answer from Scryfall and the lawyer question on a derived index; no code                                                                                                                            | —                                              |
-| 8   | Index build script from I-67's printing table, versioned asset, size disclosure _(re-pointed 2026-11-10 to I-67 slice 2)_                                                                                   | 6 (go), 7; I-67 slice 2                        |
-| 9   | Scan route: camera and WebAssembly allowed there only, capture, on-device recognition of Oracle identity, staged rows                                                                                       | 8; I-06 printing-level ownership; I-26 slice 3 |
-| 10  | Printing resolution and review tray; commit through I-26 with "camera scan" provenance; benchmark on the help page                                                                                          | 9                                              |
-| 11  | Bulk mode: continuous capture, set lock, review grouped by confidence                                                                                                                                       | 10; I-30 slice 0                               |
-| 12  | Server help for unresolved rows, with consent and metering                                                                                                                                                  | 10; I-30 slices 0 and 4                        |
+| #   | Slice                                                                                                                                                                                           | Depends on                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 1   | Manifest, PNG and maskable icons, apple-touch-icon, theme colour, `viewportFit`, `appleWebApp`, localized shortcuts; tests Done (#2004, #2031); `viewportFit: cover` came with slice 2 (#2051). | —                                              |
+| 2   | Safe-area insets on bottom bars and header, in-app back on journey screens, external links outside the app window Done (#2051).                                                                 | 1                                              |
+| 3   | Install help page in English and French, linked from settings; no automatic prompt Done (#2047).                                                                                                | 1                                              |
+| 4   | Playwright mobile WebKit and Chromium projects running `@phone` journeys; Lighthouse mobile preset                                                                                              | —                                              |
+| 5   | Real-device staging checklist in `quality-gate.md`, including sign-in in installed mode                                                                                                         | 1, 4                                           |
+| 6   | Recognition benchmark under `scripts/research/` with committed photos; go or no-go recorded by the owner                                                                                        | — (owner's photos)                             |
+| 7   | Written answer from Scryfall and the lawyer question on a derived index; no code                                                                                                                | —                                              |
+| 8   | Index build script from I-67's printing table, versioned asset, size disclosure _(re-pointed 2026-11-10 to I-67 slice 2)_                                                                       | 6 (go), 7; I-67 slice 2                        |
+| 9   | Scan route: camera and WebAssembly allowed there only, capture, on-device recognition of Oracle identity, staged rows                                                                           | 8; I-06 printing-level ownership; I-26 slice 3 |
+| 10  | Printing resolution and review tray; commit through I-26 with "camera scan" provenance; benchmark on the help page                                                                              | 9                                              |
+| 11  | Bulk mode: continuous capture, set lock, review grouped by confidence                                                                                                                           | 10; I-30 slice 0                               |
+| 12  | Server help for unresolved rows, with consent and metering                                                                                                                                      | 10; I-30 slices 0 and 4                        |
 
 Slices 1 to 5 need no owner decision and can ship now. Slices 6 and 7 are research and correspondence. Scheduled agents must not pick slices 8 to 12 before the owner records the go decision from slice 6 and the answers from slice 7.
 
@@ -553,9 +553,9 @@ Players build and check decks on their phones, at the table and at the store. To
 
 ### Scope
 
-- [ ] A manifest with PNG, maskable and apple-touch icons, theme colours from the Lumen tokens, `viewportFit: "cover"`, `appleWebApp` and localized shortcuts, reachable without a session and guarded by a test (slice 1).
-- [ ] Safe-area insets on the builder's bottom bar and the header, an in-app way back on journey screens, and external links that open outside the app window (slice 2).
-- [ ] An install help page in English and French, with no automatic prompt (slice 3).
+- [x] A manifest with PNG, maskable and apple-touch icons, theme colours from the Lumen tokens, `viewportFit: "cover"`, `appleWebApp` and localized shortcuts, reachable without a session and guarded by a test (slice 1). Done in #2004 and #2031; `viewportFit: "cover"` in #2051.
+- [x] Safe-area insets on the builder's bottom bar and the header, an in-app way back on journey screens, and external links that open outside the app window (slice 2). Done in #2051.
+- [x] An install help page in English and French, with no automatic prompt (slice 3). Done in #2047.
 - [ ] Mobile WebKit and mobile Chromium Playwright projects running `@phone` journeys in the Docker gate, a Lighthouse mobile run, and a real-device checklist for staging (slices 4–5).
 - [ ] Allow the camera and WebAssembly on the scan route only (part of slice 9). Today `src/lib/security-headers.ts` sends `Permissions-Policy: camera=()` on every route, and `src/lib/security-headers.test.ts` asserts it, so `getUserMedia` fails; the production CSP has no `'wasm-unsafe-eval'`, so in-browser recognition would load in development and fail in production. Every other route keeps `camera=()`.
 - [ ] A recognition benchmark under `scripts/research/` on at least 300 photos of real cards, Scryfall's written answer on an index derived from its images, and the owner's recorded go or no-go (slices 6–7). No scanning code enters `src/` before all three.
