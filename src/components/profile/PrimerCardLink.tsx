@@ -27,6 +27,7 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import type { PrimerCardTarget } from "@/lib/community/primer-card-links";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
 
@@ -112,7 +113,7 @@ function CardPreview({
  *
  * @param target - the resolved deck card
  * @param linkClassName - the primer's link style
- * @param rel - the primer's `rel` for links to another site
+ * @param rel - the link types the primer adds to an `OutboundLink`'s own
  */
 export function PrimerCardLink({
   target,
@@ -135,17 +136,16 @@ export function PrimerCardLink({
 
   return (
     <span onMouseEnter={open} onMouseLeave={close}>
-      <a
+      <OutboundLink
         ref={anchorRef}
         href={target.href}
-        target="_blank"
         rel={rel}
         className={linkClassName}
         onFocus={open}
         onBlur={close}
       >
         {target.name}
-      </a>
+      </OutboundLink>
       {position ? <CardPreview target={target} position={position} /> : null}
     </span>
   );

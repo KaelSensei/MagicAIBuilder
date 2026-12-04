@@ -1,6 +1,7 @@
 {
   "appName": "MagicAIBuilder",
   "nav": {
+    "home": "Accueil MagicAIBuilder",
     "myDecks": "Mes Decks",
     "collection": "Collection",
     "rules": "Règles",

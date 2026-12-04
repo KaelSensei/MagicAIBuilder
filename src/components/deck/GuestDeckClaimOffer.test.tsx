@@ -192,6 +192,16 @@ describe("GuestDeckClaimOffer", () => {
     expect(storedGuestDeck()).toBeNull();
   });
 
+  // I-40 requirement 2.1: an installed app draws under the home indicator and, in landscape, the
+  // notch, so the floating offer keeps its 1rem margins on top of the bottom and side insets.
+  it("floats clear of the bottom and side safe-area insets", async () => {
+    renderWithIntl(<GuestDeckClaimOffer placement="floating" />);
+
+    expect(
+      await screen.findByRole("region", { name: OFFER_TITLE })
+    ).toHaveClass("safe-bottom-4", "safe-left-4", "safe-right-4");
+  });
+
   // Sonar S6819: the native <output> carries the status role, and the polite,
   // atomic announcement that role="status" implied stays explicit.
   it("confirms the saved deck in a polite, native status output with a link to open it", async () => {

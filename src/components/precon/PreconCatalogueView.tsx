@@ -10,6 +10,7 @@
  * @module precon/PreconCatalogueView
  */
 import { useTranslations } from "next-intl";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import type { Catalogue, PreconVersion } from "@/lib/precon/catalogue";
 
 interface PreconCatalogueViewProps {
@@ -75,13 +76,13 @@ function PreconVersionArticle({
       <p className="text-sm text-[var(--text-secondary)]">
         {t("sourceRead", { date: version.sourceReadAt })}
       </p>
-      <a
+      {/* Another site, so it opens outside an installed app's window (I-40 2.3). */}
+      <OutboundLink
         className="mt-2 inline-block text-sm text-[var(--accent-text)] underline"
         href={version.sourceUrl}
-        rel="noreferrer"
       >
         {t("source")}
-      </a>
+      </OutboundLink>
     </article>
   );
 }

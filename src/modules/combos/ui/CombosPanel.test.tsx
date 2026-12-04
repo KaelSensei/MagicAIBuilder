@@ -101,6 +101,21 @@ describe("CombosPanel", () => {
     );
   });
 
+  // I-40 requirement 2.3: Commander Spellbook is another site. Both links open outside the app
+  // window and never hand it the app's window (noopener) nor the page that sent the player.
+  it("opens Commander Spellbook outside the app window, without handing it the window", () => {
+    renderWithIntl(<CombosPanel combos={[SCEPTER]} observedAt={OBSERVED_AT} />);
+
+    const links = [
+      screen.getByRole("link", { name: "Steps on Commander Spellbook" }),
+      screen.getByLabelText("Commander Spellbook results observed Nov 3, 2026"),
+    ];
+    for (const link of links) {
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+  });
+
   it("shows prerequisites in French", () => {
     renderWithIntl(
       <CombosPanel combos={[HULLBREAKER]} observedAt={OBSERVED_AT} />,

@@ -39,9 +39,12 @@ describe("BuilderMobileTabBar", () => {
   });
 
   // Design audit S3: a 2 px bar on top of the active tab marks it without
-  // colour alone, and every tab is a 48 px target. The safe-area padding only
-  // takes effect once the viewport sets viewport-fit=cover.
-  it("marks the active tab with a top bar and pads the bar by the safe-area inset", () => {
+  // colour alone, and every tab is a 48 px target. I-40 requirement 2.1: the
+  // bar is absolute inside the builder's panels, inside the body's side
+  // padding, so it adds no side inset. Its bottom edge is not the screen's:
+  // the deck summary bar sits under it on the builder page and pads by the
+  // bottom inset, so the tab bar does not.
+  it("marks the active tab with a top bar and pads the bar by no safe-area inset", () => {
     renderWithIntl(
       <BuilderMobileTabBar activePanel="deck" onSelect={vi.fn()} />
     );
@@ -58,6 +61,8 @@ describe("BuilderMobileTabBar", () => {
     const search = screen.getByRole("button", { name: "Search" });
     expect(search).toHaveClass("min-h-12");
     expect(search).not.toHaveClass("before:h-0.5");
-    expect(deck.parentElement).toHaveClass("pb-[env(safe-area-inset-bottom)]");
+    const bar = deck.parentElement;
+    expect(bar).toHaveClass("absolute", "right-0", "bottom-0", "left-0");
+    expect(bar?.className).not.toMatch(/safe-|safe-area-inset/);
   });
 });

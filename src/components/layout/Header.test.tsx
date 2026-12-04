@@ -160,8 +160,8 @@ describe("Header", () => {
  * Characterization written for P1-52, which turned the header's deck actions
  * into a lazy slot (audit_architecture 1.10): what "New Deck" does from any
  * page, and what the mobile menu holds. The deck buttons arrive with the
- * slot's chunk, so the tests wait for them with `findByRole`. The menu button's state and the missing
- * language switch are pinned as they are; B2-19 changes them.
+ * slot's chunk, so the tests wait for them with `findByRole`. The menu button's state is pinned as it
+ * is; B2-19 changes it. The language switch joined the menu in I-40 slice 2.
  */
 describe("Header deck actions and mobile menu (characterization)", () => {
   beforeEach(() => {
@@ -237,7 +237,9 @@ describe("Header deck actions and mobile menu (characterization)", () => {
     expect(menu.getByText("user menu")).toBeInTheDocument();
   });
 
-  it("currently leaves the language switch out of the mobile menu (pinned; see B2-19)", async () => {
+  // Changed by I-40 slice 2: below `lg` the full bar, and the switch in it, is
+  // hidden, so the menu is the only place left to change the language.
+  it("offers the language switch in the mobile menu too (B2-19's language half)", async () => {
     const { Header } = await import("./Header");
 
     renderWithIntl(React.createElement(Header));
@@ -246,8 +248,8 @@ describe("Header deck actions and mobile menu (characterization)", () => {
     const [, mobileMenu] = screen.getAllByRole("navigation", {
       name: "My Decks",
     });
-    expect(within(mobileMenu).queryByText("language switch")).toBeNull();
-    expect(screen.getAllByText("language switch")).toHaveLength(1);
+    expect(within(mobileMenu).getByText("language switch")).toBeVisible();
+    expect(screen.getAllByText("language switch")).toHaveLength(2);
   });
 
   it("currently keeps the menu button named Open menu, with no expanded state, while the menu is open (pinned; see B2-19)", async () => {
@@ -461,6 +463,66 @@ describe("Header current page", () => {
     for (const link of links) {
       expect(link.className).not.toMatch(HIDES_FOCUS_OUTLINE);
     }
+  });
+});
+
+/*
+ * I-40 requirement 2: with the cover viewport the page draws under the status
+ * bar and the notch, and an installed app has no browser toolbar. The header
+ * pads itself by the top inset; it is in the flow, so the body's side padding
+ * keeps it off the notch in landscape. Its home link is the way back from the
+ * deck library and the collection, so it carries a name on a phone too, where
+ * the wordmark is hidden.
+ */
+describe("Header in an installed app", () => {
+  it("pads by the top safe-area inset, keeps its 4rem of content and leaves the sides to the body", async () => {
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+
+    const banner = screen.getByRole("banner");
+
+    expect(banner).toHaveClass("safe-h-16", "safe-pt-0", "px-4", "md:px-6");
+    expect(banner.className).not.toMatch(/safe-px-/);
+  });
+
+  it.each([
+    { locale: "en", name: "MagicAIBuilder home" },
+    { locale: "fr", name: "Accueil MagicAIBuilder" },
+  ] as const)(
+    "names its home link in the player's language ($locale), wordmark or not",
+    async ({ locale, name }) => {
+      page.pathname = "/decks";
+      const { Header } = await import("./Header");
+
+      renderWithIntl(React.createElement(Header), { locale });
+
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", "/");
+    }
+  );
+
+  // With the cover viewport an iPhone in landscape lays the page out 844 px
+  // wide, but only 750 px lie between the side insets. The full header does
+  // not fit there in either language, so it switches on at Tailwind's `lg`
+  // (1,024 px), where both fit; below that the menu button serves.
+  it("keeps the compact menu until the full header fits in English and French", async () => {
+    page.pathname = "/decks";
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+    const menuButton = screen.getByRole("button", { name: "Open menu" });
+    await userEvent.click(menuButton);
+    const [desktopNav, mobileMenu] = screen.getAllByRole("navigation", {
+      name: "My Decks",
+    });
+
+    expect(desktopNav).toHaveClass("hidden", "lg:flex");
+    expect(desktopNav.className).not.toMatch(/\bmd:/);
+    const [desktopSwitch] = screen.getAllByText("language switch");
+    expect(desktopSwitch.parentElement).toHaveClass("hidden", "lg:flex");
+    expect(menuButton).toHaveClass("lg:hidden");
+    expect(menuButton.className).not.toMatch(/\bmd:hidden/);
+    expect(mobileMenu.parentElement).toHaveClass("lg:hidden");
   });
 });
 

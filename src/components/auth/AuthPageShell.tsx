@@ -1,7 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Layers } from "lucide-react";
+import { ArrowLeft, Layers } from "lucide-react";
 
 interface AuthPageShellProps {
   readonly subtitle: string;
@@ -13,11 +14,27 @@ interface AuthPageShellProps {
  * Shared shell for auth pages (sign-in / sign-up).
  * Renders the centered layout, logo, optional error banner and slot for form content.
  * The error banner is an alert (`role="alert"`), announced as soon as it appears.
+ *
+ * A "Back to home" link leads the page: an installed app has no browser
+ * toolbar, and one opened on a private page lands here with no history behind
+ * it, so the page offers its own way back (I-40 requirement 2.2).
  */
 export function AuthPageShell({ subtitle, error, children }: AuthPageShellProps) {
+  const t = useTranslations("auth");
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--background)] px-4">
       <div className="w-full max-w-sm space-y-6">
+        {/* `min-h-6`: the 24 px target of WCAG 2.2 SC 2.5.8
+            (https://www.w3.org/TR/WCAG22/#target-size-minimum, read 2026-11-26). */}
+        <Link
+          href="/"
+          className="inline-flex min-h-6 items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {t("backToHome")}
+        </Link>
+
         {/* Logo */}
         <div className="flex flex-col items-center gap-2">
           <Link href="/" className="flex items-center gap-2">

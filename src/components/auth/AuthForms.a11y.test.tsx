@@ -65,6 +65,25 @@ describe("SignInForm — autocomplete", () => {
   });
 });
 
+/*
+ * I-40 requirement 2.2: an installed app has no browser toolbar, and one opened on a private page
+ * lands on sign-in with no history behind it. Sign-in offers its own way back to the home page,
+ * named in the player's language.
+ */
+describe("SignInForm — way back", () => {
+  it.each([
+    { locale: "en", name: "Back to home", href: "/" },
+    { locale: "fr", name: "Retour à l’accueil", href: "/fr" },
+  ] as const)(
+    "links back to the home page of the player's locale ($locale)",
+    ({ locale, name, href }) => {
+      renderWithProviders(<SignInForm />, { locale });
+
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  );
+});
+
 describe("SignInForm — errors", () => {
   it("a sign-in failure is announced as an alert", async () => {
     signIn.mockResolvedValue({ error: "CredentialsSignin" });
