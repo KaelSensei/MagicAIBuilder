@@ -160,20 +160,20 @@ Verified on `dev` (`61792c1`) on 2026-11-09:
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                      | Depends on                                     |
-| --- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| 1   | Manifest, PNG and maskable icons, apple-touch-icon, theme colour, `viewportFit`, `appleWebApp`, localized shortcuts; tests | —                                              |
-| 2   | Safe-area insets on bottom bars and header, in-app back on journey screens, external links outside the app window          | 1                                              |
-| 3   | Install help page in English and French, linked from settings; no automatic prompt                                         | 1                                              |
-| 4   | Playwright mobile WebKit and Chromium projects running `@phone` journeys; Lighthouse mobile preset                         | —                                              |
-| 5   | Real-device staging checklist in `quality-gate.md`, including sign-in in installed mode                                    | 1, 4                                           |
-| 6   | Recognition benchmark under `scripts/research/` with committed photos; go or no-go recorded by the owner                   | — (owner's photos)                             |
-| 7   | Written answer from Scryfall and the lawyer question on a derived index; no code                                           | —                                              |
-| 8   | Index build script from I-67's printing table, versioned asset, size disclosure _(re-pointed 2026-11-10 to I-67 slice 2)_  | 6 (go), 7; I-67 slice 2                        |
-| 9   | Scan route: camera and WebAssembly allowed there only, capture, on-device recognition of Oracle identity, staged rows      | 8; I-06 printing-level ownership; I-26 slice 3 |
-| 10  | Printing resolution and review tray; commit through I-26 with "camera scan" provenance; benchmark on the help page         | 9                                              |
-| 11  | Bulk mode: continuous capture, set lock, review grouped by confidence                                                      | 10; I-30 slice 0                               |
-| 12  | Server help for unresolved rows, with consent and metering                                                                 | 10; I-30 slices 0 and 4                        |
+| #   | Slice                                                                                                                                                                                                       | Depends on                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 1   | Manifest, PNG and maskable icons, apple-touch-icon, theme colour, `viewportFit`, `appleWebApp`, localized shortcuts; tests Done (#2004, #2031), except `viewportFit: cover`, which #2031 leaves to slice 2. | —                                              |
+| 2   | Safe-area insets on bottom bars and header, in-app back on journey screens, external links outside the app window                                                                                           | 1                                              |
+| 3   | Install help page in English and French, linked from settings; no automatic prompt                                                                                                                          | 1                                              |
+| 4   | Playwright mobile WebKit and Chromium projects running `@phone` journeys; Lighthouse mobile preset                                                                                                          | —                                              |
+| 5   | Real-device staging checklist in `quality-gate.md`, including sign-in in installed mode                                                                                                                     | 1, 4                                           |
+| 6   | Recognition benchmark under `scripts/research/` with committed photos; go or no-go recorded by the owner                                                                                                    | — (owner's photos)                             |
+| 7   | Written answer from Scryfall and the lawyer question on a derived index; no code                                                                                                                            | —                                              |
+| 8   | Index build script from I-67's printing table, versioned asset, size disclosure _(re-pointed 2026-11-10 to I-67 slice 2)_                                                                                   | 6 (go), 7; I-67 slice 2                        |
+| 9   | Scan route: camera and WebAssembly allowed there only, capture, on-device recognition of Oracle identity, staged rows                                                                                       | 8; I-06 printing-level ownership; I-26 slice 3 |
+| 10  | Printing resolution and review tray; commit through I-26 with "camera scan" provenance; benchmark on the help page                                                                                          | 9                                              |
+| 11  | Bulk mode: continuous capture, set lock, review grouped by confidence                                                                                                                                       | 10; I-30 slice 0                               |
+| 12  | Server help for unresolved rows, with consent and metering                                                                                                                                                  | 10; I-30 slices 0 and 4                        |
 
 Slices 1 to 5 need no owner decision and can ship now. Slices 6 and 7 are research and correspondence. Scheduled agents must not pick slices 8 to 12 before the owner records the go decision from slice 6 and the answers from slice 7.
 
@@ -234,8 +234,6 @@ Read 2026-11-09 unless dated otherwise.
 ## Feature contract (Full, 2026-11-11)
 
 The roadmap entry is a link. This section is the player contract. The engineering slices above, if this file already had them, stay the build plan.
-
-
 
 ### Summary and problem
 
@@ -512,22 +510,22 @@ Then the player sees an empty state that names what is missing, and the page doe
 
 The player-visible outcome is: a player installs MagicAIBuilder to the home screen and uses its main journeys at phone size, tested on every push; camera scanning enters the product only if a published benchmark, Scryfall's written answer and the owner's decision allow it.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -584,4 +582,3 @@ Players build and check decks on their phones, at the table and at the store. To
 The app installs on iOS and Android, and the phone journeys pass in mobile WebKit and Chromium on every push and on two real devices before promotion. For scanning, either the owner's go decision and a published benchmark exist, or scanning stays a recorded non-goal.
 
 ---
-
