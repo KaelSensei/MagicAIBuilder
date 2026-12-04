@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Copy, Download, Check, Printer } from "lucide-react";
 import { ProxyExportModal } from "./ProxyExportModal";
+import { ExportArenaCoverage } from "./ExportArenaCoverage";
 import { ExportNameCheck } from "./ExportNameCheck";
 import { ExportNotices } from "./ExportNotices";
 import { RegistrationSheetRow } from "./RegistrationSheetRow";
@@ -156,6 +157,13 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
                   {format === "mtgo" ? ".dek" : ".txt"}
                 </Button>
               </div>
+              {format === "arena" ? (
+                <ExportArenaCoverage
+                  deck={deck}
+                  state={exportContext}
+                  format={formatLabel(format)}
+                />
+              ) : null}
               <ExportNotices
                 format={formatLabel(format)}
                 notices={result.notices}

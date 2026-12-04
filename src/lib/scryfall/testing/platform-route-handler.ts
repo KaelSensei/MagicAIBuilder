@@ -11,7 +11,10 @@
  * @module scryfall/testing/platform-route-handler
  */
 import { http, type HttpHandler } from "msw";
-import type { PlatformCardSource } from "@/lib/scryfall/card-platform";
+import type {
+  PlatformCardSource,
+  PlatformSetSource,
+} from "@/lib/scryfall/card-platform";
 import { platformResponse } from "@/lib/scryfall/platform-response";
 import {
   inMemoryPlatformCards,
@@ -28,10 +31,14 @@ export interface PlatformRouteStandIn {
 /**
  * @param printings - the printings the route can read; any other id is
  *   answered as missing
+ * @param sets - the sets the route can read their Arena and Magic Online
+ *   codes from; none by default, so every printing's platform set codes are
+ *   null
  * @returns the handler and its request log
  */
 export function platformRouteStandIn(
-  printings: readonly PlatformCardSource[]
+  printings: readonly PlatformCardSource[],
+  sets: readonly PlatformSetSource[] = []
 ): PlatformRouteStandIn {
   const requests: (readonly string[])[] = [];
   const handler = http.get("*/api/cards/platform", ({ request }) => {
@@ -39,7 +46,7 @@ export function platformRouteStandIn(
     requests.push(url.searchParams.getAll("id"));
     return platformResponse(url, {
       cards: inMemoryPlatformCards(printings),
-      sets: inMemoryPlatformSets([]),
+      sets: inMemoryPlatformSets(sets),
     });
   });
   return { handler, requests };

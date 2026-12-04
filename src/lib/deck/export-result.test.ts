@@ -120,8 +120,9 @@ describe("exportDeck", () => {
     }
   );
 
-  it("reports the Considering cards Arena leaves out", () => {
+  it("reports the Sideboard and Considering cards Arena leaves out, as Brawl has no sideboard", () => {
     expect(exportDeck(EVERY_ZONE, "arena", NO_EXPORT_CONTEXT).notices).toEqual([
+      SIDEBOARD_LEFT_OUT,
       CONSIDERING_LEFT_OUT,
     ]);
   });
