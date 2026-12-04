@@ -14,7 +14,12 @@
  * @module deck/export
  */
 import type { Deck } from "./types";
-import type { ExportResult, ExportTarget, Exporter } from "./exports/contract";
+import type {
+  ExportContext,
+  ExportResult,
+  ExportTarget,
+  Exporter,
+} from "./exports/contract";
 import { plainTextExport } from "./exports/plain-text";
 import { moxfieldExport } from "./exports/moxfield";
 import { arenaExport } from "./exports/arena";
@@ -32,8 +37,12 @@ export { exportTappedOut } from "./exports/tappedout";
 export { exportArchidekt } from "./exports/archidekt";
 export { exportGoldfish } from "./exports/goldfish";
 export { exportEdhrec } from "./exports/edhrec";
+export { uncheckedNames } from "./exports/name-rules";
 export {
   EXPORT_TARGETS,
+  NO_EXPORT_CONTEXT,
+  exportContextOf,
+  type ExportContext,
   type ExportNotice,
   type ExportResult,
   type ExportSourceZone,
@@ -57,14 +66,20 @@ const EXPORTERS: Readonly<Record<ExportTarget, Exporter>> = {
 
 /**
  * Exports `deck` to `target`: its content, file name, MIME type and a notice
- * for every card the target drops or moves. Pure: the same deck gives the
- * same result, byte for byte (I-50 requirement 1.5).
+ * for every card the target drops or moves. Pure: the same deck and context
+ * give the same result, byte for byte (I-50 requirement 1.5).
  *
  * @param deck - the deck to export; it is not changed
  * @param target - one of the shipped targets
+ * @param context - the platform facts of the deck's printings; each card's
+ *   layout, and so its name for the target, comes from here only
  */
-export function exportDeck(deck: Deck, target: ExportTarget): ExportResult {
-  return EXPORTERS[target](deck);
+export function exportDeck(
+  deck: Deck,
+  target: ExportTarget,
+  context: ExportContext
+): ExportResult {
+  return EXPORTERS[target](deck, context);
 }
 
 /** Copy text to clipboard */

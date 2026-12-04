@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exportPlainText } from "./export";
+import { exportPlainText, NO_EXPORT_CONTEXT } from "./export";
 import { parseTextDecklist } from "./import";
 import { createEmptyDeck } from "./store-factories";
 import type { DeckCard, DeckZone } from "./types";
@@ -37,7 +37,7 @@ describe("plain-text round-trip contract", () => {
     deck.companion = contractCard(PLAIN_TEXT_ROUND_TRIP_V1.deck.companion);
     deck.cards = PLAIN_TEXT_ROUND_TRIP_V1.deck.cards.map(contractCard);
 
-    const exported = exportPlainText(deck);
+    const exported = exportPlainText(deck, NO_EXPORT_CONTEXT);
 
     expect(exported).toBe(PLAIN_TEXT_ROUND_TRIP_V1.output);
     expect(parseTextDecklist(exported)).toMatchObject(

@@ -4,6 +4,7 @@ import {
   getUnmatchedImportedNames,
   normalizeImportedName,
   scryfallCollectionLookupName,
+  scryfallCollectionLookupNames,
 } from "./name-index";
 import type { ScryfallCard } from "./types";
 import { aScryfallCard } from "@/test/builders/scryfall";
@@ -72,6 +73,50 @@ describe("buildScryfallNameIndex", () => {
     const index = buildScryfallNameIndex([makeCard({ name: "Urza's Saga" })]);
     expect(index.get(normalizeImportedName("Urza’s Saga"))?.id).toBe("id-1");
   });
+});
+
+// Magic Online writes a split card's halves joined by a bare slash (`Fire/Ice`,
+// I-50 requirement 3.4), a name Scryfall's collection endpoint does not find
+// (recorded in fixtures/layout-collection-v1.ts, 2026-12-04).
+describe("Magic Online's A/B names", () => {
+  it("asks Scryfall for Fire/Ice as written, then by the part before its slash", () => {
+    expect(scryfallCollectionLookupNames("Fire/Ice")).toEqual(["Fire/Ice", "Fire"]);
+  });
+
+  it("asks once for a name without a bare slash, as the single lookup name", () => {
+    expect(scryfallCollectionLookupNames("Fire // Ice")).toEqual(["Fire"]);
+    expect(scryfallCollectionLookupNames("Sol Ring")).toEqual(["Sol Ring"]);
+  });
+
+  it("asks once for a name whose slash has nothing before it", () => {
+    expect(scryfallCollectionLookupNames("/Ice")).toEqual(["/Ice"]);
+  });
+
+  it("resolves Fire/Ice to the card Scryfall names Fire // Ice", () => {
+    const index = buildScryfallNameIndex([
+      makeCard({ name: "Fire // Ice", layout: "split" }),
+    ]);
+
+    expect(index.get(normalizeImportedName("Fire/Ice"))?.name).toBe("Fire // Ice");
+  });
+
+  // Summon: Choco/Mog (FIN 35) holds a slash in its own name; a card named
+  // `Summon: Choco // Mog` is made up here, to show which one wins.
+  it.each([
+    ["listed after", ["Summon: Choco/Mog", "Summon: Choco // Mog"]],
+    ["listed before", ["Summon: Choco // Mog", "Summon: Choco/Mog"]],
+  ])(
+    "keeps the exact match of a name that holds a slash, the other card %s",
+    (_order, names) => {
+      const index = buildScryfallNameIndex(
+        names.map((name) => makeCard({ id: name, name }))
+      );
+
+      expect(index.get(normalizeImportedName("Summon: Choco/Mog"))?.name).toBe(
+        "Summon: Choco/Mog"
+      );
+    }
+  );
 });
 
 describe("getUnmatchedImportedNames", () => {

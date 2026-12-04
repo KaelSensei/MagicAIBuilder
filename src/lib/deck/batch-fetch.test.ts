@@ -58,6 +58,24 @@ describe("fetchInBatches", () => {
     expect(result[0].name).toBe("Etali, Primal Conqueror // Etali, Primal Sickness");
   });
 
+  it("sends Magic Online's Fire/Ice as written and by the part before its slash, in one request", async () => {
+    vi.mocked(scryfallClient.getCardCollection).mockResolvedValueOnce({
+      data: [makeCard("Fire // Ice")],
+      object: "list",
+      not_found: [{ name: "Fire/Ice" }],
+    });
+
+    const result = await fetchInBatches([{ name: "Fire/Ice" }, { name: "Sol Ring" }]);
+
+    expect(scryfallClient.getCardCollection).toHaveBeenCalledTimes(1);
+    expect(scryfallClient.getCardCollection).toHaveBeenCalledWith([
+      { name: "Fire/Ice" },
+      { name: "Fire" },
+      { name: "Sol Ring" },
+    ]);
+    expect(result.map((card) => card.name)).toEqual(["Fire // Ice"]);
+  });
+
   it("splits into multiple batches when over 75 cards", async () => {
     const names = Array.from({ length: 100 }, (_, i) => ({ name: `Card${i}` }));
     const batch1 = names.slice(0, 75).map((n) => makeCard(n.name));

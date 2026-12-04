@@ -8,12 +8,17 @@
  * @module deck/exports/arena
  */
 import type { Deck } from "@/lib/deck/types";
-import { cardLine } from "./card-line";
-import { textDownload, type ExportResult } from "./contract";
+import { cardLineWriter } from "./card-line";
+import {
+  textDownload,
+  type ExportContext,
+  type ExportResult,
+} from "./contract";
 import { droppedZone } from "./notices";
 
 /** MTG Arena format — requires "Commander" / "Deck" sections with set/number if available */
-export function exportArena(deck: Deck): string {
+export function exportArena(deck: Deck, context: ExportContext): string {
+  const cardLine = cardLineWriter("arena", context);
   const lines: string[] = [];
   if (deck.companion) {
     lines.push("Companion", cardLine(deck.companion), "");
@@ -35,7 +40,9 @@ export function exportArena(deck: Deck): string {
   }
   if (sideboard.length > 0) {
     lines.push("", "Sideboard");
-    for (const card of sideboard) lines.push(cardLine(card, card.quantity));
+    for (const card of sideboard) {
+      lines.push(cardLine(card, card.quantity));
+    }
   }
   return lines.join("\n");
 }
@@ -45,9 +52,9 @@ export function exportArena(deck: Deck): string {
  * leaves out each get a `cardDropped` notice. The companion keeps its
  * `Companion` section; its sideboard copy is how Arena expects it.
  */
-export function arenaExport(deck: Deck): ExportResult {
+export function arenaExport(deck: Deck, context: ExportContext): ExportResult {
   return {
-    content: exportArena(deck),
+    content: exportArena(deck, context),
     ...textDownload(deck, "arena"),
     notices: droppedZone(deck, "maybeboard"),
   };

@@ -1,0 +1,110 @@
+/**
+ * The browser's read of `GET /api/cards/platform` (I-50 slice 1): the
+ * platform facts of a deck's printings, which an export context holds (I-50
+ * requirement 2.1).
+ *
+ * Card catalog, browser side. The route answers at most 250 printings a
+ * request (`MAX_PLATFORM_IDS`) and refuses a whole list for one malformed id,
+ * so this module drops malformed ids, sends each distinct id once, and splits
+ * the rest into requests of 250 sent together. Zod checks the answer at the
+ * boundary (ADR 0003). Not responsible for: building the export context
+ * (`exportContextOf`), caching (the caller's TanStack Query) or reading
+ * Scryfall (the route does, on the server, I-50 requirement 2.2).
+ *
+ * @module scryfall/platform-client
+ */
+import { z } from "zod";
+import { withRequestDeadline } from "@/lib/async/request-deadline";
+import type { CardPlatformInfo, PlatformGame } from "./card-platform";
+import { MAX_PLATFORM_IDS } from "./platform-ids";
+import { isScryfallId } from "./scryfall-id";
+
+const PLATFORM_GAMES = [
+  "paper",
+  "arena",
+  "mtgo",
+] as const satisfies readonly PlatformGame[];
+
+/** One printing's facts, as the route sends `CardPlatformInfo`. */
+const cardPlatformInfoSchema = z.object({
+  kind: z.literal("known"),
+  scryfallId: z.string(),
+  oracleId: z.string().nullable(),
+  setCode: z.string().nullable(),
+  collectorNumber: z.string().nullable(),
+  games: z.array(z.enum(PLATFORM_GAMES)),
+  arenaId: z.number().nullable(),
+  mtgoId: z.number().nullable(),
+  arenaSetCode: z.string().nullable(),
+  mtgoSetCode: z.string().nullable(),
+  brawlLegal: z.boolean().nullable(),
+  artist: z.string().nullable(),
+  layout: z.string().nullable(),
+}) satisfies z.ZodType<CardPlatformInfo>;
+
+/** The route's 200 answer: the printings found, and the ids it found none for. */
+const platformAnswerSchema = z.object({
+  cards: z.array(cardPlatformInfoSchema),
+  missing: z.array(z.string()),
+});
+
+/**
+ * The ids a platform read sends: each well-formed Scryfall id once, sorted,
+ * so the same printings always make the same request.
+ *
+ * @param scryfallIds - the printings of a deck; absent and malformed ids are
+ *   dropped, since the route would refuse the whole list for one of them
+ * @returns the distinct well-formed ids, sorted
+ */
+export function platformRequestIds(
+  scryfallIds: readonly (string | undefined)[]
+): readonly string[] {
+  const ids = new Set<string>();
+  for (const id of scryfallIds) {
+    if (id !== undefined && isScryfallId(id)) ids.add(id);
+  }
+  return [...ids].sort((left, right) => left.localeCompare(right));
+}
+
+/**
+ * Reads the platform facts of `ids`, in requests of at most 250 ids sent at
+ * the same time.
+ *
+ * @param ids - distinct well-formed Scryfall ids, from
+ *   {@link platformRequestIds}
+ * @returns the facts of every printing the route found; a printing it did not
+ *   find is absent
+ * @throws when a request fails, answers an error status, outlasts the
+ *   request deadline or sends an unexpected shape
+ */
+export async function fetchCardPlatforms(
+  ids: readonly string[]
+): Promise<readonly CardPlatformInfo[]> {
+  const answers = await Promise.all(batchesOf(ids).map(readPlatformBatch));
+  return answers.flat();
+}
+
+function batchesOf(ids: readonly string[]): readonly (readonly string[])[] {
+  const batches: (readonly string[])[] = [];
+  for (let start = 0; start < ids.length; start += MAX_PLATFORM_IDS) {
+    batches.push(ids.slice(start, start + MAX_PLATFORM_IDS));
+  }
+  return batches;
+}
+
+function readPlatformBatch(
+  ids: readonly string[]
+): Promise<readonly CardPlatformInfo[]> {
+  const query = new URLSearchParams(ids.map((id) => ["id", id]));
+  return withRequestDeadline(async (signal) => {
+    const response = await fetch(`/api/cards/platform?${query}`, { signal });
+    if (!response.ok) {
+      throw new Error(`Platform read failed with HTTP ${response.status}`);
+    }
+    const answer = platformAnswerSchema.safeParse(await response.json());
+    if (!answer.success) {
+      throw new Error("Platform read sent an unexpected answer");
+    }
+    return answer.data.cards;
+  });
+}
