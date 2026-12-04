@@ -267,6 +267,15 @@ function ManaAlignmentPanel({
  * itself the useful signal — a wide gap means the mana, not the curve, is what
  * stops the deck acting.
  */
+/** The mana base sections: pips asked for against sources produced, when the deck has any. */
+function ManaBaseSections({
+  alignment,
+}: {
+  readonly alignment: ManaAlignment | null;
+}) {
+  return alignment && <ManaAlignmentPanel alignment={alignment} />;
+}
+
 function TurnOnePanel({
   playability,
 }: {
@@ -415,10 +424,7 @@ export function DeckStats({
         />
       )}
 
-      {/* Mana base alignment — pips asked for vs. sources produced */}
-      {stats.manaAlignment && (
-        <ManaAlignmentPanel alignment={stats.manaAlignment} />
-      )}
+      <ManaBaseSections alignment={stats.manaAlignment} />
 
       {/* Turn-one playability — odds the opening hand can act */}
       {stats.turnOnePlayability && (
