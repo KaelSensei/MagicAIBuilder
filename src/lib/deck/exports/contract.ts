@@ -1,17 +1,19 @@
 /**
  * The export contract every deck export target follows (I-50 requirement 1).
  *
- * Deck interchange. An exporter is a pure function of the deck: no network,
- * no clock, no randomness, so the same deck gives byte-identical output
- * (1.5). It returns the content with its file name and MIME type, and one
+ * Deck interchange. An exporter is a pure function of the deck and its
+ * export context: no network, no clock, no randomness, so the same deck and
+ * context give byte-identical output (1.5). It returns the content with its
+ * file name and MIME type, and one
  * notice for every card the target drops or moves, so nothing is lost
- * silently (1.2). Not responsible for: per-target name rules (slice 2),
- * printings (slice 1) or showing the notices (`ExportNotices` in the export
- * dialog).
+ * silently (1.2). Not responsible for: per-target name rules
+ * (`name-rules.ts`), printings (slice 1) or showing the notices
+ * (`ExportNotices` in the export dialog).
  *
  * @module deck/exports/contract
  */
 import type { Deck } from "@/lib/deck/types";
+import type { CardPlatformInfo } from "@/lib/scryfall/card-platform";
 import { underscoreFileStem } from "@/lib/text/slug";
 
 /**
@@ -78,8 +80,39 @@ export interface ExportResult {
   readonly notices: readonly ExportNotice[];
 }
 
-/** An export target: a pure function of the deck (1.1). */
-export type Exporter = (deck: Deck) => ExportResult;
+/**
+ * What an export knows about the deck's cards beyond the deck itself (I-50
+ * requirement 2.1): the platform facts of each printing, read on the server
+ * from the Scryfall card of the stored `scryfallId` (`GET
+ * /api/cards/platform`). The deck does not store them: `DeckCard` has no
+ * `layout` column, so a card's layout comes from here and nowhere else, and
+ * the same deck exports the same names whatever way its cards reached the
+ * store.
+ */
+export interface ExportContext {
+  /** Platform facts by Scryfall id; a printing missing here keeps its stored name. */
+  readonly platforms: ReadonlyMap<string, CardPlatformInfo>;
+}
+
+/** The context of an export that has no platform facts: every card keeps its stored name. */
+export const NO_EXPORT_CONTEXT: ExportContext = { platforms: new Map() };
+
+/**
+ * The export context holding `platforms`.
+ *
+ * @param platforms - platform facts as the route answers them; a repeated
+ *   Scryfall id keeps its last facts
+ */
+export function exportContextOf(
+  platforms: readonly CardPlatformInfo[]
+): ExportContext {
+  return {
+    platforms: new Map(platforms.map((info) => [info.scryfallId, info])),
+  };
+}
+
+/** An export target: a pure function of the deck and its export context (1.1, 1.5). */
+export type Exporter = (deck: Deck, context: ExportContext) => ExportResult;
 
 /**
  * The file name and MIME type of a plain-text download,

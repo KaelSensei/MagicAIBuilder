@@ -7,7 +7,12 @@
  * @module deck/exports/tappedout
  */
 import type { Deck } from "@/lib/deck/types";
-import { textDownload, type ExportResult } from "./contract";
+import {
+  textDownload,
+  type ExportContext,
+  type ExportResult,
+} from "./contract";
+import { exportName } from "./name-rules";
 import { droppedCompanion, droppedZone } from "./notices";
 
 /**
@@ -15,13 +20,15 @@ import { droppedCompanion, droppedZone } from "./notices";
  * No source confirms a sideboard or Considering syntax for TappedOut's paste
  * box (searched 2026-11-19), so those cards stay out of its main list.
  */
-export function exportTappedOut(deck: Deck): string {
+export function exportTappedOut(deck: Deck, context: ExportContext): string {
   const lines: string[] = [];
-  if (deck.commander) lines.push(`1x ${deck.commander.name} *CMDR*`);
-  if (deck.partner) lines.push(`1x ${deck.partner.name} *CMDR*`);
+  for (const commander of [deck.commander, deck.partner]) {
+    if (!commander) continue;
+    lines.push(`1x ${exportName("tappedout", commander, context)} *CMDR*`);
+  }
   for (const card of deck.cards) {
     if (card.zone !== "main") continue;
-    lines.push(`${card.quantity}x ${card.name}`);
+    lines.push(`${card.quantity}x ${exportName("tappedout", card, context)}`);
   }
   return lines.join("\n");
 }
@@ -30,9 +37,12 @@ export function exportTappedOut(deck: Deck): string {
  * The TappedOut export as an {@link ExportResult}: the companion, Sideboard
  * and Considering cards it leaves out each get a `cardDropped` notice.
  */
-export function tappedOutExport(deck: Deck): ExportResult {
+export function tappedOutExport(
+  deck: Deck,
+  context: ExportContext
+): ExportResult {
   return {
-    content: exportTappedOut(deck),
+    content: exportTappedOut(deck, context),
     ...textDownload(deck, "tappedout"),
     notices: [
       ...droppedCompanion(deck),
