@@ -9,7 +9,8 @@
  * A main-deck grid tile's remove button, a list row's quantity stepper, a
  * double-faced row's Turn over button, the deck description's Edit button and
  * a sideboard card's selection box, in grid and list view, get the same
- * keyboard and 24 px check.
+ * keyboard and 24 px check. A list row's "Why this card is in the deck"
+ * button, always shown, gets the 24 px check alone.
  *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
@@ -498,6 +499,27 @@ test.describe("Deck editor visual stability", () => {
     await expect(turnOver).toBeFocused();
     await expect(turnOver).toHaveCSS("opacity", "1");
     const box = await turnOver.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.5.8): a list row's "Why this
+  // card is in the deck" button, always shown, was 20 px.
+  test("sizes a list row's Why this card is in the deck button at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await openDeckInListView(page, deckId);
+    // Every row's button has the same name: reach this one through its row,
+    // the parent of the row's "Remove {name}" button.
+    const explain = deckCardRow(page, "Visual Spell")
+      .locator("..")
+      .getByRole("button", { name: "Why this card is in the deck" });
+
+    await expect(explain).toBeVisible();
+    const box = await explain.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(24);
     expect(box?.height).toBeGreaterThanOrEqual(24);
   });

@@ -37,6 +37,24 @@ describe("CardListItem role explanation", () => {
     );
   });
 
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.5.8): the button was 20 px on
+  // every screen, beside row buttons of 24 px, and 32 px on a touch screen.
+  it("sizes its explanation button as the row's other buttons: 24 px, and 32 px on a touch screen", () => {
+    renderWithIntl(<CardListItem card={solRing} />);
+
+    expect(
+      screen.getByRole("button", { name: "Why this card is in the deck" })
+    ).toHaveClass("h-6", "w-6", "[@media(hover:none)]:h-8", "[@media(hover:none)]:w-8");
+  });
+
+  it("keeps its explanation button visible at rest, without the row's hover reveal", () => {
+    renderWithIntl(<CardListItem card={solRing} />);
+
+    expect(
+      screen.getByRole("button", { name: "Why this card is in the deck" })
+    ).not.toHaveClass("opacity-0");
+  });
+
   it("labels its Scryfall price as USD for a French player", () => {
     renderWithIntl(<CardListItem card={solRing} />, { locale: "fr" });
 
