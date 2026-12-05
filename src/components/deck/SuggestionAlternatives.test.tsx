@@ -27,6 +27,36 @@ describe("SuggestionAlternatives", () => {
     expect(onAdd).toHaveBeenCalledWith("Fellwar Stone");
   });
 
+  // I-04 accessibility: once picked, the button renamed itself "Deselect
+  // <card>". A toggle button keeps its name and says its state through
+  // aria-pressed (WAI-ARIA APG, button pattern,
+  // https://www.w3.org/WAI/ARIA/apg/patterns/button/, read 2026-12-05).
+  it.each([
+    ["not picked", new Set<string>(), "false"],
+    ["picked", new Set(["Fellwar Stone"]), "true"],
+  ])(
+    "keeps the Add name of an alternative that is %s, and says its state",
+    (_state, addedCards, pressed) => {
+      renderWithIntl(
+        <SuggestionAlternatives
+          alternatives={[
+            {
+              name: "Fellwar Stone",
+              reason: "A cheaper mana rock.",
+              dimension: "budget",
+            },
+          ]}
+          addedCards={addedCards}
+          onAdd={vi.fn()}
+        />
+      );
+
+      expect(
+        screen.getByRole("button", { name: "Add Fellwar Stone" })
+      ).toHaveAttribute("aria-pressed", pressed);
+    }
+  );
+
   it("disables alternatives with a verified legality failure", () => {
     const onAdd = vi.fn();
     renderWithIntl(
