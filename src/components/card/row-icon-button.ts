@@ -7,7 +7,9 @@
  * quantity stepper's − and +, `CardRowMoreMenu`, the note button of
  * `CardNoteInline`) share them, so every icon button of one row appears and
  * measures the same. The row's "Why this card is in the deck" button is always
- * shown, so it takes the size without the reveal. The Edit button
+ * shown, so it takes the size without the reveal, as do the always-shown
+ * Ignore, Add and Cut buttons of the AI suggestions panel's rows
+ * (`AISuggestionsPanel`), drawn round. The Edit button
  * of the description's header row (`DeckDescriptionEditor`) takes them too, as
  * the other icon button of the editor that a row's hover reveals.
  *
