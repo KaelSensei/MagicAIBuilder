@@ -23,6 +23,7 @@ import {
 import {
   DIMMED_ROW_ICON_BUTTON_CLASS,
   ROW_ICON_BUTTON_CLASS,
+  ROW_ICON_BUTTON_SIZE_CLASS,
 } from "@/components/card/row-icon-button";
 interface CardListItemProps {
   readonly card: DeckCard;
@@ -46,6 +47,18 @@ const MOVE_TO_SIDEBOARD_CLASS = cn(
 const REMOVE_CLASS = cn(
   ROW_ICON_BUTTON_CLASS,
   "group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-400"
+);
+
+/**
+ * The "Why this card is in the deck" button. It is always shown, so it takes
+ * the row icon button's box without its hover reveal: 24 px, and 32 px on a
+ * touch screen, as the row's other buttons, where it was 20 px (WCAG 2.2
+ * SC 2.5.8, https://www.w3.org/TR/WCAG22/#target-size-minimum, read
+ * 2026-12-05).
+ */
+const ROLE_EXPLANATION_BUTTON_CLASS = cn(
+  ROW_ICON_BUTTON_SIZE_CLASS,
+  "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--accent-text)]"
 );
 
 /**
@@ -139,7 +152,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
         aria-label={t("roleExplanation.label")}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
-        className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--accent-text)]"
+        className={ROLE_EXPLANATION_BUTTON_CLASS}
       >
         <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
       </button>

@@ -6,7 +6,8 @@
  * buttons with these classes, and its controls (`CardRowActions` and its
  * quantity stepper's − and +, `CardRowMoreMenu`, the note button of
  * `CardNoteInline`) share them, so every icon button of one row appears and
- * measures the same. The Edit button
+ * measures the same. The row's "Why this card is in the deck" button is always
+ * shown, so it takes the size without the reveal. The Edit button
  * of the description's header row (`DeckDescriptionEditor`) takes them too, as
  * the other icon button of the editor that a row's hover reveals.
  *
@@ -24,12 +25,18 @@
 import { cn } from "@/components/ui/utils";
 
 /**
+ * The box of a row icon button, apart from how it is revealed: 24 px square,
+ * and 32 px on a touch screen, with its icon centred.
+ */
+export const ROW_ICON_BUTTON_SIZE_CLASS =
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded [@media(hover:none)]:h-8 [@media(hover:none)]:w-8";
+
+/**
  * A row icon button: hidden at rest, shown on keyboard focus and on screens
  * without hover, 24 px and 32 px on touch. The caller adds how the row's
  * hover reveals it and the button's hover colours.
  */
-export const ROW_ICON_BUTTON_CLASS =
-  "flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-0 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 transition-opacity text-[var(--text-secondary)]";
+export const ROW_ICON_BUTTON_CLASS = `${ROW_ICON_BUTTON_SIZE_CLASS} opacity-0 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-[var(--text-secondary)]`;
 
 /**
  * A row icon button that is dimmed while the row is hovered and full under
