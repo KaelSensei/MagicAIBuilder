@@ -633,7 +633,6 @@
     "clearIgnored": "Effacer {count} ignorées",
     "addCard": "Ajouter {name}",
     "added": "Ajouté",
-    "deselectCard": "Désélectionner {name}",
     "changePreview": "Aperçu des changements",
     "applyChanges": "Appliquer les changements",
     "clearSelection": "Effacer la sélection",
