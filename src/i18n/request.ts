@@ -40,6 +40,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     .default;
   const precon = (await import(`@/messages/${locale}/precon.json`)).default;
   const stats = (await import(`@/messages/${locale}/stats.json`)).default;
+  const install = (await import(`@/messages/${locale}/install.json`)).default;
 
   return {
     locale,
@@ -65,6 +66,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       ruleZero,
       precon,
       stats,
+      install,
     },
   };
 });

@@ -26,12 +26,15 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 
 import { ALL_GENERATED_DECK_CARDS } from "@/lib/ai/fixtures/generated-deck-cards";
 import { logger } from "@/lib/logger";
+import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
 import {
   buildScryfallNameIndex,
   normalizeImportedName,
 } from "@/lib/scryfall/name-index";
 import { resetAiUsageDb } from "@/test/ai-usage-db";
 import { POST } from "./route";
+
+const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
 
 beforeEach(() => {
   resetAiUsageDb(db);
@@ -229,8 +232,12 @@ describe("POST /api/ai/build truncated reply", () => {
     });
 
     expect(events).toEqual([
-      { type: "status", message: "Thinking…" },
-      { type: "status", message: "Consulting the AI oracle…" },
+      { type: "status", step: "thinking", message: "Thinking…" },
+      {
+        type: "status",
+        step: "consulting",
+        message: "Consulting the AI oracle…",
+      },
       { type: "error", message: "AI deck build failed" },
     ]);
     expect(logError).toHaveBeenCalledTimes(1);
@@ -263,8 +270,12 @@ describe("POST /api/ai/build truncated reply", () => {
     });
 
     expect(events).toEqual([
-      { type: "status", message: "Thinking…" },
-      { type: "status", message: "Consulting the AI oracle…" },
+      { type: "status", step: "thinking", message: "Thinking…" },
+      {
+        type: "status",
+        step: "consulting",
+        message: "Consulting the AI oracle…",
+      },
       { type: "error", message: "AI deck build failed" },
     ]);
     expect(logError).toHaveBeenCalledTimes(1);
@@ -352,6 +363,7 @@ describe("POST /api/ai/build card-data check", () => {
       type: "done",
       totalCards: 99,
       source: "ai",
+      reproduction: ANTHROPIC_CALL,
       corrections: [
         {
           action: "removed",
@@ -377,7 +389,7 @@ describe("POST /api/ai/build card-data check", () => {
     expect(cardDataCalls).toBe(1);
   });
 
-  it("rejects a reply whose commander cannot lead a deck, before any card is streamed", async () => {
+  it("rejects a reply whose commander cannot lead a deck, before any card is streamed, and names the provider and model", async () => {
     const logError = vi.spyOn(logger, "error").mockImplementation(() => {});
 
     const { events } = await eventsFor({
@@ -387,16 +399,23 @@ describe("POST /api/ai/build card-data check", () => {
     });
 
     expect(events).toEqual([
-      { type: "status", message: "Thinking…" },
-      { type: "status", message: "Consulting the AI oracle…" },
-      { type: "error", message: "AI deck build failed" },
+      { type: "status", step: "thinking", message: "Thinking…" },
+      {
+        type: "status",
+        step: "consulting",
+        message: "Consulting the AI oracle…",
+      },
+      {
+        type: "rejected",
+        rules: [{ code: "not_a_commander", params: { card: "Grizzly Bears" } }],
+        reproduction: ANTHROPIC_CALL,
+      },
     ]);
-    expect(logError).toHaveBeenCalledWith(
-      expect.objectContaining({
-        message: expect.stringContaining("Grizzly Bears cannot be a commander"),
-      }),
-      "POST /api/ai/build"
-    );
+    expect(events).not.toContainEqual({
+      type: "error",
+      message: "AI deck build failed",
+    });
+    expect(logError).not.toHaveBeenCalled();
   });
 });
 
@@ -489,6 +508,7 @@ describe("POST /api/ai/build monthly allowance and metering", () => {
       type: "done",
       totalCards: 99,
       source: "ai",
+      reproduction: ANTHROPIC_CALL,
       corrections: [],
     });
     expect(db.aiUsage.create).toHaveBeenCalledTimes(1);

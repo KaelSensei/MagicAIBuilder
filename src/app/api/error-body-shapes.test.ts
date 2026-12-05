@@ -316,7 +316,11 @@ describe("400 shape 2: { error, details: string[] } (Zod issue messages)", () =>
   it("collection: adding a card currently answers { error, details } (pinned; B2-56)", async () => {
     signInAs(OWNER_ID);
     const response = await addToCollection(
-      request("POST", "/api/collection", { scryfallId: "scryfall-1", name: "" })
+      request("POST", "/api/collection", {
+        // Well formed, so the empty name is the only error the body reports.
+        scryfallId: "00000000-0000-4000-8000-000000000001",
+        name: "",
+      })
     );
     expect(await answer(response)).toEqual({
       status: 400,

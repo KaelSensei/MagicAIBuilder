@@ -72,7 +72,8 @@ function useHoldWhile(id: string, held: boolean): void {
 function ToastItem({ toast }: { readonly toast: Toast }) {
   const t = useTranslations("common");
   // A toast raised by a catalog key (`LocalizedToastKey`) is translated here,
-  // the one place with a locale; the keys span namespaces, hence no prefix.
+  // the one place with a locale, with its values (card names, counts); the
+  // keys span namespaces, hence no prefix.
   const translate = useTranslations();
   const remove = useToastStore((state) => state.remove);
   const [hovered, setHovered] = useState(false);
@@ -97,7 +98,7 @@ function ToastItem({ toast }: { readonly toast: Toast }) {
       <span className="flex-1 text-sm leading-tight text-[var(--text-primary)]">
         {typeof toast.message === "string"
           ? toast.message
-          : translate(toast.message.key)}
+          : translate(toast.message.key, toast.message.values)}
       </span>
       <button
         type="button"
@@ -111,13 +112,18 @@ function ToastItem({ toast }: { readonly toast: Toast }) {
   );
 }
 
-/** The toasts on screen, bottom right; errors sit nearest the corner. */
+/**
+ * The toasts on screen, bottom right; errors sit nearest the corner. The stack
+ * keeps 1rem from the corner on top of the bottom and right safe-area insets
+ * (I-40 requirement 2.1): it is fixed to the viewport, so the body's side
+ * padding does not move it.
+ */
 export function ToastContainer() {
   const toasts = useToastStore((state) => state.toasts);
   const { polite, assertive } = byAnnouncement(toasts);
 
   return (
-    <div className="fixed bottom-4 right-4 z-[9999] flex flex-col pointer-events-none">
+    <div className="fixed safe-bottom-4 safe-right-4 z-[9999] flex flex-col pointer-events-none">
       <div className="flex flex-col gap-2" aria-live="polite">
         <AnimatePresence>
           {polite.map((toast) => (

@@ -1,10 +1,11 @@
 /**
  * The collection page and the search filter it feeds, for a signed-in player.
  *
- * Signed in, because the page's quantity controls and the "Only cards I own"
- * search filter read the client session: without one the filter reports a
- * guest and searches nothing. The collection is one per account, so every row
- * a test adds is booked with `seededCollection` and deleted afterwards.
+ * Signed in, because the page's quantity controls, the "Only cards I own"
+ * search filter and the search grid's "Own" button read the client session:
+ * without one the filter reports a guest and searches nothing, and the button
+ * is not rendered. The collection is one per account, so every row a test adds
+ * is booked with `seededCollection` and deleted afterwards.
  *
  * Every control is found by role and accessible name. The card is a real one,
  * so the "Add Card" dialog can find it on Scryfall.
@@ -112,6 +113,38 @@ test.describe("Collection page (signed in)", () => {
     await expect(page.getByText("Your collection is empty.")).toBeVisible();
   });
 
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a list row's
+  // Change art and Remove buttons showed on hover only, and Remove was 22 px.
+  test("shows a list row's Change art and Remove buttons to the keyboard at 24 px or more", async ({
+    page,
+    seededCollection,
+  }) => {
+    await seededCollection.add({
+      scryfallId: OWNED_PRINTING_ID,
+      name: "Grizzly Bears",
+    });
+
+    await page.goto("/collection");
+    await expect(quantityOf(page, "Grizzly Bears")).toHaveValue("1");
+
+    for (const action of [
+      page.getByRole("button", { name: "Change art for Grizzly Bears" }),
+      page.getByRole("button", { name: "Remove from collection" }),
+    ]) {
+      // Reach the button by keyboard, so that it matches :focus-visible.
+      // Back then forward, as Remove is the row's last control.
+      await action.focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+
+      await expect(action).toBeFocused();
+      await expect(action).toHaveCSS("opacity", "1");
+      const box = await action.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(24);
+      expect(box?.height).toBeGreaterThanOrEqual(24);
+    }
+  });
+
   test("the Collection only search lists owned cards and says when none match", async ({
     page,
     seededCollection,
@@ -137,5 +170,36 @@ test.describe("Collection page (signed in)", () => {
     await expect(
       page.getByText("None of the cards you own match this search.")
     ).toBeVisible();
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): the search
+  // grid's "Own" button showed on hover only, so a keyboard user tabbed onto an
+  // invisible button, and it was about 21 px tall.
+  test("shows a search result's Own button to the keyboard, with the focus ring, at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(COLLECTION_DECK);
+    await openDeckInListView(page, deckId);
+
+    await page.getByTestId("search-input").fill("lightning bolt");
+    // Opacity alone does not hide an element from Playwright, so this waits
+    // for the result tile, not for the button to show. The button is named
+    // after its card ("Own Lightning Bolt"), so each tile's reads differently.
+    const own = page.getByRole("button", { name: /^Own \S/ }).first();
+    await expect(own).toBeVisible();
+
+    // Reach the button by keyboard, so that it matches :focus-visible.
+    await own.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+
+    await expect(own).toBeFocused();
+    await expect(own).toHaveCSS("opacity", "1");
+    await expect(own).toHaveCSS("outline-style", "solid");
+    await expect(own).toHaveCSS("outline-width", "2px");
+    const box = await own.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
   });
 });

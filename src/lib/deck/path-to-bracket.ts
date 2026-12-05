@@ -139,13 +139,18 @@ function floorLines(
   );
 }
 
-/** The line each reason for an unchecked floor gives. */
-const NOT_CHECKED_LINE: Readonly<
-  Record<NotCheckedFloorRow["reason"], BracketPathLine>
-> = {
-  comboLookupPending: { kind: "comboFloorPending" },
-  comboDataUnavailable: { kind: "comboFloorNotChecked" },
-};
+/**
+ * The line kind each reason for an unchecked combo floor gives (I-77 4.3).
+ * Each kind is also the `builder.details.bracketPath` sentence that words
+ * it, so the bracket badge and the Rule 0 sheet's calculated column read
+ * this map and word the same state as this list.
+ */
+export const UNCHECKED_COMBO_FLOOR_NOTE = {
+  comboLookupPending: "comboFloorPending",
+  comboDataUnavailable: "comboFloorNotChecked",
+} as const satisfies Readonly<
+  Record<NotCheckedFloorRow["reason"], BracketPathLine["kind"]>
+>;
 
 /**
  * The combo floor, when the estimate could not check it for lack of combo
@@ -155,7 +160,9 @@ function notCheckedLines(
   assessment: BracketAssessment
 ): readonly BracketPathLine[] {
   return assessment.floors.flatMap((row) =>
-    row.status === "notChecked" ? [NOT_CHECKED_LINE[row.reason]] : []
+    row.status === "notChecked"
+      ? [{ kind: UNCHECKED_COMBO_FLOOR_NOTE[row.reason] }]
+      : []
   );
 }
 

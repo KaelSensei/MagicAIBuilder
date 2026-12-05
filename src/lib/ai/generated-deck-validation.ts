@@ -1,4 +1,15 @@
+/**
+ * Shape check of an AI deck reply, before any card data is read (I-02).
+ *
+ * Each issue is a coded rule (`rejection-rule-code`); `validateGeneratedDeck`
+ * words them as the English sentences of the server log (`rejection-rule`).
+ *
+ * @module ai/generated-deck-validation
+ */
 import type { AIDeckResponse } from "@/app/api/ai/build/types";
+import { describeRejectionRule } from "./rejection-rule";
+import { cutCardName } from "./rejection-rule-card-name";
+import type { RejectionRule } from "./rejection-rule-code";
 
 /**
  * Validate the shape of an AI deck reply before it is checked against card data.
@@ -12,23 +23,42 @@ import type { AIDeckResponse } from "@/app/api/ai/build/types";
  * @returns A list of validation issues, empty when the reply has a usable shape
  */
 export function validateGeneratedDeck(value: unknown): readonly string[] {
+  return validateGeneratedDeckCoded(value).map((rule) =>
+    describeRejectionRule(rule)
+  );
+}
+
+/**
+ * The shape check of `validateGeneratedDeck`, each issue as a coded rule
+ * rather than its English sentence, so the build stream can carry it.
+ *
+ * @param value - Untrusted provider output
+ * @returns The rules the reply breaks, in list order; empty when its shape is usable
+ */
+export function validateGeneratedDeckCoded(
+  value: unknown
+): readonly RejectionRule[] {
   if (!isAIDeckResponse(value)) {
-    return ["The AI returned an invalid deck structure."];
+    return [{ code: "invalid_structure", params: {} }];
   }
 
-  const issues: string[] = [];
+  const issues: RejectionRule[] = [];
 
   if (value.commander.trim().length === 0) {
-    issues.push("The generated deck has no commander.");
+    issues.push({ code: "no_commander", params: {} });
   }
 
   for (const card of value.cards) {
     const name = card.name.trim();
 
     if (name.length === 0) {
-      issues.push("The generated deck contains a card without a name.");
+      issues.push({ code: "card_without_name", params: {} });
     } else if (!Number.isInteger(card.quantity) || card.quantity < 1) {
-      issues.push(`${name} has an invalid quantity.`);
+      // The model wrote the name, at any length: cut once here, so the stream and the log agree.
+      issues.push({
+        code: "invalid_quantity",
+        params: { card: cutCardName(name) },
+      });
     }
   }
 

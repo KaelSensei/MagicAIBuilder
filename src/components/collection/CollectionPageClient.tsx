@@ -18,12 +18,14 @@ import {
 } from "lucide-react";
 import { useCollectionStore } from "@/lib/collection/store";
 import { AddToCollectionDialog } from "./AddToCollectionDialog";
+import { EmptyCollection } from "./EmptyCollection";
 import { formatCollectionText } from "@/lib/collection/shopping-list";
 import { formatCollectionPrintingCsv } from "@/lib/collection/printing-csv";
 import { downloadTextFile } from "@/lib/download-text-file";
 import { Button } from "@/components/ui/Button";
 import { cardSurfaceClassName } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
 import type { CollectionCard } from "@/lib/collection/types";
 import { CardImage } from "@/components/card/CardImage";
@@ -65,6 +67,8 @@ export function CollectionPageClient() {
   } = useCollectionStore();
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
   const [searchQuery, setSearchQuery] = useState("");
+  // Held here so the empty state's "Add cards" opens the toolbar's dialog.
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   useEffect(() => {
     void loadCollection();
@@ -215,7 +219,10 @@ export function CollectionPageClient() {
                 </Button>
               </>
             )}
-            <AddToCollectionDialog />
+            <AddToCollectionDialog
+              open={addDialogOpen}
+              onOpenChange={setAddDialogOpen}
+            />
           </div>
         </div>
 
@@ -254,52 +261,37 @@ export function CollectionPageClient() {
               className="w-full pl-10"
             />
           </div>
-          <div className="ml-auto flex items-center gap-1 rounded-[var(--lumen-radius-pill)] border border-[var(--border)] bg-[var(--background)] p-1">
-            <button
-              type="button"
-              onClick={() => setViewMode("grid")}
-              aria-pressed={viewMode === "grid"}
-              className={cn(
-                "rounded-[var(--lumen-radius-pill)] p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
-                viewMode === "grid"
-                  ? "bg-[var(--accent)] text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              )}
-              title={t("viewMode.gridView")}
-              aria-label={t("viewMode.gridView")}
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("list")}
-              aria-pressed={viewMode === "list"}
-              className={cn(
-                "rounded-[var(--lumen-radius-pill)] p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
-                viewMode === "list"
-                  ? "bg-[var(--accent)] text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              )}
-              title={t("viewMode.listView")}
-              aria-label={t("viewMode.listView")}
-            >
-              <List className="w-4 h-4" />
-            </button>
-          </div>
+          <SegmentedControl
+            aria-label={t("viewMode.layout")}
+            options={[
+              {
+                value: "grid",
+                label: t("viewMode.gridView"),
+                icon: <LayoutGrid className="w-4 h-4" />,
+                hideLabel: true,
+              },
+              {
+                value: "list",
+                label: t("viewMode.listView"),
+                icon: <List className="w-4 h-4" />,
+                hideLabel: true,
+              },
+            ]}
+            value={viewMode}
+            onChange={setViewMode}
+            size="md"
+            className="ml-auto border border-[var(--border)]"
+          />
         </div>
 
         {/* Cards */}
-        {filtered.length === 0 && (
+        {allCards.length === 0 && (
+          <EmptyCollection onAddCards={() => setAddDialogOpen(true)} />
+        )}
+        {allCards.length > 0 && filtered.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-[var(--text-secondary)] gap-3">
-            <Package className="w-10 h-10 opacity-40" />
-            {allCards.length === 0 ? (
-              <>
-                <p className="text-sm">{t("empty.title")}</p>
-                <p className="text-xs opacity-70">{t("empty.hint")}</p>
-              </>
-            ) : (
-              <p className="text-sm">{t("empty.noMatch")}</p>
-            )}
+            <Package className="w-10 h-10" aria-hidden="true" />
+            <p className="text-sm">{t("empty.noMatch")}</p>
           </div>
         )}
         {filtered.length > 0 && viewMode === "grid" && (
@@ -455,6 +447,26 @@ function CollectionGridCard({
   );
 }
 
+/**
+ * A list row's icon button. Shown on hover, on keyboard focus and on screens
+ * without hover, where a hover-only control never appears; 24 px, and 32 px on
+ * touch, as the deck editor's remove buttons (WCAG 2.2 SC 2.4.7, 2.5.8).
+ */
+const LIST_ROW_ACTION_CLASS =
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 transition-opacity text-[var(--text-secondary)]";
+
+/** The list row's "Change art" button, beside the card's name. */
+const LIST_ROW_CHANGE_ART_CLASS = cn(
+  LIST_ROW_ACTION_CLASS,
+  "border border-transparent hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)]"
+);
+
+/** The list row's "Remove" button, in its last column. */
+const LIST_ROW_REMOVE_CLASS = cn(
+  LIST_ROW_ACTION_CLASS,
+  "hover:bg-red-500/20 hover:text-red-400"
+);
+
 function CollectionListRow({
   card,
   onRemove,
@@ -493,7 +505,7 @@ function CollectionListRow({
           onClick={() => {
             onOpenPrintings(card);
           }}
-          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-1 rounded hover:bg-[var(--surface)] border border-transparent hover:border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className={LIST_ROW_CHANGE_ART_CLASS}
           title={t("actions.changeArt")}
           aria-label={t("actions.changeArtFor", { name: card.name })}
         >
@@ -523,7 +535,7 @@ function CollectionListRow({
       <button
         type="button"
         onClick={() => onRemove(card.id)}
-        className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-1 rounded hover:bg-red-500/20 text-[var(--text-secondary)] hover:text-red-400"
+        className={LIST_ROW_REMOVE_CLASS}
         aria-label={t("actions.removeFromCollection")}
       >
         <Trash2 className="w-3.5 h-3.5" />

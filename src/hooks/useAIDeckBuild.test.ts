@@ -1,7 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
+import { aiCallDenialBody } from "@/lib/ai/usage/denial";
+import { logger } from "@/lib/logger";
 import { useAIDeckBuild, countCopies } from "./useAIDeckBuild";
-import type { BuildResult } from "./useAIDeckBuild";
+import type { AIDeckBuildParams, BuildResult } from "./useAIDeckBuild";
 
 function makeStream(lines: string[]) {
   const encoder = new TextEncoder();
@@ -15,15 +17,36 @@ function makeStream(lines: string[]) {
   });
 }
 
+/**
+ * A body that sends `lines`, then breaks when asked for more, as a connection
+ * dropped after the server answered does: the reader rejects with the
+ * browser's network `TypeError`.
+ */
+function makeDroppedStream(lines: readonly string[]) {
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(
+        new TextEncoder().encode(lines.map((line) => `${line}\n`).join(""))
+      );
+    },
+    pull(controller) {
+      controller.error(new TypeError("network error"));
+    },
+  });
+}
+
 describe("useAIDeckBuild", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    // A failed build logs its raw error; these tests read the state.
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    vi.spyOn(logger, "warn").mockImplementation(() => undefined);
   });
 
   it("starts with empty state", () => {
     const { result } = renderHook(() => useAIDeckBuild());
     expect(result.current.state.isLoading).toBe(false);
-    expect(result.current.state.error).toBeNull();
+    expect(result.current.state.failure).toBeNull();
     expect(result.current.state.cards).toHaveLength(0);
     expect(result.current.state.commander).toBeNull();
   });
@@ -60,7 +83,7 @@ describe("useAIDeckBuild", () => {
     vi.unstubAllGlobals();
   });
 
-  it("sets error when fetch fails", async () => {
+  it("keeps a build the server answered with 500 as failed", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({ ok: false, status: 500 })
@@ -78,7 +101,7 @@ describe("useAIDeckBuild", () => {
       });
     });
 
-    expect(result.current.state.error).toContain("500");
+    expect(result.current.state.failure).toBe("failed");
     expect(result.current.state.isLoading).toBe(false);
     expect(result.current.state.denial).toBeNull();
     vi.unstubAllGlobals();
@@ -129,9 +152,13 @@ describe("useAIDeckBuild", () => {
     vi.unstubAllGlobals();
   });
 
-  it("processes status events from stream", async () => {
+  it("keeps the step of the stream's last status event, not its English line", async () => {
     const events = [
-      JSON.stringify({ type: "status", message: "Analyzing colors..." }),
+      JSON.stringify({
+        type: "status",
+        step: "consulting",
+        message: "Consulting the AI oracle…",
+      }),
       JSON.stringify({ type: "commander", name: "Atraxa" }),
       JSON.stringify({ type: "done" }),
     ];
@@ -157,7 +184,7 @@ describe("useAIDeckBuild", () => {
     });
 
     expect(result.current.state.commander).toBe("Atraxa");
-    expect(result.current.state.statusMessages).toContain("Analyzing colors...");
+    expect(result.current.state.step).toBe("consulting");
     expect(result.current.state.isLoading).toBe(false);
     vi.unstubAllGlobals();
   });
@@ -358,7 +385,7 @@ describe("useAIDeckBuild", () => {
     });
 
     expect(built).toBeNull();
-    expect(result.current.state.error).toBe("The AI build ended early");
+    expect(result.current.state.failure).toBe("failed");
     expect(result.current.state.isLoading).toBe(false);
     vi.unstubAllGlobals();
   });
@@ -398,7 +425,7 @@ describe("useAIDeckBuild", () => {
       });
     });
 
-    expect(result.current.state.error).toBeNull();
+    expect(result.current.state.failure).toBeNull();
     expect(built).toEqual(
       expect.objectContaining({
         source: "ai",
@@ -417,6 +444,15 @@ describe("useAIDeckBuild with lines outside the build event contract", () => {
     quantity: 1,
   };
   const DONE = { type: "done", totalCards: 1, source: "ai" };
+
+  beforeEach(() => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   /** Streams `lines` as the build response body and runs one build. */
   async function buildFrom(lines: readonly string[]) {
@@ -449,7 +485,7 @@ describe("useAIDeckBuild with lines outside the build event contract", () => {
       JSON.stringify(DONE),
     ]);
 
-    expect(state.error).toBeNull();
+    expect(state.failure).toBeNull();
     expect(built).toEqual(
       expect.objectContaining({
         cards: [{ name: "Sol Ring", category: "ramp", quantity: 1 }],
@@ -471,16 +507,42 @@ describe("useAIDeckBuild with lines outside the build event contract", () => {
     );
   });
 
-  it("skips a status event that carries no message", async () => {
-    const { state } = await buildFrom([
-      JSON.stringify({ type: "status" }),
-      JSON.stringify({ type: "status", message: "Choosing the lands..." }),
-      JSON.stringify(SOL_RING),
-      JSON.stringify(DONE),
-    ]);
+  it.each(["thinking", "consulting", "building"])(
+    "keeps the known step %s",
+    async (step) => {
+      const { state } = await buildFrom([
+        JSON.stringify({ type: "status", step }),
+        JSON.stringify(SOL_RING),
+        JSON.stringify(DONE),
+      ]);
 
-    expect(state.statusMessages).toEqual(["Choosing the lands..."]);
-  });
+      expect(state.step).toBe(step);
+    }
+  );
+
+  it.each([
+    ["names no step", { type: "status" }],
+    [
+      "carries only an English line, as a server from before steps does",
+      { type: "status", message: "Choosing the lands..." },
+    ],
+    [
+      "names a step this client does not know",
+      { type: "status", step: "polishing", message: "Polishing the list…" },
+    ],
+  ])(
+    "skips a status event that %s, keeping the last known step",
+    async (_case, event) => {
+      const { state } = await buildFrom([
+        JSON.stringify({ type: "status", step: "consulting" }),
+        JSON.stringify(event),
+        JSON.stringify(SOL_RING),
+        JSON.stringify(DONE),
+      ]);
+
+      expect(state.step).toBe("consulting");
+    }
+  );
 
   it("reports a stream whose only error event has no message as ended early", async () => {
     const { state, built } = await buildFrom([
@@ -489,7 +551,7 @@ describe("useAIDeckBuild with lines outside the build event contract", () => {
     ]);
 
     expect(built).toBeNull();
-    expect(state.error).toBe("The AI build ended early");
+    expect(state.failure).toBe("failed");
   });
 
   it("keeps only the corrections that name a card, a count and a reason it can show", async () => {
@@ -555,6 +617,47 @@ describe("useAIDeckBuild with lines outside the build event contract", () => {
     );
   });
 
+  it.each([
+    {
+      length: "a usual",
+      outcome: "as written",
+      name: "Talrand's Invocation",
+      shown: "Talrand's Invocation",
+    },
+    {
+      length: "a 5,000-character",
+      outcome: "cut to 80 characters and …",
+      name: "A".repeat(5_000),
+      shown: `${"A".repeat(80)}…`,
+    },
+  ])(
+    "gives the wizard a correction under $length card name $outcome",
+    async ({ name, shown }) => {
+      const { built } = await buildFrom([
+        JSON.stringify(SOL_RING),
+        JSON.stringify({
+          ...DONE,
+          corrections: [
+            { action: "removed", name, quantity: 1, reason: "unknown_card" },
+          ],
+        }),
+      ]);
+
+      expect(built).toEqual(
+        expect.objectContaining({
+          corrections: [
+            {
+              action: "removed",
+              name: shown,
+              quantity: 1,
+              reason: "unknown_card",
+            },
+          ],
+        })
+      );
+    }
+  );
+
   it("completes the build with fallbacks when the done event's fields cannot be read", async () => {
     const { state, built } = await buildFrom([
       JSON.stringify({ ...SOL_RING, quantity: 3 }),
@@ -566,10 +669,434 @@ describe("useAIDeckBuild with lines outside the build event contract", () => {
       }),
     ]);
 
-    expect(state.error).toBeNull();
+    expect(state.failure).toBeNull();
     expect(state.totalCards).toBe(3);
     expect(built).toEqual(
       expect.objectContaining({ source: "ai", corrections: [] })
     );
   });
+
+  it("skips a rejected event's rule with no code, an unknown code or a value of the wrong kind, and still rejects the build", async () => {
+    const banned = { code: "banned", params: { card: "Mana Crypt" } };
+    const tooMany = { code: "too_many_cards", params: { count: 2 } };
+    const { state, built } = await buildFrom([
+      JSON.stringify({
+        type: "rejected",
+        rules: [
+          banned,
+          { params: { card: "Opt" } },
+          { code: "too_spicy", params: {} },
+          { code: "banned", params: { card: 42 } },
+          { code: "banned" },
+          { code: "too_many_cards", params: { count: "2" } },
+          { code: "preview", params: { card: "Opt", releasesOn: "soon" } },
+          "Mana Crypt is banned in Commander.",
+          tooMany,
+        ],
+      }),
+    ]);
+
+    expect(state.failure).toBeNull();
+    expect(built).toEqual(
+      expect.objectContaining({
+        cards: [],
+        verdict: { status: "rejected", rules: [banned, tooMany] },
+      })
+    );
+  });
+
+  it("keeps the first 80 characters of a card name in a rejected rule", async () => {
+    const { built } = await buildFrom([
+      JSON.stringify({
+        type: "rejected",
+        rules: [
+          { code: "unknown_commander", params: { card: "A".repeat(500) } },
+        ],
+      }),
+    ]);
+
+    expect(built).toEqual(
+      expect.objectContaining({
+        verdict: {
+          status: "rejected",
+          rules: [
+            {
+              code: "unknown_commander",
+              params: { card: `${"A".repeat(80)}…` },
+            },
+          ],
+        },
+      })
+    );
+  });
+});
+
+/**
+ * A failed build is kept as its kind (`lib/ai/build-failure.ts`) and the raw
+ * error goes to the log; a cancelled one leaves neither (I-02).
+ */
+describe("useAIDeckBuild when the build does not finish", () => {
+  const REQUEST: AIDeckBuildParams = {
+    colors: ["U"],
+    strategy: "control",
+    bracket: 2,
+    commanderName: null,
+    budget: null,
+  };
+
+  beforeEach(() => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** Runs one build against `fetch` and returns what it resolved to and the state after it. */
+  async function buildWith(fetch: typeof globalThis.fetch) {
+    vi.stubGlobal("fetch", fetch);
+    const { result } = renderHook(() => useAIDeckBuild());
+    let built: BuildResult | null = null;
+    await act(async () => {
+      built = await result.current.build(REQUEST);
+    });
+    return { state: result.current.state, built };
+  }
+
+  it("keeps a request the network lost as unreachable, and logs the browser's error as a warning", async () => {
+    const lost = new TypeError("Failed to fetch");
+
+    const { state, built } = await buildWith(vi.fn().mockRejectedValue(lost));
+
+    expect(built).toBeNull();
+    expect(state.failure).toBe("unreachable");
+    expect(state.isLoading).toBe(false);
+    expect(logger.warn).toHaveBeenCalledWith(
+      "AI deck build failed",
+      "useAIDeckBuild",
+      expect.objectContaining({ cause: lost })
+    );
+  });
+
+  it("keeps a stream the connection dropped after the server answered as failed, not unreachable", async () => {
+    const body = makeDroppedStream([
+      JSON.stringify({ type: "status", message: "Thinking…" }),
+      JSON.stringify({ type: "commander", name: "Talrand, Sky Summoner" }),
+    ]);
+
+    const { state, built } = await buildWith(
+      vi.fn().mockResolvedValue({ ok: true, body })
+    );
+
+    expect(built).toBeNull();
+    expect(state.failure).toBe("failed");
+    expect(state.isLoading).toBe(false);
+  });
+
+  it("keeps a TypeError the build's own code throws after the answer as failed", async () => {
+    const bug = new TypeError(
+      "Cannot read properties of undefined (reading 'read')"
+    );
+    const body = {
+      getReader() {
+        throw bug;
+      },
+    };
+
+    const { state, built } = await buildWith(
+      vi.fn().mockResolvedValue({ ok: true, body })
+    );
+
+    expect(built).toBeNull();
+    expect(state.failure).toBe("failed");
+    expect(logger.error).toHaveBeenCalledWith(
+      "AI deck build failed",
+      "useAIDeckBuild",
+      bug
+    );
+  });
+
+  it.each([
+    [401, "signed-out"],
+    [429, "rate-limited"],
+  ])("keeps a %i refusal without a denial as %s", async (status, failure) => {
+    const refusal = Response.json({ error: "Refused" }, { status });
+
+    const { state, built } = await buildWith(
+      vi.fn().mockResolvedValue(refusal)
+    );
+
+    expect(built).toBeNull();
+    expect(state.failure).toBe(failure);
+    expect(state.denial).toBeNull();
+  });
+
+  it("keeps the stream's error event as a failed build, whatever its text", async () => {
+    const body = makeStream([
+      JSON.stringify({ type: "status", message: "Thinking…" }),
+      JSON.stringify({ type: "error", message: "Failed to fetch" }),
+    ]);
+
+    const { state, built } = await buildWith(
+      vi.fn().mockResolvedValue({ ok: true, body })
+    );
+
+    expect(built).toBeNull();
+    expect(state.failure).toBe("failed");
+  });
+
+  // `logger.error` also reports to Sentry (`lib/logger.ts`); a refusal the
+  // product expects, a player offline, and a failure the route has already
+  // reported are warnings.
+  it.each([
+    [
+      "a request the network lost",
+      () => vi.fn().mockRejectedValue(new TypeError("Failed to fetch")),
+    ],
+    [
+      "an ended session (401)",
+      () =>
+        vi
+          .fn()
+          .mockResolvedValue(
+            Response.json({ error: "Unauthorized" }, { status: 401 })
+          ),
+    ],
+    [
+      "the rate limit (429)",
+      () =>
+        vi
+          .fn()
+          .mockResolvedValue(
+            Response.json({ error: "Too many requests." }, { status: 429 })
+          ),
+    ],
+    [
+      "a spent monthly allowance",
+      () =>
+        vi.fn().mockResolvedValue(
+          Response.json(
+            aiCallDenialBody({
+              code: "allowance_exhausted",
+              route: "build",
+              limit: 5,
+              resetsAt: new Date("2026-12-01T00:00:00.000Z"),
+            }),
+            { status: 429 }
+          )
+        ),
+    ],
+    [
+      "the spend ceiling",
+      () =>
+        vi.fn().mockResolvedValue(
+          Response.json(
+            aiCallDenialBody({
+              code: "ai_spend_ceiling_reached",
+              resetsAt: new Date("2026-12-01T00:00:00.000Z"),
+            }),
+            { status: 503 }
+          )
+        ),
+    ],
+    [
+      "the stream's error event, which the route has already reported",
+      () =>
+        vi.fn().mockResolvedValue({
+          ok: true,
+          body: makeStream([
+            JSON.stringify({ type: "error", message: "AI deck build failed" }),
+          ]),
+        }),
+    ],
+  ])("logs %s once as a warning, never as an error", async (_case, fetch) => {
+    await buildWith(fetch());
+
+    expect(logger.warn).toHaveBeenCalledOnce();
+    expect(logger.warn).toHaveBeenCalledWith(
+      "AI deck build failed",
+      "useAIDeckBuild",
+      expect.any(Error)
+    );
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it("reports a build the server failed once as an error, with the refusal", async () => {
+    const failed = Response.json({ error: "Internal error" }, { status: 500 });
+
+    await buildWith(vi.fn().mockResolvedValue(failed));
+
+    expect(logger.error).toHaveBeenCalledOnce();
+    expect(logger.error).toHaveBeenCalledWith(
+      "AI deck build failed",
+      "useAIDeckBuild",
+      expect.objectContaining({ status: 500 })
+    );
+    expect(logger.warn).not.toHaveBeenCalled();
+  });
+
+  it("resolves a cancelled build to null without a failure or a log line", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () =>
+              reject(new DOMException("The build was cancelled", "AbortError"))
+            );
+          })
+      )
+    );
+    const { result } = renderHook(() => useAIDeckBuild());
+
+    let pending: Promise<BuildResult | null> = Promise.resolve(null);
+    act(() => {
+      pending = result.current.build(REQUEST);
+    });
+    act(() => {
+      result.current.reset();
+    });
+
+    expect(await pending).toBeNull();
+    expect(result.current.state.failure).toBeNull();
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * The call that produced the list, as the done or rejected event names it (I-02 3.1): the hook
+ * exposes its statement, and ignores a field it cannot read, as it does every field of "done".
+ */
+describe("useAIDeckBuild names the call that produced the list", () => {
+  const SOL_RING = {
+    type: "card",
+    name: "Sol Ring",
+    category: "ramp",
+    quantity: 1,
+  };
+  const ANTHROPIC_CALL = {
+    provider: "Anthropic",
+    model: "claude-haiku-4-5",
+    sampled: true,
+  };
+  const ANTHROPIC_STATEMENT = {
+    kind: "stated",
+    provider: "Anthropic",
+    model: "claude-haiku-4-5",
+    sameBrief: "not-reproducible",
+  };
+
+  beforeEach(() => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** Runs one build whose response streams `events`, one per line. */
+  async function buildStreaming(events: readonly object[]) {
+    const lines = events.map((event) => JSON.stringify(event));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, body: makeStream(lines) })
+    );
+    const { result } = renderHook(() => useAIDeckBuild());
+    let built: BuildResult | null = null;
+    await act(async () => {
+      built = await result.current.build({
+        colors: ["U"],
+        strategy: "control",
+        bracket: 2,
+        commanderName: null,
+        budget: null,
+      });
+    });
+    return { state: result.current.state, built };
+  }
+
+  it("exposes the provider and model a done event names, and that the same brief would not produce the same plan", async () => {
+    const { state, built } = await buildStreaming([
+      SOL_RING,
+      {
+        type: "done",
+        totalCards: 1,
+        source: "ai",
+        reproduction: ANTHROPIC_CALL,
+      },
+    ]);
+
+    expect(state.reproduction).toEqual(ANTHROPIC_STATEMENT);
+    expect(built).toEqual(
+      expect.objectContaining({ reproduction: ANTHROPIC_STATEMENT })
+    );
+  });
+
+  /** Reproduction fields the hook cannot read, each with the words its test name shows. */
+  const MALFORMED_CALLS: [string, unknown][] = [
+    ["an incomplete call", { provider: "Anthropic" }],
+    ["a sentence", "Anthropic, claude-haiku-4-5"],
+    [
+      "a name that is not text",
+      { provider: 7, model: "claude-haiku-4-5", sampled: true },
+    ],
+    ["null", null],
+  ];
+
+  it.each(MALFORMED_CALLS)(
+    "ignores a done event's reproduction field that is %s, and still completes the build",
+    async (_kind, reproduction) => {
+      const { state, built } = await buildStreaming([
+        SOL_RING,
+        { type: "done", totalCards: 1, source: "ai", reproduction },
+      ]);
+
+      expect(state.failure).toBeNull();
+      expect(state.reproduction).toBeNull();
+      expect(built).toEqual(
+        expect.objectContaining({
+          cards: [{ name: "Sol Ring", category: "ramp", quantity: 1 }],
+          reproduction: null,
+        })
+      );
+    }
+  );
+
+  it("exposes the provider and model a rejected event names, with the rejected verdict", async () => {
+    const banned = { code: "banned", params: { card: "Mana Crypt" } };
+    const { state, built } = await buildStreaming([
+      { type: "rejected", rules: [banned], reproduction: ANTHROPIC_CALL },
+    ]);
+
+    expect(state.reproduction).toEqual(ANTHROPIC_STATEMENT);
+    expect(built).toEqual(
+      expect.objectContaining({
+        verdict: { status: "rejected", rules: [banned] },
+        reproduction: ANTHROPIC_STATEMENT,
+      })
+    );
+  });
+
+  it.each(MALFORMED_CALLS)(
+    "ignores a rejected event's reproduction field that is %s, and still shows the rejection",
+    async (_kind, reproduction) => {
+      const banned = { code: "banned", params: { card: "Mana Crypt" } };
+      const { state, built } = await buildStreaming([
+        { type: "rejected", rules: [banned], reproduction },
+      ]);
+
+      expect(state.failure).toBeNull();
+      expect(state.reproduction).toBeNull();
+      expect(built).toEqual(
+        expect.objectContaining({
+          verdict: { status: "rejected", rules: [banned] },
+          reproduction: null,
+        })
+      );
+    }
+  );
 });

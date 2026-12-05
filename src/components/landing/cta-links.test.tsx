@@ -30,17 +30,25 @@ const SIGNED_IN: Session = {
   expires: "2099-01-01T00:00:00.000Z",
 };
 
-/** The violet pill of the hero and of the closing call to action. */
+/**
+ * The violet pill of the hero and of the closing call to action. Its focus is
+ * the shared `--focus-ring` outline of the button (design audit S1); it was an
+ * `--accent` ring.
+ */
 const HERO_PILL =
-  "inline-flex items-center gap-2 rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]";
+  "inline-flex items-center gap-2 rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid";
 
-/** The quiet accent-coloured link next to the hero's pill. */
+/**
+ * The quiet accent-coloured link next to the hero's pill. Its focus is the
+ * shared outline that globals.css draws on every link; it lost its own
+ * `--accent` ring (design audit S1).
+ */
 const HERO_QUIET_LINK =
-  "inline-flex items-center rounded-[var(--lumen-radius-pill)] px-4 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
+  "inline-flex items-center rounded-[var(--lumen-radius-pill)] px-4 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)]";
 
-/** The violet pill of the landing bar, shorter than the hero's. */
+/** The violet pill of the landing bar, shorter than the hero's, with the same focus outline. */
 const NAVBAR_PILL =
-  "inline-flex items-center rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]";
+  "inline-flex items-center rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid";
 
 function classesOf(list: string): readonly string[] {
   return list.split(" ");
@@ -97,5 +105,17 @@ describe("LandingNavbar", () => {
     const pill = screen.getByRole("link", { name: "My Decks" });
     expect(pill).toHaveAttribute("href", "/decks");
     expect(pill).toHaveClass(...classesOf(NAVBAR_PILL));
+  });
+
+  // I-40 requirement 2.1: with the cover viewport the page draws under the status bar, so the
+  // sticky bar pads by the top inset on top of its own padding. It stays in the flow, so the
+  // body's side padding keeps it off the notch in landscape and it adds no side inset of its own.
+  it("pads by the top safe-area inset and leaves the sides to the body", () => {
+    renderLanding(<LandingNavbar />, null);
+
+    const bar = screen.getByRole("navigation", { name: "Landing navigation" });
+
+    expect(bar).toHaveClass("safe-pt-3", "pb-3", "px-4", "md:px-8");
+    expect(bar.className).not.toMatch(/safe-px-/);
   });
 });

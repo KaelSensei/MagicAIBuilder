@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
+import { ROW_ICON_BUTTON_SIZE_CLASS } from "@/components/card/row-icon-button";
 import type { AISuggestionResult } from "@/hooks/useAISuggestions";
 import type { AiCallRefusal } from "@/lib/ai/usage/refusal";
 import { AiRefusalNotice } from "./AiRefusalNotice";
@@ -23,6 +24,7 @@ import type { Archetype } from "@/lib/ai/archetypes";
 import type { DeckBrief } from "@/lib/ai/deck-brief";
 import { AIDeckBriefFields } from "./AIDeckBriefFields";
 import { SuggestionEvidenceDetails } from "./SuggestionEvidenceDetails";
+import { ModelReasoning } from "./ModelReasoning";
 import { RecommendationProvenance } from "@/modules/meta-insights/ui/RecommendationProvenance";
 import { SuggestionAlternatives } from "./SuggestionAlternatives";
 import { ExternalRecommendationFreshness } from "@/modules/meta-insights/ui/ExternalRecommendationFreshness";
@@ -31,6 +33,11 @@ import type { DeckQuestion } from "@/lib/ai/deck-question";
 import type { DeckCard } from "@/lib/deck/types";
 import { SuggestionImpactPreview } from "./SuggestionImpactPreview";
 import { BlockedSuggestions } from "./BlockedSuggestions";
+import { ReproductionLine } from "./ReproductionLine";
+import {
+  reproductionStatement,
+  type ReproductionStatement,
+} from "@/lib/ai/reproduction-statement";
 import {
   buildSuggestionDiff,
   filterSuggestionsByPriority,
@@ -39,7 +46,31 @@ import {
   type SuggestionPriorityFilter,
 } from "@/lib/ai/suggestion-review";
 
+const UNSTATED_REPRODUCTION: ReproductionStatement = {
+  kind: "unstated",
+  missing: "model",
+};
+
 const BUDGET_OPTIONS: readonly (number | null)[] = [null, 1, 5, 10, 25];
+
+/**
+ * The round button at the end of a suggestion or removal row (Ignore, Add,
+ * Cut): the deck editor's row icon-button box, 24 px and 32 px on a touch
+ * screen (I-04 accessibility bundle 5, WCAG 2.2 SC 2.5.8), drawn round.
+ */
+const ROW_BUTTON_CLASS = cn(
+  ROW_ICON_BUTTON_SIZE_CLASS,
+  "rounded-full transition-all"
+);
+
+/** A suggestion's Ignore button: quiet until hovered. */
+const IGNORE_BUTTON_CLASS = cn(
+  ROW_BUTTON_CLASS,
+  "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+);
+
+/** A row's Add or Cut button: filled, its background telling whether the card is picked. */
+const PICK_BUTTON_CLASS = cn(ROW_BUTTON_CLASS, "text-white");
 
 interface AISuggestionsPanelProps {
   readonly result: AISuggestionResult | null;
@@ -473,9 +504,10 @@ export function AISuggestionsPanel({
                                 </span>
                               </div>
                               <RecommendationProvenance kind="ai" />
-                              <p className="text-[11px] text-[var(--text-secondary)] leading-tight">
-                                {s.reason}
-                              </p>
+                              <ModelReasoning
+                                text={s.reason}
+                                className="text-[11px] text-[var(--text-secondary)] leading-tight"
+                              />
                               {s.evidence && (
                                 <SuggestionEvidenceDetails
                                   evidence={s.evidence}
@@ -494,7 +526,7 @@ export function AISuggestionsPanel({
                                 <button
                                   type="button"
                                   onClick={() => handleIgnore(s.name)}
-                                  className="w-5 h-5 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-all"
+                                  className={IGNORE_BUTTON_CLASS}
                                   title={t("ai.ignoreSuggestion")}
                                 >
                                   <X className="w-2.5 h-2.5" />
@@ -504,7 +536,7 @@ export function AISuggestionsPanel({
                                 type="button"
                                 onClick={() => handleAdd(s.name)}
                                 className={cn(
-                                  "w-6 h-6 rounded-full flex items-center justify-center text-white transition-all",
+                                  PICK_BUTTON_CLASS,
                                   addedCards.has(s.name)
                                     ? "bg-green-600 cursor-default"
                                     : "bg-[var(--accent)] hover:bg-[var(--accent-hover)]"
@@ -614,15 +646,16 @@ export function AISuggestionsPanel({
                                 {r.name}
                               </span>
                             </div>
-                            <p className="text-[11px] text-[var(--text-secondary)] leading-tight">
-                              {r.reason}
-                            </p>
+                            <ModelReasoning
+                              text={r.reason}
+                              className="text-[11px] text-[var(--text-secondary)] leading-tight"
+                            />
                           </div>
                           <button
                             type="button"
                             onClick={() => handleRemove(r.name)}
                             className={cn(
-                              "shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-white transition-all",
+                              PICK_BUTTON_CLASS,
                               removedCards.has(r.name)
                                 ? "bg-[var(--border)] cursor-default"
                                 : "bg-red-500 hover:bg-red-600"
@@ -646,6 +679,16 @@ export function AISuggestionsPanel({
                 </div>
               )}
 
+              {/* The done event names the call: until it arrives, there is nothing to state. */}
+              {result && !isLoading && (
+                <ReproductionLine
+                  statement={
+                    result.reproduction
+                      ? reproductionStatement(result.reproduction)
+                      : UNSTATED_REPRODUCTION
+                  }
+                />
+              )}
               {result && (
                 <p className="text-[10px] text-[var(--text-secondary)] text-center">
                   {result.provider === "mock"

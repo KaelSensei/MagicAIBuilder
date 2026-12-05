@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
-import { siteUrl } from "@/lib/seo/alternates";
+import type { Metadata, Viewport } from "next";
+import { manifestPathFor } from "@/lib/pwa/web-app-manifest";
+import { servedLocaleFor, siteUrl } from "@/lib/seo/alternates";
 import {
   metadataTranslations,
   type LocaleMetadataProps,
@@ -66,9 +67,22 @@ export async function generateMetadata({
       "EDH",
       "deck builder",
     ],
+    manifest: manifestPathFor(servedLocaleFor(locale)),
+    // "default", not "black-translucent": a translucent status bar lets the
+    // page draw under it. The header pads by the top inset since I-40 slice 2,
+    // so it would stay readable, but the status bar's colour is a design
+    // choice that slice left alone.
+    appleWebApp: {
+      title: "MagicAIBuilder",
+      statusBarStyle: "default",
+    },
     icons: {
-      icon: "/favicon.svg",
-      shortcut: "/favicon.svg",
+      icon: [
+        { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
     },
     openGraph: {
       title,
@@ -78,6 +92,25 @@ export async function generateMetadata({
     },
   };
 }
+
+/**
+ * Theme colour for light and dark schemes, the Lumen backgrounds, and an
+ * edge-to-edge page.
+ *
+ * `viewportFit: "cover"` lets the page draw under the notch and the home
+ * indicator, in an installed window and in a Safari tab on a notched iPhone
+ * alike (I-40 requirement 2.1). `globals.css` keeps the content clear: the
+ * body pads by the side insets, each bar at the top or bottom edge pads by
+ * that edge's inset with a `safe-*` utility, and an element fixed to the
+ * viewport adds the side insets itself.
+ */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f5fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1628" },
+  ],
+  viewportFit: "cover",
+};
 
 /** Pre-render all supported locales at build time. */
 export function generateStaticParams() {

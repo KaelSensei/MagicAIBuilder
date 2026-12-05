@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -79,6 +80,73 @@ describe("AddToCollectionDialog", () => {
   });
 });
 
+/*
+ * The collection page holds the open state, so its empty state's "Add cards"
+ * opens this same dialog (I-13 AC-13-05).
+ */
+describe("AddToCollectionDialog opened by its page", () => {
+  it("opens when the page asks, and tells the page when the player closes it", async () => {
+    const onOpenChange = vi.fn();
+    const user = userEvent.setup();
+    renderWithIntl(<AddToCollectionDialog open onOpenChange={onOpenChange} />);
+
+    expect(
+      screen.getByRole("dialog", { name: "Add to Collection" })
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("asks the page to open it from its own trigger", async () => {
+    const onOpenChange = vi.fn();
+    const user = userEvent.setup();
+    renderWithIntl(
+      <AddToCollectionDialog open={false} onOpenChange={onOpenChange} />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Add Card" }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  // The empty state that opened the dialog leaves once a first card is added,
+  // while the dialog stays open for the next one. Focus used to fall to
+  // <body> on close.
+  it("gives focus to its own Add Card when the empty state that opened it has left", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithIntl(<CollectionPageStandIn empty />);
+    await user.click(screen.getByRole("button", { name: "Add cards" }));
+
+    rerender(<CollectionPageStandIn empty={false} />);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Add Card" })).toHaveFocus()
+    );
+  });
+});
+
+/**
+ * The collection page's part in the dialog: it holds the open state, and its
+ * empty state's "Add cards" shows until the collection holds a card.
+ */
+function CollectionPageStandIn({ empty }: { readonly empty: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {empty ? (
+        <button type="button" onClick={() => setOpen(true)}>
+          Add cards
+        </button>
+      ) : null}
+      <AddToCollectionDialog open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
 describe("AddToCollectionDialog add flow", () => {
   // The store's real action posts to /api/collection. The dialog's own job ends
   // at the input it hands over, so that handover is what these tests observe.
@@ -134,6 +202,43 @@ describe("AddToCollectionDialog add flow", () => {
     expect(screen.getByRole("button", { name: /Added!/ })).toBeInTheDocument();
     return row;
   }
+
+  // Intended since the collection counts its writes in flight (I-16 slice 6): the dialog waits
+  // for every collection write to be saved, not only for the one that settled last.
+  it("keeps Add to Collection disabled, reading Adding…, until another collection write in flight is saved", async () => {
+    const otherWrite = Promise.withResolvers<void>();
+    server.use(
+      http.delete("/api/collection/owned-1", async () => {
+        await otherWrite.promise;
+        return HttpResponse.json({});
+      }),
+      http.delete("/api/collection/owned-2", () => HttpResponse.json({}))
+    );
+    serveSearchHit(
+      aScryfallCard({ name: "Lightning Bolt", prices: { usd: "0.25" } })
+    );
+    const removing = useCollectionStore
+      .getState()
+      .removeFromCollection("owned-1");
+    await useCollectionStore.getState().removeFromCollection("owned-2");
+    const { user } = await openDialog();
+    await user.type(
+      screen.getByRole("textbox", { name: "Search for a card…" }),
+      "bolt"
+    );
+    await user.click(
+      await screen.findByRole("button", { name: /Lightning Bolt/ })
+    );
+
+    expect(screen.getByRole("button", { name: "Adding…" })).toBeDisabled();
+
+    otherWrite.resolve();
+    await act(() => removing);
+
+    expect(
+      screen.getByRole("button", { name: "Add to Collection" })
+    ).toBeEnabled();
+  });
 
   it("lists the result with its USD price and adds the card with that price as a number", async () => {
     const row = await addThroughTheDialog("0.25");

@@ -4,8 +4,9 @@
  * Sociable: the real deck store, the real deck API client and the real
  * Scryfall client run; only `fetch` is replaced, by a recorder that answers
  * every deck request with 200, a Scryfall ban-list search with the cards
- * `bannedIn` names for that format, and the combo lookup with no combo, or
- * with `combosStatus` when a test makes it fail. A control counts as working when the deck
+ * `bannedIn` names for that format, the combo lookup with no combo, or
+ * with `combosStatus` when a test makes it fail or hold it pending, and the
+ * Rule 0 sheet with no sheet yet. A control counts as working when the deck
  * in the store changes and the matching `PATCH /api/decks/[id]` leaves the page.
  */
 import { screen, waitFor, within } from "@testing-library/react";
@@ -59,8 +60,16 @@ interface SentRequest {
 let sent: SentRequest[] = [];
 /** The status the fake server answers every request with. */
 let serverStatus = 200;
-/** The status of the combo lookup, `POST /api/combos`; it finds no combo. */
-let combosStatus = 200;
+/**
+ * The status of the combo lookup, `POST /api/combos`, which finds no combo;
+ * `"pending"` never answers, so the lookup stays pending.
+ */
+let combosStatus: number | "pending" = 200;
+/**
+ * The status of `GET /api/decks/:id/rule-zero`, which finds no stored sheet;
+ * a 500 answers as the route does when the sheet table is missing.
+ */
+let ruleZeroStatus = 200;
 
 /** Bodies of the deck metadata saves, in the order they were sent. */
 function deckPatches(): readonly unknown[] {
@@ -102,6 +111,7 @@ beforeEach(() => {
   sent = [];
   serverStatus = 200;
   combosStatus = 200;
+  ruleZeroStatus = 200;
   bannedIn = {};
   vi.stubGlobal(
     "fetch",
@@ -109,7 +119,19 @@ beforeEach(() => {
       const url = new URL(String(input), "http://localhost");
       if (url.pathname === "/cards/search") return scryfallBanListAnswer(url);
       if (url.pathname === "/api/combos") {
+        if (combosStatus === "pending") {
+          return new Promise<Response>(() => undefined);
+        }
         return Response.json({ combos: [] }, { status: combosStatus });
+      }
+      if (url.pathname === `/api/decks/${DECK_ID}/rule-zero`) {
+        if (ruleZeroStatus !== 200) {
+          return Response.json(
+            { error: "Internal server error" },
+            { status: ruleZeroStatus }
+          );
+        }
+        return Response.json({ sheet: null });
       }
       sent.push({
         method: init?.method ?? "GET",
@@ -822,6 +844,144 @@ describe("DeckDetailsPanel", () => {
       expect(loadGuestDeck()?.format).toBe("oathbreaker");
       expect(loadGuestDeck()?.cards).toHaveLength(3);
       expect(sent.filter(({ method }) => method === "PATCH")).toEqual([]);
+    });
+  });
+
+  // I-15 slice 2: the Rule 0 sheet shows I-77's estimate beside the declared
+  // speed, never as a final number while the combo floor is unchecked (I-77 4.3).
+  describe("calculated bracket on the Rule 0 sheet", () => {
+    /** Two Game Changers and eight bears: ten names, so the combo lookup runs. */
+    const tenCards = [
+      ...["Rhystic Study", "Smothering Tithe"].map((name) =>
+        aDeckCard({ id: name, name, cmc: 3, isGameChanger: true })
+      ),
+      ...Array.from({ length: 8 }, (_, index) =>
+        aDeckCard({ id: `bear-${index}`, name: `Bear ${index}`, cmc: 2 })
+      ),
+    ];
+
+    /** Opens the deck's Rule 0 sheet and waits for its form. */
+    async function openRuleZeroSheet(details: HTMLElement): Promise<void> {
+      const user = userEvent.setup();
+      await user.click(
+        within(details).getByRole("button", { name: "Rule 0 sheet" })
+      );
+      await within(details).findByRole("button", { name: "Save sheet" });
+    }
+
+    /** The calculated column of the open sheet. */
+    function calculatedColumn(details: HTMLElement): HTMLElement {
+      return within(details).getByRole("complementary", {
+        name: "Calculated bracket",
+      });
+    }
+
+    it("says the calculated bracket does not count combos yet while the lookup has not answered", async () => {
+      combosStatus = "pending";
+      openDeck({ targetBracket: 2, cards: tenCards });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+
+      await openRuleZeroSheet(details);
+
+      const column = calculatedColumn(details);
+      expect(column).toHaveTextContent("Bracket 3");
+      expect(column).toHaveTextContent(
+        "Two-card combos: still being checked. The estimate does not count them yet."
+      );
+    });
+
+    it("says the calculated bracket was made without combo data once the lookup fails", async () => {
+      combosStatus = 503;
+      openDeck({ targetBracket: 2, cards: tenCards });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+
+      await openRuleZeroSheet(details);
+
+      expect(
+        await within(calculatedColumn(details)).findByText(
+          "Two-card combos: not checked. The estimate was made without combo data."
+        )
+      ).toBeInTheDocument();
+      expect(calculatedColumn(details)).toHaveTextContent("Bracket 3");
+    });
+
+    it("shows a complete estimate as Bracket N, linked to the list that explains it", async () => {
+      openDeck({ targetBracket: 2, cards: tenCards });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+
+      await openRuleZeroSheet(details);
+
+      const column = calculatedColumn(details);
+      await waitFor(() =>
+        expect(column).not.toHaveTextContent(/Two-card combos/)
+      );
+      expect(column).toHaveTextContent("Bracket 3");
+      expect(
+        within(column).getByRole("link", {
+          name: "How this estimate was reached",
+        })
+      ).toHaveAttribute("href", "#bracket-estimate");
+      expect(
+        within(details).getByRole("region", { name: "To reach Bracket 2" })
+      ).toHaveAttribute("id", "bracket-estimate");
+    });
+
+    it("shows no calculated column and no estimate link for a format without brackets", async () => {
+      openDeck({ format: "modern", cards: tenCards });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+
+      await openRuleZeroSheet(details);
+
+      expect(
+        within(details).queryByRole("complementary", {
+          name: "Calculated bracket",
+        })
+      ).toBeNull();
+      expect(
+        within(details).queryByRole("link", {
+          name: "How this estimate was reached",
+        })
+      ).toBeNull();
+    });
+
+    // The column is computed in the browser, so a failing sheet API (a 500,
+    // as when the sheet table is missing) must cost the sheet only, never
+    // the panel or the estimate it shows. QA probed it for #1999; this pins it.
+    it("keeps the details panel and its bracket estimate when the Rule 0 sheet API fails", async () => {
+      ruleZeroStatus = 500;
+      openDeck({ targetBracket: 2, cards: tenCards });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+      const toggle = within(details).getByRole("button", {
+        name: "Rule 0 sheet",
+      });
+
+      await userEvent.setup().click(toggle);
+      await waitFor(() =>
+        expect(
+          within(details).queryByText("Loading the rule 0 sheet")
+        ).toBeNull()
+      );
+
+      expect(screen.getByRole("region", { name: "Deck details" })).toBe(
+        details
+      );
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        within(details).getByRole("region", { name: "To reach Bracket 2" })
+      ).toHaveTextContent("Estimated bracket of this list: 3");
+      expect(
+        within(details).queryByRole("button", { name: "Save sheet" })
+      ).toBeNull();
+      expect(
+        within(details).queryByRole("complementary", {
+          name: "Calculated bracket",
+        })
+      ).toBeNull();
     });
   });
 

@@ -99,7 +99,17 @@ function InteractiveFlipContainer({
   );
 }
 
-/** 3D Moxfield-style card flip. Circular refresh button bottom-right, 350ms ease-in-out. */
+/**
+ * 3D card flip of a double-faced card, 350ms ease-in-out.
+ *
+ * The round turn-over button in the bottom-right corner is hidden until a
+ * pointer hovers the card, and still shows on keyboard focus and on screens
+ * without hover (WCAG 2.2 SC 2.4.7, I-04 accessibility bundle 5). Its name,
+ * in the player's language, is the face it turns to.
+ *
+ * @param props - The two faces, the flexible-land badge, and the card's own click action
+ * @returns The flipping card with its turn-over button and double-faced badge
+ */
 export function CardFlip({
   frontFace,
   backFace,
@@ -114,6 +124,9 @@ export function CardFlip({
     setIsFlipped((p) => !p);
   };
   const active = isFlipped ? backFace : frontFace;
+  const flipLabel = isFlipped
+    ? t("showFront", { name: frontFace.name })
+    : t("turnOverTo", { name: backFace.name });
 
   return (
     <div className={cn("relative group", className)} style={{ perspective: "1000px" }}>
@@ -129,18 +142,10 @@ export function CardFlip({
 
       <button
         type="button"
-        aria-label={
-          isFlipped
-            ? `Show front: ${frontFace.name}`
-            : `Turn over: ${backFace.name}`
-        }
-        title={
-          isFlipped
-            ? `Show front: ${frontFace.name}`
-            : `Turn over: ${backFace.name}`
-        }
+        aria-label={flipLabel}
+        title={flipLabel}
         onClick={flip}
-        className="absolute bottom-2 right-2 z-20 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 ring-1 ring-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        className="absolute bottom-2 right-2 z-20 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150 ring-1 ring-white/20"
       >
         <RefreshCw
           className={cn(

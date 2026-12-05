@@ -57,6 +57,28 @@ describe("UserMenu links", () => {
     );
   });
 
+  it("leads a signed-in player to the install help, next to the settings pages (I-40 slice 3)", async () => {
+    renderMenu("en");
+
+    await userEvent.click(screen.getByRole("button", { name: "User menu" }));
+
+    expect(
+      screen.getByRole("link", { name: "Install the app" })
+    ).toHaveAttribute("href", "/install");
+  });
+
+  it("names the install help link in French", async () => {
+    renderMenu("fr");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Menu utilisateur" })
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Installer l’application" })
+    ).toHaveAttribute("href", "/install");
+  });
+
   it("names the account link in French", async () => {
     renderMenu("fr");
 

@@ -24,6 +24,7 @@ import {
   type CopyLimitCard,
 } from "@/lib/deck/multiples";
 import { copiesCountedFor, isCountedZone } from "@/lib/deck/counted-copies";
+import { deleteOnServer, type DeckDeletion } from "@/lib/deck/deck-deletion";
 import * as deckApi from "@/lib/db/deck-api";
 import {
   DeckApiError,
@@ -35,7 +36,17 @@ import {
   deckOpenErrorFrom,
   type DeckOpenError,
 } from "@/lib/deck/deck-open-error";
-import { useToastStore } from "@/hooks/useToast";
+import {
+  DECK_FAILURE_TOASTS,
+  openFailureToast,
+} from "@/lib/deck/failure-toasts";
+import {
+  DECK_NOTICE_TOASTS,
+  commanderGameChangerToast,
+  gameChangerAddedToast,
+  unpairableToast,
+} from "@/lib/deck/notice-toasts";
+import { useToastStore, type ToastMessage } from "@/hooks/useToast";
 import { logger } from "@/lib/logger";
 import {
   isBannedCompanionInCommander,
@@ -59,6 +70,11 @@ import {
 } from "./deck-write-queue";
 import type { BulkEdit } from "./bulk-edit";
 import {
+  createDeckDetailSaves,
+  type DeckDetailField,
+  type DetailSave,
+} from "./deck-detail-saves";
+import {
   commandZoneOf,
   restoreCommanderAfterFailedSave,
   restorePartnerAfterFailedSave,
@@ -80,6 +96,12 @@ import {
   loadGuestDeck,
   saveGuestDeck,
 } from "./guest-deck";
+import {
+  browserStorage,
+  createOpenDeckMemory,
+  noLongerOpens,
+  withReopenedDeck,
+} from "./open-deck-memory";
 
 // ---------------------------------------------------------------------------
 // Undo stack types
@@ -122,26 +144,6 @@ function restoreRemovedCard(cards: DeckCard[], removedCard: DeckCard, followingC
   return [...cards.slice(0, restoreIndex), removedCard, ...cards.slice(restoreIndex)];
 }
 
-function notifyGameChangerAdded(cardName: string, newTotal: number): void {
-  const toast = useToastStore.getState();
-  if (newTotal === 1) {
-    toast.add(
-      "warning",
-      `⚡ ${cardName} is a Game Changer — your deck is now Bracket 3 minimum.`
-    );
-  } else if (newTotal <= 3) {
-    toast.add(
-      "warning",
-      `⚡ ${cardName} is a Game Changer (${newTotal}/3). Bracket 3 minimum applies.`
-    );
-  } else {
-    toast.add(
-      "warning",
-      `⚡ ${cardName} is a Game Changer — you now have ${newTotal} Game Changers, pushing the deck to Bracket 4.`
-    );
-  }
-}
-
 /**
  * Warns, before the save, when the card being added to `deck` is a Game Changer, with the
  * deck's Game Changer total once it joins: the deck list's and the commander's.
@@ -151,7 +153,9 @@ function warnIfGameChangerAdded(deck: Deck, added: DeckCard): void {
   const held =
     deck.cards.filter((card) => card.isGameChanger).length +
     (deck.commander?.isGameChanger ? 1 : 0);
-  notifyGameChangerAdded(added.name, held + 1);
+  useToastStore
+    .getState()
+    .add("warning", gameChangerAddedToast(added.name, held + 1));
 }
 
 function uniqueDeckCards(deck: Pick<Deck, "cards" | "maybeboard">): DeckCard[] {
@@ -342,12 +346,19 @@ interface PendingCategoryWrite {
 
 const pendingCategoryWrites = new Map<string, PendingCategoryWrite>();
 
-let pendingManualBracketWrites = 0;
-let pendingBudgetWrites = 0;
+/** The name, description, brackets and budget saves still running, per deck. */
+const deckDetailSaves = createDeckDetailSaves();
 let pendingFormatWrites = 0;
 let pendingBulkRemovals = 0;
 let pendingCardAdditionsAndRemovals = 0;
-let pendingRenameWrites = 0;
+/**
+ * The other deck writes in flight: the command zone, the tags, a whole deck
+ * card, a printing swap, a bulk edit, and creating, duplicating or deleting a
+ * deck. Without this count, the first of two overlapping writes to settle
+ * reported the deck saved, and the commitment index was read on that signal
+ * before the second write was saved.
+ */
+let pendingOtherWrites = 0;
 
 /**
  * The decks map with one deck's version replaced; the map itself when the
@@ -384,6 +395,14 @@ const deckWrites = createDeckWriteQueue(
 const CONFLICT_TOAST = { key: "deck.sync.conflictReloaded" } as const;
 
 /**
+ * Why an undo waits: its change belongs to a deck the store no longer holds.
+ * Translated by the toast container in the player's locale (I-04).
+ */
+const UNDO_NEEDS_ITS_DECK_TOAST = {
+  key: "deck.undo.openOriginalDeck",
+} as const;
+
+/**
  * Puts the server's deck back on screen after a write was refused as stale,
  * and tells the player. The reload replaces the whole deck, version included,
  * so the next write carries the version the other tab left. The undo entries
@@ -404,10 +423,35 @@ async function reloadAfterConflict(deckId: string): Promise<void> {
     useToastStore.getState().add("warning", CONFLICT_TOAST);
   } catch (err) {
     logger.error("Unexpected error", "reloadAfterConflict", err);
-    useToastStore
-      .getState()
-      .add("error", "Could not refresh deck. Please retry.");
+    useToastStore.getState().add("error", DECK_FAILURE_TOASTS.refresh);
   }
+}
+
+/**
+ * The store without a deck the server no longer has, recording why it could
+ * not be read.
+ *
+ * The builder shows "Deck not found", with the way back to the decks, for a
+ * deck it does not hold whose open error is `not-found`: the state a failed
+ * open already leaves (I-01). The undo entries name the deck's rows, so they
+ * go with it.
+ *
+ * @param state - the store now
+ * @param openError - the `not-found` reading of the server's refusal
+ * @returns the slice of the store to set
+ */
+function withoutMissingDeck(
+  state: DeckStore,
+  openError: DeckOpenError
+): Pick<DeckStore, "decks" | "undoStack" | "deckOpenError"> {
+  const { [openError.deckId]: _missing, ...decks } = state.decks;
+  return {
+    decks,
+    undoStack: state.undoStack.filter(
+      (action) => action.deckId !== openError.deckId
+    ),
+    deckOpenError: openError,
+  };
 }
 
 /**
@@ -419,20 +463,63 @@ async function reloadAfterConflict(deckId: string): Promise<void> {
  *
  * @param deckId - the deck written
  * @param error - what the write threw
- * @param message - the failure toast for an ordinary failure; absent when the
- *   write has never reported one
+ * @param message - the failure toast for an ordinary failure, as words or a
+ *   catalogue key; absent when the write has never reported one
  */
 async function settleFailedWrite(
   deckId: string,
   error: unknown,
-  message?: string
+  message?: ToastMessage
 ): Promise<void> {
   if (error instanceof DroppedDeckWriteError) return;
   if (isStaleDeckRefusal(error)) {
     await deckWrites.recover(deckId, () => reloadAfterConflict(deckId));
     return;
   }
+  reportFailure(message);
+}
+
+/**
+ * Raises the error toast of a failure, when it has one.
+ *
+ * @param message - the toast, or `undefined` for a failure the screen already
+ *   reports (a deck the server does not have shows "Deck not found")
+ */
+function reportFailure(message: ToastMessage | undefined): void {
   if (message !== undefined) useToastStore.getState().add("error", message);
+}
+
+/** A new deck card row the server did not save, and how the add that sent it reports that. */
+interface RefusedCardRow {
+  readonly deckId: string;
+  readonly cardId: string;
+  readonly error: unknown;
+  readonly options: DeckCardAddOptions | undefined;
+}
+
+/**
+ * Takes a new deck card row the server did not save back off the deck, then settles the failure
+ * (`settleFailedWrite`): a write refused as stale reloads the deck, and any other failure raises
+ * "Could not add card", unless the add was quiet. A deck the store no longer holds is left alone.
+ */
+async function takeBackRefusedCardRow({
+  deckId,
+  cardId,
+  error,
+  options,
+}: RefusedCardRow): Promise<void> {
+  if (!useDeckStore.getState().decks[deckId]) return;
+  useDeckStore.setState((state) => ({
+    decks: {
+      ...state.decks,
+      [deckId]: updateDeckCards(state.decks[deckId], (cards) =>
+        withoutCard(cards, cardId)
+      ),
+    },
+  }));
+  const failureToast =
+    options?.quiet === true ? undefined : DECK_FAILURE_TOASTS.cardAddition;
+  await settleFailedWrite(deckId, error, failureToast);
 }
 
 /**
@@ -478,7 +565,7 @@ async function recoverCommanderSave(
   error: unknown
 ): Promise<void> {
   if (!restoreCommanderAfterFailedSave(set, get(), save)) return;
-  await settleFailedWrite(save.activeDeckId, error, "Could not save commander — try again");
+  await settleFailedWrite(save.activeDeckId, error, DECK_FAILURE_TOASTS.commander);
 }
 
 /**
@@ -495,13 +582,29 @@ function hasPendingSaves(): boolean {
     pendingZoneWrites.size > 0 ||
     pendingNotesWrites.size > 0 ||
     pendingCategoryWrites.size > 0 ||
-    pendingManualBracketWrites > 0 ||
-    pendingBudgetWrites > 0 ||
+    deckDetailSaves.hasPending() ||
     pendingFormatWrites > 0 ||
     pendingBulkRemovals > 0 ||
     pendingCardAdditionsAndRemovals > 0 ||
-    pendingRenameWrites > 0
+    pendingOtherWrites > 0
   );
+}
+
+/**
+ * Counts one more deck write in flight and raises `isSyncing`, for a write
+ * that no other count follows.
+ *
+ * @param set - The store's update
+ * @returns The call that counts the write settled and sets `isSyncing` from
+ *   every count; call it once, in the write's `finally`
+ */
+function beginWrite(set: StoreApi<DeckStore>["setState"]): () => void {
+  pendingOtherWrites += 1;
+  set({ isSyncing: true });
+  return () => {
+    pendingOtherWrites -= 1;
+    set({ isSyncing: hasPendingSaves() });
+  };
 }
 
 /** How {@link DeckStore.addCard} adds a card. Every field has a default. */
@@ -533,6 +636,34 @@ export type CardAdditionResult =
   | { readonly kind: "at-copy-limit"; readonly format: DeckFormat }
   | { readonly kind: "basic-land-held" }
   | { readonly kind: "no-open-deck" };
+
+/**
+ * What {@link DeckStore.addDeckCard} did with a card, so a caller that adds many can count them.
+ *
+ * - `added`: the deck holds the card: the server saved its new row, or the zone already held the
+ *   card and took one more copy (that step reports its own failure).
+ * - `refused`: the server did not confirm the new row (it refused it, or the request failed or timed
+ *   out), so the store took it back off the deck.
+ * - `not-sent`: nothing was sent and the deck is as it was: no deck is open, or the deck already
+ *   holds every copy the format allows (CR 100.2a, CR 903.5b).
+ */
+export type DeckCardAddOutcome = "added" | "refused" | "not-sent";
+
+/** How {@link DeckStore.addDeckCard} tells the player about a card the server refused. */
+export interface DeckCardAddOptions {
+  /**
+   * True when the caller reports a refusal itself, as the AI deck wizard counts it in its
+   * unfinished-deck notice (I-01 slice 5): the store raises no "Could not add card" toast, one per
+   * card. A write refused as stale still reloads the deck and says so.
+   */
+  readonly quiet?: boolean;
+}
+
+/** The copy {@link DeckStore.duplicateDeck} made: the deck to open, and the name to announce. */
+export interface DuplicatedDeck {
+  readonly id: string;
+  readonly name: string;
+}
 
 export interface DeckStore {
   // State
@@ -575,14 +706,18 @@ export interface DeckStore {
 
   // Deck management
   /**
-   * Creates an account deck and makes it the active deck. A guest opens the
-   * guest deck instead.
+   * Creates an account deck and makes it the active deck, unless
+   * `opts.activate` is false. A guest gets the guest deck instead, under the
+   * same rule.
    *
    * @param name - The deck's name
    * @param opts - `format`, Commander when left out; `isAIGenerated`;
    *   `idempotencyKey`, the same for every attempt at the same deck, so a
-   *   retry after a lost answer opens the deck the server already stored
-   * @returns The id of the deck now active
+   *   retry after a lost answer opens the deck the server already stored;
+   *   `activate`, true when left out: false leaves the active deck as it is,
+   *   for a caller that opens the deck itself once it knows it still should
+   *   (the AI deck wizard's save, I-02)
+   * @returns The id of the new deck, or the guest deck's
    * @throws When the server refuses or fails the creation
    */
   createDeck: (
@@ -591,10 +726,35 @@ export interface DeckStore {
       isAIGenerated?: boolean;
       format?: DeckFormat;
       idempotencyKey?: string;
+      activate?: boolean;
     }
   ) => Promise<string>;
-  duplicateDeck: (id: string) => Promise<string>;
-  deleteDeck: (id: string) => Promise<void>;
+  /**
+   * Copies a saved deck on the server, makes the copy the active deck and
+   * reloads the listing. Raises no toast and words no name: the store has no
+   * locale, so the caller names the copy and tells the player
+   * (`useDeckDuplication`).
+   *
+   * @param id - the deck to copy
+   * @param copyName - the copy's name, in the player's language; left out,
+   *   the server names it `<name> (Copy)`
+   * @returns the copy's id and its name, as the server set it
+   * @throws DeckApiError when the server refuses or fails the copy, carrying
+   *   its status; the fetch error when the network fails
+   */
+  duplicateDeck: (id: string, copyName?: string) => Promise<DuplicatedDeck>;
+  /**
+   * Deletes a saved deck on the server, then drops it from the store with its
+   * undo history, and clears the active deck if it was this one. A deck the
+   * server no longer has counts as deleted (`deleteOnServer`). Raises no
+   * toast: the caller tells the player (`useDeckDeletion`).
+   *
+   * @returns `deleted`, or `alreadyDeleted` when the server answered 404
+   * @throws DeckApiError when the server refuses or fails the delete for
+   *   another reason, carrying its status; the fetch error when the network
+   *   fails. The deck then stays as it was.
+   */
+  deleteDeck: (id: string) => Promise<DeckDeletion>;
   /**
    * Drops the guest deck from memory and from this browser, once an account
    * holds a copy. Memory goes first: the guest deck is written back to the
@@ -611,6 +771,18 @@ export interface DeckStore {
    * @param deckId - a deck that is not open; one not held is left as it is
    */
   reloadDeckOnNextOpen: (deckId: string) => void;
+  /**
+   * Tells the store which account is signed in, so the deck that account had
+   * open before a full page load opens again (I-37, issue #1851).
+   *
+   * Signed out (null), the remembered deck is forgotten. A deck already open,
+   * such as the builder's deck from the URL, wins and is remembered instead.
+   * A remembered deck that no longer opens for this player (deleted, or not
+   * theirs) is forgotten silently: no toast, no open deck.
+   *
+   * @param accountId - the signed-in account's id, or null when signed out
+   */
+  syncOpenDeckWithAccount: (accountId: string | null) => Promise<void>;
   loadDecks: () => Promise<void>;
 
   // Deck description & tags
@@ -634,7 +806,19 @@ export interface DeckStore {
     card: ScryfallCard,
     addition?: CardAddition
   ) => Promise<CardAdditionResult>;
-  addDeckCard: (card: DeckCard) => Promise<void>;
+  /**
+   * Adds a deck card row as given (the AI deck wizard's import), or one more copy when its zone
+   * already holds the card. A row the server refuses is taken back off the deck, and the player is
+   * told, unless the add is `quiet`.
+   *
+   * @param card - The row to add; its quantity is cut to the copies the format still allows
+   * @param options - Whether the caller reports a refusal itself; the store does when omitted
+   * @returns What the add did; only `added` leaves the card in the deck
+   */
+  addDeckCard: (
+    card: DeckCard,
+    options?: DeckCardAddOptions
+  ) => Promise<DeckCardAddOutcome>;
   removeCard: (cardId: string) => Promise<void>;
   updateCardCategory: (cardId: string, category: CardCategory) => Promise<void>;
   updateCardQuantity: (cardId: string, delta: number) => Promise<void>;
@@ -698,8 +882,10 @@ export interface DeckStore {
 }
 
 let latestDeckListRequest = 0;
-const latestRenameRequests = new Map<string, symbol>();
 const latestTagSaves = new Map<string, symbol>();
+// Which deck the signed-in account has open, kept in this browser so a full
+// page load opens it again (I-37, issue #1851).
+const openDeckMemory = createOpenDeckMemory(browserStorage);
 
 /** A tag save that may still need to be undone. */
 interface FailedTagSave {
@@ -746,9 +932,7 @@ function restoreTagsAfterFailedSave(
       [save.deckId]: { ...currentDeck, tags: save.previous },
     },
   });
-  useToastStore
-    .getState()
-    .add("error", "Could not save deck tags. Please retry.");
+  useToastStore.getState().add("error", DECK_FAILURE_TOASTS.tags);
 }
 
 /**
@@ -847,6 +1031,121 @@ interface StoreAccess {
   readonly get: () => DeckStore;
 }
 
+/** A save of one deck detail through the whole-deck PATCH. */
+interface DeckDetailEdit<Field extends DeckDetailField> {
+  readonly deckId: string;
+  readonly field: Field;
+  readonly value: Deck[Field];
+  /** The same change, as the request carries it. */
+  readonly patch: deckApi.DeckMetadataPatch;
+  /** What a failure tells the player, while the deck is still held. */
+  readonly failureToast: ToastMessage;
+  /** The store action, for the log. */
+  readonly action: string;
+}
+
+/** The decks map with one detail of one deck set, or the state itself when the deck is gone. */
+function withDeckDetail<Field extends DeckDetailField>(
+  state: Pick<DeckStore, "decks">,
+  edit: Pick<DeckDetailEdit<Field>, "deckId" | "field" | "value">
+): Pick<DeckStore, "decks"> {
+  const deck = state.decks[edit.deckId];
+  if (!deck) return state;
+  return {
+    decks: {
+      ...state.decks,
+      [edit.deckId]: { ...deck, [edit.field]: edit.value },
+    },
+  };
+}
+
+/**
+ * Settles a failed detail save: the detail goes back to the newest value
+ * still being saved, else to its last saved one (`deck-detail-saves.ts`),
+ * unless a newer edit already replaced the failed value.
+ */
+function rollBackDeckDetail<Field extends DeckDetailField>(
+  { set, get }: StoreAccess,
+  edit: DeckDetailEdit<Field>,
+  save: DetailSave<Deck[Field]>
+): void {
+  const deck = get().decks[edit.deckId];
+  const rollback = save.failed(deck ? deck[edit.field] : edit.value);
+  if (rollback.kind === "keep") return;
+  set((state) => withDeckDetail(state, { ...edit, value: rollback.value }));
+}
+
+/**
+ * Saves one deck detail optimistically. A failure rolls the detail back
+ * (`rollBackDeckDetail`) and tells the player while the deck is still held;
+ * the save indicator stays on until every running save has settled.
+ *
+ * @param store - Store update and read
+ * @param edit - The deck, the detail, its new value and what a failure says
+ */
+async function saveDeckDetail<Field extends DeckDetailField>(
+  store: StoreAccess,
+  edit: DeckDetailEdit<Field>
+): Promise<void> {
+  const deck = store.get().decks[edit.deckId];
+  if (!deck) return;
+  const save = deckDetailSaves.begin({ ...edit, shown: deck[edit.field] });
+  store.set((state) => ({
+    decks: {
+      ...state.decks,
+      [edit.deckId]: {
+        ...deck,
+        [edit.field]: edit.value,
+        updatedAt: new Date(),
+      },
+    },
+  }));
+  store.set({ isSyncing: true });
+  try {
+    await deckApi.updateDeck(edit.deckId, edit.patch);
+    save.succeeded();
+  } catch (err) {
+    logger.error("Unexpected error", edit.action, err);
+    rollBackDeckDetail(store, edit, save);
+    if (store.get().decks[edit.deckId]) {
+      useToastStore.getState().add("error", edit.failureToast);
+    }
+  } finally {
+    store.set({ isSyncing: hasPendingSaves() });
+  }
+}
+
+/** {@link saveDeckDetail} on the open deck; nothing when no deck is open. */
+async function saveActiveDeckDetail<Field extends DeckDetailField>(
+  store: StoreAccess,
+  edit: Omit<DeckDetailEdit<Field>, "deckId">
+): Promise<void> {
+  const { activeDeckId } = store.get();
+  if (!activeDeckId) return;
+  await saveDeckDetail(store, { ...edit, deckId: activeDeckId });
+}
+
+/**
+ * Loads the deck the signed-in player had open before a full page load and
+ * opens it, unless a deck was opened while it loaded. A deck that is gone for
+ * this player is forgotten without a toast: the player did not ask to open it.
+ */
+async function reopenRememberedDeck(
+  { set }: StoreAccess,
+  deckId: string
+): Promise<void> {
+  try {
+    const deck = apiDeckToStoreDeck(await deckApi.fetchDeck(deckId));
+    set((state) => withReopenedDeck(state, deck));
+  } catch (err) {
+    if (noLongerOpens(err)) {
+      openDeckMemory.forget(deckId);
+      return;
+    }
+    logger.warn("Remembered deck did not open", "reopenRememberedDeck", err);
+  }
+}
+
 /** A format save: the format written, and the one to restore if it fails. */
 interface FormatChange {
   readonly deckId: string;
@@ -941,10 +1240,7 @@ async function seatCommander(
   if (commander.isGameChanger) {
     useToastStore
       .getState()
-      .add(
-        "warning",
-        `⚡ ${commander.name} is a Game Changer — your deck is automatically Bracket 3 minimum.`
-      );
+      .add("warning", commanderGameChangerToast(commander.name));
   }
 
   // Optimistic: the promoted card leaves the list as the new zone appears.
@@ -961,7 +1257,7 @@ async function seatCommander(
     };
   });
 
-  set({ isSyncing: true });
+  const settleWrite = beginWrite(set);
   try {
     const slots: CommandSlotEdit[] = [{ slot: "commander", card: commander }];
     if (partnerLeaves) slots.push({ slot: "partner", card: null });
@@ -996,7 +1292,7 @@ async function seatCommander(
     }
     await recoverCommanderSave({ set, get }, { activeDeckId: deckId, attempted, previous }, err);
   } finally {
-    set({ isSyncing: hasPendingSaves() });
+    settleWrite();
   }
 }
 
@@ -1016,7 +1312,7 @@ async function saveDeckTags(
       [deckId]: { ...state.decks[deckId], tags, updatedAt: new Date() },
     },
   }));
-  set({ isSyncing: true });
+  const settleWrite = beginWrite(set);
   try {
     await deckApi.updateDeck(deckId, { tags });
   } catch (err) {
@@ -1029,7 +1325,7 @@ async function saveDeckTags(
     });
   } finally {
     if (latestTagSaves.get(deckId) === request) latestTagSaves.delete(deckId);
-    set({ isSyncing: hasPendingSaves() });
+    settleWrite();
   }
 }
 
@@ -1102,9 +1398,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const last = undoStack.at(-1);
     if (!last) return;
     if (!get().decks[last.deckId]) {
-      useToastStore
-        .getState()
-        .add("error", "Open the original deck before retrying undo.");
+      useToastStore.getState().add("error", UNDO_NEEDS_ITS_DECK_TOAST);
       return;
     }
     // Pop the action
@@ -1127,10 +1421,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         set((state) => ({ undoStack: [...state.undoStack, last] }));
         useToastStore
           .getState()
-          .add(
-            "error",
-            "Could not identify the card to undo: multiple printings match."
-          );
+          .add("error", DECK_NOTICE_TOASTS.undoAmbiguousPrinting);
         return;
       }
       const card = exactCard ?? nameMatches[0];
@@ -1143,6 +1434,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           ),
         },
       }));
+      // Counted, so the commitment index reads again once the undo is saved.
+      const settleWrite = beginWrite(set);
       try {
         await deckWrites.send(activeDeckId, (target) =>
           deckApi.removeCard(target, card.id)
@@ -1164,8 +1457,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
             undoStack: [...state.undoStack, last],
           };
         });
-        await settleFailedWrite(activeDeckId, err, "Could not undo card addition. Please retry.");
+        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.undoAddition);
         return;
+      } finally {
+        settleWrite();
       }
       return true;
     };
@@ -1189,6 +1484,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           ),
         },
       }));
+      // Counted, so the commitment index reads again once the undo is saved.
+      const settleWrite = beginWrite(set);
       try {
         const saved = await deckWrites.send(activeDeckId, (target) =>
           deckApi.addCard(target, addCardPayload(last.card))
@@ -1222,8 +1519,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
             undoStack: [...state.undoStack, last],
           };
         });
-        await settleFailedWrite(activeDeckId, err, "Could not undo card removal. Please retry.");
+        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.undoRemoval);
         return;
+      } finally {
+        settleWrite();
       }
       return true;
     };
@@ -1267,7 +1566,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }
     if (!applied) return;
     if (!get().decks[last.deckId]) return;
-    useToastStore.getState().add("info", "↩ Undo applied");
+    useToastStore.getState().add("info", DECK_NOTICE_TOASTS.undoApplied);
   },
 
   forceSave: async () => {
@@ -1281,13 +1580,11 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       set((state) => ({
         decks: { ...state.decks, [activeDeckId]: fullDeck },
       }));
-      useToastStore.getState().add("success", "✓ Deck saved");
+      useToastStore.getState().add("success", DECK_NOTICE_TOASTS.saved);
     } catch (err) {
       logger.error("Unexpected error", "forceSave", err);
       if (!get().decks[activeDeckId]) return;
-      useToastStore
-        .getState()
-        .add("error", "Could not refresh deck. Please retry.");
+      useToastStore.getState().add("error", DECK_FAILURE_TOASTS.refresh);
     } finally {
       set({ isSyncing: hasPendingSaves() });
     }
@@ -1311,9 +1608,13 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     } catch (err) {
       logger.error("Unexpected error", "reloadActiveDeck", err);
       if (!get().decks[activeDeckId]) return;
-      useToastStore
-        .getState()
-        .add("error", "Could not refresh deck. Please retry.");
+      const openError = deckOpenErrorFrom(activeDeckId, err);
+      if (openError.kind === "not-found") {
+        // Deleted elsewhere: drop the rows held so the builder shows "Deck not found", as on open.
+        set((state) => withoutMissingDeck(state, openError));
+        return;
+      }
+      useToastStore.getState().add("error", DECK_FAILURE_TOASTS.refresh);
     } finally {
       set({ isSyncing: hasPendingSaves() });
     }
@@ -1328,7 +1629,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       isBanned: bannedNames.has(card.name),
     });
     const commandCards = edit.commandZone?.cards ?? [];
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       // New lines take an owned printing when there is one, as a hand-added card does.
       const additions = await Promise.all(
@@ -1368,7 +1669,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       await settleFailedWrite(activeDeckId, err);
       throw err;
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1411,12 +1712,13 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   },
 
   createDeck: async (name, opts) => {
+    const activate = opts?.activate !== false;
     if (isGuestDeckId(get().activeDeckId ?? "")) {
-      await get().setActiveDeck(GUEST_DECK_ID);
+      if (activate) await get().setActiveDeck(GUEST_DECK_ID);
       return GUEST_DECK_ID;
     }
 
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       const apiDeck = await deckApi.createDeck(name, {
         isAIGenerated: opts?.isAIGenerated,
@@ -1429,18 +1731,18 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       deck.isAIGenerated = apiDeck.isAIGenerated ?? false;
       set((state) => ({
         decks: { ...state.decks, [apiDeck.id]: deck },
-        activeDeckId: apiDeck.id,
+        activeDeckId: activate ? apiDeck.id : state.activeDeckId,
       }));
       return apiDeck.id;
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
   deleteDeck: async (id: string) => {
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
-      await deckApi.deleteDeck(id);
+      const deletion = await deleteOnServer(() => deckApi.deleteDeck(id));
       set((state) => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructuring to omit the deleted deck from state
         const { [id]: _removed, ...rest } = state.decks;
@@ -1450,8 +1752,9 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           undoStack: state.undoStack.filter((action) => action.deckId !== id),
         };
       });
+      return deletion;
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1474,66 +1777,37 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     set((state) => ({ decks: withDeckToReload(state.decks, deckId) }));
   },
 
-  duplicateDeck: async (id: string) => {
-    set({ isSyncing: true });
+  syncOpenDeckWithAccount: async (accountId) => {
+    const rememberedDeckId = openDeckMemory.follow(
+      accountId,
+      get().activeDeckId
+    );
+    if (rememberedDeckId)
+      await reopenRememberedDeck({ set, get }, rememberedDeckId);
+  },
+
+  duplicateDeck: async (id: string, copyName?: string) => {
+    const settleWrite = beginWrite(set);
     try {
-      const res = await fetch(`/api/decks/${id}/duplicate`, { method: "POST" });
-      if (!res.ok) throw new Error("Failed to duplicate deck");
-      const copy = (await res.json()) as { id: string; name: string };
+      const copy = await deckApi.duplicateDeck(id, copyName);
       // Set new deck as active before reloading
       set({ activeDeckId: copy.id });
       await get().loadDecks();
-      useToastStore
-        .getState()
-        .add("success", `Deck duplicated: "${copy.name}"`);
-      return copy.id;
+      return { id: copy.id, name: copy.name };
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
-  renameDeck: async (id: string, name: string) => {
-    const previousDeck = get().decks[id];
-    if (!previousDeck) return;
-    const request = Symbol();
-    latestRenameRequests.set(id, request);
-    pendingRenameWrites += 1;
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [id]: { ...state.decks[id], name, updatedAt: new Date() },
-      },
-    }));
-    set({ isSyncing: true });
-    try {
-      await deckApi.updateDeck(id, { name });
-    } catch (err) {
-      logger.error("Unexpected error", "renameDeck", err);
-      set((state) => {
-        const currentDeck = state.decks[id];
-        if (
-          latestRenameRequests.get(id) !== request ||
-          currentDeck?.name !== name
-        )
-          return state;
-        return {
-          decks: {
-            ...state.decks,
-            [id]: { ...currentDeck, name: previousDeck.name },
-          },
-        };
-      });
-      if (get().decks[id]) {
-        useToastStore
-          .getState()
-          .add("error", "Could not rename deck. Please retry.");
-      }
-    } finally {
-      pendingRenameWrites -= 1;
-      set({ isSyncing: hasPendingSaves() });
-    }
-  },
+  renameDeck: (id: string, name: string) =>
+    saveDeckDetail({ set, get }, {
+      deckId: id,
+      field: "name",
+      value: name,
+      patch: { name },
+      failureToast: DECK_FAILURE_TOASTS.rename,
+      action: "renameDeck",
+    }),
 
   setActiveDeck: async (id: string) => {
     if (isGuestDeckId(id)) {
@@ -1568,51 +1842,21 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       }));
     } catch (err) {
       logger.error("Unexpected error", "setActiveDeck.lazyLoad", err);
-      set({ deckOpenError: deckOpenErrorFrom(id, err) });
-      useToastStore
-        .getState()
-        .add("error", "Could not open deck. Please try again.");
+      const openError = deckOpenErrorFrom(id, err);
+      set({ deckOpenError: openError });
+      reportFailure(openFailureToast(openError));
     }
   },
 
-  updateDeckDescription: async (deckId: string, description: string) => {
-    const previousDeck = get().decks[deckId];
-    if (!previousDeck) return;
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [deckId]: {
-          ...state.decks[deckId],
-          description,
-          updatedAt: new Date(),
-        },
-      },
-    }));
-    set({ isSyncing: true });
-    try {
-      await deckApi.updateDeck(deckId, { description });
-    } catch (err) {
-      logger.error("Unexpected error", "updateDeckDescription", err);
-      set((state) => {
-        const currentDeck = state.decks[deckId];
-        if (currentDeck?.description !== description) return state;
-        return {
-          decks: {
-            ...state.decks,
-            [deckId]: { ...currentDeck, description: previousDeck.description },
-          },
-        };
-      });
-      if (get().decks[deckId]) {
-        useToastStore
-          .getState()
-          .add("error", "Could not save deck description. Please retry.");
-      }
-    } finally {
-      set({ isSyncing: hasPendingSaves() });
-    }
-  },
+  updateDeckDescription: (deckId: string, description: string) =>
+    saveDeckDetail({ set, get }, {
+      deckId,
+      field: "description",
+      value: description,
+      patch: { description },
+      failureToast: DECK_FAILURE_TOASTS.description,
+      action: "updateDeckDescription",
+    }),
 
   addTag: async (deckId: string, tag: string) => {
     const current = get().decks[deckId];
@@ -1647,7 +1891,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       pairingType: "none",
     };
     showCommandZone(set, activeDeckId, attempted);
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       await sendCommandZoneChange(set, activeDeckId, {
         slots: [
@@ -1665,7 +1909,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       logger.error("Unexpected error", "clearCommander", err);
       await recoverCommanderSave({ set, get }, { activeDeckId, attempted, previous }, err);
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1686,10 +1930,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     if (commander && deckCard && !pairing) {
       useToastStore
         .getState()
-        .add(
-          "warning",
-          `${deckCard.name} cannot share the command zone with ${commander.name}.`
-        );
+        .add("warning", unpairableToast(deckCard.name, commander.name));
       return;
     }
     // Without a commander yet, the partner's own pairing opens the slot.
@@ -1705,7 +1946,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       partner: deckCard,
       pairingType: effectivePairingType,
     });
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       await sendCommandZoneChange(set, activeDeckId, {
         slots: [{ slot: "partner", card: deckCard }],
@@ -1723,10 +1964,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         previousPairingType,
       });
       if (restored) {
-        await settleFailedWrite(activeDeckId, err, "Could not save partner — try again");
+        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.partner);
       }
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1738,7 +1979,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
 
     if (card === null) {
       if (!deck.companion) return;
-      set({ isSyncing: true });
+      const settleWrite = beginWrite(set);
       try {
         await sendCommandZoneChange(set, activeDeckId, {
           slots: [{ slot: "companion", card: null }],
@@ -1756,38 +1997,46 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         }));
       } catch (err) {
         logger.error("Unexpected error", "setCompanion", err);
-        await settleFailedWrite(activeDeckId, err, "Could not remove companion — try again");
+        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.companionRemoval);
       } finally {
-        set({ isSyncing: hasPendingSaves() });
+        settleWrite();
       }
       return;
     }
 
+    // CR 702.139b (MagicCompRules-20260807.txt:5024): in Commander, the
+    // starting deck a companion's condition reads includes the commander, so
+    // the companion waits for one.
     if (!deck.commander) {
       useToastStore
         .getState()
-        .add("warning", "Choose a commander before setting a companion.");
+        .add("warning", DECK_NOTICE_TOASTS.companionNeedsCommander);
       return;
     }
 
+    // CR 702.139a (MagicCompRules-20260807.txt:5022): only a card with the
+    // companion ability can be revealed as one.
     if (!isScryfallCompanionCard(card)) {
-      useToastStore
-        .getState()
-        .add("warning", "That card does not have Companion.");
+      useToastStore.getState().add("warning", DECK_NOTICE_TOASTS.notCompanion);
       return;
     }
 
+    // Lutri's condition ("Each nonland card in your starting deck has a
+    // different name") always holds in a singleton deck (CR 903.5b,
+    // MagicCompRules-20260807.txt:6958), so the Commander banned list bans it
+    // as a companion only (https://magic.wizards.com/en/banned-restricted-list,
+    // checked 2026-11-10 in docs/references/banlists.md). No CR rule bans it.
     if (isBannedCompanionInCommander(card)) {
       useToastStore
         .getState()
-        .add("warning", "Lutri cannot be your companion in Commander.");
+        .add("warning", DECK_NOTICE_TOASTS.bannedCompanion);
       return;
     }
 
     const deckCard: DeckCard = { ...makeDeckCard(card), category: "companion" };
 
     // The companion appears once saved (B2-36 covers making it optimistic).
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       const saved = await sendCommandZoneChange(set, activeDeckId, {
         slots: [{ slot: "companion", card: deckCard }],
@@ -1810,9 +2059,9 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       }));
     } catch (err) {
       logger.error("Unexpected error", "setCompanion", err);
-      await settleFailedWrite(activeDeckId, err, "Could not save companion — try again");
+      await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.companion);
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -1849,71 +2098,80 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       return { kind: "added" };
     }
 
-    const selectedCard = await printingToAdd(card, printing);
-    const deckCard = makeDeckCard(selectedCard);
-    // The first add clamps to the copy limit, as an edit does (CR 100.2a, CR 903.5b).
-    deckCard.quantity = copiesWithinLimit(quantity, room);
-    // Apply target zone (sideboard / maybeboard / main)
-    deckCard.zone = zone;
-    deckCard.isMaybeboard = zone === "maybeboard";
-    deckCard.isGameChanger = gameChangerNames.has(selectedCard.name);
-    deckCard.isBanned = bannedNames.has(selectedCard.name);
-
-    warnIfGameChangerAdded(deck, deckCard);
-
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: updateDeckCards(state.decks[activeDeckId], (cards) => [
-          ...cards,
-          deckCard,
-        ]),
-      },
-    }));
-
+    // Counted from before the owned-printing lookup, which may go over the
+    // network: an import starts its next card as the last one settles, and
+    // the commitment index must not be read in that gap.
     pendingCardAdditionsAndRemovals += 1;
     set({ isSyncing: true });
     try {
-      const saved = await deckWrites.send(activeDeckId, (target) =>
-        deckApi.addCard(target, addCardPayload(deckCard))
-      );
-      // Update the card's local id to the DB-generated CUID for future ops
+      const selectedCard = await printingToAdd(card, printing);
+      const deckCard = makeDeckCard(selectedCard);
+      // The first add clamps to the copy limit, as an edit does (CR 100.2a, CR 903.5b).
+      deckCard.quantity = copiesWithinLimit(quantity, room);
+      // Apply target zone (sideboard / maybeboard / main)
+      deckCard.zone = zone;
+      deckCard.isMaybeboard = zone === "maybeboard";
+      deckCard.isGameChanger = gameChangerNames.has(selectedCard.name);
+      deckCard.isBanned = bannedNames.has(selectedCard.name);
+
+      warnIfGameChangerAdded(deck, deckCard);
+
+      // Optimistic update
       set((state) => ({
         decks: {
           ...state.decks,
-          [activeDeckId]: {
-            ...state.decks[activeDeckId],
-            ...updateDeckCards(state.decks[activeDeckId], (cards) =>
-              cards.map((c) =>
-                c.id === deckCard.id ? { ...c, id: saved.id } : c
-              )
-            ),
-          },
+          [activeDeckId]: updateDeckCards(
+            state.decks[activeDeckId],
+            (cards) => [...cards, deckCard]
+          ),
         },
-        // Record in undo stack (use saved id)
-        undoStack: [
-          ...state.undoStack,
-          {
-            type: "ADD_CARD" as const,
-            deckId: activeDeckId,
-            card: { ...deckCard, id: saved.id },
-          },
-        ],
       }));
-    } catch (err) {
-      logger.error("Unexpected error", "addCard", err);
-      if (get().decks[activeDeckId]) {
+
+      try {
+        const saved = await deckWrites.send(activeDeckId, (target) =>
+          deckApi.addCard(target, addCardPayload(deckCard))
+        );
+        // Update the card's local id to the DB-generated CUID for future ops
         set((state) => ({
           decks: {
             ...state.decks,
-            [activeDeckId]: updateDeckCards(
-              state.decks[activeDeckId],
-              (cards) => withoutCard(cards, deckCard.id)
-            ),
+            [activeDeckId]: {
+              ...state.decks[activeDeckId],
+              ...updateDeckCards(state.decks[activeDeckId], (cards) =>
+                cards.map((c) =>
+                  c.id === deckCard.id ? { ...c, id: saved.id } : c
+                )
+              ),
+            },
           },
+          // Record in undo stack (use saved id)
+          undoStack: [
+            ...state.undoStack,
+            {
+              type: "ADD_CARD" as const,
+              deckId: activeDeckId,
+              card: { ...deckCard, id: saved.id },
+            },
+          ],
         }));
-        await settleFailedWrite(activeDeckId, err, "Could not add card. Please retry.");
+      } catch (err) {
+        logger.error("Unexpected error", "addCard", err);
+        if (get().decks[activeDeckId]) {
+          set((state) => ({
+            decks: {
+              ...state.decks,
+              [activeDeckId]: updateDeckCards(
+                state.decks[activeDeckId],
+                (cards) => withoutCard(cards, deckCard.id)
+              ),
+            },
+          }));
+          await settleFailedWrite(
+            activeDeckId,
+            err,
+            DECK_FAILURE_TOASTS.cardAddition
+          );
+        }
       }
     } finally {
       pendingCardAdditionsAndRemovals -= 1;
@@ -1922,69 +2180,80 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     return { kind: "added" };
   },
 
-  addDeckCard: async (card: DeckCard) => {
+  addDeckCard: async (card: DeckCard, options?: DeckCardAddOptions) => {
     const { activeDeckId, decks, gameChangerNames, bannedNames } = get();
-    if (!activeDeckId) return;
+    if (!activeDeckId) return "not-sent";
     const deck = decks[activeDeckId];
-    if (!deck) return;
+    if (!deck) return "not-sent";
     const room = copyRoom(deck, card, card.zone);
-    if (room < 1) return;
+    if (room < 1) return "not-sent";
     const exists = uniqueDeckCards(deck).find(
       (c) => c.name === card.name && c.zone === card.zone
     );
     if (exists) {
       await get().updateCardQuantity(exists.id, 1);
-      return;
+      return "added";
     }
-    const ownedPrinting = card.scryfallId
-      ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
-      : null;
-    const enriched = {
-      ...(ownedPrinting ? makeDeckCard(ownedPrinting) : card),
-      category: card.category,
-      quantity: copiesWithinLimit(card.quantity, room),
-      zone: card.zone,
-      isGameChanger: gameChangerNames.has(card.name),
-      isBanned: bannedNames.has(card.name),
-      isMaybeboard: card.zone === "maybeboard",
-    };
-
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: updateDeckCards(state.decks[activeDeckId], (cards) => [
-          ...cards,
-          enriched,
-        ]),
-      },
-    }));
-
-    set({ isSyncing: true });
+    // Counted from before the owned-printing lookup, as in `addCard`: the
+    // wizard starts its next card as the last one settles.
+    const settleWrite = beginWrite(set);
     try {
-      const saved = await deckWrites.send(activeDeckId, (target) =>
-        deckApi.addCard(target, addCardPayload(enriched))
-      );
+      const ownedPrinting = card.scryfallId
+        ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
+        : null;
+      const enriched = {
+        ...(ownedPrinting ? makeDeckCard(ownedPrinting) : card),
+        category: card.category,
+        quantity: copiesWithinLimit(card.quantity, room),
+        zone: card.zone,
+        isGameChanger: gameChangerNames.has(card.name),
+        isBanned: bannedNames.has(card.name),
+        isMaybeboard: card.zone === "maybeboard",
+      };
+
+      // Optimistic update
       set((state) => ({
         decks: {
           ...state.decks,
-          [activeDeckId]: {
-            ...state.decks[activeDeckId],
-            ...updateDeckCards(state.decks[activeDeckId], (cards) =>
-              cards.map((c) =>
-                c.id === enriched.id ? { ...c, id: saved.id } : c
-              )
-            ),
-          },
+          [activeDeckId]: updateDeckCards(
+            state.decks[activeDeckId],
+            (cards) => [...cards, enriched]
+          ),
         },
       }));
-    } catch (err) {
-      logger.error("Unexpected error", "addDeckCard", err);
-      // No rollback and no toast today (B2-36); a stale copy still reloads.
-      await settleFailedWrite(activeDeckId, err);
+
+      try {
+        const saved = await deckWrites.send(activeDeckId, (target) =>
+          deckApi.addCard(target, addCardPayload(enriched))
+        );
+        set((state) => ({
+          decks: {
+            ...state.decks,
+            [activeDeckId]: {
+              ...state.decks[activeDeckId],
+              ...updateDeckCards(state.decks[activeDeckId], (cards) =>
+                cards.map((c) =>
+                  c.id === enriched.id ? { ...c, id: saved.id } : c
+                )
+              ),
+            },
+          },
+        }));
+      } catch (err) {
+        logger.error("Unexpected error", "addDeckCard", err);
+        // The optimistic row never reached the server, so it leaves the deck.
+        await takeBackRefusedCardRow({
+          deckId: activeDeckId,
+          cardId: enriched.id,
+          error: err,
+          options,
+        });
+        return "refused";
+      }
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
+    return "added";
   },
 
   removeCard: async (cardId: string) => {
@@ -2054,7 +2323,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           ),
         };
       });
-      await settleFailedWrite(activeDeckId, err, "Could not remove card. Please retry.");
+      await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardRemoval);
     } finally {
       pendingCardAdditionsAndRemovals -= 1;
       set({ isSyncing: hasPendingSaves() });
@@ -2114,7 +2383,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
               },
             };
           });
-          await settleFailedWrite(activeDeckId, err, "Could not save card category. Please retry.");
+          await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardCategory);
         }
       } finally {
         if (pending.tail === write) {
@@ -2188,11 +2457,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
               },
             };
           });
-          await settleFailedWrite(
-            activeDeckId,
-            err,
-            "Could not save card quantity — previous quantity restored."
-          );
+          await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardQuantity);
         }
       } finally {
         const nextWrite = pendingQuantityWrites.get(writeKey);
@@ -2237,7 +2502,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         ),
       },
     }));
-    set({ isSyncing: true });
+    const settleWrite = beginWrite(set);
     try {
       await deckWrites.send(activeDeckId, (target) =>
         patchCardRow(target, cardId, swapped)
@@ -2268,9 +2533,9 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           },
         };
       });
-      await settleFailedWrite(activeDeckId, err, "Could not save card printing — try again");
+      await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardPrinting);
     } finally {
-      set({ isSyncing: hasPendingSaves() });
+      settleWrite();
     }
   },
 
@@ -2320,7 +2585,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
               },
             };
           });
-          await settleFailedWrite(activeDeckId, err, "Could not save card notes. Try again.");
+          await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardNotes);
         }
       } finally {
         if (pending.tail === write) {
@@ -2419,7 +2684,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
               },
             };
           });
-          await settleFailedWrite(activeDeckId, err, "Could not move card. Try again.");
+          await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardMove);
         }
       } finally {
         if (pending.tail === write) {
@@ -2508,151 +2773,39 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         failures.find(isStaleDeckRefusal) ??
         failures.find((failure) => !(failure instanceof DroppedDeckWriteError));
       if (reported !== undefined && get().decks[activeDeckId]) {
-        await settleFailedWrite(activeDeckId, reported, "Could not remove card. Please retry.");
+        await settleFailedWrite(activeDeckId, reported, DECK_FAILURE_TOASTS.cardRemoval);
       }
       pendingBulkRemovals -= 1;
       set({ isSyncing: hasPendingSaves() });
     }
   },
 
-  setTargetBracket: async (bracket) => {
-    const { activeDeckId } = get();
-    if (!activeDeckId) return;
-    const previousDeck = get().decks[activeDeckId];
-    if (!previousDeck) return;
+  setTargetBracket: (bracket) =>
+    saveActiveDeckDetail({ set, get }, {
+      field: "targetBracket",
+      value: bracket,
+      patch: { targetBracket: bracket },
+      failureToast: DECK_FAILURE_TOASTS.targetBracket,
+      action: "setTargetBracket",
+    }),
 
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: {
-          ...state.decks[activeDeckId],
-          targetBracket: bracket,
-          updatedAt: new Date(),
-        },
-      },
-    }));
+  setManualBracket: (bracket) =>
+    saveActiveDeckDetail({ set, get }, {
+      field: "manualBracket",
+      value: bracket,
+      patch: { manualBracket: bracket },
+      failureToast: DECK_FAILURE_TOASTS.manualBracket,
+      action: "setManualBracket",
+    }),
 
-    set({ isSyncing: true });
-    try {
-      await deckApi.updateDeck(activeDeckId, { targetBracket: bracket });
-    } catch (err) {
-      logger.error("Unexpected error", "setTargetBracket", err);
-      set((state) => {
-        const currentDeck = state.decks[activeDeckId];
-        if (currentDeck?.targetBracket !== bracket) return state;
-        return {
-          decks: {
-            ...state.decks,
-            [activeDeckId]: {
-              ...currentDeck,
-              targetBracket: previousDeck.targetBracket,
-            },
-          },
-        };
-      });
-      if (get().decks[activeDeckId]) {
-        useToastStore
-          .getState()
-          .add("error", "Could not save target bracket. Please retry.");
-      }
-    } finally {
-      set({ isSyncing: hasPendingSaves() });
-    }
-  },
-
-  setManualBracket: async (bracket) => {
-    const { activeDeckId } = get();
-    if (!activeDeckId) return;
-    const previousDeck = get().decks[activeDeckId];
-    if (!previousDeck) return;
-
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: {
-          ...state.decks[activeDeckId],
-          manualBracket: bracket,
-          updatedAt: new Date(),
-        },
-      },
-    }));
-
-    set({ isSyncing: true });
-    try {
-      pendingManualBracketWrites += 1;
-      await deckApi.updateDeck(activeDeckId, { manualBracket: bracket });
-    } catch (err) {
-      logger.error("Unexpected error", "setManualBracket", err);
-      set((state) => {
-        const currentDeck = state.decks[activeDeckId];
-        if (currentDeck?.manualBracket !== bracket) return state;
-        return {
-          decks: {
-            ...state.decks,
-            [activeDeckId]: {
-              ...currentDeck,
-              manualBracket: previousDeck.manualBracket,
-            },
-          },
-        };
-      });
-      if (get().decks[activeDeckId]) {
-        useToastStore
-          .getState()
-          .add("error", "Could not save manual bracket. Please retry.");
-      }
-    } finally {
-      pendingManualBracketWrites -= 1;
-      set({ isSyncing: hasPendingSaves() });
-    }
-  },
-
-  setBudget: async (budget) => {
-    const { activeDeckId } = get();
-    if (!activeDeckId) return;
-    const previousDeck = get().decks[activeDeckId];
-    if (!previousDeck) return;
-
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: {
-          ...state.decks[activeDeckId],
-          budget,
-          updatedAt: new Date(),
-        },
-      },
-    }));
-
-    pendingBudgetWrites += 1;
-    set({ isSyncing: true });
-    try {
-      await deckApi.updateDeck(activeDeckId, { budget });
-    } catch (err) {
-      logger.error("Unexpected error", "setBudget", err);
-      set((state) => {
-        const currentDeck = state.decks[activeDeckId];
-        if (currentDeck?.budget !== budget) return state;
-        return {
-          decks: {
-            ...state.decks,
-            [activeDeckId]: { ...currentDeck, budget: previousDeck.budget },
-          },
-        };
-      });
-      if (get().decks[activeDeckId]) {
-        useToastStore
-          .getState()
-          .add("error", "Could not save deck budget. Please retry.");
-      }
-    } finally {
-      pendingBudgetWrites -= 1;
-      set({ isSyncing: hasPendingSaves() });
-    }
-  },
+  setBudget: (budget) =>
+    saveActiveDeckDetail({ set, get }, {
+      field: "budget",
+      value: budget,
+      patch: { budget },
+      failureToast: DECK_FAILURE_TOASTS.budget,
+      action: "setBudget",
+    }),
 
   setFormat: async (format) => {
     const { activeDeckId } = get();
@@ -2732,14 +2885,26 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           },
         };
       });
-      // No toast today for the maybeboard; a stale copy still reloads.
-      await settleFailedWrite(activeDeckId, err);
+      await settleFailedWrite(
+        activeDeckId,
+        err,
+        get().decks[activeDeckId] ? DECK_FAILURE_TOASTS.cardAddition : undefined
+      );
     }
   },
 
   removeFromMaybeboard: async (cardId: string) => {
-    const { activeDeckId } = get();
+    const { activeDeckId, decks } = get();
     if (!activeDeckId) return;
+    const deck = decks[activeDeckId];
+    if (!deck) return;
+    const heldCards = uniqueDeckCards(deck);
+    const removedIndex = heldCards.findIndex((card) => card.id === cardId);
+    const removedCard =
+      removedIndex < 0 ? null : (heldCards[removedIndex] ?? null);
+    const followingCardIds = new Set(
+      heldCards.slice(removedIndex + 1).map((card) => card.id)
+    );
 
     set((state) => ({
       decks: {
@@ -2756,8 +2921,27 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       );
     } catch (err) {
       logger.error("Unexpected error", "removeFromMaybeboard", err);
-      // No rollback and no toast today; a stale copy still reloads.
-      await settleFailedWrite(activeDeckId, err);
+      const restoredCard = get().decks[activeDeckId] ? removedCard : null;
+      if (restoredCard) {
+        set((state) => {
+          const currentDeck = state.decks[activeDeckId];
+          if (!currentDeck) return state;
+          return {
+            decks: {
+              ...state.decks,
+              [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
+                restoreRemovedCard(cards, restoredCard, followingCardIds)
+              ),
+            },
+          };
+        });
+      }
+      // Settled even when no card came back: a write refused as stale still reloads the deck.
+      await settleFailedWrite(
+        activeDeckId,
+        err,
+        restoredCard ? DECK_FAILURE_TOASTS.cardRemoval : undefined
+      );
     }
   },
 
@@ -2800,9 +2984,30 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   },
 }));
 
+/**
+ * Runs `work` as one deck write in flight: `isSyncing` stays up from its
+ * start until it settles, the network lookups between its writes included.
+ *
+ * Why: the commitment index reads again once the deck's writes have all
+ * settled. A sequence of writes with lookups between them, such as the AI
+ * wizard's save, would otherwise let a read through in each lookup's gap.
+ *
+ * @param work - The writes and lookups to run; its rejection passes through
+ * @returns What `work` resolves to
+ */
+export async function asOneDeckWrite<T>(work: () => Promise<T>): Promise<T> {
+  const settleWrite = beginWrite(useDeckStore.setState);
+  try {
+    return await work();
+  } finally {
+    settleWrite();
+  }
+}
+
 if (typeof window !== "undefined") {
   useDeckStore.subscribe((state) => {
     const guestDeck = state.decks[GUEST_DECK_ID];
     if (guestDeck) saveGuestDeck(guestDeck);
+    openDeckMemory.remember(state.activeDeckId);
   });
 }

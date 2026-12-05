@@ -37,6 +37,12 @@ interface ModalProps {
    * calls `onClose`.
    */
   readonly onEscape?: () => void;
+  /**
+   * Where focus goes on close when the element that opened the modal has left the page, instead
+   * of `<body>`. Keep it stable across renders (a `useCallback`). Left out, focus returns to the
+   * opener only.
+   */
+  readonly returnFocusFallback?: () => HTMLElement | null;
 }
 
 /** Radix's Escape handler for `onEscape`: run it and keep Radix from closing through `onClose`. */
@@ -60,7 +66,8 @@ export const ModalTitle = Dialog.Title;
  * Centered modal dialog on the app's card surface.
  *
  * Focus moves to the first control on open, stays inside while open, and goes
- * back to the element that opened it on close. Escape and a press outside the
+ * back to the element that opened it on close, or to `returnFocusFallback`
+ * when that element has left the page. Escape and a press outside the
  * panel close it; with dialogs stacked, only the top one closes.
  */
 export function Modal({
@@ -73,9 +80,10 @@ export function Modal({
   showClose = true,
   onKeyDown,
   onEscape,
+  returnFocusFallback,
 }: ModalProps) {
   const t = useTranslations("common");
-  const focusReturn = useDialogFocusReturn();
+  const focusReturn = useDialogFocusReturn(returnFocusFallback);
 
   return (
     <Dialog.Root
@@ -85,9 +93,12 @@ export function Modal({
       }}
     >
       <Dialog.Portal>
+        {/* Fixed to the viewport, so the body's side padding does not move it: the overlay pads by
+            the side safe-area insets itself, and a dialog as wide as the screen (the printing
+            selector's max-w-5xl) stays clear of a notch in landscape (I-40 requirement 2.1). */}
         <Dialog.Overlay asChild>
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 safe-px-0 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >

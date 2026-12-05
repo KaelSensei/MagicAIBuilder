@@ -210,7 +210,7 @@ describe("characterization: DeckEditor commands", () => {
       await userEvent.click(screen.getByRole("button", { name: "List view" }));
       expect(useDeckStore.getState().deckViewMode).toBe("list");
       expect(
-        screen.queryByRole("button", { name: "4" })
+        screen.queryByRole("button", { name: "4 cards per row" })
       ).not.toBeInTheDocument();
 
       await userEvent.click(screen.getByRole("button", { name: "Grid view" }));
@@ -218,18 +218,61 @@ describe("characterization: DeckEditor commands", () => {
       expect(sent).toEqual([]);
     });
 
-    it("sets the store's grid density; currently each density button is named by its bare number (pinned)", async () => {
+    // Was pinned as "currently each density button is named by its bare
+    // number": a screen reader heard "4", and "4 cards per row" was only a
+    // tooltip. Design audit S3 names the button by the sentence.
+    it("sets the store's grid density from the button named for it", async () => {
       renderEditor(talrandDeck());
       expect(useDeckStore.getState().deckGridCols).toBe(6);
 
       await userEvent.click(
-        screen.getByRole("button", {
-          name: "4",
-          description: "4 cards per row",
-        })
+        screen.getByRole("button", { name: "4 cards per row" })
       );
 
       expect(useDeckStore.getState().deckGridCols).toBe(4);
+    });
+
+    it("presses the chosen density, and only that one", async () => {
+      renderEditor(talrandDeck());
+      const density = screen.getByRole("group", { name: "Cards per row" });
+      expect(
+        within(density).getByRole("button", { pressed: true })
+      ).toHaveAccessibleName("6 cards per row");
+
+      await userEvent.click(
+        within(density).getByRole("button", { name: "4 cards per row" })
+      );
+
+      expect(within(density).getAllByRole("button", { pressed: true })).toEqual(
+        [within(density).getByRole("button", { name: "4 cards per row" })]
+      );
+    });
+
+    it("names the density buttons in the player's language", () => {
+      renderEditor(talrandDeck(), "fr");
+
+      expect(
+        screen.getByRole("button", {
+          name: "4 cartes par ligne",
+          pressed: false,
+        })
+      ).toBeInTheDocument();
+    });
+
+    it("presses the view the player picks and releases the other", async () => {
+      renderEditor(talrandDeck());
+      const layout = screen.getByRole("group", { name: "Layout" });
+
+      await userEvent.click(
+        within(layout).getByRole("button", { name: "List view" })
+      );
+
+      expect(
+        within(layout).getByRole("button", { name: "List view" })
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(
+        within(layout).getByRole("button", { name: "Grid view" })
+      ).toHaveAttribute("aria-pressed", "false");
     });
 
     // The search panel has a "List view" button too, so without a named toolbar a
@@ -435,7 +478,7 @@ describe("characterization: DeckEditor commands", () => {
       ).toBeInTheDocument();
     });
 
-    it("currently names the sideboard's selection boxes in English in every locale (pinned)", async () => {
+    it("names the sideboard's selection boxes in the player's language", async () => {
       renderEditor(talrandDeck(), "fr");
 
       await userEvent.click(
@@ -443,7 +486,7 @@ describe("characterization: DeckEditor commands", () => {
       );
 
       expect(
-        screen.getByRole("button", { name: "Select Negate" })
+        screen.getByRole("button", { name: "Sélectionner Negate" })
       ).toHaveAttribute("aria-pressed", "false");
     });
   });
@@ -518,18 +561,19 @@ describe("characterization: DeckEditor commands", () => {
       ).toBeInTheDocument();
     });
 
-    // The banner's button is named after its commander since TT-11. The row's
-    // own remove button, in MainZoneContent, still reads as its "×" content.
-    it("names the banner's remove button after its commander; currently the row's is still '×' (pinned)", () => {
+    // The banner's button is named after its commander since TT-11; the grid
+    // tile's own remove button, in MainZoneContent, by its slot since I-04
+    // accessibility bundle 5. Neither reads as its "×" content.
+    it("names the banner's remove button after its commander and the grid tile's after its slot", () => {
       renderEditor(talrandDeck());
 
       expect(
         screen.getByRole("button", { name: "Remove Talrand, Sky Summoner" })
       ).toHaveAttribute("title", "Remove Talrand, Sky Summoner");
-      const unnamed = screen.getAllByRole("button", { name: "×" });
-      expect(unnamed.map((button) => button.getAttribute("title"))).toEqual([
-        "Remove commander",
-      ]);
+      expect(
+        screen.getByRole("button", { name: "Remove commander" })
+      ).toHaveAttribute("title", "Remove commander");
+      expect(screen.queryByRole("button", { name: "×" })).not.toBeInTheDocument();
     });
 
     it("removes the partner through the store from its banner", async () => {

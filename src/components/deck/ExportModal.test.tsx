@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/react";
-import { renderWithIntl } from "@/test/render-with-intl";
+import { renderWithProviders } from "@/test/render";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { ExportModal } from "./ExportModal";
 
@@ -73,7 +73,7 @@ describe("ExportModal download names", () => {
     ) {
       downloads.push(this.download);
     });
-    renderWithIntl(
+    renderWithProviders(
       <ExportModal
         deck={{ ...DECK, name: "Lim-Dûl the Necromancer" }}
         onClose={vi.fn()}
@@ -88,7 +88,7 @@ describe("ExportModal download names", () => {
 
 describe("ExportModal in French", () => {
   it("names the plain-text format with the import dialog's tab label", () => {
-    renderWithIntl(<ExportModal deck={DECK} onClose={vi.fn()} />, {
+    renderWithProviders(<ExportModal deck={DECK} onClose={vi.fn()} />, {
       locale: "fr",
     });
 
@@ -103,7 +103,7 @@ describe("ExportModal in French", () => {
   it("offers US Letter paper and explains a blocked print pop-up", async () => {
     const user = userEvent.setup();
     vi.spyOn(window, "open").mockReturnValue(null);
-    renderWithIntl(<ExportModal deck={DECK} onClose={vi.fn()} />, {
+    renderWithProviders(<ExportModal deck={DECK} onClose={vi.fn()} />, {
       locale: "fr",
     });
 

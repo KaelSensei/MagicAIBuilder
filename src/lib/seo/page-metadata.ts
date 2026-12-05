@@ -26,6 +26,7 @@ export const FIXED_PAGE_NAMESPACES = [
   "settings.notifications",
   "apiChangelog",
   "precons",
+  "installHelp",
 ] as const;
 
 /** A page whose title and description do not depend on what it shows. */
@@ -33,7 +34,13 @@ export type FixedPageNamespace = (typeof FIXED_PAGE_NAMESPACES)[number];
 
 /** A page's entry in the `metadata` message namespace. */
 export type MetadataNamespace =
-  FixedPageNamespace | "commanderDecks" | "deck" | "profile" | "share" | "site";
+  | FixedPageNamespace
+  | "commanderDecks"
+  | "deck"
+  | "manifest"
+  | "profile"
+  | "share"
+  | "site";
 
 /**
  * Translator for one page's metadata messages.

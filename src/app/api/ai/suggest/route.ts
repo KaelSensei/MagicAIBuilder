@@ -10,6 +10,10 @@ import {
 import { ARCHETYPE_PROMPT_HINTS, ARCHETYPES } from "@/lib/ai/archetypes";
 import type { Archetype } from "@/lib/ai/archetypes";
 import { logger } from "@/lib/logger";
+import {
+  identityForModelCall,
+  type ModelCallIdentity,
+} from "@/lib/ai/reproduction-statement";
 import { requireAuth } from "@/lib/auth/helpers";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/db/prisma";
@@ -19,6 +23,7 @@ import {
   normalizeDeckBrief,
 } from "@/lib/ai/deck-brief";
 import { getCardCollection } from "@/lib/scryfall/client";
+import { logScryfallLookupFailure } from "@/lib/scryfall/log-lookup-failure";
 import {
   attachSuggestionEvidence,
   suggestionLookupNames,
@@ -178,7 +183,11 @@ export type StreamEvent =
     }
   | { type: "suggestion"; data: CardSuggestion }
   | { type: "removal"; data: CardRemoval }
-  | { type: "done" }
+  | {
+      type: "done";
+      /** The call behind the suggestions (I-02 slice 5). */
+      reproduction: ModelCallIdentity;
+    }
   | { type: "error"; message: string };
 
 function delay(ms: number): Promise<void> {
@@ -509,11 +518,10 @@ async function enrichSuggestionEvidence(
     );
     cards = collection.data;
   } catch (error) {
-    logger.error(
-      "Suggestion evidence unavailable",
-      "POST /api/ai/suggest",
-      error
-    );
+    logScryfallLookupFailure(error, "POST /api/ai/suggest", {
+      blocked: "Suggestion evidence not looked up during a Scryfall 429 block",
+      failed: "Suggestion evidence unavailable",
+    });
   }
 
   // CR 903.5e: only the command zone's rulebreaker widens the colour fit.
@@ -537,7 +545,8 @@ async function enrichSuggestionEvidence(
 
 async function streamResponse(
   controller: ReadableStreamDefaultController<Uint8Array>,
-  result: SuggestResponse
+  result: SuggestResponse,
+  reproduction: ModelCallIdentity
 ): Promise<void> {
   const encoder = new TextEncoder();
   const emit = (event: StreamEvent) =>
@@ -556,7 +565,7 @@ async function streamResponse(
     await delay(80);
     emit({ type: "removal", data: removal });
   });
-  emit({ type: "done" });
+  emit({ type: "done", reproduction });
 }
 
 export async function POST(request: Request) {
@@ -638,7 +647,10 @@ export async function POST(request: Request) {
         }
         await streamResponse(
           controller,
-          await enrichSuggestionEvidence(result, body)
+          await enrichSuggestionEvidence(result, body),
+          identityForModelCall(
+            origin.kind === "model" ? origin.target.call : null
+          )
         );
       } catch (error) {
         // Logged in full, sent generic — provider errors stay server-side.

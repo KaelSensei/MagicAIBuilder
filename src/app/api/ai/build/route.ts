@@ -9,11 +9,19 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { mockDeck } from "./mock-deck";
+import { GeneratedDeckRejectedError } from "@/lib/ai/generated-deck-rejected";
 import {
   isAIDeckResponse,
-  validateGeneratedDeck,
+  validateGeneratedDeckCoded,
 } from "@/lib/ai/generated-deck-validation";
 import { verifyGeneratedDeck } from "@/lib/ai/generated-deck-legality";
+import { describeRejectionRule } from "@/lib/ai/rejection-rule";
+import type { RejectionRule } from "@/lib/ai/rejection-rule-code";
+import {
+  identityForModelCall,
+  type ModelCallIdentity,
+} from "@/lib/ai/reproduction-statement";
+import { streamDeck } from "./stream-deck";
 import {
   createDeckPlan,
   describeBracket,
@@ -32,13 +40,13 @@ import {
   type AiCallTicket,
 } from "@/lib/ai/usage/meter";
 import { reserveAiCallForRoute } from "@/lib/ai/usage/route-gate";
+import { statusEvent } from "./status-event";
 import type {
   AIDeckResponse,
   Bracket,
   BuildEvent,
   BuildRequest,
   BuildSource,
-  DeckCorrection,
 } from "./types";
 
 export const runtime = "nodejs";
@@ -181,12 +189,12 @@ function interpretDeckReply(text: string): ReplyInterpretation<AIDeckResponse> {
   } catch (error) {
     return replyParseFailed(error);
   }
-  const issues = validateGeneratedDeck(parsed);
+  const issues = validateGeneratedDeckCoded(parsed);
   if (issues.length > 0 || !isAIDeckResponse(parsed)) {
     return {
       ok: false,
       outcome: "rejectedByValidator",
-      error: new Error(`Generated deck rejected: ${issues.join(" ")}`),
+      error: new GeneratedDeckRejectedError(issues),
     };
   }
   return { ok: true, value: parsed };
@@ -209,7 +217,7 @@ async function generateDeck(
 ): Promise<AIDeckResponse> {
   switch (origin.kind) {
     case "model":
-      emit({ type: "status", message: "Consulting the AI oracle…" });
+      emit(statusEvent("consulting"));
       return callModelMetered({
         ticket: origin.ticket,
         target: origin.target,
@@ -221,9 +229,9 @@ async function generateDeck(
       // placeholder list, and flag it on "done" so the UI can say so.
       const deck = mockDeck(body);
       await recordPlaceholderAnswer(userId, "build");
-      const issues = validateGeneratedDeck(deck);
+      const issues = validateGeneratedDeckCoded(deck);
       if (issues.length > 0) {
-        throw new Error(`Generated deck rejected: ${issues.join(" ")}`);
+        throw new GeneratedDeckRejectedError(issues);
       }
       return deck;
     }
@@ -234,47 +242,30 @@ async function generateDeck(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Stream helper
-// ---------------------------------------------------------------------------
 /**
- * Emits one event per decklist entry, carrying the entry's quantity so basics
- * survive the trip. There is deliberately no artificial per-card delay: it used
- * to burn three seconds of the function budget for a cosmetic effect.
+ * Streams the validator's refusal as the verdict, and logs it at warn: a
+ * model's list the validator caught is the product working, not an incident
+ * for Sentry. The log keeps the codes and the English sentences; only the
+ * codes leave the server, for the wizard to word in the player's language.
+ * A card name the model wrote is already cut where the rule was built
+ * (`rejection-rule-card-name`), so the log and the stream carry the same one.
+ * The refusal names the call that produced the list, as a built deck does
+ * (I-02 3.1).
  *
- * Not exported. A Next.js `route.ts` may only export the HTTP verbs and a
- * fixed set of config fields, so an exported helper fails the build with
- * "streamDeck is not a valid Route export field" — a check `tsc --noEmit`
- * does not run, which is why it passed locally and failed in CI.
+ * @param rules - the rules the validator named; empty when it named none
+ * @param reproduction - the call that produced the refused list
+ * @param emit - sends one event on the build stream
  */
-function streamDeck(
-  emit: (event: BuildEvent) => void,
-  deck: AIDeckResponse,
-  source: BuildSource,
-  corrections: readonly DeckCorrection[]
+function emitRejection(
+  rules: readonly RejectionRule[],
+  reproduction: ModelCallIdentity,
+  emit: (event: BuildEvent) => void
 ): void {
-  emit({ type: "commander", name: deck.commander });
-  emit({ type: "status", message: "Building card list…" });
-
-  let total = 0;
-  for (const card of deck.cards) {
-    // Guard against a model returning 0, a negative, or a non-integer.
-    const quantity = Math.max(1, Math.floor(card.quantity || 1));
-    total += quantity;
-    emit({ type: "card", name: card.name, category: card.category, quantity });
-  }
-
-  if (deck.partner) {
-    total += 1;
-    emit({
-      type: "card",
-      name: deck.partner,
-      category: "commander",
-      quantity: 1,
-    });
-  }
-
-  emit({ type: "done", totalCards: total, source, corrections });
+  logger.warn("AI deck build rejected", "POST /api/ai/build", {
+    codes: rules.map((rule) => rule.code),
+    reasons: rules.map((rule) => describeRejectionRule(rule)),
+  });
+  emit({ type: "rejected", rules, reproduction });
 }
 
 /** Narrows the validated bracket number to the Bracket union without a cast. */
@@ -357,6 +348,9 @@ export async function POST(request: Request) {
   }
 
   const encoder = new TextEncoder();
+  const reproduction = identityForModelCall(
+    origin.kind === "model" ? origin.target.call : null
+  );
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -364,7 +358,7 @@ export async function POST(request: Request) {
         controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
 
       try {
-        emit({ type: "status", message: "Thinking…" });
+        emit(statusEvent("thinking"));
         const deck = await generateDeck(origin, body, userId, emit);
         const source: BuildSource = origin.kind === "model" ? "ai" : "demo";
 
@@ -375,22 +369,28 @@ export async function POST(request: Request) {
           bracket: body.bracket,
         });
         if (verdict.status === "rejected") {
-          throw new Error(
-            `Generated deck rejected: ${verdict.reasons.join(" ")}`
-          );
+          throw new GeneratedDeckRejectedError(verdict.reasons);
         }
 
-        streamDeck(emit, verdict.deck, source, verdict.corrections);
+        streamDeck(emit, verdict.deck, {
+          source,
+          corrections: verdict.corrections,
+          reproduction,
+        });
       } catch (error) {
-        // The cause is logged; the client gets a fixed line so provider
-        // errors (quota, model names, stack fragments) never reach the UI.
-        // The Error itself is logged so a typed failure such as a reply cut
-        // off at the token cap keeps its name and fields in the log line.
-        logger.error(
-          error instanceof Error ? error : String(error),
-          "POST /api/ai/build"
-        );
-        emit({ type: "error", message: "AI deck build failed" });
+        // A validator refusal is the verdict, not a broken build: the panel
+        // shows its rules. Anything else stays a fixed line, so provider
+        // errors never reach the UI. The Error is logged so a typed failure
+        // such as a reply cut off at the token cap keeps its name.
+        if (error instanceof GeneratedDeckRejectedError) {
+          emitRejection(error.rules, reproduction, emit);
+        } else {
+          logger.error(
+            error instanceof Error ? error : String(error),
+            "POST /api/ai/build"
+          );
+          emit({ type: "error", message: "AI deck build failed" });
+        }
       } finally {
         controller.close();
       }

@@ -36,6 +36,16 @@ export interface ScryfallCard {
   prices?: { usd?: string|null; usd_foil?: string|null; eur?: string|null };
   legalities?: { commander?: string; brawl?: string; [key: string]: string|undefined };
   set?: string; set_name?: string; rarity?: string; artist?: string; flavor_text?: string; keywords?: string[];
+  /**
+   * Collector number within the set, and the games this printing is on
+   * (`paper`, `arena`, `mtgo`). Arena and MTGO ids are absent when the
+   * printing is not on that platform (https://scryfall.com/docs/api/cards,
+   * read 2026-11-10).
+   */
+  collector_number?: string;
+  games?: string[];
+  arena_id?: number | null;
+  mtgo_id?: number | null;
   /** Scryfall language code of this printing, e.g. "en", "fr", "zhs" */
   lang?: string;
   /** Text as printed on a non-English card; the fields above stay oracle (English) */
@@ -66,3 +76,14 @@ export interface ScryfallError { object: "error"; code: string; status: number; 
 export interface ScryfallAutocompleteResponse { object: "catalog"; total_values: number; data: string[]; }
 export interface ScryfallCollectionIdentifier { id?: string; name?: string; set?: string; collector_number?: string; }
 export interface ScryfallCollectionResponse { object: "list"; not_found: ScryfallCollectionIdentifier[]; data: ScryfallCard[]; }
+/** A set from Scryfall's `/sets` list, with the fields the app reads (https://scryfall.com/docs/api/sets) */
+export interface ScryfallSet {
+  code: string; name: string; set_type: string; released_at?: string; card_count: number;
+  /**
+   * Platform set codes. Dominaria is `dom` here and `dar` on Arena and MTGO
+   * (https://scryfall.com/docs/api/sets, read 2026-11-10).
+   */
+  arena_code?: string | null;
+  mtgo_code?: string | null;
+}
+export interface ScryfallSetList { object: "list"; data: ScryfallSet[]; }

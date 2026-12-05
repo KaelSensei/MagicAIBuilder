@@ -1,6 +1,19 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { act, screen } from "@testing-library/react";
+/**
+ * The Owned / Buy badge on a deck row, read from the player's collection.
+ *
+ * An owned or Buy row also loads the commitment index for its free-and-
+ * committed line (`GET /api/collection/commitments`). MSW serves it with an
+ * empty index (`test/msw.ts`), so no request reaches the real `fetch`, and
+ * any other request fails the test that sent it.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { aDeckCard } from "@/test/builders/card";
+import { setupMsw } from "@/test/msw";
+import { renderWithProviders } from "@/test/render";
 import { renderWithIntl } from "@/test/render-with-intl";
+import { useCopyCommitmentStore } from "@/lib/collection/copy-commitment-store";
 import { useCollectionStore } from "@/lib/collection/store";
 import type { CollectionCard } from "@/lib/collection/types";
 import type { DeckCard } from "@/lib/deck/types";
@@ -60,11 +73,46 @@ function ownCopies(...copies: readonly CollectionCard[]): void {
   });
 }
 
+// No other deck commits a copy here, so the free-and-committed line stays absent.
+setupMsw(
+  http.get("/api/collection/commitments", () =>
+    HttpResponse.json({ printings: [] })
+  )
+);
+
 beforeEach(() => {
   useCollectionStore.setState({ collectionCards: {}, collectionCardsFoil: {} });
+  // Each test opens the row as a fresh page does: the commitment index is not
+  // loaded yet, so an earlier test's load cannot decide what this one sees.
+  useCopyCommitmentStore.setState(
+    useCopyCommitmentStore.getInitialState(),
+    true
+  );
+});
+
+afterEach(async () => {
+  // A row's index load settles inside the test that started it, so no
+  // request outlives its test.
+  await waitFor(() =>
+    expect(useCopyCommitmentStore.getState().status).not.toBe("loading")
+  );
 });
 
 describe("CardListItem ownership badge", () => {
+  it("loads the commitment index from the test server when an owned row renders", async () => {
+    ownCopies(collectionCopy("sol-ring-c21", 2));
+
+    renderWithProviders(
+      <CardListItem
+        card={aDeckCard({ scryfallId: "sol-ring-c21", name: "Sol Ring" })}
+      />
+    );
+
+    await waitFor(() =>
+      expect(useCopyCommitmentStore.getState().status).toBe("ready")
+    );
+  });
+
   it("marks a card whose printing is in the collection as owned, with the copy count", () => {
     ownCopies(collectionCopy("sol-ring-c21", 2));
 
@@ -225,13 +273,13 @@ describe("CardListItem ownership badge", () => {
     expect(screen.getByText("Possédée")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Possédée : 1 exemplaire de cette édition dans ta collection"
+        "Possédée : 1 exemplaire de cette édition dans votre collection"
       )
     ).toBeInTheDocument();
     expect(screen.getByText("Acheter")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "À acheter : 2 exemplaires manquants de cette édition, 3 dans ta collection"
+        "À acheter : 2 exemplaires manquants de cette édition, 3 dans votre collection"
       )
     ).toBeInTheDocument();
   });

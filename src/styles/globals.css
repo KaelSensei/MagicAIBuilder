@@ -38,6 +38,8 @@
   --accent-hover: #6d28d9;
   --accent-text: #c4b5fd;
   --accent-soft: #342a52;
+  /* Keyboard focus outline: 3:1 (WCAG 2.2 SC 1.4.11) on every surface, 7.18:1 on --surface-hover. */
+  --focus-ring: #c4b5fd;
 
   --lumen-radius-sm: 0.5rem;
   --lumen-radius-md: 0.75rem;
@@ -90,10 +92,45 @@
   /* #7C3AED clears 4.5:1 on the darkest light surface (#efebf8). */
   --accent-text: #7c3aed;
   --accent-soft: #f3eeff;
+  /* Keyboard focus outline: 3:1 (WCAG 2.2 SC 1.4.11) on every surface, 6.06:1 on --surface-hover. */
+  --focus-ring: #6d28d9;
 
   --lumen-shadow-sm: 0 1px 2px rgb(28 20 51 / 0.05), 0 1px 3px rgb(124 58 237 / 0.06);
   --lumen-shadow-md: 0 10px 28px rgb(28 20 51 / 0.07), 0 2px 8px rgb(124 58 237 / 0.06);
   --lumen-shadow-lg: 0 24px 48px rgb(28 20 51 / 0.1), 0 8px 16px rgb(124 58 237 / 0.07);
+}
+
+/*
+ * The one keyboard-focus indicator, on every native control: a 2px solid
+ * --focus-ring outline, 2px outside it. In the base layer, so a control needs
+ * no focus class and any utility still outranks it; :where() keeps its
+ * specificity at one pseudo-class. An outline, not a box-shadow ring, because
+ * forced-colors mode keeps outlines and removes shadows. WCAG 2.2 SC 2.4.7 and
+ * 1.4.11 (https://www.w3.org/TR/WCAG22/#focus-visible, read 2026-11-26).
+ *
+ * The colour, width and offset are set at rest and focus switches only the
+ * style on: a control's `transition-colors` or `transition-all` would
+ * otherwise fade the outline in from its text colour and a 3px width, while a
+ * style change is discrete and never animates.
+ */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]) {
+    outline-color: var(--focus-ring);
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline-style: solid;
+  }
 }
 
 * {
@@ -173,3 +210,73 @@ body {
 /* 3D card flip */
 @utility backface-hidden { backface-visibility: hidden; }
 @utility preserve-3d { transform-style: preserve-3d; }
+
+/*
+ * Safe areas (I-40 requirement 2.1). The root viewport sets
+ * `viewport-fit=cover`, so the page draws under the notch, the status bar and
+ * the home indicator. That holds in an installed app and in a Safari tab on a
+ * notched iPhone alike: in landscape the side insets are about 44 to 59 px,
+ * and the bottom inset is non-zero once Safari's toolbar collapses. The
+ * insets are 0 on a screen with no notch, on a desktop and in the Desktop
+ * Chrome E2E projects. They are variables so a test can stand in for a notch.
+ * https://webkit.org/blog/7929/designing-websites-for-iphone-x/ and
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/env, read 2026-12-04.
+ *
+ * - The body pads by the side insets, so the content of every page keeps
+ *   clear of them, as iOS kept it without cover. Its background still fills
+ *   the side strips: it paints the whole canvas.
+ * - A bar at the top or bottom edge uses a `safe-*` utility instead of its
+ *   Tailwind twin: `safe-pb-1.5` is `pb-1.5` plus the bottom inset, and
+ *   `safe-h-16` is `h-16` plus the top inset, so a top bar keeps its 4rem of
+ *   content under a `safe-pt-0` padding.
+ * - Only an element fixed to the viewport adds the side insets itself
+ *   (`safe-px-*`, `safe-left-*`, `safe-right-*`): the body's padding does not
+ *   move it. Anything in the flow, or absolute inside it, is already inside
+ *   the body's padding and would pad twice.
+ */
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+}
+
+/* !important: while a Radix dialog or modal menu is open, react-remove-scroll-bar
+   2.3.8 injects `body[data-scroll-locked] { padding-left: 0px; padding-right: 0px }`
+   (its default "margin" gap mode moves the body's margins, which are 0, into its
+   padding). That selector is more specific than `body`, and without !important the
+   page would slide under the notch until the dialog closed. The lock's scrollbar
+   compensation is a margin, which this rule leaves alone. */
+body {
+  padding-left: var(--safe-area-left) !important;
+  padding-right: var(--safe-area-right) !important;
+}
+
+@utility safe-pt-* {
+  padding-top: calc(--spacing(--value(number)) + var(--safe-area-top));
+}
+
+@utility safe-pb-* {
+  padding-bottom: calc(--spacing(--value(number)) + var(--safe-area-bottom));
+}
+
+@utility safe-px-* {
+  padding-left: calc(--spacing(--value(number)) + var(--safe-area-left));
+  padding-right: calc(--spacing(--value(number)) + var(--safe-area-right));
+}
+
+@utility safe-h-* {
+  height: calc(--spacing(--value(number)) + var(--safe-area-top));
+}
+
+@utility safe-bottom-* {
+  bottom: calc(--spacing(--value(number)) + var(--safe-area-bottom));
+}
+
+@utility safe-left-* {
+  left: calc(--spacing(--value(number)) + var(--safe-area-left));
+}
+
+@utility safe-right-* {
+  right: calc(--spacing(--value(number)) + var(--safe-area-right));
+}

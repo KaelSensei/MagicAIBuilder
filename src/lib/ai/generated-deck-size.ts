@@ -13,6 +13,8 @@
  */
 import type { AICard, DeckCorrection } from "@/app/api/ai/build/types";
 import type { PipColor } from "@/lib/deck/mana-alignment";
+import { describeRejectionRule } from "./rejection-rule";
+import type { RejectionRule } from "./rejection-rule-code";
 
 /** A card kept from the model's list, with what the size step needs to know. */
 export interface KeptCard {
@@ -29,14 +31,17 @@ export interface SourceNeed {
   readonly target: number;
 }
 
-/** The list at the exact deck size with the basic lands changed, or why it cannot get there. */
-export type SizeRepair =
+/**
+ * The list at the exact deck size with the basic lands changed, or why it cannot get there: an
+ * English sentence by default, a coded rule (`RejectionRule`) from `fitToDeckSizeCoded`.
+ */
+export type SizeRepair<Reason = string> =
   | {
       readonly status: "fitted";
       readonly cards: readonly AICard[];
       readonly corrections: readonly DeckCorrection[];
     }
-  | { readonly status: "rejected"; readonly reasons: readonly string[] };
+  | { readonly status: "rejected"; readonly reasons: readonly Reason[] };
 
 /** The basic land that taps for each colour. */
 const BASIC_LAND_FOR: Readonly<Record<PipColor, string>> = {
@@ -96,7 +101,7 @@ function addBasicLands(
   kept: readonly KeptCard[],
   missing: number,
   needs: readonly SourceNeed[]
-): SizeRepair {
+): SizeRepair<RejectionRule> {
   const toAddByName =
     needs.length > 0
       ? splitByTargets(kept, missing, needs)
@@ -128,7 +133,10 @@ function addBasicLands(
 }
 
 /** Removes `excess` basic lands, largest stack first, or rejects when the basics cannot absorb it. */
-function trimBasicLands(kept: readonly KeptCard[], excess: number): SizeRepair {
+function trimBasicLands(
+  kept: readonly KeptCard[],
+  excess: number
+): SizeRepair<RejectionRule> {
   const stacks = kept
     .map(({ card, isBasicLand }, index) => ({ card, isBasicLand, index }))
     .filter(({ isBasicLand }) => isBasicLand)
@@ -152,9 +160,7 @@ function trimBasicLands(kept: readonly KeptCard[], excess: number): SizeRepair {
   if (remaining > 0) {
     return {
       status: "rejected",
-      reasons: [
-        `The generated deck has ${excess} ${excess === 1 ? "card" : "cards"} too many and not enough basic lands to trim.`,
-      ],
+      reasons: [{ code: "too_many_cards", params: { count: excess } }],
     };
   }
 
@@ -171,13 +177,35 @@ function trimBasicLands(kept: readonly KeptCard[], excess: number): SizeRepair {
  * @param kept - The legal cards of the model's list, in list order
  * @param size - Copies the list must hold: the deck size minus the command zone
  * @param needs - The command zone's colours in WUBRG order with their source targets; empty when colourless
- * @returns The fitted list with each basic land added or trimmed, or why it cannot fit
+ * @returns The fitted list with each basic land added or trimmed, or why it cannot fit, as the
+ *   English sentence of the server log
  */
 export function fitToDeckSize(
   kept: readonly KeptCard[],
   size: number,
   needs: readonly SourceNeed[]
 ): SizeRepair {
+  const repair = fitToDeckSizeCoded(kept, size, needs);
+  if (repair.status === "fitted") return repair;
+  return {
+    status: "rejected",
+    reasons: repair.reasons.map((rule) => describeRejectionRule(rule)),
+  };
+}
+
+/**
+ * `fitToDeckSize`, with why the list cannot fit as a coded rule, so the build stream can carry it.
+ *
+ * @param kept - The legal cards of the model's list, in list order
+ * @param size - Copies the list must hold: the deck size minus the command zone
+ * @param needs - The command zone's colours in WUBRG order with their source targets; empty when colourless
+ * @returns The fitted list, or `too_many_cards` when its basic lands cannot absorb the excess
+ */
+export function fitToDeckSizeCoded(
+  kept: readonly KeptCard[],
+  size: number,
+  needs: readonly SourceNeed[]
+): SizeRepair<RejectionRule> {
   const total = kept.reduce((sum, { card }) => sum + card.quantity, 0);
   if (total > size) return trimBasicLands(kept, total - size);
   return total < size

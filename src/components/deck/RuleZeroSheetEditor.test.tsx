@@ -1,11 +1,13 @@
 /**
- * I-15 slice 1: the rule 0 form shows declared fields, in English and French,
- * and does not offer a share or a computed bracket.
+ * I-15 slices 1 and 2: the rule 0 form shows the declared fields, in English
+ * and French, and offers no share. When given a calculated bracket, it shows
+ * it beside the declared speed, labelled calculated, and never saves it.
  */
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { RuleZeroSheetEditor } from "@/components/deck/RuleZeroSheetEditor";
+import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
 import { renderWithIntl } from "@/test/render-with-intl";
 
@@ -17,6 +19,18 @@ const DRAFT: RuleZeroSheetDraft = {
   resourceDenial: { present: true, note: "Winter Orb" },
   proxyCount: 3,
   houseRules: "We stop at turn 8.",
+};
+
+/** A complete Bracket 4 estimate, as `calculatedBracketColumn` builds it. */
+const BRACKET_4: CalculatedBracketColumn = {
+  label: "calculated",
+  auditHref: "#bracket-estimate",
+  reading: {
+    estimate: 4,
+    methodVersion: 1,
+    rulesVersionId: "wotc-brackets-2025-10-21",
+    complete: true,
+  },
 };
 
 describe("RuleZeroSheetEditor", () => {
@@ -111,6 +125,127 @@ describe("RuleZeroSheetEditor", () => {
     expect(onSave).toHaveBeenCalledOnce();
     expect(screen.getByRole("status")).toHaveTextContent(
       "The sheet could not be saved. Check the declared fields."
+    );
+  });
+
+  it("shows the calculated bracket beside the declared speed and does not save it", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        calculated={BRACKET_4}
+        onSave={onSave}
+      />
+    );
+
+    expect(screen.getByText("Declared")).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Intended speed" })
+    ).toHaveValue("optimized");
+    const calculatedColumn = screen.getByRole("complementary", {
+      name: "Calculated bracket",
+    });
+    expect(calculatedColumn).toHaveTextContent("Bracket 4");
+    expect(calculatedColumn).toHaveTextContent("Method version 1");
+    expect(
+      screen.getByRole("link", { name: "How this estimate was reached" })
+    ).toHaveAttribute("href", "#bracket-estimate");
+
+    await user.click(screen.getByRole("button", { name: "Save sheet" }));
+    expect(onSave).toHaveBeenCalledWith(DRAFT);
+  });
+
+  it("names the calculated bracket in French, as the French catalogue names a bracket, and says it was made without combo data", () => {
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        calculated={{
+          ...BRACKET_4,
+          reading: {
+            ...BRACKET_4.reading,
+            complete: false,
+            reason: "comboDataUnavailable",
+          },
+        }}
+        onSave={vi.fn()}
+      />,
+      { locale: "fr" }
+    );
+
+    expect(screen.getByText("Déclaré")).toBeInTheDocument();
+    const column = screen.getByRole("complementary", {
+      name: "Bracket calculé",
+    });
+    expect(column).toHaveTextContent("Bracket 4");
+    expect(column).toHaveTextContent(
+      "Combos à deux cartes : non vérifiés. L'estimation a été faite sans les données de combos."
+    );
+    expect(
+      screen.queryByRole("button", { name: /copier/i })
+    ).not.toBeInTheDocument();
+  });
+
+  // Review of #1999 (2026-11-29): `sm:grid-cols-2` split the sheet from 640 px
+  // of screen width, but on desktop the builder's side panel is 280 px wide
+  // (`src/app/[locale]/builder/[deckId]/page.tsx`), so each half got about
+  // 105 px and the rules version spilled out of the column. jsdom computes no
+  // layout, so the Tailwind classes are the rule here: the split reads the
+  // form's own width (a container query), and the rules line wraps.
+  it("splits the declared and calculated halves on the sheet's own width, so the 280 px builder panel stacks them", () => {
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        calculated={BRACKET_4}
+        onSave={vi.fn()}
+      />
+    );
+
+    const column = screen.getByRole("complementary", {
+      name: "Calculated bracket",
+    });
+    expect(screen.getByRole("form", { name: "Rule 0 sheet" })).toHaveClass(
+      "@container"
+    );
+    expect(column.parentElement).toHaveClass("@md:grid-cols-2");
+    expect(column.parentElement).not.toHaveClass("sm:grid-cols-2");
+    expect(
+      within(column).getByText("Rules wotc-brackets-2025-10-21")
+    ).toHaveClass("break-words");
+  });
+
+  it("names the calculated column by its visible label, not by a second copy of it", () => {
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        calculated={BRACKET_4}
+        onSave={vi.fn()}
+      />
+    );
+
+    const column = screen.getByRole("complementary", {
+      name: "Calculated bracket",
+    });
+    expect(column).not.toHaveAttribute("aria-label");
+    expect(column).toHaveAttribute(
+      "aria-labelledby",
+      within(column).getByText("Calculated bracket").id
     );
   });
 });

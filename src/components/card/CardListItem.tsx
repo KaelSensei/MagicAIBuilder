@@ -20,6 +20,11 @@ import {
   CardQuantityStepper,
   CardRowActions,
 } from "@/components/card/CardRowActions";
+import {
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  ROW_ICON_BUTTON_CLASS,
+  ROW_ICON_BUTTON_SIZE_CLASS,
+} from "@/components/card/row-icon-button";
 interface CardListItemProps {
   readonly card: DeckCard;
   readonly onRemove?: (id: string) => void;
@@ -28,6 +33,45 @@ interface CardListItemProps {
   readonly className?: string;
   readonly showNotes?: boolean;
 }
+
+const MOVE_TO_MAYBEBOARD_CLASS = cn(
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  "hover:bg-amber-500/20 hover:text-amber-400"
+);
+
+const MOVE_TO_SIDEBOARD_CLASS = cn(
+  DIMMED_ROW_ICON_BUTTON_CLASS,
+  "hover:bg-sky-500/20 hover:text-sky-400"
+);
+
+const REMOVE_CLASS = cn(
+  ROW_ICON_BUTTON_CLASS,
+  "group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-400"
+);
+
+/**
+ * The "Why this card is in the deck" button. It is always shown, so it takes
+ * the row icon button's box without its hover reveal: 24 px, and 32 px on a
+ * touch screen, as the row's other buttons, where it was 20 px (WCAG 2.2
+ * SC 2.5.8, https://www.w3.org/TR/WCAG22/#target-size-minimum, read
+ * 2026-12-05).
+ */
+const ROLE_EXPLANATION_BUTTON_CLASS = cn(
+  ROW_ICON_BUTTON_SIZE_CLASS,
+  "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--accent-text)]"
+);
+
+/**
+ * The row's Turn over text button. It shows on the row's hover, on keyboard
+ * focus and on screens without hover, as the row's icon buttons do
+ * (`row-icon-button.ts`, WCAG 2.2 SC 2.4.7). Its label makes it wider than
+ * 24 px, so only its height has a floor: 24 px, and the 32 px of the row's
+ * icon buttons on a touch screen (SC 2.5.8,
+ * https://www.w3.org/TR/WCAG22/#target-size-minimum, read 2026-12-04).
+ */
+const TURN_OVER_BUTTON_CLASS =
+  "shrink-0 flex items-center gap-1 min-h-6 [@media(hover:none)]:min-h-8 px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors text-[10px] leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
+
 function TurnOverButton({
   isFlipped,
   frontName,
@@ -50,9 +94,7 @@ function TurnOverButton({
       onClick={onFlip}
       aria-label={label}
       title={label}
-      className={cn(
-        "shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors text-[10px] leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-      )}
+      className={TURN_OVER_BUTTON_CLASS}
     >
       <RefreshCw
         className={cn(
@@ -110,7 +152,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
         aria-label={t("roleExplanation.label")}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
-        className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--accent-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+        className={ROLE_EXPLANATION_BUTTON_CLASS}
       >
         <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -207,7 +249,7 @@ export function CardListItem({
           <button
             type="button"
             onClick={() => onMoveToMaybeboard(card.id)}
-            className="opacity-0 group-hover:opacity-60 focus-visible:opacity-100 hover:!opacity-100 transition-opacity p-0.5 rounded hover:bg-amber-500/20 text-[var(--text-secondary)] hover:text-amber-400"
+            className={MOVE_TO_MAYBEBOARD_CLASS}
             aria-label={t("moveNamedToMaybeboard", { name: card.name })}
             title={tBuilder("zoneMoveTargets.toMaybeboard")}
           >
@@ -218,7 +260,7 @@ export function CardListItem({
           <button
             type="button"
             onClick={() => onMoveToSideboard(card.id)}
-            className="opacity-0 group-hover:opacity-60 focus-visible:opacity-100 hover:!opacity-100 transition-opacity p-0.5 rounded hover:bg-sky-500/20 text-[var(--text-secondary)] hover:text-sky-400"
+            className={MOVE_TO_SIDEBOARD_CLASS}
             aria-label={t("moveNamedToSideboard", { name: card.name })}
             title={tBuilder("zoneMoveTargets.toSideboard")}
           >
@@ -229,7 +271,7 @@ export function CardListItem({
           <button
             type="button"
             onClick={() => onRemove(card.id)}
-            className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-0.5 rounded hover:bg-red-500/20 text-[var(--text-secondary)] hover:text-red-400"
+            className={REMOVE_CLASS}
             aria-label={t("removeNamed", { name: card.name })}
           >
             <X className="w-3 h-3" />

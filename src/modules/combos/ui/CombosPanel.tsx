@@ -13,6 +13,7 @@
  */
 import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import { cn } from "@/components/ui/utils";
 import type { Combo, ComboPrerequisites } from "@/modules/combos/domain/combo";
 import { Zap, Loader2 } from "lucide-react";
@@ -30,15 +31,13 @@ const SPELLBOOK_URL = "https://commanderspellbook.com/";
 function spellbookCreditLink(label: string) {
   return function SpellbookCreditLink(chunks: ReactNode) {
     return (
-      <a
+      <OutboundLink
         href={SPELLBOOK_URL}
-        target="_blank"
-        rel="noreferrer"
         aria-label={label}
         className="underline-offset-2 hover:underline"
       >
         {chunks}
-      </a>
+      </OutboundLink>
     );
   };
 }
@@ -139,14 +138,12 @@ function ComboCard({ combo }: { readonly combo: Combo }) {
         </p>
       )}
 
-      <a
+      <OutboundLink
         href={`${SPELLBOOK_URL}combo/${encodeURIComponent(combo.id)}/`}
-        target="_blank"
-        rel="noreferrer"
         className="inline-block text-[10px] text-[var(--text-secondary)] underline underline-offset-2"
       >
         {t("combos.viewOnSpellbook")}
-      </a>
+      </OutboundLink>
     </li>
   );
 }

@@ -69,6 +69,8 @@ vi.mock(import("next/navigation"), () => ({
 }));
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
+  // The empty library's import names its deck after the date.
+  useFormatter: () => ({ dateTime: () => "date" }),
 }));
 vi.mock("@/lib/deck/store", () => ({
   useDeckStore: () => ({
@@ -206,6 +208,20 @@ describe("DecksPage states (characterization)", () => {
     expect(loadDecks).not.toHaveBeenCalled();
   });
 
+  it("announces to a screen reader that the session request timed out", () => {
+    vi.useFakeTimers();
+    session.status = "loading";
+    render(<DecksPage />);
+
+    act(() => {
+      vi.advanceTimersByTime(8_000);
+    });
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("home.sessionTimeoutTitle");
+    expect(alert).toHaveTextContent("home.sessionTimeoutDescription");
+  });
+
   it("asks next-auth for the session again from the timeout's retry button", () => {
     vi.useFakeTimers();
     session.status = "loading";
@@ -242,7 +258,9 @@ describe("DecksPage states (characterization)", () => {
     expect(subtitle()).toBe("home.loading");
   });
 
-  it("currently shows the raw load error under the failure message, and reloads from Retry (pinned; new follow-up, see the P1-20 PR)", async () => {
+  // The raw load error, diagnostic English text, used to show under the
+  // failure message; the player now reads only the translated words (I-04).
+  it("shows the translated failure message without the raw load error, and reloads from Retry", async () => {
     signedInWith([], "[fetchDecks] HTTP 500: Internal server error");
 
     render(<DecksPage />);
@@ -250,13 +268,24 @@ describe("DecksPage states (characterization)", () => {
     expect(
       await screen.findByRole("heading", { name: "home.loadFailedTitle" })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("[fetchDecks] HTTP 500: Internal server error")
-    ).toBeInTheDocument();
+    expect(screen.getByText("home.loadFailedDescription")).toBeInTheDocument();
+    expect(screen.queryByText(/HTTP 500/)).not.toBeInTheDocument();
     expect(subtitle()).toBe("home.loadFailedSubtitle");
     expect(screen.queryByText("home.startBuilding")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "home.retry" }));
     expect(loadDecks).toHaveBeenCalledTimes(2);
+  });
+
+  // WCAG 4.1.3: a failure that replaces the list is announced, as the
+  // refresh notice over cached decks already is (I-04 accessibility bundle 4).
+  it("announces to a screen reader that the decks could not be listed", async () => {
+    signedInWith([], "[fetchDecks] HTTP 500");
+
+    render(<DecksPage />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("home.loadFailedTitle");
+    expect(alert).toHaveTextContent("home.loadFailedDescription");
   });
 
   it("keeps the decks on screen with a refresh notice when a reload fails", async () => {

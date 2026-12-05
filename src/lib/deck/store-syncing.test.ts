@@ -3,24 +3,34 @@
  * concurrent writes, and for the save failures the player is never told about.
  *
  * `isSyncing` is set to `hasPendingSaves()` when a write settles
- * (`store.ts:219-226`). Only some writes are counted there, so the flag
- * depends on which writes overlap. This suite pins that truth table, gaps
- * included, before DB-11 replaces the nine counters and maps with one save
- * tracker that must keep the same membership. B2-36 then flips the rows named
- * "currently … (pinned; see B2-36)" one by one.
+ * (`store.ts`, `hasPendingSaves`). Every deck write is counted there; the deck
+ * reads are not, so the flag depends on which requests overlap. This suite
+ * pins that truth table, gaps included, before DB-11 replaces the counters
+ * and maps with one save tracker that must keep the same membership. B2-36
+ * then flips the rows named "currently … (pinned; see B2-36)" one by one.
+ * The command-zone, tag, whole-card, printing, bulk-edit and whole-deck
+ * writes were flipped by the I-16 slice 6 review fixes: when one of them
+ * overlapped a counted write that ended first, the commitment index was read
+ * before it was saved. The undo of an addition and of a removal were flipped
+ * from never raising the flag by the third round of those fixes: the index
+ * was not read again after an undo at all.
  *
  * Every test loads a fresh store module, so the module-level counters start
  * at zero. No internal module is mocked: the store's requests reach a fake of
  * the deck API routes through a stubbed `fetch`, which can hold a request
  * until the test releases it.
+ *
+ * A failed add of a deck card or a Considering card, and a failed removal from
+ * Considering, put the card back and tell the player with a catalogue message
+ * (I-01 slice 5, AC-01-04). The raw server error never becomes that message.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as StoreModule from "@/lib/deck/store";
 import type { DeckAction, DeckStore } from "@/lib/deck/store";
 import type * as ToastModule from "@/hooks/useToast";
-import type { ToastMessage } from "@/hooks/useToast";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { toastText } from "@/test/toast-text";
 
 const DECK_ID = "deck-1";
 const DECK_ROUTE = `/api/decks/${DECK_ID}`;
@@ -300,8 +310,11 @@ function deck(): Deck | undefined {
   return useDeckStore.getState().decks[DECK_ID];
 }
 
-function toastMessages(): ToastMessage[] {
-  return useToastStore.getState().toasts.map((toast) => toast.message);
+/** The toasts on screen, as the English words the player reads. */
+function toastMessages(): string[] {
+  return useToastStore
+    .getState()
+    .toasts.map((toast) => toastText(toast.message));
 }
 
 /**
@@ -389,37 +402,45 @@ const TRACKED: readonly SavePath[] = [
   { call: "renameDeck", route: PATCH_DECK, run: (s) => s.renameDeck(DECK_ID, "Goblin Horde") },
   { call: "setManualBracket", route: PATCH_DECK, run: (s) => s.setManualBracket(3) },
   { call: "setBudget", route: PATCH_DECK, run: (s) => s.setBudget(150) },
-];
-
-/** Raise the flag, but are not counted: another write settling first clears it. */
-// prettier-ignore
-const UNTRACKED: readonly SavePath[] = [
+  { call: "updateDeckDescription", route: PATCH_DECK, run: (s) => s.updateDeckDescription(DECK_ID, "Go wide") },
+  { call: "setTargetBracket", route: PATCH_DECK, run: (s) => s.setTargetBracket(3) },
   { call: "setCommander", route: PATCH_COMMAND_ZONE, run: (s) => s.setCommander(PURPHOROS) },
   { call: "clearCommander", route: PATCH_COMMAND_ZONE, run: (s) => s.clearCommander() },
   { call: "setPartner", route: PATCH_COMMAND_ZONE, run: (s) => s.setPartner(null) },
   { call: "setCompanion", route: PATCH_COMMAND_ZONE, run: (s) => s.setCompanion(LURRUS) },
   { call: "addDeckCard", route: POST_CARD, run: (s) => s.addDeckCard(ARCANE_SIGNET) },
   { call: "swapCardPrinting", route: patchCard(SOL_RING), run: (s) => s.swapCardPrinting(SOL_RING.id, SOL_RING_PRINTING) },
-  { call: "updateDeckDescription", route: PATCH_DECK, run: (s) => s.updateDeckDescription(DECK_ID, "Go wide") },
   { call: "addTag", route: PATCH_DECK, run: (s) => s.addTag(DECK_ID, "haste") },
   { call: "removeTag", route: PATCH_DECK, run: (s) => s.removeTag(DECK_ID, "tokens") },
-  { call: "setTargetBracket", route: PATCH_DECK, run: (s) => s.setTargetBracket(3) },
   { call: "applyBulkEdit", route: `PATCH ${CARDS_ROUTE}`, run: (s) => s.applyBulkEdit(BULK_EDIT_REMOVING_SOL_RING) },
   { call: "createDeck", route: "POST /api/decks", run: (s) => s.createDeck("Elves") },
   { call: "duplicateDeck", route: `POST ${DECK_ROUTE}/duplicate`, run: (s) => s.duplicateDeck(DECK_ID) },
   { call: "deleteDeck", route: `DELETE ${DECK_ROUTE}`, run: (s) => s.deleteDeck(DECK_ID) },
+  { call: "undo of an addition", route: deleteCard(SOL_RING), run: (s) => s.undo(), given: UNDO_ADDITION },
+  { call: "undo of a removal", route: POST_CARD, run: (s) => s.undo(), given: UNDO_REMOVAL },
+];
+
+/**
+ * Deck reads: they raise the flag, but are not counted, so another write
+ * settling first clears it. A read changes nothing on the server, so the
+ * commitment index read on that signal is not stale.
+ */
+// prettier-ignore
+const UNTRACKED: readonly SavePath[] = [
   { call: "loadDecks", route: "GET /api/decks", run: (s) => s.loadDecks() },
   { call: "forceSave", route: `GET ${DECK_ROUTE}`, run: (s) => s.forceSave() },
   { call: "reloadActiveDeck", route: `GET ${DECK_ROUTE}`, run: (s) => s.reloadActiveDeck() },
 ];
 
-/** Never raise the flag at all. */
+/**
+ * Never raise the flag at all. A Considering card commits no copy
+ * (`commitment-index.ts`, `commits`), so the commitment index does not need
+ * these writes to settle before it reads again.
+ */
 // prettier-ignore
 const SILENT: readonly SavePath[] = [
   { call: "addToMaybeboard", route: POST_CARD, run: (s) => s.addToMaybeboard(GRIZZLY_BEARS) },
   { call: "removeFromMaybeboard", route: deleteCard(COUNTERSPELL), run: (s) => s.removeFromMaybeboard(COUNTERSPELL.id) },
-  { call: "undo of an addition", route: deleteCard(SOL_RING), run: (s) => s.undo(), given: UNDO_ADDITION },
-  { call: "undo of a removal", route: POST_CARD, run: (s) => s.undo(), given: UNDO_REMOVAL },
 ];
 
 function cases(paths: readonly SavePath[]): [string, SavePath][] {
@@ -513,18 +534,50 @@ describe("save failures the store does not surface", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
-  it("addDeckCard currently keeps the optimistic row under its temporary id and shows no error when the save fails (pinned; see B2-36)", async () => {
+  it("puts a deck card back, says it could not be added, and answers that it was refused, when the save fails", async () => {
     server.fail(`POST ${CARDS_ROUTE}`);
 
-    await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
+    const outcome = await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
 
+    expect(outcome).toBe("refused");
     expect(
-      deck()?.cards.find((card) => card.name === "Arcane Signet")?.id
-    ).toBe(ARCANE_SIGNET.id);
+      deck()?.cards.find((card) => card.name === "Arcane Signet")
+    ).toBeUndefined();
+    expect(toastMessages()).toEqual(["Could not add card. Please retry."]);
+    expect(toastMessages().join(" ")).not.toContain("Simulated failure");
+    const raised = useToastStore.getState().toasts[0]?.message;
+    expect(raised).toBeDefined();
+    if (raised) {
+      expect(toastText(raised, "fr")).toBe(
+        "Impossible d’ajouter la carte. Réessayez."
+      );
+    }
+  });
+
+  // The AI deck wizard counts a refused copy in its unfinished-deck notice instead (I-01 slice 5).
+  it("puts a deck card back with no toast when the caller reports a refusal itself", async () => {
+    server.fail(`POST ${CARDS_ROUTE}`);
+
+    const outcome = await useDeckStore
+      .getState()
+      .addDeckCard(ARCANE_SIGNET, { quiet: true });
+
+    expect(toastMessages()).toEqual([]);
+    expect(
+      deck()?.cards.find((card) => card.name === "Arcane Signet")
+    ).toBeUndefined();
+    expect(outcome).toBe("refused");
+  });
+
+  it("keeps a deck card the server saved, says nothing about a failure, and answers that it was added", async () => {
+    const outcome = await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
+
+    expect(outcome).toBe("added");
+    expect(deck()?.cards.map((card) => card.name)).toContain("Arcane Signet");
     expect(toastMessages()).toEqual([]);
   });
 
-  it("addToMaybeboard currently takes the row back but shows no error when the save fails (pinned; see B2-36)", async () => {
+  it("says a Considering card could not be added when the save fails, and leaves the list as it was", async () => {
     server.fail(`POST ${CARDS_ROUTE}`);
 
     await useDeckStore.getState().addToMaybeboard(GRIZZLY_BEARS);
@@ -532,16 +585,20 @@ describe("save failures the store does not surface", () => {
     expect(deck()?.maybeboard.map((card) => card.name)).toEqual([
       "Counterspell",
     ]);
-    expect(toastMessages()).toEqual([]);
+    expect(toastMessages()).toEqual(["Could not add card. Please retry."]);
+    expect(toastMessages().join(" ")).not.toContain("Simulated failure");
   });
 
-  it("removeFromMaybeboard currently keeps the row removed and shows no error when the delete fails (pinned; see B2-36)", async () => {
+  it("puts a Considering card back and says it could not be removed when the delete fails", async () => {
     server.fail(`DELETE ${CARDS_ROUTE}/${COUNTERSPELL.id}`);
 
     await useDeckStore.getState().removeFromMaybeboard(COUNTERSPELL.id);
 
-    expect(deck()?.maybeboard).toEqual([]);
-    expect(toastMessages()).toEqual([]);
+    expect(deck()?.maybeboard.map((card) => card.name)).toEqual([
+      "Counterspell",
+    ]);
+    expect(toastMessages()).toEqual(["Could not remove card. Please retry."]);
+    expect(toastMessages().join(" ")).not.toContain("Simulated failure");
   });
 
   it("setCompanion currently shows the new companion only once its save succeeds (pinned; see B2-36)", async () => {

@@ -5,6 +5,9 @@
  * server module just to name an event.
  */
 
+import type { BuildStep } from "@/lib/ai/build-step";
+import type { RejectionRule } from "@/lib/ai/rejection-rule-code";
+import type { ModelCallIdentity } from "@/lib/ai/reproduction-statement";
 import type { BracketLevel } from "@/lib/constants/brackets";
 
 export type BuildColor = "W" | "U" | "B" | "R" | "G" | "C";
@@ -79,7 +82,13 @@ export type DeckCorrection =
     };
 
 export type BuildEvent =
-  | { type: "status"; message: string }
+  | {
+      type: "status";
+      /** What the build is doing; the client words it in the player's language. */
+      step: BuildStep;
+      /** The step's English line, for a client loaded before steps existed; kept one release (`status-event.ts`). */
+      message: string;
+    }
   | { type: "commander"; name: string }
   | { type: "card"; name: string; category: string; quantity: number }
   | {
@@ -88,8 +97,27 @@ export type BuildEvent =
       source: BuildSource;
       /** Every change the card-data check made; empty when the list was legal as generated. */
       corrections: readonly DeckCorrection[];
+      /**
+       * The call that produced the list, when the server states it (I-02 slice 5).
+       * Absent on a server that predates the statement.
+       */
+      reproduction?: ModelCallIdentity;
     }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  | {
+      /** The validator refused the list. The deck is not saved. */
+      type: "rejected";
+      /**
+       * The rules it named, in its order, each as a code and the values its
+       * sentence names; never as English text. Empty when it named none.
+       */
+      rules: readonly RejectionRule[];
+      /**
+       * The call that produced the refused list (I-02 3.1), as on "done".
+       * Absent on a server that predates it.
+       */
+      reproduction?: ModelCallIdentity;
+    };
 
 export interface AICard {
   name: string;
