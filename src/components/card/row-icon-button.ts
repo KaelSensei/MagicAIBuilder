@@ -6,7 +6,8 @@
  * buttons with these classes, and its controls (`CardRowActions` and its
  * quantity stepper's − and +, `CardRowMoreMenu`, the note button of
  * `CardNoteInline`) share them, so every icon button of one row appears and
- * measures the same. The Edit button
+ * measures the same. The row's "Why this card is in the deck" button is always
+ * shown, so it takes the size without the reveal. The Edit button
  * of the description's header row (`DeckDescriptionEditor`) takes them too, as
  * the other icon button of the editor that a row's hover reveals.
  *
