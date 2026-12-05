@@ -27,6 +27,10 @@ import { SuggestionEvidenceDetails } from "./SuggestionEvidenceDetails";
 import { ModelReasoning } from "./ModelReasoning";
 import { RecommendationProvenance } from "@/modules/meta-insights/ui/RecommendationProvenance";
 import { SuggestionAlternatives } from "./SuggestionAlternatives";
+import {
+  SuggestionPickButton,
+  type SuggestionPickColours,
+} from "./SuggestionPickButton";
 import { ExternalRecommendationFreshness } from "@/modules/meta-insights/ui/ExternalRecommendationFreshness";
 import { DeckQuestionControls } from "./DeckQuestionControls";
 import type { DeckQuestion } from "@/lib/ai/deck-question";
@@ -71,6 +75,18 @@ const IGNORE_BUTTON_CLASS = cn(
 
 /** A row's Add or Cut button: filled, its background telling whether the card is picked. */
 const PICK_BUTTON_CLASS = cn(ROW_BUTTON_CLASS, "text-white");
+
+/** A suggestion's Add button: the accent colour, then green once the card is picked. */
+const ADD_BUTTON_COLOURS: SuggestionPickColours = {
+  idle: "bg-[var(--accent)] hover:bg-[var(--accent-hover)]",
+  picked: "bg-green-600",
+};
+
+/** A removal's Cut button: red, then the border grey once the card is picked. */
+const CUT_BUTTON_COLOURS: SuggestionPickColours = {
+  idle: "bg-red-500 hover:bg-red-600",
+  picked: "bg-[var(--border)]",
+};
 
 interface AISuggestionsPanelProps {
   readonly result: AISuggestionResult | null;
@@ -532,27 +548,14 @@ export function AISuggestionsPanel({
                                   <X className="w-2.5 h-2.5" />
                                 </button>
                               )}
-                              <button
-                                type="button"
-                                onClick={() => handleAdd(s.name)}
-                                className={cn(
-                                  PICK_BUTTON_CLASS,
-                                  addedCards.has(s.name)
-                                    ? "bg-green-600 cursor-default"
-                                    : "bg-[var(--accent)] hover:bg-[var(--accent-hover)]"
-                                )}
-                                title={
-                                  addedCards.has(s.name)
-                                    ? t("ai.deselectCard", { name: s.name })
-                                    : t("ai.addCard", { name: s.name })
-                                }
-                              >
-                                {addedCards.has(s.name) ? (
-                                  <span className="text-xs">✓</span>
-                                ) : (
-                                  <Plus className="w-3 h-3" />
-                                )}
-                              </button>
+                              <SuggestionPickButton
+                                label={t("ai.addCard", { name: s.name })}
+                                picked={addedCards.has(s.name)}
+                                className={PICK_BUTTON_CLASS}
+                                colours={ADD_BUTTON_COLOURS}
+                                icon={<Plus className="w-3 h-3" />}
+                                onToggle={() => handleAdd(s.name)}
+                              />
                             </div>
                           </motion.div>
                         );
@@ -651,27 +654,14 @@ export function AISuggestionsPanel({
                               className="text-[11px] text-[var(--text-secondary)] leading-tight"
                             />
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleRemove(r.name)}
-                            className={cn(
-                              PICK_BUTTON_CLASS,
-                              removedCards.has(r.name)
-                                ? "bg-[var(--border)] cursor-default"
-                                : "bg-red-500 hover:bg-red-600"
-                            )}
-                            title={
-                              removedCards.has(r.name)
-                                ? t("ai.deselectCard", { name: r.name })
-                                : t("ai.removeCard", { name: r.name })
-                            }
-                          >
-                            {removedCards.has(r.name) ? (
-                              <span className="text-xs">✓</span>
-                            ) : (
-                              <Minus className="w-3 h-3" />
-                            )}
-                          </button>
+                          <SuggestionPickButton
+                            label={t("ai.removeCard", { name: r.name })}
+                            picked={removedCards.has(r.name)}
+                            className={PICK_BUTTON_CLASS}
+                            colours={CUT_BUTTON_COLOURS}
+                            icon={<Minus className="w-3 h-3" />}
+                            onToggle={() => handleRemove(r.name)}
+                          />
                         </motion.div>
                       ))}
                     </AnimatePresence>

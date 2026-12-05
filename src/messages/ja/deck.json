@@ -502,7 +502,6 @@
     "clearIgnored": "Clear {count} ignored",
     "addCard": "Add {name}",
     "added": "Added",
-    "deselectCard": "Deselect {name}",
     "changePreview": "Change preview",
     "applyChanges": "Apply changes",
     "clearSelection": "Clear selection",
