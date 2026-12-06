@@ -664,6 +664,7 @@
     "priorityMedium": "Med",
     "priorityAll": "All",
     "priorityLow": "Low",
+    "priorityFilterLabel": "Suggestion priority",
     "timeJustNow": "just now",
     "timeMinAgo": "{mins} min ago",
     "alternativeCount": "{count, plural, one {# alternative} other {# alternatives}}",
