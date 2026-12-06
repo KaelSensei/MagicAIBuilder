@@ -24,7 +24,12 @@ describe("ExportNotices", () => {
     ],
     [
       "MTG Arena leaves out 2 cards",
-      { kind: "cardDropped", cardName: "Plains", quantity: 1, from: "sideboard" },
+      {
+        kind: "cardDropped",
+        cardName: "Plains",
+        quantity: 1,
+        from: "sideboard",
+      },
     ],
   ])(
     "lists two notices for one card under “%s”, each once, with keys of their own",

@@ -243,7 +243,11 @@ describe("MTG Arena Brawl export, sections", () => {
       ],
     });
 
-    const result = exportDeck(deck, "arena", exportContextOf([LURRUS_ON_ARENA]));
+    const result = exportDeck(
+      deck,
+      "arena",
+      exportContextOf([LURRUS_ON_ARENA])
+    );
 
     expect(result.content).toBe(
       "Companion\n1 Lurrus of the Dream-Den (IKO) 226\n\nDeck"
