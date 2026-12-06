@@ -215,18 +215,23 @@ describe("XMage validator mirror (I-50 testing strategy)", () => {
     expect(lines.filter((line) => !CARD_LINE.test(line))).toEqual([]);
   });
 
-  it("gives the xmage/v1 sideboard 1 to 3 cards, each a commander or the companion", () => {
-    const sideboardNames = lines.flatMap((line) => {
+  it("gives the xmage/v1 sideboard 1 to 3 copies, one of each commander and of the companion", () => {
+    // `DckDeckImporter` adds a line's quantity of copies to the sideboard, and
+    // `AbstractCommander.validate` counts those copies, not the lines.
+    const sideboard = lines.flatMap((line) => {
       const match = CARD_LINE.exec(line);
-      return match?.[1] === undefined ? [] : [match[5]];
+      return match?.[1] === undefined
+        ? []
+        : [{ quantity: Number(match[2]), name: match[5] }];
     });
+    const copies = sideboard.reduce((sum, { quantity }) => sum + quantity, 0);
 
-    expect(sideboardNames.length).toBeGreaterThanOrEqual(1);
-    expect(sideboardNames.length).toBeLessThanOrEqual(3);
-    expect(sideboardNames).toEqual([
-      input.commander?.name,
-      input.partner?.name,
-      input.companion?.name,
+    expect(copies).toBeGreaterThanOrEqual(1);
+    expect(copies).toBeLessThanOrEqual(3);
+    expect(sideboard).toEqual([
+      { quantity: 1, name: input.commander?.name },
+      { quantity: 1, name: input.partner?.name },
+      { quantity: 1, name: input.companion?.name },
     ]);
   });
 });
