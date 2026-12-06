@@ -99,7 +99,7 @@ import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { CombosPanel } from "@/modules/combos/ui/CombosPanel";
 import { useCombos } from "@/modules/combos/client";
-import { ExportModal } from "@/components/deck/ExportModal";
+import { ExportModalSlot } from "@/components/deck/ExportModalSlot";
 import { ImportDialog } from "@/components/deck/ImportDialog";
 import { BulkEditModal } from "@/components/deck/BulkEditModal";
 import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
@@ -506,7 +506,6 @@ export default function BuilderPage() {
     useState<ScryfallCard | null>(null);
 
   // UI store — modals + keyboard signals
-  const showExport = useUIStore((s) => s.showExportModal);
   const setShowExport = useUIStore((s) => s.setShowExportModal);
   const showImportModal = useUIStore((s) => s.showImportModal);
   const setShowImportModal = useUIStore((s) => s.setShowImportModal);
@@ -1426,10 +1425,8 @@ export default function BuilderPage() {
         <PlaytestModal deck={deck} onClose={() => setShowPlaytest(false)} />
       )}
 
-      {/* Export modal */}
-      {showExport && deck && (
-        <ExportModal deck={deck} onClose={() => setShowExport(false)} />
-      )}
+      {/* Export modal — mounted closed, so its code loads once the builder is idle */}
+      {deck && <ExportModalSlot deck={deck} />}
 
       {/* Import modal — controlled via UI store (Cmd+I) */}
       <ImportDialog open={showImportModal} onOpenChange={setShowImportModal} />
