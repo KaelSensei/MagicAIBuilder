@@ -51,6 +51,7 @@ function DeckRow({
     <li className={cn(cardSurfaceClassName, "flex items-center gap-4 p-3")}>
       <VoteButtons
         deckId={deck.id}
+        deckName={deck.name}
         score={deck.score}
         viewerVote={deck.viewerVote ?? null}
         canVote={canVote}
