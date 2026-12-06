@@ -3,8 +3,8 @@
  * click or below its first screen (I-71 slice 7,
  * docs/product/specs/i71-speed-uptime-and-recovery.md 2.1 and 2.2).
  * `perf-budgets.json` caps the route's first-load JavaScript; each part in
- * {@link ON_DEMAND} is loaded with `next/dynamic`, in a chunk of its own that
- * arrives after the page's own.
+ * {@link ON_DEMAND} is loaded through its slot's `onDemandPart`, a dynamic
+ * `import()`, in a chunk of its own that arrives after the page's own.
  *
  * This guard walks the static imports from the builder page, the ones the
  * bundler puts in the first load, and holds that each part is reached only

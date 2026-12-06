@@ -179,7 +179,10 @@ describe("DeckStats", () => {
       renderStats(
         makeStats({
           totalCards: 60,
-          formatStats: makeFormatStats({ interaction: 7, interactionRatio: 7 / 36 }),
+          formatStats: makeFormatStats({
+            interaction: 7,
+            interactionRatio: 7 / 36,
+          }),
         }),
         "modern"
       );
@@ -256,12 +259,16 @@ describe("DeckStats", () => {
     });
 
     it("lists colourless-only lands separately when the deck runs any", () => {
-      renderStats(makeStats({ manaAlignment: makeAlignment({ colorlessSources: 3 }) }));
+      renderStats(
+        makeStats({ manaAlignment: makeAlignment({ colorlessSources: 3 }) })
+      );
       expect(screen.getByText("Colourless only")).toBeDefined();
     });
 
     it("omits the colourless row when every land makes coloured mana", () => {
-      renderStats(makeStats({ manaAlignment: makeAlignment({ colorlessSources: 0 }) }));
+      renderStats(
+        makeStats({ manaAlignment: makeAlignment({ colorlessSources: 0 }) })
+      );
       expect(screen.queryByText("Colourless only")).toBeNull();
     });
   });
@@ -295,6 +302,10 @@ describe("DeckStats", () => {
       const check = await screen.findByRole("heading", {
         name: "Mana base check",
       });
+      // The loaded panel, not the stand-in that holds its place while its code loads.
+      expect(
+        screen.getByRole("region", { name: "Mana base check" })
+      ).not.toHaveAttribute("aria-busy");
       const alignment = screen.getByText("Mana Alignment");
       expect(
         check.compareDocumentPosition(alignment) &
@@ -351,14 +362,20 @@ describe("DeckStats", () => {
     });
 
     it("counts the one-drops in the footnote, pluralised", () => {
-      renderStats(makeStats({ turnOnePlayability: makePlayability({ oneDrops: 1 }) }));
+      renderStats(
+        makeStats({ turnOnePlayability: makePlayability({ oneDrops: 1 }) })
+      );
       expect(screen.getByText(/1 one-mana spell\./)).toBeDefined();
     });
 
     it("renders no colour rows for a deck of colourless one-drops", () => {
-      renderStats(makeStats({ turnOnePlayability: makePlayability({ byColor: [] }) }));
+      renderStats(
+        makeStats({ turnOnePlayability: makePlayability({ byColor: [] }) })
+      );
       // Anchored to a colour name: "Any one-drop" is the headline, not a row.
-      expect(screen.queryByText(/^(White|Blue|Black|Red|Green) one-drop$/)).toBeNull();
+      expect(
+        screen.queryByText(/^(White|Blue|Black|Red|Green) one-drop$/)
+      ).toBeNull();
       expect(screen.getByText("Any one-drop")).toBeDefined();
     });
   });

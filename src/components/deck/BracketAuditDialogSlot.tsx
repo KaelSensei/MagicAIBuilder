@@ -21,8 +21,9 @@ export const bracketAuditDialogCode = onDemandPart("BracketAuditDialog", () =>
 );
 
 /**
- * `BracketAuditDialog`, loaded on demand, with the same props. Until the chunk
- * arrives the dialog renders nothing.
+ * `BracketAuditDialog`, loaded on demand, with the same props. Its code loads
+ * once the builder is idle; a press before then shows the dialog's loading
+ * state, and a chunk that fails says so in the dialog, with Try again.
  */
 export function BracketAuditDialogSlot(props: BracketAuditDialogProps) {
   const t = useTranslations("deck.bracketAudit");

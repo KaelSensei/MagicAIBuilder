@@ -133,6 +133,22 @@ describe("OnDemandDialog", () => {
     ).toBeInTheDocument();
   });
 
+  // Safari has no requestIdleCallback (nor has jsdom): the warm-up waits a second instead.
+  it("loads its code a second after mounting where the browser has no idle callback", () => {
+    vi.useFakeTimers();
+    try {
+      expect(window.requestIdleCallback).toBeUndefined();
+      const { calls } = renderAuditPage();
+
+      act(() => vi.advanceTimersByTime(999));
+      expect(calls).toHaveLength(0);
+      act(() => vi.advanceTimersByTime(1));
+      expect(calls).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("opens the dialog its code gave once it lands, and Escape gives focus back to the button", async () => {
     const { user, trigger, calls } = renderAuditPage();
 
