@@ -347,6 +347,47 @@
     "selectedCount": "{count, plural, one {1 carte sélectionnée} other {{count} cartes sélectionnées}}",
     "delete": "Supprimer"
   },
+  "manaBaseCheck": {
+    "title": "Contrôle de la base de mana",
+    "notModelled": "Le contrôle de la base de mana ne modélise que le Commander : les nombres de terrains de Karsten valent pour des decks Commander de 99 cartes.",
+    "readOnly": "Lecture seule : ce contrôle ne modifie rien dans votre deck.",
+    "lands": {
+      "label": "Terrains dans les 99",
+      "breakdown": "{lands, plural, one {# terrain} other {# terrains}} selon le type de carte, {spells, plural, =0 {et aucun sort pouvant être un terrain} one {plus # sort pouvant être un terrain, à son poids} other {plus # sorts pouvant être des terrains, à leur poids}}. C’est le type de carte qui décide, pas la catégorie où la carte est rangée.",
+      "line": "{name} ×{copies} : sort pouvant être un terrain, {weight} terrain chacun ({rarity})",
+      "rarity": {
+        "mythic": "mythique",
+        "nonMythic": "non mythique",
+        "unknown": "rareté non enregistrée"
+      },
+      "rarityNote": "Karsten compte une telle carte pour {nonMythic} terrain, ou {mythic} si elle est mythique. Les lignes du deck n’enregistrent pas encore la rareté d’une carte : le contrôle compte donc {nonMythic}."
+    },
+    "formula": {
+      "label": "Formule de Karsten",
+      "withNumbers": "{intercept} + {perAverage} × {average} − {perCheap} × {cheap} = {target}",
+      "noAnswer": "Pas de réponse",
+      "noAnswerNote": "La formule demande une valeur de mana moyenne et un nombre entier de cartes d’accélération et de pioche bon marché.",
+      "average": "Valeur de mana moyenne {average} : les cartes non-terrain des 99, commandant exclu, calculée comme dans les statistiques ci-dessus.",
+      "cheap": "{count, plural, =0 {Aucune carte d’accélération ou de pioche bon marché} one {# carte d’accélération ou de pioche bon marché} other {# cartes d’accélération et de pioche bon marché}} : valeur de mana 2 ou moins, qui ajoute du mana, cherche un terrain ou pioche des cartes, d’après le texte de règles de chaque carte.",
+      "cheapCards": "Comptées : {names}."
+    },
+    "references": {
+      "title": "Repères",
+      "ruleOfThumb": "Règle empirique de Karsten",
+      "ruleOfThumbNote": "42 terrains avec un Sol Ring, un de moins toutes les 2 à 3 autres pierres de mana ({rocks} ici) et tous les 3 à 4 cantrips ou créatures de mana bon marché ({cheap} ici), jamais moins de 37.",
+      "commandZone": "Modèle de The Command Zone",
+      "commandZoneNote": "Le nombre de terrains de leur modèle de construction de 2025.",
+      "range": "{fewest}–{most}",
+      "unknown": "Pas de réponse",
+      "differs": "Plus de deux terrains d’écart avec la cible de la formule. Le contrôle ne tranche pas entre les deux."
+    },
+    "cedh": "Bracket 5 : Karsten écrit que son modèle « won't be useful for cEDH » (ne sera pas utile en cEDH). La formule ci-dessus s’applique tout de même, comme son estimation.",
+    "sources": {
+      "landCount": "Frank Karsten, « How Many Lands Do You Need in Your Deck? An Updated Analysis », TCGplayer, 29/07/2022, mis à jour le 13/02/2025",
+      "ruleOfThumb": "Frank Karsten, « What's an Optimal Mana Curve and Land/Ramp Count for Commander? », TCGplayer, 15/07/2022",
+      "commandZone": "The Command Zone n° 658, « Commander Deckbuilding Template for the New Era », 18/02/2025"
+    }
+  },
   "stats": {
     "buildToSee": "Construisez votre deck pour voir les stats",
     "tokenLibrary": "Bibliothèque de jetons",

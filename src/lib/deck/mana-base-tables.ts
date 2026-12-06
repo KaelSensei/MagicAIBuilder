@@ -20,8 +20,11 @@
  * @module deck/mana-base-tables
  */
 
-/** Karsten's 99-card land-count formula [2]: 31.42 + 3.13 × a − 0.28 × c. */
-const LAND_FORMULA = {
+/**
+ * Karsten's 99-card land-count formula [2]: 31.42 + 3.13 × a − 0.28 × c. Exported so the Mana
+ * base check writes the coefficients on screen from the numbers it computes with.
+ */
+export const LAND_FORMULA = {
   intercept: 31.42,
   perAverageManaValue: 3.13,
   perCheapRampOrDraw: -0.28,

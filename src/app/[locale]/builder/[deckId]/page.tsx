@@ -41,6 +41,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import { failureToRetry } from "@/lib/deck/deck-open-error";
 import { isDeckStub } from "@/lib/deck/store-factories";
 import { computeDeckStats } from "@/lib/deck/stats";
+import { buildManaBaseCheck } from "@/lib/deck/mana-base-check";
 import { comboDataOf } from "@/lib/deck/combo-data-of";
 import { countDeckCards, deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { addNamedCardToZone } from "@/lib/deck/ai-add-card";
@@ -403,6 +404,11 @@ export default function BuilderPage() {
     if (!deck) return null;
     return computeDeckStats(deck);
   }, [deck]);
+  // Reads the stats' average, so the check and the Stats panel show one figure (I-58 slice 3).
+  const manaBaseCheck = useMemo(() => {
+    if (!deck || !stats) return null;
+    return buildManaBaseCheck({ deck, averageManaValue: stats.avgCmc });
+  }, [deck, stats]);
   const {
     data: combos,
     isLoading: combosLoading,
@@ -1383,6 +1389,7 @@ export default function BuilderPage() {
               sizeRule={deckSizeRuleInFormat(deck)}
               cards={deckAnalysisCards}
               targetBracket={deck.targetBracket}
+              manaBaseCheck={manaBaseCheck}
             />
 
             {/* The library is deck.cards: the commander rows of
