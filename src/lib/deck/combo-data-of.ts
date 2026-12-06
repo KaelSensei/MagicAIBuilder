@@ -18,11 +18,6 @@ import type { ComboData } from "./explain-bracket";
 export interface ComboLookupState {
   /** The combos found, once the lookup answered. */
   readonly data: readonly Combo[] | undefined;
-  /**
-   * True while the first answer for this deck's names is being fetched. False while that
-   * fetch is paused offline, so `data` tells whether an answer came.
-   */
-  readonly isLoading: boolean;
   /** True once the lookup failed. */
   readonly isError: boolean;
   /**
@@ -53,16 +48,16 @@ function answeredAt(updatedAt: number | undefined): string | null {
  * disabled (a list too short to be looked up, I-77 4.3), otherwise the combos
  * it found, dated by the lookup's answer.
  *
- * @param lookup - the query's `data`, `isLoading`, `isError`, `isEnabled` and
+ * @param lookup - the query's `data`, `isError`, `isEnabled` and
  *   `dataUpdatedAt`
  * @returns the combo data `explainBracket` and the badge read
  */
 export function comboDataOf(lookup: ComboLookupState): ComboData {
   if (lookup.isError) return { kind: "unavailable" };
-  if (lookup.isLoading) return { kind: "pending" };
   if (!lookup.isEnabled) return { kind: "notLookedUp" };
-  // An enabled lookup with no answer and no failure has not answered yet: offline, TanStack
-  // Query pauses the fetch, so it is not loading either. No combo is known, not zero.
+  // An enabled lookup with no answer and no failure has not answered yet, whether its fetch
+  // runs or TanStack Query paused it offline (then it is not even loading). No combo is
+  // known, not zero.
   if (lookup.data === undefined) return { kind: "pending" };
   return {
     kind: "found",

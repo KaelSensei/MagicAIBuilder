@@ -20,22 +20,10 @@ const SCEPTER_REVERSAL: Combo = {
 };
 
 describe("comboDataOf", () => {
-  it("reads a lookup that has not answered as pending, not as no combo", () => {
+  it("reads an enabled lookup that has not answered as pending, not as no combo: while it loads, or while offline pauses it", () => {
     expect(
       comboDataOf({
         data: undefined,
-        isLoading: true,
-        isError: false,
-        isEnabled: true,
-      })
-    ).toEqual({ kind: "pending" });
-  });
-
-  it("reads an enabled lookup with no answer yet as pending, not as no combo: offline, the fetch is paused and not loading", () => {
-    expect(
-      comboDataOf({
-        data: undefined,
-        isLoading: false,
         isError: false,
         isEnabled: true,
       })
@@ -46,7 +34,6 @@ describe("comboDataOf", () => {
     expect(
       comboDataOf({
         data: undefined,
-        isLoading: false,
         isError: true,
         isEnabled: true,
       })
@@ -57,7 +44,6 @@ describe("comboDataOf", () => {
     expect(
       comboDataOf({
         data: [SCEPTER_REVERSAL],
-        isLoading: false,
         isError: false,
         isEnabled: true,
       })
@@ -68,7 +54,6 @@ describe("comboDataOf", () => {
     expect(
       comboDataOf({
         data: [SCEPTER_REVERSAL],
-        isLoading: false,
         isError: false,
         isEnabled: true,
         updatedAt: Date.UTC(2026, 11, 4, 9, 30),
@@ -84,7 +69,6 @@ describe("comboDataOf", () => {
     expect(
       comboDataOf({
         data: [],
-        isLoading: false,
         isError: false,
         isEnabled: true,
         updatedAt: 0,
@@ -96,7 +80,6 @@ describe("comboDataOf", () => {
     expect(
       comboDataOf({
         data: undefined,
-        isLoading: false,
         isError: false,
         isEnabled: false,
       })

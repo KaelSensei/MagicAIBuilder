@@ -422,7 +422,6 @@ export default function BuilderPage() {
   const bracketAssessment = useDeckBracketAssessment(deck);
   const comboData = comboDataOf({
     data: combos,
-    isLoading: combosLoading,
     isError: combosUnavailable,
     isEnabled: combosLookedUp,
   });

@@ -31,18 +31,16 @@ import { useCombos } from "@/modules/combos/client";
  * @returns the combo reading `explainBracket` accepts
  */
 function useComboData(deck: Deck | null): ComboData {
-  const { data, isLoading, isError, isEnabled, dataUpdatedAt } =
-    useCombos(deck);
+  const { data, isError, isEnabled, dataUpdatedAt } = useCombos(deck);
   return useMemo(
     () =>
       comboDataOf({
         data,
-        isLoading,
         isError,
         isEnabled,
         updatedAt: dataUpdatedAt,
       }),
-    [data, isLoading, isError, isEnabled, dataUpdatedAt]
+    [data, isError, isEnabled, dataUpdatedAt]
   );
 }
 

@@ -29,7 +29,6 @@ import {
 /** The builder's combo lookup for a list under ten names: disabled, so it never ran. */
 const NEVER_LOOKED_UP = comboDataOf({
   data: undefined,
-  isLoading: false,
   isError: false,
   isEnabled: false,
 });
