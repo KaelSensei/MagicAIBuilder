@@ -31,6 +31,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import {
   afterEach,
+  beforeAll,
   beforeEach,
   describe,
   expect,
@@ -38,6 +39,8 @@ import {
   onTestFinished,
   vi,
 } from "vitest";
+import { exportModalCode } from "@/components/deck/ExportModalSlot";
+import { loadAuditDialog } from "@/components/deck/testing/bracket-audit";
 import { useToastStore } from "@/hooks/useToast";
 import { aiCallDenialBody } from "@/lib/ai/usage/denial";
 import { useCollectionStore } from "@/lib/collection/store";
@@ -1147,7 +1150,35 @@ describe("characterization: builder page shell", () => {
     });
   });
 
+  describe("the export dialog", () => {
+    // The page loads the dialog on demand (I-71 slice 7). Loading its code here keeps that load
+    // out of `findByRole`'s one-second wait for the dialog.
+    beforeAll(() => exportModalCode.load());
+
+    it("opens from the title bar's Export button with focus inside, and Escape closes it and gives focus back to the button", async () => {
+      const user = userEvent.setup();
+      await openSavedDeck();
+      const exportButton = screen.getByRole("button", { name: "Export" });
+
+      await user.click(exportButton);
+
+      const dialog = await screen.findByRole("dialog", {
+        name: "Export Options",
+      });
+      await waitFor(() =>
+        expect(dialog.contains(document.activeElement)).toBe(true)
+      );
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(exportButton).toHaveFocus());
+    });
+  });
+
   describe("stats panel", () => {
+    // The audit dialog arrives in a chunk of its own (I-71 slice 7). Loading it here keeps that
+    // load out of `findByRole`'s one-second wait for the dialog.
+    beforeAll(loadAuditDialog);
+
     it("opens the audit of the open deck's bracket estimate from the bracket badge, and the summary bar shows that estimate, combos not checked under ten names (I-77 2.7, 4.3)", async () => {
       await openSavedDeck();
       expect(

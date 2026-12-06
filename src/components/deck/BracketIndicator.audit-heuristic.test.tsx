@@ -8,7 +8,7 @@
  * `scoreBracket` as the builder runs them. Nothing is mocked.
  */
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { assessed } from "@/lib/deck/testing/bracket-assessments";
 import {
   aCoreList,
@@ -23,9 +23,12 @@ import {
   aDeckOf,
   definitionOf,
   HEURISTIC_DECIDES,
+  loadAuditDialog,
   openAudit,
   renderBadge,
 } from "./testing/bracket-audit";
+
+beforeAll(loadAuditDialog);
 
 /** A board wipe the owner filed as one: the removal term weighs it 1.5. */
 function aBoardWipe(): DeckCard {
