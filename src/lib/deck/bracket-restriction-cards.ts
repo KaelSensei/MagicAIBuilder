@@ -21,6 +21,12 @@
 import { sortedUniqueNames } from "./sorted-unique-names";
 import type { DeckCard } from "./types";
 
+/** The id of the mass land denial wordings below, as the audit names it (I-77 3.3). */
+export const MASS_LAND_DENIAL_RULE_ID = "restrictions/massLandDenial";
+
+/** The id of the extra-turn wordings below, as the audit names it (I-77 3.3). */
+export const EXTRA_TURN_RULE_ID = "restrictions/extraTurns";
+
 /**
  * Mass land denial wordings, matched on lower-cased Oracle text, one
  * sentence at a time where the effect is a sentence:

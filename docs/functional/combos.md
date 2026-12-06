@@ -94,8 +94,10 @@ All keys live in the `deck` namespace, under `combos`, in `src/messages/<locale>
 
 - **Combos one card away.** Spellbook's "almost included" bucket is dropped; roadmap I-65 ("How it
   wins") would list what the deck is one card from.
-- **A bracket estimate players can audit.** Which combos counted, and whether a generic third
-  piece should disqualify a two-card line: roadmap I-77.
+- **A generic third piece.** The bracket audit (I-77 slice 2, "How is this estimated?" under the
+  bracket badge) now lists the two-card combos that counted, with the day Spellbook listed them,
+  and says "not checked" while the lookup has not run, is pending or failed. Whether a generic
+  third piece should disqualify a two-card line is still open: roadmap I-77.
 - **Game-enders and lockouts** that are not infinite are not counted as two-card combos, though
   Wizards' text includes them.
 - **The companion** in the lookup, and one ten-card threshold shared by the hook and the panel:

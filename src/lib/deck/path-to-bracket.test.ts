@@ -230,6 +230,15 @@ describe("pathToBracket — what the estimate could not check", () => {
     ]);
   });
 
+  it("a combo lookup that never ran (a list under ten names) says the combo floor was not checked for that reason", () => {
+    expect(
+      pathToBracket(assess(aStrongList(), { kind: "notLookedUp" }), 4)
+    ).toEqual([
+      { kind: "noRuleStops", target: 4 },
+      { kind: "comboFloorSkipped" },
+    ]);
+  });
+
   it("a list under 60 cards lists its floors only, then says it has too few cards for the heuristic part", () => {
     const lines = path(
       [...aThirtyCardList(), aGameChanger("Smothering Tithe")],
