@@ -467,7 +467,7 @@ export function AISuggestionsPanel({
                   </div>
                   <fieldset
                     className="flex gap-1"
-                    aria-label="Suggestion priority"
+                    aria-label={t("ai.priorityFilterLabel")}
                   >
                     {(["all", "high", "medium", "low"] as const).map(
                       (priority) => (
