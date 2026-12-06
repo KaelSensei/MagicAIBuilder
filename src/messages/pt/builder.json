@@ -142,7 +142,7 @@
     "removeCompanion": "Remove companion",
     "removeCard": "Remove {name}",
     "selectCard": "Select {name}",
-    "dragToReorder": "Drag to reorder",
+    "dragCardToReorder": "Drag {name} to reorder",
     "dragToZone": "Arrastar {name} para outra zona",
     "changeCategoryFor": "Change category for {name}",
     "backToDecks": "Back to my decks",
