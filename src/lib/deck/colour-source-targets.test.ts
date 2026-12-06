@@ -368,7 +368,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
 
   it("places the plain pips of a cost that also holds a hybrid pip, counting the hybrid pip in the mana value only", () => {
     const targets = targetsOf([
-      aSpell("Ajani, Sleeper Agent", "{1}{G}{G/W}{W}"),
+      aSpell("Hybrid and Plain Pips", "{1}{G}{G/W}{W}"),
     ]);
 
     // Mana value 4 with one pip of each colour: 3C, 16 sources, plus one for a gold spell.
@@ -385,7 +385,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     expect(targets.notPlaced).toEqual([
       {
         reason: "other-mana",
-        name: "Ajani, Sleeper Agent",
+        name: "Hybrid and Plain Pips",
         cost: "{1}{G}{G/W}{W}",
         symbols: ["hybrid"],
       },
