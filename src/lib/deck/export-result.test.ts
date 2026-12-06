@@ -10,6 +10,7 @@ import {
   exportCockatrice,
   exportDeck,
   exportEdhrec,
+  exportForge,
   exportGoldfish,
   exportMoxfield,
   exportMTGO,
@@ -69,6 +70,7 @@ const TEXT_OF: Readonly<
   mtgo: exportMTGO,
   cockatrice: exportCockatrice,
   xmage: exportXmage,
+  forge: exportForge,
   tappedout: exportTappedOut,
   archidekt: exportArchidekt,
   goldfish: exportGoldfish,
@@ -176,6 +178,12 @@ describe("exportDeck", () => {
   it("reports each Sideboard and Considering card XMage leaves out, as its sideboard holds the command zone", () => {
     expect(exportDeck(EVERY_ZONE, "xmage", NO_EXPORT_CONTEXT).notices).toEqual([
       SIDEBOARD_LEFT_OUT,
+      CONSIDERING_LEFT_OUT,
+    ]);
+  });
+
+  it("reports only the Considering cards Forge leaves out, as its file has a command zone and a sideboard", () => {
+    expect(exportDeck(EVERY_ZONE, "forge", NO_EXPORT_CONTEXT).notices).toEqual([
       CONSIDERING_LEFT_OUT,
     ]);
   });
