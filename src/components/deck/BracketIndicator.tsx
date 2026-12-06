@@ -1,5 +1,23 @@
 "use client";
-// Bracket score with breakdown — supports manual override with amber warning badge
+/**
+ * The builder's bracket badge: the deck's estimated bracket with its official
+ * name, marked beta while Wizards labels the Commander Brackets beta, the
+ * target beside it, the button that opens the audit, the five term bars, the
+ * Game Changer and combo badges, and the warnings (I-77 requirements 1.2,
+ * 1.4, 1.6, 2.7 and 11.3).
+ *
+ * Deck building (ui). The number is the assessment's `estimate`, never the
+ * heuristic reading alone, and is labelled "estimated", never "your bracket".
+ * A bracket the owner sets by hand replaces it on the badge under its own
+ * label, "set by you"; the audit keeps the estimate beside it. The term bars
+ * always show the computed scores. The target warning compares the target
+ * with the same estimate (`targetMismatch`).
+ *
+ * Not responsible for: computing the estimate (`explainBracket`, through
+ * `useDeckBracketAssessment`) or saving the override (the builder's store).
+ *
+ * @module deck/BracketIndicator
+ */
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
@@ -160,11 +178,11 @@ export function BracketIndicator({
         className
       )}
     >
-      {/* Header: overall bracket + target */}
+      {/* Header: the bracket shown, labelled for what it is (I-77 1.2), and the target */}
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-1">
-            {t("bracket.score")}
+            {isOverridden ? t("bracket.setByYou") : t("bracketAudit.estimated")}
           </p>
           <AnimatePresence mode="wait">
             <motion.div
@@ -180,6 +198,10 @@ export function BracketIndicator({
               </span>
               <span className="text-sm text-[var(--text-secondary)]">
                 {bracketName(displayBracket)}
+              </span>
+              {/* Wizards still labels the Commander Brackets beta (I-77 1.4). */}
+              <span className="rounded border border-[var(--border)] px-1 text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
+                {t("bracketAudit.beta")}
               </span>
             </motion.div>
           </AnimatePresence>
@@ -236,11 +258,11 @@ export function BracketIndicator({
         </div>
       )}
 
-      {/* When no override, show calculated label + optional picker toggle */}
+      {/* When no override, say the number is estimated + optional picker toggle */}
       {!isOverridden && (
         <div className="flex items-center justify-between">
           <p className="text-xs text-[var(--text-secondary)] italic">
-            {t("bracket.autoCalculated")}
+            {t("bracket.estimatedFromList")}
           </p>
           {onManualBracketChange && (
             <button

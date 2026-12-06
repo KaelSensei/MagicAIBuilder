@@ -156,7 +156,7 @@ describe("the bracket audit — a list under 60 cards", () => {
   it("puts on the badge the estimate the audit explains, not the heuristic reading", () => {
     renderBadge({ deck: aDeckOf(aThirtyCardList()) });
 
-    const header = screen.getByText("Bracket Score").parentElement;
+    const header = screen.getByText("Estimated bracket").parentElement;
     if (header === null) throw new Error("the badge has a header");
     expect(within(header).getByText("1")).toBeInTheDocument();
     expect(within(header).getByText("Exhibition")).toBeInTheDocument();

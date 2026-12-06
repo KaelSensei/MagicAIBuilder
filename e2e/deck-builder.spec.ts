@@ -22,8 +22,8 @@ test.describe("Deck Builder Flow", () => {
       page.getByRole("button", { name: "Commander", exact: true })
     ).toBeVisible();
 
-    // Stats panel — has Bracket Score section
-    await expect(page.getByText("Bracket Score").first()).toBeVisible();
+    // Stats panel — has the bracket badge, labelled "estimated" (I-77 1.2)
+    await expect(page.getByText("Estimated bracket").first()).toBeVisible();
   });
 
   test("deck shows 0/100 initially", async ({ page }) => {

@@ -424,7 +424,7 @@ describe("characterization: builder page shell", () => {
       expect(
         screen.getByRole("region", { name: "Deck details" })
       ).toBeInTheDocument();
-      expect(screen.getByText("Bracket Score")).toBeInTheDocument();
+      expect(screen.getByText("Estimated bracket")).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Analyze Deck" })
       ).toBeEnabled();

@@ -941,8 +941,8 @@
   },
   "bracket": {
     "noData": "No bracket data yet",
-    "score": "Bracket Score",
     "target": "Target",
+    "setByYou": "Set by you",
     "name": {
       "1": "Exhibition",
       "2": "Core",
@@ -952,8 +952,8 @@
     },
     "manualOverride": "Manual override — Bracket {bracket}",
     "ignoresGameChangers": "Ignores Game Changers rules",
-    "resetToCalculated": "Reset to calculated bracket",
-    "autoCalculated": "Auto-calculated from deck rules",
+    "resetToCalculated": "Back to the estimated bracket",
+    "estimatedFromList": "Estimated from the deck list",
     "override": "Override",
     "cancel": "Cancel",
     "setManual": "Set manual bracket:",

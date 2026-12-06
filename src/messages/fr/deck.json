@@ -580,8 +580,8 @@
   },
   "bracket": {
     "noData": "Pas encore de données de bracket",
-    "score": "Score de bracket",
     "target": "Cible",
+    "setByYou": "Choisi par vous",
     "name": {
       "1": "Exhibition",
       "2": "Basique",
@@ -591,8 +591,8 @@
     },
     "manualOverride": "Forçage manuel — Bracket {bracket}",
     "ignoresGameChangers": "Ignore les règles Game Changers",
-    "resetToCalculated": "Revenir au bracket calculé",
-    "autoCalculated": "Calculé automatiquement depuis les règles du deck",
+    "resetToCalculated": "Revenir au bracket estimé",
+    "estimatedFromList": "Estimé à partir de la liste",
     "override": "Forcer",
     "cancel": "Annuler",
     "setManual": "Définir le bracket manuellement :",

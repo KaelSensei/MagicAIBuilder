@@ -73,12 +73,60 @@ describe("BracketIndicator warnings", () => {
   });
 });
 
-/** The header that shows the displayed bracket's number and name. */
-function bracketHeader(): HTMLElement {
-  const header = screen.getByText("Bracket Score").parentElement;
+/**
+ * The header that shows the displayed bracket's number and name, found by its
+ * label: "Estimated bracket", or "Set by you" over a manual override.
+ */
+function bracketHeader(label = "Estimated bracket"): HTMLElement {
+  const header = screen.getByText(label).parentElement;
   if (!header) throw new Error("bracket header not rendered");
   return header;
 }
+
+describe("the badge's labels (I-77 1.2, 1.4)", () => {
+  it("labels its number as the estimated bracket, marked beta, never as a score", () => {
+    renderWithIntl(<BracketIndicator score={score} assessment={assessment} />);
+
+    expect(within(bracketHeader()).getByText("2")).toBeInTheDocument();
+    expect(within(bracketHeader()).getByText("Beta")).toBeInTheDocument();
+    expect(
+      screen.getByText("Estimated from the deck list")
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Bracket Score")).toBeNull();
+    expect(screen.queryByText("Auto-calculated from deck rules")).toBeNull();
+  });
+
+  it("labels the estimate and the beta in French", () => {
+    renderWithIntl(<BracketIndicator score={score} assessment={assessment} />, {
+      locale: "fr",
+    });
+
+    expect(
+      within(bracketHeader("Bracket estimé")).getByText("Bêta")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Estimé à partir de la liste")
+    ).toBeInTheDocument();
+  });
+
+  it("labels a bracket set by hand as set by you, not as estimated, and offers the estimate back", () => {
+    renderWithIntl(
+      <BracketIndicator
+        score={score}
+        assessment={assessment}
+        manualBracket={4}
+        onManualBracketChange={vi.fn()}
+      />
+    );
+
+    expect(within(bracketHeader("Set by you")).getByText("4")).toBeInTheDocument();
+    expect(within(bracketHeader("Set by you")).getByText("Beta")).toBeInTheDocument();
+    expect(screen.queryByText("Estimated bracket")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Back to the estimated bracket" })
+    ).toBeInTheDocument();
+  });
+});
 
 describe("BracketIndicator official brackets", () => {
   it.each([
@@ -137,8 +185,8 @@ describe("BracketIndicator official brackets", () => {
         manualBracket={5}
       />
     );
-    expect(within(bracketHeader()).getByText("5")).toBeInTheDocument();
-    expect(within(bracketHeader()).getByText("cEDH")).toBeInTheDocument();
+    expect(within(bracketHeader("Set by you")).getByText("5")).toBeInTheDocument();
+    expect(within(bracketHeader("Set by you")).getByText("cEDH")).toBeInTheDocument();
   });
 
   it("explains a two-card combo with the official rule, not a Rules Committee rule", () => {
