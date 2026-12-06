@@ -23,6 +23,8 @@ import { COCKATRICE_EXPORT_V1 } from "./exports/fixtures/cockatrice-v1";
 import { COCKATRICE_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/cockatrice-layouts-v1";
 import { EDHREC_EXPORT_V1 } from "./exports/fixtures/edhrec-v1";
 import { EDHREC_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/edhrec-layouts-v1";
+import { FORGE_EXPORT_V1 } from "./exports/fixtures/forge-v1";
+import { FORGE_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/forge-layouts-v1";
 import { GOLDFISH_EXPORT_V1 } from "./exports/fixtures/goldfish-v1";
 import { GOLDFISH_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/goldfish-layouts-v1";
 import { MOXFIELD_EXPORT_V1 } from "./exports/fixtures/moxfield-v1";
@@ -42,6 +44,7 @@ const FIXTURES: readonly ExportFixture[] = [
   MTGO_EXPORT_V1,
   COCKATRICE_EXPORT_V1,
   XMAGE_EXPORT_V1,
+  FORGE_EXPORT_V1,
   TAPPEDOUT_EXPORT_V1,
   ARCHIDEKT_EXPORT_V1,
   GOLDFISH_EXPORT_V1,
@@ -87,6 +90,7 @@ const LAYOUT_FIXTURES: readonly LayoutExportFixture[] = [
   MTGO_LAYOUTS_EXPORT_V1,
   COCKATRICE_LAYOUTS_EXPORT_V1,
   XMAGE_LAYOUTS_EXPORT_V1,
+  FORGE_LAYOUTS_EXPORT_V1,
   TAPPEDOUT_LAYOUTS_EXPORT_V1,
   ARCHIDEKT_LAYOUTS_EXPORT_V1,
   GOLDFISH_LAYOUTS_EXPORT_V1,

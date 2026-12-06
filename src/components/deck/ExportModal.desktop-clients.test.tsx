@@ -1,7 +1,8 @@
 /**
- * The export dialog offers the Cockatrice and XMage desktop clients (I-50
- * requirements 3.1 and 3.2): Cockatrice copies or downloads its `.cod`, XMage
- * downloads its `.dck` only, each named after the deck, and lists the cards it leaves out before
+ * The export dialog offers the Cockatrice, XMage and Forge desktop clients
+ * (I-50 requirements 3.1 to 3.3): Cockatrice copies or downloads its `.cod`,
+ * XMage downloads its `.dck` only, Forge copies or downloads its own `.dck`,
+ * each named after the deck, and each lists the cards it leaves out before
  * the player downloads, in the player's language.
  */
 import { screen, within } from "@testing-library/react";
@@ -62,6 +63,12 @@ describe("ExportModal desktop clients", () => {
       mimeType: "text/plain",
       fileName: "lim_dul_s_vault.dck",
     },
+    {
+      client: "Forge",
+      extension: ".dck",
+      mimeType: "text/plain",
+      fileName: "lim_dul_s_vault_forge.dck",
+    },
   ])(
     "downloads the $client file as $fileName",
     async ({ client, extension, mimeType, fileName }) => {
@@ -91,6 +98,16 @@ describe("ExportModal desktop clients", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Download XMage file (.dck)" })
+    ).toBeInTheDocument();
+  });
+
+  // Forge's Import dialog reads a pasted .dck's section headers and card lines
+  // (DeckRecognizer), so Forge keeps its copy next to the download.
+  it("offers to copy the deck for Forge, whose Import dialog reads a pasted .dck", () => {
+    renderWithProviders(<ExportModal deck={DECK} onClose={vi.fn()} />);
+
+    expect(
+      screen.getByRole("button", { name: "Copy for Forge" })
     ).toBeInTheDocument();
   });
 
@@ -127,5 +144,18 @@ describe("ExportModal desktop clients", () => {
         name: "Télécharger le fichier XMage (.dck)",
       })
     ).toBeInTheDocument();
+  });
+
+  it("names Forge's copy and download in French", () => {
+    renderWithProviders(<ExportModal deck={DECK} onClose={vi.fn()} />, {
+      locale: "fr",
+    });
+
+    expect(
+      screen.getByRole("button", { name: "Copier pour Forge" })
+    ).toBeInTheDocument();
+    expect(screen.getByTitle("Télécharger le fichier Forge")).toHaveTextContent(
+      ".dck"
+    );
   });
 });
