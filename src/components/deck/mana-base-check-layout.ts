@@ -23,13 +23,23 @@ export const MANA_BASE_CHECK_TITLE =
  * holds while the panel's code loads, so the blocks below it (Mana Alignment
  * and on) do not move when the panel replaces it (I-71 slice 7, QA finding 4).
  *
- * Measured on 2026-12-06 on a production build, with the QA guest deck
- * (Teferi, Hero of Dominaria, 20 cards): in the Stats tab of a 390 px wide
- * phone, 627 px in English and 703 px in French; in the 280 px Stats column
- * every desktop width has from `lg`, 867 px and 922 px. The stand-in holds
- * the midpoint of each pair, so for that deck what follows moves by at most
- * 38 px on a phone and 28 px on a desktop, in either language. A deck with
- * more spells that can be lands, or more cheap ramp and draw to name, draws
- * a taller check; only the difference moves.
+ * Measured on 2026-12-06 on a production build, Sources per colour included
+ * with its demand tables folded (I-58 slice 3), on a three-colour deck of 100
+ * cards (Korvold, Fae-Cursed King; 35 lands, two spells that can be lands,
+ * 13 cheap ramp and draw cards named, three costs not in the table):
+ * - in the Stats tab of a 390 px wide phone, 1,283 px in English and
+ *   1,432 px in French;
+ * - in the full-width Stats tab at 768 px (`md`), 828 px and 955 px;
+ * - in the 280 px Stats column every desktop width has from `lg`, 1,811 px
+ *   and 1,951 px.
+ *
+ * The stand-in holds the midpoint of each pair, so for that deck what follows
+ * moves by at most 75 px on a phone, 64 px at 768 px and 70 px on a desktop,
+ * in either language. From 391 to 767 px and from 769 to 1,023 px, the wider
+ * Stats tab draws a shorter check than at the width its value was measured
+ * at, so there the blocks below move up when the panel lands. A deck with
+ * fewer colours, spells that can be lands or cards to name draws a shorter
+ * check, and one with more a taller one; only the difference moves.
  */
-export const MANA_BASE_CHECK_MIN_HEIGHT = "min-h-[665px] lg:min-h-[895px]";
+export const MANA_BASE_CHECK_MIN_HEIGHT =
+  "min-h-[1357px] md:min-h-[891px] lg:min-h-[1881px]";
