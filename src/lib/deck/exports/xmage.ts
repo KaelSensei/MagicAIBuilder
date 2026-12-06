@@ -89,17 +89,13 @@ export function exportXmage(deck: Deck, context: ExportContext): string {
 }
 
 /**
- * The deck's sideboard cards other than the companion's own row: a deck may
- * hold its companion in the sideboard too, and that card is written as the
- * companion, so it is neither dropped nor reported.
+ * The deck's cards other than the companion's own rows, for the sideboard
+ * notices: a deck may hold its companion in the sideboard too, and that card
+ * is written as the companion, so it is neither dropped nor reported.
  */
-function sideboardLeftOut(deck: Deck): Pick<Deck, "cards"> {
+function withoutCompanionRows(deck: Deck): Pick<Deck, "cards"> {
   const companionName = deck.companion?.name;
-  return {
-    cards: deck.cards.filter(
-      (card) => card.zone === "sideboard" && card.name !== companionName
-    ),
-  };
+  return { cards: deck.cards.filter((card) => card.name !== companionName) };
 }
 
 /**
@@ -113,7 +109,7 @@ export function xmageExport(deck: Deck, context: ExportContext): ExportResult {
     fileName: `${underscoreFileStem(deck.name)}.dck`,
     mimeType: "text/plain",
     notices: [
-      ...droppedZone(sideboardLeftOut(deck), "sideboard"),
+      ...droppedZone(withoutCompanionRows(deck), "sideboard"),
       ...droppedZone(deck, "maybeboard"),
     ],
   };
