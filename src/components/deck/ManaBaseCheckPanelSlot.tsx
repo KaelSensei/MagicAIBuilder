@@ -14,12 +14,14 @@
 import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { OnDemandFailure } from "@/components/ui/OnDemandFailure";
+import { cn } from "@/components/ui/utils";
 import { useOnDemandPart } from "@/hooks/useOnDemandPart";
 import { onDemandPart, type OnDemandPart } from "@/lib/async/on-demand-part";
 import type { ManaBaseCheck } from "@/lib/deck/mana-base-check";
 import type { ManaBaseCheckPanel } from "./ManaBaseCheckPanel";
 import {
   MANA_BASE_CHECK_FRAME,
+  MANA_BASE_CHECK_MIN_HEIGHT,
   MANA_BASE_CHECK_TITLE,
 } from "./mana-base-check-layout";
 
@@ -37,16 +39,23 @@ interface ManaBaseCheckPanelSlotProps {
 }
 
 /**
- * `ManaBaseCheckPanel`, loaded on demand, with the same props. Until the chunk
- * arrives the section renders nothing; it appears in place, before Mana
- * Alignment, as soon as the chunk lands. When the chunk fails to load, the
- * section says so in its place, under its title, with Try again.
+ * `ManaBaseCheckPanel`, loaded on demand, with the same props.
+ *
+ * Until the chunk arrives, a stand-in holds the panel's place before Mana
+ * Alignment: the check's card and title, busy, with faint bars, as tall as a
+ * Commander deck's check, so nothing below moves when the panel replaces it.
+ * When the chunk fails to load, the card says so under its title, with Try
+ * again.
  */
 export function ManaBaseCheckPanelSlot({
   check,
   code = manaBaseCheckPanelCode,
 }: ManaBaseCheckPanelSlotProps) {
   const panel = useOnDemandPart(code, true);
+  if (panel.status === "ready") {
+    const Panel = panel.value;
+    return <Panel check={check} />;
+  }
   if (panel.status === "failed") {
     return (
       <ManaBaseCheckFrame>
@@ -54,21 +63,56 @@ export function ManaBaseCheckPanelSlot({
       </ManaBaseCheckFrame>
     );
   }
-  if (panel.status !== "ready") return null;
-  const Panel = panel.value;
-  return <Panel check={check} />;
+  return (
+    <ManaBaseCheckFrame
+      busy
+      className={
+        check.kind === "commander" ? MANA_BASE_CHECK_MIN_HEIGHT : undefined
+      }
+    >
+      <CheckSkeleton />
+    </ManaBaseCheckFrame>
+  );
+}
+
+/** What the check's card holds around a stand-in for the panel. */
+interface ManaBaseCheckFrameProps {
+  readonly children: ReactNode;
+  /** The panel's code is on its way. */
+  readonly busy?: boolean;
+  /** Added to the card's own classes: the height it holds. */
+  readonly className?: string;
 }
 
 /** The check's section card and title, around what stands in for the panel. */
-function ManaBaseCheckFrame({ children }: { readonly children: ReactNode }) {
+function ManaBaseCheckFrame({
+  children,
+  busy = false,
+  className,
+}: ManaBaseCheckFrameProps) {
   const t = useTranslations("deck.manaBaseCheck");
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className={MANA_BASE_CHECK_FRAME}>
+    <section
+      aria-labelledby={titleId}
+      aria-busy={busy || undefined}
+      className={cn(MANA_BASE_CHECK_FRAME, className)}
+    >
       <h3 id={titleId} className={MANA_BASE_CHECK_TITLE}>
         {t("title")}
       </h3>
       {children}
     </section>
+  );
+}
+
+/** Faint bars where the check's figures will be; decoration only. */
+function CheckSkeleton() {
+  return (
+    <div aria-hidden="true" className="space-y-2 motion-safe:animate-pulse">
+      <div className="h-3 w-2/3 rounded bg-[var(--surface-hover)]" />
+      <div className="h-3 w-1/2 rounded bg-[var(--surface-hover)]" />
+      <div className="h-3 w-3/4 rounded bg-[var(--surface-hover)]" />
+    </div>
   );
 }

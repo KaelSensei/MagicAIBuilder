@@ -13,20 +13,28 @@ import {
   controlledImport,
 } from "@/lib/async/testing/controlled-import";
 import { aManaBaseDeck } from "@/lib/deck/fixtures/mana-base-deck";
-import { buildManaBaseCheck } from "@/lib/deck/mana-base-check";
+import {
+  buildManaBaseCheck,
+  type ManaBaseCheck,
+} from "@/lib/deck/mana-base-check";
 import { computeDeckStats } from "@/lib/deck/stats";
+import type { Deck } from "@/lib/deck/types";
 import { logger } from "@/lib/logger";
 import { renderWithProviders } from "@/test/render";
 import { ManaBaseCheckPanel } from "./ManaBaseCheckPanel";
 import { ManaBaseCheckPanelSlot } from "./ManaBaseCheckPanelSlot";
+import { MANA_BASE_CHECK_MIN_HEIGHT } from "./mana-base-check-layout";
 
-/** Renders the slot for the fixture Commander deck, with code that waits for the test. */
-function renderSlot() {
-  const deck = aManaBaseDeck();
-  const check = buildManaBaseCheck({
+/** The check the builder computes for a deck, its average read as the builder reads it. */
+function checkOf(deck: Deck): ManaBaseCheck {
+  return buildManaBaseCheck({
     deck,
     averageManaValue: computeDeckStats(deck).avgCmc,
   });
+}
+
+/** Renders the slot for a check (the fixture Commander deck's by default), with code that waits for the test. */
+function renderSlot(check: ManaBaseCheck = checkOf(aManaBaseDeck())) {
   const code = controlledImport<typeof ManaBaseCheckPanel>();
   renderWithProviders(
     <ManaBaseCheckPanelSlot
@@ -42,6 +50,27 @@ afterEach(() => {
 });
 
 describe("ManaBaseCheckPanelSlot", () => {
+  it("holds the loaded panel's height under the check's title until its code arrives, then shows the panel there", async () => {
+    const calls = renderSlot();
+
+    const standIn = screen.getByRole("region", { name: "Mana base check" });
+    expect(standIn).toHaveAttribute("aria-busy", "true");
+    expect(standIn).toHaveClass(...MANA_BASE_CHECK_MIN_HEIGHT.split(" "));
+    await act(async () => calls[0].resolve(ManaBaseCheckPanel));
+
+    const panel = screen.getByRole("region", { name: "Mana base check" });
+    expect(panel).not.toHaveAttribute("aria-busy");
+    expect(within(panel).getByText("34.38")).toBeInTheDocument();
+  });
+
+  it("holds a single line for a deck outside Commander, which the check gives one line", () => {
+    renderSlot(checkOf(aManaBaseDeck({ format: "modern" })));
+
+    const standIn = screen.getByRole("region", { name: "Mana base check" });
+    expect(standIn).toHaveAttribute("aria-busy", "true");
+    expect(standIn).not.toHaveClass(...MANA_BASE_CHECK_MIN_HEIGHT.split(" "));
+  });
+
   it("says in the check's place that it could not load, and Try again loads it", async () => {
     vi.spyOn(logger, "error").mockImplementation(() => undefined);
     const user = userEvent.setup();
