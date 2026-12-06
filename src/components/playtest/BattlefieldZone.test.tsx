@@ -81,6 +81,59 @@ describe("BattlefieldZone", () => {
     expect(onCreateCopy).toHaveBeenCalledWith("p1");
   });
 
+  // I-04 accessibility (AC-04-07, AC-04-08; WCAG 2.2 SC 2.4.6 and 2.5.3):
+  // every permanent's controls were named "Tap", "+1", "-1 counter", "Copy"
+  // and "Remove", the same on every card, and "-1 counter" was English in
+  // every language. Each name now says its card and keeps the button's
+  // visible text, so a speech user can still say it.
+  it("names each permanent's controls after its card", () => {
+    renderWithIntl(<BattlefieldZone {...defaultProps} />);
+
+    for (const name of [
+      "Tap Sol Ring",
+      "+1 counter on Sol Ring",
+      "-1 counter on Sol Ring",
+      "Copy Sol Ring",
+      "Remove Sol Ring",
+      "Tap Rhystic Study",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("names a tapped permanent's Untap button after its card", () => {
+    renderWithIntl(
+      <BattlefieldZone
+        {...defaultProps}
+        battlefield={[makePermanent("p1", "Sol Ring", true)]}
+      />
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Untap Sol Ring" })
+    ).toHaveTextContent("Untap");
+  });
+
+  it("names a permanent's controls in the player's language", () => {
+    renderWithIntl(
+      <BattlefieldZone
+        {...defaultProps}
+        battlefield={[makePermanent("p1", "Sol Ring")]}
+      />,
+      { locale: "fr" }
+    );
+
+    for (const name of [
+      "Engager Sol Ring",
+      "+1 marqueur sur Sol Ring",
+      "-1 marqueur sur Sol Ring",
+      "Copier Sol Ring",
+      "Retirer Sol Ring",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+  });
+
   it("shows empty state when battlefield is empty", () => {
     renderWithIntl(<BattlefieldZone {...defaultProps} battlefield={[]} />);
     expect(screen.getByText(/no permanents/i)).toBeDefined();

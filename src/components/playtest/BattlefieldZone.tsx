@@ -119,7 +119,7 @@ export function BattlefieldZone({
                 <button
                   type="button"
                   onClick={() => onTap(card.id)}
-                  aria-label={card.tapped ? t("untap") : t("tap")}
+                  aria-label={t(card.tapped ? "untapCard" : "tapCard", { name: view.name })}
                   className="flex items-center gap-0.5 px-1.5 py-1 bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] rounded text-[10px] text-[var(--text-secondary)] transition-colors"
                 >
                   <RotateCcw size={10} />
@@ -128,7 +128,7 @@ export function BattlefieldZone({
                 <button
                   type="button"
                   onClick={() => onAddCounter(card.id, 1)}
-                  aria-label="+1"
+                  aria-label={t("addCounterTo", { name: view.name })}
                   className="px-1.5 py-1 bg-green-600/20 hover:bg-green-600/40 rounded text-[10px] text-green-300 transition-colors"
                 >
                   +1
@@ -136,7 +136,7 @@ export function BattlefieldZone({
                 <button
                   type="button"
                   onClick={() => onAddCounter(card.id, -1)}
-                  aria-label="-1 counter"
+                  aria-label={t("removeCounterFrom", { name: view.name })}
                   className="px-1.5 py-1 bg-red-600/20 hover:bg-red-600/40 rounded text-[10px] text-red-300 transition-colors"
                 >
                   -1
@@ -144,7 +144,7 @@ export function BattlefieldZone({
                 <button
                   type="button"
                   onClick={() => onCreateCopy(card.id)}
-                  aria-label={t("copy")}
+                  aria-label={t("copyCard", { name: view.name })}
                   className="flex items-center gap-0.5 px-1.5 py-1 bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] rounded text-[10px] text-[var(--text-secondary)] transition-colors"
                 >
                   <Copy size={10} aria-hidden="true" />
@@ -153,7 +153,7 @@ export function BattlefieldZone({
                 <button
                   type="button"
                   onClick={() => onRemove(card.id)}
-                  aria-label={t("remove")}
+                  aria-label={t("removeCard", { name: view.name })}
                   className="px-1.5 py-1 bg-red-600/20 hover:bg-red-600/40 rounded text-[10px] text-red-300 transition-colors"
                 >
                   {t("remove")}

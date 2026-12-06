@@ -71,12 +71,16 @@
     "empty": "No permanents in play",
     "tap": "Tap",
     "untap": "Untap",
-    "addCounter": "Add a counter",
-    "removeCounter": "Remove a counter",
+    "tapCard": "Tap {name}",
+    "untapCard": "Untap {name}",
+    "addCounterTo": "+1 counter on {name}",
+    "removeCounterFrom": "-1 counter on {name}",
     "copy": "Copy",
+    "copyCard": "Copy {name}",
     "tokenChoice": "Token to add",
     "addToken": "Add token",
-    "remove": "Remove"
+    "remove": "Remove",
+    "removeCard": "Remove {name}"
   },
   "graveyard": {
     "graveyard": "Graveyard",
