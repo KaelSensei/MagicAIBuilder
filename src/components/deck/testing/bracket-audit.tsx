@@ -18,6 +18,7 @@ import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeck } from "@/test/builders/deck";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { BracketIndicator } from "@/components/deck/BracketIndicator";
+import { bracketAuditDialogCode } from "@/components/deck/BracketAuditDialogSlot";
 
 /** The result line of the Core list, whose heuristic 1.6 reads 2 over a floor of 1. */
 export const HEURISTIC_DECIDES =
@@ -46,6 +47,17 @@ export function renderBadge({
     />,
     { locale }
   );
+}
+
+/**
+ * Loads the audit dialog's code, which `BracketAuditDialogSlot` loads on
+ * demand (I-71 slice 7), so the audit opens at once on a press. Run it in the
+ * `beforeAll` of a file that opens the audit: otherwise the file's first test
+ * pays for loading the chunk inside `findByRole`'s one-second wait, which a
+ * loaded full run can overrun.
+ */
+export async function loadAuditDialog(): Promise<void> {
+  await bracketAuditDialogCode.load();
 }
 
 /** Opens the audit from the badge, as a pointer does, and returns the dialog. */
