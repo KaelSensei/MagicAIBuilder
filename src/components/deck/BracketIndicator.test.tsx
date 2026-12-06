@@ -262,7 +262,7 @@ describe("BracketIndicator combo lookup", () => {
     );
     expect(
       screen.getByText(
-        "Two-card combos: not checked. The combo lookup starts once the list holds 10 different cards."
+        "Two-card combos: not checked. The combo lookup starts once the commander and the main deck hold 10 different cards together."
       )
     ).toBeInTheDocument();
   });

@@ -112,8 +112,9 @@ describe("the bracket audit — in French", () => {
     const combos = within(audit).getByRole("listitem", {
       name: "Combos à deux cartes",
     });
-    expect(definitionOf(combos, "Nombre")).toHaveTextContent(
-      "Non vérifié. Combos à deux cartes : non vérifiés. L'estimation a été faite sans les données de combos."
+    // Exact: the row once read "Non vérifié. Combos à deux cartes : non vérifiés. …".
+    expect(definitionOf(combos, "Nombre").textContent).toBe(
+      "Combos à deux cartes : non vérifiés. L'estimation a été faite sans les données de combos."
     );
     expect(
       within(audit).getByText("Estimation sans données de combos.")
@@ -159,7 +160,7 @@ describe("the bracket audit — in French", () => {
 
     expect(
       within(audit).getAllByText(
-        "Valeur de mana moyenne : 3,65 face aux seuils 2,5 / 3 / 3,5 ; plus c'est bas, plus c'est fort."
+        "Valeur de mana moyenne : 3,65 face aux seuils 2,5 / 3 / 3,5 ; plus c'est bas, plus c'est fort ; une valeur égale à un seuil le franchit."
       ).length
     ).toBeGreaterThan(0);
     const ramp = within(audit).getByRole("listitem", { name: "Rampe, note 2" });
@@ -178,5 +179,29 @@ describe("the bracket audit — in French", () => {
     expect(
       within(audit).getByText(/^Méthode, version 1\. /)
     ).toBeInTheDocument();
+  });
+
+  it("calls removal « retrait » in French, and the printed card data « informations imprimées sur les cartes »", async () => {
+    renderBadge({ deck: aDeckOf(aCoreList()), locale: "fr" });
+    const audit = await openAudit(
+      "Comment cette estimation est-elle obtenue ?",
+      "Audit de l'estimation du bracket"
+    );
+
+    const removal = within(audit).getByRole("listitem", {
+      name: "Retrait, note 2",
+    });
+    expect(definitionOf(removal, "Cartes de retrait")).toHaveTextContent(
+      /^6 Estimé /
+    );
+    expect(
+      within(removal).getByText(
+        "Retrait, chaque destruction de masse comptant pour 1,5 : 6 face aux seuils 4 / 7 / 10 ; plus il y en a, plus c'est fort ; une valeur égale à un seuil ne le franchit pas."
+      )
+    ).toBeInTheDocument();
+    const ramp = within(audit).getByRole("listitem", { name: "Rampe, note 2" });
+    expect(definitionOf(ramp, "Valeur de mana moyenne")).toHaveTextContent(
+      "D'après les informations imprimées sur les cartes (Scryfall), sans date enregistrée."
+    );
   });
 });

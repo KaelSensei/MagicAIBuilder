@@ -66,12 +66,12 @@ describe("the bracket audit — the heuristic decides", () => {
     );
     expect(
       within(ramp).getByText(
-        "Ramp cards: 8 against bounds 5 / 8 / 12; more is stronger."
+        "Ramp cards: 8 against bounds 5 / 8 / 12; more is stronger; a value equal to a bound does not pass it."
       )
     ).toBeInTheDocument();
     expect(
       within(ramp).getByText(
-        "Average mana value: 3.65 against bounds 2.5 / 3 / 3.5; lower is stronger."
+        "Average mana value: 3.65 against bounds 2.5 / 3 / 3.5; lower is stronger; a value equal to a bound passes it."
       )
     ).toBeInTheDocument();
     expect(
@@ -88,7 +88,21 @@ describe("the bracket audit — the heuristic decides", () => {
     });
     expect(
       within(removal).getByText(
-        "Removal, each board wipe weighing 1.5: 7.5 against bounds 4 / 7 / 10; more is stronger."
+        "Removal, each board wipe weighing 1.5: 7.5 against bounds 4 / 7 / 10; more is stronger; a value equal to a bound does not pass it."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("writes a single bound in the singular", async () => {
+    renderBadge({ deck: aDeckOf(aCoreList()) });
+    const audit = await openAudit();
+
+    const winSpeed = within(audit).getByRole("listitem", {
+      name: "Win Speed, score 1",
+    });
+    expect(
+      within(winSpeed).getByText(
+        "Win conditions: 0 against bound 2; more is stronger; a value equal to a bound does not pass it."
       )
     ).toBeInTheDocument();
   });
