@@ -131,6 +131,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
             {exports.map(({ format, result }) => (
               <div key={format}>
                 <ExportTargetButtons
+                  format={format}
                   label={formatLabel(format)}
                   result={result}
                   ready={ready}

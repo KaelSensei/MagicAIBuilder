@@ -541,7 +541,8 @@ leaves out or moves.
 the first one shown as the deck's banner card, and your companion and
 sideboard are in its sideboard; Considering cards are left out. Each card keeps
 the printing you chose when its set and collector number could be read.
-**XMage** downloads a `.dck` file. For Commander, Brawl and Oathbreaker, its
+**XMage** downloads a `.dck` file, with no copy button: XMage reads a pasted
+deck as plain text, not as a `.dck`, so open the file in XMage instead. For Commander, Brawl and Oathbreaker, its
 sideboard holds only your commanders and your companion, as XMage's Commander
 check requires, so your sideboard and Considering cards are left out. For a
 format with no commander, such as Modern, its sideboard holds your companion

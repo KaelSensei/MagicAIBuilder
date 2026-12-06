@@ -1,7 +1,7 @@
 /**
  * The export dialog offers the Cockatrice and XMage desktop clients (I-50
- * requirements 3.1 and 3.2): each copies or downloads its own file, a `.cod`
- * or a `.dck` named after the deck, and lists the cards it leaves out before
+ * requirements 3.1 and 3.2): Cockatrice copies or downloads its `.cod`, XMage
+ * downloads its `.dck` only, each named after the deck, and lists the cards it leaves out before
  * the player downloads, in the player's language.
  */
 import { screen, within } from "@testing-library/react";
@@ -77,14 +77,20 @@ describe("ExportModal desktop clients", () => {
     }
   );
 
-  it("offers to copy the deck for Cockatrice and for XMage", () => {
+  // XMage's paste ("From clipboard") reads plain text, never a .dck, so a copied
+  // .dck would import no card: XMage is offered its file only. Cockatrice's paste
+  // reads a .cod as a native deck, so its copy stays.
+  it("offers to copy the deck for Cockatrice, and only the .dck file for XMage, whose paste reads no .dck", () => {
     renderWithProviders(<ExportModal deck={DECK} onClose={vi.fn()} />);
 
     expect(
       screen.getByRole("button", { name: "Copy for Cockatrice" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Copy for XMage" })
+      screen.queryByRole("button", { name: "Copy for XMage" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Download XMage file (.dck)" })
     ).toBeInTheDocument();
   });
 
@@ -102,7 +108,7 @@ describe("ExportModal desktop clients", () => {
     ).toEqual(["2 Negate (Sideboard)"]);
   });
 
-  it("names both clients' copy and download buttons in French", () => {
+  it("names Cockatrice's copy and both clients' downloads in French", () => {
     renderWithProviders(<ExportModal deck={DECK} onClose={vi.fn()} />, {
       locale: "fr",
     });
@@ -111,13 +117,15 @@ describe("ExportModal desktop clients", () => {
       screen.getByRole("button", { name: "Copier pour Cockatrice" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Copier pour XMage" })
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "Copier pour XMage" })
+    ).not.toBeInTheDocument();
     expect(
       screen.getByTitle("Télécharger le fichier Cockatrice")
     ).toHaveTextContent(".cod");
-    expect(screen.getByTitle("Télécharger le fichier XMage")).toHaveTextContent(
-      ".dck"
-    );
+    expect(
+      screen.getByRole("button", {
+        name: "Télécharger le fichier XMage (.dck)",
+      })
+    ).toBeInTheDocument();
   });
 });
