@@ -1353,11 +1353,6 @@
       "count": 1
     }
   },
-  "src/lib/deck/bracket.ts": {
-    "@typescript-eslint/max-params": {
-      "count": 1
-    }
-  },
   "src/lib/deck/companion.ts": {
     "@typescript-eslint/max-params": {
       "count": 1

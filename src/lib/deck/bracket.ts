@@ -3,8 +3,9 @@
  * badges and warnings (`useBracketScore`, `BracketIndicator`): a projection of
  * `explainBracket`, which owns the floors, the terms and the estimate (I-77
  * slice 1). The badge's number is the assessment's `estimate` (slice 2), not
- * this score's `overall`. This module adds only the English warnings,
- * unchanged.
+ * this score's `overall`. This module adds the English warnings. The target
+ * warning is not one of them: the badge words it from the estimate it shows
+ * (`target-mismatch.ts`, I-77 11.3).
  *
  * @module deck/bracket
  */
@@ -20,11 +21,6 @@ import {
   termScores,
 } from "./explain-bracket";
 import { sortedUniqueNames } from "./sorted-unique-names";
-
-function average(values: number[]): number {
-  if (values.length === 0) return 1;
-  return values.reduce((a, b) => a + b, 0) / values.length;
-}
 
 /** The count of a checked floor row, 0 when the row was not checked. */
 function floorCount(
@@ -103,32 +99,16 @@ function getCompositionWarnings(stats: DeckStats): string[] {
   return warnings;
 }
 
-/** Helper: generate bracket mismatch warning */
-function getBracketMismatchWarning(
-  deck: Deck,
-  dimensions: BracketScore["dimensions"]
-): string | null {
-  if (!deck.targetBracket || !dimensions) return null;
-  const overall = Math.round(average(Object.values(dimensions)));
-  if (overall > deck.targetBracket) {
-    return `Deck scores Bracket ${overall} but target is Bracket ${deck.targetBracket}`;
-  }
-  return null;
-}
-
 function generateWarnings(
   deck: Deck,
   stats: DeckStats,
-  dimensions: BracketScore["dimensions"],
   twoCardInfiniteCombos: number
 ): string[] {
-  const bracketWarning = getBracketMismatchWarning(deck, dimensions);
   return [
     ...getBanWarnings(stats),
     ...getComboWarnings(twoCardInfiniteCombos),
     ...getGameChangersWarnings(stats.gameChangersCount, stats.gameChangersList),
     ...getCompositionWarnings(stats),
-    ...(bracketWarning ? [bracketWarning] : []),
     ...getCompanionDeckWarnings(deck),
   ];
 }
@@ -140,7 +120,9 @@ function generateWarnings(
  * builder and the audit read one computation. `overall` is the heuristic
  * reading at every deck size: on a list under 60 cards the audit's estimate
  * is the floor alone, so the builder's badge and summary bar show the
- * assessment's `estimate` instead (I-77 slice 2).
+ * assessment's `estimate` instead (I-77 slice 2). The warnings leave out the
+ * target mismatch, which the badge reads from that estimate
+ * (`targetMismatch`, I-77 11.3).
  *
  * @param deck - the deck; only Commander formats are scored
  * @param stats - the stats `computeDeckStats` gives that deck
@@ -166,6 +148,6 @@ export function scoreBracket(
     dimensions,
     gameChangers: floorCount(assessment, "gameChangers"),
     twoCardInfiniteCombos,
-    warnings: generateWarnings(deck, stats, dimensions, twoCardInfiniteCombos),
+    warnings: generateWarnings(deck, stats, twoCardInfiniteCombos),
   };
 }

@@ -316,8 +316,12 @@ describe("scoreBracket", () => {
     expect(result.dimensions.winSpeed).toBe(4);
   });
 
-  it("warns when computed bracket exceeds target bracket", () => {
-    const deck = makeDeck({ targetBracket: 1 as 1 | 2 | 3 | 4 });
+  // Changed on purpose (I-77 11.3): this test pinned an English "Deck scores
+  // Bracket N but target is Bracket M" line read from the unfloored term
+  // average. The badge now words the target warning from the estimate it
+  // shows (`targetMismatch`), so the score's warnings no longer carry one.
+  it("leaves the target warning to the badge, even when the term average reads above the target", () => {
+    const deck = makeDeck({ targetBracket: 1 });
     const stats = makeStats({
       ramp: 15,
       draw: 15,
@@ -326,9 +330,8 @@ describe("scoreBracket", () => {
       boardWipes: 5,
     });
     const result = assertBracket(scoreBracket(deck, stats));
-    if (result.overall > 1) {
-      expect(result.warnings.some((w) => w.includes("target is Bracket 1"))).toBe(true);
-    }
+    expect(result.overall).toBeGreaterThan(1);
+    expect(result.warnings.filter((w) => /target/i.test(w))).toEqual([]);
   });
 
   it("warns about low card draw", () => {

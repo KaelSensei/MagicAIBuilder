@@ -11,6 +11,7 @@ import { minimumBracket } from "@/lib/deck/bracket-floor";
 import { AlertTriangle, Zap, X, Infinity } from "lucide-react";
 import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
 import type { ComboData } from "@/lib/deck/explain-bracket";
+import { targetMismatch } from "@/lib/deck/target-mismatch";
 import { BracketAuditButton } from "./BracketAuditButton";
 import { BracketWarnings } from "./BracketWarnings";
 import { ComboLookupNote } from "./ComboLookupNote";
@@ -356,7 +357,10 @@ export function BracketIndicator({
         </div>
       )}
 
-      <BracketWarnings warnings={score.warnings} />
+      <BracketWarnings
+        warnings={score.warnings}
+        mismatch={targetMismatch(assessment.estimate, targetBracket)}
+      />
     </div>
   );
 }

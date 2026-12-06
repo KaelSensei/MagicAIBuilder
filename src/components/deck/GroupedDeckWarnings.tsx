@@ -1,11 +1,25 @@
 "use client";
-
+/**
+ * The bracket badge's warnings, grouped by the action each asks for: legality
+ * errors first, as an alert, then the optional strategy suggestions and
+ * advice.
+ *
+ * Deck building (ui), inside `BracketWarnings`. The English warnings of
+ * `scoreBracket` are grouped by their wording (`groupDeckWarnings`); a
+ * strategy note already worded in the player's language, such as the target
+ * mismatch (I-77 11.3), joins the strategy group after them.
+ *
+ * @module deck/GroupedDeckWarnings
+ */
 import { AlertCircle, AlertTriangle, Lightbulb } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { groupDeckWarnings } from "@/lib/deck/warning-groups";
 
 interface GroupedDeckWarningsProps {
+  /** The English warnings of `BracketScore.warnings`, grouped by wording. */
   readonly warnings: readonly string[];
+  /** Strategy suggestions already in the player's language, listed after the grouped ones. */
+  readonly strategyNotes?: readonly string[];
 }
 
 interface WarningSectionProps {
@@ -42,9 +56,13 @@ function WarningSection({ title, warnings, tone, blocking = false }: WarningSect
 }
 
 /** Shows deck warnings grouped by required action instead of one undifferentiated list. */
-export function GroupedDeckWarnings({ warnings }: GroupedDeckWarningsProps) {
+export function GroupedDeckWarnings({
+  warnings,
+  strategyNotes = [],
+}: GroupedDeckWarningsProps) {
   const t = useTranslations("deck");
   const groups = groupDeckWarnings(warnings);
+  const strategy = [...groups.strategy, ...strategyNotes];
 
   return (
     <div className="space-y-2.5">
@@ -54,12 +72,12 @@ export function GroupedDeckWarnings({ warnings }: GroupedDeckWarningsProps) {
         tone="red"
         blocking
       />
-      {(groups.strategy.length > 0 || groups.advice.length > 0) && (
+      {(strategy.length > 0 || groups.advice.length > 0) && (
         <section className="space-y-2.5 border-t border-[var(--border)] pt-2.5" aria-label={t("bracket.warningGroups.optional")}>
           <p className="text-xs font-medium text-[var(--text-secondary)]">
             {t("bracket.warningGroups.optional")}
           </p>
-          <WarningSection title={t("bracket.warningGroups.strategy")} warnings={groups.strategy} tone="amber" />
+          <WarningSection title={t("bracket.warningGroups.strategy")} warnings={strategy} tone="amber" />
           <WarningSection title={t("bracket.warningGroups.advice")} warnings={groups.advice} tone="blue" />
         </section>
       )}

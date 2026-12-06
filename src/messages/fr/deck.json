@@ -610,6 +610,7 @@
     "gcForcesB4": " → Bracket 4 minimum (plus de 3 GC)",
     "gcForcesB3": " → Bracket 3 minimum (GC interdits en B1/B2)",
     "warnings": "Avertissements",
+    "targetMismatch": "Le bracket estimé ({estimate}) dépasse le bracket cible ({target}).",
     "warningGroups": {
       "legality": "Erreurs de légalité",
       "strategy": "Suggestions stratégiques",
