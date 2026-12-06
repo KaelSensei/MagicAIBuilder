@@ -129,7 +129,9 @@ test.describe("Deck Editor zones", () => {
     await expect(sideboardCard).toBeVisible();
 
     const zoneUpdate = zoneSave(page, deckId);
-    await page.getByRole("button", { name: "→ Considering" }).click();
+    await page
+      .getByRole("button", { name: "Move Zone Sideboard Card to Considering" })
+      .click();
     expect((await zoneUpdate).ok()).toBe(true);
 
     const loaded = await getThroughApi(request, `/api/decks/${deckId}`);
@@ -160,7 +162,9 @@ test.describe("Deck Editor zones", () => {
 
     await rejectZoneSaves(page, deckId);
     const rejectedMove = zoneSave(page, deckId);
-    await page.getByRole("button", { name: "→ Considering" }).click();
+    await page
+      .getByRole("button", { name: "Move Zone Sideboard Card to Considering" })
+      .click();
     expect((await rejectedMove).status()).toBe(503);
     await expect(
       page.getByText("Could not move card. Try again.")
