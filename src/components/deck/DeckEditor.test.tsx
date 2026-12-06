@@ -473,7 +473,7 @@ describe("characterization: DeckEditor commands", () => {
       );
 
       await userEvent.click(
-        screen.getByRole("button", { name: "Move to Main Deck" })
+        screen.getByRole("button", { name: "Move Negate to Main Deck" })
       );
 
       await waitFor(() =>
