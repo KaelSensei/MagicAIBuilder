@@ -71,7 +71,7 @@
       },
       "comboFloorNotChecked": "Two-card combos: not checked. The estimate was made without combo data.",
       "comboFloorPending": "Two-card combos: still being checked. The estimate does not count them yet.",
-      "comboFloorSkipped": "Two-card combos: not checked. The combo lookup starts once the list holds {minimum, number} different cards.",
+      "comboFloorSkipped": "Two-card combos: not checked. The combo lookup starts once the commander and the main deck hold {minimum, number} different cards together.",
       "tooFewCards": "This list has {count, plural, one {# card} other {# cards}}: too few cards for the heuristic part, so only the official rules above set the estimate.",
       "term": {
         "ramp": "ramp",

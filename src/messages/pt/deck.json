@@ -181,7 +181,6 @@
     "duplicate": "Duplicate {name}",
     "delete": "Delete {name}",
     "manualBracket": "Manual bracket override",
-    "autoBracket": "Auto bracket",
     "gameChanger": "Game Changer",
     "aiBadge": "AI"
   },
@@ -941,8 +940,8 @@
   },
   "bracket": {
     "noData": "No bracket data yet",
-    "score": "Bracket Score",
     "target": "Target",
+    "setByYou": "Set by you",
     "name": {
       "1": "Exhibition",
       "2": "Core",
@@ -952,8 +951,8 @@
     },
     "manualOverride": "Manual override — Bracket {bracket}",
     "ignoresGameChangers": "Ignores Game Changers rules",
-    "resetToCalculated": "Reset to calculated bracket",
-    "autoCalculated": "Auto-calculated from deck rules",
+    "resetToCalculated": "Back to the estimated bracket",
+    "estimatedFromList": "Estimated from the deck list",
     "override": "Override",
     "cancel": "Cancel",
     "setManual": "Set manual bracket:",
@@ -971,6 +970,7 @@
     "gcForcesB4": " → Bracket 4 minimum (>3 GC)",
     "gcForcesB3": " → Bracket 3 minimum (GC not allowed in B1/B2)",
     "warnings": "Warnings",
+    "targetMismatch": "The estimated bracket ({estimate}) is above the target bracket ({target}).",
     "warningGroups": {
       "legality": "Erros de legalidade",
       "strategy": "Sugestões estratégicas",
@@ -1021,7 +1021,6 @@
       "cards": "Cards",
       "floor": "Floor",
       "floorValue": "Bracket {floor}",
-      "notChecked": "Not checked.",
       "notCounted": "Shown for the record: method version {version} does not count this floor in the estimate."
     },
     "heuristic": {
@@ -1030,8 +1029,8 @@
       "deckSize": "Cards counted",
       "termTitle": "{term}, score {score}",
       "bounds": {
-        "higherIsStronger": "{measure}: {value} against bounds {bounds}; more is stronger.",
-        "lowerIsStronger": "{measure}: {value} against bounds {bounds}; lower is stronger."
+        "higherIsStronger": "{measure}: {value} against {boundCount, plural, one {bound} other {bounds}} {bounds}; more is stronger; a value equal to a bound does not pass it.",
+        "lowerIsStronger": "{measure}: {value} against {boundCount, plural, one {bound} other {bounds}} {bounds}; lower is stronger; a value equal to a bound passes it."
       },
       "shared": "Shared: several terms read it.",
       "placedByOwner": "{count, plural, one {# card placed by you} other {# cards placed by you}}",

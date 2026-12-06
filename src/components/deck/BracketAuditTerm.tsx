@@ -3,7 +3,9 @@
  * One heuristic term in the bracket audit: its score, each input with its
  * count and badge, the value each bound line compares (removal's weighted
  * count, not its inputs), its bounds, and its cards with the rule that placed each
- * or "placed by you" (I-77 requirements 2.2, 2.4, 2.5 and 3.2).
+ * or "placed by you" (I-77 requirements 2.2, 2.4, 2.5 and 3.2). Each bound line
+ * says how a value equal to a bound reads: it does not pass a rising bound and
+ * passes a falling one (`boundsPassed` in `bracket-terms.ts`).
  *
  * Deck building (ui). It words a `BracketTerm` and computes nothing. An
  * input several terms read is marked in each of them.
@@ -80,6 +82,8 @@ export function BracketAuditTerm({
               bounds: threshold.bounds
                 .map((bound) => format.number(bound))
                 .join(" / "),
+              // One bound reads "bound", several "bounds" (win conditions have one).
+              boundCount: threshold.bounds.length,
             })}
           </li>
         ))}

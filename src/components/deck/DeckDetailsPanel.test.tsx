@@ -388,7 +388,7 @@ describe("DeckDetailsPanel", () => {
       ).toBeInTheDocument();
       expect(pathLines(list)).toEqual([
         "Bracket 2 allows no Game Changers. This list has 2: Rhystic Study and Smothering Tithe.",
-        "Two-card combos: not checked. The combo lookup starts once the list holds 10 different cards.",
+        "Two-card combos: not checked. The combo lookup starts once the commander and the main deck hold 10 different cards together.",
         "This list has 2 cards: too few cards for the heuristic part, so only the official rules above set the estimate.",
       ]);
       const picker = within(details).getByRole("group", {
@@ -414,7 +414,7 @@ describe("DeckDetailsPanel", () => {
       });
       expect(pathLines(list)).toEqual([
         "No official rule stops this deck at Bracket 3.",
-        "Two-card combos: not checked. The combo lookup starts once the list holds 10 different cards.",
+        "Two-card combos: not checked. The combo lookup starts once the commander and the main deck hold 10 different cards together.",
       ]);
     });
 

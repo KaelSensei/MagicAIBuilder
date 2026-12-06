@@ -181,7 +181,6 @@
     "duplicate": "Dupliquer {name}",
     "delete": "Supprimer {name}",
     "manualBracket": "Bracket manuel",
-    "autoBracket": "Bracket auto",
     "gameChanger": "Game Changer",
     "aiBadge": "IA"
   },
@@ -580,8 +579,8 @@
   },
   "bracket": {
     "noData": "Pas encore de données de bracket",
-    "score": "Score de bracket",
     "target": "Cible",
+    "setByYou": "Choisi par vous",
     "name": {
       "1": "Exhibition",
       "2": "Basique",
@@ -591,8 +590,8 @@
     },
     "manualOverride": "Forçage manuel — Bracket {bracket}",
     "ignoresGameChangers": "Ignore les règles Game Changers",
-    "resetToCalculated": "Revenir au bracket calculé",
-    "autoCalculated": "Calculé automatiquement depuis les règles du deck",
+    "resetToCalculated": "Revenir au bracket estimé",
+    "estimatedFromList": "Estimé à partir de la liste",
     "override": "Forcer",
     "cancel": "Annuler",
     "setManual": "Définir le bracket manuellement :",
@@ -601,7 +600,7 @@
     "dimension": {
       "ramp": "Rampe",
       "draw": "Pioche",
-      "removal": "Removal",
+      "removal": "Retrait",
       "winSpeed": "Vitesse de victoire",
       "avgCmc": "CMC moyen"
     },
@@ -610,6 +609,7 @@
     "gcForcesB4": " → Bracket 4 minimum (plus de 3 GC)",
     "gcForcesB3": " → Bracket 3 minimum (GC interdits en B1/B2)",
     "warnings": "Avertissements",
+    "targetMismatch": "Le bracket estimé ({estimate}) dépasse le bracket cible ({target}).",
     "warningGroups": {
       "legality": "Erreurs de légalité",
       "strategy": "Suggestions stratégiques",
@@ -639,7 +639,7 @@
     },
     "source": {
       "gameChangers": "D'après la liste des Game Changers de Wizards du {date}, selon le marquage des cartes dans les données de Scryfall.",
-      "cardData": "D'après les données imprimées des cartes (Scryfall), sans date enregistrée.",
+      "cardData": "D'après les informations imprimées sur les cartes (Scryfall), sans date enregistrée.",
       "rules": "Compté par nos règles sur le texte Oracle : {ruleIds}.",
       "spellbook": "Combos listés par Commander Spellbook le {date}, lus par nos règles : {ruleIds}.",
       "spellbookUndated": "Combos listés par Commander Spellbook pour cette liste, lus par nos règles : {ruleIds}.",
@@ -660,7 +660,6 @@
       "cards": "Cartes",
       "floor": "Plancher",
       "floorValue": "Bracket {floor}",
-      "notChecked": "Non vérifié.",
       "notCounted": "Affiché pour mémoire : la version {version} de la méthode ne compte pas ce plancher dans l'estimation."
     },
     "heuristic": {
@@ -669,8 +668,8 @@
       "deckSize": "Cartes comptées",
       "termTitle": "{term}, note {score}",
       "bounds": {
-        "higherIsStronger": "{measure} : {value} face aux seuils {bounds} ; plus il y en a, plus c'est fort.",
-        "lowerIsStronger": "{measure} : {value} face aux seuils {bounds} ; plus c'est bas, plus c'est fort."
+        "higherIsStronger": "{measure} : {value} face {boundCount, plural, one {au seuil} other {aux seuils}} {bounds} ; plus il y en a, plus c'est fort ; une valeur égale à un seuil ne le franchit pas.",
+        "lowerIsStronger": "{measure} : {value} face {boundCount, plural, one {au seuil} other {aux seuils}} {bounds} ; plus c'est bas, plus c'est fort ; une valeur égale à un seuil le franchit."
       },
       "shared": "Entrée partagée : plusieurs termes la lisent.",
       "placedByOwner": "{count, plural, one {# carte placée par vous} other {# cartes placées par vous}}",
@@ -681,9 +680,9 @@
     "measure": {
       "ramp": "Cartes de rampe",
       "draw": "Cartes de pioche",
-      "removal": "Cartes de removal",
+      "removal": "Cartes de retrait",
       "boardWipes": "Destructions de masse",
-      "weightedRemoval": "Removal, chaque destruction de masse comptant pour {weight, number}",
+      "weightedRemoval": "Retrait, chaque destruction de masse comptant pour {weight, number}",
       "avgCmc": "Valeur de mana moyenne",
       "winConditions": "Conditions de victoire",
       "fastWins": "Cartes de victoire rapide"

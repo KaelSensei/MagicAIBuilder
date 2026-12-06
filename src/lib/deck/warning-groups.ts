@@ -20,7 +20,6 @@ const STRATEGY_MARKERS = [
   "low card draw",
   "low land",
   "combo",
-  "target is bracket",
   "bracket mismatch",
   "bracket 4 minimum",
 ];
