@@ -794,6 +794,27 @@ describe("characterization: builder page shell", () => {
       );
     });
 
+    // #2060 QA r2 finding 2: the panel counted the deck's rows (commander left
+    // out) where the lookup counts names (commander included), so at exactly
+    // ten names it asked for ten cards over the lookup's own answer.
+    it("shows the lookup's answer in the Combos panel at exactly ten names, not a request for ten cards", async () => {
+      server.use(
+        http.get("/api/decks/:id", () =>
+          HttpResponse.json(aDeckTheComboLookupChecks())
+        ),
+        http.post("/api/combos", () => HttpResponse.json({ combos: [] }))
+      );
+
+      await openSavedDeck();
+
+      expect(
+        await screen.findByText("No known combos detected")
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText("Add at least 10 cards to detect combos")
+      ).toBeNull();
+    });
+
     it("says the bracket was made without the combo check once the lookup failed", async () => {
       server.use(
         http.get("/api/decks/:id", () =>

@@ -1373,7 +1373,7 @@ export default function BuilderPage() {
               combos={combos}
               isLoading={combosLoading}
               isUnavailable={combosUnavailable}
-              isEnabled={(deck?.cards.length ?? 0) >= 10}
+              isEnabled={combosLookedUp}
               observedAt={combosUpdatedAt ? new Date(combosUpdatedAt) : undefined}
             />
 
