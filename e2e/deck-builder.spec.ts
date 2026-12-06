@@ -22,8 +22,12 @@ test.describe("Deck Builder Flow", () => {
       page.getByRole("button", { name: "Commander", exact: true })
     ).toBeVisible();
 
-    // Stats panel — has Bracket Score section
-    await expect(page.getByText("Bracket Score").first()).toBeVisible();
+    // Stats panel — has the bracket badge, labelled "estimated" (I-77 1.2)
+    // Exact: the details panel's path list says "Estimated bracket of this
+    // list", which a substring match would find first.
+    await expect(
+      page.getByText("Estimated bracket", { exact: true })
+    ).toBeVisible();
   });
 
   test("deck shows 0/100 initially", async ({ page }) => {

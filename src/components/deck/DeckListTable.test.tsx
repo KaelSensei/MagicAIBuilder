@@ -103,6 +103,48 @@ describe("DeckListTable mana symbols", () => {
   });
 });
 
+// I-77 11.2: the row shows the deck's declared target, so it is titled
+// "Target", never "Auto bracket"; a bracket set by hand keeps its own title (1.6).
+describe("DeckListTable bracket tag", () => {
+  function renderRow(deck: Deck, locale: TestLocale = "en"): void {
+    renderWithProviders(
+      <DeckListTable
+        decks={[deck]}
+        deletingId={null}
+        duplicatingId={null}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+      />,
+      { locale }
+    );
+  }
+
+  it("titles the target bracket \"Target\"", () => {
+    renderRow({ ...makeDeck(["U"]), targetBracket: 3, manualBracket: null });
+
+    expect(screen.getByTitle("Target")).toHaveTextContent("B3");
+    expect(screen.queryByTitle("Auto bracket")).toBeNull();
+  });
+
+  it("titles the target bracket \"Cible\" in French", () => {
+    renderRow(
+      { ...makeDeck(["U"]), targetBracket: 2, manualBracket: null },
+      "fr"
+    );
+
+    expect(screen.getByTitle("Cible")).toHaveTextContent("B2");
+  });
+
+  it("keeps a bracket set by hand under its own title", () => {
+    renderRow({ ...makeDeck(["U"]), targetBracket: 2, manualBracket: 4 });
+
+    expect(screen.getByTitle("Manual bracket override")).toHaveTextContent(
+      "B4 ⚙"
+    );
+    expect(screen.queryByTitle("Target")).toBeNull();
+  });
+});
+
 describe("DeckListTable card count", () => {
   // CR 100.2a: a constructed deck holds at least 60 cards, not Commander's 100.
   it("counts a Standard deck of 60 cards out of 60", () => {
