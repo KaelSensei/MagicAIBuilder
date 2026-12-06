@@ -443,13 +443,24 @@ describe("characterization: DeckEditor commands", () => {
       ).toBeInTheDocument();
     });
 
-    it("currently names the grid view's Considering move without its card, unlike its Sideboard move (pinned)", () => {
+    // I-04 accessibility (AC-04-08; WCAG 2.2 SC 2.4.6): each grid tile's
+    // Considering move was named "Move to Considering", the same on every
+    // tile, so a screen reader listing the grid's buttons could not tell which
+    // card each one moves. The Sideboard move beside it, and the list row's
+    // Considering move, already named their card. This test pinned that gap
+    // since #1402.
+    it("names the grid view's Considering move after its card, as its Sideboard move", () => {
       renderEditor(talrandDeck());
 
-      // One per main-deck card in the grid: Counterspell, Sol Ring and the Islands.
       expect(
-        screen.getAllByRole("button", { name: "Move to Considering" })
-      ).toHaveLength(3);
+        screen.getByRole("button", { name: "Move Sol Ring to Considering" })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Move Counterspell to Considering" })
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Move to Considering" })
+      ).not.toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Move Sol Ring to Sideboard" })
       ).toBeInTheDocument();
