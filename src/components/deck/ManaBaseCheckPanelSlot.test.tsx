@@ -80,7 +80,7 @@ describe("ManaBaseCheckPanelSlot", () => {
 
     const section = screen.getByRole("region", { name: "Mana base check" });
     expect(within(section).getByRole("alert")).toHaveTextContent(
-      "This could not load. Check your connection, then try again."
+      "This could not load. Check your connection and try again, or reload the page."
     );
     await user.click(
       within(section).getByRole("button", { name: "Try again" })

@@ -53,7 +53,7 @@
   },
   "onDemand": {
     "loading": "Loading…",
-    "failed": "This could not load. Check your connection, then try again.",
+    "failed": "This could not load. Check your connection and try again, or reload the page.",
     "retry": "Try again"
   },
   "locale": {

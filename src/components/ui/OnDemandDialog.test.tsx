@@ -171,7 +171,7 @@ describe("OnDemandDialog", () => {
 
     const dialog = screen.getByRole("dialog", { name: "Deck audit" });
     expect(within(dialog).getByRole("alert")).toHaveTextContent(
-      "This could not load. Check your connection, then try again."
+      "This could not load. Check your connection and try again, or reload the page."
     );
     await user.click(within(dialog).getByRole("button", { name: "Try again" }));
     await act(async () => calls[1].resolve(AuditDialog));
@@ -188,7 +188,7 @@ describe("OnDemandDialog", () => {
 
     const dialog = screen.getByRole("dialog", { name: "Deck audit" });
     expect(within(dialog).getByRole("alert")).toHaveTextContent(
-      "Le chargement a échoué. Vérifiez votre connexion, puis réessayez."
+      "Le chargement a échoué. Vérifiez votre connexion et réessayez, ou rechargez la page."
     );
     expect(
       within(dialog).getByRole("button", { name: "Réessayer" })

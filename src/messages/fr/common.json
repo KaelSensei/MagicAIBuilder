@@ -53,7 +53,7 @@
   },
   "onDemand": {
     "loading": "Chargement…",
-    "failed": "Le chargement a échoué. Vérifiez votre connexion, puis réessayez.",
+    "failed": "Le chargement a échoué. Vérifiez votre connexion et réessayez, ou rechargez la page.",
     "retry": "Réessayer"
   },
   "locale": {
