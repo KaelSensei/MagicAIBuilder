@@ -22,6 +22,12 @@ import type { VoteValue } from "@/lib/community/votes";
 
 interface VoteButtonsProps {
   readonly deckId: string;
+  /**
+   * Names both buttons ("Upvote Atraxa counters"): a list shows one control
+   * per deck, and a screen reader listing the page's buttons must tell them
+   * apart (I-04, AC-04-08; WCAG 2.2 SC 2.4.6).
+   */
+  readonly deckName: string;
   readonly score: number;
   readonly viewerVote: VoteValue | null;
   /** False for anonymous visitors — the buttons render but prompt to sign in */
@@ -37,6 +43,7 @@ interface VoteButtonsProps {
  */
 export function VoteButtons({
   deckId,
+  deckName,
   score,
   viewerVote,
   canVote,
@@ -84,7 +91,7 @@ export function VoteButtons({
         type="button"
         onClick={() => submit(1)}
         disabled={!canVote || isPending}
-        aria-label={t("upvote")}
+        aria-label={t("upvoteDeck", { name: deckName })}
         aria-pressed={tally.viewerVote === 1}
         className={cn(
           "p-1 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
@@ -111,7 +118,7 @@ export function VoteButtons({
         type="button"
         onClick={() => submit(-1)}
         disabled={!canVote || isPending}
-        aria-label={t("downvote")}
+        aria-label={t("downvoteDeck", { name: deckName })}
         aria-pressed={tally.viewerVote === -1}
         className={cn(
           "p-1 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed",

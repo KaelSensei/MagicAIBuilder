@@ -742,8 +742,8 @@
     "clear": "Retirer"
   },
   "community": {
-    "upvote": "Voter pour",
-    "downvote": "Voter contre",
+    "upvoteDeck": "Voter pour {name}",
+    "downvoteDeck": "Voter contre {name}",
     "signInToVote": "Connectez-vous pour voter",
     "commanderDecksTitle": "Decks {commander}",
     "commanderDecksSubtitle": "Decks publics menés par ce commandant, classés par votes de la communauté.",
