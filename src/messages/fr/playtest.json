@@ -71,12 +71,16 @@
     "empty": "Aucun permanent en jeu",
     "tap": "Engager",
     "untap": "Dégager",
-    "addCounter": "Ajouter un marqueur",
-    "removeCounter": "Retirer un marqueur",
+    "tapCard": "Engager {name}",
+    "untapCard": "Dégager {name}",
+    "addCounterTo": "+1 marqueur sur {name}",
+    "removeCounterFrom": "-1 marqueur sur {name}",
     "copy": "Copier",
+    "copyCard": "Copier {name}",
     "tokenChoice": "Jeton à ajouter",
     "addToken": "Ajouter le jeton",
-    "remove": "Retirer"
+    "remove": "Retirer",
+    "removeCard": "Retirer {name}"
   },
   "graveyard": {
     "graveyard": "Cimetière",
