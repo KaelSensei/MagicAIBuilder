@@ -12,7 +12,7 @@
  * @module deck/exports/printing
  */
 import type { DeckCard } from "@/lib/deck/types";
-import type { ExportContext } from "./contract";
+import { platformFactsOf, type ExportContext } from "./contract";
 
 /** A printing as Scryfall names it: `c21` and `263` for Commander 2021's Sol Ring. */
 export interface PrintingRef {
@@ -34,8 +34,7 @@ export function printingOf(
   card: Pick<DeckCard, "scryfallId">,
   context: ExportContext
 ): PrintingRef | null {
-  if (card.scryfallId === undefined) return null;
-  const facts = context.platforms.get(card.scryfallId);
+  const facts = platformFactsOf(card, context);
   if (!facts?.setCode || !facts.collectorNumber) return null;
   return { setCode: facts.setCode, collectorNumber: facts.collectorNumber };
 }
