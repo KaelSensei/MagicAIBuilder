@@ -23,7 +23,7 @@ type NoticeTranslator = ReturnType<
 interface ExportNoticesProps {
   /** The target's display name, e.g. "TappedOut". */
   readonly format: string;
-  /** The target's notices, in deck order. */
+  /** The target's notices, in the order the target lists them. */
   readonly notices: readonly ExportNotice[];
 }
 
@@ -35,13 +35,21 @@ const SUMMARY_KEYS = {
   brawlIllegal: "brawlIllegal",
 } as const satisfies Record<NoticeKind, string>;
 
-/** The order the groups show in: what the file loses first, then what it keeps with a warning. */
-const NOTICE_KINDS: readonly NoticeKind[] = [
-  "cardDropped",
-  "cardMoved",
-  "notOnPlatform",
-  "brawlIllegal",
-];
+/**
+ * Every notice kind, keyed by itself, in the order the groups show in: what
+ * the file loses first, then what it keeps with a warning. The mapped type
+ * makes a kind missing here a compile error, since a kind left out would show
+ * no group at all.
+ */
+const GROUP_ORDER: { readonly [Kind in NoticeKind]: Kind } = {
+  cardDropped: "cardDropped",
+  cardMoved: "cardMoved",
+  notOnPlatform: "notOnPlatform",
+  brawlIllegal: "brawlIllegal",
+};
+
+/** The notice kinds, in {@link GROUP_ORDER}. */
+const NOTICE_KINDS: readonly NoticeKind[] = Object.values(GROUP_ORDER);
 
 function totalCopies(notices: readonly ExportNotice[]): number {
   return notices.reduce((sum, notice) => sum + notice.quantity, 0);
