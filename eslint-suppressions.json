@@ -602,9 +602,6 @@
     }
   },
   "src/components/deck/BracketIndicator.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines": {
       "count": 1
     },
@@ -1350,11 +1347,6 @@
   },
   "src/lib/deck/batch-fetch.test.ts": {
     "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/lib/deck/bracket.ts": {
-    "@typescript-eslint/max-params": {
       "count": 1
     }
   },

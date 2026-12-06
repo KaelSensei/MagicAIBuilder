@@ -1,29 +1,47 @@
 "use client";
 /**
  * The warnings under the bracket badge: the deck's legality errors and the
- * optional advice `scoreBracket` gives, which the player can fold away.
+ * optional advice `scoreBracket` gives, with the target mismatch among the
+ * strategy suggestions, which the player can fold away.
  *
  * Deck building (ui), inside `BracketIndicator`. A changed list of warnings
  * comes back into view even after the player folded the last one away; the
- * score itself never depends on it.
+ * score itself never depends on it. The target mismatch is worded here, in
+ * the player's language, from the two numbers it names (I-77 11.3); the other
+ * warnings are still `scoreBracket`'s English text.
  *
  * @module deck/BracketWarnings
  */
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, X } from "lucide-react";
+import type { TargetMismatch } from "@/lib/deck/target-mismatch";
 import { GroupedDeckWarnings } from "./GroupedDeckWarnings";
 
 interface BracketWarningsProps {
-  /** The English warnings of `BracketScore.warnings`; none renders nothing. */
+  /** The English warnings of `BracketScore.warnings`. */
   readonly warnings: readonly string[];
+  /** The estimate above the target, from `targetMismatch`; null adds no warning. */
+  readonly mismatch: TargetMismatch | null;
 }
 
-/** Shows the warnings, or a one-line toggle once the player folded them away. */
-export function BracketWarnings({ warnings }: BracketWarningsProps) {
+/**
+ * Shows the warnings, or a one-line toggle once the player folded them away;
+ * nothing when there is no warning and no mismatch.
+ */
+export function BracketWarnings({ warnings, mismatch }: BracketWarningsProps) {
   const t = useTranslations("deck");
   const [dismissed, setDismissed] = useState(false);
-  const warningKey = warnings.join("\u0000");
+  const strategyNotes = mismatch
+    ? [
+        t("bracket.targetMismatch", {
+          estimate: mismatch.estimate,
+          target: mismatch.target,
+        }),
+      ]
+    : [];
+  const shown = [...warnings, ...strategyNotes];
+  const warningKey = shown.join("\u0000");
 
   // Bring new or changed warnings back into view without changing the
   // deterministic score calculation itself.
@@ -31,7 +49,7 @@ export function BracketWarnings({ warnings }: BracketWarningsProps) {
     setDismissed(false);
   }, [warningKey]);
 
-  if (warnings.length === 0) return null;
+  if (shown.length === 0) return null;
   if (dismissed) {
     return (
       <div className="border-t border-[var(--border)] pt-3">
@@ -43,7 +61,7 @@ export function BracketWarnings({ warnings }: BracketWarningsProps) {
         >
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span>{t("bracket.warnings")}</span>
-          <span className="ml-auto">{warnings.length}</span>
+          <span className="ml-auto">{shown.length}</span>
         </button>
       </div>
     );
@@ -64,7 +82,7 @@ export function BracketWarnings({ warnings }: BracketWarningsProps) {
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
-      <GroupedDeckWarnings warnings={warnings} />
+      <GroupedDeckWarnings warnings={warnings} strategyNotes={strategyNotes} />
     </div>
   );
 }
