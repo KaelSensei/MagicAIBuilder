@@ -55,7 +55,13 @@ describe("ManaBaseCheckPanelSlot", () => {
 
     const standIn = screen.getByRole("region", { name: "Mana base check" });
     expect(standIn).toHaveAttribute("aria-busy", "true");
-    expect(standIn).toHaveClass(...MANA_BASE_CHECK_MIN_HEIGHT.split(" "));
+    // The heights measured with Sources per colour, on a phone, from 768 px and from `lg`
+    // (`mana-base-check-layout.ts`); jsdom has no layout, so the classes are what it can see.
+    expect(standIn).toHaveClass(
+      "min-h-[1357px]",
+      "md:min-h-[891px]",
+      "lg:min-h-[1881px]"
+    );
     await act(async () => calls[0].resolve(ManaBaseCheckPanel));
 
     const panel = screen.getByRole("region", { name: "Mana base check" });
