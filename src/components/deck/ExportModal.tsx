@@ -2,11 +2,12 @@
 // Export modal with multiple format support
 import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Copy, Download, Check, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
 import { ProxyExportModal } from "./ProxyExportModal";
 import { ExportArenaCoverage } from "./ExportArenaCoverage";
 import { ExportNameCheck } from "./ExportNameCheck";
 import { ExportNotices } from "./ExportNotices";
+import { ExportTargetButtons } from "./ExportTargetButtons";
 import { RegistrationSheetRow } from "./RegistrationSheetRow";
 import { useExportContext } from "@/hooks/useExportContext";
 import type { Deck } from "@/lib/deck/types";
@@ -19,7 +20,6 @@ import {
   type ExportResult,
   type ExportTarget,
 } from "@/lib/deck/export";
-import { downloadTextFile } from "@/lib/download-text-file";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { textAreaShellClassName } from "@/components/ui/Input";
@@ -43,11 +43,6 @@ const BRAND_LABELS: Record<Exclude<ExportTarget, "plaintext">, string> = {
   goldfish: "MTGGoldfish",
   edhrec: "EDHRec",
 };
-
-/** A download's extension, dot included: `.dek`, `.cod`, `.dck` or `.txt`. */
-function extensionOf(fileName: string): string {
-  return fileName.slice(fileName.lastIndexOf("."));
-}
 
 export function ExportModal({ deck, onClose }: ExportModalProps) {
   const t = useTranslations("deck");
@@ -79,10 +74,6 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
     await copyToClipboard(result.content);
     setCopied(format);
     setTimeout(() => setCopied(null), 2000);
-  };
-
-  const handleDownload = (result: ExportResult) => {
-    downloadTextFile(result.content, result.fileName, result.mimeType);
   };
 
   const totalDeckCards =
@@ -139,39 +130,13 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
           <div className="px-5 pb-4 pt-2 space-y-2">
             {exports.map(({ format, result }) => (
               <div key={format}>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleCopy(format, result)}
-                    disabled={!ready}
-                    className="flex-1 justify-start"
-                  >
-                    {copied === format ? (
-                      <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-                    )}
-                    {copied === format
-                      ? t("export.copied")
-                      : t("export.copyFor", { format: formatLabel(format) })}
-                  </Button>
-                  {/* Every format downloads; the button shows its file's extension */}
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => handleDownload(result)}
-                    disabled={!ready}
-                    title={t("export.downloadFormat", {
-                      format: formatLabel(format),
-                    })}
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    {extensionOf(result.fileName)}
-                  </Button>
-                </div>
+                <ExportTargetButtons
+                  label={formatLabel(format)}
+                  result={result}
+                  ready={ready}
+                  copied={copied === format}
+                  onCopy={() => handleCopy(format, result)}
+                />
                 {format === "arena" ? (
                   <ExportArenaCoverage
                     deck={deck}
