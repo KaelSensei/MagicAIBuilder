@@ -600,7 +600,7 @@
     },
     "removeCard": "Remove {name}",
     "removed": "Removed",
-    "ignoreSuggestion": "Ignore suggestion",
+    "ignoreCard": "Ignore {name}",
     "poweredByMock": "Powered by built-in suggestions",
     "poweredBy": "Powered by {provider}",
     "reproductionWouldNotRepeat": "{provider}, {model}. The same brief would not produce the same plan.",
