@@ -7,7 +7,10 @@ import { aDeck } from "@/test/builders/deck";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
 import { renderWithIntl } from "@/test/render-with-intl";
 
-vi.mock(import("@/i18n/navigation"), () => import("@/test/i18n-navigation-stub"));
+vi.mock(
+  import("@/i18n/navigation"),
+  () => import("@/test/i18n-navigation-stub")
+);
 
 import { getDeckPresentationManaColors, HomeDeckCard } from "./HomeDeckCard";
 
@@ -88,7 +91,9 @@ describe("HomeDeckCard", () => {
 
     expect(screen.getByTestId("deck-identity")).toHaveTextContent("Test Deck");
     // CR 903.5a: the commander counts toward the deck, as the editor counts it.
-    expect(screen.getByTestId("deck-status")).toHaveTextContent("1 / 100 cards");
+    expect(screen.getByTestId("deck-status")).toHaveTextContent(
+      "1 / 100 cards"
+    );
   });
 
   it("shows a listed deck whose 30 Forests are one row as 100 cards", () => {
@@ -119,7 +124,9 @@ describe("HomeDeckCard", () => {
       />
     );
 
-    expect(screen.getByTestId("deck-status")).toHaveTextContent("100 / 100 cards");
+    expect(screen.getByTestId("deck-status")).toHaveTextContent(
+      "100 / 100 cards"
+    );
   });
 
   // CR 100.2a: a constructed deck holds at least 60 cards and has no maximum.
@@ -161,7 +168,9 @@ describe("HomeDeckCard", () => {
       { locale: "fr" }
     );
 
-    expect(screen.getByRole("img", { name: "Symbole de mana Vert" })).toBeDefined();
+    expect(
+      screen.getByRole("img", { name: "Symbole de mana Vert" })
+    ).toBeDefined();
   });
 
   // The badge was the English literal "AI" under every locale.
@@ -203,8 +212,6 @@ function renderDeckCard(deck: Deck = makeDeck()) {
   return { onDelete, onDuplicate };
 }
 
-// WCAG 4.1.2: a button nested in a link has no reliable role, and the link's
-// name ran the deck name together with "Duplicate" and "Delete".
 // I-77 11.2: the card shows the deck's declared target, so it is titled
 // "Target", never "Auto bracket"; a bracket set by hand keeps its own title (1.6).
 describe("HomeDeckCard bracket tag", () => {
@@ -221,14 +228,14 @@ describe("HomeDeckCard bracket tag", () => {
     );
   }
 
-  it("titles the target bracket \"Target\"", () => {
+  it('titles the target bracket "Target"', () => {
     renderCard(aDeck({ targetBracket: 3, manualBracket: null }));
 
     expect(screen.getByTitle("Target")).toHaveTextContent("B3");
     expect(screen.queryByTitle("Auto bracket")).toBeNull();
   });
 
-  it("titles the target bracket \"Cible\" in French", () => {
+  it('titles the target bracket "Cible" in French', () => {
     renderCard(aDeck({ targetBracket: 2, manualBracket: null }), "fr");
 
     expect(screen.getByTitle("Cible")).toHaveTextContent("B2");
@@ -244,6 +251,8 @@ describe("HomeDeckCard bracket tag", () => {
   });
 });
 
+// WCAG 4.1.2: a button nested in a link has no reliable role, and the link's
+// name ran the deck name together with "Duplicate" and "Delete".
 describe("HomeDeckCard actions beside its link", () => {
   it("the deck card's link contains no button, and its accessible name is the deck name", () => {
     renderDeckCard();

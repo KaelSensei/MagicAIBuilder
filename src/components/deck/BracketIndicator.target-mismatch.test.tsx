@@ -20,7 +20,9 @@ import {
   cards,
   drannithMagistrate,
 } from "@/lib/deck/testing/bracket-decks";
-import type { DeckCard } from "@/lib/deck/types";
+import { scoreBracket } from "@/lib/deck/bracket";
+import { computeDeckStats } from "@/lib/deck/stats";
+import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckOf, renderBadge } from "./testing/bracket-audit";
 
 /**
@@ -49,6 +51,14 @@ function aSlowFortyCardListWithAGameChanger(): DeckCard[] {
   ];
 }
 
+/** The mean of the deck's five term scores, as the badge's bars show them. */
+function termAverage(deck: Deck): number {
+  const score = scoreBracket(deck, computeDeckStats(deck));
+  if (score === null) throw new Error("a Commander deck has term scores");
+  const terms = Object.values(score.dimensions);
+  return terms.reduce((sum, term) => sum + term, 0) / terms.length;
+}
+
 /** The texts of the badge's strategy warnings, in order. */
 function strategyWarnings(sectionName: string): readonly (string | null)[] {
   return within(screen.getByRole("region", { name: sectionName }))
@@ -58,7 +68,10 @@ function strategyWarnings(sectionName: string): readonly (string | null)[] {
 
 describe("the badge's target warning (I-77 11.3)", () => {
   it("stays silent for a 40-card list whose floor is under its target, however high its term average reads", () => {
-    renderBadge({ deck: aDeckOf(aFastFortyCardList(), { targetBracket: 2 }) });
+    const deck = aDeckOf(aFastFortyCardList(), { targetBracket: 2 });
+    // The premise: the terms alone would read above the target.
+    expect(Math.round(termAverage(deck))).toBeGreaterThan(2);
+    renderBadge({ deck });
 
     expect(strategyWarnings("Strategic suggestions")).toEqual([
       "Low land count (12) — recommend 33–38",
@@ -66,11 +79,12 @@ describe("the badge's target warning (I-77 11.3)", () => {
   });
 
   it("names the estimated bracket and the target for a 40-card list whose floor is above its target, however low its term average reads", () => {
-    renderBadge({
-      deck: aDeckOf(aSlowFortyCardListWithAGameChanger(), {
-        targetBracket: 2,
-      }),
+    const deck = aDeckOf(aSlowFortyCardListWithAGameChanger(), {
+      targetBracket: 2,
     });
+    // The premise: the terms alone would read 1, under the target.
+    expect(Math.round(termAverage(deck))).toBe(1);
+    renderBadge({ deck });
 
     expect(strategyWarnings("Strategic suggestions")).toEqual([
       "Low ramp count (0) — recommend 8–12",
@@ -78,6 +92,19 @@ describe("the badge's target warning (I-77 11.3)", () => {
       "Low land count (14) — recommend 33–38",
       "The estimated bracket (3) is above the target bracket (2).",
     ]);
+  });
+
+  it("still compares the estimate when the owner set the bracket by hand: the badge shows theirs, the warning names the estimate (1.6)", () => {
+    renderBadge({
+      deck: aDeckOf(aSlowFortyCardListWithAGameChanger(), {
+        targetBracket: 2,
+        manualBracket: 2,
+      }),
+    });
+
+    expect(strategyWarnings("Strategic suggestions")).toContain(
+      "The estimated bracket (3) is above the target bracket (2)."
+    );
   });
 
   it("words the warning in French", () => {
