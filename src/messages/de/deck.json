@@ -394,7 +394,7 @@
       "gold": "{base} from the entry, plus one: {driver} is gold, and Karsten adds one source to each colour of a gold spell.",
       "nearestLower": "{asked} is past the table: the check uses {entry}, the published entry with the same pips and the nearest lower mana value. Nothing is extrapolated.",
       "noColour": "No colour has a target: no spell in the deck asks for coloured mana the table can place.",
-      "consistent": "Karsten calls a mana base consistent for a spell of mana value M when it holds the spell's coloured sources by turn M at least (89 + M)% of the time on the play, given M lands by then. His 99-card column assumes 41 lands and Commander's free mulligan. The check states no other probability.",
+      "consistent": "Karsten calls a mana base consistent for a spell of mana value M when it holds the spell's coloured sources by turn M at least (89 + M)% of the time on the play, given M lands by then. His 99-card column assumes 41 lands, Commander's free mulligan and the free draw. The check states no other probability.",
       "demand": {
         "summary": "{colour} ({symbol}): {spells, plural, one {# card} other {# cards}} by mana value and pips",
         "caption": "{colour} ({symbol}): cards by mana value and pips",
@@ -408,10 +408,11 @@
       "notPlaced": {
         "title": "Not in the table",
         "xCost": "{name} {cost}: an X cost. Karsten counts it as the lands you expect to tap for it, a number for you to choose.",
+        "unknownSymbol": "{name} {cost}: a mana symbol the check cannot read, so the cost has no known mana value and none of its pips sets a target.",
         "tooManyPips": "{name} {cost}: {pips} {symbol} pips. Karsten's table stops at four pips of one colour.",
         "otherMana": "{name} {cost}: {symbols}. They set no single colour's target.",
         "symbol": {
-          "hybrid": "hybrid pips, which either half of the symbol can pay; Karsten counts the sources of both halves together",
+          "hybrid": "hybrid pips, which either half of the symbol can pay; for two colours, Karsten counts their sources together",
           "phyrexian": "Phyrexian pips, which 2 life can pay",
           "colourless": "colourless pips, which Karsten counts as a colour of their own",
           "snow": "snow pips, which Karsten counts as a colour of their own"

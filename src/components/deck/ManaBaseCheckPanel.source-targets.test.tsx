@@ -137,18 +137,38 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
     ]);
   });
 
+  // WCAG 2.2 SC 2.5.8: a target at least 24 px tall. The summary spans the section, but at
+  // 390 px it was 13.75 px tall, one line of its 10 px note text.
+  it("makes each demand table's fold control a target 24 px tall", () => {
+    renderCheck(aControlDeck());
+
+    expect(
+      screen.getByText("White ({W}): 3 cards by mana value and pips")
+    ).toHaveClass("min-h-6");
+  });
+
   it("names each card the table cannot place, with the reason", () => {
     renderCheck(aControlDeck());
 
     expect(screen.getByText("Not in the table")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Spectral Procession {2/W}{2/W}{2/W}: hybrid pips, which either half of the symbol can pay; Karsten counts the sources of both halves together. They set no single colour's target."
+        "Spectral Procession {2/W}{2/W}{2/W}: hybrid pips, which either half of the symbol can pay; for two colours, Karsten counts their sources together. They set no single colour's target."
       )
     ).toBeInTheDocument();
     expect(
       screen.getByText(
         "Stroke of Genius {X}{2}{U}: an X cost. Karsten counts it as the lands you expect to tap for it, a number for you to choose."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("names a card whose cost holds a mana symbol the check cannot read", () => {
+    renderCheck(anAzoriusDeck([aRow("Unreadable Symbol", "{1}{HW}{W}")]));
+
+    expect(
+      screen.getByText(
+        "Unreadable Symbol {1}{HW}{W}: a mana symbol the check cannot read, so the cost has no known mana value and none of its pips sets a target."
       )
     ).toBeInTheDocument();
   });
@@ -182,7 +202,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
     renderCheck(aControlDeck());
 
     expect(screen.getAllByText(/%/).map((node) => node.textContent)).toEqual([
-      "Karsten calls a mana base consistent for a spell of mana value M when it holds the spell's coloured sources by turn M at least (89 + M)% of the time on the play, given M lands by then. His 99-card column assumes 41 lands and Commander's free mulligan. The check states no other probability.",
+      "Karsten calls a mana base consistent for a spell of mana value M when it holds the spell's coloured sources by turn M at least (89 + M)% of the time on the play, given M lands by then. His 99-card column assumes 41 lands, Commander's free mulligan and the free draw. The check states no other probability.",
     ]);
   });
 

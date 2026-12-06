@@ -18,6 +18,12 @@ import { NOTE_CLASS } from "./ManaBaseReferences";
 /** A table cell: tight and top-aligned, so a long card list wraps under its own column. */
 const CELL_CLASS = "py-0.5 pr-2 align-top";
 
+/**
+ * The fold control: at least 24 px tall (WCAG 2.2 SC 2.5.8), where one line of the 10 px note
+ * text was 13.75 px. It spans the section, so only its height needs a floor.
+ */
+const SUMMARY_CLASS = "min-h-6 cursor-pointer py-1";
+
 interface ManaBaseDemandTableProps {
   /** The colour's name in the player's language */
   readonly colour: string;
@@ -45,7 +51,7 @@ export function ManaBaseDemandTable({
   const t = useTranslations("deck.manaBaseCheck.sourceTargets.demand");
   return (
     <details className={`mt-1 ${NOTE_CLASS}`}>
-      <summary className="cursor-pointer">
+      <summary className={SUMMARY_CLASS}>
         {t("summary", { colour, symbol, spells })}
       </summary>
       <table className="mt-1 w-full text-left">

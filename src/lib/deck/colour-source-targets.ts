@@ -17,9 +17,14 @@
  *   candidate drivers (3.3; CR 903.3, 702.124a), though they start in the command zone (CR
  *   903.6). Then the 99's main-deck rows. The companion starts outside the game (CR 702.139a),
  *   and Considering and the sideboard are not in the deck (CR 100.4), so none of them drives.
- * - **Which costs.** Each half of a stored `Front // Back` cost is a cost of its own: a split
- *   card's halves (CR 709.3) and an adventurer's two parts (CR 715.3) are cast one at a time.
- *   Deck rows store a modal double-faced card's front cost only, so its back face sets nothing.
+ * - **Which costs.** Each half of a stored `Front // Back` cost is a candidate driver: a split
+ *   card's halves (CR 709.3) and an adventurer's two parts (CR 715.3) are cast one at a time, and
+ *   so are a modal double-faced card's faces (CR 712.11b). Deck rows built from Scryfall store a
+ *   modal double-faced card's front cost only, so there its back face sets nothing.
+ * - **One card, counted once.** A player casts one half at a time, so in each colour a card
+ *   counts once and holds one row of the demand table: its most demanding half in that colour
+ *   (the gold +1 included), or the half printed first on a tie. Its copies are its rows added,
+ *   never once per half. A half that asks for another colour counts in that colour.
  * - **Mana value and pips.** By `cost-demand.ts` (CR 202.3; a hybrid symbol at its largest
  *   component, CR 202.3f). A cost maps by its mana value and that colour's pips, such as
  *   {1}{G}{G} to 1CC, 28 sources. Past the column, the published entry with the same pips and the
@@ -30,6 +35,8 @@
  *   with no mana cost (CR 118.6), and a generic-only cost such as {1}, {0} or {X}{X}, which any
  *   type of mana pays (CR 107.4b).
  * - **Not in the table, named with the reason.**
+ *   - A symbol the cost reader does not know, such as {HW}: the cost's mana value, and so its
+ *     entry, is unknown, so none of its pips is placed. Never counted as 0 in silence.
  *   - An X cost with a coloured symbol: X is chosen on casting (CR 107.3a), and Karsten counts
  *     such a spell by "the typical amount of lands that you expect to tap" [3], which only the
  *     player knows.
@@ -42,15 +49,16 @@
  *   order, so the answer never depends on the row order.
  *
  * Source [3]: Frank Karsten, "How Many Sources Do You Need to Consistently Cast Your Spells? A
- * 2022 Update", TCGplayer, 2022-08-02, updated 2025-02-13; read through TCGplayer's content API
- * on 2026-11-10 and again on 2026-12-06.
+ * 2022 Update", TCGplayer, 2022-08-02, updated 2025-02-13,
+ * https://www.tcgplayer.com/content/article/How-Many-Sources-Do-You-Need-to-Consistently-Cast-Your-Spells-A-2022-Update/dc23a7d2-0a16-4c0b-ad36-586fcca03ad8/
+ * (the page renders by script); read through TCGplayer's content API on 2026-11-10 and again on
+ * 2026-12-06.
  *
  * @module deck/colour-source-targets
  */
 import {
   castableCosts,
   readCostDemand,
-  type CostDemand,
   type OtherManaSymbol,
 } from "./cost-demand";
 import { PIP_COLORS, type PipColor } from "./mana-alignment";
@@ -93,7 +101,7 @@ export interface DemandGroup {
   /** Pips of the colour */
   readonly pips: number;
   readonly entry: TableEntry;
-  /** The most demanding first: gold, then a commander, then by name */
+  /** The most demanding first (gold +1 included), then a commander, then by name */
   readonly cards: readonly DemandCard[];
 }
 
@@ -109,15 +117,20 @@ export interface SourceTargetLine {
 export interface ColourDemand {
   readonly colour: PipColor;
   readonly target: SourceTargetLine;
-  /** Cards in the demand, so the player sees whether one card or twenty set the target */
+  /** Cards in the demand, each once whatever its halves: one card or twenty may set the target */
   readonly spells: number;
-  /** The groups, the most demanding entry first, then by mana value */
+  /** The groups in the order of their most demanding card, so the driver's row comes first */
   readonly demand: readonly DemandGroup[];
 }
 
 /** A cost the table cannot place, named with the reason instead of a guessed number. */
 export type UnplacedCost =
   | { readonly reason: "x-cost"; readonly name: string; readonly cost: string }
+  | {
+      readonly reason: "unknown-symbol";
+      readonly name: string;
+      readonly cost: string;
+    }
   | {
       readonly reason: "more-pips-than-the-table";
       readonly name: string;
@@ -140,13 +153,16 @@ export interface ColourSourceTargets {
   readonly notPlaced: readonly UnplacedCost[];
 }
 
-/** One castable cost of a card, the copies of its rows added. */
-interface ReadCost {
-  readonly card: DemandCard;
-  readonly demand: CostDemand;
+/** One card of the command zone or the 99, the copies of its rows added. */
+interface ReadCard {
+  readonly name: string;
+  /** The stored cost, both halves of a split card or an adventurer */
+  readonly manaCost: string;
+  readonly copies: number;
+  readonly commander: boolean;
 }
 
-/** One card placed in one colour's column. */
+/** One cost of a card placed in one colour's column. */
 interface Placed {
   readonly card: DemandCard;
   readonly manaValue: number;
@@ -154,9 +170,10 @@ interface Placed {
   readonly entry: TableEntry;
 }
 
-/** Where the read costs go: each colour's placed cards, and the costs not placed. */
+/** Where the costs go: each colour's cards, and the costs not placed. */
 interface Placement {
-  readonly byColour: Map<PipColor, Placed[]>;
+  /** By colour, then by card name: the card's most demanding cost in that colour */
+  readonly byColour: Map<PipColor, Map<string, Placed>>;
   readonly notPlaced: UnplacedCost[];
 }
 
@@ -174,31 +191,37 @@ function byDemand(left: Placed, right: Placed): number {
   );
 }
 
-/** Every castable cost of the command zone and the 99, once per card and cost. */
-function readCosts(input: ColourSourceTargetsInput): readonly ReadCost[] {
+/** Every card of the command zone and the 99, once per name, the copies of its rows added. */
+function readCards(input: ColourSourceTargetsInput): readonly ReadCard[] {
   const rows = [
     ...input.commanders.map((row) => ({ row, commander: true })),
     ...input.library.map((row) => ({ row, commander: false })),
   ];
-  const costs = new Map<string, ReadCost>();
+  const cards = new Map<string, ReadCard>();
   for (const { row, commander } of rows) {
-    for (const cost of castableCosts(row.manaCost)) {
-      const key = JSON.stringify([row.name, cost]);
-      const copies = (costs.get(key)?.card.copies ?? 0) + row.quantity;
-      const demand = readCostDemand(cost);
-      const gold = demand.pips.size > 1;
-      costs.set(key, {
-        card: { name: row.name, cost, copies, commander, gold },
-        demand,
-      });
-    }
+    const copies = (cards.get(row.name)?.copies ?? 0) + row.quantity;
+    const { name, manaCost } = row;
+    cards.set(name, { name, manaCost, copies, commander });
   }
-  return [...costs.values()];
+  return [...cards.values()];
+}
+
+/** Keeps a card's most demanding cost in one colour: on a tie, the half printed first. */
+function keepMostDemanding(byCard: Map<string, Placed>, placed: Placed): void {
+  const kept = byCard.get(placed.card.name);
+  if (!kept || sourcesOf(placed) > sourcesOf(kept)) {
+    byCard.set(placed.card.name, placed);
+  }
 }
 
 /** Places one cost's plain pips in their colours' columns, and names what the table cannot place. */
-function place({ card, demand }: ReadCost, placement: Placement): void {
-  const { name, cost } = card;
+function place(card: ReadCard, cost: string, placement: Placement): void {
+  const { name, copies, commander } = card;
+  const demand = readCostDemand(cost);
+  if (demand.unreadable) {
+    placement.notPlaced.push({ reason: "unknown-symbol", name, cost });
+    return;
+  }
   if (demand.pips.size === 0 && demand.otherMana.length === 0) return;
   if (demand.variable) {
     placement.notPlaced.push({ reason: "x-cost", name, cost });
@@ -208,6 +231,8 @@ function place({ card, demand }: ReadCost, placement: Placement): void {
     const symbols = demand.otherMana;
     placement.notPlaced.push({ reason: "other-mana", name, cost, symbols });
   }
+  const gold = demand.pips.size > 1;
+  const demandCard = { name, cost, copies, commander, gold };
   for (const [colour, pips] of demand.pips) {
     const entry = sourceTarget({ manaValue: demand.manaValue, pips });
     if (entry.kind === "outside-table") {
@@ -215,33 +240,34 @@ function place({ card, demand }: ReadCost, placement: Placement): void {
       placement.notPlaced.push({ reason, name, cost, colour, pips });
       continue;
     }
-    const placed = placement.byColour.get(colour) ?? [];
-    placed.push({ card, manaValue: demand.manaValue, pips, entry });
-    placement.byColour.set(colour, placed);
+    const byCard = placement.byColour.get(colour) ?? new Map<string, Placed>();
+    const { manaValue } = demand;
+    keepMostDemanding(byCard, { card: demandCard, manaValue, pips, entry });
+    placement.byColour.set(colour, byCard);
   }
 }
 
-/** One colour's cards grouped by mana value and pips, the most demanding entry first. */
-function demandGroups(placed: readonly Placed[]): readonly DemandGroup[] {
+/**
+ * One colour's cards grouped by mana value and pips. The cards come sorted by demand, the order
+ * that picks the driver, and a group takes the place of its first card: the driver's row comes
+ * first, even when the gold +1 or the commander decides it.
+ */
+function demandGroups(
+  byDemandOrder: readonly Placed[]
+): readonly DemandGroup[] {
   const groups = new Map<string, { head: Placed; members: Placed[] }>();
-  for (const one of placed) {
+  for (const one of byDemandOrder) {
     const key = JSON.stringify([one.manaValue, one.pips]);
     const group = groups.get(key);
     if (group) group.members.push(one);
     else groups.set(key, { head: one, members: [one] });
   }
-  return [...groups.values()]
-    .map(({ head, members }) => ({
-      manaValue: head.manaValue,
-      pips: head.pips,
-      entry: head.entry,
-      cards: members.toSorted(byDemand).map(({ card }) => card),
-    }))
-    .toSorted(
-      (left, right) =>
-        right.entry.sources - left.entry.sources ||
-        left.manaValue - right.manaValue
-    );
+  return [...groups.values()].map(({ head, members }) => ({
+    manaValue: head.manaValue,
+    pips: head.pips,
+    entry: head.entry,
+    cards: members.map(({ card }) => card),
+  }));
 }
 
 /** One colour's target, driver and demand, or nothing when no card asks for it. */
@@ -249,16 +275,16 @@ function colourDemand(
   colour: PipColor,
   placed: readonly Placed[]
 ): readonly ColourDemand[] {
-  const [driver] = placed.toSorted(byDemand);
+  const byDemandOrder = placed.toSorted(byDemand);
+  const [driver] = byDemandOrder;
   if (!driver) return [];
   const target = {
     sources: sourcesOf(driver),
     entry: driver.entry,
     driver: driver.card,
   };
-  return [
-    { colour, target, spells: placed.length, demand: demandGroups(placed) },
-  ];
+  const demand = demandGroups(byDemandOrder);
+  return [{ colour, target, spells: placed.length, demand }];
 }
 
 /** Orders the costs not placed by name, then cost. */
@@ -289,10 +315,16 @@ export function buildColourSourceTargets(
   input: ColourSourceTargetsInput
 ): ColourSourceTargets {
   const placement: Placement = { byColour: new Map(), notPlaced: [] };
-  for (const read of readCosts(input)) place(read, placement);
+  for (const card of readCards(input)) {
+    for (const cost of castableCosts(card.manaCost)) {
+      place(card, cost, placement);
+    }
+  }
   return {
     colours: PIP_COLORS.flatMap((colour) =>
-      colourDemand(colour, placement.byColour.get(colour) ?? [])
+      colourDemand(colour, [
+        ...(placement.byColour.get(colour)?.values() ?? []),
+      ])
     ),
     notPlaced: placement.notPlaced.toSorted(byNameThenCost),
   };

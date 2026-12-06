@@ -86,6 +86,8 @@ function NotPlacedList({ costs }: { readonly costs: readonly UnplacedCost[] }) {
     switch (unplaced.reason) {
       case "x-cost":
         return t("xCost", { name, cost });
+      case "unknown-symbol":
+        return t("unknownSymbol", { name, cost });
       case "more-pips-than-the-table":
         return t("tooManyPips", {
           name,

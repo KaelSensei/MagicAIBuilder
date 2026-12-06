@@ -288,6 +288,98 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     ]);
   });
 
+  it("counts an adventurer once in a colour both its halves ask for, at its more demanding half, the Adventure included", () => {
+    const { colours } = targetsOf([
+      aSpell("Bonecrusher Giant // Stomp", "{2}{R} // {1}{R}"),
+      aSpell("Murderous Rider // Swift End", "{1}{B}{B} // {1}{B}{B}"),
+    ]);
+
+    // Stomp {1}{R} is 1C, 19 sources; the Giant's own {2}{R} is 2C, 18. Both halves of the
+    // Rider are {1}{B}{B}, 1CC, 28: one card, one copy.
+    const card = (name: string, cost: string) => ({
+      name,
+      cost,
+      copies: 1,
+      commander: false,
+      gold: false,
+    });
+    expect(
+      colours.map(({ colour, target, spells, demand }) => [
+        colour,
+        target.sources,
+        target.driver,
+        spells,
+        demand,
+      ])
+    ).toEqual([
+      [
+        "B",
+        28,
+        card("Murderous Rider // Swift End", "{1}{B}{B}"),
+        1,
+        [
+          {
+            manaValue: 3,
+            pips: 2,
+            entry: { kind: "exact", entry: "1CC", sources: 28 },
+            cards: [card("Murderous Rider // Swift End", "{1}{B}{B}")],
+          },
+        ],
+      ],
+      [
+        "R",
+        19,
+        card("Bonecrusher Giant // Stomp", "{1}{R}"),
+        1,
+        [
+          {
+            manaValue: 2,
+            pips: 1,
+            entry: { kind: "exact", entry: "1C", sources: 19 },
+            cards: [card("Bonecrusher Giant // Stomp", "{1}{R}")],
+          },
+        ],
+      ],
+    ]);
+  });
+
+  it("counts a modal double-faced card once when both its faces ask for a colour, at its more demanding face", () => {
+    // CR 712.11b: the player chooses the face to cast. {2}{W}{W} is 2CC, 26; {1}{W} is 1C, 19.
+    const [white] = targetsOf([
+      aSpell(
+        "Halvar, God of Battle // Sword of the Realms",
+        "{2}{W}{W} // {1}{W}"
+      ),
+    ]).colours;
+
+    expect([
+      white?.target.sources,
+      white?.spells,
+      white?.demand.map(({ manaValue, pips, cards }) => [
+        manaValue,
+        pips,
+        cards.map(({ name, cost }) => [name, cost]),
+      ]),
+    ]).toEqual([
+      26,
+      1,
+      [[4, 2, [["Halvar, God of Battle // Sword of the Realms", "{2}{W}{W}"]]]],
+    ]);
+  });
+
+  it("keeps the half printed first when both halves of a card ask a colour for the same sources", () => {
+    // Rimrock Knight {1}{R} is 1C and Boulder Rush {R} is C: 19 sources each.
+    const [red] = targetsOf([
+      aSpell("Rimrock Knight // Boulder Rush", "{1}{R} // {R}"),
+    ]).colours;
+
+    expect([
+      red?.target.driver.cost,
+      red?.spells,
+      red?.demand.map(({ manaValue }) => manaValue),
+    ]).toEqual(["{1}{R}", 1, [2]]);
+  });
+
   it("names an X cost as not in the table, and sets no target from it", () => {
     const targets = targetsOf([
       aSpell(
@@ -415,6 +507,58 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
         symbols: ["colourless"],
       },
     ]);
+  });
+
+  it.each([
+    {
+      decidedBy: "the gold +1",
+      library: [
+        aSpell("Swords to Plowshares", "{W}"),
+        aSpell("Lightning Helix", "{R}{W}"),
+      ],
+      commanders: [],
+      // Helix {R}{W} is 1C, 19, plus one for a gold spell; Swords {W} is C, 19.
+      driver: "Lightning Helix",
+      rows: [["Lightning Helix"], ["Swords to Plowshares"]],
+    },
+    {
+      decidedBy: "the commander",
+      library: [aSpell("Swords to Plowshares", "{W}")],
+      commanders: [aSpell("Tymna the Weaver", "{1}{W}{B}")],
+      // Tymna {1}{W}{B} is 2C, 18, plus one for a gold spell: a tie at 19 the commander wins.
+      driver: "Tymna the Weaver",
+      rows: [["Tymna the Weaver"], ["Swords to Plowshares"]],
+    },
+  ])(
+    "puts the driver's row first in the demand table when $decidedBy decides it",
+    ({ library, commanders, driver, rows }) => {
+      const [white] = targetsOf(library, commanders).colours;
+
+      expect([
+        white?.target.driver.name,
+        white?.demand.map(({ cards }) => cards.map(({ name }) => name)),
+      ]).toEqual([driver, rows]);
+    }
+  );
+
+  it("names a cost holding a mana symbol the check cannot read, and places none of its pips", () => {
+    // {HW} is no symbol the cost reader knows, so the cost's mana value, and its entry, is unknown.
+    const targets = targetsOf([
+      aSpell("Unreadable Symbol", "{HW}"),
+      aSpell("Unreadable Symbol and a Pip", "{1}{HW}{W}"),
+    ]);
+
+    expect(targets).toEqual({
+      colours: [],
+      notPlaced: [
+        { reason: "unknown-symbol", name: "Unreadable Symbol", cost: "{HW}" },
+        {
+          reason: "unknown-symbol",
+          name: "Unreadable Symbol and a Pip",
+          cost: "{1}{HW}{W}",
+        },
+      ],
+    });
   });
 
   it("lists each colour's cards by mana value and pips, the most demanding first, copies in two rows added", () => {
