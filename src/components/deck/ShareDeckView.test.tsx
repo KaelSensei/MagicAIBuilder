@@ -424,7 +424,7 @@ function colourSegments(container: HTMLElement): readonly string[] {
 }
 
 describe("ShareDeckView against computeDeckStats", () => {
-  it("currently counts rows, not copies, for the card total and the land count: 9 and 2 where computeDeckStats counts 24 and 19 (pinned; see B2-41)", () => {
+  it("currently counts rows filed under Lands, not copies of land cards, for the card total and the land count: 9 and 2 where computeDeckStats counts 24 and 20, Evolving Wilds filed as ramp included (pinned; see B2-41)", () => {
     const stats = computeDeckStats(DECK);
 
     renderSharedPage(DECK);
@@ -433,7 +433,7 @@ describe("ShareDeckView against computeDeckStats", () => {
     expect(statValue("Lands")).toBe("2");
     expect(screen.getByText("9 cards")).toBeInTheDocument();
     expect(stats.totalCards).toBe(24);
-    expect(stats.lands).toBe(19);
+    expect(stats.lands).toBe(20);
   });
 
   it("draws the builder's mana curve, without the companion or Considering, with the builder's medians and total (I-37)", () => {

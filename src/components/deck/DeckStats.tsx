@@ -17,7 +17,9 @@ import {
 } from "@/modules/format-rules";
 import type { BenchmarkStatus, FormatStats } from "@/lib/deck/format-stats";
 import type { AlignmentStatus, ManaAlignment } from "@/lib/deck/mana-alignment";
+import type { ManaBaseCheck } from "@/lib/deck/mana-base-check";
 import type { TurnOnePlayability } from "@/lib/deck/turn-one";
+import { ManaBaseCheckPanel } from "./ManaBaseCheckPanel";
 import { ManaCurve } from "./ManaCurve";
 import { ColorDistribution } from "./ColorDistribution";
 import { ThemeDetector } from "./ThemeDetector";
@@ -32,6 +34,8 @@ interface DeckStatsProps {
   readonly sizeRule?: DeckSizeRule;
   readonly cards?: readonly DeckCard[];
   readonly targetBracket?: BracketLevel;
+  /** The deck's Mana base check (`buildManaBaseCheck`, I-58 slice 3); no section when absent */
+  readonly manaBaseCheck?: ManaBaseCheck | null;
   readonly className?: string;
 }
 
@@ -267,6 +271,25 @@ function ManaAlignmentPanel({
  * itself the useful signal — a wide gap means the mana, not the curve, is what
  * stops the deck acting.
  */
+/**
+ * The mana base sections: the Mana base check when the builder passes one (I-58 slice 3), then
+ * pips asked for against sources produced, when the deck has any.
+ */
+function ManaBaseSections({
+  check,
+  alignment,
+}: {
+  readonly check: ManaBaseCheck | null | undefined;
+  readonly alignment: ManaAlignment | null;
+}) {
+  return (
+    <>
+      {check && <ManaBaseCheckPanel check={check} />}
+      {alignment && <ManaAlignmentPanel alignment={alignment} />}
+    </>
+  );
+}
+
 function TurnOnePanel({
   playability,
 }: {
@@ -310,6 +333,7 @@ export function DeckStats({
   sizeRule,
   cards = [],
   targetBracket = 3,
+  manaBaseCheck,
   className,
 }: DeckStatsProps) {
   const t = useTranslations("deck");
@@ -415,10 +439,7 @@ export function DeckStats({
         />
       )}
 
-      {/* Mana base alignment — pips asked for vs. sources produced */}
-      {stats.manaAlignment && (
-        <ManaAlignmentPanel alignment={stats.manaAlignment} />
-      )}
+      <ManaBaseSections check={manaBaseCheck} alignment={stats.manaAlignment} />
 
       {/* Turn-one playability — odds the opening hand can act */}
       {stats.turnOnePlayability && (
