@@ -1,23 +1,25 @@
 /**
  * The Mana base check's model: the deck's land count against Karsten's 99-card formula, with the
- * deck's own numbers in it, and the published reference lines beside it (I-58 requirements 1.1,
- * 2.1 to 2.4 and 2.7).
+ * deck's own numbers in it, the published reference lines beside it, and each colour's source
+ * target with the spell that drives it (I-58 requirements 1.1, 2.1 to 2.4, 2.7 and 3.1 to 3.4).
  *
- * Context: deck analysis, mana base (I-58 slice 3, first half). Pure and read-only: the same deck
- * gives the same check, nothing here changes the deck, and it computes no probability and no
- * score. The land count calls the one land definition (`land-shape.ts`). The cheap ramp and draw
- * come from Deck Lab's card rules (`deck-lab/classify-card.ts`), the classifier I-58 shares with
- * I-31 rather than writing a second one (requirement 11.1). The numbers are Karsten's
- * (`mana-base-tables.ts`).
- * Not responsible for: the source target per colour (requirement 3, the next slice), the average
- * mana value, which the caller reads as `computeDeckStats` computes it, or the words on screen
- * (`components/deck/ManaBaseCheckPanel.tsx`).
+ * Context: deck analysis, mana base (I-58 slice 3). Pure and read-only: the same deck gives the
+ * same check, nothing here changes the deck, and it computes no probability and no score. The
+ * land count calls the one land definition (`land-shape.ts`). The cheap ramp and draw come from
+ * Deck Lab's card rules (`deck-lab/classify-card.ts`), the classifier I-58 shares with I-31 rather
+ * than writing a second one (requirement 11.1). The source targets come from
+ * `colour-source-targets.ts`. The numbers are Karsten's (`mana-base-tables.ts`).
+ * Not responsible for: the sources a deck holds per colour and the tapped-land facts (3.5, 3.6,
+ * 3.8, 3.9, the next task), the average mana value, which the caller reads as `computeDeckStats`
+ * computes it, or the words on screen (`components/deck/ManaBaseCheckPanel.tsx`).
  *
  * Sources, read through TCGplayer's content API on 2026-11-10, numbered as in the I-58 spec:
  * - [1] Frank Karsten, "What's an Optimal Mana Curve and Land/Ramp Count for Commander?",
  *   TCGplayer, 2022-07-15.
  * - [2] Frank Karsten, "How Many Lands Do You Need in Your Deck? An Updated Analysis",
  *   TCGplayer, 2022-07-29, updated 2025-02-13.
+ * - [3] Frank Karsten, "How Many Sources Do You Need to Consistently Cast Your Spells? A 2022
+ *   Update", TCGplayer, 2022-08-02, updated 2025-02-13.
  * - [4] The Command Zone #658, "Commander Deckbuilding Template for the New Era", 2025-02-18,
  *   as the bracket guide quotes its transcript.
  *
@@ -26,6 +28,10 @@
 import { classifyCard } from "@/lib/deck-lab/classify-card";
 import type { LabCard, LabKind } from "@/lib/deck-lab/types";
 
+import {
+  buildColourSourceTargets,
+  type ColourSourceTargets,
+} from "./colour-source-targets";
 import type { DeckFormat } from "./formats";
 import { landShapeOf, type LandShape } from "./land-shape";
 import {
@@ -41,15 +47,21 @@ import type { Deck, DeckCard } from "./types";
 /** The Command Zone's land count in its 2025 deckbuilding template [4]. */
 export const COMMAND_ZONE_LANDS = 38;
 
-/** A source the check cites: [1] the rule of thumb, [2] the land count, [4] the template. */
-export type ManaBaseSource = "ruleOfThumb" | "landCount" | "commandZone";
+/**
+ * A source the check cites: [1] the rule of thumb, [2] the land count, [3] the coloured sources,
+ * [4] the template.
+ */
+export type ManaBaseSource =
+  "ruleOfThumb" | "landCount" | "sourceCounts" | "commandZone";
 
-/** Where each figure of the check comes from: the I-58 spec's Sources [1], [2] and [4]. */
+/** Where each figure of the check comes from: the I-58 spec's Sources [1] to [4]. */
 export const MANA_BASE_SOURCE_URLS: Readonly<Record<ManaBaseSource, string>> = {
   ruleOfThumb:
     "https://www.tcgplayer.com/content/article/What-s-an-Optimal-Mana-Curve-and-Land-Ramp-Count-for-Commander/e22caad1-b04b-4f8a-951b-a41e9f08da14/",
   landCount:
     "https://www.tcgplayer.com/content/article/How-Many-Lands-Do-You-Need-in-Your-Deck-An-Updated-Analysis/cd1c1a24-d439-4a8e-b369-b936edb0b38a/",
+  sourceCounts:
+    "https://www.tcgplayer.com/content/article/How-Many-Sources-Do-You-Need-to-Consistently-Cast-Your-Spells-A-2022-Update/dc23a7d2-0a16-4c0b-ad36-586fcca03ad8/",
   commandZone:
     "https://edhrec.com/articles/the-command-zone-commander-deckbuilding-template-for-the-new-era-the-command-zone-658-mtg-edh-magic-gathering",
 };
@@ -80,8 +92,14 @@ const SOL_RING = "Sol Ring";
 
 /** What the check reads. */
 export interface ManaBaseCheckInput {
-  /** The deck: its format, its target bracket and its rows, never the command zone */
-  readonly deck: Pick<Deck, "format" | "targetBracket" | "cards">;
+  /**
+   * The deck: its format, its target bracket, its rows, which never hold the command zone, and
+   * its commanders, whose costs are candidate drivers (requirement 3.3)
+   */
+  readonly deck: Pick<
+    Deck,
+    "format" | "targetBracket" | "cards" | "commander" | "partner"
+  >;
   /**
    * The average mana value of the 99's nonland cards, commander excluded, as `computeDeckStats`
    * computes it (`averageManaValue`), so the check and the Stats panel show one average
@@ -149,6 +167,8 @@ export interface CommanderManaBaseCheck {
   readonly references: readonly LandReference[];
   /** True at Bracket 5, where Karsten says his model "won't be useful for cEDH" [1] */
   readonly cedhCaveat: boolean;
+  /** Each colour's source target and its driver, and the costs the table cannot place (3.1–3.4) */
+  readonly sourceTargets: ColourSourceTargets;
 }
 
 /** The Mana base check, or `not-modelled` for a format Karsten's numbers do not cover (1.1). */
@@ -267,15 +287,17 @@ function referencesFor(
 }
 
 /**
- * The Mana base check of a deck: its land count, Karsten's formula with its numbers, and the
- * reference lines, or `not-modelled` outside Commander. It reads the 99 only: the command zone
- * starts outside the library (CR 903.6), and Considering and the sideboard are not in the deck
- * (CR 100.4).
+ * The Mana base check of a deck: its land count, Karsten's formula with its numbers, the
+ * reference lines and each colour's source target, or `not-modelled` outside Commander. Its land
+ * figures read the 99 only: the command zone starts outside the library (CR 903.6), and
+ * Considering and the sideboard are not in the deck (CR 100.4). The source targets also read the
+ * commander and partner, whose costs are always candidate drivers (requirement 3.3).
  *
  * @example
  * buildManaBaseCheck({ deck, averageManaValue: 3.1 });
  * // → { kind: "commander", landCount: { lands: 34, …, total: 34.38 },
- * //     formula: { …, target: { kind: "known", lands: 39.44 } }, references: […], cedhCaveat: false }
+ * //     formula: { …, target: { kind: "known", lands: 39.44 } }, references: […], cedhCaveat: false,
+ * //     sourceTargets: { colours: [{ colour: "G", target: { sources: 19, … } }], notPlaced: [] } }
  *
  * @param input - the deck and its average mana value
  * @returns the check, or `not-modelled` with the deck's format
@@ -298,5 +320,9 @@ export function buildManaBaseCheck(input: ManaBaseCheckInput): ManaBaseCheck {
     formula: { averageManaValue, cheapRampAndDraw, target },
     references: referencesFor(target, ruleOfThumbInputsOf(classified)),
     cedhCaveat: deck.targetBracket === CEDH_BRACKET,
+    sourceTargets: buildColourSourceTargets({
+      commanders: [deck.commander, deck.partner].flatMap((card) => card ?? []),
+      library,
+    }),
   };
 }

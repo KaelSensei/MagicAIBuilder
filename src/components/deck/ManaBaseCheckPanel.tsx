@@ -1,7 +1,8 @@
 "use client";
 /**
  * The Mana base check section of the Stats panel (I-58 slice 3): the deck's land count, Karsten's
- * formula with the deck's numbers in it, and the reference lines, each figure naming its source.
+ * formula with the deck's numbers in it, the reference lines, and each colour's source target
+ * with the spell that drives it (`ManaBaseSourceTargets`), each figure naming its source.
  * Outside Commander it says, in one line, that the check models Commander only (1.1).
  *
  * Read-only: it offers no button and changes nothing in the deck. It renders
@@ -31,6 +32,7 @@ import {
   SourceLink,
 } from "./ManaBaseReferences";
 import { MANA_BASE_CHECK_FRAME, MANA_BASE_CHECK_TITLE } from "./mana-base-check-layout";
+import { ManaBaseSourceTargets } from "./ManaBaseSourceTargets";
 
 /** The message key of each rarity a spell that can be a land is weighed at. */
 const RARITY_KEY: Readonly<
@@ -120,6 +122,7 @@ function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
       <LandCountRows landCount={check.landCount} />
       <FormulaRows formula={check.formula} />
       <ManaBaseReferences references={check.references} cedhCaveat={check.cedhCaveat} />
+      <ManaBaseSourceTargets targets={check.sourceTargets} />
       <p className={`mt-2 ${NOTE_CLASS} opacity-70`}>{t("readOnly")}</p>
     </>
   );
