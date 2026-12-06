@@ -234,6 +234,30 @@ describe("MTG Arena Brawl export, sections", () => {
     );
   });
 
+  it("does not list the companion's sideboard copy as left out, as the export writes it under Companion", () => {
+    const deck = aDeck({
+      companion: LURRUS,
+      cards: [
+        { ...LURRUS, id: "lurrus-copy", zone: "sideboard" },
+        aDeckCard({ id: "s", name: "Negate", quantity: 2, zone: "sideboard" }),
+      ],
+    });
+
+    const result = exportDeck(deck, "arena", exportContextOf([LURRUS_ON_ARENA]));
+
+    expect(result.content).toBe(
+      "Companion\n1 Lurrus of the Dream-Den (IKO) 226\n\nDeck"
+    );
+    expect(result.notices).toEqual([
+      {
+        kind: "cardDropped",
+        cardName: "Negate",
+        quantity: 2,
+        from: "sideboard",
+      },
+    ]);
+  });
+
   it("leaves out the Sideboard and Considering cards, each with a cardDropped notice", () => {
     const deck = aDeck({
       cards: [

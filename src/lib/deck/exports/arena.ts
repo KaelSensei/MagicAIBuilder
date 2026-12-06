@@ -167,10 +167,25 @@ export function arenaCoverage(
 }
 
 /**
+ * The `cardDropped` notices of the sideboard, but for the row named like the
+ * companion. In constructed play the companion is revealed from outside the
+ * game (CR 702.139a), where the sideboard's cards are (CR 400.11a), so a list
+ * made for it repeats the companion in its sideboard. That row is the
+ * companion's copy, which the export writes under `Companion`, not a card it
+ * leaves out; Commander games have no sideboard of their own (CR 903.5e).
+ */
+function droppedSideboard(deck: Deck): ExportNotice[] {
+  const companionName = deck.companion?.name;
+  const cards = deck.cards.filter((card) => card.name !== companionName);
+  return droppedZone({ cards }, "sideboard");
+}
+
+/**
  * The MTG Arena Brawl export as an {@link ExportResult}. Each card it writes
  * whose printing Arena does not list, or that is not legal in Brawl, keeps
  * its line and gets a notice; then the Sideboard and Considering cards it
- * leaves out each get a `cardDropped` notice.
+ * leaves out each get a `cardDropped` notice, but for the companion's
+ * sideboard copy.
  */
 export function arenaExport(deck: Deck, context: ExportContext): ExportResult {
   return {
@@ -178,7 +193,7 @@ export function arenaExport(deck: Deck, context: ExportContext): ExportResult {
     ...textDownload(deck, "arena"),
     notices: [
       ...writtenEntries(deck).flatMap((entry) => cardNotices(entry, context)),
-      ...droppedZone(deck, "sideboard"),
+      ...droppedSideboard(deck),
       ...droppedZone(deck, "maybeboard"),
     ],
   };
