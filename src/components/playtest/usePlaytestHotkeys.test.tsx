@@ -132,7 +132,7 @@ describe("the playtest's keys", () => {
     const user = await startGame();
     await user.click(firstHandCard());
     await user.click(screen.getByRole("button", { name: /to battlefield/i }));
-    await user.click(screen.getByRole("button", { name: "Tap" }));
+    await user.click(screen.getByRole("button", { name: /^Tap / }));
     expect(game().battlefield.every((card) => card.tapped)).toBe(true);
 
     await user.keyboard("u");
@@ -175,10 +175,10 @@ describe("the playtest's keys", () => {
     firstHandCard().focus();
     await user.keyboard("b");
 
-    const permanents = screen.getAllByRole("button", { name: "Tap" });
+    const permanents = screen.getAllByRole("button", { name: /^Tap / });
     permanents[0]?.focus();
     await user.keyboard("h");
-    screen.getByRole("button", { name: "Tap" }).focus();
+    screen.getByRole("button", { name: /^Tap / }).focus();
     await user.keyboard("g");
 
     expect(game().battlefield).toEqual([]);
