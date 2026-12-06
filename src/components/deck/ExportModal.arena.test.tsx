@@ -5,7 +5,10 @@
  * sideboard; the row lists the cards whose printing Arena does not have and
  * the cards not legal in Brawl; and it always says how many of the cards
  * Arena has (open question 6). When the read fails, the copy holds the names
- * alone and the row says the cards were not checked. Lines are checked for
+ * alone and the row says the cards were not checked. When the route reads the
+ * printings but not their sets, the copy holds the names alone too: a
+ * Scryfall set code in place of Arena's (`DOM` for `DAR`) would name a set
+ * Arena does not know. Lines are checked for
  * presence, not visibility: the dialog fades in (`Modal`'s motion), so its
  * opacity depends on how fast the read answered.
  *
@@ -120,6 +123,20 @@ const DECK: Deck = aDeck({
 });
 
 const server = setupMsw(platformRouteStandIn(PRINTINGS, SETS).handler);
+
+/** The Arena copy of {@link DECK} with no set code or collector number. */
+const NAMES_ONLY_COPY = [
+  "Companion",
+  "1 Lurrus of the Dream-Den",
+  "",
+  "Commander",
+  "1 Teferi, Hero of Dominaria",
+  "",
+  "Deck",
+  "1 Nexus of Fate",
+  "1 Sol Ring",
+  "1 Fire // Ice",
+].join("\n");
 
 /** The locales whose catalog is written by hand; the others reuse English. */
 type WrittenLocale = Extract<TestLocale, "en" | "fr">;
@@ -255,20 +272,7 @@ describe("ExportModal MTG Arena row", () => {
 
       const text = await copiedArenaText(locale);
 
-      expect(text).toBe(
-        [
-          "Companion",
-          "1 Lurrus of the Dream-Den",
-          "",
-          "Commander",
-          "1 Teferi, Hero of Dominaria",
-          "",
-          "Deck",
-          "1 Nexus of Fate",
-          "1 Sol Ring",
-          "1 Fire // Ice",
-        ].join("\n")
-      );
+      expect(text).toBe(NAMES_ONLY_COPY);
       expect(screen.getAllByText(LABELS[locale].namesUnchecked)).toHaveLength(
         1
       );
@@ -277,4 +281,13 @@ describe("ExportModal MTG Arena row", () => {
       ).toBeInTheDocument();
     }
   );
+
+  it("copies the names alone when the route read the printings but not their sets", async () => {
+    // A route holding no set answers as the real sets reader does when
+    // Scryfall's `/sets` read fails with no rate limit: no set object
+    // (`platform-set-reader.ts`).
+    server.use(platformRouteStandIn(PRINTINGS).handler);
+
+    expect(await copiedArenaText("en")).toBe(NAMES_ONLY_COPY);
+  });
 });

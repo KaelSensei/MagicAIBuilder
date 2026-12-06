@@ -4,8 +4,10 @@
  * Arena and Magic Online set codes come from the Scryfall set object
  * (`arena_code`, `mtgo_code`; https://scryfall.com/docs/api/sets, read
  * 2026-11-10). Dominaria is `dom` on Scryfall and `dar` on both platforms.
- * A missing set is not filled in with the Scryfall code. A missing Arena id
- * is null, not zero.
+ * A missing set is not filled in with the Scryfall code, and it is told apart
+ * from a set with no platform code (`platformSetCodes`), so an exporter can
+ * write neither code rather than a Scryfall code the platform may not know.
+ * A missing Arena id is null, not zero.
  *
  * @module scryfall/card-platform
  */
@@ -37,6 +39,14 @@ export interface PlatformSetSource {
   readonly mtgo_code?: string | null;
 }
 
+/**
+ * Whether a printing's Arena and MTGO set codes were read from its set object:
+ * `read`, so a null code means the set has none; or `unread`, because the
+ * set object could not be loaded (Scryfall's `/sets` read failed) or the
+ * printing names no set, so both codes are null and unknown.
+ */
+export type PlatformSetCodes = "read" | "unread";
+
 /** Facts an exporter can use without calling Scryfall again. */
 export interface CardPlatformInfo {
   readonly kind: "known";
@@ -47,6 +57,8 @@ export interface CardPlatformInfo {
   readonly games: readonly PlatformGame[];
   readonly arenaId: number | null;
   readonly mtgoId: number | null;
+  /** Whether `arenaSetCode` and `mtgoSetCode` come from the set object. */
+  readonly platformSetCodes: PlatformSetCodes;
   readonly arenaSetCode: string | null;
   readonly mtgoSetCode: string | null;
   readonly brawlLegal: boolean | null;
@@ -61,7 +73,8 @@ export type CardPlatformRejection = { readonly kind: "rejected"; readonly reason
  * Read one printing's platform facts.
  *
  * @param card - the Scryfall card fields this slice uses
- * @param set - the set object, or null when it could not be loaded
+ * @param set - the set object, or null when it could not be loaded; with no
+ *   set object, or another set's, the platform set codes are `unread`
  * @returns the facts, or `missing-id` when the card has no Scryfall id
  */
 export function cardPlatformInfo(
@@ -69,7 +82,6 @@ export function cardPlatformInfo(
   set: PlatformSetSource | null
 ): CardPlatformInfo | CardPlatformRejection {
   if (card.id.length === 0) return { kind: "rejected", reason: "missing-id" };
-  const setMatches = set !== null && set.code === card.set;
   return {
     kind: "known",
     scryfallId: card.id,
@@ -79,11 +91,34 @@ export function cardPlatformInfo(
     games: platformGames(card.games),
     arenaId: wholeId(card.arena_id),
     mtgoId: wholeId(card.mtgo_id),
-    arenaSetCode: setMatches ? textOrNull(set.arena_code) : null,
-    mtgoSetCode: setMatches ? textOrNull(set.mtgo_code) : null,
+    ...platformSetCodesOf(card, set),
     brawlLegal: brawlOf(card.legalities?.brawl),
     artist: textOrNull(card.artist),
     layout: textOrNull(card.layout),
+  };
+}
+
+type SetCodeFacts = Pick<
+  CardPlatformInfo,
+  "platformSetCodes" | "arenaSetCode" | "mtgoSetCode"
+>;
+
+const UNREAD_SET_CODES: SetCodeFacts = {
+  platformSetCodes: "unread",
+  arenaSetCode: null,
+  mtgoSetCode: null,
+};
+
+/** The platform codes of `card`'s set, or none read when `set` is not its set. */
+function platformSetCodesOf(
+  card: PlatformCardSource,
+  set: PlatformSetSource | null
+): SetCodeFacts {
+  if (set === null || set.code !== card.set) return UNREAD_SET_CODES;
+  return {
+    platformSetCodes: "read",
+    arenaSetCode: textOrNull(set.arena_code),
+    mtgoSetCode: textOrNull(set.mtgo_code),
   };
 }
 

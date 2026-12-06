@@ -20,8 +20,9 @@ import type { NamedCard } from "./name-rules";
  *
  * - `onArena`: the printing's `games` include `arena`. `setAndNumber` is the
  *   `(CODE) NUM` its line ends with, or null when the context lacks the set
- *   code or the collector number: Arena's importer needs both (Draftsim, "How
- *   to Import and Copy Decks into MTG Arena", updated 2025-12-31,
+ *   code or the collector number, or did not read the printing's set: Arena's
+ *   importer needs both, and a wrong one fails the line (Draftsim, "How to
+ *   Import and Copy Decks into MTG Arena", updated 2025-12-31,
  *   https://draftsim.com/mtg-arena-import-deck, read 2026-12-04).
  * - `notOnArena`: the printing's `games` lack `arena`.
  * - `unchecked`: the context has no facts for the printing: the card has no
@@ -57,9 +58,13 @@ export function arenaPrintingOf(
  * `(CODE) NUM`: the set's Arena code when Scryfall gives one (Dominaria is
  * `dom` on Scryfall and `dar` on Arena), otherwise the Scryfall set code,
  * upper-cased either way (https://scryfall.com/docs/api/sets, read
- * 2026-11-10; Draftsim, as above).
+ * 2026-11-10; Draftsim, as above). Neither when the set was not read: the
+ * Scryfall code could then name a set Arena does not know, and Draftsim says
+ * "Missing Card or Card Not Found" can mean "you’re trying to pull the card
+ * from a set that it isn’t in" (read 2026-12-06).
  */
 function setAndNumberOf(facts: CardPlatformInfo): string | null {
+  if (facts.platformSetCodes === "unread") return null;
   const setCode = facts.arenaSetCode ?? facts.setCode;
   if (setCode === null || facts.collectorNumber === null) return null;
   return `(${setCode.toUpperCase()}) ${withoutLeadingZeros(facts.collectorNumber)}`;

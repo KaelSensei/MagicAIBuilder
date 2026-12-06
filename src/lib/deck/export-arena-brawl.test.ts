@@ -2,7 +2,9 @@
  * The MTG Arena Brawl export (I-50 slice 3, requirements 2.3 and 3.5): each
  * card line carries Arena's set code and collector number, or neither; the
  * export lists the cards whose printing Arena does not have and the cards not
- * legal in Brawl, and writes no sideboard, as Brawl has none.
+ * legal in Brawl, and writes no sideboard, as Brawl has none. A card whose set
+ * the route could not read gets neither code nor number: its Scryfall set code
+ * may not be Arena's.
  *
  * The printings are real, read on Scryfall on 2026-12-04:
  * - Teferi, Hero of Dominaria, DOM 207 (https://scryfall.com/card/dom/207):
@@ -33,6 +35,7 @@ const TEFERI_ON_ARENA: CardPlatformInfo = aCardPlatformInfo({
   setCode: "dom",
   collectorNumber: "207",
   games: ["arena", "paper", "mtgo"],
+  platformSetCodes: "read",
   arenaSetCode: "dar",
   brawlLegal: true,
 });
@@ -50,6 +53,7 @@ const NEXUS_ON_ARENA: CardPlatformInfo = aCardPlatformInfo({
   setCode: "spg",
   collectorNumber: "122",
   games: ["paper", "arena", "mtgo"],
+  platformSetCodes: "read",
   arenaSetCode: null,
   brawlLegal: false,
 });
@@ -68,6 +72,7 @@ const SOL_RING_OFF_ARENA: CardPlatformInfo = aCardPlatformInfo({
   setCode: "c21",
   collectorNumber: "263",
   games: ["paper", "mtgo"],
+  platformSetCodes: "read",
   arenaSetCode: "c21",
   brawlLegal: false,
 });
@@ -86,6 +91,7 @@ const LURRUS_ON_ARENA: CardPlatformInfo = aCardPlatformInfo({
   setCode: "iko",
   collectorNumber: "226",
   games: ["arena", "paper", "mtgo"],
+  platformSetCodes: "read",
   arenaSetCode: "iko",
   brawlLegal: true,
 });
@@ -143,6 +149,7 @@ describe("MTG Arena Brawl export, card lines", () => {
   it.each<[string, Partial<CardPlatformInfo>]>([
     ["no collector number", { collectorNumber: null }],
     ["no set code at all", { setCode: null, arenaSetCode: null }],
+    ["no set read", { arenaSetCode: null, platformSetCodes: "unread" }],
   ])(
     "writes a card Arena lists by its name only when the context has %s",
     (_missing, gap) => {
