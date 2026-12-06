@@ -145,19 +145,14 @@ function CheckedFloor({ row }: { readonly row: CheckedRow }) {
 
 /**
  * A combo floor the lookup left unchecked, worded as the "To reach Bracket N"
- * list words it (I-77 4.3).
+ * list words it (I-77 4.3). That sentence already says "not checked" (or
+ * "still being checked"), so no separate status precedes it.
  */
 function NotChecked({ reason }: { readonly reason: NotCheckedReason }) {
-  const t = useTranslations("deck.bracketAudit.floors");
   const uncheckedNote = useUncheckedComboFloorNote();
   return (
-    <>
-      <span className="font-semibold text-[var(--text-primary)]">
-        {t("notChecked")}
-      </span>{" "}
-      <span className="text-[var(--text-secondary)]">
-        {uncheckedNote(reason)}
-      </span>
-    </>
+    <span className="font-medium text-[var(--text-primary)]">
+      {uncheckedNote(reason)}
+    </span>
   );
 }

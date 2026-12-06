@@ -115,8 +115,9 @@ describe("the bracket audit — combo data missing", () => {
     const combos = within(audit).getByRole("listitem", {
       name: "Two-card combos",
     });
-    expect(definitionOf(combos, "Count")).toHaveTextContent(
-      "Not checked. Two-card combos: not checked. The estimate was made without combo data."
+    // Exact, not a substring: the row once read "Not checked. Two-card combos: not checked. …".
+    expect(definitionOf(combos, "Count").textContent).toBe(
+      "Two-card combos: not checked. The estimate was made without combo data."
     );
     expect(
       within(audit).getByText("Estimate without combo data.")
@@ -139,8 +140,8 @@ describe("the bracket audit — combo data missing", () => {
     const combos = within(audit).getByRole("listitem", {
       name: "Two-card combos",
     });
-    expect(definitionOf(combos, "Count")).toHaveTextContent(
-      "Not checked. Two-card combos: still being checked. The estimate does not count them yet."
+    expect(definitionOf(combos, "Count").textContent).toBe(
+      "Two-card combos: still being checked. The estimate does not count them yet."
     );
     expect(
       within(audit).getByText(
@@ -161,8 +162,8 @@ describe("the bracket audit — combo data missing", () => {
     const combos = within(audit).getByRole("listitem", {
       name: "Two-card combos",
     });
-    expect(definitionOf(combos, "Count")).toHaveTextContent(
-      "Not checked. Two-card combos: not checked. The combo lookup starts once the list holds 10 different cards."
+    expect(definitionOf(combos, "Count").textContent).toBe(
+      "Two-card combos: not checked. The combo lookup starts once the commander and the main deck hold 10 different cards together."
     );
     expect(
       within(audit).getByText("Estimate without combo data.")
@@ -189,8 +190,8 @@ describe("the bracket audit — combo data missing", () => {
     const combos = within(audit).getByRole("listitem", {
       name: "Combos à deux cartes",
     });
-    expect(definitionOf(combos, "Nombre")).toHaveTextContent(
-      "Combos à deux cartes : non vérifiés. La recherche de combos commence quand la liste compte 10 cartes différentes."
+    expect(definitionOf(combos, "Nombre").textContent).toBe(
+      "Combos à deux cartes : non vérifiés. La recherche de combos commence quand le commandant et le deck principal comptent ensemble 10 cartes différentes."
     );
     expect(
       within(audit).getByText(
