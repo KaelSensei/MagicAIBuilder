@@ -87,6 +87,56 @@ describe("CommanderDecksView average rating", () => {
   });
 });
 
+// I-04 accessibility (AC-04-07, AC-04-08; WCAG 2.2 SC 2.4.6): each deck row's
+// vote buttons were named "Upvote" and "Downvote", the same on every row, so a
+// screen reader listing the page's buttons could not tell which deck each vote
+// is for.
+describe("CommanderDecksView vote buttons", () => {
+  it("names each deck's vote buttons after the deck", () => {
+    renderWithIntl(
+      <CommanderDecksView
+        commanderName="Atraxa"
+        decks={[
+          makeDeck(),
+          makeDeck({ id: "deck-2", name: "Atraxa superfriends" }),
+        ]}
+        canVote
+      />
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Upvote Atraxa counters" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Downvote Atraxa counters" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Upvote Atraxa superfriends" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Downvote Atraxa superfriends" })
+    ).toBeInTheDocument();
+  });
+
+  it("names the vote buttons in the visitor's language", () => {
+    renderWithIntl(
+      <CommanderDecksView
+        commanderName="Atraxa"
+        decks={[makeDeck()]}
+        canVote
+      />,
+      { locale: "fr" }
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Voter pour Atraxa counters" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Voter contre Atraxa counters" })
+    ).toBeInTheDocument();
+  });
+});
+
 // A deck saved with a `commanderName` and no commander row reaches the view as
 // a commander named after that `commanderName`, with no image
 // (`commander-decks-lookup.ts`). Pinned: the row shows the card back under

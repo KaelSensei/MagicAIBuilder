@@ -7,6 +7,7 @@ function renderButtons(props: Partial<Parameters<typeof VoteButtons>[0]> = {}) {
   return renderWithIntl(
     <VoteButtons
       deckId="deck-1"
+      deckName="Atraxa counters"
       score={3}
       viewerVote={null}
       canVote
