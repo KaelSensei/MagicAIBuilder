@@ -436,7 +436,7 @@ function CollectionGridCard({
           type="button"
           onClick={() => onRemove(card.id)}
           className="text-red-400 hover:text-red-300 text-xs"
-          aria-label={t("actions.removeFromCollection")}
+          aria-label={t("actions.removeCardFromCollection", { name: card.name })}
         >
           {t("actions.remove")}
         </button>
@@ -536,7 +536,7 @@ function CollectionListRow({
         type="button"
         onClick={() => onRemove(card.id)}
         className={LIST_ROW_REMOVE_CLASS}
-        aria-label={t("actions.removeFromCollection")}
+        aria-label={t("actions.removeCardFromCollection", { name: card.name })}
       >
         <Trash2 className="w-3.5 h-3.5" />
       </button>

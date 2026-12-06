@@ -227,7 +227,7 @@ it("keeps focused list-row actions visible for keyboard users", async () => {
   render(<CollectionPageClient />);
 
   const changeArt = await screen.findByRole("button", { name: "actions.changeArtFor" });
-  const remove = screen.getByRole("button", { name: "actions.removeFromCollection" });
+  const remove = screen.getByRole("button", { name: "actions.removeCardFromCollection" });
 
   expect(changeArt).toHaveClass("focus-visible:opacity-100");
   expect(remove).toHaveClass("focus-visible:opacity-100");
@@ -245,7 +245,7 @@ describe("list-row actions on touch screens", () => {
 
     return [
       await screen.findByRole("button", { name: "actions.changeArtFor" }),
-      screen.getByRole("button", { name: "actions.removeFromCollection" }),
+      screen.getByRole("button", { name: "actions.removeCardFromCollection" }),
     ];
   }
 
