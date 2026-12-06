@@ -538,8 +538,9 @@ Click **Export** in the deck builder to copy your deck in various formats.
 **MTG Arena** copies a Brawl list: `Companion`, `Commander` and `Deck`
 sections, and no sideboard, because Brawl decks have none. Each card line ends
 with its Arena set code and collector number, such as
-`1 Teferi, Hero of Dominaria (DAR) 207`, when Arena has the printing you chose;
-otherwise the line holds the card's name only. Before you copy, the MTG Arena
+`1 Teferi, Hero of Dominaria (DAR) 207`, when Arena has the printing you chose
+and its set's Arena code could be read; otherwise the line holds the card's
+name only. Before you copy, the MTG Arena
 row says how many of your cards Arena has in their printings, and lists the
 cards in a printing Arena does not have and the cards not legal in Brawl.
 Those cards stay in the list.

@@ -71,8 +71,11 @@ function setAndNumberOf(facts: CardPlatformInfo): string | null {
 }
 
 /**
- * The collector number with no leading zero before another digit: Arena's
- * importer refuses `007` (Draftsim, as above). A lone `0` stays.
+ * The collector number with no leading zero before another digit, `007` as
+ * `7`. Draftsim: "Also, make sure to leave out any leading zeros as Arena
+ * doesn’t like that in the import string."
+ * (https://draftsim.com/mtg-arena-import-deck, updated 2025-12-31, read
+ * 2026-12-06). A lone `0` stays.
  */
 function withoutLeadingZeros(collectorNumber: string): string {
   return collectorNumber.replace(/^0+(?=\d)/, "");
