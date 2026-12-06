@@ -50,7 +50,9 @@ describe("SecondaryZoneContent", () => {
         />
       );
 
-      fireEvent.click(screen.getByRole("button", { name: "Move to Considering" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Move Sol Ring to Considering" })
+      );
 
       expect(moveCardToZone).toHaveBeenCalledWith("c1", "maybeboard");
     });
@@ -60,14 +62,17 @@ describe("SecondaryZoneContent", () => {
         <SecondaryZoneContent {...baseProps} zone="sideboard" viewMode="grid" />
       );
 
-      expect(screen.getByRole("button", { name: "Move to Considering" }).parentElement)
-        .toHaveClass("[@media(hover:none)]:opacity-100");
+      expect(
+        screen.getByRole("button", { name: "Move Sol Ring to Considering" }).parentElement
+      ).toHaveClass("[@media(hover:none)]:opacity-100");
     });
 
     it("keeps list move actions visible on touch devices", () => {
       renderWithIntl(<SecondaryZoneContent {...baseProps} zone="sideboard" />);
 
-      expect(screen.getByRole("button", { name: "→ Considering" }).parentElement)
+      expect(
+        screen.getByRole("button", { name: "Move Sol Ring to Considering" }).parentElement
+      )
         .toHaveClass("[@media(hover:none)]:opacity-100");
     });
 
@@ -85,6 +90,50 @@ describe("SecondaryZoneContent", () => {
       expect(screen.getByText("→ Main")).toBeInTheDocument();
       expect(screen.getByText("→ Sideboard")).toBeInTheDocument();
       expect(screen.queryByText("→ Considering")).not.toBeInTheDocument();
+    });
+
+    // I-04 accessibility (AC-04-08; WCAG 2.2 SC 2.4.6 and 2.5.3): every card's
+    // moves were named "Move to Considering" in grid view and "→ Considering"
+    // in list view, so a screen reader listing the zone's buttons could not
+    // tell which card each one moves. Each name keeps the button's visible
+    // label, so a speech user can still say it.
+    it("names a grid tile's moves after its card", () => {
+      renderWithIntl(
+        <SecondaryZoneContent {...baseProps} zone="sideboard" viewMode="grid" />
+      );
+
+      expect(
+        screen.getByRole("button", { name: "Move Sol Ring to Main Deck" })
+      ).toHaveTextContent("→ Main");
+      expect(
+        screen.getByRole("button", { name: "Move Sol Ring to Considering" })
+      ).toHaveTextContent("→ Considering");
+    });
+
+    it("names a list row's moves after its card", () => {
+      renderWithIntl(<SecondaryZoneContent {...baseProps} zone="maybeboard" />);
+
+      expect(
+        screen.getByRole("button", { name: "Move Sol Ring to Main Deck" })
+      ).toHaveTextContent("→ Main");
+      expect(
+        screen.getByRole("button", { name: "Move Sol Ring to Sideboard" })
+      ).toHaveTextContent("→ Sideboard");
+    });
+
+    it("names the moves in the player's language, around the zone's own French name", () => {
+      renderWithIntl(<SecondaryZoneContent {...baseProps} zone="sideboard" />, {
+        locale: "fr",
+      });
+
+      expect(
+        screen.getByRole("button", {
+          name: "Déplacer Sol Ring vers le deck principal",
+        })
+      ).toHaveTextContent("→ Principal");
+      expect(
+        screen.getByRole("button", { name: "Déplacer Sol Ring vers À considérer" })
+      ).toHaveTextContent("→ À considérer");
     });
 
     it("moves the clicked card to the chosen zone", () => {
