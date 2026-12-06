@@ -15,6 +15,11 @@
  * It reads the source. It follows `import … from`, `export … from` and a bare
  * `import "…"` to files under `src`; `import type` is erased by the build and
  * is not followed, and packages are not walked.
+ *
+ * It walks from the page only, not from `src/app/[locale]/layout.tsx` and its
+ * providers, which are in the route's first load too: nothing there imports
+ * these parts today, and the layouts' bytes are left to
+ * `check-bundle-budget.mjs`.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -35,18 +40,18 @@ interface OnDemandPart {
 const ON_DEMAND: readonly OnDemandPart[] = [
   {
     file: "src/components/deck/BracketAuditDialog.tsx",
-    loadedBy: "src/components/deck/BracketAuditButton.tsx",
+    loadedBy: "src/components/deck/BracketAuditDialogSlot.tsx",
     shown: "after a press on the bracket badge's audit button",
   },
   {
     file: "src/components/deck/ExportModal.tsx",
-    loadedBy: PAGE,
+    loadedBy: "src/components/deck/ExportModalSlot.tsx",
     shown:
       "after the player asks for an export (the Export button, or Ctrl/Cmd+E)",
   },
   {
     file: "src/components/deck/ManaBaseCheckPanel.tsx",
-    loadedBy: "src/components/deck/DeckStats.tsx",
+    loadedBy: "src/components/deck/ManaBaseCheckPanelSlot.tsx",
     shown: "in the Stats panel, below its first screen",
   },
 ];
