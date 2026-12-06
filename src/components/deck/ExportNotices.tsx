@@ -77,6 +77,24 @@ function noticeKey(notice: ExportNotice): string {
 }
 
 /**
+ * Each notice of a group with a key of its own: its content and its
+ * occurrence, such as `Plains#2` for the second Plains. One group may name a
+ * card twice: two rows of one card in one zone, or a commander that also
+ * sits in the main deck.
+ */
+function keyedNotices(
+  notices: readonly ExportNotice[]
+): readonly { readonly key: string; readonly notice: ExportNotice }[] {
+  const seen = new Map<string, number>();
+  return notices.map((notice) => {
+    const content = noticeKey(notice);
+    const occurrence = (seen.get(content) ?? 0) + 1;
+    seen.set(content, occurrence);
+    return { key: `${content}#${occurrence}`, notice };
+  });
+}
+
+/**
  * The notices of one export target: one group per kind of notice, each shown
  * only when it has a card.
  */
@@ -113,8 +131,8 @@ function NoticeGroup({ summary, notices }: NoticeGroupProps) {
     <details className="mt-1 text-xs text-[var(--text-secondary)]">
       <summary className="cursor-pointer">{summary}</summary>
       <ul aria-label={summary} className="mt-1 ml-4 list-disc space-y-0.5">
-        {notices.map((notice) => (
-          <li key={noticeKey(notice)}>{noticeItem(t, notice)}</li>
+        {keyedNotices(notices).map(({ key, notice }) => (
+          <li key={key}>{noticeItem(t, notice)}</li>
         ))}
       </ul>
     </details>
