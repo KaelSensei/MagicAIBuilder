@@ -316,7 +316,9 @@ export function buildColourSourceTargets(
 ): ColourSourceTargets {
   const placement: Placement = { byColour: new Map(), notPlaced: [] };
   for (const card of readCards(input)) {
-    for (const cost of castableCosts(card.manaCost)) {
+    // Each distinct cost once: two halves printing the same cost place identically, and a cost
+    // the table cannot place names the card once.
+    for (const cost of new Set(castableCosts(card.manaCost))) {
       place(card, cost, placement);
     }
   }

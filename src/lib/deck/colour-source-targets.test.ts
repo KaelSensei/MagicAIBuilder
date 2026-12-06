@@ -458,6 +458,25 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     });
   });
 
+  // Oakhame Ranger // Bring Back prints {G/W}{G/W}{G/W}{G/W} on both halves (Scryfall, 2026-12-06).
+  it("names a card once when both its halves print the same cost the table cannot place", () => {
+    const targets = targetsOf([
+      aSpell(
+        "Twin Hybrid Halves",
+        "{G/W}{G/W}{G/W}{G/W} // {G/W}{G/W}{G/W}{G/W}"
+      ),
+    ]);
+
+    expect(targets.notPlaced).toEqual([
+      {
+        reason: "other-mana",
+        name: "Twin Hybrid Halves",
+        cost: "{G/W}{G/W}{G/W}{G/W}",
+        symbols: ["hybrid"],
+      },
+    ]);
+  });
+
   it("places the plain pips of a cost that also holds a hybrid pip, counting the hybrid pip in the mana value only", () => {
     const targets = targetsOf([
       aSpell("Hybrid and Plain Pips", "{1}{G}{G/W}{W}"),
