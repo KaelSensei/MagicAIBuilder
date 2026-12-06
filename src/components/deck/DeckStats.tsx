@@ -1,5 +1,6 @@
 "use client";
 // Live stats panel with bracket-aware benchmarks
+import dynamic from "next/dynamic";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
 import { WHOLE_PERCENT_FORMAT } from "@/lib/deck/chance-percent-format";
@@ -19,13 +20,28 @@ import type { BenchmarkStatus, FormatStats } from "@/lib/deck/format-stats";
 import type { AlignmentStatus, ManaAlignment } from "@/lib/deck/mana-alignment";
 import type { ManaBaseCheck } from "@/lib/deck/mana-base-check";
 import type { TurnOnePlayability } from "@/lib/deck/turn-one";
-import { ManaBaseCheckPanel } from "./ManaBaseCheckPanel";
 import { ManaCurve } from "./ManaCurve";
 import { ColorDistribution } from "./ColorDistribution";
 import { ThemeDetector } from "./ThemeDetector";
 import { DeckPriceDisplay } from "./DeckPriceDisplay";
 import { TokenLibraryPanel } from "./TokenLibraryPanel";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
+
+/**
+ * `ManaBaseCheckPanel`, loaded on demand, with the same props (I-71 slice 7):
+ * the check sits below the Stats panel's first screen, so its sections and
+ * reference lines arrive in a chunk of their own instead of the builder's
+ * first load (`perf-budgets.json`). The builder still computes the check
+ * (`buildManaBaseCheck`); only its rendering waits.
+ *
+ * Until the chunk arrives the section renders nothing; it appears in place,
+ * before Mana Alignment, as soon as the chunk lands.
+ */
+const ManaBaseCheckPanel = dynamic(
+  () =>
+    import("./ManaBaseCheckPanel").then((module) => module.ManaBaseCheckPanel),
+  { loading: () => null }
+);
 
 interface DeckStatsProps {
   readonly stats: DeckStats | null;

@@ -44,6 +44,11 @@ const ON_DEMAND: readonly OnDemandPart[] = [
     shown:
       "after the player asks for an export (the Export button, or Ctrl/Cmd+E)",
   },
+  {
+    file: "src/components/deck/ManaBaseCheckPanel.tsx",
+    loadedBy: "src/components/deck/DeckStats.tsx",
+    shown: "in the Stats panel, below its first screen",
+  },
 ];
 
 /** A static import or re-export that is not `import type`; group 1 is the specifier. */

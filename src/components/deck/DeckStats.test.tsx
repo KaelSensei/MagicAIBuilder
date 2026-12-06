@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeAll, describe, it, expect, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import {
   renderWithIntl,
@@ -266,10 +266,11 @@ describe("DeckStats", () => {
   });
 
   describe("mana base check (I-58 slice 3)", () => {
-    it("shows the check the builder passes, just before Mana Alignment", () => {
+    /** The Stats panel of the mana base fixture deck, with the check the builder passes. */
+    function renderCheckedStats() {
       const deck = aManaBaseDeck();
       const stats = computeDeckStats(deck);
-      renderWithProviders(
+      return renderWithProviders(
         <DeckStats
           stats={{ ...stats, manaAlignment: makeAlignment() }}
           format="commander"
@@ -280,8 +281,27 @@ describe("DeckStats", () => {
           })}
         />
       );
+    }
 
-      const check = screen.getByRole("heading", { name: "Mana base check" });
+    // DeckStats loads the check's panel on demand (I-71 slice 7). Rendering it once here loads
+    // that chunk for this block: the first wait below covers React's render only, and "shows no
+    // check" reads a DeckStats that would draw the panel at once, as before the panel was lazy.
+    beforeAll(async () => {
+      const { unmount } = renderCheckedStats();
+      await screen.findByRole(
+        "heading",
+        { name: "Mana base check" },
+        { timeout: 5000 }
+      );
+      unmount();
+    });
+
+    it("shows the check the builder passes, just before Mana Alignment", async () => {
+      renderCheckedStats();
+
+      const check = await screen.findByRole("heading", {
+        name: "Mana base check",
+      });
       const alignment = screen.getByText("Mana Alignment");
       expect(
         check.compareDocumentPosition(alignment) &
