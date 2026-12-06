@@ -972,6 +972,92 @@
       "optional": "任意のデッキアドバイス"
     }
   },
+  "bracketAudit": {
+    "open": "How is this estimated?",
+    "title": "Bracket estimate audit",
+    "estimated": "Estimated bracket",
+    "beta": "Beta",
+    "method": "Method version {version}. Wizards of the Coast still labels the Commander Brackets beta.",
+    "result": {
+      "floor": "Estimate = the higher of the floor ({floor}) and the heuristic ({heuristic}) = {estimate}. The official floors decided.",
+      "heuristic": "Estimate = the higher of the floor ({floor}) and the heuristic ({heuristic}) = {estimate}. The heuristic part decided.",
+      "floorsOnly": "Estimate = the floor ({floor}) = {estimate}: too few cards for the heuristic part, so the official floors decided."
+    },
+    "withoutCombos": "Estimate without combo data.",
+    "withoutCombosYet": "Estimate without combo data yet: the combo check is still running.",
+    "incomplete": "Incomplete audit: the two-card combo rule was not checked.",
+    "manual": "Set by you: Bracket {bracket}. The estimate is computed from the list and does not change with your choice.",
+    "badge": {
+      "exact": "Exact",
+      "sourced": "Sourced",
+      "estimated": "Estimated"
+    },
+    "source": {
+      "gameChangers": "From Wizards' Game Changers list of {date}, as Scryfall's card data marks each card.",
+      "cardData": "From printed card data (Scryfall), with no date recorded.",
+      "rules": "Matched by our Oracle-text rules: {ruleIds}.",
+      "spellbook": "Combos Commander Spellbook listed on {date}, read by our rules: {ruleIds}.",
+      "spellbookUndated": "Combos Commander Spellbook listed for this list, read by our rules: {ruleIds}.",
+      "sourced": "From Commander Spellbook."
+    },
+    "floors": {
+      "title": "Official floors",
+      "intro": "Each official restriction sets the lowest bracket the list can sit in.",
+      "source": "Wizards of the Coast, Commander Brackets beta update of {date}",
+      "opensInNewTab": "(opens in a new tab)",
+      "rule": {
+        "gameChangers": "Game Changers",
+        "twoCardCombos": "Two-card combos",
+        "massLandDenial": "Mass land denial",
+        "extraTurns": "Extra turns"
+      },
+      "count": "Count",
+      "cards": "Cards",
+      "floor": "Floor",
+      "floorValue": "Bracket {floor}",
+      "notChecked": "Not checked.",
+      "notCounted": "Shown for the record: method version {version} does not count this floor in the estimate."
+    },
+    "heuristic": {
+      "title": "Heuristic part",
+      "intro": "Our own reading of the list, not an official rule: five terms, each scored from 1 to 4, then averaged.",
+      "deckSize": "Cards counted",
+      "termTitle": "{term}, score {score}",
+      "bounds": {
+        "higherIsStronger": "{measure}: {value} against bounds {bounds}; more is stronger.",
+        "lowerIsStronger": "{measure}: {value} against bounds {bounds}; lower is stronger."
+      },
+      "shared": "Shared: several terms read it.",
+      "placedByOwner": "{count, plural, one {# card placed by you} other {# cards placed by you}}",
+      "cardByRule": "{name}: rule {ruleId}",
+      "cardByOwner": "{name}: placed by you",
+      "sum": "Heuristic: ({scores}) ÷ {termCount} = {mean, number} → {reading}"
+    },
+    "measure": {
+      "ramp": "Ramp cards",
+      "draw": "Draw cards",
+      "removal": "Removal cards",
+      "boardWipes": "Board wipes",
+      "weightedRemoval": "Removal, each board wipe weighing {weight, number}",
+      "avgCmc": "Average mana value",
+      "winConditions": "Win conditions",
+      "fastWins": "Fast-win cards"
+    },
+    "noCards": "None",
+    "unclassified": {
+      "title": "Cards no rule classifies",
+      "none": "Every card has a role."
+    },
+    "blindSpots": {
+      "title": "What this estimate cannot see",
+      "combosSpellbookMisses": "Combos Commander Spellbook does not list, and combos that need three or more cards.",
+      "comboTurn": "How early a combo can come up: Bracket 3 allows two-card combos only from turn 6.",
+      "extraTurnChaining": "Whether extra turns are chained: Brackets 2 and 3 allow extra turns, never in a chain.",
+      "thematicExceptions": "Thematic exceptions a table agrees to.",
+      "pilotAndPod": "The pilot's skill, table politics and the pod.",
+      "cedhIntent": "The cEDH intent that sets Bracket 5 apart from Bracket 4."
+    }
+  },
   "buyList": {
     "buyLater": "後で購入",
     "proxyNow": "今すぐプロキシ",

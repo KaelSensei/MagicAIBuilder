@@ -20,15 +20,23 @@ const SCEPTER_REVERSAL: Combo = {
 };
 
 describe("comboDataOf", () => {
-  it("reads a lookup that has not answered as pending, not as no combo", () => {
+  it("reads an enabled lookup that has not answered as pending, not as no combo: while it loads, or while offline pauses it", () => {
     expect(
-      comboDataOf({ data: undefined, isLoading: true, isError: false })
+      comboDataOf({
+        data: undefined,
+        isError: false,
+        isEnabled: true,
+      })
     ).toEqual({ kind: "pending" });
   });
 
   it("reads a failed lookup as unavailable", () => {
     expect(
-      comboDataOf({ data: undefined, isLoading: false, isError: true })
+      comboDataOf({
+        data: undefined,
+        isError: true,
+        isEnabled: true,
+      })
     ).toEqual({ kind: "unavailable" });
   });
 
@@ -36,15 +44,45 @@ describe("comboDataOf", () => {
     expect(
       comboDataOf({
         data: [SCEPTER_REVERSAL],
-        isLoading: false,
         isError: false,
+        isEnabled: true,
       })
     ).toEqual({ kind: "found", combos: [SCEPTER_REVERSAL], fetchedAt: null });
   });
 
-  it("still reads a lookup that never runs (under ten names) as no combo found, left to I-77 slice 2", () => {
+  it("dates the combos found with the moment the lookup answered, for the audit's Spellbook date", () => {
     expect(
-      comboDataOf({ data: undefined, isLoading: false, isError: false })
+      comboDataOf({
+        data: [SCEPTER_REVERSAL],
+        isError: false,
+        isEnabled: true,
+        updatedAt: Date.UTC(2026, 11, 4, 9, 30),
+      })
+    ).toEqual({
+      kind: "found",
+      combos: [SCEPTER_REVERSAL],
+      fetchedAt: "2026-12-04T09:30:00.000Z",
+    });
+  });
+
+  it("leaves the date unknown when the answer carries no answer time", () => {
+    expect(
+      comboDataOf({
+        data: [],
+        isError: false,
+        isEnabled: true,
+        updatedAt: 0,
+      })
     ).toEqual({ kind: "found", combos: [], fetchedAt: null });
+  });
+
+  it("reads a lookup that never runs (under ten names) as not looked up, never as no combo found (I-77 4.3)", () => {
+    expect(
+      comboDataOf({
+        data: undefined,
+        isError: false,
+        isEnabled: false,
+      })
+    ).toEqual({ kind: "notLookedUp" });
   });
 });
