@@ -42,21 +42,21 @@
       },
       "comboFloorNotChecked": "Combos à deux cartes : non vérifiés. L'estimation a été faite sans les données de combos.",
       "comboFloorPending": "Combos à deux cartes : vérification en cours. L'estimation ne les compte pas encore.",
-      "comboFloorSkipped": "Combos à deux cartes : non vérifiés. La recherche de combos commence quand la liste compte {minimum, number} cartes différentes.",
+      "comboFloorSkipped": "Combos à deux cartes : non vérifiés. La recherche de combos commence quand le commandant et le deck principal comptent ensemble {minimum, number} cartes différentes.",
       "tooFewCards": "Cette liste a {count, plural, one {# carte} other {# cartes}} : trop peu de cartes pour la partie heuristique, donc seules les règles officielles ci-dessus fixent l'estimation.",
       "term": {
         "ramp": "rampe",
         "draw": "pioche",
-        "removal": "removal",
+        "removal": "retrait",
         "winSpeed": "vitesse de victoire",
         "avgCmc": "valeur de mana moyenne"
       },
       "termReads": {
         "ramp": "Le terme {term} vaut {score} avec {value, plural, one {# carte de rampe} other {# cartes de rampe}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
         "draw": "Le terme {term} vaut {score} avec {value, plural, one {# carte de pioche} other {# cartes de pioche}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
-        "removal": "Le terme {term} vaut {score} avec {value, plural, one {# carte de removal} other {# cartes de removal}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
+        "removal": "Le terme {term} vaut {score} avec {value, plural, one {# carte de retrait} other {# cartes de retrait}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
         "boardWipes": "Le terme {term} vaut {score} avec {value, plural, one {# destruction de masse} other {# destructions de masse}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
-        "weightedRemoval": "Le terme {term} vaut {score} avec un compte de removal de {value, number}, destructions de masse pondérées ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
+        "weightedRemoval": "Le terme {term} vaut {score} avec un compte de retrait de {value, number}, destructions de masse pondérées ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
         "avgCmc": "Le terme {term} vaut {score} avec une valeur de mana moyenne de {value, number} ; au-dessus de {bound, number}, il vaudrait {wouldRead}.",
         "winConditions": "Le terme {term} vaut {score} avec {value, plural, one {# condition de victoire} other {# conditions de victoire}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
         "fastWins": "Le terme {term} vaut {score} avec {value, plural, one {# carte de victoire rapide} other {# cartes de victoire rapide}} ; à {bound, number} ou moins, il vaudrait {wouldRead}."

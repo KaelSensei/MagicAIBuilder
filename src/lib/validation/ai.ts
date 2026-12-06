@@ -52,8 +52,8 @@ const MAX_SUGGEST_CARD_NAMES = 100;
 
 /**
  * The most bracket warnings one request may carry. `scoreBracket`
- * (`lib/deck/bracket.ts`) writes at most twelve: legality (2), combos (1),
- * Game Changers (1), composition (4), target bracket (1) and companion (3).
+ * (`lib/deck/bracket.ts`) writes at most eleven: legality (2), combos (1),
+ * Game Changers (1), composition (4) and companion (3).
  */
 const MAX_BRACKET_WARNINGS = 20;
 
