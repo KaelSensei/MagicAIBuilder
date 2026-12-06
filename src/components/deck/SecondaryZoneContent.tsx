@@ -61,6 +61,19 @@ function DroppableZone({
   );
 }
 
+/**
+ * The card catalogue's name for moving one card to a zone. Each move button
+ * names its card, so a screen reader listing the zone's buttons can tell them
+ * apart (I-04, AC-04-08; WCAG 2.2 SC 2.4.6). Each name holds the button's
+ * visible label ("→ Main" in "Move Sol Ring to Main Deck"), so a speech user
+ * can still say it (SC 2.5.3, https://www.w3.org/TR/WCAG22/#label-in-name,
+ * read 2026-12-06).
+ */
+type NamedMoveKey =
+  | "moveNamedToMain"
+  | "moveNamedToSideboard"
+  | "moveNamedToMaybeboard";
+
 export interface SecondaryZoneContentProps {
   readonly zone: "sideboard" | "maybeboard";
   readonly cards: Deck["cards"];
@@ -81,22 +94,30 @@ export function SecondaryZoneContent({
   moveCardToZone,
 }: SecondaryZoneContentProps) {
   const t = useTranslations("builder");
+  const tCard = useTranslations("card");
 
   const moveTargets = useMemo(() => {
     const targets: Record<
       "sideboard" | "maybeboard",
-      ReadonlyArray<{ zone: DeckZone; label: string; title: string }>
+      ReadonlyArray<{
+        zone: DeckZone;
+        label: string;
+        title: string;
+        namedKey: NamedMoveKey;
+      }>
     > = {
       sideboard: [
         {
           zone: "main",
           label: `→ ${t("zones.main")}`,
           title: t("zoneMoveTargets.toMain"),
+          namedKey: "moveNamedToMain",
         },
         {
           zone: "maybeboard",
           label: `→ ${t("zones.considering")}`,
           title: t("zoneMoveTargets.toMaybeboard"),
+          namedKey: "moveNamedToMaybeboard",
         },
       ],
       maybeboard: [
@@ -104,11 +125,13 @@ export function SecondaryZoneContent({
           zone: "main",
           label: `→ ${t("zones.main")}`,
           title: t("zoneMoveTargets.toMain"),
+          namedKey: "moveNamedToMain",
         },
         {
           zone: "sideboard",
           label: `→ ${t("zones.sideboard")}`,
           title: t("zoneMoveTargets.toSideboard"),
+          namedKey: "moveNamedToSideboard",
         },
       ],
     };
@@ -262,13 +285,13 @@ export function SecondaryZoneContent({
                 ×
               </button>
               <div className="absolute bottom-1 left-1 right-1 z-20 flex flex-wrap gap-1 opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
-                {moveTargets.map(({ zone: targetZone, label, title }) => (
+                {moveTargets.map(({ zone: targetZone, label, title, namedKey }) => (
                   <button
                     type="button"
                     key={targetZone}
                     onClick={() => moveCardToZone(card.id, targetZone)}
                     className="min-h-8 rounded bg-black/80 px-1.5 py-1 text-[10px] text-white hover:bg-black"
-                    aria-label={title}
+                    aria-label={tCard(namedKey, { name: card.name })}
                     title={title}
                   >
                     {label}
@@ -321,12 +344,13 @@ export function SecondaryZoneContent({
                 <CardListItem card={card} onRemove={handleSingleRemove} />
               </div>
               <div className="shrink-0 flex gap-0.5 opacity-0 group-hover/zone:opacity-100 group-focus-within/zone:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
-                {moveTargets.map(({ zone: z, label, title }) => (
+                {moveTargets.map(({ zone: z, label, title, namedKey }) => (
                   <button
                     type="button"
                     key={z}
                     onClick={() => moveCardToZone(card.id, z)}
                     className="min-h-8 text-[10px] px-1 py-0.5 rounded border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                    aria-label={tCard(namedKey, { name: card.name })}
                     title={title}
                   >
                     {label}
