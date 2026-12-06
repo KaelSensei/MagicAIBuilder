@@ -31,6 +31,17 @@ describe("comboDataOf", () => {
     ).toEqual({ kind: "pending" });
   });
 
+  it("reads an enabled lookup with no answer yet as pending, not as no combo: offline, the fetch is paused and not loading", () => {
+    expect(
+      comboDataOf({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+        isEnabled: true,
+      })
+    ).toEqual({ kind: "pending" });
+  });
+
   it("reads a failed lookup as unavailable", () => {
     expect(
       comboDataOf({
