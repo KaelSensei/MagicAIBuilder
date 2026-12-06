@@ -103,7 +103,7 @@ function DraggableDeckCard({
         {...attributes}
         {...listeners}
         className="p-1 cursor-grab active:cursor-grabbing text-[var(--text-secondary)] opacity-0 group-hover/drag:opacity-50 hover:!opacity-100 focus-visible:opacity-100 transition-opacity shrink-0"
-        aria-label={t("actions.dragToReorder")}
+        aria-label={t("actions.dragCardToReorder", { name: card.name })}
       >
         <GripVertical className="w-3 h-3" />
       </button>
