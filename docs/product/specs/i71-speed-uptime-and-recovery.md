@@ -200,7 +200,7 @@ Routes: `POST /api/vitals` (beacon; allowlisted routes and metrics; no identifie
 | 4   | Alert routing: phone alert for "down", page check of `/`, Sentry issue alerts by email                                                       | 0; I-52 slice 1                     |
 | 5   | Runbook, incident record template, additive-migration rule in `infrastructure.md`                                                            | 3, 4                                |
 | 6   | Lighthouse: explicit aggregation, LCP and CLS per URL, the retry-once rule                                                                   | —                                   |
-| 7   | Bundle budget script, `perf-budgets.json`, CI step Done (#1887).                                                                             | —                                   |
+| 7   | Bundle budget script, `perf-budgets.json`, CI step Done (#1887); #2032, #2059 and #2060 raised the builder's budget.                         | —                                   |
 | 8   | Seeded fixture, query budgets, Lighthouse audits of `/deck/[id]` and `/commanders/[slug]/decks`                                              | 6                                   |
 | 9   | First-party vitals beacon, `WebVitalDaily`, owner p75 view, over-budget email                                                                | L-13 (b) answered (I-38 slice 0); 4 |
 | 10  | Paginated collection API, virtualised list, 20,000-row INP budget                                                                            | 8; I-37 slice 1                     |
