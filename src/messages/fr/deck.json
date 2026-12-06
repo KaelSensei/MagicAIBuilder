@@ -817,7 +817,7 @@
     },
     "removeCard": "Retirer {name}",
     "removed": "Retiré",
-    "ignoreSuggestion": "Ignorer la suggestion",
+    "ignoreCard": "Ignorer {name}",
     "poweredByMock": "Propulsé par les suggestions intégrées",
     "poweredBy": "Propulsé par {provider}",
     "reproductionWouldNotRepeat": "{provider}, {model}. Le même brief ne produirait pas le même plan.",

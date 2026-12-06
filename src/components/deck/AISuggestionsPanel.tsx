@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  X,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMemo, useState } from "react";
@@ -38,6 +37,7 @@ import type { DeckCard } from "@/lib/deck/types";
 import { SuggestionImpactPreview } from "./SuggestionImpactPreview";
 import { BlockedSuggestions } from "./BlockedSuggestions";
 import { SuggestionPriorityControl } from "./SuggestionPriorityControl";
+import { SuggestionIgnoreButton } from "./SuggestionIgnoreButton";
 import { ReproductionLine } from "./ReproductionLine";
 import {
   reproductionStatement,
@@ -518,14 +518,11 @@ export function AISuggestionsPanel({
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
                               {!isIgnored && onIgnoreSuggestion && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleIgnore(s.name)}
+                                <SuggestionIgnoreButton
+                                  cardName={s.name}
                                   className={IGNORE_BUTTON_CLASS}
-                                  title={t("ai.ignoreSuggestion")}
-                                >
-                                  <X className="w-2.5 h-2.5" />
-                                </button>
+                                  onIgnore={() => handleIgnore(s.name)}
+                                />
                               )}
                               <SuggestionPickButton
                                 label={t("ai.addCard", { name: s.name })}
