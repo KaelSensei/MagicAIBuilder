@@ -317,7 +317,7 @@ Treat a warning as a reason to look at the mana base, not as a verdict on it.
 
 ### Mana Base Check
 
-In a Commander deck, the statistics end with a **Mana base check**. It is read-only: it changes nothing in your deck. It follows Frank Karsten's published tables for 99-card decks, and every figure names the table entry and the article it comes from.
+In a Commander deck, the statistics show a **Mana base check**, just before Mana Alignment. It is read-only: it changes nothing in your deck. It follows Frank Karsten's published tables for 99-card decks, and every figure names the table entry and the article it comes from.
 
 **How many lands.** The check counts the lands in your 99 by card type, not by the category a card is filed under. A modal double-faced card with a land on its back counts as part of a land, at Karsten's weight. It then works Karsten's formula with your average mana value and your cheap ramp and draw, and shows his rule of thumb and The Command Zone's template as reference lines.
 
