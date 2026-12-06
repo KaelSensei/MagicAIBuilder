@@ -61,7 +61,12 @@ export interface DeckStats {
  * Only formats with bracket scoring get one (`FORMAT_CONFIG.hasBracketScoring`).
  */
 export interface BracketScore {
-  /** Estimated bracket, 1 to 4: the cEDH metagame that sets Bracket 5 apart is not visible in a list. */
+  /**
+   * The heuristic reading as a bracket, 1 to 4, floors included, at every deck size
+   * (`heuristicReading`). Not the estimate the builder shows: that is
+   * `BracketAssessment.estimate`, which leaves a list under 60 cards to its floors (I-77 2.6).
+   * The cEDH metagame that sets Bracket 5 apart is not visible in a list.
+   */
   overall: BracketLevel;
   /**
    * Power signals, each scored 1–4. Tutors are not one: Wizards removed the

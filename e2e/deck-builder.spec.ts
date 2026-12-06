@@ -39,6 +39,23 @@ test.describe("Deck Builder Flow", () => {
     await expect(page.getByText("Mana Curve").first()).toBeVisible();
   });
 
+  // I-77 slice 2: the bracket badge opens the audit of its estimate in one
+  // action, and focus goes back to the badge's button when it closes.
+  test("bracket badge opens the estimate's audit", async ({ page }) => {
+    await openBuilder(page);
+
+    const open = page.getByRole("button", { name: "How is this estimated?" });
+    await open.click();
+    const audit = page.getByRole("dialog", { name: "Bracket estimate audit" });
+    await expect(
+      audit.getByRole("heading", { name: "Official floors" })
+    ).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(audit).toBeHidden();
+    await expect(open).toBeFocused();
+  });
+
   test("game changers badge is present", async ({ page }) => {
     await openBuilder(page);
 

@@ -611,6 +611,92 @@
       "optional": "Conseils facultatifs pour le deck"
     }
   },
+  "bracketAudit": {
+    "open": "Comment cette estimation est-elle obtenue ?",
+    "title": "Audit de l'estimation du bracket",
+    "estimated": "Bracket estimé",
+    "beta": "Bêta",
+    "method": "Méthode, version {version}. Wizards of the Coast présente toujours les Commander Brackets comme une bêta.",
+    "result": {
+      "floor": "Estimation = le plus élevé entre le plancher ({floor}) et l'heuristique ({heuristic}) = {estimate}. Les planchers officiels ont décidé.",
+      "heuristic": "Estimation = le plus élevé entre le plancher ({floor}) et l'heuristique ({heuristic}) = {estimate}. La partie heuristique a décidé.",
+      "floorsOnly": "Estimation = le plancher ({floor}) = {estimate} : trop peu de cartes pour la partie heuristique, donc les planchers officiels ont décidé."
+    },
+    "withoutCombos": "Estimation sans données de combos.",
+    "withoutCombosYet": "Estimation encore sans données de combos : la vérification des combos est en cours.",
+    "incomplete": "Audit incomplet : la règle des combos à deux cartes n'a pas été vérifiée.",
+    "manual": "Choisi par vous : Bracket {bracket}. L'estimation est calculée à partir de la liste et ne change pas avec votre choix.",
+    "badge": {
+      "exact": "Exact",
+      "sourced": "Sourcé",
+      "estimated": "Estimé"
+    },
+    "source": {
+      "gameChangers": "D'après la liste des Game Changers de Wizards du {date}, selon le marquage des cartes dans les données de Scryfall.",
+      "cardData": "D'après les données imprimées des cartes (Scryfall), sans date enregistrée.",
+      "rules": "Compté par nos règles sur le texte Oracle : {ruleIds}.",
+      "spellbook": "Combos listés par Commander Spellbook le {date}, lus par nos règles : {ruleIds}.",
+      "spellbookUndated": "Combos listés par Commander Spellbook pour cette liste, lus par nos règles : {ruleIds}.",
+      "sourced": "D'après Commander Spellbook."
+    },
+    "floors": {
+      "title": "Planchers officiels",
+      "intro": "Chaque restriction officielle fixe le bracket le plus bas où la liste peut se situer.",
+      "source": "Wizards of the Coast, mise à jour bêta des Commander Brackets du {date}",
+      "opensInNewTab": "(s'ouvre dans un nouvel onglet)",
+      "rule": {
+        "gameChangers": "Game Changers",
+        "twoCardCombos": "Combos à deux cartes",
+        "massLandDenial": "Destruction massive de terrains",
+        "extraTurns": "Tours supplémentaires"
+      },
+      "count": "Nombre",
+      "cards": "Cartes",
+      "floor": "Plancher",
+      "floorValue": "Bracket {floor}",
+      "notChecked": "Non vérifié.",
+      "notCounted": "Affiché pour mémoire : la version {version} de la méthode ne compte pas ce plancher dans l'estimation."
+    },
+    "heuristic": {
+      "title": "Partie heuristique",
+      "intro": "Notre propre lecture de la liste, pas une règle officielle : cinq termes notés de 1 à 4, puis leur moyenne.",
+      "deckSize": "Cartes comptées",
+      "termTitle": "{term}, note {score}",
+      "bounds": {
+        "higherIsStronger": "{measure} : {value} face aux seuils {bounds} ; plus il y en a, plus c'est fort.",
+        "lowerIsStronger": "{measure} : {value} face aux seuils {bounds} ; plus c'est bas, plus c'est fort."
+      },
+      "shared": "Entrée partagée : plusieurs termes la lisent.",
+      "placedByOwner": "{count, plural, one {# carte placée par vous} other {# cartes placées par vous}}",
+      "cardByRule": "{name} : règle {ruleId}",
+      "cardByOwner": "{name} : placée par vous",
+      "sum": "Heuristique : ({scores}) ÷ {termCount} = {mean, number} → {reading}"
+    },
+    "measure": {
+      "ramp": "Cartes de rampe",
+      "draw": "Cartes de pioche",
+      "removal": "Cartes de removal",
+      "boardWipes": "Destructions de masse",
+      "weightedRemoval": "Removal, chaque destruction de masse comptant pour {weight, number}",
+      "avgCmc": "Valeur de mana moyenne",
+      "winConditions": "Conditions de victoire",
+      "fastWins": "Cartes de victoire rapide"
+    },
+    "noCards": "Aucune",
+    "unclassified": {
+      "title": "Cartes qu'aucune règle ne classe",
+      "none": "Chaque carte a un rôle."
+    },
+    "blindSpots": {
+      "title": "Ce que cette estimation ne peut pas voir",
+      "combosSpellbookMisses": "Les combos que Commander Spellbook ne liste pas, et ceux qui demandent trois cartes ou plus.",
+      "comboTurn": "À quel tour un combo peut arriver : le Bracket 3 n'autorise les combos à deux cartes qu'à partir du tour 6.",
+      "extraTurnChaining": "Si les tours supplémentaires s'enchaînent : les Brackets 2 et 3 autorisent les tours supplémentaires, jamais en chaîne.",
+      "thematicExceptions": "Les exceptions thématiques qu'une table accepte.",
+      "pilotAndPod": "Le niveau du pilote, la politique à table et le groupe de jeu.",
+      "cedhIntent": "L'intention cEDH qui distingue le Bracket 5 du Bracket 4."
+    }
+  },
   "companion": {
     "title": "Companion",
     "zoneHint": "(réserve)",

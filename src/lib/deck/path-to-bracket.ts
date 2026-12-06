@@ -73,6 +73,13 @@ export type BracketPathLine =
       readonly kind: "comboFloorPending";
     }
   | {
+      /**
+       * The two-card-combo floor was not checked: the list is too short for
+       * the combo lookup, which never ran (I-77 4.3).
+       */
+      readonly kind: "comboFloorSkipped";
+    }
+  | {
       /** A list under 60 cards: its terms do not count (I-77 2.6). */
       readonly kind: "tooFewCards";
       readonly deckSize: number;
@@ -148,13 +155,15 @@ function floorLines(
 export const UNCHECKED_COMBO_FLOOR_NOTE = {
   comboLookupPending: "comboFloorPending",
   comboDataUnavailable: "comboFloorNotChecked",
+  comboLookupSkipped: "comboFloorSkipped",
 } as const satisfies Readonly<
   Record<NotCheckedFloorRow["reason"], BracketPathLine["kind"]>
 >;
 
 /**
  * The combo floor, when the estimate could not check it for lack of combo
- * data: the lookup has not answered yet, or it failed (I-77 4.3).
+ * data: the lookup has not answered yet, it failed, or it never ran on a list
+ * too short to be looked up (I-77 4.3).
  */
 function notCheckedLines(
   assessment: BracketAssessment

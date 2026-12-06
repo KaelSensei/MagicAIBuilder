@@ -8,7 +8,8 @@
  * - the floor: the lowest official bracket whose rules admit the deck's Game
  *   Changers and two-card combos (Wizards' bracket text of 2025-10-21,
  *   https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025,
- *   encoded in `BRACKET_DEFINITIONS` and read by `minimumBracket`);
+ *   encoded in `BRACKET_DEFINITIONS` and read by `minimumBracket`), taken
+ *   from the floor rows the audit prints (`estimateFloorOf`);
  * - the heuristic: the mean of five product terms (`bracket-terms.ts`).
  *
  * Mass land denial and extra turns get their own floor rows (slice 3), read
@@ -21,7 +22,10 @@
  * @module deck/explain-bracket
  */
 import {
+  BRACKET_LEVELS,
+  BRACKET_RULES_SOURCE,
   BRACKET_RULES_VERSION,
+  GAME_CHANGERS_LIST_SOURCE,
   parseBracketLevel,
   type BracketLevel,
   type BracketRestriction,
@@ -33,10 +37,13 @@ import {
   BRACKET_METHOD_VERSION,
   type BracketAssessment,
   type BracketFloorRow,
+  type BracketTerm,
   type BracketTermKey,
   type ComboSource,
   type HeuristicPart,
+  type TermMeasure,
 } from "./bracket-assessment";
+import { ESTIMATED_COUNT_RULES } from "./bracket-count-rules";
 import {
   minimumBracket,
   restrictionFloor,
@@ -46,7 +53,7 @@ import {
   extraTurnCards,
   massLandDenialCards,
 } from "./bracket-restriction-cards";
-import { scoreBracketTerms } from "./bracket-terms";
+import { BOARD_WIPE_WEIGHT, scoreBracketTerms } from "./bracket-terms";
 import { getFormatConfig } from "./formats";
 import { playedDeckCards } from "./played-deck-cards";
 import { sortedUniqueNames } from "./sorted-unique-names";
@@ -66,9 +73,21 @@ const ESTIMATE_CEILING = 4;
 const HEURISTIC_MINIMUM_CARDS = 60;
 
 /**
+ * The floor rows method version 1 lets set the estimate. Mass land denial
+ * and extra turns are shown for the record until slice 10 brings mass land
+ * denial in through the method-change gate.
+ */
+const ESTIMATE_FLOORS: readonly BracketRestriction[] = [
+  "gameChangers",
+  "twoCardCombos",
+];
+
+/**
  * The combos a deck holds as Commander Spellbook found them, with the fetch
  * date when the caller knows it, `pending` while the lookup has not answered,
- * or `unavailable` when it failed.
+ * `unavailable` when it failed, or `notLookedUp` when it never ran: the
+ * builder looks a list up only from `COMBO_LOOKUP_MINIMUM_NAMES` names, and a
+ * list it never asked about holds no known combo, not zero combos (I-77 4.3).
  */
 export type ComboData =
   | {
@@ -77,7 +96,8 @@ export type ComboData =
       readonly fetchedAt: string | null;
     }
   | { readonly kind: "pending" }
-  | { readonly kind: "unavailable" };
+  | { readonly kind: "unavailable" }
+  | { readonly kind: "notLookedUp" };
 
 /** What `explainBracket` reads: the deck, its stats and its combo data. */
 export interface BracketAssessmentInput {
@@ -153,22 +173,30 @@ export type NotCheckedReason = Extract<
   { status: "notChecked" }
 >["reason"];
 
+/** The reason each unanswered combo lookup state gives the two-card-combo floor. */
+const NOT_CHECKED_COMBO_REASON = {
+  pending: "comboLookupPending",
+  unavailable: "comboDataUnavailable",
+  notLookedUp: "comboLookupSkipped",
+} as const satisfies Readonly<Record<UnansweredComboKind, NotCheckedReason>>;
+
 /**
  * The reason an unanswered combo lookup gives the two-card-combo floor: it
- * has not answered yet, or it failed (I-77 4.3).
+ * has not answered yet, it failed, or it never ran on a list too short to be
+ * looked up (I-77 4.3).
  *
- * @param kind - the combo data's kind, `pending` or `unavailable`
+ * @param kind - the combo data's kind, any but `found`
  * @returns the reason the floor row, and every surface that words it, gives
  */
 export function notCheckedComboReason(
   kind: UnansweredComboKind
 ): NotCheckedReason {
-  return kind === "pending" ? "comboLookupPending" : "comboDataUnavailable";
+  return NOT_CHECKED_COMBO_REASON[kind];
 }
 
 /**
  * The two-card-combo row while combo data is missing: the lookup has not
- * answered yet, or it failed (I-77 4.3).
+ * answered yet, it failed, or it never ran (I-77 4.3).
  */
 function comboNotCheckedRow(
   comboData: Exclude<ComboData, { kind: "found" }>
@@ -203,6 +231,30 @@ function floorRows(
   ];
 }
 
+/**
+ * The floor the estimate reads: the highest floor among the checked rows
+ * `estimateFloors` names, Bracket 1 when none sets one (I-77 1.3). The audit
+ * prints these rows, so the floor it shows and the floor the estimate reads
+ * come from one place, and a rule the method adds to `estimateFloors` moves
+ * the estimate with no second change.
+ *
+ * @param floors - the assessment's floor rows
+ * @param estimateFloors - the rules whose floor sets the estimate
+ * @returns a bracket from 1 to 4
+ */
+export function estimateFloorOf(
+  floors: readonly BracketFloorRow[],
+  estimateFloors: readonly BracketRestriction[]
+): BracketLevel {
+  const counted = new Set(estimateFloors);
+  const countedFloors = new Set(
+    floors.flatMap((row) =>
+      row.status === "checked" && counted.has(row.rule) ? [row.floor] : []
+    )
+  );
+  return BRACKET_LEVELS.findLast((level) => countedFloors.has(level)) ?? 1;
+}
+
 function comboSourceOf(comboData: ComboData): ComboSource {
   if (comboData.kind !== "found") return { kind: comboData.kind };
   return {
@@ -216,14 +268,27 @@ function mean(values: readonly number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
+/** The measures more than one term reads, in the order terms first read them (I-77 2.4). */
+function sharedInputsOf(terms: readonly BracketTerm[]): readonly TermMeasure[] {
+  const readers = new Map<TermMeasure, number>();
+  for (const input of terms.flatMap((term) => term.inputs)) {
+    readers.set(input.name, (readers.get(input.name) ?? 0) + 1);
+  }
+  return [...readers].filter(([, count]) => count > 1).map(([name]) => name);
+}
+
 function heuristicPartOf(deck: Deck, stats: DeckStats): HeuristicPart {
   const terms = scoreBracketTerms(deck, stats);
+  const heuristic = mean(terms.map((term) => term.score));
   return {
     kind: stats.totalCards < HEURISTIC_MINIMUM_CARDS ? "tooFewCards" : "scored",
     // The card count is printed data: exact (I-77 3.1).
     deckSize: { count: stats.totalCards, certainty: "exact" },
     terms,
-    heuristic: mean(terms.map((term) => term.score)),
+    heuristic,
+    reading: toEstimatedBracket(heuristic),
+    sharedInputs: sharedInputsOf(terms),
+    boardWipeWeight: BOARD_WIPE_WEIGHT,
   };
 }
 
@@ -245,8 +310,9 @@ function unclassifiedCards(deck: Deck): readonly string[] {
 /**
  * The bracket the floor and the heuristic read together, whatever the deck's
  * size: the higher of the two, rounded and capped at 4. It is the estimate of
- * a list of 60 cards or more; the builder's badge shows it for every list
- * until the audit view (slice 2) switches it to `estimate`.
+ * a list of 60 cards or more. `scoreBracket` keeps it as `overall`; the
+ * builder's badge and summary bar show `estimate` since the audit view
+ * (slice 2), so a shorter list shows its floor there.
  *
  * @param assessment - an assessment from `explainBracket`
  * @returns a bracket from 1 to 4
@@ -277,9 +343,9 @@ export function termScores(
  * Explains the bracket estimate of a Commander deck list.
  *
  * The same list, rules version, method version and combo data give the same
- * assessment whatever the card order (I-77 1.5). Combo data that is pending
- * or unavailable leaves the two-card-combo floor unchecked and the assessment
- * incomplete (4.3). A list under 60 cards keeps its terms for the record,
+ * assessment whatever the card order (I-77 1.5). Combo data that is pending,
+ * unavailable or never looked up leaves the two-card-combo floor unchecked and
+ * the assessment incomplete (4.3). A list under 60 cards keeps its terms for the record,
  * but only its floors set the estimate (2.6).
  *
  * @param input - the deck, its stats and the combos Spellbook found for it
@@ -291,10 +357,8 @@ export function explainBracket(
   const { deck, stats, comboData } = input;
   if (!getFormatConfig(deck.format).hasBracketScoring) return null;
 
-  const floor = minimumBracket({
-    gameChangers: stats.gameChangersCount,
-    twoCardCombos: twoCardCombosIn(comboData).length,
-  });
+  const floors = floorRows(deck, stats, comboData);
+  const floor = estimateFloorOf(floors, ESTIMATE_FLOORS);
   const heuristicPart = heuristicPartOf(deck, stats);
   const scored = heuristicPart.kind === "scored";
   const decidedByHeuristic = scored && heuristicPart.heuristic > floor;
@@ -302,8 +366,11 @@ export function explainBracket(
   return {
     methodVersion: BRACKET_METHOD_VERSION,
     rulesVersionId: BRACKET_RULES_VERSION,
+    rulesSource: BRACKET_RULES_SOURCE,
+    gameChangersSource: GAME_CHANGERS_LIST_SOURCE,
     comboSource: comboSourceOf(comboData),
-    floors: floorRows(deck, stats, comboData),
+    floors,
+    estimateFloors: ESTIMATE_FLOORS,
     floor,
     heuristicPart,
     estimate: scored
@@ -313,5 +380,6 @@ export function explainBracket(
     unclassified: unclassifiedCards(deck),
     blindSpots: BRACKET_BLIND_SPOTS,
     complete: comboData.kind === "found",
+    estimatedCountRules: ESTIMATED_COUNT_RULES,
   };
 }

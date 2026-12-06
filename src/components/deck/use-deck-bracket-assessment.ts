@@ -7,7 +7,10 @@
  *
  * Deck building, ui. `DeckDetailsPanel` calls it once and hands the result to
  * the "To reach Bracket N" list and to the Rule 0 sheet's calculated column,
- * so both read one estimate. A format without bracket scoring yields null.
+ * so both read one estimate. The builder page calls it for the bracket badge,
+ * its audit and the summary bar. A format without bracket scoring, or no deck
+ * yet, yields null. The combos found carry the date the lookup answered, which
+ * the audit names (I-77 3.1).
  *
  * @module deck/use-deck-bracket-assessment
  */
@@ -21,29 +24,41 @@ import { useCombos } from "@/modules/combos/client";
 
 /**
  * The deck's combo data: pending while the lookup has not answered,
- * unavailable once it failed.
+ * unavailable once it failed, not looked up while the list is too short for
+ * it, dated by its answer otherwise.
  *
- * @param deck - the open deck
+ * @param deck - the open deck, or null while none is open
  * @returns the combo reading `explainBracket` accepts
  */
-function useComboData(deck: Deck): ComboData {
-  const { data, isLoading, isError } = useCombos(deck);
+function useComboData(deck: Deck | null): ComboData {
+  const { data, isError, isEnabled, dataUpdatedAt } = useCombos(deck);
   return useMemo(
-    () => comboDataOf({ data, isLoading, isError }),
-    [data, isLoading, isError]
+    () =>
+      comboDataOf({
+        data,
+        isError,
+        isEnabled,
+        updatedAt: dataUpdatedAt,
+      }),
+    [data, isError, isEnabled, dataUpdatedAt]
   );
 }
 
 /**
  * The deck's assessment, or null for a format without bracket scoring.
  *
- * @param deck - the open deck
+ * @param deck - the open deck, or null while none is open
  * @returns the assessment, or null
  */
-export function useDeckBracketAssessment(deck: Deck): BracketAssessment | null {
+export function useDeckBracketAssessment(
+  deck: Deck | null
+): BracketAssessment | null {
   const comboData = useComboData(deck);
   return useMemo(
-    () => explainBracket({ deck, stats: computeDeckStats(deck), comboData }),
+    () =>
+      deck === null
+        ? null
+        : explainBracket({ deck, stats: computeDeckStats(deck), comboData }),
     [deck, comboData]
   );
 }

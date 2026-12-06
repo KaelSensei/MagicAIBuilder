@@ -11,7 +11,7 @@
  * route's use case (CMB-04) change nothing here but import paths.
  *
  * Pinned here: the ten-card minimum and the companion exclusion of
- * `useCombos.ts` (`MIN_CARDS` and `toDeckComboQuery`, which B2-43 will revisit), the list the
+ * `useCombos.ts` (`COMBO_LOOKUP_MINIMUM_NAMES` and `toDeckComboQuery`, which B2-43 will revisit), the list the
  * browser sends against the canonical list Spellbook receives, and how each
  * failure reaches the builder.
  */
@@ -188,7 +188,7 @@ describe("useCombos, replayed end to end against the recorded Spellbook lookup",
     });
   });
 
-  describe("the ten-card minimum (MIN_CARDS in useCombos.ts)", () => {
+  describe("the ten-card minimum (COMBO_LOOKUP_MINIMUM_NAMES)", () => {
     it("does not look a deck of nine cards up", () => {
       const { result } = renderCombos(deck({ cards: EIGHT_MAIN_CARDS }));
 
