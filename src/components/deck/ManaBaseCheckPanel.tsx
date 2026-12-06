@@ -30,6 +30,7 @@ import {
   NOTE_CLASS,
   SourceLink,
 } from "./ManaBaseReferences";
+import { MANA_BASE_CHECK_FRAME, MANA_BASE_CHECK_TITLE } from "./mana-base-check-layout";
 
 /** The message key of each rarity a spell that can be a land is weighed at. */
 const RARITY_KEY: Readonly<
@@ -133,14 +134,8 @@ export function ManaBaseCheckPanel({ check }: { readonly check: ManaBaseCheck })
   const t = useTranslations("deck.manaBaseCheck");
   const titleId = useId();
   return (
-    <section
-      aria-labelledby={titleId}
-      className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4"
-    >
-      <h3
-        id={titleId}
-        className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2"
-      >
+    <section aria-labelledby={titleId} className={MANA_BASE_CHECK_FRAME}>
+      <h3 id={titleId} className={MANA_BASE_CHECK_TITLE}>
         {t("title")}
       </h3>
       {check.kind === "commander" ? (
