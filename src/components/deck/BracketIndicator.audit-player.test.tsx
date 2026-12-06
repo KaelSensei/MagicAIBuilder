@@ -9,7 +9,7 @@
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   aCoreList,
   aCoreListWithOneGameChanger,
@@ -21,9 +21,12 @@ import {
   aDeckOf,
   definitionOf,
   HEURISTIC_DECIDES,
+  loadAuditDialog,
   openAudit,
   renderBadge,
 } from "./testing/bracket-audit";
+
+beforeAll(loadAuditDialog);
 
 describe("the bracket audit — the player's own bracket", () => {
   it("keeps a manual override beside the estimate, and still shows the audit", async () => {

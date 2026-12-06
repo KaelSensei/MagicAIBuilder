@@ -48,6 +48,16 @@ export function renderBadge({
   );
 }
 
+/**
+ * Loads the audit dialog's chunk, which `BracketAuditButton` loads on demand
+ * (I-71 slice 7). Run it in the `beforeAll` of a file that opens the audit:
+ * otherwise the file's first test pays for loading the chunk inside
+ * `findByRole`'s one-second wait, which a loaded full run can overrun.
+ */
+export async function loadAuditDialog(): Promise<void> {
+  await import("@/components/deck/BracketAuditDialog");
+}
+
 /** Opens the audit from the badge, as a pointer does, and returns the dialog. */
 export async function openAudit(
   trigger = "How is this estimated?",

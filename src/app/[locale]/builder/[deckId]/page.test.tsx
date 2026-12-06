@@ -31,6 +31,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import {
   afterEach,
+  beforeAll,
   beforeEach,
   describe,
   expect,
@@ -38,6 +39,7 @@ import {
   onTestFinished,
   vi,
 } from "vitest";
+import { loadAuditDialog } from "@/components/deck/testing/bracket-audit";
 import { useToastStore } from "@/hooks/useToast";
 import { aiCallDenialBody } from "@/lib/ai/usage/denial";
 import { useCollectionStore } from "@/lib/collection/store";
@@ -1148,6 +1150,10 @@ describe("characterization: builder page shell", () => {
   });
 
   describe("stats panel", () => {
+    // The audit dialog arrives in a chunk of its own (I-71 slice 7). Loading it here keeps that
+    // load out of `findByRole`'s one-second wait for the dialog.
+    beforeAll(loadAuditDialog);
+
     it("opens the audit of the open deck's bracket estimate from the bracket badge, and the summary bar shows that estimate, combos not checked under ten names (I-77 2.7, 4.3)", async () => {
       await openSavedDeck();
       expect(

@@ -7,7 +7,9 @@
  *
  * Deck building (ui), inside `BracketIndicator`. The button owns the open
  * state; `BracketAuditDialog` is the dialog itself, with its focus trap,
- * Escape and focus back on the button when it closes.
+ * Escape and focus back on the button when it closes. The dialog is loaded
+ * on demand, so the audit stays out of the builder's first load (I-71
+ * slice 7, `perf-budgets.json`).
  *
  * Not responsible for: the frozen audit link (slice 5) or contesting a
  * classification (slice 11).
@@ -15,10 +17,25 @@
  * @module deck/BracketAuditButton
  */
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
-import { BracketAuditDialog } from "./BracketAuditDialog";
+
+/**
+ * `BracketAuditDialog`, loaded on demand, with the same props: the `Modal`
+ * and the audit body arrive together, in a chunk of their own that loads
+ * after the builder's.
+ *
+ * Until the chunk arrives the dialog renders nothing. A press made before
+ * then is kept in `open`, and the dialog opens, with focus inside, as soon
+ * as the chunk lands.
+ */
+const BracketAuditDialog = dynamic(
+  () =>
+    import("./BracketAuditDialog").then((module) => module.BracketAuditDialog),
+  { loading: () => null }
+);
 
 interface BracketAuditButtonProps {
   /** The deck's assessment, the one the badge shows the estimate of. */
