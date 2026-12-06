@@ -291,10 +291,13 @@ test.describe("Deck Editor zones", () => {
     const mainCard = deckCardRow(page, "Zone Main Card");
     await expect(mainCard).toBeVisible();
 
-    // The only main-deck row, so the only drag handle. Space picks it up; a
-    // sortable row is its own drop target, so the "picked up" announcement is
-    // at once followed by "moved over" itself. Either proves the drag started.
-    await page.getByRole("button", { name: "Drag to reorder" }).focus();
+    // The main-deck row's drag handle, named after its card. Space picks it
+    // up; a sortable row is its own drop target, so the "picked up"
+    // announcement is at once followed by "moved over" itself. Either proves
+    // the drag started.
+    await page
+      .getByRole("button", { name: "Drag Zone Main Card to reorder" })
+      .focus();
     await page.keyboard.press("Space");
     const announcement = page
       .getByRole("status")
