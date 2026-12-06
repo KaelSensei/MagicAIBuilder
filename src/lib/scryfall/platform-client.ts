@@ -15,7 +15,11 @@
  */
 import { z } from "zod";
 import { withRequestDeadline } from "@/lib/async/request-deadline";
-import type { CardPlatformInfo, PlatformGame } from "./card-platform";
+import type {
+  CardPlatformInfo,
+  PlatformGame,
+  PlatformSetCodes,
+} from "./card-platform";
 import { MAX_PLATFORM_IDS } from "./platform-ids";
 import { isScryfallId } from "./scryfall-id";
 
@@ -24,6 +28,11 @@ const PLATFORM_GAMES = [
   "arena",
   "mtgo",
 ] as const satisfies readonly PlatformGame[];
+
+const PLATFORM_SET_CODES = [
+  "read",
+  "unread",
+] as const satisfies readonly PlatformSetCodes[];
 
 /** One printing's facts, as the route sends `CardPlatformInfo`. */
 const cardPlatformInfoSchema = z.object({
@@ -35,6 +44,7 @@ const cardPlatformInfoSchema = z.object({
   games: z.array(z.enum(PLATFORM_GAMES)),
   arenaId: z.number().nullable(),
   mtgoId: z.number().nullable(),
+  platformSetCodes: z.enum(PLATFORM_SET_CODES),
   arenaSetCode: z.string().nullable(),
   mtgoSetCode: z.string().nullable(),
   brawlLegal: z.boolean().nullable(),

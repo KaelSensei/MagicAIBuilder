@@ -224,6 +224,9 @@
       "sideboard": "Réserve",
       "total": "Total : {count}"
     },
+    "arena": {
+      "coverage": "{onArena, plural, one {# carte sur {total} disponible} other {# cartes sur {total} disponibles}} dans {format} avec les éditions de ce deck{unchecked, plural, =0 {} one { ; # carte non vérifiée} other { ; # cartes non vérifiées}}"
+    },
     "names": {
       "checking": "Vérification des noms de cartes…",
       "unchecked": "Les noms des cartes n’ont pas pu être vérifiés pour cet export. Les cartes à plusieurs faces gardent leur nom complet."
@@ -231,7 +234,10 @@
     "notices": {
       "leftOut": "{format} n’exporte pas {count, plural, one {# carte} other {# cartes}}",
       "moved": "{format} place {count, plural, one {# carte} other {# cartes}} dans son deck principal",
+      "notOnPlatform": "{count, plural, one {# carte dans une édition absente de {format}, écrite sous son seul nom} other {# cartes dans une édition absente de {format}, écrites sous leur seul nom}}",
+      "brawlIllegal": "{count, plural, one {# carte non autorisée en Brawl, gardée dans la liste} other {# cartes non autorisées en Brawl, gardées dans la liste}}",
       "card": "{quantity} {name} ({zone})",
+      "cardLine": "{quantity} {name}",
       "zone": {
         "commandZone": "Zone de commandement",
         "companion": "Compagnon",

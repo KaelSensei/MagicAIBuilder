@@ -1,6 +1,7 @@
 /**
  * I-50 slice 1: the platform facts an export needs, without inventing an
- * Arena code from the Scryfall set code.
+ * Arena code from the Scryfall set code, and saying whether the set's codes
+ * were read: a null Arena code means "the set has none" only once they were.
  */
 import { describe, expect, it } from "vitest";
 import { cardPlatformInfo } from "./card-platform";
@@ -30,6 +31,7 @@ describe("cardPlatformInfo", () => {
       games: ["paper", "arena"],
       arenaId: 67001,
       mtgoId: null,
+      platformSetCodes: "read",
       arenaSetCode: "dar",
       mtgoSetCode: "dar",
       brawlLegal: true,
@@ -52,6 +54,31 @@ describe("cardPlatformInfo", () => {
       kind: "known",
       setCode: "dom",
       arenaSetCode: null,
+      mtgoSetCode: null,
+    });
+  });
+
+  it("says the platform set codes were not read when the set could not be loaded", () => {
+    expect(cardPlatformInfo(DOMINARIA, null)).toMatchObject({
+      platformSetCodes: "unread",
+      arenaSetCode: null,
+    });
+  });
+
+  it("says the platform set codes were read when the set has no Arena code", () => {
+    const set = { code: "dom", arena_code: null, mtgo_code: null };
+
+    expect(cardPlatformInfo(DOMINARIA, set)).toMatchObject({
+      platformSetCodes: "read",
+      arenaSetCode: null,
+    });
+  });
+
+  it("says the platform set codes were not read when the set loaded is another one", () => {
+    const otherSet = { code: "m10", arena_code: null, mtgo_code: "m10" };
+
+    expect(cardPlatformInfo(DOMINARIA, otherSet)).toMatchObject({
+      platformSetCodes: "unread",
       mtgoSetCode: null,
     });
   });
