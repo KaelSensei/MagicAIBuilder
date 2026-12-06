@@ -6,6 +6,7 @@
   "doubleFaced": "Double-faced card",
   "gameChanger": "Game Changer",
   "banned": "Banned",
+  "moveNamedToMain": "Move {name} to Main Deck",
   "moveNamedToMaybeboard": "Move {name} to Considering",
   "moveNamedToSideboard": "Move {name} to Sideboard",
   "removeNamed": "Remove {name}",
