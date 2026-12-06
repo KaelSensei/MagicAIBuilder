@@ -38,6 +38,12 @@ const ON_DEMAND: readonly OnDemandPart[] = [
     loadedBy: "src/components/deck/BracketAuditButton.tsx",
     shown: "after a press on the bracket badge's audit button",
   },
+  {
+    file: "src/components/deck/ExportModal.tsx",
+    loadedBy: PAGE,
+    shown:
+      "after the player asks for an export (the Export button, or Ctrl/Cmd+E)",
+  },
 ];
 
 /** A static import or re-export that is not `import type`; group 1 is the specifier. */

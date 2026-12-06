@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { flushSync } from "react-dom";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -99,7 +100,6 @@ import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { CombosPanel } from "@/modules/combos/ui/CombosPanel";
 import { useCombos } from "@/modules/combos/client";
-import { ExportModal } from "@/components/deck/ExportModal";
 import { ImportDialog } from "@/components/deck/ImportDialog";
 import { BulkEditModal } from "@/components/deck/BulkEditModal";
 import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
@@ -141,6 +141,24 @@ import { GuestDeckNotice } from "@/components/builder/GuestDeckNotice";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
 import { explicitDropZone, preferSmallerDropTarget, searchDropZone } from "@/lib/deck/drop-targets";
 import { ExternalCardDropTarget } from "@/components/builder/ExternalCardDropTarget";
+
+/**
+ * `ExportModal`, loaded on demand, with the same props (I-71 slice 7): the
+ * builder mounts it only once the player asks for an export, so the export
+ * formats and their checks arrive in a chunk of their own instead of the
+ * page's first load (`perf-budgets.json`).
+ *
+ * Until the chunk arrives it renders nothing; the export stays asked for in
+ * the UI store, and the dialog opens, with focus inside, as soon as the chunk
+ * lands.
+ */
+const ExportModal = dynamic(
+  () =>
+    import("@/components/deck/ExportModal").then(
+      (module) => module.ExportModal
+    ),
+  { loading: () => null }
+);
 
 type SearchMode = "name" | "set" | "color";
 
