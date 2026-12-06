@@ -533,6 +533,7 @@
     "priorityMedium": "Med",
     "priorityAll": "全部",
     "priorityLow": "Low",
+    "priorityFilterLabel": "Suggestion priority",
     "timeJustNow": "just now",
     "timeMinAgo": "{mins} min ago",
     "alternativeCount": "{count, plural, one {# alternative} other {# alternatives}}",
