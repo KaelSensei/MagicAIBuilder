@@ -113,7 +113,7 @@
     "removeCompanion": "Retirer le compagnon",
     "removeCard": "Retirer {name}",
     "selectCard": "Sélectionner {name}",
-    "dragToReorder": "Glisser pour réorganiser",
+    "dragCardToReorder": "Glisser {name} pour réorganiser",
     "dragToZone": "Glisser {name} vers une autre zone",
     "changeCategoryFor": "Changer la catégorie de {name}",
     "backToDecks": "Retour à mes decks",
