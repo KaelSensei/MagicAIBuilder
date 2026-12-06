@@ -30,11 +30,32 @@ describe("CardListItem role explanation", () => {
   it("reveals the card's locally assigned deck role", () => {
     renderWithIntl(<CardListItem card={solRing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Why this card is in the deck" }));
+    fireEvent.click(screen.getByRole("button", { name: "Why Sol Ring is in the deck" }));
 
     expect(screen.getByRole("note")).toHaveTextContent(
       "Its assigned role in this deck is Ramp."
     );
+  });
+
+  // I-04 accessibility (AC-04-07, AC-04-08; WCAG 2.2 SC 2.4.6): every row's
+  // button was named "Why this card is in the deck", so a screen reader
+  // listing the deck's buttons read the same name once per card, with no way
+  // to tell which card each one explains. The row's other buttons name their
+  // card ("Copies of Sol Ring").
+  it("names its explanation button after the row's card", () => {
+    renderWithIntl(<CardListItem card={solRing} />);
+
+    expect(
+      screen.getByRole("button", { name: "Why Sol Ring is in the deck" })
+    ).toBeInTheDocument();
+  });
+
+  it("names its explanation button in the player's language", () => {
+    renderWithIntl(<CardListItem card={solRing} />, { locale: "fr" });
+
+    expect(
+      screen.getByRole("button", { name: "Pourquoi Sol Ring est dans le deck" })
+    ).toBeInTheDocument();
   });
 
   // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.5.8): the button was 20 px on
@@ -43,7 +64,7 @@ describe("CardListItem role explanation", () => {
     renderWithIntl(<CardListItem card={solRing} />);
 
     expect(
-      screen.getByRole("button", { name: "Why this card is in the deck" })
+      screen.getByRole("button", { name: "Why Sol Ring is in the deck" })
     ).toHaveClass("h-6", "w-6", "[@media(hover:none)]:h-8", "[@media(hover:none)]:w-8");
   });
 
@@ -51,7 +72,7 @@ describe("CardListItem role explanation", () => {
     renderWithIntl(<CardListItem card={solRing} />);
 
     expect(
-      screen.getByRole("button", { name: "Why this card is in the deck" })
+      screen.getByRole("button", { name: "Why Sol Ring is in the deck" })
     ).not.toHaveClass("opacity-0");
   });
 
