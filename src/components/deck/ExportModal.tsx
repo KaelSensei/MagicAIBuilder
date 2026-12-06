@@ -96,99 +96,108 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
       {showProxy && (
         <ProxyExportModal deck={deck} onClose={() => setShowProxy(false)} />
       )}
-      <Modal open onClose={onClose} title={t("export.title")}>
-        {/* Preview, named by its visible heading (WCAG 2.2 SC 1.3.1, 4.1.2) */}
-        <div className="px-5 pt-4">
-          <label
-            htmlFor={previewId}
-            className="block text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2"
-          >
-            {t("export.deckList", { count: totalCards })}
-          </label>
-          <textarea
-            id={previewId}
-            readOnly
-            value={previewText}
-            className={cn(
-              textAreaShellClassName,
-              "h-36 resize-none font-mono text-xs text-[var(--text-secondary)]"
-            )}
-          />
-        </div>
-
-        <div className="px-5 pt-3">
-          <ExportNameCheck deck={deck} state={exportContext} />
-        </div>
-
-        {/* Export buttons */}
-        <div className="px-5 pb-4 pt-2 space-y-2">
-          {exports.map(({ format, result }) => (
-            <div key={format}>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleCopy(format, result)}
-                  disabled={!ready}
-                  className="flex-1 justify-start"
-                >
-                  {copied === format ? (
-                    <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-                  )}
-                  {copied === format
-                    ? t("export.copied")
-                    : t("export.copyFor", { format: formatLabel(format) })}
-                </Button>
-                {/* Every format downloads — MTGO as .dek XML, the rest as .txt */}
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => handleDownload(result)}
-                  disabled={!ready}
-                  title={t("export.downloadFormat", {
-                    format: formatLabel(format),
-                  })}
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  {format === "mtgo" ? ".dek" : ".txt"}
-                </Button>
-              </div>
-              {format === "arena" ? (
-                <ExportArenaCoverage
-                  deck={deck}
-                  state={exportContext}
-                  format={formatLabel(format)}
-                />
-              ) : null}
-              <ExportNotices
-                format={formatLabel(format)}
-                notices={result.notices}
-              />
-            </div>
-          ))}
-          <RegistrationSheetRow deck={deck} />
-          {/* Proxy export */}
-          <div className="pt-2 border-t border-[var(--border)]">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setShowProxy(true)}
-              disabled={totalDeckCards === 0}
-              className="w-full justify-start"
-              title={
-                totalDeckCards === 0
-                  ? t("export.addCardsForProxy")
-                  : t("export.proxyTooltip")
-              }
+      {/* Capped to the viewport: a paper deck's notice lists can make the dialog taller than a
+          laptop screen, so its body scrolls under the title bar and Close stays in view. */}
+      <Modal
+        open
+        onClose={onClose}
+        title={t("export.title")}
+        className="flex max-h-[90dvh] flex-col"
+      >
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {/* Preview, named by its visible heading (WCAG 2.2 SC 1.3.1, 4.1.2) */}
+          <div className="px-5 pt-4">
+            <label
+              htmlFor={previewId}
+              className="block text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2"
             >
-              <Printer className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-              {t("export.proxySheets")}
-            </Button>
+              {t("export.deckList", { count: totalCards })}
+            </label>
+            <textarea
+              id={previewId}
+              readOnly
+              value={previewText}
+              className={cn(
+                textAreaShellClassName,
+                "h-36 resize-none font-mono text-xs text-[var(--text-secondary)]"
+              )}
+            />
+          </div>
+
+          <div className="px-5 pt-3">
+            <ExportNameCheck deck={deck} state={exportContext} />
+          </div>
+
+          {/* Export buttons */}
+          <div className="px-5 pb-4 pt-2 space-y-2">
+            {exports.map(({ format, result }) => (
+              <div key={format}>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleCopy(format, result)}
+                    disabled={!ready}
+                    className="flex-1 justify-start"
+                  >
+                    {copied === format ? (
+                      <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
+                    )}
+                    {copied === format
+                      ? t("export.copied")
+                      : t("export.copyFor", { format: formatLabel(format) })}
+                  </Button>
+                  {/* Every format downloads — MTGO as .dek XML, the rest as .txt */}
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleDownload(result)}
+                    disabled={!ready}
+                    title={t("export.downloadFormat", {
+                      format: formatLabel(format),
+                    })}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    {format === "mtgo" ? ".dek" : ".txt"}
+                  </Button>
+                </div>
+                {format === "arena" ? (
+                  <ExportArenaCoverage
+                    deck={deck}
+                    state={exportContext}
+                    format={formatLabel(format)}
+                  />
+                ) : null}
+                <ExportNotices
+                  format={formatLabel(format)}
+                  notices={result.notices}
+                />
+              </div>
+            ))}
+            <RegistrationSheetRow deck={deck} />
+            {/* Proxy export */}
+            <div className="pt-2 border-t border-[var(--border)]">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setShowProxy(true)}
+                disabled={totalDeckCards === 0}
+                className="w-full justify-start"
+                title={
+                  totalDeckCards === 0
+                    ? t("export.addCardsForProxy")
+                    : t("export.proxyTooltip")
+                }
+              >
+                <Printer className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
+                {t("export.proxySheets")}
+              </Button>
+            </div>
           </div>
         </div>
       </Modal>
