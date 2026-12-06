@@ -24,16 +24,11 @@ import type { ExportContext, ExportResult } from "./contract";
 import { exportName } from "./name-rules";
 import { commandersMovedToMainDeck, droppedZone } from "./notices";
 import { printingOf } from "./printing";
+import { sideboardWithCompanion, type ZoneEntry } from "./sideboard";
 import { escapeXmlAttribute } from "./xml";
 
 /** Cockatrice indents each nesting level by four spaces, as Qt's auto-formatting does. */
 const INDENT = "    ";
-
-/** One `<card>` element: the card and how many copies the zone holds. */
-interface ZoneEntry {
-  readonly card: DeckCard;
-  readonly quantity: number;
-}
 
 /** `name="value"`, the value escaped. */
 function attribute(name: string, value: string): string {
@@ -121,25 +116,6 @@ function mainEntries(deck: Deck): readonly ZoneEntry[] {
 }
 
 /**
- * The `side` zone: the companion, which starts the game outside it (CR
- * 702.139a), then the sideboard in deck order. A deck whose sideboard
- * already holds the companion's card writes it once, from the sideboard.
- */
-function sideEntries(deck: Deck): readonly ZoneEntry[] {
-  const sideboard = deck.cards
-    .filter((card) => card.zone === "sideboard")
-    .map((card) => ({ card, quantity: card.quantity }));
-  const companion = deck.companion;
-  if (
-    companion === null ||
-    sideboard.some(({ card }) => card.name === companion.name)
-  ) {
-    return sideboard;
-  }
-  return [{ card: companion, quantity: 1 }, ...sideboard];
-}
-
-/**
  * The `.cod` text of `deck`, without a final line break.
  *
  * @param deck - the deck exported
@@ -154,7 +130,7 @@ export function exportCockatrice(deck: Deck, context: ExportContext): string {
     ...bannerLines(deck, context),
     `${INDENT}<comments></comments>`,
     ...zoneLines("main", mainEntries(deck), context),
-    ...zoneLines("side", sideEntries(deck), context),
+    ...zoneLines("side", sideboardWithCompanion(deck), context),
     "</cockatrice_deck>",
   ].join("\n");
 }
