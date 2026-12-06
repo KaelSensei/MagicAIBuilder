@@ -136,16 +136,34 @@ describe("Cockatrice export", () => {
     });
   });
 
-  it("writes the companion once when the sideboard already holds it", () => {
+  it("writes the companion once, in its sideboard place, when the sideboard already holds it", () => {
     const deck = aDeck({
       name: "Lurrus Twice",
       companion: LURRUS,
-      cards: [aDeckCard({ ...LURRUS, id: "lurrus-sb", zone: "sideboard" })],
+      cards: [
+        NEGATE,
+        aDeckCard({ ...LURRUS, id: "lurrus-sb", zone: "sideboard" }),
+      ],
     });
 
     expect(exportDeck(deck, "cockatrice", NO_EXPORT_CONTEXT).content).toBe(
       codFile(
         "    <deckname>Lurrus Twice</deckname>",
+        "    <comments></comments>",
+        '    <zone name="side">',
+        '        <card number="2" name="Negate"/>',
+        '        <card number="1" name="Lurrus of the Dream-Den"/>',
+        "    </zone>"
+      )
+    );
+  });
+
+  it("writes a companion with no sideboard alone in the side zone", () => {
+    const deck = aDeck({ name: "Lurrus Alone", companion: LURRUS });
+
+    expect(exportDeck(deck, "cockatrice", NO_EXPORT_CONTEXT).content).toBe(
+      codFile(
+        "    <deckname>Lurrus Alone</deckname>",
         "    <comments></comments>",
         '    <zone name="side">',
         '        <card number="1" name="Lurrus of the Dream-Den"/>',
