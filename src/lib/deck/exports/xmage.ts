@@ -32,6 +32,7 @@ import { exportName } from "./name-rules";
 import { commandersMovedToMainDeck, droppedZone } from "./notices";
 import { printingOf } from "./printing";
 import { sideboardWithCompanion, type ZoneEntry } from "./sideboard";
+import { commanderEntries, mainDeckEntries } from "./zone-entries";
 
 /**
  * The bracket of a card whose printing is not known. `DckDeckImporter`
@@ -85,20 +86,6 @@ interface DckLayout {
   readonly notices: readonly ExportNotice[];
 }
 
-/** The main-deck rows, in deck order. */
-function mainDeckOf(deck: Deck): readonly ZoneEntry[] {
-  return deck.cards
-    .filter((card) => card.zone === "main")
-    .map((card) => ({ card, quantity: card.quantity }));
-}
-
-/** The commander and the partner or Background (CR 702.124a: two commanders), one copy each. */
-function commandersOf(deck: Deck): readonly ZoneEntry[] {
-  return [deck.commander, deck.partner]
-    .filter((card): card is DeckCard => card !== null)
-    .map((card) => ({ card, quantity: 1 }));
-}
-
 /**
  * The sideboard XMage's Commander validator expects: the commanders, then
  * the companion (CR 702.139a: it starts the game outside it), one copy each.
@@ -106,7 +93,7 @@ function commandersOf(deck: Deck): readonly ZoneEntry[] {
 function commandZoneOf(deck: Deck): readonly ZoneEntry[] {
   const companion = deck.companion === null ? [] : [deck.companion];
   return [
-    ...commandersOf(deck),
+    ...commanderEntries(deck),
     ...companion.map((card) => ({ card, quantity: 1 })),
   ];
 }
@@ -127,7 +114,7 @@ function withoutCompanionRows(deck: Deck): Pick<Deck, "cards"> {
  */
 function commanderLayout(deck: Deck): DckLayout {
   return {
-    main: mainDeckOf(deck),
+    main: mainDeckEntries(deck),
     sideboard: commandZoneOf(deck),
     notices: [
       ...droppedZone(withoutCompanionRows(deck), "sideboard"),
@@ -149,7 +136,7 @@ function commanderLayout(deck: Deck): DckLayout {
  */
 function constructedLayout(deck: Deck): DckLayout {
   return {
-    main: [...commandersOf(deck), ...mainDeckOf(deck)],
+    main: [...commanderEntries(deck), ...mainDeckEntries(deck)],
     sideboard: sideboardWithCompanion(deck),
     notices: [
       ...commandersMovedToMainDeck(deck),

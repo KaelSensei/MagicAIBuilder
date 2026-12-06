@@ -555,6 +555,16 @@ could not be read is written with `[?:?]` in place of its set and number, and
 XMage finds it by name: its import report lists the card twice, first as not
 found by its set and number, then with the printing it chose, and XMage may
 save the file again with that printing in place of `[?:?]`.
+**Forge** copies or downloads a `.dck` file, named after your deck with
+`_forge` so it never takes the XMage file's name: Forge's Open Deck cannot read XMage's
+`.dck`. Your commanders are in its Commander section, and your companion and
+sideboard in its sideboard, where Forge looks for a companion; Considering
+cards are left out. For a format with no commander, a commander the deck kept
+from another format goes in the main deck. Cards are written by name only, so
+Forge chooses each card's printing. In Forge's deck editor for your format,
+open the file with **Open Deck** (Ctrl+O), or paste the copied text into
+**Import**. A pasted deck name may stop at its first accented letter or
+unusual punctuation mark; the file keeps the whole name.
 
 **MTG Arena** copies a Brawl list: `Companion`, `Commander` and `Deck`
 sections, and no sideboard, because Brawl decks have none. Each card line ends

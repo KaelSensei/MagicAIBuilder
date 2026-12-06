@@ -135,12 +135,14 @@ const DECK_CARDS = DECK.cards
 
 /**
  * Targets whose file the app's own import does not read: Cockatrice's `.cod`
- * and XMage's `.dck`. Reading them is I-10's (I-50 non-goals); their name
- * rules are read in the clients' own source code instead (`name-rules.ts`).
+ * and XMage's and Forge's `.dck`. Reading them is I-10's (I-50 non-goals);
+ * their name rules are read in the clients' own source code instead
+ * (`name-rules.ts`).
  */
 const NOT_IMPORTED: ReadonlySet<ExportTarget> = new Set([
   "cockatrice",
   "xmage",
+  "forge",
 ]);
 
 /** The targets whose downloaded file the app's own import reads back. */
