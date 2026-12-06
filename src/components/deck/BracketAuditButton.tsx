@@ -5,10 +5,11 @@
  * official floors and the heuristic terms down to the cards behind each
  * count, every count with its badge, and what the estimate cannot see.
  *
- * Deck building (ui), inside `BracketIndicator`. The shared `Modal` gives the
- * dialog its name, its focus trap, Escape, and focus back on the button when
- * it closes; it fits a 360 px screen and scrolls. The audit reads the one
- * assessment `explainBracket` computed for the badge and computes nothing.
+ * Deck building (ui), inside `BracketIndicator`. The button owns the open
+ * state; `BracketAuditDialog` is the dialog itself, with its focus trap,
+ * Escape and focus back on the button when it closes. The dialog is loaded
+ * on demand through `BracketAuditDialogSlot`, so the audit stays out of the
+ * builder's first load (I-71 slice 7, `perf-budgets.json`).
  *
  * Not responsible for: the frozen audit link (slice 5) or contesting a
  * classification (slice 11).
@@ -17,16 +18,9 @@
  */
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Modal } from "@/components/ui/Modal";
-import { cn } from "@/components/ui/utils";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
-import { BracketAuditBlindSpots } from "./BracketAuditBlindSpots";
-import { BracketAuditFloors } from "./BracketAuditFloors";
-import { BracketAuditHeuristic } from "./BracketAuditHeuristic";
-import { BracketAuditSummary } from "./BracketAuditSummary";
-import { AUDIT_BODY_CONTAINER } from "./bracket-audit-layout";
-import { useBracketCountDetail } from "./use-bracket-count-detail";
+import { BracketAuditDialogSlot } from "./BracketAuditDialogSlot";
 
 interface BracketAuditButtonProps {
   /** The deck's assessment, the one the badge shows the estimate of. */
@@ -54,54 +48,13 @@ export function BracketAuditButton({
       >
         {t("open")}
       </button>
-      <Modal
+      <BracketAuditDialogSlot
         open={open}
         onClose={() => setOpen(false)}
-        title={t("title")}
-        maxWidth="max-w-2xl"
-        className="flex max-h-[90dvh] flex-col"
-      >
-        <BracketAudit
-          assessment={assessment}
-          manualBracket={manualBracket}
-          targetBracket={targetBracket}
-        />
-      </Modal>
-    </>
-  );
-}
-
-interface BracketAuditProps {
-  readonly assessment: BracketAssessment;
-  readonly manualBracket: BracketLevel | null;
-  readonly targetBracket: BracketLevel | null;
-}
-
-/** The audit itself, in reading order: result, floors, heuristic, blind spots. */
-function BracketAudit({
-  assessment,
-  manualBracket,
-  targetBracket,
-}: BracketAuditProps) {
-  const countDetail = useBracketCountDetail(assessment);
-  return (
-    <div
-      className={cn(
-        AUDIT_BODY_CONTAINER,
-        "space-y-4 overflow-y-auto px-5 py-4 text-sm [overflow-wrap:anywhere]"
-      )}
-    >
-      <BracketAuditSummary
         assessment={assessment}
         manualBracket={manualBracket}
         targetBracket={targetBracket}
       />
-      <BracketAuditFloors assessment={assessment} countDetail={countDetail} />
-      <BracketAuditHeuristic
-        assessment={assessment}
-        countDetail={countDetail}
-      />
-      <BracketAuditBlindSpots assessment={assessment} />
-    </div>
+    </>
   );
 }

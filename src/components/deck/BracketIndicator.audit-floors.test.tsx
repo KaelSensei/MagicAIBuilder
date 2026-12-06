@@ -8,7 +8,7 @@
  * `scoreBracket` as the builder runs them. Nothing is mocked.
  */
 import { within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { comboDataOf } from "@/lib/deck/combo-data-of";
 import {
   aCoreList,
@@ -21,10 +21,13 @@ import { aDeckCard } from "@/test/builders/card";
 import {
   aDeckOf,
   definitionOf,
+  loadAuditDialog,
   namesIn,
   openAudit,
   renderBadge,
 } from "./testing/bracket-audit";
+
+beforeAll(loadAuditDialog);
 
 /** The builder's combo lookup for a list under ten names: disabled, so it never ran. */
 const NEVER_LOOKED_UP = comboDataOf({

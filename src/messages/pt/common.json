@@ -51,6 +51,11 @@
     "backToDecks": "Back to my decks",
     "reference": "Reference"
   },
+  "onDemand": {
+    "loading": "Loading…",
+    "failed": "This could not load. Check your connection and try again, or reload the page.",
+    "retry": "Try again"
+  },
   "locale": {
     "switchLocale": "Switch language",
     "en": "English",

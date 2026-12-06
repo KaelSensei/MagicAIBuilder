@@ -51,6 +51,11 @@
     "backToDecks": "Retour à mes decks",
     "reference": "Référence"
   },
+  "onDemand": {
+    "loading": "Chargement…",
+    "failed": "Le chargement a échoué. Vérifiez votre connexion et réessayez, ou rechargez la page.",
+    "retry": "Réessayer"
+  },
   "locale": {
     "switchLocale": "Changer de langue",
     "en": "English",

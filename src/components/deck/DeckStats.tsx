@@ -19,7 +19,7 @@ import type { BenchmarkStatus, FormatStats } from "@/lib/deck/format-stats";
 import type { AlignmentStatus, ManaAlignment } from "@/lib/deck/mana-alignment";
 import type { ManaBaseCheck } from "@/lib/deck/mana-base-check";
 import type { TurnOnePlayability } from "@/lib/deck/turn-one";
-import { ManaBaseCheckPanel } from "./ManaBaseCheckPanel";
+import { ManaBaseCheckPanelSlot } from "./ManaBaseCheckPanelSlot";
 import { ManaCurve } from "./ManaCurve";
 import { ColorDistribution } from "./ColorDistribution";
 import { ThemeDetector } from "./ThemeDetector";
@@ -284,7 +284,7 @@ function ManaBaseSections({
 }) {
   return (
     <>
-      {check && <ManaBaseCheckPanel check={check} />}
+      {check && <ManaBaseCheckPanelSlot check={check} />}
       {alignment && <ManaAlignmentPanel alignment={alignment} />}
     </>
   );
