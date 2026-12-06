@@ -12,6 +12,8 @@ import type { DeckStats as DeckStatsData } from "@/lib/deck/analysis-types";
 import type { DeckFormat } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
 import { computeDeckStats } from "@/lib/deck/stats";
+import { aManaBaseDeck } from "@/lib/deck/fixtures/mana-base-deck";
+import { buildManaBaseCheck } from "@/lib/deck/mana-base-check";
 import type { FormatStats } from "@/lib/deck/format-stats";
 import type { ManaAlignment } from "@/lib/deck/mana-alignment";
 import type { TurnOnePlayability } from "@/lib/deck/turn-one";
@@ -260,6 +262,38 @@ describe("DeckStats", () => {
     it("omits the colourless row when every land makes coloured mana", () => {
       renderStats(makeStats({ manaAlignment: makeAlignment({ colorlessSources: 0 }) }));
       expect(screen.queryByText("Colourless only")).toBeNull();
+    });
+  });
+
+  describe("mana base check (I-58 slice 3)", () => {
+    it("shows the check the builder passes, just before Mana Alignment", () => {
+      const deck = aManaBaseDeck();
+      const stats = computeDeckStats(deck);
+      renderWithProviders(
+        <DeckStats
+          stats={{ ...stats, manaAlignment: makeAlignment() }}
+          format="commander"
+          targetBracket={3}
+          manaBaseCheck={buildManaBaseCheck({
+            deck,
+            averageManaValue: stats.avgCmc,
+          })}
+        />
+      );
+
+      const check = screen.getByRole("heading", { name: "Mana base check" });
+      const alignment = screen.getByText("Mana Alignment");
+      expect(
+        check.compareDocumentPosition(alignment) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it("shows no check when the builder passes none", () => {
+      renderStats(makeStats());
+      expect(
+        screen.queryByRole("heading", { name: "Mana base check" })
+      ).toBeNull();
     });
   });
 
