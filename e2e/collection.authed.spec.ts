@@ -107,7 +107,9 @@ test.describe("Collection page (signed in)", () => {
         response.request().method() === "DELETE" &&
         response.url().includes("/api/collection/")
     );
-    await page.getByRole("button", { name: "Remove from collection" }).click();
+    await page
+      .getByRole("button", { name: "Remove Grizzly Bears from collection" })
+      .click();
     expect((await removed).ok()).toBe(true);
     await expect(quantityOf(page, "Grizzly Bears")).toHaveCount(0);
     await expect(page.getByText("Your collection is empty.")).toBeVisible();
@@ -129,7 +131,9 @@ test.describe("Collection page (signed in)", () => {
 
     for (const action of [
       page.getByRole("button", { name: "Change art for Grizzly Bears" }),
-      page.getByRole("button", { name: "Remove from collection" }),
+      page.getByRole("button", {
+        name: "Remove Grizzly Bears from collection",
+      }),
     ]) {
       // Reach the button by keyboard, so that it matches :focus-visible.
       // Back then forward, as Remove is the row's last control.
