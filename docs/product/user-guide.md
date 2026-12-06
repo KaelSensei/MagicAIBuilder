@@ -310,10 +310,28 @@ Lands that only make colourless mana are listed separately — they count toward
 
 Two things the panel does **not** know:
 
-- **When you need the colour.** The recommendation is a flat proportion. A colour you want on turn one deserves more sources than its pip share suggests; a colour you only need for a six-drop deserves fewer.
+- **When you need the colour.** The recommendation is a flat proportion. A colour you want on turn one deserves more sources than its pip share suggests; a colour you only need for a six-drop deserves fewer. In a Commander deck, the Mana Base Check below gives each colour a target from its most demanding spell.
 - **Every land's exact output.** What a land produces is read from its printed type line and rules text. Unusual lands may be read conservatively, and a land whose text the app cannot parse falls back to its colour identity.
 
 Treat a warning as a reason to look at the mana base, not as a verdict on it.
+
+### Mana Base Check
+
+In a Commander deck, the statistics end with a **Mana base check**. It is read-only: it changes nothing in your deck. It follows Frank Karsten's published tables for 99-card decks, and every figure names the table entry and the article it comes from.
+
+**How many lands.** The check counts the lands in your 99 by card type, not by the category a card is filed under. A modal double-faced card with a land on its back counts as part of a land, at Karsten's weight. It then works Karsten's formula with your average mana value and your cheap ramp and draw, and shows his rule of thumb and The Command Zone's template as reference lines.
+
+**Sources per colour.** For each colour your spells ask for, the check gives Karsten's target: the sources of that colour the deck needs to cast its most demanding spell in that colour on curve. That spell is the colour's **driver**. A line reads, for example, "White ({W}): 26 sources for {2}{W}{W} (Karsten 2022, 99-card column, entry 2CC), driven by Wrath of God."
+
+- **The entry.** A cost maps by its mana value and that colour's pips: {1}{G}{G} is entry 1CC, 28 sources. A cost past the table, such as {7}{U}{U}, uses the published entry with the same pips and the nearest lower mana value, here 5CC, and the line says so. Nothing is extrapolated.
+- **Gold spells.** A spell with pips of two or more colours adds one source to the target of each of its colours, as Karsten does, and the line says so. The extra source can make a gold spell the driver.
+- **Your commander.** Your commander's cost, and your partner's, always count as candidate drivers, though they start in the command zone. A tie goes to the commander. Companion, Sideboard and Considering cards never drive.
+- **Cards with two halves.** Each half of a split card or an adventurer is a candidate driver, and the card counts once in a colour, at its more demanding half. A modal double-faced card is read by the cost the deck stores, its front face's.
+- **The demand table.** Under each colour, a folded table lists the cards that ask for it, by mana value and pips, with Karsten's sources for each row. The driver's row comes first. Open it to see whether one card or twenty set the target.
+- **Not in the table.** Some costs have no entry, and the check names them with the reason instead of guessing: an X spell with a coloured pip (Karsten counts it by the lands you expect to tap for it), five or more pips of one colour, hybrid and Phyrexian pips, colourless {C} and snow {S} pips, and a mana symbol the check cannot read. Lands, cards with no mana cost and costs of generic mana only, such as Sol Ring's {1}, ask for no colour and are not listed.
+- **"Consistent."** Karsten calls a mana base consistent for a spell of mana value M when it holds the spell's coloured sources by turn M at least (89 + M)% of the time on the play. The check states no other probability, and links his article.
+
+The check does not yet count the sources your deck already has, read tapped lands, or let you exclude a card from driving.
 
 ### Turn 1 Playability
 

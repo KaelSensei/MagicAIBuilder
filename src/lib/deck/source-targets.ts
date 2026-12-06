@@ -4,7 +4,11 @@
  * (I-58 requirements 3.1 and 3.2).
  *
  * Deck analysis, I-58 slice 4. The wizard's size repair reads these targets to
- * split the basic lands it adds; the mana base check (slice 3) will show them.
+ * split the basic lands it adds. The Mana base check (slice 3) does not show
+ * them: it computes its own in `colour-source-targets.ts`, which names an X
+ * cost "not in the table" where this module reads X as 0, and breaks a tie by
+ * the commander, then the name, where this module keeps the first listed
+ * spell. Whether the wizard should read them the same way is an open question.
  * Not responsible for: the column itself (`mana-base-tables.ts`), reading a
  * cost (`cost-demand.ts`), counting the sources a deck already has, or
  * excluding a card from driving (3.3).
