@@ -57,6 +57,11 @@ describe("calculatedBracketColumn", () => {
   it.each([
     ["has not answered", { kind: "pending" }, "comboLookupPending"],
     ["failed", { kind: "unavailable" }, "comboDataUnavailable"],
+    [
+      "never ran (under ten names)",
+      { kind: "notLookedUp" },
+      "comboLookupSkipped",
+    ],
   ] as const)(
     "marks the estimate incomplete while the combo lookup %s (I-77 4.3)",
     (_state, comboData, reason) => {
