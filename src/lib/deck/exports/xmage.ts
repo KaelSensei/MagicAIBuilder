@@ -2,7 +2,8 @@
  * The XMage `.dck` deck export (I-50 requirement 3.2).
  *
  * Deck interchange. XMage's own deck file, as `DckDeckImporter` reads it and
- * `XmageDeckExporter` writes it (master 546f424, read 2026-12-06):
+ * `XmageDeckExporter` writes it (master 546f424, read 2026-12-06; the
+ * importer read again at 7cc68b6 the same day):
  * https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/importer/DckDeckImporter.java
  * and
  * https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/exporter/XmageDeckExporter.java.
@@ -39,6 +40,20 @@ import { sideboardWithCompanion, type ZoneEntry } from "./sideboard";
  * first and, when that finds nothing, by name
  * (`CardRepository.findPreferredCoreExpansionCard`). `?` is no set code, so
  * the card is found by its name, in the printing XMage prefers.
+ *
+ * XMage's import report gives each such card two lines: "can't find card by
+ * number, will try to replace", then "replaced to [SET:NUM] Name"
+ * (`DckDeckImporter.java` L94–110). XMage also applies its first `[?:?]`
+ * replacement to every later line holding `[?:?]` (L45–51, L111–116), so a
+ * later card first reads as "found outdated card number or name" (L87–91)
+ * and is then looked up by name, preferring the set XMage chose for the line
+ * before. The deck editor's Load and the table dialogs import with auto-fix,
+ * so XMage then saves the file again with that replacement
+ * (`PlainTextDeckImporter.java` L57–61). Both read on master 7cc68b6,
+ * 2026-12-06:
+ * https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/importer/DckDeckImporter.java
+ * and
+ * https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/importer/PlainTextDeckImporter.java.
  */
 const UNKNOWN_PRINTING = "[?:?]";
 

@@ -6,10 +6,11 @@
  * Deck interchange. Each target's exporter lives in `./exports/<target>.ts`;
  * callers import from this file only, so the folder can change behind it.
  * Targets: plain text, Moxfield, MTG Arena, MTGO, Cockatrice, XMage,
- * TappedOut, Archidekt, MTGGoldfish and EDHREC. The `exportX` functions return the text alone,
- * for callers that need no file name or notices. The printable registration
- * sheet (`registrationSheetExport`) follows the same contract but also takes
- * locale labels, so it is not one of `EXPORT_TARGETS`.
+ * TappedOut, Archidekt, MTGGoldfish and EDHREC. The `exportX` functions
+ * return the text alone, for callers that need no file name or notices. The
+ * printable registration sheet (`registrationSheetExport`) follows the same
+ * contract but also takes locale labels, so it is not one of
+ * `EXPORT_TARGETS`.
  *
  * @module deck/export
  */
