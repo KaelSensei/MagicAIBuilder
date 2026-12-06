@@ -95,6 +95,26 @@ describe("ExportModal", () => {
     ).not.toBeInTheDocument();
   });
 
+  // A paper deck's Arena notice lists can make the dialog taller than a laptop
+  // screen. The dialog is capped to the viewport and its body scrolls under the
+  // title bar, so Close and every Copy button stay reachable without Escape.
+  it("scrolls its body under the title bar when it is taller than the screen, so Close stays in view", async () => {
+    await openExport();
+
+    const dialog = screen.getByRole("dialog", { name: "Export Options" });
+    expect(dialog).toHaveClass("flex", "max-h-[90dvh]", "flex-col");
+    const body = screen
+      .getByRole("textbox", { name: "Deck List — 3 cards" })
+      .closest(".overflow-y-auto");
+    expect(body).toHaveClass("min-h-0", "flex-1", "overflow-y-auto");
+    expect(body).toContainElement(
+      screen.getByRole("button", { name: /Export Proxy Sheets/ })
+    );
+    expect(body).not.toContainElement(
+      screen.getByRole("button", { name: "Close" })
+    );
+  });
+
   // WCAG 2.2 SC 1.3.1 and 4.1.2: the preview is named by its visible
   // heading, so a screen reader announces what the text field holds.
   it("names the read-only preview by its visible deck-list heading", async () => {
