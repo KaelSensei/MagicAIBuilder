@@ -103,7 +103,7 @@ export function GridZoneCard({
           "absolute left-1 z-10 flex items-center justify-center rounded-full bg-black/75 text-white opacity-0 shadow-lg transition-opacity hover:bg-amber-500/90 focus-visible:bg-amber-500/90 focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100",
           onChangeCategory ? "bottom-10 h-6 w-6" : "bottom-1 h-6 w-6"
         )}
-        aria-label={t("zoneMoveTargets.toMaybeboard")}
+        aria-label={tCard("moveNamedToMaybeboard", { name: card.name })}
         title={t("zoneMoveTargets.toMaybeboard")}
       >
         <Bookmark className="h-3.5 w-3.5" />
