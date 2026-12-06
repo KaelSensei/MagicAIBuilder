@@ -174,7 +174,9 @@ it("shows a signed-out visitor no vote of their own and no way to vote", async (
 
   await renderListing(ATRAXA_SLUG);
 
-  const upvote = screen.getByRole("button", { name: "Upvote" });
+  const upvote = screen.getByRole("button", {
+    name: "Upvote Atraxa Superfriends",
+  });
   expect(upvote).toBeDisabled();
   expect(upvote).toHaveAttribute("aria-pressed", "false");
 });
@@ -185,7 +187,9 @@ it("shows a signed-in viewer their own vote and lets them vote", async () => {
 
   await renderListing(ATRAXA_SLUG);
 
-  const upvote = screen.getByRole("button", { name: "Upvote" });
+  const upvote = screen.getByRole("button", {
+    name: "Upvote Atraxa Superfriends",
+  });
   expect(upvote).toBeEnabled();
   expect(upvote).toHaveAttribute("aria-pressed", "true");
 });
