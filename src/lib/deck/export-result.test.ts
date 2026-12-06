@@ -7,6 +7,7 @@ import {
   EXPORT_TARGETS,
   exportArchidekt,
   exportArena,
+  exportCockatrice,
   exportDeck,
   exportEdhrec,
   exportGoldfish,
@@ -14,6 +15,7 @@ import {
   exportMTGO,
   exportPlainText,
   exportTappedOut,
+  exportXmage,
   NO_EXPORT_CONTEXT,
   type ExportContext,
   type ExportNotice,
@@ -65,6 +67,8 @@ const TEXT_OF: Readonly<
   moxfield: exportMoxfield,
   arena: exportArena,
   mtgo: exportMTGO,
+  cockatrice: exportCockatrice,
+  xmage: exportXmage,
   tappedout: exportTappedOut,
   archidekt: exportArchidekt,
   goldfish: exportGoldfish,
@@ -143,6 +147,35 @@ describe("exportDeck", () => {
         from: "commandZone",
         to: "mainDeck",
       },
+      CONSIDERING_LEFT_OUT,
+    ]);
+  });
+
+  it("reports the commanders Cockatrice writes into its main deck and the Considering cards it leaves out", () => {
+    expect(
+      exportDeck(EVERY_ZONE, "cockatrice", NO_EXPORT_CONTEXT).notices
+    ).toEqual([
+      {
+        kind: "cardMoved",
+        cardName: "Sidar Kondo of Jamuraa",
+        quantity: 1,
+        from: "commandZone",
+        to: "mainDeck",
+      },
+      {
+        kind: "cardMoved",
+        cardName: "Vial Smasher the Fierce",
+        quantity: 1,
+        from: "commandZone",
+        to: "mainDeck",
+      },
+      CONSIDERING_LEFT_OUT,
+    ]);
+  });
+
+  it("reports each Sideboard and Considering card XMage leaves out, as its sideboard holds the command zone", () => {
+    expect(exportDeck(EVERY_ZONE, "xmage", NO_EXPORT_CONTEXT).notices).toEqual([
+      SIDEBOARD_LEFT_OUT,
       CONSIDERING_LEFT_OUT,
     ]);
   });

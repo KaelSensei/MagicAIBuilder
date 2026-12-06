@@ -5,11 +5,12 @@
  *
  * Deck interchange. Each target's exporter lives in `./exports/<target>.ts`;
  * callers import from this file only, so the folder can change behind it.
- * Targets: plain text, Moxfield, MTG Arena, MTGO, TappedOut, Archidekt,
- * MTGGoldfish and EDHREC. The `exportX` functions return the text alone,
- * for callers that need no file name or notices. The printable registration
- * sheet (`registrationSheetExport`) follows the same contract but also takes
- * locale labels, so it is not one of `EXPORT_TARGETS`.
+ * Targets: plain text, Moxfield, MTG Arena, MTGO, Cockatrice, XMage,
+ * TappedOut, Archidekt, MTGGoldfish and EDHREC. The `exportX` functions
+ * return the text alone, for callers that need no file name or notices. The
+ * printable registration sheet (`registrationSheetExport`) follows the same
+ * contract but also takes locale labels, so it is not one of
+ * `EXPORT_TARGETS`.
  *
  * @module deck/export
  */
@@ -28,6 +29,8 @@ import { tappedOutExport } from "./exports/tappedout";
 import { archidektExport } from "./exports/archidekt";
 import { goldfishExport } from "./exports/goldfish";
 import { edhrecExport } from "./exports/edhrec";
+import { cockatriceExport } from "./exports/cockatrice";
+import { xmageExport } from "./exports/xmage";
 
 export { exportPlainText } from "./exports/plain-text";
 export { exportMoxfield } from "./exports/moxfield";
@@ -41,6 +44,8 @@ export { exportTappedOut } from "./exports/tappedout";
 export { exportArchidekt } from "./exports/archidekt";
 export { exportGoldfish } from "./exports/goldfish";
 export { exportEdhrec } from "./exports/edhrec";
+export { exportCockatrice } from "./exports/cockatrice";
+export { exportXmage } from "./exports/xmage";
 export { uncheckedNames } from "./exports/name-rules";
 export {
   EXPORT_TARGETS,
@@ -61,6 +66,8 @@ const EXPORTERS: Readonly<Record<ExportTarget, Exporter>> = {
   moxfield: moxfieldExport,
   arena: arenaExport,
   mtgo: mtgoExport,
+  cockatrice: cockatriceExport,
+  xmage: xmageExport,
   tappedout: tappedOutExport,
   archidekt: archidektExport,
   goldfish: goldfishExport,

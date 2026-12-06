@@ -19,13 +19,16 @@ import { underscoreFileStem } from "@/lib/text/slug";
 
 /**
  * Every shipped export target, in the order the export dialog lists them.
- * Each value is also the file-name suffix of its text download, so renaming
- * one renames the player's files.
+ * Each value is also the file-name suffix of its `.txt` download, so renaming
+ * one renames the player's files; MTGO, Cockatrice and XMage files are named
+ * after the deck alone.
  */
 export const EXPORT_TARGETS = [
   "moxfield",
   "arena",
   "mtgo",
+  "cockatrice",
+  "xmage",
   "tappedout",
   "archidekt",
   "goldfish",
