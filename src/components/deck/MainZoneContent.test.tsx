@@ -95,7 +95,9 @@ describe("MainZoneContent", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: /drag to reorder/i })).toHaveAttribute("tabindex", "0");
+    expect(
+      screen.getByRole("button", { name: "Drag Sol Ring to reorder" })
+    ).toHaveAttribute("tabindex", "0");
   });
 
   it("reveals the reorder handle when a keyboard user focuses it", () => {
@@ -107,8 +109,46 @@ describe("MainZoneContent", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: /drag to reorder/i }))
+    expect(screen.getByRole("button", { name: "Drag Sol Ring to reorder" }))
       .toHaveClass("focus-visible:opacity-100");
+  });
+
+  // I-04 accessibility (AC-04-07, AC-04-08; WCAG 2.2 SC 2.4.6): every list
+  // row's drag handle was named "Drag to reorder", so a screen reader listing
+  // the deck's buttons could not tell which card each handle picks up. The
+  // row's other buttons name their card.
+  it("names each card's reorder handle after its card", () => {
+    renderWithIntl(
+      <MainZoneContent
+        {...baseProps}
+        viewMode="list"
+        cardGroups={[
+          group("artifact", [card("c1", "Sol Ring"), card("c2", "Arcane Signet")]),
+        ]}
+      />
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Drag Sol Ring to reorder" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Drag Arcane Signet to reorder" })
+    ).toBeInTheDocument();
+  });
+
+  it("names the reorder handle in the player's language", () => {
+    renderWithIntl(
+      <MainZoneContent
+        {...baseProps}
+        viewMode="list"
+        cardGroups={[group("artifact", [card("c1", "Sol Ring")])]}
+      />,
+      { locale: "fr" }
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Glisser Sol Ring pour réorganiser" })
+    ).toBeInTheDocument();
   });
 
   describe("grid view", () => {
