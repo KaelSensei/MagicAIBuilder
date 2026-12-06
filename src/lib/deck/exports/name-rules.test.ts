@@ -78,6 +78,58 @@ describe("exportName", () => {
     }
   );
 
+  it.each([
+    { layout: "split", name: "Fire // Ice", written: "Fire // Ice" },
+    {
+      layout: "adventure",
+      name: "Bonecrusher Giant // Stomp",
+      written: "Bonecrusher Giant // Stomp",
+    },
+    {
+      layout: "transform",
+      name: "Delver of Secrets // Insectile Aberration",
+      written: "Delver of Secrets",
+    },
+    {
+      layout: "modal_dfc",
+      name: "Shatterskull Smashing // Shatterskull, the Hammer Pass",
+      written: "Shatterskull Smashing",
+    },
+  ])(
+    "writes a $layout card as $written for Cockatrice, which keeps one card per split or adventure and one per face otherwise",
+    ({ layout, name, written }) => {
+      const [card, context] = laidOut(name, layout);
+
+      expect(exportName("cockatrice", card, context)).toBe(written);
+    }
+  );
+
+  it.each([
+    { layout: "split", name: "Fire // Ice", written: "Fire // Ice" },
+    {
+      layout: "adventure",
+      name: "Bonecrusher Giant // Stomp",
+      written: "Bonecrusher Giant",
+    },
+    {
+      layout: "flip",
+      name: "Akki Lavarunner // Tok-Tok, Volcano Born",
+      written: "Akki Lavarunner",
+    },
+    {
+      layout: "transform",
+      name: "Delver of Secrets // Insectile Aberration",
+      written: "Delver of Secrets",
+    },
+  ])(
+    "writes a $layout card as $written for XMage, which joins only split cards",
+    ({ layout, name, written }) => {
+      const [card, context] = laidOut(name, layout);
+
+      expect(exportName("xmage", card, context)).toBe(written);
+    }
+  );
+
   it.each(EXPORT_TARGETS)(
     "keeps a meld card's name, already one face on Scryfall, for %s",
     (target) => {
@@ -151,6 +203,17 @@ describe("NAME_RULES", () => {
       "mtgo/flip",
       "mtgo/transform",
       "mtgo/modal_dfc",
+      "cockatrice/split",
+      "cockatrice/adventure",
+      "cockatrice/flip",
+      "cockatrice/transform",
+      "cockatrice/modal_dfc",
+      "cockatrice/meld",
+      "xmage/split",
+      "xmage/adventure",
+      "xmage/flip",
+      "xmage/transform",
+      "xmage/modal_dfc",
       "plaintext/split",
       "plaintext/adventure",
       "plaintext/flip",

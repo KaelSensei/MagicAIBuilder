@@ -19,6 +19,8 @@ import { ARCHIDEKT_EXPORT_V1 } from "./exports/fixtures/archidekt-v1";
 import { ARCHIDEKT_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/archidekt-layouts-v1";
 import { ARENA_EXPORT_V1 } from "./exports/fixtures/arena-v1";
 import { ARENA_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/arena-layouts-v1";
+import { COCKATRICE_EXPORT_V1 } from "./exports/fixtures/cockatrice-v1";
+import { COCKATRICE_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/cockatrice-layouts-v1";
 import { EDHREC_EXPORT_V1 } from "./exports/fixtures/edhrec-v1";
 import { EDHREC_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/edhrec-layouts-v1";
 import { GOLDFISH_EXPORT_V1 } from "./exports/fixtures/goldfish-v1";
@@ -31,11 +33,15 @@ import { PLAINTEXT_EXPORT_V1 } from "./exports/fixtures/plaintext-v1";
 import { PLAINTEXT_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/plaintext-layouts-v1";
 import { TAPPEDOUT_EXPORT_V1 } from "./exports/fixtures/tappedout-v1";
 import { TAPPEDOUT_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/tappedout-layouts-v1";
+import { XMAGE_EXPORT_V1 } from "./exports/fixtures/xmage-v1";
+import { XMAGE_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/xmage-layouts-v1";
 
 const FIXTURES: readonly ExportFixture[] = [
   MOXFIELD_EXPORT_V1,
   ARENA_EXPORT_V1,
   MTGO_EXPORT_V1,
+  COCKATRICE_EXPORT_V1,
+  XMAGE_EXPORT_V1,
   TAPPEDOUT_EXPORT_V1,
   ARCHIDEKT_EXPORT_V1,
   GOLDFISH_EXPORT_V1,
@@ -79,6 +85,8 @@ const LAYOUT_FIXTURES: readonly LayoutExportFixture[] = [
   MOXFIELD_LAYOUTS_EXPORT_V1,
   ARENA_LAYOUTS_EXPORT_V1,
   MTGO_LAYOUTS_EXPORT_V1,
+  COCKATRICE_LAYOUTS_EXPORT_V1,
+  XMAGE_LAYOUTS_EXPORT_V1,
   TAPPEDOUT_LAYOUTS_EXPORT_V1,
   ARCHIDEKT_LAYOUTS_EXPORT_V1,
   GOLDFISH_LAYOUTS_EXPORT_V1,
