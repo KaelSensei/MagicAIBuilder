@@ -5,7 +5,9 @@
  * reads it back (Forge master ef8103c, read 2026-12-06:
  * https://github.com/Card-Forge/forge/blob/master/forge-core/src/main/java/forge/deck/io/DeckSerializer.java).
  * A `[metadata]` section holds `Name=`; Forge finds that section by its
- * lower-case name (`readDeckMetadata`), and reads no deck without it. One
+ * lower-case name (`readDeckMetadata`), and reads no deck without it (or the
+ * legacy `[general]` section it still falls back to, `DeckSerializer.java`
+ * L32-38). One
  * section per non-empty zone follows, as `serializeDeck` skips an empty one,
  * in the order Forge's own Commander decks use: `[Commander]`, then `[Main]`
  * (`forge-gui/res/rogue/commanders/nick.dck`). Forge matches those headers by
@@ -145,7 +147,7 @@ export function exportForge(deck: Deck, context: ExportContext): string {
 /**
  * The Forge export as an {@link ExportResult}: a `.dck` text file named
  * `<deck>_forge.dck`, so it never takes the name of XMage's `.dck`, which
- * Forge cannot read. Each Considering card it leaves out gets a `cardDropped`
+ * Forge's deck loader cannot read (its Import dialog can). Each Considering card it leaves out gets a `cardDropped`
  * notice (I-50 requirement 1.3: Considering cards enter no playable zone).
  * For a format with no commander, each commander it writes into `[Main]`
  * gets a `cardMoved` notice first.

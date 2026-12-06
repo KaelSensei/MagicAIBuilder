@@ -556,7 +556,7 @@ XMage finds it by name: its import report lists the card twice, first as not
 found by its set and number, then with the printing it chose, and XMage may
 save the file again with that printing in place of `[?:?]`.
 **Forge** copies or downloads a `.dck` file, named after your deck with
-`_forge` so it never takes the XMage file's name: Forge cannot read XMage's
+`_forge` so it never takes the XMage file's name: Forge's Open Deck cannot read XMage's
 `.dck`. Your commanders are in its Commander section, and your companion and
 sideboard in its sideboard, where Forge looks for a companion; Considering
 cards are left out. For a format with no commander, a commander the deck kept
