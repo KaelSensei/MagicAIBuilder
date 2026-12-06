@@ -47,9 +47,9 @@ describe("AISuggestionsPanel row buttons", () => {
   it("sizes a suggestion's Ignore button at 24 px, and 32 px on a touch screen", () => {
     renderPanel();
 
-    expect(
-      screen.getByRole("button", { name: "Ignore suggestion" })
-    ).toHaveClass(...ROW_BUTTON_SIZE);
+    expect(screen.getByRole("button", { name: "Ignore Sol Ring" })).toHaveClass(
+      ...ROW_BUTTON_SIZE
+    );
   });
 
   it("sizes a suggestion's Add button as the Ignore button beside it", () => {
@@ -72,7 +72,7 @@ describe("AISuggestionsPanel row buttons", () => {
     const onIgnoreSuggestion = vi.fn();
     renderPanel(onIgnoreSuggestion);
 
-    fireEvent.click(screen.getByRole("button", { name: "Ignore suggestion" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ignore Sol Ring" }));
 
     expect(onIgnoreSuggestion).toHaveBeenCalledWith("Sol Ring");
   });
