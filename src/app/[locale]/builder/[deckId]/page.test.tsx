@@ -1149,6 +1149,32 @@ describe("characterization: builder page shell", () => {
     });
   });
 
+  describe("the export dialog", () => {
+    // The page loads the dialog on demand (I-71 slice 7). Loading it here keeps that load out of
+    // `findByRole`'s one-second wait for the dialog.
+    beforeAll(async () => {
+      await import("@/components/deck/ExportModal");
+    });
+
+    it("opens from the title bar's Export button with focus inside, and Escape closes it and gives focus back to the button", async () => {
+      const user = userEvent.setup();
+      await openSavedDeck();
+      const exportButton = screen.getByRole("button", { name: "Export" });
+
+      await user.click(exportButton);
+
+      const dialog = await screen.findByRole("dialog", {
+        name: "Export Options",
+      });
+      await waitFor(() =>
+        expect(dialog.contains(document.activeElement)).toBe(true)
+      );
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(exportButton).toHaveFocus());
+    });
+  });
+
   describe("stats panel", () => {
     // The audit dialog arrives in a chunk of its own (I-71 slice 7). Loading it here keeps that
     // load out of `findByRole`'s one-second wait for the dialog.
