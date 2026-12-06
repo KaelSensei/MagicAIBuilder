@@ -664,6 +664,7 @@
     "priorityMedium": "Moy",
     "priorityAll": "Toutes",
     "priorityLow": "Bas",
+    "priorityFilterLabel": "Priorité des suggestions",
     "timeJustNow": "à l’instant",
     "timeMinAgo": "il y a {mins} min",
     "alternativeCount": "{count, plural, one {# alternative} other {# alternatives}}",
