@@ -130,6 +130,37 @@ describe("exportName", () => {
     }
   );
 
+  it.each([
+    { layout: "split", name: "Fire // Ice", written: "Fire // Ice" },
+    {
+      layout: "adventure",
+      name: "Bonecrusher Giant // Stomp",
+      written: "Bonecrusher Giant",
+    },
+    {
+      layout: "flip",
+      name: "Akki Lavarunner // Tok-Tok, Volcano Born",
+      written: "Akki Lavarunner",
+    },
+    {
+      layout: "transform",
+      name: "Delver of Secrets // Insectile Aberration",
+      written: "Delver of Secrets",
+    },
+    {
+      layout: "modal_dfc",
+      name: "Shatterskull Smashing // Shatterskull, the Hammer Pass",
+      written: "Shatterskull Smashing",
+    },
+  ])(
+    "writes a $layout card as $written for Forge, whose card database joins only split cards",
+    ({ layout, name, written }) => {
+      const [card, context] = laidOut(name, layout);
+
+      expect(exportName("forge", card, context)).toBe(written);
+    }
+  );
+
   it.each(EXPORT_TARGETS)(
     "keeps a meld card's name, already one face on Scryfall, for %s",
     (target) => {
@@ -214,6 +245,12 @@ describe("NAME_RULES", () => {
       "xmage/flip",
       "xmage/transform",
       "xmage/modal_dfc",
+      "forge/split",
+      "forge/adventure",
+      "forge/flip",
+      "forge/transform",
+      "forge/modal_dfc",
+      "forge/meld",
       "plaintext/split",
       "plaintext/adventure",
       "plaintext/flip",

@@ -22,7 +22,11 @@ import type { ExportResult, ExportTarget } from "@/lib/deck/export";
  * never `DckDeckImporter`, so a copied `.dck` would import no card; the
  * downloaded `.dck` is what XMage reads. XMage source, master `4f964b6`, read
  * 2026-12-06: `DeckImportClipboardDialog`, `DeckImporter.getDeckImporter`
- * (https://github.com/magefree/mage).
+ * (https://github.com/magefree/mage). Forge keeps its copy: its deck
+ * editor's Import dialog reads a pasted `.dck`'s `[Commander]`, `[Main]` and
+ * `[Sideboard]` headers and `N Name` lines, and skips `[metadata]` as
+ * unknown text (`DeckRecognizer`, `DeckImportController.accept`; Forge
+ * master `ef8103c`, read 2026-12-06, https://github.com/Card-Forge/forge).
  */
 const FILE_ONLY_TARGETS: ReadonlySet<ExportTarget> = new Set(["xmage"]);
 

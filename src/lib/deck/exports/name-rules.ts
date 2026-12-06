@@ -188,6 +188,35 @@ const XMAGE_RULES: LayoutNameRules = {
 };
 
 /**
+ * Forge `.dck`. Verified in Forge's source, master ef8103c, read 2026-12-06:
+ *
+ * - A card's name is its two halves joined by " // " for a split card, and
+ *   its first face's name for every other layout: `CardRules.getName` reads
+ *   `CardSplitType`'s aggregation, `COMBINE` for `Split` alone, the primary
+ *   or active face for `Flip`, `Adventure`, `Transform`, `Modal` and `Meld`:
+ *   https://github.com/Card-Forge/forge/blob/master/forge-core/src/main/java/forge/card/CardRules.java
+ *   and
+ *   https://github.com/Card-Forge/forge/blob/master/forge-core/src/main/java/forge/card/CardSplitType.java
+ * - The card database files each card under that name and under each face's
+ *   name (`CardDb.addCard`), so a `.dck` line finds it by either, and finds a
+ *   double-faced card's full Scryfall name under neither:
+ *   https://github.com/Card-Forge/forge/blob/master/forge-core/src/main/java/forge/card/CardDb.java
+ * - Forge's card scripts agree: `fire_ice.txt` is `Name:Fire` with an
+ *   `ALTERNATE` `Name:Ice` (`AlternateMode:Split`), and
+ *   `bruna_the_fading_light.txt` is `Name:Bruna, the Fading Light`
+ *   (`AlternateMode:Meld`), in
+ *   https://github.com/Card-Forge/forge/tree/master/forge-gui/res/cardsfolder.
+ */
+const FORGE_RULES: LayoutNameRules = {
+  split: { form: "fullName", verified: true },
+  adventure: { form: "frontFace", verified: true },
+  flip: { form: "frontFace", verified: true },
+  transform: { form: "frontFace", verified: true },
+  modal_dfc: { form: "frontFace", verified: true },
+  meld: { form: "frontFace", verified: true },
+};
+
+/**
  * MTG Arena text. Unverified: Arena's importer is closed source. An Arena
  * export kept in XMage's test data writes `1 Expansion // Explosion (GRN)
  * 224` with Arena's own `DAR` code for Dominaria, so Arena writes a split card
@@ -229,6 +258,7 @@ export const NAME_RULES: Readonly<Record<ExportTarget, LayoutNameRules>> = {
   mtgo: MTGO_RULES,
   cockatrice: COCKATRICE_RULES,
   xmage: XMAGE_RULES,
+  forge: FORGE_RULES,
   tappedout: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
   archidekt: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
   goldfish: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
