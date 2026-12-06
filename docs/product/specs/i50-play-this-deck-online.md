@@ -131,9 +131,9 @@ Verified on `dev` at `72fbfc1` on 2026-11-10:
 
 ```
 ExportTarget       "cockatrice" | "xmage" | "forge" | "mtgo" | "arenaBrawl" | "tableText" | "tts" | the eight shipped text targets
-CardPlatformInfo   scryfallId, oracleId, setCode, collectorNumber, games[], arenaId?, mtgoId?, arenaSetCode?, mtgoSetCode?,
-                   layout, faceNames[], faceImageUris[], imageStatus, artist?, brawlLegal
-ExportNotice       notOnPlatform | notLegalOnPlatform | zoneDropped | printingSubstituted | printingMissing | imageMissing | nameRewritten
+CardPlatformInfo   scryfallId, oracleId, setCode, collectorNumber, games[], arenaId?, mtgoId?, platformSetCodes ("read" | "unread"),
+                   arenaSetCode?, mtgoSetCode?, layout, faceNames[], faceImageUris[], imageStatus, artist?, brawlLegal
+ExportNotice       notOnPlatform | brawlIllegal | zoneDropped | printingSubstituted | printingMissing | imageMissing | nameRewritten
                    (a discriminated union; each variant carries its cards or counts)
 ExportResult       content, fileName, mimeType, notices[]
 DeckCheckLink      id, deckId → Deck (cascade), snapshotId → DeckSnapshot, token (unique, ≥ 128 random bits), listCode,

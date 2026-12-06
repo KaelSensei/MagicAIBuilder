@@ -6,9 +6,10 @@
  * context give byte-identical output (1.5). It returns the content with its
  * file name and MIME type, and one
  * notice for every card the target drops or moves, so nothing is lost
- * silently (1.2). Not responsible for: per-target name rules
- * (`name-rules.ts`), printings (slice 1) or showing the notices
- * (`ExportNotices` in the export dialog).
+ * silently (1.2), and for every card it writes that its platform or format
+ * may refuse (2.3, 3.5). Not responsible for: per-target name rules
+ * (`name-rules.ts`), reading the printings' facts (slice 1) or showing the
+ * notices (`ExportNotices` in the export dialog).
  *
  * @module deck/exports/contract
  */
@@ -45,10 +46,17 @@ export type ExportSourceZone =
   "commandZone" | "companion" | "sideboard" | "maybeboard";
 
 /**
- * What an export did to a card that does not appear where the deck holds it.
+ * What an export did to a card that does not appear where the deck holds it,
+ * or what the player should know about a card it writes.
  *
  * - `cardDropped`: the target's file does not carry the card at all.
  * - `cardMoved`: the card is in the file, in another zone than in the deck.
+ * - `notOnPlatform`: the target's platform does not list the card's stored
+ *   printing (requirement 2.3). The line stays, under the name alone. The
+ *   export context holds facts per printing, so this says nothing of the
+ *   card's other printings.
+ * - `brawlIllegal`: Scryfall's `legalities.brawl` says the card is not legal
+ *   in Brawl (requirement 3.5). The line stays.
  *
  * `quantity` is the number of copies concerned, so the exported counts equal
  * the deck's counts minus the dropped quantities (1.2).
@@ -66,6 +74,16 @@ export type ExportNotice =
       readonly quantity: number;
       readonly from: "commandZone";
       readonly to: "mainDeck";
+    }
+  | {
+      readonly kind: "notOnPlatform";
+      readonly cardName: string;
+      readonly quantity: number;
+    }
+  | {
+      readonly kind: "brawlIllegal";
+      readonly cardName: string;
+      readonly quantity: number;
     };
 
 /** What one export of a deck gives the player to copy or download. */
@@ -76,7 +94,10 @@ export interface ExportResult {
   readonly fileName: string;
   /** The download's MIME type. */
   readonly mimeType: string;
-  /** One notice per card dropped or moved, in deck order; empty when none. */
+  /**
+   * One notice per card dropped, moved or flagged, in the order the target
+   * lists them (each exporter says which); empty when none.
+   */
   readonly notices: readonly ExportNotice[];
 }
 
@@ -109,6 +130,22 @@ export function exportContextOf(
   return {
     platforms: new Map(platforms.map((info) => [info.scryfallId, info])),
   };
+}
+
+/**
+ * The platform facts of `card`'s stored printing.
+ *
+ * @param card - the card exported; only its Scryfall id is read
+ * @param context - the export context
+ * @returns the facts, or undefined when the card has no Scryfall id or the
+ *   context holds nothing for its printing
+ */
+export function platformFactsOf(
+  card: { readonly scryfallId?: string },
+  context: ExportContext
+): CardPlatformInfo | undefined {
+  if (card.scryfallId === undefined) return undefined;
+  return context.platforms.get(card.scryfallId);
 }
 
 /** An export target: a pure function of the deck and its export context (1.1, 1.5). */

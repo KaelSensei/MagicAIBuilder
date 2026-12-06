@@ -31,7 +31,11 @@ import { edhrecExport } from "./exports/edhrec";
 
 export { exportPlainText } from "./exports/plain-text";
 export { exportMoxfield } from "./exports/moxfield";
-export { exportArena } from "./exports/arena";
+export {
+  arenaCoverage,
+  exportArena,
+  type ArenaCoverage,
+} from "./exports/arena";
 export { exportMTGO } from "./exports/mtgo";
 export { exportTappedOut } from "./exports/tappedout";
 export { exportArchidekt } from "./exports/archidekt";

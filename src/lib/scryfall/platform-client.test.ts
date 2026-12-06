@@ -59,6 +59,30 @@ describe("fetchCardPlatforms", () => {
     expect(facts[0]?.layout).toBe("split");
   });
 
+  it("keeps whether the route read each printing's platform set codes", async () => {
+    const teferi = aScryfallCard({ id: printingId(1), set: "dom" });
+    const nexus = aScryfallCard({ id: printingId(2), set: "spg" });
+    server.use(
+      platformRouteStandIn(
+        [teferi, nexus],
+        [{ code: "dom", arena_code: "dar", mtgo_code: "dar" }]
+      ).handler
+    );
+
+    expect(await fetchCardPlatforms([teferi.id, nexus.id])).toEqual([
+      expect.objectContaining({
+        scryfallId: teferi.id,
+        platformSetCodes: "read",
+        arenaSetCode: "dar",
+      }),
+      expect.objectContaining({
+        scryfallId: nexus.id,
+        platformSetCodes: "unread",
+        arenaSetCode: null,
+      }),
+    ]);
+  });
+
   it("sends no request for no printings", async () => {
     const before = route.requests.length;
 
