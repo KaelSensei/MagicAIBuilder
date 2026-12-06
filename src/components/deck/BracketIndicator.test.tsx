@@ -5,6 +5,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { z } from "zod";
 import { DORMANT_LOCALES } from "@/i18n/routing";
 import type { BracketScore } from "@/lib/deck/analysis-types";
+import { anAssessmentEstimating } from "@/lib/deck/testing/bracket-assessments";
 import { renderWithIntl, renderWithProviders } from "@/test/render";
 import { BracketIndicator } from "./BracketIndicator";
 
@@ -16,9 +17,12 @@ const score: BracketScore = {
   warnings: ["Color identity violations: Lightning Bolt"],
 };
 
+/** The estimate the badge shows: the assessment's, the score's own reading aside. */
+const assessment = anAssessmentEstimating(score.overall);
+
 describe("BracketIndicator warnings", () => {
   it("dismisses the warning list and restores it on request", () => {
-    renderWithIntl(<BracketIndicator score={score} />);
+    renderWithIntl(<BracketIndicator score={score} assessment={assessment} />);
 
     expect(screen.getByText(/color identity violations/i)).toBeDefined();
     expect(screen.getByRole("heading", { name: /legality errors/i })).toBeDefined();
@@ -31,12 +35,13 @@ describe("BracketIndicator warnings", () => {
 
   it("shows changed warnings after the current list was dismissed", () => {
     const { rerender } = renderWithProviders(
-      <BracketIndicator score={score} />
+      <BracketIndicator score={score} assessment={assessment} />
     );
     fireEvent.click(screen.getByRole("button", { name: /dismiss deck warnings/i }));
 
     rerender(
       <BracketIndicator
+        assessment={assessment}
         score={{ ...score, warnings: ["Deck has only 90/100 cards"] }}
       />
     );
@@ -47,6 +52,7 @@ describe("BracketIndicator warnings", () => {
   it("announces legality failures separately from optional strategy advice", () => {
     renderWithIntl(
       <BracketIndicator
+        assessment={assessment}
         score={{
           ...score,
           warnings: [
@@ -83,15 +89,25 @@ describe("BracketIndicator official brackets", () => {
   ] as const)(
     "names Bracket $overall with its official name, $name",
     ({ overall, name }) => {
-      renderWithIntl(<BracketIndicator score={{ ...score, overall }} />);
+      renderWithIntl(
+        <BracketIndicator
+          score={score}
+          assessment={anAssessmentEstimating(overall)}
+        />
+      );
       expect(within(bracketHeader()).getByText(name)).toBeInTheDocument();
     }
   );
 
   it("names the brackets with the official French names", () => {
-    renderWithIntl(<BracketIndicator score={score} targetBracket={3} />, {
-      locale: "fr",
-    });
+    renderWithIntl(
+      <BracketIndicator
+        score={score}
+        assessment={assessment}
+        targetBracket={3}
+      />,
+      { locale: "fr" }
+    );
     expect(screen.getByText("Basique")).toBeInTheDocument();
     expect(screen.getByText("Amélioré")).toBeInTheDocument();
   });
@@ -100,6 +116,7 @@ describe("BracketIndicator official brackets", () => {
     const onManualBracketChange = vi.fn();
     renderWithIntl(
       <BracketIndicator
+        assessment={assessment}
         score={score}
         onManualBracketChange={onManualBracketChange}
       />
@@ -113,7 +130,13 @@ describe("BracketIndicator official brackets", () => {
   });
 
   it("shows a cEDH manual override as Bracket 5", () => {
-    renderWithIntl(<BracketIndicator score={score} manualBracket={5} />);
+    renderWithIntl(
+      <BracketIndicator
+        score={score}
+        assessment={assessment}
+        manualBracket={5}
+      />
+    );
     expect(within(bracketHeader()).getByText("5")).toBeInTheDocument();
     expect(within(bracketHeader()).getByText("cEDH")).toBeInTheDocument();
   });
@@ -121,6 +144,7 @@ describe("BracketIndicator official brackets", () => {
   it("explains a two-card combo with the official rule, not a Rules Committee rule", () => {
     renderWithIntl(
       <BracketIndicator
+        assessment={assessment}
         score={{ ...score, overall: 3, twoCardInfiniteCombos: 1 }}
       />
     );
@@ -135,6 +159,7 @@ describe("BracketIndicator official brackets", () => {
   it("explains a two-card combo in French", () => {
     renderWithIntl(
       <BracketIndicator
+        assessment={assessment}
         score={{ ...score, overall: 3, twoCardInfiniteCombos: 2 }}
       />,
       { locale: "fr" }
@@ -157,7 +182,11 @@ describe("BracketIndicator combo lookup", () => {
 
   it("says combos are still being checked while the lookup has not answered", () => {
     renderWithIntl(
-      <BracketIndicator score={score} comboData={{ kind: "pending" }} />
+      <BracketIndicator
+        score={score}
+        assessment={assessment}
+        comboData={{ kind: "pending" }}
+      />
     );
     expect(screen.getByText(PENDING)).toBeInTheDocument();
     expect(screen.queryByText(FAILED)).toBeNull();
@@ -165,15 +194,35 @@ describe("BracketIndicator combo lookup", () => {
 
   it("says combos were not checked once the lookup fails", () => {
     renderWithIntl(
-      <BracketIndicator score={score} comboData={{ kind: "unavailable" }} />
+      <BracketIndicator
+        score={score}
+        assessment={assessment}
+        comboData={{ kind: "unavailable" }}
+      />
     );
     expect(screen.getByText(FAILED)).toBeInTheDocument();
     expect(screen.queryByText(PENDING)).toBeNull();
   });
 
+  it("says the combo lookup has not run on a list under ten cards, as the audit says (I-77 4.3)", () => {
+    renderWithIntl(
+      <BracketIndicator
+        score={score}
+        assessment={assessment}
+        comboData={{ kind: "notLookedUp" }}
+      />
+    );
+    expect(
+      screen.getByText(
+        "Two-card combos: not checked. The combo lookup starts once the list holds 10 different cards."
+      )
+    ).toBeInTheDocument();
+  });
+
   it("adds no note once the lookup answered", () => {
     renderWithIntl(
       <BracketIndicator
+        assessment={assessment}
         score={score}
         comboData={{ kind: "found", combos: [], fetchedAt: null }}
       />
@@ -183,7 +232,11 @@ describe("BracketIndicator combo lookup", () => {
 
   it("says combos are being checked in French", () => {
     renderWithIntl(
-      <BracketIndicator score={score} comboData={{ kind: "pending" }} />,
+      <BracketIndicator
+        score={score}
+        assessment={assessment}
+        comboData={{ kind: "pending" }}
+      />,
       { locale: "fr" }
     );
     expect(
