@@ -10,6 +10,7 @@
  */
 import { useFormatter, useTranslations } from "next-intl";
 
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import {
   MANA_BASE_SOURCE_URLS,
   type LandReference,
@@ -44,21 +45,20 @@ export function FigureRow({
 }
 
 /**
- * A link to the article a figure comes from, opened in a new tab.
+ * A link to the article a figure comes from. The article is on another site, so the link
+ * opens outside an installed app's window (`OutboundLink`, I-40 requirement 2.3).
  *
  * @param props.source - which article
  */
 export function SourceLink({ source }: { readonly source: ManaBaseSource }) {
   const t = useTranslations("deck.manaBaseCheck.sources");
   return (
-    <a
+    <OutboundLink
       href={MANA_BASE_SOURCE_URLS[source]}
-      target="_blank"
-      rel="noopener noreferrer"
       className={`${NOTE_CLASS} underline hover:text-[var(--accent-text)]`}
     >
       {t(source)}
-    </a>
+    </OutboundLink>
   );
 }
 
