@@ -52,6 +52,7 @@
     "reference": "Reference"
   },
   "onDemand": {
+    "loading": "Loading…",
     "failed": "This could not load. Check your connection, then try again.",
     "retry": "Try again"
   },

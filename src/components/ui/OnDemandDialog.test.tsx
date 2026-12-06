@@ -5,7 +5,7 @@
  * `Modal`, so focus, Escape and focus return are Radix's own.
  */
 import { useState } from "react";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { logger } from "@/lib/logger";
@@ -72,11 +72,67 @@ function renderAuditPage(locale: TestLocale = "en") {
   };
 }
 
+/** Stands in for the browser's idle callback; returns a way to report an idle moment. */
+function stubIdleCallback(): () => void {
+  const waiting: IdleRequestCallback[] = [];
+  vi.stubGlobal("requestIdleCallback", (callback: IdleRequestCallback) => {
+    waiting.push(callback);
+    return waiting.length;
+  });
+  vi.stubGlobal("cancelIdleCallback", () => undefined);
+  const deadline: IdleDeadline = { didTimeout: false, timeRemaining: () => 50 };
+  return () => {
+    for (const callback of waiting.splice(0)) callback(deadline);
+  };
+}
+
 afterEach(() => {
+  // Unmount first: the warm-up's cleanup cancels through the idle-callback stub.
+  cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("OnDemandDialog", () => {
+  it("is there under its own title while its code loads, says it is loading, and takes focus", async () => {
+    const { user, trigger } = renderAuditPage();
+
+    await user.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Deck audit" });
+    expect(within(dialog).getByRole("status")).toHaveTextContent("Loading…");
+    await waitFor(() =>
+      expect(dialog.contains(document.activeElement)).toBe(true)
+    );
+  });
+
+  it("does not open by itself when its code lands after the player closed it with Escape", async () => {
+    const { user, trigger, calls } = renderAuditPage();
+
+    await user.click(trigger);
+    await user.keyboard("{Escape}");
+    await act(async () => calls[0].resolve(AuditDialog));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("loads its code once the browser is idle, before any press, so a press opens the dialog at once", async () => {
+    const reportIdle = stubIdleCallback();
+    const { user, trigger, calls } = renderAuditPage();
+    expect(calls).toHaveLength(0);
+
+    act(reportIdle);
+    expect(calls).toHaveLength(1);
+    await act(async () => calls[0].resolve(AuditDialog));
+    await user.click(trigger);
+
+    expect(
+      within(screen.getByRole("dialog", { name: "Deck audit" })).getByText(
+        "The audit itself"
+      )
+    ).toBeInTheDocument();
+  });
+
   it("opens the dialog its code gave once it lands, and Escape gives focus back to the button", async () => {
     const { user, trigger, calls } = renderAuditPage();
 

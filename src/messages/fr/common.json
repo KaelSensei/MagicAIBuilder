@@ -52,6 +52,7 @@
     "reference": "Référence"
   },
   "onDemand": {
+    "loading": "Chargement…",
     "failed": "Le chargement a échoué. Vérifiez votre connexion, puis réessayez.",
     "retry": "Réessayer"
   },
