@@ -936,8 +936,8 @@
     "loadFailed": "Ratings could not be loaded."
   },
   "community": {
-    "upvote": "Upvote",
-    "downvote": "Downvote",
+    "upvoteDeck": "Upvote {name}",
+    "downvoteDeck": "Downvote {name}",
     "signInToVote": "Sign in to vote",
     "commanderDecksTitle": "{commander} decks",
     "commanderDecksSubtitle": "Public decks led by this commander, ranked by community votes.",
