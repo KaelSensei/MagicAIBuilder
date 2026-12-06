@@ -138,6 +138,56 @@ const MTGO_RULES: LayoutNameRules = {
 };
 
 /**
+ * Cockatrice `.cod`. Verified in Cockatrice's source, master 418ca28, read
+ * 2026-12-06:
+ *
+ * - Cockatrice's card database is built from MTGJSON by its own Oracle tool.
+ *   Split, aftermath, adventure and prepare cards become one card under the
+ *   joined name; every other card with a back face (flip, transform, modal
+ *   double-faced, meld) becomes one card per face, under that face's name
+ *   (`OracleImporter`):
+ *   https://github.com/Cockatrice/Cockatrice/blob/master/oracle/src/oracleimporter.cpp
+ * - A `.cod` card is read by that name, as written
+ *   (`InnerDecklistNode::readCardElement`):
+ *   https://github.com/Cockatrice/Cockatrice/blob/master/libcockatrice_deck_list/libcockatrice/deck_list/tree/inner_deck_list_node.cpp
+ *
+ * mtg.wtf's Cockatrice exporter reads the same source the same way
+ * (https://github.com/taw/magic-search-engine/blob/master/search-engine/lib/deck_exporter/cockatrice.rb).
+ */
+const COCKATRICE_RULES: LayoutNameRules = {
+  split: { form: "fullName", verified: true },
+  adventure: { form: "fullName", verified: true },
+  flip: { form: "frontFace", verified: true },
+  transform: { form: "frontFace", verified: true },
+  modal_dfc: { form: "frontFace", verified: true },
+  meld: { form: "frontFace", verified: true },
+};
+
+/**
+ * XMage `.dck`. Sources in XMage's code, master 546f424, read 2026-12-06:
+ *
+ * - XMage stores a split card under its full name and looks every other
+ *   multi-face card up by its first face (`CardRepository.findCards`, whose
+ *   comment names adventure, flip, transform and modal double-faced cards):
+ *   https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/repository/CardRepository.java
+ * - `DckDeckImporter` keeps a line's set and number only when the card found
+ *   there has the line's exact name, so the name must be XMage's own:
+ *   https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/importer/DckDeckImporter.java
+ *
+ * Meld: `findCards` does not name it. For a meld card `frontFace` and
+ * `fullName` write the same name, since Scryfall names it by its own face
+ * alone; the rule stays unverified, as Magic Online's does.
+ */
+const XMAGE_RULES: LayoutNameRules = {
+  split: { form: "fullName", verified: true },
+  adventure: { form: "frontFace", verified: true },
+  flip: { form: "frontFace", verified: true },
+  transform: { form: "frontFace", verified: true },
+  modal_dfc: { form: "frontFace", verified: true },
+  meld: { form: "frontFace", verified: false },
+};
+
+/**
  * MTG Arena text. Unverified: Arena's importer is closed source. An Arena
  * export kept in XMage's test data writes `1 Expansion // Explosion (GRN)
  * 224` with Arena's own `DAR` code for Dominaria, so Arena writes a split card
@@ -177,6 +227,8 @@ export const NAME_RULES: Readonly<Record<ExportTarget, LayoutNameRules>> = {
   moxfield: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
   arena: ARENA_RULES,
   mtgo: MTGO_RULES,
+  cockatrice: COCKATRICE_RULES,
+  xmage: XMAGE_RULES,
   tappedout: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
   archidekt: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
   goldfish: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),

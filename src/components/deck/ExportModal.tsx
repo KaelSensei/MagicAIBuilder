@@ -36,11 +36,18 @@ const BRAND_LABELS: Record<Exclude<ExportTarget, "plaintext">, string> = {
   moxfield: "Moxfield",
   arena: "MTG Arena",
   mtgo: "MTGO",
+  cockatrice: "Cockatrice",
+  xmage: "XMage",
   tappedout: "TappedOut",
   archidekt: "Archidekt",
   goldfish: "MTGGoldfish",
   edhrec: "EDHRec",
 };
+
+/** A download's extension, dot included: `.dek`, `.cod`, `.dck` or `.txt`. */
+function extensionOf(fileName: string): string {
+  return fileName.slice(fileName.lastIndexOf("."));
+}
 
 export function ExportModal({ deck, onClose }: ExportModalProps) {
   const t = useTranslations("deck");
@@ -150,7 +157,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
                       ? t("export.copied")
                       : t("export.copyFor", { format: formatLabel(format) })}
                   </Button>
-                  {/* Every format downloads — MTGO as .dek XML, the rest as .txt */}
+                  {/* Every format downloads; the button shows its file's extension */}
                   <Button
                     type="button"
                     variant="primary"
@@ -162,7 +169,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
                     })}
                   >
                     <Download className="w-3.5 h-3.5" />
-                    {format === "mtgo" ? ".dek" : ".txt"}
+                    {extensionOf(result.fileName)}
                   </Button>
                 </div>
                 {format === "arena" ? (
