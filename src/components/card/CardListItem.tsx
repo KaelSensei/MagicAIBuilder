@@ -50,7 +50,7 @@ const REMOVE_CLASS = cn(
 );
 
 /**
- * The "Why this card is in the deck" button. It is always shown, so it takes
+ * The "Why <card> is in the deck" button. It is always shown, so it takes
  * the row icon button's box without its hover reveal: 24 px, and 32 px on a
  * touch screen, as the row's other buttons, where it was 20 px (WCAG 2.2
  * SC 2.5.8, https://www.w3.org/TR/WCAG22/#target-size-minimum, read
@@ -149,7 +149,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
     <div className="relative shrink-0">
       <button
         type="button"
-        aria-label={t("roleExplanation.label")}
+        aria-label={t("roleExplanation.label", { name: card.name })}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
         className={ROLE_EXPLANATION_BUTTON_CLASS}
