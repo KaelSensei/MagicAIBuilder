@@ -1,6 +1,7 @@
 /**
  * Round trip (I-50 requirement 2.5; I-10 for Magic Online's `.dek`): a deck
- * holding one card of each multi-face layout, exported to each text target
+ * holding one card of each multi-face layout, exported to each target whose
+ * file the app's own import reads (every target but Cockatrice and XMage)
  * with its export context, comes back as the same cards when the app's own
  * importer reads the downloaded file. For plain text, this is what marks its
  * name rules verified (`exports/name-rules.ts`).
@@ -132,12 +133,27 @@ const DECK_CARDS = DECK.cards
   .map((card) => `1 ${card.name} [main]`)
   .sort((left, right) => left.localeCompare(right));
 
+/**
+ * Targets whose file the app's own import does not read: Cockatrice's `.cod`
+ * and XMage's `.dck`. Reading them is I-10's (I-50 non-goals); their name
+ * rules are read in the clients' own source code instead (`name-rules.ts`).
+ */
+const NOT_IMPORTED: ReadonlySet<ExportTarget> = new Set([
+  "cockatrice",
+  "xmage",
+]);
+
+/** The targets whose downloaded file the app's own import reads back. */
+const IMPORTED_TARGETS = EXPORT_TARGETS.filter(
+  (target) => !NOT_IMPORTED.has(target)
+);
+
 beforeEach(() => {
   unrecorded.length = 0;
 });
 
 describe("export, then import with the app's own importer", () => {
-  it.each(EXPORT_TARGETS)(
+  it.each(IMPORTED_TARGETS)(
     "gives back every layout's card after an export to %s",
     async (target) => {
       const { missing, added } = await roundTrip(target);
