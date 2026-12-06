@@ -38,6 +38,7 @@ const BRAND_LABELS: Record<Exclude<ExportTarget, "plaintext">, string> = {
   mtgo: "MTGO",
   cockatrice: "Cockatrice",
   xmage: "XMage",
+  forge: "Forge",
   tappedout: "TappedOut",
   archidekt: "Archidekt",
   goldfish: "MTGGoldfish",
