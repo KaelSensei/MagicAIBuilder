@@ -37,6 +37,7 @@ import type { DeckQuestion } from "@/lib/ai/deck-question";
 import type { DeckCard } from "@/lib/deck/types";
 import { SuggestionImpactPreview } from "./SuggestionImpactPreview";
 import { BlockedSuggestions } from "./BlockedSuggestions";
+import { SuggestionPriorityControl } from "./SuggestionPriorityControl";
 import { ReproductionLine } from "./ReproductionLine";
 import {
   reproductionStatement,
@@ -465,32 +466,10 @@ export function AISuggestionsPanel({
                       </button>
                     )}
                   </div>
-                  <fieldset
-                    className="flex gap-1"
-                    aria-label="Suggestion priority"
-                  >
-                    {(["all", "high", "medium", "low"] as const).map(
-                      (priority) => (
-                        <button
-                          key={priority}
-                          type="button"
-                          onClick={() => setPriorityFilter(priority)}
-                          className={cn(
-                            "rounded-full border px-2 py-0.5 text-[10px] transition-colors",
-                            priorityFilter === priority
-                              ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent-text)]"
-                              : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50"
-                          )}
-                        >
-                          {priority === "all"
-                            ? t("ai.priorityAll")
-                            : t(
-                                `ai.priority${priority.charAt(0).toUpperCase()}${priority.slice(1)}`
-                              )}
-                        </button>
-                      )
-                    )}
-                  </fieldset>
+                  <SuggestionPriorityControl
+                    value={priorityFilter}
+                    onChange={setPriorityFilter}
+                  />
                   <div className="space-y-1.5">
                     <AnimatePresence initial={false}>
                       {visibleSuggestions.map((s) => {
