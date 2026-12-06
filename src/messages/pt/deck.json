@@ -387,7 +387,39 @@
       "differs": "More than two lands from the formula's target. The check does not choose between them."
     },
     "cedh": "Bracket 5: Karsten writes that his model “won't be useful for cEDH”. The formula above still runs, as his estimate.",
+    "sourceTargets": {
+      "title": "Sources per colour",
+      "target": "{colour} ({symbol}): {sources} sources for {cost} (Karsten 2022, 99-card column, entry {entry}), driven by {driver}.",
+      "targetByCommander": "{colour} ({symbol}): {sources} sources for {cost} (Karsten 2022, 99-card column, entry {entry}), driven by your commander, {driver}.",
+      "gold": "{base} from the entry, plus one: {driver} is gold, and Karsten adds one source to each colour of a gold spell.",
+      "nearestLower": "{asked} is past the table: the check uses {entry}, the published entry with the same pips and the nearest lower mana value. Nothing is extrapolated.",
+      "noColour": "No colour has a target: no spell in the deck asks for coloured mana the table can place.",
+      "consistent": "Karsten calls a mana base consistent for a spell of mana value M when it holds the spell's coloured sources by turn M at least (89 + M)% of the time on the play, given M lands by then. His 99-card column assumes 41 lands and Commander's free mulligan. The check states no other probability.",
+      "demand": {
+        "summary": "{colour} ({symbol}): {spells, plural, one {# card} other {# cards}} by mana value and pips",
+        "caption": "{colour} ({symbol}): cards by mana value and pips",
+        "manaValue": "Mana value",
+        "pips": "Pips",
+        "sources": "Sources",
+        "cards": "Cards",
+        "nearestLower": "{sources} (from {entry})",
+        "card": "{name}{copies, plural, =1 {} other { ×#}}{role, select, commander { · commander} other {}}{gold, select, yes { · gold, +1 source} other {}}"
+      },
+      "notPlaced": {
+        "title": "Not in the table",
+        "xCost": "{name} {cost}: an X cost. Karsten counts it as the lands you expect to tap for it, a number for you to choose.",
+        "tooManyPips": "{name} {cost}: {pips} {symbol} pips. Karsten's table stops at four pips of one colour.",
+        "otherMana": "{name} {cost}: {symbols}. They set no single colour's target.",
+        "symbol": {
+          "hybrid": "hybrid pips, which either half of the symbol can pay; Karsten counts the sources of both halves together",
+          "phyrexian": "Phyrexian pips, which 2 life can pay",
+          "colourless": "colourless pips, which Karsten counts as a colour of their own",
+          "snow": "snow pips, which Karsten counts as a colour of their own"
+        }
+      }
+    },
     "sources": {
+      "sourceCounts": "Frank Karsten, “How Many Sources Do You Need to Consistently Cast Your Spells? A 2022 Update”, TCGplayer, 2022-08-02, updated 2025-02-13",
       "landCount": "Frank Karsten, “How Many Lands Do You Need in Your Deck? An Updated Analysis”, TCGplayer, 2022-07-29, updated 2025-02-13",
       "ruleOfThumb": "Frank Karsten, “What's an Optimal Mana Curve and Land/Ramp Count for Commander?”, TCGplayer, 2022-07-15",
       "commandZone": "The Command Zone #658, “Commander Deckbuilding Template for the New Era”, 2025-02-18"

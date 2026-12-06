@@ -387,7 +387,39 @@
       "differs": "Plus de deux terrains d’écart avec la cible de la formule. Le contrôle ne tranche pas entre les deux."
     },
     "cedh": "Bracket 5 : Karsten écrit que son modèle « won't be useful for cEDH » (ne sera pas utile en cEDH). La formule ci-dessus s’applique tout de même, comme son estimation.",
+    "sourceTargets": {
+      "title": "Sources par couleur",
+      "target": "{colour} ({symbol}) : {sources} sources pour {cost} (Karsten 2022, colonne des decks de 99 cartes, entrée {entry}), imposées par {driver}.",
+      "targetByCommander": "{colour} ({symbol}) : {sources} sources pour {cost} (Karsten 2022, colonne des decks de 99 cartes, entrée {entry}), imposées par votre commandant, {driver}.",
+      "gold": "{base} d’après l’entrée, plus une : {driver} est multicolore, et Karsten ajoute une source à chaque couleur d’un sort multicolore.",
+      "nearestLower": "{asked} dépasse la table : le contrôle prend {entry}, l’entrée publiée avec les mêmes symboles et la valeur de mana inférieure la plus proche. Rien n’est extrapolé.",
+      "noColour": "Aucune couleur n’a de cible : aucun sort du deck ne demande de mana coloré que la table sait placer.",
+      "consistent": "Karsten juge une base de mana régulière pour un sort de valeur de mana M quand elle fournit les sources colorées du sort au tour M dans au moins (89 + M) % des parties où vous commencez, avec M terrains à ce tour. Sa colonne des decks de 99 cartes suppose 41 terrains et le mulligan gratuit du Commander. Le contrôle n’annonce aucune autre probabilité.",
+      "demand": {
+        "summary": "{colour} ({symbol}) : {spells, plural, one {# carte} other {# cartes}} par valeur de mana et symboles",
+        "caption": "{colour} ({symbol}) : cartes par valeur de mana et symboles",
+        "manaValue": "Valeur de mana",
+        "pips": "Symboles",
+        "sources": "Sources",
+        "cards": "Cartes",
+        "nearestLower": "{sources} (d’après {entry})",
+        "card": "{name}{copies, plural, =1 {} other { ×#}}{role, select, commander { · commandant} other {}}{gold, select, yes { · multicolore, +1 source} other {}}"
+      },
+      "notPlaced": {
+        "title": "Hors de la table",
+        "xCost": "{name} {cost} : un coût en X. Karsten le compte comme les terrains que vous pensez engager pour le lancer, un nombre à votre choix.",
+        "tooManyPips": "{name} {cost} : {pips} symboles {symbol}. La table de Karsten s’arrête à quatre symboles d’une couleur.",
+        "otherMana": "{name} {cost} : {symbols}. Ils ne fixent la cible d’aucune couleur seule.",
+        "symbol": {
+          "hybrid": "des symboles hybrides, que l’une ou l’autre moitié du symbole peut payer ; Karsten compte ensemble les sources des deux moitiés",
+          "phyrexian": "des symboles phyrexians, que 2 points de vie peuvent payer",
+          "colourless": "des symboles incolores, que Karsten compte comme une couleur à part entière",
+          "snow": "des symboles neige, que Karsten compte comme une couleur à part entière"
+        }
+      }
+    },
     "sources": {
+      "sourceCounts": "Frank Karsten, « How Many Sources Do You Need to Consistently Cast Your Spells? A 2022 Update », TCGplayer, 02/08/2022, mis à jour le 13/02/2025",
       "landCount": "Frank Karsten, « How Many Lands Do You Need in Your Deck? An Updated Analysis », TCGplayer, 29/07/2022, mis à jour le 13/02/2025",
       "ruleOfThumb": "Frank Karsten, « What's an Optimal Mana Curve and Land/Ramp Count for Commander? », TCGplayer, 15/07/2022",
       "commandZone": "The Command Zone n° 658, « Commander Deckbuilding Template for the New Era », 18/02/2025"

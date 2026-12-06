@@ -1,0 +1,219 @@
+/**
+ * The Mana base check names each colour's source target, its entry in Karsten's 99-card column,
+ * the spell that drives it and the cards behind it (I-58 requirements 3.1 to 3.4 and 3.7).
+ */
+import { describe, expect, it } from "vitest";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { buildManaBaseCheck } from "@/lib/deck/mana-base-check";
+import { computeDeckStats } from "@/lib/deck/stats";
+import type { Deck, DeckCard } from "@/lib/deck/types";
+import { aDeckCard } from "@/test/builders/card";
+import { aDeck } from "@/test/builders/deck";
+import { renderWithProviders, type TestLocale } from "@/test/render";
+
+import { ManaBaseCheckPanel } from "./ManaBaseCheckPanel";
+
+/** A deck row with a name and a mana cost. */
+function aRow(
+  name: string,
+  manaCost: string,
+  overrides: Partial<DeckCard> = {}
+): DeckCard {
+  return aDeckCard({ id: `row-${name}`, name, manaCost, ...overrides });
+}
+
+/** Seventeen of a basic land, which asks for no colour. */
+function basics(name: "Plains" | "Island"): DeckCard {
+  return aRow(name, "", {
+    typeLine: `Basic Land — ${name}`,
+    category: "land",
+    quantity: 17,
+  });
+}
+
+/** An Azorius deck under Raff Capashen, a gold commander. */
+function anAzoriusDeck(cards: readonly DeckCard[]): Deck {
+  return aDeck({
+    commander: aRow("Raff Capashen, Ship's Mage", "{2}{W}{U}", {
+      category: "commander",
+    }),
+    cards: [basics("Plains"), basics("Island"), ...cards],
+  });
+}
+
+/** Wrath of God drives white, Counterspell blue; an X spell and a hybrid one are not placed. */
+function aControlDeck(): Deck {
+  return anAzoriusDeck([
+    aRow("Wrath of God", "{2}{W}{W}"),
+    aRow("Swords to Plowshares", "{W}"),
+    aRow("Counterspell", "{U}{U}"),
+    aRow("Brainstorm", "{U}"),
+    aRow("Stroke of Genius", "{X}{2}{U}"),
+    aRow("Spectral Procession", "{2/W}{2/W}{2/W}"),
+  ]);
+}
+
+/** Renders the section for a deck, its average read from `computeDeckStats` as the builder does. */
+function renderCheck(deck: Deck, locale: TestLocale = "en") {
+  const check = buildManaBaseCheck({
+    deck,
+    averageManaValue: computeDeckStats(deck).avgCmc,
+  });
+  return renderWithProviders(<ManaBaseCheckPanel check={check} />, { locale });
+}
+
+describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
+  it("names each colour's target, its entry in Karsten's column and the spell that drives it", () => {
+    renderCheck(aControlDeck());
+
+    expect(
+      screen.getByRole("heading", { name: "Sources per colour" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "White ({W}): 26 sources for {2}{W}{W} (Karsten 2022, 99-card column, entry 2CC), driven by Wrath of God."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Blue ({U}): 30 sources for {U}{U} (Karsten 2022, 99-card column, entry CC), driven by Counterspell."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: /How Many Sources Do You Need to Consistently Cast Your Spells\? A 2022 Update/,
+      })
+    ).toHaveAttribute("href", expect.stringContaining("tcgplayer.com"));
+  });
+
+  it("says when the commander drives a colour, when the driver is gold, and when a cost is past the table", () => {
+    renderCheck(anAzoriusDeck([aRow("Inkwell Leviathan", "{7}{U}{U}")]));
+
+    expect(
+      screen.getByText(
+        "White ({W}): 17 sources for {2}{W}{U} (Karsten 2022, 99-card column, entry 3C), driven by your commander, Raff Capashen, Ship's Mage."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "16 from the entry, plus one: Raff Capashen, Ship's Mage is gold, and Karsten adds one source to each colour of a gold spell."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Blue ({U}): 20 sources for {7}{U}{U} (Karsten 2022, 99-card column, entry 5CC), driven by Inkwell Leviathan."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "7CC is past the table: the check uses 5CC, the published entry with the same pips and the nearest lower mana value. Nothing is extrapolated."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("lists a colour's cards by mana value and pips in a table that stays folded until opened", async () => {
+    renderCheck(aControlDeck());
+    const summary = screen.getByText(
+      "White ({W}): 3 cards by mana value and pips"
+    );
+
+    expect(summary.closest("details")).not.toHaveAttribute("open");
+    await userEvent.setup().click(summary);
+
+    const table = screen.getByRole("table", {
+      name: "White ({W}): cards by mana value and pips",
+    });
+    expect(
+      within(table)
+        .getAllByRole("row")
+        .map((row) => row.textContent)
+    ).toEqual([
+      "Mana valuePipsSourcesCards",
+      "4226Wrath of God",
+      "1119Swords to Plowshares",
+      "4116Raff Capashen, Ship's Mage · commander · gold, +1 source",
+    ]);
+  });
+
+  it("names each card the table cannot place, with the reason", () => {
+    renderCheck(aControlDeck());
+
+    expect(screen.getByText("Not in the table")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Spectral Procession {2/W}{2/W}{2/W}: hybrid pips, which either half of the symbol can pay; Karsten counts the sources of both halves together. They set no single colour's target."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Stroke of Genius {X}{2}{U}: an X cost. Karsten counts it as the lands you expect to tap for it, a number for you to choose."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("says no colour has a target when no spell asks for coloured mana the table can place", () => {
+    renderCheck(
+      aDeck({
+        commander: aRow("Kozilek, the Great Distortion", "{8}{C}{C}", {
+          category: "commander",
+        }),
+        cards: [
+          aRow("Sol Ring", "{1}"),
+          aRow("Wastes", "", { typeLine: "Basic Land", quantity: 30 }),
+        ],
+      })
+    );
+
+    expect(
+      screen.getByText(
+        "No colour has a target: no spell in the deck asks for coloured mana the table can place."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Kozilek, the Great Distortion {8}{C}{C}: colourless pips, which Karsten counts as a colour of their own. They set no single colour's target."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("states no probability except Karsten's own definition of consistent", () => {
+    renderCheck(aControlDeck());
+
+    expect(screen.getAllByText(/%/).map((node) => node.textContent)).toEqual([
+      "Karsten calls a mana base consistent for a spell of mana value M when it holds the spell's coloured sources by turn M at least (89 + M)% of the time on the play, given M lands by then. His 99-card column assumes 41 lands and Commander's free mulligan. The check states no other probability.",
+    ]);
+  });
+
+  it("reads in French", async () => {
+    renderCheck(aControlDeck(), "fr");
+
+    expect(
+      screen.getByRole("heading", { name: "Sources par couleur" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Blanc ({W}) : 26 sources pour {2}{W}{W} (Karsten 2022, colonne des decks de 99 cartes, entrée 2CC), imposées par Wrath of God."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("Hors de la table")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Stroke of Genius {X}{2}{U} : un coût en X. Karsten le compte comme les terrains que vous pensez engager pour le lancer, un nombre à votre choix."
+      )
+    ).toBeInTheDocument();
+    await userEvent
+      .setup()
+      .click(
+        screen.getByText(
+          "Blanc ({W}) : 3 cartes par valeur de mana et symboles"
+        )
+      );
+    expect(
+      screen.getByRole("table", {
+        name: "Blanc ({W}) : cartes par valeur de mana et symboles",
+      })
+    ).toBeInTheDocument();
+  });
+});
