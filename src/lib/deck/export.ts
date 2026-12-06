@@ -5,7 +5,7 @@
  *
  * Deck interchange. Each target's exporter lives in `./exports/<target>.ts`;
  * callers import from this file only, so the folder can change behind it.
- * Targets: plain text, Moxfield, MTG Arena, MTGO, Cockatrice, XMage,
+ * Targets: plain text, Moxfield, MTG Arena, MTGO, Cockatrice, XMage, Forge,
  * TappedOut, Archidekt, MTGGoldfish and EDHREC. The `exportX` functions
  * return the text alone, for callers that need no file name or notices. The
  * printable registration sheet (`registrationSheetExport`) follows the same
@@ -31,6 +31,7 @@ import { goldfishExport } from "./exports/goldfish";
 import { edhrecExport } from "./exports/edhrec";
 import { cockatriceExport } from "./exports/cockatrice";
 import { xmageExport } from "./exports/xmage";
+import { forgeExport } from "./exports/forge";
 
 export { exportPlainText } from "./exports/plain-text";
 export { exportMoxfield } from "./exports/moxfield";
@@ -46,6 +47,7 @@ export { exportGoldfish } from "./exports/goldfish";
 export { exportEdhrec } from "./exports/edhrec";
 export { exportCockatrice } from "./exports/cockatrice";
 export { exportXmage } from "./exports/xmage";
+export { exportForge } from "./exports/forge";
 export { uncheckedNames } from "./exports/name-rules";
 export {
   EXPORT_TARGETS,
@@ -68,6 +70,7 @@ const EXPORTERS: Readonly<Record<ExportTarget, Exporter>> = {
   mtgo: mtgoExport,
   cockatrice: cockatriceExport,
   xmage: xmageExport,
+  forge: forgeExport,
   tappedout: tappedOutExport,
   archidekt: archidektExport,
   goldfish: goldfishExport,
