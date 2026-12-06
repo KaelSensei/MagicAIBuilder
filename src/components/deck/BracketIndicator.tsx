@@ -31,6 +31,9 @@ import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
 import type { ComboData } from "@/lib/deck/explain-bracket";
 import { targetMismatch } from "@/lib/deck/target-mismatch";
 import { BracketAuditButton } from "./BracketAuditButton";
+import { BracketBadgeHeader } from "./BracketBadgeHeader";
+import { BRACKET_BG, BRACKET_TEXT } from "./bracket-badge-styles";
+import { BracketTermBars } from "./BracketTermBars";
 import { BracketWarnings } from "./BracketWarnings";
 import { ComboLookupNote } from "./ComboLookupNote";
 
@@ -53,71 +56,6 @@ interface BracketIndicatorProps {
   readonly manualBracket?: BracketLevel | null;
   readonly onManualBracketChange?: (bracket: BracketLevel | null) => void;
   readonly className?: string;
-}
-
-// The five dimensions of the bracket engine. Kept separate from `stats.*` even
-// where the English word coincides: "Draw" here is a 1–4 score, while
-// `stats.cardDraw` is a card count. Same word, different quantity.
-const DIMENSION_KEYS = [
-  "ramp",
-  "draw",
-  "removal",
-  "winSpeed",
-  "avgCmc",
-] as const;
-
-/** Dimension scores run from 1 to 4: no list signal tells Bracket 5 from 4. */
-const DIMENSION_STEPS = [1, 2, 3, 4] as const;
-
-const BRACKET_BG: Readonly<Record<BracketLevel, string>> = {
-  1: "bg-green-500/10 border-green-500/30",
-  2: "bg-blue-500/10 border-blue-500/30",
-  3: "bg-amber-500/10 border-amber-500/30",
-  4: "bg-red-500/10 border-red-500/30",
-  5: "bg-fuchsia-500/10 border-fuchsia-500/30",
-};
-
-const BRACKET_TEXT: Readonly<Record<BracketLevel, string>> = {
-  1: "text-green-400",
-  2: "text-blue-400",
-  3: "text-amber-400",
-  4: "text-red-400",
-  5: "text-fuchsia-400",
-};
-
-function MiniBar({
-  label,
-  value,
-  bracketColor,
-}: {
-  readonly label: string;
-  readonly value: number;
-  readonly bracketColor: string;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs text-[var(--text-secondary)] w-20 shrink-0">
-        {label}
-      </span>
-      <div className="flex-1 flex gap-0.5">
-        {DIMENSION_STEPS.map((b) => (
-          <motion.div
-            key={b}
-            className="h-2 flex-1 rounded-full"
-            style={{
-              backgroundColor: b <= value ? bracketColor : "var(--border)",
-            }}
-            initial={{ scaleX: 0, originX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: b * 0.05, duration: 0.2 }}
-          />
-        ))}
-      </div>
-      <span className="text-xs text-[var(--text-secondary)] w-4 text-right">
-        {value}
-      </span>
-    </div>
-  );
 }
 
 export function BracketIndicator({
@@ -149,7 +87,6 @@ export function BracketIndicator({
 
   const bracketColor = BRACKET_DEFINITIONS[displayBracket].color;
   const bgClass = BRACKET_BG[displayBracket];
-  const textClass = BRACKET_TEXT[displayBracket];
   const bracketName = (level: BracketLevel) => t(`bracket.name.${level}`);
   const gameChangerFloor = minimumBracket({
     gameChangers: score.gameChangers,
@@ -179,53 +116,11 @@ export function BracketIndicator({
       )}
     >
       {/* Header: the bracket shown, labelled for what it is (I-77 1.2), and the target */}
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-1">
-            {isOverridden ? t("bracket.setByYou") : t("bracketAudit.estimated")}
-          </p>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={displayBracket}
-              className="flex items-baseline gap-2"
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.25 }}
-            >
-              <span className={cn("text-4xl font-bold", textClass)}>
-                {displayBracket}
-              </span>
-              <span className="text-sm text-[var(--text-secondary)]">
-                {bracketName(displayBracket)}
-              </span>
-              {/* Wizards still labels the Commander Brackets beta (I-77 1.4). */}
-              <span className="rounded border border-[var(--border)] px-1 text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
-                {t("bracketAudit.beta")}
-              </span>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {targetBracket && targetBracket !== displayBracket && (
-          <div className="text-right">
-            <p className="text-xs text-[var(--text-secondary)] mb-1">
-              {t("bracket.target")}
-            </p>
-            <span
-              className={cn(
-                "text-xl font-semibold",
-                BRACKET_TEXT[targetBracket]
-              )}
-            >
-              {targetBracket}
-            </span>
-            <span className="text-xs text-[var(--text-secondary)] ml-1">
-              {bracketName(targetBracket)}
-            </span>
-          </div>
-        )}
-      </div>
+      <BracketBadgeHeader
+        displayBracket={displayBracket}
+        isOverridden={isOverridden}
+        targetBracket={targetBracket}
+      />
 
       <BracketAuditButton
         assessment={assessment}
@@ -331,25 +226,11 @@ export function BracketIndicator({
         ))}
       </div>
 
-      {/* 6 dimension mini-bars (always shows raw calculated score, not the manual override) */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
-            {t("bracket.dimensions")}
-          </p>
-          <p className="text-xs text-[var(--text-secondary)] italic">
-            {t("bracket.dimensionsHint")}
-          </p>
-        </div>
-        {DIMENSION_KEYS.map((key) => (
-          <MiniBar
-            key={key}
-            label={t(`bracket.dimension.${key}`)}
-            value={score.dimensions[key]}
-            bracketColor={bracketColor}
-          />
-        ))}
-      </div>
+      {/* The five term bars, always the computed scores, never the manual override */}
+      <BracketTermBars
+        dimensions={score.dimensions}
+        bracketColor={bracketColor}
+      />
 
       <ComboLookupNote comboData={comboData} />
 

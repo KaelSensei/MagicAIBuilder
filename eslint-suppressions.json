@@ -602,9 +602,6 @@
     }
   },
   "src/components/deck/BracketIndicator.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines": {
       "count": 1
     },
