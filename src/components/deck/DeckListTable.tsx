@@ -1,5 +1,15 @@
 "use client";
-
+/**
+ * The list view of My Decks (`/decks`): one table row per deck, with its name
+ * and commander, colours, bracket tag, card count against its format's size,
+ * last update, and Duplicate and Delete.
+ *
+ * Deck building (ui). The bracket tag reads as on the grid card
+ * (`HomeDeckCard`): the target, titled "Target" (I-77 11.2), or a bracket set
+ * by hand, with a ⚙ and its own title (1.6); never the estimate.
+ *
+ * @module deck/DeckListTable
+ */
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useMemo } from "react";
@@ -138,7 +148,7 @@ function DeckListRow({
       <td className="min-w-[90px]">
         <span
           className={`inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold ${BRACKET_COLORS[bracket]}`}
-          title={isManual ? t("card.manualBracket") : t("card.autoBracket")}
+          title={isManual ? t("card.manualBracket") : t("bracket.target")}
         >
           B{bracket}
           {isManual ? " ⚙" : ""}

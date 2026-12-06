@@ -1,5 +1,15 @@
 "use client";
-
+/**
+ * One deck in the grid view of My Decks (`/decks`): its name, commander and
+ * art, its card count against its format's size, its last update, its bracket
+ * tag and its colours, with Duplicate and Delete beside its link.
+ *
+ * Deck building (ui). The bracket tag shows a bracket the owner chose, never
+ * the estimate, which only the builder computes: the target, titled "Target"
+ * (I-77 11.2), or a bracket set by hand, with a ⚙ and its own title (1.6).
+ *
+ * @module deck/HomeDeckCard
+ */
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useMemo } from "react";
@@ -185,7 +195,7 @@ export function HomeDeckCard({
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <span
               className={`rounded border px-1.5 py-0.5 text-xs font-bold ${BRACKET_COLORS[bracket]}`}
-              title={isManual ? t("card.manualBracket") : t("card.autoBracket")}
+              title={isManual ? t("card.manualBracket") : t("bracket.target")}
             >
               B{bracket}
               {isManual ? " ⚙" : ""}

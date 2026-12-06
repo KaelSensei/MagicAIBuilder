@@ -181,7 +181,6 @@
     "duplicate": "Duplicate {name}",
     "delete": "Delete {name}",
     "manualBracket": "Manual bracket override",
-    "autoBracket": "Auto bracket",
     "gameChanger": "Game Changer",
     "aiBadge": "AI"
   },

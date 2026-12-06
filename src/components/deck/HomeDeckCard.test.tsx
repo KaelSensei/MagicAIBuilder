@@ -205,6 +205,45 @@ function renderDeckCard(deck: Deck = makeDeck()) {
 
 // WCAG 4.1.2: a button nested in a link has no reliable role, and the link's
 // name ran the deck name together with "Duplicate" and "Delete".
+// I-77 11.2: the card shows the deck's declared target, so it is titled
+// "Target", never "Auto bracket"; a bracket set by hand keeps its own title (1.6).
+describe("HomeDeckCard bracket tag", () => {
+  function renderCard(deck: Deck, locale: "en" | "fr" = "en"): void {
+    renderWithIntl(
+      <HomeDeckCard
+        deck={deck}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+        deletingId={null}
+        duplicatingId={null}
+      />,
+      { locale }
+    );
+  }
+
+  it("titles the target bracket \"Target\"", () => {
+    renderCard(aDeck({ targetBracket: 3, manualBracket: null }));
+
+    expect(screen.getByTitle("Target")).toHaveTextContent("B3");
+    expect(screen.queryByTitle("Auto bracket")).toBeNull();
+  });
+
+  it("titles the target bracket \"Cible\" in French", () => {
+    renderCard(aDeck({ targetBracket: 2, manualBracket: null }), "fr");
+
+    expect(screen.getByTitle("Cible")).toHaveTextContent("B2");
+  });
+
+  it("keeps a bracket set by hand under its own title", () => {
+    renderCard(aDeck({ targetBracket: 2, manualBracket: 4 }));
+
+    expect(screen.getByTitle("Manual bracket override")).toHaveTextContent(
+      "B4 ⚙"
+    );
+    expect(screen.queryByTitle("Target")).toBeNull();
+  });
+});
+
 describe("HomeDeckCard actions beside its link", () => {
   it("the deck card's link contains no button, and its accessible name is the deck name", () => {
     renderDeckCard();
