@@ -533,7 +533,25 @@ names go to Scryfall when you preview.
 
 ### Exporting a Deck
 
-Click **Export** in the deck builder to copy your deck in various formats.
+Click **Export** in the deck builder to copy or download your deck in various
+formats. Before you copy or download, each row lists the cards its format
+leaves out or moves.
+
+**Cockatrice** downloads a `.cod` file. Your commanders are in its main deck,
+the first one shown as the deck's banner card, and your companion and
+sideboard are in its sideboard; Considering cards are left out. Each card keeps
+the printing you chose when its set and collector number could be read.
+**XMage** downloads a `.dck` file, with no copy button: XMage reads a pasted
+deck as plain text, not as a `.dck`, so open the file in XMage instead. For Commander, Brawl and Oathbreaker, its
+sideboard holds only your commanders and your companion, as XMage's Commander
+check requires, so your sideboard and Considering cards are left out. For a
+format with no commander, such as Modern, its sideboard holds your companion
+and your sideboard, only Considering cards are left out, and a commander the
+deck kept from another format goes in the main deck. A card whose printing
+could not be read is written with `[?:?]` in place of its set and number, and
+XMage finds it by name: its import report lists the card twice, first as not
+found by its set and number, then with the printing it chose, and XMage may
+save the file again with that printing in place of `[?:?]`.
 
 **MTG Arena** copies a Brawl list: `Companion`, `Commander` and `Deck`
 sections, and no sideboard, because Brawl decks have none. Each card line ends

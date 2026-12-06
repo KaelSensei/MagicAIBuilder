@@ -13,24 +13,7 @@ import { underscoreFileStem } from "@/lib/text/slug";
 import type { ExportContext, ExportResult } from "./contract";
 import { exportName, type NamedCard } from "./name-rules";
 import { commandersMovedToMainDeck, droppedZone } from "./notices";
-
-/** Escape card names used in double-quoted XML attributes. */
-function escapeXmlAttribute(value: string): string {
-  return value.replaceAll(/[&<>"]/g, (character) => {
-    switch (character) {
-      case "&":
-        return "&amp;";
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case '"':
-        return "&quot;";
-      default:
-        return character;
-    }
-  });
-}
+import { escapeXmlAttribute } from "./xml";
 
 /** MTGO .dek format (XML) */
 export function exportMTGO(deck: Deck, context: ExportContext): string {
