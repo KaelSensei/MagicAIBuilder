@@ -8,6 +8,7 @@ import {
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
 import { DeckStats } from "./DeckStats";
+import { manaBaseCheckPanelCode } from "./ManaBaseCheckPanelSlot";
 import type { DeckStats as DeckStatsData } from "@/lib/deck/analysis-types";
 import type { DeckFormat } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
@@ -283,18 +284,10 @@ describe("DeckStats", () => {
       );
     }
 
-    // DeckStats loads the check's panel on demand (I-71 slice 7). Rendering it once here loads
-    // that chunk for this block: the first wait below covers React's render only, and "shows no
-    // check" reads a DeckStats that would draw the panel at once, as before the panel was lazy.
-    beforeAll(async () => {
-      const { unmount } = renderCheckedStats();
-      await screen.findByRole(
-        "heading",
-        { name: "Mana base check" },
-        { timeout: 5000 }
-      );
-      unmount();
-    });
+    // DeckStats loads the check's panel on demand (I-71 slice 7). Loading its code here makes
+    // this block's renders draw the panel at once: the wait below covers React's render only, and
+    // "shows no check" reads a DeckStats that would draw the panel at once, as before it was lazy.
+    beforeAll(() => manaBaseCheckPanelCode.load());
 
     it("shows the check the builder passes, just before Mana Alignment", async () => {
       renderCheckedStats();

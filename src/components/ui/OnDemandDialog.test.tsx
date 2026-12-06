@@ -1,0 +1,125 @@
+/**
+ * A dialog whose code loads on demand (I-71 slice 7), seen as a player sees
+ * it: a button opens it, and its code is a dynamic `import()` the test lands
+ * or fails by hand (`controlledImport`). The dialog it loads is the shared
+ * `Modal`, so focus, Escape and focus return are Radix's own.
+ */
+import { useState } from "react";
+import { act, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { logger } from "@/lib/logger";
+import { onDemandPart, type OnDemandPart } from "@/lib/async/on-demand-part";
+import {
+  aChunkLoadError,
+  controlledImport,
+} from "@/lib/async/testing/controlled-import";
+import { renderWithIntl, type TestLocale } from "@/test/render-with-intl";
+import { Modal } from "./Modal";
+import { OnDemandDialog } from "./OnDemandDialog";
+
+/** What the loaded dialog takes, as the builder's dialogs do. */
+interface AuditDialogProps {
+  readonly open: boolean;
+  readonly onClose: () => void;
+}
+
+/** The dialog whose code arrives on demand. */
+function AuditDialog({ open, onClose }: AuditDialogProps) {
+  return (
+    <Modal open={open} onClose={onClose} title="Deck audit">
+      <p>The audit itself</p>
+    </Modal>
+  );
+}
+
+type AuditDialogCode = typeof AuditDialog;
+
+/** A button that opens the on-demand dialog. */
+function AuditPage({ part }: { readonly part: OnDemandPart<AuditDialogCode> }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Audit
+      </button>
+      <OnDemandDialog
+        part={part}
+        open={open}
+        title="Deck audit"
+        onClose={close}
+      >
+        {(Dialog) => <Dialog open={open} onClose={close} />}
+      </OnDemandDialog>
+    </>
+  );
+}
+
+/** Renders the page with a dialog whose code waits for the test. */
+function renderAuditPage(locale: TestLocale = "en") {
+  const code = controlledImport<AuditDialogCode>();
+  renderWithIntl(
+    <AuditPage part={onDemandPart("AuditDialog", code.importCode)} />,
+    {
+      locale,
+    }
+  );
+  return {
+    user: userEvent.setup(),
+    trigger: screen.getByRole("button", { name: "Audit" }),
+    calls: code.calls,
+  };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("OnDemandDialog", () => {
+  it("opens the dialog its code gave once it lands, and Escape gives focus back to the button", async () => {
+    const { user, trigger, calls } = renderAuditPage();
+
+    await user.click(trigger);
+    await act(async () => calls[0].resolve(AuditDialog));
+
+    const dialog = screen.getByRole("dialog", { name: "Deck audit" });
+    expect(within(dialog).getByText("The audit itself")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("says inside the dialog that its code could not load, and Try again loads it", async () => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    const { user, trigger, calls } = renderAuditPage();
+
+    await user.click(trigger);
+    await act(async () => calls[0].reject(aChunkLoadError()));
+
+    const dialog = screen.getByRole("dialog", { name: "Deck audit" });
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "This could not load. Check your connection, then try again."
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Try again" }));
+    await act(async () => calls[1].resolve(AuditDialog));
+
+    expect(screen.getByText("The audit itself")).toBeInTheDocument();
+  });
+
+  it("says it in French to a French player", async () => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    const { user, trigger, calls } = renderAuditPage("fr");
+
+    await user.click(trigger);
+    await act(async () => calls[0].reject(aChunkLoadError()));
+
+    const dialog = screen.getByRole("dialog", { name: "Deck audit" });
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "Le chargement a échoué. Vérifiez votre connexion, puis réessayez."
+    );
+    expect(
+      within(dialog).getByRole("button", { name: "Réessayer" })
+    ).toBeInTheDocument();
+  });
+});

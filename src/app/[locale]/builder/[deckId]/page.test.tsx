@@ -39,6 +39,7 @@ import {
   onTestFinished,
   vi,
 } from "vitest";
+import { exportModalCode } from "@/components/deck/ExportModalSlot";
 import { loadAuditDialog } from "@/components/deck/testing/bracket-audit";
 import { useToastStore } from "@/hooks/useToast";
 import { aiCallDenialBody } from "@/lib/ai/usage/denial";
@@ -1150,11 +1151,9 @@ describe("characterization: builder page shell", () => {
   });
 
   describe("the export dialog", () => {
-    // The page loads the dialog on demand (I-71 slice 7). Loading it here keeps that load out of
-    // `findByRole`'s one-second wait for the dialog.
-    beforeAll(async () => {
-      await import("@/components/deck/ExportModal");
-    });
+    // The page loads the dialog on demand (I-71 slice 7). Loading its code here keeps that load
+    // out of `findByRole`'s one-second wait for the dialog.
+    beforeAll(() => exportModalCode.load());
 
     it("opens from the title bar's Export button with focus inside, and Escape closes it and gives focus back to the button", async () => {
       const user = userEvent.setup();
