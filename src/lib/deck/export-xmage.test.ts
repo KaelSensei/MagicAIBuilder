@@ -69,14 +69,46 @@ describe("XMage export", () => {
     );
   });
 
-  it("writes a card of unknown printing with the [?:?] bracket, so XMage looks it up by name instead of skipping the line", () => {
+  it("writes a card of unknown printing with a [?:N] bracket, so XMage looks it up by name instead of skipping the line", () => {
     const deck = aDeck({
       name: "Unprinted",
       cards: [aDeckCard({ ...SOL_RING, scryfallId: SOL_RING_ID })],
     });
 
     expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT).content).toBe(
-      ["NAME:Unprinted", "1 [?:?] Sol Ring"].join("\n")
+      ["NAME:Unprinted", "1 [?:1] Sol Ring"].join("\n")
+    );
+  });
+
+  it("gives each card of unknown printing its own placeholder, so XMage's fix of one line never rewrites the next", () => {
+    // `DckDeckImporter` replaces a placeholder it has fixed once in every
+    // later line holding it (L45–51, L111–116), so a shared `[?:?]` would
+    // read the second card as the first card's printing.
+    const deck = aDeck({
+      name: "Unprinted Pair",
+      cards: [SOL_RING, aDeckCard({ id: "signet", name: "Arcane Signet" })],
+    });
+
+    expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT).content).toBe(
+      ["NAME:Unprinted Pair", "1 [?:1] Sol Ring", "1 [?:2] Arcane Signet"].join(
+        "\n"
+      )
+    );
+  });
+
+  it("numbers the SB: lines' placeholders after the main deck's, so no two lines of the file share one", () => {
+    const deck = aDeck({
+      name: "Sidar Ring",
+      commander: SIDAR,
+      cards: [SOL_RING],
+    });
+
+    expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT).content).toBe(
+      [
+        "NAME:Sidar Ring",
+        "1 [?:1] Sol Ring",
+        "SB: 1 [?:2] Sidar Kondo of Jamuraa",
+      ].join("\n")
     );
   });
 
@@ -92,10 +124,10 @@ describe("XMage export", () => {
     expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT).content).toBe(
       [
         "NAME:Sidar Vial",
-        "1 [?:?] Sol Ring",
-        "SB: 1 [?:?] Sidar Kondo of Jamuraa",
-        "SB: 1 [?:?] Vial Smasher the Fierce",
-        "SB: 1 [?:?] Lurrus of the Dream-Den",
+        "1 [?:1] Sol Ring",
+        "SB: 1 [?:2] Sidar Kondo of Jamuraa",
+        "SB: 1 [?:3] Vial Smasher the Fierce",
+        "SB: 1 [?:4] Lurrus of the Dream-Den",
       ].join("\n")
     );
   });
@@ -107,7 +139,7 @@ describe("XMage export", () => {
     });
 
     expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT)).toMatchObject({
-      content: ["NAME:Extras", "1 [?:?] Sol Ring"].join("\n"),
+      content: ["NAME:Extras", "1 [?:1] Sol Ring"].join("\n"),
       notices: [
         {
           kind: "cardDropped",
@@ -155,9 +187,9 @@ describe("XMage export", () => {
     expect(exportDeck(deck, "xmage", context).content).toBe(
       [
         "NAME:Faces",
-        "1 [?:?] Delver of Secrets",
-        "1 [?:?] Bonecrusher Giant",
-        "1 [?:?] Fire // Ice",
+        "1 [?:1] Delver of Secrets",
+        "1 [?:2] Bonecrusher Giant",
+        "1 [?:3] Fire // Ice",
       ].join("\n")
     );
   });
@@ -193,7 +225,7 @@ describe("XMage export", () => {
     expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT)).toMatchObject({
       content: [
         "NAME:Lurrus Twice",
-        "SB: 1 [?:?] Lurrus of the Dream-Den",
+        "SB: 1 [?:1] Lurrus of the Dream-Den",
       ].join("\n"),
       notices: [],
     });
@@ -213,6 +245,16 @@ describe("XMage validator mirror (I-50 testing strategy)", () => {
 
   it("writes every line after NAME: as a card line XMage's importer reads", () => {
     expect(lines.filter((line) => !CARD_LINE.test(line))).toEqual([]);
+  });
+
+  it("gives no two xmage/v1 lines the same unknown-printing bracket, as XMage's auto-fix carries one line's replacement to every later line holding it", () => {
+    const unknownBrackets = lines.flatMap((line) => {
+      const match = CARD_LINE.exec(line);
+      return match?.[3] === "?" ? [`[?:${match[4]}]`] : [];
+    });
+
+    expect(unknownBrackets).toHaveLength(lines.length);
+    expect(new Set(unknownBrackets).size).toBe(unknownBrackets.length);
   });
 
   it("gives the xmage/v1 sideboard 1 to 3 copies, one of each commander and of the companion", () => {
