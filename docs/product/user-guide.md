@@ -574,10 +574,12 @@ check requires, so your sideboard and Considering cards are left out. For a
 format with no commander, such as Modern, its sideboard holds your companion
 and your sideboard, only Considering cards are left out, and a commander the
 deck kept from another format goes in the main deck. A card whose printing
-could not be read is written with `[?:?]` in place of its set and number, and
-XMage finds it by name: its import report lists the card twice, first as not
-found by its set and number, then with the printing it chose, and XMage may
-save the file again with that printing in place of `[?:?]`.
+could not be read is written with `[?:1]`, `[?:2]` and so on in place of its
+set and number, a number per line, and XMage finds it by name: its import
+report lists the card twice, first as not found by its set and number, then
+with the printing it chose, and XMage may save the file again with that
+printing in its place. As no two lines share a number, the printing XMage
+chooses for one card is never applied to the next.
 **Forge** copies or downloads a `.dck` file, named after your deck with
 `_forge` so it never takes the XMage file's name: Forge's Open Deck cannot read XMage's
 `.dck`. Your commanders are in its Commander section, and your companion and

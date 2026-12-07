@@ -74,11 +74,11 @@ describe("XMage export of a deck with no commander", () => {
     expect(exportDeck(deck, "xmage", context)).toMatchObject({
       content: [
         "NAME:Modern Burn",
-        "4 [?:?] Lightning Bolt",
+        "4 [?:1] Lightning Bolt",
         "SB: 4 [M20:69] Negate",
-        "SB: 3 [?:?] Blood Moon",
-        "SB: 4 [?:?] Relic of Progenitus",
-        "SB: 4 [?:?] Engineered Explosives",
+        "SB: 3 [?:3] Blood Moon",
+        "SB: 4 [?:4] Relic of Progenitus",
+        "SB: 4 [?:5] Engineered Explosives",
       ].join("\n"),
       notices: [
         {
@@ -102,9 +102,9 @@ describe("XMage export of a deck with no commander", () => {
     expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT)).toMatchObject({
       content: [
         "NAME:Lurrus Burn",
-        "4 [?:?] Lightning Bolt",
-        "SB: 1 [?:?] Lurrus of the Dream-Den",
-        "SB: 2 [?:?] Negate",
+        "4 [?:1] Lightning Bolt",
+        "SB: 1 [?:2] Lurrus of the Dream-Den",
+        "SB: 2 [?:3] Negate",
       ].join("\n"),
       notices: [],
     });
@@ -124,8 +124,8 @@ describe("XMage export of a deck with no commander", () => {
     expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT)).toMatchObject({
       content: [
         "NAME:Lurrus Twice",
-        "SB: 2 [?:?] Negate",
-        "SB: 1 [?:?] Lurrus of the Dream-Den",
+        "SB: 2 [?:1] Negate",
+        "SB: 1 [?:2] Lurrus of the Dream-Den",
       ].join("\n"),
       notices: [],
     });
@@ -142,8 +142,8 @@ describe("XMage export of a deck with no commander", () => {
     expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT)).toMatchObject({
       content: [
         "NAME:Was Commander",
-        "1 [?:?] Sidar Kondo of Jamuraa",
-        "4 [?:?] Lightning Bolt",
+        "1 [?:1] Sidar Kondo of Jamuraa",
+        "4 [?:2] Lightning Bolt",
       ].join("\n"),
       notices: [
         {
