@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Printer } from "lucide-react";
 import { ProxyExportModal } from "./ProxyExportModal";
 import { ExportArenaCoverage } from "./ExportArenaCoverage";
+import { ExportCockatriceOptions } from "./ExportCockatriceOptions";
 import { ExportNameCheck } from "./ExportNameCheck";
 import { ExportNotices } from "./ExportNotices";
 import { ExportTargetButtons } from "./ExportTargetButtons";
@@ -14,9 +15,11 @@ import type { Deck } from "@/lib/deck/types";
 import {
   EXPORT_TARGETS,
   NO_EXPORT_CONTEXT,
-  exportDeck,
+  NO_EXPORT_OPTIONS,
+  exportDeckWithOptions,
   exportPlainText,
   copyToClipboard,
+  type ExportOptions,
   type ExportResult,
   type ExportTarget,
 } from "@/lib/deck/export";
@@ -60,15 +63,22 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
     exportContext.status === "ready"
       ? exportContext.context
       : NO_EXPORT_CONTEXT;
-  // Every target's result, built once per deck and context: the rows show its
-  // notices before the player copies or downloads (I-50 requirement 1.2).
+  // What the player ticked under the Cockatrice row; no other target reads it.
+  const [cockatriceOptions, setCockatriceOptions] =
+    useState<ExportOptions>(NO_EXPORT_OPTIONS);
+  // Every target's result, built once per deck, context and options: the rows
+  // show its notices before the player copies or downloads (I-50 requirement 1.2).
   const exports = useMemo(
     () =>
       EXPORT_TARGETS.map((format) => ({
         format,
-        result: exportDeck(deck, format, context),
+        result: exportDeckWithOptions(deck, format, {
+          context,
+          options:
+            format === "cockatrice" ? cockatriceOptions : NO_EXPORT_OPTIONS,
+        }),
       })),
-    [deck, context]
+    [deck, context, cockatriceOptions]
   );
 
   const handleCopy = async (format: ExportTarget, result: ExportResult) => {
@@ -144,6 +154,14 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
                     deck={deck}
                     state={exportContext}
                     format={formatLabel(format)}
+                  />
+                ) : null}
+                {format === "cockatrice" ? (
+                  <ExportCockatriceOptions
+                    deck={deck}
+                    format={formatLabel(format)}
+                    options={cockatriceOptions}
+                    onChange={setCockatriceOptions}
                   />
                 ) : null}
                 <ExportNotices
