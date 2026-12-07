@@ -153,8 +153,47 @@ export function platformFactsOf(
   return context.platforms.get(card.scryfallId);
 }
 
-/** An export target: a pure function of the deck and its export context (1.1, 1.5). */
-export type Exporter = (deck: Deck, context: ExportContext) => ExportResult;
+/**
+ * What the player chose to add to an export, each off until ticked: the same
+ * deck, context and options give the same bytes (requirement 1.5). A target
+ * with no place for a choice ignores it; today Cockatrice alone reads them
+ * (3.1 and the Destinations table).
+ */
+export interface ExportOptions {
+  /** Write the deck's description where the file has a place for it: Cockatrice's `comments`. */
+  readonly includeDescription: boolean;
+  /**
+   * Write the Considering cards into the target's own Considering zone, one
+   * that never enters a game: Cockatrice's `maybeboard`. Without it, the
+   * target drops them with a `cardDropped` notice (1.3).
+   */
+  readonly includeConsidering: boolean;
+}
+
+/** No option ticked: the export the dialog offers until the player adds something. */
+export const NO_EXPORT_OPTIONS: ExportOptions = {
+  includeDescription: false,
+  includeConsidering: false,
+};
+
+/** What one export reads besides the deck and its target. */
+export interface ExportRequest {
+  /** The platform facts of the deck's printings. */
+  readonly context: ExportContext;
+  /** What the player chose to add. */
+  readonly options: ExportOptions;
+}
+
+/**
+ * An export target: a pure function of the deck, its export context and the
+ * player's options (1.1, 1.5). A target that has no option leaves the third
+ * parameter out.
+ */
+export type Exporter = (
+  deck: Deck,
+  context: ExportContext,
+  options: ExportOptions
+) => ExportResult;
 
 /**
  * The file name and MIME type of a plain-text download,
