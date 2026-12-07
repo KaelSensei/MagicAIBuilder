@@ -226,6 +226,10 @@
     "arena": {
       "coverage": "{onArena, plural, one {# carte sur {total} disponible} other {# cartes sur {total} disponibles}} dans {format} avec les éditions de ce deck{unchecked, plural, =0 {} one { ; # carte non vérifiée} other { ; # cartes non vérifiées}}"
     },
+    "cockatrice": {
+      "includeDescription": "Inclure la description du deck dans le fichier {format}",
+      "includeConsidering": "Inclure les cartes À considérer dans le fichier {format}, dans sa zone maybeboard"
+    },
     "names": {
       "checking": "Vérification des noms de cartes…",
       "unchecked": "Les noms des cartes n’ont pas pu être vérifiés pour cet export. Les cartes à plusieurs faces gardent leur nom complet."

@@ -6,8 +6,9 @@
  * Deck interchange. Cockatrice's `side` zone and XMage's `SB:` lines for a
  * format with no commander hold the same cards in the same order, so both
  * read them here. Not responsible for: XMage's Commander sideboard, which
- * holds the command zone instead, nor the Considering cards, which neither
- * target writes.
+ * holds the command zone instead, nor the Considering cards, which XMage
+ * never writes and Cockatrice writes in its own `maybeboard` zone only when
+ * the player includes them.
  *
  * @module deck/exports/sideboard
  */
