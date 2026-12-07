@@ -187,6 +187,20 @@ StrykerJS on `domain/` folders is planned, advisory at first (nightly, then
 incremental on changed files). Once it runs, a surviving mutant in changed code
 is a missing test-list item: write the test, do not suppress the mutant.
 
+## Plan the test list before the code
+
+For any feature or multi-test fix, write a test list first and have the human
+review it; do not write assertions or implementation in the plan. Each entry is
+a business-language label (`should …`, one behaviour), its **source** (a quote
+of the need, or `⚠️ deduced`, read those first), what it forces in the code and
+roughly where. Order the list by the Transformation Priority Premise: each test
+contradicts the current code and forces the next, smallest transformation.
+The executor then unrolls the list in Red -> Green cycles, free on the code but
+bound by the list: a missing or reordered test is proposed, never added alone.
+**Never guess a business rule** (days, bounds, rounding, rights): ask, and stop
+the cycles that depend on it. Template and TPP ladder:
+`references/test-list-plan.md`.
+
 ## Verification And Delivery
 
 Run focused tests first, then the relevant regression suite and project gates.
