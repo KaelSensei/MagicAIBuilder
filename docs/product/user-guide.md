@@ -561,7 +561,12 @@ leaves out or moves.
 **Cockatrice** downloads a `.cod` file. Your commanders are in its main deck,
 the first one shown as the deck's banner card, and your companion and
 sideboard are in its sideboard; Considering cards are left out. Each card keeps
-the printing you chose when its set and collector number could be read.
+the printing you chose when its set and collector number could be read. Under
+the Cockatrice row, two boxes add more to the file, and both start unticked:
+the deck description goes into the file's comments, and Considering cards go
+into Cockatrice's maybeboard, which its deck editor shows and which never
+enters a game. Each box shows only when the deck has a description or
+Considering cards.
 **XMage** downloads a `.dck` file, with no copy button: XMage reads a pasted
 deck as plain text, not as a `.dck`, so open the file in XMage instead. For Commander, Brawl and Oathbreaker, its
 sideboard holds only your commanders and your companion, as XMage's Commander
