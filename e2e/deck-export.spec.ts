@@ -1,8 +1,9 @@
 /**
  * Export formats: from the Export dialog the player copies the deck for
- * Moxfield, MTG Arena and as plain text, and downloads the MTGO `.dek` file.
- * The clipboard and the downloaded file are read back and compared with the
- * seeded deck.
+ * Moxfield, MTG Arena and as plain text, downloads the MTGO `.dek` file, and
+ * copies the Cockatrice `.cod` file with the description and the Considering
+ * cards ticked in. The clipboard and the downloaded file are read back and
+ * compared with the seeded deck.
  *
  * Every control is found by role and accessible name. The download buttons
  * are named by their extension, so the MTGO one, the only `.dek`, is the one
@@ -13,7 +14,12 @@
 import { test, expect } from "./fixtures";
 import type { Locator, Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { fixtureCards, openDeckInListView, type DeckSeed } from "./helpers";
+import {
+  fixtureCards,
+  openDeckInListView,
+  type DeckCardSeed,
+  type DeckSeed,
+} from "./helpers";
 
 const COMMANDER_ID = "00000000-0000-4000-8000-000000000501";
 
@@ -35,6 +41,17 @@ const EXPORT_DECK: DeckSeed = {
     },
     ...fixtureCards(2),
   ],
+};
+
+/**
+ * A Considering card, which Cockatrice writes only when the player includes
+ * it. One copy: the cards route stores at most one copy of a card in a
+ * Commander deck (CR 903.5b), whatever the row's zone.
+ */
+const CONSIDERED_CARD: DeckCardSeed = {
+  scryfallId: "00000000-0000-4000-8000-000000000502",
+  name: "Considered Card",
+  zone: "maybeboard",
 };
 
 /** Opens the Export dialog from the builder's title bar. */
@@ -107,6 +124,42 @@ test.describe("Deck export", () => {
     );
     expect(xml).toContain(
       '<Cards CatID="0" Quantity="1" Sideboard="false" Name="Fixture Card 1" />'
+    );
+  });
+
+  test("copies the Cockatrice file with the deck description and the Considering cards once the player includes them", async ({
+    page,
+    context,
+    request,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create({
+      ...EXPORT_DECK,
+      cards: [...(EXPORT_DECK.cards ?? []), CONSIDERED_CARD],
+    });
+    const described = await request.patch(`/api/decks/${deckId}`, {
+      data: { description: "Ramp & value." },
+    });
+    expect(described.ok(), await described.text()).toBe(true);
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openDeckInListView(page, deckId);
+    const dialog = await openExport(page);
+
+    await dialog
+      .getByRole("checkbox", {
+        name: "Include the deck description in the Cockatrice file",
+      })
+      .check();
+    await dialog
+      .getByRole("checkbox", {
+        name: "Include the Considering cards in the Cockatrice file, in its maybeboard",
+      })
+      .check();
+
+    const cod = await copyFor(page, dialog, "Cockatrice");
+    expect(cod).toContain("<comments>Ramp &amp; value.</comments>");
+    expect(cod).toMatch(
+      /<zone name="maybeboard">\n {8}<card number="1" name="Considered Card"[^>]*\/>\n {4}<\/zone>/
     );
   });
 });
