@@ -35,45 +35,65 @@ import { sideboardWithCompanion, type ZoneEntry } from "./sideboard";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
 
 /**
- * The bracket of a card whose printing is not known. `DckDeckImporter`
- * skips, without a word, a line with no `[SET:NUM]` bracket, since no other
- * pattern matches it. With a bracket it looks the card up by set and number
- * first and, when that finds nothing, by name
- * (`CardRepository.findPreferredCoreExpansionCard`). `?` is no set code, so
- * the card is found by its name, in the printing XMage prefers.
+ * The bracket of a card whose printing is not known: `[?:N]`, numbered by the
+ * card's line. `DckDeckImporter` skips, without a word, a line with no
+ * `[SET:NUM]` bracket, since no other pattern matches it. With a bracket it
+ * looks the card up by set and number first and, when that finds nothing, by
+ * name (`CardRepository.findPreferredCoreExpansionCard`). `?` is no set code,
+ * so the card is found by its name, in the printing XMage prefers.
  *
  * XMage's import report gives each such card two lines: "can't find card by
  * number, will try to replace", then "replaced to [SET:NUM] Name"
- * (`DckDeckImporter.java` L94–110). XMage also applies its first `[?:?]`
- * replacement to every later line holding `[?:?]` (L45–51, L111–116), so a
- * later card first reads as "found outdated card number or name" (L87–91)
- * and is then looked up by name, preferring the set XMage chose for the line
- * before. The deck editor's Load and the table dialogs import with auto-fix,
- * so XMage then saves the file again with that replacement
- * (`PlainTextDeckImporter.java` L57–61). Both read on master 7cc68b6,
- * 2026-12-06:
+ * (`DckDeckImporter.java` L94–110). XMage keeps each replacement and applies
+ * it to every later line holding the same bracket (L45–51, L111–116). A
+ * bracket shared by two lines, as a single `[?:?]` was, makes the later card
+ * read as the earlier card's printing, "found outdated card number or name"
+ * (L87–91), so it is looked up by name preferring the earlier card's set,
+ * and its own replacement then chains on to the next line. The line number
+ * keeps every bracket its own: `[?:1]` never occurs inside `[?:10]`, since
+ * the closing bracket follows the number. The deck editor's Load and the
+ * table dialogs import with auto-fix, so XMage then saves the file again with
+ * each card's replacement (`PlainTextDeckImporter.java` L57–61). Both read on
+ * master 7cc68b6, 2026-12-06; the importer read again on 2026-12-07, last
+ * changed in fd8d5ab:
  * https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/importer/DckDeckImporter.java
  * and
  * https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/importer/PlainTextDeckImporter.java.
+ *
+ * @param lineNumber - the card line's number in the file, from 1, the
+ *   `NAME:` line not counted
  */
-const UNKNOWN_PRINTING = "[?:?]";
+function unknownPrinting(lineNumber: number): string {
+  return `[?:${lineNumber}]`;
+}
 
 /**
  * `[SET:NUM]` of the card's printing: Scryfall's set code upper-cased, as
  * XMage writes its own (`[ZNR:177]` in XMage's sample `testdeck.dck`), or
- * {@link UNKNOWN_PRINTING}. A code XMage does not share with Scryfall falls
+ * {@link unknownPrinting}. A code XMage does not share with Scryfall falls
  * back to the name the same way.
  */
-function bracketOf(card: DeckCard, context: ExportContext): string {
+function bracketOf(
+  card: DeckCard,
+  lineNumber: number,
+  context: ExportContext
+): string {
   const printing = printingOf(card, context);
-  if (printing === null) return UNKNOWN_PRINTING;
+  if (printing === null) return unknownPrinting(lineNumber);
   return `[${printing.setCode.toUpperCase()}:${printing.collectorNumber}]`;
 }
 
-/** One card line, `N [SET:NUM] Name`, without the `SB:` prefix. */
-function cardLine(entry: ZoneEntry, context: ExportContext): string {
+/**
+ * One card line, `N [SET:NUM] Name`, without the `SB:` prefix; `lineNumber`
+ * as {@link unknownPrinting} reads it.
+ */
+function cardLine(
+  entry: ZoneEntry,
+  lineNumber: number,
+  context: ExportContext
+): string {
   const name = exportName("xmage", entry.card, context);
-  return `${entry.quantity} ${bracketOf(entry.card, context)} ${name}`;
+  return `${entry.quantity} ${bracketOf(entry.card, lineNumber, context)} ${name}`;
 }
 
 /**
@@ -152,16 +172,23 @@ function layoutOf(deck: Deck): DckLayout {
     : constructedLayout(deck);
 }
 
-/** The `.dck` text: `NAME:`, the main-deck lines, then the `SB:` lines. */
+/**
+ * The `.dck` text: `NAME:`, the main-deck lines, then the `SB:` lines, the
+ * card lines numbered from 1 across both for {@link unknownPrinting}.
+ */
 function dckText(
   name: string,
   layout: DckLayout,
   context: ExportContext
 ): string {
+  const firstSideboardLine = layout.main.length + 1;
   return [
     `NAME:${name}`,
-    ...layout.main.map((entry) => cardLine(entry, context)),
-    ...layout.sideboard.map((entry) => `SB: ${cardLine(entry, context)}`),
+    ...layout.main.map((entry, index) => cardLine(entry, index + 1, context)),
+    ...layout.sideboard.map(
+      (entry, index) =>
+        `SB: ${cardLine(entry, firstSideboardLine + index, context)}`
+    ),
   ].join("\n");
 }
 
