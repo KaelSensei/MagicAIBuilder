@@ -9,7 +9,7 @@
  * yet recorded the XMage version and the date of a successful import of this
  * content (I-50 requirement 1.4). The layouts come from the fixture's export
  * context, as the export dialog reads them; it holds no set code, so each
- * card carries the `[?:?]` bracket.
+ * card carries a `[?:N]` bracket numbered by its line.
  *
  * @module deck/exports/fixtures/xmage-layouts-v1
  */
@@ -29,12 +29,12 @@ export const XMAGE_LAYOUTS_EXPORT_V1: LayoutExportFixture = {
   expected: {
     content: [
       "NAME:Every Layout",
-      "1 [?:?] Fire // Ice",
-      "1 [?:?] Bonecrusher Giant",
-      "1 [?:?] Akki Lavarunner",
-      "1 [?:?] Delver of Secrets",
-      "1 [?:?] Bruna, the Fading Light",
-      "SB: 1 [?:?] Esika, God of the Tree",
+      "1 [?:1] Fire // Ice",
+      "1 [?:2] Bonecrusher Giant",
+      "1 [?:3] Akki Lavarunner",
+      "1 [?:4] Delver of Secrets",
+      "1 [?:5] Bruna, the Fading Light",
+      "SB: 1 [?:6] Esika, God of the Tree",
     ].join("\n"),
     fileName: "every_layout.dck",
     mimeType: "text/plain",

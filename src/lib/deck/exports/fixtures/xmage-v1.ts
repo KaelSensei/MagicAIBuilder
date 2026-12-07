@@ -7,8 +7,8 @@
  * (I-50 source 12, https://github.com/magefree/mage, master 546f424, read
  * 2026-12-06). No person has yet recorded the XMage version and the date of a
  * successful import of this content (I-50 requirement 1.4). The `v1` deck has
- * no printings, so each card carries the `[?:?]` bracket and XMage finds it
- * by name.
+ * no printings, so each card carries a `[?:N]` bracket numbered by its line
+ * and XMage finds it by name.
  *
  * @module deck/exports/fixtures/xmage-v1
  */
@@ -23,13 +23,13 @@ export const XMAGE_EXPORT_V1: ExportFixture = {
   expected: {
     content: [
       "NAME:Lim-Dûl's Vault",
-      "1 [?:?] Sol Ring",
-      "1 [?:?] Fire // Ice",
-      '1 [?:?] Kongming, "Sleeping Dragon"',
-      "10 [?:?] Plains",
-      "SB: 1 [?:?] Sidar Kondo of Jamuraa",
-      "SB: 1 [?:?] Vial Smasher the Fierce",
-      "SB: 1 [?:?] Lurrus of the Dream-Den",
+      "1 [?:1] Sol Ring",
+      "1 [?:2] Fire // Ice",
+      '1 [?:3] Kongming, "Sleeping Dragon"',
+      "10 [?:4] Plains",
+      "SB: 1 [?:5] Sidar Kondo of Jamuraa",
+      "SB: 1 [?:6] Vial Smasher the Fierce",
+      "SB: 1 [?:7] Lurrus of the Dream-Den",
     ].join("\n"),
     fileName: "lim_dul_s_vault.dck",
     mimeType: "text/plain",
