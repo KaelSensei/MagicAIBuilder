@@ -43,11 +43,14 @@ const EXPORT_DECK: DeckSeed = {
   ],
 };
 
-/** A Considering card, two copies, which Cockatrice writes only when the player includes it. */
+/**
+ * A Considering card, which Cockatrice writes only when the player includes
+ * it. One copy: the cards route stores at most one copy of a card in a
+ * Commander deck (CR 903.5b), whatever the row's zone.
+ */
 const CONSIDERED_CARD: DeckCardSeed = {
   scryfallId: "00000000-0000-4000-8000-000000000502",
   name: "Considered Card",
-  quantity: 2,
   zone: "maybeboard",
 };
 
@@ -156,7 +159,7 @@ test.describe("Deck export", () => {
     const cod = await copyFor(page, dialog, "Cockatrice");
     expect(cod).toContain("<comments>Ramp &amp; value.</comments>");
     expect(cod).toMatch(
-      /<zone name="maybeboard">\n {8}<card number="2" name="Considered Card"[^>]*\/>\n {4}<\/zone>/
+      /<zone name="maybeboard">\n {8}<card number="1" name="Considered Card"[^>]*\/>\n {4}<\/zone>/
     );
   });
 });
