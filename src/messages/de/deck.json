@@ -238,6 +238,7 @@
       "leftOut": "{format} leaves out {count, plural, one {# card} other {# cards}}",
       "moved": "{format} moves {count, plural, one {# card} other {# cards}} into its main deck",
       "notOnPlatform": "{count, plural, one {# card} other {# cards}} in a printing {format} does not have, written by name only",
+      "printingMissing": "{count, plural, one {# card} other {# cards}} written without a printing; {format} picks one by card name",
       "brawlIllegal": "{count, plural, one {# card} other {# cards}} not legal in Brawl, kept in the list",
       "card": "{quantity} {name} ({zone})",
       "cardLine": "{quantity} {name}",
