@@ -113,4 +113,27 @@ describe("Cockatrice export options", () => {
       ],
     });
   });
+
+  it("reports a Considering card it writes in the maybeboard zone with no printing, when the player includes them", () => {
+    const deck = aDeck({
+      name: "Maybe",
+      cards: [
+        aDeckCard({
+          id: "counterspell",
+          name: "Counterspell",
+          quantity: 2,
+          zone: "maybeboard",
+        }),
+      ],
+    });
+
+    const result = exportDeckWithOptions(deck, "cockatrice", {
+      context: NO_EXPORT_CONTEXT,
+      options: { ...NO_EXPORT_OPTIONS, includeConsidering: true },
+    });
+
+    expect(result.notices).toEqual([
+      { kind: "printingMissing", cardName: "Counterspell", quantity: 2 },
+    ]);
+  });
 });
