@@ -7,7 +7,8 @@
  * https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/importer/DckDeckImporter.java
  * and
  * https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/cards/decks/exporter/XmageDeckExporter.java.
- * A `NAME:` line, then one line per card matching
+ * A `NAME:` line, the deck name kept on one line, then one line per card
+ * matching
  * `(SB:)?\s*(\d*)\s*\[([^]:]+):([^]:]+)\]\s*(.*)\s*$`: `N [SET:NUM] Name`
  * for the main deck and `SB: N [SET:NUM] Name` for the sideboard.
  *
@@ -173,6 +174,27 @@ function layoutOf(deck: Deck): DckLayout {
 }
 
 /**
+ * A run of the line separators XMage's reader ends a line at.
+ * `PlainTextDeckImporter` reads the file with Java's `Scanner.nextLine()`
+ * (master 889c112), which ends a line at `\r\n` or at any one of `\n`, `\r`,
+ * U+2028, U+2029 and U+0085 (`LINE_SEPARATOR_PATTERN`, OpenJDK master, read
+ * 2026-12-08:
+ * https://github.com/openjdk/jdk/blob/master/src/java.base/share/classes/java/util/Scanner.java).
+ */
+const LINE_SEPARATORS = /[\r\n\u2028\u2029\u0085]+/g;
+
+/**
+ * The `NAME:` line of the deck named `name`, kept on one line: XMage skips a
+ * line that is neither a card line nor a known key (`DckDeckImporter.readLine`),
+ * so a second line of the name would be lost. A run of line separators reads
+ * as one space, as the deck's pages show the name (HTML collapses white
+ * space).
+ */
+function nameLine(name: string): string {
+  return `NAME:${name.replaceAll(LINE_SEPARATORS, " ")}`;
+}
+
+/**
  * The `.dck` text: `NAME:`, the main-deck lines, then the `SB:` lines, the
  * card lines numbered from 1 across both for {@link unknownPrinting}.
  */
@@ -183,7 +205,7 @@ function dckText(
 ): string {
   const firstSideboardLine = layout.main.length + 1;
   return [
-    `NAME:${name}`,
+    nameLine(name),
     ...layout.main.map((entry, index) => cardLine(entry, index + 1, context)),
     ...layout.sideboard.map(
       (entry, index) =>
