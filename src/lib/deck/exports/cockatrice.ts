@@ -25,6 +25,7 @@ import { underscoreFileStem } from "@/lib/text/slug";
 import {
   NO_EXPORT_OPTIONS,
   type ExportContext,
+  type ExportNotice,
   type ExportOptions,
   type ExportResult,
 } from "./contract";
@@ -177,11 +178,35 @@ export function exportCockatrice(
 }
 
 /**
+ * A `printingMissing` notice for each card written with no printing at all,
+ * in file order: a card the deck stores no Scryfall id for has no `uuid`, so
+ * no set code either, and Cockatrice takes the printing it prefers for the
+ * name. A `uuid` alone is a printing: Cockatrice resolves the card by it.
+ */
+function printingMissingNotices(
+  deck: Deck,
+  options: ExportOptions
+): ExportNotice[] {
+  return [
+    ...mainEntries(deck),
+    ...sideboardWithCompanion(deck),
+    ...maybeboardEntries(deck, options),
+  ]
+    .filter(({ card }) => card.scryfallId === undefined)
+    .map(({ card, quantity }) => ({
+      kind: "printingMissing",
+      cardName: card.name,
+      quantity,
+    }));
+}
+
+/**
  * The Cockatrice export as an {@link ExportResult}: a `.cod` XML file named
  * after the deck. Each commander written into `main` gets a `cardMoved`
  * notice. The companion and the sideboard keep their place in `side`, and
  * the Considering cards theirs in `maybeboard` when the player includes
  * them; otherwise each Considering card left out gets a `cardDropped` notice.
+ * Each card it writes with no printing then gets a `printingMissing` notice.
  *
  * @param deck - the deck exported
  * @param context - the platform facts of the deck's printings
@@ -200,6 +225,7 @@ export function cockatriceExport(
     notices: [
       ...commandersMovedToMainDeck(deck),
       ...(options.includeConsidering ? [] : droppedZone(deck, "maybeboard")),
+      ...printingMissingNotices(deck, options),
     ],
   };
 }

@@ -9,7 +9,8 @@
  * https://github.com/Cockatrice/Cockatrice, master 418ca28, read
  * 2026-12-06). No person has yet recorded the Cockatrice version and the date
  * of a successful import of this content (I-50 requirement 1.4). The `v1`
- * deck has no printings, so each card is written by name only.
+ * deck has no printings, so each card is written by name only, with a
+ * `printingMissing` notice.
  *
  * @module deck/exports/fixtures/cockatrice-v1
  */
@@ -65,6 +66,30 @@ export const COCKATRICE_EXPORT_V1: ExportFixture = {
         quantity: 1,
         from: "maybeboard",
       },
+      {
+        kind: "printingMissing",
+        cardName: "Sidar Kondo of Jamuraa",
+        quantity: 1,
+      },
+      {
+        kind: "printingMissing",
+        cardName: "Vial Smasher the Fierce",
+        quantity: 1,
+      },
+      { kind: "printingMissing", cardName: "Sol Ring", quantity: 1 },
+      { kind: "printingMissing", cardName: "Fire // Ice", quantity: 1 },
+      {
+        kind: "printingMissing",
+        cardName: 'Kongming, "Sleeping Dragon"',
+        quantity: 1,
+      },
+      { kind: "printingMissing", cardName: "Plains", quantity: 10 },
+      {
+        kind: "printingMissing",
+        cardName: "Lurrus of the Dream-Den",
+        quantity: 1,
+      },
+      { kind: "printingMissing", cardName: "Negate", quantity: 2 },
     ],
   },
 };

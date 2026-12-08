@@ -238,6 +238,7 @@
       "leftOut": "{format} n’exporte pas {count, plural, one {# carte} other {# cartes}}",
       "moved": "{format} place {count, plural, one {# carte} other {# cartes}} dans son deck principal",
       "notOnPlatform": "{count, plural, one {# carte dans une édition absente de {format}, écrite sous son seul nom} other {# cartes dans une édition absente de {format}, écrites sous leur seul nom}}",
+      "printingMissing": "{count, plural, one {# carte écrite sans son édition ; {format} en choisit une d’après son nom} other {# cartes écrites sans leur édition ; {format} en choisit une d’après leur nom}}",
       "brawlIllegal": "{count, plural, one {# carte non autorisée en Brawl, gardée dans la liste} other {# cartes non autorisées en Brawl, gardées dans la liste}}",
       "card": "{quantity} {name} ({zone})",
       "cardLine": "{quantity} {name}",
