@@ -9,7 +9,8 @@
  * yet recorded the XMage version and the date of a successful import of this
  * content (I-50 requirement 1.4). The layouts come from the fixture's export
  * context, as the export dialog reads them; it holds no set code, so each
- * card carries a `[?:N]` bracket numbered by its line.
+ * card carries a `[?:N]` bracket numbered by its line and a `printingMissing`
+ * notice under the deck's name for it.
  *
  * @module deck/exports/fixtures/xmage-layouts-v1
  */
@@ -38,6 +39,33 @@ export const XMAGE_LAYOUTS_EXPORT_V1: LayoutExportFixture = {
     ].join("\n"),
     fileName: "every_layout.dck",
     mimeType: "text/plain",
-    notices: [],
+    notices: [
+      { kind: "printingMissing", cardName: "Fire // Ice", quantity: 1 },
+      {
+        kind: "printingMissing",
+        cardName: "Bonecrusher Giant // Stomp",
+        quantity: 1,
+      },
+      {
+        kind: "printingMissing",
+        cardName: "Akki Lavarunner // Tok-Tok, Volcano Born",
+        quantity: 1,
+      },
+      {
+        kind: "printingMissing",
+        cardName: "Delver of Secrets // Insectile Aberration",
+        quantity: 1,
+      },
+      {
+        kind: "printingMissing",
+        cardName: "Bruna, the Fading Light",
+        quantity: 1,
+      },
+      {
+        kind: "printingMissing",
+        cardName: "Esika, God of the Tree // The Prismatic Bridge",
+        quantity: 1,
+      },
+    ],
   },
 };

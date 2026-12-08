@@ -62,6 +62,9 @@ export type ExportSourceZone =
  *   card's other printings.
  * - `brawlIllegal`: Scryfall's `legalities.brawl` says the card is not legal
  *   in Brawl (requirement 3.5). The line stays.
+ * - `printingMissing`: the file writes the card without a printing, so the
+ *   target picks one by the card's name (requirement 1.2, "left without
+ *   one"). The line stays.
  *
  * `quantity` is the number of copies concerned, so the exported counts equal
  * the deck's counts minus the dropped quantities (1.2).
@@ -87,6 +90,11 @@ export type ExportNotice =
     }
   | {
       readonly kind: "brawlIllegal";
+      readonly cardName: string;
+      readonly quantity: number;
+    }
+  | {
+      readonly kind: "printingMissing";
       readonly cardName: string;
       readonly quantity: number;
     };

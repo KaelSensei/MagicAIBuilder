@@ -7,8 +7,8 @@
  * (I-50 source 12, https://github.com/magefree/mage, master 546f424, read
  * 2026-12-06). No person has yet recorded the XMage version and the date of a
  * successful import of this content (I-50 requirement 1.4). The `v1` deck has
- * no printings, so each card carries a `[?:N]` bracket numbered by its line
- * and XMage finds it by name.
+ * no printings, so each card carries a `[?:N]` bracket numbered by its line,
+ * XMage finds it by name, and each card line gets a `printingMissing` notice.
  *
  * @module deck/exports/fixtures/xmage-v1
  */
@@ -45,6 +45,29 @@ export const XMAGE_EXPORT_V1: ExportFixture = {
         cardName: "Counterspell",
         quantity: 1,
         from: "maybeboard",
+      },
+      { kind: "printingMissing", cardName: "Sol Ring", quantity: 1 },
+      { kind: "printingMissing", cardName: "Fire // Ice", quantity: 1 },
+      {
+        kind: "printingMissing",
+        cardName: 'Kongming, "Sleeping Dragon"',
+        quantity: 1,
+      },
+      { kind: "printingMissing", cardName: "Plains", quantity: 10 },
+      {
+        kind: "printingMissing",
+        cardName: "Sidar Kondo of Jamuraa",
+        quantity: 1,
+      },
+      {
+        kind: "printingMissing",
+        cardName: "Vial Smasher the Fierce",
+        quantity: 1,
+      },
+      {
+        kind: "printingMissing",
+        cardName: "Lurrus of the Dream-Den",
+        quantity: 1,
       },
     ],
   },
