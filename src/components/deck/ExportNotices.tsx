@@ -32,6 +32,7 @@ const SUMMARY_KEYS = {
   cardDropped: "leftOut",
   cardMoved: "moved",
   notOnPlatform: "notOnPlatform",
+  printingMissing: "printingMissing",
   brawlIllegal: "brawlIllegal",
 } as const satisfies Record<NoticeKind, string>;
 
@@ -45,6 +46,7 @@ const GROUP_ORDER: { readonly [Kind in NoticeKind]: Kind } = {
   cardDropped: "cardDropped",
   cardMoved: "cardMoved",
   notOnPlatform: "notOnPlatform",
+  printingMissing: "printingMissing",
   brawlIllegal: "brawlIllegal",
 };
 
@@ -66,6 +68,7 @@ function noticeItem(t: NoticeTranslator, notice: ExportNotice): string {
         zone: t(`zone.${notice.from}`),
       });
     case "notOnPlatform":
+    case "printingMissing":
     case "brawlIllegal":
       return t("cardLine", {
         quantity: notice.quantity,

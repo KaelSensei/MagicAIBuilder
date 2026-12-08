@@ -8,6 +8,7 @@ import {
   exportArchidekt,
   exportArena,
   exportCockatrice,
+  exportContextOf,
   exportDeck,
   exportEdhrec,
   exportForge,
@@ -25,6 +26,7 @@ import {
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
+import { aCardPlatformInfo } from "@/test/builders/platform";
 
 function card(name: string, overrides: Partial<DeckCard> = {}): DeckCard {
   return aDeckCard({ id: name, name, ...overrides });
@@ -61,6 +63,11 @@ const CONSIDERING_LEFT_OUT: ExportNotice = {
   quantity: 2,
   from: "maybeboard",
 };
+
+/** The notice of the copies of a card written without a printing. */
+function printingMissing(cardName: string, quantity = 1): ExportNotice {
+  return { kind: "printingMissing", cardName, quantity };
+}
 
 const TEXT_OF: Readonly<
   Record<ExportTarget, (deck: Deck, context: ExportContext) => string>
@@ -153,7 +160,7 @@ describe("exportDeck", () => {
     ]);
   });
 
-  it("reports the commanders Cockatrice writes into its main deck and the Considering cards it leaves out", () => {
+  it("reports the commanders Cockatrice writes into its main deck and the Considering cards it leaves out, then each card it writes with no printing", () => {
     expect(
       exportDeck(EVERY_ZONE, "cockatrice", NO_EXPORT_CONTEXT).notices
     ).toEqual([
@@ -172,13 +179,22 @@ describe("exportDeck", () => {
         to: "mainDeck",
       },
       CONSIDERING_LEFT_OUT,
+      printingMissing("Sidar Kondo of Jamuraa"),
+      printingMissing("Vial Smasher the Fierce"),
+      printingMissing("Sol Ring"),
+      printingMissing("Lurrus of the Dream-Den"),
+      printingMissing("Negate", 3),
     ]);
   });
 
-  it("reports each Sideboard and Considering card XMage leaves out, as its sideboard holds the command zone", () => {
+  it("reports each Sideboard and Considering card XMage leaves out, as its sideboard holds the command zone, then each card it writes without a printing", () => {
     expect(exportDeck(EVERY_ZONE, "xmage", NO_EXPORT_CONTEXT).notices).toEqual([
       SIDEBOARD_LEFT_OUT,
       CONSIDERING_LEFT_OUT,
+      printingMissing("Sol Ring"),
+      printingMissing("Sidar Kondo of Jamuraa"),
+      printingMissing("Vial Smasher the Fierce"),
+      printingMissing("Lurrus of the Dream-Den"),
     ]);
   });
 
@@ -194,12 +210,26 @@ describe("exportDeck", () => {
     ).toEqual([COMPANION_LEFT_OUT]);
   });
 
-  it("reports nothing for a deck with only main-deck cards", () => {
-    const mainOnly = aDeck({ cards: [card("Sol Ring")] });
+  it("reports nothing for a deck with only main-deck cards of a known printing", () => {
+    // Teferi, Hero of Dominaria, DOM 207: on Arena and legal in Brawl
+    // (https://scryfall.com/card/dom/207, read 2026-12-04).
+    const teferiId = "5d10b752-d9cb-419d-a5c4-d4ee1acb655e";
+    const mainOnly = aDeck({
+      cards: [card("Teferi, Hero of Dominaria", { scryfallId: teferiId })],
+    });
+    const context = exportContextOf([
+      aCardPlatformInfo({
+        scryfallId: teferiId,
+        setCode: "dom",
+        collectorNumber: "207",
+        games: ["arena", "paper", "mtgo"],
+        brawlLegal: true,
+      }),
+    ]);
 
     expect(
       EXPORT_TARGETS.flatMap(
-        (target) => exportDeck(mainOnly, target, NO_EXPORT_CONTEXT).notices
+        (target) => exportDeck(mainOnly, target, context).notices
       )
     ).toEqual([]);
   });

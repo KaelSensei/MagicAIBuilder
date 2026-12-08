@@ -13,6 +13,7 @@ import {
   exportContextOf,
   exportDeck,
   NO_EXPORT_CONTEXT,
+  type ExportNotice,
 } from "@/lib/deck/export";
 import type { DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
@@ -42,6 +43,11 @@ function aSideboardCard(
     zone: "sideboard",
     ...overrides,
   });
+}
+
+/** The notice of a card line written with a `[?:N]` bracket. */
+function printingMissing(cardName: string, quantity: number): ExportNotice {
+  return { kind: "printingMissing", cardName, quantity };
 }
 
 describe("XMage export of a deck with no commander", () => {
@@ -87,6 +93,10 @@ describe("XMage export of a deck with no commander", () => {
           quantity: 2,
           from: "maybeboard",
         },
+        printingMissing("Lightning Bolt", 4),
+        printingMissing("Blood Moon", 3),
+        printingMissing("Relic of Progenitus", 4),
+        printingMissing("Engineered Explosives", 4),
       ],
     });
   });
@@ -106,7 +116,11 @@ describe("XMage export of a deck with no commander", () => {
         "SB: 1 [?:2] Lurrus of the Dream-Den",
         "SB: 2 [?:3] Negate",
       ].join("\n"),
-      notices: [],
+      notices: [
+        printingMissing("Lightning Bolt", 4),
+        printingMissing("Lurrus of the Dream-Den", 1),
+        printingMissing("Negate", 2),
+      ],
     });
   });
 
@@ -127,7 +141,10 @@ describe("XMage export of a deck with no commander", () => {
         "SB: 2 [?:1] Negate",
         "SB: 1 [?:2] Lurrus of the Dream-Den",
       ].join("\n"),
-      notices: [],
+      notices: [
+        printingMissing("Negate", 2),
+        printingMissing("Lurrus of the Dream-Den", 1),
+      ],
     });
   });
 
@@ -153,6 +170,8 @@ describe("XMage export of a deck with no commander", () => {
           from: "commandZone",
           to: "mainDeck",
         },
+        printingMissing("Sidar Kondo of Jamuraa", 1),
+        printingMissing("Lightning Bolt", 4),
       ],
     });
   });
