@@ -64,7 +64,7 @@ describe("Cockatrice export options", () => {
     );
   });
 
-  it("writes each Considering card in the maybeboard zone, after the side zone and with its printing, and reports none, when the player includes them", () => {
+  it("writes each Considering card in the maybeboard zone, after the side zone and with its printing, and reports none of them, when the player includes them", () => {
     const deck = aDeck({
       name: "Maybe",
       cards: [
@@ -106,7 +106,34 @@ describe("Cockatrice export options", () => {
         `        <card number="2" name="Counterspell" setShortName="TMP" collectorNumber="57" uuid="${COUNTERSPELL_ID}"/>`,
         "    </zone>"
       ),
-      notices: [],
+      // Sol Ring and Negate have no stored printing; Counterspell's is written.
+      notices: [
+        { kind: "printingMissing", cardName: "Sol Ring", quantity: 1 },
+        { kind: "printingMissing", cardName: "Negate", quantity: 1 },
+      ],
     });
+  });
+
+  it("reports a Considering card it writes in the maybeboard zone with no printing, when the player includes them", () => {
+    const deck = aDeck({
+      name: "Maybe",
+      cards: [
+        aDeckCard({
+          id: "counterspell",
+          name: "Counterspell",
+          quantity: 2,
+          zone: "maybeboard",
+        }),
+      ],
+    });
+
+    const result = exportDeckWithOptions(deck, "cockatrice", {
+      context: NO_EXPORT_CONTEXT,
+      options: { ...NO_EXPORT_OPTIONS, includeConsidering: true },
+    });
+
+    expect(result.notices).toEqual([
+      { kind: "printingMissing", cardName: "Counterspell", quantity: 2 },
+    ]);
   });
 });

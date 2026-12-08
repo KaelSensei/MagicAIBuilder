@@ -21,6 +21,24 @@ const SIDAR_ID = "00000000-0000-4000-8000-0000000000a2";
 const DELVER_ID = "00000000-0000-4000-8000-0000000000a3";
 const BONECRUSHER_ID = "00000000-0000-4000-8000-0000000000a4";
 const FIRE_ICE_ID = "00000000-0000-4000-8000-0000000000a5";
+const LURRUS_ID = "00000000-0000-4000-8000-0000000000a6";
+
+/**
+ * The printings of Sol Ring (C21 263) and Lurrus of the Dream-Den (IKO 226),
+ * for a test about notices other than `printingMissing`.
+ */
+const KNOWN_PRINTINGS = exportContextOf([
+  aCardPlatformInfo({
+    scryfallId: SOL_RING_ID,
+    setCode: "c21",
+    collectorNumber: "263",
+  }),
+  aCardPlatformInfo({
+    scryfallId: LURRUS_ID,
+    setCode: "iko",
+    collectorNumber: "226",
+  }),
+]);
 
 const SIDAR = aDeckCard({ id: "sidar", name: "Sidar Kondo of Jamuraa" });
 const VIAL_SMASHER = aDeckCard({ id: "vial", name: "Vial Smasher the Fierce" });
@@ -80,6 +98,17 @@ describe("XMage export", () => {
     );
   });
 
+  it("reports a card it writes without a printing, with its copies, as XMage then picks a printing by the card's name", () => {
+    const deck = aDeck({
+      name: "Unprinted",
+      cards: [aDeckCard({ ...SOL_RING, quantity: 2, scryfallId: SOL_RING_ID })],
+    });
+
+    expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT).notices).toEqual([
+      { kind: "printingMissing", cardName: "Sol Ring", quantity: 2 },
+    ]);
+  });
+
   it("gives each card of unknown printing its own placeholder, so XMage's fix of one line never rewrites the next", () => {
     // `DckDeckImporter` replaces a placeholder it has fixed once in every
     // later line holding it (L45–51, L111–116), so a shared `[?:?]` would
@@ -135,11 +164,15 @@ describe("XMage export", () => {
   it("leaves out each sideboard card and each Considering card, with a notice", () => {
     const deck = aDeck({
       name: "Extras",
-      cards: [SOL_RING, NEGATE, COUNTERSPELL],
+      cards: [
+        aDeckCard({ ...SOL_RING, scryfallId: SOL_RING_ID }),
+        NEGATE,
+        COUNTERSPELL,
+      ],
     });
 
-    expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT)).toMatchObject({
-      content: ["NAME:Extras", "1 [?:1] Sol Ring"].join("\n"),
+    expect(exportDeck(deck, "xmage", KNOWN_PRINTINGS)).toMatchObject({
+      content: ["NAME:Extras", "1 [C21:263] Sol Ring"].join("\n"),
       notices: [
         {
           kind: "cardDropped",
@@ -216,16 +249,19 @@ describe("XMage export", () => {
   });
 
   it("writes the companion once, and reports nothing, when the sideboard already holds it", () => {
+    const printedLurrus = aDeckCard({ ...LURRUS, scryfallId: LURRUS_ID });
     const deck = aDeck({
       name: "Lurrus Twice",
-      companion: LURRUS,
-      cards: [aDeckCard({ ...LURRUS, id: "lurrus-sb", zone: "sideboard" })],
+      companion: printedLurrus,
+      cards: [
+        aDeckCard({ ...printedLurrus, id: "lurrus-sb", zone: "sideboard" }),
+      ],
     });
 
-    expect(exportDeck(deck, "xmage", NO_EXPORT_CONTEXT)).toMatchObject({
+    expect(exportDeck(deck, "xmage", KNOWN_PRINTINGS)).toMatchObject({
       content: [
         "NAME:Lurrus Twice",
-        "SB: 1 [?:1] Lurrus of the Dream-Den",
+        "SB: 1 [IKO:226] Lurrus of the Dream-Den",
       ].join("\n"),
       notices: [],
     });

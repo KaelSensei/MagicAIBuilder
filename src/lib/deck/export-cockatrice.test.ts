@@ -10,6 +10,7 @@ import {
   exportContextOf,
   exportDeck,
   NO_EXPORT_CONTEXT,
+  type ExportNotice,
 } from "@/lib/deck/export";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
@@ -19,6 +20,7 @@ const SIDAR_ID = "00000000-0000-4000-8000-0000000000a1";
 const SOL_RING_ID = "00000000-0000-4000-8000-0000000000a2";
 const DELVER_ID = "00000000-0000-4000-8000-0000000000a3";
 const BONECRUSHER_ID = "00000000-0000-4000-8000-0000000000a4";
+const VIAL_SMASHER_ID = "00000000-0000-4000-8000-0000000000a5";
 
 const SIDAR = aDeckCard({ id: "sidar", name: "Sidar Kondo of Jamuraa" });
 const VIAL_SMASHER = aDeckCard({ id: "vial", name: "Vial Smasher the Fierce" });
@@ -36,6 +38,11 @@ const COUNTERSPELL = aDeckCard({
   quantity: 2,
   zone: "maybeboard",
 });
+
+/** The notice of a card written by its name alone. */
+function printingMissing(cardName: string, quantity: number): ExportNotice {
+  return { kind: "printingMissing", cardName, quantity };
+}
 
 /** The file's lines, joined as the export writes them. */
 function codFile(...lines: readonly string[]): string {
@@ -92,8 +99,22 @@ describe("Cockatrice export", () => {
     );
   });
 
+  it("reports a card the deck stores no printing for, with its copies, as Cockatrice then takes the printing it prefers for the card's name", () => {
+    const deck = aDeck({
+      name: "Unprinted",
+      cards: [aDeckCard({ ...SOL_RING, quantity: 2 })],
+    });
+
+    expect(exportDeck(deck, "cockatrice", NO_EXPORT_CONTEXT).notices).toEqual([
+      { kind: "printingMissing", cardName: "Sol Ring", quantity: 2 },
+    ]);
+  });
+
   it("reports each commander it writes into the main deck, as the file has no command zone", () => {
-    const deck = aDeck({ commander: SIDAR, partner: VIAL_SMASHER });
+    const deck = aDeck({
+      commander: aDeckCard({ ...SIDAR, scryfallId: SIDAR_ID }),
+      partner: aDeckCard({ ...VIAL_SMASHER, scryfallId: VIAL_SMASHER_ID }),
+    });
 
     expect(exportDeck(deck, "cockatrice", NO_EXPORT_CONTEXT).notices).toEqual([
       {
@@ -113,7 +134,7 @@ describe("Cockatrice export", () => {
     ]);
   });
 
-  it("writes the companion, then the sideboard cards, in the side zone, with no notice", () => {
+  it("writes the companion, then the sideboard cards, in the side zone, with no notice of a card left out or moved", () => {
     const deck = aDeck({
       name: "Lurrus Side",
       companion: LURRUS,
@@ -132,7 +153,11 @@ describe("Cockatrice export", () => {
         '        <card number="2" name="Negate"/>',
         "    </zone>"
       ),
-      notices: [],
+      notices: [
+        printingMissing("Sol Ring", 1),
+        printingMissing("Lurrus of the Dream-Den", 1),
+        printingMissing("Negate", 2),
+      ],
     });
   });
 
@@ -297,6 +322,7 @@ describe("Cockatrice export", () => {
           quantity: 2,
           from: "maybeboard",
         },
+        printingMissing("Sol Ring", 1),
       ],
     });
   });

@@ -30,7 +30,11 @@ import type { Deck, DeckCard } from "@/lib/deck/types";
 import { underscoreFileStem } from "@/lib/text/slug";
 import type { ExportContext, ExportNotice, ExportResult } from "./contract";
 import { exportName } from "./name-rules";
-import { commandersMovedToMainDeck, droppedZone } from "./notices";
+import {
+  commandersMovedToMainDeck,
+  droppedZone,
+  printingsMissing,
+} from "./notices";
 import { printingOf } from "./printing";
 import { sideboardWithCompanion, type ZoneEntry } from "./sideboard";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
@@ -215,6 +219,20 @@ function dckText(
 }
 
 /**
+ * A `printingMissing` notice for each card line written with
+ * {@link unknownPrinting}, as the file lists them: main deck, then `SB:`.
+ */
+function printingMissingNotices(
+  layout: DckLayout,
+  context: ExportContext
+): ExportNotice[] {
+  return printingsMissing(
+    [...layout.main, ...layout.sideboard],
+    (card) => printingOf(card, context) === null
+  );
+}
+
+/**
  * The `.dck` text of `deck`, without a final line break.
  *
  * @param deck - the deck exported
@@ -231,6 +249,8 @@ export function exportXmage(deck: Deck, context: ExportContext): string {
  * each Considering card it leaves out gets a `cardDropped` notice, sideboard
  * first. For a format with none, each commander it writes into the main deck
  * gets a `cardMoved` notice, then each Considering card a `cardDropped` one.
+ * Each card it writes without a printing then gets a `printingMissing`
+ * notice, in file order.
  */
 export function xmageExport(deck: Deck, context: ExportContext): ExportResult {
   const layout = layoutOf(deck);
@@ -238,6 +258,6 @@ export function xmageExport(deck: Deck, context: ExportContext): ExportResult {
     content: dckText(deck.name, layout, context),
     fileName: `${underscoreFileStem(deck.name)}.dck`,
     mimeType: "text/plain",
-    notices: layout.notices,
+    notices: [...layout.notices, ...printingMissingNotices(layout, context)],
   };
 }
