@@ -7,8 +7,9 @@
  *
  * @module deck/exports/notices
  */
-import type { Deck, DeckZone } from "@/lib/deck/types";
+import type { Deck, DeckCard, DeckZone } from "@/lib/deck/types";
 import type { ExportNotice } from "./contract";
+import type { ZoneEntry } from "./sideboard";
 
 /**
  * One `cardDropped` notice per card of `zone`, with its quantity.
@@ -47,6 +48,28 @@ export function droppedCompanion(
       from: "companion",
     },
   ];
+}
+
+/**
+ * A `printingMissing` notice for each card a target writes without a
+ * printing, in the order of `entries`: the target then picks a printing by
+ * the card's name (I-50 requirement 1.2).
+ *
+ * @param entries - the cards the file writes, in file order
+ * @param writesNoPrinting - the target's rule: whether it writes `card`
+ *   without a printing
+ */
+export function printingsMissing(
+  entries: readonly ZoneEntry[],
+  writesNoPrinting: (card: DeckCard) => boolean
+): ExportNotice[] {
+  return entries
+    .filter(({ card }) => writesNoPrinting(card))
+    .map(({ card, quantity }) => ({
+      kind: "printingMissing",
+      cardName: card.name,
+      quantity,
+    }));
 }
 
 /**

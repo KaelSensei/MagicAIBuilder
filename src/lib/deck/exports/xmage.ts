@@ -30,7 +30,11 @@ import type { Deck, DeckCard } from "@/lib/deck/types";
 import { underscoreFileStem } from "@/lib/text/slug";
 import type { ExportContext, ExportNotice, ExportResult } from "./contract";
 import { exportName } from "./name-rules";
-import { commandersMovedToMainDeck, droppedZone } from "./notices";
+import {
+  commandersMovedToMainDeck,
+  droppedZone,
+  printingsMissing,
+} from "./notices";
 import { printingOf } from "./printing";
 import { sideboardWithCompanion, type ZoneEntry } from "./sideboard";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
@@ -222,13 +226,10 @@ function printingMissingNotices(
   layout: DckLayout,
   context: ExportContext
 ): ExportNotice[] {
-  return [...layout.main, ...layout.sideboard]
-    .filter((entry) => printingOf(entry.card, context) === null)
-    .map(({ card, quantity }) => ({
-      kind: "printingMissing",
-      cardName: card.name,
-      quantity,
-    }));
+  return printingsMissing(
+    [...layout.main, ...layout.sideboard],
+    (card) => printingOf(card, context) === null
+  );
 }
 
 /**

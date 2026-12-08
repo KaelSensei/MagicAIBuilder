@@ -30,7 +30,11 @@ import {
   type ExportResult,
 } from "./contract";
 import { exportName } from "./name-rules";
-import { commandersMovedToMainDeck, droppedZone } from "./notices";
+import {
+  commandersMovedToMainDeck,
+  droppedZone,
+  printingsMissing,
+} from "./notices";
 import { printingOf } from "./printing";
 import { sideboardWithCompanion, type ZoneEntry } from "./sideboard";
 import { escapeXmlAttribute } from "./xml";
@@ -187,17 +191,14 @@ function printingMissingNotices(
   deck: Deck,
   options: ExportOptions
 ): ExportNotice[] {
-  return [
-    ...mainEntries(deck),
-    ...sideboardWithCompanion(deck),
-    ...maybeboardEntries(deck, options),
-  ]
-    .filter(({ card }) => card.scryfallId === undefined)
-    .map(({ card, quantity }) => ({
-      kind: "printingMissing",
-      cardName: card.name,
-      quantity,
-    }));
+  return printingsMissing(
+    [
+      ...mainEntries(deck),
+      ...sideboardWithCompanion(deck),
+      ...maybeboardEntries(deck, options),
+    ],
+    (card) => card.scryfallId === undefined
+  );
 }
 
 /**
