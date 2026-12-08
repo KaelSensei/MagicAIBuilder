@@ -19,6 +19,7 @@ import {
   exportDeckWithOptions,
   exportPlainText,
   copyToClipboard,
+  type ExportNotice,
   type ExportOptions,
   type ExportResult,
   type ExportTarget,
@@ -47,6 +48,19 @@ const BRAND_LABELS: Record<Exclude<ExportTarget, "plaintext">, string> = {
   goldfish: "MTGGoldfish",
   edhrec: "EDHRec",
 };
+
+/**
+ * The notices a target's row shows: all of them once the printings are read;
+ * before that, none about a printing, since every printing looks unknown
+ * until the read answers (I-50 requirements 1.2 and 2.1).
+ */
+function shownNotices(
+  notices: readonly ExportNotice[],
+  printingsRead: boolean
+): readonly ExportNotice[] {
+  if (printingsRead) return notices;
+  return notices.filter((notice) => notice.kind !== "printingMissing");
+}
 
 export function ExportModal({ deck, onClose }: ExportModalProps) {
   const t = useTranslations("deck");
@@ -166,7 +180,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
                 ) : null}
                 <ExportNotices
                   format={formatLabel(format)}
-                  notices={result.notices}
+                  notices={shownNotices(result.notices, ready)}
                 />
               </div>
             ))}
