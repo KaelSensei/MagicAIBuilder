@@ -31,6 +31,7 @@ export const EXPORT_TARGETS = [
   "cockatrice",
   "xmage",
   "forge",
+  "tabletext",
   "tappedout",
   "archidekt",
   "goldfish",

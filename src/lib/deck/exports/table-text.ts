@@ -1,0 +1,175 @@
+/**
+ * The table text deck export (I-50 requirement 3.6): the text a browser
+ * table's paste box reads, TableCommander's first.
+ *
+ * Deck interchange. TableCommander's import reads section headers, among them
+ * `Commander` and `Companion`, written as bare words over `N Name` lines,
+ * with a blank line between sections, and it uses a line's `(SET) NUM` when
+ * present and ignores one that matches nothing (TableCommander, "Importing
+ * Decks", https://tablecommander.com/docs/decks/importing, read 2026-12-09;
+ * I-50 source 17). It names no Partner heading, so both commanders go under
+ * `Commander` (3.6). The sideboard goes in only when the player ticks it
+ * (Destinations table), and the dialog offers no tick yet, so its cards are
+ * left out with a notice, as the Considering cards always are (1.3).
+ * Not responsible for: each layout's name (`name-rules.ts`), Untap.in, whose
+ * paste format is unverified (3.6), or the sideboard tick.
+ *
+ * @module deck/exports/table-text
+ */
+import { getFormatConfig } from "@/lib/deck/formats";
+import type { Deck } from "@/lib/deck/types";
+import {
+  textDownload,
+  type ExportContext,
+  type ExportNotice,
+  type ExportResult,
+} from "./contract";
+import { exportName } from "./name-rules";
+import {
+  commandersMovedToMainDeck,
+  droppedZone,
+  printingsMissing,
+} from "./notices";
+import { printingOf } from "./printing";
+import { withoutCompanionRows, type ZoneEntry } from "./sideboard";
+import { commanderEntries, mainDeckEntries } from "./zone-entries";
+
+/** A heading TableCommander's import reads. */
+type TableTextHeading = "Commander" | "Companion" | "Deck";
+
+/** One section of the file: a heading and the cards written under it. */
+interface Section {
+  readonly heading: TableTextHeading;
+  readonly entries: readonly ZoneEntry[];
+}
+
+/**
+ * What the file holds, section by section, and the notices for the cards it
+ * moves or leaves out, in that order.
+ */
+interface TableTextLayout {
+  readonly sections: readonly Section[];
+  readonly notices: readonly ExportNotice[];
+}
+
+/**
+ * The companion, one copy, or nothing without one. It starts the game
+ * outside the deck (CR 702.139a), so it has its own heading.
+ */
+function companionEntries(deck: Pick<Deck, "companion">): readonly ZoneEntry[] {
+  return deck.companion === null ? [] : [{ card: deck.companion, quantity: 1 }];
+}
+
+/**
+ * The notices of the cards the file leaves out: the sideboard, but for a row
+ * holding the companion, which the file writes under `Companion`, then the
+ * Considering cards.
+ */
+function leftOut(deck: Deck): readonly ExportNotice[] {
+  return [
+    ...droppedZone(withoutCompanionRows(deck), "sideboard"),
+    ...droppedZone(deck, "maybeboard"),
+  ];
+}
+
+/**
+ * A format with a commander: the commander and the partner or Background
+ * (CR 903.3, CR 702.124a) under `Commander`, then the companion, then the
+ * main deck.
+ */
+function commanderLayout(deck: Deck): TableTextLayout {
+  return {
+    sections: [
+      { heading: "Commander", entries: commanderEntries(deck) },
+      { heading: "Companion", entries: companionEntries(deck) },
+      { heading: "Deck", entries: mainDeckEntries(deck) },
+    ],
+    notices: leftOut(deck),
+  };
+}
+
+/**
+ * A format with no commander: a table puts a `Commander` card in the command
+ * zone, which the format does not play, so a commander the deck kept from
+ * another format (`setFormat` keeps it) goes first under `Deck`, with a
+ * notice, as the playtest deals it into the library (`lib/playtest/deal.ts`)
+ * and the Forge and XMage exports write it.
+ */
+function constructedLayout(deck: Deck): TableTextLayout {
+  return {
+    sections: [
+      { heading: "Companion", entries: companionEntries(deck) },
+      {
+        heading: "Deck",
+        entries: [...commanderEntries(deck), ...mainDeckEntries(deck)],
+      },
+    ],
+    notices: [...commandersMovedToMainDeck(deck), ...leftOut(deck)],
+  };
+}
+
+/** The layout of `deck`'s format: with or without a `Commander` section. */
+function layoutOf(deck: Deck): TableTextLayout {
+  return getFormatConfig(deck.format).hasCommander
+    ? commanderLayout(deck)
+    : constructedLayout(deck);
+}
+
+/**
+ * One card line: `N Name`, then ` (SET) NUM` when the context knows the
+ * card's printing, the set code in capitals as TableCommander's example
+ * `4 Lightning Bolt (2XM) 123` writes it.
+ */
+function cardLine(entry: ZoneEntry, context: ExportContext): string {
+  const line = `${entry.quantity} ${exportName("tabletext", entry.card, context)}`;
+  const printing = printingOf(entry.card, context);
+  if (printing === null) return line;
+  return `${line} (${printing.setCode.toUpperCase()}) ${printing.collectorNumber}`;
+}
+
+/** Each non-empty section's heading over its card lines, a blank line between two. */
+function textOf(sections: readonly Section[], context: ExportContext): string {
+  return sections
+    .filter(({ entries }) => entries.length > 0)
+    .map(({ heading, entries }) =>
+      [heading, ...entries.map((entry) => cardLine(entry, context))].join("\n")
+    )
+    .join("\n\n");
+}
+
+/**
+ * The table text of `deck`, without a final line break.
+ *
+ * @param deck - the deck exported
+ * @param context - the platform facts of the deck's printings: each card's
+ *   layout, and so its name, and its set code and collector number
+ */
+export function exportTableText(deck: Deck, context: ExportContext): string {
+  return textOf(layoutOf(deck).sections, context);
+}
+
+/**
+ * The table text export as an {@link ExportResult}: a `.txt` file named
+ * `<deck>_tabletext.txt`. Its notices list, in this order, each commander it
+ * writes under `Deck` for a format with no commander, each sideboard and
+ * Considering card it leaves out, and each card it writes without a
+ * printing, in file order, which the table then picks by name (I-50
+ * requirement 1.2).
+ */
+export function tableTextExport(
+  deck: Deck,
+  context: ExportContext
+): ExportResult {
+  const layout = layoutOf(deck);
+  return {
+    content: textOf(layout.sections, context),
+    ...textDownload(deck, "tabletext"),
+    notices: [
+      ...layout.notices,
+      ...printingsMissing(
+        layout.sections.flatMap(({ entries }) => entries),
+        (card) => printingOf(card, context) === null
+      ),
+    ],
+  };
+}
