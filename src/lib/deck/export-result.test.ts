@@ -16,6 +16,7 @@ import {
   exportMoxfield,
   exportMTGO,
   exportPlainText,
+  exportTableText,
   exportTappedOut,
   exportXmage,
   NO_EXPORT_CONTEXT,
@@ -78,6 +79,7 @@ const TEXT_OF: Readonly<
   cockatrice: exportCockatrice,
   xmage: exportXmage,
   forge: exportForge,
+  tabletext: exportTableText,
   tappedout: exportTappedOut,
   archidekt: exportArchidekt,
   goldfish: exportGoldfish,
@@ -201,6 +203,19 @@ describe("exportDeck", () => {
   it("reports only the Considering cards Forge leaves out, as its file has a command zone and a sideboard", () => {
     expect(exportDeck(EVERY_ZONE, "forge", NO_EXPORT_CONTEXT).notices).toEqual([
       CONSIDERING_LEFT_OUT,
+    ]);
+  });
+
+  it("reports the Sideboard and Considering cards the table text leaves out, then each card it writes without a printing", () => {
+    expect(
+      exportDeck(EVERY_ZONE, "tabletext", NO_EXPORT_CONTEXT).notices
+    ).toEqual([
+      SIDEBOARD_LEFT_OUT,
+      CONSIDERING_LEFT_OUT,
+      printingMissing("Sidar Kondo of Jamuraa"),
+      printingMissing("Vial Smasher the Fierce"),
+      printingMissing("Lurrus of the Dream-Den"),
+      printingMissing("Sol Ring"),
     ]);
   });
 
