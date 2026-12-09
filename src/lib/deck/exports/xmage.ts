@@ -36,7 +36,11 @@ import {
   printingsMissing,
 } from "./notices";
 import { printingOf } from "./printing";
-import { sideboardWithCompanion, type ZoneEntry } from "./sideboard";
+import {
+  sideboardWithCompanion,
+  withoutCompanionRows,
+  type ZoneEntry,
+} from "./sideboard";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
 
 /**
@@ -121,16 +125,6 @@ function commandZoneOf(deck: Deck): readonly ZoneEntry[] {
     ...commanderEntries(deck),
     ...companion.map((card) => ({ card, quantity: 1 })),
   ];
-}
-
-/**
- * The deck's cards other than the companion's own rows, for the sideboard
- * notices: a deck may hold its companion in the sideboard too, and that card
- * is written as the companion, so it is neither dropped nor reported.
- */
-function withoutCompanionRows(deck: Deck): Pick<Deck, "cards"> {
-  const companionName = deck.companion?.name;
-  return { cards: deck.cards.filter((card) => card.name !== companionName) };
 }
 
 /**
