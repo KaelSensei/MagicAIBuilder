@@ -230,6 +230,9 @@
       "includeDescription": "Include the deck description in the {format} file",
       "includeConsidering": "Include the Considering cards in the {format} file, in its maybeboard"
     },
+    "tabletext": {
+      "includeSideboard": "Include the sideboard in the {format} text"
+    },
     "names": {
       "checking": "Checking card names…",
       "unchecked": "Card names could not be checked for this export. Cards with several faces keep their full name."
