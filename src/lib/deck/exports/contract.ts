@@ -165,8 +165,9 @@ export function platformFactsOf(
 /**
  * What the player chose to add to an export, each off until ticked: the same
  * deck, context and options give the same bytes (requirement 1.5). A target
- * with no place for a choice ignores it; today Cockatrice alone reads them
- * (3.1 and the Destinations table).
+ * with no place for a choice ignores it; today Cockatrice reads the
+ * description and the Considering cards (3.1), and the table text the
+ * sideboard (3.6 and the Destinations table).
  */
 export interface ExportOptions {
   /** Write the deck's description where the file has a place for it: Cockatrice's `comments`. */
@@ -177,12 +178,19 @@ export interface ExportOptions {
    * target drops them with a `cardDropped` notice (1.3).
    */
   readonly includeConsidering: boolean;
+  /**
+   * Write the sideboard where a target carries it only when ticked: the
+   * table text's `Sideboard` section. Without it, that target drops the
+   * sideboard with a `cardDropped` notice (1.3).
+   */
+  readonly includeSideboard: boolean;
 }
 
 /** No option ticked: the export the dialog offers until the player adds something. */
 export const NO_EXPORT_OPTIONS: ExportOptions = {
   includeDescription: false,
   includeConsidering: false,
+  includeSideboard: false,
 };
 
 /** What one export reads besides the deck and its target. */

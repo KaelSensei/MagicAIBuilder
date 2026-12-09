@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl";
 import { Printer } from "lucide-react";
 import { ProxyExportModal } from "./ProxyExportModal";
 import { ExportArenaCoverage } from "./ExportArenaCoverage";
-import { ExportCockatriceOptions } from "./ExportCockatriceOptions";
 import { ExportNameCheck } from "./ExportNameCheck";
 import { ExportNotices } from "./ExportNotices";
 import { ExportTargetButtons } from "./ExportTargetButtons";
+import { ExportTargetOptions } from "./ExportTargetOptions";
 import { RegistrationSheetRow } from "./RegistrationSheetRow";
 import { useExportContext } from "@/hooks/useExportContext";
 import type { Deck } from "@/lib/deck/types";
@@ -66,6 +66,14 @@ function shownNotices(
   return notices.filter((notice) => notice.kind !== "printingMissing");
 }
 
+/** What the player ticked under each target's row; a row's choices change its own target only. */
+type TickedOptions = Readonly<Partial<Record<ExportTarget, ExportOptions>>>;
+
+/** The choices ticked under `format`'s row: none until the player ticks one. */
+function optionsOf(ticked: TickedOptions, format: ExportTarget): ExportOptions {
+  return ticked[format] ?? NO_EXPORT_OPTIONS;
+}
+
 export function ExportModal({ deck, onClose }: ExportModalProps) {
   const t = useTranslations("deck");
   const [copied, setCopied] = useState<ExportTarget | null>(null);
@@ -81,9 +89,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
     exportContext.status === "ready"
       ? exportContext.context
       : NO_EXPORT_CONTEXT;
-  // What the player ticked under the Cockatrice row; no other target reads it.
-  const [cockatriceOptions, setCockatriceOptions] =
-    useState<ExportOptions>(NO_EXPORT_OPTIONS);
+  const [ticked, setTicked] = useState<TickedOptions>({});
   // Every target's result, built once per deck, context and options: the rows
   // show its notices before the player copies or downloads (I-50 requirement 1.2).
   const exports = useMemo(
@@ -92,11 +98,10 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
         format,
         result: exportDeckWithOptions(deck, format, {
           context,
-          options:
-            format === "cockatrice" ? cockatriceOptions : NO_EXPORT_OPTIONS,
+          options: optionsOf(ticked, format),
         }),
       })),
-    [deck, context, cockatriceOptions]
+    [deck, context, ticked]
   );
 
   const handleCopy = async (format: ExportTarget, result: ExportResult) => {
@@ -174,14 +179,15 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
                     format={formatLabel(format)}
                   />
                 ) : null}
-                {format === "cockatrice" ? (
-                  <ExportCockatriceOptions
-                    deck={deck}
-                    format={formatLabel(format)}
-                    options={cockatriceOptions}
-                    onChange={setCockatriceOptions}
-                  />
-                ) : null}
+                <ExportTargetOptions
+                  deck={deck}
+                  format={format}
+                  label={formatLabel(format)}
+                  options={optionsOf(ticked, format)}
+                  onChange={(options) =>
+                    setTicked((current) => ({ ...current, [format]: options }))
+                  }
+                />
                 <ExportNotices
                   format={formatLabel(format)}
                   notices={shownNotices(result.notices, ready)}
