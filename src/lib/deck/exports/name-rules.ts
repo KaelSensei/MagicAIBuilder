@@ -230,6 +230,16 @@ const FORGE_RULES: LayoutNameRules = {
 const ARENA_RULES = sameRuleForEveryLayout(UNVERIFIED_FULL_NAME);
 
 /**
+ * Table text, for TableCommander's paste box. Unverified: TableCommander's
+ * import page does not say how a multi-face card's name is written
+ * (https://tablecommander.com/docs/decks/importing, read 2026-12-09; I-50
+ * source 17). It says the import reads Moxfield's text exports, and this
+ * app's Moxfield export writes the full name, so the table text keeps it too
+ * until a person imports the `tabletext/layouts-v1` fixture.
+ */
+const TABLE_TEXT_RULES = sameRuleForEveryLayout(UNVERIFIED_FULL_NAME);
+
+/**
  * The app's own plain text. Verified by the app's own import:
  * `src/components/deck/deck-import.roundtrip.test.ts` exports a card of each
  * layout of {@link MULTI_NAME_LAYOUTS}, imports the file back through the
@@ -259,6 +269,7 @@ export const NAME_RULES: Readonly<Record<ExportTarget, LayoutNameRules>> = {
   cockatrice: COCKATRICE_RULES,
   xmage: XMAGE_RULES,
   forge: FORGE_RULES,
+  tabletext: TABLE_TEXT_RULES,
   tappedout: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
   archidekt: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
   goldfish: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
