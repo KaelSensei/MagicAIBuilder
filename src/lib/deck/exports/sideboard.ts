@@ -5,7 +5,10 @@
  *
  * Deck interchange. Cockatrice's `side` zone and XMage's `SB:` lines for a
  * format with no commander hold the same cards in the same order, so both
- * read them here. Not responsible for: XMage's Commander sideboard, which
+ * read them here. A target that writes the companion apart and leaves the
+ * sideboard out, as XMage does for a Commander deck, reads the deck without
+ * the companion's rows here, so its notices never list a card it writes.
+ * Not responsible for: XMage's Commander sideboard, which
  * holds the command zone instead, nor the Considering cards, which XMage
  * never writes and Cockatrice writes in its own `maybeboard` zone only when
  * the player includes them.
@@ -42,4 +45,20 @@ export function sideboardWithCompanion(
     return sideboard;
   }
   return [{ card: companion, quantity: 1 }, ...sideboard];
+}
+
+/**
+ * The deck's cards other than the companion's own rows, for the notices of a
+ * target that writes the companion apart and leaves the sideboard out: a deck
+ * may hold its companion in the sideboard too, and that card is written as the
+ * companion, so it is neither dropped nor reported.
+ *
+ * @param deck - the deck exported; only its companion and its card rows are
+ *   read
+ */
+export function withoutCompanionRows(
+  deck: Pick<Deck, "cards" | "companion">
+): Pick<Deck, "cards"> {
+  const companionName = deck.companion?.name;
+  return { cards: deck.cards.filter((card) => card.name !== companionName) };
 }

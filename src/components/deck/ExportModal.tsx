@@ -35,7 +35,10 @@ interface ExportModalProps {
 }
 
 // Brand names, deliberately not translated. Plain text is not a brand: its
-// label comes from the catalog, shared with the import dialog's tab.
+// label comes from the catalog, shared with the import dialog's tab. The table
+// text row names TableCommander, the one table whose import was read (I-50
+// source 17): Untap.in's paste format is unverified (I-50 requirement 3.6), so
+// the row promises nothing for it.
 const BRAND_LABELS: Record<Exclude<ExportTarget, "plaintext">, string> = {
   moxfield: "Moxfield",
   arena: "MTG Arena",
@@ -43,6 +46,7 @@ const BRAND_LABELS: Record<Exclude<ExportTarget, "plaintext">, string> = {
   cockatrice: "Cockatrice",
   xmage: "XMage",
   forge: "Forge",
+  tabletext: "TableCommander",
   tappedout: "TappedOut",
   archidekt: "Archidekt",
   goldfish: "MTGGoldfish",

@@ -591,6 +591,16 @@ open the file with **Open Deck** (Ctrl+O), or paste the copied text into
 **Import**. A pasted deck name may stop at its first accented letter or
 unusual punctuation mark; the file keeps the whole name.
 
+**TableCommander** copies or downloads the deck as text for a browser table's
+paste box: a `Commander` section with both of your commanders, a `Companion`
+section and a `Deck` section. Each card line ends with its set code and
+collector number, such as `1 Sol Ring (C21) 263`, when the printing you chose
+could be read; otherwise the line holds the card's name only and the table
+chooses the printing. Your sideboard and Considering cards are left out. For a
+format with no commander, a commander the deck kept from another format goes
+in the `Deck` section. Paste the copied text into TableCommander's deck import.
+Other tables' paste boxes, such as Untap.in's, have not been tested with it.
+
 **MTG Arena** copies a Brawl list: `Companion`, `Commander` and `Deck`
 sections, and no sideboard, because Brawl decks have none. Each card line ends
 with its Arena set code and collector number, such as
