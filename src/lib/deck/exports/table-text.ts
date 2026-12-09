@@ -19,9 +19,11 @@
 import { getFormatConfig } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
 import {
+  NO_EXPORT_OPTIONS,
   textDownload,
   type ExportContext,
   type ExportNotice,
+  type ExportOptions,
   type ExportResult,
 } from "./contract";
 import { exportName } from "./name-rules";
@@ -35,7 +37,7 @@ import { withoutCompanionRows, type ZoneEntry } from "./sideboard";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
 
 /** A heading TableCommander's import reads. */
-type TableTextHeading = "Commander" | "Companion" | "Deck";
+type TableTextHeading = "Commander" | "Companion" | "Deck" | "Sideboard";
 
 /** One section of the file: a heading and the cards written under it. */
 interface Section {
@@ -61,15 +63,15 @@ function companionEntries(deck: Pick<Deck, "companion">): readonly ZoneEntry[] {
 }
 
 /**
- * The notices of the cards the file leaves out: the sideboard, but for a row
- * holding the companion, which the file writes under `Companion`, then the
- * Considering cards.
+ * The notices of the cards the file leaves out: the sideboard unless the
+ * player includes it, but for a row holding the companion, which the file
+ * writes under `Companion`, then the Considering cards, always.
  */
-function leftOut(deck: Deck): readonly ExportNotice[] {
-  return [
-    ...droppedZone(withoutCompanionRows(deck), "sideboard"),
-    ...droppedZone(deck, "maybeboard"),
-  ];
+function leftOut(deck: Deck, options: ExportOptions): readonly ExportNotice[] {
+  const sideboard = options.includeSideboard
+    ? []
+    : droppedZone(withoutCompanionRows(deck), "sideboard");
+  return [...sideboard, ...droppedZone(deck, "maybeboard")];
 }
 
 /**
@@ -84,7 +86,7 @@ function commanderLayout(deck: Deck): TableTextLayout {
       { heading: "Companion", entries: companionEntries(deck) },
       { heading: "Deck", entries: mainDeckEntries(deck) },
     ],
-    notices: leftOut(deck),
+    notices: [],
   };
 }
 
@@ -104,15 +106,52 @@ function constructedLayout(deck: Deck): TableTextLayout {
         entries: [...commanderEntries(deck), ...mainDeckEntries(deck)],
       },
     ],
-    notices: [...commandersMovedToMainDeck(deck), ...leftOut(deck)],
+    notices: commandersMovedToMainDeck(deck),
   };
 }
 
-/** The layout of `deck`'s format: with or without a `Commander` section. */
-function layoutOf(deck: Deck): TableTextLayout {
-  return getFormatConfig(deck.format).hasCommander
+/**
+ * The cards the table text writes under `Sideboard` when the player includes
+ * the sideboard: every sideboard row in deck order, but a row holding the
+ * companion, which the file writes once, under `Companion`. The export
+ * dialog offers the choice only when this holds a card.
+ *
+ * @param deck - the deck exported; only its companion and its card rows are
+ *   read
+ */
+export function tableTextSideboard(
+  deck: Pick<Deck, "cards" | "companion">
+): readonly ZoneEntry[] {
+  return withoutCompanionRows(deck)
+    .cards.filter((card) => card.zone === "sideboard")
+    .map((card) => ({ card, quantity: card.quantity }));
+}
+
+/**
+ * The `Sideboard` section, after the deck, when the player includes the
+ * sideboard; none otherwise (Destinations table: "Sideboard only if ticked").
+ */
+function sideboardSections(
+  deck: Deck,
+  options: ExportOptions
+): readonly Section[] {
+  if (!options.includeSideboard) return [];
+  return [{ heading: "Sideboard", entries: tableTextSideboard(deck) }];
+}
+
+/**
+ * The layout of `deck`'s format, with or without a `Commander` section, then
+ * the sideboard when the player includes it; its notices are the format's
+ * moves, then the cards left out.
+ */
+function layoutOf(deck: Deck, options: ExportOptions): TableTextLayout {
+  const layout = getFormatConfig(deck.format).hasCommander
     ? commanderLayout(deck)
     : constructedLayout(deck);
+  return {
+    sections: [...layout.sections, ...sideboardSections(deck, options)],
+    notices: [...layout.notices, ...leftOut(deck, options)],
+  };
 }
 
 /**
@@ -145,7 +184,7 @@ function textOf(sections: readonly Section[], context: ExportContext): string {
  *   layout, and so its name, and its set code and collector number
  */
 export function exportTableText(deck: Deck, context: ExportContext): string {
-  return textOf(layoutOf(deck).sections, context);
+  return textOf(layoutOf(deck, NO_EXPORT_OPTIONS).sections, context);
 }
 
 /**
@@ -158,9 +197,10 @@ export function exportTableText(deck: Deck, context: ExportContext): string {
  */
 export function tableTextExport(
   deck: Deck,
-  context: ExportContext
+  context: ExportContext,
+  options: ExportOptions
 ): ExportResult {
-  const layout = layoutOf(deck);
+  const layout = layoutOf(deck, options);
   return {
     content: textOf(layout.sections, context),
     ...textDownload(deck, "tabletext"),

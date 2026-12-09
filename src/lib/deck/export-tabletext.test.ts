@@ -181,7 +181,7 @@ describe("Table text export", () => {
   });
 
   // The table text carries the sideboard only when the player ticks it (I-50
-  // requirement 3.6), and the dialog offers no tick yet.
+  // requirement 3.6); `export-tabletext.options.test.ts` covers the tick.
   it("leaves the sideboard cards out, each with a notice, before the Considering cards", () => {
     const deck = aDeck({
       name: "Sided",
