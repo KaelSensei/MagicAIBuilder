@@ -1,18 +1,20 @@
 "use client";
 /**
  * The choices an export target's row offers under its buttons (I-50
- * requirement 1.5 and the Destinations table): Cockatrice's, or none. Each
- * choice belongs to its own row, so a tick changes that target's export alone.
+ * requirement 1.5 and the Destinations table): Cockatrice's, the table
+ * text's, or none. Each choice belongs to its own row, so a tick changes that
+ * target's export alone.
  *
  * Deck interchange, UI. Not responsible for each target's choices
- * (`ExportCockatriceOptions`) or for keeping what the player ticked (the
- * export dialog).
+ * (`ExportCockatriceOptions`, `ExportTableTextOptions`) or for keeping what
+ * the player ticked (the export dialog).
  *
  * @module components/deck/ExportTargetOptions
  */
 import type { Deck } from "@/lib/deck/types";
 import type { ExportOptions, ExportTarget } from "@/lib/deck/export";
 import { ExportCockatriceOptions } from "./ExportCockatriceOptions";
+import { ExportTableTextOptions } from "./ExportTableTextOptions";
 
 interface ExportTargetOptionsProps {
   /** The deck the dialog exports. */
@@ -38,6 +40,16 @@ export function ExportTargetOptions({
   if (format === "cockatrice") {
     return (
       <ExportCockatriceOptions
+        deck={deck}
+        format={label}
+        options={options}
+        onChange={onChange}
+      />
+    );
+  }
+  if (format === "tabletext") {
+    return (
+      <ExportTableTextOptions
         deck={deck}
         format={label}
         options={options}

@@ -8,11 +8,13 @@
  * present and ignores one that matches nothing (TableCommander, "Importing
  * Decks", https://tablecommander.com/docs/decks/importing, read 2026-12-09;
  * I-50 source 17). It names no Partner heading, so both commanders go under
- * `Commander` (3.6). The sideboard goes in only when the player ticks it
- * (Destinations table), and the dialog offers no tick yet, so its cards are
- * left out with a notice, as the Considering cards always are (1.3).
+ * `Commander` (3.6). The sideboard goes in, under the `Sideboard` heading the
+ * same page names, only when the player ticks it (Destinations table);
+ * otherwise its cards are left out with a notice, as the Considering cards
+ * always are (1.3).
  * Not responsible for: each layout's name (`name-rules.ts`), Untap.in, whose
- * paste format is unverified (3.6), or the sideboard tick.
+ * paste format is unverified (3.6), or the tick itself
+ * (`ExportTableTextOptions`).
  *
  * @module deck/exports/table-text
  */
@@ -177,7 +179,8 @@ function textOf(sections: readonly Section[], context: ExportContext): string {
 }
 
 /**
- * The table text of `deck`, without a final line break.
+ * The table text of `deck` with no option ticked, so without its sideboard,
+ * and without a final line break.
  *
  * @param deck - the deck exported
  * @param context - the platform facts of the deck's printings: each card's
@@ -190,10 +193,14 @@ export function exportTableText(deck: Deck, context: ExportContext): string {
 /**
  * The table text export as an {@link ExportResult}: a `.txt` file named
  * `<deck>_tabletext.txt`. Its notices list, in this order, each commander it
- * writes under `Deck` for a format with no commander, each sideboard and
- * Considering card it leaves out, and each card it writes without a
- * printing, in file order, which the table then picks by name (I-50
- * requirement 1.2).
+ * writes under `Deck` for a format with no commander, each sideboard card it
+ * leaves out unless the player includes the sideboard, each Considering card
+ * it leaves out, and each card it writes without a printing, in file order,
+ * which the table then picks by name (I-50 requirement 1.2).
+ *
+ * @param deck - the deck exported
+ * @param context - the platform facts of the deck's printings
+ * @param options - what the player chose to add: the sideboard alone
  */
 export function tableTextExport(
   deck: Deck,
