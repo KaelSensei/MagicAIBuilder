@@ -2,7 +2,8 @@
  * Export formats: from the Export dialog the player copies the deck for
  * Moxfield, MTG Arena and as plain text, downloads the MTGO `.dek` file, and
  * copies the Cockatrice `.cod` file with the description and the Considering
- * cards ticked in. The clipboard and the downloaded file are read back and
+ * cards ticked in, and the TableCommander text with the sideboard ticked in.
+ * The clipboard and the downloaded file are read back and
  * compared with the seeded deck.
  *
  * Every control is found by role and accessible name. The download buttons
@@ -52,6 +53,16 @@ const CONSIDERED_CARD: DeckCardSeed = {
   scryfallId: "00000000-0000-4000-8000-000000000502",
   name: "Considered Card",
   zone: "maybeboard",
+};
+
+/**
+ * A sideboard card, which the TableCommander text writes only when the player
+ * includes the sideboard. One copy, for the same reason as above.
+ */
+const SIDEBOARD_CARD: DeckCardSeed = {
+  scryfallId: "00000000-0000-4000-8000-000000000503",
+  name: "Sideboard Card",
+  zone: "sideboard",
 };
 
 /** Opens the Export dialog from the builder's title bar. */
@@ -160,6 +171,31 @@ test.describe("Deck export", () => {
     expect(cod).toContain("<comments>Ramp &amp; value.</comments>");
     expect(cod).toMatch(
       /<zone name="maybeboard">\n {8}<card number="1" name="Considered Card"[^>]*\/>\n {4}<\/zone>/
+    );
+  });
+
+  test("copies the TableCommander text with the sideboard under Sideboard once the player includes it", async ({
+    page,
+    context,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create({
+      ...EXPORT_DECK,
+      cards: [...(EXPORT_DECK.cards ?? []), SIDEBOARD_CARD],
+    });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openDeckInListView(page, deckId);
+    const dialog = await openExport(page);
+
+    await dialog
+      .getByRole("checkbox", {
+        name: "Include the sideboard in the TableCommander text",
+      })
+      .check();
+
+    // A line ends with " (SET) NUM" only when the printing could be read.
+    expect(await copyFor(page, dialog, "TableCommander")).toMatch(
+      /\nDeck\n1 Fixture Card 0\b.*\n1 Fixture Card 1\b.*\n\nSideboard\n1 Sideboard Card( \(\w+\) \S+)?$/
     );
   });
 });
