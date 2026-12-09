@@ -51,7 +51,7 @@ export { exportEdhrec } from "./exports/edhrec";
 export { exportCockatrice } from "./exports/cockatrice";
 export { exportXmage } from "./exports/xmage";
 export { exportForge } from "./exports/forge";
-export { exportTableText } from "./exports/table-text";
+export { exportTableText, tableTextSideboard } from "./exports/table-text";
 export { uncheckedNames } from "./exports/name-rules";
 export {
   EXPORT_TARGETS,

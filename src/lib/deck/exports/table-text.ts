@@ -8,20 +8,24 @@
  * present and ignores one that matches nothing (TableCommander, "Importing
  * Decks", https://tablecommander.com/docs/decks/importing, read 2026-12-09;
  * I-50 source 17). It names no Partner heading, so both commanders go under
- * `Commander` (3.6). The sideboard goes in only when the player ticks it
- * (Destinations table), and the dialog offers no tick yet, so its cards are
- * left out with a notice, as the Considering cards always are (1.3).
+ * `Commander` (3.6). The sideboard goes in, under the `Sideboard` heading the
+ * same page names, only when the player ticks it (Destinations table);
+ * otherwise its cards are left out with a notice, as the Considering cards
+ * always are (1.3).
  * Not responsible for: each layout's name (`name-rules.ts`), Untap.in, whose
- * paste format is unverified (3.6), or the sideboard tick.
+ * paste format is unverified (3.6), or the tick itself
+ * (`ExportTableTextOptions`).
  *
  * @module deck/exports/table-text
  */
 import { getFormatConfig } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
 import {
+  NO_EXPORT_OPTIONS,
   textDownload,
   type ExportContext,
   type ExportNotice,
+  type ExportOptions,
   type ExportResult,
 } from "./contract";
 import { exportName } from "./name-rules";
@@ -35,7 +39,7 @@ import { withoutCompanionRows, type ZoneEntry } from "./sideboard";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
 
 /** A heading TableCommander's import reads. */
-type TableTextHeading = "Commander" | "Companion" | "Deck";
+type TableTextHeading = "Commander" | "Companion" | "Deck" | "Sideboard";
 
 /** One section of the file: a heading and the cards written under it. */
 interface Section {
@@ -61,15 +65,15 @@ function companionEntries(deck: Pick<Deck, "companion">): readonly ZoneEntry[] {
 }
 
 /**
- * The notices of the cards the file leaves out: the sideboard, but for a row
- * holding the companion, which the file writes under `Companion`, then the
- * Considering cards.
+ * The notices of the cards the file leaves out: the sideboard unless the
+ * player includes it, but for a row holding the companion, which the file
+ * writes under `Companion`, then the Considering cards, always.
  */
-function leftOut(deck: Deck): readonly ExportNotice[] {
-  return [
-    ...droppedZone(withoutCompanionRows(deck), "sideboard"),
-    ...droppedZone(deck, "maybeboard"),
-  ];
+function leftOut(deck: Deck, options: ExportOptions): readonly ExportNotice[] {
+  const sideboard = options.includeSideboard
+    ? []
+    : droppedZone(withoutCompanionRows(deck), "sideboard");
+  return [...sideboard, ...droppedZone(deck, "maybeboard")];
 }
 
 /**
@@ -84,7 +88,7 @@ function commanderLayout(deck: Deck): TableTextLayout {
       { heading: "Companion", entries: companionEntries(deck) },
       { heading: "Deck", entries: mainDeckEntries(deck) },
     ],
-    notices: leftOut(deck),
+    notices: [],
   };
 }
 
@@ -104,15 +108,52 @@ function constructedLayout(deck: Deck): TableTextLayout {
         entries: [...commanderEntries(deck), ...mainDeckEntries(deck)],
       },
     ],
-    notices: [...commandersMovedToMainDeck(deck), ...leftOut(deck)],
+    notices: commandersMovedToMainDeck(deck),
   };
 }
 
-/** The layout of `deck`'s format: with or without a `Commander` section. */
-function layoutOf(deck: Deck): TableTextLayout {
-  return getFormatConfig(deck.format).hasCommander
+/**
+ * The cards the table text writes under `Sideboard` when the player includes
+ * the sideboard: every sideboard row in deck order, but a row holding the
+ * companion, which the file writes once, under `Companion`. The export
+ * dialog offers the choice only when this holds a card.
+ *
+ * @param deck - the deck exported; only its companion and its card rows are
+ *   read
+ */
+export function tableTextSideboard(
+  deck: Pick<Deck, "cards" | "companion">
+): readonly ZoneEntry[] {
+  return withoutCompanionRows(deck)
+    .cards.filter((card) => card.zone === "sideboard")
+    .map((card) => ({ card, quantity: card.quantity }));
+}
+
+/**
+ * The `Sideboard` section, after the deck, when the player includes the
+ * sideboard; none otherwise (Destinations table: "Sideboard only if ticked").
+ */
+function sideboardSections(
+  deck: Deck,
+  options: ExportOptions
+): readonly Section[] {
+  if (!options.includeSideboard) return [];
+  return [{ heading: "Sideboard", entries: tableTextSideboard(deck) }];
+}
+
+/**
+ * The layout of `deck`'s format, with or without a `Commander` section, then
+ * the sideboard when the player includes it; its notices are the format's
+ * moves, then the cards left out.
+ */
+function layoutOf(deck: Deck, options: ExportOptions): TableTextLayout {
+  const layout = getFormatConfig(deck.format).hasCommander
     ? commanderLayout(deck)
     : constructedLayout(deck);
+  return {
+    sections: [...layout.sections, ...sideboardSections(deck, options)],
+    notices: [...layout.notices, ...leftOut(deck, options)],
+  };
 }
 
 /**
@@ -138,29 +179,35 @@ function textOf(sections: readonly Section[], context: ExportContext): string {
 }
 
 /**
- * The table text of `deck`, without a final line break.
+ * The table text of `deck` with no option ticked, so without its sideboard,
+ * and without a final line break.
  *
  * @param deck - the deck exported
  * @param context - the platform facts of the deck's printings: each card's
  *   layout, and so its name, and its set code and collector number
  */
 export function exportTableText(deck: Deck, context: ExportContext): string {
-  return textOf(layoutOf(deck).sections, context);
+  return textOf(layoutOf(deck, NO_EXPORT_OPTIONS).sections, context);
 }
 
 /**
  * The table text export as an {@link ExportResult}: a `.txt` file named
  * `<deck>_tabletext.txt`. Its notices list, in this order, each commander it
- * writes under `Deck` for a format with no commander, each sideboard and
- * Considering card it leaves out, and each card it writes without a
- * printing, in file order, which the table then picks by name (I-50
- * requirement 1.2).
+ * writes under `Deck` for a format with no commander, each sideboard card it
+ * leaves out unless the player includes the sideboard, each Considering card
+ * it leaves out, and each card it writes without a printing, in file order,
+ * which the table then picks by name (I-50 requirement 1.2).
+ *
+ * @param deck - the deck exported
+ * @param context - the platform facts of the deck's printings
+ * @param options - what the player chose to add: the sideboard alone
  */
 export function tableTextExport(
   deck: Deck,
-  context: ExportContext
+  context: ExportContext,
+  options: ExportOptions
 ): ExportResult {
-  const layout = layoutOf(deck);
+  const layout = layoutOf(deck, options);
   return {
     content: textOf(layout.sections, context),
     ...textDownload(deck, "tabletext"),

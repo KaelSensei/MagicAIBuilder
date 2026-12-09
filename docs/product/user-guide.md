@@ -596,7 +596,10 @@ paste box: a `Commander` section with both of your commanders, a `Companion`
 section and a `Deck` section. Each card line ends with its set code and
 collector number, such as `1 Sol Ring (C21) 263`, when the printing you chose
 could be read; otherwise the line holds the card's name only and the table
-chooses the printing. Your sideboard and Considering cards are left out. For a
+chooses the printing. Considering cards are left out. Your sideboard is left
+out too, unless you tick the box under the TableCommander row: it starts
+unticked, shows only when the deck has a sideboard card besides its companion,
+and puts the sideboard in a `Sideboard` section after the `Deck` section. For a
 format with no commander, a commander the deck kept from another format goes
 in the `Deck` section. Paste the copied text into TableCommander's deck import.
 Other tables' paste boxes, such as Untap.in's, have not been tested with it.

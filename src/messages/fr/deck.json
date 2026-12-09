@@ -230,6 +230,9 @@
       "includeDescription": "Inclure la description du deck dans le fichier {format}",
       "includeConsidering": "Inclure les cartes À considérer dans le fichier {format}, dans sa zone maybeboard"
     },
+    "tabletext": {
+      "includeSideboard": "Inclure la réserve dans le texte {format}"
+    },
     "names": {
       "checking": "Vérification des noms de cartes…",
       "unchecked": "Les noms des cartes n’ont pas pu être vérifiés pour cet export. Les cartes à plusieurs faces gardent leur nom complet."
