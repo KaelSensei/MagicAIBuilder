@@ -9,6 +9,7 @@
  *
  * @module format-rules
  */
+export { hasChangeling } from "@/modules/format-rules/domain/changeling";
 export {
   checkRoundAllowance,
   type AllowancePart,

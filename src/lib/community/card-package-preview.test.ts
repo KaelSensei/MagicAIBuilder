@@ -117,6 +117,17 @@ describe("previewCardPackage under a rulebreaker commander (CR 903.5e)", () => {
     expect(preview.cards[0]?.issues).toContainEqual(expect.objectContaining({ kind: "colorIdentity" }));
   });
 
+  it("readies an off-colour changeling under Seluma: it is every creature type, an Angel included (CR 702.73a)", () => {
+    const mauler = {
+      scryfallId: "mauler", name: "Taurean Mauler", quantity: 1, colorIdentity: ["R"], isBanned: false,
+      isBasicLand: false, typeLine: "Creature — Shapeshifter", manaValue: 4,
+      oracleText: "Changeling (This card is every creature type.)\nWhenever an opponent casts a spell, you may put a +1/+1 counter on Taurean Mauler.",
+    };
+    const preview = previewCardPackage([mauler], { ...selumaDeck, commandZoneNames: ["Seluma, Light of Aysen"] });
+
+    expect(preview.cards[0]?.status).toBe("ready");
+  });
+
   it("still blocks a banned Angel under Seluma: an exception never changes legality (CR 113.6n)", () => {
     const preview = previewCardPackage([{ ...sigarda, isBanned: true }], {
       ...selumaDeck, commandZoneNames: ["Seluma, Light of Aysen"],

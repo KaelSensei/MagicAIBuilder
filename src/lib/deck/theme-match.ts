@@ -14,6 +14,7 @@
  * @module deck/theme-match
  */
 
+import { hasChangeling } from "@/modules/format-rules";
 import type { DeckCard } from "./types";
 
 /**
@@ -91,9 +92,6 @@ const SUBTYPE_SEPARATOR = "—";
 /** Reminder text has no game function (CR 207.2a). */
 const REMINDER_TEXT = /\([^()]*\)/g;
 
-/** The keyword that makes an object every creature type (CR 702.73a). */
-const CHANGELING = "changeling";
-
 /** A leading article some owners skip when they theme on letters. */
 const LEADING_THE = /^the\s+/i;
 
@@ -164,18 +162,13 @@ function subtypesOf(typeLine: string): readonly string[] {
 }
 
 /**
- * Whether the card has changeling, as a keyword line such as "Changeling" or
- * "Changeling, flying". A line that merely mentions it, such as Maskwood
- * Nexus giving creatures every type, is not the card's own keyword.
+ * Whether one of the card's faces has changeling, read as the format rules
+ * read it: a keyword line, never a line that merely mentions it.
  *
  * @param card - the card's stored fields
  */
-function hasChangeling(card: ThemeCard): boolean {
-  return rulesLines(card).some((line) =>
-    line
-      .split(",")
-      .some((keyword) => keyword.trim().toLowerCase() === CHANGELING)
-  );
+function anyFaceHasChangeling(card: ThemeCard): boolean {
+  return faceValues(card, "oracleText").some(hasChangeling);
 }
 
 /**
@@ -252,7 +245,7 @@ function creatureTypeEvidence(
   if (typeLine !== undefined) {
     return { handleIndex, field: "typeLine", excerpt: typeLine };
   }
-  return hasChangeling(card)
+  return anyFaceHasChangeling(card)
     ? { handleIndex, field: "oracleText", excerpt: "Changeling" }
     : undefined;
 }
