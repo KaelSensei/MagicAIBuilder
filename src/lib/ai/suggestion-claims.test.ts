@@ -173,6 +173,26 @@ describe("suggestionClaims", () => {
       "Inside the commander's colour identity"
     );
   });
+
+  it("keeps an off-colour changeling inside Seluma's colour identity: it is every creature type (CR 702.73a)", () => {
+    const mauler = card({
+      name: "Taurean Mauler",
+      type_line: "Creature — Shapeshifter",
+      oracle_text:
+        "Changeling (This card is every creature type.)\nWhenever an opponent casts a spell, you may put a +1/+1 counter on Taurean Mauler.",
+      cmc: 4,
+      color_identity: ["R"],
+    });
+    const claims = suggestionClaims({ reason: "Grows." }, mauler, {
+      ...deck,
+      deckColors: ["W", "B"],
+      commandZoneNames: ["Seluma, Light of Aysen"],
+    });
+
+    expect(checkedClaims(claims).map((claim) => claim.text)).toContain(
+      "Inside the commander's colour identity"
+    );
+  });
 });
 
 describe("readCopilotClaim", () => {

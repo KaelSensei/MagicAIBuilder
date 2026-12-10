@@ -38,6 +38,11 @@ function cardTestTerm(test: RulebreakerCardTest): string {
   switch (test.kind) {
     case "subtype":
       return `t:${test.subtype.toLowerCase()}`;
+    // A changeling has every creature type (CR 702.73a), but `t:` reads the
+    // type line only, so an off-colour changeling stays out of the scope that
+    // the deck admits it under (format-rules README, known gaps).
+    case "creature-type":
+      return `t:${test.creatureType.toLowerCase()}`;
     case "card-types":
       return allOf(test.allOf.map((type) => `t:${type.toLowerCase()}`));
     case "creature-mana-value-at-least":

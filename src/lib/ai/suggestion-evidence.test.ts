@@ -249,4 +249,27 @@ describe("attachSuggestionEvidence", () => {
     expect(plain?.evidence.colorCompatible).toBe(false);
     expect(rulebroken?.evidence.colorCompatible).toBe(true);
   });
+
+  it("fits an off-colour changeling to Seluma's deck: it is every creature type, an Angel included (CR 702.73a)", () => {
+    const mauler = card({
+      name: "Taurean Mauler",
+      type_line: "Creature — Shapeshifter",
+      oracle_text:
+        "Changeling (This card is every creature type.)\nWhenever an opponent casts a spell, you may put a +1/+1 counter on Taurean Mauler.",
+      cmc: 4,
+      color_identity: ["R"],
+    });
+
+    const [suggestion] = attachSuggestionEvidence(
+      [{ name: "Taurean Mauler", reason: "Grows.", category: "creature" }],
+      [mauler],
+      {
+        deckColors: ["W", "B"],
+        averageCmc: 3,
+        commandZoneNames: ["Seluma, Light of Aysen"],
+      }
+    );
+
+    expect(suggestion?.evidence.colorCompatible).toBe(true);
+  });
 });

@@ -45,6 +45,16 @@ const SERRA_ANGEL = aDeckCard({
   typeLine: "Creature — Angel",
   colorIdentity: ["W"],
 });
+/** Taurean Mauler, a mono-red Shapeshifter with changeling ({2}{R}{R}). */
+const TAUREAN_MAULER = aDeckCard({
+  id: "taurean-mauler",
+  name: "Taurean Mauler",
+  cmc: 4,
+  typeLine: "Creature — Shapeshifter",
+  oracleText:
+    "Changeling (This card is every creature type.)\nWhenever an opponent casts a spell, you may put a +1/+1 counter on Taurean Mauler.",
+  colorIdentity: ["R"],
+});
 const SWAMP = aDeckCard({
   id: "swamp",
   name: "Swamp",
@@ -78,6 +88,15 @@ describe("admittedByRulebreaker", () => {
     const deck = aDeck({ commander: asCommander(seluma) });
 
     expect(admittedByRulebreaker(deck, FALLEN_ANGEL)).toEqual({
+      rulebreaker: "Seluma, Light of Aysen",
+      exception: "ignore-identity-for",
+    });
+  });
+
+  it("names Seluma for a mono-red changeling, which is every creature type (CR 702.73a)", () => {
+    const deck = aDeck({ commander: asCommander(seluma) });
+
+    expect(admittedByRulebreaker(deck, TAUREAN_MAULER)).toEqual({
       rulebreaker: "Seluma, Light of Aysen",
       exception: "ignore-identity-for",
     });

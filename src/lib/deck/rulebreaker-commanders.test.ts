@@ -72,6 +72,17 @@ const MONO_BLACK_ZOMBIE = aDeckCard({
   colorIdentity: ["B"],
 });
 
+/** Taurean Mauler, a mono-red Shapeshifter with changeling ({2}{R}{R}). */
+const MONO_RED_CHANGELING = aDeckCard({
+  id: "taurean-mauler",
+  name: "Taurean Mauler",
+  cmc: 4,
+  typeLine: "Creature — Shapeshifter",
+  oracleText:
+    "Changeling (This card is every creature type.)\nWhenever an opponent casts a spell, you may put a +1/+1 counter on Taurean Mauler.",
+  colorIdentity: ["R"],
+});
+
 /** The names of the deck's identity violations. */
 function violationNames(
   commander: DeckCard,
@@ -96,6 +107,12 @@ describe("a deck led by a rulebreaker commander (CR 903.5e)", () => {
     expect(
       violationNames(asCommander(seluma), [MONO_BLACK_ANGEL, MONO_BLACK_ZOMBIE])
     ).toEqual(["Gravedigger"]);
+  });
+
+  it("reports no identity violation for a mono-red changeling under Seluma: it is every creature type, an Angel included (CR 702.73a)", () => {
+    expect(
+      violationNames(asCommander(seluma), [MONO_RED_CHANGELING])
+    ).toEqual([]);
   });
 
   it("admits an off-colour nonbasic land under Grizzlegom, but no off-colour spell", () => {
