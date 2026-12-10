@@ -201,6 +201,40 @@ describe("exportMTGO", () => {
     expect(xml).toContain('Quantity="3" Sideboard="true" Name="Negate"');
   });
 
+  it("writes the companion once when a sideboard row already holds it", () => {
+    const deck = makeDeck({
+      companion: makeCard("Lurrus of the Dream-Den"),
+      cards: [
+        makeCard("Sol Ring"),
+        makeCard("Negate", 3, { zone: "sideboard" }),
+        makeCard("Lurrus of the Dream-Den", 1, { zone: "sideboard" }),
+      ],
+    });
+
+    const xml = exportMTGO(deck, NO_EXPORT_CONTEXT);
+
+    expect(xml.match(/Name="Lurrus of the Dream-Den"/g)).toHaveLength(1);
+  });
+
+  it("still writes the companion to the sideboard when only a Considering row shares its name", () => {
+    const deck = makeDeck({
+      companion: makeCard("Lurrus of the Dream-Den"),
+      cards: [
+        makeCard("Sol Ring"),
+        makeCard("Lurrus of the Dream-Den", 1, { zone: "maybeboard" }),
+      ],
+    });
+
+    const xml = exportMTGO(deck, NO_EXPORT_CONTEXT);
+
+    expect(xml.match(/Name="Lurrus of the Dream-Den"/g)).toEqual([
+      'Name="Lurrus of the Dream-Den"',
+    ]);
+    expect(xml).toContain(
+      'Quantity="1" Sideboard="true" Name="Lurrus of the Dream-Den"'
+    );
+  });
+
   it("keeps sideboard quantities separate from the playable deck", () => {
     const deck = makeDeck({
       cards: [

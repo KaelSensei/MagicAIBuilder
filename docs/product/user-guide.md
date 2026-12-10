@@ -614,6 +614,14 @@ row says how many of your cards Arena has in their printings, and lists the
 cards in a printing Arena does not have and the cards not legal in Brawl.
 Those cards stay in the list.
 
+**MTGO** copies or downloads a `.dek` file. Your commanders are in its main
+deck, because where Magic Online wants them has not been checked yet, and your
+companion and sideboard are in its sideboard; Considering cards are left out.
+Each card line carries the Magic Online catalogue ID (`CatID`) of the printing
+you chose when Magic Online has that printing, and `0` otherwise. Before you
+copy, the MTGO row lists the cards in a printing Magic Online does not have.
+Those cards stay in the file.
+
 ---
 
 ## Keyboard Shortcuts
