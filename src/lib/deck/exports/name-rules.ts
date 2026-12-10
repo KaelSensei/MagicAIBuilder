@@ -15,7 +15,7 @@
  * layout for, a normal layout or a layout outside {@link MULTI_NAME_LAYOUTS}
  * keeps its full name. Not responsible for: reading the context (the export
  * dialog), printings or set codes (slice 1), Arena codes
- * (slice 3), MTGO's `CatID` and command-zone placement (slice 6).
+ * (slice 3), MTGO's `CatID` (`mtgo.ts`) and command-zone placement (slice 6).
  *
  * @module deck/exports/name-rules
  */
