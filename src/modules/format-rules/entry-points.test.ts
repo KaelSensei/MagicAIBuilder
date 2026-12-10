@@ -12,13 +12,14 @@ function exportNames(namespace: object): readonly string[] {
 }
 
 describe("the format rules entry points", () => {
-  it("index.ts publishes the side-deck check, the deck size rule, the rulebreaker table and the league allowance", async () => {
+  it("index.ts publishes the side-deck check, the deck size rule, the rulebreaker table, the changeling reading and the league allowance", async () => {
     expect(exportNames(await import("@/modules/format-rules"))).toEqual([
       "checkRoundAllowance",
       "checkSideDeck",
       "deckConstructionExceptions",
       "deckSizeRule",
       "deckSizeStatus",
+      "hasChangeling",
       "isIdentityExempt",
       "liftsMaximumDeckSize",
       "rulebreakerAdmission",
