@@ -2,7 +2,9 @@
 /**
  * The buttons of one export target in the export dialog: copy its text, and
  * download its file, the button showing the file's extension. A target whose
- * client cannot read a paste of its file offers the download only.
+ * client cannot read a paste of its file offers the download only. Under the
+ * buttons of a play-online destination nobody has tested yet, a line says
+ * "Not yet tested with <client>" (I-50 requirement 5.5, `isUntested`).
  *
  * Deck export (ui), inside `ExportModal`, which builds each target's result
  * and owns the "copied" state. Renders the result it is given; it exports
@@ -14,7 +16,11 @@ import { useTranslations } from "next-intl";
 import { Check, Copy, Download } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { downloadTextFile } from "@/lib/download-text-file";
-import type { ExportResult, ExportTarget } from "@/lib/deck/export";
+import {
+  isUntested,
+  type ExportResult,
+  type ExportTarget,
+} from "@/lib/deck/export";
 
 /**
  * Targets offered as a file only, with no Copy button. XMage's paste ("From
@@ -64,40 +70,51 @@ export function ExportTargetButtons({
   const download = t("export.downloadFormat", { format: label });
   const extension = extensionOf(result.fileName);
   return (
-    <div className="flex items-center gap-2">
-      {fileOnly ? null : (
+    <div>
+      <div className="flex items-center gap-2">
+        {fileOnly ? null : (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={onCopy}
+            disabled={!ready}
+            className="flex-1 justify-start"
+          >
+            {copied ? (
+              <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
+            )}
+            {copied
+              ? t("export.copied")
+              : t("export.copyFor", { format: label })}
+          </Button>
+        )}
+        {/* Every format downloads; the button shows its file's extension, and a
+          file-only target's button names the whole file */}
         <Button
           type="button"
-          variant="secondary"
+          variant="primary"
           size="sm"
-          onClick={onCopy}
+          onClick={() =>
+            downloadTextFile(result.content, result.fileName, result.mimeType)
+          }
           disabled={!ready}
-          className="flex-1 justify-start"
+          title={download}
+          className={fileOnly ? "flex-1 justify-start" : undefined}
         >
-          {copied ? (
-            <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
-          ) : (
-            <Copy className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-          )}
-          {copied ? t("export.copied") : t("export.copyFor", { format: label })}
+          <Download className="w-3.5 h-3.5" />
+          {fileOnly ? `${download} (${extension})` : extension}
         </Button>
-      )}
-      {/* Every format downloads; the button shows its file's extension, and a
-          file-only target's button names the whole file */}
-      <Button
-        type="button"
-        variant="primary"
-        size="sm"
-        onClick={() =>
-          downloadTextFile(result.content, result.fileName, result.mimeType)
-        }
-        disabled={!ready}
-        title={download}
-        className={fileOnly ? "flex-1 justify-start" : undefined}
-      >
-        <Download className="w-3.5 h-3.5" />
-        {fileOnly ? `${download} (${extension})` : extension}
-      </Button>
+      </div>
+      {/* A play-online file nobody has imported into its client yet makes no
+          promise that the client opens it (I-50 requirement 5.5) */}
+      {isUntested(format) ? (
+        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          {t("export.untested", { client: label })}
+        </p>
+      ) : null}
     </div>
   );
 }

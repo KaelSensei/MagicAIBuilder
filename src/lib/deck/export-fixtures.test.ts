@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   EXPORT_TARGETS,
   NO_EXPORT_CONTEXT,
+  VERIFIED_IMPORTS,
   exportDeck,
 } from "@/lib/deck/export";
 import type {
@@ -83,6 +84,15 @@ describe("export fixtures, version 1", () => {
       expect(
         exportDeck(fixture.input, fixture.target, NO_EXPORT_CONTEXT)
       ).toEqual(exportDeck(fixture.input, fixture.target, NO_EXPORT_CONTEXT));
+    }
+  );
+
+  // The export dialog reads VERIFIED_IMPORTS to label a destination untested
+  // (5.5); the fixture header is where a person records the import (1.4).
+  it.each(FIXTURES)(
+    "$version records the same import as the export dialog reads",
+    (fixture) => {
+      expect(VERIFIED_IMPORTS[fixture.target]).toEqual(fixture.verifiedImport);
     }
   );
 });
