@@ -547,12 +547,39 @@ describe("checkGeneratedDeckLegality", () => {
       color_identity: ["B"],
       legalities: { commander: "legal" },
     });
+    /** Taurean Mauler, a mono-red Shapeshifter with changeling ({2}{R}{R}). */
+    const taureanMauler = aScryfallCard({
+      id: "00000000-0000-4000-8000-0000000000a3",
+      oracle_id: "00000000-0000-4000-8000-0000000000a4",
+      name: "Taurean Mauler",
+      cmc: 4,
+      type_line: "Creature — Shapeshifter",
+      oracle_text:
+        "Changeling (This card is every creature type.)\nWhenever an opponent casts a spell, you may put a +1/+1 counter on Taurean Mauler.",
+      color_identity: ["R"],
+      legalities: { commander: "legal" },
+    });
     const cardData = buildScryfallNameIndex([
       ...ALL_GENERATED_DECK_CARDS,
       asScryfallCard(seluma),
       asScryfallCard(whtz),
       fallenAngel,
+      taureanMauler,
     ]);
+
+    it("keeps an off-colour changeling in a Seluma deck: it is every creature type, an Angel included (CR 702.73a)", () => {
+      const modelReply = reply({
+        commander: seluma.name,
+        basic: "Plains",
+        entries: [[taureanMauler.name, 1]],
+      });
+
+      expect(checkGeneratedDeckLegality(modelReply, cardData, CHECK)).toEqual({
+        status: "accepted",
+        deck: modelReply,
+        corrections: [],
+      });
+    });
 
     it("keeps an off-colour Angel and an off-colour basic in a Seluma deck", () => {
       const modelReply = reply({
