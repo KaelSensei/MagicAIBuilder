@@ -82,11 +82,14 @@ It fails loudly when `SONAR_TOKEN` is missing, and only warns on fork and Depend
 ```
 pnpm install --frozen-lockfile
 → pnpm build
-→ pnpm lighthouse      (lhci autorun; URLs and thresholds in lighthouserc.yml)
-→ upload .lighthouseci/ as an artifact
+→ bash scripts/lighthouse-ci.sh
+    pnpm lighthouse    (lhci autorun; URLs and thresholds in lighthouserc.yml)
+    on a failure: a warning, .lighthouseci/ moved to .lighthouseci-first-attempt/,
+                  and pnpm lighthouse once more
+→ upload .lighthouseci/ and .lighthouseci-first-attempt/ as an artifact
 ```
 
-It fails its own workflow when a category drops below its threshold. It is not a required check.
+Each URL runs three times and is judged by its median run (`aggregationMethod: median-run`). The URL fails when that run scores below a category threshold, paints its largest content after 2,500 ms, or shifts its layout by more than 0.1 (I-71 spec 2.4). A failed Lighthouse run is re-run once, and only a second failure fails the workflow (I-71 spec 2.5). `src/test/lighthouse-budgets.test.ts` runs `lighthouserc.yml` through LHCI's own assertion code, and `scripts/lighthouse-ci.test.ts` covers the re-run. It is not a required check.
 
 ### `e2e.yml` — Playwright suite in Docker
 
