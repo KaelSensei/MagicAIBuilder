@@ -17,19 +17,12 @@ import {
   type ExportContext,
   type ExportResult,
   type ExportTarget,
+  type VerifiedImport,
 } from "@/lib/deck/export";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aCardPlatformInfo } from "@/test/builders/platform";
-
-/** A person's record of a successful import of a fixture's content. */
-export interface VerifiedImport {
-  /** The client and its version, e.g. "TappedOut web, 2026-11-20 build". */
-  readonly client: string;
-  /** The import date, `YYYY-MM-DD`. */
-  readonly date: string;
-}
 
 /**
  * One target's frozen export contract: `v1` for {@link EXPORT_DECK_V1},

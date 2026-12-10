@@ -558,6 +558,12 @@ Click **Export** in the deck builder to copy or download your deck in various
 formats. Before you copy or download, each row lists the cards its format
 leaves out or moves.
 
+The MTG Arena, MTGO, Cockatrice, XMage, Forge and TableCommander rows also
+say "Not yet tested with …". Their files are written from each format's
+published description or its client's source code, but nobody has yet opened
+one in that game or client and recorded the result, so the row makes no
+promise that it opens. The line goes away once someone has.
+
 **Cockatrice** downloads a `.cod` file. Your commanders are in its main deck,
 the first one shown as the deck's banner card, and your companion and
 sideboard are in its sideboard; Considering cards are left out. Each card keeps

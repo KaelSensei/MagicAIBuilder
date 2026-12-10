@@ -54,6 +54,12 @@ export { exportForge } from "./exports/forge";
 export { exportTableText, tableTextSideboard } from "./exports/table-text";
 export { uncheckedNames } from "./exports/name-rules";
 export {
+  VERIFIED_IMPORTS,
+  isUntested,
+  type VerifiedImport,
+  type VerifiedImports,
+} from "./exports/verified-imports";
+export {
   EXPORT_TARGETS,
   NO_EXPORT_CONTEXT,
   NO_EXPORT_OPTIONS,
