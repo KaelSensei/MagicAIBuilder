@@ -17,6 +17,7 @@ import {
   deckConstructionExceptions,
   isIdentityExempt,
   rulebreakerAdmission,
+  type ConstructionCard,
   type RulebreakerAdmission,
   type RulebreakerException,
 } from "@/modules/format-rules";
@@ -68,6 +69,8 @@ export interface IdentityCard {
   readonly colorIdentity: readonly string[];
   readonly typeLine: string;
   readonly cmc: number;
+  /** The front face's Oracle text: changeling makes it every creature type (CR 702.73a) */
+  readonly oracleText?: string;
 }
 
 /** The colours a deck's command zone allows and its rulebreaker exceptions. */
@@ -91,8 +94,13 @@ export function isOutsideDeckIdentity(
 ): boolean {
   return (
     isCardOutsideColorIdentity(rule.colors, card) &&
-    !isIdentityExempt({ typeLine: card.typeLine, manaValue: card.cmc }, rule.exceptions)
+    !isIdentityExempt(constructionCardOf(card), rule.exceptions)
   );
+}
+
+/** What a rulebreaker exception tests of a card: its front face (CR 903.5e, 712.8a). */
+function constructionCardOf(card: IdentityCard): ConstructionCard {
+  return { typeLine: card.typeLine, manaValue: card.cmc, oracleText: card.oracleText };
 }
 
 /** The identity rule of a stored deck's commander and partner. */
@@ -142,7 +150,7 @@ export function admittedByRulebreaker(
   if (!isCardOutsideColorIdentity(buildCommanderIdentitySet(deck), card)) return undefined;
   // A stored card has no Oracle id: the table finds it by its exact name.
   const commandZone = commandZoneNames(deck).map((name) => ({ oracleId: null, name }));
-  return rulebreakerAdmission(commandZone, { typeLine: card.typeLine, manaValue: card.cmc });
+  return rulebreakerAdmission(commandZone, constructionCardOf(card));
 }
 
 /**

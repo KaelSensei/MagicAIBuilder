@@ -120,6 +120,7 @@ export function buildSuggestionEvidence(
       colorIdentity: card.color_identity,
       typeLine: card.type_line,
       cmc: card.cmc,
+      oracleText: card.oracle_text,
     }),
     commanderLegal:
       commanderLegality === undefined ? null : commanderLegality === "legal",

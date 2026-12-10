@@ -89,6 +89,7 @@ function previewCardIssues(
     colorIdentity: card.colorIdentity,
     typeLine: card.typeLine ?? "",
     cmc: card.manaValue ?? 0,
+    oracleText: card.oracleText,
   };
   if (config.hasColorIdentity && isOutsideDeckIdentity(identity, identityCard)) {
     issues.push({ kind: "colorIdentity", message: `${card.name} is outside the deck's color identity` });

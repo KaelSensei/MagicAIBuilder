@@ -73,6 +73,7 @@ export function isOutsideCommandZoneIdentity(
       colorIdentity: card.color_identity,
       typeLine: card.type_line,
       cmc: card.cmc,
+      oracleText: card.oracle_text,
     }
   );
 }
