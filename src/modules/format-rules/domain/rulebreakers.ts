@@ -21,9 +21,14 @@
  *
  * @module format-rules/rulebreakers
  */
+import { hasChangeling } from "./changeling";
 
-/** The version of {@link RULEBREAKERS}; raise it with every entry added or changed. */
-export const RULEBREAKERS_VERSION = 1;
+/**
+ * The version of {@link RULEBREAKERS}; raise it with every entry added or
+ * changed. Version 2 tests Seluma's Angels and Valko's Phyrexians as
+ * creature types, which a changeling has (CR 702.73a).
+ */
+export const RULEBREAKERS_VERSION = 2;
 
 /** Where the table's rules and Oracle texts were read. */
 export const RULEBREAKERS_SOURCE = {
@@ -40,7 +45,11 @@ export const RULEBREAKERS_SOURCE = {
  * A test on a card's front face (CR 712.8a: outside the game a double-faced
  * card has only its front face's characteristics).
  *
- * - `subtype`: the card has this subtype, such as "Angel" or "Aura" (CR 205.3).
+ * - `subtype`: the card has this subtype on its type line, such as "Aura"
+ *   (CR 205.3).
+ * - `creature-type`: the card has this creature type (CR 205.3m), such as
+ *   "Angel": on its type line, or as every creature type through changeling,
+ *   which works outside the game (CR 702.73a).
  * - `card-types`: the card has every one of these card types, such as
  *   artifact and creature (CR 205.2a).
  * - `creature-mana-value-at-least`: a creature card whose mana value is at
@@ -48,6 +57,7 @@ export const RULEBREAKERS_SOURCE = {
  */
 export type RulebreakerCardTest =
   | { readonly kind: "subtype"; readonly subtype: string }
+  | { readonly kind: "creature-type"; readonly creatureType: string }
   | { readonly kind: "card-types"; readonly allOf: readonly string[] }
   | {
       readonly kind: "creature-mana-value-at-least";
@@ -126,7 +136,7 @@ export const RULEBREAKERS: readonly Rulebreaker[] = [
     exceptions: [
       {
         kind: "ignore-identity-for",
-        anyOf: [{ kind: "subtype", subtype: "Angel" }],
+        anyOf: [{ kind: "creature-type", creatureType: "Angel" }],
       },
       ANY_BASIC_LAND,
     ],
@@ -187,7 +197,7 @@ export const RULEBREAKERS: readonly Rulebreaker[] = [
     exceptions: [
       {
         kind: "ignore-identity-for",
-        anyOf: [{ kind: "subtype", subtype: "Phyrexian" }],
+        anyOf: [{ kind: "creature-type", creatureType: "Phyrexian" }],
       },
       ANY_BASIC_LAND,
     ],
@@ -223,6 +233,11 @@ export interface ConstructionCard {
   /** The type line; a double-faced card's "front // back" is read up to "//" */
   readonly typeLine: string;
   readonly manaValue: number;
+  /**
+   * The front face's Oracle text, `""` when the card has none: its changeling
+   * gives every creature type (CR 702.73a)
+   */
+  readonly oracleText: string;
 }
 
 /**
@@ -250,10 +265,15 @@ export function deckConstructionExceptions(
   return commandZone.flatMap((card) => rulebreakerFor(card)?.exceptions ?? []);
 }
 
-/** A type line's words: card types and supertypes, then subtypes (CR 205.1a). */
+/**
+ * A front face's type words: card types and supertypes, then subtypes
+ * (CR 205.1a), and whether changeling makes it every creature type
+ * (CR 702.73a).
+ */
 interface TypeWords {
   readonly types: ReadonlySet<string>;
   readonly subtypes: ReadonlySet<string>;
+  readonly everyCreatureType: boolean;
 }
 
 function wordsOf(part: string): ReadonlySet<string> {
@@ -261,10 +281,14 @@ function wordsOf(part: string): ReadonlySet<string> {
 }
 
 /** The front face's type words, split at the long dash (CR 205.1a, 712.8a). */
-function frontTypeWordsOf(typeLine: string): TypeWords {
-  const [front = ""] = typeLine.split("//");
+function frontTypeWordsOf(card: ConstructionCard): TypeWords {
+  const [front = ""] = card.typeLine.split("//");
   const [left = "", right = ""] = front.split("—");
-  return { types: wordsOf(left), subtypes: wordsOf(right) };
+  return {
+    types: wordsOf(left),
+    subtypes: wordsOf(right),
+    everyCreatureType: hasChangeling(card.oracleText),
+  };
 }
 
 function passes(
@@ -275,6 +299,8 @@ function passes(
   switch (test.kind) {
     case "subtype":
       return words.subtypes.has(test.subtype);
+    case "creature-type":
+      return words.everyCreatureType || words.subtypes.has(test.creatureType);
     case "card-types":
       return test.allOf.every((type) => words.types.has(type));
     case "creature-mana-value-at-least":
@@ -334,7 +360,7 @@ export function isIdentityExempt(
   exceptions: readonly RulebreakerException[]
 ): boolean {
   if (exceptions.length === 0) return false;
-  const words = frontTypeWordsOf(card.typeLine);
+  const words = frontTypeWordsOf(card);
   return exceptions.some(
     (exception) => admits(exception, words, card.manaValue) !== null
   );
@@ -362,7 +388,7 @@ export function rulebreakerAdmission(
   commandZone: readonly CommandZoneCard[],
   card: ConstructionCard
 ): RulebreakerAdmission | undefined {
-  const words = frontTypeWordsOf(card.typeLine);
+  const words = frontTypeWordsOf(card);
   for (const zoneCard of commandZone) {
     const entry = rulebreakerFor(zoneCard);
     if (entry === null) continue;

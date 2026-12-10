@@ -17,9 +17,11 @@ import {
   deckConstructionExceptions,
   isIdentityExempt,
   rulebreakerAdmission,
+  type ConstructionCard,
   type RulebreakerAdmission,
   type RulebreakerException,
 } from "@/modules/format-rules";
+import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { Deck } from "./types";
 
 export interface ColorIdentityViolation {
@@ -68,6 +70,25 @@ export interface IdentityCard {
   readonly colorIdentity: readonly string[];
   readonly typeLine: string;
   readonly cmc: number;
+  /** The front face's Oracle text, `""` when none: changeling makes it every creature type (CR 702.73a) */
+  readonly oracleText: string;
+}
+
+/**
+ * What the identity rule reads of a Scryfall card: the AI copilot's readers
+ * ask {@link isOutsideDeckIdentity} with it.
+ *
+ * @param card - Scryfall card data
+ * @returns Its identity letters, type line, mana value and top-level Oracle
+ *   text, `""` when Scryfall sends none there (a card with faces)
+ */
+export function scryfallIdentityCard(card: ScryfallCard): IdentityCard {
+  return {
+    colorIdentity: card.color_identity,
+    typeLine: card.type_line,
+    cmc: card.cmc,
+    oracleText: card.oracle_text ?? "",
+  };
 }
 
 /** The colours a deck's command zone allows and its rulebreaker exceptions. */
@@ -91,8 +112,13 @@ export function isOutsideDeckIdentity(
 ): boolean {
   return (
     isCardOutsideColorIdentity(rule.colors, card) &&
-    !isIdentityExempt({ typeLine: card.typeLine, manaValue: card.cmc }, rule.exceptions)
+    !isIdentityExempt(constructionCardOf(card), rule.exceptions)
   );
+}
+
+/** What a rulebreaker exception tests of a card: its front face (CR 903.5e, 712.8a). */
+function constructionCardOf(card: IdentityCard): ConstructionCard {
+  return { typeLine: card.typeLine, manaValue: card.cmc, oracleText: card.oracleText };
 }
 
 /** The identity rule of a stored deck's commander and partner. */
@@ -142,7 +168,7 @@ export function admittedByRulebreaker(
   if (!isCardOutsideColorIdentity(buildCommanderIdentitySet(deck), card)) return undefined;
   // A stored card has no Oracle id: the table finds it by its exact name.
   const commandZone = commandZoneNames(deck).map((name) => ({ oracleId: null, name }));
-  return rulebreakerAdmission(commandZone, { typeLine: card.typeLine, manaValue: card.cmc });
+  return rulebreakerAdmission(commandZone, constructionCardOf(card));
 }
 
 /**
