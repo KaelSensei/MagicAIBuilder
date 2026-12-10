@@ -12,7 +12,10 @@
  *
  * @module ai/generated-deck-construction
  */
-import { isOutsideDeckIdentity } from "@/lib/deck/color-identity";
+import {
+  isOutsideDeckIdentity,
+  scryfallIdentityCard,
+} from "@/lib/deck/color-identity";
 import { COMMANDER_DECK_SIZE } from "@/lib/deck/deck-size";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
@@ -69,12 +72,7 @@ export function isOutsideCommandZoneIdentity(
 ): boolean {
   return isOutsideDeckIdentity(
     { colors: identity, exceptions },
-    {
-      colorIdentity: card.color_identity,
-      typeLine: card.type_line,
-      cmc: card.cmc,
-      oracleText: card.oracle_text,
-    }
+    scryfallIdentityCard(card)
   );
 }
 

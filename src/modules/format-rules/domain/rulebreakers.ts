@@ -233,8 +233,11 @@ export interface ConstructionCard {
   /** The type line; a double-faced card's "front // back" is read up to "//" */
   readonly typeLine: string;
   readonly manaValue: number;
-  /** The front face's Oracle text, whose changeling gives every creature type */
-  readonly oracleText?: string;
+  /**
+   * The front face's Oracle text, `""` when the card has none: its changeling
+   * gives every creature type (CR 702.73a)
+   */
+  readonly oracleText: string;
 }
 
 /**
@@ -284,7 +287,7 @@ function frontTypeWordsOf(card: ConstructionCard): TypeWords {
   return {
     types: wordsOf(left),
     subtypes: wordsOf(right),
-    everyCreatureType: hasChangeling(card.oracleText ?? ""),
+    everyCreatureType: hasChangeling(card.oracleText),
   };
 }
 

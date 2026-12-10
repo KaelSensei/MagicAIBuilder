@@ -14,6 +14,7 @@
 import {
   commanderNameExceptions,
   isOutsideDeckIdentity,
+  scryfallIdentityCard,
 } from "@/lib/deck/color-identity";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -116,12 +117,10 @@ export function buildSuggestionEvidence(
       deckAverage: context.averageCmc,
     },
     colorIdentity: card.color_identity,
-    colorCompatible: !isOutsideDeckIdentity(identityRule, {
-      colorIdentity: card.color_identity,
-      typeLine: card.type_line,
-      cmc: card.cmc,
-      oracleText: card.oracle_text,
-    }),
+    colorCompatible: !isOutsideDeckIdentity(
+      identityRule,
+      scryfallIdentityCard(card)
+    ),
     commanderLegal:
       commanderLegality === undefined ? null : commanderLegality === "legal",
     priceUsd: priceUsdOf(card),

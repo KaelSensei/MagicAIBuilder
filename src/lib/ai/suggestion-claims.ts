@@ -14,6 +14,7 @@
 import {
   commanderNameExceptions,
   isOutsideDeckIdentity,
+  scryfallIdentityCard,
 } from "@/lib/deck/color-identity";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import { isBasicLand } from "@/lib/scryfall/type-line";
@@ -185,12 +186,7 @@ function colourClaim(
       colors: new Set(context.deckColors),
       exceptions: commanderNameExceptions(context.commandZoneNames),
     },
-    {
-      colorIdentity: card.color_identity,
-      typeLine: card.type_line,
-      cmc: card.cmc,
-      oracleText: card.oracle_text,
-    }
+    scryfallIdentityCard(card)
   );
   return checked(
     outside

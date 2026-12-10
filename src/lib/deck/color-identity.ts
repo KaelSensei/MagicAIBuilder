@@ -21,6 +21,7 @@ import {
   type RulebreakerAdmission,
   type RulebreakerException,
 } from "@/modules/format-rules";
+import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { Deck } from "./types";
 
 export interface ColorIdentityViolation {
@@ -69,8 +70,25 @@ export interface IdentityCard {
   readonly colorIdentity: readonly string[];
   readonly typeLine: string;
   readonly cmc: number;
-  /** The front face's Oracle text: changeling makes it every creature type (CR 702.73a) */
-  readonly oracleText?: string;
+  /** The front face's Oracle text, `""` when none: changeling makes it every creature type (CR 702.73a) */
+  readonly oracleText: string;
+}
+
+/**
+ * What the identity rule reads of a Scryfall card: the AI copilot's readers
+ * ask {@link isOutsideDeckIdentity} with it.
+ *
+ * @param card - Scryfall card data
+ * @returns Its identity letters, type line, mana value and top-level Oracle
+ *   text, `""` when Scryfall sends none there (a card with faces)
+ */
+export function scryfallIdentityCard(card: ScryfallCard): IdentityCard {
+  return {
+    colorIdentity: card.color_identity,
+    typeLine: card.type_line,
+    cmc: card.cmc,
+    oracleText: card.oracle_text ?? "",
+  };
 }
 
 /** The colours a deck's command zone allows and its rulebreaker exceptions. */

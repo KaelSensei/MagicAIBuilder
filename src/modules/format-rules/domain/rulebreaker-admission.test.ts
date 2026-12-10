@@ -25,20 +25,34 @@ function commander(name: string): CommandZoneCard {
 const FALLEN_ANGEL: ConstructionCard = {
   typeLine: "Creature — Angel",
   manaValue: 5,
+  oracleText:
+    "Flying\nSacrifice a creature: Fallen Angel gets +2/+1 until end of turn.",
 };
 /** Gravedigger, a mono-black Zombie ({3}{B}). */
 const GRAVEDIGGER: ConstructionCard = {
   typeLine: "Creature — Zombie",
   manaValue: 4,
+  oracleText:
+    "When Gravedigger enters, you may return target creature card from your graveyard to your hand.",
 };
 const SWAMP: ConstructionCard = {
   typeLine: "Basic Land — Swamp",
   manaValue: 0,
+  oracleText: "({T}: Add {B}.)",
 };
 /** Underground River, a nonbasic land of identity UB. */
-const UNDERGROUND_RIVER: ConstructionCard = { typeLine: "Land", manaValue: 0 };
+const UNDERGROUND_RIVER: ConstructionCard = {
+  typeLine: "Land",
+  manaValue: 0,
+  oracleText:
+    "{T}: Add {C}.\n{T}: Add {U} or {B}. Underground River deals 1 damage to you.",
+};
 /** Counterspell, a blue instant ({U}{U}). */
-const COUNTERSPELL: ConstructionCard = { typeLine: "Instant", manaValue: 2 };
+const COUNTERSPELL: ConstructionCard = {
+  typeLine: "Instant",
+  manaValue: 2,
+  oracleText: "Counter target spell.",
+};
 
 describe("rulebreakerAdmission", () => {
   it("names Seluma and its identity exception for an Angel", () => {
