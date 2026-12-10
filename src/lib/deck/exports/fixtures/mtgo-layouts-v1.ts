@@ -11,8 +11,15 @@
  * own import reads the same six cards back from a Magic Online export
  * (`deck-import.roundtrip.test.ts`, main deck only).
  *
+ * History. Notices changed in place on 2026-12-10 by I-50 slice 6, as the
+ * fixture rule allows for an unverified fixture (`export-fixture.ts`); the
+ * content is unchanged. The fixture's context records each printing's layout
+ * and no game, so Magic Online lists none of them as far as the export
+ * knows: each card keeps `CatID="0"` and gets a `notOnPlatform` notice.
+ *
  * @module deck/exports/fixtures/mtgo-layouts-v1
  */
+import type { ExportNotice } from "@/lib/deck/export";
 import {
   EXPORT_LAYOUT_CONTEXT_V1,
   EXPORT_LAYOUT_DECK_V1,
@@ -50,6 +57,18 @@ export const MTGO_LAYOUTS_EXPORT_V1: LayoutExportFixture = {
         from: "commandZone",
         to: "mainDeck",
       },
+      ...[
+        "Esika, God of the Tree // The Prismatic Bridge",
+        "Fire // Ice",
+        "Bonecrusher Giant // Stomp",
+        "Akki Lavarunner // Tok-Tok, Volcano Born",
+        "Delver of Secrets // Insectile Aberration",
+        "Bruna, the Fading Light",
+      ].map((cardName): ExportNotice => ({
+        kind: "notOnPlatform",
+        cardName,
+        quantity: 1,
+      })),
     ],
   },
 };
