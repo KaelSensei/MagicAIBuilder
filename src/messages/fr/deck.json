@@ -203,6 +203,7 @@
     "copyFor": "Copier pour {format}",
     "copied": "Copié !",
     "downloadFormat": "Télécharger le fichier {format}",
+    "untested": "Pas encore testé avec {client}",
     "proxySheets": "Exporter les planches de proxys (Print / PDF)",
     "addCardsForProxy": "Ajoutez des cartes pour exporter les proxys",
     "proxyTooltip": "Exporter des planches de proxys imprimables",

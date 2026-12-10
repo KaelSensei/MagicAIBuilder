@@ -1,8 +1,9 @@
 /**
  * Export formats: from the Export dialog the player copies the deck for
- * Moxfield, MTG Arena and as plain text, downloads the MTGO `.dek` file, and
- * copies the Cockatrice `.cod` file with the description and the Considering
- * cards ticked in, and the TableCommander text with the sideboard ticked in.
+ * Moxfield, MTG Arena and as plain text, downloads the MTGO `.dek` file, reads
+ * that MTGO is not yet tested, and copies the Cockatrice `.cod` file with the
+ * description and the Considering cards ticked in, and the TableCommander
+ * text with the sideboard ticked in.
  * The clipboard and the downloaded file are read back and
  * compared with the seeded deck.
  *
@@ -135,6 +136,24 @@ test.describe("Deck export", () => {
     );
     expect(xml).toContain(
       '<Cards CatID="0" Quantity="1" Sideboard="false" Name="Fixture Card 1" />'
+    );
+  });
+
+  // I-50 requirement 5.5: no person has imported the MTGO fixture into Magic
+  // Online, so its row promises nothing; Moxfield's export is I-10's (3.7).
+  test("says the MTGO file has not been tested with MTGO, and claims nothing for Moxfield", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(EXPORT_DECK);
+    await openDeckInListView(page, deckId);
+    const dialog = await openExport(page);
+
+    await expect(
+      dialog.getByText("Not yet tested with MTGO", { exact: true })
+    ).toBeVisible();
+    await expect(dialog.getByText("Not yet tested with Moxfield")).toHaveCount(
+      0
     );
   });
 
