@@ -77,6 +77,18 @@ beforeEach(() => {
   mockDeckFindMany.mockResolvedValue([]);
 });
 
+describe("sitemap fixed pages", () => {
+  it("offers the Game Changers page to search engines before any deck or profile is public", async () => {
+    // The page names its canonical address and its English, French and default
+    // versions (I-34 slice 2), so the sitemap lists it too (I-34 4.1).
+    storeUsers([]);
+
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls).toContain(`${siteUrl()}/rules/game-changers`);
+  });
+});
+
 describe("sitemap profiles", () => {
   it("lists a profile whose owner has a public deck", async () => {
     storeUsers([{ username: "kael", decks: [{ isPublic: true }] }]);
