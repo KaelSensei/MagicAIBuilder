@@ -130,11 +130,30 @@ describe("buildSitemap", () => {
         commanders: [{ slug: "atraxa", updatedAt: AUGUST }],
       })
     );
-    const paths = ["/", "/deck/deck-1", "/u/kael", "/commanders/atraxa/decks"];
+    const paths = [
+      "/",
+      "/rules/game-changers",
+      "/deck/deck-1",
+      "/u/kael",
+      "/commanders/atraxa/decks",
+    ];
 
     expect(entries.map((entry) => entry.alternates?.languages)).toEqual(
       paths.map(pageHreflang)
     );
+  });
+
+  it("gives the Game Changers page no date, since its lists are read live from Scryfall", () => {
+    // No stored date covers the Game Changers list and the banlist together,
+    // so the entry states none rather than a guess (sitemaps.org: `lastmod`
+    // is optional).
+    const entries = buildSitemap(sources({ now: SEPTEMBER }));
+    const gameChangers = entries.find((entry) =>
+      entry.url.endsWith("/rules/game-changers")
+    );
+
+    expect(gameChangers?.url).toBe(`${siteUrl()}/rules/game-changers`);
+    expect(gameChangers?.lastModified).toBeUndefined();
   });
 
   it("uses the unprefixed URL for the default locale", () => {
