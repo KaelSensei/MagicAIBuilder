@@ -1,9 +1,21 @@
+/**
+ * The Comprehensive Rules reference page.
+ *
+ * Signed-out visitors can read it (`src/lib/auth/public-paths.ts`), but it is
+ * kept out of search engines' index (I-34 slice 2): it reproduces Wizards'
+ * text verbatim, so it is not this site's page to offer. A `noindex` page
+ * declares no canonical address, like the empty commander page, and the
+ * sitemap does not list it. Metadata comes from the `rules.comprehensive`
+ * entry of the `metadata` catalogue.
+ */
 import { Header } from "@/components/layout/Header";
 import { fixedPageMetadata } from "@/lib/seo/page-metadata";
 import { loadComprehensiveRules } from "@/modules/rules-reference/server";
 import { ComprehensiveRulesView } from "@/modules/rules-reference/ui/ComprehensiveRulesView";
 
-export const generateMetadata = fixedPageMetadata("rules.comprehensive");
+export const generateMetadata = fixedPageMetadata("rules.comprehensive", {
+  robots: { index: false },
+});
 
 interface ComprehensiveRulesPageProps {
   readonly searchParams: Promise<{ chapter?: string; q?: string }>;
