@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { servedLocaleFor } from "./alternates";
+import { alternatesFor, servedLocaleFor } from "./alternates";
 
 /**
  * Page titles and descriptions in the language the page is served in.
@@ -77,5 +77,28 @@ export function fixedPageMetadata(
     const t = await metadataTranslations(locale, namespace);
 
     return { ...rest, title: t("title"), description: t("description") };
+  };
+}
+
+/**
+ * `generateMetadata` for a fixed-text page offered to search engines: its
+ * title and description, its canonical address and its version in each
+ * served locale plus `x-default` (I-34 5.2), the set the sitemap also uses.
+ *
+ * @param namespace The page's entry under `metadata`, holding `title` and
+ *   `description`.
+ * @param path The page's locale-free path, starting with a slash.
+ * @returns A `generateMetadata` for the page to export.
+ */
+export function indexedPageMetadata(
+  namespace: FixedPageNamespace,
+  path: string
+): (props: LocaleMetadataProps) => Promise<Metadata> {
+  const fixedText = fixedPageMetadata(namespace);
+
+  return async (props) => {
+    const { locale } = await props.params;
+
+    return { ...(await fixedText(props)), alternates: alternatesFor(locale, path) };
   };
 }
