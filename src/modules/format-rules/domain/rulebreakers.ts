@@ -21,7 +21,7 @@
  *
  * @module format-rules/rulebreakers
  */
-import { hasChangeling } from "./changeling";
+import { isEveryCreatureType } from "./every-creature-type";
 
 /**
  * The version of {@link RULEBREAKERS}; raise it with every entry added or
@@ -48,8 +48,9 @@ export const RULEBREAKERS_SOURCE = {
  * - `subtype`: the card has this subtype on its type line, such as "Aura"
  *   (CR 205.3).
  * - `creature-type`: the card has this creature type (CR 205.3m), such as
- *   "Angel": on its type line, or as every creature type through changeling,
- *   which works outside the game (CR 702.73a).
+ *   "Angel": on its type line, or as every creature type through changeling
+ *   or the card's own line, such as Mistform Ultimus's, which work outside the
+ *   game (CR 702.73a, 604.3, 113.6a).
  * - `card-types`: the card has every one of these card types, such as
  *   artifact and creature (CR 205.2a).
  * - `creature-mana-value-at-least`: a creature card whose mana value is at
@@ -267,8 +268,8 @@ export function deckConstructionExceptions(
 
 /**
  * A front face's type words: card types and supertypes, then subtypes
- * (CR 205.1a), and whether changeling makes it every creature type
- * (CR 702.73a).
+ * (CR 205.1a), and whether a characteristic-defining ability, changeling or
+ * the card's own line, makes it every creature type (CR 604.3, 702.73a).
  */
 interface TypeWords {
   readonly types: ReadonlySet<string>;
@@ -287,7 +288,7 @@ function frontTypeWordsOf(card: ConstructionCard): TypeWords {
   return {
     types: wordsOf(left),
     subtypes: wordsOf(right),
-    everyCreatureType: hasChangeling(card.oracleText),
+    everyCreatureType: isEveryCreatureType(card.oracleText),
   };
 }
 
