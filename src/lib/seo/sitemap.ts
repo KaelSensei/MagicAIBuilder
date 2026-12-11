@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { isCommanderSlug } from "@/lib/community/commander-slug";
 import { hreflangPaths, localePath, siteUrl } from "./alternates";
-import { isIndexableProfile } from "./index-policy";
+import { INDEXED_FIXED_PAGE_PATHS, isIndexableProfile } from "./index-policy";
 
 /**
  * Sitemap construction, kept separate from the route so it can be tested
@@ -19,7 +19,9 @@ import { isIndexableProfile } from "./index-policy";
  *
  * What belongs here instead is the surfaces the middleware already treats as
  * public and #517 gave a canonical: public decks, public profiles and commander
- * discovery. Those were all missing.
+ * discovery. Those were all missing. The fixed-text pages offered to search
+ * engines (`INDEXED_FIXED_PAGE_PATHS`, today the Game Changers page) joined
+ * them in I-34.
  */
 
 /** A deck the owner marked `isPublic`. */
@@ -61,10 +63,14 @@ type ChangeFrequency = NonNullable<SitemapEntry["changeFrequency"]>;
  * that disagreed with the page would give a crawler two answers.
  *
  * @param path Locale-free path, starting with a slash.
+ * @param lastModified When the page's content last changed, or `undefined`
+ *   when no stored date covers it: the entry then states no date rather than
+ *   a guess (`lastmod` is optional, https://www.sitemaps.org/protocol.html,
+ *   read 2026-12-11).
  */
 function entryFor(
   path: string,
-  lastModified: Date,
+  lastModified: Date | undefined,
   changeFrequency: ChangeFrequency,
   priority: number
 ): SitemapEntry {
@@ -77,7 +83,7 @@ function entryFor(
 
   return {
     url: `${base}${localePath(routing.defaultLocale, path)}`,
-    lastModified,
+    ...(lastModified === undefined ? {} : { lastModified }),
     changeFrequency,
     priority,
     alternates: { languages },
@@ -88,7 +94,9 @@ function entryFor(
  * Every URL this site wants indexed.
  *
  * A profile is listed only while it shows a public deck, the same rule its
- * page uses to declare `noindex` (see `isIndexableProfile`).
+ * page uses to declare `noindex` (see `isIndexableProfile`). The fixed-text
+ * pages offered to search engines are listed whatever the database holds,
+ * from the list their metadata also reads (`INDEXED_FIXED_PAGE_PATHS`).
  *
  * @param sources Public records already read from the database.
  * @returns Sitemap entries, home page first.
@@ -96,6 +104,13 @@ function entryFor(
 export function buildSitemap(sources: SitemapSources): MetadataRoute.Sitemap {
   return [
     entryFor("/", sources.now, "weekly", 1),
+    // A fixed page's text has no stored date, and the Game Changers page reads
+    // its two lists live from Scryfall, so these entries state none. Wizards
+    // changes those lists a few times a year (`GAME_CHANGERS_LIST_SOURCE`),
+    // hence "monthly"; 0.5 is the protocol's default priority.
+    ...INDEXED_FIXED_PAGE_PATHS.map((path) =>
+      entryFor(path, undefined, "monthly", 0.5)
+    ),
     ...sources.decks.map((deck) =>
       entryFor(`/deck/${deck.id}`, deck.updatedAt, "weekly", 0.7)
     ),
