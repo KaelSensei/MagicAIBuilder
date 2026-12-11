@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { alternatesFor, servedLocaleFor } from "./alternates";
+import type { IndexedFixedPagePath } from "./index-policy";
 
 /**
  * Page titles and descriptions in the language the page is served in.
@@ -87,12 +88,14 @@ export function fixedPageMetadata(
  *
  * @param namespace The page's entry under `metadata`, holding `title` and
  *   `description`.
- * @param path The page's locale-free path, starting with a slash.
+ * @param path The page's locale-free path, one the sitemap lists
+ *   (`INDEXED_FIXED_PAGE_PATHS`), so a page cannot offer itself to search
+ *   engines while the sitemap leaves it out (I-34 4.1).
  * @returns A `generateMetadata` for the page to export.
  */
 export function indexedPageMetadata(
   namespace: FixedPageNamespace,
-  path: string
+  path: IndexedFixedPagePath
 ): (props: LocaleMetadataProps) => Promise<Metadata> {
   const fixedText = fixedPageMetadata(namespace);
 

@@ -6,8 +6,9 @@ import { suppressOnboarding } from "./helpers";
  * What a crawler reads in the `<head>` of the two rules pages, on the built
  * app (I-34 slice 2). The Game Changers page is offered to search engines with
  * its canonical address and its English, French and default versions (I-34
- * 5.2). The Comprehensive Rules page reproduces Wizards' text verbatim, so it
- * stays public but carries `noindex` and no canonical address.
+ * 5.2), and the sitemap lists it with the same versions (I-34 4.1). The
+ * Comprehensive Rules page reproduces Wizards' text verbatim, so it stays
+ * public but carries `noindex` and no canonical address.
  */
 
 const GAME_CHANGERS_PATH = /\/rules\/game-changers$/;
@@ -41,6 +42,27 @@ test.describe("Rules pages — what search engines are offered", () => {
       page.locator('link[rel="alternate"][hreflang="x-default"]')
     );
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  });
+
+  test("the sitemap lists the Game Changers page with its English, French and default versions, and no date", async ({
+    request,
+  }) => {
+    const response = await request.get("/sitemap.xml");
+    expect(response.status()).toBe(200);
+
+    // One `<url>` block per page; the Game Changers one, or "" when missing.
+    const entry =
+      (await response.text())
+        .split("<url>")
+        .find((block) => block.includes("/rules/game-changers</loc>")) ?? "";
+
+    expect(entry).toMatch(/hreflang="en" href="https?:\/\/[^/"]+\/rules\/game-changers"/);
+    expect(entry).toMatch(/hreflang="fr" href="https?:\/\/[^/"]+\/fr\/rules\/game-changers"/);
+    expect(entry).toMatch(
+      /hreflang="x-default" href="https?:\/\/[^/"]+\/rules\/game-changers"/
+    );
+    // Its lists are read live from Scryfall, so no stored date covers them.
+    expect(entry).not.toContain("<lastmod>");
   });
 
   test("the Comprehensive Rules page asks search engines not to index it, and names no canonical address", async ({
