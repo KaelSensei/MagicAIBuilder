@@ -14,14 +14,15 @@
  * @module deck/theme-match
  */
 
-import { hasChangeling } from "@/modules/format-rules";
+import { hasChangeling, isEveryCreatureType } from "@/modules/format-rules";
 import type { DeckCard } from "./types";
 
 /**
  * One rule a card can meet to be on theme, read from a stored field
  * (requirement 2.1):
- * - `creatureType`: a subtype on the type line, such as Dragon; a changeling
- *   has every creature type.
+ * - `creatureType`: a subtype on the type line, such as Dragon; a changeling,
+ *   or a card whose own line makes it every creature type such as Mistform
+ *   Ultimus, has every creature type.
  * - `nameWord`: a whole word in the card's name, on either face.
  * - `firstLetter`: the first letter of the card's English name, after a
  *   leading "The" when `ignoreLeadingThe` is set.
@@ -110,6 +111,9 @@ const ELLIPSIS = "…";
 /** Characters an excerpt keeps before the matched word, for context. */
 const CONTEXT_BEFORE_MATCH = 40;
 
+/** The excerpt of a changeling: its keyword, as the card prints it. */
+const CHANGELING_EXCERPT = "Changeling";
+
 /**
  * One field of every face, front first, each once. A two-faced card stores
  * "Front // Back" and may also hold each face in `cardFaces`.
@@ -159,16 +163,6 @@ function typesOf(typeLine: string): readonly string[] {
 function subtypesOf(typeLine: string): readonly string[] {
   const [, subtypes = ""] = typeLine.split(SUBTYPE_SEPARATOR, 2);
   return subtypes.toLowerCase().split(/\s+/).filter(Boolean);
-}
-
-/**
- * Whether one of the card's faces has changeling, read as the format rules
- * read it: a keyword line, never a line that merely mentions it.
- *
- * @param card - the card's stored fields
- */
-function anyFaceHasChangeling(card: ThemeCard): boolean {
-  return faceValues(card, "oracleText").some(hasChangeling);
 }
 
 /**
@@ -226,8 +220,30 @@ function excerptAround(line: string, matchIndex: number): string {
 }
 
 /**
+ * The excerpt that makes a card every creature type, read as the format rules
+ * read it: a changeling keyword line, or a line that makes the card itself
+ * every creature type, such as Mistform Ultimus's. A line that merely
+ * mentions changeling, or makes another creature every creature type, is not
+ * one.
+ *
+ * @param card - the card's stored fields
+ * @returns "Changeling", the card's own line as printed, or `undefined`
+ */
+function everyCreatureTypeExcerpt(card: ThemeCard): string | undefined {
+  const line = faceValues(card, "oracleText")
+    .flatMap((text) => text.split("\n"))
+    .find(isEveryCreatureType);
+  if (line === undefined) {
+    return undefined;
+  }
+  return hasChangeling(line) ? CHANGELING_EXCERPT : excerptAround(line, 0);
+}
+
+/**
  * The evidence that a card has one creature type: printed on its type line,
- * or every creature type through changeling (CR 702.73a, CR 205.3m).
+ * or every creature type of CR 205.3m through changeling (CR 702.73a) or its
+ * own line, a characteristic-defining ability that works during deck
+ * construction (CR 604.3).
  *
  * @param card - the card's stored fields
  * @param creatureType - the creature type the owner named
@@ -245,9 +261,10 @@ function creatureTypeEvidence(
   if (typeLine !== undefined) {
     return { handleIndex, field: "typeLine", excerpt: typeLine };
   }
-  return anyFaceHasChangeling(card)
-    ? { handleIndex, field: "oracleText", excerpt: "Changeling" }
-    : undefined;
+  const excerpt = everyCreatureTypeExcerpt(card);
+  return excerpt === undefined
+    ? undefined
+    : { handleIndex, field: "oracleText", excerpt };
 }
 
 /**
