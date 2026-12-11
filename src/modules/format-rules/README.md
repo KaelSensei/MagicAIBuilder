@@ -37,7 +37,10 @@ lists their move. The side zones belong to `deck-building` (I-103 slice 1).
 | `isIdentityExempt`, `liftsMaximumDeckSize`                    | `index.ts` | Whether an exception admits a card, or lifts the maximum size       | The same, `deckSizeRule`, and `deckCopyLimit` (`lib/deck/multiples`)  |
 | `rulebreakerAdmission`, `RulebreakerAdmission`                | `index.ts` | Which rulebreaker admits a card, and through which exception        | `admittedByRulebreaker` (`lib/deck/color-identity.ts`), the editor    |
 | `RulebreakerException`, `RulebreakerCardTest`                 | `index.ts` | The exceptions' shapes                                              | `lib/search/rulebreaker-scope.ts` (the search's identity clause)      |
-| `hasChangeling`                                               | `index.ts` | Whether a face's Oracle text gives the card changeling (CR 702.73a) | The table's `creature-type` test, `lib/deck/theme-match.ts`           |
+| `hasChangeling`                                               | `index.ts` | Whether a face's Oracle text gives the card changeling (CR 702.73a) | `domain/every-creature-type.ts`, `lib/deck/theme-match.ts`            |
+
+The table's `creature-type` test reads `domain/every-creature-type.ts` (not exported): changeling,
+or a card's own line such as Mistform Ultimus's, makes a card every creature type (CR 604.3).
 
 Every colour-identity reader (the deck's violations and companion, the AI deck check, the AI
 suggestion evidence, the card package preview) asks one question, `isOutsideDeckIdentity` in
@@ -62,6 +65,8 @@ suggestion evidence, the card package preview) asks one question, `isOutsideDeck
 | No maximum size lifts the 99 cap on basics and "any number" cards, never the singleton          | CR 903.5b, 903.5e   | `lib/deck/rulebreaker-copy-limit.test.ts`                                           |
 | A changeling is every creature type: Seluma and Valko admit it, Aura and Equipment tests do not | CR 702.73a, 205.3m  | `domain/rulebreaker-changeling.test.ts`, `lib/deck/rulebreaker-commanders.test.ts`  |
 | Only a keyword line gives changeling; a line giving it to other creatures does not              | CR 702.73a          | `domain/rulebreaker-changeling.test.ts`                                             |
+| A card whose own line makes it every creature type is one too, as Mistform Ultimus under Seluma | CR 604.3, 113.6a    | `domain/rulebreaker-every-creature-type.test.ts`                                    |
+| An Aura's or Omo's line making another creature every creature type admits no card              | CR 604.3a           | `domain/rulebreaker-every-creature-type.test.ts`                                    |
 | The described search's identity clause admits what the commander admits, changelings aside      | CR 903.5e           | `lib/search/rulebreaker-search-scope.test.ts`                                       |
 | An admission names the rulebreaker only for an off-identity card that it exempts                | CR 903.5c, 903.5e   | `domain/rulebreaker-admission.test.ts`, `lib/deck/rulebreaker-admission.test.ts`    |
 | Six swaps against a cap of five fail and name the six pairs                                     | I-104 3.2           | `domain/league-allowance.test.ts`                                                   |
@@ -86,13 +91,12 @@ public API.
   its exact Oracle name until the column exists.
 - Tolabow, Loch Rascal's chosen colour for instants and sorceries is recorded
   (`chosen-colour-for`) but never applied: a deck stores no such choice.
-- The search's `t:` term reads the type line only, so an off-colour changeling that Seluma or
-  Valko admits (CR 702.73a) stays out of the deck-scoped search. A `kw:changeling` term changes
-  the query that `fixtures/rulebreaker-search-v1.ts` recorded Scryfall's answer to, so it waits
-  for a new recording.
-- A card that is every creature type through its own text rather than the keyword, such as
-  Mistform Ultimus ("is every creature type (even if this card isn't on the battlefield)",
-  CR 604.3), is not read as one: only a changeling keyword line is.
+- The search's `t:` term reads the type line only, so an off-colour changeling or Mistform
+  Ultimus that Seluma or Valko admits (CR 702.73a, 604.3) stays out of the deck-scoped search. A
+  `kw:changeling` term changes the query that `fixtures/rulebreaker-search-v1.ts` recorded
+  Scryfall's answer to, so it waits for a new recording.
+- Theme coverage (`lib/deck/theme-match.ts`, I-102) reads only the changeling keyword, so Mistform
+  Ultimus is not on a creature-type theme although the table reads it as every creature type.
 - The AI copilot's readers (`scryfallIdentityCard`) read Scryfall's top-level Oracle text, which
   a card with faces lacks, so a changeling front face is seen in the deck but not there.
 - The search's `t:` term matches either face of a double-faced card, where the table reads the

@@ -115,6 +115,20 @@ describe("a deck led by a rulebreaker commander (CR 903.5e)", () => {
     ).toEqual([]);
   });
 
+  it("reports no identity violation for Mistform Ultimus under Seluma: its own ability makes it every creature type, even outside the game (CR 604.3, 113.6a)", () => {
+    const mistformUltimus = aDeckCard({
+      id: "mistform-ultimus",
+      name: "Mistform Ultimus",
+      cmc: 4,
+      typeLine: "Legendary Creature — Illusion",
+      oracleText:
+        "Mistform Ultimus is every creature type (even if this card isn't on the battlefield).",
+      colorIdentity: ["U"],
+    });
+
+    expect(violationNames(asCommander(seluma), [mistformUltimus])).toEqual([]);
+  });
+
   it("admits an off-colour nonbasic land under Grizzlegom, but no off-colour spell", () => {
     const underground = aDeckCard({
       id: "underground-river",
