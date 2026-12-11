@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next-intl/server", () => import("@/test/server-intl"));
 
-import { FIXED_PAGE_NAMESPACES, fixedPageMetadata } from "./page-metadata";
+import {
+  FIXED_PAGE_NAMESPACES,
+  fixedPageMetadata,
+  indexedPageMetadata,
+} from "./page-metadata";
 
 /**
  * Pages whose title and description are fixed text — the rules references,
@@ -68,4 +72,16 @@ describe("fixedPageMetadata", () => {
       expect(french.description).not.toBe(english.description);
     }
   );
+});
+
+describe("indexedPageMetadata", () => {
+  it("rejects, at compile time, a page the sitemap does not list", () => {
+    // Compiles only because of its `@ts-expect-error`; `tsc` fails if a page
+    // can ever offer itself to search engines while the sitemap leaves it out
+    // (I-34 4.1). `/precons` is public, but not offered to search engines.
+    // @ts-expect-error `/precons` is not one of `INDEXED_FIXED_PAGE_PATHS`
+    const unlisted = indexedPageMetadata("precons", "/precons");
+
+    expect(unlisted).toBeTypeOf("function");
+  });
 });

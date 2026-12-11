@@ -8,6 +8,19 @@
  * fetch the page to read its `noindex`.
  */
 
+/**
+ * The fixed-text pages offered to search engines, by locale-free path. Each
+ * one names its canonical address and its versions in every served locale
+ * through `indexedPageMetadata`, which accepts no other path (I-34 5.2), and
+ * the sitemap lists each one (I-34 4.1). The Comprehensive
+ * Rules page is absent: it reproduces Wizards' text, so it asks not to be
+ * indexed (I-34 slice 2).
+ */
+export const INDEXED_FIXED_PAGE_PATHS = ["/rules/game-changers"] as const;
+
+/** The path of a fixed-text page offered to search engines. */
+export type IndexedFixedPagePath = (typeof INDEXED_FIXED_PAGE_PATHS)[number];
+
 /** The fewest public decks a profile lists before it is offered for indexing. */
 const MIN_PUBLIC_DECKS_TO_INDEX_PROFILE = 1;
 
