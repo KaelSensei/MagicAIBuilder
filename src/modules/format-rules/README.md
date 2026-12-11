@@ -28,18 +28,19 @@ lists their move. The side zones belong to `deck-building` (I-103 slice 1).
 
 ## Public API
 
-| Export                                                        | Entry      | Purpose                                                             | Used by                                                               |
-| ------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `checkSideDeck`                                               | `index.ts` | Checks one side deck against every rule of its kind                 | Nothing yet                                                           |
-| `SideDeck`, `SideDeckReport`…                                 | `index.ts` | The side deck, its option, and the report's rule lines              | Nothing yet                                                           |
-| `RULEBREAKERS`, `RULEBREAKERS_VERSION`, `RULEBREAKERS_SOURCE` | `index.ts` | The rulebreaker table, its version and where it was read            | Tests                                                                 |
-| `deckConstructionExceptions`                                  | `index.ts` | The exceptions a command zone's rulebreakers grant                  | `lib/deck/color-identity.ts`, `lib/ai/generated-deck-construction.ts` |
-| `isIdentityExempt`, `liftsMaximumDeckSize`                    | `index.ts` | Whether an exception admits a card, or lifts the maximum size       | The same, `deckSizeRule`, and `deckCopyLimit` (`lib/deck/multiples`)  |
-| `rulebreakerAdmission`, `RulebreakerAdmission`                | `index.ts` | Which rulebreaker admits a card, and through which exception        | `admittedByRulebreaker` (`lib/deck/color-identity.ts`), the editor    |
-| `RulebreakerException`, `RulebreakerCardTest`                 | `index.ts` | The exceptions' shapes                                              | `lib/search/rulebreaker-scope.ts` (the search's identity clause)      |
-| `hasChangeling`                                               | `index.ts` | Whether a face's Oracle text gives the card changeling (CR 702.73a) | `domain/every-creature-type.ts`, `lib/deck/theme-match.ts`            |
+| Export                                                        | Entry      | Purpose                                                                    | Used by                                                               |
+| ------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `checkSideDeck`                                               | `index.ts` | Checks one side deck against every rule of its kind                        | Nothing yet                                                           |
+| `SideDeck`, `SideDeckReport`…                                 | `index.ts` | The side deck, its option, and the report's rule lines                     | Nothing yet                                                           |
+| `RULEBREAKERS`, `RULEBREAKERS_VERSION`, `RULEBREAKERS_SOURCE` | `index.ts` | The rulebreaker table, its version and where it was read                   | Tests                                                                 |
+| `deckConstructionExceptions`                                  | `index.ts` | The exceptions a command zone's rulebreakers grant                         | `lib/deck/color-identity.ts`, `lib/ai/generated-deck-construction.ts` |
+| `isIdentityExempt`, `liftsMaximumDeckSize`                    | `index.ts` | Whether an exception admits a card, or lifts the maximum size              | The same, `deckSizeRule`, and `deckCopyLimit` (`lib/deck/multiples`)  |
+| `rulebreakerAdmission`, `RulebreakerAdmission`                | `index.ts` | Which rulebreaker admits a card, and through which exception               | `admittedByRulebreaker` (`lib/deck/color-identity.ts`), the editor    |
+| `RulebreakerException`, `RulebreakerCardTest`                 | `index.ts` | The exceptions' shapes                                                     | `lib/search/rulebreaker-scope.ts` (the search's identity clause)      |
+| `hasChangeling`                                               | `index.ts` | Whether a face's Oracle text gives the card changeling (CR 702.73a)        | `domain/every-creature-type.ts`, `lib/deck/theme-match.ts`            |
+| `isEveryCreatureType`                                         | `index.ts` | Whether a face's Oracle text makes the card every creature type (CR 604.3) | The table's `creature-type` test, `lib/deck/theme-match.ts`           |
 
-The table's `creature-type` test reads `domain/every-creature-type.ts` (not exported): changeling,
+The table's `creature-type` test and theme coverage (I-102) read `isEveryCreatureType`: changeling,
 or a card's own line such as Mistform Ultimus's, makes a card every creature type (CR 604.3).
 
 Every colour-identity reader (the deck's violations and companion, the AI deck check, the AI
@@ -67,6 +68,7 @@ suggestion evidence, the card package preview) asks one question, `isOutsideDeck
 | Only a keyword line gives changeling; a line giving it to other creatures does not              | CR 702.73a          | `domain/rulebreaker-changeling.test.ts`                                             |
 | A card whose own line makes it every creature type is one too, as Mistform Ultimus under Seluma | CR 604.3, 113.6a    | `domain/rulebreaker-every-creature-type.test.ts`                                    |
 | An Aura's or Omo's line making another creature every creature type admits no card              | CR 604.3a           | `domain/rulebreaker-every-creature-type.test.ts`                                    |
+| Mistform Ultimus is on every creature-type theme, citing its own line; Arachnoform is not       | CR 604.3, 604.3a    | `lib/deck/theme-match.test.ts`                                                      |
 | The described search's identity clause admits what the commander admits, changelings aside      | CR 903.5e           | `lib/search/rulebreaker-search-scope.test.ts`                                       |
 | An admission names the rulebreaker only for an off-identity card that it exempts                | CR 903.5c, 903.5e   | `domain/rulebreaker-admission.test.ts`, `lib/deck/rulebreaker-admission.test.ts`    |
 | Six swaps against a cap of five fail and name the six pairs                                     | I-104 3.2           | `domain/league-allowance.test.ts`                                                   |
@@ -95,8 +97,6 @@ public API.
   Ultimus that Seluma or Valko admits (CR 702.73a, 604.3) stays out of the deck-scoped search. A
   `kw:changeling` term changes the query that `fixtures/rulebreaker-search-v1.ts` recorded
   Scryfall's answer to, so it waits for a new recording.
-- Theme coverage (`lib/deck/theme-match.ts`, I-102) reads only the changeling keyword, so Mistform
-  Ultimus is not on a creature-type theme although the table reads it as every creature type.
 - The AI copilot's readers (`scryfallIdentityCard`) read Scryfall's top-level Oracle text, which
   a card with faces lacks, so a changeling front face is seen in the deck but not there.
 - The search's `t:` term matches either face of a double-faced card, where the table reads the

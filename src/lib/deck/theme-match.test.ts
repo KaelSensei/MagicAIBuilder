@@ -60,7 +60,44 @@ describe("matchTheme", () => {
 
     expect(matchTheme(mirrorEntity, DRAGON_TYPE)).toEqual({
       onTheme: true,
-      evidence: [{ handleIndex: 0, field: "oracleText", excerpt: "Changeling" }],
+      evidence: [
+        { handleIndex: 0, field: "oracleText", excerpt: "Changeling" },
+      ],
+    });
+  });
+
+  it("puts a card whose own line makes it every creature type on every creature-type theme, citing that line (CR 604.3)", () => {
+    const mistformUltimus = aDeckCard({
+      name: "Mistform Ultimus",
+      typeLine: "Legendary Creature — Illusion",
+      oracleText:
+        "Mistform Ultimus is every creature type (even if this card isn't on the battlefield).",
+    });
+
+    expect(matchTheme(mistformUltimus, DRAGON_TYPE)).toEqual({
+      onTheme: true,
+      evidence: [
+        {
+          handleIndex: 0,
+          field: "oracleText",
+          excerpt:
+            "Mistform Ultimus is every creature type (even if this card isn't on the battlefield).",
+        },
+      ],
+    });
+  });
+
+  it("keeps an Aura that makes the creature it enchants every creature type off a creature-type theme (CR 604.3a)", () => {
+    const arachnoform = aDeckCard({
+      name: "Arachnoform",
+      typeLine: "Enchantment — Aura",
+      oracleText:
+        "Enchant creature\nEnchanted creature gets +2/+2, has reach, and is every creature type.",
+    });
+
+    expect(matchTheme(arachnoform, DRAGON_TYPE)).toEqual({
+      onTheme: false,
+      evidence: [],
     });
   });
 
