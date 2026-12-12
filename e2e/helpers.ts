@@ -169,6 +169,8 @@ export interface DeckCardSeed {
   readonly category?: string;
   readonly quantity?: number;
   readonly zone?: "main" | "sideboard" | "maybeboard";
+  /** US dollars per copy. Left out, the row has no price (`null`). */
+  readonly price?: number;
   readonly isCommander?: boolean;
   readonly imageUri?: string;
 }

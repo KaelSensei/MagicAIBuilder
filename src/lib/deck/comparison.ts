@@ -5,11 +5,13 @@
  * The curve, the price, the colours and the roles read the deck you play, by
  * the builder's own rules (`partitionApiCards` for the command zone,
  * `playedDeckCards` for the rest), so the comparison and the builder agree on
- * the same deck (I-31, I-37).
+ * the same deck (I-31, I-37). A deck's price keeps the copies without one
+ * apart (`groupPrice`), so an unknown price never reads as $0 (I-08).
  *
  * @module deck/comparison
  */
 import { playedDeckCards } from "./played-deck-cards";
+import { groupPrice, type GroupPrice } from "./price-breakdown";
 import { partitionApiCards } from "./store-factories";
 import type { CardCategory, DeckZone } from "./types";
 
@@ -49,8 +51,8 @@ export interface DeckRoleDifference {
 export interface DeckProfileComparison {
   readonly leftAverageCmc: number;
   readonly rightAverageCmc: number;
-  readonly leftPrice: number;
-  readonly rightPrice: number;
+  readonly leftPrice: GroupPrice;
+  readonly rightPrice: GroupPrice;
   readonly onlyLeftColors: readonly string[];
   readonly onlyRightColors: readonly string[];
   readonly roleDifferences: readonly DeckRoleDifference[];
@@ -147,7 +149,7 @@ function isStrategicRole(
 
 interface DeckProfileTotals {
   readonly averageCmc: number;
-  readonly price: number;
+  readonly price: GroupPrice;
   readonly colors: ReadonlySet<string>;
   readonly roles: ReadonlyMap<StrategicCardRole, number>;
 }
@@ -193,15 +195,14 @@ function profileTotals(
 ): DeckProfileTotals {
   let quantity = 0;
   let totalCmc = 0;
-  let price = 0;
+  const playedRows = playedDeckRows(cards);
   const colors = new Set<string>();
   const roles = new Map<StrategicCardRole, number>();
 
-  for (const card of playedDeckRows(cards)) {
+  for (const card of playedRows) {
     const cardQuantity = Math.max(0, card.quantity);
     quantity += cardQuantity;
     totalCmc += Math.max(0, card.cmc) * cardQuantity;
-    price += Math.max(0, card.price ?? 0) * cardQuantity;
     for (const color of card.colorIdentity) colors.add(color);
     if (isStrategicRole(card.category)) {
       roles.set(card.category, (roles.get(card.category) ?? 0) + cardQuantity);
@@ -210,7 +211,7 @@ function profileTotals(
 
   return {
     averageCmc: quantity === 0 ? 0 : roundMetric(totalCmc / quantity),
-    price: roundMetric(price),
+    price: groupPrice(playedRows),
     colors,
     roles,
   };
@@ -225,7 +226,9 @@ function profileTotals(
  * the companion (CR 702.139a) stay out, so two decks that play the same cards
  * show no difference. A row sent without a zone counts as a main-deck row.
  *
-
+ * A row whose `price` is null is never counted as $0: the price says how many
+ * copies have none, or that no copy has one.
+ *
  * @param left Every row of the first deck, in any zone.
  * @param right Every row of the second deck, in any zone.
  * @returns Weighted curve, price, and color-identity differences.
