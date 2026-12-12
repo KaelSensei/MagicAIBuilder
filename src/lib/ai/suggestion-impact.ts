@@ -1,3 +1,15 @@
+/**
+ * What an AI change set does to the deck's numbers: card count, average mana
+ * value and price, before and after, with the limits of the evidence.
+ *
+ * AI copilot context. Pure and deterministic: no model computes any figure
+ * here. A card without a price is counted apart, never as $0.00 (I-02,
+ * AC-02-05), by the rule the deck list's subtotals follow (`groupPrice`).
+ *
+ * @module ai/suggestion-impact
+ */
+import { groupPrice, type GroupPrice } from "@/lib/deck/price-breakdown";
+
 export interface CurrentCardImpactInput {
   readonly name: string;
   readonly quantity: number;
@@ -14,10 +26,13 @@ export interface AdditionImpactInput {
   readonly verified: boolean;
 }
 
+/** The deck's numbers on one side of the change. */
 interface ImpactSnapshot {
   readonly cards: number;
+  /** Over the cards whose mana value is known, rounded to two decimals */
   readonly averageManaValue: number;
-  readonly knownPriceUsd: number;
+  /** In USD: the known total, and how many copies have no price */
+  readonly price: GroupPrice;
 }
 
 export interface SuggestionImpact {
@@ -43,10 +58,8 @@ function snapshot(rows: readonly ImpactRow[]): ImpactSnapshot {
   let cards = 0;
   let knownManaCards = 0;
   let manaValue = 0;
-  let knownPriceUsd = 0;
   for (const row of rows) {
     cards += row.quantity;
-    knownPriceUsd += (row.priceUsd ?? 0) * row.quantity;
     if (row.manaValue === null) continue;
     knownManaCards += row.quantity;
     manaValue += row.manaValue * row.quantity;
@@ -55,7 +68,9 @@ function snapshot(rows: readonly ImpactRow[]): ImpactSnapshot {
     cards,
     averageManaValue:
       knownManaCards === 0 ? 0 : round(manaValue / knownManaCards),
-    knownPriceUsd: round(knownPriceUsd),
+    price: groupPrice(
+      rows.map(({ priceUsd, quantity }) => ({ price: priceUsd, quantity }))
+    ),
   };
 }
 
@@ -69,7 +84,15 @@ function withoutRemovals(
   return currentCards.filter((card) => !cutRows.has(card));
 }
 
-/** Projects deterministic deck metrics for a reviewed AI change set. */
+/**
+ * Projects deterministic deck metrics for a reviewed AI change set.
+ *
+ * @param currentCards - the deck's rows; a null `priceUsd` is an unknown price
+ * @param additions - the picked suggestions, one copy each; null is unknown
+ * @param removalNames - the picked cuts; a name the deck does not hold is ignored
+ * @returns the numbers before and after, how many additions were not verified,
+ *   and the names of those outside the deck's colours or not legal
+ */
 export function buildSuggestionImpact(
   currentCards: readonly CurrentCardImpactInput[],
   additions: readonly AdditionImpactInput[],

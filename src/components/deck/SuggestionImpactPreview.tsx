@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { CardSuggestion } from "@/hooks/useAISuggestions";
 import type { DeckCard } from "@/lib/deck/types";
 import { buildSuggestionImpact } from "@/lib/ai/suggestion-impact";
+import { useGroupPriceText } from "./use-group-price-text";
 
 interface Props {
   readonly currentCards: readonly DeckCard[];
@@ -12,6 +13,10 @@ interface Props {
   readonly removals: readonly string[];
 }
 
+/**
+ * One figure, before and after. The two values sit beside their label, and drop
+ * to a line of their own when a price note is too long for the narrow panel.
+ */
 function Metric({
   label,
   before,
@@ -22,16 +27,22 @@ function Metric({
   readonly after: string | number;
 }) {
   return (
-    <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 rounded-md bg-[var(--surface)] px-2 py-1.5 text-[11px]">
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-md bg-[var(--surface)] px-2 py-1.5 text-[11px]">
       <span className="text-[var(--text-secondary)]">{label}</span>
-      <span className="font-medium text-[var(--text-primary)]">{before}</span>
-      <ArrowRight className="h-3 w-3 text-[var(--text-secondary)]" />
-      <span className="font-semibold text-[var(--accent-text)]">{after}</span>
+      <div className="ml-auto flex items-center gap-2">
+        <span className="font-medium text-[var(--text-primary)]">{before}</span>
+        <ArrowRight className="h-3 w-3 shrink-0 text-[var(--text-secondary)]" />
+        <span className="font-semibold text-[var(--accent-text)]">{after}</span>
+      </div>
     </div>
   );
 }
 
-/** Compares deterministic deck metrics before and after a reviewed AI proposal. */
+/**
+ * Compares deterministic deck metrics before and after a reviewed AI proposal.
+ * The price says how many copies have none, on each side, so adding a card
+ * without a price never looks free (I-02, AC-02-05).
+ */
 export function SuggestionImpactPreview({
   currentCards,
   additions,
@@ -39,6 +50,7 @@ export function SuggestionImpactPreview({
 }: Props) {
   const t = useTranslations("deck.ai.impact");
   const format = useFormatter();
+  const priceText = useGroupPriceText();
   const impact = buildSuggestionImpact(
     currentCards.map((card) => ({
       name: card.name,
@@ -87,14 +99,8 @@ export function SuggestionImpactPreview({
       />
       <Metric
         label={t("knownPrice")}
-        before={format.number(impact.before.knownPriceUsd, {
-          style: "currency",
-          currency: "USD",
-        })}
-        after={format.number(impact.after.knownPriceUsd, {
-          style: "currency",
-          currency: "USD",
-        })}
+        before={priceText(impact.before.price)}
+        after={priceText(impact.after.price)}
       />
       {warningCount > 0 && (
         <div className="flex items-start gap-1.5 pt-1 text-[10px] text-amber-400">
