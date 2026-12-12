@@ -5,6 +5,7 @@ import type {
   DeckCardComparison,
   DeckProfileComparison,
 } from "@/lib/deck/comparison";
+import type { GroupPrice } from "@/lib/deck/price-breakdown";
 
 interface DeckComparisonResultsProps {
   readonly comparison: {
@@ -13,11 +14,35 @@ interface DeckComparisonResultsProps {
   };
 }
 
+/** Words a deck's price as the deck list words a group's subtotal. */
+function useDeckPriceText(): (price: GroupPrice) => string {
+  const t = useTranslations("deck.stats");
+  const format = useFormatter();
+  const inUsd = (amount: number) =>
+    format.number(amount, { style: "currency", currency: "USD" });
+
+  return (price) => {
+    switch (price.kind) {
+      case "priced":
+        return inUsd(price.subtotal);
+      case "partial":
+        return t("groupSubtotalWithUnpriced", {
+          amount: inUsd(price.knownSubtotal),
+          count: price.unpricedCopies,
+        });
+      case "unpriced":
+        return t("groupNoPrice");
+    }
+    const exhaustivePrice: never = price;
+    return exhaustivePrice;
+  };
+}
+
 export function DeckComparisonResults({
   comparison,
 }: DeckComparisonResultsProps) {
   const t = useTranslations("deck.comparison");
-  const format = useFormatter();
+  const deckPriceText = useDeckPriceText();
 
   return (
     <div className="mt-5 space-y-5">
@@ -28,7 +53,7 @@ export function DeckComparisonResults({
         />
         <ProfileMetric
           label={t("estimatedPrice")}
-          value={`${format.number(comparison.profile.leftPrice, { style: "currency", currency: "USD" })} → ${format.number(comparison.profile.rightPrice, { style: "currency", currency: "USD" })}`}
+          value={`${deckPriceText(comparison.profile.leftPrice)} → ${deckPriceText(comparison.profile.rightPrice)}`}
         />
         <ProfileMetric
           label={t("uniqueColors")}
