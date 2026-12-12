@@ -30,6 +30,28 @@ describe("buildSuggestionImpact", () => {
     });
   });
 
+  it("characterization: a cut takes every copy of its row once, and a name the deck does not hold changes nothing", () => {
+    const impact = buildSuggestionImpact(
+      [
+        { name: "Island", quantity: 2, manaValue: 0, priceUsd: 0.25 },
+        { name: "Persistent Petitioners", quantity: 3, manaValue: 2, priceUsd: 1 },
+      ],
+      [],
+      ["Persistent Petitioners", "Persistent Petitioners", "Sol Ring"]
+    );
+
+    expect(impact.before).toEqual({
+      cards: 5,
+      averageManaValue: 1.2,
+      knownPriceUsd: 3.5,
+    });
+    expect(impact.after).toEqual({
+      cards: 2,
+      averageManaValue: 0,
+      knownPriceUsd: 0.5,
+    });
+  });
+
   it("keeps unknown evidence out of numeric projections and reports its limits", () => {
     const impact = buildSuggestionImpact(
       [{ name: "Island", quantity: 1, manaValue: 0, priceUsd: null }],
