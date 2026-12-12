@@ -1,7 +1,6 @@
 /**
- * The deck's price broken down for the deck list: the subtotal of one group
- * of rows, and the deck total without its basic lands (I-32 requirement 2.5,
- * the "card category" part of slice 3).
+ * What a group of priced rows is worth, and the deck total without its basic
+ * lands (I-32 requirement 2.5, the "card category" part of slice 3).
  *
  * Pure: it reads the one USD price per row the deck already stores
  * (`DeckCard.price`, from Scryfall) and makes no request. A row without a
@@ -13,8 +12,11 @@
 import { isBasicLand } from "@/lib/scryfall/type-line";
 import type { DeckCard } from "@/lib/deck/types";
 
-/** The rows a price breakdown reads: a price per copy, a quantity and a type line. */
-type PricedRow = Pick<DeckCard, "price" | "quantity" | "typeLine">;
+/** What a subtotal reads of a row: a USD price per copy, or null, and a quantity. */
+type PricedRow = Pick<DeckCard, "price" | "quantity">;
+
+/** A priced row whose type line says whether it is a basic land. */
+type PricedCardRow = PricedRow & Pick<DeckCard, "typeLine">;
 
 /**
  * What a group of rows is worth.
@@ -47,7 +49,7 @@ function knownTotal(rows: readonly PricedRow[]): number {
 }
 
 /**
- * The price of one group of the deck list.
+ * The price of one group of rows: a deck-list group, or a player's whole collection.
  *
  * @param rows - the group's rows; a row's `price` is per copy, in USD, or null when unknown
  * @returns the subtotal, rounded to cents once, and how many copies have no price
@@ -79,7 +81,7 @@ export function groupPrice(rows: readonly PricedRow[]): GroupPrice {
  *   since the figure would only repeat the total
  */
 export function totalWithoutBasicLands(
-  rows: readonly PricedRow[]
+  rows: readonly PricedCardRow[]
 ): number | null {
   const nonBasicRows = rows.filter((row) => !isBasicLand(row.typeLine));
   if (nonBasicRows.length === rows.length) return null;
