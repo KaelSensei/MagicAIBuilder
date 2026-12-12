@@ -93,8 +93,8 @@ describe("compareDeckProfiles", () => {
     expect(result).toEqual({
       leftAverageCmc: 2,
       rightAverageCmc: 4,
-      leftPrice: 5,
-      rightPrice: 12,
+      leftPrice: { kind: "priced", subtotal: 5 },
+      rightPrice: { kind: "priced", subtotal: 12 },
       onlyLeftColors: ["W"],
       onlyRightColors: ["G"],
       roleDifferences: [
@@ -164,7 +164,10 @@ describe("compareDeckProfiles prices the deck you play", () => {
       ]
     );
 
-    expect([result.leftPrice, result.rightPrice]).toEqual([2, 1]);
+    expect([result.leftPrice, result.rightPrice]).toEqual([
+      { kind: "priced", subtotal: 2 },
+      { kind: "priced", subtotal: 1 },
+    ]);
   });
 
   it("counts the commander and the partner with the main deck", () => {
@@ -188,7 +191,7 @@ describe("compareDeckProfiles prices the deck you play", () => {
       [aDeckCard({ id: "signet", name: "Arcane Signet", price: 1 })]
     );
 
-    expect(result.leftPrice).toBe(9);
+    expect(result.leftPrice).toEqual({ kind: "priced", subtotal: 9 });
   });
 
   it("leaves the companion out, as the builder's total does", () => {
@@ -205,7 +208,7 @@ describe("compareDeckProfiles prices the deck you play", () => {
       [aDeckCard({ id: "signet", name: "Arcane Signet", price: 1 })]
     );
 
-    expect(result.leftPrice).toBe(2);
+    expect(result.leftPrice).toEqual({ kind: "priced", subtotal: 2 });
   });
 
   it("counts a row sent without a zone as a main-deck row", () => {
@@ -232,7 +235,26 @@ describe("compareDeckProfiles prices the deck you play", () => {
       ]
     );
 
-    expect([result.leftPrice, result.rightPrice]).toEqual([2, 2]);
+    expect([result.leftPrice, result.rightPrice]).toEqual([
+      { kind: "priced", subtotal: 2 },
+      { kind: "priced", subtotal: 2 },
+    ]);
+  });
+
+  it("keeps the copies without a price apart from the known total", () => {
+    const result = compareDeckProfiles(
+      [
+        aDeckCard({ id: "sol-ring", name: "Sol Ring", price: 2 }),
+        aDeckCard({ id: "island", name: "Island", price: null, quantity: 10 }),
+      ],
+      [aDeckCard({ id: "signet", name: "Arcane Signet", price: 1 })]
+    );
+
+    expect(result.leftPrice).toEqual({
+      kind: "partial",
+      knownSubtotal: 2,
+      unpricedCopies: 10,
+    });
   });
 });
 
