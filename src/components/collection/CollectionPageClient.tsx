@@ -34,6 +34,7 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 import { getCardImageUri } from "@/lib/scryfall/images";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import { CollectionCardTooltip } from "@/components/collection/CollectionCardTooltip";
+import { CollectionStats } from "@/components/collection/CollectionStats";
 import { CollectionQuantityControl } from "@/components/collection/CollectionQuantityControl";
 import { AcquisitionPlanPanel } from "@/components/collection/AcquisitionPlanPanel";
 import { PrintingDeckUsage } from "@/components/collection/PrintingDeckUsage";
@@ -54,7 +55,6 @@ function CollectionLoadNotice({ onRetry }: { readonly onRetry: () => Promise<voi
 
 export function CollectionPageClient() {
   const t = useTranslations("collection");
-  const format = useFormatter();
   const {
     collectionCards,
     collectionCardsFoil,
@@ -81,12 +81,6 @@ export function CollectionPageClient() {
 
   const filtered = allCards.filter((c) =>
     c.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const totalCards = allCards.reduce((sum, c) => sum + c.quantity, 0);
-  const totalValue = allCards.reduce(
-    (sum, c) => sum + (c.price ?? 0) * c.quantity,
-    0
   );
 
   const [copied, setCopied] = useState(false);
@@ -226,25 +220,7 @@ export function CollectionPageClient() {
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard
-            label={t("stats.uniqueCards")}
-            value={allCards.length.toString()}
-          />
-          <StatCard
-            label={t("stats.totalCards")}
-            value={totalCards.toString()}
-          />
-          <StatCard
-            label={t("stats.totalValue")}
-            value={format.number(totalValue, {
-              style: "currency",
-              currency: "USD",
-            })}
-            highlight
-          />
-        </div>
+        <CollectionStats cards={allCards} />
 
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
@@ -339,30 +315,6 @@ export function CollectionPageClient() {
 }
 
 // --- Sub-components ---
-
-function StatCard({
-  label,
-  value,
-  highlight,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly highlight?: boolean;
-}) {
-  return (
-    <div className={cn(cardSurfaceClassName, "p-4")}>
-      <p className="text-xs text-[var(--text-secondary)] mb-1">{label}</p>
-      <p
-        className={cn(
-          "text-2xl font-bold",
-          highlight ? "text-[var(--accent-text)]" : "text-[var(--text-primary)]"
-        )}
-      >
-        {value}
-      </p>
-    </div>
-  );
-}
 
 function CollectionGridCard({
   card,
