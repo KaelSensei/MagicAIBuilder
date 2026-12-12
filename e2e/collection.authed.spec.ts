@@ -115,6 +115,26 @@ test.describe("Collection page (signed in)", () => {
     await expect(page.getByText("Your collection is empty.")).toBeVisible();
   });
 
+  // I-06, AC-06-05: the total used to read $0.00, as if the card were worth nothing.
+  test("shows a dash for the total, and one copy without a price, when the only card owned has none", async ({
+    page,
+    seededCollection,
+  }) => {
+    // Seeded with no price, as a printing Scryfall has no US dollar price for.
+    await seededCollection.add({
+      scryfallId: OWNED_PRINTING_ID,
+      name: "Grizzly Bears",
+    });
+
+    await page.goto("/collection");
+    await expect(quantityOf(page, "Grizzly Bears")).toHaveValue("1");
+
+    const totalValue = page.getByText("Total Value", { exact: true });
+    await expect(totalValue.locator("xpath=..")).toHaveText(
+      "Total Value—Price unavailable for 1 copy"
+    );
+  });
+
   // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a list row's
   // Change art and Remove buttons showed on hover only, and Remove was 22 px.
   test("shows a list row's Change art and Remove buttons to the keyboard at 24 px or more", async ({
