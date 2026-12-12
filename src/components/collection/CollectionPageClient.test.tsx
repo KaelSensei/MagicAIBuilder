@@ -272,7 +272,7 @@ describe("list-row actions on touch screens", () => {
 });
 
 describe("collection figures and list (characterization, COL-01)", () => {
-  it("counts each foil and plain row as a unique card, sums copies, and values unpriced copies at zero", async () => {
+  it("counts each foil and plain row as a unique card, sums copies, and adds up the known prices", async () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
 
     render(<CollectionPageClient />);
