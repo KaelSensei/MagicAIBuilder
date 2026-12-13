@@ -13,7 +13,11 @@ import { createContext, useContext, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { onboardingMayOpenUnasked } from "./onboarding-pages";
-import { OnboardingWizard } from "./OnboardingWizard";
+import {
+  OnboardingWizardSlot,
+  onboardingWizardCode,
+  type OnboardingWizardCode,
+} from "./OnboardingWizardSlot";
 
 interface OnboardingContextValue {
   readonly resetOnboarding: () => Promise<void>;
@@ -29,11 +33,22 @@ export function useOnboardingContext(): OnboardingContextValue {
 
 interface OnboardingProviderProps {
   readonly children: React.ReactNode;
+  /** The wizard's code: its own chunk, unless a test passes code it controls. */
+  readonly wizardCode?: OnboardingWizardCode;
 }
 
-export function OnboardingProvider({ children }: OnboardingProviderProps) {
+export function OnboardingProvider({
+  children,
+  wizardCode = onboardingWizardCode,
+}: OnboardingProviderProps) {
   const pathname = usePathname();
-  const { showWizard, completeOnboarding, resetOnboarding } = useOnboarding({
+  const {
+    showWizard,
+    isReplay,
+    completeOnboarding,
+    resetOnboarding,
+    withdrawWizard,
+  } = useOnboarding({
     mayOpenUnasked: onboardingMayOpenUnasked(pathname),
   });
   const contextValue = useMemo(() => ({ resetOnboarding }), [resetOnboarding]);
@@ -42,7 +57,10 @@ export function OnboardingProvider({ children }: OnboardingProviderProps) {
     <OnboardingContext.Provider value={contextValue}>
       {children}
       {showWizard && (
-        <OnboardingWizard
+        <OnboardingWizardSlot
+          code={wizardCode}
+          asked={isReplay}
+          onUnavailable={withdrawWizard}
           onComplete={completeOnboarding}
           onSkip={completeOnboarding}
         />

@@ -46,9 +46,11 @@ import { useBuiltDeckSave } from "./use-built-deck-save";
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-interface DeckWizardProps {
+/** Whether the wizard is open, and what it reports to its page. */
+export interface DeckWizardProps {
   readonly open: boolean;
   readonly onClose: () => void;
+  /** The built deck is saved, under this id. */
   readonly onComplete: (deckId: string) => void;
 }
 

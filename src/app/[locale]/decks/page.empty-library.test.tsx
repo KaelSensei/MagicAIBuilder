@@ -127,6 +127,11 @@ it("opens the deck wizard from Build with AI", async () => {
   expect(
     await screen.findByRole("dialog", { name: "AI Deck Builder" })
   ).toBeInTheDocument();
+  // The dialog has its title while the wizard's code loads (I-71 slice 7);
+  // its first step is the wizard itself.
+  expect(
+    await screen.findByRole("heading", { name: "What's your budget?" })
+  ).toBeInTheDocument();
 });
 
 describe("Import a decklist", () => {
