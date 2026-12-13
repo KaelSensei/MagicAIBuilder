@@ -32,6 +32,15 @@ Before you finish:
 
 Skills own the coding standards — no `any`/`as`/`!`, exhaustive `never` guards, discriminated unions, `readonly` by default, single-pass algorithms, Map/Set for lookups, memoization, fine-grained Zustand selectors, serialized async, error boundaries, file-size limits, naming conventions, JSDoc on exports, etc. **Do not duplicate those rules in this file.** If a rule is missing from a skill, add it to the skill, not here.
 
+### TypeScript language server (LSP)
+
+Use Claude's `LSP` tool for TypeScript in every session, worktree and subagent. If it is listed as a deferred tool, load it first with `ToolSearch` (`select:LSP`).
+
+- `findReferences` before you change or remove an export, a signature, a prop type or a shared type. A text search misses re-exports and renamed imports, and matches comments and namesakes.
+- `goToDefinition` and `hover` to read a definition or an inferred type instead of guessing it.
+- It needs `node_modules`: run `pnpm install --prefer-offline` first in a new worktree. Diagnostics shown right after a branch switch can be stale.
+- It adds to the pre-PR gate and replaces none of it. If no language server answers, say so and use a text search.
+
 ### Module structure
 
 Code moves, one bounded context at a time, to `src/modules/<context>/` with the layers `domain/`, `application/`, `infrastructure/`, `client/` and `ui/`, and three entry points: `index.ts` (pure), `server.ts` (`import "server-only"`) and `client.ts`.
