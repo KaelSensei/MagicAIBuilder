@@ -13,7 +13,7 @@ import { useBoundedSession } from "@/hooks/useBoundedSession";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { AlertTriangle, Loader2, Plus, RefreshCw, Search } from "lucide-react";
-import { DeckWizard } from "@/components/deck/DeckWizard";
+import { DeckWizardSlot } from "@/components/deck/DeckWizardSlot";
 import { EmptyLibraryPanel } from "@/components/deck/EmptyLibraryPanel";
 import { HomeDeckCard } from "@/components/deck/HomeDeckCard";
 import { Footer } from "@/components/layout/Footer";
@@ -443,7 +443,7 @@ export default function DecksPage() {
 
       <Footer />
 
-      <DeckWizard
+      <DeckWizardSlot
         open={wizardOpen}
         onClose={() => setWizardOpen(false)}
         onComplete={(id) => {

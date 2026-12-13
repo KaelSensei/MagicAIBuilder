@@ -23,8 +23,11 @@ import {
 } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 
-interface OnboardingWizardProps {
+/** How the dialog reports that the player is done with it. */
+export interface OnboardingWizardProps {
+  /** The player went through the last step. */
   readonly onComplete: () => void;
+  /** The player closed the dialog before the last step. */
   readonly onSkip: () => void;
 }
 

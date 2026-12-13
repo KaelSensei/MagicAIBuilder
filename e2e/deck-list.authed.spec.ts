@@ -86,4 +86,20 @@ test.describe("Deck list (signed in)", () => {
     await expect(duplicate).toBeFocused();
     await expect.poll(() => drawnOpacity(duplicate)).toBe(1);
   });
+
+  // I-71 slice 7: the AI wizard's code is not in the page's first load. Here it
+  // comes from the build's real chunk, which a unit test never requests.
+  test("Build with AI opens the deck wizard on its first step, and Escape closes it", async ({ page }) => {
+    await page.goto("/decks");
+    // An empty library offers the same action a second time, in its panel.
+    await page.getByRole("button", { name: "Build with AI" }).first().click();
+
+    const wizard = page.getByRole("dialog", { name: "AI Deck Builder" });
+    await expect(
+      wizard.getByRole("heading", { name: "What's your budget?" })
+    ).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
 });

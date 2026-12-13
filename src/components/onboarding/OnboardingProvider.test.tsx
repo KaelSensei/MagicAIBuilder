@@ -9,13 +9,31 @@
  * Expected behaviour: I-39 functional requirement 1.1
  * (docs/product/specs/i39-first-run-activation-and-measurement.md).
  */
-import { screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { ToastContainer } from "@/components/ui/Toast";
+import { useToastStore } from "@/hooks/useToast";
+import { onDemandPart } from "@/lib/async/on-demand-part";
+import {
+  aChunkLoadError,
+  controlledImport,
+} from "@/lib/async/testing/controlled-import";
+import { logger } from "@/lib/logger";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
 import { OnboardingProvider, useOnboardingContext } from "./OnboardingProvider";
+import { OnboardingWizard } from "./OnboardingWizard";
+import { onboardingWizardCode } from "./OnboardingWizardSlot";
 
 const { currentPage } = vi.hoisted(() => ({
   currentPage: { pathname: "/" },
@@ -58,6 +76,12 @@ function ReplayTutorialButton() {
   );
 }
 
+/** The session of a player who finished the onboarding long ago. */
+const SIGNED_IN_PLAYER = {
+  user: { id: "player-1", name: "Kael" },
+  expires: "2099-01-01T00:00:00.000Z",
+};
+
 /** A signed-in player who finished the onboarding long ago, on `pathname`. */
 function renderSignedInPlayerOn(pathname: string) {
   currentPage.pathname = pathname;
@@ -65,14 +89,13 @@ function renderSignedInPlayerOn(pathname: string) {
     <OnboardingProvider>
       <ReplayTutorialButton />
     </OnboardingProvider>,
-    {
-      session: {
-        user: { id: "player-1", name: "Kael" },
-        expires: "2099-01-01T00:00:00.000Z",
-      },
-    }
+    { session: SIGNED_IN_PLAYER }
   );
 }
+
+// The dialog's code loads on demand (I-71 slice 7). Loaded here once, so that
+// each test below sees the dialog as soon as it is wanted.
+beforeAll(() => onboardingWizardCode.load());
 
 describe("OnboardingProvider", () => {
   let resetRequests = 0;
@@ -133,5 +156,108 @@ describe("OnboardingProvider", () => {
       await screen.findByRole("dialog", ONBOARDING_DIALOG)
     ).toBeVisible();
     expect(resetRequests).toBe(1);
+  });
+});
+
+/**
+ * The dialog's code is a dynamic `import()` the test lands or fails by hand
+ * (`controlledImport`); the dialog it lands is the real one (I-71 slice 7).
+ */
+describe("the onboarding dialog's code, loaded on demand", () => {
+  setupMsw(
+    http.delete("/api/user/onboarding", () =>
+      HttpResponse.json({ onboardingDone: false })
+    )
+  );
+
+  beforeEach(() => {
+    localStorage.clear();
+    useToastStore.setState({ toasts: [] });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  /** A first-time visitor in the guest builder, with code that waits for the test. */
+  function renderFirstVisitWithPendingCode() {
+    const code = controlledImport<typeof OnboardingWizard>();
+    currentPage.pathname = "/builder/guest";
+    renderWithProviders(
+      <>
+        <OnboardingProvider
+          wizardCode={onDemandPart("OnboardingWizard", code.importCode)}
+        >
+          <p>Page content</p>
+        </OnboardingProvider>
+        <ToastContainer />
+      </>,
+      { session: null }
+    );
+    return code.calls;
+  }
+
+  /** A signed-in player on a public deck, with code that waits for the test. */
+  function renderPlayerWithPendingCode() {
+    const code = controlledImport<typeof OnboardingWizard>();
+    currentPage.pathname = "/deck/deck-1";
+    renderWithProviders(
+      <>
+        <OnboardingProvider
+          wizardCode={onDemandPart("OnboardingWizard", code.importCode)}
+        >
+          <ReplayTutorialButton />
+        </OnboardingProvider>
+        <ToastContainer />
+      </>,
+      { session: SIGNED_IN_PLAYER }
+    );
+    return code.calls;
+  }
+
+  it("leaves the page to a first-time visitor until it arrives, then opens the dialog", async () => {
+    const calls = renderFirstVisitWithPendingCode();
+
+    expect(screen.getByText("Page content")).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await act(async () => calls[0].resolve(OnboardingWizard));
+
+    expect(screen.getByRole("dialog", ONBOARDING_DIALOG)).toBeVisible();
+  });
+
+  // The visitor did not ask for the dialog, so there is nothing to tell them;
+  // the next page load offers it again.
+  it("says nothing to a first-time visitor when it could not load, and does not count the onboarding as done", async () => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    const calls = renderFirstVisitWithPendingCode();
+
+    await act(async () => calls[0].reject(aChunkLoadError()));
+
+    expect(screen.getByText("Page content")).toBeVisible();
+    expect(useToastStore.getState().toasts).toEqual([]);
+    expect(localStorage.getItem("mab-onboarding-done")).toBeNull();
+  });
+
+  it("tells a player who asked for a replay that it could not load, and loads it again on the next press", async () => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    const user = userEvent.setup();
+    const calls = renderPlayerWithPendingCode();
+    const replay = screen.getByRole("button", { name: "Replay tutorial" });
+
+    await user.click(replay);
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await act(async () => calls[0].reject(aChunkLoadError()));
+
+    expect(
+      await screen.findByText(
+        "This could not load. Check your connection and try again, or reload the page."
+      )
+    ).toBeInTheDocument();
+    await user.click(replay);
+    await waitFor(() => expect(calls).toHaveLength(2));
+    await act(async () => calls[1].resolve(OnboardingWizard));
+
+    expect(screen.getByRole("dialog", ONBOARDING_DIALOG)).toBeVisible();
   });
 });
