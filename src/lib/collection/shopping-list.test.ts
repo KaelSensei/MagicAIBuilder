@@ -411,8 +411,17 @@ describe("formatShoppingListText", () => {
     ]);
 
     expect(text).toContain("2× Unknown | USD ?");
-    expect(text).toContain("Estimated total | USD 0.00");
+    expect(text).toContain("Estimated total | USD ?");
     expect(text).toContain("Unpriced cards | 2");
+  });
+
+  it("totals the known prices when only some are unknown", () => {
+    const text = formatShoppingListText([
+      { name: "Sol Ring", quantity: 2, price: 1.5, scryfallId: "ring" },
+      { name: "Unknown", quantity: 1, price: null, scryfallId: "unknown" },
+    ]);
+
+    expect(text).toContain("Estimated total | USD 3.00\nUnpriced cards | 1");
   });
 
   it("returns empty string for empty list", () => {

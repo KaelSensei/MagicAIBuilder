@@ -181,7 +181,7 @@ export function AcquisitionPlanPanel() {
           {state.status === "ready" && items.length > 0 && (
             <>
               <p className="mb-3 text-sm font-medium text-[var(--text-primary)]">
-                {t("summary", { count: missingCount, decks: state.plan.deckCount, cost: formatUsdPrice(locale, knownCost) })}
+                {t("summary", { count: missingCount, decks: state.plan.deckCount, cost: knownCost === null ? "—" : formatUsdPrice(locale, knownCost) })}
               </p>
               {unpricedCount > 0 && items.length > 1 && (
                 <p className="mb-3 text-xs text-[var(--text-secondary)]">{t("unpriced", { count: unpricedCount })}</p>

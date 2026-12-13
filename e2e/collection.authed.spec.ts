@@ -135,6 +135,35 @@ test.describe("Collection page (signed in)", () => {
     );
   });
 
+  // I-06, AC-06-111: the subtotal used to read USD 0.00, as if the cards were free.
+  test("shows a dash for the acquisition plan's subtotal when no missing card has a price", async ({
+    page,
+    seededDeck,
+  }) => {
+    const neverPriced = await seededDeck.create({
+      name: "Plan Never Priced",
+      cards: fixtureCards(2),
+    });
+    // The deck filter shows only when the player owns several decks.
+    await seededDeck.create({ name: "Plan Second Deck" });
+
+    await page.goto("/collection");
+    await page.getByRole("button", { name: "Acquisition plan" }).click();
+    // By id: the account keeps decks of other runs, which may share a name.
+    await page
+      .getByLabel("Deck for acquisition plan")
+      .selectOption(neverPriced);
+
+    await expect(
+      page.getByText("2 to acquire across 1 decks · Known-price subtotal: —", {
+        exact: true,
+      })
+    ).toBeVisible();
+    await expect(
+      page.getByText("Price unavailable for 2 copies")
+    ).toBeVisible();
+  });
+
   // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a list row's
   // Change art and Remove buttons showed on hover only, and Remove was 22 px.
   test("shows a list row's Change art and Remove buttons to the keyboard at 24 px or more", async ({
