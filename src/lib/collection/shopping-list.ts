@@ -246,7 +246,15 @@ export function getMissingCollectionCards(
 
 // ─── Text export ──────────────────────────────────────────────────────────────
 
-/** Format a shopping list with acquisition costs for copying to another tool. */
+/**
+ * Format a shopping list with acquisition costs for copying to another tool.
+ *
+ * An unknown price is written "?", on its own line and, when no item has a
+ * price, on the total: neither is ever a zero (I-06, AC-06-05).
+ *
+ * @param items - the copies to buy now; a null `price` means Scryfall has none
+ * @returns one line per item, the known total and the unpriced copies, or "" for no item
+ */
 export function formatShoppingListText(
   items: readonly ShoppingListItem[]
 ): string {
@@ -267,7 +275,9 @@ export function formatShoppingListText(
     lines.push(`${item.quantity}× ${item.name} | USD ${linePrice.toFixed(2)}`);
   }
 
-  lines.push("", `Estimated total | USD ${estimatedTotal.toFixed(2)}`);
+  const noPriceKnown = items.every((item) => item.price === null);
+  const total = noPriceKnown ? "?" : estimatedTotal.toFixed(2);
+  lines.push("", `Estimated total | USD ${total}`);
   if (unpricedQuantity > 0) lines.push(`Unpriced cards | ${unpricedQuantity}`);
   return lines.join("\n");
 }
