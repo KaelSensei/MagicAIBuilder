@@ -148,8 +148,8 @@ describe("the install help page never prompts", () => {
     renderHelp();
 
     expect(screen.queryAllByRole("button")).toEqual([]);
-    expect(window.localStorage.length).toBe(0);
-    expect(window.sessionStorage.length).toBe(0);
+    expect(window.localStorage).toHaveLength(0);
+    expect(window.sessionStorage).toHaveLength(0);
   });
 
   it("says nothing about the installed app in a browser tab", () => {
