@@ -13,7 +13,7 @@
  */
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { Input } from "@/components/ui/Input";
 import type { DeckCardFilter } from "@/lib/deck/deck-card-filter";
 import {
@@ -76,7 +76,7 @@ function CardNameList({ label, names, onChange }: Readonly<CardNameListProps>) {
   const [typed, setTyped] = useState("");
   const full = isCardListFull(names);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>): void {
     event.preventDefault();
     onChange(withCardName(names, typed));
     setTyped("");

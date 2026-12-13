@@ -152,7 +152,7 @@ function parsedUrl(address: string): URL | null {
 /** Reads one address: `https:` only, on a listed host, with no credentials and no port. */
 function readAddress(address: string): ExternalCardReference {
   const url = parsedUrl(address);
-  if (url === null || url.protocol !== "https:") return REFUSED;
+  if (url?.protocol !== "https:") return REFUSED;
   if (url.username !== "" || url.password !== "" || url.port !== "")
     return REFUSED;
   const read = READERS_BY_HOST.get(url.hostname);

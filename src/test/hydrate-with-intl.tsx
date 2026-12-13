@@ -101,10 +101,12 @@ export async function hydrateWithIntl(
     });
   let root: Root | undefined;
   try {
-    await act(async () => {
+    // A callback that returns a promise makes `act` wait for the work React queued.
+    await act(() => {
       root = hydrateRoot(container, intlTree(ui, options?.locale ?? "en"), {
         onRecoverableError: (error) => mismatches.push(messageOf(error)),
       });
+      return Promise.resolve();
     });
   } finally {
     consoleError.mockRestore();

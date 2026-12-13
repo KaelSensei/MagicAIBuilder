@@ -24,11 +24,7 @@ export function createInMemorySheetRepository(): RuleZeroSheetRepository {
     },
     async replace(sheet) {
       const stored = byDeck.get(sheet.deckId);
-      if (
-        stored === undefined ||
-        stored.id !== sheet.id ||
-        stored.ownerId !== sheet.ownerId
-      ) {
+      if (stored?.id !== sheet.id || stored.ownerId !== sheet.ownerId) {
         return "missing";
       }
       byDeck.set(sheet.deckId, copySheet(sheet));
