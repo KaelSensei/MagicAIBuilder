@@ -33,15 +33,19 @@ import {
 import { searchFailureMessageKey } from "./search-failure";
 import { SearchViewModeToggle } from "./SearchViewModeToggle";
 
-interface SearchResultsProps {
+/** The cards listed, and what the player can do with one. */
+interface ResultCardsProps {
   readonly cards: readonly ScryfallCard[];
-  readonly isLoading: boolean;
-  readonly error: Error | null;
-  readonly totalCards?: number;
   readonly onCardClick?: (card: ScryfallCard) => void;
   readonly draggable?: boolean;
   readonly onAddToMaybeboard?: (card: ScryfallCard) => void;
   readonly onAddToZone?: (card: ScryfallCard, zone: DeckZone) => void;
+}
+
+interface SearchResultsProps extends ResultCardsProps {
+  readonly isLoading: boolean;
+  readonly error: Error | null;
+  readonly totalCards?: number;
   /** Set while "Collection only" filters `cards`; changes the count and the empty states. */
   readonly collectionOnly?: CollectionOnlyState;
   /** The Scryfall query that produced an empty list, shown so the player can edit it. */
@@ -107,12 +111,25 @@ function PhaseIcon({ phase }: { readonly phase: SearchResultsPhase }) {
  * an empty state, or the cards with their count.
  * The status line between them is one `<output>` that every state keeps mounted.
  */
-export function SearchResults(props: SearchResultsProps) {
-  const { cards, error, collectionOnly, executedQuery, nextStep } = props;
+export function SearchResults({
+  cards,
+  isLoading,
+  error,
+  totalCards,
+  collectionOnly,
+  executedQuery,
+  nextStep,
+  waitingFor,
+  ...cardActions
+}: SearchResultsProps) {
   const t = useTranslations("search");
   const { phase, status } = searchResultsView({
-    ...props,
+    isLoading,
+    error,
     cardCount: cards.length,
+    totalCards,
+    collectionOnly,
+    waitingFor,
   });
   const statusText = status ? t(status.key, status.values) : "";
   const coverageNote = collectionOnly?.kind === "scanned" && (
@@ -149,7 +166,7 @@ export function SearchResults(props: SearchResultsProps) {
       {phase === "listed" ? (
         <>
           {coverageNote}
-          <ResultCards {...props} />
+          <ResultCards cards={cards} {...cardActions} />
         </>
       ) : null}
     </div>
@@ -163,7 +180,7 @@ function ResultCards({
   onAddToMaybeboard,
   onAddToZone,
   draggable = false,
-}: SearchResultsProps) {
+}: ResultCardsProps) {
   const viewMode = useDeckStore((s) => s.searchViewMode);
   const activeDeck = useDeckStore((s) =>
     s.activeDeckId ? s.decks[s.activeDeckId] : null
