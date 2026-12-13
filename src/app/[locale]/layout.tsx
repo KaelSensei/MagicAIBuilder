@@ -88,7 +88,9 @@ export async function generateMetadata({
       title,
       description,
       type: "website",
-      images: [{ url: "/og-image.svg", width: 1200, height: 630 }],
+      // What a chat app shows for a link to a page with no image of its own.
+      // A PNG, rendered from `og-image.svg`: Discord reads no SVG (I-46 2.4).
+      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     },
   };
 }
