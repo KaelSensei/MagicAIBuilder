@@ -87,7 +87,7 @@ describe("fetchCardPlatforms", () => {
     const before = route.requests.length;
 
     expect(await fetchCardPlatforms([])).toEqual([]);
-    expect(route.requests.length).toBe(before);
+    expect(route.requests).toHaveLength(before);
   });
 
   it("rejects when the route answers an error status", async () => {

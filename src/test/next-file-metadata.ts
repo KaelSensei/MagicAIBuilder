@@ -87,7 +87,7 @@ export async function fileBasedManifestLinkIn(
   // loader code (`createMetadataExportsCode`).
   const link: unknown = JSON.parse(found.manifest);
   if (typeof link !== "string") {
-    throw new Error(
+    throw new TypeError(
       `Next described the manifest address as ${found.manifest}, not a string`
     );
   }
