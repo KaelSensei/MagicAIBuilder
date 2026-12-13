@@ -119,6 +119,12 @@ describe("Credentials authorize", () => {
     expect(result).toBeNull();
   });
 
+  it("refuses an email or a password that is not text, without looking up an account", async () => {
+    expect(await authorize({ email: ["test@test.com"], password: "secret" })).toBeNull();
+    expect(await authorize({ email: "test@test.com", password: { length: 6 } })).toBeNull();
+    expect(mockFindUnique).not.toHaveBeenCalled();
+  });
+
   it("returns null when user is not found in DB", async () => {
     mockFindUnique.mockResolvedValueOnce(null);
     const result = await authorize({ email: "test@test.com", password: "secret" });

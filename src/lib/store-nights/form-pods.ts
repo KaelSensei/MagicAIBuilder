@@ -98,9 +98,11 @@ function poolsOf(
 }
 
 function poolKey(block: Block, policy: PodPolicy): string {
+  // A block's bounds are plain numbers, so the brackets are looked up as numbers.
+  const dedicated: readonly number[] = policy.dedicatedBrackets;
   if (
     block.minBracket === block.maxBracket &&
-    policy.dedicatedBrackets.some((bracket) => bracket === block.minBracket)
+    dedicated.includes(block.minBracket)
   ) {
     return `dedicated:${block.minBracket}`;
   }

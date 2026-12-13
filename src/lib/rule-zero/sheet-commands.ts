@@ -58,8 +58,7 @@ export async function readRuleZeroSheet(
   deckId: string
 ): Promise<ReadSheetResult> {
   const stored = await sheets.findByDeck(deckId);
-  if (stored === undefined || stored.ownerId !== ownerId)
-    return { kind: "none" };
+  if (stored?.ownerId !== ownerId) return { kind: "none" };
   return { kind: "sheet", sheet: stored };
 }
 
@@ -117,8 +116,7 @@ export async function updateRuleZeroSheet(command: {
   if (!parsed.ok) return { kind: "invalid", problem: parsed.problem };
 
   const existing = await sheets.findByDeck(deckId);
-  if (existing === undefined || existing.ownerId !== ownerId)
-    return { kind: "missing" };
+  if (existing?.ownerId !== ownerId) return { kind: "missing" };
 
   const sheet: RuleZeroSheet = {
     ...existing,

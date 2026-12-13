@@ -25,9 +25,12 @@ export type BulkIndexParse =
   | { readonly kind: "parsed"; readonly files: readonly BulkFileDescriptor[] }
   | { readonly kind: "invalid"; readonly detail: string };
 
+/** `BULK_FILE_TYPES`, typed so that a value not yet known to be one can be looked up. */
+const BULK_FILE_TYPE_VALUES: readonly unknown[] = BULK_FILE_TYPES;
+
 /** Narrows an index `type` to a file the reader reads. */
 function isBulkFileType(value: unknown): value is BulkFileType {
-  return BULK_FILE_TYPES.some((type) => type === value);
+  return BULK_FILE_TYPE_VALUES.includes(value);
 }
 
 /** `gzip` when the file's path ends in `.gz`, as every JSON Lines file Scryfall lists does. */
