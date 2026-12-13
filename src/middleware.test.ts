@@ -106,6 +106,10 @@ describe("middleware matcher", () => {
     expect(runsMiddleware("/og/deck/deck-1")).toBe(false);
   });
 
+  it("leaves the default link preview image to signed-out crawlers", () => {
+    expect(runsMiddleware("/og-image.png")).toBe(false);
+  });
+
   it("still runs on pages, including ones that merely start with og", () => {
     expect(runsMiddleware("/deck/deck-1")).toBe(true);
     expect(runsMiddleware("/fr/deck/deck-1")).toBe(true);

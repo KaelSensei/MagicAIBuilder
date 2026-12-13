@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
@@ -49,6 +49,7 @@ vi.mock("./providers", () => ({
 
 import { GET as englishManifest } from "@/app/manifest.webmanifest/route";
 import { fileBasedManifestLink } from "@/test/next-file-metadata";
+import { colourAt, readPng } from "@/test/png";
 import { generateMetadata, viewport } from "./layout";
 import { GET as localeManifest } from "./manifest.webmanifest/route";
 
@@ -95,6 +96,52 @@ it("titles and describes the site in French under /fr", async () => {
       description:
         "Créez des decks Commander avec le scoring de bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
     },
+  });
+});
+
+/**
+ * A chat app shows this image for a link to any page without one of its own:
+ * the home page, a profile, a commander's decks. It was an SVG, which Discord
+ * does not read, so those links showed no image (I-46 requirements 2.2, 2.4;
+ * https://docs.discord.com/developers/link-previews/overview, as read for the
+ * I-46 spec, 2026-11-09).
+ */
+describe("default link preview image", () => {
+  it.each(["en", "fr"])(
+    "is a PNG of the size the %s pages declare, because Discord reads no SVG",
+    async (locale) => {
+      const { openGraph } = await generateMetadata({
+        params: Promise.resolve({ locale }),
+      });
+
+      expect(openGraph?.images).toEqual([
+        { url: "/og-image.png", width: 1200, height: 630 },
+      ]);
+      expect(readPng("public/og-image.png")).toMatchObject({
+        width: 1200,
+        height: 630,
+      });
+    }
+  );
+
+  /**
+   * WhatsApp wants an image under 600 KB (I-46 requirement 2.2;
+   * https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/,
+   * as read for the I-46 spec, 2026-11-09).
+   */
+  it("weighs less than the 600 KB WhatsApp accepts", () => {
+    expect(statSync("public/og-image.png").size).toBeLessThan(600_000);
+  });
+
+  /**
+   * The same mark as `favicon.svg` and the install icons: white strokes on the
+   * violet badge. Drawn without `fill="none"`, the strokes enclosed a black
+   * shape. The pixel read here is between the legs of the M.
+   */
+  it("draws the M of the logo on its violet badge, with no black shape inside", () => {
+    const image = readPng("public/og-image.png");
+
+    expect(colourAt(image, 112, 118)).toBe("#7c3aed");
   });
 });
 
