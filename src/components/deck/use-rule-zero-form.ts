@@ -6,7 +6,7 @@
  *
  * @module deck/use-rule-zero-form
  */
-import { useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import {
   parseSheetDraft,
   type RuleZeroSheetDraft,
@@ -31,7 +31,7 @@ export interface RuleZeroFormState {
   readonly houseRules: string;
   readonly setHouseRules: (value: string) => void;
   readonly localInvalid: boolean;
-  readonly save: (event: FormEvent<HTMLFormElement>) => void;
+  readonly save: (event: SyntheticEvent<HTMLFormElement>) => void;
 }
 
 /**
@@ -55,7 +55,7 @@ export function useRuleZeroForm(
   const [houseRules, setHouseRules] = useState(initial.houseRules);
   const [localInvalid, setLocalInvalid] = useState(false);
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  function save(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = parseSheetDraft({
       speed,

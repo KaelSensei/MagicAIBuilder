@@ -90,6 +90,22 @@ describe("planQuickAddQuery", () => {
       query: "name:/fire\\/ice/ legal:commander",
     });
   });
+
+  it("characterization: writes a backslash before each regex character of a name", () => {
+    expect(planQuickAddQuery({ text: "a.b*(c)$[d]\\e", reading: "name", scope: COMMANDER })).toEqual({
+      kind: "name",
+      query: String.raw`name:/a\.b\*\(c\)\$\[d\]\\e/ legal:commander`,
+    });
+  });
+
+  it("characterization: doubles a backslash of a phrase before it escapes the quotes", () => {
+    expect(
+      planQuickAddQuery({ text: String.raw`draw \"two\" cards`, reading: "oracle", scope: COMMANDER })
+    ).toEqual({
+      kind: "oracle",
+      query: String.raw`o:"draw \\\"two\\\" cards" legal:commander`,
+    });
+  });
 });
 
 describe("zoneForQuickAddChord", () => {

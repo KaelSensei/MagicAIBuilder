@@ -143,9 +143,7 @@ function mixesDedicated(
   if (first === undefined) return false;
   const mixed = entries.some((entry) => entry.bracket !== first.bracket);
   if (!mixed) return false;
-  return entries.some((entry) =>
-    dedicated.some((bracket) => bracket === entry.bracket)
-  );
+  return entries.some((entry) => dedicated.includes(entry.bracket));
 }
 
 function lowestId(block: Block): string {

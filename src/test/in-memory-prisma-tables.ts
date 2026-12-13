@@ -60,7 +60,9 @@ function columnMatches(stored: unknown, filter: unknown): boolean {
 /** @returns whether the row passes at least one `where` of an `OR` list */
 function anyBranchMatches(row: TableRow, branches: unknown): boolean {
   if (!Array.isArray(branches)) {
-    throw new Error("in-memory-prisma-tables: OR must be a list of filters");
+    throw new TypeError(
+      "in-memory-prisma-tables: OR must be a list of filters"
+    );
   }
   return branches.some((branch) => isRecord(branch) && rowMatches(row, branch));
 }
@@ -85,7 +87,7 @@ function project(row: TableRow, args: unknown): TableRow {
   const select = isRecord(args) ? args.select : undefined;
   if (select === undefined) return row;
   if (!isRecord(select)) {
-    throw new Error("in-memory-prisma-tables: select must be an object");
+    throw new TypeError("in-memory-prisma-tables: select must be an object");
   }
   return Object.fromEntries(
     Object.entries(select).map(([column, picked]) => {
