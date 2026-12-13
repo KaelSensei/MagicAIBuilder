@@ -17,6 +17,7 @@ import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { prisma } from "@/lib/db/prisma";
 import { edgeAuthConfig } from "./edge-config";
+import { isNonEmptyString } from "@/lib/guards";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 const LOGIN_RATE_LIMIT = 10; // max login attempts (successful or not)
@@ -42,12 +43,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
+        const typedEmail = credentials?.email;
+        const password = credentials?.password;
+        // The form sends text. Anything else is refused, never turned into text.
+        if (!isNonEmptyString(typedEmail) || !isNonEmptyString(password)) {
           return null;
         }
 
-        const email = String(credentials.email).trim().toLowerCase();
-        const password = String(credentials.password);
+        const email = typedEmail.trim().toLowerCase();
 
         const rl = checkRateLimit(`login:${email}`, LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW);
         if (!rl.allowed) {
