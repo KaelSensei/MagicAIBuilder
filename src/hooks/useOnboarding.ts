@@ -30,8 +30,10 @@ interface OnboardingPlacement {
  * First-run wizard state for the current visitor or account.
  *
  * @param placement Whether the current page lets the wizard open unasked.
- * @returns Whether to show the wizard, whether its state is still resolving,
- *   and the actions that finish or replay the onboarding.
+ * @returns Whether to show the wizard, whether the player asked for it
+ *   (`isReplay`), whether its state is still resolving,
+ *   and the actions that finish or replay the onboarding, or take back a
+ *   wizard that could not be shown.
  */
 export function useOnboarding({ mayOpenUnasked }: OnboardingPlacement) {
   const { data: session, status } = useSession();
@@ -103,8 +105,21 @@ export function useOnboarding({ mayOpenUnasked }: OnboardingPlacement) {
     setRequest("replay");
   }, [sessionUserId, status]);
 
-  const showWizard =
-    request === "replay" || (request === "first-run" && mayOpenUnasked);
+  /**
+   * Takes the request for the wizard back when the wizard cannot be shown. The
+   * onboarding is not marked done: the next page load, or a replay, asks again.
+   */
+  const withdrawWizard = useCallback(() => setRequest("none"), []);
 
-  return { showWizard, loading, completeOnboarding, resetOnboarding };
+  const isReplay = request === "replay";
+  const showWizard = isReplay || (request === "first-run" && mayOpenUnasked);
+
+  return {
+    showWizard,
+    isReplay,
+    loading,
+    completeOnboarding,
+    resetOnboarding,
+    withdrawWizard,
+  };
 }
