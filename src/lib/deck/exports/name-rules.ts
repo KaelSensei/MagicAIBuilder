@@ -340,7 +340,7 @@ export function uncheckedNames(
     deck.companion,
     ...deck.cards,
   ]) {
-    if (card === null || !card.name.includes(FACE_SEPARATOR)) continue;
+    if (!card?.name.includes(FACE_SEPARATOR)) continue;
     if (layoutOf(card, context) === null) unchecked.add(card.name);
   }
   return [...unchecked];
