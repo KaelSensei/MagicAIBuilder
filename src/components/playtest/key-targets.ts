@@ -90,9 +90,11 @@ export function playtestCardAttributes(
 }
 
 const FOCUSABLE_ZONES: readonly FocusableCardZone[] = ["hand", "battlefield"];
+/** The same zones, typed so that a value not yet known to be one can be looked up. */
+const FOCUSABLE_ZONE_VALUES: readonly unknown[] = FOCUSABLE_ZONES;
 
 function isFocusableZone(zone: string | undefined): zone is FocusableCardZone {
-  return FOCUSABLE_ZONES.some((candidate) => candidate === zone);
+  return FOCUSABLE_ZONE_VALUES.includes(zone);
 }
 
 /**

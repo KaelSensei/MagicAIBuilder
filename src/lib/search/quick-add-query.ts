@@ -199,7 +199,7 @@ function scoped(query: string, scope: QuickAddScope): string {
  * @returns The fragment safe to place between slashes
  */
 function escapeNamePattern(value: string): string {
-  return value.replace(/[\\/^$.*+?()[\]{}|]/g, "\\$&");
+  return value.replace(/[\\/^$.*+?()[\]{}|]/g, String.raw`\$&`);
 }
 
 /**
@@ -209,5 +209,5 @@ function escapeNamePattern(value: string): string {
  * @returns The phrase safe to place between double quotes
  */
 function escapeOraclePhrase(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return value.replace(/\\/g, String.raw`\\`).replace(/"/g, String.raw`\"`);
 }

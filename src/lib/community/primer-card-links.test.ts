@@ -63,9 +63,9 @@ describe("resolvePrimerCard", () => {
   });
 
   it("does not match a double-faced card by its back face", () => {
-    expect(resolvePrimerCard(index, mention("Insectile Aberration"))).toBe(
-      null
-    );
+    expect(
+      resolvePrimerCard(index, mention("Insectile Aberration"))
+    ).toBeNull();
   });
 
   it("resolves [[Name|SET]] to the deck's row of that name (rows store no set code yet)", () => {
@@ -75,14 +75,14 @@ describe("resolvePrimerCard", () => {
   });
 
   it("resolves a name the deck does not hold to nothing", () => {
-    expect(resolvePrimerCard(index, mention("Not In This Deck"))).toBe(null);
+    expect(resolvePrimerCard(index, mention("Not In This Deck"))).toBeNull();
   });
 
   it("resolves a markup or javascript: name to nothing", () => {
     expect(
       resolvePrimerCard(index, mention('<img src=x onerror="alert(1)">'))
-    ).toBe(null);
-    expect(resolvePrimerCard(index, mention("javascript:alert(1)"))).toBe(null);
+    ).toBeNull();
+    expect(resolvePrimerCard(index, mention("javascript:alert(1)"))).toBeNull();
   });
 
   it("leaves out a row whose stored id is not a Scryfall id, so no link is built from it", () => {
@@ -91,8 +91,8 @@ describe("resolvePrimerCard", () => {
       aDeckCard({ name: "Arcane Signet" }),
     ]);
 
-    expect(resolvePrimerCard(tampered, mention("Sol Ring"))).toBe(null);
-    expect(resolvePrimerCard(tampered, mention("Arcane Signet"))).toBe(null);
+    expect(resolvePrimerCard(tampered, mention("Sol Ring"))).toBeNull();
+    expect(resolvePrimerCard(tampered, mention("Arcane Signet"))).toBeNull();
   });
 
   it("keeps the first row when the deck holds the name twice", () => {
