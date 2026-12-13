@@ -25,6 +25,12 @@
 }
 
 :root {
+  /* Safe areas: see the comment above the `safe-*` utilities. */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+
   /* Soft plum night. Default when no data-theme is set yet. */
   --background: #1b1628;
   --surface: #261f38;
@@ -157,6 +163,14 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.2s ease, color 0.2s ease;
+  /* !important: while a Radix dialog or modal menu is open, react-remove-scroll-bar
+     2.3.8 injects `body[data-scroll-locked] { padding-left: 0px; padding-right: 0px }`
+     (its default "margin" gap mode moves the body's margins, which are 0, into its
+     padding). That selector is more specific than `body`, and without !important the
+     page would slide under the notch until the dialog closed. The lock's scrollbar
+     compensation is a margin, which this rule leaves alone. */
+  padding-left: var(--safe-area-left) !important;
+  padding-right: var(--safe-area-right) !important;
 }
 
 ::selection {
@@ -233,25 +247,10 @@ body {
  *   (`safe-px-*`, `safe-left-*`, `safe-right-*`): the body's padding does not
  *   move it. Anything in the flow, or absolute inside it, is already inside
  *   the body's padding and would pad twice.
+ *
+ * The variables are in the `:root` block and the padding in the `body` rule,
+ * both above.
  */
-:root {
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-right: env(safe-area-inset-right, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-left: env(safe-area-inset-left, 0px);
-}
-
-/* !important: while a Radix dialog or modal menu is open, react-remove-scroll-bar
-   2.3.8 injects `body[data-scroll-locked] { padding-left: 0px; padding-right: 0px }`
-   (its default "margin" gap mode moves the body's margins, which are 0, into its
-   padding). That selector is more specific than `body`, and without !important the
-   page would slide under the notch until the dialog closed. The lock's scrollbar
-   compensation is a margin, which this rule leaves alone. */
-body {
-  padding-left: var(--safe-area-left) !important;
-  padding-right: var(--safe-area-right) !important;
-}
-
 @utility safe-pt-* {
   padding-top: calc(--spacing(--value(number)) + var(--safe-area-top));
 }
