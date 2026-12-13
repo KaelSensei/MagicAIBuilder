@@ -25,8 +25,11 @@ export interface AcquisitionPlanSummary<Line extends AcquisitionPlanLine> {
   readonly missingCount: number;
   /** Copies to buy now whose printing has no price. */
   readonly unpricedCount: number;
-  /** Known price of the copies to buy now, in USD. */
-  readonly knownCost: number;
+  /**
+   * Known price of the copies to buy now, in USD, or null when none of them has
+   * a price: an unknown total is never a zero (I-06, AC-06-05).
+   */
+  readonly knownCost: number | null;
   /** Copies deferred, across every line. */
   readonly deferredCount: number;
 }
@@ -56,12 +59,13 @@ export function summarizeAcquisitionPlan<Line extends AcquisitionPlanLine>(
     if (item.price === null) unpricedCount += item.acquireQuantity;
     else knownCost += item.price * item.acquireQuantity;
   }
+  const noPriceKnown = unpricedCount > 0 && unpricedCount === missingCount;
   return {
     buyNow,
     deferred,
     missingCount,
     unpricedCount,
-    knownCost,
+    knownCost: noPriceKnown ? null : knownCost,
     deferredCount,
   };
 }
