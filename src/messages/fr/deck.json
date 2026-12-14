@@ -1024,6 +1024,15 @@
     "preview": "{card} est une carte en avant-première, légale en Commander à partir du {date}.",
     "too_many_cards": "Le deck généré a {count, plural, one {# carte} other {# cartes}} de trop et pas assez de terrains de base à retirer."
   },
+  "ownedCommanders": {
+    "open": "Choisir parmi les commandants que vous possédez",
+    "listLabel": "Commandants que vous possédez",
+    "loading": "Vérification de votre collection…",
+    "found": "{count, plural, one {# commandant possédé dans exactement ces couleurs.} other {# commandants possédés dans exactement ces couleurs.}}",
+    "none": "Vous ne possédez aucun commandant dans exactement ces couleurs.",
+    "partial": "Seuls {checked, number} commandants sur {total, number} ont pu être vérifiés : certains des vôtres peuvent manquer.",
+    "failed": "Vos commandants n’ont pas pu être chargés. Recherchez plutôt par nom ci-dessus."
+  },
   "wizard": {
     "title": "Constructeur de deck IA",
     "closeWizard": "Fermer l’assistant",

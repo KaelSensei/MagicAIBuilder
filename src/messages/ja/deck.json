@@ -807,6 +807,15 @@
     "preview": "{card} is a preview card, legal in Commander from {date}.",
     "too_many_cards": "The generated deck has {count, plural, one {# card} other {# cards}} too many and not enough basic lands to trim."
   },
+  "ownedCommanders": {
+    "open": "Choose from the commanders you own",
+    "listLabel": "Commanders you own",
+    "loading": "Checking your collection…",
+    "found": "{count, plural, one {# commander you own in exactly these colors.} other {# commanders you own in exactly these colors.}}",
+    "none": "You own no commander in exactly these colors.",
+    "partial": "Only {checked, number} of {total, number} commanders could be checked, so some you own may be missing.",
+    "failed": "Your commanders could not be loaded. Search by name above instead."
+  },
   "wizard": {
     "title": "AI Deck Builder",
     "closeWizard": "Close wizard",
