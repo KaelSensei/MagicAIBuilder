@@ -29,7 +29,7 @@ import {
 import {
   DECK_LISTING_INCLUDE,
   DECK_LISTING_MAX_PAGE_SIZE,
-  withCardCopyCounts,
+  toDeckListing,
 } from "@/lib/deck/deck-listing-read";
 
 /** What one search asks. */
@@ -106,7 +106,7 @@ async function listedDecks(userId: string, page: readonly string[]) {
   });
   const byId = new Map(decks.map((deck) => [deck.id, deck]));
   // A deck deleted since read 1 has no row: it is left out.
-  return withCardCopyCounts(page.flatMap((id) => byId.get(id) ?? []));
+  return toDeckListing(page.flatMap((id) => byId.get(id) ?? []));
 }
 
 /**

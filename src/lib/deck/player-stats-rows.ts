@@ -4,7 +4,8 @@
  *
  * Deck analysis, pure. The stored cards go through the builder's own mapping
  * (`partitionApiCards`, `apiCardToDeckCard`), so the commanders, the main
- * deck and the bracket estimate read the same cards the builder holds.
+ * deck and the bracket estimate read the same cards the builder holds, with
+ * their Game Changer and banned status as the rules stand today (I-48).
  * Not responsible for: reading the database (`player-stats-read.ts`) or the
  * counting rules (`player-stats.ts`).
  *
@@ -12,6 +13,7 @@
  */
 import { parseBracketLevel, type BracketLevel } from "@/lib/constants/brackets";
 import type { ApiDeckCard } from "@/lib/db/deck-api";
+import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import { isDeckZone } from "./drop-targets";
 import { explainBracket, type ComboData } from "./explain-bracket";
 import { FORMAT_CONFIG, isDeckFormat, type DeckFormat } from "./formats";
@@ -81,7 +83,8 @@ export function toPlayerStatsDeck(
 ): PlayerStatsDeck | null {
   const { deck: stored, cards, snapshotDates } = rows;
   if (!isDeckFormat(stored.format)) return null;
-  const deck = toDeck(stored, stored.format, cards);
+  const current = withCurrentCommanderStatus({ format: stored.format, cards });
+  const deck = toDeck(stored, stored.format, current.cards);
   const commanders = [deck.commander, deck.partner].filter(isCard);
   const mainCards = deck.cards.filter((card) => card.zone === "main");
   return {
