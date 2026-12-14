@@ -367,3 +367,15 @@ describe("POST /api/decks/[id]/duplicate — the copy's name", () => {
     expect(fake.deck.create).not.toHaveBeenCalled();
   });
 });
+
+// I-48 slice 2: the flag stored when the card was added is older than the rule.
+it("gives the copy each card's status under today's Commander rules", async () => {
+  fake.deck.findUnique.mockResolvedValue({
+    ...ORIGINAL,
+    cards: [{ ...SOL_RING, name: "Farewell", isGameChanger: false }],
+  });
+
+  await duplicate();
+
+  expect(createdCard()).toMatchObject({ name: "Farewell", isGameChanger: true });
+});

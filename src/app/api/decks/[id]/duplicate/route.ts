@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
+import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import { requireDeckOwner } from "@/lib/auth/helpers";
 import { readOptionalJsonBody } from "@/lib/api/json-body";
 import { logger } from "@/lib/logger";
@@ -80,7 +81,7 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
         userId: ownership.userId,
         // Don't copy share settings — new deck starts private
         cards: {
-          create: original.cards.map((card) => ({
+          create: withCurrentCommanderStatus(original).cards.map((card) => ({
             scryfallId: card.scryfallId,
             name: card.name,
             manaCost: card.manaCost,

@@ -18,6 +18,7 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import type { RouteParams } from "@/lib/api/route-kit";
+import { withCurrentCommanderStatus } from "@/modules/format-rules";
 
 // GET /api/decks/[id] — get a single deck (must own it)
 export async function GET(_req: Request, { params }: RouteParams<"id">) {
@@ -43,7 +44,7 @@ export async function GET(_req: Request, { params }: RouteParams<"id">) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    return NextResponse.json(deck);
+    return NextResponse.json(withCurrentCommanderStatus(deck));
   } catch (error) {
     logger.error(error instanceof Error ? error.message : "unknown", "GET /api/decks/:id", { id: String(id).slice(0, 50) });
     return NextResponse.json(

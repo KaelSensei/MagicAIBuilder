@@ -321,3 +321,21 @@ describe("DELETE /api/decks/[id]", () => {
     expect(mockDelete).not.toHaveBeenCalled();
   });
 });
+
+// I-48 slice 2: the flag stored when the card was added is older than the rule.
+it("GET shows a card's status under today's Commander rules, not the one stored with it", async () => {
+  vi.clearAllMocks();
+  signedInAs(OWNER);
+  mockFindUnique.mockResolvedValueOnce({
+    id: "deck-1",
+    userId: OWNER,
+    format: "commander",
+    cards: [{ id: "c1", name: "Farewell", isGameChanger: false, isBanned: false }],
+  });
+
+  const response = await GET(new Request("http://localhost:3000"), params());
+
+  await expect(response.json()).resolves.toMatchObject({
+    cards: [{ name: "Farewell", isGameChanger: true }],
+  });
+});
