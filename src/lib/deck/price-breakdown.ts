@@ -50,7 +50,8 @@ function knownTotal(rows: readonly PricedRow[]): number {
 
 /**
  * The price of one group of rows: a deck-list group, the deck you play in a
- * comparison, or a player's whole collection.
+ * comparison, a deck before and after an AI change, or a player's whole
+ * collection.
  *
  * @param rows - the group's rows; a row's `price` is per copy, in USD, or null when unknown
  * @returns the subtotal, rounded to cents once, and how many copies have no price
