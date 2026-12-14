@@ -129,6 +129,7 @@ const ROUTE_POLICIES: Readonly<
   "decks/[id]/snapshots/[snapshotId]": { DELETE: "deck-owner" },
   "decks/[id]/snapshots/[snapshotId]/restore": { POST: "deck-owner" },
   "decks/folders": { PATCH: "session" },
+  "decks/rules-changes": { GET: "session" },
   "decks/search": { GET: "session" },
   health: { GET: "public" },
   "import/moxfield-user": { POST: "public" },
