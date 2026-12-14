@@ -13,6 +13,7 @@ export { hasChangeling } from "@/modules/format-rules/domain/changeling";
 export { isEveryCreatureType } from "@/modules/format-rules/domain/every-creature-type";
 export {
   withCurrentCommanderStatus,
+  withPreviousCommanderStatus,
   type StoredCardStatus,
 } from "@/modules/format-rules/domain/commander-card-status";
 export {
