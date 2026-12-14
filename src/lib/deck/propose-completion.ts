@@ -29,7 +29,7 @@ import { makeDeckCard } from "./store-card-faces";
 import type { Deck, DeckCard } from "./types";
 
 /** Bump when the order of picks changes, so a stored proposal names the rule it used (5.4). */
-export const COMPLETION_RULE_VERSION = 1;
+export const COMPLETION_RULE_VERSION = 2;
 
 /** One card of the pool, with its data from Scryfall. */
 export interface CompletionCandidate {
@@ -107,7 +107,7 @@ export function proposeCompletion({
   const landSlots = Math.min(openSlots, missingLands(deck, bracket));
   const lines: CompletionLine[] = [];
   const withoutCandidate = new Set<SlotRole>();
-  let left = rankable(pool);
+  let left = rankable(pool, deck);
   let projected = deck;
 
   while (lines.length < openSlots - landSlots) {
@@ -144,15 +144,45 @@ export function proposeCompletion({
  * skipped.
  */
 function rankable(
-  pool: readonly CompletionCandidate[]
+  pool: readonly CompletionCandidate[],
+  deck: Deck
 ): readonly RankedCandidate[] {
   return pool
     .filter(({ card }) => Boolean(card.type_line))
-    .map((candidate) => ({ ...candidate, roles: slotRolesOf(candidate.card) }))
+    .map((candidate) => ({
+      ...candidate,
+      roles: slotRolesOf(candidate.card).filter((match) =>
+        worksIn(match, deck)
+      ),
+    }))
     .filter(
       ({ card, roles }) =>
         roles.length > 0 && landShapeOf(makeDeckCard(card)).kind !== "land"
     );
+}
+
+const COLOR_WORDS: ReadonlyMap<string, string> = new Map([
+  ["white", "W"],
+  ["blue", "U"],
+  ["black", "B"],
+  ["red", "R"],
+  ["green", "G"],
+]);
+
+/**
+ * False for a cost reducer that names only colours the deck cannot play: Jet Medallion is
+ * colourless, so it is legal in a blue deck (CR 903.4), where it reduces nothing.
+ */
+function worksIn({ line }: SlotRoleMatch, deck: Deck): boolean {
+  if (!/\bspells?\b.*\bcosts?\b.*\bless\b/i.test(line)) return true;
+  const named = [...COLOR_WORDS].filter(([word]) =>
+    new RegExp(String.raw`\b${word}\b`, "i").test(line)
+  );
+  const identity = new Set([
+    ...(deck.commander?.colorIdentity ?? []),
+    ...(deck.partner?.colorIdentity ?? []),
+  ]);
+  return named.length === 0 || named.some(([, color]) => identity.has(color));
 }
 
 function gapsOf(deck: Deck, bracket: BracketLevel): readonly RoleGap[] {
