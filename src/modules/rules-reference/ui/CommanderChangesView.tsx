@@ -8,6 +8,7 @@
  * @module rules-reference/ui/CommanderChangesView
  */
 import { useFormatter, useTranslations } from "next-intl";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import { Link } from "@/i18n/navigation";
 import { CommanderListCheck } from "@/modules/rules-reference/ui/CommanderListCheck";
 import { announcementDayText } from "@/modules/rules-reference/ui/announcement-day-text";
@@ -84,14 +85,9 @@ function AnnouncementSection({
           })}
         </p>
       )}
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-sm underline w-fit"
-      >
+      <OutboundLink href={url} className="text-sm underline w-fit">
         {t("source")}
-      </a>
+      </OutboundLink>
     </section>
   );
 }
