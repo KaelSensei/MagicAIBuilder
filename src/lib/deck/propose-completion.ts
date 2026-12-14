@@ -8,7 +8,8 @@
  * largest relative shortfall first.
  *
  * Left for later, with their own data: plan and flex slots (I-65's route roles), the colour demand
- * and the price in the ranking, and two-card combos (slice 6). A slot no rule can fill stays open.
+ * and the price in the ranking. Two-card combos are `completion-combo-guard.ts`. A slot no rule can
+ * fill stays open.
  *
  * @module deck/propose-completion
  */
