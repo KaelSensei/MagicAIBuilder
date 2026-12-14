@@ -22,6 +22,7 @@ describe("the format rules entry points", () => {
       "deckConstructionExceptions",
       "deckSizeRule",
       "deckSizeStatus",
+      "GAME_CHANGER_CATEGORIES",
       "hasChangeling",
       "isEveryCreatureType",
       "isIdentityExempt",

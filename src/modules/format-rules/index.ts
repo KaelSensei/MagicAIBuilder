@@ -26,6 +26,11 @@ export {
   type CommanderRulesVersion,
 } from "@/modules/format-rules/domain/commander-rules-versions";
 export {
+  GAME_CHANGER_CATEGORIES,
+  type GameChangerCategory,
+  type GameChangerCategoryId,
+} from "@/modules/format-rules/domain/game-changer-categories";
+export {
   checkRoundAllowance,
   type AllowancePart,
   type AllowancePartReport,
