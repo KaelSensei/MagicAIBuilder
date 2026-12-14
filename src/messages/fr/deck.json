@@ -1024,6 +1024,11 @@
     "preview": "{card} est une carte en avant-première, légale en Commander à partir du {date}.",
     "too_many_cards": "Le deck généré a {count, plural, one {# carte} other {# cartes}} de trop et pas assez de terrains de base à retirer."
   },
+  "commanderOnly": {
+    "start": "Commencer avec le commandant seul",
+    "hint": "Le deck est créé sans l’IA. Vous ajoutez les cartes vous-même.",
+    "failed": "Le deck n’a pas pu être créé. Réessayez."
+  },
   "ownedCommanders": {
     "open": "Choisir parmi les commandants que vous possédez",
     "listLabel": "Commandants que vous possédez",

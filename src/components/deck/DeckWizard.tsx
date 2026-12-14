@@ -39,6 +39,7 @@ import { buildStepMessageKey, type BuildStep } from "@/lib/ai/build-step";
 import type { BuildRequest } from "@/app/api/ai/build/types";
 import type { ShownBuildVerdict } from "@/lib/ai/build-verdict";
 import { BuildVerdictPanel } from "./BuildVerdictPanel";
+import { CommanderOnlyDeckButton } from "./CommanderOnlyDeckButton";
 import { OwnedCommanderPicker } from "./OwnedCommanderPicker";
 import { ReproductionLine } from "./ReproductionLine";
 import { UnfinishedDeckNotice } from "./UnfinishedDeckNotice";
@@ -364,12 +365,14 @@ function StepCommander({
   commanderCard,
   onSelect,
   onSkip,
+  onComplete,
 }: {
   readonly colors: readonly ColorKey[];
   readonly commanderName: string;
   readonly commanderCard: ScryfallCard | null;
   readonly onSelect: (name: string, card: ScryfallCard | null) => void;
   readonly onSkip: () => void;
+  readonly onComplete: DeckWizardProps["onComplete"];
 }) {
   const t = useTranslations("deck");
   // Display only — the deck is always built from the English commanderName.
@@ -485,6 +488,14 @@ function StepCommander({
           </div>
           <Check className="w-4 h-4 text-[var(--accent-text)] ml-auto" />
         </div>
+      )}
+
+      {commanderCard && (
+        <CommanderOnlyDeckButton
+          key={commanderCard.id}
+          commander={commanderCard}
+          onComplete={onComplete}
+        />
       )}
 
       {/* Skip button */}
@@ -1077,6 +1088,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                           setCommanderSkipped(false);
                         }}
                         onSkip={handleSkipCommander}
+                        onComplete={onComplete}
                       />
                     )}
                     {step === 6 && <StepPlan request={buildRequest()} />}
