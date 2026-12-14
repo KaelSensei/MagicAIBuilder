@@ -85,5 +85,15 @@
         "limits": "Ces estimations ne vérifient pas les combos à deux cartes."
       }
     }
+  },
+  "categories": {
+    "title": "Cartes à impact par catégorie",
+    "intro": "Wizards range chaque carte à impact dans une catégorie. Seul le mana rapide permanent a sa propre limite dans les brackets.",
+    "source": "Annonce de Wizards du {date}",
+    "disruption": "Perturbation ({count})",
+    "tutors": "Tuteurs ({count})",
+    "resourceAdvantage": "Avantage de ressources ({count})",
+    "permanentFastMana": "Mana rapide permanent ({count})",
+    "comboPieces": "Pièces de combo ({count})"
   }
 }
