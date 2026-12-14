@@ -42,5 +42,37 @@
     "searchPlaceholder": "Rechercher dans les règles et le glossaire...",
     "searchResults": "Résultats de recherche",
     "noResults": "Aucune règle trouvée."
+  },
+  "changes": {
+    "tabLabel": "Ce qui a changé",
+    "title": "Ce qui a changé en Commander",
+    "subtitle": "Tous les changements annoncés par Wizards pour la liste de ban Commander et les cartes à impact depuis la création des brackets. Les changements de définition des brackets ne figurent pas ici.",
+    "currentLists": "Voir les listes du jour",
+    "banned": {
+      "added": "Nouvellement bannies ({count})",
+      "removed": "Débannies ({count})"
+    },
+    "bannedAsCompanion": {
+      "added": "Bannies comme compagnon seulement ({count})",
+      "removed": "Autorisées à nouveau comme compagnon ({count})"
+    },
+    "gameChangers": {
+      "added": "Nouvelles cartes à impact ({count})",
+      "removed": "Retirées des cartes à impact ({count})"
+    },
+    "totals": "Depuis ce jour : {gameChangers} cartes à impact et {banned} cartes bannies nommément.",
+    "source": "Annonce de Wizards",
+    "check": {
+      "label": "Votre deck est-il concerné ?",
+      "hint": "Collez une liste de deck. Elle est lue dans votre navigateur et n’est pas enregistrée. Les bannissements par catégorie, comme les Conspirations, ne sont pas vérifiés.",
+      "submit": "Vérifier cette liste",
+      "empty": "Collez d’abord une liste de deck.",
+      "read": "{count, plural, =1 {1 carte lue.} other {# cartes différentes lues.}}",
+      "banned": "Bannies : {names}",
+      "bannedAsCompanion": "Bannie comme compagnon : {names}",
+      "gameChangers": "Cartes à impact ({count}) : {names}",
+      "change": "{date} — {label} : {names}",
+      "untouched": "Aucune carte de cette liste n’est bannie nommément ni une carte à impact, et aucune annonce depuis le {date} n’en a changé une."
+    }
   }
 }

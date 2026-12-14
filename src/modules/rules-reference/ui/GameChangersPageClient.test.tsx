@@ -264,6 +264,15 @@ describe("the two lists", () => {
     ).toHaveAttribute("href", expect.stringContaining("/rules/comprehensive"));
   });
 
+  it("links to what each announcement changed (I-48 slice 3)", async () => {
+    await openPage();
+
+    expect(screen.getByRole("link", { name: "What changed" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/rules/changes")
+    );
+  });
+
   it("also asks Scryfall for French printings when the viewer reads the page in French", async () => {
     searchParams.current = new URLSearchParams();
     renderWithProviders(<GameChangersPageClient />, { locale: "fr" });
