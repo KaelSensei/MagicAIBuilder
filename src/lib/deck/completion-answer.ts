@@ -20,6 +20,7 @@ export interface CompletionAnswerLine extends Pick<
 
 /** A proposal for one deck, and how much of the collection it was chosen from. */
 export interface CompletionAnswer extends Omit<CompletionProposal, "lines"> {
+  readonly deckName: string;
   /** The version of the picking rule (`COMPLETION_RULE_VERSION`). */
   readonly ruleVersion: number;
   /** The deck's target bracket, whose figures the proposal aims at. */

@@ -172,6 +172,7 @@ describe("GET /api/decks/[id]/completion", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(await response.json()).toMatchObject({
+      deckName: "Deck",
       bracket: 2,
       openSlots: 63,
       landSlots: 0,

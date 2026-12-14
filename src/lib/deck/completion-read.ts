@@ -126,6 +126,7 @@ function answerOf(
   const proposal = proposeCompletion({ deck, bracket, pool: candidates });
   return {
     ...proposal,
+    deckName: deck.name,
     ruleVersion: COMPLETION_RULE_VERSION,
     bracket,
     lines: proposal.lines.map(({ card, availability, fills }) => ({

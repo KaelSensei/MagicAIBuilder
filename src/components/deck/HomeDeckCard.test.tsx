@@ -257,7 +257,7 @@ describe("HomeDeckCard actions beside its link", () => {
   it("the deck card's link contains no button, and its accessible name is the deck name", () => {
     renderDeckCard();
 
-    const link = screen.getByRole("link");
+    const link = screen.getByRole("link", { name: "Test Deck" });
     expect(link).toHaveAccessibleName("Test Deck");
     expect(within(link).queryAllByRole("button")).toHaveLength(0);
   });
@@ -279,7 +279,7 @@ describe("HomeDeckCard actions beside its link", () => {
     const deck = makeDeck();
     const { onDelete } = renderDeckCard(deck);
     const linkClick = vi.fn();
-    screen.getByRole("link").addEventListener("click", linkClick);
+    screen.getByRole("link", { name: "Test Deck" }).addEventListener("click", linkClick);
 
     fireEvent.click(screen.getByRole("button", { name: "Delete Test Deck" }));
 
@@ -291,7 +291,7 @@ describe("HomeDeckCard actions beside its link", () => {
     const deck = makeDeck();
     const { onDuplicate } = renderDeckCard(deck);
     const linkClick = vi.fn();
-    screen.getByRole("link").addEventListener("click", linkClick);
+    screen.getByRole("link", { name: "Test Deck" }).addEventListener("click", linkClick);
 
     fireEvent.click(
       screen.getByRole("button", { name: "Duplicate Test Deck" })
