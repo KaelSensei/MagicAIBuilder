@@ -79,7 +79,7 @@ test.describe("Deck list (signed in)", () => {
     await page.getByRole("button", { name: "List", exact: true }).click();
 
     const row = page.getByRole("row").filter({ hasText: "New Deck" }).first();
-    await row.getByRole("link").focus();
+    await row.getByRole("link").first().focus();
     await page.keyboard.press("Tab");
 
     const duplicate = row.getByRole("button", { name: /^Duplicate / });

@@ -1,0 +1,236 @@
+/**
+ * The page that completes a deck from the collection (I-76 slice 8, first part). The two routes and
+ * Scryfall are served by MSW.
+ */
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import type { CompletionAnswer } from "@/lib/deck/completion-answer";
+import { aScryfallCard } from "@/test/builders/scryfall";
+import { setupMsw } from "@/test/msw";
+import { renderWithProviders, type TestLocale } from "@/test/render";
+import { DeckCompletion } from "./DeckCompletion";
+
+const server = setupMsw();
+const STONE_ID = "00000000-0000-4000-8000-000000000001";
+
+function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
+  return {
+    deckName: "Talrand",
+    ruleVersion: 1,
+    bracket: 2,
+    openSlots: 20,
+    landSlots: 6,
+    slotsLeft: 13,
+    ownedCards: 40,
+    ownedCardsRead: 40,
+    lines: [
+      {
+        scryfallId: STONE_ID,
+        name: "Mind Stone",
+        typeLine: "Artifact",
+        manaValue: 2,
+        availability: "ownedMayBeInAnotherDeck",
+        fills: [
+          { role: "ramp", line: "{T}: Add {C}.", from: 3, min: 9, max: 13 },
+          {
+            role: "cardDraw",
+            line: "Draw a card.",
+            from: 1,
+            min: 10,
+            max: null,
+          },
+        ],
+      },
+    ],
+    shortfalls: [
+      { role: "ramp", missing: 5, because: "noCandidate" },
+      { role: "protection", missing: 1, because: "noSlot" },
+    ],
+    ...overrides,
+  };
+}
+
+function answers(body: object, status = 200) {
+  server.use(
+    http.get("*/api/decks/deck-1/completion", () =>
+      HttpResponse.json(body, { status })
+    )
+  );
+}
+
+/** Serves the card and the deck's add, and keeps what was added. */
+function acceptsCards(status = 201) {
+  const added: unknown[] = [];
+  server.use(
+    http.get(`https://api.scryfall.com/cards/${STONE_ID}`, () =>
+      HttpResponse.json(
+        aScryfallCard({
+          id: STONE_ID,
+          name: "Mind Stone",
+          type_line: "Artifact",
+        })
+      )
+    ),
+    http.get(
+      "*/api/cache/cards",
+      () => new HttpResponse(null, { status: 404 })
+    ),
+    http.post("*/api/decks/deck-1/cards", async ({ request }) => {
+      added.push(await request.json());
+      return HttpResponse.json({ id: "row-1", version: 2 }, { status });
+    })
+  );
+  return added;
+}
+
+const open = (locale?: TestLocale) =>
+  renderWithProviders(<DeckCompletion deckId="deck-1" />, { locale });
+
+describe("the proposal", () => {
+  it("names the deck, the bracket, and each card with the jobs it does and why", async () => {
+    answers(anAnswer());
+    open();
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Complete Talrand" })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/still lacks at Bracket 2/)).toBeInTheDocument();
+    const [card] = within(
+      screen.getByRole("list", { name: "Proposed cards" })
+    ).getAllByRole("listitem");
+    expect(card).toHaveTextContent("Mind Stone");
+    expect(card).toHaveTextContent("Ramp: 3 → 4, aiming at 9 to 13");
+    expect(card).toHaveTextContent("{T}: Add {C}.");
+    expect(card).toHaveTextContent("Card draw: 1 → 2, aiming at 10 or more");
+  });
+
+  it("says what it keeps for lands, what it leaves, what stays short and what it does not check", async () => {
+    answers(anAnswer());
+    open();
+
+    expect(
+      await screen.findByText(/6 slots are kept for lands/)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/13 slots are left/)).toBeInTheDocument();
+    expect(screen.getByText(/Ramp: 5 missing\. No other/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Protection: 1 missing\. The deck has no slot/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Two-card combos are not checked/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/different cards were read/)).toBeNull();
+  });
+
+  it("says when only a part of the collection was read", async () => {
+    answers(anAnswer({ ownedCards: 900, ownedCardsRead: 750 }));
+    open();
+
+    expect(
+      await screen.findByText(/750 of your 900 different cards were read/)
+    ).toBeInTheDocument();
+  });
+
+  it("reads in French", async () => {
+    answers(anAnswer());
+    open("fr");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Compléter Talrand",
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Accélération de mana : 3 → 4, visé : 9 à 13/)
+    ).toBeInTheDocument();
+  });
+});
+
+describe("with nothing to propose", () => {
+  it.each([
+    [
+      "the deck is full",
+      { openSlots: 0 },
+      "This deck already has all its cards.",
+    ],
+    ["the collection is empty", { ownedCards: 0 }, /Your collection is empty/],
+    ["no owned card fits", {}, /No card you own fills/],
+  ])("says that %s", async (_case, overrides, text) => {
+    answers(anAnswer({ lines: [], shortfalls: [], ...overrides }));
+    open();
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Proposed cards" })).toBeNull();
+  });
+});
+
+describe("adding a proposed card", () => {
+  it("writes it to the main deck and says so", async () => {
+    answers(anAnswer());
+    const added = acceptsCards();
+    open();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Add Mind Stone" })
+    );
+
+    expect(
+      await screen.findByText("Mind Stone added to the deck")
+    ).toBeInTheDocument();
+    expect(added).toEqual([
+      expect.objectContaining({
+        scryfallId: STONE_ID,
+        zone: "main",
+        quantity: 1,
+      }),
+    ]);
+    expect(screen.queryByRole("button", { name: "Add Mind Stone" })).toBeNull();
+  });
+
+  it("says when it failed, and can be tried again", async () => {
+    answers(anAnswer());
+    acceptsCards(500);
+    open();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Add Mind Stone" })
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Mind Stone could not be added. Try again."
+    );
+    expect(
+      screen.getByRole("button", { name: "Add Mind Stone" })
+    ).toBeEnabled();
+  });
+});
+
+describe("when there is no proposal", () => {
+  it.each([
+    [422, "Only a Commander deck with its commander can be completed."],
+    [429, "Too many requests for now. Try again in a minute."],
+    [503, "Too many requests for now. Try again in a minute."],
+    [500, "The proposal could not be made. Try again."],
+  ])("explains a %i", async (status, text) => {
+    answers({ error: "no" }, status);
+    open();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(text);
+  });
+
+  it("asks again on Try again", async () => {
+    answers({ error: "no" }, 500);
+    open();
+    await screen.findByRole("alert");
+    answers(anAnswer());
+
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() =>
+      expect(screen.getByText("Mind Stone")).toBeInTheDocument()
+    );
+  });
+});
