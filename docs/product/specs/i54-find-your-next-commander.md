@@ -112,6 +112,9 @@ Verified on `dev` at `72fbfc1` on 2026-11-10:
 5.4 The wizard's budget step says whether its value is a per-card cap or a deck total. The finder passes a deck total.
 5.5 **First run.** I-39's inline panel offers "Help me choose a commander" next to "choose a commander". I-39 owns the panel and its events.
 
+5.6 **Commanders you own** (added 2026-12-14). The wizard's commander step lists the legal commanders in the player's collection whose identity is exactly the chosen colours, because the build asks for exactly those colours. It is in name order (1.3), reads nothing until opened, and says when it could not check every commander. It ignores whether a copy is in another deck until I-16 answers that.
+5.7 **Only the commander** (added 2026-12-14). With a commander chosen, the wizard can create a deck that holds it alone. No model runs and no AI allowance is spent.
+
 ### 6. Public pages and the index
 
 6.1 Any filter set has a shareable URL under `/commanders/find`. It is always `noindex`, carries no canonical and never enters the sitemap.
@@ -190,6 +193,8 @@ Routes: `GET /api/commanders/find?…` returns `{ query, chips, funnel, results:
 | 14  | Paid entitlement for slice 12, if I-30 decides so                                                                                                                                                  | 12; **Blocked** on I-30's decision gate; I-30 slice 11 |
 | 15  | Saved finder profiles with "new since your last visit"                                                                                                                                             | 3                                                      |
 | 16  | French review of style names, templates and curated pages                                                                                                                                          | 2, 11                                                  |
+| 17  | Wizard: "Choose from the commanders you own", the owned commanders of exactly the chosen colours, in name order (5.6)                                                                              | —                                                      |
+| 18  | Wizard: "Start with only the commander", a deck holding the commander and no model call (5.7)                                                                                                      | —                                                      |
 
 Slices 1 to 7 give a useful finder with no deck corpus. Slice 6 removes the only place where a model chooses a commander today. Slice 11 can ship early, but its pages stay `noindex` until slice 8 has data, which on today's corpus will be rare (I-29 2.1).
 
@@ -557,22 +562,22 @@ Then it does not call the deck fair, unfair, salty, or a win rate unless the mov
 
 The player-visible outcome is: a player narrows the commanders Scryfall says can lead a deck with filters for colours, play style, mechanics, complexity, bracket target, a budget for the whole deck and "not like my decks", and every result says why it matches, one line per filter with its source. The finder works signed out, and no model chooses, orders or describes a commander.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -629,6 +634,7 @@ Nothing in the roadmap entry was dropped. The section below is the initiative te
 **User story.** As a player who has not picked a commander, I want filters I set and a reason on each result, so that a model is not choosing for me.
 
 **Acceptance.**
+
 - Every active filter is visible and removable.
 - Each result has one line that cites the filter it matched.
 - Results are not ordered by popularity.
@@ -650,4 +656,3 @@ Nothing in the roadmap entry was dropped. The section below is the initiative te
 A guest filters commanders by colours, style, complexity and budget, sees the query and one line of evidence per filter on each result, takes a replayable random pick and starts a deck with it; every build request carries a commander; and no page built only from Scryfall data enters the index.
 
 ---
-
