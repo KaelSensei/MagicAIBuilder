@@ -59,10 +59,10 @@ describe("explainBracket — what the audit names beside each floor", () => {
     });
   });
 
-  it("dates the Game Changer count by Wizards' list of 2026-02-09, its last change (3.1, 3.3)", () => {
+  it("dates the Game Changer count by Wizards' list of 2026-12-14, its last change (3.1, 3.3)", () => {
     expect(explain(aCoreList()).gameChangersSource).toEqual({
-      date: "2026-02-09",
-      url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026",
+      date: "2026-12-14",
+      url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026",
     });
   });
 

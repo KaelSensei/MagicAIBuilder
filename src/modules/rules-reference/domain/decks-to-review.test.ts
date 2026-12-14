@@ -20,7 +20,7 @@ function held(deckId: string, name: string, isCompanion = false) {
 
 describe("the decks a player should look at again (I-48 slice 4)", () => {
   it("keeps a deck the newest announcement touched, and says what it did", () => {
-    expect(decksToReview([held("a", "Farewell")], HISTORY)).toEqual([
+    expect(decksToReview([held("a", "Mana Drain")], HISTORY)).toEqual([
       {
         deckId: "a",
         deckName: "Deck a",
@@ -28,9 +28,9 @@ describe("the decks a player should look at again (I-48 slice 4)", () => {
           banned: [],
           changes: [
             {
-              date: "2026-02-09",
+              date: "2026-12-14",
               changes: [
-                { list: "gameChangers", added: ["Farewell"], removed: [] },
+                { list: "gameChangers", added: ["Mana Drain"], removed: [] },
               ],
             },
           ],
@@ -66,7 +66,7 @@ describe("the decks a player should look at again (I-48 slice 4)", () => {
     const decks = decksToReview(
       [
         held("b", "Mana Crypt"),
-        held("a", "Farewell"),
+        held("a", "Mana Drain"),
         held("b", "Black Lotus"),
       ],
       HISTORY
@@ -82,7 +82,7 @@ describe("the decks a player should look at again (I-48 slice 4)", () => {
     expect(names).toEqual(
       expect.arrayContaining([
         "Mana Crypt",
-        "Farewell",
+        "Mana Drain",
         "Lutri, the Spellchaser",
       ])
     );
@@ -102,9 +102,9 @@ describe("the decks whose player is told about the newest announcement (I-48 sli
   it("tells about a deck that existed on the announcement's day, not one made later", () => {
     expect(
       told([
-        createdOn("2025-06-01", "older", "Farewell"),
-        createdOn("2026-02-09", "same-day", "Farewell"),
-        createdOn("2026-02-10", "later", "Farewell"),
+        createdOn("2025-06-01", "older", "Mana Drain"),
+        createdOn("2026-12-14", "same-day", "Mana Drain"),
+        createdOn("2026-12-15", "later", "Mana Drain"),
       ])
     ).toEqual(["older", "same-day"]);
   });

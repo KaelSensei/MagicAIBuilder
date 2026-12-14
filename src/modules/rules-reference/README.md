@@ -205,8 +205,8 @@ only; nothing is retried until the query goes stale. The zoom's "View all arts" 
 catalog's `PrintingSelectorModal`, which searches `!"<name>" game:paper` with `unique=prints`.
 
 The lists themselves follow Wizards' announcements, which Scryfall applies on the day: the Game
-Changers list was introduced on 2025-02-11 and last changed on 2026-02-09 (53 cards); the
-Commander banlist last changed on 2026-02-09. Sources and dates are in
+Changers list was introduced on 2025-02-11 and last changed on 2026-12-14 (59 cards); the
+Commander banlist last changed on 2026-12-14. Sources and dates are in
 [docs/references/game-changers.md](../../../docs/references/game-changers.md) and
 [docs/references/banlists.md](../../../docs/references/banlists.md); the page shows no date. The dated
 history is on `/rules/changes`, from `COMMANDER_ANNOUNCEMENTS` in the format-rules context (I-48).
