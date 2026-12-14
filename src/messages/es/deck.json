@@ -807,6 +807,11 @@
     "preview": "{card} is a preview card, legal in Commander from {date}.",
     "too_many_cards": "The generated deck has {count, plural, one {# card} other {# cards}} too many and not enough basic lands to trim."
   },
+  "commanderOnly": {
+    "start": "Start with only the commander",
+    "hint": "Creates the deck without the AI. You add the cards yourself.",
+    "failed": "The deck could not be created. Try again."
+  },
   "ownedCommanders": {
     "open": "Choose from the commanders you own",
     "listLabel": "Commanders you own",
