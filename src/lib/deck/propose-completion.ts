@@ -1,0 +1,272 @@
+/**
+ * Proposes owned cards for the jobs a Commander deck still lacks (I-76 slice 5, first part;
+ * decided as D-88: fixed rules, no model).
+ *
+ * Deck building, pure: the same deck and pool always give the same proposal, whatever the pool's
+ * order. It proposes and changes nothing. Lands come first: their slots are kept, not filled, since
+ * which basics to add belongs to the mana base (I-58). Then each job is brought to its minimum, the
+ * largest relative shortfall first.
+ *
+ * Left for later, with their own data: plan and flex slots (I-65's route roles), the colour demand
+ * and the price in the ranking, and two-card combos (slice 6). A slot no rule can fill stays open.
+ *
+ * @module deck/propose-completion
+ */
+import type { OwnedPoolAvailability } from "@/lib/collection/owned-pool";
+import type { BracketLevel } from "@/lib/constants/brackets";
+import type { ScryfallCard } from "@/lib/scryfall/types";
+import { compareCodeUnits } from "@/lib/text/code-unit-order";
+import { averageManaValue } from "./average-mana-value";
+import { countDeckCards } from "./deck-size";
+import { getFormatConfig } from "./formats";
+import { landShapeOf } from "./land-shape";
+import { isLegalCandidate } from "./legal-candidate";
+import { playedDeckCards } from "./played-deck-cards";
+import { AVERAGE_MANA_VALUE, roleGaps, type RoleGap } from "./role-targets";
+import { slotRolesOf, type SlotRole, type SlotRoleMatch } from "./slot-roles";
+import { makeDeckCard } from "./store-card-faces";
+import type { Deck, DeckCard } from "./types";
+
+/** Bump when the order of picks changes, so a stored proposal names the rule it used (5.4). */
+export const COMPLETION_RULE_VERSION = 1;
+
+/** One card of the pool, with its data from Scryfall. */
+export interface CompletionCandidate {
+  readonly card: ScryfallCard;
+  readonly availability: OwnedPoolAvailability;
+}
+
+/** A job a proposed card does while the deck is short of it. */
+export interface FilledRole extends SlotRoleMatch {
+  /** Cards doing this job before this pick. */
+  readonly from: number;
+  readonly min: number;
+  readonly max: number | null;
+}
+
+/** One proposed card and why. */
+export interface CompletionLine extends CompletionCandidate {
+  readonly fills: readonly FilledRole[];
+}
+
+/** A job still under its minimum, and what ran out: cards that do it, or open slots. */
+export interface RoleShortfall {
+  readonly role: SlotRole;
+  readonly missing: number;
+  readonly because: "noCandidate" | "noSlot";
+}
+
+/** What finishes the deck, in the order it was picked. */
+export interface CompletionProposal {
+  /** Cards the deck lacks to reach its size, before the proposal. */
+  readonly openSlots: number;
+  /** How many of them are kept for lands. */
+  readonly landSlots: number;
+  readonly lines: readonly CompletionLine[];
+  /** Slots neither kept for lands nor filled: the player's own choices. */
+  readonly slotsLeft: number;
+  readonly shortfalls: readonly RoleShortfall[];
+}
+
+/** What a proposal is made from. */
+export interface CompletionInput {
+  /** A Commander deck with its commander; without one, nothing is proposed. */
+  readonly deck: Deck;
+  readonly bracket: BracketLevel;
+  readonly pool: readonly CompletionCandidate[];
+}
+
+/** A nonland candidate with at least one job. */
+interface RankedCandidate extends CompletionCandidate {
+  readonly roles: readonly SlotRoleMatch[];
+}
+
+/** A gap in a job, lands set aside. */
+type JobGap = RoleGap & { readonly slot: SlotRole };
+
+const AVAILABILITY_RANK: Readonly<Record<OwnedPoolAvailability, number>> = {
+  considering: 0,
+  ownedMayBeInAnotherDeck: 1,
+};
+
+/**
+ * Proposes cards for a deck's missing jobs.
+ *
+ * @returns the proposal; a full deck gets no line
+ */
+export function proposeCompletion({
+  deck,
+  bracket,
+  pool,
+}: CompletionInput): CompletionProposal {
+  const openSlots = Math.max(
+    0,
+    getFormatConfig("commander").deckSize - countDeckCards(deck)
+  );
+  const landSlots = Math.min(openSlots, missingLands(deck, bracket));
+  const lines: CompletionLine[] = [];
+  const withoutCandidate = new Set<SlotRole>();
+  let left = rankable(pool);
+  let projected = deck;
+
+  while (lines.length < openSlots - landSlots) {
+    const gaps = openJobs(projected, bracket);
+    const gap = widestGap(gaps, withoutCandidate);
+    if (gap === undefined) break;
+    const pick = bestCandidate(left, { deck: projected, bracket, gaps, gap });
+    if (pick === undefined) {
+      // Adding cards only tightens the rules, so a job with no candidate now never gets one.
+      withoutCandidate.add(gap.slot);
+      continue;
+    }
+    lines.push(lineOf(pick, gaps));
+    left = left.filter((candidate) => candidate !== pick);
+    projected = withCard(projected, pick.card);
+  }
+
+  return {
+    openSlots,
+    landSlots,
+    lines,
+    slotsLeft: openSlots - landSlots - lines.length,
+    shortfalls: openJobs(projected, bracket).map(({ slot, missing }) => ({
+      role: slot,
+      missing,
+      because: withoutCandidate.has(slot) ? "noCandidate" : "noSlot",
+    })),
+  };
+}
+
+/**
+ * The nonland candidates with a job. A reversible printing has no type line of its own
+ * (https://scryfall.com/docs/api/layouts, read 2026-12-14), which the deck's rules need: it is
+ * skipped.
+ */
+function rankable(
+  pool: readonly CompletionCandidate[]
+): readonly RankedCandidate[] {
+  return pool
+    .filter(({ card }) => Boolean(card.type_line))
+    .map((candidate) => ({ ...candidate, roles: slotRolesOf(candidate.card) }))
+    .filter(
+      ({ card, roles }) =>
+        roles.length > 0 && landShapeOf(makeDeckCard(card)).kind !== "land"
+    );
+}
+
+function gapsOf(deck: Deck, bracket: BracketLevel): readonly RoleGap[] {
+  const played = playedDeckCards(deck);
+  return roleGaps(
+    {
+      landCount: played
+        .filter((card) => landShapeOf(card).kind === "land")
+        .reduce((lands, { quantity }) => lands + quantity, 0),
+      cards: played.map((card) => ({
+        roles: rolesOfRow(card),
+        quantity: card.quantity,
+      })),
+    },
+    bracket
+  );
+}
+
+function missingLands(deck: Deck, bracket: BracketLevel): number {
+  return (
+    gapsOf(deck, bracket).find(({ slot }) => slot === "lands")?.missing ?? 0
+  );
+}
+
+/** The jobs under their minimum, in the guide's order. */
+function openJobs(deck: Deck, bracket: BracketLevel): readonly JobGap[] {
+  return gapsOf(deck, bracket).filter(
+    (gap): gap is JobGap => gap.slot !== "lands" && gap.missing > 0
+  );
+}
+
+/** A deck row stores no keyword, so overload (CR 702.96) is read from its text. */
+function rolesOfRow(row: DeckCard): readonly SlotRole[] {
+  return slotRolesOf({
+    type_line: row.typeLine,
+    oracle_text: row.oracleText,
+    keywords: /^Overload\b/m.test(row.oracleText) ? ["Overload"] : [],
+    card_faces: row.cardFaces?.map(({ typeLine, oracleText }) => ({
+      type_line: typeLine,
+      oracle_text: oracleText,
+    })),
+  }).map(({ role }) => role);
+}
+
+/** The job furthest from its minimum in proportion; the guide's order settles equal shares. */
+function widestGap(
+  gaps: readonly JobGap[],
+  excluded: ReadonlySet<SlotRole>
+): JobGap | undefined {
+  return gaps
+    .filter(({ slot }) => !excluded.has(slot))
+    .toSorted((a, b) => b.missing / b.min - a.missing / a.min)[0];
+}
+
+/** Where the proposal stands when a slot is filled. */
+interface PickContext {
+  readonly deck: Deck;
+  readonly bracket: BracketLevel;
+  readonly gaps: readonly JobGap[];
+  readonly gap: JobGap;
+}
+
+/** The best legal card for a job: availability, missing jobs done, curve, then name (5.2). */
+function bestCandidate(
+  candidates: readonly RankedCandidate[],
+  { deck, bracket, gaps, gap }: PickContext
+): RankedCandidate | undefined {
+  const missing = new Set(gaps.map(({ slot }) => slot));
+  return candidates
+    .filter(({ roles }) => roles.some(({ role }) => role === gap.slot))
+    .map((candidate) => ({
+      candidate,
+      availability: AVAILABILITY_RANK[candidate.availability],
+      jobs: candidate.roles.filter(({ role }) => missing.has(role)).length,
+      curve: curveDistance(withCard(deck, candidate.card), bracket),
+    }))
+    .toSorted(
+      (a, b) =>
+        a.availability - b.availability ||
+        b.jobs - a.jobs ||
+        a.curve - b.curve ||
+        compareCodeUnits(a.candidate.card.name, b.candidate.card.name) ||
+        compareCodeUnits(a.candidate.card.id, b.candidate.card.id)
+    )
+    .find(({ candidate }) => isLegalCandidate(candidate.card, deck, bracket))
+    ?.candidate;
+}
+
+/** How far the deck's average mana value is from the bracket's range; 0 inside it. */
+function curveDistance(deck: Deck, bracket: BracketLevel): number {
+  const average = averageManaValue(deck.cards);
+  const { min, max } = AVERAGE_MANA_VALUE[bracket];
+  return Math.max(0, min - average, average - max);
+}
+
+function withCard(deck: Deck, card: ScryfallCard): Deck {
+  const row = {
+    ...makeDeckCard(card),
+    isGameChanger: card.game_changer === true,
+  };
+  return { ...deck, cards: [...deck.cards, row] };
+}
+
+function lineOf(
+  { card, availability, roles }: RankedCandidate,
+  gaps: readonly JobGap[]
+): CompletionLine {
+  return {
+    card,
+    availability,
+    fills: roles.flatMap((match) => {
+      const gap = gaps.find(({ slot }) => slot === match.role);
+      return gap
+        ? [{ ...match, from: gap.count, min: gap.min, max: gap.max }]
+        : [];
+    }),
+  };
+}
