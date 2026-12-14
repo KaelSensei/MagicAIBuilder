@@ -202,6 +202,40 @@ describe("PATCH /api/collection/[id]", () => {
     expect(response.status).toBe(400);
     expect(collectionDb.row(SOL_RING.id)?.condition).toBe(SOL_RING.condition);
   });
+
+  it("refuses a card name longer than 200 characters and keeps the row", async () => {
+    const response = await patch(SOL_RING.id, { name: "n".repeat(201) });
+
+    expect(response.status).toBe(400);
+    expect(collectionDb.all()).toEqual([SOL_RING]);
+  });
+
+  it("refuses an image address longer than 500 characters and keeps the row", async () => {
+    const response = await patch(SOL_RING.id, { imageUri: "u".repeat(501) });
+
+    expect(response.status).toBe(400);
+    expect(collectionDb.all()).toEqual([SOL_RING]);
+  });
+
+  it("refuses more copies than the quantity column can hold and keeps the row", async () => {
+    const response = await patch(SOL_RING.id, { quantity: 2_147_483_648 });
+
+    expect(response.status).toBe(400);
+    expect(collectionDb.all()).toEqual([SOL_RING]);
+  });
+
+  it("saves a name, an image address and a quantity that sit exactly at their limits", async () => {
+    const atTheLimits = {
+      name: "n".repeat(200),
+      imageUri: "u".repeat(500),
+      quantity: 2_147_483_647,
+    };
+
+    const response = await patch(SOL_RING.id, atTheLimits);
+
+    expect(response.status).toBe(200);
+    expect(collectionDb.row(SOL_RING.id)).toMatchObject(atTheLimits);
+  });
 });
 
 describe("DELETE /api/collection/[id]", () => {

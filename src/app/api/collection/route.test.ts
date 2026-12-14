@@ -31,16 +31,21 @@ const SOL_RING_PRINTING = "00000000-0000-4000-8000-000000000001";
  */
 const DECK_ROW_ID = "clx9f2k3a0001qz8h7d6c5b4a";
 
-function postCard({ scryfallId = SOL_RING_PRINTING, quantity = 1 } = {}) {
+function postCard({
+  scryfallId = SOL_RING_PRINTING,
+  quantity = 1,
+  name = "Sol Ring",
+  imageUri = "",
+} = {}) {
   return new Request("http://localhost/api/collection", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       scryfallId,
-      name: "Sol Ring",
+      name,
       quantity,
       foil: false,
-      imageUri: "",
+      imageUri,
     }),
   });
 }
@@ -147,5 +152,57 @@ describe("POST /api/collection: the printing a row is keyed on", () => {
         userId: "user-1",
       }),
     });
+  });
+});
+
+describe("POST /api/collection: how large a row may be", () => {
+  beforeEach(() => {
+    // An empty collection that would accept any row it is handed.
+    findUnique.mockResolvedValue(null);
+    create.mockResolvedValue({ id: "card-1" });
+  });
+
+  it("refuses a card name longer than 200 characters and stores nothing", async () => {
+    const response = await POST(postCard({ name: "n".repeat(201) }));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: "Invalid input" });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("refuses an image address longer than 500 characters and stores nothing", async () => {
+    const response = await POST(postCard({ imageUri: "u".repeat(501) }));
+
+    expect(response.status).toBe(400);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("refuses more copies than the quantity column can hold and stores nothing", async () => {
+    const response = await POST(postCard({ quantity: 2_147_483_648 }));
+
+    expect(response.status).toBe(400);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("stores a name, an image address and a quantity that sit exactly at their limits", async () => {
+    const atTheLimits = {
+      name: "n".repeat(200),
+      imageUri: "u".repeat(500),
+      quantity: 2_147_483_647,
+    };
+
+    const response = await POST(postCard(atTheLimits));
+
+    expect(response.status).toBe(201);
+    expect(create).toHaveBeenCalledWith({
+      data: expect.objectContaining(atTheLimits),
+    });
+  });
+
+  it("refuses to add zero copies, as it always has (characterization)", async () => {
+    const response = await POST(postCard({ quantity: 0 }));
+
+    expect(response.status).toBe(400);
+    expect(create).not.toHaveBeenCalled();
   });
 });
