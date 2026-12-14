@@ -35,7 +35,7 @@ describe("a stored card's status under today's Commander rules (I-48 slice 2)", 
 
   it("turns a card stored as banned into the Game Changer it became", () => {
     expect(
-      statusOf("Biorhythm", { isGameChanger: false, isBanned: true })
+      statusOf("Griselbrand", { isGameChanger: false, isBanned: true })
     ).toMatchObject({ isGameChanger: true, isBanned: false });
   });
 
@@ -94,11 +94,11 @@ describe("a stored card's status just before the newest announcement (I-48 slice
       cards: [{ name, ...stored }],
     }).cards[0];
 
-  it("takes back what the announcement of 9 February 2026 did", () => {
+  it("takes back what the announcement of 14 December 2026 did", () => {
     const gameChanger = { isGameChanger: true, isBanned: false };
 
-    expect(before("Farewell", gameChanger)).toMatchObject(NEITHER);
-    expect(before("Biorhythm", gameChanger)).toMatchObject({
+    expect(before("Mana Drain", gameChanger)).toMatchObject(NEITHER);
+    expect(before("Griselbrand", gameChanger)).toMatchObject({
       isGameChanger: false,
       isBanned: true,
     });

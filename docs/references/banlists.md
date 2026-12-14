@@ -1,7 +1,7 @@
 # MTG Banned & Restricted Lists
 
-**Last list change:** February 9, 2026
-**Checked:** 2026-11-10, Commander section, against the official list and the announcements of [2025-04-22](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-april-22-2025) and [2026-02-09](https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-february-9-2026). The official page shows no update date.
+**Last list change:** December 14, 2026
+**Checked:** 2026-12-14, against [that day's announcement](https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-december-14-2026) and the official list. Before that, 2026-11-10, Commander section, against the official list and the announcements of [2025-04-22](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-april-22-2025) and [2026-02-09](https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-february-9-2026). The official page shows no update date.
 **Official source:** [WotC Banned & Restricted](https://magic.wizards.com/en/banned-restricted-list)
 **Commander-specific:** [Official Commander Website](https://mtgcommander.net/index.php/banned-list/)
 
@@ -22,7 +22,7 @@ https://api.scryfall.com/cards/named?exact={card_name}
 
 ---
 
-## Commander Banlist (42 individually named cards + categories)
+## Commander Banlist (40 individually named cards + categories)
 
 ### Category Bans
 
@@ -32,11 +32,11 @@ https://api.scryfall.com/cards/named?exact={card_name}
 
 ### Banned As A Companion
 
-- **Lutri, the Spellchaser** (UR): legal in the deck and as commander, banned only as a companion. The official page lists it apart from the 42 cards below.
+- **Lutri, the Spellchaser** (UR): legal in the deck and as commander, banned only as a companion. The official page lists it apart from the 40 cards below.
 
 ### Individually Banned Cards
 
-The 42 cards the official page lists on 2026-11-10. Reasons are this file's own summaries, not Wizards' wording; the four rows added on 2026-11-10 carry none.
+The 40 cards the official page lists on 2026-12-14. Reasons are this file's own summaries, not Wizards' wording; the four rows added on 2026-11-10 carry none.
 
 | Card                        | Colors    | Reason                                                                  |
 | --------------------------- | --------- | ----------------------------------------------------------------------- |
@@ -52,7 +52,6 @@ The 42 cards the official page lists on 2026-11-10. Reasons are this file's own 
 | Fastbond                    | G         | —                                                                       |
 | Flash                       | U         | Enables turn-0 wins (Flash + Protean Hulk)                              |
 | Golos, Tireless Pilgrim     | Colorless | 5-color goodstuff commander, homogenized deckbuilding                   |
-| Griselbrand                 | B         | Draws 7+ cards per activation, trivially enables combos                 |
 | Hullbreacher                | U         | Combines with wheels to lock opponents out of cards + generate treasure |
 | Iona, Shield of Emeria      | W         | Names a color, locks mono-color players completely out                  |
 | Jeweled Lotus               | Colorless | Free 3 mana for commander, too explosive                                |
@@ -74,7 +73,6 @@ The 42 cards the official page lists on 2026-11-10. Reasons are this file's own 
 | Rofellos, Llanowar Emissary | G         | Generates too much mana as commander                                    |
 | Shahrazad                   | W         | Starts a sub-game, logistical nightmare                                 |
 | Sundering Titan             | Colorless | Destroys multiple lands on ETB and death, oppressive with blink         |
-| Sylvan Primordial           | G         | Destroys a noncreature permanent per opponent on ETB                    |
 | Time Vault                  | Colorless | Infinite turns with Voltaic Key                                         |
 | Time Walk                   | U         | Extra turn for 2 mana (Power Nine)                                      |
 | Tinker                      | U         | Sacrifices artifact for any artifact to battlefield, broken             |
@@ -84,6 +82,11 @@ The 42 cards the official page lists on 2026-11-10. Reasons are this file's own 
 | Yawgmoth's Bargain          | B         | Necropotence without the delay, draws your entire deck                  |
 
 ### Recent Changes
+
+**2026-12-14** ([announcement](https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-december-14-2026), effective that day):
+
+- **Unbanned:** Griselbrand and Sylvan Primordial, both put on the Game Changers list the same day
+- **Discussed and left banned:** Iona, Shield of Emeria; Sundering Titan; Jeweled Lotus, which the panel will not discuss again before its update of 2027-10-04
 
 **2026-02-09** ([announcement](https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-february-9-2026), effective that day):
 

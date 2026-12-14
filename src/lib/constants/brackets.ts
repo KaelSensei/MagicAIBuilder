@@ -3,7 +3,8 @@
  *
  * Rules state: Wizards' bracket text of 2025-10-21 and the Commander Format
  * Panel graphic that article links. The 2026-02-09 update changed no bracket
- * rule, and no later announcement had changed them on 2026-11-09. Since
+ * rule. The one of 2026-12-14 rewrote the table: issue #2126 brings it in, and
+ * until then this is the former text. Since
  * 2025-10-21 no bracket restricts tutors: Wizards relies on the Game Changers
  * list to catch the most efficient ones.
  *
@@ -31,7 +32,7 @@ export interface BracketRulesSource {
 }
 
 /**
- * The Wizards update that last changed the Game Changers list (53 cards), the
+ * The Wizards update that last changed the Game Changers list (59 cards), the
  * date the audit gives the Game Changer count (I-77 3.1, 3.3). Membership is
  * read from Scryfall's `game_changer` flag, which Scryfall applies on the day
  * Wizards publishes; the history, re-verified on 2026-11-08 against Wizards'
@@ -39,8 +40,8 @@ export interface BracketRulesSource {
  * Wizards changes the list (roadmap I-48 tracks the announcements).
  */
 export const GAME_CHANGERS_LIST_SOURCE: BracketRulesSource = {
-  date: "2026-02-09",
-  url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026",
+  date: "2026-12-14",
+  url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026",
 };
 
 /**

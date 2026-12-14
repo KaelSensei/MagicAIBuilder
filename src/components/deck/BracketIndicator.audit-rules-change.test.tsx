@@ -4,7 +4,7 @@
  *
  * Sociable, through the shared harness, with the deck open in the store as in the builder; only
  * `GET /api/rules/commander` is served by MSW, with the real announcement. The
- * newest announcement is the one of 2026-02-09, which made Farewell a Game Changer.
+ * newest announcement is the one of 2026-12-14, which made Mana Drain a Game Changer.
  */
 import { waitFor, within } from "@testing-library/react";
 import { http, HttpResponse, type JsonBodyType } from "msw";
@@ -70,10 +70,10 @@ beforeEach(() => {
 
 describe("the bracket audit — the newest Commander announcement", () => {
   it("names the cards it moved, its day, and links to every change", async () => {
-    const audit = await auditOf(aDeckOf([card("Farewell"), card("Opt")]));
+    const audit = await auditOf(aDeckOf([card("Mana Drain"), card("Opt")]));
 
     expect(await audit.findByRole("region", { name: TITLE })).toHaveTextContent(
-      "February 9, 2026 — New Game Changers (1): Farewell"
+      "December 14, 2026 — New Game Changers (1): Mana Drain"
     );
     expect(
       audit.getByRole("link", { name: "Every Commander rules change" })
@@ -92,7 +92,7 @@ describe("the bracket audit — the newest Commander announcement", () => {
 
   it("leaves out a card that is only under consideration", async () => {
     const audit = await auditOf(
-      aDeckOf([card("Farewell", { zone: "maybeboard", isMaybeboard: true })])
+      aDeckOf([card("Mana Drain", { zone: "maybeboard", isMaybeboard: true })])
     );
 
     await waitFor(() => expect(answered).toBe(1));
@@ -120,7 +120,7 @@ describe("the bracket audit — the newest Commander announcement", () => {
 
   it("says nothing, and keeps the audit, when the rules cannot be read", async () => {
     serveRules(500);
-    const audit = await auditOf(aDeckOf([card("Farewell")]));
+    const audit = await auditOf(aDeckOf([card("Mana Drain")]));
 
     await waitFor(() => expect(answered).toBe(1));
     expect(audit.queryByRole("region", { name: TITLE })).toBeNull();
@@ -128,12 +128,12 @@ describe("the bracket audit — the newest Commander announcement", () => {
   });
 
   it("reads in French", async () => {
-    const audit = await auditOf(aDeckOf([card("Farewell")]), "fr");
+    const audit = await auditOf(aDeckOf([card("Mana Drain")]), "fr");
 
     expect(
       await audit.findByRole("region", {
         name: "Ce que la dernière annonce a changé dans ce deck",
       })
-    ).toHaveTextContent("9 février 2026");
+    ).toHaveTextContent("14 décembre 2026");
   });
 });
