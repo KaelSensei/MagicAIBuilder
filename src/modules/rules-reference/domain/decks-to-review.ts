@@ -29,6 +29,13 @@ export interface HeldCard {
  */
 export type ReviewStanding = Omit<CommanderListStanding, "gameChangers">;
 
+/** A deck's estimated bracket on each side of the newest announcement, and the one it aims at. */
+export interface ReviewBracket {
+  readonly before: number;
+  readonly now: number;
+  readonly target: number | null;
+}
+
 /** A deck to look at again; `standing.changes` holds the newest announcement at most. */
 export interface DeckToReview {
   readonly deckId: string;

@@ -42,8 +42,8 @@ import {
   type StoredStatsDeck,
 } from "./player-stats-rows";
 
-/** The deck columns the statistics read. */
-const DECK_COLUMNS = {
+/** The deck columns the statistics and the bracket shift (`bracket-shift-read.ts`) read. */
+export const DECK_COLUMNS = {
   id: true,
   name: true,
   format: true,
@@ -55,7 +55,7 @@ const DECK_COLUMNS = {
 } as const satisfies Prisma.DeckSelect;
 
 /** Every card column the builder's mapping reads (`apiCardToDeckCard`). */
-const CARD_COLUMNS = {
+export const CARD_COLUMNS = {
   id: true,
   deckId: true,
   scryfallId: true,

@@ -13,7 +13,10 @@
  */
 import { parseBracketLevel, type BracketLevel } from "@/lib/constants/brackets";
 import type { ApiDeckCard } from "@/lib/db/deck-api";
-import { withCurrentCommanderStatus } from "@/modules/format-rules";
+import {
+  withCurrentCommanderStatus,
+  withPreviousCommanderStatus,
+} from "@/modules/format-rules";
 import { isDeckZone } from "./drop-targets";
 import { explainBracket, type ComboData } from "./explain-bracket";
 import { FORMAT_CONFIG, isDeckFormat, type DeckFormat } from "./formats";
@@ -99,6 +102,34 @@ export function toPlayerStatsDeck(
     updatedAt: stored.updatedAt,
     snapshotDates,
   };
+}
+
+/** A deck's bracket estimate on each side of the newest Commander announcement. */
+export interface BracketShift {
+  readonly before: BracketLevel;
+  readonly now: BracketLevel;
+  readonly target: BracketLevel | null;
+}
+
+/**
+ * How the newest announcement moved a stored deck's bracket estimate (I-48 slice 5).
+ *
+ * Today's card list is read under both sets of rules, without combo data.
+ *
+ * @returns the shift, or null for a format without bracket scoring
+ */
+export function bracketShiftOf(
+  stored: StoredStatsDeck,
+  cards: readonly StoredStatsCard[]
+): BracketShift | null {
+  const { format } = stored;
+  if (!isDeckFormat(format)) return null;
+  const under = (readAs: readonly StoredStatsCard[]) =>
+    computedBracketOf(toDeck(stored, format, readAs));
+  const before = under(withPreviousCommanderStatus({ format, cards }).cards);
+  const now = under(withCurrentCommanderStatus({ format, cards }).cards);
+  if (before === null || now === null) return null;
+  return { before, now, target: parseBracketLevel(stored.targetBracket) };
 }
 
 /** The stored deck as the builder holds it, command zone read out of the rows. */

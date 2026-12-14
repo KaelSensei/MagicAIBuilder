@@ -7,7 +7,10 @@
  */
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import type { DeckToReview } from "@/modules/rules-reference/domain/decks-to-review";
+import type {
+  DeckToReview,
+  ReviewBracket,
+} from "@/modules/rules-reference/domain/decks-to-review";
 import { announcementDayText } from "@/modules/rules-reference/ui/announcement-day-text";
 import { StandingLines } from "@/modules/rules-reference/ui/StandingLines";
 
@@ -16,12 +19,15 @@ export interface DecksToReviewViewProps {
   readonly decks: readonly DeckToReview[] | null;
   /** The newest announcement's day, `YYYY-MM-DD`. */
   readonly announcedOn: string;
+  /** The estimates by deck id; a deck without one shows none. */
+  readonly brackets: ReadonlyMap<string, ReviewBracket>;
 }
 
 /** The "Your decks" section of `/rules/changes`. */
 export function DecksToReviewView({
   decks,
   announcedOn,
+  brackets,
 }: DecksToReviewViewProps) {
   const t = useTranslations("rules.changes.yourDecks");
 
@@ -33,12 +39,17 @@ export function DecksToReviewView({
       <h2 id="your-decks" className="text-lg font-semibold">
         {t("title")}
       </h2>
-      <DeckList decks={decks} announcedOn={announcedOn} />
+      <DeckList decks={decks} announcedOn={announcedOn} brackets={brackets} />
+      {brackets.size > 0 && (
+        <p className="text-xs text-[var(--text-secondary)]">
+          {t("bracket.limits")}
+        </p>
+      )}
     </section>
   );
 }
 
-function DeckList({ decks, announcedOn }: DecksToReviewViewProps) {
+function DeckList({ decks, announcedOn, brackets }: DecksToReviewViewProps) {
   const t = useTranslations("rules.changes.yourDecks");
   const format = useFormatter();
   if (decks === null) return <p className="text-sm">{t("failed")}</p>;
@@ -61,8 +72,27 @@ function DeckList({ decks, announcedOn }: DecksToReviewViewProps) {
             {deckName}
           </Link>
           <StandingLines standing={standing} />
+          <BracketLine bracket={brackets.get(deckId)} />
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The estimate before and after, and the target when the deck is now above it. */
+function BracketLine({
+  bracket,
+}: {
+  readonly bracket: ReviewBracket | undefined;
+}) {
+  const t = useTranslations("rules.changes.yourDecks.bracket");
+  if (bracket === undefined) return null;
+  const { before, now, target } = bracket;
+
+  return (
+    <p>
+      {before === now ? t("unmoved", { now }) : t("moved", { before, now })}
+      {target !== null && now > target && ` ${t("aboveTarget", { target })}`}
+    </p>
   );
 }

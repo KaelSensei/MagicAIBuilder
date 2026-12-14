@@ -4,15 +4,21 @@
  */
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderWithProviders } from "@/test/render";
+import { aDeckCard } from "@/test/builders/card";
+import { renderWithProviders, type TestLocale } from "@/test/render";
 
-const fake = vi.hoisted(() => ({ auth: vi.fn(), findMany: vi.fn() }));
+const fake = vi.hoisted(() => ({
+  auth: vi.fn(),
+  findMany: vi.fn(),
+  findDecks: vi.fn(),
+}));
 
 vi.mock(import("@/lib/auth/config"), () => ({ auth: fake.auth }));
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
     deckCard: { findMany: fake.findMany },
+    deck: { findMany: fake.findDecks },
   });
 });
 
@@ -22,14 +28,39 @@ function row(deckId: string, name: string, category = "other") {
   return { name, category, deck: { id: deckId, name: `Deck ${deckId}` } };
 }
 
-async function renderYourDecks() {
-  renderWithProviders(<>{await YourDecks()}</>);
+/** A whole stored deck of `cardNames`, as the bracket read returns it. */
+function storedDeck(
+  id: string,
+  targetBracket: number,
+  cardNames: readonly string[]
+) {
+  return {
+    id,
+    name: `Deck ${id}`,
+    format: "commander",
+    targetBracket,
+    manualBracket: null,
+    pairingType: "none",
+    createdAt: new Date("2025-06-01T00:00:00Z"),
+    updatedAt: new Date("2025-06-01T00:00:00Z"),
+    cards: cardNames.map((name) => ({
+      ...aDeckCard({ id: name, name }),
+      deckId: id,
+      isCommander: false,
+      isPartner: false,
+    })),
+  };
+}
+
+async function renderYourDecks(locale: TestLocale = "en") {
+  renderWithProviders(<>{await YourDecks()}</>, { locale });
 }
 
 beforeEach(() => {
   vi.resetAllMocks();
   fake.auth.mockResolvedValue({ user: { id: "player-1" } });
   fake.findMany.mockResolvedValue([]);
+  fake.findDecks.mockResolvedValue([]);
 });
 
 describe("YourDecks", () => {
@@ -94,5 +125,60 @@ describe("YourDecks", () => {
         "Your decks could not be checked. Reload the page to try again."
       )
     ).toBeInTheDocument();
+  });
+
+  // One Game Changer puts a deck in bracket 3 at least (Wizards' bracket text of 2025-10-21).
+  it("says how the announcement moved each deck's estimated bracket, and when it passes the target", async () => {
+    fake.findMany.mockResolvedValue([
+      row("a", "Farewell"),
+      row("b", "Farewell"),
+    ]);
+    fake.findDecks.mockResolvedValue([
+      storedDeck("a", 2, ["Farewell"]),
+      storedDeck("b", 3, ["Farewell", "Rhystic Study"]),
+    ]);
+    const studied = await fake.findDecks();
+    studied[1].cards[1].isGameChanger = true;
+    await renderYourDecks();
+
+    const [moved, unmoved] = screen.getAllByRole("listitem");
+    expect(moved).toHaveTextContent(
+      "Estimated bracket: 1 before this change, 3 now. Your target is 2."
+    );
+    expect(unmoved).toHaveTextContent(
+      "Estimated bracket: 3, as before this change."
+    );
+    expect(unmoved).not.toHaveTextContent("Your target");
+    expect(
+      screen.getByText("These estimates do not check two-card combos.")
+    ).toBeInTheDocument();
+  });
+
+  it("says it in French", async () => {
+    fake.findMany.mockResolvedValue([row("a", "Farewell")]);
+    fake.findDecks.mockResolvedValue([storedDeck("a", 2, ["Farewell"])]);
+    await renderYourDecks("fr");
+
+    expect(screen.getByRole("listitem")).toHaveTextContent(
+      "Bracket estimé : 1 avant ce changement, 3 maintenant. Votre cible est 2."
+    );
+  });
+
+  it("gives no estimate to a deck the newest announcement did not touch", async () => {
+    fake.findMany.mockResolvedValue([row("a", "Mana Crypt")]);
+    await renderYourDecks();
+
+    expect(screen.getByRole("listitem")).not.toHaveTextContent("Estimated");
+    expect(fake.findDecks).not.toHaveBeenCalled();
+  });
+
+  it("still lists the decks when their brackets cannot be read", async () => {
+    fake.findMany.mockResolvedValue([row("a", "Farewell")]);
+    fake.findDecks.mockRejectedValue(new Error("offline"));
+    await renderYourDecks();
+
+    const deck = screen.getByRole("listitem");
+    expect(deck).toHaveTextContent("New Game Changers (1): Farewell");
+    expect(deck).not.toHaveTextContent("Estimated");
   });
 });

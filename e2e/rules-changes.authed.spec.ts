@@ -1,5 +1,5 @@
 /**
- * `/rules/changes` for a signed-in player: their own deck is listed with the reason (I-48 slice 4),
+ * `/rules/changes` for a signed-in player: their own deck is listed with the reason (I-48 slice 4) and its estimated bracket before and after (slice 5),
  * and the deck, stored with an outdated flag, reads as the rules stand today (I-48 slice 2).
  *
  * The deck is seeded with Farewell and no Game Changer flag (the column default), as a deck saved before
@@ -32,6 +32,10 @@ test("lists the player's deck that an announcement touched, and opens it", async
     .getByRole("listitem")
     .filter({ hasText: name });
   await expect(deck).toContainText("New Game Changers (1): Farewell");
+  // One Game Changer puts a deck in bracket 3 at least (I-48 slice 5).
+  await expect(deck).toContainText(
+    "Estimated bracket: 1 before this change, 3 now."
+  );
   await testInfo.attach("your-decks", {
     body: await page.screenshot(),
     contentType: "image/png",

@@ -31,6 +31,7 @@ describe("the format rules entry points", () => {
       "RULEBREAKERS_SOURCE",
       "RULEBREAKERS_VERSION",
       "withCurrentCommanderStatus",
+      "withPreviousCommanderStatus",
     ]);
   });
 });
