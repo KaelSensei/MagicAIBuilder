@@ -42,5 +42,25 @@
     "searchPlaceholder": "Search rules and glossary...",
     "searchResults": "Search results",
     "noResults": "No matching rules found."
+  },
+  "changes": {
+    "tabLabel": "What changed",
+    "title": "What changed in Commander",
+    "subtitle": "Every change Wizards announced to the Commander banned list and the Game Changers since the brackets began. Changes to the bracket definitions are not listed here.",
+    "currentLists": "See today's lists",
+    "banned": {
+      "added": "Newly banned ({count})",
+      "removed": "No longer banned ({count})"
+    },
+    "bannedAsCompanion": {
+      "added": "Banned as a companion only ({count})",
+      "removed": "No longer banned as a companion ({count})"
+    },
+    "gameChangers": {
+      "added": "New Game Changers ({count})",
+      "removed": "No longer Game Changers ({count})"
+    },
+    "totals": "From that day: {gameChangers} Game Changers and {banned} cards banned by name.",
+    "source": "Wizards' announcement"
   }
 }

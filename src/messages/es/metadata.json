@@ -49,6 +49,10 @@
     "comprehensive": {
       "title": "Comprehensive Rules — MagicAIBuilder",
       "description": "Browse the official Magic: The Gathering Comprehensive Rules, chapter by chapter, including the full glossary."
+    },
+    "changes": {
+      "title": "What changed in Commander — MagicAIBuilder",
+      "description": "Every dated change to the Commander banned list and the Game Changers, with Wizards' announcements."
     }
   },
   "apiChangelog": {
