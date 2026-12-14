@@ -16,6 +16,9 @@ vi.mock(import("next-intl/server"), () => ({
   getTranslations: mockGetTranslations,
 }));
 
+// The page reads the session for the player's own decks; `YourDecks.test.tsx` covers that.
+vi.mock(import("@/lib/auth/config"), () => ({ auth: vi.fn() }));
+
 import { generateMetadata } from "./page";
 
 mockGetTranslations.mockImplementation(getTranslations);

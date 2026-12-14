@@ -73,6 +73,11 @@
       "gameChangers": "Game Changers ({count}): {names}",
       "change": "{date} — {label}: {names}",
       "untouched": "No card of this list is banned by name or a Game Changer, and no announcement since {date} changed one."
+    },
+    "yourDecks": {
+      "title": "Your decks",
+      "none": "None of your Commander decks holds a banned card or a card the announcement of {date} moved.",
+      "failed": "Your decks could not be checked. Reload the page to try again."
     }
   }
 }
