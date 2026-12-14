@@ -20,6 +20,7 @@ export interface LocaleMetadataProps {
 /** Pages whose title and description are fixed text, keyed by namespace. */
 export const FIXED_PAGE_NAMESPACES = [
   "collection",
+  "rules.changes",
   "rules.comprehensive",
   "rules.gameChangers",
   "settings.account",
