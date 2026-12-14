@@ -18,6 +18,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
+import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import {
   SHARE_LINK_REVALIDATE_SECONDS,
   shareLinkCacheTag,
@@ -50,11 +51,14 @@ const NOT_FOUND: SharedDeckLookup = { status: "not-found" };
 const SHARE_TOKEN_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 
 /** The deck behind an enabled link, or null for an unknown or revoked token. */
-function readEnabledSharedDeck(token: string): Promise<ApiSharedDeck | null> {
-  return prisma.deck.findUnique({
+async function readEnabledSharedDeck(
+  token: string
+): Promise<ApiSharedDeck | null> {
+  const deck = await prisma.deck.findUnique({
     where: { shareToken: token, shareEnabled: true },
     select: SHARED_DECK_SELECT,
   });
+  return deck && withCurrentCommanderStatus(deck);
 }
 
 /**

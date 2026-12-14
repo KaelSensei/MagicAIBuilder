@@ -127,3 +127,22 @@ it("asks the database on every read and never keeps an answer in the data cache"
   expect(dataCache.wraps).toHaveLength(0);
   expect(dataCache.size).toBe(0);
 });
+
+// I-48 slice 2: the flag stored when the card was added is older than the rule.
+it.each([
+  ["the owner", OWNER],
+  ["a signed-out reader", null],
+])("shows %s a card's status under today's Commander rules", async (_who, viewerId) => {
+  mockDeckFindUnique.mockImplementation((query: DeckQuery) => {
+    const row = deckRowFor(query);
+    return row && {
+      ...row,
+      format: "commander",
+      cards: [{ id: "c1", name: "Farewell", isGameChanger: false }],
+    };
+  });
+
+  const deck = await findDeckForViewer(DECK_ROW.id, viewerId);
+
+  expect(deck?.cards).toMatchObject([{ name: "Farewell", isGameChanger: true }]);
+});
