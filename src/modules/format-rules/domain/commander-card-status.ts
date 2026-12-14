@@ -1,6 +1,6 @@
 /**
  * A stored card's Game Changer and banned status under the newest Commander rules this build knows
- * (I-48 slice 2).
+ * (I-48 slice 2), or under the ones they replaced (slice 5).
  *
  * Format-rules context, pure. A deck row keeps the status its card had on the day it was added, so
  * it goes stale when an announcement moves the card. Only the cards an announcement moved are
@@ -14,8 +14,10 @@
  */
 import {
   COMMANDER_ANNOUNCEMENTS,
+  commanderRulesOn,
   currentCommanderRules,
   type CommanderRulesList,
+  type CommanderRulesVersion,
 } from "@/modules/format-rules/domain/commander-rules-versions";
 
 /** What a deck row stores about its card's status. Some reads leave `isBanned` out. */
@@ -36,10 +38,31 @@ export function withCurrentCommanderStatus<
   Card extends StoredCardStatus,
   Deck extends { readonly format: string; readonly cards: readonly Card[] },
 >(deck: Deck): Deck & { cards: Card[] } {
+  return withStatusUnder<Card, Deck>(deck, currentCommanderRules());
+}
+
+/**
+ * The same deck, each card with its status just before the newest announcement.
+ *
+ * @param deck - a deck as read from the database; one in another format is returned as it is
+ */
+export function withPreviousCommanderStatus<
+  Card extends StoredCardStatus,
+  Deck extends { readonly format: string; readonly cards: readonly Card[] },
+>(deck: Deck): Deck & { cards: Card[] } {
+  const replaced = COMMANDER_ANNOUNCEMENTS.at(-2);
+  const rules = replaced && commanderRulesOn(replaced.date);
+  return withStatusUnder<Card, Deck>(deck, rules ?? currentCommanderRules());
+}
+
+function withStatusUnder<
+  Card extends StoredCardStatus,
+  Deck extends { readonly format: string; readonly cards: readonly Card[] },
+>(deck: Deck, rules: CommanderRulesVersion): Deck & { cards: Card[] } {
   if (deck.format !== "commander") return { ...deck, cards: [...deck.cards] };
 
-  const gameChangers = movedCards("gameChangers");
-  const banned = movedCards("banned");
+  const gameChangers = movedCards("gameChangers", rules);
+  const banned = movedCards("banned", rules);
 
   return {
     ...deck,
@@ -53,9 +76,12 @@ export function withCurrentCommanderStatus<
   };
 }
 
-/** The cards an announcement moved in or out of a list, and whether the list holds them today. */
-function movedCards(list: CommanderRulesList): ReadonlyMap<string, boolean> {
-  const held = new Set(currentCommanderRules()[list]);
+/** The cards any announcement moved in or out of a list, and whether `rules` hold them in it. */
+function movedCards(
+  list: CommanderRulesList,
+  rules: CommanderRulesVersion
+): ReadonlyMap<string, boolean> {
+  const held = new Set(rules[list]);
   // The first announcement published the Game Changers; it moved no card.
   return new Map(
     COMMANDER_ANNOUNCEMENTS.slice(1)
