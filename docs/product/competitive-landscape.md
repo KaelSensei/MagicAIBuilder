@@ -1,6 +1,6 @@
 # MTG Competitive Landscape
 
-> **Last updated:** 15 November 2026 (section 16; sections 1 to 15 unchanged except this header and the method line)
+> **Last updated:** 14 December 2026 (section 22, builders that start from a collection)
 > **Purpose:** Product strategy reference for MagicAIBuilder
 > **Method:** Public product pages, help pages and vendor changelogs reviewed on 8 November 2026 (Europe/Paris), plus the `dev` roadmap and README. This was not a signed-in test of every product. Vendor claims are not independent measurements. Reddit threads cited below are dated testimony, not a survey. **Not established** means not verified on the surfaces reviewed, not proven absent. A second pass on 9 November 2026 covered traffic, monetization, the marketplace path, editor depth, analytics, game tracking, AI economics and player demand; its findings and corrections are in [section 10](#10-additions-from-the-9-november-2026-pass). Traffic figures there are third-party modelled estimates. Reddit scores in that section come from the Arctic Shift archive, because Reddit refused automated reads. A third pass that evening, for the I-38 to I-46 specs, covered trust and user rights, store tools, Commander variants, storage, trading, selling, scanning and chat apps; its facts are in [section 11](#11-physical-card-tools-stores-and-trust-2026-11-09). A fourth pass, read on 10 and 11 November 2026, looked at deckbuilding in other card games and re-checked several Magic entries; its findings are in [section 12](#12-deckbuilding-across-card-games-2026-11-11), and its corrections are marked "Corrected 2026-11-11" or "Added 2026-11-11" where they apply. A further pass on 11 November 2026, the roadmap's twelfth, looked for Commander jobs that pass had not owned. It is [section 13](#13-a-twelfth-pass-on-commander-tools-2026-11-11). A pass on 12 November 2026, the roadmap's thirteenth, asked which jobs a player and a collector still do on paper: remembering what a deck asks at each step, finding the cards in a list that undo each other, and tracking a collecting goal that is not a set. It is [section 14](#14-a-thirteenth-pass-piloting-coherence-and-collecting-2026-11-12).
 
@@ -534,18 +534,18 @@ The roadmap's twelfth pass adds I-80 through I-98. Seven are Next only in the se
 
 ### Folded back into an existing initiative
 
-| Finding | Where it went |
-| --- | --- |
-| Archidekt subcategories, 240 points | Already I-37, added 2026-11-11 |
-| Non-English printings, 140 points | I-37 slice 12 already stores language. I-11 points at it |
-| Leave tagged cards out of the price, 73 points | I-06 |
-| Hide the Considering board, 27 points | I-08, not scheduled |
-| Scryfall id on a pasted line | I-10 |
-| Commander damage (CR 903.10a) and table designations in the goldfish | I-07 |
-| A calendar file for a pod night | I-15 |
-| EDHREC cuts beside recommendations | I-09, a one-point comment on r/Moxfield, 2026-09-29 |
-| Card notes shown on the public page | I-08, after notes save |
-| Cube, 507 points, and custom cards | Non-goals, unchanged |
+| Finding                                                              | Where it went                                            |
+| -------------------------------------------------------------------- | -------------------------------------------------------- |
+| Archidekt subcategories, 240 points                                  | Already I-37, added 2026-11-11                           |
+| Non-English printings, 140 points                                    | I-37 slice 12 already stores language. I-11 points at it |
+| Leave tagged cards out of the price, 73 points                       | I-06                                                     |
+| Hide the Considering board, 27 points                                | I-08, not scheduled                                      |
+| Scryfall id on a pasted line                                         | I-10                                                     |
+| Commander damage (CR 903.10a) and table designations in the goldfish | I-07                                                     |
+| A calendar file for a pod night                                      | I-15                                                     |
+| EDHREC cuts beside recommendations                                   | I-09, a one-point comment on r/Moxfield, 2026-09-29      |
+| Card notes shown on the public page                                  | I-08, after notes save                                   |
+| Cube, 507 points, and custom cards                                   | Non-goals, unchanged                                     |
 
 ---
 
@@ -642,12 +642,12 @@ I-102 and I-103 are Next after the numbered Next band. Unlike the twelfth and th
 
 ### Folded back into an existing initiative
 
-| Finding | Where it went |
-| --- | --- |
-| The Archenemy Commander option (CR 904.13) | I-42's variant configuration, as a declared option with its life totals |
-| A monthly upgrade budget across decks, from an MTGNexus thread of a $20-a-month build and the budget series of MTGGoldfish and EDHREC ([thread](https://www.mtgnexus.com/viewtopic.php?p=96138), search summary) | I-06's acquisition plan |
-| A planar deck shared by the table (CR 901.15) | An open question on I-79 |
-| Contraptions | Not promoted: none is Commander-legal |
+| Finding                                                                                                                                                                                                          | Where it went                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| The Archenemy Commander option (CR 904.13)                                                                                                                                                                       | I-42's variant configuration, as a declared option with its life totals |
+| A monthly upgrade budget across decks, from an MTGNexus thread of a $20-a-month build and the budget series of MTGGoldfish and EDHREC ([thread](https://www.mtgnexus.com/viewtopic.php?p=96138), search summary) | I-06's acquisition plan                                                 |
+| A planar deck shared by the table (CR 901.15)                                                                                                                                                                    | An open question on I-79                                                |
+| Contraptions                                                                                                                                                                                                     | Not promoted: none is Commander-legal                                   |
 
 ---
 
@@ -674,16 +674,16 @@ The sixteenth pass adds no initiative number. Every finding has an owner. No gla
 
 ### Folded back into an existing initiative
 
-| Finding | Where it went |
-| --- | --- |
-| Rulebreaker commanders (CR 903.5e, 113.6n): exceptions to colour identity, basic lands and deck size | I-03, beside commander and partner mechanics |
-| A release-day list of new cards that modify deck construction, products outside numbered sets included | I-73's playbook |
-| Seluma's Angels and Valko's Phyrexians in an on-theme search | I-102 slice 4's query |
-| Commander Sealed, the Commander Box League deck | I-42, as an open question against its casual-variant non-goal |
-| Two-Headed Giant Commander Night teams, and one sealed deck across a Prerelease week | I-41 |
-| Competitive Brawl's banned-as-commander list | Already I-42 |
-| The 2026-10-19 and 2026-11-06 rules editions | Already I-47 and I-73 |
-| Drafting Mystery Booster Commander Edition (Scryfall set type `draft_innovation`); Commander Draft | Not promoted: the draft non-goal stands |
+| Finding                                                                                                | Where it went                                                 |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Rulebreaker commanders (CR 903.5e, 113.6n): exceptions to colour identity, basic lands and deck size   | I-03, beside commander and partner mechanics                  |
+| A release-day list of new cards that modify deck construction, products outside numbered sets included | I-73's playbook                                               |
+| Seluma's Angels and Valko's Phyrexians in an on-theme search                                           | I-102 slice 4's query                                         |
+| Commander Sealed, the Commander Box League deck                                                        | I-42, as an open question against its casual-variant non-goal |
+| Two-Headed Giant Commander Night teams, and one sealed deck across a Prerelease week                   | I-41                                                          |
+| Competitive Brawl's banned-as-commander list                                                           | Already I-42                                                  |
+| The 2026-10-19 and 2026-11-06 rules editions                                                           | Already I-47 and I-73                                         |
+| Drafting Mystery Booster Commander Edition (Scryfall set type `draft_innovation`); Commander Draft     | Not promoted: the draft non-goal stands                       |
 
 ## 18. A seventeenth pass: a feature matrix, player demand and the platform (2026-11-19)
 
@@ -707,23 +707,23 @@ The full matrix, 60 features across 21 products, is a separate page: [`competito
 
 Condensed from the matrix to the rows where a competitor ships and the product does not, or does less.
 
-| Id | Feature | Who ships it | Ours after this pass |
-| --- | --- | --- | --- |
-| F16 | Simulated speed: the turn the deck wins | EDHcheck Turn Clock (headline free, full Premium); Deckstats first-turn analysis (paid) | Scope line on I-31: a speed variant for a declared route only |
-| F38 | Several decks on one goldfish board | XMage (up to 10 players), Forge (automated); players open tabs at Moxfield and Archidekt | Evidence for D-35 option (d) on I-07 |
-| F52 | Native or installable app | ManaBox, EDHcheck, Playgroup, TopDeck.gg, TCGplayer; none from Moxfield, Archidekt or EDHREC | I-40; slices 1–5 proposed for Next |
-| F54 | Camera scanning | ManaBox, TCGplayer, DeckCheck; Playgroup in the browser, in beta | Non-goal pending D-34; evidence that a browser can do it |
-| F25 | Collection import from another app's file | Moxfield, Archidekt, ManaBox, EDHcheck (free to 2,500 cards) | I-26 Later, I-62; ManaBox and Moxfield presets proposed earlier on I-62 |
-| F05 | Search by a non-English card name | ManaBox (seven languages), Scryfall `lang:` | Scope line on I-11, after I-67 slice 14 |
-| F33, F55 | Price history and alerts | MTGGoldfish (free alerts), MythicHub (50 alerts), Grimoria | I-59 Later; the paid line is a count of watches, not the first one |
-| F32 | Several vendors and currencies | Archidekt (four vendors), ManaBox (four markets, converts), EDHREC (Cardmarket for the EU) | I-96 labels EUR beside USD and converts nothing, by design |
-| F04, F53 | Offline search and use | ManaBox; XMage on its own server | I-19 caches one deck to read, by design |
-| F02 | Function tags while building | Archidekt (Oracle tags as categories), a Moxfield extension | I-37 4.6, waits on I-67 slice 7 |
-| F46 | Pods | EDHcheck lobbies (free) and Pod Checker (paid), Playgroup, TopDeck.gg leagues | I-15, I-23, D-40; a third precedent for I-30's pod pass |
-| F22 | Rules answers | EDHcheck Rules Judge (credits), Mana Grove, ManaBox's rule book | I-47 verbatim answers; D-39 gains EDHcheck's citation check as the bar |
-| F40 | Game tracking | TopDeck.gg, Playgroup (790,000 games), Untapped (paid) | Playtest records; I-35, I-60 |
-| F12 | Co-authors | Moxfield, Archidekt | I-20 (D-36, D-91), unchanged |
-| F28, F30 | Binders and trades | ManaBox, Moxfield binders, Cardsphere | I-43, I-44, unchanged |
+| Id       | Feature                                   | Who ships it                                                                                 | Ours after this pass                                                    |
+| -------- | ----------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| F16      | Simulated speed: the turn the deck wins   | EDHcheck Turn Clock (headline free, full Premium); Deckstats first-turn analysis (paid)      | Scope line on I-31: a speed variant for a declared route only           |
+| F38      | Several decks on one goldfish board       | XMage (up to 10 players), Forge (automated); players open tabs at Moxfield and Archidekt     | Evidence for D-35 option (d) on I-07                                    |
+| F52      | Native or installable app                 | ManaBox, EDHcheck, Playgroup, TopDeck.gg, TCGplayer; none from Moxfield, Archidekt or EDHREC | I-40; slices 1–5 proposed for Next                                      |
+| F54      | Camera scanning                           | ManaBox, TCGplayer, DeckCheck; Playgroup in the browser, in beta                             | Non-goal pending D-34; evidence that a browser can do it                |
+| F25      | Collection import from another app's file | Moxfield, Archidekt, ManaBox, EDHcheck (free to 2,500 cards)                                 | I-26 Later, I-62; ManaBox and Moxfield presets proposed earlier on I-62 |
+| F05      | Search by a non-English card name         | ManaBox (seven languages), Scryfall `lang:`                                                  | Scope line on I-11, after I-67 slice 14                                 |
+| F33, F55 | Price history and alerts                  | MTGGoldfish (free alerts), MythicHub (50 alerts), Grimoria                                   | I-59 Later; the paid line is a count of watches, not the first one      |
+| F32      | Several vendors and currencies            | Archidekt (four vendors), ManaBox (four markets, converts), EDHREC (Cardmarket for the EU)   | I-96 labels EUR beside USD and converts nothing, by design              |
+| F04, F53 | Offline search and use                    | ManaBox; XMage on its own server                                                             | I-19 caches one deck to read, by design                                 |
+| F02      | Function tags while building              | Archidekt (Oracle tags as categories), a Moxfield extension                                  | I-37 4.6, waits on I-67 slice 7                                         |
+| F46      | Pods                                      | EDHcheck lobbies (free) and Pod Checker (paid), Playgroup, TopDeck.gg leagues                | I-15, I-23, D-40; a third precedent for I-30's pod pass                 |
+| F22      | Rules answers                             | EDHcheck Rules Judge (credits), Mana Grove, ManaBox's rule book                              | I-47 verbatim answers; D-39 gains EDHcheck's citation check as the bar  |
+| F40      | Game tracking                             | TopDeck.gg, Playgroup (790,000 games), Untapped (paid)                                       | Playtest records; I-35, I-60                                            |
+| F12      | Co-authors                                | Moxfield, Archidekt                                                                          | I-20 (D-36, D-91), unchanged                                            |
+| F28, F30 | Binders and trades                        | ManaBox, Moxfield binders, Cardsphere                                                        | I-43, I-44, unchanged                                                   |
 
 Where the product is level or ahead: legality, bracket floors, combos, draw odds, snapshots, comparison, packages, imports and exports, a documented public read API, and no advertising. No competitor read documents screen-reader support, a DSA contact, a full account export, or an outcome figure with its interval.
 
@@ -731,29 +731,29 @@ Where the product is level or ahead: legality, bracket floors, combos, draw odds
 
 Ranked by Arctic Shift points; scores are snapshots read on 19 November 2026.
 
-| Request or complaint | Points / comments | Date | Owner or verdict |
-| --- | --- | --- | --- |
-| r/EDH, "Can we ban AI-slop, vibe-coded apps from bring solicited on here?" | 1,840 / 336 | 2026-04-03 | A positioning risk: roadmap risks table, I-02 and I-30 |
-| r/EDH, "Scryfall cheat sheet …" | 909 / 181 | 2025-04-16 | I-14: demand for learning the syntax |
-| r/EDH, "Nuh Uh! Manabox Says It's A 3!" | 797 / 687 | 2025-03-05 | I-77, I-22 |
-| r/EDH, BlueprintMTG, a solo builder | 742 and 585 / 439 | 2026-07, 2026-08-27 | Landscape §10 |
-| r/magicTCG, Moxfield's bracket identifier changes after feedback | 609 / 98 | 2025-02-13 | I-77 |
-| r/EDH, five Tarkir precons playtested against each other | 452 / 85 | 2025-03-27 | D-35 option (d), I-07 |
-| r/EDH, EDHREC's combo section | 407 / 383 | 2026-08-18 | I-09 reads Commander Spellbook; I-77 |
-| r/EDH, a free multiplayer goldfish app | 305 / 75 | 2026-01-18 | D-35 option (d), I-07 |
-| r/magicTCG, EDHREC's redesign ("The ad scripts crashed Chrome") | 291 / 219 | 2026-10-13 | No ads; I-04 |
-| r/EDH, "What is the deal with decks on moxfield?" | 275 / 183 | 2026-04-15 | I-75 slice 6's price filter |
-| r/EDH, "Seriously Rogue ads on EDHREC" | 250 / 71 | 2025-07-02 | No ads |
-| r/Moxfield, "Regarding Recent Problematic Ads" | 244 / 31 | 2025-12-16 | No ads; I-30's pricing page |
-| r/EDH, "EDHREC should really add a nonbo tag" | 228 / 262 | 2026-02-26 | I-100 |
-| r/mtgfinance, a decklist cart optimiser | 221 / 124 | 2026-08-20 | Declined by I-32 6.2 |
-| r/EDH, a price check across 190+ Canadian stores | 177 / 49 | 2026-08-31 | Declined by I-32 6.2 |
-| r/EDH, "EDHLAB released a mobile Commander app" | 120 / 55 | 2026-11-03 | I-40, I-62 |
-| r/EDH, "Shortfall: Your (non-AI) helper to track missing cards" | 98 / 28 | 2026-03-05 | I-16, I-76; a non-AI label as positioning |
-| r/EDH, "AI-generated primers?" | 97 / 34 | 2026-02-14 | I-34 and I-29: generated decks excluded |
-| r/CompetitiveEDH, per-card cEDH win rates | 95 / 11 and 93 / 31 | 2025-08-12, 2026-01-05 | Context on I-98; not promoted |
-| r/EDH, MoxTags, Scryfall tags in Moxfield | 84 / 14 | 2026-06-03 | I-37 4.6, already cited |
-| r/EDH, "Ads make Archidekt annoying and unusable" | 47 / 56 | 2025-08-05 | No ads; I-30 |
+| Request or complaint                                                       | Points / comments   | Date                   | Owner or verdict                                       |
+| -------------------------------------------------------------------------- | ------------------- | ---------------------- | ------------------------------------------------------ |
+| r/EDH, "Can we ban AI-slop, vibe-coded apps from bring solicited on here?" | 1,840 / 336         | 2026-04-03             | A positioning risk: roadmap risks table, I-02 and I-30 |
+| r/EDH, "Scryfall cheat sheet …"                                            | 909 / 181           | 2025-04-16             | I-14: demand for learning the syntax                   |
+| r/EDH, "Nuh Uh! Manabox Says It's A 3!"                                    | 797 / 687           | 2025-03-05             | I-77, I-22                                             |
+| r/EDH, BlueprintMTG, a solo builder                                        | 742 and 585 / 439   | 2026-07, 2026-08-27    | Landscape §10                                          |
+| r/magicTCG, Moxfield's bracket identifier changes after feedback           | 609 / 98            | 2025-02-13             | I-77                                                   |
+| r/EDH, five Tarkir precons playtested against each other                   | 452 / 85            | 2025-03-27             | D-35 option (d), I-07                                  |
+| r/EDH, EDHREC's combo section                                              | 407 / 383           | 2026-08-18             | I-09 reads Commander Spellbook; I-77                   |
+| r/EDH, a free multiplayer goldfish app                                     | 305 / 75            | 2026-01-18             | D-35 option (d), I-07                                  |
+| r/magicTCG, EDHREC's redesign ("The ad scripts crashed Chrome")            | 291 / 219           | 2026-10-13             | No ads; I-04                                           |
+| r/EDH, "What is the deal with decks on moxfield?"                          | 275 / 183           | 2026-04-15             | I-75 slice 6's price filter                            |
+| r/EDH, "Seriously Rogue ads on EDHREC"                                     | 250 / 71            | 2025-07-02             | No ads                                                 |
+| r/Moxfield, "Regarding Recent Problematic Ads"                             | 244 / 31            | 2025-12-16             | No ads; I-30's pricing page                            |
+| r/EDH, "EDHREC should really add a nonbo tag"                              | 228 / 262           | 2026-02-26             | I-100                                                  |
+| r/mtgfinance, a decklist cart optimiser                                    | 221 / 124           | 2026-08-20             | Declined by I-32 6.2                                   |
+| r/EDH, a price check across 190+ Canadian stores                           | 177 / 49            | 2026-08-31             | Declined by I-32 6.2                                   |
+| r/EDH, "EDHLAB released a mobile Commander app"                            | 120 / 55            | 2026-11-03             | I-40, I-62                                             |
+| r/EDH, "Shortfall: Your (non-AI) helper to track missing cards"            | 98 / 28             | 2026-03-05             | I-16, I-76; a non-AI label as positioning              |
+| r/EDH, "AI-generated primers?"                                             | 97 / 34             | 2026-02-14             | I-34 and I-29: generated decks excluded                |
+| r/CompetitiveEDH, per-card cEDH win rates                                  | 95 / 11 and 93 / 31 | 2025-08-12, 2026-01-05 | Context on I-98; not promoted                          |
+| r/EDH, MoxTags, Scryfall tags in Moxfield                                  | 84 / 14             | 2026-06-03             | I-37 4.6, already cited                                |
+| r/EDH, "Ads make Archidekt annoying and unusable"                          | 47 / 56             | 2025-08-05             | No ads; I-30                                           |
 
 The loudest signal is hostility to AI tools on r/EDH, and the second is distrust of automatic bracket verdicts. The demand a product can act on is narrower: play several decks against each other, affordable public decks, tags while building, a phone app that imports what players already have, and no ads.
 
@@ -777,39 +777,39 @@ The seventeenth pass adds no initiative number. Every finding has an owner, incl
 
 ### Folded back into an existing initiative
 
-| Finding | Where it went |
-| --- | --- |
-| A speed variant for a declared route, with seed, n and interval; EDHcheck's price as an anchor | I-31 |
-| Several decks on one board; precon against precon first | D-35 option (d), I-07 |
-| A generated deck re-assessed against the bracket floors before it is shown | I-02, with I-77 |
-| A failed AI call never costs the player | Already I-30 4.4; evidence added |
-| A citation check as the bar for any model-worded rules answer | D-39, I-47 |
-| "Verification is not commoditised" contested | I-22 |
-| Installable app slices 1–5 proposed for Next | I-40 |
-| Browser scanning, and version picking still unsolved for near-identical reprints | D-34, I-40 |
-| ManaBox and Moxfield collection files earlier | I-62, with I-26 |
-| An opt-out from aggregate statistics | I-34, I-29 |
-| Generated decks kept out of every aggregate | I-34, I-29 |
-| Which page families rank for "<commander> deck" | I-34, with I-92 |
-| Search by a French card name | I-11, after I-67 slice 14 |
-| Price alerts free within a cap elsewhere | I-59 |
-| Pod Checker, refunds, lapse, export and no ads | I-30 |
-| The reader's own view on another player's public deck | I-37 |
-| A 275-point thread about unaffordable public decks | I-75 |
-| Per-card cEDH win rates | Context on I-98 |
-| The nonbo thread | I-100 |
-| A WPN-store filter on a TCGplayer handoff; cross-store carts | I-32 |
-| A game-night table link for SpellTable or Convoke | I-46 |
-| Convoke's public partner page | I-50 |
-| A creator-programme eligibility bar and perks that cost no cash | I-72 |
-| An accessibility statement that names EN 301 549 v4.1.1 | I-49, L-36 |
-| Neither large builder documents a public API | I-95 |
-| AI Act Omnibus adopted, the Code of Practice final, Art. 4 rewritten | L-40, I-02 |
-| The data Omnibus is a Council mandate, not law | L-13 |
-| The DSA transparency template | L-37 |
-| Migrations applied by the deploy after a drift check; synthetic journeys | I-71 |
-| A strict script policy; the limiter's registry; an advisory policy; a flaky-test quarantine question | I-05 |
-| Hostility to AI tools on r/EDH | The roadmap's risks table, I-02 and I-30 |
+| Finding                                                                                              | Where it went                            |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| A speed variant for a declared route, with seed, n and interval; EDHcheck's price as an anchor       | I-31                                     |
+| Several decks on one board; precon against precon first                                              | D-35 option (d), I-07                    |
+| A generated deck re-assessed against the bracket floors before it is shown                           | I-02, with I-77                          |
+| A failed AI call never costs the player                                                              | Already I-30 4.4; evidence added         |
+| A citation check as the bar for any model-worded rules answer                                        | D-39, I-47                               |
+| "Verification is not commoditised" contested                                                         | I-22                                     |
+| Installable app slices 1–5 proposed for Next                                                         | I-40                                     |
+| Browser scanning, and version picking still unsolved for near-identical reprints                     | D-34, I-40                               |
+| ManaBox and Moxfield collection files earlier                                                        | I-62, with I-26                          |
+| An opt-out from aggregate statistics                                                                 | I-34, I-29                               |
+| Generated decks kept out of every aggregate                                                          | I-34, I-29                               |
+| Which page families rank for "<commander> deck"                                                      | I-34, with I-92                          |
+| Search by a French card name                                                                         | I-11, after I-67 slice 14                |
+| Price alerts free within a cap elsewhere                                                             | I-59                                     |
+| Pod Checker, refunds, lapse, export and no ads                                                       | I-30                                     |
+| The reader's own view on another player's public deck                                                | I-37                                     |
+| A 275-point thread about unaffordable public decks                                                   | I-75                                     |
+| Per-card cEDH win rates                                                                              | Context on I-98                          |
+| The nonbo thread                                                                                     | I-100                                    |
+| A WPN-store filter on a TCGplayer handoff; cross-store carts                                         | I-32                                     |
+| A game-night table link for SpellTable or Convoke                                                    | I-46                                     |
+| Convoke's public partner page                                                                        | I-50                                     |
+| A creator-programme eligibility bar and perks that cost no cash                                      | I-72                                     |
+| An accessibility statement that names EN 301 549 v4.1.1                                              | I-49, L-36                               |
+| Neither large builder documents a public API                                                         | I-95                                     |
+| AI Act Omnibus adopted, the Code of Practice final, Art. 4 rewritten                                 | L-40, I-02                               |
+| The data Omnibus is a Council mandate, not law                                                       | L-13                                     |
+| The DSA transparency template                                                                        | L-37                                     |
+| Migrations applied by the deploy after a drift check; synthetic journeys                             | I-71                                     |
+| A strict script policy; the limiter's registry; an advisory policy; a flaky-test quarantine question | I-05                                     |
+| Hostility to AI tools on r/EDH                                                                       | The roadmap's risks table, I-02 and I-30 |
 
 The candidates read and not promoted are listed in the roadmap's [seventeenth-pass section](roadmap.md#what-the-seventeenth-pass-checked-and-did-not-promote).
 
@@ -854,24 +854,24 @@ I-106 is Next after the numbered Next band; its first slice waits for I-17 slice
 
 ### Folded back into an existing initiative
 
-| Finding | Where it went |
-| --- | --- |
-| A deck-level bracket answer from the table; a season as a date window; slice 10's import sources; Playgroup's and Castlog's corrected rows | I-35 |
-| Overtime and seat compensation as named house rules | I-15 |
-| Wizards' 2026-02-09 framing; one authored question about a game lost and enjoyed | I-88 |
-| An attendance export of checked-in accounts; night kinds; a waitlist with a go or cancel deadline | I-41 |
-| A sleeve-marking guide; tokens no card prints; Convoke and Playgroup Live table links; Playgroup's playtest link | I-43, I-19, I-46, I-50 |
-| Castlog's pod pass and five-deck cap; EDHTracker's pod review (search summary) | I-30 |
-| A `stockPrecon` rule type; a pod recap every member opts into | I-53, I-60 |
-| Creators as bundle authors; a corrected market sentence | I-17 |
-| The Foundations Commander decks as the first sample decks | I-39 |
-| Secret Lair drops keyed by printing date; release status per format | I-73 |
-| Grimoria's preview wishlist, as evidence for D-81 | I-18 |
-| Oracle changes in the rules watch; the CR glossary's keyword reminders | I-47 |
-| Convoke's Twitch extension and MTGGoldfish's popout; a Twitch extension as an owner question | I-36 |
-| Duel Commander's companion-only ban; PDH's dated options; Oathbreaker eligibility; Canadian Highlander dates; Tiny Leaders evidence; PreDH; the Moxfield row | I-42 |
-| A stored pre-game colour choice (CR 903.4b) | I-03 |
-| The card page's shape; a card preset of the deck search | I-34, I-75 |
+| Finding                                                                                                                                                      | Where it went          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| A deck-level bracket answer from the table; a season as a date window; slice 10's import sources; Playgroup's and Castlog's corrected rows                   | I-35                   |
+| Overtime and seat compensation as named house rules                                                                                                          | I-15                   |
+| Wizards' 2026-02-09 framing; one authored question about a game lost and enjoyed                                                                             | I-88                   |
+| An attendance export of checked-in accounts; night kinds; a waitlist with a go or cancel deadline                                                            | I-41                   |
+| A sleeve-marking guide; tokens no card prints; Convoke and Playgroup Live table links; Playgroup's playtest link                                             | I-43, I-19, I-46, I-50 |
+| Castlog's pod pass and five-deck cap; EDHTracker's pod review (search summary)                                                                               | I-30                   |
+| A `stockPrecon` rule type; a pod recap every member opts into                                                                                                | I-53, I-60             |
+| Creators as bundle authors; a corrected market sentence                                                                                                      | I-17                   |
+| The Foundations Commander decks as the first sample decks                                                                                                    | I-39                   |
+| Secret Lair drops keyed by printing date; release status per format                                                                                          | I-73                   |
+| Grimoria's preview wishlist, as evidence for D-81                                                                                                            | I-18                   |
+| Oracle changes in the rules watch; the CR glossary's keyword reminders                                                                                       | I-47                   |
+| Convoke's Twitch extension and MTGGoldfish's popout; a Twitch extension as an owner question                                                                 | I-36                   |
+| Duel Commander's companion-only ban; PDH's dated options; Oathbreaker eligibility; Canadian Highlander dates; Tiny Leaders evidence; PreDH; the Moxfield row | I-42                   |
+| A stored pre-game colour choice (CR 903.4b)                                                                                                                  | I-03                   |
+| The card page's shape; a card preset of the deck search                                                                                                      | I-34, I-75             |
 
 The candidates read and not promoted, and the seventeenth pass's lines kept as refinements, are listed in the roadmap's [eighteenth-pass section](roadmap.md#what-the-eighteenth-pass-checked-and-did-not-promote).
 
@@ -915,32 +915,32 @@ I-113 and I-114 are Next after the numbered Next band: I-113's first slice reads
 
 ### Folded back into an existing initiative
 
-| Finding | Where it went |
-| --- | --- |
-| Rule 0 exceptions the editor understands; a token-commander house rule; a player-level sheet; durable groups as D-40 evidence | I-15 |
-| A library filter inside the owner's own decks | I-01 |
-| Commander Limited as data; Duel Commander's schedule and a French source; Commander 1v1 | I-42 |
-| An exchange draw; "Draw a brief"; an event's entry rules across my decks | I-53 |
-| A deck-help session; options in a feedback question | I-08 |
-| A propose-and-accept correction; credit without a score; who may be invited | I-20 |
-| A Collector's Edition as an edition; a Secret Lair drop's cost; Wizards' MSRP | I-17, I-106 |
-| A 300-entry fixture; a note on a history batch; Tagger roles by id | I-37, I-65, I-54 |
-| Scanner evidence; photo-to-list; `share_target` | I-40 |
-| "Hide AI tools"; "Did you mean …?"; an MCP read of one's own decks; a typed client and policy; Discord sign-in | I-02, I-10, I-22, I-36, I-23 |
-| JSONL bulk and the card manifest; Spellbook's client rules; Hareruya in the register | I-67, I-09, I-29 |
-| "Total Value" corrected; paid by month; a deck's paid figure | I-06, I-59 |
-| Night policies from Hareruya; Commander Party dates | I-41 |
-| Double-faced substitutes; one bring list for several decks; an event's proxy rule; Oracle slips | I-19, I-80, I-93 |
-| A character handle; a collector-number handle; theme feasibility per commander | I-102, I-54 |
-| Story links; French feeds | I-105 |
-| Flavour descriptions in the regression set | I-14 |
-| A sticker-sheet set | I-103 |
-| A grandmaster set; Collectors' Lists as evidence | I-101 |
-| Locale coverage; a language rule's reach; a list-only handoff to a seller with no Scryfall price | I-25, I-57, I-32 |
-| Avoid lists and graduated restrictions; an age page and k-ID | I-38 |
-| "Who in my pod has this card"; product provenance; CardNexus's list filter | I-44, I-26, I-33 |
+| Finding                                                                                                                       | Where it went                |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Rule 0 exceptions the editor understands; a token-commander house rule; a player-level sheet; durable groups as D-40 evidence | I-15                         |
+| A library filter inside the owner's own decks                                                                                 | I-01                         |
+| Commander Limited as data; Duel Commander's schedule and a French source; Commander 1v1                                       | I-42                         |
+| An exchange draw; "Draw a brief"; an event's entry rules across my decks                                                      | I-53                         |
+| A deck-help session; options in a feedback question                                                                           | I-08                         |
+| A propose-and-accept correction; credit without a score; who may be invited                                                   | I-20                         |
+| A Collector's Edition as an edition; a Secret Lair drop's cost; Wizards' MSRP                                                 | I-17, I-106                  |
+| A 300-entry fixture; a note on a history batch; Tagger roles by id                                                            | I-37, I-65, I-54             |
+| Scanner evidence; photo-to-list; `share_target`                                                                               | I-40                         |
+| "Hide AI tools"; "Did you mean …?"; an MCP read of one's own decks; a typed client and policy; Discord sign-in                | I-02, I-10, I-22, I-36, I-23 |
+| JSONL bulk and the card manifest; Spellbook's client rules; Hareruya in the register                                          | I-67, I-09, I-29             |
+| "Total Value" corrected; paid by month; a deck's paid figure                                                                  | I-06, I-59                   |
+| Night policies from Hareruya; Commander Party dates                                                                           | I-41                         |
+| Double-faced substitutes; one bring list for several decks; an event's proxy rule; Oracle slips                               | I-19, I-80, I-93             |
+| A character handle; a collector-number handle; theme feasibility per commander                                                | I-102, I-54                  |
+| Story links; French feeds                                                                                                     | I-105                        |
+| Flavour descriptions in the regression set                                                                                    | I-14                         |
+| A sticker-sheet set                                                                                                           | I-103                        |
+| A grandmaster set; Collectors' Lists as evidence                                                                              | I-101                        |
+| Locale coverage; a language rule's reach; a list-only handoff to a seller with no Scryfall price                              | I-25, I-57, I-32             |
+| Avoid lists and graduated restrictions; an age page and k-ID                                                                  | I-38                         |
+| "Who in my pod has this card"; product provenance; CardNexus's list filter                                                    | I-44, I-26, I-33             |
 | "Not papered"; convention box labels; notices that skip retired decks; a first deck for a child; a year of games kept by hand | I-43, I-18, I-73, I-99, I-35 |
-| EDHcheck's Discord bot; Playgroup's session API; "in N of your other decks"; "why is this card here?" from roles | I-46, I-50, I-76, I-91 |
+| EDHcheck's Discord bot; Playgroup's session API; "in N of your other decks"; "why is this card here?" from roles              | I-46, I-50, I-76, I-91       |
 
 The candidates read and not promoted, and the two promotions tested and declined (Rule 0 exceptions on I-15, a private library filter on I-01), are listed in the roadmap's [nineteenth-pass section](roadmap.md#what-the-nineteenth-pass-checked-and-did-not-promote). Legal questions L-54 and L-55 and owner decisions D-104 to D-108 were added.
 
@@ -952,38 +952,38 @@ Read on 21 November 2026, on `dev` at `59208d5c` (#1657), on the owner's request
 
 About 60 features of the new editor were mapped to the code and to roadmap ids. Ten are being built in a batch of their own and are named "in progress" below; the rest went to one new initiative, dated lines in their owners, or the roadmap's [twentieth-pass rejects](roadmap.md#what-the-twentieth-pass-checked-and-did-not-promote).
 
-| Moxfield's new deck editor (2026-11-20) | Us today |
-| --- | --- |
-| A deck summary bar: count, format and bracket, price, card types | Merged on `dev` (#1656) |
-| A card dragged or pasted from other sites | Scryfall and EDHREC links merged on `dev` (#1657); Archidekt and Moxfield links, images and touch paste are I-37 slice 25 |
-| The curve split into permanents and spells, with a median and a total; a mana value lists its cards | In progress (I-37) |
-| A price subtotal per group, and a total without basic lands | In progress (I-32) |
-| Import from a file | In progress (I-62 slice 1: `.txt`, `.dek`, `.csv`) |
-| A row's card to the collection or another deck | In progress (I-37) |
-| Created and last-updated dates | In progress (I-92) |
-| Delete the deck from the editor | In progress (I-01) |
-| Average lands in an opening hand | In progress (I-97) |
-| Owned and buy badges switched on or off (Paper) | In progress (I-37); MTGO and Arena not promoted |
-| View options with a live preview; more view styles and group keys; the set symbol | I-37 slices 2, 5 and 8 (new line) |
-| Legality in every format in the card panel | I-37 slice 4 (new line) |
-| A paged history with board and action filters, session summaries and a 90-day heatmap | I-37 slices 10 and 11 (new line) |
-| Shortcuts and quantity controls in the card menu | I-37 slice 3 (new line) |
-| Prevent drag and drop on touch screens | I-37 (new line) |
-| Camera card scanning | I-40 slices 6 to 12, gated by D-34 (evidence line) |
-| A card set as the deck image | I-36 slice 14 (new) |
-| Public lists of decks | [I-116](specs/i116-public-deck-lists-a-curated-set-of-public-decks-anyone-can-read.md) (new), behind D-109 |
-| Likes on comments | I-08 (new line; a model change) |
-| Commander Brackets switched off | I-77 (new line) |
-| "N% blinged out" | I-57 (open question) |
-| Every printing updated at once | I-57 slice 9 (evidence line) |
-| Seller buttons in the card preview; a choice of affiliate seller | I-32 (new line) |
-| An assembly checklist | I-43 (new line) |
-| "Discover more" on the deck page | I-75 (new line) |
-| "N% chance to play these on curve" | I-31 slice 5 (evidence line) |
-| Cards in the collection by an event's attending artists | I-115 (evidence line) |
-| Bulk edit, packages, playtest, primer, share, export, compare, snapshots, recommendations, proxies, the registration sheet, odds, colour analysis, the theme | Shipped |
-| Co-authors, a whole deck to the wish list, card tags, quick add, the default Scryfall query, public themes, views, profile links | On the roadmap (I-20, I-56, I-37, I-57, I-75, I-36) |
-| MTGO tix price and deck rental, Arena wildcards, mature content, event QR badges, "laser eyes", a new-editor toggle | Not promoted |
+| Moxfield's new deck editor (2026-11-20)                                                                                                                      | Us today                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| A deck summary bar: count, format and bracket, price, card types                                                                                             | Merged on `dev` (#1656)                                                                                                   |
+| A card dragged or pasted from other sites                                                                                                                    | Scryfall and EDHREC links merged on `dev` (#1657); Archidekt and Moxfield links, images and touch paste are I-37 slice 25 |
+| The curve split into permanents and spells, with a median and a total; a mana value lists its cards                                                          | In progress (I-37)                                                                                                        |
+| A price subtotal per group, and a total without basic lands                                                                                                  | In progress (I-32)                                                                                                        |
+| Import from a file                                                                                                                                           | In progress (I-62 slice 1: `.txt`, `.dek`, `.csv`)                                                                        |
+| A row's card to the collection or another deck                                                                                                               | In progress (I-37)                                                                                                        |
+| Created and last-updated dates                                                                                                                               | In progress (I-92)                                                                                                        |
+| Delete the deck from the editor                                                                                                                              | In progress (I-01)                                                                                                        |
+| Average lands in an opening hand                                                                                                                             | In progress (I-97)                                                                                                        |
+| Owned and buy badges switched on or off (Paper)                                                                                                              | In progress (I-37); MTGO and Arena not promoted                                                                           |
+| View options with a live preview; more view styles and group keys; the set symbol                                                                            | I-37 slices 2, 5 and 8 (new line)                                                                                         |
+| Legality in every format in the card panel                                                                                                                   | I-37 slice 4 (new line)                                                                                                   |
+| A paged history with board and action filters, session summaries and a 90-day heatmap                                                                        | I-37 slices 10 and 11 (new line)                                                                                          |
+| Shortcuts and quantity controls in the card menu                                                                                                             | I-37 slice 3 (new line)                                                                                                   |
+| Prevent drag and drop on touch screens                                                                                                                       | I-37 (new line)                                                                                                           |
+| Camera card scanning                                                                                                                                         | I-40 slices 6 to 12, gated by D-34 (evidence line)                                                                        |
+| A card set as the deck image                                                                                                                                 | I-36 slice 14 (new)                                                                                                       |
+| Public lists of decks                                                                                                                                        | [I-116](specs/i116-public-deck-lists-a-curated-set-of-public-decks-anyone-can-read.md) (new), behind D-109                |
+| Likes on comments                                                                                                                                            | I-08 (new line; a model change)                                                                                           |
+| Commander Brackets switched off                                                                                                                              | I-77 (new line)                                                                                                           |
+| "N% blinged out"                                                                                                                                             | I-57 (open question)                                                                                                      |
+| Every printing updated at once                                                                                                                               | I-57 slice 9 (evidence line)                                                                                              |
+| Seller buttons in the card preview; a choice of affiliate seller                                                                                             | I-32 (new line)                                                                                                           |
+| An assembly checklist                                                                                                                                        | I-43 (new line)                                                                                                           |
+| "Discover more" on the deck page                                                                                                                             | I-75 (new line)                                                                                                           |
+| "N% chance to play these on curve"                                                                                                                           | I-31 slice 5 (evidence line)                                                                                              |
+| Cards in the collection by an event's attending artists                                                                                                      | I-115 (evidence line)                                                                                                     |
+| Bulk edit, packages, playtest, primer, share, export, compare, snapshots, recommendations, proxies, the registration sheet, odds, colour analysis, the theme | Shipped                                                                                                                   |
+| Co-authors, a whole deck to the wish list, card tags, quick add, the default Scryfall query, public themes, views, profile links                             | On the roadmap (I-20, I-56, I-37, I-57, I-75, I-36)                                                                       |
+| MTGO tix price and deck rental, Arena wildcards, mature content, event QR badges, "laser eyes", a new-editor toggle                                          | Not promoted                                                                                                              |
 
 ### Verified facts and corrections
 
@@ -1717,3 +1717,37 @@ Section 21, Moxfield's new deck editor (read 21 November 2026; posts through Blu
 - Moxfield, "laser eyes", 23 October 2026: <https://bsky.app/profile/moxfield.com/post/3mykm3ftx5x26>
 - YouTube, "New Moxfield Deck Editor is now live!" (Moxfield): <https://www.youtube.com/watch?v=7c1O84R6n3o>
 - Moxfield, Commander Brackets page (linked, not fetched): <https://moxfield.com/commanderbrackets>
+
+## 22. A twenty-first pass: builders that start from a collection (2026-12-14)
+
+The owner captured a sponsored Instagram post by Commandarium. This pass read that product and its neighbours.
+
+**Limits of the reading.** commandarium.app and deckloom.app answer HTTP 403 to automated reads, so their facts come from search summaries of their pages and of the Google Play listing. The commanderbracket.app home page was read in full. These are vendor claims; no product was tested.
+
+| Product              | Starts from owned cards                                                                                         | Controls seen                                                                                           | Free and paid                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Commandarium**     | "A legal 100-card deck built mostly from your own cards"; what is missing goes to a priced shopping list [1][2] | Advert: commander search, colours, binders, bracket, "My cards first", budget, "Only the commander" [3] | Building, scanner and import free without an account; Plus adds 20 AI upgrades a month [1] |
+| **CommanderBracket** | "Build a 100-card deck from a commander and the cards you own" [4]                                              | Not described on the page                                                                               | "Free. No login required."; signing in adds sync and Deck Chat [4]                         |
+| **ManaTap**          | "Build from Collection", for Commander and four other formats [5]                                               | Not established                                                                                         | A free account and one saved collection are needed [5]                                     |
+| **Farseek**          | "Brew from collection", an AI mode switched on in a deck's menu [6]                                             | Not established                                                                                         | Not established                                                                            |
+
+Command Forge (commandforge.app) redirects to commandarium.app, so it is counted once.
+
+**What it means here.**
+
+1. "Start from my cards" is now the headline of several products, and at two of them it is free. MagicAIBuilder's wizard never reads the collection.
+2. The whole answer is [I-76](specs/i76-complete-this-deck-from-my-collection.md): open slots filled from owned cards, with a reason on every line. Its proposal (slice 5) and everything built on it wait for the owner's decision D-88. This pass recommends answering D-88 first.
+3. Two parts need no decision and go to [I-54](specs/i54-find-your-next-commander.md): the commanders a player owns in the wizard's commander step (slice 17), and a deck started with only its commander (slice 18).
+4. No change of priority for binders (I-43) or the scanner (I-40): the pass confirms demand and brings no new requirement.
+5. Wording and branding are not copied.
+
+**The Commander update.** A Reddit headline the owner captured says Gavin Verhey announced a Commander update of "over 9,000 words" for the next day. The article was not found on 2026-12-14, so nothing about its content is recorded. When it is out, [I-48](specs/i48-official-changes-reach-every-deck.md) owns the check of the ban list, the Game Changers list and the bracket rules against it.
+
+### Sources of this pass
+
+1. Commandarium, Google Play listing, search summary: <https://play.google.com/store/apps/details?id=app.commandarium>
+2. Commandarium, home page, search summary (HTTP 403): <https://commandarium.app/>
+3. Sponsored Instagram post by commandarium_mtg, owner's screenshot.
+4. CommanderBracket, home page, read in full: <https://commanderbracket.app/>
+5. ManaTap, search summary: <https://www.manatap.ai/build-from-collection>
+6. Farseek, search summary: <https://farseek.ai/build-from-collection>
