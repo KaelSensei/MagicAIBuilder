@@ -207,6 +207,43 @@ describe("the card a slot gets", () => {
     ).toEqual(["Zed"]);
   });
 
+  it.each([
+    [
+      "no colour of the deck",
+      "Black spells you cast cost {1} less to cast.",
+      [],
+    ],
+    [
+      "a colour of the deck",
+      "Blue spells you cast cost {1} less to cast.",
+      ["Medallion"],
+    ],
+    [
+      "one colour of the deck among two",
+      "Blue spells and red spells you cast cost {1} less to cast.",
+      ["Medallion"],
+    ],
+    [
+      "every colour",
+      "Artifact spells you cast cost {1} less to cast.",
+      ["Medallion"],
+    ],
+  ])("takes a cost reducer for %s: %s", (_case, text, expected) => {
+    const deck = deckOf(36, 0, {
+      commander: aDeckCard({ id: "commander", colorIdentity: ["U"] }),
+    });
+
+    expect(
+      namesOf(
+        proposeCompletion({
+          deck,
+          bracket: 2,
+          pool: [owned("Medallion", text, { type_line: "Artifact" })],
+        })
+      )
+    ).toEqual(expected);
+  });
+
   it("skips a reversible printing, whose type Scryfall gives on its faces only", () => {
     const { type_line: _, ...faceless } = owned("Abe", RAMP).card;
     const reversible = {
