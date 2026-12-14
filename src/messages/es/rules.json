@@ -85,5 +85,15 @@
         "limits": "These estimates do not check two-card combos."
       }
     }
+  },
+  "categories": {
+    "title": "Game Changers by category",
+    "intro": "Wizards sorts each Game Changer into one category. Only permanent fast mana has a limit of its own in the brackets.",
+    "source": "Wizards' announcement of {date}",
+    "disruption": "Disruption ({count})",
+    "tutors": "Tutors ({count})",
+    "resourceAdvantage": "Resource advantage ({count})",
+    "permanentFastMana": "Permanent fast mana ({count})",
+    "comboPieces": "Combo pieces ({count})"
   }
 }
