@@ -182,7 +182,8 @@
     "delete": "Delete {name}",
     "manualBracket": "Manual bracket override",
     "gameChanger": "Game Changer",
-    "aiBadge": "AI"
+    "aiBadge": "AI",
+    "complete": "Complete {name} from your collection"
   },
   "table": {
     "deck": "Deck",
@@ -1354,5 +1355,45 @@
     "decks": "{count, plural, one {# of your decks holds} other {# of your decks hold}} a card this change concerns.",
     "link": "See what changed",
     "dismiss": "Hide this notice"
+  },
+  "completion": {
+    "title": "Complete {name}",
+    "intro": "Cards you own that do the jobs this deck still lacks at Bracket {bracket}. The counts aimed at come from our bracket guide; they are advice, not rules.",
+    "limits": "Two-card combos are not checked. A card may already be in another of your decks.",
+    "partial": "{read} of your {total} different cards were read. The others were not considered.",
+    "loading": "Reading your collection. The first time can take a few seconds.",
+    "full": "This deck already has all its cards.",
+    "none": "No card you own fills what this deck lacks.",
+    "emptyCollection": "Your collection is empty, so there is nothing to propose.",
+    "openCollection": "Open my collection",
+    "openDeck": "Open the deck",
+    "lands": "{count, plural, =1 {1 slot is kept for a land.} other {# slots are kept for lands.}}",
+    "left": "{count, plural, =1 {1 slot is left for a card of your choice.} other {# slots are left for cards of your choice.}}",
+    "lines": "Proposed cards",
+    "manaValue": "Mana value {value}",
+    "considering": "In this deck's Considering",
+    "fills": "{role}: {from} → {to}, aiming at {target}",
+    "range": "{min} to {max}",
+    "atLeast": "{min} or more",
+    "add": "Add {name}",
+    "added": "{name} added to the deck",
+    "addFailed": "{name} could not be added. Try again.",
+    "shortTitle": "Still short",
+    "shortNoCandidate": "{role}: {count} missing. No other card you own does this job here.",
+    "shortNoSlot": "{role}: {count} missing. The deck has no slot left.",
+    "roles": {
+      "ramp": "Ramp",
+      "cardDraw": "Card draw",
+      "targetedInteraction": "Removal and counterspells",
+      "massInteraction": "Board wipes",
+      "protection": "Protection",
+      "tutor": "Tutors"
+    },
+    "errors": {
+      "noCommander": "Only a Commander deck with its commander can be completed.",
+      "wait": "Too many requests for now. Try again in a minute.",
+      "failed": "The proposal could not be made. Try again."
+    },
+    "retry": "Try again"
   }
 }

@@ -111,6 +111,7 @@ export const ROUTE_LIMITS: readonly RouteLimitDeclaration[] = [
   unlimited("decks/[id]/cards"),
   unlimited("decks/[id]/cards/[cardId]"),
   unlimited("decks/[id]/command-zone"),
+  limited("decks/[id]/completion", 6),
   unlimited("decks/[id]/duplicate"),
   unlimited("decks/[id]/folder"),
   unlimited("decks/[id]/fork"),
