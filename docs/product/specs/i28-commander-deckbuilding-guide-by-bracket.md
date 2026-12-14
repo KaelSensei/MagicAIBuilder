@@ -119,17 +119,19 @@ KeepRule       bracket, style? (midrange|aggro|bigMana|spellslinger|cedh), stage
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                                                           | Depends on                             |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| 1   | Correct the bracket names and descriptions in `deck.json` for English and French, and the bracket rules in the copilot prompt (`deck-plan.ts`); mark other locales                              | —                                      |
-| 2   | Extend `BRACKET_DEFINITIONS` to bracket 5 and the official restrictions; drop the outdated tutor rule; replace the "(RC rule)" two-card-combo override with the official turn-6 rule            | —                                      |
-| 3   | Content model with the evidence-coverage and rule-consistency tests, on I-64 slice 1's MDX pipeline _(single owner decided 2026-11-10, coordinator call, the owner may override: I-64 slice 1)_ | 2; I-64 slice 1                        |
-| 4   | English guide page from the researched document, static and indexable                                                                                                                           | 3                                      |
-| 5   | Links from the bracket badge and the wizard's bracket step to the matching section                                                                                                              | 4                                      |
-| 6   | French review, official French names with the "bracket" alias, and locale gating                                                                                                                | 4                                      |
-| 7   | "Check my deck against bracket N" with hard rules and soft targets                                                                                                                              | 2, 4; I-78 slice 1                     |
-| 8   | Freshness: rules-state banner and a review task on each Wizards announcement                                                                                                                    | 4                                      |
-| 9   | Opening-hand section of the check (4.5–4.7): keep shares under the multiplayer rules, cheap ramp, land plateau, primer pre-fill                                                                 | 7; I-21 slice 1 or exact combinatorics |
+| #   | Slice                                                                                                                                                                                                                                                                                                                                         | Depends on                                                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Correct the bracket names and descriptions in `deck.json` for English and French, and the bracket rules in the copilot prompt (`deck-plan.ts`); mark other locales                                                                                                                                                                            | —                                                                                                                             |
+| 2   | Extend `BRACKET_DEFINITIONS` to bracket 5 and the official restrictions; drop the outdated tutor rule; replace the "(RC rule)" two-card-combo override with the official turn-6 rule                                                                                                                                                          | —                                                                                                                             |
+| 3   | Content model with the evidence-coverage and rule-consistency tests, on I-64 slice 1's MDX pipeline _(single owner decided 2026-11-10, coordinator call, the owner may override: I-64 slice 1)_                                                                                                                                               | 2; I-64 slice 1                                                                                                               |
+| 4   | English guide page from the researched document, static and indexable                                                                                                                                                                                                                                                                         | 3                                                                                                                             |
+| 5   | Links from the bracket badge and the wizard's bracket step to the matching section                                                                                                                                                                                                                                                            | 4                                                                                                                             |
+| 6   | French review, official French names with the "bracket" alias, and locale gating                                                                                                                                                                                                                                                              | 4                                                                                                                             |
+| 7   | "Check my deck against bracket N" with hard rules and soft targets                                                                                                                                                                                                                                                                            | 2, 4; I-78 slice 1                                                                                                            |
+| 8   | Freshness: rules-state banner and a review task on each Wizards announcement                                                                                                                                                                                                                                                                  | 4                                                                                                                             |
+| 9   | Opening-hand section of the check (4.5–4.7): keep shares under the multiplayer rules, cheap ramp, land plateau, primer pre-fill                                                                                                                                                                                                               | 7; I-21 slice 1 or exact combinatorics                                                                                        |
+| 10  | The bracket table of 2026-12-14 in `BRACKET_DEFINITIONS`: names, turns, the caps of Brackets 3 and 4, no two-card combo at Bracket 3, no mass land denial at Bracket 4, a floor that can reach 5; the 10 locales, the audit, the Rule Zero sheet and the AI brief's rules ([#2126](https://github.com/KaelSensei/MagicAIBuilder/issues/2126)) | **Blocked** on [D-110](../owner-decisions.md#decide-this-week); I-48 slice 13; I-48 slice 14 for the Permanent Fast Mana caps |
+| 11  | The guide, the role targets (I-76 slice 2) and the AI brief on the new tiers; a figure measured on the old tiers says so ([#2128](https://github.com/KaelSensei/MagicAIBuilder/issues/2128))                                                                                                                                                  | 10                                                                                                                            |
 
 Slice 1 corrects copy players already see and rules the copilot already applies; it ships alone and should go first. Slice 2 overlaps the bracket 5 item in `commander-power-meter.md`; slice 2 owns the Bracket 5 definitions and the power meter reuses them (one owner, decided 2026-11-10).
 
@@ -569,22 +571,22 @@ Then it does not call the deck fair, unfair, salty, or a win rate unless the mov
 
 The player-visible outcome is: a player who picks a target bracket can learn what a deck at that bracket contains, how its games unfold and how to tell when a deck belongs elsewhere, then check their own list against it.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -643,6 +645,7 @@ Wizards publishes the rules but no deckbuilding guidance. EDHREC, CoolStuffInc a
 **User story.** As a player who picked a bracket, I want to read what that bracket is for and check my list against it, so that the name on the screen matches Wizards' name.
 
 **Acceptance.**
+
 - The five official names and the current limits are the ones shown in English and French.
 - A sentence in the guide is tagged official, measured or community.
 - The open deck's check lists the cards that miss the chosen bracket, without blocking the edit.
@@ -664,4 +667,3 @@ Wizards publishes the rules but no deckbuilding guidance. EDHREC, CoolStuffInc a
 A player can open the section for their target bracket from the deck, read sourced guidance in English or French, and see which official limits and composition ranges their list meets, with the guide and the bracket analysis stating the same rules.
 
 ---
-
