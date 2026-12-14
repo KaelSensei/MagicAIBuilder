@@ -1,11 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { commanderListStanding } from "./commander-list-standing";
+import {
+  COMMANDER_ANNOUNCEMENTS,
+  currentCommanderRules,
+} from "@/modules/format-rules";
+import {
+  commanderListStanding,
+  type CommanderList,
+} from "./commander-list-standing";
+
+function standingOf(list: CommanderList) {
+  return commanderListStanding(list, {
+    rules: currentCommanderRules(),
+    announcements: COMMANDER_ANNOUNCEMENTS,
+  });
+}
 
 // Card statuses: the dated lists of `commander-rules-versions.ts`, whose test holds their sources.
 
 describe("where a list stands under the Commander rules (I-48 slice 4)", () => {
   it("names the banned cards and Game Changers it holds today, in name order", () => {
-    const standing = commanderListStanding({
+    const standing = standingOf({
       cards: ["Sol Ring", "Rhystic Study", "Mana Crypt", "Farewell"],
     });
 
@@ -14,7 +28,7 @@ describe("where a list stands under the Commander rules (I-48 slice 4)", () => {
   });
 
   it("keeps only the announcements that touched a card of the list, the newest first", () => {
-    const standing = commanderListStanding({
+    const standing = standingOf({
       cards: ["Sol Ring", "Food Chain", "Farewell"],
     });
 
@@ -35,13 +49,11 @@ describe("where a list stands under the Commander rules (I-48 slice 4)", () => {
   });
 
   it("does not count the first Game Changers list as a change to the deck", () => {
-    expect(commanderListStanding({ cards: ["Rhystic Study"] }).changes).toEqual(
-      []
-    );
+    expect(standingOf({ cards: ["Rhystic Study"] }).changes).toEqual([]);
   });
 
   it("reads a name whatever its case, and a repeated name once", () => {
-    const standing = commanderListStanding({
+    const standing = standingOf({
       cards: ["mana crypt", "MANA CRYPT"],
     });
 
@@ -51,17 +63,17 @@ describe("where a list stands under the Commander rules (I-48 slice 4)", () => {
   it("lets Lutri in the deck, and refuses it as the companion", () => {
     const lutri = "Lutri, the Spellchaser";
 
-    expect(commanderListStanding({ cards: [lutri] })).toMatchObject({
+    expect(standingOf({ cards: [lutri] })).toMatchObject({
       banned: [],
       bannedAsCompanion: [],
     });
-    expect(
-      commanderListStanding({ cards: ["Sol Ring"], companion: lutri })
-    ).toMatchObject({ banned: [], bannedAsCompanion: [lutri] });
+    expect(standingOf({ cards: ["Sol Ring"], companion: lutri })).toMatchObject(
+      { banned: [], bannedAsCompanion: [lutri] }
+    );
   });
 
   it("reports nothing for a list no announcement touched", () => {
-    expect(commanderListStanding({ cards: ["Sol Ring"] })).toEqual({
+    expect(standingOf({ cards: ["Sol Ring"] })).toEqual({
       banned: [],
       bannedAsCompanion: [],
       gameChangers: [],

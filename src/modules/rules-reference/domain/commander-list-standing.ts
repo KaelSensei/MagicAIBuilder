@@ -2,16 +2,24 @@
  * Where a decklist stands under the newest Commander rules this build knows, and which
  * announcements touched it (I-48 slice 4).
  *
- * Format-rules context, pure. It reads names only: bans by category (Conspiracies, ante cards), the
+ * Rules reference context, pure. The rules and their history are parameters, because the browser runs
+ * this and the history must stay out of the bundles that import the format-rules context. It reads names only: bans by category (Conspiracies, ante cards), the
  * colour identity and the deck's size are not its job, and it gives no bracket.
  *
- * @module format-rules/domain/commander-list-standing
+ * @module rules-reference/domain/commander-list-standing
  */
-import {
-  COMMANDER_ANNOUNCEMENTS,
-  currentCommanderRules,
-  type CommanderAnnouncement,
-} from "@/modules/format-rules/domain/commander-rules-versions";
+import type {
+  CommanderAnnouncement,
+  CommanderRulesVersion,
+} from "@/modules/format-rules";
+
+/** What a list is read against. */
+export interface CommanderRulesHistory {
+  /** The version in force. */
+  readonly rules: CommanderRulesVersion;
+  /** Every announcement, oldest first, the one that published the first Game Changers included. */
+  readonly announcements: readonly CommanderAnnouncement[];
+}
 
 /** The card names of a deck. Case and repeats do not matter. */
 export interface CommanderList {
@@ -35,10 +43,10 @@ export interface CommanderListStanding {
  *
  * The first Game Changers list is not a change: before it there was no list to differ from.
  */
-export function commanderListStanding({
-  cards,
-  companion,
-}: CommanderList): CommanderListStanding {
+export function commanderListStanding(
+  { cards, companion }: CommanderList,
+  { rules, announcements }: CommanderRulesHistory
+): CommanderListStanding {
   const companionNames = namesIn(companion ? [companion] : []);
   const allNames = namesIn(companion ? [...cards, companion] : cards);
   const deckNames = namesIn(cards);
@@ -47,13 +55,13 @@ export function commanderListStanding({
     bannedAsCompanion: companionNames,
     gameChangers: deckNames,
   };
-  const rules = currentCommanderRules();
 
   return {
     banned: heldOf(rules.banned, held.banned),
     bannedAsCompanion: heldOf(rules.bannedAsCompanion, held.bannedAsCompanion),
     gameChangers: heldOf(rules.gameChangers, held.gameChangers),
-    changes: COMMANDER_ANNOUNCEMENTS.slice(1)
+    changes: announcements
+      .slice(1)
       .map(({ date, changes }) => ({
         date,
         changes: changes

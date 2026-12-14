@@ -12,10 +12,10 @@ import { useId, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { parseTextDecklist } from "@/lib/deck/import";
 import {
-  COMMANDER_ANNOUNCEMENTS,
   commanderListStanding,
   type CommanderListStanding,
-} from "@/modules/format-rules";
+  type CommanderRulesHistory,
+} from "@/modules/rules-reference/domain/commander-list-standing";
 import { announcementDayText } from "@/modules/rules-reference/ui/announcement-day-text";
 
 /** What the last check read: how many different cards, and where they stand. */
@@ -25,7 +25,10 @@ interface CheckedList {
 }
 
 /** The paste field, its button and the answer, which goes away as soon as the list is edited. */
-export function CommanderListCheck() {
+export function CommanderListCheck({
+  rules,
+  announcements,
+}: CommanderRulesHistory) {
   const t = useTranslations("rules.changes.check");
   const fieldId = useId();
   const [text, setText] = useState("");
@@ -35,7 +38,7 @@ export function CommanderListCheck() {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        setChecked(checkList(text));
+        setChecked(checkList(text, { rules, announcements }));
       }}
       className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-2"
     >
@@ -66,14 +69,16 @@ export function CommanderListCheck() {
         {t("submit")}
       </button>
       <output className="flex flex-col gap-1 text-sm">
-        {checked && <Answer {...checked} />}
+        {checked && (
+          <Answer {...checked} since={announcements[0]?.date ?? ""} />
+        )}
       </output>
     </form>
   );
 }
 
 /** Cards under consideration and the sideboard are not in a Commander deck, so they are left out. */
-function checkList(text: string): CheckedList {
+function checkList(text: string, history: CommanderRulesHistory): CheckedList {
   const { commander, partner, companion, cards } = parseTextDecklist(text);
   const names = [
     commander,
@@ -90,11 +95,15 @@ function checkList(text: string): CheckedList {
 
   return {
     cardCount: different.size,
-    standing: commanderListStanding({ cards: names, companion }),
+    standing: commanderListStanding({ cards: names, companion }, history),
   };
 }
 
-function Answer({ cardCount, standing }: CheckedList) {
+function Answer({
+  cardCount,
+  standing,
+  since,
+}: CheckedList & { readonly since: string }) {
   const t = useTranslations("rules.changes");
   const format = useFormatter();
   if (cardCount === 0) return <p>{t("check.empty")}</p>;
@@ -106,7 +115,6 @@ function Answer({ cardCount, standing }: CheckedList) {
       gameChangers.length +
       changes.length ===
     0;
-  const firstDay = COMMANDER_ANNOUNCEMENTS[0]?.date ?? "";
   // Card names hold commas, so a comma cannot separate them.
   const names = (cards: readonly string[]) => cards.join(" · ");
 
@@ -116,7 +124,7 @@ function Answer({ cardCount, standing }: CheckedList) {
       {untouched && (
         <p>
           {t("check.untouched", {
-            date: announcementDayText(format, firstDay),
+            date: announcementDayText(format, since),
           })}
         </p>
       )}

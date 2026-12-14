@@ -1,10 +1,19 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import {
+  COMMANDER_ANNOUNCEMENTS,
+  currentCommanderRules,
+} from "@/modules/format-rules";
 import { renderWithProviders } from "@/test/render";
 import { CommanderListCheck } from "./CommanderListCheck";
 
 function check(list: string) {
-  renderWithProviders(<CommanderListCheck />);
+  renderWithProviders(
+    <CommanderListCheck
+      rules={currentCommanderRules()}
+      announcements={COMMANDER_ANNOUNCEMENTS}
+    />
+  );
   fireEvent.change(screen.getByLabelText("Is your deck affected?"), {
     target: { value: list },
   });

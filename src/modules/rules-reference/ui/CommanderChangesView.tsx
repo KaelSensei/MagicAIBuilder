@@ -15,6 +15,7 @@ import { announcementDayText } from "@/modules/rules-reference/ui/announcement-d
 import {
   COMMANDER_ANNOUNCEMENTS,
   commanderRulesOn,
+  currentCommanderRules,
   type CommanderAnnouncement,
 } from "@/modules/format-rules";
 
@@ -36,7 +37,10 @@ export function CommanderChangesView() {
           {t("currentLists")}
         </Link>
       </div>
-      <CommanderListCheck />
+      <CommanderListCheck
+        rules={currentCommanderRules()}
+        announcements={COMMANDER_ANNOUNCEMENTS}
+      />
       {COMMANDER_ANNOUNCEMENTS.toReversed().map((announcement) => (
         <AnnouncementSection
           key={announcement.date}

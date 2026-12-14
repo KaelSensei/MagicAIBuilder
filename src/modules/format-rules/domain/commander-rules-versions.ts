@@ -239,10 +239,6 @@ export const COMMANDER_ANNOUNCEMENTS: readonly CommanderAnnouncement[] = [
   },
 ];
 
-const VERSIONS: readonly CommanderRulesVersion[] = versionsOf(
-  COMMANDER_ANNOUNCEMENTS
-);
-
 /**
  * The rules in force on a day.
  *
@@ -250,16 +246,24 @@ const VERSIONS: readonly CommanderRulesVersion[] = versionsOf(
  * @returns the version, or null before 2025-02-11, when no bracket or Game Changer existed
  */
 export function commanderRulesOn(date: string): CommanderRulesVersion | null {
-  return VERSIONS.findLast(({ announcedOn }) => announcedOn <= date) ?? null;
+  return (
+    versionsOf(COMMANDER_ANNOUNCEMENTS).findLast(
+      ({ announcedOn }) => announcedOn <= date
+    ) ?? null
+  );
 }
 
 /** The newest version this build knows, whatever the day. */
 export function currentCommanderRules(): CommanderRulesVersion {
-  const newest = VERSIONS.at(-1);
+  const newest = versionsOf(COMMANDER_ANNOUNCEMENTS).at(-1);
   if (newest === undefined) throw new Error("no Commander announcement");
   return newest;
 }
 
+/**
+ * Derives each version from the one before. Called on demand, never when the module loads: work at
+ * load time would keep the whole history in the bundle of every page that imports this context.
+ */
 function versionsOf(
   announcements: readonly CommanderAnnouncement[]
 ): readonly CommanderRulesVersion[] {
