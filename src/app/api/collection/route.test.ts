@@ -199,6 +199,33 @@ describe("POST /api/collection: how large a row may be", () => {
     });
   });
 
+  it("refuses copies that would take an owned printing past what the column can hold, and keeps its quantity", async () => {
+    findUnique.mockResolvedValue({ id: "card-1", quantity: 2_147_483_647 });
+
+    const response = await POST(postCard({ quantity: 1 }));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error: "Invalid input",
+      details: ["A collection row holds at most 2147483647 copies"],
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("adds copies that bring an owned printing exactly to the limit", async () => {
+    findUnique.mockResolvedValue({ id: "card-1", quantity: 2_147_483_646 });
+    update.mockResolvedValue({ id: "card-1", quantity: 2_147_483_647 });
+
+    const response = await POST(postCard({ quantity: 1 }));
+
+    expect(response.status).toBe(200);
+    expect(update).toHaveBeenCalledWith({
+      where: { id: "card-1" },
+      data: { quantity: 2_147_483_647 },
+    });
+  });
+
   it("refuses to add zero copies, as it always has (characterization)", async () => {
     const response = await POST(postCard({ quantity: 0 }));
 
