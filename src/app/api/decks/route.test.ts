@@ -274,6 +274,25 @@ describe("GET /api/decks card copies", () => {
     expect(body.decks[0]).toMatchObject({ cardCopyCount: 100, _count: { cards: 74 } });
   });
 
+  // Kinnan left the Game Changers on 2025-10-21.
+  it("lists a commander with its status under today's Commander rules, not the one stored with it", async () => {
+    const kinnan = row("deck-1", "Kinnan, Bonder Prodigy", {
+      isCommander: true,
+      isGameChanger: true,
+    });
+    storeRows([], []);
+    mockFindMany.mockResolvedValue([
+      { ...listedDeck("deck-1", [kinnan]), format: "commander" },
+    ]);
+
+    const response = await GET(listRequest());
+
+    const body = await response.json();
+    expect(body.decks[0].cards).toMatchObject([
+      { name: "Kinnan, Bonder Prodigy", isGameChanger: false },
+    ]);
+  });
+
   // CR 702.124a: a partner is a second commander, so it counts like one.
   it("counts a partner as one card, as the editor counts it", async () => {
     storeRows(["deck-1"], [

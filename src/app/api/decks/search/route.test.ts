@@ -123,6 +123,25 @@ describe("GET /api/decks/search", () => {
     expect(ids).toEqual(["main", "commander"]);
   });
 
+  // Kinnan left the Game Changers on 2025-10-21.
+  it("answers a commander with its status under today's Commander rules, not the one stored with it", async () => {
+    fake.tables.decks = [deckRow("kinnan", PLAYER)];
+    fake.tables.cards = [
+      cardIn("kinnan", "Kinnan, Bonder Prodigy", {
+        isCommander: true,
+        isGameChanger: true,
+      }),
+    ];
+    signInAs(PLAYER);
+
+    const response = await search("?card=Kinnan,+Bonder+Prodigy");
+
+    const body = await response.json();
+    expect(body.decks[0].cards).toMatchObject([
+      { name: "Kinnan, Bonder Prodigy", isGameChanger: false },
+    ]);
+  });
+
   it("returns the owner's other decks when a card is left out", async () => {
     fake.tables.decks = [
       deckRow("ring", PLAYER, 3),
