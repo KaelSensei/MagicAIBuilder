@@ -20,6 +20,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
+import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import {
   addCardRequestSchema,
   deckCardChangesSchema,
@@ -187,7 +188,12 @@ export async function PATCH(request: Request, { params }: Params) {
       // from the write's transaction, so they agree; the deck's other columns
       // are not versioned and are read after it.
       const deck = await prisma.deck.findUnique({ where: { id: deckId } });
-      return NextResponse.json({ ...deck, cards: value, version });
+      const answer = { ...deck, cards: value, version };
+      return NextResponse.json(
+        deck === null
+          ? answer
+          : withCurrentCommanderStatus({ ...answer, format: deck.format })
+      );
     });
   } catch (error) {
     logger.error(error instanceof Error ? error.message : "unknown", "PATCH /api/decks/:id/cards", { deckId: String(deckId).slice(0, 50) });

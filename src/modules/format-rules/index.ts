@@ -12,6 +12,10 @@
 export { hasChangeling } from "@/modules/format-rules/domain/changeling";
 export { isEveryCreatureType } from "@/modules/format-rules/domain/every-creature-type";
 export {
+  withCurrentCommanderStatus,
+  type StoredCardStatus,
+} from "@/modules/format-rules/domain/commander-card-status";
+export {
   COMMANDER_ANNOUNCEMENTS,
   commanderRulesOn,
   currentCommanderRules,

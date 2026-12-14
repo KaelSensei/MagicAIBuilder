@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
+import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import { requireAuth } from "@/lib/auth/helpers";
 import { buildForkData } from "@/lib/deck/fork";
 import { FORK_SOURCE_SELECT } from "@/lib/deck/public-deck-select";
@@ -48,7 +49,7 @@ export async function POST(_req: Request, { params }: RouteParams<"id">) {
         pairingType: source.pairingType,
         userId: source.user?.id ?? null,
         userName: source.user?.name ?? source.user?.username ?? null,
-        cards: source.cards.map((card) => ({
+        cards: withCurrentCommanderStatus(source).cards.map((card) => ({
           ...card,
           zone:
             card.zone === "sideboard" || card.zone === "maybeboard"

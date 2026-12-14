@@ -18,6 +18,7 @@
  */
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
+import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import { decideDeckView } from "@/lib/community/visible-deck";
 import type { DeckDatesAsIso, PublicDeck } from "@/lib/deck/public-deck";
 import {
@@ -96,12 +97,12 @@ export async function findDeckForViewer(
   switch (decision.view) {
     case "owner": {
       const ownedDeck = await findOwnedDeck(id);
-      return ownedDeck ? { ...withIsoDates(ownedDeck), isOwner: true } : null;
+      return ownedDeck ? { ...withIsoDates(withCurrentCommanderStatus(ownedDeck)), isOwner: true } : null;
     }
     case "reader": {
       const publicDeck = await findPublicDeck(id);
       return publicDeck
-        ? { ...withIsoDates(publicDeck), isOwner: false }
+        ? { ...withIsoDates(withCurrentCommanderStatus(publicDeck)), isOwner: false }
         : null;
     }
     default: {

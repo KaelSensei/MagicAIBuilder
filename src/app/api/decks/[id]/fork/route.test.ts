@@ -403,3 +403,21 @@ describe("POST /api/decks/[id]/fork — what the fork holds", () => {
     });
   });
 });
+
+// I-48 slice 2: the flag stored when the card was added is older than the rule.
+it("gives the fork each card's status under today's Commander rules", async () => {
+  const source = database.get(SOURCE_ID);
+  if (!source) throw new Error("the source was not stored");
+  database.set(SOURCE_ID, {
+    ...source,
+    cards: [
+      { ...CARD_DEFAULTS, id: "card-farewell", scryfallId: "f", name: "Farewell" },
+    ],
+  });
+
+  await fork();
+
+  expect(storedFork().cards).toMatchObject([
+    { name: "Farewell", isGameChanger: true },
+  ]);
+});
