@@ -6,9 +6,11 @@ import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
 import {
+  COLLECTION_TOTAL_TOO_LARGE,
   collectionCardNameSchema,
   collectionImageUriSchema,
   collectionQuantitySchema,
+  totalCollectionCopies,
 } from "@/lib/validation/collection";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
@@ -51,7 +53,8 @@ function buildUpdateData(data: z.infer<typeof patchSchema>): Record<string, unkn
  * is folded into that row: its quantity is added there and the edited row is
  * deleted, in one transaction.
  *
- * @returns The `{ merged: true }` response, or null when there is nothing to
+ * @returns The `{ merged: true }` response, a 400 with both rows untouched when
+ *   one row cannot hold the copies of both, or null when there is nothing to
  *   merge and the caller updates the row in place.
  */
 async function handlePrintingSwap(
@@ -74,13 +77,21 @@ async function handlePrintingSwap(
 
   if (!existing) return null;
 
+  const total = totalCollectionCopies(existing.quantity, data.quantity ?? card.quantity);
+  if (total === null) {
+    return NextResponse.json(
+      { error: "Invalid input", details: [COLLECTION_TOTAL_TOO_LARGE] },
+      { status: 400 }
+    );
+  }
+
   // The target row takes the copies and the source row goes, together: stored
   // apart, a failed delete would count the moved copies twice (B2-08).
   const merged = await prisma.$transaction(async (tx) => {
     const target = await tx.collectionCard.update({
       where: { id: existing.id },
       data: {
-        quantity: existing.quantity + (data.quantity ?? card.quantity),
+        quantity: total,
         ...buildUpdateData({
           ...data,
           quantity: undefined,

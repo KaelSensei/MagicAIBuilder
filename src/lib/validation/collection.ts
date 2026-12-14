@@ -44,3 +44,20 @@ export const collectionQuantitySchema = z
   .int()
   .min(0)
   .max(MAX_COLLECTION_QUANTITY);
+
+/** What a route answers, as a 400 detail, when two quantities do not fit in one row. */
+export const COLLECTION_TOTAL_TOO_LARGE = `A collection row holds at most ${MAX_COLLECTION_QUANTITY} copies`;
+
+/**
+ * The copies a row holds once more are added to it. Each number can pass
+ * `collectionQuantitySchema` while their sum does not fit the column.
+ *
+ * @param stored - Copies the row already holds.
+ * @param added - Copies to add to it.
+ * @returns The total, or null when it is over `MAX_COLLECTION_QUANTITY`; the
+ *   caller must then write nothing.
+ */
+export function totalCollectionCopies(stored: number, added: number): number | null {
+  const total = stored + added;
+  return total > MAX_COLLECTION_QUANTITY ? null : total;
+}
