@@ -24,4 +24,5 @@ export {
   decksToReview,
   type DeckToReview,
   type HeldCard,
+  type ReviewBracket,
 } from "@/modules/rules-reference/domain/decks-to-review";
