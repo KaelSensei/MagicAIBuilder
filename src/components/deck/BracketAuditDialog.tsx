@@ -9,7 +9,8 @@
  * state. The shared `Modal` gives the dialog its name, its focus trap, Escape,
  * and focus back on the button when it closes; it fits a 360 px screen and
  * scrolls. The audit reads the one assessment `explainBracket` computed for
- * the badge and computes nothing.
+ * the badge and computes nothing; only `BracketAuditRulesChange` reads the open
+ * deck.
  *
  * @module deck/BracketAuditDialog
  */
@@ -21,6 +22,7 @@ import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
 import { BracketAuditBlindSpots } from "./BracketAuditBlindSpots";
 import { BracketAuditFloors } from "./BracketAuditFloors";
 import { BracketAuditHeuristic } from "./BracketAuditHeuristic";
+import { BracketAuditRulesChange } from "./BracketAuditRulesChange";
 import { BracketAuditSummary } from "./BracketAuditSummary";
 import { AUDIT_BODY_CONTAINER } from "./bracket-audit-layout";
 import { useBracketCountDetail } from "./use-bracket-count-detail";
@@ -63,7 +65,7 @@ export function BracketAuditDialog({
   );
 }
 
-/** The audit itself, in reading order: result, floors, heuristic, blind spots. */
+/** The audit itself, in reading order: result, newest rules change, floors, heuristic, blind spots. */
 function BracketAudit({
   assessment,
   manualBracket,
@@ -82,6 +84,7 @@ function BracketAudit({
         manualBracket={manualBracket}
         targetBracket={targetBracket}
       />
+      <BracketAuditRulesChange />
       <BracketAuditFloors assessment={assessment} countDetail={countDetail} />
       <BracketAuditHeuristic
         assessment={assessment}

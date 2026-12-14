@@ -374,7 +374,14 @@ describe("characterization: builder page shell", () => {
       HttpResponse.json({ available: false })
     ),
     // An owned row's badge loads the commitment index; no other deck commits a copy here.
-    http.get("/api/collection/commitments", () =>
+    // The bracket audit reads it once opened; no announcement concerns these decks (I-48 slice 5).
+  http.get("/api/rules/commander", () =>
+    HttpResponse.json({
+      date: "2026-02-09",
+      changes: [],
+    })
+  ),
+  http.get("/api/collection/commitments", () =>
       HttpResponse.json({ printings: [] })
     ),
     http.get("/api/meta/:slug/history", () =>

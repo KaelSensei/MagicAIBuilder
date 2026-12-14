@@ -665,6 +665,10 @@
     "estimated": "Bracket estimé",
     "beta": "Bêta",
     "method": "Méthode, version {version}. Wizards of the Coast présente toujours les Commander Brackets comme une bêta.",
+    "rulesChange": {
+      "title": "Ce que la dernière annonce a changé dans ce deck",
+      "all": "Tous les changements des règles Commander"
+    },
     "result": {
       "floor": "Estimation = le plus élevé entre le plancher ({floor}) et l'heuristique ({heuristic}) = {estimate}. Les planchers officiels ont décidé.",
       "heuristic": "Estimation = le plus élevé entre le plancher ({floor}) et l'heuristique ({heuristic}) = {estimate}. La partie heuristique a décidé.",

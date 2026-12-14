@@ -132,6 +132,7 @@ export const ROUTE_LIMITS: readonly RouteLimitDeclaration[] = [
   unlimited("moderation/deck-reports"),
   unlimited("moderation/deck-reports/[reportId]"),
   limited("proxy-card-image", 300),
+  unlimited("rules/commander"),
   limited("search/translate", 10),
   unlimited("share/[token]"),
   unlimited("user/api-keys"),
