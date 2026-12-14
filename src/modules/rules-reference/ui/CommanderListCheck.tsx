@@ -17,6 +17,7 @@ import {
   type CommanderRulesHistory,
 } from "@/modules/rules-reference/domain/commander-list-standing";
 import { announcementDayText } from "@/modules/rules-reference/ui/announcement-day-text";
+import { StandingLines } from "@/modules/rules-reference/ui/StandingLines";
 
 /** What the last check read: how many different cards, and where they stand. */
 interface CheckedList {
@@ -115,8 +116,6 @@ function Answer({
       gameChangers.length +
       changes.length ===
     0;
-  // Card names hold commas, so a comma cannot separate them.
-  const names = (cards: readonly string[]) => cards.join(" · ");
 
   return (
     <>
@@ -128,44 +127,7 @@ function Answer({
           })}
         </p>
       )}
-      {banned.length > 0 && (
-        <p className="text-red-400">
-          {t("check.banned", { names: names(banned) })}
-        </p>
-      )}
-      {bannedAsCompanion.length > 0 && (
-        <p className="text-red-400">
-          {t("check.bannedAsCompanion", { names: names(bannedAsCompanion) })}
-        </p>
-      )}
-      {gameChangers.length > 0 && (
-        <p>
-          {t("check.gameChangers", {
-            count: gameChangers.length,
-            names: names(gameChangers),
-          })}
-        </p>
-      )}
-      {changes.flatMap(({ date, changes: lists }) =>
-        lists.flatMap(({ list, added, removed }) =>
-          (
-            [
-              ["added", added],
-              ["removed", removed],
-            ] as const
-          ).map(([direction, cards]) =>
-            cards.length === 0 ? null : (
-              <p key={`${date}-${list}-${direction}`}>
-                {t("check.change", {
-                  date: announcementDayText(format, date),
-                  label: t(`${list}.${direction}`, { count: cards.length }),
-                  names: names(cards),
-                })}
-              </p>
-            )
-          )
-        )
-      )}
+      <StandingLines standing={standing} />
     </>
   );
 }
