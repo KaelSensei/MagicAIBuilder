@@ -73,6 +73,11 @@
       "gameChangers": "Cartes à impact ({count}) : {names}",
       "change": "{date} — {label} : {names}",
       "untouched": "Aucune carte de cette liste n’est bannie nommément ni une carte à impact, et aucune annonce depuis le {date} n’en a changé une."
+    },
+    "yourDecks": {
+      "title": "Vos decks",
+      "none": "Aucun de vos decks Commander ne contient une carte bannie ou une carte concernée par l’annonce du {date}.",
+      "failed": "Vos decks n’ont pas pu être vérifiés. Rechargez la page pour réessayer."
     }
   }
 }

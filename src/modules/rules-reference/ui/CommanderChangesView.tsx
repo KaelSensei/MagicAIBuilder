@@ -7,6 +7,7 @@
  *
  * @module rules-reference/ui/CommanderChangesView
  */
+import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import { Link } from "@/i18n/navigation";
@@ -19,8 +20,14 @@ import {
   type CommanderAnnouncement,
 } from "@/modules/format-rules";
 
+/** What the page adds for this visitor. */
+export interface CommanderChangesViewProps {
+  /** The signed-in player's own decks, shown above the history. */
+  readonly yourDecks?: ReactNode;
+}
+
 /** The page's content under `/rules/changes`. */
-export function CommanderChangesView() {
+export function CommanderChangesView({ yourDecks }: CommanderChangesViewProps) {
   const t = useTranslations("rules.changes");
 
   return (
@@ -37,6 +44,7 @@ export function CommanderChangesView() {
           {t("currentLists")}
         </Link>
       </div>
+      {yourDecks}
       <CommanderListCheck
         rules={currentCommanderRules()}
         announcements={COMMANDER_ANNOUNCEMENTS}
