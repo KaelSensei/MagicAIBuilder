@@ -18,17 +18,22 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
+import {
+  collectionCardNameSchema,
+  collectionImageUriSchema,
+  collectionQuantitySchema,
+} from "@/lib/validation/collection";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
 const addCardSchema = z.object({
   scryfallId: scryfallIdSchema,
-  name: z.string().min(1),
-  quantity: z.number().int().min(1).default(1),
+  name: collectionCardNameSchema,
+  quantity: collectionQuantitySchema.min(1).default(1),
   foil: z.boolean().default(false),
   condition: z.enum(CARD_CONDITIONS).nullable().optional(),
   acquiredAt: z.iso.datetime().nullable().optional(),
   price: z.number().positive().nullable().optional(),
-  imageUri: z.string().optional().default(""),
+  imageUri: collectionImageUriSchema.optional().default(""),
 });
 
 // GET /api/collection — list current user's collection cards
