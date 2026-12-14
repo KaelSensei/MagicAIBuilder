@@ -207,6 +207,37 @@ describe("the card a slot gets", () => {
     ).toEqual(["Zed"]);
   });
 
+  it("skips a reversible printing, whose type Scryfall gives on its faces only", () => {
+    const { type_line: _, ...faceless } = owned("Abe", RAMP).card;
+    const reversible = {
+      ...faceless,
+      oracle_text: undefined,
+      card_faces: [
+        {
+          name: "Abe",
+          mana_cost: "",
+          type_line: "Artifact",
+          oracle_text: RAMP,
+        },
+        {
+          name: "Abe",
+          mana_cost: "",
+          type_line: "Artifact",
+          oracle_text: RAMP,
+        },
+      ],
+    } as unknown as ScryfallCard;
+
+    expect(
+      namesOf(
+        first([
+          { card: reversible, availability: "ownedMayBeInAnotherDeck" },
+          owned("Zed", RAMP),
+        ])
+      )
+    ).toEqual(["Zed"]);
+  });
+
   it("respects the Game Changer limit across the whole proposal", () => {
     const pool = many(5, "Ramp", RAMP).map(({ card, availability }) => ({
       card: { ...card, game_changer: true },

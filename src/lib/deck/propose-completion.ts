@@ -137,10 +137,16 @@ export function proposeCompletion({
   };
 }
 
+/**
+ * The nonland candidates with a job. A reversible printing has no type line of its own
+ * (https://scryfall.com/docs/api/layouts, read 2026-12-14), which the deck's rules need: it is
+ * skipped.
+ */
 function rankable(
   pool: readonly CompletionCandidate[]
 ): readonly RankedCandidate[] {
   return pool
+    .filter(({ card }) => Boolean(card.type_line))
     .map((candidate) => ({ ...candidate, roles: slotRolesOf(candidate.card) }))
     .filter(
       ({ card, roles }) =>
