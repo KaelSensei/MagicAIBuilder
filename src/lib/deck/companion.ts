@@ -19,8 +19,16 @@ export type CompanionCondition =
   | { type: "nonland_maximum"; value: number }
   | { type: "custom"; description: string };
 
+/** What a companion rule reads of a card: a deck row, or a card judged before it joins the deck. */
+export type CompanionCheckCard = Pick<
+  DeckCard,
+  "name" | "cmc" | "typeLine" | "quantity" | "colorIdentity" | "zone"
+>;
+
 /** Cards that count toward Companion restrictions (main + sideboard; not commander/partner/companion row). */
-export function deckCardsForCompanionCheck(cards: readonly DeckCard[]): readonly DeckCard[] {
+export function deckCardsForCompanionCheck<Card extends Pick<DeckCard, "zone">>(
+  cards: readonly Card[]
+): readonly Card[] {
   return cards.filter((c) => c.zone !== "maybeboard");
 }
 
@@ -124,9 +132,9 @@ function isLandTypeLine(typeLine: string): boolean {
  */
 export function validateCompanionCondition(
   companion: CompanionCondition,
-  deckCards: readonly DeckCard[],
-  commander: DeckCard | null,
-  partner: DeckCard | null
+  deckCards: readonly CompanionCheckCard[],
+  commander: CompanionCheckCard | null,
+  partner: CompanionCheckCard | null
 ): { valid: boolean; reason?: string } {
   const pool = deckCardsForCompanionCheck(deckCards);
   const allCards = [...(commander ? [commander] : []), ...(partner ? [partner] : []), ...pool];
