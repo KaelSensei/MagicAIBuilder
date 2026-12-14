@@ -9,19 +9,13 @@
  */
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { CommanderListCheck } from "@/modules/rules-reference/ui/CommanderListCheck";
+import { announcementDayText } from "@/modules/rules-reference/ui/announcement-day-text";
 import {
   COMMANDER_ANNOUNCEMENTS,
   commanderRulesOn,
   type CommanderAnnouncement,
 } from "@/modules/format-rules";
-
-/** An announcement's day is a calendar day, so it is read in UTC and no time zone moves it. */
-const DAY_FORMAT = {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-} as const satisfies Intl.DateTimeFormatOptions;
 
 /** The page's content under `/rules/changes`. */
 export function CommanderChangesView() {
@@ -41,6 +35,7 @@ export function CommanderChangesView() {
           {t("currentLists")}
         </Link>
       </div>
+      <CommanderListCheck />
       {COMMANDER_ANNOUNCEMENTS.toReversed().map((announcement) => (
         <AnnouncementSection
           key={announcement.date}
@@ -67,7 +62,7 @@ function AnnouncementSection({
       className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-3"
     >
       <h2 id={headingId} className="text-lg font-semibold">
-        {format.dateTime(new Date(`${date}T00:00:00Z`), DAY_FORMAT)}
+        {announcementDayText(format, date)}
       </h2>
       {changes.map(({ list, added, removed }) => (
         <div key={list} className="flex flex-col gap-3">

@@ -61,6 +61,18 @@
       "removed": "No longer Game Changers ({count})"
     },
     "totals": "From that day: {gameChangers} Game Changers and {banned} cards banned by name.",
-    "source": "Wizards' announcement"
+    "source": "Wizards' announcement",
+    "check": {
+      "label": "Is your deck affected?",
+      "hint": "Paste a decklist. It is read in your browser and not saved. Bans by category, such as Conspiracies, are not checked.",
+      "submit": "Check this list",
+      "empty": "Paste a decklist first.",
+      "read": "{count, plural, =1 {1 card read.} other {# different cards read.}}",
+      "banned": "Banned: {names}",
+      "bannedAsCompanion": "Banned as a companion: {names}",
+      "gameChangers": "Game Changers ({count}): {names}",
+      "change": "{date} — {label}: {names}",
+      "untouched": "No card of this list is banned by name or a Game Changer, and no announcement since {date} changed one."
+    }
   }
 }

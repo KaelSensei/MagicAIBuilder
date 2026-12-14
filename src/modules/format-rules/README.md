@@ -28,17 +28,19 @@ lists their move. The side zones belong to `deck-building` (I-103 slice 1).
 
 ## Public API
 
-| Export                                                        | Entry      | Purpose                                                                    | Used by                                                               |
-| ------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `checkSideDeck`                                               | `index.ts` | Checks one side deck against every rule of its kind                        | Nothing yet                                                           |
-| `SideDeck`, `SideDeckReport`…                                 | `index.ts` | The side deck, its option, and the report's rule lines                     | Nothing yet                                                           |
-| `RULEBREAKERS`, `RULEBREAKERS_VERSION`, `RULEBREAKERS_SOURCE` | `index.ts` | The rulebreaker table, its version and where it was read                   | Tests                                                                 |
-| `deckConstructionExceptions`                                  | `index.ts` | The exceptions a command zone's rulebreakers grant                         | `lib/deck/color-identity.ts`, `lib/ai/generated-deck-construction.ts` |
-| `isIdentityExempt`, `liftsMaximumDeckSize`                    | `index.ts` | Whether an exception admits a card, or lifts the maximum size              | The same, `deckSizeRule`, and `deckCopyLimit` (`lib/deck/multiples`)  |
-| `rulebreakerAdmission`, `RulebreakerAdmission`                | `index.ts` | Which rulebreaker admits a card, and through which exception               | `admittedByRulebreaker` (`lib/deck/color-identity.ts`), the editor    |
-| `RulebreakerException`, `RulebreakerCardTest`                 | `index.ts` | The exceptions' shapes                                                     | `lib/search/rulebreaker-scope.ts` (the search's identity clause)      |
-| `hasChangeling`                                               | `index.ts` | Whether a face's Oracle text gives the card changeling (CR 702.73a)        | `domain/every-creature-type.ts`, `lib/deck/theme-match.ts`            |
-| `isEveryCreatureType`                                         | `index.ts` | Whether a face's Oracle text makes the card every creature type (CR 604.3) | The table's `creature-type` test, `lib/deck/theme-match.ts`           |
+| Export                                                                 | Entry      | Purpose                                                                           | Used by                                                               |
+| ---------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `COMMANDER_ANNOUNCEMENTS`, `commanderRulesOn`, `currentCommanderRules` | `index.ts` | The banned list, the companion ban and the Game Changers as dated versions (I-48) | `rules-reference/ui/CommanderChangesView.tsx`                         |
+| `commanderListStanding`                                                | `index.ts` | Where a list of card names stands today, and the announcements that touched it    | `rules-reference/ui/CommanderListCheck.tsx`                           |
+| `checkSideDeck`                                                        | `index.ts` | Checks one side deck against every rule of its kind                               | Nothing yet                                                           |
+| `SideDeck`, `SideDeckReport`…                                          | `index.ts` | The side deck, its option, and the report's rule lines                            | Nothing yet                                                           |
+| `RULEBREAKERS`, `RULEBREAKERS_VERSION`, `RULEBREAKERS_SOURCE`          | `index.ts` | The rulebreaker table, its version and where it was read                          | Tests                                                                 |
+| `deckConstructionExceptions`                                           | `index.ts` | The exceptions a command zone's rulebreakers grant                                | `lib/deck/color-identity.ts`, `lib/ai/generated-deck-construction.ts` |
+| `isIdentityExempt`, `liftsMaximumDeckSize`                             | `index.ts` | Whether an exception admits a card, or lifts the maximum size                     | The same, `deckSizeRule`, and `deckCopyLimit` (`lib/deck/multiples`)  |
+| `rulebreakerAdmission`, `RulebreakerAdmission`                         | `index.ts` | Which rulebreaker admits a card, and through which exception                      | `admittedByRulebreaker` (`lib/deck/color-identity.ts`), the editor    |
+| `RulebreakerException`, `RulebreakerCardTest`                          | `index.ts` | The exceptions' shapes                                                            | `lib/search/rulebreaker-scope.ts` (the search's identity clause)      |
+| `hasChangeling`                                                        | `index.ts` | Whether a face's Oracle text gives the card changeling (CR 702.73a)               | `domain/every-creature-type.ts`, `lib/deck/theme-match.ts`            |
+| `isEveryCreatureType`                                                  | `index.ts` | Whether a face's Oracle text makes the card every creature type (CR 604.3)        | The table's `creature-type` test, `lib/deck/theme-match.ts`           |
 
 The table's `creature-type` test and theme coverage (I-102) read `isEveryCreatureType`: changeling,
 or a card's own line such as Mistform Ultimus's, makes a card every creature type (CR 604.3).
@@ -51,29 +53,30 @@ suggestion evidence, the card package preview) asks one question, `isOutsideDeck
 
 ## Invariants
 
-| Rule                                                                                            | Source              | Test                                                                                |
-| ----------------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| A planar deck: ten or more planes and phenomena, two phenomena at most, no repeats              | CR 901.3            | `domain/side-decks.test.ts`                                                         |
-| A single communal planar deck: 40 or ten per player, two phenomena per player at most           | CR 901.15a          | `domain/side-decks.test.ts`                                                         |
-| A scheme deck: twenty or more schemes, two copies of a name at most, for any option             | CR 904.3, 904.12–13 | `domain/side-decks.test.ts`                                                         |
-| An Attraction deck: ten or more Attractions, no repeats, each legal in Commander                | CR 717.2a, 100.7    | `domain/side-decks.test.ts`                                                         |
-| A card that does not fit the kind fails the type rule and counts toward nothing                 | I-103 1.2           | `domain/side-decks.test.ts`                                                         |
-| Planeswalkers are not planes: the type line is read at its long dash                            | CR 205.1a           | `domain/side-decks.test.ts`                                                         |
-| A rulebreaker's exceptions apply only from the command zone, never from the 99                  | CR 903.5e           | `lib/deck/rulebreaker-commanders.test.ts`                                           |
-| Every table entry matches its recorded Oracle text (basic lands, lands, size, identity)         | CR 903.5e           | `domain/rulebreakers.test.ts`                                                       |
-| No exception changes legality or banned status                                                  | CR 113.6n           | `lib/deck/rulebreaker-commanders.test.ts`, `lib/ai/generated-deck-legality.test.ts` |
-| A deck with no maximum size keeps its minimum                                                   | CR 903.5a, 903.5e   | `domain/deck-size.test.ts`                                                          |
-| No maximum size lifts the 99 cap on basics and "any number" cards, never the singleton          | CR 903.5b, 903.5e   | `lib/deck/rulebreaker-copy-limit.test.ts`                                           |
-| A changeling is every creature type: Seluma and Valko admit it, Aura and Equipment tests do not | CR 702.73a, 205.3m  | `domain/rulebreaker-changeling.test.ts`, `lib/deck/rulebreaker-commanders.test.ts`  |
-| Only a keyword line gives changeling; a line giving it to other creatures does not              | CR 702.73a          | `domain/rulebreaker-changeling.test.ts`                                             |
-| A card whose own line makes it every creature type is one too, as Mistform Ultimus under Seluma | CR 604.3, 113.6a    | `domain/rulebreaker-every-creature-type.test.ts`                                    |
-| An Aura's or Omo's line making another creature every creature type admits no card              | CR 604.3a           | `domain/rulebreaker-every-creature-type.test.ts`                                    |
-| Mistform Ultimus is on every creature-type theme, citing its own line; Arachnoform is not       | CR 604.3, 604.3a    | `lib/deck/theme-match.test.ts`                                                      |
-| The described search's identity clause admits what the commander admits, changelings aside      | CR 903.5e           | `lib/search/rulebreaker-search-scope.test.ts`                                       |
-| An admission names the rulebreaker only for an off-identity card that it exempts                | CR 903.5c, 903.5e   | `domain/rulebreaker-admission.test.ts`, `lib/deck/rulebreaker-admission.test.ts`    |
-| Six swaps against a cap of five fail and name the six pairs                                     | I-104 3.2           | `domain/league-allowance.test.ts`                                                   |
-| A basic-for-basic swap is exempt only when the host says so                                     | I-104 3.2           | `domain/league-allowance.test.ts`                                                   |
-| An added card with no price makes the money part unknown, never a pass                          | I-104 3.4           | `domain/league-allowance.test.ts`                                                   |
+| Rule                                                                                                   | Source                 | Test                                                                                |
+| ------------------------------------------------------------------------------------------------------ | ---------------------- | ----------------------------------------------------------------------------------- |
+| A planar deck: ten or more planes and phenomena, two phenomena at most, no repeats                     | CR 901.3               | `domain/side-decks.test.ts`                                                         |
+| A single communal planar deck: 40 or ten per player, two phenomena per player at most                  | CR 901.15a             | `domain/side-decks.test.ts`                                                         |
+| A scheme deck: twenty or more schemes, two copies of a name at most, for any option                    | CR 904.3, 904.12–13    | `domain/side-decks.test.ts`                                                         |
+| An Attraction deck: ten or more Attractions, no repeats, each legal in Commander                       | CR 717.2a, 100.7       | `domain/side-decks.test.ts`                                                         |
+| A card that does not fit the kind fails the type rule and counts toward nothing                        | I-103 1.2              | `domain/side-decks.test.ts`                                                         |
+| Planeswalkers are not planes: the type line is read at its long dash                                   | CR 205.1a              | `domain/side-decks.test.ts`                                                         |
+| A rulebreaker's exceptions apply only from the command zone, never from the 99                         | CR 903.5e              | `lib/deck/rulebreaker-commanders.test.ts`                                           |
+| Every table entry matches its recorded Oracle text (basic lands, lands, size, identity)                | CR 903.5e              | `domain/rulebreakers.test.ts`                                                       |
+| A new announcement is one entry at the end of `COMMANDER_ANNOUNCEMENTS`; every version derives from it | Wizards' announcements | `domain/commander-rules-versions.test.ts`                                           |
+| No exception changes legality or banned status                                                         | CR 113.6n              | `lib/deck/rulebreaker-commanders.test.ts`, `lib/ai/generated-deck-legality.test.ts` |
+| A deck with no maximum size keeps its minimum                                                          | CR 903.5a, 903.5e      | `domain/deck-size.test.ts`                                                          |
+| No maximum size lifts the 99 cap on basics and "any number" cards, never the singleton                 | CR 903.5b, 903.5e      | `lib/deck/rulebreaker-copy-limit.test.ts`                                           |
+| A changeling is every creature type: Seluma and Valko admit it, Aura and Equipment tests do not        | CR 702.73a, 205.3m     | `domain/rulebreaker-changeling.test.ts`, `lib/deck/rulebreaker-commanders.test.ts`  |
+| Only a keyword line gives changeling; a line giving it to other creatures does not                     | CR 702.73a             | `domain/rulebreaker-changeling.test.ts`                                             |
+| A card whose own line makes it every creature type is one too, as Mistform Ultimus under Seluma        | CR 604.3, 113.6a       | `domain/rulebreaker-every-creature-type.test.ts`                                    |
+| An Aura's or Omo's line making another creature every creature type admits no card                     | CR 604.3a              | `domain/rulebreaker-every-creature-type.test.ts`                                    |
+| Mistform Ultimus is on every creature-type theme, citing its own line; Arachnoform is not              | CR 604.3, 604.3a       | `lib/deck/theme-match.test.ts`                                                      |
+| The described search's identity clause admits what the commander admits, changelings aside             | CR 903.5e              | `lib/search/rulebreaker-search-scope.test.ts`                                       |
+| An admission names the rulebreaker only for an off-identity card that it exempts                       | CR 903.5c, 903.5e      | `domain/rulebreaker-admission.test.ts`, `lib/deck/rulebreaker-admission.test.ts`    |
+| Six swaps against a cap of five fail and name the six pairs                                            | I-104 3.2              | `domain/league-allowance.test.ts`                                                   |
+| A basic-for-basic swap is exempt only when the host says so                                            | I-104 3.2              | `domain/league-allowance.test.ts`                                                   |
+| An added card with no price makes the money part unknown, never a pass                                 | I-104 3.4              | `domain/league-allowance.test.ts`                                                   |
 
 ## Persistence and providers
 

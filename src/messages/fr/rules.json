@@ -61,6 +61,18 @@
       "removed": "Retirées des cartes à impact ({count})"
     },
     "totals": "Depuis ce jour : {gameChangers} cartes à impact et {banned} cartes bannies nommément.",
-    "source": "Annonce de Wizards"
+    "source": "Annonce de Wizards",
+    "check": {
+      "label": "Votre deck est-il concerné ?",
+      "hint": "Collez une liste de deck. Elle est lue dans votre navigateur et n’est pas enregistrée. Les bannissements par catégorie, comme les Conspirations, ne sont pas vérifiés.",
+      "submit": "Vérifier cette liste",
+      "empty": "Collez d’abord une liste de deck.",
+      "read": "{count, plural, =1 {1 carte lue.} other {# cartes différentes lues.}}",
+      "banned": "Bannies : {names}",
+      "bannedAsCompanion": "Bannie comme compagnon : {names}",
+      "gameChangers": "Cartes à impact ({count}) : {names}",
+      "change": "{date} — {label} : {names}",
+      "untouched": "Aucune carte de cette liste n’est bannie nommément ni une carte à impact, et aucune annonce depuis le {date} n’en a changé une."
+    }
   }
 }

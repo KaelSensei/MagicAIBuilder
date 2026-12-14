@@ -17,6 +17,7 @@ describe("the format rules entry points", () => {
       "checkRoundAllowance",
       "checkSideDeck",
       "COMMANDER_ANNOUNCEMENTS",
+      "commanderListStanding",
       "commanderRulesOn",
       "currentCommanderRules",
       "deckConstructionExceptions",
