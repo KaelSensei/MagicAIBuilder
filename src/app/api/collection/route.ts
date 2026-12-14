@@ -19,9 +19,11 @@ import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
 import {
+  COLLECTION_TOTAL_TOO_LARGE,
   collectionCardNameSchema,
   collectionImageUriSchema,
   collectionQuantitySchema,
+  totalCollectionCopies,
 } from "@/lib/validation/collection";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
@@ -73,6 +75,12 @@ export async function POST(request: Request) {
     }
 
     const saved = await saveCollectionCard(result.session.user.id, parsed.data);
+    if (!saved) {
+      return NextResponse.json(
+        { error: "Invalid input", details: [COLLECTION_TOTAL_TOO_LARGE] },
+        { status: 400 }
+      );
+    }
     if (saved.created) return NextResponse.json(saved.card, { status: 201 });
     return NextResponse.json(saved.card);
   } catch (error) {
@@ -92,7 +100,8 @@ type AddCardInput = z.infer<typeof addCardSchema>;
  *
  * @param userId - owner of the collection
  * @param input - validated card payload
- * @returns the stored row and whether this call created it
+ * @returns the stored row and whether this call created it, or null, with
+ *   nothing written, when the row cannot hold that many more copies
  */
 async function saveCollectionCard(userId: string, input: AddCardInput) {
   const { scryfallId, name, quantity, foil, condition, acquiredAt, price, imageUri } = input;
@@ -100,9 +109,12 @@ async function saveCollectionCard(userId: string, input: AddCardInput) {
   const existing = await prisma.collectionCard.findUnique({ where });
 
   if (existing) {
+    const total = totalCollectionCopies(existing.quantity, quantity);
+    if (total === null) return null;
+
     const card = await prisma.collectionCard.update({
       where: { id: existing.id },
-      data: { quantity: existing.quantity + quantity },
+      data: { quantity: total },
     });
     return { card, created: false };
   }

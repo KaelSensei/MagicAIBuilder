@@ -8,7 +8,7 @@
 >
 > **Updated 2026-11-12** for M1: `ai/suggest` parses its body with a bounded zod schema (`suggestSchema` in `src/lib/validation/ai.ts`) and keeps every quoted text on one line, so its row now reads `z`.
 >
-> **Updated 2026-12-14** for M3: the `collection` and `collection/[id]` writes cap the card name, the image address and the quantity (`src/lib/validation/collection.ts`), so their rows now read `z`. M3 stays open for the number of rows per user.
+> **Updated 2026-12-14** for M3: the `collection` and `collection/[id]` writes cap the card name, the image address and the quantity (`src/lib/validation/collection.ts`), so their rows now read `z`. Adding copies to a row, or merging two rows, past the quantity limit is refused with 400 as well. M3 stays open for the number of rows per user.
 
 This page lists every handler under `src/app/api`: 65 `route.ts` files and the edge route `og/route.tsx`. For each one it records who may call it, how the request is checked, which rate limit applies and which outside service it calls. The app runs on Vercel serverless functions with a free-tier 512 MB Postgres database.
 
