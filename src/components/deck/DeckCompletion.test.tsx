@@ -44,6 +44,7 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
         ],
       },
     ],
+    combos: { state: "checked", heldBack: [] },
     shortfalls: [
       { role: "ramp", missing: 5, because: "noCandidate" },
       { role: "protection", missing: 1, because: "noSlot" },
@@ -106,7 +107,7 @@ describe("the proposal", () => {
     expect(card).toHaveTextContent("Card draw: 1 → 2, aiming at 10 or more");
   });
 
-  it("says what it keeps for lands, what it leaves, what stays short and what it does not check", async () => {
+  it("says what it keeps for lands, what it leaves and what stays short", async () => {
     answers(anAnswer());
     open();
 
@@ -118,10 +119,35 @@ describe("the proposal", () => {
     expect(
       screen.getByText(/Protection: 1 missing\. The deck has no slot/)
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Two-card combos are not checked/)
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/combos/)).toBeNull();
     expect(screen.queryByText(/different cards were read/)).toBeNull();
+  });
+
+  it("names the cards kept out because they finish a two-card combo", async () => {
+    answers(
+      anAnswer({
+        combos: {
+          state: "checked",
+          heldBack: [{ name: "Demonic Consultation", with: "Thassa's Oracle" }],
+        },
+      })
+    );
+    open();
+
+    expect(
+      await screen.findByText(
+        "Demonic Consultation is left out: with Thassa's Oracle it makes a two-card infinite combo, which Bracket 2 does not expect."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("says when combos were not checked", async () => {
+    answers(anAnswer({ combos: { state: "notChecked", heldBack: [] } }));
+    open();
+
+    expect(
+      await screen.findByText(/Two-card combos were not checked/)
+    ).toBeInTheDocument();
   });
 
   it("says when only a part of the collection was read", async () => {
