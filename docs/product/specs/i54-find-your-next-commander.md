@@ -193,8 +193,8 @@ Routes: `GET /api/commanders/find?…` returns `{ query, chips, funnel, results:
 | 14  | Paid entitlement for slice 12, if I-30 decides so                                                                                                                                                  | 12; **Blocked** on I-30's decision gate; I-30 slice 11 |
 | 15  | Saved finder profiles with "new since your last visit"                                                                                                                                             | 3                                                      |
 | 16  | French review of style names, templates and curated pages                                                                                                                                          | 2, 11                                                  |
-| 17  | Wizard: "Choose from the commanders you own", the owned commanders of exactly the chosen colours, in name order (5.6)                                                                              | —                                                      |
-| 18  | Wizard: "Start with only the commander", a deck holding the commander and no model call (5.7)                                                                                                      | —                                                      |
+| 17  | Wizard: "Choose from the commanders you own", the owned commanders of exactly the chosen colours, in name order (5.6) Done (#2106).                                                                | —                                                      |
+| 18  | Wizard: "Start with only the commander", a deck holding the commander and no model call (5.7) Done (#2107).                                                                                        | —                                                      |
 
 Slices 1 to 7 give a useful finder with no deck corpus. Slice 6 removes the only place where a model chooses a commander today. Slice 11 can ship early, but its pages stay `noindex` until slice 8 has data, which on today's corpus will be rare (I-29 2.1).
 
