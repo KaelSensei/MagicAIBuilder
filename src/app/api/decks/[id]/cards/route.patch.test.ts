@@ -381,3 +381,20 @@ describe("PATCH /api/decks/[id]/cards — deck version", () => {
     }
   );
 });
+
+// I-48 slice 2: the store replaces the open deck with this answer.
+it("PATCH answers a card's status under today's Commander rules, not the one sent with it", async () => {
+  const response = await patch({
+    removeCardIds: [],
+    quantityChanges: [],
+    addCards: [
+      { scryfallId: SOL_RING, name: "Farewell", isGameChanger: false },
+    ],
+  });
+
+  expect(response.status).toBe(200);
+  const { cards } = await response.json();
+  expect(cards).toContainEqual(
+    expect.objectContaining({ name: "Farewell", isGameChanger: true })
+  );
+});
