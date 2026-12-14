@@ -1,8 +1,8 @@
 "use client";
 /**
  * The tab bar of the Game Changers and banlist page: one toggle per list, with
- * the list's card count once it has loaded, and a link to the Comprehensive
- * Rules page.
+ * the list's card count once it has loaded, and links to the Comprehensive
+ * Rules and to what each announcement changed.
  *
  * Rules reference context, `ui/`. Presentational: the page owns the active
  * list and what switching does to the pager. The two tabs are plain toggle
@@ -13,7 +13,7 @@
  * @module rules-reference/ui/ReferenceListTabs
  */
 import { useTranslations } from "next-intl";
-import { BookOpen, Shield, Zap } from "lucide-react";
+import { BookOpen, History, Shield, Zap } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/components/ui/utils";
 import type { ReferenceList } from "@/modules/rules-reference/client/useReferenceLists";
@@ -35,7 +35,7 @@ const INACTIVE_TAB_CLASS =
   "text-[var(--text-secondary)] hover:text-[var(--text-primary)]";
 
 /**
- * The Game Changers and banlist toggles and the Comprehensive Rules link.
+ * The Game Changers and banlist toggles and the links to the other two rules pages.
  *
  * A count shows beside a tab's label only once its list has loaded; a failed
  * or pending list shows the label alone.
@@ -56,7 +56,7 @@ export function ReferenceListTabs({
   }
 
   return (
-    <div className="flex gap-1 p-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] w-fit">
+    <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] w-fit">
       <button
         type="button"
         onClick={() => onSelect("game-changers")}
@@ -85,6 +85,10 @@ export function ReferenceListTabs({
       >
         <BookOpen className="w-3.5 h-3.5" />
         {t("comprehensive.tabLabel")}
+      </Link>
+      <Link href="/rules/changes" className={cn(TAB_CLASS, INACTIVE_TAB_CLASS)}>
+        <History className="w-3.5 h-3.5" />
+        {t("changes.tabLabel")}
       </Link>
     </div>
   );
