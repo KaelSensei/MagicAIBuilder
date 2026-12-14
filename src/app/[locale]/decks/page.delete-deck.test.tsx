@@ -52,6 +52,9 @@ const PLAYER = {
 let deletions: string[] = [];
 
 const server = setupMsw(
+  http.get("*/api/decks/rules-changes", () =>
+    HttpResponse.json({ announcedOn: "2026-02-09", deckCount: 0 })
+  ),
   http.get("/api/decks", () =>
     HttpResponse.json({ decks: [GOBLINS], total: 1, page: 0, limit: 20 })
   ),
@@ -254,4 +257,25 @@ describe("a deck delete that the player cancels", () => {
     expect(remove).toBeInTheDocument();
     expect(toastTexts()).toEqual([]);
   });
+});
+
+/**
+ * The library says that the Commander rules changed (I-48 slice 5). It lives here because this is
+ * the file that mounts the whole page, its store and its real messages.
+ */
+it("tells the player above the decks that the Commander rules changed", async () => {
+  server.use(
+    http.get("*/api/decks/rules-changes", () =>
+      HttpResponse.json({ announcedOn: "2026-02-09", deckCount: 1 })
+    )
+  );
+  const deckButton = await openLibrary();
+
+  const notice = await screen.findByRole("region", {
+    name: "The Commander rules changed on February 9, 2026",
+  });
+  expect(
+    notice.compareDocumentPosition(deckButton) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
 });
