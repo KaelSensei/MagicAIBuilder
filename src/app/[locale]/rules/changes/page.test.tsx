@@ -1,0 +1,40 @@
+/**
+ * The "what changed in Commander" page (`/rules/changes`) is public but kept out of search engines'
+ * index until its French text has been reviewed (I-48 5.6).
+ *
+ * `next-intl/server` is replaced because outside a request it throws; the stand-in reads the real
+ * catalogs (`src/test/server-intl.ts`).
+ */
+import { describe, expect, it, vi } from "vitest";
+import { getTranslations } from "@/test/server-intl";
+
+const { mockGetTranslations } = vi.hoisted(() => ({
+  mockGetTranslations: vi.fn(),
+}));
+
+vi.mock(import("next-intl/server"), () => ({
+  getTranslations: mockGetTranslations,
+}));
+
+import { generateMetadata } from "./page";
+
+mockGetTranslations.mockImplementation(getTranslations);
+
+function paramsFor(locale: string) {
+  return { params: Promise.resolve({ locale }) };
+}
+
+describe("the Commander changes page's metadata", () => {
+  it.each([
+    ["en", "What changed in Commander — MagicAIBuilder"],
+    ["fr", "Ce qui a changé en Commander — MagicAIBuilder"],
+  ])(
+    "asks search engines not to index it, titled in %s",
+    async (locale, title) => {
+      expect(await generateMetadata(paramsFor(locale))).toMatchObject({
+        title,
+        robots: { index: false },
+      });
+    }
+  );
+});
