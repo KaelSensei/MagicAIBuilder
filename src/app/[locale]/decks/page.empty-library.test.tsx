@@ -47,6 +47,9 @@ const NEW_DECK_ID = "deck-imported";
 let creations: unknown[] = [];
 
 const server = setupMsw(
+  http.get("*/api/decks/rules-changes", () =>
+    HttpResponse.json({ announcedOn: "2026-02-09", deckCount: 0 })
+  ),
   http.get("/api/decks", () =>
     HttpResponse.json({ decks: [], total: 0, page: 0, limit: 20 })
   ),

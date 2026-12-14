@@ -3,7 +3,11 @@ import {
   COMMANDER_ANNOUNCEMENTS,
   currentCommanderRules,
 } from "@/modules/format-rules";
-import { cardNamesToReview, decksToReview } from "./decks-to-review";
+import {
+  cardNamesToReview,
+  decksToNotify,
+  decksToReview,
+} from "./decks-to-review";
 
 const HISTORY = {
   rules: currentCommanderRules(),
@@ -84,5 +88,28 @@ describe("the decks a player should look at again (I-48 slice 4)", () => {
     );
     expect(names).not.toContain("Food Chain");
     expect(new Set(names).size).toBe(names.length);
+  });
+});
+
+describe("the decks whose player is told about the newest announcement (I-48 slice 5)", () => {
+  const createdOn = (day: string, deckId: string, name: string) => ({
+    ...held(deckId, name),
+    deckCreatedAt: new Date(`${day}T23:30:00Z`),
+  });
+  const told = (cards: Parameters<typeof decksToNotify>[0]) =>
+    decksToNotify(cards, HISTORY).map(({ deckId }) => deckId);
+
+  it("tells about a deck that existed on the announcement's day, not one made later", () => {
+    expect(
+      told([
+        createdOn("2025-06-01", "older", "Farewell"),
+        createdOn("2026-02-09", "same-day", "Farewell"),
+        createdOn("2026-02-10", "later", "Farewell"),
+      ])
+    ).toEqual(["older", "same-day"]);
+  });
+
+  it("leaves out a deck with a card banned long ago, which the announcement did not touch", () => {
+    expect(told([createdOn("2025-06-01", "a", "Mana Crypt")])).toEqual([]);
   });
 });
