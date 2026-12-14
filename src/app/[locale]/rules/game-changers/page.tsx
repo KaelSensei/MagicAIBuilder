@@ -8,6 +8,7 @@
  */
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
+import { GameChangerCategories } from "@/modules/rules-reference/ui/GameChangerCategories";
 import { GameChangersPageClient } from "@/modules/rules-reference/ui/GameChangersPageClient";
 import { indexedPageMetadata } from "@/lib/seo/page-metadata";
 
@@ -23,6 +24,7 @@ export default function GameChangersPage() {
       <Suspense fallback={null}>
         <GameChangersPageClient />
       </Suspense>
+      <GameChangerCategories />
     </div>
   );
 }
