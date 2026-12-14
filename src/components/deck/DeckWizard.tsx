@@ -39,6 +39,7 @@ import { buildStepMessageKey, type BuildStep } from "@/lib/ai/build-step";
 import type { BuildRequest } from "@/app/api/ai/build/types";
 import type { ShownBuildVerdict } from "@/lib/ai/build-verdict";
 import { BuildVerdictPanel } from "./BuildVerdictPanel";
+import { OwnedCommanderPicker } from "./OwnedCommanderPicker";
 import { ReproductionLine } from "./ReproductionLine";
 import { UnfinishedDeckNotice } from "./UnfinishedDeckNotice";
 import { useBuiltDeckSave } from "./use-built-deck-save";
@@ -358,11 +359,13 @@ function StepBracket({
 }
 
 function StepCommander({
+  colors,
   commanderName,
   commanderCard,
   onSelect,
   onSkip,
 }: {
+  readonly colors: readonly ColorKey[];
   readonly commanderName: string;
   readonly commanderCard: ScryfallCard | null;
   readonly onSelect: (name: string, card: ScryfallCard | null) => void;
@@ -454,6 +457,12 @@ function StepCommander({
           </div>
         )}
       </div>
+
+      <OwnedCommanderPicker
+        colors={colors}
+        selectedName={commanderName}
+        onSelect={onSelect}
+      />
 
       {/* Selected commander preview */}
       {commanderCard && (
@@ -1059,6 +1068,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                     )}
                     {step === 5 && (
                       <StepCommander
+                        colors={colors}
                         commanderName={commanderName}
                         commanderCard={commanderCard}
                         onSelect={(name, card) => {
