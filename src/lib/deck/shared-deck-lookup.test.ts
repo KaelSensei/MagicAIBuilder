@@ -139,3 +139,15 @@ it("reads the database directly when not asked for the cached read", async () =>
 
   expect(mockUnstableCache).not.toHaveBeenCalled();
 });
+
+// I-48 slice 2: the flag stored when the card was added is older than the rule.
+it("shows a link holder a card's status under today's Commander rules", async () => {
+  mockDeckFindUnique.mockResolvedValue({
+    ...DECK,
+    cards: [{ id: "c1", name: "Farewell", isGameChanger: false }],
+  });
+
+  await expect(findSharedDeck(TOKEN)).resolves.toMatchObject({
+    deck: { cards: [{ name: "Farewell", isGameChanger: true }] },
+  });
+});

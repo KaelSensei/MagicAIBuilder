@@ -30,6 +30,7 @@ describe("the format rules entry points", () => {
       "RULEBREAKERS",
       "RULEBREAKERS_SOURCE",
       "RULEBREAKERS_VERSION",
+      "withCurrentCommanderStatus",
     ]);
   });
 });
