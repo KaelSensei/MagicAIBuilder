@@ -116,10 +116,8 @@ function heldBackBy(
   pair: readonly string[],
   lines: readonly CompletionLine[]
 ): HeldBackCard | undefined {
-  const keys = pair.map(oracleNameKey);
-  const last = lines.findLast(({ card }) =>
-    keys.includes(oracleNameKey(card.name))
-  );
+  const keys = new Set(pair.map(oracleNameKey));
+  const last = lines.findLast(({ card }) => keys.has(oracleNameKey(card.name)));
   if (last === undefined) return undefined;
   const { name } = last.card;
   const partner = pair.find(
