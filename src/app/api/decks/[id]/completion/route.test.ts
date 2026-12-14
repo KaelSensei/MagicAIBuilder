@@ -1,0 +1,278 @@
+// @vitest-environment node
+/**
+ * `GET /api/decks/[id]/completion` (I-76 slice 5), sociable: the real route, reads, roles, rules and
+ * engine. Only the database, the session and Scryfall are stood in for.
+ */
+import { http, HttpResponse } from "msw";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ScryfallCard } from "@/lib/scryfall/types";
+import { aScryfallCard } from "@/test/builders/scryfall";
+import { setupMsw } from "@/test/msw";
+
+const db = vi.hoisted(() => ({
+  deckFindUnique: vi.fn(),
+  collectionFindMany: vi.fn(),
+  userFindUnique: vi.fn(),
+}));
+vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
+  const { stubPrisma } = await import("@/test/prisma-stub");
+  return stubPrisma(await importOriginal(), {
+    deck: { findUnique: db.deckFindUnique },
+    collectionCard: { findMany: db.collectionFindMany },
+    user: { findUnique: db.userFindUnique },
+    cardCache: {
+      findUnique: () => Promise.resolve(null),
+      upsert: () => Promise.resolve({}),
+      deleteMany: () => Promise.resolve({ count: 0 }),
+      count: () => Promise.resolve(0),
+    },
+  });
+});
+
+const { auth } = vi.hoisted(() => ({ auth: vi.fn() }));
+vi.mock(import("@/lib/auth/config"), () => ({ auth }));
+
+import { GET } from "./route";
+
+const COLLECTION_URL = "https://api.scryfall.com/cards/collection";
+const scryfall = setupMsw();
+/** Collection requests Scryfall answered in the current test. */
+let requests = 0;
+
+/** Each test is its own player, so the request budget of one never reaches another. */
+let player = "";
+let players = 0;
+
+const idOf = (index: number) =>
+  `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
+
+function aRampCard(index: number, overrides: Partial<ScryfallCard> = {}) {
+  return aScryfallCard({
+    id: idOf(index),
+    name: `Stone ${String(index).padStart(4, "0")}`,
+    type_line: "Artifact",
+    oracle_text: "{T}: Add {C}.",
+    mana_cost: "{3}",
+    cmc: 3,
+    legalities: { commander: "legal" },
+    ...overrides,
+  });
+}
+
+const row = (overrides: Record<string, unknown>) => ({
+  id: "row",
+  deckId: "deck-1",
+  scryfallId: idOf(1),
+  name: "Card",
+  manaCost: "",
+  cmc: 3,
+  typeLine: "Creature",
+  oracleText: "",
+  power: null,
+  toughness: null,
+  colorIdentity: [],
+  isGameChanger: false,
+  isBanned: false,
+  price: null,
+  imageUri: "",
+  artCropUri: "",
+  category: "creature",
+  quantity: 1,
+  notes: null,
+  zone: "main",
+  isMaybeboard: false,
+  isCommander: false,
+  isPartner: false,
+  ...overrides,
+});
+
+const COMMANDER = row({
+  id: "c",
+  name: "Boss",
+  category: "commander",
+  isCommander: true,
+});
+const LANDS = row({
+  id: "l",
+  name: "Wastes",
+  typeLine: "Basic Land",
+  category: "land",
+  quantity: 36,
+});
+
+function storedDeck(
+  cards: readonly unknown[] = [COMMANDER, LANDS],
+  format = "commander"
+) {
+  db.deckFindUnique.mockImplementation(
+    ({ select }: { select: Record<string, unknown> }) =>
+      Promise.resolve(
+        select.cards === undefined
+          ? { id: "deck-1", userId: player }
+          : {
+              id: "deck-1",
+              name: "Deck",
+              format,
+              targetBracket: 2,
+              manualBracket: null,
+              pairingType: "none",
+              createdAt: new Date(0),
+              updatedAt: new Date(0),
+              cards,
+            }
+      )
+  );
+}
+
+/** The player owns one copy of each card, and Scryfall knows them all. */
+function owns(cards: readonly ScryfallCard[]) {
+  db.collectionFindMany.mockResolvedValue(
+    cards.map(({ id, name }) => ({ scryfallId: id, name, quantity: 1 }))
+  );
+  scryfall.use(
+    http.post<never, { identifiers: { id: string }[] }>(
+      COLLECTION_URL,
+      async ({ request }) => {
+        requests += 1;
+        const { identifiers } = await request.json();
+        const asked = new Set(identifiers.map(({ id }) => id));
+        return HttpResponse.json({
+          object: "list",
+          not_found: [],
+          data: cards.filter(({ id }) => asked.has(id)),
+        });
+      }
+    )
+  );
+}
+
+const ask = () =>
+  GET(new Request("http://localhost/api/decks/deck-1/completion"), {
+    params: Promise.resolve({ id: "deck-1" }),
+  });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  requests = 0;
+  players += 1;
+  player = `player-${players}`;
+  const user = { id: player, name: "Player", email: "p@test.com" };
+  auth.mockResolvedValue({ user });
+  db.userFindUnique.mockResolvedValue({ ...user, image: null });
+  storedDeck();
+  owns([]);
+});
+
+describe("GET /api/decks/[id]/completion", () => {
+  it("proposes owned cards for the jobs the deck lacks, each with its reason", async () => {
+    owns([aRampCard(1), aRampCard(2)]);
+
+    const response = await ask();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(await response.json()).toMatchObject({
+      deckName: "Deck",
+      bracket: 2,
+      openSlots: 63,
+      landSlots: 0,
+      slotsLeft: 61,
+      ownedCards: 2,
+      ownedCardsRead: 2,
+      lines: [
+        {
+          scryfallId: idOf(1),
+          name: "Stone 0001",
+          availability: "ownedMayBeInAnotherDeck",
+          fills: [
+            { role: "ramp", line: "{T}: Add {C}.", from: 0, min: 9, max: 13 },
+          ],
+        },
+        { name: "Stone 0002", fills: [{ role: "ramp", from: 1 }] },
+      ],
+      shortfalls: expect.arrayContaining([
+        { role: "ramp", missing: 7, because: "noCandidate" },
+      ]),
+    });
+  });
+
+  it("reads only its owner's collection", async () => {
+    await ask();
+
+    expect(db.collectionFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: player } })
+    );
+  });
+
+  it("puts the deck's own Considering cards first", async () => {
+    storedDeck([
+      COMMANDER,
+      LANDS,
+      row({ id: "m", name: "Stone 0009", zone: "maybeboard" }),
+    ]);
+    owns([aRampCard(1), aRampCard(9)]);
+
+    const { lines } = await (await ask()).json();
+
+    expect(lines[0]).toMatchObject({
+      name: "Stone 0009",
+      availability: "considering",
+    });
+  });
+
+  it("reads 750 owned cards at most and says how many it read, the shortlist included", async () => {
+    storedDeck([
+      COMMANDER,
+      LANDS,
+      row({ id: "m", name: "Stone 0800", zone: "maybeboard" }),
+    ]);
+    owns(Array.from({ length: 800 }, (_, index) => aRampCard(index + 1)));
+
+    const body = await (await ask()).json();
+
+    expect(body).toMatchObject({ ownedCards: 800, ownedCardsRead: 750 });
+    expect(body.lines[0].name).toBe("Stone 0800");
+    expect(requests).toBe(10);
+  });
+
+  it.each([
+    ["another format", () => storedDeck([COMMANDER], "modern"), "format"],
+    ["no commander", () => storedDeck([LANDS]), "commander"],
+  ])("answers 422 for a deck with %s", async (_case, arrange, word) => {
+    arrange();
+
+    const response = await ask();
+
+    expect(response.status).toBe(422);
+    expect((await response.json()).error.toLowerCase()).toContain(word);
+  });
+
+  it("allows six proposals a minute to one player", async () => {
+    for (let asked = 0; asked < 6; asked += 1) {
+      expect((await ask()).status).toBe(200);
+    }
+
+    expect((await ask()).status).toBe(429);
+  });
+
+  it("answers 500 when the database cannot be read", async () => {
+    db.collectionFindMany.mockRejectedValue(new Error("connection lost"));
+
+    expect((await ask()).status).toBe(500);
+  });
+
+  // Last: a refusal keeps this runtime from asking Scryfall again for 30 seconds.
+  it("answers 503 with the wait when Scryfall refuses the read", async () => {
+    owns([aRampCard(1)]);
+    scryfall.use(
+      http.post(COLLECTION_URL, () =>
+        HttpResponse.json({ details: "Too many requests" }, { status: 429 })
+      )
+    );
+
+    const response = await ask();
+
+    expect(response.status).toBe(503);
+    expect(Number(response.headers.get("retry-after"))).toBeGreaterThan(0);
+  });
+});
