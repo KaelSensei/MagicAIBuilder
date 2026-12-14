@@ -57,8 +57,11 @@ const EXTRA_TURN_PATTERNS: readonly RegExp[] = [
   /\btakes? (?:an|two|three) extra turns?\b/,
 ];
 
+/** What the wordings read of a card: its name and its Oracle text. */
+export type WordedCard = Pick<DeckCard, "name" | "oracleText">;
+
 function cardsMatching(
-  cards: readonly DeckCard[],
+  cards: readonly WordedCard[],
   patterns: readonly RegExp[]
 ): string[] {
   return sortedUniqueNames(
@@ -77,7 +80,7 @@ function cardsMatching(
  * @param cards - the rows to read; the caller picks the zones
  * @returns each matching card name once, in name order
  */
-export function massLandDenialCards(cards: readonly DeckCard[]): string[] {
+export function massLandDenialCards(cards: readonly WordedCard[]): string[] {
   return cardsMatching(cards, MASS_LAND_DENIAL_PATTERNS);
 }
 
@@ -87,6 +90,6 @@ export function massLandDenialCards(cards: readonly DeckCard[]): string[] {
  * @param cards - the rows to read; the caller picks the zones
  * @returns each matching card name once, in name order
  */
-export function extraTurnCards(cards: readonly DeckCard[]): string[] {
+export function extraTurnCards(cards: readonly WordedCard[]): string[] {
   return cardsMatching(cards, EXTRA_TURN_PATTERNS);
 }
