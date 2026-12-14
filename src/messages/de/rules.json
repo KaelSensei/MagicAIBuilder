@@ -77,7 +77,13 @@
     "yourDecks": {
       "title": "Your decks",
       "none": "None of your Commander decks holds a banned card or a card the announcement of {date} moved.",
-      "failed": "Your decks could not be checked. Reload the page to try again."
+      "failed": "Your decks could not be checked. Reload the page to try again.",
+      "bracket": {
+        "moved": "Estimated bracket: {before} before this change, {now} now.",
+        "unmoved": "Estimated bracket: {now}, as before this change.",
+        "aboveTarget": "Your target is {target}.",
+        "limits": "These estimates do not check two-card combos."
+      }
     }
   }
 }

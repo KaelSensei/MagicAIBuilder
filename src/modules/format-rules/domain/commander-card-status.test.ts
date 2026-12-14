@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { withCurrentCommanderStatus } from "./commander-card-status";
+import {
+  withCurrentCommanderStatus,
+  withPreviousCommanderStatus,
+} from "./commander-card-status";
 
 // Card moves: the announcements of `commander-rules-versions.ts`, whose test holds their sources.
 
@@ -81,5 +84,31 @@ describe("a stored card's status under today's Commander rules (I-48 slice 2)", 
       ...deck,
       cards: [deck.cards[0], { ...deck.cards[1], isGameChanger: true }],
     });
+  });
+});
+
+describe("a stored card's status just before the newest announcement (I-48 slice 5)", () => {
+  const before = (name: string, stored: typeof NEITHER) =>
+    withPreviousCommanderStatus({
+      format: "commander",
+      cards: [{ name, ...stored }],
+    }).cards[0];
+
+  it("takes back what the announcement of 9 February 2026 did", () => {
+    const gameChanger = { isGameChanger: true, isBanned: false };
+
+    expect(before("Farewell", gameChanger)).toMatchObject(NEITHER);
+    expect(before("Biorhythm", gameChanger)).toMatchObject({
+      isGameChanger: false,
+      isBanned: true,
+    });
+  });
+
+  it("keeps what older announcements did, and the cards none moved", () => {
+    const gameChanger = { isGameChanger: true, isBanned: false };
+
+    expect(before("Food Chain", gameChanger)).toMatchObject(NEITHER);
+    expect(before("Seedborn Muse", NEITHER)).toMatchObject(gameChanger);
+    expect(before("Rhystic Study", gameChanger)).toMatchObject(gameChanger);
   });
 });

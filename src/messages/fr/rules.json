@@ -77,7 +77,13 @@
     "yourDecks": {
       "title": "Vos decks",
       "none": "Aucun de vos decks Commander ne contient une carte bannie ou une carte concernée par l’annonce du {date}.",
-      "failed": "Vos decks n’ont pas pu être vérifiés. Rechargez la page pour réessayer."
+      "failed": "Vos decks n’ont pas pu être vérifiés. Rechargez la page pour réessayer.",
+      "bracket": {
+        "moved": "Bracket estimé : {before} avant ce changement, {now} maintenant.",
+        "unmoved": "Bracket estimé : {now}, comme avant ce changement.",
+        "aboveTarget": "Votre cible est {target}.",
+        "limits": "Ces estimations ne vérifient pas les combos à deux cartes."
+      }
     }
   }
 }
