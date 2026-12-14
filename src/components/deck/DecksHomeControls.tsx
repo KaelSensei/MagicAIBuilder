@@ -55,7 +55,7 @@ export function DecksHomeControls({
   const t = useTranslations("deck");
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <div className="hidden items-center gap-2 sm:flex">
         {/*
          * `md`: 32 px options; with the track's border, a 38 px switch level

@@ -49,16 +49,18 @@ export function DeckCardFilterFields({
   const t = useTranslations("deck");
   return (
     <div className="flex w-full flex-col gap-3">
-      <CardNameList
-        label={t("home.cardFilter.includeLabel")}
-        names={filter.all}
-        onChange={(all) => onChange({ ...filter, all })}
-      />
-      <CardNameList
-        label={t("home.cardFilter.excludeLabel")}
-        names={filter.none}
-        onChange={(none) => onChange({ ...filter, none })}
-      />
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+        <CardNameList
+          label={t("home.cardFilter.includeLabel")}
+          names={filter.all}
+          onChange={(all) => onChange({ ...filter, all })}
+        />
+        <CardNameList
+          label={t("home.cardFilter.excludeLabel")}
+          names={filter.none}
+          onChange={(none) => onChange({ ...filter, none })}
+        />
+      </div>
       <CardSearchStatus search={search} />
     </div>
   );
