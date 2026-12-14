@@ -22,11 +22,46 @@ describe("buildSuggestionImpact", () => {
     );
 
     expect(impact).toEqual({
-      before: { cards: 3, averageManaValue: 2, knownPriceUsd: 4.5 },
-      after: { cards: 3, averageManaValue: 0.67, knownPriceUsd: 2 },
+      before: {
+        cards: 3,
+        averageManaValue: 2,
+        price: { kind: "priced", subtotal: 4.5 },
+      },
+      after: {
+        cards: 3,
+        averageManaValue: 0.67,
+        price: { kind: "priced", subtotal: 2 },
+      },
       unverifiedAdditions: 0,
       incompatibleAdditions: [],
       illegalAdditions: [],
+    });
+  });
+
+  it("characterization: a cut takes every copy of its row once, and a name the deck does not hold changes nothing", () => {
+    const impact = buildSuggestionImpact(
+      [
+        { name: "Island", quantity: 2, manaValue: 0, priceUsd: 0.25 },
+        {
+          name: "Persistent Petitioners",
+          quantity: 3,
+          manaValue: 2,
+          priceUsd: 1,
+        },
+      ],
+      [],
+      ["Persistent Petitioners", "Persistent Petitioners", "Sol Ring"]
+    );
+
+    expect(impact.before).toEqual({
+      cards: 5,
+      averageManaValue: 1.2,
+      price: { kind: "priced", subtotal: 3.5 },
+    });
+    expect(impact.after).toEqual({
+      cards: 2,
+      averageManaValue: 0,
+      price: { kind: "priced", subtotal: 0.5 },
     });
   });
 
@@ -59,5 +94,14 @@ describe("buildSuggestionImpact", () => {
     expect(impact.illegalAdditions).toEqual(["Off-color Card"]);
     expect(impact.after.cards).toBe(3);
     expect(impact.after.averageManaValue).toBe(1.5);
+    expect(impact.before.price).toEqual({
+      kind: "unpriced",
+      unpricedCopies: 1,
+    });
+    expect(impact.after.price).toEqual({
+      kind: "partial",
+      knownSubtotal: 2,
+      unpricedCopies: 2,
+    });
   });
 });
