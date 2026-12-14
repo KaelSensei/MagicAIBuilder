@@ -2,7 +2,7 @@
 /**
  * `GET /api/decks/rules-changes` (I-48 slice 5), sociable: the real route, session guard and rules.
  * The Auth.js session and the database are the two boundary fakes. The newest announcement this
- * build knows is the one of 2026-02-09, which made Farewell and Biorhythm Game Changers.
+ * build knows is the one of 2026-12-14, which made Mana Drain and Entomb Game Changers.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -45,16 +45,16 @@ beforeEach(() => {
 describe("GET /api/decks/rules-changes", () => {
   it("counts the decks the newest announcement touched, each once, with its day", async () => {
     fake.findCards.mockResolvedValue([
-      row("a", "Farewell", "2025-06-01T10:00:00Z"),
-      row("a", "Biorhythm", "2025-06-01T10:00:00Z"),
-      row("b", "Farewell", "2025-12-01T10:00:00Z"),
+      row("a", "Mana Drain", "2025-06-01T10:00:00Z"),
+      row("a", "Entomb", "2025-06-01T10:00:00Z"),
+      row("b", "Mana Drain", "2025-12-01T10:00:00Z"),
     ]);
 
     const response = await GET();
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      announcedOn: "2026-02-09",
+      announcedOn: "2026-12-14",
       deckCount: 2,
     });
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");

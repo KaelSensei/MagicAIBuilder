@@ -10,10 +10,10 @@
  * (Scryfall's `legalities` and `game_changer` stay the live source), and the bans by category
  * (Conspiracies, ante cards, cards removed for their content), which Wizards lists by reference.
  *
- * Sources: the four announcements below and
+ * Sources: the five announcements below and
  * https://magic.wizards.com/en/banned-restricted-list, all read on 2026-12-14. The starting banned
- * list is the list of that day with the two announcements' unbans put back: Wizards banned no card
- * by name in between.
+ * list is the list of that morning with the unbans of 2025-04-22 and 2026-02-09 put back: Wizards
+ * banned no card by name in between.
  *
  * @module format-rules/domain/commander-rules-versions
  */
@@ -235,6 +235,40 @@ export const COMMANDER_ANNOUNCEMENTS: readonly CommanderAnnouncement[] = [
         removed: [],
       },
       { list: "gameChangers", added: ["Biorhythm", "Farewell"], removed: [] },
+    ],
+  },
+  {
+    // Wizards published the bans and the brackets as two articles that day; the unbans are also in
+    // https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-december-14-2026
+    date: "2026-12-14",
+    url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026",
+    changes: [
+      {
+        list: "banned",
+        added: [],
+        removed: ["Griselbrand", "Sylvan Primordial"],
+      },
+      {
+        list: "gameChangers",
+        added: [
+          "Demonic Consultation",
+          "Displacer Kitten",
+          "Entomb",
+          "Gemstone Caverns",
+          "Griselbrand",
+          "Mana Drain",
+          "Mox Amber",
+          "Mox Opal",
+          "Sylvan Primordial",
+          "Tainted Pact",
+        ],
+        removed: [
+          "Biorhythm",
+          "Coalition Victory",
+          "Consecrated Sphinx",
+          "Panoptic Mirror",
+        ],
+      },
     ],
   },
 ];
