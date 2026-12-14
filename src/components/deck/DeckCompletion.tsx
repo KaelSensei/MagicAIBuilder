@@ -86,7 +86,8 @@ interface ProposalProps extends DeckCompletionProps {
 
 function Proposal({ deckId, answer }: ProposalProps) {
   const t = useTranslations("deck.completion");
-  const { deckName, bracket, lines, ownedCards, ownedCardsRead } = answer;
+  const { deckName, bracket, lines, combos, ownedCards, ownedCardsRead } =
+    answer;
 
   return (
     <div className="space-y-6">
@@ -98,6 +99,14 @@ function Proposal({ deckId, answer }: ProposalProps) {
           {t("intro", { bracket })}
         </p>
         <p className="text-sm text-[var(--text-secondary)]">{t("limits")}</p>
+        {combos.state === "notChecked" && (
+          <p className="text-sm">{t("combosNotChecked")}</p>
+        )}
+        {combos.heldBack.map(({ name, with: partner }) => (
+          <p key={name} className="text-sm">
+            {t("heldBack", { name, partner, bracket })}
+          </p>
+        ))}
         {ownedCardsRead < ownedCards && (
           <p className="text-sm">
             {t("partial", { read: ownedCardsRead, total: ownedCards })}

@@ -1363,7 +1363,9 @@
   "completion": {
     "title": "Complete {name}",
     "intro": "Cards you own that do the jobs this deck still lacks at Bracket {bracket}. The counts aimed at come from our bracket guide; they are advice, not rules.",
-    "limits": "Two-card combos are not checked. A card may already be in another of your decks.",
+    "limits": "A card may already be in another of your decks.",
+    "combosNotChecked": "Two-card combos were not checked: Commander Spellbook gave no complete answer.",
+    "heldBack": "{name} is left out: with {partner} it makes a two-card infinite combo, which Bracket {bracket} does not expect.",
     "partial": "{read} of your {total} different cards were read. The others were not considered.",
     "loading": "Reading your collection. The first time can take a few seconds.",
     "full": "This deck already has all its cards.",

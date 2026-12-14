@@ -108,6 +108,8 @@ export interface Combo {
  * castable for {C}) does not stop the combo from counting; roadmap I-77 reviews
  * that reading.
  */
-export function isTwoCardInfiniteCombo(combo: Combo): boolean {
+export function isTwoCardInfiniteCombo(
+  combo: Pick<Combo, "isInfinite" | "cards">
+): boolean {
   return combo.isInfinite && combo.cards.length === 2;
 }
