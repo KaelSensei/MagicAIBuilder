@@ -5,6 +5,11 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
+import {
+  collectionCardNameSchema,
+  collectionImageUriSchema,
+  collectionQuantitySchema,
+} from "@/lib/validation/collection";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
 /**
@@ -13,14 +18,14 @@ import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
  * never match a card.
  */
 const patchSchema = z.object({
-  quantity: z.number().int().min(0).optional(),
+  quantity: collectionQuantitySchema.optional(),
   condition: z.enum(CARD_CONDITIONS).nullable().optional(),
   foil: z.boolean().optional(),
   price: z.number().positive().nullable().optional(),
   acquiredAt: z.iso.datetime().nullable().optional(),
   scryfallId: scryfallIdSchema.optional(),
-  name: z.string().min(1).optional(),
-  imageUri: z.string().optional(),
+  name: collectionCardNameSchema.optional(),
+  imageUri: collectionImageUriSchema.optional(),
 });
 
 /** Build a Prisma update data object from validated patch fields */
