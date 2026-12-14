@@ -32,7 +32,8 @@ const session = vi.hoisted(() => {
 vi.mock("next-auth/react", () => ({
   useSession: () => ({ status: session.status }),
 }));
-vi.mock(import("next/navigation"), () => ({
+vi.mock(import("next/navigation"), async (importOriginal) => ({
+  ...(await importOriginal()),
   useRouter: () => ({
     back: vi.fn(),
     forward: vi.fn(),
@@ -93,6 +94,9 @@ function requestedFormat(body: unknown): string {
 }
 
 const server = setupMsw(
+  http.get("*/api/decks/rules-changes", () =>
+    HttpResponse.json({ announcedOn: "2026-02-09", deckCount: 0 })
+  ),
   http.post("/api/decks", async ({ request }) => {
     const body: unknown = await request.json();
     creations.push(body);
