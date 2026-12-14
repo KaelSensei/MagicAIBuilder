@@ -371,19 +371,38 @@ export default function DecksPage() {
       />
 
       <main className="mx-auto flex-1 w-full max-w-5xl px-6 py-10">
-        <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">
-              {t("home.title")}
-            </h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {librarySubtitle()}
-            </p>
+        <div className="mb-8 flex flex-col gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+                {t("home.title")}
+              </h1>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                {librarySubtitle()}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <NewDeckFormatSelect
+                value={newDeckFormat}
+                onChange={setNewDeckFormat}
+              />
+              <DecksHomeControls
+                viewMode={viewMode}
+                sortKey={sortKey}
+                sortDir={sortDir}
+                onSetViewMode={handleSetViewMode}
+                onSetSort={handleSetSort}
+                onOpenWizard={openWizard}
+                onNewDeck={handleNewDeck}
+                disableNewDeck={isCreating || isSyncing}
+                isCreating={isCreating}
+              />
+            </div>
           </div>
           {/* The search box belongs to the two screens that have decks to search. */}
           {(libraryView.kind === "searchEmpty" ||
             libraryView.kind === "ready") && (
-            <div className="flex w-full flex-col gap-3 lg:max-w-sm">
+            <div className="flex w-full flex-col gap-3">
               <div className="relative w-full">
                 <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <Input
@@ -402,21 +421,6 @@ export default function DecksPage() {
               />
             </div>
           )}
-          <NewDeckFormatSelect
-            value={newDeckFormat}
-            onChange={setNewDeckFormat}
-          />
-          <DecksHomeControls
-            viewMode={viewMode}
-            sortKey={sortKey}
-            sortDir={sortDir}
-            onSetViewMode={handleSetViewMode}
-            onSetSort={handleSetSort}
-            onOpenWizard={openWizard}
-            onNewDeck={handleNewDeck}
-            disableNewDeck={isCreating || isSyncing}
-            isCreating={isCreating}
-          />
         </div>
 
         <GuestDeckClaimOffer
