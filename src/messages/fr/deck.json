@@ -1363,7 +1363,9 @@
   "completion": {
     "title": "Compléter {name}",
     "intro": "Des cartes que vous possédez et qui font ce qui manque à ce deck au bracket {bracket}. Les quantités visées viennent de notre guide des brackets : ce sont des conseils, pas des règles.",
-    "limits": "Les combos à deux cartes ne sont pas vérifiés. Une carte peut déjà être dans un autre de vos decks.",
+    "limits": "Une carte peut déjà être dans un autre de vos decks.",
+    "combosNotChecked": "Les combos à deux cartes n'ont pas été vérifiés : Commander Spellbook n'a pas donné de réponse complète.",
+    "heldBack": "{name} est laissée de côté : avec {partner}, elle forme un combo infini à deux cartes, ce qu'un deck de bracket {bracket} n'est pas censé avoir.",
     "partial": "{read} de vos {total} cartes différentes ont été lues. Les autres n'ont pas été prises en compte.",
     "loading": "Lecture de votre collection. La première fois peut prendre quelques secondes.",
     "full": "Ce deck a déjà toutes ses cartes.",

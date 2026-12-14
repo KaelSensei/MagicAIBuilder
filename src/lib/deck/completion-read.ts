@@ -2,7 +2,7 @@
  * Proposes cards for one stored deck from its owner's collection (I-76 slice 5).
  *
  * Deck building, server. It reads the deck and the collection, gets the card data through the shared
- * card cache, and hands them to `proposeCompletion`. It writes nothing about the deck (1.3) and
+ * card cache, and hands them to `proposeWithoutCombos` with the combo lookup. It writes nothing about the deck (1.3) and
  * reads no other player's collection (1.5). Not responsible for the session or the ownership of the
  * deck: the route checks both first.
  *
@@ -15,12 +15,16 @@ import { prisma } from "@/lib/db/prisma";
 import type { ScryfallBlocked } from "@/lib/scryfall/card-platform-lookup";
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
+import { lookupDeckCombos } from "@/modules/combos/server";
 import type { CompletionAnswer } from "./completion-answer";
+import {
+  proposeWithoutCombos,
+  type CombosOfList,
+} from "./completion-combo-guard";
 import { CARD_COLUMNS, DECK_COLUMNS } from "./player-stats-read";
 import { currentDeckOf } from "./player-stats-rows";
 import {
   COMPLETION_RULE_VERSION,
-  proposeCompletion,
   type CompletionCandidate,
 } from "./propose-completion";
 import type { Deck } from "./types";
@@ -68,7 +72,7 @@ export async function readCompletion(
   const pool = await readPool(userId, deck);
   return "kind" in pool
     ? pool
-    : { kind: "proposed", answer: answerOf(deck, pool) };
+    : { kind: "proposed", answer: await answerOf(deck, pool) };
 }
 
 async function readPool(
@@ -118,14 +122,24 @@ function shortlistFirst(
   ];
 }
 
-function answerOf(
+/** A failed lookup is null, never an empty list. */
+const combosOf: CombosOfList = async (list) => {
+  const result = await lookupDeckCombos(list);
+  return result.status === "ok" ? result.combos : null;
+};
+
+async function answerOf(
   deck: Deck,
   { candidates, ownedCards }: PoolRead
-): CompletionAnswer {
+): Promise<CompletionAnswer> {
   const bracket = deck.targetBracket;
-  const proposal = proposeCompletion({ deck, bracket, pool: candidates });
+  const { proposal, combos } = await proposeWithoutCombos(
+    { deck, bracket, pool: candidates },
+    combosOf
+  );
   return {
     ...proposal,
+    combos,
     deckName: deck.name,
     ruleVersion: COMPLETION_RULE_VERSION,
     bracket,
