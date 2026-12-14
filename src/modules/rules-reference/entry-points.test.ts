@@ -13,9 +13,11 @@ function exportNames(namespace: object): readonly string[] {
 }
 
 describe("the rules reference entry points", () => {
-  it("index.ts publishes the rules search and the bundled edition date", async () => {
+  it("index.ts publishes the rules search, the bundled edition date and the decks to review", async () => {
     expect(exportNames(await import("@/modules/rules-reference"))).toEqual([
       "BUNDLED_RULES_EFFECTIVE_ON",
+      "cardNamesToReview",
+      "decksToReview",
       "searchComprehensiveRules",
     ]);
   });

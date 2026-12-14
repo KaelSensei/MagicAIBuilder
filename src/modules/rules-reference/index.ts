@@ -18,3 +18,9 @@ export {
   type RulesSearchResult,
   type RulesSection,
 } from "@/modules/rules-reference/domain/comprehensive-rules";
+export {
+  cardNamesToReview,
+  decksToReview,
+  type DeckToReview,
+  type HeldCard,
+} from "@/modules/rules-reference/domain/decks-to-review";
