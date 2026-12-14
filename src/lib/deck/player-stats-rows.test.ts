@@ -104,6 +104,30 @@ describe("toPlayerStatsDeck", () => {
     expect(modern?.computedBracket).toBeNull();
   });
 
+  // Official floor: one Game Changer puts a deck in bracket 3 at least. Farewell became one on
+  // 2026-02-09; Kinnan stopped being one on 2025-10-21.
+  it("estimates the bracket from each card's status under today's Commander rules", () => {
+    const bracketWith = (card: StoredStatsCard) =>
+      toPlayerStatsDeck({
+        deck: STORED_DECK,
+        cards: [card],
+        snapshotDates: [],
+      })?.computedBracket;
+
+    expect(
+      bracketWith(aStoredCard({ name: "Farewell", isGameChanger: false }))
+    ).toBe(3);
+    expect(
+      bracketWith(
+        aStoredCard({
+          name: "Kinnan, Bonder Prodigy",
+          isCommander: true,
+          isGameChanger: true,
+        })
+      )
+    ).toBe(1);
+  });
+
   it("leaves out a deck in a format this build does not know", () => {
     const row = toPlayerStatsDeck({
       deck: { ...STORED_DECK, format: "tiny-leaders" },

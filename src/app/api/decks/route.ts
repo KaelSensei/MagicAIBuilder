@@ -32,7 +32,7 @@ import { createOnce } from "@/lib/db/create-once";
 import {
   DECK_LISTING_INCLUDE,
   DECK_LISTING_MAX_PAGE_SIZE,
-  withCardCopyCounts,
+  toDeckListing,
 } from "@/lib/deck/deck-listing-read";
 
 /** Default decks per page */
@@ -196,7 +196,7 @@ export async function GET(request: NextRequest) {
       }),
       prisma.deck.count({ where: { userId } }),
     ]);
-    const listed = await withCardCopyCounts(decks);
+    const listed = await toDeckListing(decks);
 
     status = 200;
     return NextResponse.json({ decks: listed, total, page, limit });
