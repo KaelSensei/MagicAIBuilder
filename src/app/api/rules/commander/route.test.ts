@@ -12,11 +12,11 @@ describe("GET /api/rules/commander", () => {
       "public, max-age=300, must-revalidate"
     );
     expect(await response.json()).toEqual({
-      date: "2026-02-09",
+      date: "2026-12-14",
       changes: expect.arrayContaining([
         expect.objectContaining({
           list: "gameChangers",
-          added: expect.arrayContaining(["Farewell"]),
+          added: expect.arrayContaining(["Mana Drain"]),
         }),
       ]),
     });
