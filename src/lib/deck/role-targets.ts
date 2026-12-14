@@ -7,7 +7,7 @@
  * the source and a test fails when the two differ. They are advice, not a rule of the game. Nothing
  * calls this yet: the completion of a deck (I-76 slice 5) will.
  *
- * Left out: the average mana value, the Game Changers (a limit, in `lib/constants/brackets.ts`) and
+ * Left out: the Game Changers (a limit, in `lib/constants/brackets.ts`) and
  * Bracket 5's counterspells and mana sources, which are no job of `slot-roles.ts`.
  *
  * @module deck/role-targets
@@ -66,6 +66,17 @@ export const ROLE_TARGETS: Readonly<
     target("ramp", [20, null], ["data"]),
     target("tutor", [8, 10], ["data"]),
   ],
+};
+
+/** The guide's average mana value range by bracket; one figure ("about 3.2") is both ends. */
+export const AVERAGE_MANA_VALUE: Readonly<
+  Record<BracketLevel, { readonly min: number; readonly max: number }>
+> = {
+  1: { min: 3.2, max: 3.2 },
+  2: { min: 3.1, max: 3.3 },
+  3: { min: 3.0, max: 3.2 },
+  4: { min: 2.6, max: 3.0 },
+  5: { min: 1.8, max: 2.4 },
 };
 
 /** The lands and the jobs of the cards a deck plays. */

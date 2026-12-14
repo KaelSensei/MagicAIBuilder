@@ -6,7 +6,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BRACKET_LEVELS, type BracketLevel } from "@/lib/constants/brackets";
-import { ROLE_TARGETS, roleGaps, type RoleTarget } from "./role-targets";
+import {
+  AVERAGE_MANA_VALUE,
+  ROLE_TARGETS,
+  roleGaps,
+  type RoleTarget,
+} from "./role-targets";
 import type { SlotRole } from "./slot-roles";
 
 const GUIDE = readFileSync(
@@ -59,6 +64,25 @@ describe("the targets and the guide", () => {
     expect(ROLE_TARGETS[bracket]).toEqual(targets);
   });
 });
+
+/** The guide's average mana value for one bracket, "about 3.2" read as 3.2 to 3.2. */
+function guideAverage(bracket: BracketLevel) {
+  const chapter = GUIDE.split(/^## /m).find((part) =>
+    part.startsWith(`Bracket ${bracket}:`)
+  );
+  const [, min, max] =
+    /^\| Average mana value \|\s*(?:about )?([\d.]+)(?:–([\d.]+))?/m.exec(
+      chapter ?? ""
+    ) ?? [];
+  return { min: Number(min), max: Number(max ?? min) };
+}
+
+it.each(BRACKET_LEVELS)(
+  "the average mana value agrees with the guide at Bracket %i",
+  (bracket) => {
+    expect(AVERAGE_MANA_VALUE[bracket]).toEqual(guideAverage(bracket));
+  }
+);
 
 /** A card with these jobs, in this many copies. */
 const played = (roles: readonly SlotRole[], quantity = 1) => ({
