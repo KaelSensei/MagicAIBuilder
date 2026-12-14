@@ -104,6 +104,24 @@ export function toPlayerStatsDeck(
   };
 }
 
+/**
+ * A stored deck as the builder holds it, each card with its Commander status of today.
+ *
+ * @returns the deck, or null for a format this build does not know
+ */
+export function currentDeckOf(
+  stored: StoredStatsDeck,
+  cards: readonly StoredStatsCard[]
+): Deck | null {
+  const { format } = stored;
+  if (!isDeckFormat(format)) return null;
+  return toDeck(
+    stored,
+    format,
+    withCurrentCommanderStatus({ format, cards }).cards
+  );
+}
+
 /** A deck's bracket estimate on each side of the newest Commander announcement. */
 export interface BracketShift {
   readonly before: BracketLevel;

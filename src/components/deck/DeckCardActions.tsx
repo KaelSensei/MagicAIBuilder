@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * The Duplicate and Delete buttons of a deck on `/decks`, in the grid card's
- * corner and in the list row's last cell.
+ * The Duplicate and Delete buttons of a deck on `/decks`, and for a Commander
+ * deck the link to its completion page (I-76), in the grid card's corner and in
+ * the list row's last cell.
  *
  * They sit beside the deck's link, never inside it (WCAG 4.1.2: a button nested
  * in a link has no reliable role, and its name leaks into the link's name).
@@ -13,7 +14,8 @@
  */
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Copy, Loader2, Trash2 } from "lucide-react";
+import { Copy, Loader2, PackagePlus, Trash2 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import type { Deck } from "@/lib/deck/types";
 
 /** Where the buttons sit: the grid card's top-right corner, or a list row's cell. */
@@ -25,7 +27,7 @@ const PLACEMENT_CLASS: Readonly<Record<DeckActionsPlacement, string>> = {
 };
 
 interface DeckCardActionsProps {
-  readonly deck: Pick<Deck, "id" | "name">;
+  readonly deck: Pick<Deck, "id" | "name" | "format">;
   readonly placement: DeckActionsPlacement;
   readonly onDelete: (e: React.MouseEvent, id: string) => void;
   readonly onDuplicate: (e: React.MouseEvent, id: string) => void;
@@ -103,6 +105,15 @@ export function DeckCardActions({
         hoverTone="hover:bg-[var(--accent)]/20 hover:text-[var(--accent-text)]"
         onClick={(e) => onDuplicate(e, deck.id)}
       />
+      {deck.format === "commander" && (
+        <Link
+          href={`/decks/${deck.id}/complete`}
+          aria-label={t("card.complete", { name: deck.name })}
+          className={`${ACTION_BUTTON_CLASS} hover:bg-[var(--accent)]/20 hover:text-[var(--accent-text)]`}
+        >
+          <PackagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      )}
       <ActionButton
         label={t("card.delete", { name: deck.name })}
         isBusy={isDeleting}
