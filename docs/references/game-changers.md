@@ -1,13 +1,16 @@
 # Commander Game Changers List
 
-**Last updated:** February 9, 2026 (verified via Scryfall API March 2026; membership re-verified and version history corrected 2026-11-08 against the official announcements)
-**Total:** 53 cards
+**Last updated:** December 14, 2026, from [Wizards' announcement](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026); Scryfall still listed the former 53 cards that evening. Before that, February 9, 2026 (verified via Scryfall API March 2026; membership re-verified and version history corrected 2026-11-08 against the official announcements)
+**Total:** 59 cards
 
 Game Changers are cards that dramatically warp Commander games. They define bracket placement:
 
 - **Bracket 1–2:** 0 Game Changers allowed
-- **Bracket 3:** Up to 3 Game Changers allowed
-- **Bracket 4–5:** Unlimited
+- **Bracket 3:** Up to 3, none of them Permanent Fast Mana
+- **Bracket 4:** Up to 6, at most 3 of them Permanent Fast Mana
+- **Bracket 5:** Unlimited
+
+The app still applies the limits of 2025-10-21 (3 at Bracket 3, none above) until [issue #2126](https://github.com/KaelSensei/MagicAIBuilder/issues/2126).
 
 The Game Changer count is a floor, not a power reading: a deck with no Game Changers can still belong in a higher bracket. See [Building a Commander deck, bracket by bracket](../product/guides/commander-deckbuilding-by-bracket.md) for the full bracket rules and how to build for each.
 
@@ -42,7 +45,7 @@ Community mirrors (secondary, may lag):
 
 ---
 
-## Current List (53 cards — verified March 2026)
+## Current List (59 cards, 2026-12-14)
 
 > Prices below are approximate reference only. The builder fetches live prices from Scryfall API. `—` = Reserved List / no regular printing.
 
@@ -58,11 +61,10 @@ Community mirrors (secondary, may lag):
 | Smothering Tithe    | 4   | $65   | Generates massive treasure advantage passively; snowballs without immediate answer                   |
 | Teferi's Protection | 3   | $60   | Complete immunity for a full turn cycle; hard counters nearly every win attempt                      |
 
-### Blue (10)
+### Blue (11)
 
 | Card                    | CMC | Price | Why                                                                                                             |
 | ----------------------- | --- | ----- | --------------------------------------------------------------------------------------------------------------- |
-| Consecrated Sphinx      | 6   | $43   | Draws 2 cards for every 1 each opponent draws; snowballs in multiplayer                                         |
 | Cyclonic Rift           | 2   | $55   | One-sided instant-speed bounce of all nonland permanents; wins games on the spot                                |
 | Fierce Guardianship     | 3   | $75   | Free counterspell when you control your commander — asymmetric protection from turn 0                           |
 | Force of Will           | 5   | $100  | Free counterspell from turn 0; stops any single spell with no mana investment                                   |
@@ -72,8 +74,10 @@ Community mirrors (secondary, may lag):
 | Narset, Parter of Veils | 3   | $2    | Passive effect shuts down all opponents' extra card draw                                                        |
 | Rhystic Study           | 3   | $70   | Persistent card draw pressure every time an opponent casts a spell                                              |
 | Thassa's Oracle         | 2   | $30   | Compact combo win condition (Thassa + Demonic Consultation / Tainted Pact)                                      |
+| Displacer Kitten        | 4   | —     | Blinks a nonland permanent on each noncreature spell; "means business" at a higher bracket                      |
+| Mana Drain              | 2   | —     | Counters a spell and gives its mana value back as mana                                                          |
 
-### Black (10)
+### Black (14)
 
 | Card                   | CMC | Price | Why                                                                                    |
 | ---------------------- | --- | ----- | -------------------------------------------------------------------------------------- |
@@ -87,6 +91,10 @@ Community mirrors (secondary, may lag):
 | Orcish Bowmasters      | 2   | $55   | Punishes all card draw with damage + tokens; wrecks draw-heavy strategies              |
 | Tergrid, God of Fright | 5   | $22   | Steals everything opponents sacrifice or discard; oppressive in discard/sacrifice pods |
 | Vampiric Tutor         | 1   | $80   | Finds any card at instant speed for 1 mana                                             |
+| Demonic Consultation   | 1   | —     | Finds any card at instant speed; half of the Thassa's Oracle combo                     |
+| Entomb                 | 1   | —     | Puts any card from the library into the graveyard at instant speed                     |
+| Griselbrand            | 8   | —     | Draws seven cards for 7 life (unbanned and listed Dec 2026)                            |
+| Tainted Pact           | 2   | —     | Digs to any card in a singleton deck; half of the Thassa's Oracle combo                |
 
 ### Red (3)
 
@@ -98,26 +106,25 @@ Community mirrors (secondary, may lag):
 
 ### Green (7)
 
-| Card                    | CMC | Price | Why                                                                                                                          |
-| ----------------------- | --- | ----- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Biorhythm               | 8   | $35   | Sets each player's life total equal to their creature count; can instantly eliminate token-light players (unbanned Feb 2026) |
-| Crop Rotation           | 1   | $4.50 | Instant-speed land tutor; finds Gaea's Cradle, Dark Depths, Urborg                                                           |
-| Gaea's Cradle           | 0   | —     | Scales mana with creature count; generates 5–15+ mana in creature-heavy decks (Reserved List)                                |
-| Natural Order           | 4   | $35   | Sacrifice a green creature, tutor any green creature directly to the battlefield                                             |
-| Seedborn Muse           | 5   | $14   | Untaps all your permanents on each opponent's turn; effectively multiplies your mana                                         |
-| Survival of the Fittest | 2   | —     | Repeatable creature tutor that also fills the graveyard; enables reanimator and combo (Reserved List)                        |
-| Worldly Tutor           | 1   | $33   | Efficient instant-speed creature tutor for 1 mana                                                                            |
+| Card                    | CMC | Price | Why                                                                                                          |
+| ----------------------- | --- | ----- | ------------------------------------------------------------------------------------------------------------ |
+| Crop Rotation           | 1   | $4.50 | Instant-speed land tutor; finds Gaea's Cradle, Dark Depths, Urborg                                           |
+| Gaea's Cradle           | 0   | —     | Scales mana with creature count; generates 5–15+ mana in creature-heavy decks (Reserved List)                |
+| Natural Order           | 4   | $35   | Sacrifice a green creature, tutor any green creature directly to the battlefield                             |
+| Seedborn Muse           | 5   | $14   | Untaps all your permanents on each opponent's turn; effectively multiplies your mana                         |
+| Survival of the Fittest | 2   | —     | Repeatable creature tutor that also fills the graveyard; enables reanimator and combo (Reserved List)        |
+| Worldly Tutor           | 1   | $33   | Efficient instant-speed creature tutor for 1 mana                                                            |
+| Sylvan Primordial       | 7   | —     | Destroys a noncreature permanent of each opponent and fetches as many Forests (unbanned and listed Dec 2026) |
 
-### Multicolor (4)
+### Multicolor (3)
 
 | Card                      | Colors | CMC | Price | Why                                                                                     |
 | ------------------------- | ------ | --- | ----- | --------------------------------------------------------------------------------------- |
 | Aura Shards               | GW     | 3   | $33   | Destroys an artifact or enchantment on every creature ETB; passively dismantles boards  |
-| Coalition Victory         | WUBRG  | 8   | $6    | Instant win if you control one land and one creature of each basic land type and color  |
 | Grand Arbiter Augustin IV | WU     | 4   | $18   | Taxes opponents' spells while discounting yours; warps the cost structure of the game   |
 | Notion Thief              | UB     | 4   | $3.50 | Steals all card draw from opponents at instant speed; flips wheels into one-sided draws |
 
-### Colorless / Artifacts / Lands (12)
+### Colorless / Artifacts / Lands (14)
 
 | Card                            | CMC | Price | Why                                                                                                       |
 | ------------------------------- | --- | ----- | --------------------------------------------------------------------------------------------------------- |
@@ -130,9 +137,11 @@ Community mirrors (secondary, may lag):
 | Mana Vault                      | 1   | $140  | Taps for 3 colorless for 1 mana; fast mana staple                                                         |
 | Mishra's Workshop               | 0   | —     | Taps for 3 mana usable only for artifacts; broken in artifact-heavy lists (Reserved List)                 |
 | Mox Diamond                     | 0   | —     | Free mana (discard a land); 0-mana artifact acceleration (Reserved List)                                  |
-| Panoptic Mirror                 | 5   | $25   | Imprint an instant or sorcery; copy and cast it every upkeep for free (unbanned and listed Apr 2025)      |
 | The One Ring                    | 4   | $130  | Protection for a turn + card draw engine that scales; generates 3–6+ cards in a few turns                 |
 | The Tabernacle at Pendrell Vale | 0   | —     | Each creature costs 1 mana to keep each upkeep; taxes creature-dependent strategies (Reserved List)       |
+| Gemstone Caverns                | 0   | —     | Starts on the battlefield when you do not go first; fast mana                                             |
+| Mox Amber                       | 0   | —     | Free mana with a legendary creature or planeswalker                                                       |
+| Mox Opal                        | 0   | —     | Free mana of any color with three artifacts                                                               |
 
 ---
 
@@ -152,6 +161,15 @@ From WotC, a card qualifies as a Game Changer if it:
 ## Version History
 
 Sources: [Feb 11, 2025](https://magic.wizards.com/en/news/announcements/introducing-commander-brackets-beta) · [Apr 22, 2025](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-april-22-2025) · [Apr 22, 2025 bans](https://magic.wizards.com/en/news/announcements/commander-bans-and-restrictions-april-22-2025) · [Oct 21, 2025](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025) · [Feb 9, 2026](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026). The list went 40 → 61 → 51 → 53; 65 distinct cards have appeared on it, and no removed card has been re-added.
+
+### December 14, 2026 (+10 added, −4 removed → 59)
+
+Source: [announcement](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026). Each card now has a category: Disruption, Tutors, Resource Advantage, Permanent Fast Mana or Combo Pieces ([issue #2127](https://github.com/KaelSensei/MagicAIBuilder/issues/2127)).
+
+- **Unbanned and listed:** Griselbrand, Sylvan Primordial
+- **Added:** Demonic Consultation, Displacer Kitten, Entomb, Gemstone Caverns, Mana Drain, Mox Amber, Mox Opal, Tainted Pact
+- **Removed:** Biorhythm ("focus the Game Changers on cheaper spells"), Coalition Victory ("over the top for the mana value"), Consecrated Sphinx ("not necessarily Game Changer worthy"), Panoptic Mirror ("pretty fun and fair to play with")
+- Sol Ring stays off the list
 
 ### February 9, 2026 (+2 added → 53)
 

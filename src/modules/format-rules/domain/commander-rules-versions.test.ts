@@ -26,6 +26,7 @@ describe("the Commander rules in force on a date (I-48 slice 1)", () => {
     ["2025-04-22", 61, 42 + 2],
     ["2025-10-21", 51, 42 + 2],
     ["2026-02-09", 53, 42],
+    ["2026-12-14", 59, 40],
   ])(
     "holds the published number of Game Changers and banned cards on %s",
     (date, gameChangers, banned) => {
@@ -60,6 +61,21 @@ describe("the Commander rules in force on a date (I-48 slice 1)", () => {
     expect(rulesOn("2025-04-22").gameChangers).toContain(card);
     expect(rulesOn("2025-10-21").gameChangers).not.toContain(card);
     expect(rulesOn("2025-10-21").banned).not.toContain(card);
+  });
+
+  it("moves Griselbrand and Sylvan Primordial from the banned list to the Game Changers on 14 December 2026", () => {
+    const moved = ["Griselbrand", "Sylvan Primordial"];
+
+    expect(rulesOn("2026-12-13").banned).toEqual(expect.arrayContaining(moved));
+    expect(rulesOn("2026-12-14").gameChangers).toEqual(
+      expect.arrayContaining(moved)
+    );
+  });
+
+  it("drops Biorhythm from the Game Changers on 14 December 2026, and does not ban it again", () => {
+    expect(rulesOn("2026-12-13").gameChangers).toContain("Biorhythm");
+    expect(rulesOn("2026-12-14").gameChangers).not.toContain("Biorhythm");
+    expect(rulesOn("2026-12-14").banned).not.toContain("Biorhythm");
   });
 
   it("turns Lutri's ban into a ban as a companion only", () => {

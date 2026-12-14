@@ -17,6 +17,7 @@ describe("CommanderChangesView (I-48 slice 3)", () => {
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent)
     ).toEqual([
+      "December 14, 2026",
       "February 9, 2026",
       "October 21, 2025",
       "April 22, 2025",

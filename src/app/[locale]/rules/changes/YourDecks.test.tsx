@@ -66,7 +66,7 @@ beforeEach(() => {
 describe("YourDecks", () => {
   it("links each deck to look at again, with the reason", async () => {
     fake.findMany.mockResolvedValue([
-      row("a", "Farewell"),
+      row("a", "Mana Drain"),
       row("b", "Mana Crypt"),
     ]);
     await renderYourDecks();
@@ -79,7 +79,7 @@ describe("YourDecks", () => {
       expect.stringContaining("/builder/a")
     );
     expect(first).toHaveTextContent(
-      "February 9, 2026 — New Game Changers (1): Farewell"
+      "December 14, 2026 — New Game Changers (1): Mana Drain"
     );
     expect(second).toHaveTextContent("Banned: Mana Crypt");
   });
@@ -92,7 +92,7 @@ describe("YourDecks", () => {
         where: {
           deck: { userId: "player-1", format: "commander" },
           zone: "main",
-          name: { in: expect.arrayContaining(["Farewell", "Mana Crypt"]) },
+          name: { in: expect.arrayContaining(["Mana Drain", "Mana Crypt"]) },
         },
       })
     );
@@ -103,7 +103,7 @@ describe("YourDecks", () => {
 
     expect(
       screen.getByText(
-        "None of your Commander decks holds a banned card or a card the announcement of February 9, 2026 moved."
+        "None of your Commander decks holds a banned card or a card the announcement of December 14, 2026 moved."
       )
     ).toBeInTheDocument();
   });
@@ -130,12 +130,12 @@ describe("YourDecks", () => {
   // One Game Changer puts a deck in bracket 3 at least (Wizards' bracket text of 2025-10-21).
   it("says how the announcement moved each deck's estimated bracket, and when it passes the target", async () => {
     fake.findMany.mockResolvedValue([
-      row("a", "Farewell"),
-      row("b", "Farewell"),
+      row("a", "Mana Drain"),
+      row("b", "Mana Drain"),
     ]);
     fake.findDecks.mockResolvedValue([
-      storedDeck("a", 2, ["Farewell"]),
-      storedDeck("b", 3, ["Farewell", "Rhystic Study"]),
+      storedDeck("a", 2, ["Mana Drain"]),
+      storedDeck("b", 3, ["Mana Drain", "Rhystic Study"]),
     ]);
     const studied = await fake.findDecks();
     studied[1].cards[1].isGameChanger = true;
@@ -155,8 +155,8 @@ describe("YourDecks", () => {
   });
 
   it("says it in French", async () => {
-    fake.findMany.mockResolvedValue([row("a", "Farewell")]);
-    fake.findDecks.mockResolvedValue([storedDeck("a", 2, ["Farewell"])]);
+    fake.findMany.mockResolvedValue([row("a", "Mana Drain")]);
+    fake.findDecks.mockResolvedValue([storedDeck("a", 2, ["Mana Drain"])]);
     await renderYourDecks("fr");
 
     expect(screen.getByRole("listitem")).toHaveTextContent(
@@ -173,12 +173,12 @@ describe("YourDecks", () => {
   });
 
   it("still lists the decks when their brackets cannot be read", async () => {
-    fake.findMany.mockResolvedValue([row("a", "Farewell")]);
+    fake.findMany.mockResolvedValue([row("a", "Mana Drain")]);
     fake.findDecks.mockRejectedValue(new Error("offline"));
     await renderYourDecks();
 
     const deck = screen.getByRole("listitem");
-    expect(deck).toHaveTextContent("New Game Changers (1): Farewell");
+    expect(deck).toHaveTextContent("New Game Changers (1): Mana Drain");
     expect(deck).not.toHaveTextContent("Estimated");
   });
 });
