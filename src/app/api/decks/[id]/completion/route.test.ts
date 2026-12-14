@@ -6,6 +6,8 @@
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { FIND_MY_COMBOS_RECORDED } from "@/modules/combos/infrastructure/fixtures/find-my-combos-v1";
+import { spellbookAnswers } from "@/modules/combos/testing/spellbook-msw";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
 
@@ -35,7 +37,8 @@ vi.mock(import("@/lib/auth/config"), () => ({ auth }));
 import { GET } from "./route";
 
 const COLLECTION_URL = "https://api.scryfall.com/cards/collection";
-const scryfall = setupMsw();
+const NO_COMBO = { results: { included: [] } };
+const scryfall = setupMsw(spellbookAnswers(NO_COMBO));
 /** Collection requests Scryfall answered in the current test. */
 let requests = 0;
 
@@ -194,6 +197,32 @@ describe("GET /api/decks/[id]/completion", () => {
         { role: "ramp", missing: 7, because: "noCandidate" },
       ]),
     });
+  });
+
+  it("keeps out the second piece of a two-card combo at Bracket 2, and names the first", async () => {
+    storedDeck([COMMANDER, LANDS, row({ id: "o", name: "Thassa's Oracle" })]);
+    owns([aRampCard(1, { name: "Demonic Consultation" }), aRampCard(2)]);
+    scryfall.use(spellbookAnswers(FIND_MY_COMBOS_RECORDED));
+
+    const body = await (await ask()).json();
+
+    expect(body.lines.map(({ name }: { name: string }) => name)).toEqual([
+      "Stone 0002",
+    ]);
+    expect(body.combos).toEqual({
+      state: "checked",
+      heldBack: [{ name: "Demonic Consultation", with: "Thassa's Oracle" }],
+    });
+  });
+
+  it("still proposes when Commander Spellbook is down, and says combos were not checked", async () => {
+    owns([aRampCard(31)]);
+    scryfall.use(spellbookAnswers({}, { status: 500 }));
+
+    const body = await (await ask()).json();
+
+    expect(body.lines).toHaveLength(1);
+    expect(body.combos).toEqual({ state: "notChecked", heldBack: [] });
   });
 
   it("reads only its owner's collection", async () => {

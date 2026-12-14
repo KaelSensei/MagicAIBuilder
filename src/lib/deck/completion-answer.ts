@@ -5,6 +5,7 @@
  * @module deck/completion-answer
  */
 import type { BracketLevel } from "@/lib/constants/brackets";
+import type { CompletionCombos } from "./completion-combo-guard";
 import type { CompletionLine, CompletionProposal } from "./propose-completion";
 
 /** One proposed card: what a line shows, not the whole Scryfall card. */
@@ -26,6 +27,8 @@ export interface CompletionAnswer extends Omit<CompletionProposal, "lines"> {
   /** The deck's target bracket, whose figures the proposal aims at. */
   readonly bracket: BracketLevel;
   readonly lines: readonly CompletionAnswerLine[];
+  /** Whether two-card combos were looked up, and the cards left out for one. */
+  readonly combos: CompletionCombos;
   /** Different cards owned. */
   readonly ownedCards: number;
   /** How many of them were read and could be proposed; fewer than `ownedCards` when some were not. */
