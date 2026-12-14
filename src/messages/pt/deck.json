@@ -1348,5 +1348,11 @@
       "commanderVariants": "Commander variants",
       "constructed": "Constructed formats"
     }
+  },
+  "rulesNotice": {
+    "title": "The Commander rules changed on {date}",
+    "decks": "{count, plural, one {# of your decks holds} other {# of your decks hold}} a card this change concerns.",
+    "link": "See what changed",
+    "dismiss": "Hide this notice"
   }
 }

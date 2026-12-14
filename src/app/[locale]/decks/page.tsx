@@ -13,6 +13,7 @@ import { useBoundedSession } from "@/hooks/useBoundedSession";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { AlertTriangle, Loader2, Plus, RefreshCw, Search } from "lucide-react";
+import { CommanderRulesNotice } from "@/components/deck/CommanderRulesNotice";
 import { DeckWizardSlot } from "@/components/deck/DeckWizardSlot";
 import { EmptyLibraryPanel } from "@/components/deck/EmptyLibraryPanel";
 import { HomeDeckCard } from "@/components/deck/HomeDeckCard";
@@ -285,6 +286,7 @@ export default function DecksPage() {
             {libraryView.refreshFailed && (
               <DeckListRefreshNotice onRetry={handleRetryLoad} />
             )}
+            <CommanderRulesNotice />
             {libraryControls}
             {renderDeckViews(libraryView.decks)}
           </>

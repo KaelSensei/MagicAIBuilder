@@ -17,6 +17,7 @@ describe("the rules reference entry points", () => {
     expect(exportNames(await import("@/modules/rules-reference"))).toEqual([
       "BUNDLED_RULES_EFFECTIVE_ON",
       "cardNamesToReview",
+      "decksToNotify",
       "decksToReview",
       "searchComprehensiveRules",
     ]);

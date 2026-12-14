@@ -1348,5 +1348,11 @@
       "commanderVariants": "Variantes de Commander",
       "constructed": "Formats construits"
     }
+  },
+  "rulesNotice": {
+    "title": "Les règles de Commander ont changé le {date}",
+    "decks": "{count, plural, one {# de vos decks contient} other {# de vos decks contiennent}} une carte concernée par ce changement.",
+    "link": "Voir ce qui a changé",
+    "dismiss": "Masquer cet avis"
   }
 }

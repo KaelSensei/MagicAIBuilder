@@ -13,6 +13,7 @@ import { prisma } from "@/lib/db/prisma";
 export interface CommanderCardHeld {
   readonly deckId: string;
   readonly deckName: string;
+  readonly deckCreatedAt: Date;
   readonly name: string;
   readonly isCompanion: boolean;
 }
@@ -36,13 +37,14 @@ export async function findCommanderCardsHeld(
     select: {
       name: true,
       category: true,
-      deck: { select: { id: true, name: true } },
+      deck: { select: { id: true, name: true, createdAt: true } },
     },
     orderBy: [{ deck: { updatedAt: "desc" } }, { id: "asc" }],
   });
   return rows.map(({ name, category, deck }) => ({
     deckId: deck.id,
     deckName: deck.name,
+    deckCreatedAt: deck.createdAt,
     name,
     isCompanion: category === "companion",
   }));
