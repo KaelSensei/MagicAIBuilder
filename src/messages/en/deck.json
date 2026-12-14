@@ -666,6 +666,10 @@
     "estimated": "Estimated bracket",
     "beta": "Beta",
     "method": "Method version {version}. Wizards of the Coast still labels the Commander Brackets beta.",
+    "rulesChange": {
+      "title": "What the newest announcement changed in this deck",
+      "all": "Every Commander rules change"
+    },
     "result": {
       "floor": "Estimate = the higher of the floor ({floor}) and the heuristic ({heuristic}) = {estimate}. The official floors decided.",
       "heuristic": "Estimate = the higher of the floor ({floor}) and the heuristic ({heuristic}) = {estimate}. The heuristic part decided.",
