@@ -57,7 +57,8 @@ vi.mock("next-auth/react", () => ({
     update: session.update,
   }),
 }));
-vi.mock(import("next/navigation"), () => ({
+vi.mock(import("next/navigation"), async (importOriginal) => ({
+  ...(await importOriginal()),
   useRouter: () => ({
     back: vi.fn(),
     forward: vi.fn(),
@@ -88,10 +89,18 @@ vi.mock("@/hooks/useToast", () => ({
 }));
 vi.mock(import("@/components/layout/Header"), () => ({ Header: () => <></> }));
 vi.mock(import("@/components/layout/Footer"), () => ({ Footer: () => <></> }));
-vi.mock(import("@/components/deck/DeckWizard"), () => ({ DeckWizard: () => <></> }));
-vi.mock(import("@/components/deck/DecksHomeControls"), () => ({ DecksHomeControls: () => <></> }));
-vi.mock(import("@/components/deck/DeckFolderControls"), () => ({ DeckFolderControls: () => <></> }));
-vi.mock(import("@/components/deck/DeckComparisonPanel"), () => ({ DeckComparisonPanel: () => null }));
+vi.mock(import("@/components/deck/DeckWizard"), () => ({
+  DeckWizard: () => <></>,
+}));
+vi.mock(import("@/components/deck/DecksHomeControls"), () => ({
+  DecksHomeControls: () => <></>,
+}));
+vi.mock(import("@/components/deck/DeckFolderControls"), () => ({
+  DeckFolderControls: () => <></>,
+}));
+vi.mock(import("@/components/deck/DeckComparisonPanel"), () => ({
+  DeckComparisonPanel: () => null,
+}));
 // The deck views and the refresh notice print markers, so a test can tell the page's states apart.
 vi.mock(import("@/components/deck/HomeDeckCard"), () => ({
   HomeDeckCard: ({ deck }) => <article>{deck.name}</article>,
@@ -382,7 +391,11 @@ describe("DecksPage states (characterization)", () => {
  * beyond the page the store loaded can show. The store holds the loaded page.
  */
 describe("DecksPage card filter", () => {
-  const server = setupMsw();
+  const server = setupMsw(
+    http.get("*/api/decks/rules-changes", () =>
+      HttpResponse.json({ announcedOn: "2026-02-09", deckCount: 0 })
+    )
+  );
   const LOADED_PAGE = [
     aDeck({ id: "deck-1", name: "Atraxa Superfriends" }),
     aDeck({ id: "deck-2", name: "Krenko Goblins" }),

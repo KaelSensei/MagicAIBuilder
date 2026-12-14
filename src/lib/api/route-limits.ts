@@ -122,6 +122,7 @@ export const ROUTE_LIMITS: readonly RouteLimitDeclaration[] = [
   unlimited("decks/[id]/snapshots/[snapshotId]"),
   unlimited("decks/[id]/snapshots/[snapshotId]/restore"),
   unlimited("decks/folders"),
+  unlimited("decks/rules-changes"),
   unlimited("decks/search"),
   unlimited("health"),
   limited("import/moxfield-user", 10),

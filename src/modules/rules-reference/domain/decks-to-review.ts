@@ -1,6 +1,7 @@
 /**
  * Which of a player's Commander decks deserve another look: the ones that hold a banned card, and
- * the ones the newest announcement touched (I-48 slice 4).
+ * the ones the newest announcement touched (I-48 slice 4). Of these, the ones worth a notice are
+ * narrower (slice 5).
  *
  * Rules reference context, pure. An older announcement is left out, so a player is not told again
  * about a change they have lived with.
@@ -88,4 +89,33 @@ export function decksToReview(
         : [];
     }
   );
+}
+
+/** A held card, with the moment its deck was created. */
+export interface DatedHeldCard extends HeldCard {
+  readonly deckCreatedAt: Date;
+}
+
+/**
+ * The decks whose player is told that the rules changed: the newest announcement touched them, and
+ * they existed that day. A deck made later was built under the rules it describes.
+ *
+ * A stored card has no date, so a moved card added to an older deck after the announcement still
+ * counts. Days are compared in UTC, the announcement's own day included.
+ *
+ * @param cards - the cards to judge, from any number of decks, in any order
+ * @returns the decks, in the order their first card came
+ */
+export function decksToNotify(
+  cards: readonly DatedHeldCard[],
+  history: CommanderRulesHistory
+): readonly DeckToReview[] {
+  const { announcedOn } = history.rules;
+  return decksToReview(
+    cards.filter(
+      ({ deckCreatedAt }) =>
+        deckCreatedAt.toISOString().slice(0, announcedOn.length) <= announcedOn
+    ),
+    history
+  ).filter(({ standing }) => standing.changes.length > 0);
 }

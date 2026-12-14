@@ -20,6 +20,7 @@ export {
 } from "@/modules/rules-reference/domain/comprehensive-rules";
 export {
   cardNamesToReview,
+  decksToNotify,
   decksToReview,
   type DeckToReview,
   type HeldCard,
