@@ -224,6 +224,38 @@ describe("PATCH /api/collection/[id]", () => {
     expect(collectionDb.all()).toEqual([SOL_RING]);
   });
 
+  it("refuses a merge whose total is past what the column can hold and keeps both rows", async () => {
+    const owned = collectionRow({
+      id: "row-sol-ring-alt",
+      scryfallId: SOL_RING_ALT_PRINTING,
+      quantity: 2_147_483_647,
+    });
+    collectionDb.reset([SOL_RING, owned]);
+
+    const response = await patch(SOL_RING.id, { scryfallId: owned.scryfallId });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error: "Invalid input",
+      details: ["A collection row holds at most 2147483647 copies"],
+    });
+    expect(collectionDb.all()).toEqual([SOL_RING, owned]);
+  });
+
+  it("merges two rows whose total sits exactly at the limit", async () => {
+    const owned = collectionRow({
+      id: "row-sol-ring-alt",
+      scryfallId: SOL_RING_ALT_PRINTING,
+      quantity: 2_147_483_646,
+    });
+    collectionDb.reset([SOL_RING, owned]);
+
+    const response = await patch(SOL_RING.id, { scryfallId: owned.scryfallId });
+
+    expect(response.status).toBe(200);
+    expect(collectionDb.all()).toEqual([{ ...owned, quantity: 2_147_483_647 }]);
+  });
+
   it("saves a name, an image address and a quantity that sit exactly at their limits", async () => {
     const atTheLimits = {
       name: "n".repeat(200),
