@@ -8,10 +8,12 @@
  * @module rules-reference/domain/rule-addresses
  */
 
-const RULE = String.raw`\d{3}(?:\.\d+[a-z]?)?`;
-const WHOLE_RULE = new RegExp(String.raw`^(\d{3})(?:\.\d+[a-z]?)?$`);
+const RULE = /* @__PURE__ */ String.raw`\d{3}(?:\.\d+[a-z]?)?`;
+const WHOLE_RULE = /* @__PURE__ */ new RegExp(
+  String.raw`^(\d{3})(?:\.\d+[a-z]?)?$`
+);
 /** "rule 704", "rules 702.140 and 601.2a", "rules 100.1, 100.2, or 100.3". */
-const REFERENCE = new RegExp(
+const REFERENCE = /* @__PURE__ */ new RegExp(
   String.raw`\brules? ${RULE}(?:(?:,? and |,? or |, )${RULE})*`,
   "g"
 );
