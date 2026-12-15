@@ -1403,6 +1403,13 @@
       "wait": "Trop de demandes pour le moment. Réessayez dans une minute.",
       "failed": "La proposition n'a pas pu être faite. Réessayez."
     },
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "meter": {
+      "title": "Rôles du deck",
+      "job": "Rôle",
+      "now": "Maintenant",
+      "after": "Avec ces cartes",
+      "aim": "Visé"
+    }
   }
 }
