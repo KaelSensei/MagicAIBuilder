@@ -8,9 +8,9 @@
  * land count calls the one land definition (`land-shape.ts`). The cheap ramp and draw come from
  * Deck Lab's card rules (`deck-lab/classify-card.ts`), the classifier I-58 shares with I-31 rather
  * than writing a second one (requirement 11.1). The source targets come from
- * `colour-source-targets.ts`. The numbers are Karsten's (`mana-base-tables.ts`).
- * Not responsible for: the sources a deck holds per colour and the tapped-land facts (3.5, 3.6,
- * 3.8, 3.9, the next task), the average mana value, which the caller reads as `computeDeckStats`
+ * `colour-source-targets.ts`, each colour's land sources now from `colour-land-sources.ts`. The
+ * numbers are Karsten's (`mana-base-tables.ts`).
+ * Not responsible for: Karsten's partial sources and turn-1 sources (3.5's other lines, 3.8, 3.9), the average mana value, which the caller reads as `computeDeckStats`
  * computes it, or the words on screen (`components/deck/ManaBaseCheckPanel.tsx`).
  *
  * Sources, read through TCGplayer's content API on 2026-11-10, numbered as in the I-58 spec:
@@ -32,6 +32,10 @@ import {
   buildColourSourceTargets,
   type ColourSourceTargets,
 } from "./colour-source-targets";
+import {
+  countColourLandSources,
+  type LandSources,
+} from "./colour-land-sources";
 import type { DeckFormat } from "./formats";
 import { landShapeOf, type LandShape } from "./land-shape";
 import {
@@ -41,6 +45,7 @@ import {
   type RuleOfThumbInputs,
   type RuleOfThumbLands,
 } from "./mana-base-tables";
+import { PIP_COLORS, type PipColor } from "./mana-alignment";
 import { sortedUniqueNames } from "./sorted-unique-names";
 import type { Deck, DeckCard } from "./types";
 
@@ -169,6 +174,8 @@ export interface CommanderManaBaseCheck {
   readonly cedhCaveat: boolean;
   /** Each colour's source target and its driver, and the costs the table cannot place (3.1–3.4) */
   readonly sourceTargets: ColourSourceTargets;
+  /** Each target colour's full land sources now and the tapped lands among them (3.5, 3.6) */
+  readonly landSources: LandSources;
 }
 
 /** The Mana base check, or `not-modelled` for a format Karsten's numbers do not cover (1.1). */
@@ -238,10 +245,14 @@ function cheapRampAndDrawIn(rows: readonly ClassifiedRow[]): CheapRampAndDraw {
 }
 
 /** The rule of thumb's inputs: mana rocks besides Sol Ring, and cheap cantrips and dorks [1]. */
-function ruleOfThumbInputsOf(rows: readonly ClassifiedRow[]): RuleOfThumbInputs {
+function ruleOfThumbInputsOf(
+  rows: readonly ClassifiedRow[]
+): RuleOfThumbInputs {
   return {
     additionalManaRocks: copiesOf(
-      rows.filter(({ row, lab }) => lab.kind === "rock" && row.name !== SOL_RING)
+      rows.filter(
+        ({ row, lab }) => lab.kind === "rock" && row.name !== SOL_RING
+      )
     ),
     cheapCantripsAndDorks: copiesOf(
       rows.filter(({ lab }) => CANTRIP_OR_DORK.has(lab.kind) && isCheap(lab))
@@ -286,6 +297,12 @@ function referencesFor(
   ];
 }
 
+/** The commanders' colour identity (CR 903.4), in WUBRG order. */
+function identityOf(commanders: readonly DeckCard[]): readonly PipColor[] {
+  const identity = new Set(commanders.flatMap((card) => card.colorIdentity));
+  return PIP_COLORS.filter((colour) => identity.has(colour));
+}
+
 /**
  * The Mana base check of a deck: its land count, Karsten's formula with its numbers, the
  * reference lines and each colour's source target, or `not-modelled` outside Commander. Its land
@@ -308,6 +325,10 @@ export function buildManaBaseCheck(input: ManaBaseCheckInput): ManaBaseCheck {
     return { kind: "not-modelled", format: deck.format };
   }
   const library = deck.cards.filter((card) => card.zone === "main");
+  const commanders = [deck.commander, deck.partner].flatMap(
+    (card) => card ?? []
+  );
+  const sourceTargets = buildColourSourceTargets({ commanders, library });
   const classified = library.map((row) => ({ row, lab: classifyCard(row) }));
   const cheapRampAndDraw = cheapRampAndDrawIn(classified);
   const target = landCountTarget({
@@ -320,9 +341,11 @@ export function buildManaBaseCheck(input: ManaBaseCheckInput): ManaBaseCheck {
     formula: { averageManaValue, cheapRampAndDraw, target },
     references: referencesFor(target, ruleOfThumbInputsOf(classified)),
     cedhCaveat: deck.targetBracket === CEDH_BRACKET,
-    sourceTargets: buildColourSourceTargets({
-      commanders: [deck.commander, deck.partner].flatMap((card) => card ?? []),
+    sourceTargets,
+    landSources: countColourLandSources({
       library,
+      identity: identityOf(commanders),
+      colours: sourceTargets.colours.map((line) => line.colour),
     }),
   };
 }
