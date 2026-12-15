@@ -97,11 +97,11 @@ export type PlaytestCommand =
   | ({ readonly type: "playerCounter" } & PlayerCounterChange)
   /** Get the city's blessing for the rest of the game (CR 702.131a, 702.131c). */
   | { readonly type: "gainCitysBlessing" }
-  /** It becomes day or night (CR 731.1); day becomes night and back (CR 731.1a). */
+  /** It becomes day or night (CR 732.1); day becomes night and back (CR 732.1a). */
   | { readonly type: "setDayNight"; readonly dayNight: DayOrNight }
   /**
    * Become the monarch or take the initiative, or lose it to an imagined opponent
-   * (CR 725.3, 726.3).
+   * (CR 726.3, 727.3).
    */
   | {
       readonly type: "toggleDesignation";

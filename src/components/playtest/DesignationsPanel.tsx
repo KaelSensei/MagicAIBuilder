@@ -9,7 +9,7 @@
  * it. Its buttons are disabled where the engine would refuse the change, with the engine's own
  * policies. Offered in every format.
  * Rules: ten poison counters lose the game (CR 104.3d, 704.5c); one monarch and one initiative at
- * a time (CR 725.3, 726.3); the game starts with neither day nor night (CR 731.1); the city's
+ * a time (CR 726.3, 727.3); the game starts with neither day nor night (CR 732.1); the city's
  * blessing stays for the game (CR 702.131a).
  * Not responsible for: inferring any value from Oracle text, opponents' counters, or the life
  * total (`LifeTracker.tsx`).

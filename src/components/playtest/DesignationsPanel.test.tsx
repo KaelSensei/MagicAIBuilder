@@ -2,8 +2,8 @@
  * Sociable tests of the designations panel as the player uses it: the real playtest modal, the
  * real store and engine, a real keyboard and pointer, and the real message catalogues.
  *
- * Rules: CR 104.3d and 704.5c (ten poison counters lose the game), CR 725.3 and 726.3 (the
- * monarch and the initiative), CR 701.54a (the Ring), CR 731.1 (day and night), CR 702.131c
+ * Rules: CR 104.3d and 704.5c (ten poison counters lose the game), CR 726.3 and 727.3 (the
+ * monarch and the initiative), CR 701.54a (the Ring), CR 732.1 (day and night), CR 702.131c
  * (the city's blessing).
  */
 import { beforeEach, describe, expect, it } from "vitest";

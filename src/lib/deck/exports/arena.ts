@@ -172,7 +172,7 @@ export function arenaCoverage(
  * game (CR 702.139a), where the sideboard's cards are (CR 400.11a), so a list
  * made for it repeats the companion in its sideboard. That row is the
  * companion's copy, which the export writes under `Companion`, not a card it
- * leaves out; Commander games have no sideboard of their own (CR 903.5e).
+ * leaves out; Commander games have no sideboard of their own (CR 903.5f).
  */
 function droppedSideboard(deck: Deck): ExportNotice[] {
   const companionName = deck.companion?.name;

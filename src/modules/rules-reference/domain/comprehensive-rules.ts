@@ -46,7 +46,7 @@ export interface GlossaryEntry {
 export interface ComprehensiveRules {
   /**
    * Day the rules take effect (midnight UTC), parsed from the file's
-   * "These rules are effective as of August 7, 2026." line; null when absent.
+   * "These rules are effective as of November 6, 2026." line; null when absent.
    */
   readonly effectiveDate: Date | null;
   readonly sections: readonly RulesSection[];
