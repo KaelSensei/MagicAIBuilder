@@ -1403,6 +1403,13 @@
       "wait": "Too many requests for now. Try again in a minute.",
       "failed": "The proposal could not be made. Try again."
     },
-    "retry": "Try again"
+    "retry": "Try again",
+    "meter": {
+      "title": "Jobs of the deck",
+      "job": "Job",
+      "now": "Now",
+      "after": "With these cards",
+      "aim": "Aimed at"
+    }
   }
 }

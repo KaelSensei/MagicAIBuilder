@@ -45,6 +45,10 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
       },
     ],
     combos: { state: "checked", heldBack: [] },
+    meter: [
+      { role: "ramp", before: 3, after: 4, min: 9, max: 13 },
+      { role: "cardDraw", before: 1, after: 12, min: 10, max: null },
+    ],
     shortfalls: [
       { role: "ramp", missing: 5, because: "noCandidate" },
       { role: "protection", missing: 1, because: "noSlot" },
@@ -258,5 +262,36 @@ describe("when there is no proposal", () => {
     await waitFor(() =>
       expect(screen.getByText("Mind Stone")).toBeInTheDocument()
     );
+  });
+});
+
+describe("the role meter (I-76 7.1)", () => {
+  it("shows each job's count now, with the proposal, and the range aimed at", async () => {
+    answers(anAnswer());
+    renderWithProviders(<DeckCompletion deckId="deck-1" />);
+
+    const meter = within(
+      await screen.findByRole("table", { name: "Jobs of the deck" })
+    );
+    expect(
+      meter
+        .getAllByRole("row")
+        .map((row) =>
+          Array.from(row.querySelectorAll("th, td"), (cell) => cell.textContent)
+        )
+    ).toEqual([
+      ["Job", "Now", "With these cards", "Aimed at"],
+      ["Ramp", "3", "4", "9 to 13"],
+      ["Card draw", "1", "12", "10 or more"],
+    ]);
+  });
+
+  it("reads in French", async () => {
+    answers(anAnswer());
+    renderWithProviders(<DeckCompletion deckId="deck-1" />, { locale: "fr" });
+
+    expect(
+      await screen.findByRole("table", { name: "Rôles du deck" })
+    ).toBeInTheDocument();
   });
 });
