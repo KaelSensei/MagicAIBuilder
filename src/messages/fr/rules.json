@@ -41,7 +41,8 @@
     "search": "Rechercher dans les règles",
     "searchPlaceholder": "Rechercher dans les règles et le glossaire...",
     "searchResults": "Résultats de recherche",
-    "noResults": "Aucune règle trouvée."
+    "noResults": "Aucune règle trouvée.",
+    "ruleLink": "Lien vers la règle {rule}"
   },
   "changes": {
     "tabLabel": "Ce qui a changé",
