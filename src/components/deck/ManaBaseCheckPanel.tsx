@@ -31,7 +31,10 @@ import {
   NOTE_CLASS,
   SourceLink,
 } from "./ManaBaseReferences";
-import { MANA_BASE_CHECK_FRAME, MANA_BASE_CHECK_TITLE } from "./mana-base-check-layout";
+import {
+  MANA_BASE_CHECK_FRAME,
+  MANA_BASE_CHECK_TITLE,
+} from "./mana-base-check-layout";
 import { ManaBaseSourceTargets } from "./ManaBaseSourceTargets";
 
 /** The message key of each rarity a spell that can be a land is weighed at. */
@@ -81,7 +84,10 @@ function FormulaRows({ formula }: { readonly formula: FormulaLine }) {
   const t = useTranslations("deck.manaBaseCheck.formula");
   const format = useFormatter();
   const number = (value: number) => format.number(value, LANDS_FORMAT);
-  const average = format.number(formula.averageManaValue, AVERAGE_MANA_VALUE_FORMAT);
+  const average = format.number(
+    formula.averageManaValue,
+    AVERAGE_MANA_VALUE_FORMAT
+  );
   const { count, names } = formula.cheapRampAndDraw;
   const { target } = formula;
   return (
@@ -106,7 +112,9 @@ function FormulaRows({ formula }: { readonly formula: FormulaLine }) {
       <p className={NOTE_CLASS}>{t("cheap", { count })}</p>
       {names.length > 0 && (
         <p className={NOTE_CLASS}>
-          {t("cheapCards", { names: format.list(names, { type: "conjunction" }) })}
+          {t("cheapCards", {
+            names: format.list(names, { type: "conjunction" }),
+          })}
         </p>
       )}
       <SourceLink source="landCount" />
@@ -121,8 +129,14 @@ function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
     <>
       <LandCountRows landCount={check.landCount} />
       <FormulaRows formula={check.formula} />
-      <ManaBaseReferences references={check.references} cedhCaveat={check.cedhCaveat} />
-      <ManaBaseSourceTargets targets={check.sourceTargets} />
+      <ManaBaseReferences
+        references={check.references}
+        cedhCaveat={check.cedhCaveat}
+      />
+      <ManaBaseSourceTargets
+        targets={check.sourceTargets}
+        landSources={check.landSources}
+      />
       <p className={`mt-2 ${NOTE_CLASS} opacity-70`}>{t("readOnly")}</p>
     </>
   );
@@ -133,7 +147,11 @@ function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
  *
  * @param props.check - the model `buildManaBaseCheck` returned for the deck
  */
-export function ManaBaseCheckPanel({ check }: { readonly check: ManaBaseCheck }) {
+export function ManaBaseCheckPanel({
+  check,
+}: {
+  readonly check: ManaBaseCheck;
+}) {
   const t = useTranslations("deck.manaBaseCheck");
   const titleId = useId();
   return (
@@ -144,7 +162,9 @@ export function ManaBaseCheckPanel({ check }: { readonly check: ManaBaseCheck })
       {check.kind === "commander" ? (
         <CommanderCheck check={check} />
       ) : (
-        <p className="text-xs text-[var(--text-secondary)]">{t("notModelled")}</p>
+        <p className="text-xs text-[var(--text-secondary)]">
+          {t("notModelled")}
+        </p>
       )}
     </section>
   );
