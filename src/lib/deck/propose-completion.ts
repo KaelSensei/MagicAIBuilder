@@ -57,6 +57,15 @@ export interface RoleShortfall {
   readonly because: "noCandidate" | "noSlot";
 }
 
+/** Where one job stands before and after the proposal (7.1). */
+export interface RoleMeterEntry {
+  readonly role: SlotRole;
+  readonly before: number;
+  readonly after: number;
+  readonly min: number;
+  readonly max: number | null;
+}
+
 /** What finishes the deck, in the order it was picked. */
 export interface CompletionProposal {
   /** Cards the deck lacks to reach its size, before the proposal. */
@@ -67,6 +76,8 @@ export interface CompletionProposal {
   /** Slots neither kept for lands nor filled: the player's own choices. */
   readonly slotsLeft: number;
   readonly shortfalls: readonly RoleShortfall[];
+  /** Every job of the bracket's targets, lands aside, in the guide's order. */
+  readonly meter: readonly RoleMeterEntry[];
 }
 
 /** What a proposal is made from. */
@@ -135,6 +146,7 @@ export function proposeCompletion({
       missing,
       because: withoutCandidate.has(slot) ? "noCandidate" : "noSlot",
     })),
+    meter: meterOf(deck, projected, bracket),
   };
 }
 
@@ -198,6 +210,29 @@ function gapsOf(deck: Deck, bracket: BracketLevel): readonly RoleGap[] {
       })),
     },
     bracket
+  );
+}
+
+function meterOf(
+  deck: Deck,
+  projected: Deck,
+  bracket: BracketLevel
+): readonly RoleMeterEntry[] {
+  const after = new Map(
+    gapsOf(projected, bracket).map(({ slot, count }) => [slot, count])
+  );
+  return gapsOf(deck, bracket).flatMap(({ slot, count, min, max }) =>
+    slot === "lands"
+      ? []
+      : [
+          {
+            role: slot,
+            before: count,
+            after: after.get(slot) ?? count,
+            min,
+            max,
+          },
+        ]
   );
 }
 

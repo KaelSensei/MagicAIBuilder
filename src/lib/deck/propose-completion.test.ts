@@ -149,6 +149,40 @@ describe("the slots a proposal fills", () => {
   });
 });
 
+describe("the role meter (7.1)", () => {
+  it("gives each job's count before and after the proposal, against its range, in the guide's order", () => {
+    const proposal = proposeCompletion({
+      deck: deckOf(36, 61),
+      bracket: 2,
+      pool: [owned("Draw", DRAW), owned("Ramp A", RAMP), owned("Ramp B", RAMP)],
+    });
+
+    expect(proposal.meter.map(({ role }) => role)).toEqual([
+      "ramp",
+      "cardDraw",
+      "targetedInteraction",
+      "massInteraction",
+      "protection",
+    ]);
+    expect(proposal.meter.slice(0, 2)).toEqual([
+      { role: "ramp", before: 0, after: 1, min: 9, max: 13 },
+      { role: "cardDraw", before: 0, after: 1, min: 10, max: 12 },
+    ]);
+  });
+
+  it("shows no move for a full deck", () => {
+    const proposal = proposeCompletion({
+      deck: deckOf(36, 63),
+      bracket: 2,
+      pool: many(5, "Ramp", RAMP),
+    });
+
+    expect(proposal.meter.every(({ before, after }) => before === after)).toBe(
+      true
+    );
+  });
+});
+
 describe("the card a slot gets", () => {
   /** One open slot, in a deck whose lands are complete. */
   const first = (
