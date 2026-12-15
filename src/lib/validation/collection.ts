@@ -57,7 +57,23 @@ export const COLLECTION_TOTAL_TOO_LARGE = `A collection row holds at most ${MAX_
  * @returns The total, or null when it is over `MAX_COLLECTION_QUANTITY`; the
  *   caller must then write nothing.
  */
-export function totalCollectionCopies(stored: number, added: number): number | null {
+export function totalCollectionCopies(
+  stored: number,
+  added: number
+): number | null {
   const total = stored + added;
   return total > MAX_COLLECTION_QUANTITY ? null : total;
 }
+
+/**
+ * Most rows one player's collection holds: one row per printing and finish.
+ * Every printing Scryfall lists, foil and non-foil, is far fewer than twice
+ * this, and real collections stay well below it; the cap only keeps one account
+ * from filling the database and failing every other player's writes (I-05, M3).
+ * Two concurrent adds of new printings can each pass the check, so a collection
+ * can end a few rows over; the bound is on growth, not an exact count.
+ */
+export const MAX_COLLECTION_ROWS = 50_000;
+
+/** What a route answers, as a 400 detail, when a new row would pass `MAX_COLLECTION_ROWS`. */
+export const COLLECTION_FULL = `A collection holds at most ${MAX_COLLECTION_ROWS} rows`;
