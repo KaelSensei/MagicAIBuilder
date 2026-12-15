@@ -7,6 +7,8 @@
  * when the player presses its button, one at a time. The proposal is not recomputed after an add:
  * the counts shown already take the cards above into account.
  *
+ * The role meter shows each job before and after the proposal (7.1).
+ *
  * Not responsible for: choosing the cards (`proposeCompletion`), alternatives and applying the whole
  * proposal at once (I-76 slices 8 and 9).
  *
@@ -116,6 +118,7 @@ function Proposal({ deckId, answer }: ProposalProps) {
           {t("openDeck")}
         </ButtonLink>
       </header>
+      <RoleMeter meter={answer.meter} />
       {lines.length === 0 ? (
         <NothingToPropose answer={answer} />
       ) : (
@@ -131,6 +134,39 @@ function Proposal({ deckId, answer }: ProposalProps) {
       )}
       <OpenSlots answer={answer} />
     </div>
+  );
+}
+
+/** Each job's count now and with the proposed cards, against the range aimed at (7.1). */
+function RoleMeter({ meter }: { readonly meter: CompletionAnswer["meter"] }) {
+  const t = useTranslations("deck.completion");
+  if (meter.length === 0) return null;
+  return (
+    <table className="w-full max-w-xl text-sm">
+      <caption className="text-left font-semibold">{t("meter.title")}</caption>
+      <thead>
+        <tr className="text-left text-[var(--text-secondary)]">
+          <th scope="col">{t("meter.job")}</th>
+          <th scope="col">{t("meter.now")}</th>
+          <th scope="col">{t("meter.after")}</th>
+          <th scope="col">{t("meter.aim")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {meter.map(({ role, before, after, min, max }) => (
+          <tr key={role}>
+            <th scope="row" className="text-left font-normal">
+              {t(`roles.${role}`)}
+            </th>
+            <td>{before}</td>
+            <td>{after}</td>
+            <td>
+              {max === null ? t("atLeast", { min }) : t("range", { min, max })}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
