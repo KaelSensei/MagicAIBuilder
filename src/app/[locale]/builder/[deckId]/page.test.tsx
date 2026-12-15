@@ -1255,7 +1255,7 @@ describe("characterization: builder page shell", () => {
         ])
       );
       expect(
-        within(details).getByRole("button", { name: "Bracket 3: Upgraded" })
+        within(details).getByRole("button", { name: "Bracket 3: Clash" })
       ).toHaveAttribute("aria-pressed", "true");
     });
 
