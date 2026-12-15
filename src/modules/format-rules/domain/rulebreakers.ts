@@ -42,7 +42,7 @@ export const RULEBREAKERS_SOURCE = {
 } as const;
 
 /**
- * A test on a card's front face (CR 712.8a: outside the game a double-faced
+ * A test on a card's front face (CR 712.6a: outside the game a double-faced
  * card has only its front face's characteristics).
  *
  * - `subtype`: the card has this subtype on its type line, such as "Aura"
@@ -281,7 +281,7 @@ function wordsOf(part: string): ReadonlySet<string> {
   return new Set(part.split(/\s+/).filter((word) => word.length > 0));
 }
 
-/** The front face's type words, split at the long dash (CR 205.1a, 712.8a). */
+/** The front face's type words, split at the long dash (CR 205.1a, 712.6a). */
 function frontTypeWordsOf(card: ConstructionCard): TypeWords {
   const [front = ""] = card.typeLine.split("//");
   const [left = "", right = ""] = front.split("—");

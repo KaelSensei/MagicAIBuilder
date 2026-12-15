@@ -33,9 +33,9 @@ const LAND_HEAVY_MIN = 5;
  * category the player filed it under.
  *
  * A land counts, and so does a modal double-faced card with a land back: the
- * player may play it as its land face (CR 712.12). A card that only
+ * player may play it as its land face (CR 712.9). A card that only
  * transforms into a land, such as Treasure Map, does not: in the hand it has
- * its front face's characteristics only (CR 712.8a), so it is not a land
+ * its front face's characteristics only (CR 712.6a), so it is not a land
  * card the player can play (CR 305.1).
  *
  * @param card - a card in hand

@@ -31,7 +31,7 @@ function allOf(terms: readonly string[]): string {
 
 /**
  * The Scryfall term for one card test. Scryfall's `t:` reads every face of a
- * double-faced card where the table reads the front face (CR 712.8a), so a card
+ * double-faced card where the table reads the front face (CR 712.6a), so a card
  * whose back face alone passes may show and then be reported by the deck.
  */
 function cardTestTerm(test: RulebreakerCardTest): string {

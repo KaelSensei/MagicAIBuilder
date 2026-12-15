@@ -120,12 +120,12 @@ Every game rule in the code cites the Comprehensive Rules (CR) number it impleme
 - **Check the number** against the text in the repository before you commit it:
 
   ```bash
-  grep -E "^903\.5b " src/modules/rules-reference/infrastructure/data/MagicCompRules-20260807.txt
+  grep -E "^903\.5b " src/modules/rules-reference/infrastructure/data/MagicCompRules-20261106.txt
   ```
 
   The reference is the edition the app ships:
-  `src/modules/rules-reference/infrastructure/data/MagicCompRules-20260807.txt`,
-  effective 2026-08-07. Do not check against the older copy in `docs/rules/` (effective
+  `src/modules/rules-reference/infrastructure/data/MagicCompRules-20261106.txt`,
+  effective 2026-11-06. Do not check against the older copy in `docs/rules/` (effective
   2026-02-27). When the app ships a new edition, the citations are re-checked against it.
 
 - **Quote the rule** when its exact wording matters to the code, as

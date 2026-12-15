@@ -6,7 +6,7 @@ const NBSP = "\u00A0";
 const FIXTURE = [
   "Magic: The Gathering Comprehensive Rules",
   NBSP,
-  "These rules are effective as of August 7, 2026.",
+  "These rules are effective as of November 6, 2026.",
   NBSP,
   "Contents",
   NBSP,
@@ -59,7 +59,7 @@ describe("parseComprehensiveRules", () => {
   const parsed = parseComprehensiveRules(FIXTURE);
 
   it("parses the effective date into a calendar date", () => {
-    expect(parsed.effectiveDate).toEqual(new Date(Date.UTC(2026, 7, 7)));
+    expect(parsed.effectiveDate).toEqual(new Date(Date.UTC(2026, 10, 6)));
   });
 
   it("has no effective date when the file does not state one", () => {

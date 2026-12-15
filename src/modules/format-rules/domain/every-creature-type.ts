@@ -7,7 +7,7 @@
  * the server and the browser. Two abilities do it, and both are
  * characteristic-defining abilities, which "function everywhere, even outside
  * the game and before the game begins" (CR 113.6a, 604.3; Comprehensive Rules
- * of 2026-08-07, `modules/rules-reference`):
+ * of 2026-11-06, `modules/rules-reference`):
  * - the changeling keyword (CR 702.73a), read by {@link hasChangeling};
  * - a card's own line, such as "Mistform Ultimus is every creature type (even
  *   if this card isn't on the battlefield)."

@@ -5,7 +5,7 @@
  *
  * Context: playtest, the engine. `CommanderDamageTally.tsx` reads `commanderDamageByOpponent` and
  * records a hit through the store's `dispatch`; each hit is one undo step and one log line.
- * Rules (MagicCompRules-20260807.txt): a player dealt 21 or more combat damage by the same
+ * Rules (MagicCompRules-20261106.txt): a player dealt 21 or more combat damage by the same
  * commander over the game loses it (CR 903.10a, 104.3j); it is a state-based action
  * (CR 704.6c). Each commander counts on its own, so partners never add up. Brawl does not use
  * the rule (CR 903.12h); the deal decides which formats offer the tally (`deal.ts`).

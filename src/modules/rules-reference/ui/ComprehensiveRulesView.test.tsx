@@ -9,7 +9,7 @@ const request = vi.hoisted((): { locale: "en" | "fr" } => ({ locale: "fr" }));
 /**
  * A server west of UTC. The rules file states a calendar day, so the page must
  * show that day wherever the server runs: formatted in this zone without an
- * explicit UTC, "August 7, 2026" would read as August 6.
+ * explicit UTC, "November 6, 2026" would read as November 5.
  */
 const SERVER_TIME_ZONE = "America/Los_Angeles";
 
@@ -46,7 +46,7 @@ const RULES = parseComprehensiveRules(
   [
     "Magic: The Gathering Comprehensive Rules",
     NBSP,
-    "These rules are effective as of August 7, 2026.",
+    "These rules are effective as of November 6, 2026.",
     NBSP,
     "Contents",
     "1. Game Concepts",
@@ -91,7 +91,7 @@ describe("ComprehensiveRulesView", () => {
 
     expect(
       screen.getByText(
-        "Les règles complètes officielles de Magic: The Gathering. En vigueur depuis le 7 août 2026."
+        "Les règles complètes officielles de Magic: The Gathering. En vigueur depuis le 6 novembre 2026."
       )
     ).toBeInTheDocument();
   });
@@ -102,7 +102,7 @@ describe("ComprehensiveRulesView", () => {
 
     expect(
       screen.getByText(
-        "The official Magic: The Gathering Comprehensive Rules. Effective as of August 7, 2026."
+        "The official Magic: The Gathering Comprehensive Rules. Effective as of November 6, 2026."
       )
     ).toBeInTheDocument();
   });

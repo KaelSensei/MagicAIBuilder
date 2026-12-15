@@ -2,7 +2,7 @@
  * Effective date of the Comprehensive Rules, as the official text file prints it.
  *
  * The file states it in English on its third line, for example
- * "These rules are effective as of August 7, 2026." (MagicCompRules-20260807.txt).
+ * "These rules are effective as of November 6, 2026." (MagicCompRules-20261106.txt).
  * The page shows it in the reader's locale, so it is parsed once into a date
  * here and formatted by the view.
  */
@@ -30,13 +30,13 @@ const MONTH_INDEX: ReadonlyMap<string, number> = new Map(
 /**
  * ISO date of the Comprehensive Rules edition this repository ships.
  *
- * The file is `MagicCompRules-20260807.txt`. `loadComprehensiveRules` parses
+ * The file is `MagicCompRules-20261106.txt`. `loadComprehensiveRules` parses
  * the same day out of that file. The data-as-of line shows this constant so
  * a client does not read the file and does not fetch.
  */
-export const BUNDLED_RULES_EFFECTIVE_ON = "2026-08-07";
+export const BUNDLED_RULES_EFFECTIVE_ON = "2026-11-06";
 
-/** "August 7, 2026": a capitalised English month, the day, a comma, the year. */
+/** "November 6, 2026": a capitalised English month, the day, a comma, the year. */
 const RULES_DATE_RE = /^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/;
 
 /**
@@ -45,7 +45,7 @@ const RULES_DATE_RE = /^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/;
  * The result is midnight UTC on that day. Format it with `timeZone: "UTC"`
  * so the server's own time zone cannot move it to the previous day.
  *
- * @param text - The date as written in the file, e.g. "August 7, 2026".
+ * @param text - The date as written in the file, e.g. "November 6, 2026".
  * @returns The calendar date, or null when the text is not a real date in that form.
  */
 export function parseRulesEffectiveDate(text: string): Date | null {

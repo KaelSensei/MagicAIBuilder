@@ -40,7 +40,7 @@ const TURNS_OVER = /\b(?:transform|convert)/i;
 
 /**
  * Whether a double-faced card is modal (CR 712.3), so that its back can be played as a land
- * (CR 712.12). Scryfall's layout decides when the row kept it, as a card just added does. A row
+ * (CR 712.9). Scryfall's layout decides when the row kept it, as a card just added does. A row
  * read back from a saved deck has no layout, since the database stores none: a front face that
  * transforms or converts is then nonmodal (CR 712.2), and any other is taken as modal.
  *
@@ -72,10 +72,10 @@ function spellThatCanBeALand(rarity: MdfcRarity | undefined): LandShape {
  * - A card whose front face has the land card type (CR 205.2a) is a land: it can be played as a
  *   land from the hand (CR 305.1). A land on both faces, such as a pathway, is one.
  * - A modal double-faced card whose back face is a land is a spell that can be a land: it is
- *   cast as its spell or played as its land face (CR 712.11b, 712.12). It counts at Karsten's
+ *   cast as its spell or played as its land face (CR 712.8b, 712.9). It counts at Karsten's
  *   published weight, 0.38 or 0.74 when mythic [2]: neither a full land nor zero.
  * - Any other card is a spell. A nonmodal card that transforms into a land, such as Treasure
- *   Map, has only its front face's characteristics in the hand and the library (CR 712.8a), so
+ *   Map, has only its front face's characteristics in the hand and the library (CR 712.6a), so
  *   it cannot be played as a land.
  *
  * Sources: [2] Frank Karsten, "How Many Lands Do You Need in Your Deck? An Updated Analysis",

@@ -61,7 +61,7 @@ const DISPLAY_ORDER: readonly CardTypeGroup[] = [
 
 /**
  * The type group a card counts under. Only the front face is read: outside the battlefield and
- * the stack a double-faced card has only its front face's characteristics (CR 712.8a).
+ * the stack a double-faced card has only its front face's characteristics (CR 712.6a).
  *
  * @param card - a deck card, with or without `cardFaces`
  * @returns the first of Land, Creature, Planeswalker, Battle, Artifact, Enchantment, Instant and

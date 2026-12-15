@@ -116,7 +116,7 @@ export function isOutsideDeckIdentity(
   );
 }
 
-/** What a rulebreaker exception tests of a card: its front face (CR 903.5e, 712.8a). */
+/** What a rulebreaker exception tests of a card: its front face (CR 903.5e, 712.6a). */
 function constructionCardOf(card: IdentityCard): ConstructionCard {
   return { typeLine: card.typeLine, manaValue: card.cmc, oracleText: card.oracleText };
 }
