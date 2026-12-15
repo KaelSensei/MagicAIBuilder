@@ -18,13 +18,17 @@ export const generateMetadata = fixedPageMetadata("rules.comprehensive", {
 });
 
 interface ComprehensiveRulesPageProps {
-  readonly searchParams: Promise<{ chapter?: string; q?: string }>;
+  readonly searchParams: Promise<{
+    chapter?: string;
+    rule?: string;
+    q?: string;
+  }>;
 }
 
 export default async function ComprehensiveRulesPage({
   searchParams,
 }: ComprehensiveRulesPageProps) {
-  const { chapter, q } = await searchParams;
+  const { chapter, rule, q } = await searchParams;
   const rules = loadComprehensiveRules();
 
   return (
@@ -33,6 +37,7 @@ export default async function ComprehensiveRulesPage({
       <ComprehensiveRulesView
         rules={rules}
         requestedChapter={chapter}
+        requestedRule={rule}
         requestedQuery={q}
       />
     </div>

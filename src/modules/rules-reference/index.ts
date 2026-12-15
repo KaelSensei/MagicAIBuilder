@@ -8,6 +8,13 @@
  *
  * @module rules-reference
  */
+export {
+  chapterOfRule,
+  ruleAnchorId,
+  ruleHref,
+  ruleTextSegments,
+  type RuleTextSegment,
+} from "@/modules/rules-reference/domain/rule-addresses";
 export { BUNDLED_RULES_EFFECTIVE_ON } from "@/modules/rules-reference/domain/effective-date";
 export {
   searchComprehensiveRules,
