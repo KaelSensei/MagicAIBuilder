@@ -5,7 +5,7 @@
  * Context: playtest, the engine. The playtest's `S` key sends the `shuffleLibrary` command
  * (`commands.ts`), which lands here. The order comes from the `RandomSource` port, so a seeded
  * game replays it.
- * Rules (MagicCompRules-20260807.txt): to shuffle a library is to randomize it so that no
+ * Rules (MagicCompRules-20261106.txt): to shuffle a library is to randomize it so that no
  * player knows its order (CR 701.24a). An empty library is still shuffled when told to
  * (CR 701.24c, 701.24d), so the move is logged whatever the library holds.
  * Not responsible for: the shuffle algorithm (`shuffle.ts`), the deal and mulligan shuffles

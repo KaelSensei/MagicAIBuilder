@@ -6,7 +6,7 @@
  * the server and the browser. Rule: CR 702.73a, "Changeling is a
  * characteristic-defining ability. 'Changeling' means 'This object is every
  * creature type.' This ability works everywhere, even outside the game."
- * (Comprehensive Rules of 2026-08-07, `modules/rules-reference`.) So a
+ * (Comprehensive Rules of 2026-11-06, `modules/rules-reference`.) So a
  * changeling card has every creature type of CR 205.3m during deck
  * construction, before any game begins.
  *

@@ -29,8 +29,8 @@ resolve it silently.
   playtest) gets a qualified name.
 - **The Comprehensive Rules are the authority on game rules.** Cite the rule number in a comment
   (`// CR 903.5b: …`) and check it in
-  `src/modules/rules-reference/infrastructure/data/MagicCompRules-20260807.txt`, the edition the app
-  ships (effective 2026-08-07).
+  `src/modules/rules-reference/infrastructure/data/MagicCompRules-20261106.txt`, the edition the app
+  ships (effective 2026-11-06).
 - **The server never blocks an edit for legality.** Legality is a report on the deck. The server
   computes it and re-validates every command
   (`docs/adr/0009-legality-is-a-report-and-the-server-owns-rules.md`). The browser keeps its

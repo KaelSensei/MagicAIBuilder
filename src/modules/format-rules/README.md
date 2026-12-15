@@ -59,7 +59,7 @@ suggestion evidence, the card package preview) asks one question, `isOutsideDeck
 | A planar deck: ten or more planes and phenomena, two phenomena at most, no repeats                     | CR 901.3               | `domain/side-decks.test.ts`                                                         |
 | A single communal planar deck: 40 or ten per player, two phenomena per player at most                  | CR 901.15a             | `domain/side-decks.test.ts`                                                         |
 | A scheme deck: twenty or more schemes, two copies of a name at most, for any option                    | CR 904.3, 904.12–13    | `domain/side-decks.test.ts`                                                         |
-| An Attraction deck: ten or more Attractions, no repeats, each legal in Commander                       | CR 717.2a, 100.7       | `domain/side-decks.test.ts`                                                         |
+| An Attraction deck: ten or more Attractions, no repeats, each legal in Commander                       | CR 718.2a, 100.7       | `domain/side-decks.test.ts`                                                         |
 | A card that does not fit the kind fails the type rule and counts toward nothing                        | I-103 1.2              | `domain/side-decks.test.ts`                                                         |
 | Planeswalkers are not planes: the type line is read at its long dash                                   | CR 205.1a              | `domain/side-decks.test.ts`                                                         |
 | A rulebreaker's exceptions apply only from the command zone, never from the 99                         | CR 903.5e              | `lib/deck/rulebreaker-commanders.test.ts`                                           |
@@ -105,5 +105,5 @@ public API.
 - The AI copilot's readers (`scryfallIdentityCard`) read Scryfall's top-level Oracle text, which
   a card with faces lacks, so a changeling front face is seen in the deck but not there.
 - The search's `t:` term matches either face of a double-faced card, where the table reads the
-  front face (CR 712.8a): a card whose back face alone is an Angel can show under Seluma and then
+  front face (CR 712.6a): a card whose back face alone is an Angel can show under Seluma and then
   be reported by the deck.

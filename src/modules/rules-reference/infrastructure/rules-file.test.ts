@@ -6,7 +6,7 @@ import { RULES_FILE, loadComprehensiveRules } from "./rules-file";
 describe("RULES_FILE", () => {
   it("names the rules edition bundled next to this module", () => {
     expect(RULES_FILE).toMatch(
-      /src[/\\]modules[/\\]rules-reference[/\\]infrastructure[/\\]data[/\\]MagicCompRules-20260807\.txt$/
+      /src[/\\]modules[/\\]rules-reference[/\\]infrastructure[/\\]data[/\\]MagicCompRules-20261106\.txt$/
     );
     expect(existsSync(RULES_FILE)).toBe(true);
   });
@@ -16,7 +16,7 @@ describe("loadComprehensiveRules (real file)", () => {
   const rules = loadComprehensiveRules();
 
   it("reads the effective date of the bundled file", () => {
-    expect(rules.effectiveDate).toEqual(new Date(Date.UTC(2026, 7, 7)));
+    expect(rules.effectiveDate).toEqual(new Date(Date.UTC(2026, 10, 6)));
     expect(rules.effectiveDate?.toISOString().slice(0, 10)).toBe(BUNDLED_RULES_EFFECTIVE_ON);
   });
 

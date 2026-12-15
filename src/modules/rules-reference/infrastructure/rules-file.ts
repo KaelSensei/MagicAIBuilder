@@ -2,7 +2,7 @@
  * The bundled Comprehensive Rules file: where it is and how it is read.
  *
  * The app ships one edition of the rules as a text file next to this module
- * (`data/MagicCompRules-20260807.txt`, effective 2026-08-07). This is the only
+ * (`data/MagicCompRules-20261106.txt`, effective 2026-11-06). This is the only
  * module of the context that touches the file system, so it is server-only;
  * the parser it feeds lives in `domain/comprehensive-rules.ts`.
  */
@@ -28,7 +28,7 @@ export const RULES_FILE = path.join(
   "rules-reference",
   "infrastructure",
   "data",
-  "MagicCompRules-20260807.txt"
+  "MagicCompRules-20261106.txt"
 );
 
 let cachedRules: ComprehensiveRules | null = null;

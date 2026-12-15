@@ -46,7 +46,7 @@ export function isSchemeType(typeLine: string): boolean {
   return typeWordsOf(typeLine).types.has("Scheme");
 }
 
-/** An Attraction (CR 717.1), an artifact subtype: "Artifact — Attraction". */
+/** An Attraction (CR 718.1), an artifact subtype: "Artifact — Attraction". */
 export function isAttractionType(typeLine: string): boolean {
   return typeWordsOf(typeLine).subtypes.has("Attraction");
 }

@@ -35,7 +35,7 @@ describe("curveSideOf", () => {
     expect(curveSideOf(card({ name: "X", typeLine }))).toBe(side);
   });
 
-  it("counts a double-faced card by its front face (CR 712.8a)", () => {
+  it("counts a double-faced card by its front face (CR 712.6a)", () => {
     const delver = card({
       name: "Delver of Secrets",
       typeLine: "Creature — Human Wizard // Creature — Human Insect",
