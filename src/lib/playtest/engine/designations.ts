@@ -6,7 +6,7 @@
  * Context: playtest, the engine. `DesignationsPanel.tsx` reads `designations` and sends one
  * command per tap through the store's `dispatch`; each change is one undo step and one log line.
  * The player sets every value; the engine never infers one from Oracle text.
- * Rules (MagicCompRules-20260807.txt): a counter is a marker placed on a player (CR 122.1); ten
+ * Rules (MagicCompRules-20261106.txt): a counter is a marker placed on a player (CR 122.1); ten
  * or more poison counters lose the game (CR 104.3d, 122.1f), a state-based action (CR 704.5c);
  * one energy counter is the {E} symbol (CR 107.14). The loss is read from the count, never
  * stored, as `hasLostOnLife` reads the life total.
@@ -35,8 +35,8 @@ import type {
 export const POISON_TO_LOSE = 10;
 
 /**
- * Where every game starts: no counters, no designation, and neither day nor night (CR 731.1:
- * "The game starts with neither designation"; CR 725.1, 726.1: no monarch and no initiative
+ * Where every game starts: no counters, no designation, and neither day nor night (CR 732.1:
+ * "The game starts with neither designation"; CR 726.1, 727.1: no monarch and no initiative
  * until an effect says so).
  */
 export const NO_DESIGNATIONS: PlayerDesignations = {
@@ -82,7 +82,7 @@ export function hasCitysBlessing(
   return state.designations.citysBlessing;
 }
 
-/** True when it already is `dayNight`, so making it so again changes nothing (CR 731.1a). */
+/** True when it already is `dayNight`, so making it so again changes nothing (CR 732.1a). */
 export function isAlreadyDayNight(
   state: Pick<PlaytestEngine, "designations">,
   target: { readonly dayNight: DayOrNight }
@@ -149,8 +149,8 @@ export function applyGainCitysBlessing(
 
 /**
  * Makes it day or night, as one undo step with one log line. The game starts with neither and
- * can become day or night (CR 731.1); "day becomes night" and "night becomes day" swap them
- * (CR 731.1a). Nothing makes it neither again, so only undo goes back there.
+ * can become day or night (CR 732.1); "day becomes night" and "night becomes day" swap them
+ * (CR 732.1a). Nothing makes it neither again, so only undo goes back there.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5) and when it already is
  * `dayNight`.
@@ -171,7 +171,7 @@ export function applySetDayNight(
 
 /**
  * Gives the player the monarch or the initiative, or takes it away, as one undo step with one
- * log line. Only one player has either at a time (CR 725.3, 726.3), so an imagined opponent
+ * log line. Only one player has either at a time (CR 726.3, 727.3), so an imagined opponent
  * becoming the monarch or taking the initiative is the player switching it off.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5).
@@ -229,7 +229,7 @@ const TOGGLE_KEYS: Readonly<
   initiative: { taken: "tookInitiative", lost: "opponentTookInitiative" },
 };
 
-/** Day or night begins from neither, or the two swap (CR 731.1, 731.1a). */
+/** Day or night begins from neither, or the two swap (CR 732.1, 732.1a). */
 function dayNightMessage(from: DayNight, to: DayOrNight): PlaytestLogMessage {
   return {
     key: from === "neither" ? "dayNightBegan" : "dayNightSwapped",

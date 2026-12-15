@@ -344,7 +344,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
   });
 
   it("counts a modal double-faced card once when both its faces ask for a colour, at its more demanding face", () => {
-    // CR 712.11b: the player chooses the face to cast. {2}{W}{W} is 2CC, 26; {1}{W} is 1C, 19.
+    // CR 712.8b: the player chooses the face to cast. {2}{W}{W} is 2CC, 26; {1}{W} is 1C, 19.
     const [white] = targetsOf([
       aSpell(
         "Halvar, God of Battle // Sword of the Realms",

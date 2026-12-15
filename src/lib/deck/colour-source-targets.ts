@@ -18,8 +18,8 @@
  *   903.6). Then the 99's main-deck rows. The companion starts outside the game (CR 702.139a),
  *   and Considering and the sideboard are not in the deck (CR 100.4), so none of them drives.
  * - **Which costs.** Each half of a stored `Front // Back` cost is a candidate driver: a split
- *   card's halves (CR 709.3) and an adventurer's two parts (CR 715.3) are cast one at a time, and
- *   so are a modal double-faced card's faces (CR 712.11b). Deck rows built from Scryfall store a
+ *   card's halves (CR 709.3) and an adventurer's two parts (CR 716.3) are cast one at a time, and
+ *   so are a modal double-faced card's faces (CR 712.8b). Deck rows built from Scryfall store a
  *   modal double-faced card's front cost only, so there its back face sets nothing.
  * - **One card, counted once.** A player casts one half at a time, so in each colour a card
  *   counts once and holds one row of the demand table: its most demanding half in that colour

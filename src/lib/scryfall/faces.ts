@@ -60,7 +60,7 @@ function toCardFace(
  * Only the layouts in `DFC_LAYOUTS` have a face on each side of the card: transform
  * (CR 712.2), modal double-faced (CR 712.3), reversible cards and double-faced tokens.
  * A split, flip or adventure card also lists two `card_faces`, but both are printed on
- * one side, so it gets no pair. Scryfall gives a meld card (CR 712.4) no `card_faces`.
+ * one side, so it gets no pair. Scryfall gives a meld card (CR 713.1) no `card_faces`.
  *
  * @param card - a card as Scryfall sends it
  * @returns the front face then the back face, or `undefined` when the layout is not
