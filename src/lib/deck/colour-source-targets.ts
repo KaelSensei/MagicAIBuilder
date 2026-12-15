@@ -8,8 +8,8 @@
  * probability. The numbers are Karsten's (`mana-base-tables.ts`); a cost is read by
  * `cost-demand.ts`. Each colour holds its target beside its demand, so the current sources
  * (requirement 3.5) can sit beside the target.
- * Not responsible for: the sources a deck holds (3.5), tapped lands and turn-1 sources (3.6, 3.8,
- * 3.9), the player's "not needed on curve" exclusion (3.3, which needs stored state), or the
+ * Not responsible for: the sources a deck holds (3.5, 3.6: `colour-land-sources.ts`), turn-1
+ * sources (3.8, 3.9), the player's "not needed on curve" exclusion (3.3, which needs stored state), or the
  * words on screen (`components/deck/ManaBaseSourceTargets.tsx`).
  *
  * The rules, from the I-58 spec and Karsten's article [3]:

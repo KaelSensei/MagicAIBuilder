@@ -236,4 +236,38 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
       })
     ).toBeInTheDocument();
   });
+
+  it("puts each colour's land sources now beside its target, naming the lands that enter tapped (3.5, 3.6)", () => {
+    renderCheck(
+      anAzoriusDeck([
+        aRow("Wrath of God", "{2}{W}{W}"),
+        aRow("Counterspell", "{U}{U}"),
+        aRow("Azorius Guildgate", "", {
+          typeLine: "Land — Gate",
+          category: "land",
+          oracleText: "This land enters tapped.\n{T}: Add {W} or {U}.",
+          quantity: 2,
+        }),
+      ])
+    );
+
+    expect(
+      screen.getByText(
+        "Now: 19 lands make {W}. 2 of them enter tapped and count from turn 2: Azorius Guildgate."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Now: 19 lands make {U}. 2 of them enter tapped and count from turn 2: Azorius Guildgate."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("says in French how many lands make a colour now", () => {
+    renderCheck(aControlDeck(), "fr");
+
+    expect(
+      screen.getByText("Actuellement : 17 terrains produisent {W}.")
+    ).toBeInTheDocument();
+  });
 });

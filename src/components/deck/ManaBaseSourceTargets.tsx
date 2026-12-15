@@ -13,6 +13,10 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import type {
+  ColourLandSources,
+  LandSources,
+} from "@/lib/deck/colour-land-sources";
+import type {
   ColourDemand,
   ColourSourceTargets,
   UnplacedCost,
@@ -28,7 +32,13 @@ function symbolOf(colour: PipColor): string {
 }
 
 /** One colour: its target and driver, the gold and past-the-table notes, and its demand table. */
-function ColourTargetLine({ line }: { readonly line: ColourDemand }) {
+function ColourTargetLine({
+  line,
+  now,
+}: {
+  readonly line: ColourDemand;
+  readonly now: ColourLandSources | undefined;
+}) {
   const t = useTranslations("deck.manaBaseCheck.sourceTargets");
   const colourNames = useTranslations("deck.stats.color");
   const { target } = line;
@@ -47,6 +57,7 @@ function ColourTargetLine({ line }: { readonly line: ColourDemand }) {
           driver,
         })}
       </p>
+      {now && <LandSourcesNow now={now} symbol={symbol} />}
       {target.driver.gold && (
         <p className={NOTE_CLASS}>
           {t("gold", { base: target.entry.sources, driver })}
@@ -68,6 +79,28 @@ function ColourTargetLine({ line }: { readonly line: ColourDemand }) {
       />
     </li>
   );
+}
+
+/** The colour's full land sources now, and the lands among them that enter tapped (3.5, 3.6). */
+function LandSourcesNow({
+  now,
+  symbol,
+}: {
+  readonly now: ColourLandSources;
+  readonly symbol: string;
+}) {
+  const t = useTranslations("deck.manaBaseCheck.sourceTargets");
+  const format = useFormatter();
+  const text =
+    now.tapped === 0
+      ? t("now", { lands: now.lands, symbol })
+      : t("nowTapped", {
+          lands: now.lands,
+          symbol,
+          tapped: now.tapped,
+          names: format.list(now.tappedNames, { type: "conjunction" }),
+        });
+  return <p className="text-xs text-[var(--text-primary)]">{text}</p>;
 }
 
 /** A key of its own for a cost not placed: one cost may miss the table in two colours. */
@@ -126,13 +159,20 @@ function NotPlacedList({ costs }: { readonly costs: readonly UnplacedCost[] }) {
  * table cannot place, and what Karsten means by "consistent", with the source.
  *
  * @param props.targets - the targets `buildColourSourceTargets` returned for the deck
+ * @param props.landSources - each colour's land sources now, from `countColourLandSources`
  */
 export function ManaBaseSourceTargets({
   targets,
+  landSources,
 }: {
   readonly targets: ColourSourceTargets;
+  readonly landSources: LandSources;
 }) {
   const t = useTranslations("deck.manaBaseCheck.sourceTargets");
+  const format = useFormatter();
+  const nowByColour = new Map(
+    landSources.colours.map((now) => [now.colour, now])
+  );
   return (
     <div className="mt-2">
       <h4 className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
@@ -143,9 +183,20 @@ export function ManaBaseSourceTargets({
       ) : (
         <ul className="divide-y divide-[var(--border)]">
           {targets.colours.map((line) => (
-            <ColourTargetLine key={line.colour} line={line} />
+            <ColourTargetLine
+              key={line.colour}
+              line={line}
+              now={nowByColour.get(line.colour)}
+            />
           ))}
         </ul>
+      )}
+      {landSources.notChecked.length > 0 && (
+        <p className={NOTE_CLASS}>
+          {t("notChecked", {
+            names: format.list(landSources.notChecked, { type: "conjunction" }),
+          })}
+        </p>
       )}
       <NotPlacedList costs={targets.notPlaced} />
       <p className={`mt-1 ${NOTE_CLASS}`}>{t("consistent")}</p>
