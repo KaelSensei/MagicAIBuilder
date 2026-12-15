@@ -8,15 +8,11 @@
  * @module rules-reference/domain/rule-addresses
  */
 
-const RULE = /* @__PURE__ */ String.raw`\d{3}(?:\.\d+[a-z]?)?`;
-const WHOLE_RULE = /* @__PURE__ */ new RegExp(
-  String.raw`^(\d{3})(?:\.\d+[a-z]?)?$`
-);
+const RULE = /\d{3}(?:\.\d+[a-z]?)?/g;
+const WHOLE_RULE = /^(\d{3})(?:\.\d+[a-z]?)?$/;
 /** "rule 704", "rules 702.140 and 601.2a", "rules 100.1, 100.2, or 100.3". */
-const REFERENCE = /* @__PURE__ */ new RegExp(
-  String.raw`\brules? ${RULE}(?:(?:,? and |,? or |, )${RULE})*`,
-  "g"
-);
+const REFERENCE =
+  /\brules? \d{3}(?:\.\d+[a-z]?)?(?:(?:,? and |,? or |, )\d{3}(?:\.\d+[a-z]?)?)*/g;
 
 /** A piece of rule text: plain, or the number of a rule it refers to. */
 export interface RuleTextSegment {
@@ -48,7 +44,7 @@ export function ruleTextSegments(text: string): readonly RuleTextSegment[] {
   const segments: RuleTextSegment[] = [];
   let plainFrom = 0;
   for (const reference of text.matchAll(REFERENCE)) {
-    for (const number of reference[0].matchAll(new RegExp(RULE, "g"))) {
+    for (const number of reference[0].matchAll(RULE)) {
       const start = reference.index + number.index;
       if (start > plainFrom)
         segments.push({ text: text.slice(plainFrom, start) });
