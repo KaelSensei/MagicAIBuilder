@@ -64,11 +64,11 @@ describe("the bracket audit — the floor decides", () => {
     ]);
     expect(definitionOf(gameChangers, "Floor")).toHaveTextContent("Bracket 3");
     const source = within(audit).getByRole("link", {
-      name: "Wizards of the Coast, Commander Brackets beta update of October 21, 2025 (opens in a new tab)",
+      name: "Wizards of the Coast, Commander Brackets beta update of December 14, 2026 (opens in a new tab)",
     });
     expect(source).toHaveAttribute(
       "href",
-      "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025"
+      "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026"
     );
     expect(source).toHaveAttribute("target", "_blank");
   });
@@ -82,7 +82,7 @@ describe("the bracket audit — the floor decides", () => {
     expect(within(audit).queryByText(/your bracket/i)).toBeNull();
   });
 
-  it("says mass land denial is shown for the record, not counted in the estimate by method version 1", async () => {
+  it("counts mass land denial in the estimate, as a Bracket 5 floor", async () => {
     renderBadge({ deck: aDeckOf([...aCoreList().slice(0, -1), armageddon()]) });
     const audit = await openAudit();
 
@@ -93,11 +93,9 @@ describe("the bracket audit — the floor decides", () => {
       "Armageddon",
     ]);
     expect(definitionOf(massLandDenial, "Floor")).toHaveTextContent(
-      "Bracket 4"
+      "Bracket 5"
     );
-    expect(massLandDenial).toHaveTextContent(
-      "Shown for the record: method version 1 does not count this floor in the estimate."
-    );
+    expect(massLandDenial).not.toHaveTextContent(/Shown for the record/);
     expect(
       within(audit).getByRole("listitem", { name: "Game Changers" })
     ).not.toHaveTextContent(/Shown for the record/);
@@ -246,9 +244,9 @@ describe("the bracket audit — what it cannot see", () => {
     const blindSpots = within(audit).getByRole("region", {
       name: "What this estimate cannot see",
     });
-    expect(within(blindSpots).getAllByRole("listitem")).toHaveLength(6);
+    expect(within(blindSpots).getAllByRole("listitem")).toHaveLength(5);
     expect(blindSpots).toHaveTextContent(
-      "How early a combo can come up: Bracket 3 allows two-card combos only from turn 6."
+      "Whether you intend to take more than one extra turn."
     );
   });
 });

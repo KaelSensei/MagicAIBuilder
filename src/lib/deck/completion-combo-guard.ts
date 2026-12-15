@@ -2,9 +2,8 @@
  * Keeps a completion proposal from building a two-card infinite combo below Bracket 4
  * (I-76 slice 6, requirement 4.3).
  *
- * Deck building. The lookup is passed in, so this file holds the rule only. Bracket 3 allows such a
- * combo from turn 6 (`BRACKET_DEFINITIONS`), but a list does not show the turn, so it is held back
- * there too, as the requirement says. A lookup that fails never reads as "no combos" (1.4).
+ * Deck building. The lookup is passed in, so this file holds the rule only. Brackets 1 to 3 allow no
+ * two-card combo (`BRACKET_DEFINITIONS`). A lookup that fails never reads as "no combos" (1.4).
  *
  * @module deck/completion-combo-guard
  */
@@ -64,7 +63,7 @@ export async function proposeWithoutCombos(
   input: CompletionInput,
   combosOf: CombosOfList
 ): Promise<CheckedProposal> {
-  if (BRACKET_DEFINITIONS[input.bracket].twoCardCombos.kind === "unrestricted")
+  if (BRACKET_DEFINITIONS[input.bracket].twoCardCombos === "unrestricted")
     return {
       proposal: proposeCompletion(input),
       combos: { state: "allowed", heldBack: [] },

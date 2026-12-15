@@ -25,11 +25,17 @@ describe("BracketIndicator warnings", () => {
     renderWithIntl(<BracketIndicator score={score} assessment={assessment} />);
 
     expect(screen.getByText(/color identity violations/i)).toBeDefined();
-    expect(screen.getByRole("heading", { name: /legality errors/i })).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: /dismiss deck warnings/i }));
+    expect(
+      screen.getByRole("heading", { name: /legality errors/i })
+    ).toBeDefined();
+    fireEvent.click(
+      screen.getByRole("button", { name: /dismiss deck warnings/i })
+    );
     expect(screen.queryByText(/color identity violations/i)).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /toggle deck warnings/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /toggle deck warnings/i })
+    );
     expect(screen.getByText(/color identity violations/i)).toBeDefined();
   });
 
@@ -37,7 +43,9 @@ describe("BracketIndicator warnings", () => {
     const { rerender } = renderWithProviders(
       <BracketIndicator score={score} assessment={assessment} />
     );
-    fireEvent.click(screen.getByRole("button", { name: /dismiss deck warnings/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /dismiss deck warnings/i })
+    );
 
     rerender(
       <BracketIndicator
@@ -63,10 +71,12 @@ describe("BracketIndicator warnings", () => {
       />
     );
 
-    expect(screen.getByRole("alert")).toHaveTextContent(/color identity violations/i);
-    expect(screen.getByRole("region", { name: /optional deck advice/i })).toHaveTextContent(
-      /low ramp count/i
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /color identity violations/i
     );
+    expect(
+      screen.getByRole("region", { name: /optional deck advice/i })
+    ).toHaveTextContent(/low ramp count/i);
     expect(
       screen.getByRole("region", { name: /optional deck advice/i })
     ).toHaveTextContent(/low ramp count/i);
@@ -104,9 +114,7 @@ describe("the badge's labels (I-77 1.2, 1.4)", () => {
     expect(
       within(bracketHeader("Bracket estimé")).getByText("Bêta")
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Estimé à partir de la liste")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Estimé à partir de la liste")).toBeInTheDocument();
   });
 
   it("labels a bracket set by hand as set by you, not as estimated, and offers the estimate back", () => {
@@ -119,8 +127,12 @@ describe("the badge's labels (I-77 1.2, 1.4)", () => {
       />
     );
 
-    expect(within(bracketHeader("Set by you")).getByText("4")).toBeInTheDocument();
-    expect(within(bracketHeader("Set by you")).getByText("Beta")).toBeInTheDocument();
+    expect(
+      within(bracketHeader("Set by you")).getByText("4")
+    ).toBeInTheDocument();
+    expect(
+      within(bracketHeader("Set by you")).getByText("Beta")
+    ).toBeInTheDocument();
     expect(screen.queryByText("Estimated bracket")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Back to the estimated bracket" })
@@ -131,9 +143,9 @@ describe("the badge's labels (I-77 1.2, 1.4)", () => {
 describe("BracketIndicator official brackets", () => {
   it.each([
     { overall: 1, name: "Exhibition" },
-    { overall: 2, name: "Core" },
-    { overall: 3, name: "Upgraded" },
-    { overall: 4, name: "Optimized" },
+    { overall: 2, name: "Battlecruiser" },
+    { overall: 3, name: "Clash" },
+    { overall: 4, name: "High-Power" },
   ] as const)(
     "names Bracket $overall with its official name, $name",
     ({ overall, name }) => {
@@ -156,11 +168,11 @@ describe("BracketIndicator official brackets", () => {
       />,
       { locale: "fr" }
     );
-    expect(screen.getByText("Basique")).toBeInTheDocument();
-    expect(screen.getByText("Amélioré")).toBeInTheDocument();
+    expect(screen.getByText("Croiseur de bataille")).toBeInTheDocument();
+    expect(screen.getByText("Affrontement")).toBeInTheDocument();
   });
 
-  it("offers all five brackets, cEDH included, as a manual override", () => {
+  it("offers all five brackets, Unlimited included, as a manual override", () => {
     const onManualBracketChange = vi.fn();
     renderWithIntl(
       <BracketIndicator
@@ -177,7 +189,7 @@ describe("BracketIndicator official brackets", () => {
     expect(onManualBracketChange).toHaveBeenCalledWith(5);
   });
 
-  it("shows a cEDH manual override as Bracket 5", () => {
+  it("shows an Unlimited manual override as Bracket 5", () => {
     renderWithIntl(
       <BracketIndicator
         score={score}
@@ -185,8 +197,12 @@ describe("BracketIndicator official brackets", () => {
         manualBracket={5}
       />
     );
-    expect(within(bracketHeader("Set by you")).getByText("5")).toBeInTheDocument();
-    expect(within(bracketHeader("Set by you")).getByText("cEDH")).toBeInTheDocument();
+    expect(
+      within(bracketHeader("Set by you")).getByText("5")
+    ).toBeInTheDocument();
+    expect(
+      within(bracketHeader("Set by you")).getByText("Unlimited")
+    ).toBeInTheDocument();
   });
 
   it("explains a two-card combo with the official rule, not a Rules Committee rule", () => {
@@ -198,7 +214,7 @@ describe("BracketIndicator official brackets", () => {
     );
     expect(
       screen.getByText(
-        "1 infinite 2-card combo → Bracket 3 minimum (none in Brackets 1–2, none before turn 6 in Bracket 3)"
+        "1 infinite 2-card combo → Bracket 4 minimum (none in Brackets 1–3)"
       )
     ).toBeInTheDocument();
     expect(screen.queryByText(/RC rule/)).not.toBeInTheDocument();
@@ -214,7 +230,7 @@ describe("BracketIndicator official brackets", () => {
     );
     expect(
       screen.getByText(
-        "2 combos infinis à 2 cartes → Bracket 3 minimum (aucun en brackets 1–2, aucun avant le tour 6 en bracket 3)"
+        "2 combos infinis à 2 cartes → Bracket 4 minimum (aucun en brackets 1–3)"
       )
     ).toBeInTheDocument();
   });

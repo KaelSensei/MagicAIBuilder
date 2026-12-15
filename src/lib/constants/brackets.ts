@@ -1,18 +1,13 @@
 /**
  * The official Commander Brackets (Wizards of the Coast, still in beta).
  *
- * Rules state: Wizards' bracket text of 2025-10-21 and the Commander Format
- * Panel graphic that article links. The 2026-02-09 update changed no bracket
- * rule. The one of 2026-12-14 rewrote the table: issue #2126 brings it in, and
- * until then this is the former text. Since
- * 2025-10-21 no bracket restricts tutors: Wizards relies on the Game Changers
- * list to catch the most efficient ones.
+ * Rules state: Wizards' bracket text of 2026-12-14. No bracket restricts tutors:
+ * Wizards relies on the Game Changers list to catch the most efficient ones.
  *
  * Sources:
- * - https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025
- * - https://bsky.app/profile/wachelreeks.com/post/3m3ptspaivs27 (the graphic, linked from the article)
- * - https://magic.wizards.com/en/formats/commander (Game Changer counts per bracket)
+ * - https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026
  * - docs/product/guides/commander-deckbuilding-by-bracket.md, "The official table"
+ *   (still the former table until issue #2128)
  *
  * @module constants/brackets
  */
@@ -22,7 +17,7 @@
  * Wizards' bracket text it follows (see the header). A dated constant until
  * I-48 gives rules versions their own ids; change it with the table.
  */
-export const BRACKET_RULES_VERSION = "wotc-brackets-2025-10-21";
+export const BRACKET_RULES_VERSION = "wotc-brackets-2026-12-14";
 
 /** Where a rules state comes from: a Wizards text, by its date and address. */
 export interface BracketRulesSource {
@@ -49,11 +44,11 @@ export const GAME_CHANGERS_LIST_SOURCE: BracketRulesSource = {
  * official floor (I-77 2.1). Change it with the version.
  */
 export const BRACKET_RULES_SOURCE: BracketRulesSource = {
-  date: "2025-10-21",
-  url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025",
+  date: "2026-12-14",
+  url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026",
 };
 
-/** The official bracket levels, from 1 (Exhibition) to 5 (cEDH). */
+/** The official bracket levels, from 1 (Exhibition) to 5 (Unlimited). */
 export const BRACKET_LEVELS = [1, 2, 3, 4, 5] as const;
 
 /** One official Commander bracket. */
@@ -61,41 +56,58 @@ export type BracketLevel = (typeof BRACKET_LEVELS)[number];
 
 /** A deck-building restriction the official table sets per bracket. */
 export type BracketRestriction =
-  "gameChangers" | "massLandDenial" | "extraTurns" | "twoCardCombos";
+  | "gameChangers"
+  | "permanentFastMana"
+  | "massLandDenial"
+  | "extraTurns"
+  | "twoCardCombos";
 
 /** Mass land denial: forbidden, or not restricted. */
 export type MassLandDenialRule = "none" | "unrestricted";
 
-/** Extra turns: forbidden, allowed but never chained, or not restricted. */
-export type ExtraTurnRule = "none" | "noChaining" | "unrestricted";
+/** Extra turns: no intent to take more than one, or not restricted. */
+export type ExtraTurnRule = "noMultiple" | "unrestricted";
+
+/** Two-card combos: forbidden, or not restricted. */
+export type TwoCardComboRule = "none" | "unrestricted";
 
 /**
- * Two-card combos ("game-enders, lockouts or infinites"): forbidden, allowed
- * only when they cannot come up before a given turn, or not restricted.
+ * The Game Changers Wizards sorts as Permanent Fast Mana, the only category
+ * with a limit of its own (#2126). Source: `BRACKET_RULES_SOURCE`, read on
+ * 2026-12-14. A test ties it to `GAME_CHANGER_CATEGORIES`; it is repeated here
+ * so the builder's first load does not carry the whole list.
  */
-export type TwoCardComboRule =
-  | { readonly kind: "none" }
-  | { readonly kind: "notBeforeTurn"; readonly turn: number }
-  | { readonly kind: "unrestricted" };
+export const PERMANENT_FAST_MANA: readonly string[] = [
+  "Ancient Tomb",
+  "Chrome Mox",
+  "Gaea's Cradle",
+  "Gemstone Caverns",
+  "Grim Monolith",
+  "Lion's Eye Diamond",
+  "Mana Vault",
+  "Mishra's Workshop",
+  "Mox Amber",
+  "Mox Diamond",
+  "Mox Opal",
+  "Serra's Sanctum",
+];
 
-/** One row of the official bracket table. */
+/**
+ * One row of the official bracket table, as far as the browser reads it. Names
+ * are localized under `deck.bracket.name.<level>`; the English names and turn
+ * expectations the copilot needs live in `ai/bracket-brief.ts`, off the
+ * builder's first load.
+ */
 export interface BracketDefinition {
   readonly level: BracketLevel;
-  /** Official English name. The UI reads the localized name from `deck.bracket.name.<level>`. */
-  readonly name: string;
-  /** What players expect at this bracket, in English, from the official "Players expect" text. */
-  readonly intent: string;
   readonly color: string;
-  readonly cssVar: string;
   /** Most Game Changers a deck may run; `Infinity` when unlimited. */
   readonly maxGameChangers: number;
+  /** Most of those that may be Permanent Fast Mana; `Infinity` when unlimited. */
+  readonly maxPermanentFastMana: number;
   readonly massLandDenial: MassLandDenialRule;
   readonly extraTurns: ExtraTurnRule;
   readonly twoCardCombos: TwoCardComboRule;
-  /** Restrictions a highly thematic card may break, by agreement at the table. */
-  readonly thematicExceptions: readonly BracketRestriction[];
-  /** Turns players expect to play before anyone wins or loses; `null` when a game can end on any turn. */
-  readonly minTurns: number | null;
 }
 
 /** The official bracket table, keyed by level. */
@@ -104,69 +116,48 @@ export const BRACKET_DEFINITIONS: Readonly<
 > = {
   1: {
     level: 1,
-    name: "Exhibition",
-    intent: "a goal, theme or idea over power",
     color: "#22c55e",
-    cssVar: "var(--bracket-1)",
     maxGameChangers: 0,
+    maxPermanentFastMana: 0,
     massLandDenial: "none",
-    extraTurns: "none",
-    twoCardCombos: { kind: "none" },
-    thematicExceptions: ["gameChangers", "extraTurns", "twoCardCombos"],
-    minTurns: 9,
+    extraTurns: "noMultiple",
+    twoCardCombos: "none",
   },
   2: {
     level: 2,
-    name: "Core",
-    intent: "unoptimized and straightforward",
     color: "#3b82f6",
-    cssVar: "var(--bracket-2)",
     maxGameChangers: 0,
+    maxPermanentFastMana: 0,
     massLandDenial: "none",
-    extraTurns: "noChaining",
-    twoCardCombos: { kind: "none" },
-    thematicExceptions: [],
-    minTurns: 8,
+    extraTurns: "noMultiple",
+    twoCardCombos: "none",
   },
   3: {
     level: 3,
-    name: "Upgraded",
-    intent: "strong synergy and high card quality",
     color: "#f59e0b",
-    cssVar: "var(--bracket-3)",
     maxGameChangers: 3,
+    maxPermanentFastMana: 0,
     massLandDenial: "none",
-    extraTurns: "noChaining",
-    twoCardCombos: { kind: "notBeforeTurn", turn: 6 },
-    thematicExceptions: [],
-    minTurns: 6,
+    extraTurns: "noMultiple",
+    twoCardCombos: "none",
   },
   4: {
     level: 4,
-    name: "Optimized",
-    intent: "lethal, consistent and fast, but not built for the cEDH metagame",
     color: "#ef4444",
-    cssVar: "var(--bracket-4)",
-    maxGameChangers: Infinity,
-    massLandDenial: "unrestricted",
+    maxGameChangers: 6,
+    maxPermanentFastMana: 3,
+    massLandDenial: "none",
     extraTurns: "unrestricted",
-    twoCardCombos: { kind: "unrestricted" },
-    thematicExceptions: [],
-    minTurns: 4,
+    twoCardCombos: "unrestricted",
   },
   5: {
     level: 5,
-    name: "cEDH",
-    intent:
-      "built for the cEDH metagame, optimized for efficiency and consistency",
     color: "#d946ef",
-    cssVar: "var(--bracket-5)",
     maxGameChangers: Infinity,
+    maxPermanentFastMana: Infinity,
     massLandDenial: "unrestricted",
     extraTurns: "unrestricted",
-    twoCardCombos: { kind: "unrestricted" },
-    thematicExceptions: [],
-    minTurns: null,
+    twoCardCombos: "unrestricted",
   },
 };
 

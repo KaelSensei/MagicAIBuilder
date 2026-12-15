@@ -300,24 +300,24 @@ describe("DeckDetailsPanel", () => {
       expect(brackets).toHaveLength(5);
       [
         "Bracket 1: Exhibition",
-        "Bracket 2: Core",
-        "Bracket 3: Upgraded",
-        "Bracket 4: Optimized",
-        "Bracket 5: cEDH",
+        "Bracket 2: Battlecruiser",
+        "Bracket 3: Clash",
+        "Bracket 4: High-Power",
+        "Bracket 5: Unlimited",
       ].forEach((name, index) =>
         expect(brackets[index]).toHaveAccessibleName(name)
       );
       expect(
         within(target).getByRole("button", { pressed: true })
-      ).toHaveAccessibleName("Bracket 3: Upgraded");
+      ).toHaveAccessibleName("Bracket 3: Clash");
 
       await user.click(
-        within(target).getByRole("button", { name: "Bracket 4: Optimized" })
+        within(target).getByRole("button", { name: "Bracket 4: High-Power" })
       );
 
       expect(
         within(target).getByRole("button", { pressed: true })
-      ).toHaveAccessibleName("Bracket 4: Optimized");
+      ).toHaveAccessibleName("Bracket 4: High-Power");
       expect(storedDeck()?.targetBracket).toBe(4);
       expect(deckPatches()).toEqual([{ targetBracket: 4 }]);
     });
@@ -332,9 +332,9 @@ describe("DeckDetailsPanel", () => {
 
       expect(
         within(target).getByRole("button", { pressed: true })
-      ).toHaveAccessibleName("Bracket 2 : Basique");
+      ).toHaveAccessibleName("Bracket 2 : Croiseur de bataille");
       expect(
-        within(target).getByRole("button", { name: "Bracket 3 : Amélioré" })
+        within(target).getByRole("button", { name: "Bracket 3 : Affrontement" })
       ).toBeInTheDocument();
     });
 
@@ -406,7 +406,7 @@ describe("DeckDetailsPanel", () => {
       const details = screen.getByRole("region", { name: "Deck details" });
 
       await user.click(
-        within(details).getByRole("button", { name: "Bracket 3: Upgraded" })
+        within(details).getByRole("button", { name: "Bracket 3: Clash" })
       );
 
       const list = within(details).getByRole("region", {

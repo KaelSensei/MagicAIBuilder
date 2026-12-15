@@ -10,7 +10,7 @@ COLOR IDENTITY (CRITICAL — DO NOT VIOLATE):
 
 STRATEGY: Control
 BUDGET: $50 max per card
-POWER LEVEL: Bracket 2 (Core): unoptimized and straightforward
+POWER LEVEL: Bracket 2 (Battlecruiser): longer, incremental games with low early pressure
 COMMANDER: Use exactly "Talrand, Sky Summoner" as the commander
 
 PLAYER-REVIEWED DECK PLAN (FOLLOW THIS STRUCTURE):
@@ -33,12 +33,12 @@ REVIEWED CONSTRAINTS:
 - Blue color identity only
 - Use Talrand, Sky Summoner as commander
 - $50 maximum per card
-- Bracket 2 (Core): unoptimized and straightforward
+- Bracket 2 (Battlecruiser): longer, incremental games with low early pressure
 - No Game Changers
 - No two-card combos (game-ending, lockout or infinite)
-- No mass land denial or chained extra turns
+- No mass land denial or intent to take multiple extra turns
 - Tutors are allowed unless they are Game Changers
-- Expect to play at least 8 turns before you win or lose
+- Expect to play about 8 turns before you lose
 
 Return a complete Commander decklist as ONLY valid JSON (no markdown, no text outside JSON):
 {

@@ -124,7 +124,7 @@ const STRATEGY_PLANS: Readonly<Record<string, StrategyPlan>> = {
  * Names a bracket the way the copilot prompt states the power level.
  *
  * @param bracket - target bracket of the build request
- * @returns the official bracket name and intent, e.g. "Bracket 3 (Upgraded): …"
+ * @returns the official bracket name and intent, e.g. "Bracket 3 (Clash): …"
  */
 export function describeBracket(bracket: Bracket): string {
   return bracketBrief(bracket).heading;
