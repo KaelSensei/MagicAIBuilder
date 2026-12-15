@@ -104,7 +104,7 @@ export function classifyLandFace(face: FaceText): LabFacts {
 
 /**
  * Classifies a modal double-faced card (CR 712.3) whose front is a spell and whose back is a
- * land. It is cast as its spell or played as its land face (CR 712.12), so it keeps its land
+ * land. It is cast as its spell or played as its land face (CR 712.9), so it keeps its land
  * back's mana facts. A card
  * Scryfall lays out otherwise, such as a transforming card with a land back (Treasure Map), is
  * not one: it cannot be played as a land.

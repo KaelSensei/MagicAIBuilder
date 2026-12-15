@@ -18,7 +18,7 @@ import { classifySpellFace } from "./spell-rules";
 import type { LabCard, LabPips } from "./types";
 
 /**
- * The front face's mana cost. CR 712.8a: a double-faced card in the library or the hand has only
+ * The front face's mana cost. CR 712.6a: a double-faced card in the library or the hand has only
  * its front face's characteristics. A row without faces stores `Front // Back`.
  */
 function frontManaCost(card: DeckCard): string {

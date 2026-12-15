@@ -75,7 +75,7 @@ export function inCurveBucket(card: DeckCard, bucket: number): boolean {
 }
 
 /**
- * Whether a card is a permanent or a spell. CR 712.8a: a double-faced card has only its front
+ * Whether a card is a permanent or a spell. CR 712.6a: a double-faced card has only its front
  * face's characteristics outside the stack and the battlefield, so the front face decides.
  *
  * @param card - a deck card

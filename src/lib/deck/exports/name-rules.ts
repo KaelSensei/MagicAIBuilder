@@ -27,7 +27,7 @@ import type { ExportContext, ExportTarget } from "./contract";
  * 2.5), as Scryfall's `layout` field spells them. Scryfall names a meld card
  * by its own face alone (`Bruna, the Fading Light`,
  * https://scryfall.com/card/inr/14/bruna-the-fading-light, read 2026-12-04):
- * its back is half of an oversized face (CR 712.4), so every rule keeps its
+ * its back is half of an oversized face (CR 713.1), so every rule keeps its
  * name; it is listed so each target states that rule. Aftermath and Room
  * cards are `split` on Scryfall (`Commit // Memory`,
  * https://scryfall.com/card/lcc/147/commit-memory, and `Bottomless Pool //
@@ -53,7 +53,7 @@ export type MultiNameLayout = (typeof MULTI_NAME_LAYOUTS)[number];
  * - `frontFace`: the first face's name alone (`Delver of Secrets`). In a deck,
  *   a double-faced card has only its front face's characteristics (CR
  *   712.8a), a flip card its normal ones (CR 710.2) and an adventurer card its
- *   normal ones (CR 715.4), so that face's name identifies the card.
+ *   normal ones (CR 716.4), so that face's name identifies the card.
  * - `slashJoined`: the faces joined by a bare slash (`Fire/Ice`). A split
  *   card has two names (CR 709.4a), so neither half alone is the card.
  */

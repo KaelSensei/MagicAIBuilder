@@ -6,9 +6,9 @@
  * the browser, which report and never refuse (ADR 0009).
  * Rules: CR 901.3 and 901.15a (planar deck), 904.3, 904.12 and 904.13 (scheme
  * deck), 717.2a (Attraction deck), and 100.7 for the Attractions that are not
- * legal in Commander, from the bundled Comprehensive Rules effective 2026-08-07.
+ * legal in Commander, from the bundled Comprehensive Rules effective 2026-11-06.
  * Not responsible for: the Commander deck's own legality, which a side deck
- * never changes (CR 717.2), the side zones themselves (I-103 slice 1), or the
+ * never changes (CR 718.2), the side zones themselves (I-103 slice 1), or the
  * wording a screen shows for a failed rule.
  *
  * @module format-rules/side-decks
@@ -52,7 +52,7 @@ export type SideCardLegality = "legal" | "not_legal" | "restricted" | "banned";
 
 /** One card line of a side deck. */
 export interface SideDeckCard {
-  /** The card's English name; CR 901.3, 904.3 and 717.2a count by it. */
+  /** The card's English name; CR 901.3, 904.3 and 718.2a count by it. */
   readonly name: string;
   /** Scryfall's type line, such as "Plane — Dominaria" or "Ongoing Scheme". */
   readonly typeLine: string;
@@ -151,9 +151,9 @@ const COMMUNAL_PHENOMENA_PER_PLAYER = 2;
 const SCHEME_MIN_CARDS = 20;
 /** CR 904.3: no more than two of any card with a particular English name. */
 const SCHEME_MAX_COPIES = 2;
-/** CR 717.2a: at least ten Attraction cards. */
+/** CR 718.2a: at least ten Attraction cards. */
 const ATTRACTION_MIN_CARDS = 10;
-/** CR 901.3, 901.15a and 717.2a: each card has a different English name. */
+/** CR 901.3, 901.15a and 718.2a: each card has a different English name. */
 const DISTINCT_NAME_MAX_COPIES = 1;
 
 /** The rule a result is for. */
@@ -356,7 +356,7 @@ function schemeRules(
   ];
 }
 
-/** CR 717.2a, and each card's Commander status (CR 100.7). */
+/** CR 718.2a, and each card's Commander status (CR 100.7). */
 function attractionRules(
   cards: readonly SideDeckCard[]
 ): readonly SideRuleResult[] {

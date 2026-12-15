@@ -94,10 +94,10 @@ export type PlayerCounterKind = "poison" | "energy" | "experience";
 /** The designations a player either has or not, and an imagined opponent can take away. */
 export type ToggledDesignation = "monarch" | "initiative";
 
-/** The game's day/night designation; it starts as neither (CR 731.1). */
+/** The game's day/night designation; it starts as neither (CR 732.1). */
 export type DayNight = "neither" | "day" | "night";
 
-/** What the game can become once play starts: day or night, never back to neither (CR 731.1). */
+/** What the game can become once play starts: day or night, never back to neither (CR 732.1). */
 export type DayOrNight = Exclude<DayNight, "neither">;
 
 /**

@@ -28,7 +28,7 @@ function scheme(name: string, quantity = 1, ongoing = false): SideDeckCard {
   };
 }
 
-/** An Attraction, an artifact subtype (CR 717.1), legal in Commander by default. */
+/** An Attraction, an artifact subtype (CR 718.1), legal in Commander by default. */
 function attraction(
   name: string,
   commanderLegality: SideCardLegality = "legal",
@@ -331,7 +331,7 @@ describe("checkSideDeck — scheme deck (CR 904.3)", () => {
   });
 });
 
-describe("checkSideDeck — Attraction deck (CR 717.2a)", () => {
+describe("checkSideDeck — Attraction deck (CR 718.2a)", () => {
   function attractionDeck(cards: readonly SideDeckCard[]): SideDeck {
     return { kind: "attraction", cards };
   }

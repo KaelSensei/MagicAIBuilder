@@ -3,7 +3,7 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 /**
  * Whether a card may be designated as a commander.
  *
- * CR 903.3 and 903.3a (comprehensive rules of 2026-08-07): a legendary
+ * CR 903.3 and 903.3a (comprehensive rules of 2026-11-06): a legendary
  * creature, a legendary Vehicle, a legendary Spacecraft with a power/toughness
  * box, or a card whose text says it can be your commander. A multi-face card is
  * judged by its front face.

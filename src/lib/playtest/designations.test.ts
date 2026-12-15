@@ -4,8 +4,8 @@
  * the result is read back from the engine state and `hasLostOnPoison`, what the playtest shows.
  *
  * Rules: CR 104.3d, 704.5c, 122.1f (ten poison counters lose the game), CR 107.14 (energy),
- * CR 701.54a (the Ring tempts you), CR 702.131c (the city's blessing), CR 725.3 and 726.3 (the
- * monarch and the initiative), CR 731.1 (day and night).
+ * CR 701.54a (the Ring tempts you), CR 702.131c (the city's blessing), CR 726.3 and 727.3 (the
+ * monarch and the initiative), CR 732.1 (day and night).
  */
 import { describe, expect, it } from "vitest";
 import type { DeckCard } from "@/lib/deck/types";
@@ -96,7 +96,7 @@ describe("the city's blessing", () => {
 
 // ─── Day and night ────────────────────────────────────────────────────────
 describe("day and night", () => {
-  it("day and night never return to neither without undo (CR 731.1)", () => {
+  it("day and night never return to neither without undo (CR 732.1)", () => {
     const dealt = deal();
     expect(dealt.designations.dayNight).toBe("neither");
 
@@ -113,7 +113,7 @@ describe("day and night", () => {
     expect(play(day, { type: "undo" }).designations.dayNight).toBe("neither");
   });
 
-  it("logs the change as the rules word it (CR 731.1a)", () => {
+  it("logs the change as the rules word it (CR 732.1a)", () => {
     const dealt = deal();
 
     const after = play(
@@ -134,7 +134,7 @@ describe("day and night", () => {
 // ─── The monarch, the initiative and the Ring ─────────────────────────────
 describe("the monarch, the initiative and the Ring", () => {
   it.each(["monarch", "initiative"] as const)(
-    "the %s is on, then off when an imagined opponent takes it (CR 725.3, 726.3)",
+    "the %s is on, then off when an imagined opponent takes it (CR 726.3, 727.3)",
     (designation) => {
       const dealt = deal();
       expect(dealt.designations[designation]).toBe(false);
