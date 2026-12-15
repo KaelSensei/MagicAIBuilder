@@ -1,18 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { requireAuth, findUnique, findMany, create, update } = vi.hoisted(() => ({
-  requireAuth: vi.fn(),
-  findUnique: vi.fn(),
-  findMany: vi.fn(),
-  create: vi.fn(),
-  update: vi.fn(),
-}));
+const { requireAuth, findUnique, findMany, count, create, update } = vi.hoisted(
+  () => ({
+    requireAuth: vi.fn(),
+    count: vi.fn(),
+    findUnique: vi.fn(),
+    findMany: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+  })
+);
 
 vi.mock(import("@/lib/auth/helpers"), () => ({ requireAuth }));
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
-    collectionCard: { findUnique, findMany, create, update },
+    collectionCard: { findUnique, findMany, count, create, update },
   });
 });
 vi.mock(import("@/lib/logger"), () => ({
@@ -53,6 +56,8 @@ function postCard({
 beforeEach(() => {
   vi.clearAllMocks();
   requireAuth.mockResolvedValue({ session: { user: { id: "user-1" } } });
+  // A collection far below the row cap unless a test says otherwise.
+  count.mockResolvedValue(0);
 });
 
 describe("POST /api/collection", () => {
@@ -83,7 +88,9 @@ describe("POST /api/collection", () => {
 
   it("increments when create loses a unique-constraint race", async () => {
     findUnique.mockResolvedValue(null);
-    create.mockRejectedValue(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }));
+    create.mockRejectedValue(
+      Object.assign(new Error("Unique constraint failed"), { code: "P2002" })
+    );
     update.mockResolvedValue({ id: "card-1", quantity: 2 });
 
     const response = await POST(postCard());
@@ -231,5 +238,48 @@ describe("POST /api/collection: how large a row may be", () => {
 
     expect(response.status).toBe(400);
     expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/collection: how many rows one collection may hold", () => {
+  it("refuses a new printing once the collection holds 50,000 rows, and stores nothing", async () => {
+    findUnique.mockResolvedValue(null);
+    count.mockResolvedValue(50_000);
+
+    const response = await POST(postCard());
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error: "Invalid input",
+      details: ["A collection holds at most 50000 rows"],
+    });
+    expect(count).toHaveBeenCalledWith({ where: { userId: "user-1" } });
+    expect(create).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("stores the row that brings the collection exactly to 50,000 rows", async () => {
+    findUnique.mockResolvedValue(null);
+    count.mockResolvedValue(49_999);
+    create.mockResolvedValue({ id: "card-50000" });
+
+    const response = await POST(postCard());
+
+    expect(response.status).toBe(201);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it("still adds copies to a printing it holds when the collection is full", async () => {
+    findUnique.mockResolvedValue({ id: "card-1", quantity: 2 });
+    count.mockResolvedValue(50_000);
+    update.mockResolvedValue({ id: "card-1", quantity: 3 });
+
+    const response = await POST(postCard());
+
+    expect(response.status).toBe(200);
+    expect(update).toHaveBeenCalledWith({
+      where: { id: "card-1" },
+      data: { quantity: 3 },
+    });
   });
 });
