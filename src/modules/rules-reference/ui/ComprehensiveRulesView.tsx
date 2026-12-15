@@ -1,7 +1,8 @@
 /**
  * ComprehensiveRulesView: the server-rendered browser for the Comprehensive
  * Rules. One chapter (or the glossary) is rendered at a time, selected via the
- * `?chapter=` query param; navigation is plain locale-aware links.
+ * `?chapter=` query param or a rule's address, `?rule=903.9a` (I-47 3.3); navigation is plain
+ * locale-aware links, and rule numbers in the text link to their rule (3.4).
  *
  * The view receives the parsed rules from the page, which loads them through
  * the context's `server.ts`; `ui/` never reads the file itself (ADR 0002).
@@ -10,10 +11,12 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { BookOpen, Shield } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
+  chapterOfRule,
   searchComprehensiveRules,
   type ComprehensiveRules,
-  type RulesChapter,
 } from "@/modules/rules-reference";
+import { RulesSearchResults } from "@/modules/rules-reference/ui/RulesSearchResults";
+import { RulesChapterArticle } from "@/modules/rules-reference/ui/RulesChapterArticle";
 import { cn } from "@/components/ui/utils";
 
 const GLOSSARY_KEY = "glossary";
@@ -32,34 +35,10 @@ interface ComprehensiveRulesViewProps {
   readonly rules: ComprehensiveRules;
   /** Raw `?chapter=` value: a chapter number like "903", or "glossary". */
   readonly requestedChapter?: string;
+  /** Raw `?rule=` value: a rule like "903.9a", whose chapter opens at it (I-47 3.3). */
+  readonly requestedRule?: string;
   /** Raw `?q=` value; blank means no search. */
   readonly requestedQuery?: string;
-}
-
-function ChapterArticle({ chapter }: { readonly chapter: RulesChapter }) {
-  return (
-    <article className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-        {chapter.number}. {chapter.title}
-      </h2>
-      {chapter.paragraphs.map((p, index) => {
-        const isSubrule = p.ref !== null && /[a-z]$/.test(p.ref);
-        const isExample = p.ref === null;
-        return (
-          <p
-            key={p.ref ?? `${chapter.number}-${index}`}
-            className={cn(
-              "text-sm leading-relaxed text-[var(--text-primary)]",
-              isSubrule && "ml-5",
-              isExample && "ml-5 italic text-[var(--text-secondary)]"
-            )}
-          >
-            {p.text}
-          </p>
-        );
-      })}
-    </article>
-  );
 }
 
 /**
@@ -75,16 +54,21 @@ function ChapterArticle({ chapter }: { readonly chapter: RulesChapter }) {
 export async function ComprehensiveRulesView({
   rules,
   requestedChapter,
+  requestedRule,
   requestedQuery = "",
 }: ComprehensiveRulesViewProps) {
   const t = await getTranslations("rules");
   const format = await getFormatter();
 
   const allChapters = rules.sections.flatMap((s) => s.chapters);
-  const showGlossary = requestedChapter === GLOSSARY_KEY;
+  const ruleChapter =
+    requestedRule === undefined ? null : chapterOfRule(requestedRule);
+  const showGlossary =
+    ruleChapter === null && requestedChapter === GLOSSARY_KEY;
+  const wantedChapter = ruleChapter ?? requestedChapter;
   const activeChapter = showGlossary
     ? null
-    : (allChapters.find((c) => c.number === requestedChapter) ?? allChapters[0]);
+    : (allChapters.find((c) => c.number === wantedChapter) ?? allChapters[0]);
   const searchResults = searchComprehensiveRules(rules, requestedQuery);
   const showSearch = requestedQuery.trim().length > 0;
 
@@ -120,7 +104,9 @@ export async function ComprehensiveRulesView({
       </div>
 
       <form method="get" className="flex gap-2 max-w-2xl">
-        <label htmlFor="rules-search" className="sr-only">{t("comprehensive.search")}</label>
+        <label htmlFor="rules-search" className="sr-only">
+          {t("comprehensive.search")}
+        </label>
         <input
           id="rules-search"
           name="q"
@@ -128,29 +114,21 @@ export async function ComprehensiveRulesView({
           placeholder={t("comprehensive.searchPlaceholder")}
           className="flex-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
         />
-        <button type="submit" className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white">
+        <button
+          type="submit"
+          className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white"
+        >
           {t("comprehensive.search")}
         </button>
       </form>
 
-      {showSearch ? (
-        <section aria-labelledby="rules-search-results" className="flex flex-col gap-3">
-          <h2 id="rules-search-results" className="text-lg font-semibold text-[var(--text-primary)]">
-            {t("comprehensive.searchResults")}
-          </h2>
-          {searchResults.map((result) => (
-            <article key={`${result.kind}-${result.reference}`} className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-3">
-              <p className="text-xs font-semibold text-[var(--accent-text)]">{result.reference}</p>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">{result.text}</p>
-            </article>
-          ))}
-          {searchResults.length === 0 && (
-            <p className="text-sm text-[var(--text-secondary)]">
-              {t("comprehensive.noResults")}
-            </p>
-          )}
-        </section>
-      ) : null}
+      {showSearch && (
+        <RulesSearchResults
+          results={searchResults}
+          title={t("comprehensive.searchResults")}
+          empty={t("comprehensive.noResults")}
+        />
+      )}
 
       <div className="flex flex-col md:flex-row gap-8">
         {/* Contents navigation */}
@@ -222,7 +200,13 @@ export async function ComprehensiveRulesView({
               </dl>
             </article>
           ) : (
-            activeChapter && <ChapterArticle chapter={activeChapter} />
+            activeChapter && (
+              <RulesChapterArticle
+                chapter={activeChapter}
+                currentRule={ruleChapter === null ? undefined : requestedRule}
+                linkLabel={(rule) => t("comprehensive.ruleLink", { rule })}
+              />
+            )
           )}
         </div>
       </div>

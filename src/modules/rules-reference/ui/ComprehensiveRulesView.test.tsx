@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ComprehensiveRulesView } from "./ComprehensiveRulesView";
 import { parseComprehensiveRules } from "@/modules/rules-reference/domain/comprehensive-rules";
@@ -59,6 +59,8 @@ const RULES = parseComprehensiveRules(
     "100. General",
     NBSP,
     "100.1. These Magic rules apply to any Magic game.",
+    NBSP,
+    "100.2. See rule 100.1.",
     NBSP,
     "Glossary",
     NBSP,
@@ -129,5 +131,41 @@ describe("ComprehensiveRulesView", () => {
     );
 
     expect(screen.getByText("No matching rules found.")).toBeInTheDocument();
+  });
+
+  it("opens a rule's chapter at that rule, from its address", async () => {
+    request.locale = "en";
+    render(
+      await ComprehensiveRulesView({ rules: RULES, requestedRule: "100.2" })
+    );
+
+    const rule = document.getElementById("rule-100-2");
+    expect(rule).toHaveTextContent("100.2. See rule 100.1.");
+    expect(rule).toHaveAttribute("aria-current", "location");
+    expect(
+      screen.getByRole("link", { name: "Link to rule 100.1" })
+    ).toHaveAttribute("href", "/rules/comprehensive?rule=100.1#rule-100-1");
+  });
+
+  it("links a cross-reference in a rule to that rule", async () => {
+    request.locale = "en";
+    render(await ComprehensiveRulesView({ rules: RULES }));
+
+    expect(screen.getByRole("link", { name: "100.1" })).toHaveAttribute(
+      "href",
+      "/rules/comprehensive?rule=100.1#rule-100-1"
+    );
+  });
+
+  it("links each search result to its rule", async () => {
+    request.locale = "en";
+    render(
+      await ComprehensiveRulesView({ rules: RULES, requestedQuery: "apply" })
+    );
+
+    const results = screen.getByRole("region", { name: "Search results" });
+    expect(
+      within(results).getByRole("link", { name: "100.1" })
+    ).toHaveAttribute("href", "/rules/comprehensive?rule=100.1#rule-100-1");
   });
 });
