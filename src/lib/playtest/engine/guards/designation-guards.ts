@@ -5,7 +5,7 @@
  * Context: playtest, the engine's guard table; the guards of the transitions in
  * `designations.ts`, composed with the other concerns' tables by `command-guards.ts`.
  * Rules: a player never has fewer than no counters (CR 122.1); the city's blessing is kept for
- * the rest of the game (CR 702.131a); only a change of day or night is a move (CR 731.1a).
+ * the rest of the game (CR 702.131a); only a change of day or night is a move (CR 732.1a).
  * Not responsible for: applying the moves (`designations.ts`).
  *
  * @module playtest/engine/guards/designation-guards
@@ -45,7 +45,7 @@ export const DESIGNATION_GUARDS: PlaytestGuardTable<
   ],
   setDayNight: [
     whileChoosingBottom,
-    // CR 731.1a: only a change of designation is a move; it is already day or night.
+    // CR 732.1a: only a change of designation is a move; it is already day or night.
     guard("setDayNight", "same-day-night", isAlreadyDayNight),
   ],
   toggleDesignation: [whileChoosingBottom],

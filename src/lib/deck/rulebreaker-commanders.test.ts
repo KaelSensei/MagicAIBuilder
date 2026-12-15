@@ -142,7 +142,7 @@ describe("a deck led by a rulebreaker commander (CR 903.5e)", () => {
     ).toEqual(["Gravedigger"]);
   });
 
-  it("reads a double-faced card by its front face: Grizzlegom does not admit a spell whose back is a land (CR 712.8a)", () => {
+  it("reads a double-faced card by its front face: Grizzlegom does not admit a spell whose back is a land (CR 712.6a)", () => {
     const hagra = aDeckCard({
       id: "hagra",
       name: "Hagra Mauling // Hagra Broodpit",

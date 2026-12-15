@@ -3,9 +3,9 @@ import { parseRulesEffectiveDate } from "./effective-date";
 
 describe("parseRulesEffectiveDate", () => {
   it("reads the date exactly as the bundled rules file prints it", () => {
-    // MagicCompRules-20260807.txt: "These rules are effective as of August 7, 2026."
-    expect(parseRulesEffectiveDate("August 7, 2026")).toEqual(
-      new Date(Date.UTC(2026, 7, 7))
+    // MagicCompRules-20261106.txt: "These rules are effective as of November 6, 2026."
+    expect(parseRulesEffectiveDate("November 6, 2026")).toEqual(
+      new Date(Date.UTC(2026, 10, 6))
     );
   });
 

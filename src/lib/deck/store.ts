@@ -2004,7 +2004,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       return;
     }
 
-    // CR 702.139b (MagicCompRules-20260807.txt:5024): in Commander, the
+    // CR 702.139b (MagicCompRules-20261106.txt:5024): in Commander, the
     // starting deck a companion's condition reads includes the commander, so
     // the companion waits for one.
     if (!deck.commander) {
@@ -2014,7 +2014,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       return;
     }
 
-    // CR 702.139a (MagicCompRules-20260807.txt:5022): only a card with the
+    // CR 702.139a (MagicCompRules-20261106.txt:5022): only a card with the
     // companion ability can be revealed as one.
     if (!isScryfallCompanionCard(card)) {
       useToastStore.getState().add("warning", DECK_NOTICE_TOASTS.notCompanion);
@@ -2023,7 +2023,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
 
     // Lutri's condition ("Each nonland card in your starting deck has a
     // different name") always holds in a singleton deck (CR 903.5b,
-    // MagicCompRules-20260807.txt:6958), so the Commander banned list bans it
+    // MagicCompRules-20261106.txt:6958), so the Commander banned list bans it
     // as a companion only (https://magic.wizards.com/en/banned-restricted-list,
     // checked 2026-11-10 in docs/references/banlists.md). No CR rule bans it.
     if (isBannedCompanionInCommander(card)) {

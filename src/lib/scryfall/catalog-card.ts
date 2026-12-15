@@ -46,7 +46,7 @@ export type CatalogCardImages = { readonly [Size in ImageSize]: string | null };
 /**
  * One face of a card with several: a double-faced card's sides (CR 712.1), a
  * split card's halves (CR 709.1), an adventurer card's creature and its
- * adventure (CR 715.1), a reversible card's sides.
+ * adventure (CR 716.1), a reversible card's sides.
  */
 export interface CatalogCardFace {
   readonly name: string;

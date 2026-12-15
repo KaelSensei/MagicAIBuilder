@@ -291,7 +291,7 @@ function nameWordEvidence(
 /**
  * The evidence that the card's English name starts with a letter. The name
  * is the front face's: outside the battlefield and the stack a double-faced
- * card has only its front face's characteristics (CR 712.8a).
+ * card has only its front face's characteristics (CR 712.6a).
  *
  * @param card - the card's stored fields
  * @param handle - the first-letter handle the owner named

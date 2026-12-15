@@ -304,7 +304,7 @@ export const RECORDED_CATALOG_CARDS = {
       eur: "0.26",
     },
   },
-  /** Bonecrusher Giant // Stomp: an adventurer card (CR 715.1). Recorded with `GET /cards/named?exact=Bonecrusher Giant`. */
+  /** Bonecrusher Giant // Stomp: an adventurer card (CR 716.1). Recorded with `GET /cards/named?exact=Bonecrusher Giant`. */
   adventure: {
     id: "b5b71cd2-de35-451f-b16e-2e3936169407",
     oracle_id: "d6d72f5f-8f5d-4180-b514-f22ff5482902",
