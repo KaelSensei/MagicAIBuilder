@@ -41,7 +41,8 @@
     "search": "Search rules",
     "searchPlaceholder": "Search rules and glossary...",
     "searchResults": "Search results",
-    "noResults": "No matching rules found."
+    "noResults": "No matching rules found.",
+    "ruleLink": "Link to rule {rule}"
   },
   "changes": {
     "tabLabel": "What changed",
