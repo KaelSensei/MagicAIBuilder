@@ -296,21 +296,21 @@ describe("DeckStats", () => {
     // "shows no check" reads a DeckStats that would draw the panel at once, as before it was lazy.
     beforeAll(() => manaBaseCheckPanelCode.load());
 
-    it("shows the check the builder passes, just before Mana Alignment", async () => {
+    it("shows the check the builder passes, in place of Mana Alignment's proportional advice", async () => {
       renderCheckedStats();
 
-      const check = await screen.findByRole("heading", {
-        name: "Mana base check",
-      });
+      await screen.findByRole("heading", { name: "Mana base check" });
       // The loaded panel, not the stand-in that holds its place while its code loads.
       expect(
         screen.getByRole("region", { name: "Mana base check" })
       ).not.toHaveAttribute("aria-busy");
-      const alignment = screen.getByText("Mana Alignment");
-      expect(
-        check.compareDocumentPosition(alignment) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      // The check's source targets replace the pip-proportional recommendation (I-58 slice 3).
+      expect(screen.queryByText("Mana Alignment")).toBeNull();
+    });
+
+    it("keeps Mana Alignment when the builder passes no check", () => {
+      renderStats(makeStats({ manaAlignment: makeAlignment() }));
+      expect(screen.getByText("Mana Alignment")).toBeDefined();
     });
 
     it("shows no check when the builder passes none", () => {
