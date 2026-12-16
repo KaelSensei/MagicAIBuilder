@@ -35,3 +35,26 @@ describe("manaAbilityOf — reminder text", () => {
     });
   });
 });
+
+describe("manaAbilityOf — mana that depends on the opponents' libraries (I-58 requirement 3.9)", () => {
+  // Selvala, Explorer Returned's Oracle text as Scryfall prints it, read 2026-12-16.
+  const SELVALA =
+    "Parley — {T}: Each player reveals the top card of their library. For each nonland card revealed this way, add {G} and you gain 1 life. Then each player draws a card.";
+
+  it("reads the mana of a parley ability as not checked, with no amount invented", () => {
+    expect(manaAbilityOf(SELVALA)).toEqual({
+      produces: { kind: "colours", colours: ["G"] },
+      dependsOnOpponents: true,
+      out: 0,
+      filters: false,
+    });
+  });
+
+  it("reads no ability from a reveal that adds no mana", () => {
+    expect(
+      manaAbilityOf(
+        "{T}: Each player reveals the top card of their library. Then each player draws a card."
+      )
+    ).toBeUndefined();
+  });
+});

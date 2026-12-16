@@ -401,3 +401,25 @@ describe("classifyDeck — determinism", () => {
     expect(classifyCards([...rows].reverse())).toEqual(classifyCards(rows));
   });
 });
+
+describe("classifyDeck — mana that needs an opponent's library (I-58 requirement 3.9)", () => {
+  it("classifies Selvala, Explorer Returned as a dork whose mana is not checked and adds nothing", () => {
+    const selvala = aDeckCard({
+      id: "selvala",
+      name: "Selvala, Explorer Returned",
+      manaCost: "{1}{G}{W}",
+      cmc: 3,
+      typeLine: "Legendary Creature — Elf Scout",
+      oracleText:
+        "Parley — {T}: Each player reveals the top card of their library. For each nonland card revealed this way, add {G} and you gain 1 life. Then each player draws a card.",
+    });
+
+    expect(classifyCards([selvala]).library[0]).toMatchObject({
+      kind: "dork",
+      ruleId: "mana-creature",
+      produces: { kind: "colours", colours: ["G"] },
+      dependsOnOpponents: true,
+      out: 0,
+    });
+  });
+});
