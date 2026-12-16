@@ -152,12 +152,13 @@ function genericPaid(cost: string): number {
 }
 
 /**
- * A tap ability that adds mana for the cards every player reveals from their own library, such as
- * Selvala, Explorer Returned's parley. Its only coloured symbols are the mana it adds. The deck
- * cannot see the opponents' libraries, so the mana is flagged "depends on opponents" and adds
- * nothing: no rate is copied from the deck onto imagined opponents (I-58 requirement 3.9).
+ * An activated ability (CR 602.1, "cost: effect") that adds mana for the cards every player
+ * reveals from their own library, such as Selvala, Explorer Returned's parley. Its only coloured
+ * symbols are the mana it adds. The deck cannot see the opponents' libraries, so the mana is
+ * flagged "depends on opponents" and adds nothing: no rate is copied from the deck onto imagined
+ * opponents (I-58 requirement 3.9).
  */
-const LIBRARY_REVEAL_MANA = /\{T\}: Each player reveals.*library.* add /;
+const LIBRARY_REVEAL_MANA = /: Each player reveals.*library.* add /;
 
 /**
  * The card's first tap mana ability ("{T}: Add …", or "{1}, {T}: Add …" for a filter such as a
@@ -169,21 +170,17 @@ const LIBRARY_REVEAL_MANA = /\{T\}: Each player reveals.*library.* add /;
  */
 export function manaAbilityOf(oracleText: string): ManaAbility | undefined {
   for (const line of oracleLines(oracleText)) {
-    if (LIBRARY_REVEAL_MANA.test(line)) {
-      return {
-        produces: { kind: "colours", colours: symbolColours(line) },
-        dependsOnOpponents: true,
-        out: 0,
-        filters: false,
-      };
-    }
+    // A library reveal's mana: its whole line is the effect, and it adds nothing counted.
+    const reveals = LIBRARY_REVEAL_MANA.test(line);
     const separator = line.indexOf(MANA_ABILITY_SEPARATOR);
     const cost = line.slice(0, Math.max(separator, 0));
     const isActivationCost = cost.includes("{T}") && !/[.:]/.test(cost);
-    if (separator === -1 || !isActivationCost) continue;
-    const effect =
-      line.slice(separator + MANA_ABILITY_SEPARATOR.length).split(".", 1)[0] ??
-      "";
+    if (!reveals && (separator === -1 || !isActivationCost)) continue;
+    const effect = reveals
+      ? line
+      : (line
+          .slice(separator + MANA_ABILITY_SEPARATOR.length)
+          .split(".", 1)[0] ?? "");
     const named = namedColourRule(effect);
     const paid = genericPaid(cost);
     return {
@@ -191,8 +188,8 @@ export function manaAbilityOf(oracleText: string): ManaAbility | undefined {
         kind: "colours",
         colours: symbolColours(effect),
       },
-      dependsOnOpponents: named?.dependsOnOpponents ?? false,
-      out: Math.max(grossOut(effect) - paid, 0),
+      dependsOnOpponents: reveals || (named?.dependsOnOpponents ?? false),
+      out: reveals ? 0 : Math.max(grossOut(effect) - paid, 0),
       filters: paid > 0,
     };
   }
