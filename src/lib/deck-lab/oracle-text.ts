@@ -151,32 +151,13 @@ function genericPaid(cost: string): number {
   );
 }
 
-/** A tap ability in which every player reveals from their library, as a parley ability does. */
-const EACH_LIBRARY_REVEAL = /\{T\}: Each player reveals [^.]*\blibrary\b/;
-
-/** The clause of such an ability that adds mana, as "add {G}". */
-const ADDS_MANA = /\badd ((?:\{[^}]+\})+)/i;
-
 /**
- * Mana from a tap ability whose amount is set by the cards every player reveals from their own
- * library, such as Selvala, Explorer Returned's parley. The deck cannot see the opponents'
- * libraries, so the mana is flagged "depends on opponents" and adds nothing: no rate is copied
- * from the deck onto imagined opponents (I-58 requirement 3.9).
- *
- * @param line - one Oracle line without reminder text
- * @returns its mana ability, or `undefined` when the line is not such an ability
+ * A tap ability that adds mana for the cards every player reveals from their own library, such as
+ * Selvala, Explorer Returned's parley. Its only coloured symbols are the mana it adds. The deck
+ * cannot see the opponents' libraries, so the mana is flagged "depends on opponents" and adds
+ * nothing: no rate is copied from the deck onto imagined opponents (I-58 requirement 3.9).
  */
-function libraryRevealMana(line: string): ManaAbility | undefined {
-  if (!EACH_LIBRARY_REVEAL.test(line)) return undefined;
-  const added = ADDS_MANA.exec(line)?.[1];
-  if (added === undefined) return undefined;
-  return {
-    produces: { kind: "colours", colours: symbolColours(added) },
-    dependsOnOpponents: true,
-    out: 0,
-    filters: false,
-  };
-}
+const LIBRARY_REVEAL_MANA = /\{T\}: Each player reveals.*library.* add /;
 
 /**
  * The card's first tap mana ability ("{T}: Add …", or "{1}, {T}: Add …" for a filter such as a
@@ -188,8 +169,14 @@ function libraryRevealMana(line: string): ManaAbility | undefined {
  */
 export function manaAbilityOf(oracleText: string): ManaAbility | undefined {
   for (const line of oracleLines(oracleText)) {
-    const fromLibraries = libraryRevealMana(line);
-    if (fromLibraries) return fromLibraries;
+    if (LIBRARY_REVEAL_MANA.test(line)) {
+      return {
+        produces: { kind: "colours", colours: symbolColours(line) },
+        dependsOnOpponents: true,
+        out: 0,
+        filters: false,
+      };
+    }
     const separator = line.indexOf(MANA_ABILITY_SEPARATOR);
     const cost = line.slice(0, Math.max(separator, 0));
     const isActivationCost = cost.includes("{T}") && !/[.:]/.test(cost);
