@@ -272,7 +272,8 @@ function ManaAlignmentPanel({
  * stops the deck acting.
  */
 /**
- * The mana base sections: the Mana base check when the builder passes one (I-58 slice 3), then
+ * The mana base section: the Mana base check when the builder passes one, which replaces the
+ * pip-proportional Mana Alignment advice with Karsten's source targets (I-58 slice 3); otherwise
  * pips asked for against sources produced, when the deck has any.
  */
 function ManaBaseSections({
@@ -284,8 +285,11 @@ function ManaBaseSections({
 }) {
   return (
     <>
-      {check && <ManaBaseCheckPanelSlot check={check} />}
-      {alignment && <ManaAlignmentPanel alignment={alignment} />}
+      {check ? (
+        <ManaBaseCheckPanelSlot check={check} />
+      ) : (
+        alignment && <ManaAlignmentPanel alignment={alignment} />
+      )}
     </>
   );
 }

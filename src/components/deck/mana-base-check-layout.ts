@@ -20,7 +20,7 @@ export const MANA_BASE_CHECK_TITLE =
 
 /**
  * The height a Commander deck's check takes once drawn, which its stand-in
- * holds while the panel's code loads, so the blocks below it (Mana Alignment
+ * holds while the panel's code loads, so the blocks below it (Turn 1
  * and on) do not move when the panel replaces it (I-71 slice 7, QA finding 4).
  *
  * Measured on 2026-12-06 on a production build, Sources per colour included
