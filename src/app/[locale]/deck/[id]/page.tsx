@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/seo/alternates";
+import {
+  alternatesFor,
+  localePath,
+  servedLocaleFor,
+  siteUrl,
+} from "@/lib/seo/alternates";
+import { publicDeckStructuredData } from "@/lib/seo/deck-structured-data";
+import { JsonLd } from "@/components/JsonLd";
 import { metadataTranslations } from "@/lib/seo/page-metadata";
 import {
   deckImagePath,
@@ -83,16 +90,21 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function PublicDeckPage({ params }: Params) {
-  const { id } = await params;
+  const { id, locale } = await params;
   const [deck, session] = await Promise.all([fetchDeckForViewer(id), auth()]);
 
   if (!deck) notFound();
   // Read once the deck is found, not beside it: `forkedFromDeckId` has no
   // index, so a missing or hidden deck must not cost the scan. Never rejects.
   const inspiredForks = await findInspiredForks(deck.id);
+  const structuredData = publicDeckStructuredData(
+    deck,
+    `${siteUrl()}${localePath(servedLocaleFor(locale), `/deck/${id}`)}`
+  );
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
+      {structuredData && <JsonLd data={structuredData} />}
       <Header />
       <PublicDeckView
         deck={deck}
