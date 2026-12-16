@@ -31,6 +31,7 @@ import type {
   ScryfallCard,
   ScryfallSearchResponse,
 } from "@/lib/scryfall/types";
+import { GAME_CHANGER_CATEGORIES } from "@/modules/format-rules";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
 import { aScryfallCard } from "@/test/builders/scryfall";
@@ -79,16 +80,21 @@ function cardId(index: number): string {
   return `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
 }
 
-/** `count` Game Changers named "Game Changer 1" … "Game Changer N", in list order. */
-function gameChangers(count: number): readonly ScryfallCard[] {
+/** `count` cards named "`prefix` 1" … "`prefix` N", in list order. */
+function numberedCards(prefix: string, count: number): readonly ScryfallCard[] {
   return Array.from({ length: count }, (_, index) =>
     aScryfallCard({
       id: cardId(index + 1),
-      name: `Game Changer ${index + 1}`,
+      name: `${prefix} ${index + 1}`,
       type_line: "Artifact",
     })
   );
 }
+
+/** `count` Game Changers in no Wizards category: "Game Changer 1" … "Game Changer N". */
+const gameChangers = (count: number) => numberedCards("Game Changer", count);
+/** `count` banned cards: "Banned Card 1" … "Banned Card N". */
+const bannedCards = (count: number) => numberedCards("Banned Card", count);
 
 function aPage(cards: readonly ScryfallCard[]): ScryfallSearchResponse {
   return {
@@ -220,10 +226,11 @@ const searchField = () =>
   screen.getByRole("searchbox", { name: "Search this list by card name" });
 
 describe("the two lists", () => {
-  it("lists the Game Changers Scryfall's is:gamechanger search returns, with a GC badge on each", async () => {
+  it("lists the Game Changers Scryfall's is:gamechanger search returns, in Wizards' category order, with a GC badge on each", async () => {
     await openPage();
 
-    expect(visibleCardNames()).toEqual(["Sol Ring", "Rhystic Study"]);
+    // Rhystic Study is resource advantage, Sol Ring permanent fast mana.
+    expect(visibleCardNames()).toEqual(["Rhystic Study", "Sol Ring"]);
     expect(screen.getByText("2 cards")).toBeInTheDocument();
     expect(screen.getAllByText("GC")).toHaveLength(2);
     expect(screen.queryByText("Banned")).not.toBeInTheDocument();
@@ -350,39 +357,49 @@ describe("searching", () => {
 });
 
 describe("pagination", () => {
+  // Only the banlist is paged: the Game Changers tab shows every card under its category.
   beforeEach(() => {
-    answers.set("is:gamechanger", aPage(gameChangers(PAGE_SIZE + 5)));
+    answers.set("banned:commander", aPage(bannedCards(PAGE_SIZE + 5)));
   });
 
+  /** Opens the page with `query` in the URL, then the banlist tab, and waits for its list. */
+  async function openBanlist(query = "") {
+    const view = await openPage(query);
+    await view.user.click(tab(BANLIST_TAB));
+    await screen.findByText("30 cards");
+    return view;
+  }
+
   it("shows 25 cards per page and no pager when a list fits on one page", async () => {
-    answers.set("is:gamechanger", aPage(gameChangers(PAGE_SIZE)));
-    await openPage();
+    answers.set("banned:commander", aPage(bannedCards(PAGE_SIZE)));
+    const { user } = await openPage();
+    await user.click(tab(BANLIST_TAB));
 
     expect(visibleCardNames()).toHaveLength(PAGE_SIZE);
     expect(screen.queryByRole("navigation", { name: "Pagination" })).toBeNull();
   });
 
   it("pages a longer list, 25 cards then the rest, and tells the visitor which page they are on", async () => {
-    await openPage();
+    await openBanlist();
 
     expect(visibleCardNames()).toHaveLength(PAGE_SIZE);
-    expect(visibleCardNames()[0]).toBe("Game Changer 1");
+    expect(visibleCardNames()[0]).toBe("Banned Card 1");
     expect(pageIndicator()).toHaveTextContent("Page 1 / 2");
     expect(screen.getByText("30 cards")).toBeInTheDocument();
   });
 
   it("moves to the next page and back with the pager, writing the page number to the URL without scrolling the window", async () => {
-    const { user } = await openPage();
+    const { user } = await openBanlist();
     router.replace.mockClear();
 
     await user.click(screen.getByRole("button", { name: "Next page" }));
 
     expect(visibleCardNames()).toEqual([
-      "Game Changer 26",
-      "Game Changer 27",
-      "Game Changer 28",
-      "Game Changer 29",
-      "Game Changer 30",
+      "Banned Card 26",
+      "Banned Card 27",
+      "Banned Card 28",
+      "Banned Card 29",
+      "Banned Card 30",
     ]);
     expect(pageIndicator()).toHaveTextContent("Page 2 / 2");
     expect(router.replace).toHaveBeenLastCalledWith("?page=2", {
@@ -392,7 +409,7 @@ describe("pagination", () => {
 
     await user.click(screen.getByRole("button", { name: "Previous page" }));
 
-    expect(visibleCardNames()[0]).toBe("Game Changer 1");
+    expect(visibleCardNames()[0]).toBe("Banned Card 1");
     expect(router.replace).toHaveBeenLastCalledWith("?page=1", {
       scroll: false,
     });
@@ -402,7 +419,7 @@ describe("pagination", () => {
   });
 
   it("scrolls the page title back into view on every page change", async () => {
-    const { user } = await openPage();
+    const { user } = await openBanlist();
     const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView);
     scrollIntoView.mockClear();
 
@@ -415,7 +432,7 @@ describe("pagination", () => {
   });
 
   it("keeps the other query parameters when it writes the page number", async () => {
-    const { user } = await openPage("utm=newsletter");
+    const { user } = await openBanlist("utm=newsletter");
 
     await user.click(screen.getByRole("button", { name: "Next page" }));
 
@@ -424,23 +441,20 @@ describe("pagination", () => {
     });
   });
 
-  it("opens the page a ?page=2 link names once the list has loaded", async () => {
-    await openPage("page=2");
+  it("shows every Game Changer on the Game Changers tab, with no pager", async () => {
+    answers.set("is:gamechanger", aPage(gameChangers(PAGE_SIZE + 5)));
+    await openPage();
 
-    expect(visibleCardNames()).toEqual([
-      "Game Changer 26",
-      "Game Changer 27",
-      "Game Changer 28",
-      "Game Changer 29",
-      "Game Changer 30",
-    ]);
-    expect(pageIndicator()).toHaveTextContent("Page 2 / 2");
+    expect(visibleCardNames()).toHaveLength(PAGE_SIZE + 5);
+    expect(screen.queryByRole("navigation", { name: "Pagination" })).toBeNull();
   });
 
-  it("keeps page=2 in the URL of a link that names a page the list has", async () => {
+  it("opens a ?page=2 link on the Game Changers tab, which has a single page: every card, and page=1 in the URL", async () => {
+    answers.set("is:gamechanger", aPage(gameChangers(PAGE_SIZE + 5)));
     await openPage("page=2");
 
-    expect(router.replace).not.toHaveBeenCalled();
+    expect(visibleCardNames()).toHaveLength(PAGE_SIZE + 5);
+    expect(router.replace).toHaveBeenCalledWith("?page=1", { scroll: false });
   });
 
   it("does not scroll on the first load of a ?page=2 link", async () => {
@@ -449,21 +463,20 @@ describe("pagination", () => {
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it("still returns to page 1 when the visitor changes tab after opening a ?page=2 link", async () => {
+  it("opens the banlist on page 1 after a ?page=2 link", async () => {
     const { user } = await openPage("page=2");
+    router.replace.mockClear();
 
     await user.click(tab(BANLIST_TAB));
-    await user.click(tab(GAME_CHANGERS_TAB));
 
-    expect(visibleCardNames()[0]).toBe("Game Changer 1");
+    expect(visibleCardNames()[0]).toBe("Banned Card 1");
     expect(pageIndicator()).toHaveTextContent("Page 1 / 2");
     expect(router.replace).toHaveBeenCalledWith("?page=1", { scroll: false });
   });
 
-  it("pins: a page beyond the last one, or no page at all, lands on page 1 and the URL is rewritten to page=1", async () => {
+  it("pins: a page beyond the last one lands on page 1 and the URL is rewritten to page=1", async () => {
     await openPage("page=99");
 
-    expect(pageIndicator()).toHaveTextContent("Page 1 / 2");
     expect(router.replace).toHaveBeenCalledWith("?page=1", { scroll: false });
   });
 
@@ -474,33 +487,152 @@ describe("pagination", () => {
   });
 
   it("returns to page 1 when the visitor changes tab", async () => {
-    const { user } = await openPage();
+    const { user } = await openBanlist();
     await user.click(screen.getByRole("button", { name: "Next page" }));
     router.replace.mockClear();
 
-    await user.click(tab(BANLIST_TAB));
     await user.click(tab(GAME_CHANGERS_TAB));
+    await user.click(tab(BANLIST_TAB));
 
-    expect(visibleCardNames()[0]).toBe("Game Changer 1");
+    expect(visibleCardNames()[0]).toBe("Banned Card 1");
     expect(pageIndicator()).toHaveTextContent("Page 1 / 2");
     expect(router.replace).toHaveBeenCalledWith("?page=1", { scroll: false });
   });
 
   it("returns to page 1 when the visitor types a search", async () => {
-    const { user } = await openPage();
+    const { user } = await openBanlist();
     await user.click(screen.getByRole("button", { name: "Next page" }));
     router.replace.mockClear();
 
-    await user.type(searchField(), "Game");
+    await user.type(searchField(), "Banned");
 
-    expect(visibleCardNames()[0]).toBe("Game Changer 1");
+    expect(visibleCardNames()[0]).toBe("Banned Card 1");
     expect(pageIndicator()).toHaveTextContent("Page 1 / 2");
     expect(router.replace).toHaveBeenCalledWith("?page=1", { scroll: false });
   });
 });
 
+describe("the Game Changers grouped by Wizards' category", () => {
+  /** A Game Changer named `name`, with its own id. */
+  const aGameChanger = (name: string, index: number) =>
+    aScryfallCard({ id: cardId(700 + index), name });
+
+  beforeEach(() => {
+    answers.set(
+      "is:gamechanger",
+      aPage(
+        [
+          "Mana Vault",
+          "Brand New Game Changer",
+          "Demonic Tutor",
+          "Vampiric Tutor",
+        ].map(aGameChanger)
+      )
+    );
+  });
+
+  /** The card names under the heading named `heading`, in grid order. */
+  function cardsUnder(heading: string): string[] {
+    return within(screen.getByRole("region", { name: heading }))
+      .getAllByRole("button", { name: /^View / })
+      .map(
+        (tile) => tile.getAttribute("aria-label")?.replace(/^View /, "") ?? ""
+      );
+  }
+
+  it("puts each card under its category heading, in Wizards' order, and a card in no category under Other", async () => {
+    await openPage();
+
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)
+    ).toEqual([
+      "Game Changers by category",
+      "Tutors (2)",
+      "Permanent fast mana (1)",
+      "Other (1)",
+    ]);
+    expect(cardsUnder("Tutors (2)")).toEqual([
+      "Demonic Tutor",
+      "Vampiric Tutor",
+    ]);
+    expect(cardsUnder("Permanent fast mana (1)")).toEqual(["Mana Vault"]);
+    expect(cardsUnder("Other (1)")).toEqual(["Brand New Game Changer"]);
+    expect(screen.getByText("4 cards")).toBeInTheDocument();
+  });
+
+  it("dates the categories with a link to Wizards' announcement", async () => {
+    await openPage();
+
+    expect(
+      screen.getByRole("link", {
+        name: "Wizards' announcement of December 14, 2026",
+      })
+    ).toHaveAttribute(
+      "href",
+      expect.stringContaining("commander-brackets-beta-update-december-14-2026")
+    );
+  });
+
+  it("keeps the grouping while the visitor searches, counting only the cards that match", async () => {
+    const { user } = await openPage();
+
+    await user.type(searchField(), "tutor");
+
+    expect(
+      screen.queryByRole("heading", { name: /^Permanent fast mana/ })
+    ).toBeNull();
+    expect(cardsUnder("Tutors (2)")).toEqual([
+      "Demonic Tutor",
+      "Vampiric Tutor",
+    ]);
+    expect(screen.getByText('2 cards for "tutor"')).toBeInTheDocument();
+  });
+
+  it("zooms through the cards in group order", async () => {
+    const { user } = await openPage();
+    await user.click(
+      screen.getByRole("button", { name: "View Vampiric Tutor" })
+    );
+
+    await user.keyboard("{ArrowRight}");
+
+    expect(
+      screen.getByRole("dialog", { name: "Mana Vault — zoom" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("3 / 4")).toBeInTheDocument();
+  });
+
+  it("shows no category on the banlist tab", async () => {
+    const { user } = await openPage();
+
+    await user.click(tab(BANLIST_TAB));
+
+    expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: /^Wizards' announcement/ })
+    ).toBeNull();
+  });
+
+  it("reads in French", async () => {
+    const fastMana =
+      GAME_CHANGER_CATEGORIES.find(({ id }) => id === "permanentFastMana")
+        ?.cards ?? [];
+    answers.set("is:gamechanger", aPage(fastMana.map(aGameChanger)));
+    renderWithProviders(<GameChangersPageClient />, { locale: "fr" });
+
+    expect(
+      await screen.findByRole("heading", { name: "Mana rapide permanent (12)" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: "Annonce de Wizards du 14 décembre 2026",
+      })
+    ).toBeInTheDocument();
+  });
+});
+
 describe("the card zoom", () => {
-  it("opens a zoom of the clicked card, with its display-size image, name, type and position in the page", async () => {
+  it("opens a zoom of the clicked card, with its display-size image, name, type and position in the grouped list", async () => {
     const { user } = await openPage();
     const tile = screen.getByRole("button", { name: "View Sol Ring" });
     expect(within(tile).getByRole("img", { name: "Sol Ring" })).toHaveAttribute(
@@ -516,33 +648,35 @@ describe("the card zoom", () => {
       "https://cards.scryfall.io/large/front/sol-ring.webp"
     );
     expect(within(zoom).getByText("Artifact")).toBeInTheDocument();
-    expect(within(zoom).getByText("1 / 2")).toBeInTheDocument();
+    expect(within(zoom).getByText("2 / 2")).toBeInTheDocument();
   });
 
-  it("steps through the page's cards with the arrow keys and the side buttons, stopping at both ends", async () => {
+  it("steps through the cards in category order with the arrow keys and the side buttons, stopping at both ends", async () => {
     const { user } = await openPage();
-    await user.click(screen.getByRole("button", { name: "View Sol Ring" }));
+    await user.click(
+      screen.getByRole("button", { name: "View Rhystic Study" })
+    );
 
     expect(screen.queryByRole("button", { name: "Previous card" })).toBeNull();
     await user.keyboard("{ArrowRight}");
     expect(
-      screen.getByRole("dialog", { name: "Rhystic Study — zoom" })
+      screen.getByRole("dialog", { name: "Sol Ring — zoom" })
     ).toBeInTheDocument();
     expect(screen.getByText("2 / 2")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Next card" })).toBeNull();
 
     await user.keyboard("{ArrowRight}");
     expect(
-      screen.getByRole("dialog", { name: "Rhystic Study — zoom" })
+      screen.getByRole("dialog", { name: "Sol Ring — zoom" })
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Previous card" }));
     expect(
-      screen.getByRole("dialog", { name: "Sol Ring — zoom" })
+      screen.getByRole("dialog", { name: "Rhystic Study — zoom" })
     ).toBeInTheDocument();
     await user.keyboard("{ArrowLeft}");
     expect(
-      screen.getByRole("dialog", { name: "Sol Ring — zoom" })
+      screen.getByRole("dialog", { name: "Rhystic Study — zoom" })
     ).toBeInTheDocument();
   });
 
@@ -618,7 +752,7 @@ describe("the printings modal", () => {
     await user.click(within(printings).getByRole("button", { name: "Close" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(visibleCardNames()).toEqual(["Sol Ring", "Rhystic Study"]);
+    expect(visibleCardNames()).toEqual(["Rhystic Study", "Sol Ring"]);
   });
 });
 

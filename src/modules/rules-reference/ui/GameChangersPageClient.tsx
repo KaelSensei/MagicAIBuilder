@@ -1,7 +1,8 @@
 "use client";
 /**
  * The Game Changers and Commander banlist page: two Scryfall lists behind tabs,
- * searched and paged in the browser, with a zoom and a printing selector.
+ * searched in the browser, the Game Changers grouped by Wizards' category on a
+ * single page and the banlist paged, with a zoom and a printing selector.
  *
  * Rules reference context, `ui/`. A container: it owns the active list, the
  * zoomed card and the card whose printings are open, and composes
@@ -12,10 +13,14 @@
  *
  * @module rules-reference/ui/GameChangersPageClient
  */
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { groupGameChangers } from "@/modules/rules-reference";
 import { useAddToOpenDeck } from "@/modules/rules-reference/client/useAddToOpenDeck";
-import { usePagedFilteredList } from "@/modules/rules-reference/client/usePagedFilteredList";
+import {
+  type PagedFilteredList,
+  usePagedFilteredList,
+} from "@/modules/rules-reference/client/usePagedFilteredList";
 import {
   type ReferenceList,
   useReferenceLists,
@@ -26,8 +31,10 @@ import { ReferenceListTabs } from "@/modules/rules-reference/ui/ReferenceListTab
 import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
-/** Cards per page. */
+/** Cards per page of the banlist; the Game Changers tab has a single page. */
 const PAGE_SIZE = 25;
+
+const oracleName = (card: ScryfallCard) => card.name;
 
 /**
  * Whether a card answers the typed search: by its oracle name or by the displayed (printed) one,
@@ -38,6 +45,25 @@ function cardMatchesSearch(card: ScryfallCard, query: string): boolean {
   if (card.name.toLowerCase().includes(query)) return true;
   const printed = card.printed_name ?? card.card_faces?.[0]?.printed_name;
   return printed?.toLowerCase().includes(query) ?? false;
+}
+
+/**
+ * The Game Changers grouped by category when `grouped`, and the cards the zoom walks: the groups'
+ * cards in the order they are drawn, or the banlist's page.
+ */
+function useCardsOnScreen(
+  grouped: boolean,
+  { filtered, pageSlice }: PagedFilteredList<ScryfallCard>
+) {
+  const groups = useMemo(
+    () => (grouped ? groupGameChangers(filtered, oracleName) : undefined),
+    [grouped, filtered]
+  );
+  const zoomCards = useMemo(
+    () => groups?.flatMap((group) => group.cards) ?? pageSlice,
+    [groups, pageSlice]
+  );
+  return { groups, zoomCards };
 }
 
 /**
@@ -56,13 +82,15 @@ export function GameChangersPageClient() {
 
   const lists = useReferenceLists(activeList);
   const { cards, isLoading, isError } = lists;
+  const isGameChangers = activeList === "game-changers";
   const paged = usePagedFilteredList({
     items: cards,
     matches: cardMatchesSearch,
-    pageSize: PAGE_SIZE,
+    pageSize: isGameChangers ? Math.max(1, cards.length) : PAGE_SIZE,
     isLoading,
     isError,
   });
+  const { groups, zoomCards } = useCardsOnScreen(isGameChangers, paged);
   const { goToPage } = paged;
   const openDeck = useAddToOpenDeck(zoomedCard);
 
@@ -89,7 +117,7 @@ export function GameChangersPageClient() {
       {zoomedCard && (
         <CardZoomModal
           card={zoomedCard}
-          cards={paged.pageSlice}
+          cards={zoomCards}
           onClose={() => setZoomedCard(null)}
           onNavigate={setZoomedCard}
           onOpenPrintings={handleOpenPrintings}
@@ -127,6 +155,7 @@ export function GameChangersPageClient() {
         isLoading={isLoading}
         isError={isError}
         onClickZoom={setZoomedCard}
+        groups={groups}
       />
     </main>
   );
