@@ -21,7 +21,9 @@
  * the store's filter and order are pinned by its contract suite.
  */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { JsonLd } from "@/components/JsonLd";
 import { PublicDeckView } from "@/components/profile/PublicDeckView";
+import { siteUrl } from "@/lib/seo/alternates";
 import { dataCache } from "@/test/data-cache-stand-in";
 import { propsHandedTo } from "@/test/page-tree";
 
@@ -179,4 +181,30 @@ it("looks for no forks of a deck it cannot find", async () => {
 
   expect(mockDeckFindMany).not.toHaveBeenCalled();
   expect(mockDeckCount).not.toHaveBeenCalled();
+});
+
+it("describes a public deck to a signed-out visitor with its name and update date (I-92)", async () => {
+  mockAuth.mockResolvedValue(null);
+
+  const tree = await PublicDeckPage({
+    params: Promise.resolve({ locale: "fr", id: DECK_ROW.id }),
+  });
+
+  expect(propsHandedTo(tree, JsonLd)?.data).toEqual({
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: "Atraxa Superfriends",
+    url: `${siteUrl()}/fr/deck/deck-1`,
+    dateModified: "2026-11-19T12:00:00.000Z",
+  });
+});
+
+it("emits no structured data on the owner's view of a deck (I-92)", async () => {
+  mockAuth.mockResolvedValue({ user: { id: OWNER } });
+
+  const tree = await PublicDeckPage({
+    params: Promise.resolve({ locale: "en", id: DECK_ROW.id }),
+  });
+
+  expect(propsHandedTo(tree, JsonLd)).toBeNull();
 });
