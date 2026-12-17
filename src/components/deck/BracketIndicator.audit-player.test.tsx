@@ -41,7 +41,7 @@ describe("the bracket audit — the player's own bracket", () => {
     expect(within(audit).getByText(HEURISTIC_DECIDES)).toBeInTheDocument();
   });
 
-  it("says a declared Bracket 5 is not estimated: the estimate stops at 4", async () => {
+  it("estimates a list with more than six Game Changers at Bracket 5", async () => {
     const tenGameChangers = cards(10, (i): DeckCard => ({
       ...aCreature(i, 1),
       id: `gc-${i}`,
@@ -54,12 +54,7 @@ describe("the bracket audit — the player's own bracket", () => {
     });
     const audit = await openAudit();
 
-    expect(
-      within(audit).getByText(
-        "Bracket 5 is declared, not estimated: a list cannot show the cEDH intent that sets it apart, so the estimate stops at Bracket 4."
-      )
-    ).toBeInTheDocument();
-    expect(within(audit).getByText(/^Estimate = .* = 4\./)).toBeInTheDocument();
+    expect(within(audit).getByText(/^Estimate = .* = 5\./)).toBeInTheDocument();
   });
 });
 
@@ -170,14 +165,14 @@ describe("the bracket audit — in French", () => {
     expect(definitionOf(ramp, "Valeur de mana moyenne")).toHaveTextContent(
       "Entrée partagée : plusieurs termes la lisent."
     );
-    // Mass land denial and extra turns: shown, not counted.
+    // Extra turns: shown, not counted.
     expect(
       within(audit).getAllByText(
-        "Affiché pour mémoire : la version 1 de la méthode ne compte pas ce plancher dans l'estimation."
+        "Affiché pour mémoire : la version 2 de la méthode ne compte pas ce plancher dans l'estimation."
       )
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     expect(
-      within(audit).getByText(/^Méthode, version 1\. /)
+      within(audit).getByText(/^Méthode, version 2\. /)
     ).toBeInTheDocument();
   });
 

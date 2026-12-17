@@ -49,7 +49,9 @@ async function openFrenchPlanStep() {
   const next = () =>
     fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
 
-  fireEvent.click(screen.getByRole("button", { name: "Budget < 50 $ par carte" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Budget < 50 $ par carte" })
+  );
   next();
   fireEvent.click(await screen.findByRole("button", { name: "Bleu" }));
   next();
@@ -58,11 +60,11 @@ async function openFrenchPlanStep() {
   );
   next();
   fireEvent.click(
-    await screen.findByRole("button", { name: /Amélioré \(bracket 3\)/ })
+    await screen.findByRole("button", { name: /Affrontement \(bracket 3\)/ })
   );
   next();
   await waitFor(() =>
-    expect(screen.queryByRole("button", { name: /Amélioré/ })).toBeNull()
+    expect(screen.queryByRole("button", { name: /Affrontement/ })).toBeNull()
   );
   next();
   return screen.findByRole("button", { name: "Générer le deck" });

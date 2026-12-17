@@ -266,7 +266,7 @@ describe("scoreBracket", () => {
     );
     expect(result.twoCardInfiniteCombos).toBe(1);
     expect(result.warnings).toContain(
-      "1 infinite 2-card combo detected — Bracket 3 minimum: Brackets 1–2 allow none, Bracket 3 none before turn 6"
+      "1 infinite 2-card combo detected — Bracket 4 minimum: Brackets 1–3 allow none"
     );
     expect(result.warnings.join("\n")).not.toMatch(/\bRC\b|Rules Committee/);
   });
@@ -361,7 +361,7 @@ describe("scoreBracket", () => {
       ramp: 20,
       draw: 20,
       avgCmc: 1.0,
-      gameChangersCount: 10,
+      gameChangersCount: 6,
     });
     const result = assertBracket(scoreBracket(deck, stats));
     expect(result.overall).toBe(4);
@@ -412,10 +412,8 @@ describe("scoreBracket", () => {
 
 /**
  * The official restrictions set a floor under the estimate (bracket text of
- * 2025-10-21): Brackets 1–2 allow no Game Changers and no two-card combos,
- * Bracket 3 up to three Game Changers and two-card combos that do not come up
- * before turn 6, Bracket 4 anything legal. A deck list cannot show how early a
- * combo comes up, so a two-card combo sets the floor at Bracket 3, not 4.
+ * 2026-12-14): two-card combos start at Bracket 4, more than six Game Changers
+ * need Bracket 5.
  */
 describe("scoreBracket — official floor per restriction", () => {
   it.each([
@@ -423,9 +421,9 @@ describe("scoreBracket — official floor per restriction", () => {
     { gameChangers: 1, twoCardCombos: 0, expected: 3 },
     { gameChangers: 3, twoCardCombos: 0, expected: 3 },
     { gameChangers: 4, twoCardCombos: 0, expected: 4 },
-    { gameChangers: 0, twoCardCombos: 1, expected: 3 },
-    { gameChangers: 0, twoCardCombos: 2, expected: 3 },
-    { gameChangers: 3, twoCardCombos: 1, expected: 3 },
+    { gameChangers: 0, twoCardCombos: 1, expected: 4 },
+    { gameChangers: 0, twoCardCombos: 2, expected: 4 },
+    { gameChangers: 3, twoCardCombos: 1, expected: 4 },
     { gameChangers: 4, twoCardCombos: 1, expected: 4 },
   ])(
     "an Exhibition-level list with $gameChangers Game Changers and $twoCardCombos two-card combos scores Bracket $expected",
@@ -447,7 +445,7 @@ describe("scoreBracket — official floor per restriction", () => {
     }
   );
 
-  it("never estimates Bracket 5: only the cEDH metagame separates it from Bracket 4", () => {
+  it("estimates Bracket 5 for more than six Game Changers", () => {
     const stats = makeStats({
       ramp: 25,
       draw: 20,
@@ -456,7 +454,7 @@ describe("scoreBracket — official floor per restriction", () => {
     });
     const combos = [twoCardInfinite("Thassa's Oracle", "Demonic Consultation")];
     expect(assertBracket(scoreBracket(makeDeck(), stats, combos)).overall).toBe(
-      4
+      5
     );
   });
 });

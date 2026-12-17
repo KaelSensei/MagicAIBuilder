@@ -182,7 +182,32 @@ describe("candidateRefusal (I-76 slice 3)", () => {
       });
     });
 
-    it.each([4, 5] as const)("sets no limit at Bracket %i", (bracket) => {
+    it("refuses the seventh at Bracket 4", () => {
+      expect(
+        candidateRefusal(rift, aTalrandDeck({ cards: gameChangers(6) }), 4)
+      ).toEqual({ rule: "gameChangerLimit", limit: 6 });
+    });
+
+    it("refuses permanent fast mana at Bracket 3 and a fourth at Bracket 4", () => {
+      const vault = aCandidate({ name: "Mana Vault", game_changer: true });
+      const threeHeld = aTalrandDeck({
+        cards: ["Ancient Tomb", "Chrome Mox", "Mox Opal"].map((name) =>
+          aDeckCard({ id: name, name, isGameChanger: true })
+        ),
+      });
+
+      expect(candidateRefusal(vault, aTalrandDeck(), 3)).toEqual({
+        rule: "permanentFastManaLimit",
+        limit: 0,
+      });
+      expect(candidateRefusal(vault, threeHeld, 4)).toEqual({
+        rule: "permanentFastManaLimit",
+        limit: 3,
+      });
+      expect(candidateRefusal(vault, threeHeld, 5)).toBeNull();
+    });
+
+    it.each([5] as const)("sets no limit at Bracket %i", (bracket) => {
       expect(
         candidateRefusal(
           rift,
@@ -224,9 +249,16 @@ describe("candidateRefusal (I-76 slice 3)", () => {
       });
     });
 
-    it.each([4, 5] as const)("accepts both at Bracket %i", (bracket) => {
-      expect(candidateRefusal(timeWarp, aTalrandDeck(), bracket)).toBeNull();
-      expect(candidateRefusal(sunder, aTalrandDeck(), bracket)).toBeNull();
+    it("takes the extra turn at Bracket 4, still without the land denial", () => {
+      expect(candidateRefusal(timeWarp, aTalrandDeck(), 4)).toBeNull();
+      expect(candidateRefusal(sunder, aTalrandDeck(), 4)).toEqual({
+        rule: "massLandDenial",
+      });
+    });
+
+    it("accepts both at Bracket 5", () => {
+      expect(candidateRefusal(timeWarp, aTalrandDeck(), 5)).toBeNull();
+      expect(candidateRefusal(sunder, aTalrandDeck(), 5)).toBeNull();
     });
 
     it("reads both faces of a card whose text sits on its faces", () => {

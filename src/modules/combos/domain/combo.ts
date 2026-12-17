@@ -93,15 +93,13 @@ export interface Combo {
  * Whether a combo counts as a two-card combo for bracket scoring: it is flagged
  * infinite and uses exactly two named cards.
  *
- * Wizards' Commander Brackets text restricts "two-card infinite combos":
- * Brackets 1 and 2 allow none, Bracket 3 none before turn 6, Brackets 4 and 5
- * allow them (bracket update of 2025-10-21,
- * https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025,
+ * Wizards' Commander Brackets text restricts two-card combos: Brackets 1 to 3
+ * allow none, Brackets 4 and 5 allow them (bracket update of 2026-12-14,
+ * https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026,
  * encoded as `twoCardCombos` in `BRACKET_DEFINITIONS`). The Comprehensive
  * Rules have no such rule: a bracket is a format guideline. `scoreBracket`
  * counts the combos this accepts, and `minimumBracket` turns a count above zero
- * into a Bracket 3 floor, never 4, since a list cannot show how early a combo
- * comes up.
+ * into a Bracket 4 floor.
  *
  * Only the named cards are counted. A generic third piece Spellbook lists in
  * `prerequisites.otherPieces` (Hullbreaker Horror + Sol Ring + any permanent

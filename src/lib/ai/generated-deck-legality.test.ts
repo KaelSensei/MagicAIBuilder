@@ -810,6 +810,36 @@ describe("checkGeneratedDeckLegality", () => {
       }
     );
 
+    it("removes permanent fast mana from a Bracket 3 list", () => {
+      const vault = aScryfallCard({
+        name: "Mana Vault",
+        game_changer: true,
+        legalities: { commander: "legal" },
+      });
+
+      const verdict = checkGeneratedDeckLegality(
+        reply({ ...TALRAND, entries: [["Mana Vault", 1]] }),
+        buildScryfallNameIndex([...ALL_GENERATED_DECK_CARDS, vault]),
+        { ...CHECK, bracket: 3 }
+      );
+
+      expect(verdict).toEqual(
+        expect.objectContaining({
+          corrections: [
+            {
+              action: "removed",
+              name: "Mana Vault",
+              quantity: 1,
+              reason: "permanent_fast_mana",
+              bracket: 3,
+              limit: 0,
+            },
+            added("Island", 1),
+          ],
+        })
+      );
+    });
+
     it("counts a Game Changer listed twice once, after removing its extra copy", () => {
       const verdict = checkGeneratedDeckLegality(
         reply({
