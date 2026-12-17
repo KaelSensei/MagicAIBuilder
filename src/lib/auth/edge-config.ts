@@ -1,7 +1,11 @@
 /**
  * The Auth.js settings the Edge middleware can run: JWT sessions, the sign-in
  * pages, the Google provider and the `authorized` callback that guards private
- * paths.
+ * pages.
+ *
+ * API routes have no rule here: the middleware matcher skips `/api`, so each
+ * route handler checks its own caller. `src/app/api/route-policy.test.ts` pins
+ * both the matcher and every route's policy.
  *
  * `config.ts` spreads these settings and adds what needs Node. Server-only
  * because it holds the Google client secret; Next bundles middleware in a
@@ -12,26 +16,7 @@
 import "server-only";
 import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
-import {
-  isPublicPagePath,
-  matchesPathPrefix,
-  stripLocalePrefix,
-} from "./public-paths";
-
-/**
- * API routes reachable without a session: auth itself, health, import, share
- * links and the public deck / profile / community reads. Public pages are
- * listed once, in `./public-paths`, for this callback and the middleware.
- */
-const PUBLIC_API_PATH_PREFIXES: readonly string[] = [
-  "/api/auth",
-  "/api/health",
-  "/api/import",
-  "/api/share",
-  "/api/community",
-  "/api/deck",
-  "/api/users",
-];
+import { isPublicPagePath, stripLocalePrefix } from "./public-paths";
 
 /**
  * Edge-compatible auth config, run by the middleware and extended by config.ts.
@@ -83,11 +68,8 @@ export const edgeAuthConfig = {
       // Strip locale prefix so route matching works regardless of locale
       const pathname = stripLocalePrefix(nextUrl.pathname);
 
-      // Public paths — always allow
-      const isPublic =
-        isPublicPagePath(pathname) ||
-        PUBLIC_API_PATH_PREFIXES.some((p) => matchesPathPrefix(pathname, p));
-      if (isPublic) return true;
+      // Public pages — always allow
+      if (isPublicPagePath(pathname)) return true;
 
       // Static assets — always allow
       if (
@@ -98,15 +80,9 @@ export const edgeAuthConfig = {
         return true;
       }
 
-      // Unauthenticated → redirect to sign-in (pages) or block (API)
-      if (!isLoggedIn) {
-        if (pathname.startsWith("/api/")) {
-          return Response.json({ error: "Unauthorized" }, { status: 401 });
-        }
-        return false; // NextAuth redirects to pages.signIn automatically
-      }
-
-      return true;
+      // Signed out → `false`, which the middleware turns into a redirect to
+      // the localized sign-in page
+      return isLoggedIn;
     },
   },
 } satisfies NextAuthConfig;

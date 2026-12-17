@@ -9,8 +9,9 @@ import { SUPPORTED_LOCALES } from "@/i18n/routing";
  * nothing showed that the lists disagreed. The rules pages were missing from
  * both, and every signed-out visitor and crawler was sent to sign-in.
  *
- * API routes are not listed here. The middleware matcher excludes `/api`, so
- * only the `authorized` callback has an API allowlist, and it stays there.
+ * API routes are not listed here, nor anywhere at the edge. The middleware
+ * matcher excludes `/api`, so each route handler checks its own caller, and
+ * `src/app/api/route-policy.test.ts` pins every route's policy.
  *
  * Edge runtime: this module must not import Node-only code.
  */
@@ -59,7 +60,7 @@ export function stripLocalePrefix(pathname: string): string {
  * @param prefix Route prefix.
  * @returns True when the pathname is the prefix or a child of it.
  */
-export function matchesPathPrefix(pathname: string, prefix: string): boolean {
+function matchesPathPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
