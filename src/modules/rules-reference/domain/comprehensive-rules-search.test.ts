@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { parseComprehensiveRules, searchComprehensiveRules } from "./comprehensive-rules";
+import {
+  parseComprehensiveRules,
+  searchComprehensiveRules,
+} from "./comprehensive-rules";
 
 const RULES = parseComprehensiveRules(`Magic: The Gathering Comprehensive Rules
 These rules are effective as of January 1, 2026.
@@ -21,10 +24,20 @@ A keyword ability.
 describe("searchComprehensiveRules", () => {
   it("finds matching rule paragraphs and glossary entries offline", () => {
     expect(searchComprehensiveRules(RULES, "players")).toEqual([
-      { kind: "rule", chapter: "100", reference: "100.1", text: "100.1. Players begin the game." },
+      {
+        kind: "rule",
+        chapter: "100",
+        reference: "100.1",
+        text: "100.1. Players begin the game.",
+      },
     ]);
     expect(searchComprehensiveRules(RULES, "keyword")).toEqual([
-      { kind: "glossary", chapter: null, reference: "Flying", text: "A keyword ability." },
+      {
+        kind: "glossary",
+        chapter: null,
+        reference: "Flying",
+        text: "A keyword ability.",
+      },
     ]);
   });
 

@@ -95,6 +95,7 @@
     "tutors": "Tuteurs ({count})",
     "resourceAdvantage": "Avantage de ressources ({count})",
     "permanentFastMana": "Mana rapide permanent ({count})",
-    "comboPieces": "Pièces de combo ({count})"
+    "comboPieces": "Pièces de combo ({count})",
+    "other": "Autres ({count})"
   }
 }
