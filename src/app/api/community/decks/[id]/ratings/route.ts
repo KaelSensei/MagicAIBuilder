@@ -8,9 +8,8 @@
  *
  * HTTP only: session, body parsing and the status for each outcome. The
  * rules live in the use cases of `@/lib/community/deck-rating-use-cases`.
- * Mounted under /api/community so the edge auth allowlist can expose GET
- * without opening the protected /api/decks tree. POST and DELETE enforce
- * authentication here.
+ * GET is open to signed-out readers. The middleware skips /api, so POST and
+ * DELETE enforce authentication here.
  */
 
 import { NextResponse } from "next/server";

@@ -7,8 +7,8 @@
  *
  * HTTP only: session, body parsing and the status for each outcome. The
  * rules live in the use cases of `@/lib/community/deck-vote-use-cases`.
- * Mounted under /api/community so the edge auth allowlist can expose GET
- * without opening the protected /api/decks tree, mirroring the ratings route.
+ * GET is open to signed-out readers, like the ratings route. The middleware
+ * skips /api, so each handler here checks its own caller.
  */
 
 import { NextResponse } from "next/server";
