@@ -59,7 +59,7 @@ function redirectToSignIn(req: NextRequest) {
  * localized sign-in redirect.
  *
  * @param req Incoming request augmented by NextAuth.
- * @returns A response when access is denied or handled, otherwise undefined.
+ * @returns The sign-in redirect when access is denied, otherwise undefined.
  */
 function getAuthorizationResponse(req: NextAuthRequest) {
   const authorization = edgeAuthConfig.callbacks.authorized({
@@ -67,10 +67,7 @@ function getAuthorizationResponse(req: NextAuthRequest) {
     request: req,
   });
 
-  if (authorization instanceof Response) return authorization;
-  if (authorization === false) return redirectToSignIn(req);
-
-  return undefined;
+  return authorization ? undefined : redirectToSignIn(req);
 }
 
 /**
