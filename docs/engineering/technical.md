@@ -551,7 +551,7 @@ Ranking is score first, then rating count (more ratings means more evidence behi
 | `GET/POST/DELETE /api/community/decks/[id]/vote` | POST upserts, so flipping a vote replaces it. 403 on self-vote |
 | `GET /api/community/commanders/[slug]/decks`     | Public decks led by that commander, ranked                     |
 
-Both live under `/api/community` so the edge auth allowlist (`src/lib/auth/edge-config.ts`) can expose `GET` anonymously without opening the protected `/api/decks` tree. `/commanders` is on the page allowlist in both `edge-config.ts` and `middleware.ts`.
+Anyone may call either `GET`: the middleware skips `/api`, so each handler checks its own caller, and `src/app/api/route-policy.test.ts` pins the policy of every route. `/commanders` is a public page, listed in `src/lib/auth/public-paths.ts`.
 
 > **Commander slug in SQL.** `Deck.commanderName` is denormalised from the commander row (migration `20260819210000_denormalise_deck_commander`), so the route matches the slug in SQL, backed by the partial expression index `Deck_commanderSlug_v2_public_idx` (migration `20261111210000_commander_slug_transliterates_accents`). The SQL expression transliterates accents and treats whitespace as `commanderToSlug` does, under any database ctype; `src/lib/community/commander-slug-parity.test.ts` holds the two together.
 

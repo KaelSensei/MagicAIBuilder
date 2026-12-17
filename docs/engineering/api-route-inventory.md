@@ -9,6 +9,8 @@
 > **Updated 2026-11-12** for M1: `ai/suggest` parses its body with a bounded zod schema (`suggestSchema` in `src/lib/validation/ai.ts`) and keeps every quoted text on one line, so its row now reads `z`.
 >
 > **Updated 2026-12-14** for M3: the `collection` and `collection/[id]` writes cap the card name, the image address and the quantity (`src/lib/validation/collection.ts`), so their rows now read `z`. Adding copies to a row, or merging two rows, past the quantity limit is refused with 400 as well. M3 stays open for the number of rows per user.
+>
+> **Updated 2026-12-17** for L2: the edge API allowlist is deleted. `src/app/api/route-policy.test.ts` (#1379) names the auth policy of every verb of every route file and fails for a route without one.
 
 This page lists every handler under `src/app/api`: 65 `route.ts` files and the edge route `og/route.tsx`. For each one it records who may call it, how the request is checked, which rate limit applies and which outside service it calls. The app runs on Vercel serverless functions with a free-tier 512 MB Postgres database.
 
@@ -27,7 +29,7 @@ Each finding is a scope item in the roadmap initiative named here, with its file
 | M2  | Medium   | Rate limits live in each instance's memory; the login limit is keyed on the email only          | [I-05](../product/roadmap.md#i-05-production-safety)            | None                                               |
 | M3  | Medium   | Unbounded collection and cache writes can fill the 500 MB database                              | [I-05](../product/roadmap.md#i-05-production-safety)            | Caches #1322, row sizes capped; row count open     |
 | L1  | Low      | A fork copies the owner's budget, bracket override and card notes                               | [I-08](../product/roadmap.md#i-08-share-compare-and-learn)      | In flight: `fix/api-small-hardening`               |
-| L2  | Low      | The middleware never runs on `/api`, so its API allowlist is dead code                          | [I-05](../product/roadmap.md#i-05-production-safety)            | None                                               |
+| L2  | Low      | The middleware never runs on `/api`, so its API allowlist is dead code                          | [I-05](../product/roadmap.md#i-05-production-safety)            | Fixed: allowlist deleted, policies tested          |
 | L3  | Low      | `?refresh=false` on the meta route counts as true and forces a scrape                           | [I-09](../product/roadmap.md#i-09-meta-and-evidence)            | In flight: `fix/api-small-hardening`               |
 | L4  | Low      | Re-reporting reopens a deck report a moderator closed                                           | [I-38](../product/roadmap.md#i-38-trust-safety-and-user-rights) | In flight: `fix/api-small-hardening`               |
 | L5  | Low      | Comments, ratings, votes, follows and packages have no rate limit                               | [I-38](../product/roadmap.md#i-38-trust-safety-and-user-rights) | None                                               |
