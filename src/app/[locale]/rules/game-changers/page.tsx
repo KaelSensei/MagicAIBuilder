@@ -8,6 +8,10 @@
  */
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
+import {
+  currentCommanderRules,
+  GAME_CHANGER_CATEGORIES,
+} from "@/modules/format-rules";
 import { GameChangersPageClient } from "@/modules/rules-reference/ui/GameChangersPageClient";
 import { indexedPageMetadata } from "@/lib/seo/page-metadata";
 
@@ -17,11 +21,16 @@ export const generateMetadata = indexedPageMetadata(
 );
 
 export default function GameChangersPage() {
+  const { announcedOn, url } = currentCommanderRules();
+  const catalogue = {
+    categories: GAME_CHANGER_CATEGORIES,
+    source: { announcedOn, url },
+  };
   return (
     <div className="flex flex-col min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <Header />
       <Suspense fallback={null}>
-        <GameChangersPageClient />
+        <GameChangersPageClient catalogue={catalogue} />
       </Suspense>
     </div>
   );

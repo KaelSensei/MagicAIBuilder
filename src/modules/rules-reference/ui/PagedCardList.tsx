@@ -14,7 +14,10 @@ import { useTranslations } from "next-intl";
 import { Loader2, Search } from "lucide-react";
 import type { PagedFilteredList } from "@/modules/rules-reference/client/usePagedFilteredList";
 import type { ReferenceList } from "@/modules/rules-reference/client/useReferenceLists";
-import type { GameChangerGroup } from "@/modules/rules-reference/domain/game-changer-groups";
+import type {
+  GameChangerCatalogue,
+  GameChangerGroup,
+} from "@/modules/rules-reference/domain/game-changer-groups";
 import { GameChangerGroups } from "@/modules/rules-reference/ui/GameChangerGroups";
 import { Pagination } from "@/modules/rules-reference/ui/Pagination";
 import { ReferenceCardGrid } from "@/modules/rules-reference/ui/ReferenceCardGrid";
@@ -37,6 +40,8 @@ export interface PagedCardListProps {
    * instead of the paged grid and the pager. Absent on the banlist, which is paged.
    */
   readonly groups?: readonly GameChangerGroup<ScryfallCard>[];
+  /** The announcement the groups come from; read only with `groups`. */
+  readonly source?: GameChangerCatalogue["source"];
 }
 
 /**
@@ -50,6 +55,7 @@ export function PagedCardList({
   isError,
   onClickZoom,
   groups,
+  source,
 }: PagedCardListProps) {
   const t = useTranslations("rules");
 
@@ -88,8 +94,12 @@ export function PagedCardList({
             {t("resultsCount", { count: paged.filtered.length })}
             {paged.search && ` ${t("resultsFor", { query: paged.search })}`}
           </p>
-          {groups ? (
-            <GameChangerGroups groups={groups} onClickZoom={onClickZoom} />
+          {groups && source ? (
+            <GameChangerGroups
+              groups={groups}
+              onClickZoom={onClickZoom}
+              source={source}
+            />
           ) : (
             <>
               <ReferenceCardGrid

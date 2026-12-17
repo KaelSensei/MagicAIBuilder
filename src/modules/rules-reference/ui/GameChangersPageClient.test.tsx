@@ -31,7 +31,10 @@ import type {
   ScryfallCard,
   ScryfallSearchResponse,
 } from "@/lib/scryfall/types";
-import { GAME_CHANGER_CATEGORIES } from "@/modules/format-rules";
+import {
+  currentCommanderRules,
+  GAME_CHANGER_CATEGORIES,
+} from "@/modules/format-rules";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
 import { aScryfallCard } from "@/test/builders/scryfall";
@@ -191,6 +194,15 @@ beforeEach(() => {
   });
 });
 
+/** What the server page hands over: the categories and announcement in force. */
+const CATALOGUE = {
+  categories: GAME_CHANGER_CATEGORIES,
+  source: {
+    announcedOn: currentCommanderRules().announcedOn,
+    url: currentCommanderRules().url,
+  },
+};
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -199,7 +211,9 @@ afterEach(() => {
 async function openPage(query = "") {
   searchParams.current = new URLSearchParams(query);
   const user = userEvent.setup();
-  const view = renderWithProviders(<GameChangersPageClient />);
+  const view = renderWithProviders(
+    <GameChangersPageClient catalogue={CATALOGUE} />
+  );
   await screen.findByText(/cards?$/);
   return { user, ...view };
 }
@@ -282,7 +296,9 @@ describe("the two lists", () => {
 
   it("also asks Scryfall for French printings when the viewer reads the page in French", async () => {
     searchParams.current = new URLSearchParams();
-    renderWithProviders(<GameChangersPageClient />, { locale: "fr" });
+    renderWithProviders(<GameChangersPageClient catalogue={CATALOGUE} />, {
+      locale: "fr",
+    });
 
     await waitFor(() =>
       expect(sentQueries).toEqual(
@@ -306,7 +322,9 @@ describe("searching", () => {
   });
 
   it("names the search field in French when the viewer reads the page in French", async () => {
-    renderWithProviders(<GameChangersPageClient />, { locale: "fr" });
+    renderWithProviders(<GameChangersPageClient catalogue={CATALOGUE} />, {
+      locale: "fr",
+    });
     await screen.findByText(/cartes?$/);
 
     expect(
@@ -618,7 +636,9 @@ describe("the Game Changers grouped by Wizards' category", () => {
       GAME_CHANGER_CATEGORIES.find(({ id }) => id === "permanentFastMana")
         ?.cards ?? [];
     answers.set("is:gamechanger", aPage(fastMana.map(aGameChanger)));
-    renderWithProviders(<GameChangersPageClient />, { locale: "fr" });
+    renderWithProviders(<GameChangersPageClient catalogue={CATALOGUE} />, {
+      locale: "fr",
+    });
 
     expect(
       await screen.findByRole("heading", { name: "Mana rapide permanent (12)" })
@@ -764,7 +784,7 @@ describe("loading and failure", () => {
         return HttpResponse.json(aPage([]));
       })
     );
-    renderWithProviders(<GameChangersPageClient />);
+    renderWithProviders(<GameChangersPageClient catalogue={CATALOGUE} />);
 
     expect(
       await screen.findByText("Loading from Scryfall…")
@@ -776,7 +796,7 @@ describe("loading and failure", () => {
   it("shows the error message when Scryfall fails, and the other tab's list still loads", async () => {
     answers.set("is:gamechanger", 500);
     const user = userEvent.setup();
-    renderWithProviders(<GameChangersPageClient />);
+    renderWithProviders(<GameChangersPageClient catalogue={CATALOGUE} />);
 
     expect(
       await screen.findByText(
@@ -792,7 +812,7 @@ describe("loading and failure", () => {
 
   it("treats Scryfall's 404 for a query with no match as an empty list, not a failure", async () => {
     answers.set("is:gamechanger", 404);
-    renderWithProviders(<GameChangersPageClient />);
+    renderWithProviders(<GameChangersPageClient catalogue={CATALOGUE} />);
 
     expect(await screen.findByText("No cards found.")).toBeInTheDocument();
     expect(screen.getByText("0 cards")).toBeInTheDocument();
@@ -1007,7 +1027,9 @@ describe("adding the zoomed card to the open deck", () => {
   it("speaks French to a French reader", async () => {
     openDeckInBuilder();
     const user = userEvent.setup();
-    renderWithProviders(<GameChangersPageClient />, { locale: "fr" });
+    renderWithProviders(<GameChangersPageClient catalogue={CATALOGUE} />, {
+      locale: "fr",
+    });
     await user.click(
       await screen.findByRole("button", { name: "Voir Rhystic Study" })
     );

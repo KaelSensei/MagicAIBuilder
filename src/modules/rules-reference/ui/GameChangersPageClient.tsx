@@ -15,7 +15,10 @@
  */
 import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { groupGameChangers } from "@/modules/rules-reference/domain/game-changer-groups";
+import {
+  type GameChangerCatalogue,
+  groupGameChangers,
+} from "@/modules/rules-reference/domain/game-changer-groups";
 import { useAddToOpenDeck } from "@/modules/rules-reference/client/useAddToOpenDeck";
 import {
   type PagedFilteredList,
@@ -53,11 +56,13 @@ function cardMatchesSearch(card: ScryfallCard, query: string): boolean {
  */
 function useCardsOnScreen(
   grouped: boolean,
+  { categories }: GameChangerCatalogue,
   { filtered, pageSlice }: PagedFilteredList<ScryfallCard>
 ) {
   const groups = useMemo(
-    () => (grouped ? groupGameChangers(filtered, oracleName) : undefined),
-    [grouped, filtered]
+    () =>
+      grouped ? groupGameChangers(filtered, oracleName, categories) : undefined,
+    [grouped, filtered, categories]
   );
   const zoomCards = useMemo(
     () => groups?.flatMap((group) => group.cards) ?? pageSlice,
@@ -66,14 +71,23 @@ function useCardsOnScreen(
   return { groups, zoomCards };
 }
 
+/** The page's input. */
+export interface GameChangersPageClientProps {
+  /** Wizards' categories and their announcement, read on the server. */
+  readonly catalogue: GameChangerCatalogue;
+}
+
 /**
  * The Game Changers and banlist page, rendered by `app/[locale]/rules/game-changers`.
  *
- * It takes no props: both lists come from Scryfall through the format-rules
- * hooks, and the page number from the URL. It must render under a `Suspense`
+ * Both lists come from Scryfall through the format-rules hooks, and the page number from the URL.
+ * The categories and their announcement come from the server page as a prop, so their list stays out of the browser
+ * chunk the builder shares with this page. It must render under a `Suspense`
  * boundary, since `usePagedFilteredList` reads `useSearchParams`.
  */
-export function GameChangersPageClient() {
+export function GameChangersPageClient({
+  catalogue,
+}: GameChangersPageClientProps) {
   const t = useTranslations("rules");
 
   const [activeList, setActiveList] = useState<ReferenceList>("game-changers");
@@ -90,7 +104,7 @@ export function GameChangersPageClient() {
     isLoading,
     isError,
   });
-  const { groups, zoomCards } = useCardsOnScreen(isGameChangers, paged);
+  const onScreen = useCardsOnScreen(isGameChangers, catalogue, paged);
   const { goToPage } = paged;
   const openDeck = useAddToOpenDeck(zoomedCard);
 
@@ -117,7 +131,7 @@ export function GameChangersPageClient() {
       {zoomedCard && (
         <CardZoomModal
           card={zoomedCard}
-          cards={zoomCards}
+          cards={onScreen.zoomCards}
           onClose={() => setZoomedCard(null)}
           onNavigate={setZoomedCard}
           onOpenPrintings={handleOpenPrintings}
@@ -155,7 +169,8 @@ export function GameChangersPageClient() {
         isLoading={isLoading}
         isError={isError}
         onClickZoom={setZoomedCard}
-        groups={groups}
+        groups={onScreen.groups}
+        source={catalogue.source}
       />
     </main>
   );

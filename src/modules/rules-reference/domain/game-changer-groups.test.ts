@@ -1,5 +1,6 @@
 /** The Game Changers grouped under Wizards' categories, as the Game Changers tab shows them. */
 import { describe, expect, it } from "vitest";
+import { GAME_CHANGER_CATEGORIES } from "@/modules/format-rules";
 import { groupGameChangers } from "./game-changer-groups";
 
 interface Card {
@@ -12,13 +13,14 @@ const byName = (c: Card) => c.name;
 
 describe("groupGameChangers", () => {
   it("has no group for an empty list", () => {
-    expect(groupGameChangers([], byName)).toEqual([]);
+    expect(groupGameChangers([], byName, GAME_CHANGER_CATEGORIES)).toEqual([]);
   });
 
   it("puts each card under its Wizards category, the groups in Wizards' order", () => {
     const groups = groupGameChangers(
       [card("Mana Vault"), card("Thassa's Oracle"), card("Demonic Tutor")],
-      byName
+      byName,
+      GAME_CHANGER_CATEGORIES
     );
 
     expect(groups.map(({ id, cards }) => [id, cards.map(byName)])).toEqual([
@@ -32,7 +34,8 @@ describe("groupGameChangers", () => {
     const vampiric = card("Vampiric Tutor", "fr");
     const groups = groupGameChangers(
       [vampiric, card("Demonic Tutor")],
-      byName
+      byName,
+      GAME_CHANGER_CATEGORIES
     );
 
     expect(groups[0]?.cards[0]).toBe(vampiric);
@@ -45,7 +48,8 @@ describe("groupGameChangers", () => {
   it("puts a card in no category in a last group, other", () => {
     const groups = groupGameChangers(
       [card("Some New Card"), card("Rhystic Study")],
-      byName
+      byName,
+      GAME_CHANGER_CATEGORIES
     );
 
     expect(groups.map(({ id, cards }) => [id, cards.map(byName)])).toEqual([
