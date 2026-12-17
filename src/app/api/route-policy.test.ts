@@ -3,13 +3,13 @@
  * Characterization suite: the auth policy of every API route, as it is today.
  *
  * The middleware matcher excludes `/api`, so no edge guard ever sees an API
- * request: the allowlist in `lib/auth/edge-config.ts` is inert, and each route
+ * request: `lib/auth/edge-config.ts` holds no API rule, and each route
  * handler is the only thing standing between a caller and the data (audit
  * "server" M6). Nothing used to fail when a route lost its `requireAuth` in a
  * move. This suite pins three things:
  *
- * 1. the matcher still skips `/api` (B2-58 deletes the inert allowlist and
- *    relies on this suite instead);
+ * 1. the matcher still skips `/api` (the edge's inert API allowlist was
+ *    deleted on the strength of this suite);
  * 2. `ROUTE_POLICIES` names a policy for every verb of every route file on
  *    disk, so a new route without a policy fails here;
  * 3. each route behaves as its policy says for a caller with no session, and
