@@ -34,8 +34,3 @@ export {
   type HeldCard,
   type ReviewBracket,
 } from "@/modules/rules-reference/domain/decks-to-review";
-export {
-  groupGameChangers,
-  type GameChangerGroup,
-  type GameChangerGroupId,
-} from "@/modules/rules-reference/domain/game-changer-groups";

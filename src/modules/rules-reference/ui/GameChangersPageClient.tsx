@@ -15,7 +15,7 @@
  */
 import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { groupGameChangers } from "@/modules/rules-reference";
+import { groupGameChangers } from "@/modules/rules-reference/domain/game-changer-groups";
 import { useAddToOpenDeck } from "@/modules/rules-reference/client/useAddToOpenDeck";
 import {
   type PagedFilteredList,

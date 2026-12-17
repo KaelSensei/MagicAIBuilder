@@ -20,7 +20,6 @@ describe("the rules reference entry points", () => {
       "chapterOfRule",
       "decksToNotify",
       "decksToReview",
-      "groupGameChangers",
       "ruleAnchorId",
       "ruleHref",
       "ruleTextSegments",

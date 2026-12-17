@@ -14,7 +14,7 @@ import { useTranslations } from "next-intl";
 import { Loader2, Search } from "lucide-react";
 import type { PagedFilteredList } from "@/modules/rules-reference/client/usePagedFilteredList";
 import type { ReferenceList } from "@/modules/rules-reference/client/useReferenceLists";
-import type { GameChangerGroup } from "@/modules/rules-reference";
+import type { GameChangerGroup } from "@/modules/rules-reference/domain/game-changer-groups";
 import { GameChangerGroups } from "@/modules/rules-reference/ui/GameChangerGroups";
 import { Pagination } from "@/modules/rules-reference/ui/Pagination";
 import { ReferenceCardGrid } from "@/modules/rules-reference/ui/ReferenceCardGrid";

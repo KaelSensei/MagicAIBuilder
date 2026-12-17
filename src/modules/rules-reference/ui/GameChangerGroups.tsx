@@ -13,7 +13,7 @@ import { useId } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import { currentCommanderRules } from "@/modules/format-rules";
-import type { GameChangerGroup } from "@/modules/rules-reference";
+import type { GameChangerGroup } from "@/modules/rules-reference/domain/game-changer-groups";
 import { announcementDayText } from "@/modules/rules-reference/ui/announcement-day-text";
 import { ReferenceCardGrid } from "@/modules/rules-reference/ui/ReferenceCardGrid";
 import type { ScryfallCard } from "@/lib/scryfall/types";
