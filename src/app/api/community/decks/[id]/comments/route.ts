@@ -4,8 +4,8 @@
  * GET  — the deck's threaded comments (no session required)
  * POST — add a comment or a reply as the caller
  *
- * Mounted under /api/community so the edge auth allowlist can expose GET
- * without opening the protected /api/decks tree. Unlike ratings and votes,
+ * GET is open to signed-out readers. The middleware skips /api, so each
+ * handler here checks its own caller. Unlike ratings and votes,
  * the deck owner is allowed to post — a stream where the author cannot
  * answer questions would be half a conversation.
  *

@@ -100,20 +100,6 @@ describe("edgeAuthConfig.callbacks.authorized", () => {
     expect(authorizedCallback(makeArgs("/auth/signup", false))).toBe(true);
   });
 
-  it("allows /api/auth paths", () => {
-    expect(
-      authorizedCallback(makeArgs("/api/auth/callback/google", false))
-    ).toBe(true);
-  });
-
-  it("allows /api/health", () => {
-    expect(authorizedCallback(makeArgs("/api/health", false))).toBe(true);
-  });
-
-  it("allows /api/share paths", () => {
-    expect(authorizedCallback(makeArgs("/api/share/abc123", false))).toBe(true);
-  });
-
   it("allows /share paths", () => {
     expect(authorizedCallback(makeArgs("/share/abc123", false))).toBe(true);
   });
@@ -124,20 +110,6 @@ describe("edgeAuthConfig.callbacks.authorized", () => {
 
   it("allows public profile pages", () => {
     expect(authorizedCallback(makeArgs("/u/kael", false))).toBe(true);
-  });
-
-  it("allows the public deck API", () => {
-    expect(authorizedCallback(makeArgs("/api/deck/deck-1", false))).toBe(true);
-  });
-
-  it("allows the public profile API", () => {
-    expect(authorizedCallback(makeArgs("/api/users/kael", false))).toBe(true);
-  });
-
-  it("allows the community API", () => {
-    expect(
-      authorizedCallback(makeArgs("/api/community/decks/deck-1/ratings", false))
-    ).toBe(true);
   });
 
   it("allows the rules reference pages in every served locale", () => {
@@ -151,12 +123,6 @@ describe("edgeAuthConfig.callbacks.authorized", () => {
 
   it("does not treat /decks as public because /deck is", () => {
     expect(authorizedCallback(makeArgs("/decks", false))).toBe(false);
-  });
-
-  it("does not treat /api/decks as public because /api/deck is", () => {
-    expect(authorizedCallback(makeArgs("/api/decks", false))).toBeInstanceOf(
-      Response
-    );
   });
 
   it("allows /_next static assets", () => {
@@ -173,9 +139,23 @@ describe("edgeAuthConfig.callbacks.authorized", () => {
     expect(authorizedCallback(makeArgs("/logo.png", false))).toBe(true);
   });
 
-  it("returns 401 Response for unauthenticated API requests", () => {
-    const result = authorizedCallback(makeArgs("/api/decks", false));
-    expect(result).toBeInstanceOf(Response);
+  /**
+   * The middleware matcher skips `/api`, and each route handler checks its own
+   * caller (`src/app/api/route-policy.test.ts`). An exception listed here would
+   * read as a guard while guarding nothing, so the callback has none: if an API
+   * path ever reached it, a signed-out caller would be refused.
+   */
+  it.each([
+    "/api/auth/callback/google",
+    "/api/health",
+    "/api/import/url",
+    "/api/share/abc123",
+    "/api/community/decks/deck-1/ratings",
+    "/api/deck/deck-1",
+    "/api/users/kael",
+    "/api/decks",
+  ])("holds no API exception: %s is refused signed out", (pathname) => {
+    expect(authorizedCallback(makeArgs(pathname, false))).toBe(false);
   });
 
   it("returns false for unauthenticated page requests (triggers redirect)", () => {
