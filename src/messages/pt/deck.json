@@ -873,19 +873,19 @@
     "stratVoltronSub": "Buff your commander",
     "bracket1": "Bracket 1",
     "bracket1Sub": "Exhibition",
-    "bracket1Desc": "Theme over power. No Game Changers or two-card combos unless highly thematic. Expect 9+ turns",
+    "bracket1Desc": "Theme and flavour over power. No Game Changers or two-card combos. Expect about 9 turns",
     "bracket2": "Bracket 2",
-    "bracket2Sub": "Core",
-    "bracket2Desc": "Unoptimized and straightforward. No Game Changers, no two-card combos. Expect 8+ turns",
+    "bracket2Sub": "Battlecruiser",
+    "bracket2Desc": "Longer, incremental games with low early pressure. No Game Changers or two-card combos. Expect about 8 turns",
     "bracket3": "Bracket 3",
-    "bracket3Sub": "Upgraded",
-    "bracket3Desc": "Strong synergy and card quality. Up to 3 Game Changers, no two-card combos before turn 6. Expect 6+ turns",
+    "bracket3Sub": "Clash",
+    "bracket3Desc": "More disruption, consistency and power. Up to 3 Game Changers, no permanent fast mana, no two-card combos. Expect about 7 turns",
     "bracket4": "Bracket 4",
-    "bracket4Sub": "Optimized",
-    "bracket4Desc": "Lethal, consistent and fast, but not built for the cEDH metagame. Unlimited Game Changers. Expect 4+ turns",
+    "bracket4Sub": "High-Power",
+    "bracket4Desc": "Explosive, well-tuned decks. Up to 6 Game Changers, up to 3 of them permanent fast mana, no mass land denial. Expect about 5 turns",
     "bracket5": "Bracket 5",
-    "bracket5Sub": "cEDH",
-    "bracket5Desc": "Built for the cEDH metagame; victory over all else. Unlimited Game Changers. Games can end on any turn",
+    "bracket5Sub": "Unlimited",
+    "bracket5Desc": "No restrictions: you are trying to win. Includes cEDH, but is not limited to it",
     "searchCommander": "Search for a commander…",
     "commanderSearchLabel": "Search for a commander",
     "skipLetAI": "Skip — let the AI choose",
@@ -935,7 +935,8 @@
     "planWinConditions": "Win conditions",
     "planRoles": "Deck roles",
     "planConstraints": "Constraints",
-    "aiDeckName": "AI Deck — {strategy}"
+    "aiDeckName": "AI Deck — {strategy}",
+    "correctionReasonPermanentFastMana": "permanent fast mana, and Bracket {bracket} ({name}) allows {limit, plural, =0 {none} other {at most #}}"
   },
   "ratings": {
     "title": "Community Rating",
@@ -1004,10 +1005,10 @@
     "setByYou": "Set by you",
     "name": {
       "1": "Exhibition",
-      "2": "Core",
-      "3": "Upgraded",
-      "4": "Optimized",
-      "5": "cEDH"
+      "2": "Battlecruiser",
+      "3": "Clash",
+      "4": "High-Power",
+      "5": "Unlimited"
     },
     "manualOverride": "Manual override — Bracket {bracket}",
     "ignoresGameChangers": "Ignores Game Changers rules",
@@ -1025,10 +1026,9 @@
       "winSpeed": "Win Speed",
       "avgCmc": "Avg CMC"
     },
-    "infiniteCombos": "{count, plural, one {# infinite 2-card combo} other {# infinite 2-card combos}} → Bracket {bracket} minimum (none in Brackets 1–2, none before turn 6 in Bracket 3)",
+    "infiniteCombos": "{count, plural, one {# infinite 2-card combo} other {# infinite 2-card combos}} → Bracket {bracket} minimum (none in Brackets 1–3)",
     "gameChangers": "{count, plural, one {# Game Changer} other {# Game Changers}}",
-    "gcForcesB4": " → Bracket 4 minimum (>3 GC)",
-    "gcForcesB3": " → Bracket 3 minimum (GC not allowed in B1/B2)",
+    "gcForces": " → Bracket {bracket} minimum",
     "warnings": "Warnings",
     "targetMismatch": "The estimated bracket ({estimate}) is above the target bracket ({target}).",
     "warningGroups": {
@@ -1036,6 +1036,10 @@
       "strategy": "Sugestões estratégicas",
       "advice": "Conselhos opcionais",
       "optional": "Conselhos opcionais do deck"
+    },
+    "targetOutdated": {
+      "message": "The Commander brackets changed on December 14, 2026. Check that the target bracket of this deck still says what you mean.",
+      "dismiss": "Keep this target"
     }
   },
   "bracketAudit": {
@@ -1077,6 +1081,7 @@
       "opensInNewTab": "(opens in a new tab)",
       "rule": {
         "gameChangers": "Game Changers",
+        "permanentFastMana": "Permanent fast mana",
         "twoCardCombos": "Two-card combos",
         "massLandDenial": "Mass land denial",
         "extraTurns": "Extra turns"
@@ -1120,11 +1125,10 @@
     "blindSpots": {
       "title": "What this estimate cannot see",
       "combosSpellbookMisses": "Combos Commander Spellbook does not list, and combos that need three or more cards.",
-      "comboTurn": "How early a combo can come up: Bracket 3 allows two-card combos only from turn 6.",
-      "extraTurnChaining": "Whether extra turns are chained: Brackets 2 and 3 allow extra turns, never in a chain.",
+      "extraTurnIntent": "Whether you intend to take more than one extra turn.",
       "thematicExceptions": "Thematic exceptions a table agrees to.",
       "pilotAndPod": "The pilot's skill, table politics and the pod.",
-      "cedhIntent": "The cEDH intent that sets Bracket 5 apart from Bracket 4."
+      "unlimitedIntent": "Whether you intend to play without any restriction (Bracket 5) when the list stays within lower limits."
     }
   },
   "buyList": {

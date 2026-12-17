@@ -66,7 +66,7 @@ describe("estimateFloorOf", () => {
 });
 
 describe("explainBracket — the floor it prints is the floor it reads", () => {
-  it("sets the assessment's floor from its own floor rows, mass land denial shown but left out (method version 1)", () => {
+  it("sets the assessment's floor from its own floor rows, mass land denial included (method version 2)", () => {
     const list = [...aCoreListWithOneGameChanger(), armageddon()];
     const [first, second] = list.slice(37, 39).map((card) => card.name);
     const assessment = assessed(aDeck({ cards: list }), {
@@ -77,10 +77,10 @@ describe("explainBracket — the floor it prints is the floor it reads", () => {
 
     expect(
       assessment.floors.find((row) => row.rule === "massLandDenial")
-    ).toMatchObject({ floor: 4 });
+    ).toMatchObject({ floor: 5 });
     expect(assessment.floor).toBe(
       estimateFloorOf(assessment.floors, assessment.estimateFloors)
     );
-    expect(assessment.floor).toBe(3);
+    expect(assessment.floor).toBe(5);
   });
 });

@@ -17,6 +17,13 @@
 | [I-52](i52-feedback-loop-players-can-see.md#2-the-bug-report)                                | 2.3 gains a kind, `bracket_rule`, opened from the audit view.                                                                                                                                                                                                                                                                           |
 | [I-28](i28-commander-deckbuilding-guide-by-bracket.md#4-from-the-deck-to-the-guide-and-back) | Slice 7's check reads I-77 slice 4's `pathToBracket` for its hard rules.                                                                                                                                                                                                                                                                |
 
+> **2026-12-14, method version 2 (#2126).** Wizards rewrote the bracket table
+> ([article](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026)).
+> The floors now read Game Changers, Permanent Fast Mana, two-card combos and mass
+> land denial, and can put a list at Bracket 5; the heuristic part still stops at 4.
+> Requirements 1.3, 4.1 and slice 10 below describe version 1 where they differ.
+> The before-and-after report of 9.1 is not produced: no labelled set exists yet.
+
 ## Overview
 
 Every Commander tool now shows a bracket number. Players argue about those numbers before game night ("Nuh Uh! Manabox Says It's A 3!", 797 points on r/EDH [18]). Wizards says "any estimate is just an estimate" [5].

@@ -6,11 +6,11 @@
   "empty": "Pas encore de feuille. Notez ce que la table doit savoir.",
   "speed": "Vitesse visée",
   "speeds": {
-    "exhibition": "Exposition",
-    "core": "Socle",
-    "upgraded": "Amélioré",
-    "optimized": "Optimisé",
-    "cedh": "cEDH",
+    "exhibition": "Exhibition",
+    "core": "Croiseur de bataille",
+    "upgraded": "Affrontement",
+    "optimized": "Haute puissance",
+    "cedh": "Illimité",
     "custom": "Personnalisé"
   },
   "winConditions": "Comment le deck gagne",

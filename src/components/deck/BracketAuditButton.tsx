@@ -27,15 +27,12 @@ interface BracketAuditButtonProps {
   readonly assessment: BracketAssessment;
   /** The bracket the owner set by hand, kept beside the estimate (I-77 1.6). */
   readonly manualBracket?: BracketLevel | null;
-  /** The deck's target bracket; a declared 5 adds the cEDH line (1.3). */
-  readonly targetBracket?: BracketLevel | null;
 }
 
 /** The "How is this estimated?" button and the audit dialog it opens. */
 export function BracketAuditButton({
   assessment,
   manualBracket = null,
-  targetBracket = null,
 }: BracketAuditButtonProps) {
   const t = useTranslations("deck.bracketAudit");
   const [open, setOpen] = useState(false);
@@ -53,7 +50,6 @@ export function BracketAuditButton({
         onClose={() => setOpen(false)}
         assessment={assessment}
         manualBracket={manualBracket}
-        targetBracket={targetBracket}
       />
     </>
   );

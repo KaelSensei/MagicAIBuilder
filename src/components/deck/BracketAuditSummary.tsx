@@ -37,19 +37,14 @@ interface BracketAuditSummaryProps {
   readonly assessment: BracketAssessment;
   /** The bracket the owner set by hand, or null (I-77 1.6). */
   readonly manualBracket: BracketLevel | null;
-  /** The deck's target bracket, or null; a declared 5 adds the cEDH line (1.3). */
-  readonly targetBracket: BracketLevel | null;
 }
 
 /** The labels, the result line and the lines about what the estimate leaves out. */
 export function BracketAuditSummary({
   assessment,
   manualBracket,
-  targetBracket,
 }: BracketAuditSummaryProps) {
   const t = useTranslations("deck.bracketAudit");
-  const tPath = useTranslations("builder.details.bracketPath");
-  const declaresBracket5 = targetBracket === 5 || manualBracket === 5;
   return (
     <div className="space-y-1.5">
       <p className="flex flex-wrap gap-1.5">
@@ -61,7 +56,6 @@ export function BracketAuditSummary({
       {manualBracket !== null && (
         <p>{t("manual", { bracket: manualBracket })}</p>
       )}
-      {declaresBracket5 && <p>{tPath("cedhIntent")}</p>}
       <p className="text-xs text-[var(--text-secondary)]">
         {t("method", { version: assessment.methodVersion })}
       </p>

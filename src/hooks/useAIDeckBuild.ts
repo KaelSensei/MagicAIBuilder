@@ -202,7 +202,7 @@ function isBuildEvent(value: unknown): value is ReceivedBuildEvent {
 }
 
 /** A Game Changer removal names an official bracket and that bracket's limit (I-02 5.1). */
-function isGameChangerRemoval(value: Readonly<Record<string, unknown>>) {
+function isLimitRemoval(value: Readonly<Record<string, unknown>>) {
   return (
     typeof value.bracket === "number" &&
     parseBracketLevel(value.bracket) !== null &&
@@ -223,7 +223,7 @@ function isDeckCorrection(value: unknown): value is DeckCorrection {
   if (value.action === "added") return value.reason === "fill_to_size";
   if (value.action !== "removed") return false;
   if (value.reason === "preview") return typeof value.releasesOn === "string";
-  if (value.reason === "game_changer") return isGameChangerRemoval(value);
+  if (/_(changer|mana)$/.test(`${value.reason}`)) return isLimitRemoval(value);
   return (
     typeof value.reason === "string" &&
     Object.hasOwn(REMOVAL_REASONS, value.reason)
@@ -320,7 +320,7 @@ function applyBuildEvent(
  */
 async function processBuildStream(
   reader: ReadableStreamDefaultReader<Uint8Array>,
-  onUpdate: (acc: BuildAcc) => void,
+  onUpdate: (acc: BuildAcc) => void
 ): Promise<BuildAcc> {
   const acc: BuildAcc = {
     commander: null,
@@ -428,7 +428,8 @@ export function useAIDeckBuild() {
           reproduction: acc.reproduction,
         };
       } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return null;
+        if (err instanceof DOMException && err.name === "AbortError")
+          return null;
         const level = deckBuildFailureLogLevel(err);
         logger[level]("AI deck build failed", "useAIDeckBuild", err);
         const failure = deckBuildFailureOf(err);
@@ -436,7 +437,7 @@ export function useAIDeckBuild() {
         return null;
       }
     },
-    [],
+    []
   );
 
   return { state, build, reset };

@@ -184,8 +184,8 @@ describe("pathToBracket — a target the estimate does not exceed", () => {
     expect(path(list, 4)).toEqual([{ kind: "noRuleStops", target: 4 }]);
   });
 
-  it("a Bracket 5 target says only that a list cannot show the cEDH intent", () => {
-    expect(path(aStrongList(), 5)).toEqual([{ kind: "cedhIntent" }]);
+  it("a Bracket 5 target is stopped by no official rule", () => {
+    expect(path(aStrongList(), 5)).toEqual([{ kind: "noRuleStops", target: 5 }]);
   });
 });
 
@@ -285,42 +285,28 @@ describe("pathToBracket — other floors", () => {
     ]);
   });
 
-  it("lists extra-turn cards first for a Bracket 1 target, which allows none", () => {
-    const [first] = path([...aCoreList().slice(0, -1), timeWarp()], 1);
-
-    expect(first).toEqual({
-      kind: "restrictionFloor",
-      rule: "extraTurns",
-      target: 1,
-      count: 1,
-      cards: ["Time Warp"],
-    });
-  });
-
-  it("does not list extra-turn cards for a Bracket 2 target, which allows them unchained", () => {
+  it("does not list extra-turn cards: a list shows no intent to take several", () => {
     const lines = path([...aCoreList().slice(0, -1), timeWarp()], 2);
 
     expect(lines).toEqual([{ kind: "noRuleStops", target: 2 }]);
   });
 
-  it("names mass land denial for a target at the estimate, since it sets no part of the estimate yet", () => {
+  it("names mass land denial for a target under the Bracket 5 it sets", () => {
     const list = [...aCoreList().slice(0, -1), armageddon()];
 
-    expect(assess(list).estimate).toBe(2);
-    expect(path(list, 2)).toEqual([
-      {
-        kind: "restrictionFloor",
-        rule: "massLandDenial",
-        target: 2,
-        count: 1,
-        cards: ["Armageddon"],
-      },
-    ]);
+    expect(assess(list).estimate).toBe(5);
+    expect(path(list, 2)[0]).toEqual({
+      kind: "restrictionFloor",
+      rule: "massLandDenial",
+      target: 2,
+      count: 1,
+      cards: ["Armageddon"],
+    });
   });
 
-  it("says no official rule stops a list with Armageddon at Bracket 4", () => {
-    expect(path([...aCoreList().slice(0, -1), armageddon()], 4)).toEqual([
-      { kind: "noRuleStops", target: 4 },
+  it("says no official rule stops a list with Armageddon at Bracket 5", () => {
+    expect(path([...aCoreList().slice(0, -1), armageddon()], 5)).toEqual([
+      { kind: "noRuleStops", target: 5 },
     ]);
   });
 

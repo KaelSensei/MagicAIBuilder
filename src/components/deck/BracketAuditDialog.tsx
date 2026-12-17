@@ -33,8 +33,6 @@ interface BracketAuditProps {
   readonly assessment: BracketAssessment;
   /** The bracket the owner set by hand, kept beside the estimate (I-77 1.6). */
   readonly manualBracket: BracketLevel | null;
-  /** The deck's target bracket; a declared 5 adds the cEDH line (1.3). */
-  readonly targetBracket: BracketLevel | null;
 }
 
 /** What the audit dialog shows, and whether it is open. */
@@ -66,11 +64,7 @@ export function BracketAuditDialog({
 }
 
 /** The audit itself, in reading order: result, newest rules change, floors, heuristic, blind spots. */
-function BracketAudit({
-  assessment,
-  manualBracket,
-  targetBracket,
-}: BracketAuditProps) {
+function BracketAudit({ assessment, manualBracket }: BracketAuditProps) {
   const countDetail = useBracketCountDetail(assessment);
   return (
     <div
@@ -82,7 +76,6 @@ function BracketAudit({
       <BracketAuditSummary
         assessment={assessment}
         manualBracket={manualBracket}
-        targetBracket={targetBracket}
       />
       <BracketAuditRulesChange />
       <BracketAuditFloors assessment={assessment} countDetail={countDetail} />

@@ -297,13 +297,13 @@ function filterListedCards(
       );
     }
     // Only the copies the format allows take a Game Changer slot.
-    const quantity = slots.admit(card, legalCopies);
-    if (quantity < legalCopies) {
+    const { admitted: quantity, refusal } = slots.admit(card, legalCopies);
+    if (refusal) {
       corrections.push({
         action: "removed",
         name: card.name,
         quantity: legalCopies - quantity,
-        ...slots.cause,
+        ...refusal,
       });
     }
     if (quantity === 0) continue;
