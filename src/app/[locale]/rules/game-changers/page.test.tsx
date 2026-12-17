@@ -48,7 +48,10 @@ describe("the Game Changers page's metadata", () => {
       title: "Cartes à impact & Liste de ban — MagicAIBuilder",
       description:
         "Parcourez la liste complète des cartes à impact et des cartes bannies en Commander, page par page.",
-      alternates: { canonical: "/fr/rules/game-changers", languages: LANGUAGES },
+      alternates: {
+        canonical: "/fr/rules/game-changers",
+        languages: LANGUAGES,
+      },
     });
   });
 });

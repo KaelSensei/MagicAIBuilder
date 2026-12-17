@@ -17,7 +17,9 @@ describe("loadComprehensiveRules (real file)", () => {
 
   it("reads the effective date of the bundled file", () => {
     expect(rules.effectiveDate).toEqual(new Date(Date.UTC(2026, 10, 6)));
-    expect(rules.effectiveDate?.toISOString().slice(0, 10)).toBe(BUNDLED_RULES_EFFECTIVE_ON);
+    expect(rules.effectiveDate?.toISOString().slice(0, 10)).toBe(
+      BUNDLED_RULES_EFFECTIVE_ON
+    );
   });
 
   it("parses all 9 sections", () => {
