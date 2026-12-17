@@ -2,150 +2,92 @@
 // table the bracket estimate uses so the two cannot disagree.
 import {
   BRACKET_DEFINITIONS,
+  PERMANENT_FAST_MANA,
   type BracketDefinition,
   type BracketLevel,
-  type BracketRestriction,
-  type ExtraTurnRule,
-  type TwoCardComboRule,
 } from "@/lib/constants/brackets";
 
 /** One bracket's rules, worded for a model prompt. */
 export interface BracketBrief {
-  /** Official name and intent, e.g. "Bracket 2 (Core): unoptimized and straightforward". */
+  /** Official name and intent, e.g. "Bracket 3 (Clash): more disruption, consistency and power". */
   readonly heading: string;
   /** One official rule per line, shown to the player and given to the model. */
   readonly rules: readonly string[];
 }
 
-/** Restrictions on what a deck does to the table, stated on one line. */
-const TABLE_RESTRICTIONS = [
-  "massLandDenial",
-  "extraTurns",
-] as const satisfies readonly BracketRestriction[];
-
-/** Joins phrases as "a, b or c". */
-function joinWithOr(phrases: readonly string[]): string {
-  const head = phrases.slice(0, -1);
-  const last = phrases.slice(-1).join("");
-  return head.length === 0 ? last : `${head.join(", ")} or ${last}`;
-}
-
-function extraTurnProhibition(rule: ExtraTurnRule): string | null {
-  switch (rule) {
-    case "none":
-      return "extra turns";
-    case "noChaining":
-      return "chained extra turns";
-    case "unrestricted":
-      return null;
-    default: {
-      const unhandled: never = rule;
-      throw new Error(`Unhandled extra-turn rule: ${String(unhandled)}`);
-    }
-  }
-}
-
 /**
- * Names what a bracket forbids under one restriction.
- *
- * @returns the forbidden pattern, or null when the bracket does not restrict it
+ * Each bracket's official name, what players expect there and about how many
+ * turns they play before losing (`null` where Wizards states none), from the
+ * text of 2026-12-14.
  */
-function prohibition(
-  definition: BracketDefinition,
-  restriction: BracketRestriction
-): string | null {
-  switch (restriction) {
-    case "gameChangers":
-      return definition.maxGameChangers === 0 ? "Game Changers" : null;
-    case "massLandDenial":
-      return definition.massLandDenial === "none" ? "mass land denial" : null;
-    case "extraTurns":
-      return extraTurnProhibition(definition.extraTurns);
-    case "twoCardCombos":
-      return definition.twoCardCombos.kind === "unrestricted"
-        ? null
-        : "two-card combos";
-    default: {
-      const unhandled: never = restriction;
-      throw new Error(`Unhandled bracket restriction: ${String(unhandled)}`);
+const OFFICIAL: Readonly<
+  Record<
+    BracketLevel,
+    {
+      readonly name: string;
+      readonly intent: string;
+      readonly turns: number | null;
     }
-  }
-}
+  >
+> = {
+  1: { name: "Exhibition", intent: "theme and flavour over power", turns: 9 },
+  2: {
+    name: "Battlecruiser",
+    intent: "longer, incremental games with low early pressure",
+    turns: 8,
+  },
+  3: {
+    name: "Clash",
+    intent: "more disruption, consistency and power",
+    turns: 7,
+  },
+  4: { name: "High-Power", intent: "explosive, well-tuned decks", turns: 5 },
+  5: {
+    name: "Unlimited",
+    intent: "no restrictions, you are trying to win; includes cEDH",
+    turns: null,
+  },
+};
 
-function prohibitions(
-  definition: BracketDefinition,
-  restrictions: readonly BracketRestriction[]
-): readonly string[] {
-  return restrictions.flatMap(
-    (restriction) => prohibition(definition, restriction) ?? []
-  );
-}
-
-function restrictsOnlyGameChangers(definition: BracketDefinition): boolean {
-  return (
-    definition.massLandDenial === "unrestricted" &&
-    definition.extraTurns === "unrestricted" &&
-    definition.twoCardCombos.kind === "unrestricted"
-  );
+/** What a bracket forbids at the table, as phrases. */
+function tableProhibitions(definition: BracketDefinition): readonly string[] {
+  return [
+    ...(definition.massLandDenial === "none" ? ["mass land denial"] : []),
+    ...(definition.extraTurns === "noMultiple"
+      ? ["intent to take multiple extra turns"]
+      : []),
+  ];
 }
 
 function gameChangerRule(definition: BracketDefinition): string {
-  if (definition.maxGameChangers === 0) return "No Game Changers";
-  if (Number.isFinite(definition.maxGameChangers)) {
-    return `Up to ${definition.maxGameChangers} Game Changers`;
-  }
-  return restrictsOnlyGameChangers(definition)
-    ? "Unlimited Game Changers; only the banned list restricts cards"
-    : "Unlimited Game Changers";
-}
-
-function twoCardComboRule(rule: TwoCardComboRule): string | null {
-  const noCombos = "No two-card combos (game-ending, lockout or infinite)";
-  switch (rule.kind) {
-    case "none":
-      return noCombos;
-    case "notBeforeTurn":
-      return `${noCombos} before turn ${rule.turn}`;
-    case "unrestricted":
-      return null;
-    default: {
-      const unhandled: never = rule;
-      throw new Error(`Unhandled two-card combo rule: ${String(unhandled)}`);
-    }
-  }
-}
-
-function turnRule(minTurns: number | null): string {
-  return minTurns === null
-    ? "Games can end on any turn"
-    : `Expect to play at least ${minTurns} turns before you win or lose`;
+  const { maxGameChangers, maxPermanentFastMana } = definition;
+  if (maxGameChangers === 0) return "No Game Changers";
+  if (!Number.isFinite(maxGameChangers)) return "Unlimited Game Changers";
+  const fastMana =
+    maxPermanentFastMana === 0
+      ? "none of them Permanent Fast Mana"
+      : `at most ${maxPermanentFastMana} of them Permanent Fast Mana`;
+  return `Up to ${maxGameChangers} Game Changers, ${fastMana} (${PERMANENT_FAST_MANA.join(", ")})`;
 }
 
 function briefFor(definition: BracketDefinition): BracketBrief {
-  const excepted = new Set<BracketRestriction>(definition.thematicExceptions);
-  const thematic = prohibitions(definition, definition.thematicExceptions);
-  const atTable = prohibitions(
-    definition,
-    TABLE_RESTRICTIONS.filter((restriction) => !excepted.has(restriction))
-  );
-  const comboRule = excepted.has("twoCardCombos")
-    ? null
-    : twoCardComboRule(definition.twoCardCombos);
-
+  const atTable = tableProhibitions(definition);
+  const { name, intent, turns } = OFFICIAL[definition.level];
   return {
-    heading: `Bracket ${definition.level} (${definition.name}): ${definition.intent}`,
+    heading: `Bracket ${definition.level} (${name}): ${intent}`,
     rules: [
-      ...(thematic.length > 0
-        ? [`No ${joinWithOr(thematic)} unless highly thematic`]
+      gameChangerRule(definition),
+      ...(definition.twoCardCombos === "none"
+        ? ["No two-card combos (game-ending, lockout or infinite)"]
         : []),
-      ...(excepted.has("gameChangers") ? [] : [gameChangerRule(definition)]),
-      ...(comboRule === null ? [] : [comboRule]),
-      ...(atTable.length > 0 ? [`No ${joinWithOr(atTable)}`] : []),
+      ...(atTable.length > 0 ? [`No ${atTable.join(" or ")}`] : []),
       // Models still apply the tutor limit Wizards dropped on 2025-10-21.
       ...(definition.maxGameChangers === 0
         ? ["Tutors are allowed unless they are Game Changers"]
         : []),
-      turnRule(definition.minTurns),
+      ...(turns === null
+        ? []
+        : [`Expect to play about ${turns} turns before you lose`]),
     ],
   };
 }

@@ -2,6 +2,7 @@
 import {
   BRACKET_DEFINITIONS,
   BRACKET_LEVELS,
+  PERMANENT_FAST_MANA,
   type BracketDefinition,
   type BracketLevel,
 } from "@/lib/constants/brackets";
@@ -9,47 +10,48 @@ import {
 /** What a deck list shows against the official restrictions it can be checked for. */
 export interface BracketSignals {
   readonly gameChangers: number;
+  /** How many of those Game Changers are Permanent Fast Mana. */
+  readonly permanentFastMana?: number;
   /** Two-card combos found in the list (Commander Spellbook infinites). */
   readonly twoCardCombos: number;
 }
 
-/** Brackets 4 and 5 share one rule set; only the cEDH metagame tells them apart. */
-const HIGHEST_RULE_SET: BracketLevel = 4;
+/** No restriction at all: the bracket every list fits. */
+const UNRESTRICTED_BRACKET: BracketLevel = 5;
 
-function admitsTwoCardCombos(
-  definition: BracketDefinition,
-  count: number
-): boolean {
-  // A list cannot show how early a combo comes up, so a bracket that allows
-  // combos after a given turn admits it; the warning names the turn.
-  return count === 0 || definition.twoCardCombos.kind !== "none";
+/**
+ * Picks the Permanent Fast Mana cards out of a list of card names.
+ *
+ * @param names - card names, by exact Oracle name
+ * @returns the names Wizards sorts as Permanent Fast Mana
+ */
+export function permanentFastManaIn(names: readonly string[]): string[] {
+  const fastMana = new Set(PERMANENT_FAST_MANA);
+  return names.filter((name) => fastMana.has(name));
 }
 
 function admits(
   definition: BracketDefinition,
-  signals: BracketSignals
+  { gameChangers, permanentFastMana = 0, twoCardCombos }: BracketSignals
 ): boolean {
   return (
-    signals.gameChangers <= definition.maxGameChangers &&
-    admitsTwoCardCombos(definition, signals.twoCardCombos)
+    gameChangers <= definition.maxGameChangers &&
+    permanentFastMana <= definition.maxPermanentFastMana &&
+    (twoCardCombos === 0 || definition.twoCardCombos === "unrestricted")
   );
 }
 
-/**
- * An official restriction method version 1 counts on a list but does not let
- * set the estimate: I-77 slice 10 brings mass land denial in through the
- * method-change gate.
- */
+/** A restriction read from the cards' Oracle text. */
 export type CountedRestriction = "massLandDenial" | "extraTurns";
 
 /**
  * Finds the lowest official bracket whose rules admit this many cards under
- * one restriction. A bracket that allows extra turns but not their chaining
- * admits them: a list cannot show chaining, a blind spot of the estimate.
+ * one restriction. A list cannot show an intent to take several extra turns,
+ * so extra-turn cards set no floor, a blind spot of the estimate.
  *
  * @param rule - mass land denial or extra turns
  * @param count - the cards of the deck under that restriction, 0 or more
- * @returns the floor that restriction alone sets, never above 4
+ * @returns the floor that restriction alone sets
  */
 export function restrictionFloor(
   rule: CountedRestriction,
@@ -58,22 +60,21 @@ export function restrictionFloor(
   return (
     BRACKET_LEVELS.find(
       (level) => count === 0 || BRACKET_DEFINITIONS[level][rule] !== "none"
-    ) ?? HIGHEST_RULE_SET
+    ) ?? UNRESTRICTED_BRACKET
   );
 }
 
 /**
- * Finds the lowest official bracket whose rules admit a deck's Game Changers
- * and two-card combos. Thematic exceptions are not assumed: they are agreed at
- * the table, not read from a list.
+ * Finds the lowest official bracket whose rules admit a deck's Game Changers,
+ * Permanent Fast Mana and two-card combos.
  *
- * @param signals - Game Changer and two-card combo counts of the main deck
- * @returns the bracket floor, never above 4
+ * @param signals - the counts of the main deck and the command zone
+ * @returns the bracket floor, from 1 to 5
  */
 export function minimumBracket(signals: BracketSignals): BracketLevel {
   return (
     BRACKET_LEVELS.find((level) =>
       admits(BRACKET_DEFINITIONS[level], signals)
-    ) ?? HIGHEST_RULE_SET
+    ) ?? UNRESTRICTED_BRACKET
   );
 }

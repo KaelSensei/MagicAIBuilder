@@ -61,7 +61,7 @@
     "bracketPath": {
       "title": "To reach Bracket {target}",
       "estimate": "Estimated bracket of this list: {estimate}.",
-      "cedhIntent": "Bracket 5 is declared, not estimated: a list cannot show the cEDH intent that sets it apart, so the estimate stops at Bracket 4.",
+      "permanentFastManaFloor": "{allowed, plural, =0 {Bracket {target} allows no permanent fast mana.} other {Bracket {target} allows up to # permanent fast mana cards.}} This list has {count}: {cards}.",
       "noRuleStops": "No official rule stops this deck at Bracket {target}.",
       "gameChangerFloor": "{allowed, plural, =0 {Bracket {target} allows no Game Changers.} one {Bracket {target} allows up to # Game Changer.} other {Bracket {target} allows up to # Game Changers.}} This list has {count}: {cards}.",
       "restrictionFloor": {

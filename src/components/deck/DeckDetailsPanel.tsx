@@ -28,7 +28,7 @@
  *
  * @module deck/DeckDetailsPanel
  */
-import { useId } from "react";
+import { useId, lazy, Suspense } from "react";
 import { useTranslations } from "next-intl";
 import { getFormatConfig } from "@/lib/deck/formats";
 import { useDeckStore } from "@/lib/deck/store";
@@ -44,6 +44,13 @@ import { DeckTargetBracketPicker } from "./DeckTargetBracketPicker";
 import { RuleZeroSheetSection } from "./RuleZeroSheetSection";
 import { ThemePanel } from "./ThemePanel";
 import { useDeckBracketAssessment } from "./use-deck-bracket-assessment";
+
+/** In a chunk of its own: the builder's first load has no room for it. */
+const OutdatedTargetNotice = lazy(() =>
+  import("./OutdatedTargetNotice").then((module) => ({
+    default: module.OutdatedTargetNotice,
+  }))
+);
 
 interface DeckDetailsPanelProps {
   /**
@@ -85,6 +92,9 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
       {/* Brackets are a Commander scale; the other formats have none. */}
       {getFormatConfig(deck.format).hasBracketScoring && (
         <>
+          <Suspense>
+            <OutdatedTargetNotice key={deck.id} deck={deck} />
+          </Suspense>
           <DeckTargetBracketPicker
             value={deck.targetBracket}
             onChange={(bracket) => void setTargetBracket(bracket)}

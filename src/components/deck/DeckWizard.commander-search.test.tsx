@@ -25,7 +25,7 @@ const FRENCH_ANSWERS: WizardAnswers = {
   next: "Continuer",
   colour: "Bleu",
   strategy: /Contrôle Contrer et contrôler/,
-  bracket: /Amélioré \(bracket 3\)/,
+  bracket: /Affrontement \(bracket 3\)/,
 };
 
 async function openCommanderStep(answers: WizardAnswers): Promise<void> {

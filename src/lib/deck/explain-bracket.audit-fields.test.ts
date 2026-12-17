@@ -52,10 +52,10 @@ function termOf(assessment: BracketAssessment, key: BracketTermKey) {
 }
 
 describe("explainBracket — what the audit names beside each floor", () => {
-  it("names Wizards' bracket text of 2025-10-21 as the source of every floor", () => {
+  it("names Wizards' bracket text of 2026-12-14 as the source of every floor", () => {
     expect(explain(aCoreList()).rulesSource).toEqual({
-      date: "2025-10-21",
-      url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025",
+      date: "2026-12-14",
+      url: "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026",
     });
   });
 
@@ -66,10 +66,12 @@ describe("explainBracket — what the audit names beside each floor", () => {
     });
   });
 
-  it("names the floors method version 1 lets set the estimate: Game Changers and two-card combos only", () => {
+  it("names the floors method version 2 lets set the estimate: all but extra turns", () => {
     expect(explain(aCoreList()).estimateFloors).toEqual([
       "gameChangers",
+      "permanentFastMana",
       "twoCardCombos",
+      "massLandDenial",
     ]);
   });
 });
@@ -179,7 +181,7 @@ describe("explainBracket — a combo lookup that never ran", () => {
       status: "notChecked",
       rule: "twoCardCombos",
       reason: "comboLookupSkipped",
-      ruleRef: "wotc-brackets-2025-10-21#twoCardCombos",
+      ruleRef: "wotc-brackets-2026-12-14#twoCardCombos",
     });
     expect(assessment.comboSource).toEqual({ kind: "notLookedUp" });
     expect(assessment.complete).toBe(false);

@@ -63,14 +63,14 @@ describe("explainBracket — the official floors", () => {
       certainty: "exact",
       cards: ["Drannith Magistrate"],
       floor: 3,
-      ruleRef: "wotc-brackets-2025-10-21#gameChangers",
+      ruleRef: "wotc-brackets-2026-12-14#gameChangers",
     });
     expect(assessment.floor).toBe(3);
     expect(assessment.estimate).toBe(3);
     expect(assessment.decidedBy).toBe("floor");
   });
 
-  it("names both cards of a two-card infinite and floors the list at 3, as an estimated reading of Spellbook's data", () => {
+  it("names both cards of a two-card infinite and floors the list at 4, as an estimated reading of Spellbook's data", () => {
     const assessment = explain(aCoreList(), [
       aTwoCardInfinite("Pitiless Plunderer", "Chatterfang, Squirrel General"),
     ]);
@@ -81,15 +81,15 @@ describe("explainBracket — the official floors", () => {
       count: 1,
       certainty: "estimated",
       cards: ["Chatterfang, Squirrel General", "Pitiless Plunderer"],
-      floor: 3,
-      ruleRef: "wotc-brackets-2025-10-21#twoCardCombos",
+      floor: 4,
+      ruleRef: "wotc-brackets-2026-12-14#twoCardCombos",
     });
     expect(assessment.comboSource).toEqual({
       kind: "commanderSpellbook",
       fetchedAt: "2026-11-19",
       variantIds: ["Pitiless Plunderer+Chatterfang, Squirrel General"],
     });
-    expect(assessment.estimate).toBe(3);
+    expect(assessment.estimate).toBe(4);
   });
 
   it("reads the two-card-combo floor as not checked, and the audit as incomplete, when combo data is unavailable", () => {
@@ -104,7 +104,7 @@ describe("explainBracket — the official floors", () => {
       status: "notChecked",
       rule: "twoCardCombos",
       reason: "comboDataUnavailable",
-      ruleRef: "wotc-brackets-2025-10-21#twoCardCombos",
+      ruleRef: "wotc-brackets-2026-12-14#twoCardCombos",
     });
     expect(assessment?.comboSource).toEqual({ kind: "unavailable" });
     expect(assessment?.complete).toBe(false);
@@ -122,7 +122,7 @@ describe("explainBracket — the official floors", () => {
       status: "notChecked",
       rule: "twoCardCombos",
       reason: "comboLookupPending",
-      ruleRef: "wotc-brackets-2025-10-21#twoCardCombos",
+      ruleRef: "wotc-brackets-2026-12-14#twoCardCombos",
     });
     expect(assessment?.comboSource).toEqual({ kind: "pending" });
     expect(assessment?.complete).toBe(false);
@@ -133,6 +133,7 @@ describe("explainBracket — the official floors", () => {
 
     expect(assessment.floors.map((row) => [row.rule, row.status])).toEqual([
       ["gameChangers", "checked"],
+      ["permanentFastMana", "checked"],
       ["twoCardCombos", "checked"],
       ["massLandDenial", "checked"],
       ["extraTurns", "checked"],
@@ -142,7 +143,7 @@ describe("explainBracket — the official floors", () => {
 });
 
 describe("explainBracket — mass land denial and extra turns (slice 3)", () => {
-  it("names Armageddon in an estimated mass-land-denial row that sets Bracket 4, leaving the estimate unchanged", () => {
+  it("names Armageddon in an estimated mass-land-denial row that puts the estimate at Bracket 5", () => {
     const assessment = explain([...aCoreList().slice(0, -1), armageddon()]);
 
     expect(floorRow(assessment, "massLandDenial")).toEqual({
@@ -151,15 +152,15 @@ describe("explainBracket — mass land denial and extra turns (slice 3)", () => 
       count: 1,
       certainty: "estimated",
       cards: ["Armageddon"],
-      floor: 4,
-      ruleRef: "wotc-brackets-2025-10-21#massLandDenial",
+      floor: 5,
+      ruleRef: "wotc-brackets-2026-12-14#massLandDenial",
     });
-    expect(assessment.floor).toBe(1);
-    expect(assessment.estimate).toBe(2);
-    expect(assessment.decidedBy).toBe("heuristic");
+    expect(assessment.floor).toBe(5);
+    expect(assessment.estimate).toBe(5);
+    expect(assessment.decidedBy).toBe("floor");
   });
 
-  it("names Time Warp in an estimated extra-turn row that sets Bracket 2, where extra turns are allowed unchained", () => {
+  it("names Time Warp in an estimated extra-turn row that sets no floor: a list shows no intent to take several", () => {
     const assessment = explain([...aCoreList().slice(0, -1), timeWarp()]);
 
     expect(floorRow(assessment, "extraTurns")).toEqual({
@@ -168,8 +169,8 @@ describe("explainBracket — mass land denial and extra turns (slice 3)", () => 
       count: 1,
       certainty: "estimated",
       cards: ["Time Warp"],
-      floor: 2,
-      ruleRef: "wotc-brackets-2025-10-21#extraTurns",
+      floor: 1,
+      ruleRef: "wotc-brackets-2026-12-14#extraTurns",
     });
     expect(assessment.floor).toBe(1);
   });
@@ -184,7 +185,7 @@ describe("explainBracket — mass land denial and extra turns (slice 3)", () => 
       certainty: "estimated",
       cards: [],
       floor: 1,
-      ruleRef: "wotc-brackets-2025-10-21#massLandDenial",
+      ruleRef: "wotc-brackets-2026-12-14#massLandDenial",
     });
     expect(floorRow(assessment, "extraTurns")).toMatchObject({
       count: 0,
@@ -384,7 +385,7 @@ describe("explainBracket — the result", () => {
     );
   });
 
-  it("stops the estimate at Bracket 4, however strong the list", () => {
+  it("reads Bracket 5 for more than six Game Changers", () => {
     const gameChangers = cards(10, (i) => ({
       ...aRampCard(i, 1),
       id: `gc-${i}`,
@@ -397,9 +398,9 @@ describe("explainBracket — the result", () => {
 
     expect(floorRow(assessment, "gameChangers")).toMatchObject({
       count: 10,
-      floor: 4,
+      floor: 5,
     });
-    expect(assessment.estimate).toBe(4);
+    expect(assessment.estimate).toBe(5);
   });
 
   it("names the cards no rule gives a role, sorted, each once", () => {
@@ -413,18 +414,17 @@ describe("explainBracket — the result", () => {
     expect(assessment.unclassified).toEqual(["Aether Vial", "Zuran Orb"]);
   });
 
-  it("states its method version 1, its dated rules version and every blind spot of a list", () => {
+  it("states its method version 2, its dated rules version and every blind spot of a list", () => {
     const assessment = explain(aCoreList());
 
-    expect(assessment.methodVersion).toBe(1);
-    expect(assessment.rulesVersionId).toBe("wotc-brackets-2025-10-21");
+    expect(assessment.methodVersion).toBe(2);
+    expect(assessment.rulesVersionId).toBe("wotc-brackets-2026-12-14");
     expect(assessment.blindSpots).toEqual([
       "combosSpellbookMisses",
-      "comboTurn",
-      "extraTurnChaining",
+      "extraTurnIntent",
       "thematicExceptions",
       "pilotAndPod",
-      "cedhIntent",
+      "unlimitedIntent",
     ]);
   });
 

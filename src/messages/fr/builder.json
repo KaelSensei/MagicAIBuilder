@@ -32,7 +32,7 @@
     "bracketPath": {
       "title": "Pour atteindre le Bracket {target}",
       "estimate": "Bracket estimé de cette liste : {estimate}.",
-      "cedhIntent": "Le Bracket 5 se déclare, il ne s'estime pas : une liste ne peut pas montrer l'intention cEDH qui le distingue, donc l'estimation s'arrête au Bracket 4.",
+      "permanentFastManaFloor": "{allowed, plural, =0 {Le Bracket {target} n'autorise aucun mana rapide permanent.} other {Le Bracket {target} autorise # cartes de mana rapide permanent au plus.}} Cette liste en a {count} : {cards}.",
       "noRuleStops": "Aucune règle officielle n'écarte ce deck du Bracket {target}.",
       "gameChangerFloor": "{allowed, plural, =0 {Le Bracket {target} n'autorise aucun Game Changer.} one {Le Bracket {target} autorise # Game Changer au plus.} other {Le Bracket {target} autorise # Game Changers au plus.}} Cette liste en a {count} : {cards}.",
       "restrictionFloor": {

@@ -408,7 +408,7 @@ const CONTROL_BRACKET_3: Answers = {
   budget: /^Budget/,
   colors: ["Blue"],
   strategy: /Control/,
-  bracket: /Bracket 3 — Upgraded/,
+  bracket: /Bracket 3 — Clash/,
 };
 
 /** Answers the first four steps and stops on the commander step. */
@@ -465,7 +465,7 @@ async function generateDeckInFrench(): Promise<void> {
   await chooseInFrench("Budget < 50 $ par carte");
   await chooseInFrench("Bleu");
   await chooseInFrench(/Contrôle Contrer et contrôler/);
-  await chooseInFrench(/Amélioré \(bracket 3\)/);
+  await chooseInFrench(/Affrontement \(bracket 3\)/);
   fireEvent.click(
     await screen.findByRole("button", { name: "Passer — laisser l’IA choisir" })
   );
@@ -709,7 +709,9 @@ describe("DeckWizard flow (characterization)", () => {
 
       await continueTo(HEADINGS.bracket);
       expect(continueButton()).toBeDisabled();
-      fireEvent.click(screen.getByRole("button", { name: /Bracket 5 — cEDH/ }));
+      fireEvent.click(
+        screen.getByRole("button", { name: /Bracket 5 — Unlimited/ })
+      );
 
       await continueTo(HEADINGS.commander);
       // The commander is optional: Continue is enabled with nothing chosen.
@@ -809,7 +811,7 @@ describe("DeckWizard flow (characterization)", () => {
         budget: /^No Limit/,
         colors: ["Blue", "White"],
         strategy: /Voltron/,
-        bracket: /Bracket 4 — Optimized/,
+        bracket: /Bracket 4 — High-Power/,
       });
 
       await waitForDeckOpened();

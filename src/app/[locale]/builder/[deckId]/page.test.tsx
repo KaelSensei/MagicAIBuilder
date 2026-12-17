@@ -1238,11 +1238,11 @@ describe("characterization: builder page shell", () => {
       await openSavedDeck();
       const details = screen.getByRole("region", { name: "Deck details" });
       expect(
-        within(details).getByRole("button", { name: "Bracket 2: Core" })
+        within(details).getByRole("button", { name: "Bracket 2: Battlecruiser" })
       ).toHaveAttribute("aria-pressed", "true");
 
       await userEvent.click(
-        within(details).getByRole("button", { name: "Bracket 3: Upgraded" })
+        within(details).getByRole("button", { name: "Bracket 3: Clash" })
       );
 
       await waitFor(() =>
@@ -1255,7 +1255,7 @@ describe("characterization: builder page shell", () => {
         ])
       );
       expect(
-        within(details).getByRole("button", { name: "Bracket 3: Upgraded" })
+        within(details).getByRole("button", { name: "Bracket 3: Clash" })
       ).toHaveAttribute("aria-pressed", "true");
     });
 

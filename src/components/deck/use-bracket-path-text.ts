@@ -35,12 +35,11 @@ export function useBracketPathText(
 
   return (line) => {
     switch (line.kind) {
-      case "cedhIntent":
-        return t("cedhIntent");
       case "noRuleStops":
         return t("noRuleStops", { target: line.target });
       case "gameChangerFloor":
-        return t("gameChangerFloor", {
+      case "permanentFastManaFloor":
+        return t(line.kind, {
           target: line.target,
           allowed: line.allowed,
           count: line.count,
