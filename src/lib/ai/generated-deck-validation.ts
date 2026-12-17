@@ -73,8 +73,12 @@ export function validateGeneratedDeckCoded(
  */
 export function isAIDeckResponse(value: unknown): value is AIDeckResponse {
   if (typeof value !== "object" || value === null) return false;
-  if (!("commander" in value) || typeof value.commander !== "string") return false;
-  if (!("partner" in value) || (value.partner !== null && typeof value.partner !== "string")) {
+  if (!("commander" in value) || typeof value.commander !== "string")
+    return false;
+  if (
+    !("partner" in value) ||
+    (value.partner !== null && typeof value.partner !== "string")
+  ) {
     return false;
   }
   if (!("cards" in value) || !Array.isArray(value.cards)) return false;

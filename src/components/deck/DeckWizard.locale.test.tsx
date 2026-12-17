@@ -11,7 +11,9 @@ function renderFrenchWizard() {
 }
 
 async function openColorStep() {
-  fireEvent.click(screen.getByRole("button", { name: "Budget < 50 $ par carte" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Budget < 50 $ par carte" })
+  );
   fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
   return screen.findByRole("button", { name: "Bleu" });
 }
@@ -47,6 +49,8 @@ it("shows the translated bracket description in the French deck wizard", async (
   fireEvent.click(await openStrategyStep());
   fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
   expect(
-    await screen.findByRole("button", { name: /Amélioré \(bracket 3\) Synergies fortes/ })
+    await screen.findByRole("button", {
+      name: /Affrontement \(bracket 3\) Plus de perturbation/,
+    })
   ).toBeInTheDocument();
 });

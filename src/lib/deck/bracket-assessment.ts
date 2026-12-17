@@ -21,7 +21,7 @@ import type {
  * The method version of the estimate: its terms, thresholds, classifier rules
  * and floor rules. Any change to them needs a new version (I-77 9.1).
  */
-export const BRACKET_METHOD_VERSION = 1;
+export const BRACKET_METHOD_VERSION = 2;
 
 /**
  * How far a count can be trusted (I-77 3.1):
@@ -60,9 +60,8 @@ export type ComboSource =
  * One official restriction of the floor block (I-77 2.1).
  *
  * A `checked` row names its count, the cards behind it and the lowest bracket
- * whose rules admit that count; method version 1 lets only the Game Changer
- * and two-card-combo rows set the estimate (mass land denial waits for slice
- * 10). A `notChecked` row says why it is empty: the combo lookup has not
+ * whose rules admit that count; `estimateFloors` names the rows that set the
+ * estimate. A `notChecked` row says why it is empty: the combo lookup has not
  * answered yet, it failed, or it never ran on a list too short to be looked
  * up (`comboLookupSkipped`).
  * `ruleRef` names the rules version and the restriction it reads.
@@ -193,17 +192,16 @@ export interface HeuristicPart {
 
 /**
  * What a list cannot show (I-77 4.1): combos Spellbook does not list or that
- * need three or more cards, how early a combo comes up (Bracket 3's turn-6
- * rule), whether extra turns are chained, thematic exceptions a table
- * agrees, the pilot and the pod, and the cEDH intent that sets Bracket 5 apart.
+ * need three or more cards, an intent to take several extra turns, thematic
+ * exceptions a table agrees, the pilot and the pod, and the intent to play
+ * without restrictions.
  */
 export const BRACKET_BLIND_SPOTS = [
   "combosSpellbookMisses",
-  "comboTurn",
-  "extraTurnChaining",
+  "extraTurnIntent",
   "thematicExceptions",
   "pilotAndPod",
-  "cedhIntent",
+  "unlimitedIntent",
 ] as const;
 
 /** One blind spot of the estimate. */
@@ -212,8 +210,8 @@ export type BracketBlindSpot = (typeof BRACKET_BLIND_SPOTS)[number];
 /**
  * The bracket estimate and how it is reached.
  *
- * `estimate` is the higher of `floor` and the rounded heuristic, capped at 4
- * (I-77 1.3); `decidedBy` names the block that set it (2.3). `complete` is
+ * `estimate` is the higher of `floor` and the rounded heuristic, which is
+ * capped at 4 (I-77 1.3); `decidedBy` names the block that set it (2.3). `complete` is
  * false when a floor this method checks could not be checked (4.3).
  * `unclassified` names the cards no rule placed in a role (4.2).
  *

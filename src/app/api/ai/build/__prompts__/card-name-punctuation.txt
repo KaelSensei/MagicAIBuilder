@@ -10,7 +10,7 @@ COLOR IDENTITY (CRITICAL — DO NOT VIOLATE):
 
 STRATEGY: Combo
 BUDGET: No limit
-POWER LEVEL: Bracket 2 (Core): unoptimized and straightforward
+POWER LEVEL: Bracket 2 (Battlecruiser): longer, incremental games with low early pressure
 COMMANDER: Use exactly "Henzie \"Toolbox\" Torre" as the commander
 
 PLAYER-REVIEWED DECK PLAN (FOLLOW THIS STRUCTURE):
@@ -34,12 +34,12 @@ REVIEWED CONSTRAINTS:
 - Black, Red, Green color identity only
 - Use Henzie "Toolbox" Torre as commander
 - Favor accessible cards; no price cap
-- Bracket 2 (Core): unoptimized and straightforward
+- Bracket 2 (Battlecruiser): longer, incremental games with low early pressure
 - No Game Changers
 - No two-card combos (game-ending, lockout or infinite)
-- No mass land denial or chained extra turns
+- No mass land denial or intent to take multiple extra turns
 - Tutors are allowed unless they are Game Changers
-- Expect to play at least 8 turns before you win or lose
+- Expect to play about 8 turns before you lose
 
 Return a complete Commander decklist as ONLY valid JSON (no markdown, no text outside JSON):
 {

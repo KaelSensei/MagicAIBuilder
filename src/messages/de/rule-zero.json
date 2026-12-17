@@ -7,10 +7,10 @@
   "speed": "Intended speed",
   "speeds": {
     "exhibition": "Exhibition",
-    "core": "Core",
-    "upgraded": "Upgraded",
-    "optimized": "Optimized",
-    "cedh": "cEDH",
+    "core": "Battlecruiser",
+    "upgraded": "Clash",
+    "optimized": "High-Power",
+    "cedh": "Unlimited",
     "custom": "Custom"
   },
   "winConditions": "How the deck wins",

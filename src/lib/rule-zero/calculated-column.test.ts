@@ -47,7 +47,7 @@ describe("calculatedBracketColumn", () => {
       auditHref: "#bracket-estimate",
       reading: {
         estimate: 3,
-        methodVersion: 1,
+        methodVersion: 2,
         rulesVersionId: BRACKET_RULES_VERSION,
         complete: true,
       },
@@ -69,7 +69,7 @@ describe("calculatedBracketColumn", () => {
         columnOf(aDeck({ cards: TWO_GAME_CHANGERS }), comboData)?.reading
       ).toEqual({
         estimate: 3,
-        methodVersion: 1,
+        methodVersion: 2,
         rulesVersionId: BRACKET_RULES_VERSION,
         complete: false,
         reason,

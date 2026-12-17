@@ -28,7 +28,7 @@ import { BRACKET_DEFINITIONS, BRACKET_LEVELS } from "@/lib/constants/brackets";
 import { minimumBracket } from "@/lib/deck/bracket-floor";
 import { AlertTriangle, Zap, X, Infinity } from "lucide-react";
 import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
-import type { ComboData } from "@/lib/deck/explain-bracket";
+import { estimateFloorOf, type ComboData } from "@/lib/deck/explain-bracket";
 import { targetMismatch } from "@/lib/deck/target-mismatch";
 import { BracketAuditButton } from "./BracketAuditButton";
 import { BracketBadgeHeader } from "./BracketBadgeHeader";
@@ -88,10 +88,10 @@ export function BracketIndicator({
   const bracketColor = BRACKET_DEFINITIONS[displayBracket].color;
   const bgClass = BRACKET_BG[displayBracket];
   const bracketName = (level: BracketLevel) => t(`bracket.name.${level}`);
-  const gameChangerFloor = minimumBracket({
-    gameChangers: score.gameChangers,
-    twoCardCombos: 0,
-  });
+  const gameChangerFloor = estimateFloorOf(assessment.floors, [
+    "gameChangers",
+    "permanentFastMana",
+  ]);
   const comboFloor = minimumBracket({
     gameChangers: 0,
     twoCardCombos: score.twoCardInfiniteCombos,
@@ -125,7 +125,6 @@ export function BracketIndicator({
       <BracketAuditButton
         assessment={assessment}
         manualBracket={manualBracket}
-        targetBracket={targetBracket}
       />
 
       {/* Manual override badge — shown when override is active */}
@@ -234,7 +233,7 @@ export function BracketIndicator({
 
       <ComboLookupNote comboData={comboData} />
 
-      {/* 2-card infinite combo badge — none in Brackets 1–2, none before turn 6 in Bracket 3 */}
+      {/* 2-card infinite combo badge — none in Brackets 1–3 */}
       {score.twoCardInfiniteCombos > 0 && (
         <div className="flex items-center gap-1.5">
           <Infinity className="w-3.5 h-3.5 text-red-400" />
@@ -253,9 +252,7 @@ export function BracketIndicator({
           <Zap className="w-3.5 h-3.5 text-amber-400" />
           <span className="text-xs text-amber-400 font-medium">
             {t("bracket.gameChangers", { count: score.gameChangers })}
-            {gameChangerFloor >= 4
-              ? t("bracket.gcForcesB4")
-              : t("bracket.gcForcesB3")}
+            {t("bracket.gcForces", { bracket: gameChangerFloor })}
           </span>
         </div>
       )}

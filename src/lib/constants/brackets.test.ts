@@ -5,81 +5,67 @@ import {
   parseBracketLevel,
   type BracketDefinition,
   type BracketLevel,
+  PERMANENT_FAST_MANA,
 } from "@/lib/constants/brackets";
+import { GAME_CHANGER_CATEGORIES } from "@/modules/format-rules";
 
 /**
- * The official Commander Brackets table: Wizards' bracket text of 2025-10-21 and
- * the Commander Format Panel graphic it links, unchanged by the 2026-02-09
- * update and still current on 2026-11-09.
- * https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025
+ * The official Commander Brackets table: Wizards' bracket text of 2026-12-14.
+ * https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026
  */
 type OfficialRow = Pick<
   BracketDefinition,
-  | "name"
   | "maxGameChangers"
+  | "maxPermanentFastMana"
   | "massLandDenial"
   | "extraTurns"
   | "twoCardCombos"
-  | "thematicExceptions"
-  | "minTurns"
 >;
 
 const OFFICIAL_TABLE: Readonly<Record<BracketLevel, OfficialRow>> = {
   1: {
-    name: "Exhibition",
     maxGameChangers: 0,
+    maxPermanentFastMana: 0,
     massLandDenial: "none",
-    extraTurns: "none",
-    twoCardCombos: { kind: "none" },
-    thematicExceptions: ["gameChangers", "extraTurns", "twoCardCombos"],
-    minTurns: 9,
+    extraTurns: "noMultiple",
+    twoCardCombos: "none",
   },
   2: {
-    name: "Core",
     maxGameChangers: 0,
+    maxPermanentFastMana: 0,
     massLandDenial: "none",
-    extraTurns: "noChaining",
-    twoCardCombos: { kind: "none" },
-    thematicExceptions: [],
-    minTurns: 8,
+    extraTurns: "noMultiple",
+    twoCardCombos: "none",
   },
   3: {
-    name: "Upgraded",
     maxGameChangers: 3,
+    maxPermanentFastMana: 0,
     massLandDenial: "none",
-    extraTurns: "noChaining",
-    twoCardCombos: { kind: "notBeforeTurn", turn: 6 },
-    thematicExceptions: [],
-    minTurns: 6,
+    extraTurns: "noMultiple",
+    twoCardCombos: "none",
   },
   4: {
-    name: "Optimized",
-    maxGameChangers: Infinity,
-    massLandDenial: "unrestricted",
+    maxGameChangers: 6,
+    maxPermanentFastMana: 3,
+    massLandDenial: "none",
     extraTurns: "unrestricted",
-    twoCardCombos: { kind: "unrestricted" },
-    thematicExceptions: [],
-    minTurns: 4,
+    twoCardCombos: "unrestricted",
   },
   5: {
-    name: "cEDH",
     maxGameChangers: Infinity,
+    maxPermanentFastMana: Infinity,
     massLandDenial: "unrestricted",
     extraTurns: "unrestricted",
-    twoCardCombos: { kind: "unrestricted" },
-    thematicExceptions: [],
-    minTurns: null,
+    twoCardCombos: "unrestricted",
   },
 };
 
 const OFFICIAL_COLUMNS = [
-  "name",
   "maxGameChangers",
+  "maxPermanentFastMana",
   "massLandDenial",
   "extraTurns",
   "twoCardCombos",
-  "thematicExceptions",
-  "minTurns",
 ] as const satisfies readonly (keyof OfficialRow)[];
 
 const OFFICIAL_CELLS = BRACKET_LEVELS.flatMap((level) =>
@@ -115,10 +101,18 @@ describe("BRACKET_DEFINITIONS", () => {
     }
   );
 
-  it.each(BRACKET_LEVELS)("bracket %i has its own colour token", (level) => {
-    const { color, cssVar } = BRACKET_DEFINITIONS[level];
+  it.each(BRACKET_LEVELS)("bracket %i has its own colour", (level) => {
+    const { color } = BRACKET_DEFINITIONS[level];
     expect(color).toMatch(/^#[0-9a-f]{6}$/);
-    expect(cssVar).toBe(`var(--bracket-${level})`);
+  });
+});
+
+describe("PERMANENT_FAST_MANA", () => {
+  it("is the Permanent Fast Mana category of the Game Changers list", () => {
+    const category = GAME_CHANGER_CATEGORIES.find(
+      ({ id }) => id === "permanentFastMana"
+    );
+    expect([...PERMANENT_FAST_MANA]).toEqual(category?.cards);
   });
 });
 
