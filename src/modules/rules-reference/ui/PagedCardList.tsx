@@ -1,8 +1,8 @@
 "use client";
 /**
  * The body of the Game Changers and banlist page under its tabs: the search
- * field, then the loading or error message, or the result count, the card grid
- * and the pager.
+ * field, then the loading or error message, or the result count with either
+ * the Game Changers grouped by category or the card grid and the pager.
  *
  * Rules reference context, `ui/`. Presentational: it draws the state the
  * `usePagedFilteredList` hook holds for the active list and reports the
@@ -14,6 +14,11 @@ import { useTranslations } from "next-intl";
 import { Loader2, Search } from "lucide-react";
 import type { PagedFilteredList } from "@/modules/rules-reference/client/usePagedFilteredList";
 import type { ReferenceList } from "@/modules/rules-reference/client/useReferenceLists";
+import type {
+  GameChangerCatalogue,
+  GameChangerGroup,
+} from "@/modules/rules-reference/domain/game-changer-groups";
+import { GameChangerGroups } from "@/modules/rules-reference/ui/GameChangerGroups";
 import { Pagination } from "@/modules/rules-reference/ui/Pagination";
 import { ReferenceCardGrid } from "@/modules/rules-reference/ui/ReferenceCardGrid";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -30,11 +35,18 @@ export interface PagedCardListProps {
   readonly isError: boolean;
   /** Called with the card whose tile the visitor clicked. */
   readonly onClickZoom: (card: ScryfallCard) => void;
+  /**
+   * The matching cards grouped by category, given on the Game Changers tab: they are shown
+   * instead of the paged grid and the pager. Absent on the banlist, which is paged.
+   */
+  readonly groups?: readonly GameChangerGroup<ScryfallCard>[];
+  /** The announcement the groups come from; read only with `groups`. */
+  readonly source?: GameChangerCatalogue["source"];
 }
 
 /**
  * The search field and, below it, one of: the loading message, the error
- * message, or the count of matching cards with the grid and the pager.
+ * message, or the count of matching cards with the groups, or the grid and the pager.
  */
 export function PagedCardList({
   list,
@@ -42,6 +54,8 @@ export function PagedCardList({
   isLoading,
   isError,
   onClickZoom,
+  groups,
+  source,
 }: PagedCardListProps) {
   const t = useTranslations("rules");
 
@@ -80,17 +94,27 @@ export function PagedCardList({
             {t("resultsCount", { count: paged.filtered.length })}
             {paged.search && ` ${t("resultsFor", { query: paged.search })}`}
           </p>
-          <ReferenceCardGrid
-            list={list}
-            cards={paged.pageSlice}
-            onClickZoom={onClickZoom}
-          />
-          <Pagination
-            currentPage={paged.currentPage}
-            totalPages={paged.totalPages}
-            onPageChange={paged.goToPage}
-            className="mt-2"
-          />
+          {groups && source ? (
+            <GameChangerGroups
+              groups={groups}
+              onClickZoom={onClickZoom}
+              source={source}
+            />
+          ) : (
+            <>
+              <ReferenceCardGrid
+                list={list}
+                cards={paged.pageSlice}
+                onClickZoom={onClickZoom}
+              />
+              <Pagination
+                currentPage={paged.currentPage}
+                totalPages={paged.totalPages}
+                onPageChange={paged.goToPage}
+                className="mt-2"
+              />
+            </>
+          )}
         </>
       )}
     </>
