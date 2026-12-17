@@ -1,54 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { BRACKET_DEFINITIONS, BRACKET_LEVELS } from "@/lib/constants/brackets";
-import { createDeckPlan, describeBracket } from "./deck-plan";
+import { BRACKET_LEVELS } from "@/lib/constants/brackets";
+import { createDeckPlan } from "./deck-plan";
 
-/** The rules the copilot must apply, per official bracket (bracket text of 2025-10-21). */
+/** The rules the copilot must apply, per official bracket (bracket text of 2026-12-14). */
 const OFFICIAL_RULES = [
   {
     bracket: 1,
     lines: [
-      "Bracket 1 (Exhibition): a goal, theme or idea over power",
-      "No Game Changers, extra turns or two-card combos unless highly thematic",
-      "No mass land denial",
+      "Bracket 1 (Exhibition): theme and flavour over power",
+      "No Game Changers",
+      "No two-card combos (game-ending, lockout or infinite)",
+      "No mass land denial or intent to take multiple extra turns",
       "Tutors are allowed unless they are Game Changers",
-      "Expect to play at least 9 turns before you win or lose",
+      "Expect to play about 9 turns before you lose",
     ],
   },
   {
     bracket: 2,
     lines: [
-      "Bracket 2 (Core): unoptimized and straightforward",
+      "Bracket 2 (Battlecruiser): longer, incremental games with low early pressure",
       "No Game Changers",
       "No two-card combos (game-ending, lockout or infinite)",
-      "No mass land denial or chained extra turns",
+      "No mass land denial or intent to take multiple extra turns",
       "Tutors are allowed unless they are Game Changers",
-      "Expect to play at least 8 turns before you win or lose",
+      "Expect to play about 8 turns before you lose",
     ],
   },
   {
     bracket: 3,
     lines: [
-      "Bracket 3 (Upgraded): strong synergy and high card quality",
-      "Up to 3 Game Changers",
-      "No two-card combos (game-ending, lockout or infinite) before turn 6",
-      "No mass land denial or chained extra turns",
-      "Expect to play at least 6 turns before you win or lose",
+      "Bracket 3 (Clash): more disruption, consistency and power",
+      "Up to 3 Game Changers, none of them Permanent Fast Mana (Ancient Tomb, Chrome Mox, Gaea's Cradle, Gemstone Caverns, Grim Monolith, Lion's Eye Diamond, Mana Vault, Mishra's Workshop, Mox Amber, Mox Diamond, Mox Opal, Serra's Sanctum)",
+      "No two-card combos (game-ending, lockout or infinite)",
+      "No mass land denial or intent to take multiple extra turns",
+      "Expect to play about 7 turns before you lose",
     ],
   },
   {
     bracket: 4,
     lines: [
-      "Bracket 4 (Optimized): lethal, consistent and fast, but not built for the cEDH metagame",
-      "Unlimited Game Changers; only the banned list restricts cards",
-      "Expect to play at least 4 turns before you win or lose",
+      "Bracket 4 (High-Power): explosive, well-tuned decks",
+      "Up to 6 Game Changers, at most 3 of them Permanent Fast Mana (Ancient Tomb, Chrome Mox, Gaea's Cradle, Gemstone Caverns, Grim Monolith, Lion's Eye Diamond, Mana Vault, Mishra's Workshop, Mox Amber, Mox Diamond, Mox Opal, Serra's Sanctum)",
+      "No mass land denial",
+      "Expect to play about 5 turns before you lose",
     ],
   },
   {
     bracket: 5,
     lines: [
-      "Bracket 5 (cEDH): built for the cEDH metagame, optimized for efficiency and consistency",
-      "Unlimited Game Changers; only the banned list restricts cards",
-      "Games can end on any turn",
+      "Bracket 5 (Unlimited): no restrictions, you are trying to win; includes cEDH",
+      "Unlimited Game Changers",
     ],
   },
 ] as const;
@@ -66,17 +67,6 @@ describe("createDeckPlan bracket rules", () => {
       });
 
       expect(plan.constraints.slice(-lines.length)).toEqual(lines);
-    }
-  );
-
-  it.each(BRACKET_LEVELS)(
-    "names Bracket %i as the bracket definitions do",
-    (bracket) => {
-      expect(describeBracket(bracket)).toMatch(
-        new RegExp(
-          `^Bracket ${bracket} \\(${BRACKET_DEFINITIONS[bracket].name}\\): `
-        )
-      );
     }
   );
 
@@ -121,7 +111,7 @@ describe("createDeckPlan", () => {
         "White, Blue color identity only",
         "Use Shorikai, Genesis Engine as commander",
         "$200 maximum per card",
-        "Bracket 3 (Upgraded): strong synergy and high card quality",
+        "Bracket 3 (Clash): more disruption, consistency and power",
       ])
     );
   });

@@ -7,7 +7,7 @@ import {
   BRACKET_DEFINITIONS,
   type BracketLevel,
 } from "@/lib/constants/brackets";
-import { minimumBracket } from "@/lib/deck/bracket-floor";
+import { minimumBracket, permanentFastManaIn } from "@/lib/deck/bracket-floor";
 
 interface GameChangersBadgeProps {
   readonly count: number;
@@ -24,7 +24,12 @@ export function GameChangersBadge({
 }: GameChangersBadgeProps) {
   const t = useTranslations("deck");
   const maxAllowed = BRACKET_DEFINITIONS[targetBracket].maxGameChangers;
-  const isOverLimit = count > maxAllowed;
+  const floor = minimumBracket({
+    gameChangers: count,
+    permanentFastMana: permanentFastManaIn(names).length,
+    twoCardCombos: 0,
+  });
+  const isOverLimit = floor > targetBracket;
 
   return (
     <div
@@ -37,7 +42,10 @@ export function GameChangersBadge({
       )}
     >
       <Zap
-        className={cn("w-4 h-4 mt-0.5 shrink-0", isOverLimit ? "text-amber-400" : "text-[var(--text-secondary)]")}
+        className={cn(
+          "w-4 h-4 mt-0.5 shrink-0",
+          isOverLimit ? "text-amber-400" : "text-[var(--text-secondary)]"
+        )}
       />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-1.5">
@@ -62,10 +70,7 @@ export function GameChangersBadge({
           {isOverLimit && maxAllowed > 0 && (
             <span className="text-xs text-amber-400 font-medium">
               {t("stats.gcForcesBracket", {
-                bracket: minimumBracket({
-                  gameChangers: count,
-                  twoCardCombos: 0,
-                }),
+                bracket: floor,
               })}
             </span>
           )}

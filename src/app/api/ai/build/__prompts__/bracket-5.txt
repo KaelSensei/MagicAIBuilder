@@ -10,7 +10,7 @@ COLOR IDENTITY (CRITICAL — DO NOT VIOLATE):
 
 STRATEGY: Control
 BUDGET: No limit
-POWER LEVEL: Bracket 5 (cEDH): built for the cEDH metagame, optimized for efficiency and consistency
+POWER LEVEL: Bracket 5 (Unlimited): no restrictions, you are trying to win; includes cEDH
 COMMANDER: Use exactly "Talrand, Sky Summoner" as the commander
 
 PLAYER-REVIEWED DECK PLAN (FOLLOW THIS STRUCTURE):
@@ -33,9 +33,8 @@ REVIEWED CONSTRAINTS:
 - Blue color identity only
 - Use Talrand, Sky Summoner as commander
 - Favor accessible cards; no price cap
-- Bracket 5 (cEDH): built for the cEDH metagame, optimized for efficiency and consistency
-- Unlimited Game Changers; only the banned list restricts cards
-- Games can end on any turn
+- Bracket 5 (Unlimited): no restrictions, you are trying to win; includes cEDH
+- Unlimited Game Changers
 
 Return a complete Commander decklist as ONLY valid JSON (no markdown, no text outside JSON):
 {
