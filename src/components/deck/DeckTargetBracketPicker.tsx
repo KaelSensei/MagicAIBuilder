@@ -9,7 +9,7 @@
  * `GameChangersBadge` flags more Game Changers than the target allows, and
  * `DeckStats` compares ramp, draw and removal with the target's benchmarks.
  * Levels and colours come from `BRACKET_DEFINITIONS` (Wizards' bracket text of
- * 2025-10-21); names are localized under `deck.bracket.name.<level>`.
+ * 2026-12-14); names are localized under `deck.bracket.name.<level>`.
  *
  * Not responsible for: saving. The caller passes the store action.
  *

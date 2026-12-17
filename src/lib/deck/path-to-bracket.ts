@@ -30,13 +30,6 @@ import { scoreTerm } from "./bracket-terms";
 /** One line of the path to a target bracket. */
 export type BracketPathLine =
   | {
-      /**
-       * The target is Bracket 5: a list cannot show the cEDH intent that
-       * sets it apart, so the estimate stops at 4 (I-77 1.3).
-       */
-      readonly kind: "cedhIntent";
-    }
-  | {
       /** The target is at or above the estimate (I-77 5.4). */
       readonly kind: "noRuleStops";
       readonly target: BracketLevel;
@@ -51,9 +44,20 @@ export type BracketPathLine =
       readonly cards: readonly string[];
     }
   | {
+      /** More Permanent Fast Mana than the target allows. */
+      readonly kind: "permanentFastManaFloor";
+      readonly target: BracketLevel;
+      readonly allowed: number;
+      readonly count: number;
+      readonly cards: readonly string[];
+    }
+  | {
       /** Another official restriction the target does not allow (I-77 5.1). */
       readonly kind: "restrictionFloor";
-      readonly rule: Exclude<BracketRestriction, "gameChangers">;
+      readonly rule: Exclude<
+        BracketRestriction,
+        "gameChangers" | "permanentFastMana"
+      >;
       readonly target: BracketLevel;
       readonly count: number;
       readonly cards: readonly string[];
@@ -107,9 +111,6 @@ export type BracketPathLine =
       readonly score: number;
     };
 
-/** The bracket only a declaration reaches: no list signal shows cEDH intent. */
-const CEDH_BRACKET: BracketLevel = 5;
-
 /** A bound to cross and a value past it to re-run the term with. */
 interface Crossing {
   readonly bound: number;
@@ -127,6 +128,16 @@ function floorLine(
   if (row.rule === "gameChangers") {
     const allowed = BRACKET_DEFINITIONS[target].maxGameChangers;
     return { kind: "gameChangerFloor", target, allowed, count, cards };
+  }
+  if (row.rule === "permanentFastMana") {
+    const allowed = BRACKET_DEFINITIONS[target].maxPermanentFastMana;
+    return {
+      kind: "permanentFastManaFloor",
+      target,
+      allowed,
+      count,
+      cards,
+    };
   }
   return { kind: "restrictionFloor", rule: row.rule, target, count, cards };
 }
@@ -265,9 +276,7 @@ function heuristicLines(
  * gives the same lines (I-77 1.5). A target at or above the estimate gets one
  * line saying no official rule stops the deck there (5.4), followed by the
  * unchecked floors, since that holds only for the floors that were checked
- * (4.3). A floor row the estimate leaves out (mass land denial, extra turns,
- * slice 3) can still sit above such a target: its lines then replace that
- * line. A Bracket 5 target gets only the cEDH line (1.3).
+ * (4.3).
  *
  * @param assessment - an assessment from `explainBracket`
  * @param target - the bracket the player aims for
@@ -277,7 +286,6 @@ export function pathToBracket(
   assessment: BracketAssessment,
   target: BracketLevel
 ): readonly BracketPathLine[] {
-  if (target === CEDH_BRACKET) return [{ kind: "cedhIntent" }];
   const floors = floorLines(assessment, target);
   const unchecked = notCheckedLines(assessment);
   if (target >= assessment.estimate) {

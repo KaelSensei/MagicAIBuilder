@@ -15,7 +15,9 @@ const db = await vi.hoisted(async () => {
   return createAiUsageDb();
 });
 
-vi.mock(import("@/lib/auth/helpers"), () => ({ requireAuth: mocks.requireAuth }));
+vi.mock(import("@/lib/auth/helpers"), () => ({
+  requireAuth: mocks.requireAuth,
+}));
 vi.mock(import("@/lib/rate-limit"), () => ({
   checkRateLimit: () => ({ allowed: true, retryAfterMs: 0 }),
 }));
@@ -114,14 +116,18 @@ function buildRequest(bracket: number): Request {
  * decklist: only the prompt matters here.
  */
 async function promptSentFor(bracket: number): Promise<string> {
-  const fetchMock = vi.fn<typeof fetch>(async () => new Response("{}", { status: 500 }));
+  const fetchMock = vi.fn<typeof fetch>(
+    async () => new Response("{}", { status: 500 })
+  );
   vi.stubGlobal("fetch", fetchMock);
 
   const response = await POST(buildRequest(bracket));
   await response.text();
 
   const body: unknown = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
-  return PROVIDER_BODY.parse(body).messages.map(({ content }) => content).join("\n");
+  return PROVIDER_BODY.parse(body)
+    .messages.map(({ content }) => content)
+    .join("\n");
 }
 
 /**
@@ -173,37 +179,46 @@ describe("POST /api/ai/build prompt", () => {
     const prompt = await promptSentFor(1);
 
     expect(prompt).not.toMatch(/no tutors/i);
-    expect(prompt).toContain("Tutors are allowed unless they are Game Changers");
+    expect(prompt).toContain(
+      "Tutors are allowed unless they are Game Changers"
+    );
   });
 
   it.each([
-    [1, "Exhibition", "at least 9 turns"],
-    [2, "Core", "at least 8 turns"],
-    [3, "Upgraded", "at least 6 turns"],
-    [4, "Optimized", "at least 4 turns"],
-    [5, "cEDH", "any turn"],
-  ])("names Bracket %i as %s and states its turn floor", async (bracket, name, turns) => {
-    const prompt = await promptSentFor(bracket);
+    [1, "Exhibition", "about 9 turns"],
+    [2, "Battlecruiser", "about 8 turns"],
+    [3, "Clash", "about 7 turns"],
+    [4, "High-Power", "about 5 turns"],
+    [5, "Unlimited", "no restrictions"],
+  ])(
+    "names Bracket %i as %s and states its turn floor",
+    async (bracket, name, turns) => {
+      const prompt = await promptSentFor(bracket);
 
-    expect(prompt).toContain(`Bracket ${bracket} (${name})`);
-    expect(prompt).toContain(turns);
-  });
+      expect(prompt).toContain(`Bracket ${bracket} (${name})`);
+      expect(prompt).toContain(turns);
+    }
+  );
 
   it.each([
     [1, "No Game Changers"],
     [2, "No Game Changers"],
     [3, "Up to 3 Game Changers"],
-    [4, "Unlimited Game Changers"],
+    [4, "Up to 6 Game Changers, at most 3 of them Permanent Fast Mana"],
     [5, "Unlimited Game Changers"],
   ])("states the Game Changer limit of Bracket %i", async (bracket, limit) => {
     expect(await promptSentFor(bracket)).toContain(limit);
   });
 
-  it("keeps two-card combos out of Bracket 3 before turn 6, with no land denial or chained extra turns", async () => {
+  it("keeps two-card combos, land denial and multiple extra turns out of Bracket 3", async () => {
     const prompt = await promptSentFor(3);
 
-    expect(prompt).toContain("No two-card combos (game-ending, lockout or infinite) before turn 6");
-    expect(prompt).toContain("No mass land denial or chained extra turns");
+    expect(prompt).toContain(
+      "No two-card combos (game-ending, lockout or infinite)"
+    );
+    expect(prompt).toContain(
+      "No mass land denial or intent to take multiple extra turns"
+    );
   });
 });
 

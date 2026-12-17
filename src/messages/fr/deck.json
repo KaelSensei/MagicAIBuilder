@@ -629,10 +629,10 @@
     "setByYou": "Choisi par vous",
     "name": {
       "1": "Exhibition",
-      "2": "Basique",
-      "3": "Amélioré",
-      "4": "Optimisé",
-      "5": "cEDH"
+      "2": "Croiseur de bataille",
+      "3": "Affrontement",
+      "4": "Haute puissance",
+      "5": "Illimité"
     },
     "manualOverride": "Forçage manuel — Bracket {bracket}",
     "ignoresGameChangers": "Ignore les règles Game Changers",
@@ -650,10 +650,9 @@
       "winSpeed": "Vitesse de victoire",
       "avgCmc": "CMC moyen"
     },
-    "infiniteCombos": "{count, plural, one {# combo infini à 2 cartes} other {# combos infinis à 2 cartes}} → Bracket {bracket} minimum (aucun en brackets 1–2, aucun avant le tour 6 en bracket 3)",
+    "infiniteCombos": "{count, plural, one {# combo infini à 2 cartes} other {# combos infinis à 2 cartes}} → Bracket {bracket} minimum (aucun en brackets 1–3)",
     "gameChangers": "{count, plural, one {# Game Changer} other {# Game Changers}}",
-    "gcForcesB4": " → Bracket 4 minimum (plus de 3 GC)",
-    "gcForcesB3": " → Bracket 3 minimum (GC interdits en B1/B2)",
+    "gcForces": " → Bracket {bracket} minimum",
     "warnings": "Avertissements",
     "targetMismatch": "Le bracket estimé ({estimate}) dépasse le bracket cible ({target}).",
     "warningGroups": {
@@ -661,6 +660,10 @@
       "strategy": "Suggestions stratégiques",
       "advice": "Conseils optionnels",
       "optional": "Conseils facultatifs pour le deck"
+    },
+    "targetOutdated": {
+      "message": "Les brackets Commander ont changé le 14 décembre 2026. Vérifiez que le bracket visé par ce deck dit toujours ce que vous voulez.",
+      "dismiss": "Garder cet objectif"
     }
   },
   "bracketAudit": {
@@ -702,6 +705,7 @@
       "opensInNewTab": "(s'ouvre dans un nouvel onglet)",
       "rule": {
         "gameChangers": "Game Changers",
+        "permanentFastMana": "Mana rapide permanent",
         "twoCardCombos": "Combos à deux cartes",
         "massLandDenial": "Destruction massive de terrains",
         "extraTurns": "Tours supplémentaires"
@@ -745,11 +749,10 @@
     "blindSpots": {
       "title": "Ce que cette estimation ne peut pas voir",
       "combosSpellbookMisses": "Les combos que Commander Spellbook ne liste pas, et ceux qui demandent trois cartes ou plus.",
-      "comboTurn": "À quel tour un combo peut arriver : le Bracket 3 n'autorise les combos à deux cartes qu'à partir du tour 6.",
-      "extraTurnChaining": "Si les tours supplémentaires s'enchaînent : les Brackets 2 et 3 autorisent les tours supplémentaires, jamais en chaîne.",
+      "extraTurnIntent": "Si vous comptez jouer plus d’un tour supplémentaire.",
       "thematicExceptions": "Les exceptions thématiques qu'une table accepte.",
       "pilotAndPod": "Le niveau du pilote, la politique à table et le groupe de jeu.",
-      "cedhIntent": "L'intention cEDH qui distingue le Bracket 5 du Bracket 4."
+      "unlimitedIntent": "Si vous comptez jouer sans aucune restriction (Bracket 5) alors que la liste respecte des limites plus basses."
     }
   },
   "companion": {
@@ -1094,19 +1097,19 @@
     "stratVoltronSub": "Boostez votre commandant",
     "bracket1": "Catégorie 1",
     "bracket1Sub": "Exhibition (bracket 1)",
-    "bracket1Desc": "Le thème avant la puissance. Ni Game Changers ni combos à deux cartes, sauf cartes très thématiques. Comptez au moins 9 tours",
+    "bracket1Desc": "Le thème et l’ambiance avant la puissance. Ni Game Changers ni combos à deux cartes. Comptez environ 9 tours",
     "bracket2": "Catégorie 2",
-    "bracket2Sub": "Basique (bracket 2)",
-    "bracket2Desc": "Simple et non optimisé. Aucun Game Changer, aucun combo à deux cartes. Comptez au moins 8 tours",
+    "bracket2Sub": "Croiseur de bataille (bracket 2)",
+    "bracket2Desc": "Des parties longues et progressives, avec peu de pression au début. Ni Game Changers ni combos à deux cartes. Comptez environ 8 tours",
     "bracket3": "Catégorie 3",
-    "bracket3Sub": "Amélioré (bracket 3)",
-    "bracket3Desc": "Synergies fortes et cartes de qualité. Jusqu’à 3 Game Changers, pas de combo à deux cartes avant le tour 6. Comptez au moins 6 tours",
+    "bracket3Sub": "Affrontement (bracket 3)",
+    "bracket3Desc": "Plus de perturbation, de régularité et de puissance. Jusqu’à 3 Game Changers, aucun mana rapide permanent, aucun combo à deux cartes. Comptez environ 7 tours",
     "bracket4": "Catégorie 4",
-    "bracket4Sub": "Optimisé (bracket 4)",
-    "bracket4Desc": "Létal, régulier et rapide, sans viser le métagame cEDH. Game Changers illimités. Comptez au moins 4 tours",
+    "bracket4Sub": "Haute puissance (bracket 4)",
+    "bracket4Desc": "Des decks explosifs et bien réglés. Jusqu’à 6 Game Changers, dont 3 de mana rapide permanent au plus, pas de destruction massive de terrains. Comptez environ 5 tours",
     "bracket5": "Catégorie 5",
-    "bracket5Sub": "cEDH (bracket 5)",
-    "bracket5Desc": "Conçu pour le métagame cEDH : la victoire avant tout. Game Changers illimités. La partie peut se terminer à n’importe quel tour",
+    "bracket5Sub": "Illimité (bracket 5)",
+    "bracket5Desc": "Aucune restriction : vous jouez pour gagner. Inclut le cEDH, sans s’y limiter",
     "searchCommander": "Rechercher un commandant…",
     "commanderSearchLabel": "Rechercher un commandant",
     "skipLetAI": "Passer — laisser l’IA choisir",
@@ -1156,7 +1159,8 @@
     "planWinConditions": "Conditions de victoire",
     "planRoles": "Rôles du deck",
     "planConstraints": "Contraintes",
-    "aiDeckName": "Deck IA — {strategy}"
+    "aiDeckName": "Deck IA — {strategy}",
+    "correctionReasonPermanentFastMana": "du mana rapide permanent, et le Bracket {bracket} ({name}) n’en autorise {limit, plural, =0 {aucun} other {pas plus de #}}"
   },
   "ratings": {
     "title": "Note de la communauté",

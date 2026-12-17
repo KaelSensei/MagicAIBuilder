@@ -4,16 +4,16 @@
  * count and who placed them, the badge on each count, and what a list cannot
  * show (I-77 slice 1, `docs/product/specs/i77-a-bracket-estimate-players-can-audit.md`).
  *
- * The estimate is the higher of two readings, capped at Bracket 4:
+ * The estimate is the higher of two readings:
  * - the floor: the lowest official bracket whose rules admit the deck's Game
- *   Changers and two-card combos (Wizards' bracket text of 2025-10-21,
- *   https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025,
- *   encoded in `BRACKET_DEFINITIONS` and read by `minimumBracket`), taken
- *   from the floor rows the audit prints (`estimateFloorOf`);
- * - the heuristic: the mean of five product terms (`bracket-terms.ts`).
+ *   Changers, Permanent Fast Mana, two-card combos and mass land denial
+ *   (Wizards' bracket text of 2026-12-14, `BRACKET_RULES_SOURCE`), taken from
+ *   the floor rows the audit prints (`estimateFloorOf`);
+ * - the heuristic: the mean of five product terms (`bracket-terms.ts`), never
+ *   above Bracket 4.
  *
- * Mass land denial and extra turns get their own floor rows (slice 3), read
- * from Oracle text, but method version 1 leaves them out of the estimate.
+ * Extra turns get their own floor row, which sets nothing: a list cannot show
+ * the intent to take several.
  *
  * Brackets are Wizards' format guideline, not Comprehensive Rules. Pure: no
  * clock, no network, no store. Not responsible for wording the audit (slice
@@ -46,6 +46,7 @@ import {
 import { ESTIMATED_COUNT_RULES } from "./bracket-count-rules";
 import {
   minimumBracket,
+  permanentFastManaIn,
   restrictionFloor,
   type CountedRestriction,
 } from "./bracket-floor";
@@ -60,11 +61,10 @@ import { sortedUniqueNames } from "./sorted-unique-names";
 import type { Deck } from "./types";
 
 /**
- * The highest bracket a list is estimated at (I-77 1.3). Brackets 4 and 5
- * share one rule set; only the cEDH metagame separates them, and no list
- * signal shows it.
+ * The highest bracket the heuristic terms can read (I-77 1.3). Only an
+ * official floor puts a list at Bracket 5.
  */
-const ESTIMATE_CEILING = 4;
+const HEURISTIC_CEILING = 4;
 
 /**
  * Below this many cards the heuristic reads noise, so only the floors set the
@@ -73,13 +73,14 @@ const ESTIMATE_CEILING = 4;
 const HEURISTIC_MINIMUM_CARDS = 60;
 
 /**
- * The floor rows method version 1 lets set the estimate. Mass land denial
- * and extra turns are shown for the record until slice 10 brings mass land
- * denial in through the method-change gate.
+ * The floor rows that set the estimate (method version 2). Extra turns are
+ * shown for the record.
  */
 const ESTIMATE_FLOORS: readonly BracketRestriction[] = [
   "gameChangers",
+  "permanentFastMana",
   "twoCardCombos",
+  "massLandDenial",
 ];
 
 /**
@@ -125,6 +126,23 @@ function gameChangerRow(stats: DeckStats): BracketFloorRow {
   };
 }
 
+function permanentFastManaRow(stats: DeckStats): BracketFloorRow {
+  const cards = sortedUniqueNames(permanentFastManaIn(stats.gameChangersList));
+  return {
+    status: "checked",
+    rule: "permanentFastMana",
+    count: cards.length,
+    certainty: "exact",
+    cards,
+    floor: minimumBracket({
+      gameChangers: 0,
+      permanentFastMana: cards.length,
+      twoCardCombos: 0,
+    }),
+    ruleRef: ruleRef("permanentFastMana"),
+  };
+}
+
 /**
  * The combos come from Spellbook, but which of them are "infinite" and
  * "two-card" is our reading of them, so the count is estimated (I-77 3.1).
@@ -146,8 +164,7 @@ function twoCardComboRow(twoCardCombos: readonly Combo[]): BracketFloorRow {
 
 /**
  * Mass land denial and extra turns are read by our Oracle-text rules, so the
- * count is estimated (I-77 3.1). Method version 1 shows the floor the row
- * sets but leaves it out of the estimate (slice 3, "number unchanged").
+ * count is estimated (I-77 3.1).
  */
 function countedRestrictionRow(
   rule: CountedRestriction,
@@ -223,6 +240,7 @@ function floorRows(
   const played = playedDeckCards(deck);
   return [
     gameChangerRow(stats),
+    permanentFastManaRow(stats),
     comboData.kind === "found"
       ? twoCardComboRow(twoCardCombosIn(comboData))
       : comboNotCheckedRow(comboData),
@@ -240,7 +258,7 @@ function floorRows(
  *
  * @param floors - the assessment's floor rows
  * @param estimateFloors - the rules whose floor sets the estimate
- * @returns a bracket from 1 to 4
+ * @returns a bracket from 1 to 5
  */
 export function estimateFloorOf(
   floors: readonly BracketFloorRow[],
@@ -292,9 +310,14 @@ function heuristicPartOf(deck: Deck, stats: DeckStats): HeuristicPart {
   };
 }
 
-/** Rounds a reading to the bracket it stands for, from 1 to the estimate ceiling. */
+/** The higher of the rounded heuristic and the floor. */
+function atLeast(floor: BracketLevel, reading: BracketLevel): BracketLevel {
+  return floor > reading ? floor : reading;
+}
+
+/** Rounds a reading to the bracket it stands for, from 1 to the heuristic ceiling. */
 function toEstimatedBracket(reading: number): BracketLevel {
-  const rounded = Math.min(ESTIMATE_CEILING, Math.max(1, Math.round(reading)));
+  const rounded = Math.min(HEURISTIC_CEILING, Math.max(1, Math.round(reading)));
   return parseBracketLevel(rounded) ?? 1;
 }
 
@@ -309,18 +332,16 @@ function unclassifiedCards(deck: Deck): readonly string[] {
 
 /**
  * The bracket the floor and the heuristic read together, whatever the deck's
- * size: the higher of the two, rounded and capped at 4. It is the estimate of
- * a list of 60 cards or more. `scoreBracket` keeps it as `overall`; the
- * builder's badge and summary bar show `estimate` since the audit view
- * (slice 2), so a shorter list shows its floor there.
+ * size: the higher of the two. It is the estimate of a list of 60 cards or
+ * more. `scoreBracket` keeps it as `overall`; the builder's badge and summary
+ * bar show `estimate` since the audit view (slice 2), so a shorter list shows
+ * its floor there.
  *
  * @param assessment - an assessment from `explainBracket`
- * @returns a bracket from 1 to 4
+ * @returns a bracket from 1 to 5
  */
 export function heuristicReading(assessment: BracketAssessment): BracketLevel {
-  return toEstimatedBracket(
-    Math.max(assessment.heuristicPart.heuristic, assessment.floor)
-  );
+  return atLeast(assessment.floor, assessment.heuristicPart.reading);
 }
 
 /**
@@ -373,9 +394,7 @@ export function explainBracket(
     estimateFloors: ESTIMATE_FLOORS,
     floor,
     heuristicPart,
-    estimate: scored
-      ? toEstimatedBracket(Math.max(heuristicPart.heuristic, floor))
-      : floor,
+    estimate: scored ? atLeast(floor, heuristicPart.reading) : floor,
     decidedBy: decidedByHeuristic ? "heuristic" : "floor",
     unclassified: unclassifiedCards(deck),
     blindSpots: BRACKET_BLIND_SPOTS,

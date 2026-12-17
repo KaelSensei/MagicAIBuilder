@@ -9,11 +9,11 @@
  * of that floor and the heuristic average, capped at 4.
  *
  * The rule is Wizards' Commander Brackets text, not the Comprehensive Rules:
- * Brackets 1 and 2 allow no two-card combos, Bracket 3 none before turn 6, and
- * Brackets 4 and 5 allow them (bracket text of 2025-10-21,
+ * Brackets 1 to 3 allow no two-card combos, and
+ * Brackets 4 and 5 allow them (bracket text of 2026-12-14,
  * https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025,
  * encoded as `twoCardCombos` in `BRACKET_DEFINITIONS`). A list cannot show how
- * early a combo comes up, so the floor is Bracket 3, never 4.
+ * early a combo comes up does not matter: the floor is Bracket 4.
  *
  * The combos reach scoring through `parseFindMyCombos`, as they do in the app,
  * so these tests also pin which Spellbook lines count. CMB-03 replaces the wire
@@ -32,7 +32,7 @@ const SCEPTER = "4821-5261";
 const HULLBREAKER = "513-5034--46";
 
 const COMBO_FLOOR_WARNING =
-  "Bracket 3 minimum: Brackets 1–2 allow none, Bracket 3 none before turn 6";
+  "Bracket 4 minimum: Brackets 1–3 allow none";
 
 type RecordedVariant =
   (typeof FIND_MY_COMBOS_RECORDED.results.included)[number];
@@ -139,7 +139,7 @@ describe("scoreBracket: the two-card combo floor, fed from the recorded Spellboo
     expect(score.warnings.join("\n")).not.toContain("2-card combo");
   });
 
-  it("lifts the same list to Bracket 3 with the three two-card combos of the recording, and no higher", () => {
+  it("lifts the same list to Bracket 4 with the three two-card combos of the recording, and no higher", () => {
     // The recording also holds an almost-included line (Tainted Pact), which
     // the parser drops, so only the three included lines can count.
     const combos = parseFindMyCombos(FIND_MY_COMBOS_RECORDED);
@@ -148,7 +148,7 @@ describe("scoreBracket: the two-card combo floor, fed from the recorded Spellboo
     const score = scoreWith(combos);
 
     expect(score.twoCardInfiniteCombos).toBe(3);
-    expect(score.overall).toBe(3);
+    expect(score.overall).toBe(4);
     expect(score.warnings).toContain(
       `3 infinite 2-card combos detected — ${COMBO_FLOOR_WARNING}`
     );
@@ -163,7 +163,7 @@ describe("scoreBracket: the two-card combo floor, fed from the recorded Spellboo
       const score = scoreWith(parsed([recordedVariant(id)]));
 
       expect(score.twoCardInfiniteCombos).toBe(1);
-      expect(score.overall).toBe(3);
+      expect(score.overall).toBe(4);
       expect(score.warnings).toContain(
         `1 infinite 2-card combo detected — ${COMBO_FLOOR_WARNING}`
       );
@@ -180,7 +180,7 @@ describe("scoreBracket: the two-card combo floor, fed from the recorded Spellboo
       "Permanent Castable for {C}",
     ]);
     expect(score.twoCardInfiniteCombos).toBe(1);
-    expect(score.overall).toBe(3);
+    expect(score.overall).toBe(4);
   });
 
   it("counts an infinite line that uses exactly two named cards", () => {
@@ -247,7 +247,7 @@ describe("scoreBracket: the two-card combo floor, fed from the recorded Spellboo
       );
 
       expect(score.twoCardInfiniteCombos).toBe(1);
-      expect(score.overall).toBe(3);
+      expect(score.overall).toBe(4);
     });
   });
 

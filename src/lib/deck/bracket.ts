@@ -13,7 +13,7 @@ import type { Deck } from "./types";
 import type { DeckStats, BracketScore } from "./analysis-types";
 import type { Combo } from "@/modules/combos";
 import type { BracketAssessment } from "./bracket-assessment";
-import { minimumBracket } from "./bracket-floor";
+import { minimumBracket, permanentFastManaIn } from "./bracket-floor";
 import { getCompanionDeckWarnings } from "./companion";
 import {
   explainBracket,
@@ -39,18 +39,19 @@ function warningCardNames(names: readonly string[]): string {
 function getBanWarnings(stats: DeckStats): string[] {
   const warnings: string[] = [];
   if (stats.bannedCards.length > 0) {
-    warnings.push(`Banned cards in deck: ${warningCardNames(stats.bannedCards)}`);
+    warnings.push(
+      `Banned cards in deck: ${warningCardNames(stats.bannedCards)}`
+    );
   }
   if (stats.colorIdentityViolations.length > 0) {
-    warnings.push(`Color identity violations: ${warningCardNames(stats.colorIdentityViolations)}`);
+    warnings.push(
+      `Color identity violations: ${warningCardNames(stats.colorIdentityViolations)}`
+    );
   }
   return warnings;
 }
 
-/**
- * Helper: generate combo-related warnings. A list cannot show how early a
- * combo comes up, so the warning states the official turn rule.
- */
+/** Helper: generate combo-related warnings. */
 function getComboWarnings(twoCardInfiniteCombos: number): string[] {
   if (twoCardInfiniteCombos === 0) return [];
   const floor = minimumBracket({
@@ -59,15 +60,19 @@ function getComboWarnings(twoCardInfiniteCombos: number): string[] {
   });
   const plural = twoCardInfiniteCombos > 1 ? "s" : "";
   return [
-    `${twoCardInfiniteCombos} infinite 2-card combo${plural} detected — Bracket ${floor} minimum: Brackets 1–2 allow none, Bracket 3 none before turn 6`,
+    `${twoCardInfiniteCombos} infinite 2-card combo${plural} detected — Bracket ${floor} minimum: Brackets 1–3 allow none`,
   ];
 }
 
 /** Helper: generate Game Changers warnings */
-function getGameChangersWarnings(gameChangersCount: number, gameChangersList: readonly string[]): string[] {
+function getGameChangersWarnings(
+  gameChangersCount: number,
+  gameChangersList: readonly string[]
+): string[] {
   if (gameChangersCount === 0) return [];
   const floor = minimumBracket({
     gameChangers: gameChangersCount,
+    permanentFastMana: permanentFastManaIn(gameChangersList).length,
     twoCardCombos: 0,
   });
   // Name the floor once the count passes the first bracket that admits Game Changers.
