@@ -18,12 +18,12 @@ import {
   NO_EXPORT_OPTIONS,
   exportDeckWithOptions,
   exportPlainText,
-  copyToClipboard,
   type ExportNotice,
   type ExportOptions,
   type ExportResult,
   type ExportTarget,
 } from "@/lib/deck/export";
+import { shareOrCopy } from "@/lib/share-or-copy";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { textAreaShellClassName } from "@/components/ui/Input";
@@ -104,8 +104,14 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
     [deck, context, ticked]
   );
 
+  // On a phone, copy opens the share sheet (I-50 requirement 5.4); only a
+  // copy to the clipboard says "Copied!".
   const handleCopy = async (format: ExportTarget, result: ExportResult) => {
-    await copyToClipboard(result.content);
+    const outcome = await shareOrCopy({
+      text: result.content,
+      title: deck.name,
+    });
+    if (outcome !== "copied") return;
     setCopied(format);
     setTimeout(() => setCopied(null), 2000);
   };
