@@ -1395,6 +1395,7 @@
     "openCollection": "Ouvrir ma collection",
     "openDeck": "Ouvrir le deck",
     "lands": "{count, plural, =1 {1 place est gardée pour un terrain.} other {# places sont gardées pour des terrains.}}",
+    "landFormula": "Formule de Karsten pour le deck complété : {lands} terrains.",
     "left": "{count, plural, =1 {Il reste 1 place pour une carte de votre choix.} other {Il reste # places pour des cartes de votre choix.}}",
     "lines": "Cartes proposées",
     "manaValue": "Valeur de mana {value}",
