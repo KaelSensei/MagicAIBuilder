@@ -26,9 +26,11 @@ import { playedDeckCards } from "./played-deck-cards";
 import { AVERAGE_MANA_VALUE, roleGaps, type RoleGap } from "./role-targets";
 import { slotRolesOf, type SlotRole, type SlotRoleMatch } from "./slot-roles";
 import type { PipColor } from "./mana-alignment";
+import { castableCosts } from "./cost-demand";
 import {
   sourceTargetsByColour,
   type ColourSourceTarget,
+  type SpellCost,
 } from "./source-targets";
 import { makeDeckCard } from "./store-card-faces";
 import type { Deck, DeckCard } from "./types";
@@ -298,13 +300,16 @@ function bestCandidate(
   const targets = deckSourceTargets(deck);
   return candidates
     .filter(({ roles }) => roles.some(({ role }) => role === gap.slot))
-    .map((candidate) => ({
-      candidate,
-      availability: AVAILABILITY_RANK[candidate.availability],
-      jobs: candidate.roles.filter(({ role }) => missing.has(role)).length,
-      curve: curveDistance(withCard(deck, candidate.card), bracket),
-      raises: Number(raisesASourceTarget(candidate.card, targets)),
-    }))
+    .map((candidate) => {
+      const row = makeDeckCard(candidate.card);
+      return {
+        candidate,
+        availability: AVAILABILITY_RANK[candidate.availability],
+        jobs: candidate.roles.filter(({ role }) => missing.has(role)).length,
+        curve: curveDistance(withCard(deck, candidate.card, row), bracket),
+        raises: Number(raisesASourceTarget(row, targets)),
+      };
+    })
     .toSorted(
       (a, b) =>
         a.availability - b.availability ||
@@ -325,13 +330,26 @@ function curveDistance(deck: Deck, bracket: BracketLevel): number {
   return Math.max(0, min - average, average - max);
 }
 
-/** I-58's source target of each colour the deck's played cards, commander included, ask for. */
+/**
+ * I-58's source target of each colour the deck's played cards, commander included, ask for. These
+ * are the wizard's targets (`source-targets.ts`), which read an X as 0; the Mana base check's
+ * (`colour-source-targets.ts`) leave such a cost out, so the two can differ on an X spell.
+ */
 function deckSourceTargets(
   deck: Deck
 ): ReadonlyMap<PipColor, ColourSourceTarget> {
-  return sourceTargetsByColour(
-    playedDeckCards(deck).map(({ name, manaCost }) => ({ name, manaCost }))
-  );
+  return sourceTargetsByColour(playedDeckCards(deck).flatMap(castableSpells));
+}
+
+/**
+ * One spell per half a player can cast: a split or adventure card's halves are cast apart, so
+ * each is its own spell, as the Mana base check reads them (`castableCosts`).
+ */
+function castableSpells({
+  name,
+  manaCost,
+}: Pick<DeckCard, "name" | "manaCost">): readonly SpellCost[] {
+  return castableCosts(manaCost).map((half) => ({ name, manaCost: half }));
 }
 
 /**
@@ -340,23 +358,22 @@ function deckSourceTargets(
  * A colour the deck asked for nothing of counts as raised.
  */
 function raisesASourceTarget(
-  card: ScryfallCard,
+  card: Pick<DeckCard, "name" | "manaCost">,
   targets: ReadonlyMap<PipColor, ColourSourceTarget>
 ): boolean {
-  const own = sourceTargetsByColour([
-    { name: card.name, manaCost: makeDeckCard(card).manaCost },
-  ]);
-  return [...own].some(
+  return [...sourceTargetsByColour(castableSpells(card))].some(
     ([colour, { sources }]) => sources > (targets.get(colour)?.sources ?? 0)
   );
 }
 
-function withCard(deck: Deck, card: ScryfallCard): Deck {
-  const row = {
-    ...makeDeckCard(card),
-    isGameChanger: card.game_changer === true,
-  };
-  return { ...deck, cards: [...deck.cards, row] };
+/** The deck with the card added, as its row would be stored (`row` when already built). */
+function withCard(
+  deck: Deck,
+  card: ScryfallCard,
+  row: DeckCard = makeDeckCard(card)
+): Deck {
+  const added = { ...row, isGameChanger: card.game_changer === true };
+  return { ...deck, cards: [...deck.cards, added] };
 }
 
 function lineOf(

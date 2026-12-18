@@ -244,6 +244,35 @@ describe("the card a slot gets", () => {
       expect(namesOf(first(pool.toReversed(), black))).toEqual(["Zed"]);
     });
 
+    it("does not count a card that asks exactly the deck's target as a raise", () => {
+      const pool = [
+        blackOwned("Abe", "{B}{B}{B}"),
+        blackOwned("Zed", "{1}{B}{B}"),
+      ];
+
+      expect(namesOf(first(pool, black))).toEqual(["Zed"]);
+    });
+
+    it("falls through to the name when both cards raise a target", () => {
+      const pool = [
+        blackOwned("Zed", "{B}{B}{B}"),
+        blackOwned("Abe", "{B}{B}{B}{B}"),
+      ];
+
+      expect(namesOf(first(pool, black))).toEqual(["Abe"]);
+    });
+
+    it("reads each half of a split card as its own spell, as the Mana base check does", () => {
+      // Read whole, "{B} // {B}" would be {B}{B}, 30 sources against the deck's 28; each half
+      // alone is {B}, 19 sources (Karsten's 99-card column, `mana-base-tables.ts`).
+      const pool = [
+        blackOwned("Zed", "{1}{B}{B}"),
+        blackOwned("Abe", "{B} // {B}"),
+      ];
+
+      expect(namesOf(first(pool, black))).toEqual(["Abe"]);
+    });
+
     it("counts a colour the deck asked for nothing of as a raise", () => {
       const pool = [
         owned("Abe", RAMP, { mana_cost: "{2}{W}", color_identity: ["W"] }),
