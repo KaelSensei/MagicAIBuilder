@@ -8,10 +8,13 @@
  * land count calls the one land definition (`land-shape.ts`). The cheap ramp and draw come from
  * Deck Lab's card rules (`deck-lab/classify-card.ts`), the classifier I-58 shares with I-31 rather
  * than writing a second one (requirement 11.1). The source targets come from
- * `colour-source-targets.ts`, each colour's land sources now from `colour-land-sources.ts`. The
- * numbers are Karsten's (`mana-base-tables.ts`).
- * Not responsible for: Karsten's partial sources and turn-1 sources (3.5's other lines, 3.8, 3.9), the average mana value, which the caller reads as `computeDeckStats`
- * computes it, or the words on screen (`components/deck/ManaBaseCheckPanel.tsx`).
+ * `colour-source-targets.ts`, each colour's land sources now from `colour-land-sources.ts`, and
+ * what its partial sources (3.5) are counted from: the on-demand panel counts them with
+ * `colour-partial-sources.ts`, which keeps that module out of the builder's first load. The numbers are Karsten's
+ * (`mana-base-tables.ts`).
+ * Not responsible for: Treasure makers (3.5; Deck Lab has no rule for them), turn-1 sources
+ * (3.8), the average mana value, which the caller reads as `computeDeckStats` computes it, or the
+ * words on screen (`components/deck/ManaBaseCheckPanel.tsx`).
  *
  * Sources, read through TCGplayer's content API on 2026-11-10, numbered as in the I-58 spec:
  * - [1] Frank Karsten, "What's an Optimal Mana Curve and Land/Ramp Count for Commander?",
@@ -25,7 +28,6 @@
  *
  * @module deck/mana-base-check
  */
-import { classifyCard } from "@/lib/deck-lab/classify-card";
 import type { LabCard, LabKind } from "@/lib/deck-lab/types";
 
 import {
@@ -33,9 +35,15 @@ import {
   type ColourSourceTargets,
 } from "./colour-source-targets";
 import {
+  classifyRows,
   countColourLandSources,
+  type ClassifiedRow,
   type LandSources,
 } from "./colour-land-sources";
+import type {
+  PartialSourcesColour,
+  PartialSourcesInput,
+} from "./colour-partial-sources";
 import type { DeckFormat } from "./formats";
 import { landShapeOf, type LandShape } from "./land-shape";
 import {
@@ -176,18 +184,17 @@ export interface CommanderManaBaseCheck {
   readonly sourceTargets: ColourSourceTargets;
   /** Each target colour's full land sources now and the tapped lands among them (3.5, 3.6) */
   readonly landSources: LandSources;
+  /**
+   * What each target colour's partial sources are counted from (3.5). The on-demand panel counts
+   * them with `countColourPartialSources`, so that count stays out of the builder's first load.
+   */
+  readonly partialSourcesInput: PartialSourcesInput;
 }
 
 /** The Mana base check, or `not-modelled` for a format Karsten's numbers do not cover (1.1). */
 export type ManaBaseCheck =
   | { readonly kind: "not-modelled"; readonly format: DeckFormat }
   | CommanderManaBaseCheck;
-
-/** A main-deck row and what Deck Lab's rules make of it. */
-interface ClassifiedRow {
-  readonly row: DeckCard;
-  readonly lab: LabCard;
-}
 
 /** Rounds to hundredths, the precision of Karsten's coefficients. */
 function toHundredths(value: number): number {
@@ -329,8 +336,14 @@ export function buildManaBaseCheck(input: ManaBaseCheckInput): ManaBaseCheck {
     (card) => card ?? []
   );
   const sourceTargets = buildColourSourceTargets({ commanders, library });
-  const classified = library.map((row) => ({ row, lab: classifyCard(row) }));
+  const classified = classifyRows(library);
   const cheapRampAndDraw = cheapRampAndDrawIn(classified);
+  const identity = identityOf(commanders);
+  const landSources = countColourLandSources({
+    rows: classified,
+    identity,
+    colours: sourceTargets.colours.map((line) => line.colour),
+  });
   const target = landCountTarget({
     averageManaValue,
     cheapRampAndDraw: cheapRampAndDraw.count,
@@ -342,10 +355,25 @@ export function buildManaBaseCheck(input: ManaBaseCheckInput): ManaBaseCheck {
     references: referencesFor(target, ruleOfThumbInputsOf(classified)),
     cedhCaveat: deck.targetBracket === CEDH_BRACKET,
     sourceTargets,
-    landSources: countColourLandSources({
-      library,
-      identity: identityOf(commanders),
-      colours: sourceTargets.colours.map((line) => line.colour),
-    }),
+    landSources,
+    partialSourcesInput: {
+      rows: classified,
+      identity,
+      colours: partialColoursOf(sourceTargets, landSources),
+    },
   };
+}
+
+/** Each target colour's land sources beside its driver's mana value, paired by colour. */
+function partialColoursOf(
+  sourceTargets: ColourSourceTargets,
+  landSources: LandSources
+): readonly PartialSourcesColour[] {
+  const landsByColour = new Map(
+    landSources.colours.map((lands) => [lands.colour, lands])
+  );
+  return sourceTargets.colours.flatMap((line) => {
+    const lands = landsByColour.get(line.colour);
+    return lands ? [{ lands, driverManaValue: line.target.manaValue }] : [];
+  });
 }
