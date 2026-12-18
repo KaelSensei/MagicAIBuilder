@@ -20,8 +20,7 @@ import {
 /** The small print under a figure. */
 export const NOTE_CLASS = "text-[10px] leading-snug text-[var(--text-secondary)]";
 
-/** Lands and weights to two decimals at most, as Karsten publishes them. */
-export const LANDS_FORMAT = { maximumFractionDigits: 2 } as const;
+export { LANDS_FORMAT } from "@/lib/deck/mana-base-tables";
 
 /**
  * A label and its figure, on one line.

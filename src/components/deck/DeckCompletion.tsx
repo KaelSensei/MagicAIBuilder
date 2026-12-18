@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
+import { DeckCompletionLandSlots } from "./DeckCompletionLandSlots";
 import { DeckCompletionLine } from "./DeckCompletionLine";
 
 /** Why there is no proposal, as the page words it (`deck.completion.errors`). */
@@ -183,16 +184,13 @@ function NothingToPropose({ answer }: { readonly answer: CompletionAnswer }) {
 }
 
 /** The slots the proposal leaves, then the jobs still short. */
-function OpenSlots({
-  answer: { openSlots, landSlots, slotsLeft, shortfalls },
-}: {
-  readonly answer: CompletionAnswer;
-}) {
+function OpenSlots({ answer }: { readonly answer: CompletionAnswer }) {
+  const { openSlots, slotsLeft, shortfalls } = answer;
   const t = useTranslations("deck.completion");
   if (openSlots === 0) return null;
   return (
     <div className="space-y-3 text-sm">
-      {landSlots > 0 && <p>{t("lands", { count: landSlots })}</p>}
+      <DeckCompletionLandSlots answer={answer} />
       {slotsLeft > 0 && <p>{t("left", { count: slotsLeft })}</p>}
       {shortfalls.length > 0 && (
         <section aria-labelledby="still-short" className="space-y-1">

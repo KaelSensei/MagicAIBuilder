@@ -1395,6 +1395,7 @@
     "openCollection": "Open my collection",
     "openDeck": "Open the deck",
     "lands": "{count, plural, =1 {1 slot is kept for a land.} other {# slots are kept for lands.}}",
+    "landFormula": "Karsten's formula for the completed deck: {lands} lands.",
     "left": "{count, plural, =1 {1 slot is left for a card of your choice.} other {# slots are left for cards of your choice.}}",
     "lines": "Proposed cards",
     "manaValue": "Mana value {value}",
