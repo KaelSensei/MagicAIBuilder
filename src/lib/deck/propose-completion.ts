@@ -7,7 +7,7 @@
  * which basics to add belongs to the mana base (I-58). Then each job is brought to its minimum, the
  * largest relative shortfall first.
  *
- * Left for later, with their own data: plan and flex slots (I-65's route roles), the colour demand
+ * Left for later, with their own data: plan and flex slots (I-65's route roles), and the plan fit
  * and the price in the ranking. Two-card combos are `completion-combo-guard.ts`. A slot no rule can
  * fill stays open.
  *
@@ -25,11 +25,18 @@ import { isLegalCandidate } from "./legal-candidate";
 import { playedDeckCards } from "./played-deck-cards";
 import { AVERAGE_MANA_VALUE, roleGaps, type RoleGap } from "./role-targets";
 import { slotRolesOf, type SlotRole, type SlotRoleMatch } from "./slot-roles";
+import type { PipColor } from "./mana-alignment";
+import { castableCosts } from "./cost-demand";
+import {
+  sourceTargetsByColour,
+  type ColourSourceTarget,
+  type SpellCost,
+} from "./source-targets";
 import { makeDeckCard } from "./store-card-faces";
 import type { Deck, DeckCard } from "./types";
 
 /** Bump when the order of picks changes, so a stored proposal names the rule it used (5.4). */
-export const COMPLETION_RULE_VERSION = 2;
+export const COMPLETION_RULE_VERSION = 3;
 
 /** One card of the pool, with its data from Scryfall. */
 export interface CompletionCandidate {
@@ -280,25 +287,35 @@ interface PickContext {
   readonly gap: JobGap;
 }
 
-/** The best legal card for a job: availability, missing jobs done, curve, then name (5.2). */
+/**
+ * The best legal card for a job (5.2): availability, missing jobs done, curve, colour demand,
+ * then name and ID.
+ */
 function bestCandidate(
   candidates: readonly RankedCandidate[],
   { deck, bracket, gaps, gap }: PickContext
 ): RankedCandidate | undefined {
   const missing = new Set(gaps.map(({ slot }) => slot));
+  // The deck's own targets once per pick; each candidate is then read alone against them.
+  const targets = deckSourceTargets(deck);
   return candidates
     .filter(({ roles }) => roles.some(({ role }) => role === gap.slot))
-    .map((candidate) => ({
-      candidate,
-      availability: AVAILABILITY_RANK[candidate.availability],
-      jobs: candidate.roles.filter(({ role }) => missing.has(role)).length,
-      curve: curveDistance(withCard(deck, candidate.card), bracket),
-    }))
+    .map((candidate) => {
+      const row = makeDeckCard(candidate.card);
+      return {
+        candidate,
+        availability: AVAILABILITY_RANK[candidate.availability],
+        jobs: candidate.roles.filter(({ role }) => missing.has(role)).length,
+        curve: curveDistance(withCard(deck, candidate.card, row), bracket),
+        raises: Number(raisesASourceTarget(row, targets)),
+      };
+    })
     .toSorted(
       (a, b) =>
         a.availability - b.availability ||
         b.jobs - a.jobs ||
         a.curve - b.curve ||
+        a.raises - b.raises ||
         compareCodeUnits(a.candidate.card.name, b.candidate.card.name) ||
         compareCodeUnits(a.candidate.card.id, b.candidate.card.id)
     )
@@ -313,12 +330,50 @@ function curveDistance(deck: Deck, bracket: BracketLevel): number {
   return Math.max(0, min - average, average - max);
 }
 
-function withCard(deck: Deck, card: ScryfallCard): Deck {
-  const row = {
-    ...makeDeckCard(card),
-    isGameChanger: card.game_changer === true,
-  };
-  return { ...deck, cards: [...deck.cards, row] };
+/**
+ * I-58's source target of each colour the deck's played cards, commander included, ask for. These
+ * are the wizard's targets (`source-targets.ts`), which read an X as 0; the Mana base check's
+ * (`colour-source-targets.ts`) leave such a cost out, so the two can differ on an X spell.
+ */
+function deckSourceTargets(
+  deck: Deck
+): ReadonlyMap<PipColor, ColourSourceTarget> {
+  return sourceTargetsByColour(playedDeckCards(deck).flatMap(castableSpells));
+}
+
+/**
+ * One spell per half a player can cast: a split or adventure card's halves are cast apart, so
+ * each is its own spell, as the Mana base check reads them (`castableCosts`).
+ */
+function castableSpells({
+  name,
+  manaCost,
+}: Pick<DeckCard, "name" | "manaCost">): readonly SpellCost[] {
+  return castableCosts(manaCost).map((half) => ({ name, manaCost: half }));
+}
+
+/**
+ * True when the card would need more sources of some colour than the deck already does. A colour
+ * is set by its most demanding spell, so the card alone, against the deck's targets, decides it.
+ * A colour the deck asked for nothing of counts as raised.
+ */
+function raisesASourceTarget(
+  card: Pick<DeckCard, "name" | "manaCost">,
+  targets: ReadonlyMap<PipColor, ColourSourceTarget>
+): boolean {
+  return [...sourceTargetsByColour(castableSpells(card))].some(
+    ([colour, { sources }]) => sources > (targets.get(colour)?.sources ?? 0)
+  );
+}
+
+/** The deck with the card added, as its row would be stored (`row` when already built). */
+function withCard(
+  deck: Deck,
+  card: ScryfallCard,
+  row: DeckCard = makeDeckCard(card)
+): Deck {
+  const added = { ...row, isGameChanger: card.game_changer === true };
+  return { ...deck, cards: [...deck.cards, added] };
 }
 
 function lineOf(
