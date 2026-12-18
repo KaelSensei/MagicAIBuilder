@@ -76,8 +76,17 @@ interface LandRow {
   readonly lab: LabCard;
 }
 
-/** The colours a land makes, given the commanders' identity. */
-function coloursOf(
+/**
+ * The colours a card makes, given the commanders' identity: its own colours, the identity's
+ * for "your commander's color identity" (CR 903.4), or all five for "any color".
+ *
+ * @example
+ * coloursMadeBy(classifyCard(commandTowerRow), ["U", "G"]); // → ["U", "G"]
+ *
+ * @param lab - the card as Deck Lab classified it
+ * @param identity - the commanders' colour identity, in WUBRG order
+ */
+export function coloursMadeBy(
   lab: LabCard,
   identity: readonly PipColor[]
 ): readonly PipColor[] {
@@ -98,7 +107,7 @@ function countColour(
   identity: readonly PipColor[]
 ): ColourLandSources {
   const making = rows.filter((row) =>
-    coloursOf(row.lab, identity).includes(colour)
+    coloursMadeBy(row.lab, identity).includes(colour)
   );
   const tappedRows = making.filter((row) => row.lab.entersTapped);
   const copies = (list: readonly LandRow[]) =>

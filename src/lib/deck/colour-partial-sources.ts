@@ -36,11 +36,12 @@ import { classifyCard } from "@/lib/deck-lab/classify-card";
 import type { LabCard } from "@/lib/deck-lab/types";
 
 import {
+  coloursMadeBy,
   sourcesForDriver,
   type ColourLandSources,
 } from "./colour-land-sources";
 import { landShapeOf } from "./land-shape";
-import { PIP_COLORS, type PipColor } from "./mana-alignment";
+import type { PipColor } from "./mana-alignment";
 import {
   KARSTEN_PARTIAL_SOURCES,
   mdfcWeights,
@@ -167,21 +168,6 @@ function partialRowOf(row: DeckCard, lab: LabCard): PartialRow | undefined {
   return { ...base, kind, weight: KARSTEN_PARTIAL_SOURCES[kind].weight };
 }
 
-/** The colours a card makes, given the commanders' identity. */
-function coloursOf(
-  lab: LabCard,
-  identity: readonly PipColor[]
-): readonly PipColor[] {
-  switch (lab.produces.kind) {
-    case "colours":
-      return lab.produces.colours;
-    case "identity":
-      return identity;
-    case "any":
-      return PIP_COLORS;
-  }
-}
-
 /** The weight rule of a kind: Karsten's table, or the land's own for a spell that can be a land. */
 function ruleOf(kind: PartialLineKind): Pick<PartialSource, "countsFor"> {
   return kind === "spellThatCanBeALand"
@@ -222,7 +208,7 @@ function countColour(
 ): ColourPartialSources {
   const { colour } = target.lands;
   const making = rows.filter((row) =>
-    coloursOf(row.lab, identity).includes(colour)
+    coloursMadeBy(row.lab, identity).includes(colour)
   );
   const lines = PARTIAL_LINE_KINDS.flatMap((kind): PartialSourceLine[] => {
     const ofKind = making.filter((row) => row.kind === kind);
