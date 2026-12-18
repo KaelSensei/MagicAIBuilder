@@ -56,10 +56,33 @@ export interface LandSources {
   readonly notChecked: readonly string[];
 }
 
+/** A main-deck row and what Deck Lab's rules make of it, classified once per check. */
+export interface ClassifiedRow {
+  readonly row: DeckCard;
+  readonly lab: LabCard;
+}
+
+/**
+ * Classifies each row once, for every count that reads Deck Lab's facts.
+ *
+ * @example
+ * classifyRows([forestRow]); // → [{ row: forestRow, lab: { kind: "land", … } }]
+ *
+ * @param library - the rows to classify
+ */
+export function classifyRows(
+  library: readonly DeckCard[]
+): readonly ClassifiedRow[] {
+  return library.map((row) => ({ row, lab: classifyCard(row) }));
+}
+
 /** What the count reads. */
 export interface LandSourcesInput {
-  /** The 99's main-deck rows; the command zone, Considering and the sideboard never count */
-  readonly library: readonly DeckCard[];
+  /**
+   * The 99's main-deck rows, classified (`classifyRows`); the command zone, Considering and the
+   * sideboard never count
+   */
+  readonly rows: readonly ClassifiedRow[];
   /** The commanders' colour identity, for a land of "your commander's color identity" */
   readonly identity: readonly PipColor[];
   /** The colours the deck's spells ask for */
@@ -124,20 +147,16 @@ function countColour(
  * Counts each colour's full land sources and the tapped lands among them.
  *
  * @example
- * countColourLandSources({ library: [tenForests, twoThornwoodFalls], identity: ["U", "G"], colours: ["G"] });
+ * countColourLandSources({ rows: classifyRows([tenForests, twoThornwoodFalls]), identity: ["U", "G"], colours: ["G"] });
  * // → { colours: [{ colour: "G", lands: 12, tapped: 2, tappedNames: ["Thornwood Falls"] }], notChecked: [] }
  *
  * @param input - the 99's main-deck rows, the commanders' identity and the colours asked for
  * @returns one count per colour asked for, and the lands counted in none
  */
 export function countColourLandSources(input: LandSourcesInput): LandSources {
-  const lands = input.library
-    .map((row) => ({
-      name: row.name,
-      copies: row.quantity,
-      lab: classifyCard(row),
-    }))
-    .filter((row) => FULL_LAND.has(row.lab.kind));
+  const lands = input.rows
+    .filter(({ lab }) => FULL_LAND.has(lab.kind))
+    .map(({ row, lab }) => ({ name: row.name, copies: row.quantity, lab }));
   const counted = lands.filter((row) => !row.lab.dependsOnOpponents);
   return {
     colours: input.colours.map((colour) =>

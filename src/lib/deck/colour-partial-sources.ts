@@ -32,12 +32,12 @@
  *
  * @module deck/colour-partial-sources
  */
-import { classifyCard } from "@/lib/deck-lab/classify-card";
 import type { LabCard } from "@/lib/deck-lab/types";
 
 import {
   coloursMadeBy,
   sourcesForDriver,
+  type ClassifiedRow,
   type ColourLandSources,
 } from "./colour-land-sources";
 import { landShapeOf } from "./land-shape";
@@ -104,10 +104,13 @@ export interface PartialSourcesColour {
   readonly driverManaValue: number;
 }
 
-/** What the count reads. */
+/**
+ * What the count reads. `buildManaBaseCheck` builds it; the on-demand Mana base check panel
+ * counts it, so this module stays out of the builder's first load.
+ */
 export interface PartialSourcesInput {
-  /** The 99's main-deck rows */
-  readonly library: readonly DeckCard[];
+  /** The 99's main-deck rows, classified once by the check (`classifyRows`) */
+  readonly rows: readonly ClassifiedRow[];
   /** The commanders' colour identity, for a card that makes "your commander's color identity" */
   readonly identity: readonly PipColor[];
   readonly colours: readonly PartialSourcesColour[];
@@ -244,17 +247,17 @@ function countColour(
  * Counts each target colour's partial sources, one line per kind, and its sources now.
  *
  * @example
- * countColourPartialSources({ library, identity: ["G"], colours: [{ lands: greenLands, driverManaValue: 3 }] });
+ * countColourPartialSources({ rows: classifyRows(library), identity: ["G"], colours: [{ lands: greenLands, driverManaValue: 3 }] });
  * // → { colours: [{ colour: "G", lines: [{ kind: "signet", copies: 1, weight: 0.75, … }], total: 34.75 }], notChecked: [] }
  *
- * @param input - the 99's main-deck rows, the identity, and each colour's land sources and driver
+ * @param input - the 99's classified main-deck rows, the identity, and each colour's land sources and driver
  * @returns one count per colour given, and the cards counted in none
  */
 export function countColourPartialSources(
   input: PartialSourcesInput
 ): PartialSources {
-  const rows = input.library.flatMap((row) => {
-    const partial = partialRowOf(row, classifyCard(row));
+  const rows = input.rows.flatMap(({ row, lab }) => {
+    const partial = partialRowOf(row, lab);
     return partial ? [partial] : [];
   });
   const counted = rows.filter((row) => !row.lab.dependsOnOpponents);

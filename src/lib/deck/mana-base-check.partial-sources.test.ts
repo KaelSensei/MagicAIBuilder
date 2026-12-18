@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
+import { countColourPartialSources } from "./colour-partial-sources";
 import { addedRow } from "./fixtures/land-shape-cards";
 import { aManaBaseDeck } from "./fixtures/mana-base-deck";
 import { buildManaBaseCheck, type ManaBaseCheck } from "./mana-base-check";
@@ -63,11 +64,10 @@ function greenOf(...extra: readonly DeckCard[]) {
   const check = commanderCheck(
     buildManaBaseCheck({ deck, averageManaValue: 2 })
   );
-  const green = check.partialSources.colours.find(
-    (line) => line.colour === "G"
-  );
+  const partial = countColourPartialSources(check.partialSourcesInput);
+  const green = partial.colours.find((line) => line.colour === "G");
   if (!green) throw new Error("no green line");
-  return { check, green };
+  return { check, partial, green };
 }
 
 describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
@@ -136,7 +136,7 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
   });
 
   it("counts a spell that can be a land at its source weight, once, in the colour its land makes", () => {
-    const { check } = greenOf(
+    const { check, partial } = greenOf(
       aGreenDriver("Kodama's Reach Variant", "{1}{G}{G}", 3),
       addedRow(
         aCard({
@@ -149,9 +149,7 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
         { id: "row-red-driver" }
       )
     );
-    const red = check.partialSources.colours.find(
-      (line) => line.colour === "R"
-    );
+    const red = partial.colours.find((line) => line.colour === "R");
 
     expect(red?.lines).toEqual([
       {
@@ -179,12 +177,12 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
   });
 
   it("flags Fellwar Stone as depending on the opponents and adds it to no colour", () => {
-    const { check, green } = greenOf(
+    const { partial, green } = greenOf(
       aGreenDriver("Kodama's Reach Variant", "{1}{G}{G}", 3),
       addedRow(FELLWAR_STONE, { id: "row-fellwar" })
     );
 
-    expect(check.partialSources.notChecked).toEqual(["Fellwar Stone"]);
+    expect(partial.notChecked).toEqual(["Fellwar Stone"]);
     expect(green.lines.flatMap((line) => line.names)).not.toContain(
       "Fellwar Stone"
     );
