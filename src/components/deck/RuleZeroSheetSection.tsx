@@ -12,6 +12,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { RuleZeroSheetEditor } from "@/components/deck/RuleZeroSheetEditor";
+import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import { parseSheetResponse } from "@/lib/rule-zero/sheet-response";
 import {
   type RuleZeroSheetDraft,
@@ -46,10 +47,15 @@ type Load =
 interface RuleZeroSheetSectionProps {
   /** The deck whose sheet this is. */
   readonly deckId: string;
+  /** The calculated bracket shown beside the declared speed. */
+  readonly calculated?: CalculatedBracketColumn;
 }
 
 /** The disclosure the deck details panel shows for the rule 0 sheet. */
-export function RuleZeroSheetSection({ deckId }: RuleZeroSheetSectionProps) {
+export function RuleZeroSheetSection({
+  deckId,
+  calculated,
+}: RuleZeroSheetSectionProps) {
   const t = useTranslations("ruleZero");
   const [load, setLoad] = useState<Load>({ kind: "closed" });
 
@@ -99,6 +105,7 @@ export function RuleZeroSheetSection({ deckId }: RuleZeroSheetSectionProps) {
           saving={load.saving}
           problem={load.problem}
           saved={load.saved}
+          calculated={calculated}
           onSave={(draft) => void save(draft)}
         />
       ) : null}

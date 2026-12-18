@@ -55,6 +55,42 @@ test.describe("Card Search Flow", () => {
     await expect(page.getByText(/Scryfall API error/i)).toHaveCount(0);
   });
 
+  test("a search Scryfall cannot answer says card search is unavailable, not a raw Scryfall error", async ({
+    page,
+  }) => {
+    // The browser asks the shared cache first, and the server fills it from
+    // Scryfall itself, so the cache must miss for the browser to reach
+    // Scryfall: an answer without `data` is a miss (`shared-cache-client.ts`).
+    await page.route("**/api/cache/search**", async (route) => {
+      await route.fulfill({ json: { hit: false } });
+    });
+    await page.route(
+      "https://api.scryfall.com/cards/search**",
+      async (route) => {
+        await route.fulfill({
+          status: 503,
+          json: {
+            object: "error",
+            status: 503,
+            details: "Service Unavailable",
+          },
+        });
+      }
+    );
+    await openBuilder(page);
+
+    await page.getByTestId("search-input").fill("sol ring");
+
+    // The search retries twice with a back-off before it settles as failed.
+    // Filtered: Next.js mounts its own role="alert" route announcer.
+    await expect(
+      page.getByRole("alert").filter({
+        hasText: "Card search is unavailable right now. Try again in a moment.",
+      })
+    ).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/Scryfall API error/i)).toHaveCount(0);
+  });
+
   test("filter toggle shows and hides filter panel", async ({ page }) => {
     await openBuilder(page);
 
@@ -85,5 +121,33 @@ test.describe("Card Search Flow", () => {
     await expect(
       page.getByText("No cards found. Try a different search.")
     ).toHaveCount(0);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7): the turn-over button of
+  // a double-faced card stayed at opacity 0 until a pointer hovered the card.
+  // The unit tests read its classes; this one reads what Chromium draws.
+  test("shows a double-faced result's turn-over button to the keyboard", async ({
+    page,
+  }) => {
+    await openBuilder(page);
+    await page.getByTestId("search-input").fill("delver of secrets");
+    await page
+      .getByRole("group", { name: "Result view" })
+      .getByRole("button", { name: "Grid view" })
+      .click();
+    const turnOver = page.getByRole("button", {
+      name: "Turn over: Insectile Aberration",
+    });
+    await expect(turnOver).toBeAttached({ timeout: 15000 });
+
+    // No pointer over the card, so only focus can reveal the button; reach
+    // it by keyboard, so that it matches :focus-visible.
+    await page.mouse.move(0, 0);
+    await turnOver.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+
+    await expect(turnOver).toBeFocused();
+    await expect(turnOver).toHaveCSS("opacity", "1");
   });
 });

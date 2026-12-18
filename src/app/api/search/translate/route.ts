@@ -1,3 +1,15 @@
+/**
+ * `/api/search/translate`: a signed-in player's description becomes one
+ * Scryfall query (I-14).
+ *
+ * GET says whether the feature is available. POST rate-limits, reserves one
+ * AI allowance unit, calls the model through `callModelMetered` and returns
+ * the checked query with the deck context, or a stable error code. The
+ * prompt and the checks live in `@/lib/search/natural-language-query`.
+ * Does not search Scryfall.
+ *
+ * @module app/api/search/translate/route
+ */
 import { NextResponse } from "next/server";
 import {
   callModelMetered,
@@ -11,7 +23,7 @@ import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
   buildTranslationPrompt,
-  prepareExecutableQuery,
+  prepareDescribedQuery,
   type NaturalLanguageSearchContext,
   type NaturalLanguageSearchRequest,
   type SearchQueryErrorCode,
@@ -130,7 +142,7 @@ async function translate(
       ticket: gate.ticket,
       target,
       prompt: built.prompt,
-      interpret: (text) => interpretQuery(text, context),
+      interpret: (text) => interpretQuery(text, built.description, context),
     });
     return NextResponse.json({
       query,
@@ -153,11 +165,20 @@ function searchContext(input: NaturalLanguageSearchRequest): NaturalLanguageSear
   };
 }
 
+/**
+ * @param description - the sanitised description the prompt carried, so the
+ *   flavour check reads what the model read
+ */
 function interpretQuery(
   text: string,
+  description: string,
   context: NaturalLanguageSearchContext
 ): ReplyInterpretation<string> {
-  const prepared = prepareExecutableQuery(text, context);
+  const prepared = prepareDescribedQuery({
+    description,
+    modelText: text,
+    context,
+  });
   if (!prepared.ok) {
     return {
       ok: false,

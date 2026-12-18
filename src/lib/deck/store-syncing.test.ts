@@ -13,14 +13,18 @@
  * at zero. No internal module is mocked: the store's requests reach a fake of
  * the deck API routes through a stubbed `fetch`, which can hold a request
  * until the test releases it.
+ *
+ * A failed add of a deck card or a Considering card, and a failed removal from
+ * Considering, put the card back and tell the player with a catalogue message
+ * (I-01 slice 5, AC-01-04). The raw server error never becomes that message.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as StoreModule from "@/lib/deck/store";
 import type { DeckAction, DeckStore } from "@/lib/deck/store";
 import type * as ToastModule from "@/hooks/useToast";
-import type { ToastMessage } from "@/hooks/useToast";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { toastText } from "@/test/toast-text";
 
 const DECK_ID = "deck-1";
 const DECK_ROUTE = `/api/decks/${DECK_ID}`;
@@ -300,8 +304,11 @@ function deck(): Deck | undefined {
   return useDeckStore.getState().decks[DECK_ID];
 }
 
-function toastMessages(): ToastMessage[] {
-  return useToastStore.getState().toasts.map((toast) => toast.message);
+/** The toasts on screen, as the English words the player reads. */
+function toastMessages(): string[] {
+  return useToastStore
+    .getState()
+    .toasts.map((toast) => toastText(toast.message));
 }
 
 /**
@@ -389,6 +396,8 @@ const TRACKED: readonly SavePath[] = [
   { call: "renameDeck", route: PATCH_DECK, run: (s) => s.renameDeck(DECK_ID, "Goblin Horde") },
   { call: "setManualBracket", route: PATCH_DECK, run: (s) => s.setManualBracket(3) },
   { call: "setBudget", route: PATCH_DECK, run: (s) => s.setBudget(150) },
+  { call: "updateDeckDescription", route: PATCH_DECK, run: (s) => s.updateDeckDescription(DECK_ID, "Go wide") },
+  { call: "setTargetBracket", route: PATCH_DECK, run: (s) => s.setTargetBracket(3) },
 ];
 
 /** Raise the flag, but are not counted: another write settling first clears it. */
@@ -400,10 +409,8 @@ const UNTRACKED: readonly SavePath[] = [
   { call: "setCompanion", route: PATCH_COMMAND_ZONE, run: (s) => s.setCompanion(LURRUS) },
   { call: "addDeckCard", route: POST_CARD, run: (s) => s.addDeckCard(ARCANE_SIGNET) },
   { call: "swapCardPrinting", route: patchCard(SOL_RING), run: (s) => s.swapCardPrinting(SOL_RING.id, SOL_RING_PRINTING) },
-  { call: "updateDeckDescription", route: PATCH_DECK, run: (s) => s.updateDeckDescription(DECK_ID, "Go wide") },
   { call: "addTag", route: PATCH_DECK, run: (s) => s.addTag(DECK_ID, "haste") },
   { call: "removeTag", route: PATCH_DECK, run: (s) => s.removeTag(DECK_ID, "tokens") },
-  { call: "setTargetBracket", route: PATCH_DECK, run: (s) => s.setTargetBracket(3) },
   { call: "applyBulkEdit", route: `PATCH ${CARDS_ROUTE}`, run: (s) => s.applyBulkEdit(BULK_EDIT_REMOVING_SOL_RING) },
   { call: "createDeck", route: "POST /api/decks", run: (s) => s.createDeck("Elves") },
   { call: "duplicateDeck", route: `POST ${DECK_ROUTE}/duplicate`, run: (s) => s.duplicateDeck(DECK_ID) },
@@ -513,18 +520,50 @@ describe("save failures the store does not surface", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
-  it("addDeckCard currently keeps the optimistic row under its temporary id and shows no error when the save fails (pinned; see B2-36)", async () => {
+  it("puts a deck card back, says it could not be added, and answers that it was refused, when the save fails", async () => {
     server.fail(`POST ${CARDS_ROUTE}`);
 
-    await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
+    const outcome = await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
 
+    expect(outcome).toBe("refused");
     expect(
-      deck()?.cards.find((card) => card.name === "Arcane Signet")?.id
-    ).toBe(ARCANE_SIGNET.id);
+      deck()?.cards.find((card) => card.name === "Arcane Signet")
+    ).toBeUndefined();
+    expect(toastMessages()).toEqual(["Could not add card. Please retry."]);
+    expect(toastMessages().join(" ")).not.toContain("Simulated failure");
+    const raised = useToastStore.getState().toasts[0]?.message;
+    expect(raised).toBeDefined();
+    if (raised) {
+      expect(toastText(raised, "fr")).toBe(
+        "Impossible d’ajouter la carte. Réessayez."
+      );
+    }
+  });
+
+  // The AI deck wizard counts a refused copy in its unfinished-deck notice instead (I-01 slice 5).
+  it("puts a deck card back with no toast when the caller reports a refusal itself", async () => {
+    server.fail(`POST ${CARDS_ROUTE}`);
+
+    const outcome = await useDeckStore
+      .getState()
+      .addDeckCard(ARCANE_SIGNET, { quiet: true });
+
+    expect(toastMessages()).toEqual([]);
+    expect(
+      deck()?.cards.find((card) => card.name === "Arcane Signet")
+    ).toBeUndefined();
+    expect(outcome).toBe("refused");
+  });
+
+  it("keeps a deck card the server saved, says nothing about a failure, and answers that it was added", async () => {
+    const outcome = await useDeckStore.getState().addDeckCard(ARCANE_SIGNET);
+
+    expect(outcome).toBe("added");
+    expect(deck()?.cards.map((card) => card.name)).toContain("Arcane Signet");
     expect(toastMessages()).toEqual([]);
   });
 
-  it("addToMaybeboard currently takes the row back but shows no error when the save fails (pinned; see B2-36)", async () => {
+  it("says a Considering card could not be added when the save fails, and leaves the list as it was", async () => {
     server.fail(`POST ${CARDS_ROUTE}`);
 
     await useDeckStore.getState().addToMaybeboard(GRIZZLY_BEARS);
@@ -532,16 +571,20 @@ describe("save failures the store does not surface", () => {
     expect(deck()?.maybeboard.map((card) => card.name)).toEqual([
       "Counterspell",
     ]);
-    expect(toastMessages()).toEqual([]);
+    expect(toastMessages()).toEqual(["Could not add card. Please retry."]);
+    expect(toastMessages().join(" ")).not.toContain("Simulated failure");
   });
 
-  it("removeFromMaybeboard currently keeps the row removed and shows no error when the delete fails (pinned; see B2-36)", async () => {
+  it("puts a Considering card back and says it could not be removed when the delete fails", async () => {
     server.fail(`DELETE ${CARDS_ROUTE}/${COUNTERSPELL.id}`);
 
     await useDeckStore.getState().removeFromMaybeboard(COUNTERSPELL.id);
 
-    expect(deck()?.maybeboard).toEqual([]);
-    expect(toastMessages()).toEqual([]);
+    expect(deck()?.maybeboard.map((card) => card.name)).toEqual([
+      "Counterspell",
+    ]);
+    expect(toastMessages()).toEqual(["Could not remove card. Please retry."]);
+    expect(toastMessages().join(" ")).not.toContain("Simulated failure");
   });
 
   it("setCompanion currently shows the new companion only once its save succeeds (pinned; see B2-36)", async () => {

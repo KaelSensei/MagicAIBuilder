@@ -23,6 +23,7 @@ import type { Archetype } from "@/lib/ai/archetypes";
 import type { DeckBrief } from "@/lib/ai/deck-brief";
 import { AIDeckBriefFields } from "./AIDeckBriefFields";
 import { SuggestionEvidenceDetails } from "./SuggestionEvidenceDetails";
+import { ModelReasoning } from "./ModelReasoning";
 import { RecommendationProvenance } from "@/modules/meta-insights/ui/RecommendationProvenance";
 import { SuggestionAlternatives } from "./SuggestionAlternatives";
 import { ExternalRecommendationFreshness } from "@/modules/meta-insights/ui/ExternalRecommendationFreshness";
@@ -31,6 +32,16 @@ import type { DeckQuestion } from "@/lib/ai/deck-question";
 import type { DeckCard } from "@/lib/deck/types";
 import { SuggestionImpactPreview } from "./SuggestionImpactPreview";
 import { BlockedSuggestions } from "./BlockedSuggestions";
+import { ReproductionLine } from "./ReproductionLine";
+import {
+  reproductionStatement,
+  type ReproductionStatement,
+} from "@/lib/ai/reproduction-statement";
+
+const UNSTATED_REPRODUCTION: ReproductionStatement = {
+  kind: "unstated",
+  missing: "model",
+};
 import {
   buildSuggestionDiff,
   filterSuggestionsByPriority,
@@ -473,9 +484,10 @@ export function AISuggestionsPanel({
                                 </span>
                               </div>
                               <RecommendationProvenance kind="ai" />
-                              <p className="text-[11px] text-[var(--text-secondary)] leading-tight">
-                                {s.reason}
-                              </p>
+                              <ModelReasoning
+                                text={s.reason}
+                                className="text-[11px] text-[var(--text-secondary)] leading-tight"
+                              />
                               {s.evidence && (
                                 <SuggestionEvidenceDetails
                                   evidence={s.evidence}
@@ -614,9 +626,10 @@ export function AISuggestionsPanel({
                                 {r.name}
                               </span>
                             </div>
-                            <p className="text-[11px] text-[var(--text-secondary)] leading-tight">
-                              {r.reason}
-                            </p>
+                            <ModelReasoning
+                              text={r.reason}
+                              className="text-[11px] text-[var(--text-secondary)] leading-tight"
+                            />
                           </div>
                           <button
                             type="button"
@@ -646,6 +659,15 @@ export function AISuggestionsPanel({
                 </div>
               )}
 
+              {result && (
+                <ReproductionLine
+                  statement={
+                    result.reproduction
+                      ? reproductionStatement(result.reproduction)
+                      : UNSTATED_REPRODUCTION
+                  }
+                />
+              )}
               {result && (
                 <p className="text-[10px] text-[var(--text-secondary)] text-center">
                   {result.provider === "mock"

@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import { CardImage } from "@/components/card/CardImage";
 import { CardListItem } from "@/components/card/CardListItem";
 import { BulkSelectBar } from "@/components/deck/BulkSelectBar";
+import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { gridColsClass } from "@/components/deck/grid-cols";
 import { cn } from "@/components/ui/utils";
 import { useDeckStore } from "@/lib/deck/store";
@@ -223,13 +224,17 @@ export function SecondaryZoneContent({
                 cardFaces={card.cardFaces}
                 isFlexibleLand={card.isFlexibleLand}
               />
+              {/* The tile holds nothing under the image, so it positions the badge itself. */}
+              <GridCardOwnershipBadge card={card} />
+              {/* Shown on hover, on keyboard focus and on screens without hover;
+                  24 px, 32 px on touch, as the command zone's removes (WCAG 2.2 SC 2.4.7, 2.5.8). */}
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleSingleRemove(card.id);
                 }}
-                className="absolute top-1 left-1 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow-lg z-10"
+                className="absolute top-1 left-1 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg z-10"
                 aria-label={t("actions.removeCard", { name: card.name })}
               >
                 ×
@@ -240,7 +245,7 @@ export function SecondaryZoneContent({
                     type="button"
                     key={targetZone}
                     onClick={() => moveCardToZone(card.id, targetZone)}
-                    className="min-h-8 rounded bg-black/80 px-1.5 py-1 text-[10px] text-white hover:bg-black focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                    className="min-h-8 rounded bg-black/80 px-1.5 py-1 text-[10px] text-white hover:bg-black"
                     aria-label={title}
                     title={title}
                   >

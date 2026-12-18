@@ -668,3 +668,51 @@ describe("change printing on a deck row", () => {
     ).toBeInTheDocument();
   });
 });
+
+/**
+ * I-04 accessibility bundle 5: the row's "Move to Considering", "Move to
+ * Sideboard" and "Remove" buttons, at the end of the row.
+ */
+describe("move and remove on a deck row on touch screens", () => {
+  /** @returns the three move and remove buttons of a main-deck row */
+  function moveAndRemoveButtons(): readonly HTMLElement[] {
+    const row = deckRow();
+    openSavedDeck(row);
+    const ignore = (): void => undefined;
+    renderWithIntl(
+      <CardListItem
+        card={row}
+        onMoveToMaybeboard={ignore}
+        onMoveToSideboard={ignore}
+        onRemove={ignore}
+      />
+    );
+
+    return [
+      screen.getByRole("button", { name: "Move Counterspell to Considering" }),
+      screen.getByRole("button", { name: "Move Counterspell to Sideboard" }),
+      screen.getByRole("button", { name: "Remove Counterspell" }),
+    ];
+  }
+
+  // A touch screen has no hover, so a control revealed on hover alone never
+  // shows there (WCAG 2.2 SC 2.4.7).
+  it("shows Move to Considering, Move to Sideboard and Remove on screens without hover", () => {
+    for (const action of moveAndRemoveButtons()) {
+      expect(action).toHaveClass("[@media(hover:none)]:opacity-100");
+    }
+  });
+
+  // WCAG 2.2 SC 2.5.8: 24 px at least, and the 32 px of the editor's other
+  // remove buttons on a screen without hover. Each was 16 px.
+  it("makes Move to Considering, Move to Sideboard and Remove targets of 24 px, and 32 px on touch screens", () => {
+    for (const action of moveAndRemoveButtons()) {
+      expect(action).toHaveClass(
+        "h-6",
+        "w-6",
+        "[@media(hover:none)]:h-8",
+        "[@media(hover:none)]:w-8"
+      );
+    }
+  });
+});

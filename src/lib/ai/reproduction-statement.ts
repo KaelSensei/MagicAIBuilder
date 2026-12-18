@@ -1,0 +1,122 @@
+/**
+ * Whether the same brief would produce the same plan, and which provider and
+ * model made the result (I-02 slice 5, requirements 3.1 and 3.2).
+ *
+ * A sampled call does not reproduce. A placeholder list does, because no
+ * model was asked. A result that names neither a provider nor a model is
+ * unstated: it must not claim the plan would come back the same.
+ *
+ * @module ai/reproduction-statement
+ */
+
+/** The call that produced a copilot result, as the result may state it. */
+export interface ModelCallIdentity {
+  readonly provider: string;
+  readonly model: string;
+  /** True when the provider samples, so one brief need not return one plan. */
+  readonly sampled: boolean;
+}
+
+/** What the result may say about reproducing the same brief. */
+export type ReproductionStatement =
+  | {
+      readonly kind: "stated";
+      readonly provider: string;
+      readonly model: string;
+      readonly sameBrief: "reproducible" | "not-reproducible";
+    }
+  | { readonly kind: "unstated"; readonly missing: "provider" | "model" };
+
+/**
+ * The statement for one call.
+ *
+ * @param call - the provider, the model and whether the call was sampled
+ * @returns stated with the names, or unstated when a name is blank
+ */
+export function reproductionStatement(
+  call: ModelCallIdentity
+): ReproductionStatement {
+  const provider = call.provider.trim();
+  const model = call.model.trim();
+  if (provider.length === 0) return { kind: "unstated", missing: "provider" };
+  if (model.length === 0) return { kind: "unstated", missing: "model" };
+  return {
+    kind: "stated",
+    provider,
+    model,
+    sameBrief: call.sampled ? "not-reproducible" : "reproducible",
+  };
+}
+
+/**
+ * The identity a build or suggestion route puts on its done event.
+ *
+ * @param provider - the route's provider, or `mock` for the placeholder
+ * @param model - the model id the route called; ignored for `mock`
+ * @returns the identity the result states
+ */
+/**
+ * The identity for a metered call, or the placeholder when there was no model.
+ *
+ * @param call - the route's model call, or null for the built-in list
+ * @returns the identity the result states
+ */
+export function identityForModelCall(
+  call: { readonly provider: "anthropic" | "openai"; readonly model: string } | null
+): ModelCallIdentity {
+  if (call === null) return modelCallIdentity("mock", "placeholder");
+  return modelCallIdentity(call.provider, call.model);
+}
+
+export function modelCallIdentity(
+  provider: "anthropic" | "openai" | "mock",
+  model: string
+): ModelCallIdentity {
+  if (provider === "mock") {
+    return {
+      provider: "MagicAIBuilder demo",
+      model: "placeholder",
+      sampled: false,
+    };
+  }
+  return {
+    provider: provider === "openai" ? "OpenAI" : "Anthropic",
+    model,
+    sampled: true,
+  };
+}
+
+/**
+ * Reads a done event's identity. Anything else is not a call.
+ *
+ * @param value - the event field
+ * @returns the identity, or null when the field is absent or incomplete
+ */
+export function readModelCallIdentity(value: unknown): ModelCallIdentity | null {
+  if (typeof value !== "object" || value === null) return null;
+  if (!("provider" in value) || !("model" in value) || !("sampled" in value)) {
+    return null;
+  }
+  const { provider, model, sampled } = value;
+  if (typeof provider !== "string" || typeof model !== "string") return null;
+  if (typeof sampled !== "boolean") return null;
+  return { provider, model, sampled };
+}
+
+/**
+ * The statement a done event's `reproduction` field makes.
+ *
+ * @param value - the field as received, untrusted
+ * @returns null when the event has no such field (a server that predates
+ *   it); unstated when the field names no complete call, so the result never
+ *   claims a plan it cannot back; otherwise the call's statement
+ */
+export function readReproductionStatement(
+  value: unknown
+): ReproductionStatement | null {
+  if (value === undefined) return null;
+  const identity = readModelCallIdentity(value);
+  return reproductionStatement(
+    identity ?? { provider: "", model: "", sampled: false }
+  );
+}

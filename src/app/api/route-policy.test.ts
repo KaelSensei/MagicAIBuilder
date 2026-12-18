@@ -66,9 +66,11 @@ const ROUTE_POLICIES: Readonly<
   "auth/signup": { POST: "public" },
   "cache/cards": { GET: "public" },
   "cache/search": { GET: "public" },
+  "cards/platform": { GET: "public" },
   collection: { GET: "session", POST: "session" },
   "collection/[id]": { PATCH: "session", DELETE: "session" },
   "collection/acquisition-plan": { GET: "session" },
+  "collection/commitments": { GET: "session" },
   "collection/usage": { GET: "session" },
   combos: { POST: "public" },
   "community/card-packages": { GET: "public", POST: "session" },
@@ -613,6 +615,30 @@ describe("a caller with no session", () => {
     expect(response.status).toBe(429);
     expect(response.headers.get("retry-after")).not.toBeNull();
     expect(fake.auth).toHaveBeenCalledTimes(PUBLIC_DECK_READS_PER_CLIENT);
+  });
+
+  it("GET /api/cards/platform (public): a client past its budget gets 429 with Retry-After", async () => {
+    const { GET } = await import("@/app/api/cards/platform/route");
+    const { PLATFORM_READS_PER_CLIENT } =
+      await import("@/lib/scryfall/platform-response");
+    // No id, so each request within the budget ends with a 400 before any
+    // read. The budget is per client address, so this client has its own.
+    const read = () =>
+      GET(
+        new Request("http://localhost/api/cards/platform", {
+          headers: { "x-real-ip": "203.0.113.50" },
+        })
+      );
+
+    const responses = await Promise.all(
+      Array.from({ length: PLATFORM_READS_PER_CLIENT + 1 }, read)
+    );
+
+    expect(responses.map((response) => response.status)).toEqual([
+      ...Array.from({ length: PLATFORM_READS_PER_CLIENT }, () => 400),
+      429,
+    ]);
+    expect(responses.at(-1)?.headers.get("retry-after")).not.toBeNull();
   });
 });
 

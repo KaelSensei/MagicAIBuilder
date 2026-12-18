@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import type { DeckCardAddOutcome } from "@/lib/deck/store";
 import { renderWithProviders } from "@/test/render";
 import { DeckWizard } from "./DeckWizard";
 
@@ -8,14 +9,14 @@ const store = vi.hoisted(() => ({
     async (_name: string, _options?: { isAIGenerated?: boolean }) => "deck-ai"
   ),
   setActiveDeck: vi.fn(async (_id: string) => undefined),
-  addDeckCard: vi.fn(async () => undefined),
+  addDeckCard: vi.fn(async (): Promise<DeckCardAddOutcome> => "added"),
   setCommander: vi.fn(async () => undefined),
 }));
 
 // Stable references: the wizard resets the build whenever `reset` changes.
 const aiBuild = vi.hoisted(() => ({
   state: {
-    statusMessages: [],
+    step: null,
     commander: null,
     cards: [],
     totalCards: null,
@@ -23,7 +24,13 @@ const aiBuild = vi.hoisted(() => ({
     isLoading: false,
     error: null,
   },
-  build: vi.fn(async () => ({ commander: null, cards: [], source: "demo" })),
+  build: vi.fn(async () => ({
+    commander: null,
+    cards: [],
+    source: "demo",
+    corrections: [],
+    verdict: { status: "passed", correctionCount: 0 },
+  })),
   reset: vi.fn(),
 }));
 
@@ -70,6 +77,7 @@ it("names the generated deck in the creator's locale", async () => {
     expect(store.createDeck).toHaveBeenCalledWith("Deck IA — Contrôle", {
       isAIGenerated: true,
       idempotencyKey: expect.any(String),
+      activate: false,
     })
   );
 });

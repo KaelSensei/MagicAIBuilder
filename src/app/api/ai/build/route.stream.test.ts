@@ -23,6 +23,21 @@ import {
 } from "@/lib/ai/fixtures/provider-envelopes-v1";
 import { TALRAND_BUILD_REQUEST } from "@/lib/ai/fixtures/talrand-requests";
 import { logger } from "@/lib/logger";
+import { modelCallIdentity } from "@/lib/ai/reproduction-statement";
+
+const ANTHROPIC_CALL = modelCallIdentity("anthropic", "claude-haiku-4-5");
+const OPENAI_CALL = modelCallIdentity("openai", "gpt-4o-mini");
+const DEMO_CALL = modelCallIdentity("mock", "placeholder");
+
+/** The event without its reproducibility line, so two providers can be compared. */
+function withoutReproduction(event: unknown): unknown {
+  if (typeof event !== "object" || event === null || !("reproduction" in event)) {
+    return event;
+  }
+  return Object.fromEntries(
+    Object.entries(event).filter(([key]) => key !== "reproduction")
+  );
+}
 import { BLUE_GAME_CHANGERS } from "@/lib/scryfall/fixtures/game-changers-v1";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
@@ -56,11 +71,20 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 
 import { POST } from "./route";
 
-/** The status lines every model build streams before the reply arrives. */
+/**
+ * The status events every model build streams before the reply arrives: each names its step, and
+ * keeps its English line for a client loaded before steps existed.
+ */
 const MODEL_STATUS = [
-  { type: "status", message: "Thinking…" },
-  { type: "status", message: "Consulting the AI oracle…" },
+  { type: "status", step: "thinking", message: "Thinking…" },
+  { type: "status", step: "consulting", message: "Consulting the AI oracle…" },
 ] as const;
+
+const BUILDING_STATUS = {
+  type: "status",
+  step: "building",
+  message: "Building card list…",
+} as const;
 
 const BUILD_FAILED = {
   type: "error",
@@ -149,6 +173,7 @@ describe("POST /api/ai/build event stream", () => {
         type: "done",
         totalCards: 99,
         source: "ai",
+        reproduction: ANTHROPIC_CALL,
         corrections: [
           {
             action: "removed",
@@ -198,7 +223,13 @@ describe("POST /api/ai/build event stream", () => {
         [ANTHROPIC_MESSAGES_URL, "test-anthropic-key"],
         [OPENAI_CHAT_URL, "Bearer test-openai-key"],
       ]);
-      expect(fromOpenAI).toEqual(fromAnthropic);
+      expect(fromOpenAI.map(withoutReproduction)).toEqual(
+        fromAnthropic.map(withoutReproduction)
+      );
+      expect(fromAnthropic.at(-1)).toMatchObject({
+        reproduction: ANTHROPIC_CALL,
+      });
+      expect(fromOpenAI.at(-1)).toMatchObject({ reproduction: OPENAI_CALL });
     });
 
     it("streams the placeholder deck as a demo, without the oracle status line, when no provider key is set", async () => {
@@ -210,14 +241,15 @@ describe("POST /api/ai/build event stream", () => {
 
       expect(sent).toEqual([]);
       expect(events.slice(0, 3)).toEqual([
-        { type: "status", message: "Thinking…" },
+        MODEL_STATUS[0],
         { type: "commander", name: "Talrand, Sky Summoner" },
-        { type: "status", message: "Building card list…" },
+        BUILDING_STATUS,
       ]);
       expect(events.at(-1)).toEqual({
         type: "done",
         totalCards: 99,
         source: "demo",
+        reproduction: DEMO_CALL,
         corrections: [],
       });
       await expect(body).toMatchFileSnapshot(
@@ -252,7 +284,7 @@ describe("POST /api/ai/build event stream", () => {
       expect(events).toEqual([
         ...MODEL_STATUS,
         { type: "commander", name: "Tymna the Weaver" },
-        { type: "status", message: "Building card list…" },
+        BUILDING_STATUS,
         { type: "card", name: "Sol Ring", category: "ramp", quantity: 1 },
         { type: "card", name: "Island", category: "land", quantity: 97 },
         {
@@ -261,11 +293,17 @@ describe("POST /api/ai/build event stream", () => {
           category: "commander",
           quantity: 1,
         },
-        { type: "done", totalCards: 99, source: "ai", corrections: [] },
+        {
+          type: "done",
+          totalCards: 99,
+          source: "ai",
+          reproduction: ANTHROPIC_CALL,
+          corrections: [],
+        },
       ]);
     });
 
-    it("currently streams English status lines to a French interface (pinned; see B2-55)", async () => {
+    it("names every status event's step for a French interface too, so the wizard words it in French (B2-55)", async () => {
       const events = await readNdjsonEvents(
         await POST(
           buildRequest(TALRAND_BUILD_REQUEST, {
@@ -275,11 +313,11 @@ describe("POST /api/ai/build event stream", () => {
         )
       );
 
-      expect(events.slice(0, 2)).toEqual(MODEL_STATUS);
-      expect(events).toContainEqual({
-        type: "status",
-        message: "Building card list…",
-      });
+      expect(events.slice(0, 4)).toEqual([
+        ...MODEL_STATUS,
+        { type: "commander", name: "Talrand, Sky Summoner" },
+        BUILDING_STATUS,
+      ]);
     });
   });
 
@@ -310,6 +348,7 @@ describe("POST /api/ai/build event stream", () => {
         type: "done",
         totalCards: 99,
         source: "ai",
+        reproduction: ANTHROPIC_CALL,
         corrections: [
           {
             action: "removed",
@@ -377,7 +416,7 @@ describe("POST /api/ai/build event stream", () => {
       }
     );
 
-    it("streams the status lines then the generic error for a list with a zero quantity", async () => {
+    it("streams the status lines then the rejected verdict for a list with a zero quantity", async () => {
       const logError = vi
         .spyOn(logger, "error")
         .mockImplementation(() => undefined);
@@ -393,13 +432,51 @@ describe("POST /api/ai/build event stream", () => {
 
       const events = await readNdjsonEvents(await POST(buildRequest()));
 
-      expect(events).toEqual([...MODEL_STATUS, BUILD_FAILED]);
-      expect(logError).toHaveBeenCalledWith(
-        expect.objectContaining({
-          message: "Generated deck rejected: Island has an invalid quantity.",
-        }),
-        "POST /api/ai/build"
+      expect(events).toEqual([
+        ...MODEL_STATUS,
+        {
+          type: "rejected",
+          rules: [{ code: "invalid_quantity", params: { card: "Island" } }],
+        },
+      ]);
+      expect(events).not.toContainEqual(BUILD_FAILED);
+      expect(logError).not.toHaveBeenCalled();
+    });
+
+    it("logs a rejected build at warn, with its rule codes and the English sentences the player never reads", async () => {
+      const logError = vi
+        .spyOn(logger, "error")
+        .mockImplementation(() => undefined);
+      const logWarn = vi
+        .spyOn(logger, "warn")
+        .mockImplementation(() => undefined);
+      server.use(
+        anthropicAnswers(
+          JSON.stringify({
+            commander: "Talrand, Sky Summoner",
+            partner: null,
+            cards: [
+              { name: "Island", quantity: 0, category: "land" },
+              { name: " ", quantity: 1, category: "other" },
+            ],
+          })
+        )
       );
+
+      await readNdjsonEvents(await POST(buildRequest()));
+
+      expect(logWarn).toHaveBeenCalledWith(
+        "AI deck build rejected",
+        "POST /api/ai/build",
+        {
+          codes: ["invalid_quantity", "card_without_name"],
+          reasons: [
+            "Island has an invalid quantity.",
+            "The generated deck contains a card without a name.",
+          ],
+        }
+      );
+      expect(logError).not.toHaveBeenCalled();
     });
 
     it("never streams a list Scryfall could not check", async () => {

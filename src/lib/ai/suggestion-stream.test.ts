@@ -36,6 +36,30 @@ async function read(chunks: readonly (string | Uint8Array)[]) {
 }
 
 describe("processStream", () => {
+  it("keeps the call named on done and publishes it", async () => {
+    const done = JSON.stringify({
+      type: "done",
+      reproduction: {
+        provider: "Anthropic",
+        model: "claude-haiku-4-5",
+        sampled: true,
+      },
+    });
+    const { result, published } = await read([`${ANALYSIS}\n${done}\n`]);
+
+    expect(result.reproduction).toEqual({
+      provider: "Anthropic",
+      model: "claude-haiku-4-5",
+      sampled: true,
+    });
+    expect(published).toHaveLength(2);
+  });
+
+  it("does not treat a done event with no call as a reproducible plan", async () => {
+    const { result } = await read([`${DONE}\n`]);
+    expect(result.reproduction).toBeNull();
+  });
+
   it("publishes after the analysis, each suggestion and each removal, but not after done", async () => {
     const { result, published } = await read([
       `${ANALYSIS}\n${SWAN_SONG}\n${OPT_REMOVAL}\n${DONE}\n`,
@@ -54,6 +78,7 @@ describe("processStream", () => {
         },
       ],
       removals: [{ name: "Opt", reason: "Weakest cantrip." }],
+      reproduction: null,
     });
   });
 
@@ -92,6 +117,7 @@ describe("processStream", () => {
       provider: "mock",
       suggestions: [],
       removals: [],
+      reproduction: null,
     });
   });
 

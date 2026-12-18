@@ -144,6 +144,28 @@ function countedRestrictionRow(
   };
 }
 
+/** The combo lookup states that leave the two-card-combo floor unchecked. */
+export type UnansweredComboKind = Exclude<ComboData["kind"], "found">;
+
+/** Why a floor row was not checked. */
+export type NotCheckedReason = Extract<
+  BracketFloorRow,
+  { status: "notChecked" }
+>["reason"];
+
+/**
+ * The reason an unanswered combo lookup gives the two-card-combo floor: it
+ * has not answered yet, or it failed (I-77 4.3).
+ *
+ * @param kind - the combo data's kind, `pending` or `unavailable`
+ * @returns the reason the floor row, and every surface that words it, gives
+ */
+export function notCheckedComboReason(
+  kind: UnansweredComboKind
+): NotCheckedReason {
+  return kind === "pending" ? "comboLookupPending" : "comboDataUnavailable";
+}
+
 /**
  * The two-card-combo row while combo data is missing: the lookup has not
  * answered yet, or it failed (I-77 4.3).
@@ -154,10 +176,7 @@ function comboNotCheckedRow(
   return {
     status: "notChecked",
     rule: "twoCardCombos",
-    reason:
-      comboData.kind === "pending"
-        ? "comboLookupPending"
-        : "comboDataUnavailable",
+    reason: notCheckedComboReason(comboData.kind),
     ruleRef: ruleRef("twoCardCombos"),
   };
 }

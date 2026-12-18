@@ -1,7 +1,9 @@
 /**
  * Visual stability of the deck editor: the commander banner keeps its box while
- * the warnings open and close, and hovering a row opens a fixed preview that
- * does not push the row.
+ * the warnings open and close, hovering a row opens a fixed preview that does
+ * not push the row, the view and density toggles are targets of 24 px or more,
+ * and the grid's commander tile, a sideboard grid tile, the commander banner
+ * and a list row show their 24 px move and remove buttons to the keyboard.
  *
  * The banner is found by its group name, the row by its "Remove {name}" button
  * and the preview by its image name (audit TT-11). The row's name text is not
@@ -11,7 +13,14 @@
  * @module e2e/deck-editor-visual
  */
 import { test, expect } from "./fixtures";
-import { deckCardRow, openDeckInListView, type DeckSeed } from "./helpers";
+import {
+  deckCardRow,
+  openDeckInListView,
+  suppressOnboarding,
+  waitForBuilder,
+  type DeckCardSeed,
+  type DeckSeed,
+} from "./helpers";
 
 const COMMANDER_ID = "00000000-0000-4000-8000-000000000301";
 const SPELL_ID = "00000000-0000-4000-8000-000000000302";
@@ -24,24 +33,43 @@ const RED_ONE_DROP = {
 };
 
 /** A red commander and one red instant, both with an image, so the banner and the preview render. */
-const VISUAL_DECK: DeckSeed = {
-  name: "Deck Editor Visual",
+const VISUAL_CARDS: readonly DeckCardSeed[] = [
+  {
+    ...RED_ONE_DROP,
+    scryfallId: COMMANDER_ID,
+    name: "Visual Commander",
+    zone: "main",
+    isCommander: true,
+    category: "commander",
+    typeLine: "Legendary Creature",
+    colorIdentity: ["R"],
+  },
+  {
+    ...RED_ONE_DROP,
+    scryfallId: SPELL_ID,
+    name: "Visual Spell",
+    zone: "main",
+    isCommander: false,
+    category: "instant",
+    typeLine: "Instant",
+    colorIdentity: ["R"],
+  },
+];
+
+const VISUAL_DECK: DeckSeed = { name: "Deck Editor Visual", cards: VISUAL_CARDS };
+
+const SIDEBOARD_ID = "00000000-0000-4000-8000-000000000303";
+
+/** The visual deck plus one sideboard card, so the Sideboard tab has a grid tile. */
+const SIDEBOARD_DECK: DeckSeed = {
+  name: "Deck Editor Visual Sideboard",
   cards: [
+    ...VISUAL_CARDS,
     {
       ...RED_ONE_DROP,
-      scryfallId: COMMANDER_ID,
-      name: "Visual Commander",
-      zone: "main",
-      isCommander: true,
-      category: "commander",
-      typeLine: "Legendary Creature",
-      colorIdentity: ["R"],
-    },
-    {
-      ...RED_ONE_DROP,
-      scryfallId: SPELL_ID,
-      name: "Visual Spell",
-      zone: "main",
+      scryfallId: SIDEBOARD_ID,
+      name: "Visual Sideboard Card",
+      zone: "sideboard",
       isCommander: false,
       category: "instant",
       typeLine: "Instant",
@@ -99,5 +127,162 @@ test.describe("Deck editor visual stability", () => {
 
     const after = await row.boundingBox();
     expect(after).toEqual(before);
+  });
+
+  // WCAG 2.2 SC 2.5.8 (https://www.w3.org/TR/WCAG22/#target-size-minimum,
+  // read 2026-11-26): each target is at least 24 by 24 px, and 24 px circles
+  // centred on neighbouring targets do not overlap. The toggles were 20 px
+  // (design audit S3); the segmented control makes them 28 px.
+  test("sizes every view and density toggle at 24 px or more, with room between them", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await suppressOnboarding(page);
+    await page.goto(`/builder/${deckId}`);
+    await waitForBuilder(page);
+    const toolbar = page.getByRole("toolbar", { name: "Deck view" });
+    await toolbar.getByRole("button", { name: "Grid view" }).click();
+    const toggles = [
+      toolbar.getByRole("button", { name: "List view" }),
+      toolbar.getByRole("button", { name: "Grid view" }),
+      ...[2, 3, 4, 6, 8].map((count) =>
+        toolbar.getByRole("button", { name: `${count} cards per row` })
+      ),
+    ];
+    await expect(
+      toolbar.getByRole("button", { name: "8 cards per row" })
+    ).toBeVisible();
+
+    const boxes = await Promise.all(
+      toggles.map((toggle) => toggle.boundingBox())
+    );
+    for (const box of boxes) {
+      expect(box?.width).toBeGreaterThanOrEqual(24);
+      expect(box?.height).toBeGreaterThanOrEqual(24);
+    }
+    const centres = boxes.map((box) => (box ? box.x + box.width / 2 : 0));
+    const gaps = centres
+      .slice(1)
+      .map((centre, index) => centre - (centres[index] ?? 0));
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7, 4.1.2 and 2.5.8): the grid
+  // tile's remove button read as "×", was 20 px, and the partner's and the
+  // companion's stayed invisible when focused.
+  test("shows the commander tile's remove button to the keyboard, named and 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await suppressOnboarding(page);
+    await page.goto(`/builder/${deckId}`);
+    await waitForBuilder(page);
+    await page
+      .getByRole("toolbar", { name: "Deck view" })
+      .getByRole("button", { name: "Grid view" })
+      .click();
+    const remove = page.getByRole("button", {
+      name: "Remove commander",
+      exact: true,
+    });
+
+    // Reach the button by keyboard, so that it matches :focus-visible.
+    await remove.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+
+    await expect(remove).toBeFocused();
+    await expect(remove).toHaveCSS("opacity", "1");
+    const box = await remove.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): the commander
+  // banner's remove button above both views was 20 px.
+  test("shows the commander banner's remove button to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await openDeckInListView(page, deckId);
+    const remove = page
+      .getByRole("group", { name: "Visual Commander" })
+      .getByRole("button", { name: "Remove Visual Commander", exact: true });
+
+    // Reach the button by keyboard, so that it matches :focus-visible.
+    await remove.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+
+    await expect(remove).toBeFocused();
+    await expect(remove).toHaveCSS("opacity", "1");
+    const box = await remove.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a Sideboard or
+  // Considering grid tile's remove button was 20 px.
+  test("shows a sideboard grid tile's remove button to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(SIDEBOARD_DECK);
+
+    await suppressOnboarding(page);
+    await page.goto(`/builder/${deckId}`);
+    await waitForBuilder(page);
+    await page
+      .getByRole("toolbar", { name: "Deck view" })
+      .getByRole("button", { name: "Grid view" })
+      .click();
+    await page.getByRole("button", { name: /^Sideboard \(\d+\)$/ }).click();
+    const remove = deckCardRow(page, "Visual Sideboard Card");
+
+    // Reach the button by keyboard, so that it matches :focus-visible.
+    await remove.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+
+    await expect(remove).toBeFocused();
+    await expect(remove).toHaveCSS("opacity", "1");
+    const box = await remove.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+    expect(box?.height).toBeGreaterThanOrEqual(24);
+  });
+
+  // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7 and 2.5.8): a list row's
+  // Move to Considering, Move to Sideboard and Remove buttons were 16 px.
+  test("shows a list row's move and remove buttons to the keyboard at 24 px or more", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+
+    await openDeckInListView(page, deckId);
+    await expect(deckCardRow(page, "Visual Spell")).toBeAttached();
+
+    for (const action of [
+      page.getByRole("button", { name: "Move Visual Spell to Considering" }),
+      page.getByRole("button", { name: "Move Visual Spell to Sideboard" }),
+      deckCardRow(page, "Visual Spell"),
+    ]) {
+      // Reach the button by keyboard, so that it matches :focus-visible.
+      await action.focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+
+      await expect(action).toBeFocused();
+      await expect(action).toHaveCSS("opacity", "1");
+      const box = await action.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(24);
+      expect(box?.height).toBeGreaterThanOrEqual(24);
+    }
   });
 });
