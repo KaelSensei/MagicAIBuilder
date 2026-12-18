@@ -150,6 +150,17 @@ describe("the proposal", () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    ["the formula has no answer", { kind: "unknown", reason: "not-a-mana-value" } as const],
+    ["the deck is not a Commander deck", null],
+  ])("keeps the land line without Karsten's count when %s", async (_case, landFormula) => {
+    answers(anAnswer({ landFormula }));
+    open();
+
+    expect(await screen.findByText("6 slots are kept for lands.")).toBeInTheDocument();
+    expect(screen.queryByText(/Karsten/)).toBeNull();
+  });
+
   it("shows no land line, and so no formula, when no slot is kept for lands", async () => {
     answers(anAnswer({ landSlots: 0 }));
     open();
