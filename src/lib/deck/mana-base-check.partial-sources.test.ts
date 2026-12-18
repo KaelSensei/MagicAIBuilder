@@ -1,0 +1,193 @@
+/**
+ * The Mana base check counts Karsten's partial sources in each colour's sources now, each kind on
+ * its own line, at his published weights (I-58 requirement 3.5), and keeps 3.6's one-mana driver
+ * rule and 3.9's `notChecked` flag.
+ */
+import { describe, expect, it } from "vitest";
+
+import type { ScryfallCard } from "@/lib/scryfall/types";
+
+import { addedRow } from "./fixtures/land-shape-cards";
+import { aManaBaseDeck } from "./fixtures/mana-base-deck";
+import { buildManaBaseCheck, type ManaBaseCheck } from "./mana-base-check";
+import type { DeckCard } from "./types";
+
+/** The check of a Commander deck, or a failed test when the deck was not modelled. */
+function commanderCheck(check: ManaBaseCheck) {
+  if (check.kind !== "commander") throw new Error("not a Commander check");
+  return check;
+}
+
+/** A Scryfall card with the fields Deck Lab's rules read. */
+function aCard(
+  card: Pick<
+    ScryfallCard,
+    "name" | "type_line" | "mana_cost" | "cmc" | "oracle_text"
+  >
+): ScryfallCard {
+  return {
+    id: `scry-${card.name}`,
+    layout: "normal",
+    color_identity: [],
+    ...card,
+  };
+}
+
+/** A green spell of the given cost, to set green's driver. */
+function aGreenDriver(name: string, manaCost: string, cmc: number): DeckCard {
+  return addedRow(
+    aCard({
+      name,
+      type_line: "Sorcery",
+      mana_cost: manaCost,
+      cmc,
+      oracle_text: "You gain 1 life.",
+    }),
+    { id: `row-${name}` }
+  );
+}
+
+const FELLWAR_STONE = aCard({
+  name: "Fellwar Stone",
+  type_line: "Artifact",
+  mana_cost: "{2}",
+  cmc: 2,
+  oracle_text:
+    "{T}: Add one mana of any color that a land an opponent controls could produce.",
+});
+
+/** The green line of the check of the mana base deck with extra main-deck rows. */
+function greenOf(...extra: readonly DeckCard[]) {
+  const deck = aManaBaseDeck();
+  deck.cards.push(...extra);
+  const check = commanderCheck(
+    buildManaBaseCheck({ deck, averageManaValue: 2 })
+  );
+  const green = check.partialSources.colours.find(
+    (line) => line.colour === "G"
+  );
+  if (!green) throw new Error("no green line");
+  return { check, green };
+}
+
+describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
+  it("counts a Signet 0.75, a dork 0.5 and two-mana land ramp 0.75 toward a three-drop driver", () => {
+    const { check, green } = greenOf(
+      aGreenDriver("Kodama's Reach Variant", "{1}{G}{G}", 3)
+    );
+
+    expect(green.lines).toEqual([
+      {
+        kind: "signet",
+        copies: 1,
+        weight: 0.75,
+        names: ["Arcane Signet"],
+        status: { kind: "counted", sources: 0.75 },
+      },
+      {
+        kind: "manaDork",
+        copies: 1,
+        weight: 0.5,
+        names: ["Llanowar Elves"],
+        status: { kind: "counted", sources: 0.5 },
+      },
+      {
+        kind: "twoManaLandRamp",
+        copies: 1,
+        weight: 0.75,
+        names: ["Rampant Growth"],
+        status: { kind: "counted", sources: 0.75 },
+      },
+    ]);
+    expect(check.landSources.colours[1]?.lands).toBe(34);
+    expect(green.total).toBe(36);
+  });
+
+  it("lists a Signet and two-mana land ramp toward a two-drop driver but counts only the dork", () => {
+    const { green } = greenOf(aGreenDriver("Twin Growth", "{G}{G}", 2));
+
+    expect(green.lines.map((line) => [line.kind, line.status])).toEqual([
+      ["signet", { kind: "not-counted", reason: "mana-value-3-or-more" }],
+      ["manaDork", { kind: "counted", sources: 0.5 }],
+      [
+        "twoManaLandRamp",
+        { kind: "not-counted", reason: "mana-value-3-or-more" },
+      ],
+    ]);
+    expect(green.total).toBe(34.5);
+  });
+
+  it("keeps a dork out of a one-mana driver, which counts untapped sources only (3.6)", () => {
+    const { check, green } = greenOf();
+
+    expect(check.sourceTargets.colours[1]?.target.driver.name).toBe(
+      "Llanowar Elves"
+    );
+    expect(green.lines.map((line) => [line.kind, line.status])).toEqual([
+      ["signet", { kind: "not-counted", reason: "mana-value-3-or-more" }],
+      ["manaDork", { kind: "not-counted", reason: "one-mana-driver" }],
+      [
+        "twoManaLandRamp",
+        { kind: "not-counted", reason: "mana-value-3-or-more" },
+      ],
+    ]);
+    const lands = check.landSources.colours[1];
+    expect(green.total).toBe((lands?.lands ?? 0) - (lands?.tapped ?? 0));
+  });
+
+  it("counts a spell that can be a land at its source weight, once, in the colour its land makes", () => {
+    const { check } = greenOf(
+      aGreenDriver("Kodama's Reach Variant", "{1}{G}{G}", 3),
+      addedRow(
+        aCard({
+          name: "Fireball Variant",
+          type_line: "Sorcery",
+          mana_cost: "{3}{R}{R}",
+          cmc: 5,
+          oracle_text: "It deals 5 damage to any target.",
+        }),
+        { id: "row-red-driver" }
+      )
+    );
+    const red = check.partialSources.colours.find(
+      (line) => line.colour === "R"
+    );
+
+    expect(red?.lines).toEqual([
+      {
+        kind: "spellThatCanBeALand",
+        copies: 1,
+        weight: 0.8,
+        names: ["Shatterskull Smashing // Shatterskull, the Hammer Pass"],
+        status: { kind: "counted", sources: 0.8 },
+      },
+    ]);
+    expect(check.landSources.colours.find((l) => l.colour === "R")?.lands).toBe(
+      0
+    );
+    expect(red?.total).toBe(0.8);
+  });
+
+  it("adds nothing to green for a card that makes only red", () => {
+    const { green } = greenOf(
+      aGreenDriver("Kodama's Reach Variant", "{1}{G}{G}", 3)
+    );
+
+    expect(green.lines.map((line) => line.kind)).not.toContain(
+      "spellThatCanBeALand"
+    );
+  });
+
+  it("flags Fellwar Stone as depending on the opponents and adds it to no colour", () => {
+    const { check, green } = greenOf(
+      aGreenDriver("Kodama's Reach Variant", "{1}{G}{G}", 3),
+      addedRow(FELLWAR_STONE, { id: "row-fellwar" })
+    );
+
+    expect(check.partialSources.notChecked).toEqual(["Fellwar Stone"]);
+    expect(green.lines.flatMap((line) => line.names)).not.toContain(
+      "Fellwar Stone"
+    );
+    expect(green.total).toBe(36);
+  });
+});

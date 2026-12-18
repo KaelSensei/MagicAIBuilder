@@ -8,10 +8,12 @@
  * land count calls the one land definition (`land-shape.ts`). The cheap ramp and draw come from
  * Deck Lab's card rules (`deck-lab/classify-card.ts`), the classifier I-58 shares with I-31 rather
  * than writing a second one (requirement 11.1). The source targets come from
- * `colour-source-targets.ts`, each colour's land sources now from `colour-land-sources.ts`. The
- * numbers are Karsten's (`mana-base-tables.ts`).
- * Not responsible for: Karsten's partial sources and turn-1 sources (3.5's other lines, 3.8, 3.9), the average mana value, which the caller reads as `computeDeckStats`
- * computes it, or the words on screen (`components/deck/ManaBaseCheckPanel.tsx`).
+ * `colour-source-targets.ts`, each colour's land sources now from `colour-land-sources.ts`, and
+ * its partial sources (3.5) from `colour-partial-sources.ts`. The numbers are Karsten's
+ * (`mana-base-tables.ts`).
+ * Not responsible for: Treasure makers (3.5; Deck Lab has no rule for them), turn-1 sources
+ * (3.8), the average mana value, which the caller reads as `computeDeckStats` computes it, or the
+ * words on screen (`components/deck/ManaBaseCheckPanel.tsx`).
  *
  * Sources, read through TCGplayer's content API on 2026-11-10, numbered as in the I-58 spec:
  * - [1] Frank Karsten, "What's an Optimal Mana Curve and Land/Ramp Count for Commander?",
@@ -36,6 +38,10 @@ import {
   countColourLandSources,
   type LandSources,
 } from "./colour-land-sources";
+import {
+  countColourPartialSources,
+  type PartialSources,
+} from "./colour-partial-sources";
 import type { DeckFormat } from "./formats";
 import { landShapeOf, type LandShape } from "./land-shape";
 import {
@@ -176,6 +182,8 @@ export interface CommanderManaBaseCheck {
   readonly sourceTargets: ColourSourceTargets;
   /** Each target colour's full land sources now and the tapped lands among them (3.5, 3.6) */
   readonly landSources: LandSources;
+  /** Each target colour's partial sources, one line per kind, and its sources now (3.5) */
+  readonly partialSources: PartialSources;
 }
 
 /** The Mana base check, or `not-modelled` for a format Karsten's numbers do not cover (1.1). */
@@ -331,6 +339,12 @@ export function buildManaBaseCheck(input: ManaBaseCheckInput): ManaBaseCheck {
   const sourceTargets = buildColourSourceTargets({ commanders, library });
   const classified = library.map((row) => ({ row, lab: classifyCard(row) }));
   const cheapRampAndDraw = cheapRampAndDrawIn(classified);
+  const identity = identityOf(commanders);
+  const landSources = countColourLandSources({
+    library,
+    identity,
+    colours: sourceTargets.colours.map((line) => line.colour),
+  });
   const target = landCountTarget({
     averageManaValue,
     cheapRampAndDraw: cheapRampAndDraw.count,
@@ -342,10 +356,14 @@ export function buildManaBaseCheck(input: ManaBaseCheckInput): ManaBaseCheck {
     references: referencesFor(target, ruleOfThumbInputsOf(classified)),
     cedhCaveat: deck.targetBracket === CEDH_BRACKET,
     sourceTargets,
-    landSources: countColourLandSources({
+    landSources,
+    partialSources: countColourPartialSources({
       library,
-      identity: identityOf(commanders),
-      colours: sourceTargets.colours.map((line) => line.colour),
+      identity,
+      colours: landSources.colours.map((lands, index) => ({
+        lands,
+        driverManaValue: sourceTargets.colours[index]?.target.manaValue ?? 0,
+      })),
     }),
   };
 }

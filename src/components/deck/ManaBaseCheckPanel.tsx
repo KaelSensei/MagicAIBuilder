@@ -136,6 +136,7 @@ function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
       <ManaBaseSourceTargets
         targets={check.sourceTargets}
         landSources={check.landSources}
+        partialSources={check.partialSources}
       />
       <p className={`mt-2 ${NOTE_CLASS} opacity-70`}>{t("readOnly")}</p>
     </>

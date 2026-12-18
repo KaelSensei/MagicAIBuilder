@@ -17,6 +17,10 @@ import type {
   LandSources,
 } from "@/lib/deck/colour-land-sources";
 import type {
+  ColourPartialSources,
+  PartialSources,
+} from "@/lib/deck/colour-partial-sources";
+import type {
   ColourDemand,
   ColourSourceTargets,
   UnplacedCost,
@@ -25,6 +29,7 @@ import type { PipColor } from "@/lib/deck/mana-alignment";
 
 import { ManaBaseDemandTable } from "./ManaBaseDemandTable";
 import { ManaBaseLandSourcesNow } from "./ManaBaseLandSourcesNow";
+import { ManaBasePartialSources } from "./ManaBasePartialSources";
 import { NOTE_CLASS, SourceLink } from "./ManaBaseReferences";
 
 /** A colour's mana symbol, written as the costs are, such as "{W}". */
@@ -36,9 +41,11 @@ function symbolOf(colour: PipColor): string {
 function ColourTargetLine({
   line,
   now,
+  partial,
 }: {
   readonly line: ColourDemand;
   readonly now: ColourLandSources | undefined;
+  readonly partial: ColourPartialSources | undefined;
 }) {
   const t = useTranslations("deck.manaBaseCheck.sourceTargets");
   const colourNames = useTranslations("deck.stats.color");
@@ -61,6 +68,14 @@ function ColourTargetLine({
       {now && (
         <ManaBaseLandSourcesNow
           now={now}
+          symbol={symbol}
+          driver={driver}
+          driverManaValue={target.manaValue}
+        />
+      )}
+      {partial && (
+        <ManaBasePartialSources
+          partial={partial}
           symbol={symbol}
           driver={driver}
           driverManaValue={target.manaValue}
@@ -146,19 +161,26 @@ function NotPlacedList({ costs }: { readonly costs: readonly UnplacedCost[] }) {
  *
  * @param props.targets - the targets `buildColourSourceTargets` returned for the deck
  * @param props.landSources - each colour's land sources now, from `countColourLandSources`
+ * @param props.partialSources - each colour's partial sources, from `countColourPartialSources`
  */
 export function ManaBaseSourceTargets({
   targets,
   landSources,
+  partialSources,
 }: {
   readonly targets: ColourSourceTargets;
   readonly landSources: LandSources;
+  readonly partialSources: PartialSources;
 }) {
   const t = useTranslations("deck.manaBaseCheck.sourceTargets");
   const format = useFormatter();
   const nowByColour = new Map(
     landSources.colours.map((now) => [now.colour, now])
   );
+  const partialByColour = new Map(
+    partialSources.colours.map((partial) => [partial.colour, partial])
+  );
+  const notChecked = [...landSources.notChecked, ...partialSources.notChecked];
   return (
     <div className="mt-2">
       <h4 className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
@@ -173,14 +195,15 @@ export function ManaBaseSourceTargets({
               key={line.colour}
               line={line}
               now={nowByColour.get(line.colour)}
+              partial={partialByColour.get(line.colour)}
             />
           ))}
         </ul>
       )}
-      {landSources.notChecked.length > 0 && (
+      {notChecked.length > 0 && (
         <p className={NOTE_CLASS}>
           {t("notChecked", {
-            names: format.list(landSources.notChecked, { type: "conjunction" }),
+            names: format.list(notChecked, { type: "conjunction" }),
           })}
         </p>
       )}

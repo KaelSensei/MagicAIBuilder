@@ -405,6 +405,18 @@
       "nowTapped": "Now: {lands, plural, one {# land makes} other {# lands make}} {symbol}. {tapped, plural, one {# of them enters tapped and counts} other {# of them enter tapped and count}} from turn 2: {names}.",
       "untappedOnly": "{driver} costs one mana, so only untapped lands count for it: {untapped} of the {lands}.",
       "notChecked": "Not counted in any colour, because their colours depend on the opponents’ lands: {names}.",
+      "partial": {
+        "kind": {
+          "signet": "Signets",
+          "manaDork": "Mana dorks",
+          "twoManaLandRamp": "Two-mana land ramp",
+          "spellThatCanBeALand": "Spells that can be lands"
+        },
+        "counted": "{label}: {copies} × {weight} = {sources} ({names}).",
+        "manaValue3OrMore": "{label}: {copies} × {weight}, not counted: Karsten counts them for spells of mana value 3 or more, and {driver} costs {manaValue} ({names}).",
+        "oneManaDriver": "{label}: {copies} × {weight}, not counted: {driver} costs one mana, and these cannot pay for it on turn 1 ({names}).",
+        "total": "{symbol} sources now: {total}."
+      },
       "gold": "{base} from the entry, plus one: {driver} is gold, and Karsten adds one source to each colour of a gold spell.",
       "nearestLower": "{asked} is past the table: the check uses {entry}, the published entry with the same pips and the nearest lower mana value. Nothing is extrapolated.",
       "noColour": "No colour has a target: no spell in the deck asks for coloured mana the table can place.",

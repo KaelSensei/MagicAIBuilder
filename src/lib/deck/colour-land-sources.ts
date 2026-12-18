@@ -5,8 +5,9 @@
  * Context: deck analysis, mana base (I-58 slice 3). Pure and read-only; it sits beside each
  * colour's target (`colour-source-targets.ts`). What a land makes and whether it enters tapped
  * are Deck Lab's facts (`deck-lab/classify-card.ts`), so the check and Deck Lab never disagree.
- * Not responsible for: Karsten's partial sources (Signets, dorks, land ramp, Treasure makers and
- * a spell that can be a land at its weight, requirement 3.5's other lines), turn-1 sources (3.8),
+ * Not responsible for: Karsten's partial sources (Signets, dorks, land ramp and a spell that can
+ * be a land at its weight, `colour-partial-sources.ts`; Treasure makers, not classified yet),
+ * turn-1 sources (3.8),
  * or the words on screen (`components/deck/ManaBaseSourceTargets.tsx`).
  *
  * The rules, from the I-58 spec and Karsten's article [3]:
