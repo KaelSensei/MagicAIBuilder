@@ -30,6 +30,12 @@ export const LAND_FORMULA = {
   perCheapRampOrDraw: -0.28,
 } as const;
 
+/**
+ * Lands and weights to two decimals at most, as Karsten publishes them. Kept in this pure module
+ * so a screen can format a land count without importing the Mana base check's client panel.
+ */
+export const LANDS_FORMAT = { maximumFractionDigits: 2 } as const;
+
 /** The deck figures the land-count formula reads. */
 export interface LandCountInputs {
   /** Average mana value of the 99's nonland cards, commander excluded */

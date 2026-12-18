@@ -22,6 +22,8 @@ import { countDeckCards } from "./deck-size";
 import { getFormatConfig } from "./formats";
 import { landShapeOf } from "./land-shape";
 import { isLegalCandidate } from "./legal-candidate";
+import { landFormulaOf } from "./land-formula-of";
+import type { LandCountTarget } from "./mana-base-tables";
 import { playedDeckCards } from "./played-deck-cards";
 import { AVERAGE_MANA_VALUE, roleGaps, type RoleGap } from "./role-targets";
 import { slotRolesOf, type SlotRole, type SlotRoleMatch } from "./slot-roles";
@@ -85,6 +87,9 @@ export interface CompletionProposal {
   readonly shortfalls: readonly RoleShortfall[];
   /** Every job of the bracket's targets, lands aside, in the guide's order. */
   readonly meter: readonly RoleMeterEntry[];
+  /** Karsten's land count (I-58 slice 1) for the deck with the proposed cards, as the Mana base
+   * check reads it (6.2). Information only: no slot count reads it. Null outside Commander. */
+  readonly landFormula: LandCountTarget | null;
 }
 
 /** What a proposal is made from. */
@@ -154,6 +159,7 @@ export function proposeCompletion({
       because: withoutCandidate.has(slot) ? "noCandidate" : "noSlot",
     })),
     meter: meterOf(deck, projected, bracket),
+    landFormula: landFormulaOf(projected),
   };
 }
 
