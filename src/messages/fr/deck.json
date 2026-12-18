@@ -405,6 +405,19 @@
       "nowTapped": "Actuellement : {lands, plural, one {# terrain produit} other {# terrains produisent}} {symbol}. {tapped, plural, one {# d’entre eux arrive engagé et compte} other {# d’entre eux arrivent engagés et comptent}} à partir du tour 2 : {names}.",
       "untappedOnly": "{driver} coûte un mana : seuls les terrains dégagés comptent pour lui, {untapped} sur {lands}.",
       "notChecked": "Comptés dans aucune couleur, car leurs couleurs dépendent des terrains adverses : {names}.",
+      "partial": {
+        "kind": {
+          "signet": "Signets",
+          "manaDork": "Créatures à mana",
+          "twoManaLandRamp": "Rampe de terrain à deux manas",
+          "spellThatCanBeALand": "Sorts qui peuvent être des terrains"
+        },
+        "counted": "{label} : {copies} × {weight} = {sources} ({names}).",
+        "manaValue3OrMore": "{label} : {copies} × {weight}, hors du compte : Karsten ne compte ces cartes que pour les sorts de valeur de mana 3 ou plus, et {driver} coûte {manaValue} ({names}).",
+        "oneManaDriver": "{label} : {copies} × {weight}, hors du compte : {driver} coûte un mana, et ces cartes ne peuvent pas le payer au tour 1 ({names}).",
+        "untappedOnly": "{label} : {untapped} sur {copies} {untapped, plural, one {arrive dégagé} other {arrivent dégagés}}, {untapped} × {weight} = {sources} : {driver} coûte un mana, et les autres arrivent engagés ({names}).",
+        "total": "Sources de {symbol} actuellement : {total}."
+      },
       "gold": "{base} d’après l’entrée, plus une : {driver} est multicolore, et Karsten ajoute une source à chaque couleur d’un sort multicolore.",
       "nearestLower": "{asked} dépasse la table : le contrôle prend {entry}, l’entrée publiée avec les mêmes symboles et la valeur de mana inférieure la plus proche. Rien n’est extrapolé.",
       "noColour": "Aucune couleur n’a de cible : aucun sort du deck ne demande de mana coloré que la table sait placer.",
