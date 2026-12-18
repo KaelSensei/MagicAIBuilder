@@ -25,6 +25,14 @@ describe("CommanderChangesView (I-48 slice 3)", () => {
     ]);
   });
 
+  it("links each announcement's heading to its own dated page (I-48 5.1)", () => {
+    renderWithProviders(<CommanderChangesView />);
+
+    expect(
+      screen.getByRole("link", { name: "October 21, 2025" })
+    ).toHaveAttribute("href", "/rules/changes/2025-10-21");
+  });
+
   it("names what each announcement added and removed, list by list", () => {
     renderWithProviders(<CommanderChangesView />);
     const february = announcement("February 9, 2026");

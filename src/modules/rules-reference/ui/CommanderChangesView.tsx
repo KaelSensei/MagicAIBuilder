@@ -72,7 +72,12 @@ function AnnouncementSection({
       className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-3"
     >
       <h2 id={headingId} className="text-lg font-semibold">
-        {announcementDayText(format, announcement.date)}
+        <Link
+          href={`/rules/changes/${announcement.date}`}
+          className="hover:underline"
+        >
+          {announcementDayText(format, announcement.date)}
+        </Link>
       </h2>
       <AnnouncementChanges announcement={announcement} />
     </section>
