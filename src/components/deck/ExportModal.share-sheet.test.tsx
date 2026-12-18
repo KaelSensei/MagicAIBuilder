@@ -51,6 +51,7 @@ function stubShare(share: (data: ShareData) => Promise<void>) {
 
 afterEach(() => {
   Reflect.deleteProperty(navigator, "share");
+  Reflect.deleteProperty(navigator, "canShare");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -75,6 +76,7 @@ describe("ExportModal copy on a phone", () => {
       title: "Lim-Dûl's Vault",
     });
     expect(await navigator.clipboard.readText()).toBe("");
+    expect(screen.queryByText("Copied!")).toBeNull();
   });
 
   it("does nothing when the player closes the sheet", async () => {
@@ -111,10 +113,10 @@ describe("ExportModal copy on a phone", () => {
     });
 
     await copyTableText();
-    Reflect.deleteProperty(navigator, "canShare");
 
     expect(share).not.toHaveBeenCalled();
     expect(await navigator.clipboard.readText()).toBe(TABLE_TEXT);
+    expect(await screen.findByText("Copied!")).toBeInTheDocument();
   });
 });
 
