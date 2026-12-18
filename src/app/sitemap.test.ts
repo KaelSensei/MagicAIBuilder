@@ -87,6 +87,14 @@ describe("sitemap fixed pages", () => {
 
     expect(urls).toContain(`${siteUrl()}/rules/game-changers`);
   });
+
+  it("leaves out the Commander announcement pages, kept out of the index (I-48 5.6)", async () => {
+    storeUsers([]);
+
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls.filter((url) => url.includes("/rules/changes"))).toEqual([]);
+  });
 });
 
 describe("sitemap profiles", () => {

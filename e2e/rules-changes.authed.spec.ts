@@ -49,3 +49,26 @@ test("lists the player's deck that an announcement touched, and opens it", async
   await deck.getByRole("link", { name }).click();
   await page.waitForURL(`**/builder/${deckId}`);
 });
+
+test("opens one announcement on its own dated page (I-48 requirement 5.1)", async ({
+  page,
+}, testInfo) => {
+  await suppressOnboarding(page);
+
+  await page.goto("/rules/changes");
+  await page
+    .getByRole("link", { name: "February 9, 2026", exact: true })
+    .click();
+  await page.waitForURL("**/rules/changes/2026-02-09");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "February 9, 2026" })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "New Game Changers (2)" })
+  ).toContainText("Farewell");
+  await testInfo.attach("announcement-page", {
+    body: await page.screenshot(),
+    contentType: "image/png",
+  });
+});

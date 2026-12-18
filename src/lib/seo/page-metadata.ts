@@ -41,6 +41,7 @@ export type MetadataNamespace =
   | "deck"
   | "manifest"
   | "profile"
+  | "rules.announcement"
   | "share"
   | "site";
 

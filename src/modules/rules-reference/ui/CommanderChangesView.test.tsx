@@ -25,6 +25,24 @@ describe("CommanderChangesView (I-48 slice 3)", () => {
     ]);
   });
 
+  it("links each announcement's heading to its own dated page (I-48 5.1)", () => {
+    renderWithProviders(<CommanderChangesView />);
+
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) =>
+          within(heading).getByRole("link").getAttribute("href")
+        )
+    ).toEqual([
+      "/rules/changes/2026-12-14",
+      "/rules/changes/2026-02-09",
+      "/rules/changes/2025-10-21",
+      "/rules/changes/2025-04-22",
+      "/rules/changes/2025-02-11",
+    ]);
+  });
+
   it("names what each announcement added and removed, list by list", () => {
     renderWithProviders(<CommanderChangesView />);
     const february = announcement("February 9, 2026");

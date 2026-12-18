@@ -53,6 +53,10 @@
     "changes": {
       "title": "Ce qui a changé en Commander — MagicAIBuilder",
       "description": "Chaque changement daté de la liste de ban Commander et des cartes à impact, avec les annonces de Wizards."
+    },
+    "announcement": {
+      "title": "Changements Commander du {day} — MagicAIBuilder",
+      "description": "Les cartes que l'annonce Commander de Wizards du {day} a bannies, débannies, ajoutées aux cartes à impact ou retirées de cette liste."
     }
   },
   "apiChangelog": {
