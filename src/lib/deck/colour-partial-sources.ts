@@ -9,7 +9,9 @@
  * sources are `colour-land-sources.ts`, which this module adds to and never counts again.
  * Not responsible for: Treasure makers, which Deck Lab has no rule for yet, so they count in no
  * colour; fetch lands, which `colour-land-sources.ts` already counts as one full land source
- * each, Karsten's weight; Exotic Orchard, which that module flags; turn-1 sources (3.8); or the
+ * each, Karsten's weight; Exotic Orchard, which that module flags; a rock or dork whose colours
+ * depend on the opponents and that is no partial row here (a rock of mana value other than 2),
+ * which is neither counted nor flagged; turn-1 sources (3.8); or the
  * words on screen (`components/deck/ManaBasePartialSources.tsx`).
  *
  * The rules, from Karsten's article [3]:
