@@ -7,7 +7,9 @@
  * catalogs (`src/test/server-intl.ts`). `next/navigation`'s `notFound` is replaced so the test
  * can see it was called.
  */
+import { Children, isValidElement } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { CommanderAnnouncementView } from "@/modules/rules-reference/ui/CommanderAnnouncementView";
 import { getTranslations } from "@/test/server-intl";
 
 const { mockGetTranslations } = vi.hoisted(() => ({
@@ -33,14 +35,23 @@ function paramsFor(locale: string, date: string) {
 }
 
 describe("the page of one Commander announcement", () => {
-  it("renders the announcement of a known day", async () => {
-    await expect(
-      CommanderAnnouncementPage(paramsFor("en", "2026-02-09"))
-    ).resolves.toBeTruthy();
-  });
+  it.each(["2026-02-09", "2025-02-11", "2026-12-14"])(
+    "renders the announcement of the day it names (%s)",
+    async (date) => {
+      const page = await CommanderAnnouncementPage(paramsFor("en", date));
+      const view = Children.toArray(page.props.children).find(
+        (child) =>
+          isValidElement(child) && child.type === CommanderAnnouncementView
+      );
+
+      expect(view).toMatchObject({ props: { announcement: { date } } });
+    }
+  );
 
   it.each([
     ["a day with no announcement", "2026-02-10"],
+    ["the day after an announcement", "2025-02-12"],
+    ["a day that does not exist", "2025-13-40"],
     ["a malformed day", "february"],
   ])("is not found for %s", async (_case, date) => {
     await expect(

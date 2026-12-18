@@ -29,8 +29,18 @@ describe("CommanderChangesView (I-48 slice 3)", () => {
     renderWithProviders(<CommanderChangesView />);
 
     expect(
-      screen.getByRole("link", { name: "October 21, 2025" })
-    ).toHaveAttribute("href", "/rules/changes/2025-10-21");
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) =>
+          within(heading).getByRole("link").getAttribute("href")
+        )
+    ).toEqual([
+      "/rules/changes/2026-12-14",
+      "/rules/changes/2026-02-09",
+      "/rules/changes/2025-10-21",
+      "/rules/changes/2025-04-22",
+      "/rules/changes/2025-02-11",
+    ]);
   });
 
   it("names what each announcement added and removed, list by list", () => {

@@ -56,7 +56,9 @@ test("opens one announcement on its own dated page (I-48 requirement 5.1)", asyn
   await suppressOnboarding(page);
 
   await page.goto("/rules/changes");
-  await page.getByRole("link", { name: "February 9, 2026" }).click();
+  await page
+    .getByRole("link", { name: "February 9, 2026", exact: true })
+    .click();
   await page.waitForURL("**/rules/changes/2026-02-09");
 
   await expect(
