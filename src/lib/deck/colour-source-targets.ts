@@ -110,6 +110,8 @@ export interface SourceTargetLine {
   /** The entry's sources, plus one when the driver is gold */
   readonly sources: number;
   readonly entry: TableEntry;
+  /** The driver's mana value: at 1, only untapped sources count for it (3.6) */
+  readonly manaValue: number;
   readonly driver: DemandCard;
 }
 
@@ -281,6 +283,7 @@ function colourDemand(
   const target = {
     sources: sourcesOf(driver),
     entry: driver.entry,
+    manaValue: driver.manaValue,
     driver: driver.card,
   };
   const demand = demandGroups(byDemandOrder);
