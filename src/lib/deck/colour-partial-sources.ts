@@ -242,9 +242,12 @@ function countColour(
   );
   const lines = PARTIAL_LINE_KINDS.flatMap((kind): PartialSourceLine[] => {
     const ofKind = making.filter((row) => row.kind === kind);
-    if (ofKind.length === 0) return [];
+    const [first] = ofKind;
+    if (first === undefined) return [];
     const copies = copiesOf(ofKind);
-    const weight = ofKind[0]?.weight ?? 0;
+    // Every row of a kind shares one weight today: deck rows store no rarity yet, so every spell
+    // that can be a land takes the non-mythic weight (`land-shape.ts`, 2.7)
+    const { weight } = first;
     return [
       {
         kind,
