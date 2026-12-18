@@ -408,13 +408,13 @@
       "partial": {
         "kind": {
           "signet": "Signets",
-          "manaDork": "Créatures de mana",
+          "manaDork": "Créatures à mana",
           "twoManaLandRamp": "Rampe de terrain à deux manas",
           "spellThatCanBeALand": "Sorts qui peuvent être des terrains"
         },
         "counted": "{label} : {copies} × {weight} = {sources} ({names}).",
-        "manaValue3OrMore": "{label} : {copies} × {weight}, non comptés : Karsten ne les compte que pour les sorts de valeur de mana 3 ou plus, et {driver} coûte {manaValue} ({names}).",
-        "oneManaDriver": "{label} : {copies} × {weight}, non comptés : {driver} coûte un mana, et ces cartes ne peuvent pas le payer au tour 1 ({names}).",
+        "manaValue3OrMore": "{label} : {copies} × {weight}, hors du compte : Karsten ne compte ces cartes que pour les sorts de valeur de mana 3 ou plus, et {driver} coûte {manaValue} ({names}).",
+        "oneManaDriver": "{label} : {copies} × {weight}, hors du compte : {driver} coûte un mana, et ces cartes ne peuvent pas le payer au tour 1 ({names}).",
         "untappedOnly": "{label} : {untapped} sur {copies} {untapped, plural, one {arrive dégagé} other {arrivent dégagés}}, {untapped} × {weight} = {sources} : {driver} coûte un mana, et les autres arrivent engagés ({names}).",
         "total": "Sources de {symbol} actuellement : {total}."
       },

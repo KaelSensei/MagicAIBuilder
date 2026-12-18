@@ -116,6 +116,16 @@ describe("ManaBaseCheckPanel: partial sources (I-58 requirement 3.5)", () => {
     expect(screen.getByText("{R} sources now: 0.8.")).toBeInTheDocument();
   });
 
+  it("says in French, in one wording for every kind, why a kind does not count", () => {
+    renderCheck(aManaBaseDeck(), "fr");
+
+    expect(
+      screen.getByText(
+        "Rampe de terrain à deux manas : 1 × 0,75, hors du compte : Karsten ne compte ces cartes que pour les sorts de valeur de mana 3 ou plus, et Llanowar Elves coûte 1 (Rampant Growth)."
+      )
+    ).toBeInTheDocument();
+  });
+
   it("shows no partial-source list and no second sources figure for a colour without partial sources", () => {
     const { container } = renderCheck(aManaBaseDeck());
 
@@ -128,6 +138,9 @@ describe("ManaBaseCheckPanel: partial sources (I-58 requirement 3.5)", () => {
 
     expect(
       screen.getByText("Signets : 1 × 0,75 = 0,75 (Arcane Signet).")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Créatures à mana : 1 × 0,5 = 0,5 (Llanowar Elves).")
     ).toBeInTheDocument();
     expect(
       screen.getByText("Sources de {G} actuellement : 36.")
