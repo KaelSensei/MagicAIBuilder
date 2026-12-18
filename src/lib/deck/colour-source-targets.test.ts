@@ -62,6 +62,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
           {
             sources,
             entry: { kind: "exact", entry, sources },
+            manaValue: expect.any(Number),
             driver: {
               name: "Green Spell",
               cost,
@@ -107,6 +108,20 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     expect(targets).toEqual({ colours: [], notPlaced: [] });
   });
 
+  it("names the driver's mana value, which decides whether tapped lands count for it (3.6)", () => {
+    const { colours } = targetsOf([
+      aSpell("Llanowar Elves", "{G}"),
+      aSpell("Wrath of God", "{2}{W}{W}"),
+    ]);
+
+    expect(
+      colours.map(({ colour, target }) => [colour, target.manaValue])
+    ).toEqual([
+      ["W", 4],
+      ["G", 1],
+    ]);
+  });
+
   it("takes each colour's most demanding spell as its driver, colours in WUBRG order", () => {
     const { colours } = targetsOf([
       aSpell("Llanowar Elves", "{G}"),
@@ -146,6 +161,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
         {
           sources: 16,
           entry: { kind: "exact", entry: "4C", sources: 15 },
+          manaValue: 5,
           driver: teferi,
         },
       ],
@@ -154,6 +170,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
         {
           sources: 16,
           entry: { kind: "exact", entry: "4C", sources: 15 },
+          manaValue: 5,
           driver: teferi,
         },
       ],
@@ -181,6 +198,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     expect(white?.target).toEqual({
       sources: 28,
       entry: { kind: "exact", entry: "1CC", sources: 28 },
+      manaValue: 3,
       driver: {
         name: "Adeline, Resplendent Cathar",
         cost: "{1}{W}{W}",
