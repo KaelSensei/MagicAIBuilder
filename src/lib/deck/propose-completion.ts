@@ -7,7 +7,7 @@
  * which basics to add belongs to the mana base (I-58). Then each job is brought to its minimum, the
  * largest relative shortfall first.
  *
- * Left for later, with their own data: plan and flex slots (I-65's route roles), the colour demand
+ * Left for later, with their own data: plan and flex slots (I-65's route roles), and the plan fit
  * and the price in the ranking. Two-card combos are `completion-combo-guard.ts`. A slot no rule can
  * fill stays open.
  *
@@ -25,11 +25,16 @@ import { isLegalCandidate } from "./legal-candidate";
 import { playedDeckCards } from "./played-deck-cards";
 import { AVERAGE_MANA_VALUE, roleGaps, type RoleGap } from "./role-targets";
 import { slotRolesOf, type SlotRole, type SlotRoleMatch } from "./slot-roles";
+import type { PipColor } from "./mana-alignment";
+import {
+  sourceTargetsByColour,
+  type ColourSourceTarget,
+} from "./source-targets";
 import { makeDeckCard } from "./store-card-faces";
 import type { Deck, DeckCard } from "./types";
 
 /** Bump when the order of picks changes, so a stored proposal names the rule it used (5.4). */
-export const COMPLETION_RULE_VERSION = 2;
+export const COMPLETION_RULE_VERSION = 3;
 
 /** One card of the pool, with its data from Scryfall. */
 export interface CompletionCandidate {
@@ -280,12 +285,17 @@ interface PickContext {
   readonly gap: JobGap;
 }
 
-/** The best legal card for a job: availability, missing jobs done, curve, then name (5.2). */
+/**
+ * The best legal card for a job (5.2): availability, missing jobs done, curve, colour demand,
+ * then name and ID.
+ */
 function bestCandidate(
   candidates: readonly RankedCandidate[],
   { deck, bracket, gaps, gap }: PickContext
 ): RankedCandidate | undefined {
   const missing = new Set(gaps.map(({ slot }) => slot));
+  // The deck's own targets once per pick; each candidate is then read alone against them.
+  const targets = deckSourceTargets(deck);
   return candidates
     .filter(({ roles }) => roles.some(({ role }) => role === gap.slot))
     .map((candidate) => ({
@@ -293,12 +303,14 @@ function bestCandidate(
       availability: AVAILABILITY_RANK[candidate.availability],
       jobs: candidate.roles.filter(({ role }) => missing.has(role)).length,
       curve: curveDistance(withCard(deck, candidate.card), bracket),
+      raises: Number(raisesASourceTarget(candidate.card, targets)),
     }))
     .toSorted(
       (a, b) =>
         a.availability - b.availability ||
         b.jobs - a.jobs ||
         a.curve - b.curve ||
+        a.raises - b.raises ||
         compareCodeUnits(a.candidate.card.name, b.candidate.card.name) ||
         compareCodeUnits(a.candidate.card.id, b.candidate.card.id)
     )
@@ -311,6 +323,32 @@ function curveDistance(deck: Deck, bracket: BracketLevel): number {
   const average = averageManaValue(deck.cards);
   const { min, max } = AVERAGE_MANA_VALUE[bracket];
   return Math.max(0, min - average, average - max);
+}
+
+/** I-58's source target of each colour the deck's played cards, commander included, ask for. */
+function deckSourceTargets(
+  deck: Deck
+): ReadonlyMap<PipColor, ColourSourceTarget> {
+  return sourceTargetsByColour(
+    playedDeckCards(deck).map(({ name, manaCost }) => ({ name, manaCost }))
+  );
+}
+
+/**
+ * True when the card would need more sources of some colour than the deck already does. A colour
+ * is set by its most demanding spell, so the card alone, against the deck's targets, decides it.
+ * A colour the deck asked for nothing of counts as raised.
+ */
+function raisesASourceTarget(
+  card: ScryfallCard,
+  targets: ReadonlyMap<PipColor, ColourSourceTarget>
+): boolean {
+  const own = sourceTargetsByColour([
+    { name: card.name, manaCost: makeDeckCard(card).manaCost },
+  ]);
+  return [...own].some(
+    ([colour, { sources }]) => sources > (targets.get(colour)?.sources ?? 0)
+  );
 }
 
 function withCard(deck: Deck, card: ScryfallCard): Deck {

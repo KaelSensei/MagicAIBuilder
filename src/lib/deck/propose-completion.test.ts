@@ -8,6 +8,7 @@ import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import {
+  COMPLETION_RULE_VERSION,
   proposeCompletion,
   type CompletionCandidate,
 } from "./propose-completion";
@@ -218,6 +219,64 @@ describe("the card a slot gets", () => {
     const pool = [owned("Abe", RAMP, { cmc: 9 }), owned("Zed", RAMP)];
 
     expect(namesOf(first(pool, { cards }))).toEqual([expected]);
+  });
+
+  describe("then raises no colour's source target (step 5)", () => {
+    /** A black deck whose most demanding black spell is its {1}{B}{B} commander. */
+    const black = {
+      commander: aDeckCard({
+        id: "commander",
+        name: "Commander",
+        manaCost: "{1}{B}{B}",
+        colorIdentity: ["B"],
+      }),
+    };
+    const blackOwned = (name: string, mana_cost: string, cmc = 3) =>
+      owned(name, RAMP, { mana_cost, cmc, color_identity: ["B"] });
+
+    it("prefers the card whose pips the deck already asks for", () => {
+      const pool = [
+        blackOwned("Abe", "{B}{B}{B}"),
+        blackOwned("Zed", "{2}{B}"),
+      ];
+
+      expect(namesOf(first(pool, black))).toEqual(["Zed"]);
+      expect(namesOf(first(pool.toReversed(), black))).toEqual(["Zed"]);
+    });
+
+    it("counts a colour the deck asked for nothing of as a raise", () => {
+      const pool = [
+        owned("Abe", RAMP, { mana_cost: "{2}{W}", color_identity: ["W"] }),
+        owned("Zed", RAMP, { mana_cost: "{3}" }),
+      ];
+      const wb = {
+        commander: aDeckCard({
+          id: "commander",
+          name: "Commander",
+          manaCost: "{1}{B}{B}",
+          colorIdentity: ["W", "B"],
+        }),
+      };
+
+      expect(namesOf(first(pool, wb))).toEqual(["Zed"]);
+    });
+
+    it("never overrides the curve", () => {
+      const deck = deckOf(36, 62, black);
+      const cards = deck.cards.map((row) =>
+        row.id === "filler" ? { ...row, cmc: 4 } : row
+      );
+      const pool = [
+        blackOwned("Abe", "{B}{B}{B}"),
+        blackOwned("Zed", "{7}{B}", 8),
+      ];
+
+      expect(namesOf(first(pool, { ...black, cards }))).toEqual(["Abe"]);
+    });
+  });
+
+  it("records the picking rule as version 3 (5.4)", () => {
+    expect(COMPLETION_RULE_VERSION).toBe(3);
   });
 
   it("then is the first by name, whatever order the pool has", () => {
