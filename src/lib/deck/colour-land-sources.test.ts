@@ -6,7 +6,11 @@ import { describe, expect, it } from "vitest";
 
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
-import { countColourLandSources } from "./colour-land-sources";
+import {
+  countColourLandSources,
+  sourcesForDriver,
+  type ColourLandSources,
+} from "./colour-land-sources";
 import {
   addedRow,
   EVOLVING_WILDS,
@@ -101,6 +105,30 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
     expect(sources).toEqual({
       colours: [{ colour: "G", lands: 0, tapped: 0, tappedNames: [] }],
       notChecked: ["Exotic Orchard"],
+    });
+  });
+});
+
+describe("sourcesForDriver (I-58 requirement 3.6)", () => {
+  const twelveWithTwoTapped: ColourLandSources = {
+    colour: "G",
+    lands: 12,
+    tapped: 2,
+    tappedNames: ["Thornwood Falls"],
+  };
+
+  it("counts only the untapped lands for a one-mana driver", () => {
+    expect(sourcesForDriver(twelveWithTwoTapped, 1)).toEqual({
+      kind: "untapped-only",
+      untapped: 10,
+      lands: 12,
+    });
+  });
+
+  it("counts every land, tapped ones from turn 2, for a driver of two mana or more", () => {
+    expect(sourcesForDriver(twelveWithTwoTapped, 2)).toEqual({
+      kind: "all",
+      lands: 12,
     });
   });
 });

@@ -24,6 +24,7 @@ import type {
 import type { PipColor } from "@/lib/deck/mana-alignment";
 
 import { ManaBaseDemandTable } from "./ManaBaseDemandTable";
+import { ManaBaseLandSourcesNow } from "./ManaBaseLandSourcesNow";
 import { NOTE_CLASS, SourceLink } from "./ManaBaseReferences";
 
 /** A colour's mana symbol, written as the costs are, such as "{W}". */
@@ -57,7 +58,14 @@ function ColourTargetLine({
           driver,
         })}
       </p>
-      {now && <LandSourcesNow now={now} symbol={symbol} />}
+      {now && (
+        <ManaBaseLandSourcesNow
+          now={now}
+          symbol={symbol}
+          driver={driver}
+          driverManaValue={target.manaValue}
+        />
+      )}
       {target.driver.gold && (
         <p className={NOTE_CLASS}>
           {t("gold", { base: target.entry.sources, driver })}
@@ -79,28 +87,6 @@ function ColourTargetLine({
       />
     </li>
   );
-}
-
-/** The colour's full land sources now, and the lands among them that enter tapped (3.5, 3.6). */
-function LandSourcesNow({
-  now,
-  symbol,
-}: {
-  readonly now: ColourLandSources;
-  readonly symbol: string;
-}) {
-  const t = useTranslations("deck.manaBaseCheck.sourceTargets");
-  const format = useFormatter();
-  const text =
-    now.tapped === 0
-      ? t("now", { lands: now.lands, symbol })
-      : t("nowTapped", {
-          lands: now.lands,
-          symbol,
-          tapped: now.tapped,
-          names: format.list(now.tappedNames, { type: "conjunction" }),
-        });
-  return <p className="text-xs text-[var(--text-primary)]">{text}</p>;
 }
 
 /** A key of its own for a cost not placed: one cost may miss the table in two colours. */

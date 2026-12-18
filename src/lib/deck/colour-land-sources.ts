@@ -18,6 +18,8 @@
  *   colour of the identity (CR 903.4); a land of any colour makes all five.
  * - **Tapped.** "Tapped lands count from turn 2" [3] (3.6): a land that enters tapped is counted,
  *   and named, so the player sees how many cannot pay on the turn they arrive.
+ * - **A one-mana driver.** "A one-mana driver counts untapped sources only" (3.6): a tapped land
+ *   cannot pay on turn 1, so `sourcesForDriver` leaves it out for a colour whose driver costs 1.
  * - **Not checked.** A land whose colours depend on an opponent's lands, such as Exotic Orchard,
  *   counts in no colour and is named: the deck cannot see the opponents' lands (3.5, 3.9).
  *
@@ -134,5 +136,41 @@ export function countColourLandSources(input: LandSourcesInput): LandSources {
     notChecked: sortedUniqueNames(
       lands.filter((row) => row.lab.dependsOnOpponents).map((row) => row.name)
     ),
+  };
+}
+
+/** The land sources that count for a colour's driver (3.6). */
+export type DriverSources =
+  | { readonly kind: "all"; readonly lands: number }
+  | {
+      readonly kind: "untapped-only";
+      readonly untapped: number;
+      readonly lands: number;
+    };
+
+/** The mana value at which a driver counts untapped sources only [3] (3.6). */
+const ONE_MANA = 1;
+
+/**
+ * The land sources that count for a colour's driver: every land, tapped ones from turn 2, except
+ * for a one-mana driver, which counts the untapped lands only, since a tapped land cannot pay on
+ * turn 1 [3] (3.6).
+ *
+ * @example
+ * sourcesForDriver({ colour: "G", lands: 12, tapped: 2, tappedNames: ["Thornwood Falls"] }, 1);
+ * // → { kind: "untapped-only", untapped: 10, lands: 12 }
+ *
+ * @param now - the colour's land sources from `countColourLandSources`
+ * @param driverManaValue - the mana value of the spell that sets the colour's target
+ */
+export function sourcesForDriver(
+  now: ColourLandSources,
+  driverManaValue: number
+): DriverSources {
+  if (driverManaValue !== ONE_MANA) return { kind: "all", lands: now.lands };
+  return {
+    kind: "untapped-only",
+    untapped: now.lands - now.tapped,
+    lands: now.lands,
   };
 }
