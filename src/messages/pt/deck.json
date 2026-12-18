@@ -403,6 +403,7 @@
       "targetByCommander": "{colour} ({symbol}): {sources} sources for {cost} (Karsten 2022, 99-card column, entry {entry}), driven by your commander, {driver}.",
       "now": "Now: {lands, plural, one {# land makes} other {# lands make}} {symbol}.",
       "nowTapped": "Now: {lands, plural, one {# land makes} other {# lands make}} {symbol}. {tapped, plural, one {# of them enters tapped and counts} other {# of them enter tapped and count}} from turn 2: {names}.",
+      "untappedOnly": "{driver} costs one mana, so only untapped lands count for it: {untapped} of the {lands}.",
       "notChecked": "Not counted in any colour, because their colours depend on the opponents’ lands: {names}.",
       "gold": "{base} from the entry, plus one: {driver} is gold, and Karsten adds one source to each colour of a gold spell.",
       "nearestLower": "{asked} is past the table: the check uses {entry}, the published entry with the same pips and the nearest lower mana value. Nothing is extrapolated.",

@@ -263,6 +263,49 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
     ).toBeInTheDocument();
   });
 
+  it("counts only the untapped lands for a one-mana driver, and says so (3.6)", () => {
+    renderCheck(
+      anAzoriusDeck([
+        aRow("Brainstorm", "{U}"),
+        aRow("Azorius Guildgate", "", {
+          typeLine: "Land — Gate",
+          category: "land",
+          oracleText: "This land enters tapped.\n{T}: Add {W} or {U}.",
+          quantity: 2,
+        }),
+      ])
+    );
+
+    expect(
+      screen.getByText(
+        "Brainstorm costs one mana, so only untapped lands count for it: 17 of the 19."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Raff Capashen.*costs one mana/)
+    ).not.toBeInTheDocument();
+  });
+
+  it("says in French that a one-mana driver counts only the untapped lands", () => {
+    renderCheck(
+      anAzoriusDeck([
+        aRow("Brainstorm", "{U}"),
+        aRow("Azorius Guildgate", "", {
+          typeLine: "Land — Gate",
+          category: "land",
+          oracleText: "This land enters tapped.\n{T}: Add {W} or {U}.",
+        }),
+      ]),
+      "fr"
+    );
+
+    expect(
+      screen.getByText(
+        "Brainstorm coûte un mana : seuls les terrains dégagés comptent pour lui, 17 sur 18."
+      )
+    ).toBeInTheDocument();
+  });
+
   it("says in French how many lands make a colour now", () => {
     renderCheck(aControlDeck(), "fr");
 
