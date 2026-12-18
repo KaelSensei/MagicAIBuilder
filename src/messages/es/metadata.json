@@ -53,6 +53,10 @@
     "changes": {
       "title": "What changed in Commander — MagicAIBuilder",
       "description": "Every dated change to the Commander banned list and the Game Changers, with Wizards' announcements."
+    },
+    "announcement": {
+      "title": "Commander changes of {day} — MagicAIBuilder",
+      "description": "The cards Wizards' Commander announcement of {day} banned, unbanned, or added to or removed from the Game Changers."
     }
   },
   "apiChangelog": {

@@ -274,6 +274,22 @@ export const COMMANDER_ANNOUNCEMENTS: readonly CommanderAnnouncement[] = [
 ];
 
 /**
+ * The announcement Wizards published on a day, for its own page (I-48 requirement 5.1).
+ *
+ * @param date - any text from the address; only an announcement's exact `YYYY-MM-DD` matches
+ * @returns the announcement, or null when none was published that day or the text is no day
+ */
+export function commanderAnnouncementOn(
+  date: string
+): CommanderAnnouncement | null {
+  return (
+    COMMANDER_ANNOUNCEMENTS.find(
+      (announcement) => announcement.date === date
+    ) ?? null
+  );
+}
+
+/**
  * The rules in force on a day.
  *
  * @param date - a day, `YYYY-MM-DD`

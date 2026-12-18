@@ -9,13 +9,12 @@
  */
 import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { OutboundLink } from "@/components/ui/OutboundLink";
 import { Link } from "@/i18n/navigation";
+import { AnnouncementChanges } from "@/modules/rules-reference/ui/AnnouncementChanges";
 import { CommanderListCheck } from "@/modules/rules-reference/ui/CommanderListCheck";
 import { announcementDayText } from "@/modules/rules-reference/ui/announcement-day-text";
 import {
   COMMANDER_ANNOUNCEMENTS,
-  commanderRulesOn,
   currentCommanderRules,
   type CommanderAnnouncement,
 } from "@/modules/format-rules";
@@ -60,14 +59,12 @@ export function CommanderChangesView({ yourDecks }: CommanderChangesViewProps) {
 }
 
 function AnnouncementSection({
-  announcement: { date, url, changes },
+  announcement,
 }: {
   readonly announcement: CommanderAnnouncement;
 }) {
-  const t = useTranslations("rules.changes");
   const format = useFormatter();
-  const rules = commanderRulesOn(date);
-  const headingId = `changes-${date}`;
+  const headingId = `changes-${announcement.date}`;
 
   return (
     <section
@@ -75,61 +72,14 @@ function AnnouncementSection({
       className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-3"
     >
       <h2 id={headingId} className="text-lg font-semibold">
-        {announcementDayText(format, date)}
+        <Link
+          href={`/rules/changes/${announcement.date}`}
+          className="hover:underline"
+        >
+          {announcementDayText(format, announcement.date)}
+        </Link>
       </h2>
-      {changes.map(({ list, added, removed }) => (
-        <div key={list} className="flex flex-col gap-3">
-          <CardNames
-            label={t(`${list}.added`, { count: added.length })}
-            names={added}
-          />
-          <CardNames
-            label={t(`${list}.removed`, { count: removed.length })}
-            names={removed}
-          />
-        </div>
-      ))}
-      {rules !== null && (
-        <p className="text-sm text-[var(--text-secondary)]">
-          {t("totals", {
-            gameChangers: rules.gameChangers.length,
-            banned: rules.banned.length,
-          })}
-        </p>
-      )}
-      <OutboundLink href={url} className="text-sm underline w-fit">
-        {t("source")}
-      </OutboundLink>
+      <AnnouncementChanges announcement={announcement} />
     </section>
-  );
-}
-
-/** One labelled list of card names; nothing when the announcement named none. */
-function CardNames({
-  label,
-  names,
-}: {
-  readonly label: string;
-  readonly names: readonly string[];
-}) {
-  if (names.length === 0) return null;
-
-  return (
-    <div>
-      <h3 className="text-sm font-medium">{label}</h3>
-      <ul
-        aria-label={label}
-        className="mt-1 flex flex-wrap gap-1.5 text-sm text-[var(--text-secondary)]"
-      >
-        {names.map((name) => (
-          <li
-            key={name}
-            className="rounded border border-[var(--border)] px-2 py-0.5"
-          >
-            {name}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
