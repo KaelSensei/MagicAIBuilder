@@ -49,6 +49,7 @@
     "title": "What changed in Commander",
     "subtitle": "Every change Wizards announced to the Commander banned list and the Game Changers since the brackets began. Changes to the bracket definitions are not listed here.",
     "currentLists": "See today's lists",
+    "everyAnnouncement": "Every announcement",
     "banned": {
       "added": "Newly banned ({count})",
       "removed": "No longer banned ({count})"

@@ -27,6 +27,15 @@ describe("the player statistics page", () => {
   });
 });
 
+describe("the page of one Commander announcement", () => {
+  it("is public in English and in French (I-48 requirement 5.3)", () => {
+    expect(isPublicPagePath("/rules/changes/2026-02-09")).toBe(true);
+    expect(
+      isPublicPagePath(stripLocalePrefix("/fr/rules/changes/2026-02-09"))
+    ).toBe(true);
+  });
+});
+
 describe("the precon catalogue", () => {
   it("is public in English and in French, including a list under that path", () => {
     expect(isPublicPagePath("/precons")).toBe(true);

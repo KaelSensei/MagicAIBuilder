@@ -18,6 +18,7 @@ export {
 } from "@/modules/format-rules/domain/commander-card-status";
 export {
   COMMANDER_ANNOUNCEMENTS,
+  commanderAnnouncementOn,
   commanderRulesOn,
   currentCommanderRules,
   type CommanderAnnouncement,
