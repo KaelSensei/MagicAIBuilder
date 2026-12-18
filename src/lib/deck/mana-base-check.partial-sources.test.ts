@@ -10,7 +10,11 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 import { countColourPartialSources } from "./colour-partial-sources";
 import { addedRow, KAZUULS_FURY } from "./fixtures/land-shape-cards";
 import { aManaBaseDeck } from "./fixtures/mana-base-deck";
-import { buildManaBaseCheck, type ManaBaseCheck } from "./mana-base-check";
+import {
+  buildManaBaseCheck,
+  type CommanderManaBaseCheck,
+  type ManaBaseCheck,
+} from "./mana-base-check";
 import type { DeckCard } from "./types";
 
 /** The check of a Commander deck, or a failed test when the deck was not modelled. */
@@ -70,6 +74,13 @@ function greenOf(...extra: readonly DeckCard[]) {
   return { check, partial, green };
 }
 
+/** Green's land sources in a check, found by colour. */
+function greenLandsOf(check: CommanderManaBaseCheck) {
+  const lands = check.landSources.colours.find((line) => line.colour === "G");
+  if (!lands) throw new Error("no green land sources");
+  return lands;
+}
+
 /** A red spell of the given cost, to set red's driver. */
 function aRedDriver(name: string, manaCost: string, cmc: number): DeckCard {
   return addedRow(
@@ -121,7 +132,7 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
         status: { kind: "counted", sources: 0.75 },
       },
     ]);
-    expect(check.landSources.colours[1]?.lands).toBe(34);
+    expect(greenLandsOf(check).lands).toBe(34);
     expect(green.total).toBe(36);
   });
 
@@ -142,9 +153,10 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
   it("keeps a dork out of a one-mana driver, which counts untapped sources only (3.6)", () => {
     const { check, green } = greenOf();
 
-    expect(check.sourceTargets.colours[1]?.target.driver.name).toBe(
-      "Llanowar Elves"
-    );
+    expect(
+      check.sourceTargets.colours.find((line) => line.colour === "G")?.target
+        .driver.name
+    ).toBe("Llanowar Elves");
     expect(green.lines.map((line) => [line.kind, line.status])).toEqual([
       ["signet", { kind: "not-counted", reason: "mana-value-3-or-more" }],
       ["manaDork", { kind: "not-counted", reason: "one-mana-driver" }],
@@ -153,8 +165,8 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
         { kind: "not-counted", reason: "mana-value-3-or-more" },
       ],
     ]);
-    const lands = check.landSources.colours[1];
-    expect(green.total).toBe((lands?.lands ?? 0) - (lands?.tapped ?? 0));
+    const lands = greenLandsOf(check);
+    expect(green.total).toBe(lands.lands - lands.tapped);
   });
 
   it("counts a spell that can be a land at its source weight, once, in the colour its land makes", () => {
@@ -230,5 +242,80 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
       },
     ]);
     expect(red.total).toBe(0.8);
+  });
+
+  it("counts every copy toward a one-mana driver when every spell that can be a land enters untapped (3.6)", () => {
+    const red = redOf(aRedDriver("Spark Variant", "{R}", 1));
+
+    expect(red.lines.map((line) => line.status)).toEqual([
+      { kind: "counted", sources: 0.8 },
+    ]);
+  });
+
+  it("does not count a spell that can be a land whose land enters tapped toward a one-mana driver (3.6)", () => {
+    const deck = aManaBaseDeck();
+    deck.cards = deck.cards.filter((row) => row.id !== "row-shatterskull");
+    deck.cards.push(
+      aRedDriver("Spark Variant", "{R}", 1),
+      addedRow(KAZUULS_FURY, { id: "row-kazuul" })
+    );
+    const check = commanderCheck(
+      buildManaBaseCheck({ deck, averageManaValue: 2 })
+    );
+    const red = countColourPartialSources(
+      check.partialSourcesInput
+    ).colours.find((line) => line.colour === "R");
+
+    expect(red?.lines.map((line) => line.status)).toEqual([
+      { kind: "not-counted", reason: "one-mana-driver" },
+    ]);
+    expect(red?.total).toBe(0);
+  });
+
+  it("counts a two-mana rock of any colour as a Signet in every colour, and leaves out a three-mana rock and three-mana land ramp", () => {
+    const { partial, green } = greenOf(
+      aGreenDriver("Kodama's Reach Variant", "{1}{G}{G}", 3),
+      aRedDriver("Lava Variant", "{2}{R}", 3),
+      addedRow(
+        aCard({
+          name: "Prism Variant",
+          type_line: "Artifact",
+          mana_cost: "{2}",
+          cmc: 2,
+          oracle_text: "{T}: Add one mana of any color.",
+        }),
+        { id: "row-prism" }
+      ),
+      addedRow(
+        aCard({
+          name: "Emerald Rock Variant",
+          type_line: "Artifact",
+          mana_cost: "{3}",
+          cmc: 3,
+          oracle_text: "{T}: Add {G}.",
+        }),
+        { id: "row-emerald-rock" }
+      )
+    );
+    const red = partial.colours.find((line) => line.colour === "R");
+
+    expect(green.lines.slice(0, 1)).toEqual([
+      {
+        kind: "signet",
+        copies: 2,
+        weight: 0.75,
+        names: ["Arcane Signet", "Prism Variant"],
+        status: { kind: "counted", sources: 1.5 },
+      },
+    ]);
+    expect(
+      green.lines.find((line) => line.kind === "twoManaLandRamp")?.names
+    ).toEqual(["Rampant Growth"]);
+    expect(green.lines.flatMap((line) => line.names)).not.toContain(
+      "Emerald Rock Variant"
+    );
+    expect(red?.lines.find((line) => line.kind === "signet")?.names).toEqual([
+      "Prism Variant",
+    ]);
   });
 });
