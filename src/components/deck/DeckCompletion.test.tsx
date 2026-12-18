@@ -45,6 +45,7 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
       },
     ],
     combos: { state: "checked", heldBack: [] },
+    landFormula: { kind: "known", lands: 38.46 },
     meter: [
       { role: "ramp", before: 3, after: 4, min: 9, max: 13 },
       { role: "cardDraw", before: 1, after: 12, min: 10, max: null },
@@ -125,6 +126,36 @@ describe("the proposal", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/combos/)).toBeNull();
     expect(screen.queryByText(/different cards were read/)).toBeNull();
+  });
+
+  it("gives Karsten's land count for the completed deck beside the land slots (6.2)", async () => {
+    answers(anAnswer());
+    open();
+
+    expect(
+      await screen.findByText(
+        "6 slots are kept for lands. Karsten's formula for the completed deck: 38.46 lands."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("reads Karsten's land count in French", async () => {
+    answers(anAnswer());
+    open("fr");
+
+    expect(
+      await screen.findByText(
+        "6 places sont gardées pour des terrains. Formule de Karsten pour le deck complété : 38,46 terrains."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("shows no land line, and so no formula, when no slot is kept for lands", async () => {
+    answers(anAnswer({ landSlots: 0 }));
+    open();
+
+    expect(await screen.findByText(/13 slots are left/)).toBeInTheDocument();
+    expect(screen.queryByText(/Karsten/)).toBeNull();
   });
 
   it("names the cards kept out because they finish a two-card combo", async () => {
