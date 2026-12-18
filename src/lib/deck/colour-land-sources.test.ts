@@ -111,6 +111,16 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
       notChecked: ["Exotic Orchard"],
     });
   });
+
+  it("names only the lands that depend on the opponents as not checked", () => {
+    const sources = countColourLandSources({
+      rows: classifyRows([addedRow(EXOTIC_ORCHARD), addedRow(FOREST)]),
+      identity: ["G"],
+      colours: ["G"],
+    });
+
+    expect(sources.notChecked).toEqual(["Exotic Orchard"]);
+  });
 });
 
 describe("sourcesForDriver (I-58 requirement 3.6)", () => {
