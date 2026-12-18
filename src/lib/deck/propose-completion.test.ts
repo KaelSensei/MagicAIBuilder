@@ -12,6 +12,9 @@ import {
   proposeCompletion,
   type CompletionCandidate,
 } from "./propose-completion";
+import { averageManaValue } from "./average-mana-value";
+import { landCountTarget } from "./mana-base-tables";
+import { makeDeckCard } from "./store-card-faces";
 import type { Deck } from "./types";
 
 const RAMP = "{T}: Add {C}.";
@@ -101,6 +104,36 @@ describe("the slots a proposal fills", () => {
     // 100 - 1 commander - 90: nine open, six of them for lands (36 at Bracket 2).
     expect(proposal).toMatchObject({ openSlots: 9, landSlots: 6 });
     expect(proposal.lines).toHaveLength(3);
+  });
+
+  it("gives Karsten's land count for the deck with the proposed cards (6.2)", () => {
+    const deck = deckOf(30, 60);
+    const proposal = proposeCompletion({
+      deck,
+      bracket: 2,
+      // One-mana rocks: they lower the average and count as cheap ramp in Karsten's formula.
+      pool: ["Rock A", "Rock B", "Rock C"].map((name) =>
+        owned(name, RAMP, { type_line: "Artifact", cmc: 1 })
+      ),
+    });
+    const projectedRows = [
+      ...deck.cards,
+      ...proposal.lines.map(({ card }) => makeDeckCard(card)),
+    ];
+
+    expect(proposal.lines).toHaveLength(3);
+    expect(proposal.landFormula).toEqual(
+      landCountTarget({
+        averageManaValue: averageManaValue(projectedRows),
+        cheapRampAndDraw: 3,
+      })
+    );
+    expect(proposal.landFormula).not.toEqual(
+      landCountTarget({
+        averageManaValue: averageManaValue(deck.cards),
+        cheapRampAndDraw: 0,
+      })
+    );
   });
 
   it("stops at each job's minimum and leaves the rest to the player", () => {
