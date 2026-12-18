@@ -49,6 +49,7 @@
     "title": "Ce qui a changé en Commander",
     "subtitle": "Tous les changements annoncés par Wizards pour la liste de ban Commander et les cartes à impact depuis la création des brackets. Les changements de définition des brackets ne figurent pas ici.",
     "currentLists": "Voir les listes du jour",
+    "everyAnnouncement": "Toutes les annonces",
     "banned": {
       "added": "Nouvellement bannies ({count})",
       "removed": "Débannies ({count})"
