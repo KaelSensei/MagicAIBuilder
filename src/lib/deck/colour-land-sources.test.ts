@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
 import {
+  classifyRows,
   countColourLandSources,
   sourcesForDriver,
   type ColourLandSources,
@@ -53,11 +54,11 @@ const THORNWOOD_FALLS = land(
 describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
   it("counts each land copy that makes a colour, and names the ones that enter tapped", () => {
     const sources = countColourLandSources({
-      library: [
+      rows: classifyRows([
         addedRow(FOREST, { quantity: 10 }),
         addedRow(THORNWOOD_FALLS, { quantity: 2 }),
         addedRow(LLANOWAR_ELVES),
-      ],
+      ]),
       identity: ["U", "G"],
       colours: ["U", "G"],
     });
@@ -70,7 +71,7 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
 
   it("counts a land of the commander's identity in its colours only, and one of any colour in every colour", () => {
     const sources = countColourLandSources({
-      library: [addedRow(COMMAND_TOWER), addedRow(CITY_OF_BRASS)],
+      rows: classifyRows([addedRow(COMMAND_TOWER), addedRow(CITY_OF_BRASS)]),
       identity: ["G"],
       colours: ["U", "G"],
     });
@@ -85,7 +86,10 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
 
   it("counts a fetch land that enters tapped from turn 2, and leaves a spell that can be a land to its weight", () => {
     const sources = countColourLandSources({
-      library: [addedRow(EVOLVING_WILDS), addedRow(SHATTERSKULL_SMASHING)],
+      rows: classifyRows([
+        addedRow(EVOLVING_WILDS),
+        addedRow(SHATTERSKULL_SMASHING),
+      ]),
       identity: ["R", "G"],
       colours: ["R"],
     });
@@ -97,7 +101,7 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
 
   it("names a land whose colours depend on the opponents as not checked, and counts it nowhere", () => {
     const sources = countColourLandSources({
-      library: [addedRow(EXOTIC_ORCHARD)],
+      rows: classifyRows([addedRow(EXOTIC_ORCHARD)]),
       identity: ["G"],
       colours: ["G"],
     });
@@ -106,6 +110,16 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
       colours: [{ colour: "G", lands: 0, tapped: 0, tappedNames: [] }],
       notChecked: ["Exotic Orchard"],
     });
+  });
+
+  it("names only the lands that depend on the opponents as not checked", () => {
+    const sources = countColourLandSources({
+      rows: classifyRows([addedRow(EXOTIC_ORCHARD), addedRow(FOREST)]),
+      identity: ["G"],
+      colours: ["G"],
+    });
+
+    expect(sources.notChecked).toEqual(["Exotic Orchard"]);
   });
 });
 
