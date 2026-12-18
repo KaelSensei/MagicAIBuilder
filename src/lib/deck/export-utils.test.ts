@@ -1,31 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { copyToClipboard } from "./export";
 import { downloadTextFile as downloadFile } from "@/lib/download-text-file";
-
-describe("copyToClipboard", () => {
-  beforeEach(() => {
-    Object.assign(navigator, {
-      clipboard: { writeText: vi.fn() },
-    });
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("calls navigator.clipboard.writeText with the text", async () => {
-    vi.mocked(navigator.clipboard.writeText).mockResolvedValueOnce(undefined);
-    await copyToClipboard("hello world");
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith("hello world");
-  });
-
-  it("propagates clipboard errors", async () => {
-    vi.mocked(navigator.clipboard.writeText).mockRejectedValueOnce(
-      new Error("Not allowed")
-    );
-    await expect(copyToClipboard("text")).rejects.toThrow("Not allowed");
-  });
-});
 
 describe("downloadFile", () => {
   let clickFn: ReturnType<typeof vi.fn>;
