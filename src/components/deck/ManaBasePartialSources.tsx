@@ -18,7 +18,8 @@ import type {
 import { NOTE_CLASS } from "./ManaBaseReferences";
 
 /**
- * The colour's partial-source lines and its sources now.
+ * The colour's partial-source lines and its sources now, or nothing when it has no partial
+ * source.
  *
  * @param props.partial - the colour's partial sources
  * @param props.symbol - the colour's mana symbol, such as "{G}"
@@ -67,6 +68,8 @@ export function ManaBasePartialSources({
     const exhaustive: never = status;
     return exhaustive;
   };
+  // Without partial lines the sources now are the land figure already shown above (3.5)
+  if (partial.lines.length === 0) return null;
   return (
     <>
       <ul className={NOTE_CLASS}>

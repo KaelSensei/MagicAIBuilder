@@ -116,6 +116,13 @@ describe("ManaBaseCheckPanel: partial sources (I-58 requirement 3.5)", () => {
     expect(screen.getByText("{R} sources now: 0.8.")).toBeInTheDocument();
   });
 
+  it("shows no partial-source list and no second sources figure for a colour without partial sources", () => {
+    const { container } = renderCheck(aManaBaseDeck());
+
+    expect(screen.queryByText(/\{U\} sources now/)).not.toBeInTheDocument();
+    expect(container.querySelectorAll("ul:empty")).toHaveLength(0);
+  });
+
   it("reads in French", () => {
     renderCheck(aGreenRampDeck(), "fr");
 
