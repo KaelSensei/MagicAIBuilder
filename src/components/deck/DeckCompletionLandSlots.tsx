@@ -11,7 +11,7 @@
  */
 import { useFormatter, useTranslations } from "next-intl";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
-import { LANDS_FORMAT } from "./ManaBaseReferences";
+import { LANDS_FORMAT } from "@/lib/deck/mana-base-tables";
 
 /**
  * The slots kept for lands and, when the formula has an answer, Karsten's count beside them.
