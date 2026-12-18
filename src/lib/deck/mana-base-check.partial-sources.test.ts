@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
 import { countColourPartialSources } from "./colour-partial-sources";
-import { addedRow } from "./fixtures/land-shape-cards";
+import { addedRow, KAZUULS_FURY } from "./fixtures/land-shape-cards";
 import { aManaBaseDeck } from "./fixtures/mana-base-deck";
 import { buildManaBaseCheck, type ManaBaseCheck } from "./mana-base-check";
 import type { DeckCard } from "./types";
@@ -68,6 +68,28 @@ function greenOf(...extra: readonly DeckCard[]) {
   const green = partial.colours.find((line) => line.colour === "G");
   if (!green) throw new Error("no green line");
   return { check, partial, green };
+}
+
+/** A red spell of the given cost, to set red's driver. */
+function aRedDriver(name: string, manaCost: string, cmc: number): DeckCard {
+  return addedRow(
+    aCard({
+      name,
+      type_line: "Instant",
+      mana_cost: manaCost,
+      cmc,
+      oracle_text: "It deals 1 damage to any target.",
+    }),
+    { id: `row-${name}` }
+  );
+}
+
+/** The red line of the check of the mana base deck with extra main-deck rows. */
+function redOf(...extra: readonly DeckCard[]) {
+  const { partial } = greenOf(...extra);
+  const red = partial.colours.find((line) => line.colour === "R");
+  if (!red) throw new Error("no red line");
+  return red;
 }
 
 describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
@@ -187,5 +209,26 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
       "Fellwar Stone"
     );
     expect(green.total).toBe(36);
+  });
+
+  it("counts only the untapped spells that can be lands toward a one-mana driver (3.6)", () => {
+    const red = redOf(
+      aRedDriver("Spark Variant", "{R}", 1),
+      addedRow(KAZUULS_FURY, { id: "row-kazuul" })
+    );
+
+    expect(red.lines).toEqual([
+      {
+        kind: "spellThatCanBeALand",
+        copies: 2,
+        weight: 0.8,
+        names: [
+          "Kazuul's Fury // Kazuul's Cliffs",
+          "Shatterskull Smashing // Shatterskull, the Hammer Pass",
+        ],
+        status: { kind: "untapped-only", untapped: 1, sources: 0.8 },
+      },
+    ]);
+    expect(red.total).toBe(0.8);
   });
 });

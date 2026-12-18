@@ -415,6 +415,7 @@
         "counted": "{label} : {copies} × {weight} = {sources} ({names}).",
         "manaValue3OrMore": "{label} : {copies} × {weight}, non comptés : Karsten ne les compte que pour les sorts de valeur de mana 3 ou plus, et {driver} coûte {manaValue} ({names}).",
         "oneManaDriver": "{label} : {copies} × {weight}, non comptés : {driver} coûte un mana, et ces cartes ne peuvent pas le payer au tour 1 ({names}).",
+        "untappedOnly": "{label} : {untapped} sur {copies} {untapped, plural, one {arrive dégagé} other {arrivent dégagés}}, {untapped} × {weight} = {sources} : {driver} coûte un mana, et les autres arrivent engagés ({names}).",
         "total": "Sources de {symbol} actuellement : {total}."
       },
       "gold": "{base} d’après l’entrée, plus une : {driver} est multicolore, et Karsten ajoute une source à chaque couleur d’un sort multicolore.",

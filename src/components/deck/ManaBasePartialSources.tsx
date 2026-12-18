@@ -46,14 +46,26 @@ export function ManaBasePartialSources({
       names: format.list(line.names, { type: "conjunction" }),
       driver,
     };
-    if (line.status.kind === "counted")
-      return t("counted", {
-        ...values,
-        sources: format.number(line.status.sources),
-      });
-    if (line.status.reason === "one-mana-driver")
-      return t("oneManaDriver", values);
-    return t("manaValue3OrMore", { ...values, manaValue: driverManaValue });
+    const { status } = line;
+    switch (status.kind) {
+      case "counted":
+        return t("counted", {
+          ...values,
+          sources: format.number(status.sources),
+        });
+      case "untapped-only":
+        return t("untappedOnly", {
+          ...values,
+          untapped: status.untapped,
+          sources: format.number(status.sources),
+        });
+      case "not-counted":
+        return status.reason === "one-mana-driver"
+          ? t("oneManaDriver", values)
+          : t("manaValue3OrMore", { ...values, manaValue: driverManaValue });
+    }
+    const exhaustive: never = status;
+    return exhaustive;
   };
   return (
     <>

@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 
-import { addedRow } from "@/lib/deck/fixtures/land-shape-cards";
+import { addedRow, KAZUULS_FURY } from "@/lib/deck/fixtures/land-shape-cards";
 import { aManaBaseDeck } from "@/lib/deck/fixtures/mana-base-deck";
 import { buildManaBaseCheck } from "@/lib/deck/mana-base-check";
 import type { Deck } from "@/lib/deck/types";
@@ -86,6 +86,34 @@ describe("ManaBaseCheckPanel: partial sources (I-58 requirement 3.5)", () => {
         "Signets: 1 × 0.75, not counted: Karsten counts them for spells of mana value 3 or more, and Llanowar Elves costs 1 (Arcane Signet)."
       )
     ).toBeInTheDocument();
+  });
+
+  it("counts only the untapped spells that can be lands for a one-mana driver, and says so (3.6)", () => {
+    const deck = aManaBaseDeck();
+    deck.cards.push(
+      addedRow(
+        {
+          id: "scry-Spark Variant",
+          layout: "normal",
+          name: "Spark Variant",
+          type_line: "Instant",
+          mana_cost: "{R}",
+          cmc: 1,
+          oracle_text: "It deals 1 damage to any target.",
+          color_identity: ["R"],
+        },
+        { id: "row-spark" }
+      ),
+      addedRow(KAZUULS_FURY, { id: "row-kazuul" })
+    );
+    renderCheck(deck);
+
+    expect(
+      screen.getByText(
+        "Spells that can be lands: 1 of 2 enters untapped, 1 × 0.8 = 0.8: Spark Variant costs one mana, and the others enter tapped (Kazuul's Fury // Kazuul's Cliffs and Shatterskull Smashing // Shatterskull, the Hammer Pass)."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("{R} sources now: 0.8.")).toBeInTheDocument();
   });
 
   it("reads in French", () => {

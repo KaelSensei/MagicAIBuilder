@@ -415,6 +415,7 @@
         "counted": "{label}: {copies} × {weight} = {sources} ({names}).",
         "manaValue3OrMore": "{label}: {copies} × {weight}, not counted: Karsten counts them for spells of mana value 3 or more, and {driver} costs {manaValue} ({names}).",
         "oneManaDriver": "{label}: {copies} × {weight}, not counted: {driver} costs one mana, and these cannot pay for it on turn 1 ({names}).",
+        "untappedOnly": "{label}: {untapped} of {copies} {untapped, plural, one {enters} other {enter}} untapped, {untapped} × {weight} = {sources}: {driver} costs one mana, and the others enter tapped ({names}).",
         "total": "{symbol} sources now: {total}."
       },
       "gold": "{base} from the entry, plus one: {driver} is gold, and Karsten adds one source to each colour of a gold spell.",

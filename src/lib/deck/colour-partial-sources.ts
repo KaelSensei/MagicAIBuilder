@@ -21,8 +21,8 @@
  * - **Two-mana land ramp.** A spell of mana value 2 that puts a land onto the battlefield
  *   (`land-search-ramp`): 0.75, for spells of mana value 3 or more only.
  * - **A spell that can be a land.** A modal double-faced card with a land back (`mdfc-land-back`,
- *   2.7): Karsten's "0.8 source", or a full source when mythic (`mdfcWeights`). One that enters
- *   tapped does not count for a one-mana driver (3.6).
+ *   2.7): Karsten's "0.8 source", or a full source when mythic (`mdfcWeights`). Toward a one-mana
+ *   driver only the copies whose land enters untapped count, as for lands (3.6).
  * - **Depends on opponents.** A rock or dork whose colours an opponent's lands decide, such as
  *   Fellwar Stone, counts in no colour and is named (3.5, 3.9).
  *
@@ -64,6 +64,12 @@ export type PartialLineKind = (typeof PARTIAL_LINE_KINDS)[number];
 /** Whether a line counts for the colour's driver, and why not when it does not. */
 export type PartialLineStatus =
   | { readonly kind: "counted"; readonly sources: number }
+  | {
+      /** For a one-mana driver, only the copies that enter untapped count (3.6) */
+      readonly kind: "untapped-only";
+      readonly untapped: number;
+      readonly sources: number;
+    }
   | {
       readonly kind: "not-counted";
       /** `mana-value-3-or-more`: Karsten counts it for such spells only; `one-mana-driver`: 3.6 */
@@ -186,21 +192,40 @@ function statusOf(
   {
     kind,
     rows,
-    sources,
-  }: Pick<PartialSourceLine, "kind"> & {
+    copies,
+    weight,
+  }: Pick<PartialSourceLine, "kind" | "copies" | "weight"> & {
     readonly rows: readonly PartialRow[];
-    readonly sources: number;
   },
   driverManaValue: number
 ): PartialLineStatus {
   const { countsFor } = ruleOf(kind);
   if (countsFor === "mana-value-3-or-more" && driverManaValue < THREE_MANA)
     return { kind: "not-counted", reason: "mana-value-3-or-more" };
-  const payableOnTurnOne =
-    kind !== "manaDork" && rows.every(({ lab }) => !lab.entersTapped);
-  if (driverManaValue === ONE_MANA && !payableOnTurnOne)
-    return { kind: "not-counted", reason: "one-mana-driver" };
-  return { kind: "counted", sources };
+  if (driverManaValue !== ONE_MANA)
+    return { kind: "counted", sources: toHundredths(copies * weight) };
+  // A dork cannot tap the turn it is cast (CR 302.6); a tapped copy cannot pay on turn 1 (3.6)
+  const untapped = kind === "manaDork" ? 0 : copiesOf(rows.filter(isUntapped));
+  if (untapped === 0) return { kind: "not-counted", reason: "one-mana-driver" };
+  const sources = toHundredths(untapped * weight);
+  return untapped === copies
+    ? { kind: "counted", sources }
+    : { kind: "untapped-only", untapped, sources };
+}
+
+/** Whether a row enters untapped, so that it can pay on turn 1. */
+function isUntapped({ lab }: PartialRow): boolean {
+  return !lab.entersTapped;
+}
+
+/** The copies of the rows. */
+function copiesOf(rows: readonly PartialRow[]): number {
+  return rows.reduce((sum, row) => sum + row.copies, 0);
+}
+
+/** The sources a line adds to its colour: none when it does not count. */
+function sourcesOf(status: PartialLineStatus): number {
+  return status.kind === "not-counted" ? 0 : status.sources;
 }
 
 /** One colour's lines and total. */
@@ -216,9 +241,8 @@ function countColour(
   const lines = PARTIAL_LINE_KINDS.flatMap((kind): PartialSourceLine[] => {
     const ofKind = making.filter((row) => row.kind === kind);
     if (ofKind.length === 0) return [];
-    const copies = ofKind.reduce((sum, row) => sum + row.copies, 0);
+    const copies = copiesOf(ofKind);
     const weight = ofKind[0]?.weight ?? 0;
-    const sources = toHundredths(copies * weight);
     return [
       {
         kind,
@@ -226,7 +250,7 @@ function countColour(
         weight,
         names: sortedUniqueNames(ofKind.map((row) => row.name)),
         status: statusOf(
-          { kind, rows: ofKind, sources },
+          { kind, rows: ofKind, copies, weight },
           target.driverManaValue
         ),
       },
@@ -235,11 +259,7 @@ function countColour(
   const driverLands = sourcesForDriver(target.lands, target.driverManaValue);
   const lands =
     driverLands.kind === "all" ? driverLands.lands : driverLands.untapped;
-  const partial = lines.reduce(
-    (sum, line) =>
-      line.status.kind === "counted" ? sum + line.status.sources : sum,
-    0
-  );
+  const partial = lines.reduce((sum, line) => sum + sourcesOf(line.status), 0);
   return { colour, lines, total: toHundredths(lands + partial) };
 }
 
