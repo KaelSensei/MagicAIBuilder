@@ -38,4 +38,41 @@ test.describe("Deck comparison (signed in)", () => {
       "Estimated price$2.00 · 1 without price → no price"
     );
   });
+
+  // I-08, US-08-14-02: a section's list had to be copied by hand.
+  test("copies each section as text, the quantity and the name of its cards", async ({
+    context,
+    page,
+    seededDeck,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const [shared, onlyFirst, onlySecond] = fixtureCards(3);
+    const first = await seededDeck.create({
+      name: "Comparison Copy First",
+      cards: [shared, { ...onlyFirst, price: 2 }],
+    });
+    const second = await seededDeck.create({
+      name: "Comparison Copy Second",
+      cards: [shared, onlySecond],
+    });
+
+    await page.goto("/decks");
+    await page.getByLabel("First deck").selectOption(first);
+    await page.getByLabel("Second deck").selectOption(second);
+    await page.getByRole("button", { name: "Compare decks" }).click();
+
+    for (const [section, card] of [
+      ["Copy the cards only in the first deck", onlyFirst],
+      ["Copy the cards only in the second deck", onlySecond],
+      ["Copy the cards in both decks", shared],
+    ] as const) {
+      const copy = page.getByRole("button", { name: section });
+      await copy.click();
+      // The confirmation replaces the button's name until it wears off.
+      await expect(copy).toHaveCount(0);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        `1 ${card.name}`
+      );
+    }
+  });
 });

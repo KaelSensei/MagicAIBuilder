@@ -298,6 +298,8 @@ In the deck list, every group heading ends with the **price of its cards**, unde
 
 **Compare decks**, on My Decks and on a commander's public deck page, puts two decks side by side. Its **Estimated price** covers the deck you play: the commander, the partner and the main deck. When some of those cards have no price, it shows the known total and how many cards are without a price ("$12.40 · 2 without price"); when none has a price, it says "no price" rather than $0.
 
+The copy button beside **Only in first**, **Only in second** and the shared-card count copies that section as text, one "quantity name" line per card and nothing else, ready to paste into another list. For the shared cards, the quantity is the number of copies both decks hold: nine Islands against four copies as 4 Island.
+
 ### Mana Alignment
 
 The colour distribution chart tells you what your **spells** cost. The **Mana Alignment** panel tells you whether your **lands** can actually pay for them — in any format, Commander included.
