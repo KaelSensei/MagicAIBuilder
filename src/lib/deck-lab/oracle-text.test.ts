@@ -36,6 +36,41 @@ describe("manaAbilityOf — reminder text", () => {
   });
 });
 
+describe("manaAbilityOf — mana of any one color", () => {
+  // Gilded Lotus' Oracle text, read 2026-12-20: each activation makes three mana of one colour,
+  // and that colour can be any of the five (CR 106.1a).
+  it("reads any colour, with the amount one activation makes", () => {
+    expect(manaAbilityOf("{T}: Add three mana of any one color.")).toEqual({
+      produces: { kind: "any" },
+      dependsOnOpponents: false,
+      out: 3,
+      filters: false,
+    });
+  });
+
+  // Oracle texts read 2026-12-20. Mana that costs the card, or that a Treasure makes, is not a
+  // source the deck can count on every turn.
+  it.each([
+    [
+      "Implements of Sacrifice",
+      "{1}, {T}, Sacrifice this artifact: Add two mana of any one color.",
+    ],
+    [
+      "Lotus Blossom",
+      "{T}, Sacrifice this artifact: Add X mana of any one color, where X is the number of petal counters on this artifact.",
+    ],
+    [
+      "Goldspan Dragon",
+      'Treasures you control have "{T}, Sacrifice this artifact: Add two mana of any one color."',
+    ],
+  ])("reads no colour on %s, which asks for more than a tap", (_name, text) => {
+    expect(manaAbilityOf(text)?.produces).toEqual({
+      kind: "colours",
+      colours: [],
+    });
+  });
+});
+
 describe("manaAbilityOf — mana that depends on the opponents' libraries (I-58 requirement 3.9)", () => {
   // Selvala, Explorer Returned's Oracle text as Scryfall prints it, read 2026-12-16.
   const SELVALA =
