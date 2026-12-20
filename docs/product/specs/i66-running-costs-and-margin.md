@@ -75,7 +75,7 @@ Verified on `dev` at `72fbfc1` on 2026-11-10:
 - **Speed Insights.** `<SpeedInsights />` in `src/app/[locale]/layout.tsx` with no `sampleRate`.
 - **Prisma.** `src/lib/db/prisma.ts` creates the client with no pool options, and the schema has a `url` and no `directUrl`. The documented production URL uses the transaction pooler on port 6543 with `?pgbouncer=true` and no `connection_limit`. On Prisma 6 (`^6.19.3`) each function instance therefore opens up to physical CPUs × 2 + 1 connections [23].
 - **AI.** On `dev`, two routes call a model with no metering (I-30). The unmerged branch `feat/ai-usage-metering-and-monthly-quota` (`5879b6d`) adds `AiUsage`, `UsageCounter`, `AiMonthlySpend`, a price table dated 2026-11-09 (`src/lib/ai/usage/prices.ts`) and a global ceiling of $20 a month by default (`AI_MONTHLY_SPEND_CEILING_USD`, `src/lib/ai/usage/policy.ts`). It is held for the owner's numbers.
-- **Health and domain.** `/api/health` runs `SELECT 1`; a five-minute monitor (I-52) costs 8,640 invocations a month, 0.9% of Hobby's allotment (computed). `src/lib/seo/alternates.ts` falls back to `https://magicaibuilder.com` when `NEXT_PUBLIC_BASE_URL` is unset. That domain is unregistered [20], and the repository's homepage is `magic-ai-builder.vercel.app`.
+- **Health and domain.** `/api/health` runs `SELECT 1`; a five-minute monitor (I-52) costs 8,640 invocations a month, 0.9% of Hobby's allotment (computed). `src/lib/seo/alternates.ts` falls back to `https://magic-ai-builder.vercel.app` when `NEXT_PUBLIC_BASE_URL` is unset; until 2026-12-20 it fell back to `https://magicaibuilder.com`, which is unregistered [20].
 
 ## Functional requirements
 
