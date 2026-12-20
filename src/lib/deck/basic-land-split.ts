@@ -31,8 +31,8 @@ import {
   COLORLESS_BASIC_LAND,
   type BasicLandName,
 } from "./basic-land-names";
+import { classifyRows } from "./classified-rows";
 import {
-  classifyRows,
   countColourLandSources,
   sourcesForDriver,
   type ColourLandSources,
@@ -151,12 +151,12 @@ function needOf(
     return { colour, name, sources: lands, ...noTarget };
   }
   const counted = sourcesForDriver(now, demand.target.manaValue);
-  const turnOneOnly = counted.kind !== "all";
+  const turnOneOnly = counted.kind === "turn-one-only";
   return {
     colour,
     name,
     target: demand.target.sources,
-    sources: turnOneOnly ? counted.untapped : counted.lands,
+    sources: turnOneOnly ? counted.turnOne : counted.lands,
     turnOneOnly,
     spells: demand.spells,
   };
