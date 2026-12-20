@@ -71,9 +71,9 @@ function spellThatCanBeALand(rarity: MdfcRarity | undefined): LandShape {
  */
 export function landShapeOf(card: DeckCard, rarity?: MdfcRarity): LandShape {
   const { front, back } = facesOf(card);
-  // No type line stored: Scryfall sends none at card level for a reversible card, and the saved
-  // row keeps "". The card types are then unknown, so the row's category answers, as it did
-  // before this definition.
+  // No type line stored: Scryfall sends none at card level for a reversible card, and a row saved
+  // before 2026-12-20 kept "". The card types are then unknown, so the row's category answers, as
+  // it did before this definition.
   if (front.typeLine === "") return card.category === "land" ? LAND : SPELL;
   if (hasCardType(front, "Land")) return LAND;
   if (back === undefined || !hasCardType(back, "Land")) return SPELL;
