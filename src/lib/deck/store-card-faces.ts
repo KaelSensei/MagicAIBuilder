@@ -75,6 +75,25 @@ function textOfParts(card: ScryfallCard): string {
 }
 
 /**
+ * A card's type line and mana value. `ScryfallCard` says both are always sent, but a reversible
+ * card has them on its sides only (recorded in `scryfall/fixtures/catalog-cards-v1.ts`). Its two
+ * sides are the same card, so one answers for it.
+ *
+ * @param card - a card as Scryfall sends it
+ * @returns the card's own fields, else its first side's; `""` and 0 when neither has them
+ */
+function typeAndManaValueOf(
+  card: ScryfallCard
+): Pick<DeckCard, "typeLine" | "cmc"> {
+  const sent: Partial<Pick<ScryfallCard, "type_line" | "cmc">> = card;
+  const side = card.card_faces?.[0];
+  return {
+    typeLine: sent.type_line ?? side?.type_line ?? "",
+    cmc: sent.cmc ?? side?.cmc ?? 0,
+  };
+}
+
+/**
  * Turns a Scryfall card into the deck card the store keeps.
  *
  * The printing is held in `scryfallId` from the start, as a loaded row holds
@@ -99,8 +118,7 @@ export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
     scryfallId: scryfallCard.id,
     name: scryfallCard.name,
     manaCost: scryfallCard.mana_cost ?? cardFaces?.[0].manaCost ?? "",
-    cmc: scryfallCard.cmc,
-    typeLine: scryfallCard.type_line,
+    ...typeAndManaValueOf(scryfallCard),
     oracleText: scryfallCard.oracle_text ?? textOfParts(scryfallCard),
     colorIdentity: scryfallCard.color_identity,
     isGameChanger: scryfallCard.game_changer === true,
