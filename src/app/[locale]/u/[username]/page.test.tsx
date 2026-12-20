@@ -76,7 +76,12 @@ vi.mock(import("@/components/profile/PublicProfileView"), () => ({
 
 import { ANONYMOUS_READ_REVALIDATE_SECONDS } from "@/lib/community/anonymous-read-cache";
 import { logger } from "@/lib/logger";
-import { linkPreviewTags } from "@/test/link-preview-tags";
+import { oembedLink } from "@/lib/seo/oembed";
+import {
+  alternateLinkTags,
+  linkPreviewTags,
+  TEST_ORIGIN,
+} from "@/test/link-preview-tags";
 import UserProfilePage, { generateMetadata } from "./page";
 
 /** Kael's account as Prisma returns it under the public profile allowlist. */
@@ -137,6 +142,8 @@ afterEach(() => {
   ]) {
     mock.mockReset();
   }
+  // Not `unstubAllEnvs`: the whole file runs without `NEXT_PUBLIC_APP_URL`.
+  vi.stubEnv("NEXT_PUBLIC_BASE_URL", undefined);
   vi.restoreAllMocks();
 });
 
@@ -327,6 +334,43 @@ it.each([
   }
 );
 
+/**
+ * A chat app that reads oEmbed finds the endpoint here (I-46 requirement 2.7),
+ * beside the page's canonical and hreflang links.
+ */
+it.each([
+  {
+    locale: "en",
+    canonical: "https://site.example/u/kael",
+    oembed:
+      "https://site.example/oembed?url=https%3A%2F%2Fsite.example%2Fu%2Fkael&format=json",
+  },
+  {
+    locale: "fr",
+    canonical: "https://site.example/fr/u/kael",
+    oembed:
+      "https://site.example/oembed?url=https%3A%2F%2Fsite.example%2Ffr%2Fu%2Fkael&format=json",
+  },
+])(
+  "links a profile's oEmbed beside its canonical and hreflang links in $locale",
+  async ({ locale, canonical, oembed }) => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_URL", TEST_ORIGIN);
+    mockUserFindFirst.mockResolvedValue(KAEL_RECORD);
+
+    const links = await alternateLinkTags(
+      await generateMetadata(pageParams("kael", locale))
+    );
+
+    expect(links).toEqual([
+      ["canonical", "", canonical],
+      ["alternate", "en", "https://site.example/u/kael"],
+      ["alternate", "fr", "https://site.example/fr/u/kael"],
+      ["alternate", "x-default", "https://site.example/u/kael"],
+      ["alternate", "application/json+oembed", oembed],
+    ]);
+  }
+);
+
 it("serves the site's own preview for a username nobody has", async () => {
   mockUserFindFirst.mockResolvedValue(null);
 
@@ -343,7 +387,11 @@ it("describes a profile in English, canonical at its unprefixed URL", async () =
   expect(metadata).toEqual({
     title: "Kael Sensei — MagicAIBuilder",
     description: "Kael Sensei's public Commander decks on MagicAIBuilder.",
-    alternates: { canonical: "/u/kael", languages: PROFILE_LANGUAGES },
+    alternates: {
+      canonical: "/u/kael",
+      languages: PROFILE_LANGUAGES,
+      types: oembedLink("/u/kael"),
+    },
     openGraph: expect.anything(),
     twitter: expect.anything(),
   });
@@ -358,7 +406,11 @@ it("describes a profile in French under /fr, canonical at its own French URL", a
     title: "Kael Sensei — MagicAIBuilder",
     description:
       "Les decks Commander publics de Kael Sensei sur MagicAIBuilder.",
-    alternates: { canonical: "/fr/u/kael", languages: PROFILE_LANGUAGES },
+    alternates: {
+      canonical: "/fr/u/kael",
+      languages: PROFILE_LANGUAGES,
+      types: oembedLink("/fr/u/kael"),
+    },
     openGraph: expect.anything(),
     twitter: expect.anything(),
   });

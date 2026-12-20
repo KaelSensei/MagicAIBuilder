@@ -13,6 +13,7 @@ import {
   deckImageVersion,
   DECK_IMAGE_SIZE,
 } from "@/lib/seo/deck-image";
+import { oembedLink } from "@/lib/seo/oembed";
 import { socialPreview } from "@/lib/seo/social-preview";
 import { displayNameOf } from "@/lib/social/display-name";
 import { notFound } from "next/navigation";
@@ -20,7 +21,10 @@ import { cache } from "react";
 import { getTranslations } from "next-intl/server";
 import { Header } from "@/components/layout/Header";
 import { PublicDeckView } from "@/components/profile/PublicDeckView";
-import { findDeckForViewer } from "@/lib/deck/deck-for-viewer";
+import {
+  findDeckForViewer,
+  type DeckForViewer,
+} from "@/lib/deck/deck-for-viewer";
 import { findInspiredForks } from "@/lib/deck/public-fork-store";
 import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
 import { auth } from "@/lib/auth/config";
@@ -37,6 +41,16 @@ const fetchDeckForViewer = cache(async (id: string) => {
   const session = await auth();
   return findDeckForViewer(id, session?.user?.id ?? null);
 });
+
+/**
+ * The page's link to its oEmbed; nothing for a private deck, which `/oembed`
+ * answers 404. Only the owner's view carries `isPublic`: anyone else is served
+ * a public deck or none.
+ */
+function oembedAlternate(deck: DeckForViewer, url: string) {
+  const isPrivate = "isPublic" in deck && !deck.isPublic;
+  return isPrivate ? {} : { types: oembedLink(url) };
+}
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id, locale } = await params;
@@ -72,8 +86,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     alt: imageText("imageAlt", { deck: deck.name, author: byline.author }),
   };
 
+  const url = localePath(servedLocaleFor(locale), path);
+
   return {
-    alternates: alternatesFor(locale, path),
+    alternates: {
+      ...alternatesFor(locale, path),
+      ...oembedAlternate(deck, url),
+    },
     title: t("title", byline),
     description: t("description", { ...summary, format: deck.format }),
     ...socialPreview({
@@ -82,7 +101,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
         phrase: (name, author) => t("socialTitle", { name, author }),
       },
       description: t("socialDescription", summary),
-      url: localePath(servedLocaleFor(locale), path),
+      url,
       image,
     }),
   };

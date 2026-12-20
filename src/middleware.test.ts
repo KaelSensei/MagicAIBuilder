@@ -110,6 +110,17 @@ describe("middleware matcher", () => {
     expect(runsMiddleware("/og-image.png")).toBe(false);
   });
 
+  it("leaves the oEmbed endpoint to signed-out chat apps", () => {
+    expect(runsMiddleware("/oembed")).toBe(false);
+  });
+
+  it("still runs on a page that merely starts with oembed, or sits below it", () => {
+    expect(runsMiddleware("/oembeds")).toBe(true);
+    expect(runsMiddleware("/oembed-help")).toBe(true);
+    expect(runsMiddleware("/oembed/help")).toBe(true);
+    expect(runsMiddleware("/fr/oembed")).toBe(true);
+  });
+
   it("still runs on pages, including ones that merely start with og", () => {
     expect(runsMiddleware("/deck/deck-1")).toBe(true);
     expect(runsMiddleware("/fr/deck/deck-1")).toBe(true);
