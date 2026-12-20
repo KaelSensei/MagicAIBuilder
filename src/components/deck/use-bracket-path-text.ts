@@ -7,7 +7,7 @@
  * numbers and card names only; every sentence lives in the catalogues, which
  * name no replacement card and hold no verdict word (I-77 5.3, pinned by
  * `bracket-path-wording.test.ts`). Card names are joined with the locale's
- * list format.
+ * list format; combos with a semicolon, because a card name can hold a comma.
  *
  * @module deck/use-bracket-path-text
  */
@@ -15,6 +15,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import type { BracketTermKey } from "@/lib/deck/bracket-assessment";
 import type { BracketPathLine } from "@/lib/deck/path-to-bracket";
+import { comboPairName } from "./combo-pair-name";
 import { UNCHECKED_COMBO_FLOOR_VALUES } from "./use-unchecked-combo-floor-note";
 
 /**
@@ -44,6 +45,12 @@ export function useBracketPathText(
           allowed: line.allowed,
           count: line.count,
           cards: cards(line.cards),
+        });
+      case "twoCardComboFloor":
+        return t("restrictionFloor.twoCardCombos", {
+          target: line.target,
+          count: line.count,
+          cards: line.combos.map(comboPairName).join("; "),
         });
       case "restrictionFloor":
         return t(`restrictionFloor.${line.rule}`, {

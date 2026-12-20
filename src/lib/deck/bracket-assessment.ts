@@ -56,10 +56,36 @@ export type ComboSource =
   | { readonly kind: "unavailable" }
   | { readonly kind: "notLookedUp" };
 
+/** What every checked floor row holds. */
+interface CheckedRow {
+  readonly status: "checked";
+  readonly count: number;
+  readonly certainty: Certainty;
+  readonly floor: BracketLevel;
+  readonly ruleRef: string;
+}
+
+/** A checked restriction that counts cards. */
+interface CheckedCardsRow extends CheckedRow {
+  readonly rule: Exclude<BracketRestriction, "twoCardCombos">;
+  readonly cards: readonly string[];
+}
+
+/** The checked two-card combos. */
+interface CheckedCombosRow extends CheckedRow {
+  readonly rule: "twoCardCombos";
+  /**
+   * Each combo's two cards together, both levels in name order. Combos of the same two cards,
+   * which Commander Spellbook tells apart by a piece it does not name, are one combo here and in
+   * `count`.
+   */
+  readonly combos: readonly (readonly string[])[];
+}
+
 /**
  * One official restriction of the floor block (I-77 2.1).
  *
- * A `checked` row names its count, the cards behind it and the lowest bracket
+ * A `checked` row names its count, the cards or combos behind it and the lowest bracket
  * whose rules admit that count; `estimateFloors` names the rows that set the
  * estimate. A `notChecked` row says why it is empty: the combo lookup has not
  * answered yet, it failed, or it never ran on a list too short to be looked
@@ -67,15 +93,8 @@ export type ComboSource =
  * `ruleRef` names the rules version and the restriction it reads.
  */
 export type BracketFloorRow =
-  | {
-      readonly status: "checked";
-      readonly rule: BracketRestriction;
-      readonly count: number;
-      readonly certainty: Certainty;
-      readonly cards: readonly string[];
-      readonly floor: BracketLevel;
-      readonly ruleRef: string;
-    }
+  | CheckedCardsRow
+  | CheckedCombosRow
   | {
       readonly status: "notChecked";
       readonly rule: BracketRestriction;

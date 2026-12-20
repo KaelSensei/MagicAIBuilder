@@ -31,10 +31,19 @@ const SCEPTER_REVERSAL = {
   bracketTag: null,
 };
 
-/** Ten named rows: enough for the lookup to run, with both combo pieces. */
-const TEN_CARDS: readonly DeckCard[] = [
+/** A second combo, so that each one's cards can be told from the other's. */
+const CHATTERFANG_PLUNDERER = {
+  ...SCEPTER_REVERSAL,
+  id: "2345-6789",
+  cards: ["Pitiless Plunderer", "Chatterfang, Squirrel General"],
+};
+
+/** Twelve named rows: enough for the lookup to run, with both combos' pieces. */
+const COMBO_LIST: readonly DeckCard[] = [
   "Dramatic Reversal",
   "Isochron Scepter",
+  "Pitiless Plunderer",
+  "Chatterfang, Squirrel General",
   ...Array.from({ length: 8 }, (_, index) => `Bear ${index}`),
 ].map((name) => aDeckCard({ id: name, name, cmc: 2 }));
 
@@ -50,7 +59,7 @@ function DeckBracketPath({ deck }: { readonly deck: Deck }) {
 function renderList(): HTMLElement {
   renderWithProviders(
     <DeckBracketPath
-      deck={aDeck({ targetBracket: 2, cards: [...TEN_CARDS] })}
+      deck={aDeck({ targetBracket: 2, cards: [...COMBO_LIST] })}
     />
   );
   return screen.getByRole("region", { name: "To reach Bracket 2" });
@@ -95,13 +104,13 @@ describe("BracketPathList", () => {
     ).toBeNull();
   });
 
-  it("lists the combo the lookup found once it answers", async () => {
-    combosAnswer = async () => Response.json({ combos: [SCEPTER_REVERSAL] });
+  it("lists the combos the lookup found once it answers, each with its two cards together", async () => {
+    combosAnswer = async () => Response.json({ combos: [SCEPTER_REVERSAL, CHATTERFANG_PLUNDERER] });
     const list = renderList();
 
     expect(
       await within(list).findByText(
-        "Bracket 2 allows no two-card combos. This list has 1 combo, with Dramatic Reversal and Isochron Scepter."
+        "Bracket 2 allows no two-card combos. This list has 2 combos, with Chatterfang, Squirrel General + Pitiless Plunderer; Dramatic Reversal + Isochron Scepter."
       )
     ).toBeInTheDocument();
     expect(pathLines(list)).not.toContain(PENDING_LINE);

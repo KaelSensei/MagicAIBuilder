@@ -259,7 +259,7 @@ describe("pathToBracket — what the estimate could not check", () => {
 });
 
 describe("pathToBracket — other floors", () => {
-  it("lists a two-card combo the way it lists Game Changers, with the cards of the combo", () => {
+  it("lists the two-card combos, each with its two cards together", () => {
     const lines = pathToBracket(
       assess(aCoreList(), {
         kind: "found",
@@ -268,6 +268,7 @@ describe("pathToBracket — other floors", () => {
             "Pitiless Plunderer",
             "Chatterfang, Squirrel General"
           ),
+          aTwoCardInfinite("Dramatic Reversal", "Isochron Scepter"),
         ],
         fetchedAt: "2026-11-20",
       }),
@@ -276,11 +277,13 @@ describe("pathToBracket — other floors", () => {
 
     expect(lines).toEqual([
       {
-        kind: "restrictionFloor",
-        rule: "twoCardCombos",
+        kind: "twoCardComboFloor",
         target: 2,
-        count: 1,
-        cards: ["Chatterfang, Squirrel General", "Pitiless Plunderer"],
+        count: 2,
+        combos: [
+          ["Chatterfang, Squirrel General", "Pitiless Plunderer"],
+          ["Dramatic Reversal", "Isochron Scepter"],
+        ],
       },
     ]);
   });
@@ -359,7 +362,7 @@ describe("pathToBracket — determinism", () => {
 
     expect(inOrder.map((line) => line.kind)).toEqual([
       "gameChangerFloor",
-      "restrictionFloor",
+      "twoCardComboFloor",
       "termOutOfReach",
       "term",
       "term",

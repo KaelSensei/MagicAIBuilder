@@ -12,7 +12,7 @@
 import { useTranslations } from "next-intl";
 
 interface BracketAuditCardNamesProps {
-  /** Distinct card names (the assessment sorts them and keeps each once). */
+  /** Distinct names of cards or combos (the assessment sorts them and keeps each once). */
   readonly names: readonly string[];
 }
 
