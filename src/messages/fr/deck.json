@@ -410,8 +410,13 @@
       "targetByCommander": "{colour} ({symbol}) : {sources} sources pour {cost} (Karsten 2022, colonne des decks de 99 cartes, entrée {entry}), imposées par votre commandant, {driver}.",
       "now": "Actuellement : {lands, plural, one {# terrain produit} other {# terrains produisent}} {symbol}.",
       "nowTapped": "Actuellement : {lands, plural, one {# terrain produit} other {# terrains produisent}} {symbol}. {tapped, plural, one {# d’entre eux arrive engagé et compte} other {# d’entre eux arrivent engagés et comptent}} à partir du tour 2 : {names}.",
-      "untappedOnly": "{driver} coûte un mana : seuls les terrains dégagés comptent pour lui, {untapped} sur {lands}.",
+      "turnOneOnly": "{driver} coûte un mana : un terrain qui arrive toujours engagé ou qui ne peut pas être votre premier terrain ne compte pas pour lui. Terrains qui comptent : {turnOne} sur {lands}.",
       "notChecked": "Comptés dans aucune couleur, car leurs couleurs dépendent des terrains adverses : {names}.",
+      "notFirst": {
+        "returnsALand": "{count, plural, one {Ne peut pas être votre premier terrain, car il lui faut} other {Ne peuvent pas être votre premier terrain, car il leur faut}} un autre terrain à renvoyer dans votre main : {names}.",
+        "sacrificesALand": "{count, plural, one {Ne peut pas être votre premier terrain, car il lui faut} other {Ne peuvent pas être votre premier terrain, car il faut à chacun}} au moins un autre terrain à sacrifier : {names}.",
+        "paysToStay": "{count, plural, one {Ne peut pas être votre premier terrain, car il est sacrifié si une autre source ne paie pas son mana} other {Ne peuvent pas être votre premier terrain, car ils sont sacrifiés si une autre source ne paie pas leur mana}} : {names}."
+      },
       "partial": {
         "kind": {
           "signet": "Signets",
