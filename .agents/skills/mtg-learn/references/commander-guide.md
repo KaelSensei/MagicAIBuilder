@@ -134,27 +134,27 @@ With 4 players building boards, someone will wipe eventually. Build with recover
 
 Before shuffling, Commander groups have a **pregame conversation** to set expectations. This is where the bracket system comes in.
 
-### The Bracket System (beta since February 2025; rules as of October 21, 2025)
+### The Bracket System (beta since February 2025; rules as of December 14, 2026)
 
-| Bracket | Name       | Game Changers | Mass land denial | Extra turns | Two-card combos    | Expect to play at least |
-| ------- | ---------- | ------------- | ---------------- | ----------- | ------------------ | ----------------------- |
-| 1       | Exhibition | 0             | None             | None        | None               | 9 turns                 |
-| 2       | Core       | 0             | None             | No chaining | None               | 8 turns                 |
-| 3       | Upgraded   | Up to 3       | None             | No chaining | None before turn 6 | 6 turns                 |
-| 4       | Optimized  | Unlimited     | Allowed          | Allowed     | Allowed            | 4 turns                 |
-| 5       | cEDH       | Unlimited     | Allowed          | Allowed     | Allowed            | Any turn                |
+| Bracket | Name          | Game Changers                            | Mass land denial | Extra turns                      | Two-card combos | Turns of setup before losing |
+| ------- | ------------- | ---------------------------------------- | ---------------- | -------------------------------- | --------------- | ---------------------------- |
+| 1       | Exhibition    | 0                                        | None             | No intent to take more than one  | None            | About 9                      |
+| 2       | Battlecruiser | 0                                        | None             | No intent to take more than one  | None            | About 8                      |
+| 3       | Clash         | Up to 3, none of them Permanent Fast Mana | None             | No intent to take more than one  | None            | About 7                      |
+| 4       | High-Power    | Up to 6, at most 3 Permanent Fast Mana   | None             | Allowed                          | Allowed         | About 5                      |
+| 5       | Unlimited     | No limit                                 | Allowed          | Allowed                          | Allowed         | Not stated                   |
 
-- **Intent comes first.** The checklist is a floor: a deck that meets it but plays stronger should "bracket up". Bracket 1 is theme-first; Bracket 5 is built for the competitive metagame.
-- **The turn numbers are minimums**, not when games usually end.
+- **Intent comes first.** The checklist is a floor: a deck that meets it but plays stronger should "bracket up". Bracket 1 is theme-first; Bracket 5 is for the strongest decks, and includes cEDH without being limited to it.
+- **Brackets 2 to 5 were renamed** on December 14, 2026. They were Core, Upgraded, Optimized and cEDH; the new Bracket 5 combines the former 4 and 5.
 - **Tutors are no longer restricted** (since October 2025); the most efficient ones are Game Changers instead. Precons are no longer automatically Bracket 2.
 
-**Game Changers** are specific cards designated by Wizards of the Coast that dramatically warp games (53 cards as of February 9, 2026). They include fast mana (Mana Vault, Chrome Mox), free counterspells (Force of Will, Fierce Guardianship), powerful engines (Rhystic Study, Smothering Tithe), and efficient tutors (Demonic Tutor, Vampiric Tutor). Mana Crypt is not a Game Changer: it has been banned in Commander since September 2024.
+**Game Changers** are specific cards designated by Wizards of the Coast that dramatically warp games (59 cards as of December 14, 2026). They include fast mana (Mana Vault, Chrome Mox), free counterspells (Force of Will, Fierce Guardianship), powerful engines (Rhystic Study, Smothering Tithe), and efficient tutors (Demonic Tutor, Vampiric Tutor). Mana Crypt is not a Game Changer: it has been banned in Commander since September 2024.
 
 For how to build a deck for each bracket, with sources, see `docs/product/guides/commander-deckbuilding-by-bracket.md`.
 
 ### What to Say in a Pregame Conversation
 
-- "My deck is Bracket 2 — Core. It's a Meren aristocrats deck that wins through draining opponents with Blood Artist effects."
+- "My deck is Bracket 2 — Battlecruiser. It's a Meren aristocrats deck that wins through draining opponents with Blood Artist effects."
 - "No infinite combos, no stax. My most powerful card is probably Grave Pact."
 - "I can win around turn 8-10 if unanswered."
 
