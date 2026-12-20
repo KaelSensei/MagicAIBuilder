@@ -231,7 +231,7 @@ const BRACKET_GAME_CHANGER_LIMITS: Record<number, number> = {
   1: 0,
   2: 0,
   3: 3,
-  4: Infinity,
+  4: 6,
   5: Infinity,
 };
 
