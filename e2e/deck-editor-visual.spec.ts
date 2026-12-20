@@ -111,8 +111,9 @@ const DELVER_ID = "00000000-0000-4000-8000-000000000306";
 
 /**
  * The visual deck plus a double-faced card, so its row offers "Turn over".
- * The editor rebuilds the faces of a stored row from its `Front // Back` name
- * and type line.
+ * The editor rebuilds the faces of a stored row from its `Front // Back` name,
+ * type line and text. A row with a cost and no text is an old split or
+ * adventurer card, which has no back.
  */
 const DOUBLE_FACED_DECK: DeckSeed = {
   name: "Deck Editor Visual Double-Faced",
@@ -128,6 +129,8 @@ const DOUBLE_FACED_DECK: DeckSeed = {
       isCommander: false,
       category: "creature",
       typeLine: "Creature — Human Wizard // Creature — Human Insect",
+      oracleText:
+        "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature. // Flying",
       colorIdentity: ["U"],
     },
   ],

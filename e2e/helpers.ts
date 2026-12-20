@@ -176,6 +176,8 @@ export interface DeckCardSeed {
   readonly manaCost?: string;
   readonly cmc?: number;
   readonly typeLine?: string;
+  /** Both faces of a double-faced card, joined by ` // `. */
+  readonly oracleText?: string;
   readonly colorIdentity?: readonly string[];
   readonly category?: string;
   readonly quantity?: number;

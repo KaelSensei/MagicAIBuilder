@@ -12,7 +12,7 @@
  *
  * @module deck/land-shape
  */
-import { facesOf, hasCardType, type FaceText } from "@/lib/deck-lab/card-faces";
+import { facesOf, hasCardType, isModal } from "@/lib/deck-lab/card-faces";
 
 import { mdfcWeights, type MdfcRarity } from "./mana-base-tables";
 import type { DeckCard } from "./types";
@@ -31,26 +31,6 @@ export type LandShape =
 
 const LAND: LandShape = { kind: "land", landShare: 1 };
 const SPELL: LandShape = { kind: "spell", landShare: 0 };
-
-/**
- * The words of an ability that turns a nonmodal double-faced card over: "transform", "convert",
- * or entering "transformed" or "converted" (CR 712.2).
- */
-const TURNS_OVER = /\b(?:transform|convert)/i;
-
-/**
- * Whether a double-faced card is modal (CR 712.3), so that its back can be played as a land
- * (CR 712.9). Scryfall's layout decides when the row kept it, as a card just added does. A row
- * read back from a saved deck has no layout, since the database stores none: a front face that
- * transforms or converts is then nonmodal (CR 712.2), and any other is taken as modal.
- *
- * @param layout - Scryfall's layout, when the row kept it
- * @param front - the card's front face
- */
-function isModal(layout: string | undefined, front: FaceText): boolean {
-  if (layout !== undefined) return layout === "modal_dfc";
-  return !TURNS_OVER.test(front.oracleText);
-}
 
 /**
  * A spell that can be a land at Karsten's weight [2]. An unknown rarity takes the non-mythic
