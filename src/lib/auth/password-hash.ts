@@ -19,7 +19,9 @@ export const PASSWORD_HASH_COST = 12;
  * It is the bcrypt hash of 32 random bytes that nobody kept, so it is safe to
  * publish. It grants nothing: sign-in refuses these addresses whatever the
  * comparison answers. Its cost must equal {@link PASSWORD_HASH_COST}; when
- * that changes, generate a new hash.
+ * that changes, generate a new hash, and rehash each stored password at its
+ * owner's next sign-in: an account still at the old cost would answer in
+ * another time than an unknown address.
  */
 export const DUMMY_PASSWORD_HASH =
   "$2b$12$gBFvMSK3SSbhhAxDo9cPzuE3FGIbINlqcbbsiOBuW6WVr9lWt4BTW";

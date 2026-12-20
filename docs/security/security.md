@@ -7,7 +7,7 @@
 
 ## Password sign-in
 
-Sign-in runs one bcrypt comparison for every attempt it checks. When the address is unknown, or its account only uses Google, the password is compared against a fixed dummy hash of the same cost as a real one (`src/lib/auth/password-hash.ts`), and the attempt is refused whatever the comparison answers. The response time therefore no longer shows which addresses have a password (I-61 requirement 8.6). When the sign-up cost changes, the dummy hash must change with it; a test fails otherwise. This does not stop account enumeration: sign-up still answers 409 for an address that already has an account.
+Sign-in runs one bcrypt comparison for every attempt it checks. When the address is unknown, or its account only uses Google, the password is compared against a fixed dummy hash of the same cost as a real one (`src/lib/auth/password-hash.ts`), and the attempt is refused whatever the comparison answers. The response time therefore no longer shows which addresses have a password (I-61 requirement 8.6). When the sign-up cost changes, the dummy hash must change with it (a test fails otherwise), and stored hashes must move to the new cost, since an account at the old cost would answer in another time. This does not stop account enumeration: sign-up still answers 409 for an address that already has an account.
 
 ## CSV exports
 
