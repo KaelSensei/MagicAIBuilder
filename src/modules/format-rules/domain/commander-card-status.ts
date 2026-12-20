@@ -24,7 +24,7 @@ import {
 
 /** What a deck row stores about its card's status. Some reads leave `isBanned` out. */
 export interface StoredCardStatus {
-  /** The exact Oracle name. */
+  /** The Oracle name, `Front // Back` for a card with two parts. */
   readonly name: string;
   readonly isGameChanger: boolean;
   readonly isBanned?: boolean;
@@ -91,5 +91,16 @@ function statusOn(
       .filter((change) => change.list === list)
       .flatMap(({ added, removed }) => [...added, ...removed])
   );
-  return (name, stored) => held.has(name) || (stored && !moved.has(name));
+  return (name, stored) =>
+    listedNames(name).some((listed) => held.has(listed)) ||
+    (stored && !listedNames(name).some((listed) => moved.has(listed)));
+}
+
+/**
+ * The names a list may hold a card under. Announcements name a double-faced or flip card by its
+ * front alone ("Tergrid, God of Fright"), and a deck row by both parts.
+ */
+function listedNames(name: string): readonly string[] {
+  const [front = name] = name.split(" // ", 1);
+  return [name, front];
 }
