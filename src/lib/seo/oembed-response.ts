@@ -22,8 +22,8 @@ const JSON_FORMAT = "json";
 /**
  * One minute, as for the deck image (`/og/deck/{id}`), so the author of a deck
  * turned private stops showing as soon as its image does. The 404 carries it
- * too: a header of its own would tell the two answers' causes apart, and a deck
- * made public is found within the same minute.
+ * too: repeated requests for a missing page cost one read a minute, and a deck
+ * made public is found within that minute.
  */
 const HEADERS = { "Cache-Control": "public, max-age=60, s-maxage=60" };
 

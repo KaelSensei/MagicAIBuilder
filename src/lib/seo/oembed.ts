@@ -28,8 +28,9 @@ const MAX_ADDRESS_LENGTH = 2_048;
 /**
  * An optional served-locale prefix, then `/deck/{id}` or `/u/{username}`.
  *
- * Deck ids are cuids: letters and digits, and at most 50 characters as in the
- * public deck API.
+ * Deck ids are cuids, of letters and digits; `_` and `-` pass too, and an id the
+ * database does not hold finds nothing. The deck routes read at most 50
+ * characters.
  */
 const PAGE_PATH = new RegExp(
   `^(?:/(?<prefix>${SUPPORTED_LOCALES.join("|")}))?` +
