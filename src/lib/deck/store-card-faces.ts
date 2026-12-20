@@ -84,6 +84,9 @@ function textOfParts(card: ScryfallCard): string {
  * printing. Without `scryfallId`, every `scryfallId ?? id` read took a signed-in
  * player's row id for a printing until the next reload (I-01).
  *
+ * The Game Changer mark and the Commander ban come from the card's own data, so a row made outside
+ * the builder, which holds no list of either, still tells what the card is (I-48 requirement 2.2).
+ *
  * @param scryfallCard - card returned by Scryfall
  * @returns a main-deck card with quantity 1, addressed by its printing until saved
  */
@@ -100,8 +103,8 @@ export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
     typeLine: scryfallCard.type_line,
     oracleText: scryfallCard.oracle_text ?? textOfParts(scryfallCard),
     colorIdentity: scryfallCard.color_identity,
-    isGameChanger: false,
-    isBanned: false,
+    isGameChanger: scryfallCard.game_changer === true,
+    isBanned: scryfallCard.legalities?.commander === "banned",
     price: priceUsdOf(scryfallCard),
     imageUri: cardFaces?.[0].imageUri ?? getCardImageUri(scryfallCard, "grid"),
     artCropUri:

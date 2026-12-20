@@ -76,6 +76,7 @@ function acceptsCards(status = 201) {
           id: STONE_ID,
           name: "Mind Stone",
           type_line: "Artifact",
+          game_changer: true,
         })
       )
     ),
@@ -151,15 +152,23 @@ describe("the proposal", () => {
   });
 
   it.each([
-    ["the formula has no answer", { kind: "unknown", reason: "not-a-mana-value" } as const],
+    [
+      "the formula has no answer",
+      { kind: "unknown", reason: "not-a-mana-value" } as const,
+    ],
     ["the deck is not a Commander deck", null],
-  ])("keeps the land line without Karsten's count when %s", async (_case, landFormula) => {
-    answers(anAnswer({ landFormula }));
-    open();
+  ])(
+    "keeps the land line without Karsten's count when %s",
+    async (_case, landFormula) => {
+      answers(anAnswer({ landFormula }));
+      open();
 
-    expect(await screen.findByText("6 slots are kept for lands.")).toBeInTheDocument();
-    expect(screen.queryByText(/Karsten/)).toBeNull();
-  });
+      expect(
+        await screen.findByText("6 slots are kept for lands.")
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Karsten/)).toBeNull();
+    }
+  );
 
   it("shows no land line, and so no formula, when no slot is kept for lands", async () => {
     answers(anAnswer({ landSlots: 0 }));
@@ -257,6 +266,7 @@ describe("adding a proposed card", () => {
         scryfallId: STONE_ID,
         zone: "main",
         quantity: 1,
+        isGameChanger: true,
       }),
     ]);
     expect(screen.queryByRole("button", { name: "Add Mind Stone" })).toBeNull();
