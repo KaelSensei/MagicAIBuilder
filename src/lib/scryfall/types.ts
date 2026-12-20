@@ -28,6 +28,8 @@ export interface ScryfallCardFace {
   image_uris?: ScryfallImageUris; colors?: string[]; color_indicator?: string[];
   /** Text as printed on a non-English face; the fields above stay oracle (English) */
   printed_name?: string; printed_type_line?: string; printed_text?: string;
+  /** Illustrator of this side; a double-faced card names one per face */
+  artist?: string;
 }
 export const DFC_LAYOUTS: ReadonlySet<string> = new Set(["modal_dfc","transform","reversible_card","double_faced_token"]);
 export interface ScryfallCard {
@@ -35,6 +37,8 @@ export interface ScryfallCard {
   type_line: string; oracle_text?: string; colors?: string[]; color_identity: string[];
   power?: string; toughness?: string;
   image_uris?: ScryfallImageUris; card_faces?: ScryfallCardFace[];
+  /** `missing`, `placeholder`, `lowres` or `highres_scan` (https://scryfall.com/docs/api/images, read 2026-11-10) */
+  image_status?: string;
   prices?: { usd?: string|null; usd_foil?: string|null; eur?: string|null };
   legalities?: { commander?: string; brawl?: string; [key: string]: string|undefined };
   set?: string; set_name?: string; rarity?: string; artist?: string; flavor_text?: string; keywords?: string[];

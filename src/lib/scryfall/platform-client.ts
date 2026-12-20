@@ -50,6 +50,9 @@ const cardPlatformInfoSchema = z.object({
   brawlLegal: z.boolean().nullable(),
   artist: z.string().nullable(),
   layout: z.string().nullable(),
+  pictures: z.array(
+    z.object({ imageUrl: z.string(), artist: z.string().nullable() })
+  ),
 }) satisfies z.ZodType<CardPlatformInfo>;
 
 /** The route's 200 answer: the printings found, and the ids it found none for. */

@@ -16,6 +16,7 @@ const DOMINARIA = {
   artist: "Adam Paquette",
   layout: "normal",
   legalities: { brawl: "legal" },
+  image_uris: { jpeg: "https://cards.scryfall.io/normal/front/d/0/dom-card.jpg?1" },
 };
 
 const DOM_SET = { code: "dom", arena_code: "dar", mtgo_code: "dar" };
@@ -37,6 +38,12 @@ describe("cardPlatformInfo", () => {
       brawlLegal: true,
       artist: "Adam Paquette",
       layout: "normal",
+      pictures: [
+        {
+          imageUrl: "https://cards.scryfall.io/normal/front/d/0/dom-card.jpg?1",
+          artist: "Adam Paquette",
+        },
+      ],
     });
   });
 

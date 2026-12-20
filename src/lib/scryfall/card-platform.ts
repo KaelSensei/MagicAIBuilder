@@ -11,6 +11,7 @@
  *
  * @module scryfall/card-platform
  */
+import { cardPictures, type CardPicture, type PicturedCard } from "./card-pictures";
 
 /** How long a set's platform codes may be reused. */
 export const SET_CODE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -19,7 +20,7 @@ export const SET_CODE_TTL_MS = 24 * 60 * 60 * 1000;
 export type PlatformGame = "paper" | "arena" | "mtgo";
 
 /** The printing fields this slice reads. */
-export interface PlatformCardSource {
+export interface PlatformCardSource extends PicturedCard {
   readonly id: string;
   readonly oracle_id?: string | null;
   readonly set?: string | null;
@@ -27,7 +28,6 @@ export interface PlatformCardSource {
   readonly games?: readonly string[] | null;
   readonly arena_id?: number | null;
   readonly mtgo_id?: number | null;
-  readonly artist?: string | null;
   readonly layout?: string | null;
   readonly legalities?: { readonly brawl?: string | null } | null;
 }
@@ -64,6 +64,8 @@ export interface CardPlatformInfo {
   readonly brawlLegal: boolean | null;
   readonly artist: string | null;
   readonly layout: string | null;
+  /** The printing's pictures, front first; empty when Scryfall has none (`cardPictures`). */
+  readonly pictures: readonly CardPicture[];
 }
 
 /** Why a printing did not become platform info. */
@@ -95,6 +97,7 @@ export function cardPlatformInfo(
     brawlLegal: brawlOf(card.legalities?.brawl),
     artist: textOrNull(card.artist),
     layout: textOrNull(card.layout),
+    pictures: cardPictures(card),
   };
 }
 
