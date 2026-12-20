@@ -3,12 +3,14 @@
  * (I-48 slice 2), or under the ones they replaced (slice 5).
  *
  * Format-rules context, pure. A deck row keeps the status its card had on the day it was added, so
- * it goes stale when an announcement moves the card. Only the cards an announcement moved are
- * answered from the history. Every other card keeps its stored status, which came from Scryfall and
- * may be newer than this build.
+ * it goes stale when an announcement moves the card. The cards an announcement moved are answered
+ * from the history. So is a card on a list whose row does not say so: until 2026-12-20 a partner, a
+ * companion, a card under consideration or one added outside the builder was saved without its
+ * mark. A row that is marked while this build lists nothing keeps its mark, which came from Scryfall
+ * and may be newer than this build.
  *
- * Known limit: a card that moved once, and that a newer announcement moves again, is wrong until
- * that announcement is added to `COMMANDER_ANNOUNCEMENTS`.
+ * Known limit: a card that a newer announcement takes off a list, or moves a second time, is wrong
+ * until that announcement is added to `COMMANDER_ANNOUNCEMENTS`.
  *
  * @module format-rules/domain/commander-card-status
  */
@@ -22,7 +24,7 @@ import {
 
 /** What a deck row stores about its card's status. Some reads leave `isBanned` out. */
 export interface StoredCardStatus {
-  /** The exact Oracle name. */
+  /** The Oracle name, `Front // Back` for a card with two parts. */
   readonly name: string;
   readonly isGameChanger: boolean;
   readonly isBanned?: boolean;
@@ -61,33 +63,44 @@ function withStatusUnder<
 >(deck: Deck, rules: CommanderRulesVersion): Deck & { cards: Card[] } {
   if (deck.format !== "commander") return { ...deck, cards: [...deck.cards] };
 
-  const gameChangers = movedCards("gameChangers", rules);
-  const banned = movedCards("banned", rules);
+  const isGameChanger = statusOn("gameChangers", rules);
+  const isBanned = statusOn("banned", rules);
 
   return {
     ...deck,
     cards: deck.cards.map((card) => ({
       ...card,
-      isGameChanger: gameChangers.get(card.name) ?? card.isGameChanger,
+      isGameChanger: isGameChanger(card.name, card.isGameChanger),
       ...(card.isBanned === undefined
         ? {}
-        : { isBanned: banned.get(card.name) ?? card.isBanned }),
+        : { isBanned: isBanned(card.name, card.isBanned) }),
     })),
   };
 }
 
-/** The cards any announcement moved in or out of a list, and whether `rules` hold them in it. */
-function movedCards(
+/** Reads a card's place on a list under `rules`, from its name and the status its row stored. */
+function statusOn(
   list: CommanderRulesList,
   rules: CommanderRulesVersion
-): ReadonlyMap<string, boolean> {
+): (name: string, stored: boolean) => boolean {
   const held = new Set(rules[list]);
   // The first announcement published the Game Changers; it moved no card.
-  return new Map(
+  const moved = new Set(
     COMMANDER_ANNOUNCEMENTS.slice(1)
       .flatMap(({ changes }) => changes)
       .filter((change) => change.list === list)
       .flatMap(({ added, removed }) => [...added, ...removed])
-      .map((name) => [name, held.has(name)])
   );
+  return (name, stored) =>
+    listedNames(name).some((listed) => held.has(listed)) ||
+    (stored && !listedNames(name).some((listed) => moved.has(listed)));
+}
+
+/**
+ * The names a list may hold a card under. Announcements name a double-faced or flip card by its
+ * front alone ("Tergrid, God of Fright"), and a deck row by both parts.
+ */
+function listedNames(name: string): readonly string[] {
+  const [front = name] = name.split(" // ", 1);
+  return [name, front];
 }
