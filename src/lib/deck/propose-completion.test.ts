@@ -143,6 +143,34 @@ describe("the slots a proposal fills", () => {
     );
   });
 
+  it("fills the land slots with basics split for the deck with the proposed cards (6.2)", () => {
+    const azorius = {
+      commander: aDeckCard({
+        id: "commander",
+        name: "Commander",
+        manaCost: "{3}{W}",
+        colorIdentity: ["W", "U"],
+      }),
+    };
+    const split = (pool: readonly CompletionCandidate[]) =>
+      proposeCompletion({ deck: deckOf(30, 60, azorius), bracket: 2, pool })
+        .basicLands;
+
+    // Alone, the deck asks for no blue source; the proposed card does, and there is none yet.
+    expect(split([]).basics.map(({ count }) => count)).toEqual([6, 0]);
+    expect(
+      split([
+        owned("Blue Draw", DRAW, {
+          mana_cost: "{1}{U}{U}",
+          color_identity: ["U"],
+        }),
+      ]).basics
+    ).toMatchObject([
+      { name: "Plains", count: 0 },
+      { name: "Island", count: 6, target: 28, sources: 0 },
+    ]);
+  });
+
   it("stops at each job's minimum and leaves the rest to the player", () => {
     const proposal = proposeCompletion({
       deck: deckOf(36, 30),
@@ -362,8 +390,8 @@ describe("the card a slot gets", () => {
     });
   });
 
-  it("records the picking rule as version 3 (5.4)", () => {
-    expect(COMPLETION_RULE_VERSION).toBe(3);
+  it("records the picking rule as version 4 (5.4)", () => {
+    expect(COMPLETION_RULE_VERSION).toBe(4);
   });
 
   it("then is the first by name, whatever order the pool has", () => {

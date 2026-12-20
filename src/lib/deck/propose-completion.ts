@@ -3,9 +3,9 @@
  * decided as D-88: fixed rules, no model).
  *
  * Deck building, pure: the same deck and pool always give the same proposal, whatever the pool's
- * order. It proposes and changes nothing. Lands come first: their slots are kept, not filled, since
- * which basics to add belongs to the mana base (I-58). Then each job is brought to its minimum, the
- * largest relative shortfall first.
+ * order. It proposes and changes nothing. Lands come first: their slots are kept before any job, and
+ * `basic-land-split.ts` fills them with basics for the deck with the proposed cards. Each job is
+ * brought to its minimum, the largest relative shortfall first.
  *
  * Left for later, with their own data: plan and flex slots (I-65's route roles), and the plan fit
  * and the price in the ranking. Two-card combos are `completion-combo-guard.ts`. A slot no rule can
@@ -19,6 +19,7 @@ import { facesOf } from "@/lib/deck-lab/card-faces";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { compareCodeUnits } from "@/lib/text/code-unit-order";
 import { averageManaValue } from "./average-mana-value";
+import { splitBasicLands, type BasicLandSplit } from "./basic-land-split";
 import {
   completionFiguresOf,
   type CompletionFigures,
@@ -43,8 +44,8 @@ import {
 import { makeDeckCard } from "./store-card-faces";
 import type { Deck, DeckCard } from "./types";
 
-/** Bump when the order of picks changes, so a stored proposal names the rule it used (5.4). */
-export const COMPLETION_RULE_VERSION = 3;
+/** Bump when the cards proposed change, so a stored proposal names the rule it used (5.4). */
+export const COMPLETION_RULE_VERSION = 4;
 
 /** One card of the pool, with its data from Scryfall. */
 export interface CompletionCandidate {
@@ -87,6 +88,8 @@ export interface CompletionProposal {
   readonly openSlots: number;
   /** How many of them are kept for lands. */
   readonly landSlots: number;
+  /** The basics that fill them, as many as `landSlots`, for the deck with the proposed cards (6.2). */
+  readonly basicLands: BasicLandSplit;
   readonly lines: readonly CompletionLine[];
   /** Slots neither kept for lands nor filled: the player's own choices. */
   readonly slotsLeft: number;
@@ -96,7 +99,8 @@ export interface CompletionProposal {
   /** Karsten's land count (I-58 slice 1) for the deck with the proposed cards, as the Mana base
    * check reads it (6.2). Information only: no slot count reads it. Null outside Commander. */
   readonly landFormula: LandCountTarget | null;
-  /** The deck's figures before and after the proposal (7.4). */
+  /** The deck's figures before and after the proposal (7.4). The basics move neither: the average
+   * reads nonland cards, and no basic is a Game Changer. */
   readonly figures: CompletionFigures;
 }
 
@@ -159,6 +163,7 @@ export function proposeCompletion({
   return {
     openSlots,
     landSlots,
+    basicLands: splitBasicLands(projected, landSlots),
     lines,
     slotsLeft: openSlots - landSlots - lines.length,
     shortfalls: openJobs(projected, bracket).map(({ slot, missing }) => ({
