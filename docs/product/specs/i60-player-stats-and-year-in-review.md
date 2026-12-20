@@ -161,7 +161,7 @@ Deck            + origin? (created | imported | forked | duplicated | ai | sampl
 
 A row holds: `deckId`, `format`, commander Oracle names with French printed names, colour identity, computed bracket and scorer version, target bracket, distinct non-basic card names, `createdInWindow`, `changedInWindow` with its source (snapshot, `updatedAt` or history), value with price date, and I-35 game counts. Totals are a pure function of rows, deck choices and current deck visibility, so one function serves the owner page, the public page, the image and the embed.
 
-- `GET /api/user/stats?year=` (owner; computed on request).
+- `GET /api/user/stats?scope=active|all&year=` (owner; computed on request). `scope` is `active` by default; `all` counts every deck (3.1).
 - `PUT|GET|PATCH|DELETE /api/user/recaps/{year}`: opt in, read with the public preview, change level, sections and deck choices, delete. `GET /api/user/recaps/{year}/image?size=landscape|portrait&locale=en|fr`.
 - `GET /api/recaps/{username}/{year}` and `GET /api/recaps/link/{token}`: the public projection, the same `not_found` for private, missing and wrong token.
 - Pages: `/stats`, `/stats/{year}`, `/u/{username}/recap/{year}`, `/recap/{token}`, `/og/recap/{username}/{year}/{locale}`, `/embed/recap/{username}/{year}`.

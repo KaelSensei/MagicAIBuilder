@@ -1,5 +1,6 @@
 /**
- * Player statistics: counts across one player's own decks over a window.
+ * Player statistics: counts across one player's own decks, over a window
+ * (`countPlayerStats`) or over every deck they have (`countAllDecksStats`).
  *
  * Deck analysis, I-60 slice 1 (`docs/product/specs/i60-player-stats-and-year-in-review.md`).
  * Every figure carries the deck ids behind it, so the page can show its
@@ -63,24 +64,43 @@ export interface StatsWindow {
   readonly end: Date;
 }
 
+/** What the counting reads of a deck when no window applies: everything but its dates. */
+export type StatsDeckContents = Omit<PlayerStatsDeck, "createdAt" | "updatedAt" | "snapshotDates">;
+
 /** A player's statistics over a window. */
-export interface PlayerStats {
+export interface PlayerStats extends DeckFigures {
   /** The active decks (requirement 3.1): the denominator of the recap */
   readonly activeDeckIds: readonly string[];
   /** Decks created in the window; "added" until `Deck.origin` exists (requirement 3.4) */
   readonly addedDeckIds: readonly string[];
   /** Decks changed in the window, "at least" this many (requirement 3.5) */
   readonly changedDeckIds: readonly string[];
-  /** Active decks per format with at least one, in the order formats are listed */
+  /** Commander-family decks per commander or partner pair, the most decks first */
+  readonly commanders: readonly CommanderCount[];
+}
+
+/**
+ * A player's statistics over every deck they have (requirement 3.1, "all
+ * decks"). It has no added, changed or new figure: each compares a deck with a
+ * window, and there is none here.
+ */
+export interface AllDecksStats extends DeckFigures {
+  /** Every deck counted: the denominator of the formats */
+  readonly countedDeckIds: readonly string[];
+  /** Commander-family decks per commander or partner pair, the most decks first */
+  readonly commanders: readonly CommanderDecks[];
+}
+
+/** The figures that need no window: they describe the decks counted, whichever those are. */
+export interface DeckFigures {
+  /** Counted decks per format with at least one, in the order formats are listed */
   readonly formats: readonly FormatCount[];
-  /** Active decks in a Commander-family format: the denominator of every commander statistic (requirement 3.2) */
+  /** Counted decks in a Commander-family format: the denominator of every commander statistic (requirement 3.2) */
   readonly commanderDeckIds: readonly string[];
   /** For each colour, in WUBRG order, the Commander-family decks that include it */
   readonly colors: readonly ColorCount[];
   /** Commander-family decks per colour identity, the most decks first */
   readonly colorIdentities: readonly ColorIdentityCount[];
-  /** Commander-family decks per commander or partner pair, the most decks first */
-  readonly commanders: readonly CommanderCount[];
   /** The non-basic cards in the most Commander-family decks, ties broken by name */
   readonly cardsUsedMost: readonly CardCount[];
   /** The cards in two or more Commander-family decks */
@@ -107,10 +127,14 @@ export interface SharedCards {
 }
 
 /** The Commander-family decks led by one commander or one partner pair. */
-export interface CommanderCount {
+export interface CommanderDecks {
   /** Oracle names, sorted, so a pair is the same whichever slot each partner sits in */
   readonly names: readonly string[];
   readonly deckIds: readonly string[];
+}
+
+/** The same count over a window, which can also say whether the commander is new. */
+export interface CommanderCount extends CommanderDecks {
   /** True when no deck created before the window was led by it */
   readonly isNew: boolean;
 }
@@ -156,20 +180,44 @@ export function countPlayerStats(
   const changedDecks = decks.filter((deck) => isChangedIn(deck, window));
   const activeDecks = decks.filter((deck) => isActiveIn(deck, window));
   const commanderDecks = decks.filter((deck) => countsDeckCards(deck, window));
-  const cards = countCards(commanderDecks);
-  const shared = cards.filter((card) => card.deckIds.length >= 2);
   return {
     activeDeckIds: idsOf(activeDecks),
     addedDeckIds: idsOf(addedDecks),
     changedDeckIds: idsOf(changedDecks),
-    formats: countFormats(activeDecks),
+    ...countDeckFigures(activeDecks),
+    commanders: markNewCommanders(groupByCommander(commanderDecks), decks, window),
+  };
+}
+
+/**
+ * Counts a player's statistics over every deck they have, whenever each was
+ * made or last changed (requirement 3.1, "all decks").
+ *
+ * @param decks - every deck the player has today, without its dates: no figure here reads them
+ * @returns the counts, each with the ids of the decks behind it
+ */
+export function countAllDecksStats(decks: readonly StatsDeckContents[]): AllDecksStats {
+  const commanderDecks = decks.filter((deck) => isCommanderFamily(deck.format));
+  return {
+    countedDeckIds: idsOf(decks),
+    ...countDeckFigures(decks),
+    commanders: groupByCommander(commanderDecks).map(({ value, deckIds }) => ({ names: value, deckIds })),
+  };
+}
+
+/** The figures that describe the decks given, whatever chose them. */
+function countDeckFigures(decks: readonly StatsDeckContents[]): DeckFigures {
+  const commanderDecks = decks.filter((deck) => isCommanderFamily(deck.format));
+  const cards = countCards(commanderDecks);
+  const shared = cards.filter((card) => card.deckIds.length >= 2);
+  return {
+    formats: countFormats(decks),
     commanderDeckIds: idsOf(commanderDecks),
     colors: IDENTITY_COLORS.map((color) => ({
       color,
       deckIds: idsOf(commanderDecks.filter((deck) => deck.colorIdentity.includes(color))),
     })),
     colorIdentities: countColorIdentities(commanderDecks),
-    commanders: countCommanders(commanderDecks, decks, window),
     cardsUsedMost: cards.slice(0, CARDS_USED_MOST_LISTED),
     sharedCards: { count: shared.length, mostShared: shared.slice(0, MOST_SHARED_LISTED) },
     brackets: BRACKET_LEVELS.map((bracket) => ({
@@ -178,6 +226,18 @@ export function countPlayerStats(
       targetDeckIds: idsOf(commanderDecks.filter((deck) => deck.targetBracket === bracket)),
     })),
   };
+}
+
+/**
+ * Whether a format belongs to the Commander family, the only decks the card
+ * figures count (requirement 3.2). CR 903.3: such a deck has a legendary card
+ * designated as its commander.
+ *
+ * @param format - the deck's format
+ * @returns true when decks of the format are led by a commander
+ */
+export function isCommanderFamily(format: DeckFormat): boolean {
+  return FORMAT_CONFIG[format].hasCommander;
 }
 
 /** What says whether a deck's cards are counted: its format and its dates, no card. */
@@ -199,7 +259,7 @@ export type StatsDeckActivity = Pick<PlayerStatsDeck, "format" | "createdAt" | "
  * @returns true when a card figure counts the deck
  */
 export function countsDeckCards(deck: StatsDeckActivity, window: StatsWindow): boolean {
-  return FORMAT_CONFIG[deck.format].hasCommander && isActiveIn(deck, window);
+  return isCommanderFamily(deck.format) && isActiveIn(deck, window);
 }
 
 /** Whether the deck was added or changed in the window (requirement 3.1). */
@@ -232,12 +292,12 @@ function isInWindow(moment: Date, window: StatsWindow): boolean {
 }
 
 /** The ids of the decks, in their order. */
-function idsOf(decks: readonly PlayerStatsDeck[]): readonly string[] {
+function idsOf(decks: readonly StatsDeckContents[]): readonly string[] {
   return decks.map((deck) => deck.deckId);
 }
 
-/** Active decks per format, leaving out formats with none, in the order formats are listed. */
-function countFormats(decks: readonly PlayerStatsDeck[]): readonly FormatCount[] {
+/** Decks per format, leaving out formats with none, in the order formats are listed. */
+function countFormats(decks: readonly StatsDeckContents[]): readonly FormatCount[] {
   return ALL_FORMATS.flatMap((format) => {
     const deckIds = idsOf(decks.filter((deck) => deck.format === format));
     return deckIds.length > 0 ? [{ format, deckIds }] : [];
@@ -256,8 +316,8 @@ interface DeckGroup<V> {
  * (requirement 1.3), the most decks first, ties broken by key.
  */
 function groupDecks<V>(
-  decks: readonly PlayerStatsDeck[],
-  valuesOf: (deck: PlayerStatsDeck) => readonly (readonly [key: string, value: V])[]
+  decks: readonly StatsDeckContents[],
+  valuesOf: (deck: StatsDeckContents) => readonly (readonly [key: string, value: V])[]
 ): readonly DeckGroup<V>[] {
   const byKey = new Map<string, { key: string; value: V; deckIds: string[] }>();
   for (const deck of decks) {
@@ -273,7 +333,7 @@ function groupDecks<V>(
 }
 
 /** Commander-family decks per colour identity, written in WUBRG order. */
-function countColorIdentities(decks: readonly PlayerStatsDeck[]): readonly ColorIdentityCount[] {
+function countColorIdentities(decks: readonly StatsDeckContents[]): readonly ColorIdentityCount[] {
   return groupDecks(decks, (deck) => {
     const identity = IDENTITY_COLORS.filter((color) => deck.colorIdentity.includes(color));
     return [[identity.join(""), identity]];
@@ -285,7 +345,7 @@ function countColorIdentities(decks: readonly PlayerStatsDeck[]): readonly Color
  * once per deck whatever its copies; basic lands (CR 205.4c) are left out
  * (requirement 3.3).
  */
-function countCards(decks: readonly PlayerStatsDeck[]): readonly CardCount[] {
+function countCards(decks: readonly StatsDeckContents[]): readonly CardCount[] {
   return groupDecks(decks, (deck) =>
     deck.mainCards
       .filter((card) => !isBasicLand(card.typeLine))
@@ -294,18 +354,22 @@ function countCards(decks: readonly PlayerStatsDeck[]): readonly CardCount[] {
 }
 
 /** A deck's commander names, sorted, and the key that names the commander or the pair. */
-function commanderOf(deck: PlayerStatsDeck): readonly [key: string, names: readonly string[]] {
+function commanderOf(deck: StatsDeckContents): readonly [key: string, names: readonly string[]] {
   const names = [...deck.commanders].sort((a, b) => a.localeCompare(b));
   return [names.join(PAIR_KEY_SEPARATOR), names];
 }
 
+/** Commander-family decks per commander; a partner pair is one entry. */
+function groupByCommander(decks: readonly StatsDeckContents[]): readonly DeckGroup<readonly string[]>[] {
+  return groupDecks(decks, (deck) => [commanderOf(deck)]);
+}
+
 /**
- * Commander-family decks per commander; a partner pair is one entry. A
- * commander is new when no deck the player still has, created before the
- * window, was led by it (requirement 2.2).
+ * Says which commanders are new: no deck the player still has, created before
+ * the window, was led by them (requirement 2.2).
  */
-function countCommanders(
-  activeDecks: readonly PlayerStatsDeck[],
+function markNewCommanders(
+  groups: readonly DeckGroup<readonly string[]>[],
   allDecks: readonly PlayerStatsDeck[],
   window: StatsWindow
 ): readonly CommanderCount[] {
@@ -314,7 +378,7 @@ function countCommanders(
       .filter((deck) => deck.createdAt.getTime() < window.start.getTime())
       .map((deck) => commanderOf(deck)[0])
   );
-  return groupDecks(activeDecks, (deck) => [commanderOf(deck)]).map(({ key, value, deckIds }) => ({
+  return groups.map(({ key, value, deckIds }) => ({
     names: value,
     deckIds,
     isNew: !earlierKeys.has(key),

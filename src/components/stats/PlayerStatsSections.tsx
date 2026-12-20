@@ -1,18 +1,26 @@
 "use client";
 /**
- * The sections of the `/stats` page for one year (I-60 requirement 2.2):
- * colours, colour identities, commanders, cards used most, shared cards and
- * brackets over the Commander-family decks (3.2), then decks added and
- * changed and decks per format over every deck. A section with no
- * denominator is left out rather than shown empty (1.2).
+ * The sections of the `/stats` page (I-60 requirement 2.2): the Commander
+ * sections (`StatsCommanderSections`, 3.2), then decks per format over every
+ * deck counted. One year also shows its new commanders and the decks added
+ * and changed in it; all decks do not, because those figures belong to a year
+ * (3.1). A section with no denominator is left out rather than shown empty
+ * (1.2).
  *
  * @module components/stats/PlayerStatsSections
  */
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import type { IdentityColor, PlayerStats } from "@/lib/deck/player-stats";
-import type { PlayerStatsReport } from "@/lib/deck/player-stats-report";
-import { StatsBracketsTable } from "./StatsBracketsTable";
+import type {
+  AllDecksStats,
+  FormatCount,
+  PlayerStats,
+} from "@/lib/deck/player-stats";
+import type {
+  PlayerStatsReport,
+  YearStatsReport,
+} from "@/lib/deck/player-stats-report";
+import { StatsCommanderSections } from "./StatsCommanderSections";
 import { StatsFigureTable, type FigureRow } from "./StatsFigureTable";
 
 /** What the sections show. */
@@ -22,114 +30,117 @@ export interface PlayerStatsSectionsProps {
 
 const NOTE = "text-sm text-[var(--text-secondary)]";
 
-/** Every section of one year's statistics. */
+/** Every section of a report: one year's, or those of all decks. */
 export function PlayerStatsSections({ report }: PlayerStatsSectionsProps) {
-  const t = useTranslations("stats");
-  const { stats, year } = report;
   const deckNames = useMemo(
     () => new Map(report.decks.map((deck) => [deck.id, deck.name])),
     [report.decks]
   );
+  return report.year === null ? (
+    <AllDecksSections stats={report.stats} deckNames={deckNames} />
+  ) : (
+    <YearSections report={report} deckNames={deckNames} />
+  );
+}
 
+/** Deck names by id, which label every deck link. */
+type DeckNames = ReadonlyMap<string, string>;
+
+/** What one year's sections show. */
+interface YearSectionsProps {
+  readonly report: YearStatsReport;
+  readonly deckNames: DeckNames;
+}
+
+/** One year's sections, with the commanders new and the decks added and changed in it. */
+function YearSections({ report, deckNames }: YearSectionsProps) {
+  const t = useTranslations("stats");
+  const { stats, year } = report;
   if (stats.activeDeckIds.length === 0) {
     return <p className={NOTE}>{t("empty", { year })}</p>;
   }
   return (
     <div className="flex flex-col gap-10">
       {stats.commanderDeckIds.length > 0 ? (
-        <CommanderSections stats={stats} deckNames={deckNames} />
+        <StatsCommanderSections
+          stats={stats}
+          commanders={stats.commanders.map(({ names, deckIds, isNew }) => ({
+            key: names.join("\n"),
+            label: <CommanderLabel names={names} isNew={isNew} />,
+            deckIds,
+          }))}
+          deckNames={deckNames}
+        />
       ) : (
         <p className={NOTE}>{t("noCommanderDecks", { year })}</p>
       )}
-      <ActivitySections
+      <ActivitySection
         stats={stats}
         deckCount={report.decks.length}
+        deckNames={deckNames}
+      />
+      <FormatsSection
+        caption={t("formats.caption")}
+        formats={stats.formats}
+        total={stats.activeDeckIds.length}
         deckNames={deckNames}
       />
     </div>
   );
 }
 
-/** What the section groups read. */
-interface SectionGroupProps {
-  readonly stats: PlayerStats;
-  readonly deckNames: ReadonlyMap<string, string>;
+/** What the sections of all decks show. */
+interface AllDecksSectionsProps {
+  readonly stats: AllDecksStats;
+  readonly deckNames: DeckNames;
 }
 
-/** The sections counted over Commander-family decks (requirement 3.2). */
-function CommanderSections({ stats, deckNames }: SectionGroupProps) {
+/** The sections of all decks: no figure that belongs to a year (requirement 3.1). */
+function AllDecksSections({ stats, deckNames }: AllDecksSectionsProps) {
   const t = useTranslations("stats");
-  const colorName = (color: IdentityColor) => t(`colors.${color}`);
-  const total = stats.commanderDeckIds.length;
-  const table = { total, deckNames };
+  if (stats.countedDeckIds.length === 0) {
+    return <p className={NOTE}>{t("allDecks.empty")}</p>;
+  }
   return (
-    <>
-      <StatsFigureTable
-        {...table}
-        caption={t("colors.caption")}
-        header={t("colors.header")}
-        rows={stats.colors.map(({ color, deckIds }) => ({
-          key: color,
-          label: colorName(color),
-          deckIds,
-        }))}
+    <div className="flex flex-col gap-10">
+      {stats.commanderDeckIds.length > 0 ? (
+        <StatsCommanderSections
+          stats={stats}
+          commanders={stats.commanders.map(({ names, deckIds }) => ({
+            key: names.join("\n"),
+            label: names.join(" + "),
+            deckIds,
+          }))}
+          deckNames={deckNames}
+        />
+      ) : (
+        <p className={NOTE}>{t("allDecks.noCommanderDecks")}</p>
+      )}
+      <FormatsSection
+        caption={t("allDecks.formatsCaption")}
+        formats={stats.formats}
+        total={stats.countedDeckIds.length}
+        deckNames={deckNames}
       />
-      <StatsFigureTable
-        {...table}
-        caption={t("identities.caption")}
-        header={t("identities.header")}
-        rows={stats.colorIdentities.map(({ identity, deckIds }) => ({
-          key: identity.join("") || "colorless",
-          label:
-            identity.length > 0
-              ? identity.map(colorName).join(", ")
-              : t("colors.colorless"),
-          deckIds,
-        }))}
-      />
-      <StatsFigureTable
-        {...table}
-        caption={t("commanders.caption")}
-        header={t("commanders.header")}
-        rows={stats.commanders.map(({ names, deckIds, isNew }) => ({
-          key: names.join("\n"),
-          label: <CommanderLabel names={names} isNew={isNew} />,
-          deckIds,
-        }))}
-      />
-      <StatsFigureTable
-        {...table}
-        caption={t("cardsUsedMost.caption")}
-        header={t("cardsUsedMost.header")}
-        note={t("cardsUsedMost.note")}
-        rows={stats.cardsUsedMost.map(cardRow)}
-      />
-      <StatsFigureTable
-        {...table}
-        caption={t("shared.caption")}
-        header={t("shared.header")}
-        note={t("shared.summary", { count: stats.sharedCards.count, total })}
-        rows={stats.sharedCards.mostShared.map(cardRow)}
-      />
-      <StatsBracketsTable brackets={stats.brackets} {...table} />
-    </>
+    </div>
   );
 }
 
-/** What the activity sections read on top of the counts. */
-interface ActivitySectionsProps extends SectionGroupProps {
+/** What the activity section shows. */
+interface ActivitySectionProps {
+  readonly stats: PlayerStats;
   /** Every deck the player has: the denominator of added and changed */
   readonly deckCount: number;
+  readonly deckNames: DeckNames;
 }
 
-/** Decks added and changed, and active decks per format, over every format. */
-function ActivitySections({
+/** Decks added and changed in the year, over every format. */
+function ActivitySection({
   stats,
   deckCount,
   deckNames,
-}: ActivitySectionsProps) {
+}: ActivitySectionProps) {
   const t = useTranslations("stats");
-  const formatName = useTranslations("deck.format.name");
   const activity: readonly FigureRow[] = [
     { key: "added", label: t("activity.added"), deckIds: stats.addedDeckIds },
     {
@@ -140,39 +151,48 @@ function ActivitySections({
     },
   ];
   return (
-    <>
-      <StatsFigureTable
-        caption={t("activity.caption")}
-        header={t("activity.header")}
-        note={t("activity.note")}
-        rows={activity}
-        total={deckCount}
-        deckNames={deckNames}
-      />
-      <StatsFigureTable
-        caption={t("formats.caption")}
-        header={t("formats.header")}
-        rows={stats.formats.map(({ format, deckIds }) => ({
-          key: format,
-          label: formatName(format),
-          deckIds,
-        }))}
-        total={stats.activeDeckIds.length}
-        deckNames={deckNames}
-      />
-    </>
+    <StatsFigureTable
+      caption={t("activity.caption")}
+      header={t("activity.header")}
+      note={t("activity.note")}
+      rows={activity}
+      total={deckCount}
+      deckNames={deckNames}
+    />
   );
 }
 
-/** A card's row: its Oracle name and its decks. */
-function cardRow({
-  name,
-  deckIds,
-}: {
-  readonly name: string;
-  readonly deckIds: readonly string[];
-}): FigureRow {
-  return { key: name, label: name, deckIds };
+/** What the formats section shows. */
+interface FormatsSectionProps {
+  readonly caption: string;
+  readonly formats: readonly FormatCount[];
+  /** The decks counted, whatever their format */
+  readonly total: number;
+  readonly deckNames: DeckNames;
+}
+
+/** The counted decks per format. */
+function FormatsSection({
+  caption,
+  formats,
+  total,
+  deckNames,
+}: FormatsSectionProps) {
+  const t = useTranslations("stats");
+  const formatName = useTranslations("deck.format.name");
+  return (
+    <StatsFigureTable
+      caption={caption}
+      header={t("formats.header")}
+      rows={formats.map(({ format, deckIds }) => ({
+        key: format,
+        label: formatName(format),
+        deckIds,
+      }))}
+      total={total}
+      deckNames={deckNames}
+    />
+  );
 }
 
 /** What a commander's label shows. */
