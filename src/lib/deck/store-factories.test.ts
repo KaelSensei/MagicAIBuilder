@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  apiCardToDeckCard,
   buildCardFaces,
   createEmptyDeck,
   deckCardCount,
@@ -8,6 +9,7 @@ import {
   apiDeckToStoreDeck,
 } from "./store-factories";
 import type { Deck } from "./types";
+import type { ApiDeckCard } from "@/lib/db/deck-api";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
@@ -28,6 +30,20 @@ function scryfallCard(overrides: Partial<ScryfallCard> = {}): ScryfallCard {
     oracle_text: "{T}: Add {C}{C}.",
     ...overrides,
   });
+}
+
+/** A saved main-deck row: no layout, and the two parts of each field joined. */
+function anApiDeckCard(fields: Partial<ApiDeckCard>): ApiDeckCard {
+  return {
+    ...makeDeckCard(scryfallCard()),
+    id: "row-1",
+    deckId: "deck-1",
+    scryfallId: "11111111-1111-4111-8111-111111111111",
+    isCommander: false,
+    isPartner: false,
+    zone: "main",
+    ...fields,
+  };
 }
 
 const DFC = scryfallCard({
@@ -88,7 +104,9 @@ describe("buildCardFaces", () => {
 
 describe("makeDeckCard", () => {
   it("maps a single-faced card into deck shape", () => {
-    const card = makeDeckCard(scryfallCard({ prices: { usd: "1.50", usd_foil: null, eur: null } }));
+    const card = makeDeckCard(
+      scryfallCard({ prices: { usd: "1.50", usd_foil: null, eur: null } })
+    );
     expect(card).toMatchObject({
       name: "Sol Ring",
       manaCost: "{1}",
@@ -105,10 +123,10 @@ describe("makeDeckCard", () => {
     expect(makeDeckCard(scryfallCard()).price).toBeNull();
   });
 
-  it("takes mana cost, rules and P/T from the front face of a double-faced card", () => {
+  it("takes mana cost and P/T from the front face of a double-faced card, and the rules of both", () => {
     const card = makeDeckCard(DFC);
     expect(card.manaCost).toBe("{U}");
-    expect(card.oracleText).toBe("Look at the top card.");
+    expect(card.oracleText).toBe("Look at the top card. // Flying.");
     expect(card.power).toBe("1");
     expect(card.toughness).toBe("1");
     expect(card.cardFaces).toHaveLength(2);
@@ -119,7 +137,11 @@ describe("makeDeckCard", () => {
       name: "Agadeem's Awakening // Agadeem, the Undercrypt",
       layout: "modal_dfc",
       card_faces: [
-        { name: "Agadeem's Awakening", mana_cost: "{B}{B}{B}", type_line: "Sorcery" },
+        {
+          name: "Agadeem's Awakening",
+          mana_cost: "{B}{B}{B}",
+          type_line: "Sorcery",
+        },
         { name: "Agadeem, the Undercrypt", type_line: "Land" },
       ],
     });
@@ -134,6 +156,36 @@ describe("makeDeckCard", () => {
     const card = makeDeckCard(scryfallCard({ power: "", toughness: "" }));
     expect(card.power).toBeNull();
     expect(card.toughness).toBeNull();
+  });
+});
+
+describe("apiCardToDeckCard — a card whose back is a land", () => {
+  it("flags a modal card, whose land can be played from the hand (CR 712.9)", () => {
+    expect(
+      apiCardToDeckCard(
+        anApiDeckCard({
+          name: "Shatterskull Smashing // Shatterskull, the Hammer Pass",
+          typeLine: "Sorcery // Land",
+          manaCost: "{X}{R}{R}",
+          oracleText:
+            "Shatterskull Smashing deals X damage divided as you choose among up to two target creatures and/or planeswalkers. If X is 6 or more, Shatterskull Smashing deals twice X damage divided as you choose among them instead. // As this land enters, you may pay 3 life. If you don't, it enters tapped.\n{T}: Add {R}.",
+        })
+      ).isFlexibleLand
+    ).toBe(true);
+  });
+
+  it("does not flag a card that only transforms into a land, as before the reload", () => {
+    expect(
+      apiCardToDeckCard(
+        anApiDeckCard({
+          name: "Treasure Map // Treasure Cove",
+          typeLine: "Artifact // Land",
+          manaCost: "{2}",
+          oracleText:
+            "{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens. // {T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+        })
+      ).isFlexibleLand
+    ).toBeFalsy();
   });
 });
 
@@ -153,7 +205,9 @@ describe("createEmptyDeck", () => {
   });
 
   it("honours a non-Commander format", () => {
-    expect(createEmptyDeck("d2", "Modern deck", "modern").format).toBe("modern");
+    expect(createEmptyDeck("d2", "Modern deck", "modern").format).toBe(
+      "modern"
+    );
   });
 });
 
@@ -169,7 +223,9 @@ describe("isDeckStub", () => {
 
   it("counts the command zone toward the loaded total", () => {
     const commander = makeDeckCard(scryfallCard());
-    expect(isDeckStub(deck({ cardRowCount: 1, cards: [], commander }))).toBe(false);
+    expect(isDeckStub(deck({ cardRowCount: 1, cards: [], commander }))).toBe(
+      false
+    );
   });
 
   it("is not a stub once the cards are loaded", () => {
@@ -188,7 +244,9 @@ describe("deckCardCount", () => {
   }
 
   it("takes a stub's count from the copies the listing summed", () => {
-    expect(deckCardCount(deck({ cardRowCount: 71, cardCopyCount: 100 }))).toBe(100);
+    expect(deckCardCount(deck({ cardRowCount: 71, cardCopyCount: 100 }))).toBe(
+      100
+    );
   });
 
   it("falls back to a stub's row count when the listing sent no copies", () => {
@@ -202,7 +260,10 @@ describe("deckCardCount", () => {
       commander,
       cards: [
         { ...makeDeckCard(scryfallCard({ name: "Forest" })), quantity: 30 },
-        { ...makeDeckCard(scryfallCard({ name: "Negate" })), zone: "sideboard" },
+        {
+          ...makeDeckCard(scryfallCard({ name: "Negate" })),
+          zone: "sideboard",
+        },
       ],
       cardRowCount: 3,
       cardCopyCount: 7,
@@ -315,7 +376,11 @@ describe("apiDeckToStoreDeck zones", () => {
       updatedAt: "2026-01-01T00:00:00.000Z",
     });
 
-    expect(deck.cards.map((card) => card.zone)).toEqual(["main", "sideboard", "maybeboard"]);
+    expect(deck.cards.map((card) => card.zone)).toEqual([
+      "main",
+      "sideboard",
+      "maybeboard",
+    ]);
     expect(deck.maybeboard.map((card) => card.id)).toEqual(["maybe-card"]);
   });
 });

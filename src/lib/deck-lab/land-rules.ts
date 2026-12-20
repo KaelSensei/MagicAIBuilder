@@ -12,6 +12,7 @@ import { isBasicLand } from "@/lib/scryfall/type-line";
 
 import {
   hasCardType,
+  isModal,
   type CardFaces,
   type FaceText,
   type LabFacts,
@@ -107,9 +108,8 @@ export function classifyLandFace(face: FaceText): LabFacts {
 /**
  * Classifies a modal double-faced card (CR 712.3) whose front is a spell and whose back is a
  * land. It is cast as its spell or played as its land face (CR 712.9), so it keeps its land
- * back's mana facts. A card
- * Scryfall lays out otherwise, such as a transforming card with a land back (Treasure Map), is
- * not one: it cannot be played as a land.
+ * back's mana facts. A card that transforms into its land back (Treasure Map) is not one: it
+ * cannot be played as a land.
  *
  * @param faces - the card's faces
  * @param layout - Scryfall's layout, when the deck row kept it
@@ -120,8 +120,7 @@ export function classifyModalLand(
   layout: string | undefined
 ): LabFacts | undefined {
   const { front, back } = faces;
-  if (back === undefined || (layout !== undefined && layout !== "modal_dfc"))
-    return undefined;
+  if (back === undefined || !isModal(layout, front)) return undefined;
   if (hasCardType(front, "Land") || !hasCardType(back, "Land"))
     return undefined;
   const land = classifyLandFace(back);

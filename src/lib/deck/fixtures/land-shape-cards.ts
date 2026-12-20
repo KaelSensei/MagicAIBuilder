@@ -220,8 +220,8 @@ export function addedRow(
 
 /**
  * The same card read back from a saved deck (`apiCardToDeckCard`): the database keeps the row's
- * columns only, so the layout is gone, and the faces are rebuilt from the stored `Front // Back`
- * name and type line.
+ * columns only, so the layout is gone, and a double-faced card's faces are rebuilt from the stored
+ * `Front // Back` fields.
  *
  * @param card - the Scryfall card the player added
  * @param overrides - row fields this test sets, such as the category the player filed it under
