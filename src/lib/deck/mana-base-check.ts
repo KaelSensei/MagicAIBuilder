@@ -1,17 +1,17 @@
 /**
  * The Mana base check's model: the deck's land count against Karsten's 99-card formula, with the
- * deck's own numbers in it, the published reference lines beside it, and each colour's source
- * target with the spell that drives it (I-58 requirements 1.1, 2.1 to 2.4, 2.7 and 3.1 to 3.4).
+ * deck's own numbers in it, the published reference lines beside it, and what its colours are
+ * checked from (I-58 requirements 1.1, 2.1 to 2.4 and 2.7).
  *
  * Context: deck analysis, mana base (I-58 slice 3). Pure and read-only: the same deck gives the
  * same check, nothing here changes the deck, and it computes no probability and no score. The
  * land count calls the one land definition (`land-shape.ts`). The cheap ramp and draw come from
  * Deck Lab's card rules (`deck-lab/classify-card.ts`), the classifier I-58 shares with I-31 rather
- * than writing a second one (requirement 11.1). The source targets come from
- * `colour-source-targets.ts`. The check hands over what each colour's sources now are counted from
- * (3.5, 3.6, 3.8): the on-demand panel counts them with `colour-sources-now.ts`, which keeps that
- * count out of the builder's first load. The numbers are Karsten's (`mana-base-tables.ts`).
- * Not responsible for: Treasure makers (3.5; Deck Lab has no rule for them), the average mana
+ * than writing a second one (requirement 11.1). The check hands over what each colour's target
+ * and its sources now are read from (3.1 to 3.8): the on-demand panel works them out with
+ * `colour-check.ts`, which keeps them out of the builder's first load. The numbers are Karsten's
+ * (`mana-base-tables.ts`).
+ * Not responsible for: the colours' targets and sources (`colour-check.ts`), the average mana
  * value, which the caller reads as `computeDeckStats` computes it, or the words on screen
  * (`components/deck/ManaBaseCheckPanel.tsx`).
  *
@@ -30,11 +30,7 @@
 import type { LabCard, LabKind } from "@/lib/deck-lab/types";
 
 import { classifyRows, type ClassifiedRow } from "./classified-rows";
-import {
-  buildColourSourceTargets,
-  type ColourSourceTargets,
-} from "./colour-source-targets";
-import type { ColourSourcesInput } from "./colour-sources-now";
+import type { ColourCheckInput } from "./colour-check";
 import type { DeckFormat } from "./formats";
 import { landShapeOf, type LandShape } from "./land-shape";
 import {
@@ -171,13 +167,12 @@ export interface CommanderManaBaseCheck {
   readonly references: readonly LandReference[];
   /** True at Bracket 5, where Karsten says his model "won't be useful for cEDH" [1] */
   readonly cedhCaveat: boolean;
-  /** Each colour's source target and its driver, and the costs the table cannot place (3.1–3.4) */
-  readonly sourceTargets: ColourSourceTargets;
   /**
-   * What each target colour's sources now are counted from (3.5, 3.6, 3.8). The on-demand panel
-   * counts them with `countColourSourcesNow`, so the count stays out of the builder's first load.
+   * What each colour's source target, its driver and its sources now are read from (3.1 to 3.8).
+   * The on-demand panel works them out with `checkColours`, so they stay out of the builder's
+   * first load.
    */
-  readonly sourcesNowInput: ColourSourcesInput;
+  readonly coloursInput: ColourCheckInput;
 }
 
 /** The Mana base check, or `not-modelled` for a format Karsten's numbers do not cover (1.1). */
@@ -301,16 +296,16 @@ function identityOf(commanders: readonly DeckCard[]): readonly PipColor[] {
 
 /**
  * The Mana base check of a deck: its land count, Karsten's formula with its numbers, the
- * reference lines and each colour's source target, or `not-modelled` outside Commander. Its land
- * figures read the 99 only: the command zone starts outside the library (CR 903.6), and
- * Considering and the sideboard are not in the deck (CR 100.4). The source targets also read the
+ * reference lines and what its colours are checked from, or `not-modelled` outside Commander. Its
+ * land figures read the 99 only: the command zone starts outside the library (CR 903.6), and
+ * Considering and the sideboard are not in the deck (CR 100.4). The colours also read the
  * commander and partner, whose costs are always candidate drivers (requirement 3.3).
  *
  * @example
  * buildManaBaseCheck({ deck, averageManaValue: 3.1 });
  * // → { kind: "commander", landCount: { lands: 34, …, total: 34.38 },
  * //     formula: { …, target: { kind: "known", lands: 39.44 } }, references: […], cedhCaveat: false,
- * //     sourceTargets: { colours: [{ colour: "G", target: { sources: 19, … } }], notPlaced: [] } }
+ * //     coloursInput: { commanders: [omnath], rows: […], identity: ["G"] } }
  *
  * @param input - the deck and its average mana value
  * @returns the check, or `not-modelled` with the deck's format
@@ -324,7 +319,6 @@ export function buildManaBaseCheck(input: ManaBaseCheckInput): ManaBaseCheck {
   const commanders = [deck.commander, deck.partner].flatMap(
     (card) => card ?? []
   );
-  const sourceTargets = buildColourSourceTargets({ commanders, library });
   const classified = classifyRows(library);
   const cheapRampAndDraw = cheapRampAndDrawIn(classified);
   const target = landCountTarget({
@@ -337,11 +331,10 @@ export function buildManaBaseCheck(input: ManaBaseCheckInput): ManaBaseCheck {
     formula: { averageManaValue, cheapRampAndDraw, target },
     references: referencesFor(target, ruleOfThumbInputsOf(classified)),
     cedhCaveat: deck.targetBracket === CEDH_BRACKET,
-    sourceTargets,
-    sourcesNowInput: {
+    coloursInput: {
+      commanders,
       rows: classified,
       identity: identityOf(commanders),
-      targets: sourceTargets.colours,
     },
   };
 }

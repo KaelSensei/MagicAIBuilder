@@ -1,25 +1,26 @@
 /**
- * The Mana base check carries each colour's source target, read from the command zone and the 99
- * only (I-58 requirements 3.1 and 3.3).
+ * The Mana base check hands over what each colour's source target is read from: the command zone
+ * and the 99 only (I-58 requirements 3.1 and 3.3).
  */
 import { describe, expect, it } from "vitest";
 
 import { aDeckCard } from "@/test/builders/card";
 
+import { checkColours } from "./colour-check";
 import { aManaBaseDeck } from "./fixtures/mana-base-deck";
-import { buildManaBaseCheck, type ManaBaseCheck } from "./mana-base-check";
+import { buildManaBaseCheck } from "./mana-base-check";
+import type { Deck } from "./types";
 
-/** The check of a Commander deck, or a failed test when the deck was not modelled. */
-function commanderCheck(check: ManaBaseCheck) {
+/** The colours' targets as the panel reads them from a Commander deck's check. */
+function sourceTargetsOf(deck: Deck) {
+  const check = buildManaBaseCheck({ deck, averageManaValue: 1.75 });
   if (check.kind !== "commander") throw new Error("not a Commander check");
-  return check;
+  return checkColours(check.coloursInput).targets;
 }
 
 describe("buildManaBaseCheck: source targets (I-58 slice 3)", () => {
   it("names each colour's target and driver from the 99 and the commander", () => {
-    const { sourceTargets } = commanderCheck(
-      buildManaBaseCheck({ deck: aManaBaseDeck(), averageManaValue: 1.75 })
-    );
+    const sourceTargets = sourceTargetsOf(aManaBaseDeck());
 
     expect(
       sourceTargets.colours.map(({ colour, target }) => [
@@ -77,9 +78,7 @@ describe("buildManaBaseCheck: source targets (I-58 slice 3)", () => {
       aDeckCard({ name: "Counterspell", manaCost: "{U}{U}", zone: "sideboard" })
     );
 
-    const { sourceTargets } = commanderCheck(
-      buildManaBaseCheck({ deck, averageManaValue: 1.75 })
-    );
+    const sourceTargets = sourceTargetsOf(deck);
 
     expect(
       sourceTargets.colours.map(({ colour, target }) => [

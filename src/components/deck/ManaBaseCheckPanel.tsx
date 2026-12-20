@@ -6,9 +6,9 @@
  * Outside Commander it says, in one line, that the check models Commander only (1.1).
  *
  * Read-only: it offers no button and changes nothing in the deck. It renders
- * `buildManaBaseCheck`'s model (`lib/deck/mana-base-check.ts`) and computes only each colour's
- * sources now from it (`countColourSourcesNow`), which keeps that count in this on-demand chunk
- * and out of the builder's first load; it shows no probability and no score.
+ * `buildManaBaseCheck`'s model (`lib/deck/mana-base-check.ts`) and works out only the colours'
+ * targets and sources from it (`checkColours`), which keeps them in this on-demand chunk and out
+ * of the builder's first load; it shows no probability and no score.
  *
  * @module components/deck/ManaBaseCheckPanel
  */
@@ -16,7 +16,7 @@ import { useId, useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { AVERAGE_MANA_VALUE_FORMAT } from "@/lib/deck/average-mana-value";
-import { countColourSourcesNow } from "@/lib/deck/colour-sources-now";
+import { checkColours } from "@/lib/deck/colour-check";
 import type {
   CommanderManaBaseCheck,
   FormulaLine,
@@ -127,11 +127,11 @@ function FormulaRows({ formula }: { readonly formula: FormulaLine }) {
 /** The check of a Commander deck. */
 function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
   const t = useTranslations("deck.manaBaseCheck");
-  const { sourcesNowInput } = check;
-  // Counted here, in the panel's on-demand chunk, not in the builder's first load
-  const { landSources, partialSources } = useMemo(
-    () => countColourSourcesNow(sourcesNowInput),
-    [sourcesNowInput]
+  const { coloursInput } = check;
+  // Worked out here, in the panel's on-demand chunk, not in the builder's first load
+  const { targets, landSources, partialSources } = useMemo(
+    () => checkColours(coloursInput),
+    [coloursInput]
   );
   return (
     <>
@@ -142,7 +142,7 @@ function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
         cedhCaveat={check.cedhCaveat}
       />
       <ManaBaseSourceTargets
-        targets={check.sourceTargets}
+        targets={targets}
         landSources={landSources}
         partialSources={partialSources}
       />
