@@ -12,8 +12,8 @@
  * @module deck-lab/oracle-text
  */
 import {
-  addsAnyColour,
   PIP_COLORS,
+  tapsForAnyOneColour,
   type PipColor,
 } from "@/lib/deck/mana-alignment";
 
@@ -116,7 +116,7 @@ function manaSymbols(text: string): readonly string[] {
  * "any color that a land an opponent controls could produce" defaults to the identity with the
  * "depends on opponents" flag (I-31 requirement 2.4).
  *
- * @param text - the card's Oracle text, or the effect of one mana ability
+ * @param text - the card's Oracle text, or one mana ability with its cost
  * @returns what it makes, or `undefined` when its colours are written as symbols
  */
 export function namedColourRule(
@@ -127,7 +127,7 @@ export function namedColourRule(
     return { produces: { kind: "identity" }, dependsOnOpponents: false };
   if (lower.includes("an opponent controls could produce"))
     return { produces: { kind: "identity" }, dependsOnOpponents: true };
-  if (addsAnyColour(lower))
+  if (lower.includes("any color") || tapsForAnyOneColour(text))
     return { produces: { kind: "any" }, dependsOnOpponents: false };
   return undefined;
 }
@@ -180,12 +180,11 @@ export function manaAbilityOf(oracleText: string): ManaAbility | undefined {
     const cost = line.slice(0, Math.max(separator, 0));
     const isActivationCost = cost.includes("{T}") && !/[.:]/.test(cost);
     if (!reveals && (separator === -1 || !isActivationCost)) continue;
+    const ability = reveals ? line : (line.split(".", 1)[0] ?? "");
     const effect = reveals
       ? line
-      : (line
-          .slice(separator + MANA_ABILITY_SEPARATOR.length)
-          .split(".", 1)[0] ?? "");
-    const named = namedColourRule(effect);
+      : ability.slice(separator + MANA_ABILITY_SEPARATOR.length);
+    const named = namedColourRule(ability);
     const paid = genericPaid(cost);
     return {
       produces: named?.produces ?? {
