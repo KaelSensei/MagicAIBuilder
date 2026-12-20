@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { hash } from "bcryptjs";
 import { z } from "zod";
+import { PASSWORD_HASH_COST } from "@/lib/auth/password-hash";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const hashedPassword = await hash(password, 12);
+    const hashedPassword = await hash(password, PASSWORD_HASH_COST);
 
     const user = await prisma.user.create({
       data: {
