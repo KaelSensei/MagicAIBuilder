@@ -82,7 +82,7 @@ import { PASSWORD_HASH_COST } from "./password-hash";
 /** The options `config.ts` handed to the Google provider when it loaded. */
 const googleOptions = vi.mocked(Google).mock.calls[0]?.[0];
 
-type AuthorizeType = (credentials: Record<string, unknown> | undefined) => Promise<{ id: string; email: string; name: string | null; image: string | null } | null>;
+type AuthorizeType = (credentials: Record<string, unknown> | undefined, request: Request) => Promise<{ id: string; email: string; name: string | null; image: string | null } | null>;
 
 function getAuthorize(): AuthorizeType {
   const config = (globalThis as Record<string, unknown>).__nextAuthConfig as Record<string, unknown>;
@@ -90,6 +90,18 @@ function getAuthorize(): AuthorizeType {
   const credProvider = providers.find((p) => p.id === "credentials");
   if (!credProvider?.authorize) throw new Error("Credentials provider not found");
   return credProvider.authorize;
+}
+
+const SIGN_IN_URL = "https://example.com/api/auth/callback/credentials";
+
+/** A sign-in request as the hosting proxy forwards it for one client IP. */
+function requestFrom(ip: string): Request {
+  return new Request(SIGN_IN_URL, { method: "POST", headers: { "x-real-ip": ip } });
+}
+
+/** A sign-in request that names no client IP. */
+function requestWithoutProxy(): Request {
+  return new Request(SIGN_IN_URL, { method: "POST" });
 }
 
 // ─── Tests ───────────────────────────────────────────────────────────────────
@@ -102,11 +114,16 @@ describe("Google provider", () => {
 });
 
 describe("Credentials authorize", () => {
-  let authorize: AuthorizeType;
+  /** One attempt; without a request, it comes from no known client IP. */
+  let authorize: (
+    credentials: Record<string, unknown> | undefined,
+    request?: Request
+  ) => ReturnType<AuthorizeType>;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    authorize = getAuthorize();
+    const configured = getAuthorize();
+    authorize = (credentials, request = requestWithoutProxy()) => configured(credentials, request);
   });
 
   it("returns null when email is missing", async () => {
@@ -214,5 +231,80 @@ describe("Credentials authorize", () => {
     expect(await authorize(attempt)).toBeNull();
     expect(mockFindUnique).not.toHaveBeenCalled();
     expect(mockCompare).not.toHaveBeenCalled();
+  });
+
+  // I-61 requirement 8.2: password attempts across all addresses share one
+  // limit per client IP. Each test uses its own IPs and addresses, because the
+  // counters live as long as the module.
+  describe("per client IP", () => {
+    /** Sends `count` wrong passwords, each for a new unknown address. */
+    async function spray(count: number, request: Request, label: string): Promise<void> {
+      await Promise.all(
+        Array.from({ length: count }, (_, i) =>
+          authorize({ email: `${label}-${i}@test.com`, password: "secret" }, request)
+        )
+      );
+    }
+
+    it("refuses the 51st attempt without a lookup or a password check, even for a new address", async () => {
+      const request = requestFrom("203.0.113.1");
+      await spray(50, request, "spray");
+      expect(mockCompare).toHaveBeenCalledTimes(50);
+      vi.clearAllMocks();
+
+      expect(await authorize({ email: "spray-last@test.com", password: "secret" }, request)).toBeNull();
+      expect(mockFindUnique).not.toHaveBeenCalled();
+      expect(mockCompare).not.toHaveBeenCalled();
+    });
+
+    it("still signs a player in from another IP while one IP is refused", async () => {
+      await spray(51, requestFrom("203.0.113.2"), "other-ip");
+      const account = { id: "u3", email: "player@test.com", name: "Player", image: null };
+      mockFindUnique.mockResolvedValueOnce({ ...account, password: "hashed" });
+      mockCompare.mockResolvedValueOnce(true);
+
+      const signedIn = await authorize(
+        { email: "player@test.com", password: "correct" },
+        requestFrom("198.51.100.2")
+      );
+      expect(signedIn).toEqual(account);
+    });
+
+    it("does not count an attempt it refuses against the address", async () => {
+      const refusedRequest = requestFrom("203.0.113.3");
+      const victim = { email: "victim@test.com", password: "secret" };
+      await spray(50, refusedRequest, "lockout");
+      await Promise.all(Array.from({ length: 10 }, () => authorize(victim, refusedRequest)));
+      vi.clearAllMocks();
+
+      // The address still has its 10 attempts, and no more than those.
+      const ownRequest = requestFrom("198.51.100.3");
+      await Promise.all(Array.from({ length: 11 }, () => authorize(victim, ownRequest)));
+      expect(mockCompare).toHaveBeenCalledTimes(10);
+    });
+
+    it("serves the IP again once 15 minutes have passed", async () => {
+      vi.useFakeTimers();
+      try {
+        const request = requestFrom("203.0.113.4");
+        await spray(50, request, "window");
+        vi.clearAllMocks();
+
+        vi.advanceTimersByTime(15 * 60_000 - 1);
+        await authorize({ email: "window-early@test.com", password: "secret" }, request);
+        expect(mockCompare).not.toHaveBeenCalled();
+
+        vi.advanceTimersByTime(1);
+        await authorize({ email: "window-over@test.com", password: "secret" }, request);
+        expect(mockCompare).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("sets no limit across addresses when the request names no client IP", async () => {
+      await spray(51, requestWithoutProxy(), "no-proxy");
+      expect(mockCompare).toHaveBeenCalledTimes(51);
+    });
   });
 });

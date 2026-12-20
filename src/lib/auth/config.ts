@@ -4,8 +4,13 @@
  *
  * It extends `edge-config.ts`, which the middleware runs, with what the Edge
  * runtime cannot load: the Prisma adapter and the bcryptjs password check of
- * the credentials provider, rate-limited per email. It also holds the Google
- * client secret.
+ * the credentials provider. It also holds the Google client secret.
+ *
+ * Password attempts are limited per client IP and per email. An attempt whose
+ * request names no client IP has only the limit per email: all such attempts
+ * would otherwise share one counter. Vercel always sends the IP. Without a
+ * proxy, Next's own server fills `x-forwarded-for` with the socket's address,
+ * so local runs and the E2E gate count under the loopback address.
  *
  * @module auth/config
  */
@@ -19,10 +24,41 @@ import { prisma } from "@/lib/db/prisma";
 import { edgeAuthConfig } from "./edge-config";
 import { DUMMY_PASSWORD_HASH } from "./password-hash";
 import { isNonEmptyString } from "@/lib/guards";
-import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  checkRateLimit,
+  getClientIp,
+  UNKNOWN_CLIENT_IP,
+} from "@/lib/rate-limit";
 
-const LOGIN_RATE_LIMIT = 10; // max login attempts (successful or not)
-const LOGIN_RATE_WINDOW = 15 * 60_000; // per 15 minutes per email
+const LOGIN_RATE_LIMIT = 10; // max login attempts per email (successful or not)
+const LOGIN_RATE_WINDOW = 15 * 60_000; // 15 minutes, for both login limits
+
+/**
+ * Max login attempts from one client IP per {@link LOGIN_RATE_WINDOW}, all
+ * addresses together (I-61 requirement 8.2). The players of one shop or school
+ * share an IP, so it stays well above what one person needs.
+ */
+const LOGIN_IP_RATE_LIMIT = 50;
+
+/**
+ * Counts one password attempt and says whether it may go on.
+ *
+ * The IP is checked first: an attempt it refuses is not counted against the
+ * address, so a client past its own limit cannot lock a player out.
+ */
+function isAttemptAllowed(email: string, request: Request): boolean {
+  const ip = getClientIp(request);
+  const isIpAllowed =
+    ip === UNKNOWN_CLIENT_IP ||
+    checkRateLimit(`login-ip:${ip}`, LOGIN_IP_RATE_LIMIT, LOGIN_RATE_WINDOW)
+      .allowed;
+
+  return (
+    isIpAllowed &&
+    checkRateLimit(`login:${email}`, LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW)
+      .allowed
+  );
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...edgeAuthConfig,
@@ -43,7 +79,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const typedEmail = credentials?.email;
         const password = credentials?.password;
         // The form sends text. Anything else is refused, never turned into text.
@@ -53,8 +89,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const email = typedEmail.trim().toLowerCase();
 
-        const rl = checkRateLimit(`login:${email}`, LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW);
-        if (!rl.allowed) {
+        if (!isAttemptAllowed(email, request)) {
           return null;
         }
 
