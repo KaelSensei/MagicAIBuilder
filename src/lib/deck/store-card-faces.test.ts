@@ -5,6 +5,13 @@ import {
   rebuildCardFaces,
 } from "./store-card-faces";
 import type { ScryfallCard, ScryfallImageUris } from "@/lib/scryfall/types";
+import {
+  ADVENTUROUS_EATER,
+  BONECRUSHER_GIANT,
+  BUDOKA_GARDENER,
+  CUT_RIBBONS,
+  MURDEROUS_RIDER,
+} from "./fixtures/two-part-cards";
 
 const CDN = "https://cards.scryfall.io";
 const SOL_RING_ID = "fc817e07-c1f3-469f-9cf7-0945dea7400f";
@@ -60,6 +67,50 @@ const delver: ScryfallCard = {
     },
   ],
 };
+
+describe("makeDeckCard — a card with two parts on one side (CR 709, 710, 716)", () => {
+  it("keeps the text of both parts, which a saved row gives back part by part", () => {
+    const card = makeDeckCard(BONECRUSHER_GIANT);
+    const [giant, stomp] =
+      rebuildCardFaces(
+        BONECRUSHER_GIANT.id,
+        card.name,
+        card.typeLine,
+        card.manaCost,
+        card.oracleText
+      ) ?? [];
+
+    expect(giant?.oracleText).toBe(
+      "Whenever this creature becomes the target of a spell, this creature deals 2 damage to that spell's controller."
+    );
+    expect(stomp?.oracleText).toBe(
+      "Damage can't be prevented this turn. Stomp deals 2 damage to any target."
+    );
+  });
+
+  it("files a split card by what its first part does", () => {
+    expect(makeDeckCard(CUT_RIBBONS).category).toBe("removal");
+  });
+
+  it("files an adventurer by its creature, not by the removal of its adventure", () => {
+    expect(makeDeckCard(MURDEROUS_RIDER).category).toBe("creature");
+  });
+
+  it.each([
+    ["flip", BUDOKA_GARDENER],
+    ["preparation", ADVENTUROUS_EATER],
+  ])("keeps both parts' texts of a %s card", (_kind, card) => {
+    expect(makeDeckCard(card).oracleText).toBe(
+      card.card_faces?.map((face) => face.oracle_text).join(" // ")
+    );
+  });
+
+  it("keeps an empty text for a card Scryfall sends without any", () => {
+    expect(
+      makeDeckCard({ ...solRing, oracle_text: undefined }).oracleText
+    ).toBe("");
+  });
+});
 
 describe("makeDeckCard printing", () => {
   // I-01: the save swaps `id` for the server's row id; the printing must survive it.

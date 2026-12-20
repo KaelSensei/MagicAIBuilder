@@ -15,10 +15,8 @@ import { getCardByNameFuzzy, getCardCollection } from "@/lib/scryfall/client";
 import { logger } from "@/lib/logger";
 import type { BuildCard } from "@/hooks/useAIDeckBuild";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import { categorizeCard } from "@/lib/deck/categories";
 import type { DeckCardAddOptions, DeckCardAddOutcome } from "@/lib/deck/store";
-import { getCardImageUri } from "@/lib/scryfall/images";
-import { priceUsdOf } from "@/lib/scryfall/price";
+import { makeDeckCard } from "@/lib/deck/store-card-faces";
 import type { CardCategory, DeckCard } from "@/lib/deck/types";
 
 /** Max cards per Scryfall collection lookup request */
@@ -182,25 +180,13 @@ export async function importCardsInBatches(
       await forEachSequential(result.data, async (sc) => {
         if (!mayWrite()) return;
         const entry = byName.get(sc.name);
+        const row = makeDeckCard(sc);
         const deckCard: DeckCard = {
-          id: sc.id,
-          scryfallId: sc.id,
-          name: sc.name,
-          manaCost: sc.mana_cost ?? "",
-          cmc: sc.cmc,
-          typeLine: sc.type_line,
-          oracleText: sc.oracle_text ?? "",
-          colorIdentity: sc.color_identity,
-          isGameChanger: false,
-          isBanned: false,
-          price: priceUsdOf(sc),
-          imageUri: getCardImageUri(sc, "grid"),
-          artCropUri: getCardImageUri(sc, "art"),
+          ...row,
           category: isDeckCategory(entry?.category)
             ? entry.category
-            : categorizeCard(sc),
+            : row.category,
           quantity: copiesAskedFor(sc),
-          zone: "main",
         };
         const outcome = await addDeckCard(deckCard, QUIET_ADD);
         // The server refused it, so its copies stay among those left to add.
