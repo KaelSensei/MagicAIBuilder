@@ -50,6 +50,52 @@ const CYCLONIC_RIFT: ScryfallCard = {
   },
 };
 
+/** Banned in Commander and legal in Modern, as Scryfall gave it on 2026-12-20. */
+const PRIMEVAL_TITAN: ScryfallCard = {
+  id: "6d5537da-112e-4679-a113-b5d7ce32a66b",
+  name: "Primeval Titan",
+  layout: "normal",
+  mana_cost: "{4}{G}{G}",
+  cmc: 6,
+  type_line: "Creature — Giant",
+  oracle_text:
+    "Trample\nWhenever this creature enters or attacks, you may search your library for up to two land cards, put them onto the battlefield tapped, then shuffle.",
+  color_identity: ["G"],
+  power: "6",
+  toughness: "6",
+  game_changer: false,
+  prices: { usd: "11.87" },
+  legalities: { commander: "banned", modern: "legal" },
+  image_uris: {
+    grid: "https://cards.scryfall.io/grid/front/6/d/6d5537da-112e-4679-a113-b5d7ce32a66b.webp?1783935516",
+    art: "https://cards.scryfall.io/art/front/6/d/6d5537da-112e-4679-a113-b5d7ce32a66b.webp?1783935516",
+  },
+};
+
+const ADRIX_AND_NEV = {
+  name: "Adrix and Nev, Twincasters",
+  mana_cost: "{2}{G}{U}",
+  cmc: 4,
+  type_line: "Legendary Creature — Merfolk Wizard",
+  oracle_text: "Ward {2}\nIf one or more tokens would be created under your control, twice that many of those tokens are created instead.",
+  power: "2",
+  toughness: "2",
+};
+
+/**
+ * A reversible printing (Secret Lair Drop), with the fields Scryfall gave it on 2026-12-20: the
+ * card's own type line, mana value and cost are missing, and each side has them.
+ */
+const REVERSIBLE_ADRIX_AND_NEV = {
+  id: "6adadbc9-4a08-4c1d-adf7-edee73799d9e",
+  name: "Adrix and Nev, Twincasters // Adrix and Nev, Twincasters",
+  layout: "reversible_card",
+  color_identity: ["G", "U"],
+  prices: { usd: "11.02" },
+  legalities: { commander: "legal" },
+  card_faces: [ADRIX_AND_NEV, ADRIX_AND_NEV],
+};
+
 const context = { params: Promise.resolve({ packageId: "package-1" }) };
 const request = () =>
   new Request("http://localhost", {
@@ -191,6 +237,57 @@ describe("POST /api/community/card-packages/[packageId]/apply", () => {
         category: "removal",
         isGameChanger: true,
         isBanned: false,
+      })] });
+    });
+
+    it("saves every field, with the deck format's ban and not Commander's", async () => {
+      mockDeckFindFirst.mockResolvedValue({ format: "modern", cards: [] });
+      mockPackageFindFirst.mockResolvedValue({
+        cards: [{ ...packageOf(PRIMEVAL_TITAN).cards[0], quantity: 4 }],
+      });
+      mockGetCardCollection.mockResolvedValue({ data: [PRIMEVAL_TITAN], not_found: [] });
+
+      await POST(acceptOnly(PRIMEVAL_TITAN.id), context);
+
+      expect(mockCreateMany).toHaveBeenCalledWith({ data: [{
+        deckId: "deck-1",
+        scryfallId: PRIMEVAL_TITAN.id,
+        name: "Primeval Titan",
+        manaCost: "{4}{G}{G}",
+        cmc: 6,
+        typeLine: "Creature — Giant",
+        oracleText: PRIMEVAL_TITAN.oracle_text,
+        power: "6",
+        toughness: "6",
+        colorIdentity: ["G"],
+        isGameChanger: false,
+        isBanned: false,
+        price: 11.87,
+        imageUri: PRIMEVAL_TITAN.image_uris?.grid,
+        artCropUri: PRIMEVAL_TITAN.image_uris?.art,
+        category: "creature",
+        quantity: 4,
+        isCommander: false,
+        isPartner: false,
+        zone: "main",
+      }] });
+    });
+
+    it("adds a reversible printing with the type, cost and mana value its sides have", async () => {
+      mockDeckFindFirst.mockResolvedValue({ format: "commander", cards: [
+        { name: "Simic Commander", quantity: 1, isCommander: true, isPartner: false, typeLine: "Legendary Creature", colorIdentity: ["G", "U"] },
+      ] });
+      mockPackageFindFirst.mockResolvedValue(packageOf(REVERSIBLE_ADRIX_AND_NEV));
+      mockGetCardCollection.mockResolvedValue({ data: [REVERSIBLE_ADRIX_AND_NEV], not_found: [] });
+
+      const response = await POST(acceptOnly(REVERSIBLE_ADRIX_AND_NEV.id), context);
+
+      expect(response.status).toBe(200);
+      expect(mockCreateMany).toHaveBeenCalledWith({ data: [expect.objectContaining({
+        typeLine: "Legendary Creature — Merfolk Wizard",
+        manaCost: "{2}{G}{U}",
+        cmc: 4,
+        power: "2",
       })] });
     });
 

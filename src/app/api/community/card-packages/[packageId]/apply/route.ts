@@ -70,7 +70,7 @@ export async function POST(request: Request, context: RouteContext) {
       where: { id: packageId, OR: [{ isPublic: true }, { authorId: userId }] },
       select: { cards: { select: {
         scryfallId: true, name: true, quantity: true, colorIdentity: true,
-        isBanned: true, isBasicLand: true, imageUri: true,
+        isBanned: true, isBasicLand: true,
       } } },
     });
     if (!cardPackage) {
@@ -97,12 +97,7 @@ export async function POST(request: Request, context: RouteContext) {
       prisma.deckCard.createMany({
         data: readyCards.map((card) => ({
           // Scryfall's fields, as the builder saves them: the deck's checks read the row alone.
-          ...addCardPayload({
-            ...card.deckCard,
-            quantity: card.quantity,
-            isBanned: card.isBanned,
-            zone: PACKAGE_ZONE,
-          }),
+          ...addCardPayload({ ...card.deckCard, zone: PACKAGE_ZONE }),
           deckId: body.data.deckId,
         })),
       }),

@@ -124,10 +124,11 @@ describe("verifyPackageCards", () => {
       legalities: { commander: "banned" },
     }], not_found: [] });
 
-    const cards = await verifyPackageCards([{
+    const forgedCard = {
       scryfallId: "real-id", name: "Island", quantity: 2,
       colorIdentity: ["U"], isBanned: false, isBasicLand: true, imageUri: "fake.jpg",
-    }], "commander");
+    };
+    const cards = await verifyPackageCards([forgedCard], "commander");
 
     expect(cards).toEqual([{
       scryfallId: "real-id", name: "Red Spell", quantity: 2,
@@ -135,8 +136,11 @@ describe("verifyPackageCards", () => {
       isRestricted: false,
       colorIdentity: ["R"], isBanned: true, isBasicLand: false,
       typeLine: "Sorcery",
-      imageUri: "https://cards.scryfall.io/red.jpg",
-      deckCard: expect.objectContaining({ scryfallId: "real-id", name: "Red Spell", typeLine: "Sorcery" }),
+      manaValue: 0,
+      deckCard: expect.objectContaining({
+        scryfallId: "real-id", name: "Red Spell", typeLine: "Sorcery", quantity: 2, isBanned: true,
+        imageUri: "https://cards.scryfall.io/red.jpg",
+      }),
     }]);
   });
 
@@ -144,7 +148,7 @@ describe("verifyPackageCards", () => {
     getCardCollection.mockResolvedValue({ data: [], not_found: [{ id: "missing" }] });
     await expect(verifyPackageCards([{
       scryfallId: "missing", name: "Fake", quantity: 1,
-      colorIdentity: [], isBanned: false, isBasicLand: false, imageUri: "",
+      colorIdentity: [], isBanned: false, isBasicLand: false,
     }], "commander")).rejects.toThrow("Unable to verify package card");
   });
 });

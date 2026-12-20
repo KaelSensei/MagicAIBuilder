@@ -151,8 +151,8 @@ export const BRIGHTCLIMB_PATHWAY: ScryfallCard = {
 /**
  * A reversible card (Scryfall layout `reversible_card`): the same land on both faces, with two
  * arts. Scryfall sends no card-level `type_line` or `oracle_text` for this layout
- * (`scryfall/schema.ts`), and the cards route stores the missing type line as `""`
- * (`db/deck-api.ts`), which is what this fixture's empty `type_line` stands for.
+ * (`scryfall/schema.ts`). This fixture's empty `type_line` stands for a row saved before
+ * 2026-12-20, when the cards route stored the missing type line as `""` (`db/deck-api.ts`).
  */
 export const COMMAND_TOWER_REVERSIBLE: ScryfallCard = {
   id: "00000000-0000-4000-8000-000000000109",
