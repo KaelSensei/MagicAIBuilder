@@ -17,13 +17,15 @@
  * - **Which colours.** A land of "your commander's color identity" (Command Tower) makes each
  *   colour of the identity (CR 903.4); a land of any colour makes all five.
  * - **Tapped.** "Tapped lands count from turn 2" [3] (3.6): a land that enters tapped is counted,
- *   and named, so the player sees how many cannot pay on the turn they arrive.
+ *   and named, so the player sees how many cannot pay on the turn they arrive. A land that enters
+ *   tapped on a condition only (a check land, a battle land) counts as untapped, as Deck Lab reads it.
  * - **Not the first land.** A land that returns or sacrifices a land as it enters, or that asks for
  *   mana to stay, cannot be the first land (`first-land.ts`), so it "is not a turn-1 source" (3.8).
  *   It is still a source, and it is named under its class, whatever colours it makes.
  * - **A one-mana driver.** "A one-mana driver counts untapped sources only" (3.6): a tapped land
  *   cannot pay on turn 1, nor can a land that is not the first land, so `sourcesForDriver` leaves
- *   both out for a colour whose driver costs 1.
+ *   both out for a colour whose driver costs 1. Those two reasons only: a filter land stays in the
+ *   count, though it needs another land's mana.
  * - **Not checked.** A land whose colours depend on an opponent's lands, such as Exotic Orchard,
  *   counts in no colour and is named: the deck cannot see the opponents' lands (3.5, 3.9).
  *
@@ -53,7 +55,7 @@ export interface ColourLandSources {
   readonly tapped: number;
   /** The tapped lands' names, sorted, each once */
   readonly tappedNames: readonly string[];
-  /** Of `lands`, the copies that can pay on turn 1: untapped, and able to be the first land (3.8) */
+  /** Of `lands`, the copies that do not always enter tapped and can be the first land (3.6, 3.8) */
   readonly turnOne: number;
 }
 

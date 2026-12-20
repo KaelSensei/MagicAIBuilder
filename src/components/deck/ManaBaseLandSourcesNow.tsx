@@ -2,7 +2,7 @@
 /**
  * A colour's land sources now in the Mana base check, beside its target (I-58 requirements 3.5
  * and 3.6): how many lands make the colour, the tapped ones that count from turn 2, and, for a
- * one-mana driver, the lands that can pay on turn 1 and alone count for it. Beside it, the lands
+ * one-mana driver, how many of them count for it on turn 1. Beside it, the lands
  * that cannot be the first land, under their class (3.8).
  *
  * Renders `countColourLandSources` and `sourcesForDriver` (`lib/deck/colour-land-sources.ts`);
@@ -50,7 +50,7 @@ function LandSourcesNow({
   return <p className="text-xs text-[var(--text-primary)]">{text}</p>;
 }
 
-/** For a one-mana driver: only the lands that can pay on turn 1 count for it (3.6, 3.8). */
+/** For a one-mana driver: which lands do not count on turn 1, and how many do (3.6, 3.8). */
 function TurnOneOnlyNote({
   now,
   driver,

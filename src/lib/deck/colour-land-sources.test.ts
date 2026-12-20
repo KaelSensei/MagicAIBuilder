@@ -34,6 +34,12 @@ function land(name: string, oracleText: string): ScryfallCard {
   };
 }
 
+/** Oracle text read on Scryfall, 2026-12-20. */
+const BAD_RIVER = land(
+  "Bad River",
+  "This land enters tapped.\n{T}, Sacrifice this land: Search your library for an Island or Swamp card, put it onto the battlefield, then shuffle."
+);
+
 const COMMAND_TOWER = land(
   "Command Tower",
   "{T}: Add one mana of any color in your commander's color identity."
@@ -129,6 +135,27 @@ describe("countColourLandSources (I-58 requirements 3.5, 3.6 and 3.8)", () => {
         lands: 1,
         tapped: 1,
         tappedNames: ["Evolving Wilds"],
+        turnOne: 0,
+      },
+    ]);
+  });
+
+  it("counts a fetch land that enters tapped itself from turn 2, though the land it finds enters untapped", () => {
+    const sources = countColourLandSources({
+      rows: classifyRows([
+        addedRow(BAD_RIVER),
+        addedRow(FOREST, { quantity: 10 }),
+      ]),
+      identity: ["U", "B", "G"],
+      colours: ["U"],
+    });
+
+    expect(sources.colours).toEqual([
+      {
+        colour: "U",
+        lands: 1,
+        tapped: 1,
+        tappedNames: ["Bad River"],
         turnOne: 0,
       },
     ]);

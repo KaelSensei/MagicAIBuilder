@@ -244,6 +244,23 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
     expect(red.total).toBe(0.8);
   });
 
+  it("adds nothing toward a one-mana driver for an untapped land that cannot be the first land (3.8)", () => {
+    // Oracle text read on Scryfall, 2026-12-20.
+    const darigaazsCaldera = aCard({
+      name: "Darigaaz's Caldera",
+      type_line: "Land — Lair",
+      mana_cost: "",
+      cmc: 0,
+      oracle_text:
+        "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {B}, {R}, or {G}.",
+    });
+    const spark = aRedDriver("Spark Variant", "{R}", 1);
+
+    const red = redOf(spark, addedRow(darigaazsCaldera, { id: "row-lair" }));
+
+    expect(red.total).toBe(redOf(spark).total);
+  });
+
   it("counts every copy toward a one-mana driver when every spell that can be a land enters untapped (3.6)", () => {
     const red = redOf(aRedDriver("Spark Variant", "{R}", 1));
 

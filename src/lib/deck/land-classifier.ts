@@ -86,7 +86,7 @@ function entryFromText(oracleText: string): LandEntry {
 /**
  * The entry class: the cycle table's when it fixes one, else the text's. A fetch land outside the
  * table takes the entry of the land it finds, since that land is the source: Evolving Wilds,
- * whose land "enters tapped", is a tapped land.
+ * whose land "enters tapped", is a tapped land. So is one that enters tapped itself (Bad River).
  */
 function entryOf(
   face: FaceText,

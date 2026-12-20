@@ -5,8 +5,8 @@
  * Context: deck analysis, mana base (I-58). Pure. A land that cannot be the first land is not a
  * turn-1 source: a bounce land returns a land, and with none on the battlefield it returns or
  * sacrifices itself, as a Lair does with no non-Lair land; a land that sacrifices lands as it
- * enters has none but itself to sacrifice; a land that requires a mana payment to stay has no mana
- * to pay with. EDHcheck's Turn Clock had been playing them on turn 1 and stopped (competitive
+ * enters has none but itself to sacrifice (Lotus Field), or never enters (Lake of the Dead); a
+ * land that requires a mana payment to stay has no mana to pay with. EDHcheck's Turn Clock had been playing them on turn 1 and stopped (competitive
  * landscape, fourteenth pass, 2026-11-14). Command Bridge and Public Thoroughfare, sacrificed unless
  * another permanent is tapped, are in none of the spec's three classes; both enter tapped, so
  * neither is a turn-1 source anyway.

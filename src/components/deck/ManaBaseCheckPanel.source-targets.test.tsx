@@ -292,7 +292,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
     ).toBeInTheDocument();
   });
 
-  it("counts only the lands that can make mana on turn 1 for a one-mana driver, and says so (3.6)", () => {
+  it("leaves the tapped lands out for a one-mana driver, and says so (3.6)", () => {
     renderCheck(
       anAzoriusDeck([
         aRow("Brainstorm", "{U}"),
@@ -307,7 +307,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
 
     expect(
       screen.getByText(
-        "Brainstorm costs one mana, so only lands that can make mana on turn 1 count for it: 17 of the 19."
+        "Brainstorm costs one mana, so a land that always enters tapped or cannot be your first land does not count for it: 17 of the 19 lands count."
       )
     ).toBeInTheDocument();
     expect(
@@ -315,7 +315,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("says in French that a one-mana driver counts only the lands that can make mana on turn 1", () => {
+  it("says in French which lands a one-mana driver leaves out", () => {
     renderCheck(
       anAzoriusDeck([
         aRow("Brainstorm", "{U}"),
@@ -330,7 +330,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
 
     expect(
       screen.getByText(
-        "Brainstorm coûte un mana : seuls les terrains qui peuvent produire du mana au tour 1 comptent pour lui, 17 sur 18."
+        "Brainstorm coûte un mana : un terrain qui arrive toujours engagé ou qui ne peut pas être votre premier terrain ne compte pas pour lui. 17 terrains sur 18 comptent."
       )
     ).toBeInTheDocument();
   });
@@ -340,7 +340,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
 
     expect(
       screen.getByText(
-        "Brainstorm costs one mana, so only lands that can make mana on turn 1 count for it: 17 of the 21."
+        "Brainstorm costs one mana, so a land that always enters tapped or cannot be your first land does not count for it: 17 of the 21 lands count."
       )
     ).toBeInTheDocument();
     expect(
@@ -350,7 +350,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Cannot be your first land, because it needs other lands to sacrifice: Lake of the Dead."
+        "Cannot be your first land, because it needs at least one other land to sacrifice: Lake of the Dead."
       )
     ).toBeInTheDocument();
     expect(
@@ -365,7 +365,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
 
     expect(
       screen.getByText(
-        "Ne peut pas être votre premier terrain, car il lui faut d’autres terrains à sacrifier : Lake of the Dead."
+        "Ne peut pas être votre premier terrain, car il lui faut au moins un autre terrain à sacrifier : Lake of the Dead."
       )
     ).toBeInTheDocument();
     expect(
@@ -374,6 +374,35 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
       )
     ).toBeInTheDocument();
   });
+
+  it.each([
+    [
+      "en",
+      "Cannot be your first land, because it is sacrificed unless another source pays its mana: Rupture Spire.",
+    ],
+    [
+      "fr",
+      "Ne peut pas être votre premier terrain, car il est sacrifié si une autre source ne paie pas son mana : Rupture Spire.",
+    ],
+  ] as const)(
+    "names a single land that asks for mana to stay, in the singular (%s)",
+    (locale, sentence) => {
+      renderCheck(
+        anAzoriusDeck([
+          aRow("Brainstorm", "{U}"),
+          aRow("Rupture Spire", "", {
+            typeLine: "Land",
+            category: "land",
+            oracleText:
+              "This land enters tapped.\nWhen this land enters, sacrifice it unless you pay {1}.\n{T}: Add one mana of any color.",
+          }),
+        ]),
+        locale
+      );
+
+      expect(screen.getByText(sentence)).toBeInTheDocument();
+    }
+  );
 
   it("says nothing about first lands when every land can be one", () => {
     renderCheck(aControlDeck());
