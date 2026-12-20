@@ -128,10 +128,11 @@ export interface ExportResult {
  * What an export knows about the deck's cards beyond the deck itself (I-50
  * requirement 2.1): the platform facts of each printing, read on the server
  * from the Scryfall card of the stored `scryfallId` (`GET
- * /api/cards/platform`). The deck does not store them: `DeckCard` has no
- * `layout` column, so a card's layout comes from here and nowhere else, and
- * the same deck exports the same names whatever way its cards reached the
- * store.
+ * /api/cards/platform`), and of the tokens, game helpers and meld results
+ * those printings bring to the table (4.4, 4.6). The deck does not store
+ * them: `DeckCard` has no `layout` column, so a card's layout comes from here
+ * and nowhere else, and the same deck exports the same names whatever way its
+ * cards reached the store.
  */
 export interface ExportContext {
   /** Platform facts by Scryfall id; a printing missing here keeps its stored name. */

@@ -16,6 +16,8 @@ import {
   type ExportOptions,
 } from "@/lib/deck/export";
 import type { Deck, DeckCard } from "@/lib/deck/types";
+import type { CardPlatformInfo } from "@/lib/scryfall/card-platform";
+import type { RelatedCard } from "@/lib/scryfall/related-cards";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aCardPlatformInfo } from "@/test/builders/platform";
@@ -451,5 +453,189 @@ describe("Tabletop Simulator export", () => {
       mimeType: "application/json",
     });
     expect(exported(deck).content).toBe(exported(deck).content);
+  });
+});
+
+/** The facts of a printing whose id is its name, with its one picture. */
+function factsOf(
+  name: string,
+  overrides: Partial<CardPlatformInfo> = {}
+): CardPlatformInfo {
+  return aCardPlatformInfo({
+    scryfallId: name,
+    pictures: [{ imageUrl: picture(name), artist: `Artist of ${name}` }],
+    ...overrides,
+  });
+}
+
+/** A piece a printing brings to the table, whose printing id is its name. */
+function piece(name: string): RelatedCard {
+  return { role: "piece", scryfallId: name, name };
+}
+
+/** The pictures' addresses of a pile's cards, or of a card lying alone. */
+function facesIn(object: SavedObject | undefined): readonly string[] {
+  if (object === undefined) return [];
+  return (object.ContainedObjects ?? [object]).flatMap((held) =>
+    Object.values(held.CustomDeck).map((sheet) => sheet.FaceURL)
+  );
+}
+
+const ADELINE = card("Adeline, Resplendent Cathar");
+const TITHE = card("Smothering Tithe");
+
+/** The cards above with the tokens they make, and those tokens' own facts. */
+function withTokens(...facts: readonly CardPlatformInfo[]): ExportContext {
+  return exportContextOf([...PICTURED.platforms.values(), ...facts]);
+}
+
+const ADELINE_AND_TITHE = withTokens(
+  factsOf(ADELINE.name, { related: [piece("Human")] }),
+  factsOf(TITHE.name, { related: [piece("Treasure")] }),
+  factsOf("Human", { oracleId: "human-oracle" }),
+  factsOf("Treasure", { oracleId: "treasure-oracle" })
+);
+
+describe("Tabletop Simulator export, the tokens the cards make", () => {
+  it("lays the tokens the cards make face up in a pile of their own, after every other spot", () => {
+    const table = tableOf(
+      aDeck({ name: "Vault", commander: ADELINE, cards: [TITHE, SOL_RING] }),
+      {},
+      ADELINE_AND_TITHE
+    );
+    const tokens = table.at(-1);
+
+    expect(table).toHaveLength(3);
+    expect(tokens?.Name).toBe("Deck");
+    expect(tokens?.Nickname).toBe("Vault (tokens)");
+    expect(tokens?.Transform.rotZ).toBe(FACE_UP);
+    expect(cardsIn(tokens)).toEqual(["Human", "Treasure"]);
+    expect(facesIn(tokens)).toEqual([picture("Human"), picture("Treasure")]);
+  });
+
+  it("lays a token two cards make once", () => {
+    const context = withTokens(
+      factsOf(TITHE.name, { related: [piece("Treasure")] }),
+      factsOf(SOL_RING.name, { related: [piece("Treasure")] }),
+      factsOf("Treasure", { oracleId: "treasure-oracle" })
+    );
+
+    const table = tableOf(aDeck({ cards: [TITHE, SOL_RING] }), {}, context);
+
+    expect(cardsIn(table.at(-1))).toEqual(["Treasure"]);
+  });
+
+  it("lays the first printing of a token two cards make in different printings, once", () => {
+    const otherTreasure = { ...piece("Treasure"), scryfallId: "Treasure 2" };
+    const context = withTokens(
+      factsOf(TITHE.name, { related: [piece("Treasure")] }),
+      factsOf(SOL_RING.name, { related: [otherTreasure] }),
+      factsOf("Treasure", { oracleId: "treasure-oracle" }),
+      factsOf("Treasure 2", { oracleId: "treasure-oracle" })
+    );
+
+    const table = tableOf(aDeck({ cards: [TITHE, SOL_RING] }), {}, context);
+
+    expect(facesIn(table.at(-1))).toEqual([picture("Treasure")]);
+  });
+
+  it("lays a lone token as a card, under a plain back with its name when it has no picture, and says so", () => {
+    const deck = aDeck({ cards: [TITHE, SOL_RING] });
+    const context = withTokens(
+      factsOf(TITHE.name, { related: [piece("Treasure")] })
+    );
+
+    const token = tableOf(deck, {}, context).at(-1);
+
+    expect([token?.Name, token?.Nickname]).toEqual(["CardCustom", "Treasure"]);
+    expect(token?.Transform.rotZ).toBe(FACE_UP);
+    expect(facesIn(token)).toEqual([CARD_BACK]);
+    expect(exported(deck, {}, context).notices).toEqual([
+      { kind: "imageMissing", cardName: "Treasure", quantity: 1 },
+    ]);
+  });
+
+  it("lays the tokens of the cards the file holds, in the file's order", () => {
+    const deck = aDeck({
+      commander: ADELINE,
+      companion: LURRUS,
+      cards: [TITHE, NEGATE, COUNTERSPELL],
+    });
+    const context = withTokens(
+      factsOf(ADELINE.name, { related: [piece("Human")] }),
+      factsOf(LURRUS.name, { related: [piece("Cat")] }),
+      factsOf(TITHE.name, { related: [piece("Treasure")] }),
+      factsOf(NEGATE.name, { related: [piece("Clue")] }),
+      factsOf(COUNTERSPELL.name, { related: [piece("Monarch")] })
+    );
+    const both = { includeSideboard: true, includeConsidering: true };
+
+    expect(cardsIn(tableOf(deck, {}, context).at(-1))).toEqual([
+      "Human",
+      "Cat",
+      "Treasure",
+    ]);
+    expect(cardsIn(tableOf(deck, both, context).at(-1))).toEqual([
+      "Human",
+      "Cat",
+      "Treasure",
+      "Clue",
+      "Monarch",
+    ]);
+  });
+
+  it("turns a token printed on both sides over to its back", () => {
+    const context = withTokens(
+      factsOf(TITHE.name, { related: [piece("Incubator")] }),
+      factsOf("Incubator", {
+        pictures: [
+          { imageUrl: picture("Incubator"), artist: null },
+          { imageUrl: picture("Incubator", "back"), artist: null },
+        ],
+      })
+    );
+
+    const [, token] = tableOf(aDeck({ cards: [TITHE] }), {}, context);
+
+    expect(facesIn(token?.States?.["2"])).toEqual([
+      picture("Incubator", "back"),
+    ]);
+  });
+});
+
+const BRUNA = card("Bruna, the Fading Light");
+const BRISELA = "Brisela, Voice of Nightmares";
+const MELDS_INTO_BRISELA: RelatedCard = {
+  role: "meldResult",
+  scryfallId: BRISELA,
+  name: BRISELA,
+};
+
+// I-50 requirement 4.4: a meld card's back is the card it melds into.
+describe("Tabletop Simulator export, meld cards", () => {
+  it("turns a meld card over to the front of the card it melds into", () => {
+    const context = withTokens(
+      factsOf(BRUNA.name, { layout: "meld", related: [MELDS_INTO_BRISELA] }),
+      factsOf(BRISELA, { layout: "meld" })
+    );
+
+    const table = tableOf(aDeck({ cards: [BRUNA] }), {}, context);
+    const back = table[0]?.States?.["2"];
+
+    expect(table).toHaveLength(1);
+    expect(facesIn(table[0])).toEqual([picture(BRUNA.name)]);
+    expect(facesIn(back)).toEqual([picture(BRISELA)]);
+    expect(back?.Description).toContain(`Illustrated by Artist of ${BRISELA}`);
+  });
+
+  it("leaves a meld card one-sided when the card it melds into has no picture", () => {
+    const context = withTokens(
+      factsOf(BRUNA.name, { layout: "meld", related: [MELDS_INTO_BRISELA] }),
+      factsOf(BRISELA, { layout: "meld", pictures: [] })
+    );
+
+    const [bruna] = tableOf(aDeck({ cards: [BRUNA] }), {}, context);
+
+    expect(bruna).not.toHaveProperty("States");
   });
 });

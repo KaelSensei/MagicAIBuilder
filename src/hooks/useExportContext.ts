@@ -1,8 +1,9 @@
 "use client";
 /**
  * The export context of the deck the export dialog shows (I-50 requirement
- * 2.1): the platform facts of its printings, read once per set of printings
- * from `GET /api/cards/platform` and cached by TanStack Query.
+ * 2.1): the platform facts of its printings, and of the tokens, game helpers
+ * and meld results they bring to the table (4.4, 4.6), read once per set of
+ * printings from `GET /api/cards/platform` and cached by TanStack Query.
  *
  * Deck interchange, browser side. A failed read is not an error the dialog
  * blocks on: it gives the empty context, so every card keeps its stored name

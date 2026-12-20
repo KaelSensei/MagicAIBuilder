@@ -5,23 +5,24 @@
  * Deck interchange. From left to right: each commander face up, the companion
  * face up, the main deck in one face-down pile, then the sideboard and the
  * Considering cards in piles of their own when the player adds them, so a
- * Considering card never reaches the library (1.3). Each card shows
+ * Considering card never reaches the library (1.3), and last, face up, the
+ * tokens and game helpers the cards in the file make (4.6). Each card shows
  * Scryfall's picture of the printing the deck holds, linked and never copied
  * (4.1). Not responsible for: the shape of the game's objects
- * (`tabletop-objects.ts`), tokens, which the file does not hold yet (4.6), or
- * telling the player where the file goes (`ExportTabletopOptions`).
+ * (`tabletop-objects.ts`), which tokens the cards make and a meld card's back
+ * (`tabletop-related.ts`), or telling the player where the file goes
+ * (`ExportTabletopOptions`).
  *
  * @module deck/exports/tabletop-simulator
  */
 import { getFormatConfig } from "@/lib/deck/formats";
-import type { Deck, DeckCard } from "@/lib/deck/types";
+import type { Deck } from "@/lib/deck/types";
 import { underscoreFileStem } from "@/lib/text/slug";
-import {
-  platformFactsOf,
-  type ExportContext,
-  type ExportNotice,
-  type ExportOptions,
-  type ExportResult,
+import type {
+  ExportContext,
+  ExportNotice,
+  ExportOptions,
+  ExportResult,
 } from "./contract";
 import { exportName } from "./name-rules";
 import { commandersMovedToMainDeck, droppedZone } from "./notices";
@@ -39,6 +40,7 @@ import {
   type TablePile,
   type TablePlace,
 } from "./tabletop-objects";
+import { tableCardPictures, tablePieces } from "./tabletop-related";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
 
 /**
@@ -158,11 +160,6 @@ function layoutOf(deck: Deck, options: ExportOptions): TableLayout {
   };
 }
 
-/** The printing's pictures; none when its facts were not read. */
-function picturesOf(card: DeckCard, context: ExportContext) {
-  return platformFactsOf(card, context)?.pictures ?? [];
-}
-
 /** A laid-out spot with each card's name and pictures, as the file writes them. */
 function writtenSpot(
   spot: Spot<ZoneEntry>,
@@ -173,12 +170,37 @@ function writtenSpot(
     entries: spot.entries.map(({ card, quantity }) => ({
       card: {
         name: exportName("tts", card, context),
-        pictures: picturesOf(card, context),
+        pictures: tableCardPictures(card, context),
       },
       noticeName: card.name,
       quantity,
     })),
   };
+}
+
+/**
+ * The pile of the tokens and game helpers the cards on the table make (4.6),
+ * face up after every other spot; none when they make none.
+ */
+function tokenSpots(
+  deck: Deck,
+  spots: readonly Spot<ZoneEntry>[],
+  context: ExportContext
+): Spot<TableEntry>[] {
+  const cards = spots.flatMap(({ entries }) => entries.map(({ card }) => card));
+  const pieces = tablePieces(cards, context);
+  if (pieces.length === 0) return [];
+  return [
+    {
+      pileName: `${deck.name} (tokens)`,
+      facing: "up",
+      entries: pieces.map((card) => ({
+        card,
+        noticeName: card.name,
+        quantity: 1,
+      })),
+    },
+  ];
 }
 
 /** Numbers from 1, each given once: the pictures of one file. */
@@ -234,12 +256,13 @@ function picturesMissing(spots: readonly Spot<TableEntry>[]): ExportNotice[] {
  * The saved object of `deck` as an {@link ExportResult}: a `.json` file named
  * after the deck. Its notices list, in this order, a commander shuffled into
  * the main deck of a format that plays none, the sideboard and the
- * Considering cards left out unless the player adds them, and each card
- * Scryfall has no picture of.
+ * Considering cards left out unless the player adds them, and each card and
+ * token Scryfall has no picture of, in file order.
  *
  * @param deck - the deck exported
- * @param context - the platform facts of the deck's printings: each card's
- *   pictures
+ * @param context - the platform facts of the deck's printings and of the
+ *   printings they bring to the table: each card's and token's pictures, the
+ *   tokens each card makes, and a meld card's meld result
  * @param options - what the player chose to add: the sideboard, the
  *   Considering cards
  */
@@ -249,7 +272,10 @@ export function tabletopSimulatorExport(
   options: ExportOptions
 ): ExportResult {
   const { spots, notices } = layoutOf(deck, options);
-  const written = spots.map((spot) => writtenSpot(spot, context));
+  const written = [
+    ...spots.map((spot) => writtenSpot(spot, context)),
+    ...tokenSpots(deck, spots, context),
+  ];
   return {
     content: savedObject(written),
     fileName: `${underscoreFileStem(deck.name)}.json`,

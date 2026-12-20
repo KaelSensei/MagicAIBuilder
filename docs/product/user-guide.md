@@ -626,12 +626,15 @@ Objects. Each commander and your companion lie face up on their own, and your
 main deck is one face-down pile. Every card shows Scryfall's picture of the
 printing you chose, with its artist's name, so the game needs an internet
 connection the first time it shows the deck. A card printed on both sides turns
-over to its back as a second state. A card Scryfall has no picture of shows a
-plain back with its name, and the row lists it before you download. Your
-sideboard and Considering cards are left out, unless you tick their boxes under
-the row: each then gets a face-down pile of its own. The file holds no tokens.
-For a format with no commander, a commander the deck kept from another format
-is in the main deck.
+over to its back as a second state, and a meld card turns over to the card it
+melds into. A card Scryfall has no picture of shows a plain back with its name,
+and the row lists it before you download. Your sideboard and Considering cards
+are left out, unless you tick their boxes under the row: each then gets a
+face-down pile of its own. Last on the table, face up in a pile of their own,
+lie the tokens, emblems and markers (such as The Monarch or a dungeon) that the
+cards in the file make, each once, with Scryfall's picture of it. For a format
+with no commander, a commander the deck kept from another format is in the main
+deck.
 
 **TableCommander** copies or downloads the deck as text for a browser table's
 paste box: a `Commander` section with both of your commanders, a `Companion`
