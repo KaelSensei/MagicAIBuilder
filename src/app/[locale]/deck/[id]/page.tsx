@@ -13,6 +13,7 @@ import {
   deckImageVersion,
   DECK_IMAGE_SIZE,
 } from "@/lib/seo/deck-image";
+import { socialPreview } from "@/lib/seo/social-preview";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
@@ -57,8 +58,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     commander: commander?.name ?? t("unknownCommander"),
     bracket: deck.targetBracket,
   };
-  const socialTitle = t("socialTitle", byline);
-  const socialDescription = t("socialDescription", summary);
+  const path = `/deck/${id}`;
   const imageText = await getTranslations({
     locale,
     namespace: "deck.socialImage",
@@ -72,20 +72,18 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 
   return {
-    alternates: alternatesFor(locale, `/deck/${id}`),
+    alternates: alternatesFor(locale, path),
     title: t("title", byline),
     description: t("description", { ...summary, format: deck.format }),
-    openGraph: {
-      title: socialTitle,
-      description: socialDescription,
-      images: [image],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: socialTitle,
-      description: socialDescription,
-      images: [image],
-    },
+    ...socialPreview({
+      title: {
+        ...byline,
+        phrase: (name, author) => t("socialTitle", { name, author }),
+      },
+      description: t("socialDescription", summary),
+      url: localePath(servedLocaleFor(locale), path),
+      image,
+    }),
   };
 }
 

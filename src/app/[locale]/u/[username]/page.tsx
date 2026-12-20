@@ -5,9 +5,17 @@ import { Header } from "@/components/layout/Header";
 import { PublicProfileView } from "@/components/profile/PublicProfileView";
 import { auth } from "@/lib/auth/config";
 import { logger } from "@/lib/logger";
-import { alternatesFor } from "@/lib/seo/alternates";
+import {
+  alternatesFor,
+  localePath,
+  servedLocaleFor,
+} from "@/lib/seo/alternates";
 import { isIndexableProfile } from "@/lib/seo/index-policy";
-import { metadataTranslations } from "@/lib/seo/page-metadata";
+import {
+  metadataTranslations,
+  sitePreviewImage,
+} from "@/lib/seo/page-metadata";
+import { socialPreview } from "@/lib/seo/social-preview";
 import { isUsername, type PublicProfile } from "@/lib/social/public-profile";
 import { findPublicProfileForViewer } from "@/lib/social/public-profile-lookup";
 
@@ -82,11 +90,21 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
 
   const displayName = profile.name ?? profile.username;
+  const description = t("description", { name: displayName });
+  const path = `/u/${username}`;
+
   return {
     ...profileRobots(profile),
-    alternates: alternatesFor(locale, `/u/${username}`),
+    alternates: alternatesFor(locale, path),
     title: t("title", { name: displayName }),
-    description: t("description", { name: displayName }),
+    description,
+    ...socialPreview({
+      // The player's name alone: the preview prints the site's name above it.
+      title: { name: displayName, phrase: (name) => name },
+      description,
+      url: localePath(servedLocaleFor(locale), path),
+      image: await sitePreviewImage(locale),
+    }),
   };
 }
 

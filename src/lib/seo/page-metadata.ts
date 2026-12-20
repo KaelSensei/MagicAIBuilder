@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { alternatesFor, servedLocaleFor } from "./alternates";
 import type { IndexedFixedPagePath } from "./index-policy";
+import { SITE_PREVIEW_IMAGE, type PreviewImage } from "./social-preview";
 
 /**
  * Page titles and descriptions in the language the page is served in.
@@ -61,6 +62,19 @@ export function metadataTranslations(
     locale: servedLocaleFor(localeParam),
     namespace: `metadata.${namespace}`,
   });
+}
+
+/**
+ * The site's image, for the link preview of a page with no image of its own.
+ *
+ * @param localeParam The `[locale]` segment as the route supplies it.
+ * @returns The image, described by the site's title: the words it shows.
+ */
+export async function sitePreviewImage(
+  localeParam: string
+): Promise<PreviewImage> {
+  const t = await metadataTranslations(localeParam, "site");
+  return { ...SITE_PREVIEW_IMAGE, alt: t("title") };
 }
 
 /**
