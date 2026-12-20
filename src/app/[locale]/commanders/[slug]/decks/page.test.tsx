@@ -65,6 +65,7 @@ vi.mock(
 
 import { ANONYMOUS_READ_REVALIDATE_SECONDS } from "@/lib/community/anonymous-read-cache";
 import { logger } from "@/lib/logger";
+import { linkPreviewTags } from "@/test/link-preview-tags";
 import {
   deckCardGroupByFake,
   storedHundredCardDeck,
@@ -262,6 +263,68 @@ it("keeps an empty listing out of the index, with no canonical URL", async () =>
   );
 });
 
+/**
+ * The tags a chat app reads, after Next merged the page into the layout (I-46
+ * requirement 2.1). The listing has no image of its own, so it shows the site's.
+ */
+it.each([
+  {
+    locale: "en",
+    url: `https://site.example/commanders/${ATRAXA_SLUG}/decks`,
+    title: "Atraxa, Praetors' Voice decks",
+    description:
+      "Public Commander decks led by Atraxa, Praetors' Voice, ranked by community votes.",
+    alt: "MagicAIBuilder — Commander Deck Builder",
+  },
+  {
+    locale: "fr",
+    url: `https://site.example/fr/commanders/${ATRAXA_SLUG}/decks`,
+    title: "Decks Atraxa, Praetors' Voice",
+    description:
+      "Decks Commander publics menés par Atraxa, Praetors' Voice, classés par votes de la communauté.",
+    alt: "MagicAIBuilder — Créateur de decks Commander",
+  },
+])(
+  "serves a chat app every preview tag of a commander's listing in $locale",
+  async ({ locale, url, title, description, alt }) => {
+    stubMatch([atraxaDeck()]);
+
+    const tags = await linkPreviewTags(
+      await generateMetadata(pageParams(ATRAXA_SLUG, locale))
+    );
+
+    const image = "https://site.example/og-image.png";
+    expect(tags).toEqual([
+      ["og:title", title],
+      ["og:description", description],
+      ["og:url", url],
+      ["og:site_name", "MagicAIBuilder"],
+      ["og:image", image],
+      ["og:image:width", "1200"],
+      ["og:image:height", "630"],
+      ["og:image:alt", alt],
+      ["og:type", "website"],
+      ["twitter:card", "summary_large_image"],
+      ["twitter:title", title],
+      ["twitter:description", description],
+      ["twitter:image", image],
+      ["twitter:image:width", "1200"],
+      ["twitter:image:height", "630"],
+      ["twitter:image:alt", alt],
+    ]);
+  }
+);
+
+it("serves the site's own preview for an empty listing, whose name may be a typo", async () => {
+  stubMatch([]);
+
+  const metadata = await generateMetadata(
+    pageParams("nobody-has-this-commander")
+  );
+
+  expect(await linkPreviewTags(metadata)).toEqual(await linkPreviewTags({}));
+});
+
 it("describes a commander's listing in English, canonical at its unprefixed URL", async () => {
   stubMatch([atraxaDeck()]);
 
@@ -275,6 +338,8 @@ it("describes a commander's listing in English, canonical at its unprefixed URL"
       canonical: `/commanders/${ATRAXA_SLUG}/decks`,
       languages: ATRAXA_LANGUAGES,
     },
+    openGraph: expect.anything(),
+    twitter: expect.anything(),
   });
 });
 
@@ -291,6 +356,8 @@ it("describes a commander's listing in French under /fr, canonical at its own Fr
       canonical: `/fr/commanders/${ATRAXA_SLUG}/decks`,
       languages: ATRAXA_LANGUAGES,
     },
+    openGraph: expect.anything(),
+    twitter: expect.anything(),
   });
 });
 
