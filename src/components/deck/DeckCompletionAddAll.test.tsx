@@ -86,7 +86,7 @@ interface Served {
   readonly scryfall?: number;
   /** Printings Scryfall does not know. */
   readonly unknown?: readonly string[];
-  /** Printings the deck has no room for: the route leaves them out without a word. */
+  /** Printings the deck has no room for, as its sideboard holds them: the route says nothing. */
   readonly noRoom?: readonly string[];
 }
 
@@ -151,14 +151,18 @@ function serves({
       async ({ request }) => {
         const body = await request.json();
         sent.push({ to: "cards", body });
-        const cards = body.addCards.filter(
-          ({ scryfallId }) => !noRoom.includes(scryfallId)
-        );
+        const cards = [
+          ...body.addCards.filter(
+            ({ scryfallId }) => !noRoom.includes(scryfallId)
+          ),
+          ...noRoom.map((scryfallId) => ({ scryfallId, zone: "sideboard" })),
+        ];
         return HttpResponse.json({ cards, version: 8 }, { status: patch });
       }
     ),
-    http.post("*/api/decks/deck-1/snapshots/snap-1/restore", () => {
-      sent.push({ to: "restore" });
+    http.post("*/api/decks/deck-1/snapshots/snap-1/restore", ({ request }) => {
+      const body = new URL(request.url).searchParams.get("expectedVersion");
+      sent.push({ to: "restore", body });
       return HttpResponse.json({ id: "deck-1" }, { status: restore });
     })
   );
@@ -189,8 +193,8 @@ describe("adding the whole proposal", () => {
         /^Added to the deck: 2 cards and 18 basic lands\./
       )
     ).toBeInTheDocument();
-    expect(steps(sent)).toEqual(["snapshot", "scryfall", "scryfall", "cards"]);
-    expect(sent[0]?.body).toEqual({
+    expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot", "cards"]);
+    expect(sent[2]?.body).toEqual({
       name: expect.stringMatching(SNAPSHOT_NAME),
     });
     expect(sent.at(-1)?.body).toEqual({
@@ -222,7 +226,7 @@ describe("adding the whole proposal", () => {
         /^Ajout au deck : 2 cartes et 18 terrains de base\./
       )
     ).toBeInTheDocument();
-    expect(sent[0]?.body).toEqual({
+    expect(sent[2]?.body).toEqual({
       name: expect.stringMatching(/^Avant complétion · .* UTC$/),
     });
     expect(await button("Annuler l'ajout")).toBeEnabled();
@@ -255,7 +259,7 @@ describe("adding the whole proposal", () => {
     await userEvent.dblClick(await button(ADD_ALL));
 
     await screen.findByText(/^Added to the deck/);
-    expect(steps(sent)).toEqual(["snapshot", "scryfall", "scryfall", "cards"]);
+    expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot", "cards"]);
   });
 
   it("says it is at work, with every other button of the page off, and keeps the focus", async () => {
@@ -325,9 +329,27 @@ describe("adding the whole proposal", () => {
       await screen.findByText(/^Added to the deck: 1 card\./)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/the rules allow no more copies in this deck: Opt\./)
+      screen.getByText(
+        /the rules allow no more copies in this deck, sideboard included: Opt\./
+      )
     ).toBeInTheDocument();
     expect(screen.queryByText("Opt added to the deck")).toBeNull();
+  });
+
+  it("says that nothing was added when no card had room, and offers a new proposal", async () => {
+    serves({
+      proposals: [aProposal({ ...NO_BASICS, lines: [aLine(OPT)] })],
+      noRoom: [OPT.scryfallId],
+    });
+    open();
+
+    await press("Add the 1 card");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Nothing was added: the rules allow no more copies of Opt in this deck, sideboard included."
+    );
+    expect(screen.queryByText(/^Added to the deck/)).toBeNull();
+    expect(await button("Make a new proposal")).toBeEnabled();
   });
 });
 
@@ -341,11 +363,25 @@ describe("when the whole proposal cannot be added", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "The deck could not be saved first, so nothing was added. Try again."
     );
-    expect(steps(sent)).toEqual(["snapshot"]);
+    expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot"]);
     expect(await button(ADD_ALL)).toBeEnabled();
   });
 
-  it("writes nothing and names the cards whose data does not come back", async () => {
+  it.each([
+    ["before the deck is saved", { snapshot: 401 }],
+    ["before the cards are written", { patch: 401 }],
+  ])("asks to sign in again when the session ends %s", async (_case, ended) => {
+    serves(ended);
+    open();
+
+    await press(ADD_ALL);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your session has ended. Sign in again, then add the cards."
+    );
+  });
+
+  it("writes nothing, not even a snapshot, and names the cards whose data does not come back", async () => {
     const sent = serves({ unknown: ["Opt", "Island"] });
     open();
 
@@ -354,14 +390,14 @@ describe("when the whole proposal cannot be added", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /Nothing was added: Scryfall gave no data for Opt, Island\./
     );
-    expect(steps(sent)).not.toContain("cards");
+    expect(steps(sent)).toEqual(["scryfall", "scryfall"]);
   });
 
   it.each([
     ["Scryfall does not answer", { scryfall: 500 }],
-    ["the deck's server fails after the snapshot", { patch: 500 }],
+    ["the deck's server refuses the cards", { patch: 400 }],
   ])("says so when %s, and can be tried again", async (_case, failure) => {
-    const sent = serves(failure);
+    serves(failure);
     open();
 
     await press(ADD_ALL);
@@ -369,7 +405,6 @@ describe("when the whole proposal cannot be added", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "The cards could not be added. Try again."
     );
-    expect(sent[0]?.to).toBe("snapshot");
     expect(screen.queryByText(/^Added to the deck/)).toBeNull();
 
     serves();
@@ -378,6 +413,40 @@ describe("when the whole proposal cannot be added", () => {
     expect(await screen.findByText(/^Added to the deck/)).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
   });
+
+  it.each([
+    ["the answer is lost", () => HttpResponse.error()],
+    [
+      "the server fails, perhaps after the write",
+      () => new HttpResponse(null, { status: 500 }),
+    ],
+  ])(
+    "does not say whether the cards are in when %s, and reads the deck again",
+    async (_case, answer) => {
+      const full = aProposal({
+        ...NO_BASICS,
+        deckVersion: 8,
+        openSlots: 0,
+        lines: [],
+      });
+      const sent = serves({ proposals: [aProposal(), full] });
+      server.use(http.patch("*/api/decks/deck-1/cards", answer));
+      open();
+
+      await press(ADD_ALL);
+
+      const news = await screen.findByText(
+        /^We could not check whether the cards were added, so this page reads your deck again\. .* in its History as "Before completion · .* UTC"\.$/
+      );
+      expect(news).toHaveFocus();
+      // Every button of the old proposal is gone: the deck may already hold its cards.
+      await waitFor(() =>
+        expect(screen.queryByRole("button", { name: /^Add/ })).toBeNull()
+      );
+      expect(steps(sent).filter((to) => to === "snapshot")).toHaveLength(1);
+      expect(screen.queryByRole("alert")).toBeNull();
+    }
+  );
 
   it("says the deck changed, writes nothing, and offers a new proposal (409)", async () => {
     serves({
@@ -423,7 +492,8 @@ describe("undoing the whole add (8.2)", () => {
     );
     expect(undone).toHaveRole("status");
     expect(undone).toHaveFocus();
-    expect(sent.at(-1)?.to).toBe("restore");
+    // Only the deck this add left may be replaced.
+    expect(sent.at(-1)).toEqual({ to: "restore", body: "8" });
     expect(await button(ADD_ALL)).toBeEnabled();
     expect(await button("Add Mind Stone")).toBeEnabled();
 
@@ -433,17 +503,73 @@ describe("undoing the whole add (8.2)", () => {
     expect(screen.queryByText(/^Undone/)).toBeNull();
   });
 
-  it("says when it failed, and can be tried again", async () => {
-    serves({ restore: 500 });
+  it("undoes nothing when the deck has changed since, and says how to go back anyway", async () => {
+    serves({ restore: 409 });
     open();
     await press(ADD_ALL);
 
     await press("Undo");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      /The deck could not be put back\. Try again, or restore "Before completion/
+      /^The deck has changed since the cards were added, so nothing was undone\. .* restore "Before completion · .* UTC" from the deck's History: the later changes will be lost\.$/
     );
-    expect(await button("Undo")).toBeEnabled();
+    expect(await button("Make a new proposal")).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  });
+
+  it.each<[string, () => Response]>([
+    ["no answer comes", () => HttpResponse.error()],
+    // The route reads the deck back after its transaction: a failure there answers 500.
+    ["the server fails", () => HttpResponse.json({}, { status: 500 })],
+  ])(
+    "does not say whether the deck is back when %s, and reads it again",
+    async (_case, answer) => {
+      serves();
+      server.use(
+        http.post("*/api/decks/deck-1/snapshots/snap-1/restore", answer)
+      );
+      open();
+      await press(ADD_ALL);
+
+      await press("Undo");
+
+      expect(
+        await screen.findByText(
+          /^We could not check whether the deck was put back, so this page reads it again\./
+        )
+      ).toHaveFocus();
+      expect(await button(ADD_ALL)).toBeEnabled();
+    }
+  );
+
+  it.each([
+    [
+      "asks to sign in again when the session has ended",
+      401,
+      /^Your session has ended, so nothing was undone\. Sign in again, then restore "Before completion · .* UTC" from the deck's History\.$/,
+      "Undo",
+    ],
+    [
+      "says that the saved deck is gone from the History",
+      404,
+      /^"Before completion · .* UTC" is no longer in the deck's History, so nothing was undone\.$/,
+      "Make a new proposal",
+    ],
+    [
+      "says when it was refused, and can be tried again",
+      429,
+      /^The deck could not be put back\. Try again, or restore "Before completion/,
+      "Undo",
+    ],
+  ])("%s", async (_case, restore, words, next) => {
+    serves({ restore });
+    open();
+    await press(ADD_ALL);
+
+    await press("Undo");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(words);
+    expect(await button(next)).toHaveFocus();
     expect(screen.getByText(/^Added to the deck/)).toBeInTheDocument();
   });
 });
@@ -543,6 +669,46 @@ describe("after cards were added one by one", () => {
       /^The deck has changed since this proposal/
     );
     expect(sent.at(-1)?.body).toMatchObject({ expectedVersion: 7 });
+  });
+
+  it("no longer says a card could not be added once the whole proposal added it", async () => {
+    serves();
+    server.use(
+      http.get(
+        "https://api.scryfall.com/cards/:id",
+        () => new HttpResponse(null, { status: 500 })
+      ),
+      http.get(
+        "*/api/cache/cards",
+        () => new HttpResponse(null, { status: 404 })
+      )
+    );
+    open();
+
+    await press("Add Mind Stone");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Mind Stone could not be added. Try again."
+    );
+    await press(ADD_ALL);
+
+    expect(
+      await screen.findByText("Mind Stone added to the deck")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("no longer says the deck is as it was saved once a card is added after an undo", async () => {
+    const sent = serves();
+    servesSingleWrites(sent, [8]);
+    open();
+    await press(ADD_ALL);
+    await press("Undo");
+    await screen.findByText(/^Undone/);
+
+    await press("Add Mind Stone");
+
+    await screen.findByText("Mind Stone added to the deck");
+    expect(screen.queryByText(/^Undone/)).toBeNull();
   });
 
   it("has nothing left once every card is in", async () => {

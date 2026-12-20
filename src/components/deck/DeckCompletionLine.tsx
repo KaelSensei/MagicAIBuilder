@@ -88,7 +88,9 @@ export function DeckCompletionLine({
             {t("add", { name })}
           </Button>
         )}
-        {add.isError && <p role="alert">{t("addFailed", { name })}</p>}
+        {add.isError && !isAdded && (
+          <p role="alert">{t("addFailed", { name })}</p>
+        )}
       </div>
     </li>
   );

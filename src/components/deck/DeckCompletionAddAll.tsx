@@ -4,7 +4,9 @@
  * saved, then takes it all back (I-76 requirements 7.2, 8.1 and 8.2).
  *
  * Deck building (ui). It words what `addCompletion` did. One button adds, undoes or asks for a new
- * proposal in turn, so keyboard focus stays on it. Not responsible for the one-by-one buttons.
+ * proposal in turn, so keyboard focus stays on it. When an answer is lost, the page reads the deck
+ * again: every button of the old proposal could add a card a second time. Not responsible for the
+ * one-by-one buttons.
  *
  * @module deck/DeckCompletionAddAll
  */
@@ -15,6 +17,12 @@ import {
   useCompletionWriteTurn,
   type CompletionWrite,
 } from "@/hooks/useCompletionWrites";
+import {
+  DeckApiError,
+  isSignedOutRefusal,
+  isStaleDeckRefusal,
+  mayHaveBeenSaved,
+} from "@/lib/db/deck-api-answer";
 import { restoreSnapshot } from "@/lib/db/snapshot-api";
 import {
   addCompletion,
@@ -30,27 +38,27 @@ interface DeckCompletionAddAllProps {
   readonly batch: CompletionBatch;
   readonly onStart: () => void;
   readonly onAdded: (write: CompletionWrite) => void;
-  /** The deck is back as it was saved: the proposal on screen no longer fits it. */
-  readonly onUndone: () => void;
-  /** The player asks for a proposal for the deck as it is now. */
-  readonly onRenew: () => void;
+  /**
+   * The proposal on screen no longer fits the deck: the page reads the deck again. `news` says why,
+   * unless the player asked for it.
+   */
+  readonly onRenew: (news: string | null) => void;
 }
 
 /** `2026-12-20 18:05`: the minute in UTC, as the snapshot's name gives it (8.1). */
 const utcMinute = (date: Date) =>
   date.toISOString().slice(0, 16).replace("T", " ");
 
-/** The words before the click, the button, then what happened. */
-export function DeckCompletionAddAll({
+type WholeWriteActions = Omit<DeckCompletionAddAllProps, "batch">;
+
+/** The add of the whole batch and its undo, and what each tells the page. */
+function useWholeWrites({
   deckId,
-  batch,
   onStart,
   onAdded,
-  onUndone,
   onRenew,
-}: DeckCompletionAddAllProps) {
+}: WholeWriteActions) {
   const t = useTranslations("deck.completion.all");
-  const describe = useBatchWords();
   const reloadDeck = useDeckStore((state) => state.reloadDeckOnNextOpen);
   const { mutationKey, isBusy, whenIdle } = useCompletionWriteTurn(deckId);
   // The builder may hold this deck, and a write whose answer was lost may still have landed.
@@ -64,30 +72,76 @@ export function DeckCompletionAddAll({
     onMutate: onStart,
     onSuccess: (outcome) => {
       if (outcome.kind === "added") onAdded(writeOf(outcome));
+      if (outcome.kind === "unsure") {
+        onRenew(t("unsureAdded", { name: outcome.snapshotName }));
+      }
     },
     onSettled,
   });
   const undo = useMutation({
     mutationKey,
-    mutationFn: (snapshotId: string) => restoreSnapshot(deckId, snapshotId),
-    onSuccess: onUndone,
+    mutationFn: ({ snapshotId, version }: CompletionAdded) =>
+      restoreSnapshot(deckId, snapshotId, version),
+    onSuccess: () => onRenew(t("undone")),
+    onError: (error, { snapshotName: name }) => {
+      // The deck may be back already: the route reads it again after its transaction. To try again
+      // would then meet a 409, and wrongly say that someone else changed the deck.
+      if (mayHaveBeenSaved(error)) onRenew(t("unsureUndone", { name }));
+    },
     onSettled,
   });
+  return { add, undo, isBusy, whenIdle };
+}
+
+/** Why the server did not undo the add: the key of the sentence that says it. */
+type UndoRefusal = "undoChanged" | "undoGone" | "undoSignedOut" | "undoFailed";
+
+function undoRefusalOf(error: unknown): UndoRefusal {
+  if (isStaleDeckRefusal(error)) return "undoChanged";
+  if (isSignedOutRefusal(error)) return "undoSignedOut";
+  return error instanceof DeckApiError && error.status === 404
+    ? "undoGone"
+    : "undoFailed";
+}
+
+/** To press "Undo" again would meet the same refusal. */
+const isUndoOver = (refusal: UndoRefusal) =>
+  refusal === "undoChanged" || refusal === "undoGone";
+
+/** What the button does next. `renew`: the deck has moved on, so the proposal no longer fits it. */
+function nextStep(
+  outcome: AddCompletionOutcome | undefined,
+  undoError: unknown
+): "add" | "undo" | "renew" {
+  switch (outcome?.kind) {
+    case "added":
+      return isUndoOver(undoRefusalOf(undoError)) ? "renew" : "undo";
+    case "deckChanged":
+    case "noRoom":
+      return "renew";
+    default:
+      return "add";
+  }
+}
+
+/** The words before the click, the button, then what happened. */
+export function DeckCompletionAddAll({
+  batch,
+  ...actions
+}: DeckCompletionAddAllProps) {
+  const t = useTranslations("deck.completion.all");
+  const describe = useBatchWords();
+  const { add, undo, isBusy, whenIdle } = useWholeWrites(actions);
   const added = add.data?.kind === "added" ? add.data : null;
   const shown = add.isPending ? add.variables : batch;
   if (added === null && shown.lines.length + shown.basics.length === 0) {
     return null;
   }
 
-  const next = () => {
-    if (added) return undo.mutate(added.snapshotId);
-    if (add.data?.kind === "deckChanged") return onRenew();
-    return add.mutate(batch);
-  };
-  const label = () => {
-    if (added) return t("undo");
-    if (add.data?.kind === "deckChanged") return t("renew");
-    return t("add", { what: describe(shown) });
+  const step = nextStep(add.data, undo.error);
+  const press = () => {
+    if (step === "renew") return actions.onRenew(null);
+    return added ? undo.mutate(added) : add.mutate(batch);
   };
   return (
     <div className="space-y-2 text-sm">
@@ -96,9 +150,9 @@ export function DeckCompletionAddAll({
       <Button
         aria-disabled={isBusy}
         className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-        onClick={() => whenIdle(next)}
+        onClick={() => whenIdle(press)}
       >
-        {label()}
+        {t(step, { what: describe(shown) })}
       </Button>
       <output className="block space-y-1">
         {add.isPending && t("adding")}
@@ -107,7 +161,9 @@ export function DeckCompletionAddAll({
       </output>
       {add.data && <Refusal outcome={add.data} />}
       {added && undo.isError && (
-        <p role="alert">{t("undoFailed", { name: added.snapshotName })}</p>
+        <p role="alert">
+          {t(undoRefusalOf(undo.error), { name: added.snapshotName })}
+        </p>
       )}
     </div>
   );
@@ -149,14 +205,14 @@ function AddedWords({ added }: { readonly added: CompletionAdded }) {
   );
 }
 
-/** Why nothing was added; nothing renders for a batch that was. */
+/** Why nothing was added; nothing renders for a batch that was, or that may be. */
 function Refusal({ outcome }: { readonly outcome: AddCompletionOutcome }) {
   const t = useTranslations("deck.completion.all.errors");
-  if (outcome.kind === "added") return null;
+  if (outcome.kind === "added" || outcome.kind === "unsure") return null;
   return (
     <p role="alert">
-      {outcome.kind === "noData"
-        ? t("noData", { names: outcome.names.join(", ") })
+      {"names" in outcome
+        ? t(outcome.kind, { names: outcome.names.join(", ") })
         : t(outcome.kind)}
     </p>
   );

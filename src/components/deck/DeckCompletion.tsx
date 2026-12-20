@@ -20,7 +20,10 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { useCompletionProgress } from "@/hooks/useCompletionWrites";
+import {
+  useCompletionProgress,
+  type CompletionProgress,
+} from "@/hooks/useCompletionWrites";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
 import { DeckCompletionAddAll } from "./DeckCompletionAddAll";
 import { DeckCompletionFigures } from "./DeckCompletionFigures";
@@ -60,9 +63,8 @@ interface DeckCompletionProps {
 
 /** The proposal for one deck, or why there is none. */
 export function DeckCompletion({ deckId }: DeckCompletionProps) {
-  const t = useTranslations("deck.completion");
-  const [isUndone, setIsUndone] = useState(false);
-  const news = useRef<HTMLOutputElement>(null);
+  const [news, setNews] = useState<string | null>(null);
+  const newsLine = useRef<HTMLOutputElement>(null);
   const query = useQuery({
     queryKey: ["deck-completion", deckId],
     queryFn: () => fetchCompletion(deckId),
@@ -73,31 +75,33 @@ export function DeckCompletion({ deckId }: DeckCompletionProps) {
     refetchOnWindowFocus: false,
   });
   /** Replaces the proposal. Its button goes with it, so the focus moves above what comes next. */
-  const proposeAgain = (afterUndo: boolean) => {
-    setIsUndone(afterUndo);
-    news.current?.focus();
+  const proposeAgain = (why: string | null) => {
+    setNews(why);
+    newsLine.current?.focus();
     void query.refetch();
   };
 
   return (
     <>
-      <output ref={news} tabIndex={-1} className="mb-4 block empty:mb-0">
-        {isUndone && t("all.undone")}
+      <output ref={newsLine} tabIndex={-1} className="mb-4 block empty:mb-0">
+        {news}
       </output>
       <CompletionOf
         deckId={deckId}
         query={query}
-        onAddAll={() => setIsUndone(false)}
+        onWrite={() => setNews(null)}
         proposeAgain={proposeAgain}
       />
     </>
   );
 }
 
-/** What the whole-proposal button asks of the page. */
+/** What the buttons of a proposal ask of the page. */
 interface ProposalActions extends DeckCompletionProps {
-  readonly onAddAll: () => void;
-  readonly proposeAgain: (afterUndo: boolean) => void;
+  /** A card is added: the last news is no longer true of the deck. */
+  readonly onWrite: () => void;
+  /** @param why - what the player reads above the new proposal; null when they asked for it */
+  readonly proposeAgain: (why: string | null) => void;
 }
 
 interface CompletionOfProps extends ProposalActions {
@@ -131,9 +135,16 @@ interface ProposalProps extends ProposalActions {
   readonly answer: CompletionAnswer;
 }
 
-function Proposal({ deckId, answer, onAddAll, proposeAgain }: ProposalProps) {
+function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
   const t = useTranslations("deck.completion");
-  const progress = useCompletionProgress(answer);
+  const followed = useCompletionProgress(answer);
+  const progress: CompletionProgress = {
+    ...followed,
+    onAdded: (write) => {
+      onWrite();
+      followed.onAdded(write);
+    },
+  };
   const { deckName, bracket, lines, combos, ownedCards, ownedCardsRead } =
     answer;
 
@@ -169,10 +180,9 @@ function Proposal({ deckId, answer, onAddAll, proposeAgain }: ProposalProps) {
       <DeckCompletionAddAll
         deckId={deckId}
         batch={progress.left}
-        onStart={onAddAll}
+        onStart={onWrite}
         onAdded={progress.onAdded}
-        onUndone={() => proposeAgain(true)}
-        onRenew={() => proposeAgain(false)}
+        onRenew={proposeAgain}
       />
       {lines.length === 0 ? (
         <NothingToPropose answer={answer} />

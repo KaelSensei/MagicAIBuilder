@@ -2,7 +2,8 @@
  * Adds a whole completion proposal to its deck: the deck is saved as a snapshot, then every line is
  * written at once or not at all (I-76 requirement 8.1).
  *
- * Deck building, browser use case over the deck's own routes. The rows go through
+ * Deck building, browser use case over the deck's own routes. The cards are read before the
+ * snapshot, so a card Scryfall does not know leaves no snapshot behind. The rows go through
  * `PATCH /api/decks/[id]/cards`, one transaction that names the version the proposal was made from.
  * Because that version must still be current, the snapshot taken just before holds exactly the deck
  * the cards are added to.
@@ -17,7 +18,11 @@ import {
   type AddCardPayload,
   type ApiDeck,
 } from "@/lib/db/deck-api";
-import { isStaleDeckRefusal } from "@/lib/db/deck-api-answer";
+import {
+  isSignedOutRefusal,
+  isStaleDeckRefusal,
+  mayHaveBeenSaved,
+} from "@/lib/db/deck-api-answer";
 import { createSnapshot } from "@/lib/db/snapshot-api";
 import { logger } from "@/lib/logger";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -56,25 +61,31 @@ export interface CompletionAdded {
   readonly basics: readonly BasicLandCount[];
   /** Cards the route left out: it stores no copy past the copy limit, and does not say so. */
   readonly noRoom: readonly string[];
-  /** The deck's version after the write. */
-  readonly version?: number;
+  /** The deck's version after the write: the only one an undo may replace. */
+  readonly version: number;
 }
 
 /**
  * How an add ended.
  *
+ * - `failed`: Scryfall did not answer, or the server refused the cards. Nothing was written.
  * - `notSaved`: no snapshot, so nothing was written.
- * - `noData`: Scryfall does not know these cards, so nothing was written.
+ * - `signedOut`: the session has ended, so nothing was written.
  * - `deckChanged`: the deck is no longer the one reviewed (409), so nothing was written.
- * - `failed`: Scryfall or the write did not answer, or answered an error.
+ * - `noData`: Scryfall does not know these cards, so nothing was written.
+ * - `noRoom`: the copy limit left no room for any card, so none was stored.
+ * - `unsure`: the cards were sent and no clear answer came back; they may be in the deck.
  */
 export type AddCompletionOutcome =
   | CompletionAdded
-  | { readonly kind: "notSaved" | "deckChanged" | "failed" }
-  | { readonly kind: "noData"; readonly names: readonly string[] };
+  | {
+      readonly kind: "failed" | "notSaved" | "signedOut" | "deckChanged";
+    }
+  | { readonly kind: "noData" | "noRoom"; readonly names: readonly string[] }
+  | { readonly kind: "unsure"; readonly snapshotName: string };
 
 /**
- * Saves the deck, reads the cards, then writes them all in one request. It never rejects: each
+ * Reads the cards, saves the deck, then writes every line in one request. It never rejects: each
  * failure is an outcome, and its error goes to the log.
  *
  * @param target - the deck and the snapshot's name
@@ -85,32 +96,61 @@ export async function addCompletion(
   target: CompletionTarget,
   batch: CompletionBatch
 ): Promise<AddCompletionOutcome> {
+  let rows: NewRows;
+  try {
+    rows = await newRowsOf(batch);
+  } catch (error) {
+    logger.error("Cards not read", "addCompletion.cards", error);
+    return { kind: "failed" };
+  }
+  return rows.kind === "noData"
+    ? rows
+    : saveThenWrite(target, batch, rows.addCards);
+}
+
+async function saveThenWrite(
+  { deckId, snapshotName }: CompletionTarget,
+  batch: CompletionBatch,
+  addCards: readonly AddCardPayload[]
+): Promise<AddCompletionOutcome> {
   let snapshotId: string;
   try {
-    ({ id: snapshotId } = await createSnapshot(
-      target.deckId,
-      target.snapshotName
-    ));
+    ({ id: snapshotId } = await createSnapshot(deckId, snapshotName));
   } catch (error) {
     logger.error("Deck not saved", "addCompletion.snapshot", error);
-    return { kind: "notSaved" };
+    return { kind: isSignedOutRefusal(error) ? "signedOut" : "notSaved" };
   }
   try {
-    const rows = await newRowsOf(batch);
-    if (rows.kind === "noData") return rows;
-    const deck = await write(target.deckId, batch, rows.addCards);
+    const deck = await write(deckId, batch, addCards);
+    const { lines, noRoom } = linesStored(batch.lines, deck);
+    if (lines.length + batch.basics.length === 0) {
+      return { kind: "noRoom", names: noRoom };
+    }
     return {
       kind: "added",
       snapshotId,
-      snapshotName: target.snapshotName,
+      snapshotName,
+      lines,
       basics: batch.basics,
-      version: deck.version,
-      ...linesStored(batch.lines, deck),
+      noRoom,
+      // A write that named version n and was accepted leaves n + 1.
+      version: deck.version ?? batch.deckVersion + 1,
     };
   } catch (error) {
     logger.error("Proposal not added", "addCompletion.write", error);
-    return { kind: isStaleDeckRefusal(error) ? "deckChanged" : "failed" };
+    return writeFailure(error, snapshotName);
   }
+}
+
+function writeFailure(
+  error: unknown,
+  snapshotName: string
+): AddCompletionOutcome {
+  if (isStaleDeckRefusal(error)) return { kind: "deckChanged" };
+  if (isSignedOutRefusal(error)) return { kind: "signedOut" };
+  return mayHaveBeenSaved(error)
+    ? { kind: "unsure", snapshotName }
+    : { kind: "failed" };
 }
 
 /** A basic the deck holds gets more copies in its row; everything else is a new main-deck row. */
@@ -141,14 +181,15 @@ interface NewRow {
 }
 
 /** Every new row, or the names of those Scryfall has no data for: never only a part of them. */
+type NewRows =
+  | { readonly kind: "rows"; readonly addCards: readonly AddCardPayload[] }
+  | { readonly kind: "noData"; readonly names: readonly string[] };
+
 async function newRowsOf({
   lines,
   basics,
   heldBasics,
-}: CompletionBatch): Promise<
-  | { readonly kind: "rows"; readonly addCards: readonly AddCardPayload[] }
-  | { readonly kind: "noData"; readonly names: readonly string[] }
-> {
+}: CompletionBatch): Promise<NewRows> {
   const held = new Set(heldBasics.map(({ name }) => name));
   const newBasics = basics.filter(({ name }) => !held.has(name));
   const cards = await fetchCardsByIdInBatches(
