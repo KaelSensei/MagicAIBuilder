@@ -52,11 +52,19 @@ export type BracketPathLine =
       readonly cards: readonly string[];
     }
   | {
+      /** Two-card combos, which the target does not allow (I-77 5.1). */
+      readonly kind: "twoCardComboFloor";
+      readonly target: BracketLevel;
+      readonly count: number;
+      /** Each combo's two cards together, as the floor row holds them. */
+      readonly combos: readonly (readonly string[])[];
+    }
+  | {
       /** Another official restriction the target does not allow (I-77 5.1). */
       readonly kind: "restrictionFloor";
       readonly rule: Exclude<
         BracketRestriction,
-        "gameChangers" | "permanentFastMana"
+        "gameChangers" | "permanentFastMana" | "twoCardCombos"
       >;
       readonly target: BracketLevel;
       readonly count: number;
@@ -124,7 +132,11 @@ function floorLine(
   row: CheckedFloorRow,
   target: BracketLevel
 ): BracketPathLine {
-  const { count, cards } = row;
+  const { count } = row;
+  if (row.rule === "twoCardCombos") {
+    return { kind: "twoCardComboFloor", target, count, combos: row.combos };
+  }
+  const { cards } = row;
   if (row.rule === "gameChangers") {
     const allowed = BRACKET_DEFINITIONS[target].maxGameChangers;
     return { kind: "gameChangerFloor", target, allowed, count, cards };
