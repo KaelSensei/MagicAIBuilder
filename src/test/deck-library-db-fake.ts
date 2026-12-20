@@ -27,6 +27,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { deckCardGroupByFake } from "@/test/deck-card-group-by-fake";
 import type { FakeDeckCard } from "@/test/playtest-db-fake";
+import { likeMatches } from "@/test/postgres-like";
 import { prismaQuery } from "@/test/prisma-query";
 
 type Row = Readonly<Record<string, unknown>>;
@@ -44,36 +45,6 @@ function isRecord(value: unknown): value is Row {
 
 function unsupported(what: unknown): never {
   throw new Error(`deck-library-db-fake: unsupported ${JSON.stringify(what)}`);
-}
-
-/** One character as a regular expression that matches only itself. */
-function literal(char: string): string {
-  return char.replaceAll(/[.*+?^${}()|[\]\\/]/g, String.raw`\$&`);
-}
-
-/**
- * PostgreSQL `LIKE`/`ILIKE` with its default escape character.
- *
- * @param text - the stored value
- * @param pattern - the pattern as sent
- * @param insensitive - true for `ILIKE`
- */
-function likeMatches(
-  text: string,
-  pattern: string,
-  insensitive: boolean
-): boolean {
-  let source = "";
-  for (let index = 0; index < pattern.length; index += 1) {
-    const char = pattern[index];
-    if (char === "\\") {
-      index += 1;
-      source += literal(pattern[index] ?? "");
-    } else if (char === "%") source += ".*";
-    else if (char === "_") source += ".";
-    else source += literal(char ?? "");
-  }
-  return new RegExp(`^${source}$`, insensitive ? "is" : "s").test(text);
 }
 
 function columnMatches(stored: unknown, filter: unknown): boolean {
