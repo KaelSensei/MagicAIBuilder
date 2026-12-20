@@ -4,7 +4,7 @@
 >
 > **Researched:** 2026-11-09
 >
-> **Rules state:** Comprehensive Rules effective 2026-11-06 (rules 103.5, 103.5c, 800.6, 800.7, 903.12g); bracket text of 2025-10-21.
+> **Rules state:** Comprehensive Rules effective 2026-11-06 (rules 103.5, 103.5c, 800.6, 800.7, 903.12g); bracket names and limits of 2026-12-14 ([main guide](commander-deckbuilding-by-bracket.md#the-official-table)).
 >
 > **Review:** re-check after every Comprehensive Rules update that touches rule 103.5 or 800.6, after every bracket announcement, and whenever the model in [`scripts/research/commander-opening-hands`](../../../scripts/research/commander-opening-hands/README.md) changes. Refresh the curve and trend tables once a year.
 
@@ -27,7 +27,7 @@ Every claim carries one of four evidence labels, in bold, at the start of the se
 
 Shorthands used throughout:
 
-- **B1–B5**: the official brackets 1 Exhibition, 2 Core, 3 Upgraded, 4 Optimized, 5 cEDH.
+- **B1–B5**: the official brackets 1 Exhibition, 2 Battlecruiser, 3 Clash, 4 High-Power, 5 Unlimited. Every figure here was measured or modelled by 2026-11-09, on the tiers used until 2026-12-14: 2 Core, 3 Upgraded, 4 Optimized, 5 cEDH. B5 therefore means cEDH in this document.
 - **Cheap ramp**: a mana source costing 2 or less (Sol Ring, Arcane Signet, a one-mana creature, Rampant Growth, a Mox). Cultivate-style three-mana ramp does not count.
 - **First seven**: the first hand drawn. **Free seven**: the hand drawn after the free mulligan. **Six**: the hand after the second mulligan, which bottoms one card.
 - **Margin**: how much better keeping a hand is than mulliganing it, in percent of the value of mulliganing. Positive means keep.
@@ -176,7 +176,7 @@ Frank Karsten, 2022: "Optimizing a mulligan policy for every possible deck can b
 - **Hand classes.** Lands (L); ramp costing 2 or less (R: 0, 1, 2+); other plays costing 3 or less (E: 0–3+). For each hand size, 150,000–250,000 simulated kept hands give the mean value of each class. Backward induction then gives the exact optimal keep rule restricted to these features. Heuristic rules are scored the same way.
 - **Reproducibility.** Every random draw comes from a seeded mulberry32 generator, so rerunning the scripts with the same sample size reproduces every table here [73].
 
-The eight shells. **Computed**; the five bracket shells are tuned to the 2026 per-bracket medians [25][26]; the three Bracket 3 variants are archetypal shells, not medians. None is a real decklist.
+The eight shells. **Computed**; the five bracket shells are tuned to the 2026 per-bracket medians [25][26]; the three Bracket 3 variants are archetypal shells, not medians. None is a real decklist. Their names keep the former bracket names, as the model's profiles do.
 
 | Profile                                             | Lands | Ramp (of which ≤2 MV) | Draw | Avg MV, nonland | Curve, MV 0/1/2/3/4/5/6/7+ | Commander MV | Horizon |
 | --------------------------------------------------- | ----- | --------------------- | ---- | --------------- | -------------------------- | ------------ | ------- |
@@ -428,7 +428,7 @@ Reading:
 - **B1–B4 share one skeleton**: a peak at mana value 2, mana value 3 close behind, about 9–9.5 cards at 4, with 34–36 lands. Moving up shifts 3–4 cards from mana value 4–6 into 0–1 and removes 1–2 lands; it does not move the peak. **Data** (ScrollVault, 6,532 Archidekt decks, 2026-09-07) agrees: median average mana value 3.17, 3.16, 3.11, 3.04 and 2.20 for B1–B5; "Brackets 1 to 4 are built on the same skeleton"; "cEDH decks are a different shape" [25].
 - **The commander matters more than the bracket in B1–B4.** Within one bracket, average mana value varies across commanders with a standard deviation of 0.51–0.60 (B2 ranges from 2.24 to 5.32), against a mean B2 → B4 shift of −0.20; land counts vary by 1.4–2.3 against a shift of −1.45 [27].
 - **B5 is a different deck.** About 24–28 cards sit at mana value 0–1, 27–30 lands, almost nothing above 5. The B5 tag on popular casual commanders (29.9 lands) is less extreme than lists for the commanders that actually win tournaments (27.0) [27].
-- **Precons are not the B2 curve.** **Data** (35 Commander precons released 2025-02-14 to 2026-11-13, MTGJSON) [33]: 0.3/4.6/14.8/15.6/11.0/7.1/3.9/3.5 with 38.1 lands and average mana value 3.47. Against user-built B2 decks that is about 3.3 fewer one-drops, 2.5 fewer two-drops, 3.8 more cards at mana value 4–6, 2.2 more lands and +0.28 average mana value [27][33]. **Official**: "Core is still a great landing point for people, but that doesn't have to be tied to precons." [2]
+- **Precons are not the B2 curve.** **Data** (35 Commander precons released 2025-02-14 to 2026-11-13, MTGJSON) [33]: 0.3/4.6/14.8/15.6/11.0/7.1/3.9/3.5 with 38.1 lands and average mana value 3.47. Against user-built B2 decks that is about 3.3 fewer one-drops, 2.5 fewer two-drops, 3.8 more cards at mana value 4–6, 2.2 more lands and +0.28 average mana value [27][33]. **Official** (October 2025, when B2 was called Core): "Core is still a great landing point for people, but that doesn't have to be tied to precons." [2]
 
 What it means for mulligans: the higher the bracket, the more of the deck sits at mana value 2 or less, so a fresh seven more often holds cheap ramp and early plays, and the bar for keeping rises ([By bracket](#by-bracket)).
 
@@ -769,7 +769,7 @@ Reading: "cEDH got slower after the bans" is supported indirectly. The draw shar
 - Build: 37–41 lands is the shell's plateau. The shell carries 6 ramp pieces at mana value 2 or less, and hands holding one are the ones worth keeping. **Computed**; measured B1 decks run 36.4 lands and 10.7 core ramp, 2.2 of it at mana value 0–1 and 5.9 at 2. **Data** [27].
 - Agree the table's mulligan rule before the game, and return the favour after lenient redraws. **Community** [64].
 
-**Bracket 2: Core** (shell: 36 lands, 9 cheap ramp, four-mana commander, horizon turn 8)
+**Bracket 2: Battlecruiser** (shell: 36 lands, 9 cheap ramp, four-mana commander, horizon turn 8)
 
 - First seven: keep 2–4 lands with a cheap ramp piece. Ship 2 lands without ramp and 1 land with only one ramp piece; 3 lands without ramp is a coin flip; 4 lands without ramp leans mulligan. **Computed** (2L1R +7.1%, 2L0R −8.0%, 1L1R −8.6%, 3L0R −0.9%, 4L0R −2.3%).
 - Free seven: keep 3–4 lands even without ramp; 2 lands without ramp is a coin flip. **Computed** (+6.1%, +4.7%, −1.5%).
@@ -779,7 +779,7 @@ Reading: "cEDH got slower after the bans" is supported indirectly. The draw shar
 - Build: 36–40 lands is the shell's plateau, possibly higher; the shell carries 9 ramp pieces at mana value 2 or less. **Computed**; measured B2: 35.9 lands, 11.0 core ramp with 6.3 at mana value 2. **Data** [27].
 - Do not build on a precon's curve: precons carry about 6 fewer cards at mana value 2 or less than user B2 decks. **Data** [27][33].
 
-**Bracket 3: Upgraded** (shell: 36 lands, 11 cheap ramp, four-mana commander, horizon turn 7)
+**Bracket 3: Clash** (shell: 36 lands, 11 cheap ramp, four-mana commander, horizon turn 7)
 
 - First seven: ship every hand without cheap ramp, whatever its lands; keep 2–4 lands with ramp, or 1 land with two pieces. **Computed** (3L0R −5.2%, 4L0R −6.1%, 2L1R +4.8%, 1L2R +2.4%).
 - Free seven: 3–4 lands without ramp become coin flips; 2 lands without ramp stays a mulligan. **Computed** (+1.0%, 0.0%, −5.8%).
@@ -788,7 +788,7 @@ Reading: "cEDH got slower after the bans" is supported indirectly. The draw shar
 - Six: keep a functional hand; tables here are often lax, but the deck should not depend on it. **Community** [43][68].
 - Build: 37–40 lands for the midrange shell (possibly higher), 34–37 for aggro, 33–37 for spellslinger, 40–42 for big mana (possibly higher); the midrange shell carries 11 ramp pieces at mana value 2 or less. **Computed**; measured B3: 35.4 lands, 11.3 core ramp. **Data** [27].
 
-**Bracket 4: Optimized** (shell: 34 lands, 14 cheap ramp, three-mana commander, horizon turn 6)
+**Bracket 4: High-Power** (shell: 34 lands, 14 cheap ramp, three-mana commander, horizon turn 6)
 
 - First seven: no hand without cheap ramp is a keep; 2 lands with one piece is only just a keep; 1 land with two pieces is a keep. **Computed** (no-ramp −8.3% to −15.4%; 2L1R +2.0%; 1L2R +4.2%).
 - Free seven: 3 lands without ramp is a coin flip, 4 lands without ramp leans mulligan, 2 lands without ramp is still a mulligan. **Computed** (−1.2%, −2.0%, −8.9%).
@@ -797,7 +797,7 @@ Reading: "cEDH got slower after the bans" is supported indirectly. The draw shar
 - Expect strict London at the table. **Community** [68].
 - Build: 35–38 lands is the shell's plateau; the shell carries 14 ramp pieces at mana value 2 or less, including 0–1-mana acceleration. **Computed**; measured B4: 34.4 lands, 11.6 core ramp with 3.7 at mana value 0–1; ScrollVault's median counts 14 ramp pieces. **Data** [25][27].
 
-**Bracket 5: cEDH** (shell: 28 lands, 21 cheap ramp, two-mana commander, horizon turn 4)
+**Bracket 5: Unlimited, for a cEDH deck** (shell: 28 lands, 21 cheap ramp, two-mana commander, horizon turn 4)
 
 - Default to mulligan: "Do I have a valid reason to keep this hand?" **Community** (expert) [36].
 - First seven: keep 1 land with two fast-mana pieces, or 2–3 lands with two or more; one piece with 2–3 lands is a coin flip; every no-ramp hand and every 4-lander is a mulligan. **Computed** (+9.3%, +13.2%, +6.3%; −1.4%, −1.5%; −17.0% to −20.9%; −8.7%, −6.6%).

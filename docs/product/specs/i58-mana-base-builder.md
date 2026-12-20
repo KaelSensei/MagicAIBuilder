@@ -63,7 +63,7 @@ Notes. EDHREC's JSON for Omnath, Locus of Mana gives an average of 36 lands (30 
 
 - Wizards' criteria name cards that "easily and dramatically warp Commander games, allowing players to run away with resources", and Bracket 4 expects "Game Changers that are likely to be fast mana" [15].
 - Scryfall served 53 Game Changers on 2026-11-10, seven of them lands: Ancient Tomb, Field of the Dead, Gaea's Cradle, Glacial Chasm, Mishra's Workshop, Serra's Sanctum and The Tabernacle at Pendrell Vale [16]. Prices that day, on the printing the search returned: Gaea's Cradle 1,654.93 USD and 1,195.55 EUR, Serra's Sanctum 521.73 and 399.94, Ancient Tomb 124.96 and 108.94, Field of the Dead 26.94 and 29.24; the other three had none [16].
-- Brackets 1 and 2 allow no Game Changers, Bracket 3 up to three, Brackets 4 and 5 any number ([guide](../guides/commander-deckbuilding-by-bracket.md#the-official-table)).
+- Brackets 1 and 2 allow no Game Changers, Bracket 3 up to three, Bracket 4 up to six, Bracket 5 any number ([guide](../guides/commander-deckbuilding-by-bracket.md#the-official-table)).
 - **No other land is restricted.** "Fast lands", the cycle that enters untapped with two or fewer other lands, appear in no bracket rule found, and neither do fetch lands, shock lands or the original duals. They change a deck's price, not its bracket. The only official land restriction is the Game Changer count.
 
 ## Current state in this codebase
