@@ -45,6 +45,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
       "after the player asks for an export (the Export button, or Ctrl/Cmd+E)",
   },
   {
+    file: "src/components/playtest/PlaytestModal.tsx",
+    loadedBy: "src/components/playtest/PlaytestModalSlot.tsx",
+    shown: "after a press on Playtest this deck",
+  },
+  {
     file: "src/components/deck/ManaBaseCheckPanel.tsx",
     loadedBy: "src/components/deck/ManaBaseCheckPanelSlot.tsx",
     shown: "in the Stats panel, below its first screen",
