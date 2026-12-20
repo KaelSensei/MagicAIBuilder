@@ -13,6 +13,7 @@ Meren of Clan Nel Toth, Bracket 1, 32 cards.
 - ramp (8–12): reached
 - cardDraw (8+): reached
 - targetedInteraction (4–8): reached
+- Kept out by a rule: none
 
 1. Solemn Simulacrum: ramp 0 → 1, cardDraw 0 → 1
 2. Beast Within: targetedInteraction 0 → 1
@@ -39,10 +40,11 @@ Talrand, Sky Summoner, Bracket 2, 33 cards.
 - Average mana value: 1.50 → 2.61
 - Game Changers: 0 → 0
 - ramp (9–13): reached
-- cardDraw (10–12): 2 missing, noCandidate
-- targetedInteraction (8–10): 3 missing, noCandidate
+- cardDraw (10–12): 2 missing, keptOut
+- targetedInteraction (8–10): 3 missing, keptOut
 - massInteraction (2–3): reached
 - protection (1–3): reached
+- Kept out by a rule: Cyclonic Rift (gameChangerLimit 0), Force of Will (gameChangerLimit 0), Rhystic Study (gameChangerLimit 0), Fierce Guardianship (gameChangerLimit 0); 4 in all
 
 1. Solemn Simulacrum: ramp 0 → 1, cardDraw 0 → 1
 2. Evacuation: massInteraction 0 → 1
@@ -79,6 +81,7 @@ Edgar Markov, Bracket 3, 37 cards.
 - targetedInteraction (10–12): reached
 - massInteraction (2–3): reached
 - tutor (2–5): reached
+- Kept out by a rule: Armageddon (massLandDenial); 1 in all
 
 1. Mind Stone: ramp 0 → 1, cardDraw 0 → 1
 2. Vandalblast: targetedInteraction 0 → 1, massInteraction 0 → 1
@@ -123,6 +126,7 @@ Meren of Clan Nel Toth, Bracket 4, 31 cards.
 - targetedInteraction (8–12): reached
 - massInteraction (1–2): reached
 - tutor (4–8): reached
+- Kept out by a rule: none
 
 1. Commander's Sphere: ramp 0 → 1, cardDraw 0 → 1
 2. Beast Within: targetedInteraction 0 → 1
@@ -164,6 +168,7 @@ Edgar Markov, Bracket 5, 29 cards.
 - Game Changers: 0 → 7
 - ramp (20+): 2 missing, noCandidate
 - tutor (8–10): 3 missing, noCandidate
+- Kept out by a rule: none
 
 1. Arcane Signet: ramp 0 → 1
 2. Demonic Tutor: tutor 0 → 1
@@ -202,6 +207,7 @@ Tymna the Weaver + Thrasios, Triton Hero, Bracket 3, 38 cards.
 - targetedInteraction (10–12): reached
 - massInteraction (2–3): reached
 - tutor (2–5): reached
+- Kept out by a rule: Armageddon (massLandDenial), Demonic Tutor (gameChangerLimit 3), Smothering Tithe (gameChangerLimit 3); 3 in all
 
 1. Commander's Sphere: ramp 0 → 1, cardDraw 2 → 3
 2. Cyclonic Rift: targetedInteraction 0 → 1, massInteraction 0 → 1
@@ -243,6 +249,7 @@ Wilson, Refined Grizzly + Raised by Giants, Bracket 2, 40 cards.
 - targetedInteraction (8–10): 5 missing, noCandidate
 - massInteraction (2–3): reached
 - protection (1–3): reached
+- Kept out by a rule: none
 
 1. Solemn Simulacrum: ramp 0 → 1, cardDraw 0 → 1
 2. Beast Within: targetedInteraction 0 → 1
@@ -275,10 +282,11 @@ Ayli, Eternal Pilgrim, Bracket 2, 37 cards.
 - Average mana value: 0.00 → 2.28
 - Game Changers: 0 → 0
 - ramp (9–13): reached
-- cardDraw (10–12): 2 missing, noCandidate
+- cardDraw (10–12): 2 missing, keptOut
 - targetedInteraction (8–10): reached
 - massInteraction (2–3): reached
 - protection (1–3): reached
+- Kept out by a rule: Commander's Sphere (companion), Armageddon (massLandDenial), Mind's Eye (companion), Solemn Simulacrum (companion), Nevinyrral's Disk (companion); 13 in all
 
 1. Deadly Dispute: ramp 0 → 1, cardDraw 0 → 1
 2. Damnation: massInteraction 0 → 1
@@ -319,6 +327,7 @@ Krenko, Mob Boss, Bracket 3, 38 cards.
 - targetedInteraction (10–12): 6 missing, noCandidate
 - massInteraction (2–3): reached
 - tutor (2–5): 1 missing, noCandidate
+- Kept out by a rule: none
 
 1. Mind Stone: ramp 0 → 1, cardDraw 0 → 1
 2. Vandalblast (Considering): targetedInteraction 0 → 1, massInteraction 0 → 1
@@ -353,6 +362,7 @@ Kenrith, the Returned King, Bracket 3, 41 cards.
 - targetedInteraction (10–12): reached
 - massInteraction (2–3): reached
 - tutor (2–5): reached
+- Kept out by a rule: Cyclonic Rift (gameChangerLimit 3), Demonic Tutor (gameChangerLimit 3), Force of Will (gameChangerLimit 3), Fierce Guardianship (gameChangerLimit 3); 4 in all
 
 1. Vandalblast: targetedInteraction 0 → 1, massInteraction 1 → 2
 2. Fabricate: tutor 0 → 1
@@ -392,6 +402,7 @@ Krenko, Mob Boss, Bracket 2, 96 cards.
 - targetedInteraction (8–10): 7 missing, noSlot
 - massInteraction (2–3): 1 missing, noSlot
 - protection (1–3): reached
+- Kept out by a rule: none
 
 1. Mind Stone: ramp 1 → 2, cardDraw 0 → 1
 2. Vandalblast: targetedInteraction 0 → 1, massInteraction 0 → 1
@@ -411,4 +422,5 @@ Talrand, Sky Summoner, Bracket 2, 37 cards.
 - targetedInteraction (8–10): 8 missing, noCandidate
 - massInteraction (2–3): 2 missing, noCandidate
 - protection (1–3): 1 missing, noCandidate
+- Kept out by a rule: none
 

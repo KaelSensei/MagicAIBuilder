@@ -1407,11 +1407,22 @@
     "intro": "Cards you own that do the jobs this deck still lacks at Bracket {bracket}. The counts aimed at come from our bracket guide; they are advice, not rules.",
     "limits": "A card may already be in another of your decks.",
     "combosNotChecked": "Two-card combos were not checked: Commander Spellbook gave no complete answer.",
-    "heldBack": "{name} is left out: with {partner} it makes a two-card infinite combo, which Bracket {bracket} does not expect.",
+    "comboPiecesLeftOut": "{count, plural, =1 {1 card you own was left out because it makes a two-card infinite combo. The list at the end of this page names it.} other {# cards you own were left out because they make two-card infinite combos. The list at the end of this page names them.}}",
+    "drops": {
+      "title": "Cards you own that a rule kept out ({count})",
+      "more": "{count, plural, =1 {and 1 more card} other {and # more cards}}",
+      "gameChangerLimit": "{name} not proposed: Game Changer, limit {limit} at Bracket {bracket}",
+      "permanentFastManaLimit": "{name} not proposed: Permanent Fast Mana, limit {limit} at Bracket {bracket}",
+      "extraTurns": "{name} not proposed: extra turn; out of caution, we propose none at Bracket {bracket}",
+      "massLandDenial": "{name} not proposed: mass land denial, none at Bracket {bracket}",
+      "twoCardCombo": "{name} not proposed: two-card infinite combo with {partner}, none at Bracket {bracket}",
+      "companion": "{name} not proposed: it breaks your companion's condition"
+    },
     "partial": "{read} of your {total} different cards were read. The others were not considered.",
     "loading": "Reading your collection. The first time can take a few seconds.",
     "full": "This deck already has all its cards.",
     "none": "No card you own fills what this deck lacks.",
+    "allKeptOut": "A rule keeps out the cards you own that would do what this deck lacks. The list at the end of this page gives the reasons.",
     "emptyCollection": "Your collection is empty, so there is nothing to propose.",
     "openCollection": "Open my collection",
     "openDeck": "Open the deck",
@@ -1478,8 +1489,11 @@
     "added": "{name} added to the deck",
     "addFailed": "{name} could not be added. Try again.",
     "shortTitle": "Still short",
-    "shortNoCandidate": "{role}: {count} missing. No other card you own does this job here.",
-    "shortNoSlot": "{role}: {count} missing. The deck has no slot left.",
+    "short": {
+      "noCandidate": "{role}: {count} missing. No other card you own does this job here.",
+      "keptOut": "{role}: {count} missing. A rule keeps out the other cards you own that do this job.",
+      "noSlot": "{role}: {count} missing. The deck has no slot left."
+    },
     "roles": {
       "ramp": "Ramp",
       "cardDraw": "Card draw",

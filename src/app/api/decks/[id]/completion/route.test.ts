@@ -271,6 +271,13 @@ describe("GET /api/decks/[id]/completion", () => {
       state: "checked",
       heldBack: [{ name: "Demonic Consultation", with: "Thassa's Oracle" }],
     });
+    expect(body.drops.shown).toEqual([
+      {
+        scryfallId: expect.any(String),
+        name: "Demonic Consultation",
+        reason: { rule: "twoCardCombo", with: "Thassa's Oracle" },
+      },
+    ]);
   });
 
   it("still proposes when Commander Spellbook is down, and says combos were not checked", async () => {

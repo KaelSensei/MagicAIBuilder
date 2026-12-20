@@ -19,6 +19,14 @@ import { facesOf } from "@/lib/deck-lab/card-faces";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { splitBasicLands, type BasicLandSplit } from "./basic-land-split";
 import {
+  dropsOf,
+  isTold,
+  type CompletionDrops,
+  type CompletionRefusal,
+  type HeldBackCard,
+  type RefusedCard,
+} from "./completion-drops";
+import {
   completionFiguresOf,
   type CompletionFigures,
 } from "./completion-figures";
@@ -31,7 +39,7 @@ import {
 import { countDeckCards } from "./deck-size";
 import { getFormatConfig } from "./formats";
 import { landShapeOf } from "./land-shape";
-import { isLegalCandidate } from "./legal-candidate";
+import { candidateRefusal } from "./legal-candidate";
 import { landFormulaOf } from "./land-formula-of";
 import type { LandCountTarget } from "./mana-base-tables";
 import { playedDeckCards } from "./played-deck-cards";
@@ -67,7 +75,8 @@ export interface CompletionLine extends CompletionCandidate {
 export interface RoleShortfall {
   readonly role: SlotRole;
   readonly missing: number;
-  readonly because: "noCandidate" | "noSlot";
+  /** `keptOut`: cards the player owns do the job, and a rule of `drops` refuses them. */
+  readonly because: "noCandidate" | "keptOut" | "noSlot";
 }
 
 /** Where one job stands before and after the proposal (7.1). */
@@ -91,6 +100,8 @@ export interface CompletionProposal {
   /** Slots neither kept for lands nor filled: the player's own choices. */
   readonly slotsLeft: number;
   readonly shortfalls: readonly RoleShortfall[];
+  /** The owned cards a bracket rule, a combo or the companion kept out (4.6). */
+  readonly drops: CompletionDrops;
   /** Every job of the bracket's targets, lands aside, in the guide's order. */
   readonly meter: readonly RoleMeterEntry[];
   /** Karsten's land count (I-58 slice 1) for the deck with the proposed cards, as the Mana base
@@ -107,6 +118,8 @@ export interface CompletionInput {
   readonly deck: Deck;
   readonly bracket: BracketLevel;
   readonly pool: readonly CompletionCandidate[];
+  /** Cards of the pool a lookup found in a two-card combo: refused like any other rule's (4.3). */
+  readonly heldBack?: readonly HeldBackCard[];
 }
 
 /** A gap in a job, lands set aside. */
@@ -121,6 +134,7 @@ export function proposeCompletion({
   deck,
   bracket,
   pool,
+  heldBack = [],
 }: CompletionInput): CompletionProposal {
   const openSlots = Math.max(
     0,
@@ -128,18 +142,27 @@ export function proposeCompletion({
   );
   const landSlots = Math.min(openSlots, missingLands(deck, bracket));
   const lines: CompletionLine[] = [];
-  const withoutCandidate = new Set<SlotRole>();
+  const withoutCandidate = new Map<SlotRole, RoleShortfall["because"]>();
   let left = rankable(pool, deck);
+  // Told even when the engine does not come back to them: their job may be filled first.
+  const refused = comboPiecesIn(left, heldBack);
   let projected = deck;
 
   while (lines.length < openSlots - landSlots) {
     const gaps = openJobs(projected, bracket);
     const gap = widestGap(gaps, withoutCandidate);
     if (gap === undefined) break;
-    const pick = bestCandidate(left, { deck: projected, bracket, gaps, gap });
+    const context = { deck: projected, bracket, heldBack, gaps, gap };
+    const { pick, passedOver } = bestCandidate(left, context);
+    refused.push(...passedOver);
     if (pick === undefined) {
       // Adding cards only tightens the rules, so a job with no candidate now never gets one.
-      withoutCandidate.add(gap.slot);
+      withoutCandidate.set(
+        gap.slot,
+        passedOver.some(({ refusal }) => isTold(refusal))
+          ? "keptOut"
+          : "noCandidate"
+      );
       continue;
     }
     lines.push(lineOf(pick, gaps));
@@ -156,8 +179,9 @@ export function proposeCompletion({
     shortfalls: openJobs(projected, bracket).map(({ slot, missing }) => ({
       role: slot,
       missing,
-      because: withoutCandidate.has(slot) ? "noCandidate" : "noSlot",
+      because: withoutCandidate.get(slot) ?? "noSlot",
     })),
+    drops: dropsOf(refused),
     meter: meterOf(deck, projected, bracket),
     landFormula: landFormulaOf(projected),
     figures: completionFiguresOf(deck, projected, bracket),
@@ -258,21 +282,72 @@ function rolesOfRow(row: DeckCard): readonly SlotRole[] {
 /** The job furthest from its minimum in proportion; the guide's order settles equal shares. */
 function widestGap(
   gaps: readonly JobGap[],
-  excluded: ReadonlySet<SlotRole>
+  excluded: ReadonlyMap<SlotRole, unknown>
 ): JobGap | undefined {
   return gaps
     .filter(({ slot }) => !excluded.has(slot))
     .toSorted((a, b) => b.missing / b.min - a.missing / a.min)[0];
 }
 
-/** The best legal card for a job (5.2). */
+/** Where the proposal stands when a slot is filled. */
+interface PickContext extends RankingContext {
+  readonly heldBack: readonly HeldBackCard[];
+}
+
+/** The card a slot gets, if any, and the cards ranked above it that a rule refused. */
+interface PickSearch {
+  readonly pick: RankedCandidate | undefined;
+  readonly passedOver: readonly RefusedCard[];
+}
+
+/**
+ * The best legal card for a job (5.2). The one check that refuses a card also gives its reason, so
+ * the two cannot disagree.
+ */
 function bestCandidate(
   candidates: readonly RankedCandidate[],
-  context: RankingContext
-): RankedCandidate | undefined {
-  return rankedForJob(candidates, context).find(({ card }) =>
-    isLegalCandidate(card, context.deck, context.bracket)
-  );
+  context: PickContext
+): PickSearch {
+  const passedOver: RefusedCard[] = [];
+  for (const candidate of rankedForJob(candidates, context)) {
+    const { card, availability } = candidate;
+    const refusal = refusalOf(card, context);
+    if (refusal === null) return { pick: candidate, passedOver };
+    passedOver.push({ card, availability, job: context.gap.slot, refusal });
+  }
+  return { pick: undefined, passedOver };
+}
+
+/** The cards of the pool a lookup found in a combo, as refusals, in the order they were found. */
+function comboPiecesIn(
+  candidates: readonly RankedCandidate[],
+  heldBack: readonly HeldBackCard[]
+): RefusedCard[] {
+  return heldBack.flatMap((held) => {
+    const piece = candidates.find(({ card }) => card.name === held.name);
+    const job = piece?.roles[0]?.role;
+    return piece === undefined || job === undefined
+      ? []
+      : [
+          {
+            card: piece.card,
+            availability: piece.availability,
+            job,
+            refusal: { rule: "twoCardCombo", with: held.with },
+          },
+        ];
+  });
+}
+
+/** The first rule that keeps the card out: the deck's and the bracket's, then a known combo. */
+function refusalOf(
+  card: ScryfallCard,
+  { deck, bracket, heldBack }: PickContext
+): CompletionRefusal | null {
+  const refusal = candidateRefusal(card, deck, bracket);
+  if (refusal !== null) return refusal;
+  const held = heldBack.find(({ name }) => name === card.name);
+  return held ? { rule: "twoCardCombo", with: held.with } : null;
 }
 
 function lineOf(
