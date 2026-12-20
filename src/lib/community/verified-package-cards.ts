@@ -5,8 +5,9 @@
  * @module community/verified-package-cards
  */
 import type { DeckFormat } from "@/lib/deck/formats";
+import { makeDeckCard } from "@/lib/deck/store-factories";
+import type { DeckCard } from "@/lib/deck/types";
 import { getCardCollection } from "@/lib/scryfall/client";
-import { getListedImageUri } from "@/lib/scryfall/images";
 import { isBasicLand } from "@/lib/scryfall/type-line";
 import { forEachSequential } from "@/lib/async/sequential";
 
@@ -17,17 +18,17 @@ export interface StoredPackageCard {
   readonly colorIdentity: readonly string[];
   readonly isBanned: boolean;
   readonly isBasicLand: boolean;
-  readonly imageUri?: string;
 }
 
 export interface VerifiedPackageCard extends StoredPackageCard {
-  readonly imageUri: string;
   readonly oracleText: string;
   readonly isRestricted: boolean;
   /** Scryfall's type line; a rulebreaker commander's exceptions read it (CR 903.5e) */
   readonly typeLine: string;
   /** Scryfall's mana value (CR 202.3), read by Maular's exception */
   readonly manaValue: number;
+  /** The card as the builder adds it, with this package's quantity and this format's ban */
+  readonly deckCard: DeckCard;
 }
 
 /** Resolve legality from Scryfall at review time; stored package metadata is user input. */
@@ -45,21 +46,21 @@ export async function verifyPackageCards(
     );
     for (const card of result.data) {
       const legality = card.legalities?.[format];
+      const isBanned = legality !== "legal" && legality !== "restricted";
+      // The builder's card marks Commander's bans alone.
+      const deckCard = { ...makeDeckCard(card), isBanned };
       verified.set(card.id, {
         scryfallId: card.id,
         name: card.name,
         quantity: 1,
-        oracleText: card.oracle_text ?? "",
+        oracleText: deckCard.oracleText,
         colorIdentity: card.color_identity,
-        isBanned: legality !== "legal" && legality !== "restricted",
+        isBanned,
         isRestricted: legality === "restricted",
-        isBasicLand: isBasicLand(card.type_line),
-        typeLine: card.type_line,
-        manaValue: card.cmc,
-        imageUri:
-          getListedImageUri(card.image_uris, "grid") ??
-          getListedImageUri(card.card_faces?.[0]?.image_uris, "grid") ??
-          "",
+        isBasicLand: isBasicLand(deckCard.typeLine),
+        typeLine: deckCard.typeLine,
+        manaValue: deckCard.cmc,
+        deckCard,
       });
     }
   });
@@ -67,6 +68,7 @@ export async function verifyPackageCards(
   return cards.map((stored) => {
     const card = verified.get(stored.scryfallId);
     if (!card) throw new Error("Unable to verify package card");
-    return { ...card, quantity: stored.quantity };
+    const { quantity } = stored;
+    return { ...card, quantity, deckCard: { ...card.deckCard, quantity } };
   });
 }
