@@ -121,6 +121,23 @@ describe("a card added before the builder has read the lists", () => {
   });
 });
 
+describe("in a deck of another format", () => {
+  it("does not call a card banned for a Commander ban", async () => {
+    useDeckStore.setState({
+      decks: {
+        [DECK_ID]: aDeck({ id: DECK_ID, format: "modern", commander: null }),
+      },
+    });
+
+    await store().addCard(BALANCE);
+
+    expect(deckApi.addCard.mock.lastCall?.[1]).toMatchObject({
+      name: "Balance",
+      isBanned: false,
+    });
+  });
+});
+
 describe("a card whose data carries no mark", () => {
   it("takes it from the lists the builder has read", async () => {
     useDeckStore.setState({ gameChangerNames: new Set(["Rhystic Study"]) });

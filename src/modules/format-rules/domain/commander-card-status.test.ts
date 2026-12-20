@@ -68,6 +68,15 @@ describe("a stored card's status under today's Commander rules (I-48 slice 2)", 
     });
   });
 
+  it("finds a double-faced or flip card, which the lists name by its front", () => {
+    expect(
+      statusOf("Tergrid, God of Fright // Tergrid's Lantern", NEITHER)
+    ).toMatchObject({ isGameChanger: true });
+    expect(
+      statusOf("Erayo, Soratami Ascendant // Erayo's Essence", NEITHER)
+    ).toMatchObject({ isBanned: true });
+  });
+
   it("leaves the decks of other formats alone", () => {
     expect(
       statusOf("Biorhythm", { isGameChanger: false, isBanned: true }, "legacy")
