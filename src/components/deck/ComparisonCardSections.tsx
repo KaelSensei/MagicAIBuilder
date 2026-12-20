@@ -7,10 +7,16 @@
  *
  * @module components/deck/ComparisonCardSections
  */
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { DeckCardComparison } from "@/lib/deck/comparison";
+import {
+  filterComparisonByColors,
+  hiddenCardCount,
+  type ComparisonColor,
+} from "@/lib/deck/comparison-color-filter";
 import { copiesInBothDecks } from "@/lib/deck/comparison-text";
+import { ComparisonColorFilter } from "./ComparisonColorFilter";
 import { ComparisonCopyButton } from "./ComparisonCopyButton";
 
 interface ComparisonCardSectionsProps {
@@ -20,41 +26,53 @@ interface ComparisonCardSectionsProps {
 /** Lists what two decks share and do not share, section by section. */
 export function ComparisonCardSections({ cards }: ComparisonCardSectionsProps) {
   const t = useTranslations("deck.comparison");
+  const [chosen, setChosen] = useState<readonly ComparisonColor[]>([]);
+  const shown = useMemo(
+    () => filterComparisonByColors(cards, chosen),
+    [cards, chosen]
+  );
   const sharedCopies = useMemo(
-    () => copiesInBothDecks(cards.shared),
-    [cards.shared]
+    () => copiesInBothDecks(shown.shared),
+    [shown.shared]
   );
 
   return (
-    <div className="grid gap-5 md:grid-cols-3">
-      <ComparisonList
-        title={t("onlyFirst")}
-        cards={cards.onlyLeft}
-        copyAction={
-          <ComparisonCopyButton
-            label={t("copyOnlyFirst")}
-            rows={cards.onlyLeft}
-          />
-        }
+    <div className="space-y-4">
+      <ComparisonColorFilter
+        chosen={chosen}
+        onChange={setChosen}
+        hiddenCount={hiddenCardCount(cards, shown)}
       />
-      <ComparisonList
-        title={t("onlySecond")}
-        cards={cards.onlyRight}
-        copyAction={
-          <ComparisonCopyButton
-            label={t("copyOnlySecond")}
-            rows={cards.onlyRight}
-          />
-        }
-      />
-      <ComparisonList
-        title={t("quantityChanges")}
-        cards={cards.quantityChanges}
-        showQuantities
-      />
-      <div className="flex items-center gap-1 text-sm text-[var(--text-secondary)] md:col-span-3">
-        <p>{t("shared", { count: cards.shared.length })}</p>
-        <ComparisonCopyButton label={t("copyShared")} rows={sharedCopies} />
+      <div className="grid gap-5 md:grid-cols-3">
+        <ComparisonList
+          title={t("onlyFirst")}
+          cards={shown.onlyLeft}
+          copyAction={
+            <ComparisonCopyButton
+              label={t("copyOnlyFirst")}
+              rows={shown.onlyLeft}
+            />
+          }
+        />
+        <ComparisonList
+          title={t("onlySecond")}
+          cards={shown.onlyRight}
+          copyAction={
+            <ComparisonCopyButton
+              label={t("copyOnlySecond")}
+              rows={shown.onlyRight}
+            />
+          }
+        />
+        <ComparisonList
+          title={t("quantityChanges")}
+          cards={shown.quantityChanges}
+          showQuantities
+        />
+        <div className="flex items-center gap-1 text-sm text-[var(--text-secondary)] md:col-span-3">
+          <p>{t("shared", { count: shown.shared.length })}</p>
+          <ComparisonCopyButton label={t("copyShared")} rows={sharedCopies} />
+        </div>
       </div>
     </div>
   );

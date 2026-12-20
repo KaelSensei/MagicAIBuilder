@@ -300,6 +300,8 @@ In the deck list, every group heading ends with the **price of its cards**, unde
 
 The copy button beside **Only in first**, **Only in second** and the shared-card count copies that section as text, one "quantity name" line per card and nothing else, ready to paste into another list. For the shared cards, the quantity is the number of copies both decks hold: nine Islands against four copies as 4 Island.
 
+The **colour filter** above those lists narrows them to the colours you choose, so two blue decks can be compared without their blue cards in the way. A card shows when its colour identity holds any chosen colour; **Colorless** shows the cards without one. The line beside the filter says how many cards it hides, the shared-card count and the copy buttons follow what is on screen, and **All colors** brings every card back. The filter changes neither deck, and the average mana value, the price, the colours and the roles above it still describe both decks in full.
+
 ### Mana Alignment
 
 The colour distribution chart tells you what your **spells** cost. The **Mana Alignment** panel tells you whether your **lands** can actually pay for them — in any format, Commander included.

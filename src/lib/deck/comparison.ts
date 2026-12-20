@@ -19,6 +19,8 @@ export interface ComparableDeckCard {
   readonly scryfallId?: string;
   readonly name: string;
   readonly quantity: number;
+  /** The card's colour identity (CR 903.4), in the symbols W, U, B, R, G; empty for a colourless card. */
+  readonly colorIdentity: readonly string[];
 }
 
 /**
@@ -30,7 +32,6 @@ export interface ComparableDeckCard {
 export interface ComparableDeckProfileCard extends ComparableDeckCard {
   readonly cmc: number;
   readonly price: number | null;
-  readonly colorIdentity: readonly string[];
   readonly category: CardCategory;
   readonly zone?: DeckZone;
   readonly isCommander?: boolean;
@@ -61,12 +62,14 @@ export interface DeckProfileComparison {
 export interface DeckComparisonCard {
   readonly key: string;
   readonly name: string;
+  readonly colorIdentity: readonly string[];
   readonly quantity: number;
 }
 
 export interface SharedDeckComparisonCard {
   readonly key: string;
   readonly name: string;
+  readonly colorIdentity: readonly string[];
   readonly leftQuantity: number;
   readonly rightQuantity: number;
 }
@@ -82,6 +85,7 @@ interface AggregatedCard {
   readonly normalizedName: string;
   readonly scryfallId?: string;
   readonly name: string;
+  readonly colorIdentity: readonly string[];
   quantity: number;
 }
 
@@ -104,6 +108,7 @@ function aggregateCards(
       normalizedName,
       scryfallId: card.scryfallId,
       name: card.name.trim().replaceAll(/\s+/g, " "),
+      colorIdentity: card.colorIdentity,
       quantity: card.quantity,
     });
   }
@@ -286,6 +291,7 @@ export function compareDeckCards(
       onlyLeft.push({
         key: comparisonKey(leftCard),
         name: leftCard.name,
+        colorIdentity: leftCard.colorIdentity,
         quantity: leftCard.quantity,
       });
       continue;
@@ -293,6 +299,7 @@ export function compareDeckCards(
     shared.push({
       key: comparisonKey(leftCard, rightCard),
       name: leftCard.name,
+      colorIdentity: leftCard.colorIdentity,
       leftQuantity: leftCard.quantity,
       rightQuantity: rightCard.quantity,
     });
@@ -303,6 +310,7 @@ export function compareDeckCards(
       onlyRight.push({
         key: comparisonKey(rightCard),
         name: rightCard.name,
+        colorIdentity: rightCard.colorIdentity,
         quantity: rightCard.quantity,
       });
     }
