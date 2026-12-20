@@ -108,6 +108,28 @@ describe("makeDeckCard printing", () => {
   });
 });
 
+describe("makeDeckCard status", () => {
+  it("keeps Scryfall's Game Changer mark and Commander ban", () => {
+    expect(
+      makeDeckCard({
+        ...solRing,
+        game_changer: true,
+        legalities: { commander: "banned" },
+      })
+    ).toMatchObject({ isGameChanger: true, isBanned: true });
+  });
+
+  it("marks nothing when the card's data says nothing", () => {
+    expect(
+      makeDeckCard({
+        ...solRing,
+        game_changer: undefined,
+        legalities: undefined,
+      })
+    ).toMatchObject({ isGameChanger: false, isBanned: false });
+  });
+});
+
 describe("makeDeckCard images", () => {
   it("keeps the grid and art WebP Scryfall lists for a single-faced card", () => {
     const card = makeDeckCard(solRing);
