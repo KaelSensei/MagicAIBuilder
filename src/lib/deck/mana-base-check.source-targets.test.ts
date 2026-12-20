@@ -25,8 +25,8 @@ describe("buildManaBaseCheck: source targets (I-58 slice 3)", () => {
     expect(
       sourceTargets.colours.map(({ colour, target }) => [
         colour,
-        target.sources,
-        target.driver.name,
+        target?.sources,
+        target?.driver.name,
       ])
     ).toEqual([
       ["U", 19, "Brainstorm"],
@@ -83,8 +83,8 @@ describe("buildManaBaseCheck: source targets (I-58 slice 3)", () => {
     expect(
       sourceTargets.colours.map(({ colour, target }) => [
         colour,
-        target.sources,
-        target.driver.name,
+        target?.sources,
+        target?.driver.name,
       ])
     ).toEqual([
       ["W", 17, "Ishai, Ojutai Dragonspeaker"],

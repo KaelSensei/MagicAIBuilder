@@ -38,7 +38,7 @@ export interface ColourCheck extends ColourSourcesNow {
 }
 
 /**
- * Each colour's target and driver, then the deck's sources now for it.
+ * Each colour's target and driver, then the deck's sources now toward that driver.
  *
  * @example
  * checkColours({ commanders: [], rows: classifyRows(library), identity: ["G"] });
@@ -46,13 +46,19 @@ export interface ColourCheck extends ColourSourcesNow {
  * //     landSources: { … }, partialSources: { … } }
  *
  * @param input - the commanders, the classified 99 and the commanders' identity
+ * @param notOnCurve - names of the cards the player says are not needed on curve: none of them
+ *   drives a colour (3.3). None unless given
  * @returns the targets, and both counts in the order of the targets
  */
-export function checkColours(input: ColourCheckInput): ColourCheck {
+export function checkColours(
+  input: ColourCheckInput,
+  notOnCurve?: ReadonlySet<string>
+): ColourCheck {
   const { commanders, rows, identity } = input;
   const targets = buildColourSourceTargets({
     commanders,
     library: rows.map(({ row }) => row),
+    notOnCurve,
   });
   return {
     targets,

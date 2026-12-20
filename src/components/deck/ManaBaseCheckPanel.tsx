@@ -5,7 +5,8 @@
  * with the spell that drives it (`ManaBaseSourceTargets`), each figure naming its source.
  * Outside Commander it says, in one line, that the check models Commander only (1.1).
  *
- * Read-only: it offers no button and changes nothing in the deck. It renders
+ * Read-only: it changes nothing in the deck. Its one choice, the drivers the player skips as not
+ * needed on curve (3.3), lives in the panel (`useCardsNotOnCurve`). It renders
  * `buildManaBaseCheck`'s model (`lib/deck/mana-base-check.ts`) and works out only the colours'
  * targets and sources from it (`checkColours`), which keeps them in this on-demand chunk and out
  * of the builder's first load; it shows no probability and no score.
@@ -38,6 +39,7 @@ import {
   MANA_BASE_CHECK_TITLE,
 } from "./mana-base-check-layout";
 import { ManaBaseSourceTargets } from "./ManaBaseSourceTargets";
+import { useCardsNotOnCurve } from "./use-cards-not-on-curve";
 
 /** The message key of each rarity a spell that can be a land is weighed at. */
 const RARITY_KEY: Readonly<
@@ -128,10 +130,11 @@ function FormulaRows({ formula }: { readonly formula: FormulaLine }) {
 function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
   const t = useTranslations("deck.manaBaseCheck");
   const { coloursInput } = check;
+  const notOnCurve = useCardsNotOnCurve();
   // Worked out here, in the panel's on-demand chunk, not in the builder's first load
   const { targets, landSources, partialSources } = useMemo(
-    () => checkColours(coloursInput),
-    [coloursInput]
+    () => checkColours(coloursInput, notOnCurve.names),
+    [coloursInput, notOnCurve.names]
   );
   return (
     <>
@@ -145,6 +148,7 @@ function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
         targets={targets}
         landSources={landSources}
         partialSources={partialSources}
+        notOnCurve={notOnCurve}
       />
       <p className={`mt-2 ${NOTE_CLASS} opacity-70`}>{t("readOnly")}</p>
     </>

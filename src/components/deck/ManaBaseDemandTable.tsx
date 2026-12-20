@@ -32,6 +32,8 @@ interface ManaBaseDemandTableProps {
   /** How many cards ask for the colour */
   readonly spells: number;
   readonly groups: readonly DemandGroup[];
+  /** Names of the cards the player skips as not needed on curve, marked in the table (3.3) */
+  readonly skipped: ReadonlySet<string>;
 }
 
 /**
@@ -41,12 +43,14 @@ interface ManaBaseDemandTableProps {
  * @param props.symbol - the colour's mana symbol
  * @param props.spells - how many cards ask for the colour
  * @param props.groups - the cards, grouped by mana value and pips
+ * @param props.skipped - the cards the player skips as not needed on curve
  */
 export function ManaBaseDemandTable({
   colour,
   symbol,
   spells,
   groups,
+  skipped,
 }: ManaBaseDemandTableProps) {
   const t = useTranslations("deck.manaBaseCheck.sourceTargets.demand");
   return (
@@ -96,6 +100,7 @@ export function ManaBaseDemandTable({
                         copies: card.copies,
                         role: card.commander ? "commander" : "spell",
                         gold: card.gold ? "yes" : "no",
+                        skipped: skipped.has(card.name) ? "yes" : "no",
                       })}
                     </li>
                   ))}

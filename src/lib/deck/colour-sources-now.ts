@@ -38,7 +38,8 @@ export interface ColourSourcesNow {
 }
 
 /**
- * Counts each target colour's land sources, then its partial sources toward its driver.
+ * Counts each target colour's land sources, then its partial sources toward its driver. A colour
+ * with no target, its cards all skipped by the player (3.3), is not counted.
  *
  * @example
  * countColourSourcesNow({ rows: classifyRows(library), identity: ["G"], targets: [greenTarget] });
@@ -51,14 +52,16 @@ export function countColourSourcesNow(
   input: ColourSourcesInput
 ): ColourSourcesNow {
   const { rows, identity, targets } = input;
+  const driverManaValues = new Map(
+    targets.flatMap(({ colour, target }) =>
+      target ? [[colour, target.manaValue] as const] : []
+    )
+  );
   const landSources = countColourLandSources({
     rows,
     identity,
-    colours: targets.map((line) => line.colour),
+    colours: [...driverManaValues.keys()],
   });
-  const driverManaValues = new Map(
-    targets.map((line) => [line.colour, line.target.manaValue])
-  );
   const colours = landSources.colours.flatMap((lands) => {
     const driverManaValue = driverManaValues.get(lands.colour);
     return driverManaValue === undefined ? [] : [{ lands, driverManaValue }];

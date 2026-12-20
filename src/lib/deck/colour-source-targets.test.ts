@@ -86,8 +86,8 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     (cost, asked, entry, sources) => {
       const [green] = targetsOf([aSpell("Big Green Spell", cost)]).colours;
 
-      expect(green?.target.sources).toBe(sources);
-      expect(green?.target.entry).toEqual({
+      expect(green?.target?.sources).toBe(sources);
+      expect(green?.target?.entry).toEqual({
         kind: "nearest-lower",
         asked,
         entry,
@@ -115,7 +115,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     ]);
 
     expect(
-      colours.map(({ colour, target }) => [colour, target.manaValue])
+      colours.map(({ colour, target }) => [colour, target?.manaValue])
     ).toEqual([
       ["W", 4],
       ["G", 1],
@@ -134,8 +134,8 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     expect(
       colours.map(({ colour, target }) => [
         colour,
-        target.sources,
-        target.driver.name,
+        target?.sources,
+        target?.driver.name,
       ])
     ).toEqual([
       ["W", 26, "Wrath of God"],
@@ -183,7 +183,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
       aSpell("Azorius Charm", "{W}{U}"),
     ]).colours;
 
-    expect([white?.target.sources, white?.target.driver.name]).toEqual([
+    expect([white?.target?.sources, white?.target?.driver.name]).toEqual([
       20,
       "Azorius Charm",
     ]);
@@ -221,9 +221,9 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     expect(
       colours.map(({ colour, target }) => [
         colour,
-        target.sources,
-        target.driver.name,
-        target.driver.commander,
+        target?.sources,
+        target?.driver.name,
+        target?.driver.commander,
       ])
     ).toEqual([
       ["W", 19, "Tymna the Weaver", true],
@@ -244,8 +244,8 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     ]).colours[0];
     const withoutCommander = targetsOf(rows).colours[0];
 
-    expect(withCommander?.target.driver.name).toBe("Fynn, the Fangbearer");
-    expect(withoutCommander?.target.driver.name).toBe("Elvish Mystic");
+    expect(withCommander?.target?.driver.name).toBe("Fynn, the Fangbearer");
+    expect(withoutCommander?.target?.driver.name).toBe("Elvish Mystic");
   });
 
   it("breaks a tie between the two commanders by name order", () => {
@@ -258,7 +258,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
       ]
     ).colours;
 
-    expect([white?.target.sources, white?.target.driver.name]).toEqual([
+    expect([white?.target?.sources, white?.target?.driver.name]).toEqual([
       19,
       "Keleth, Sunmane Familiar",
     ]);
@@ -273,8 +273,8 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     expect(
       colours.map(({ colour, target }) => [
         colour,
-        target.sources,
-        target.entry,
+        target?.sources,
+        target?.entry,
       ])
     ).toEqual([
       [
@@ -296,9 +296,9 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     expect(
       colours.map(({ colour, target }) => [
         colour,
-        target.sources,
-        target.driver.cost,
-        target.driver.gold,
+        target?.sources,
+        target?.driver.cost,
+        target?.driver.gold,
       ])
     ).toEqual([
       ["U", 19, "{1}{U}", false],
@@ -324,8 +324,8 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     expect(
       colours.map(({ colour, target, spells, demand }) => [
         colour,
-        target.sources,
-        target.driver,
+        target?.sources,
+        target?.driver,
         spells,
         demand,
       ])
@@ -371,7 +371,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     ]).colours;
 
     expect([
-      white?.target.sources,
+      white?.target?.sources,
       white?.spells,
       white?.demand.map(({ manaValue, pips, cards }) => [
         manaValue,
@@ -392,7 +392,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     ]).colours;
 
     expect([
-      red?.target.driver.cost,
+      red?.target?.driver.cost,
       red?.spells,
       red?.demand.map(({ manaValue }) => manaValue),
     ]).toEqual(["{1}{R}", 1, [2]]);
@@ -430,7 +430,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
       aSpell("Llanowar Elves", "{G}"),
     ]);
 
-    expect(targets.colours.map(({ target }) => target.driver.name)).toEqual([
+    expect(targets.colours.map(({ target }) => target?.driver.name)).toEqual([
       "Llanowar Elves",
     ]);
     expect(targets.notPlaced).toEqual([
@@ -504,8 +504,8 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     expect(
       targets.colours.map(({ colour, target }) => [
         colour,
-        target.sources,
-        target.entry.entry,
+        target?.sources,
+        target?.entry.entry,
       ])
     ).toEqual([
       ["W", 17, "3C"],
@@ -528,7 +528,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
     ]);
 
     expect(
-      targets.colours.map(({ colour, target }) => [colour, target.entry.entry])
+      targets.colours.map(({ colour, target }) => [colour, target?.entry.entry])
     ).toEqual([["U", "3C"]]);
     expect(targets.notPlaced).toEqual([
       {
@@ -572,7 +572,7 @@ describe("buildColourSourceTargets (I-58 slice 3)", () => {
       const [white] = targetsOf(library, commanders).colours;
 
       expect([
-        white?.target.driver.name,
+        white?.target?.driver.name,
         white?.demand.map(({ cards }) => cards.map(({ name }) => name)),
       ]).toEqual([driver, rows]);
     }

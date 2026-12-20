@@ -155,7 +155,7 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
     const { targets, landSources, green } = greenOf();
 
     expect(
-      targets.colours.find((line) => line.colour === "G")?.target.driver.name
+      targets.colours.find((line) => line.colour === "G")?.target?.driver.name
     ).toBe("Llanowar Elves");
     expect(green.lines.map((line) => [line.kind, line.status])).toEqual([
       ["signet", { kind: "not-counted", reason: "mana-value-3-or-more" }],

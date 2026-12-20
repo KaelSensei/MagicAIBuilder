@@ -67,10 +67,15 @@ describe("ManaBaseCheckPanel (I-58 slice 3)", () => {
     ).toHaveLength(2);
   });
 
-  it("offers no button: the check changes nothing in the deck", () => {
+  it("changes nothing in the deck: its only buttons skip a colour's driver (3.3)", () => {
     renderCheck(aManaBaseDeck());
 
-    expect(screen.queryAllByRole("button")).toEqual([]);
+    expect(
+      screen.getAllByRole("button").map((button) => button.textContent)
+    ).toEqual([
+      "Skip Brainstorm: not needed on curve",
+      "Skip Llanowar Elves: not needed on curve",
+    ]);
     expect(
       screen.getByText("Read-only: this check changes nothing in your deck.")
     ).toBeInTheDocument();
