@@ -19,7 +19,7 @@ const WRATH_DRIVES =
 const SWORDS_DRIVES =
   "White ({W}): 19 sources for {W} (Karsten 2022, 99-card column, entry C), driven by Swords to Plowshares.";
 const NOT_SAVED =
-  "Your choice is not saved: it lasts until you leave the statistics.";
+  "Your choice is not saved: it lasts until you leave this deck.";
 
 /** Renders the check of a white deck: Wrath of God drives, Swords to Plowshares is next. */
 function renderWhiteDeck(locale: TestLocale = "en") {
@@ -50,6 +50,13 @@ function renderWhiteDeck(locale: TestLocale = "en") {
   return userEvent.setup();
 }
 
+/** White's line in the list of colours, whatever it says. */
+function whiteLine(): HTMLElement | null {
+  return screen
+    .getByText(/^White \(\{W\}\): (?!\d+ cards? by)/, { selector: "p" })
+    .closest("li");
+}
+
 /** The button that skips the colour's driver. */
 function skipButton(driver: string): HTMLElement {
   return screen.getByRole("button", {
@@ -62,6 +69,8 @@ describe("ManaBaseCheckPanel: cards not needed on curve (I-58 requirement 3.3)",
     const user = renderWhiteDeck();
     expect(screen.getByText(WRATH_DRIVES)).toBeInTheDocument();
     expect(screen.queryByText(NOT_SAVED)).not.toBeInTheDocument();
+    // There before the first choice, or a screen reader would miss its first words
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     await user.click(skipButton("Wrath of God"));
 
@@ -115,6 +124,23 @@ describe("ManaBaseCheckPanel: cards not needed on curve (I-58 requirement 3.3)",
     ).toEqual(["Count Wrath of God again", "Count Swords to Plowshares again"]);
   });
 
+  it("keeps the keyboard in the colour's line when the pressed button goes away", async () => {
+    const user = renderWhiteDeck();
+
+    await user.click(skipButton("Wrath of God"));
+    // The same button, now for the next driver
+    expect(skipButton("Swords to Plowshares")).toHaveFocus();
+
+    await user.click(
+      screen.getByRole("button", { name: "Count Wrath of God again" })
+    );
+    expect(whiteLine()).toHaveFocus();
+
+    await user.click(skipButton("Wrath of God"));
+    await user.click(skipButton("Swords to Plowshares"));
+    expect(whiteLine()).toHaveFocus();
+  });
+
   it("gives its buttons a target of at least 24 px (WCAG 2.2 SC 2.5.8)", async () => {
     const user = renderWhiteDeck();
     expect(skipButton("Wrath of God")).toHaveClass("min-h-6");
@@ -131,7 +157,7 @@ describe("ManaBaseCheckPanel: cards not needed on curve (I-58 requirement 3.3)",
 
     await user.click(
       screen.getByRole("button", {
-        name: "Écarter Wrath of God : pas besoin de la lancer dans la courbe",
+        name: "Écarter Wrath of God : pas nécessaire dans la courbe",
       })
     );
 
@@ -140,7 +166,7 @@ describe("ManaBaseCheckPanel: cards not needed on curve (I-58 requirement 3.3)",
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Votre choix n’est pas enregistré : il dure tant que vous restez sur les statistiques."
+        "Votre choix n’est pas enregistré : il dure tant que vous ne quittez pas ce deck."
       )
     ).toBeInTheDocument();
   });

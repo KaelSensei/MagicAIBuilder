@@ -413,7 +413,7 @@
         "skipped": "Skipped, not needed on curve:",
         "countAgain": "Count {card} again",
         "noTarget": "{colour} ({symbol}): no target. You skipped every card that could set one.",
-        "notSaved": "Your choice is not saved: it lasts until you leave the statistics.",
+        "notSaved": "Your choice is not saved: it lasts until you leave this deck.",
         "announceSkipped": "{card} no longer sets a target.",
         "announceCounted": "{card} can set a target again."
       },

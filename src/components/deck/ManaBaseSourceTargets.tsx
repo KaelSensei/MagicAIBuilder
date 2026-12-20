@@ -11,6 +11,7 @@
  *
  * @module components/deck/ManaBaseSourceTargets
  */
+import { useRef } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import type {
@@ -117,8 +118,19 @@ function ColourTargetLine({ line, now, partial, notOnCurve }: ColourProps) {
   const { target } = line;
   const colour = colourNames(line.colour);
   const symbol = manaSymbolOf(line.colour);
+  const lineRef = useRef<HTMLLIElement>(null);
+  // A pressed button that goes away would drop the keyboard's place to the page: the line takes it
+  const keepPlace = () => lineRef.current?.focus();
+  const skip = (card: string) => {
+    if (line.skipped.length === line.spells - 1) keepPlace();
+    notOnCurve.skip(card);
+  };
+  const countAgain = (card: string) => {
+    keepPlace();
+    notOnCurve.countAgain(card);
+  };
   return (
-    <li className="py-1">
+    <li ref={lineRef} tabIndex={-1} className="py-1">
       {target ? (
         <>
           <TargetAndDriver
@@ -127,17 +139,14 @@ function ColourTargetLine({ line, now, partial, notOnCurve }: ColourProps) {
             now={now}
             partial={partial}
           />
-          <SkipDriverButton
-            driver={target.driver.name}
-            onSkip={notOnCurve.skip}
-          />
+          <SkipDriverButton driver={target.driver.name} onSkip={skip} />
         </>
       ) : (
         <p className="text-xs text-[var(--text-primary)]">
           {t("notOnCurve.noTarget", { colour, symbol })}
         </p>
       )}
-      <SkippedCards cards={line.skipped} onCountAgain={notOnCurve.countAgain} />
+      <SkippedCards cards={line.skipped} onCountAgain={countAgain} />
       <ManaBaseDemandTable
         colour={colour}
         symbol={symbol}

@@ -409,11 +409,11 @@
       "target": "{colour} ({symbol}) : {sources} sources pour {cost} (Karsten 2022, colonne des decks de 99 cartes, entrée {entry}), imposées par {driver}.",
       "targetByCommander": "{colour} ({symbol}) : {sources} sources pour {cost} (Karsten 2022, colonne des decks de 99 cartes, entrée {entry}), imposées par votre commandant, {driver}.",
       "notOnCurve": {
-        "skip": "Écarter {driver} : pas besoin de la lancer dans la courbe",
-        "skipped": "Écartées, pas besoin de les lancer dans la courbe :",
+        "skip": "Écarter {driver} : pas nécessaire dans la courbe",
+        "skipped": "Cartes écartées, pas nécessaires dans la courbe :",
         "countAgain": "Compter à nouveau {card}",
         "noTarget": "{colour} ({symbol}) : pas de cible. Vous avez écarté toutes les cartes qui pouvaient en fixer une.",
-        "notSaved": "Votre choix n’est pas enregistré : il dure tant que vous restez sur les statistiques.",
+        "notSaved": "Votre choix n’est pas enregistré : il dure tant que vous ne quittez pas ce deck.",
         "announceSkipped": "{card} ne fixe plus de cible.",
         "announceCounted": "{card} peut de nouveau fixer une cible."
       },

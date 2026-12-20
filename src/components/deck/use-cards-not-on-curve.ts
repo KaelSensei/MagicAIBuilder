@@ -3,8 +3,8 @@
  * The cards the player skips in the Mana base check because they are not needed on curve (I-58
  * requirement 3.3).
  *
- * Context: deck analysis, mana base. The choice lives in the panel: it is lost when the panel
- * leaves the screen, which the panel says. Requirement 1.4 plans a stored override per deck,
+ * Context: deck analysis, mana base. The choice lives in the panel: it lasts until the player
+ * leaves the deck's page, which the panel says. Requirement 1.4 plans a stored override per deck,
  * shared with Deck Lab (I-31 requirement 2.2), which does not exist yet.
  * Not responsible for: what a skipped card changes (`lib/deck/colour-source-targets.ts`).
  *
@@ -37,7 +37,7 @@ const NOTHING_SKIPPED: Pick<CardsNotOnCurve, "names" | "lastChoice"> = {
 };
 
 /**
- * Keeps the cards the player skips while the panel is on screen.
+ * Keeps the cards the player skips until they leave the deck.
  *
  * @returns the skipped cards, the last choice and how to change it
  */

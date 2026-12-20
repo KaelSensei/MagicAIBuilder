@@ -40,6 +40,10 @@ export const MANA_BASE_CHECK_TITLE =
  * at, so there the blocks below move up when the panel lands. A deck with
  * fewer colours, spells that can be lands or cards to name draws a shorter
  * check, and one with more a taller one; only the difference moves.
+ *
+ * Not measured again since: the partial sources, the lands that cannot be the
+ * first land and each driver's Skip button (I-58 requirements 3.3, 3.5 and
+ * 3.8) came after, so a deck that shows them draws a taller check than this.
  */
 export const MANA_BASE_CHECK_MIN_HEIGHT =
   "min-h-[1357px] md:min-h-[891px] lg:min-h-[1881px]";
