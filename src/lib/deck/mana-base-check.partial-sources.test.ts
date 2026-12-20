@@ -7,12 +7,12 @@ import { describe, expect, it } from "vitest";
 
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
-import { countColourPartialSources } from "./colour-partial-sources";
+import type { LandSources } from "./colour-land-sources";
+import { countColourSourcesNow } from "./colour-sources-now";
 import { addedRow, KAZUULS_FURY } from "./fixtures/land-shape-cards";
 import { aManaBaseDeck } from "./fixtures/mana-base-deck";
 import {
   buildManaBaseCheck,
-  type CommanderManaBaseCheck,
   type ManaBaseCheck,
 } from "./mana-base-check";
 import type { DeckCard } from "./types";
@@ -68,15 +68,17 @@ function greenOf(...extra: readonly DeckCard[]) {
   const check = commanderCheck(
     buildManaBaseCheck({ deck, averageManaValue: 2 })
   );
-  const partial = countColourPartialSources(check.partialSourcesInput);
+  const { landSources, partialSources: partial } = countColourSourcesNow(
+    check.sourcesNowInput
+  );
   const green = partial.colours.find((line) => line.colour === "G");
   if (!green) throw new Error("no green line");
-  return { check, partial, green };
+  return { check, landSources, partial, green };
 }
 
-/** Green's land sources in a check, found by colour. */
-function greenLandsOf(check: CommanderManaBaseCheck) {
-  const lands = check.landSources.colours.find((line) => line.colour === "G");
+/** Green's land sources now, found by colour. */
+function greenLandsOf(landSources: LandSources) {
+  const lands = landSources.colours.find((line) => line.colour === "G");
   if (!lands) throw new Error("no green land sources");
   return lands;
 }
@@ -105,7 +107,7 @@ function redOf(...extra: readonly DeckCard[]) {
 
 describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
   it("counts a Signet 0.75, a dork 0.5 and two-mana land ramp 0.75 toward a three-drop driver", () => {
-    const { check, green } = greenOf(
+    const { landSources, green } = greenOf(
       aGreenDriver("Kodama's Reach Variant", "{1}{G}{G}", 3)
     );
 
@@ -132,7 +134,7 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
         status: { kind: "counted", sources: 0.75 },
       },
     ]);
-    expect(greenLandsOf(check).lands).toBe(34);
+    expect(greenLandsOf(landSources).lands).toBe(34);
     expect(green.total).toBe(36);
   });
 
@@ -151,7 +153,7 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
   });
 
   it("keeps a dork out of a one-mana driver, which counts untapped sources only (3.6)", () => {
-    const { check, green } = greenOf();
+    const { check, landSources, green } = greenOf();
 
     expect(
       check.sourceTargets.colours.find((line) => line.colour === "G")?.target
@@ -165,12 +167,12 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
         { kind: "not-counted", reason: "mana-value-3-or-more" },
       ],
     ]);
-    const lands = greenLandsOf(check);
+    const lands = greenLandsOf(landSources);
     expect(green.total).toBe(lands.lands - lands.tapped);
   });
 
   it("counts a spell that can be a land at its source weight, once, in the colour its land makes", () => {
-    const { check, partial } = greenOf(
+    const { landSources, partial } = greenOf(
       aGreenDriver("Kodama's Reach Variant", "{1}{G}{G}", 3),
       addedRow(
         aCard({
@@ -194,9 +196,7 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
         status: { kind: "counted", sources: 0.8 },
       },
     ]);
-    expect(check.landSources.colours.find((l) => l.colour === "R")?.lands).toBe(
-      0
-    );
+    expect(landSources.colours.find((l) => l.colour === "R")?.lands).toBe(0);
     expect(red?.total).toBe(0.8);
   });
 
@@ -244,6 +244,23 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
     expect(red.total).toBe(0.8);
   });
 
+  it("adds nothing toward a one-mana driver for an untapped land that cannot be the first land (3.8)", () => {
+    // Oracle text read on Scryfall, 2026-12-20.
+    const darigaazsCaldera = aCard({
+      name: "Darigaaz's Caldera",
+      type_line: "Land — Lair",
+      mana_cost: "",
+      cmc: 0,
+      oracle_text:
+        "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {B}, {R}, or {G}.",
+    });
+    const spark = aRedDriver("Spark Variant", "{R}", 1);
+
+    const red = redOf(spark, addedRow(darigaazsCaldera, { id: "row-lair" }));
+
+    expect(red.total).toBe(redOf(spark).total);
+  });
+
   it("counts every copy toward a one-mana driver when every spell that can be a land enters untapped (3.6)", () => {
     const red = redOf(aRedDriver("Spark Variant", "{R}", 1));
 
@@ -262,9 +279,9 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
     const check = commanderCheck(
       buildManaBaseCheck({ deck, averageManaValue: 2 })
     );
-    const red = countColourPartialSources(
-      check.partialSourcesInput
-    ).colours.find((line) => line.colour === "R");
+    const red = countColourSourcesNow(
+      check.sourcesNowInput
+    ).partialSources.colours.find((line) => line.colour === "R");
 
     expect(red?.lines.map((line) => line.status)).toEqual([
       { kind: "not-counted", reason: "one-mana-driver" },

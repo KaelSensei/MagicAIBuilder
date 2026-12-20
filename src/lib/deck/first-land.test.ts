@@ -46,6 +46,39 @@ describe("firstLandBlockerOf, a land that cannot be the first land (I-58 require
     expect(firstLandBlockerOf(row(dormantVolcano))).toBe("returns-a-land");
   });
 
+  it("names a Lair, which returns a non-Lair land to stay, as a bounce land", () => {
+    const crosissCatacombs = card(
+      "Crosis's Catacombs",
+      "Land — Lair",
+      "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {U}, {B}, or {R}."
+    );
+    expect(firstLandBlockerOf(row(crosissCatacombs))).toBe("returns-a-land");
+  });
+
+  it("names a land whose enters trigger sacrifices lands, itself when it is alone", () => {
+    const lotusField = card(
+      "Lotus Field",
+      "Land",
+      "Hexproof\nThis land enters tapped.\nWhen this land enters, sacrifice two lands.\n{T}: Add three mana of any one color."
+    );
+    const glacialChasm = card(
+      "Glacial Chasm",
+      "Land",
+      "Cumulative upkeep—Pay 2 life.\nWhen this land enters, sacrifice a land.\nCreatures you control can't attack.\nPrevent all damage that would be dealt to you."
+    );
+    expect(firstLandBlockerOf(row(lotusField))).toBe("sacrifices-a-land");
+    expect(firstLandBlockerOf(row(glacialChasm))).toBe("sacrifices-a-land");
+  });
+
+  it("names nothing for a land that sacrifices only itself to find another", () => {
+    const brokersHideout = card(
+      "Brokers Hideout",
+      "Land",
+      "When this land enters, sacrifice it. When you do, search your library for a basic Forest, Plains, or Island card, put it onto the battlefield tapped, then shuffle and you gain 1 life."
+    );
+    expect(firstLandBlockerOf(row(brokersHideout))).toBeNull();
+  });
+
   it("names a land that sacrifices a land as it enters", () => {
     const lakeOfTheDead = card(
       "Lake of the Dead",
