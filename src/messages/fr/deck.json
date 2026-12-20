@@ -1417,6 +1417,24 @@
     "openDeck": "Ouvrir le deck",
     "lands": "{count, plural, =1 {1 place est gardée pour un terrain.} other {# places sont gardées pour des terrains.}}",
     "landFormula": "Formule de Karsten pour le deck complété : {lands} terrains.",
+    "basics": {
+      "title": "Terrains de base",
+      "number": "{name} ×{count}",
+      "line": "Terrains de base pour les remplir : {basics}.",
+      "rule": {
+        "bySourceTargets": "Chacun va à la couleur la plus loin de sa cible de sources, celle du contrôle de la base de mana. Une source est un terrain qui produit la couleur.",
+        "evenly": "Les cibles de sources n'ont pas de réponse pour les coûts de ce deck : les terrains de base sont donc répartis à parts égales.",
+        "colourless": "La zone de commandement n'a pas de couleur : ses terrains de base sont donc des Wastes."
+      },
+      "assumed": "On suppose que vous avez ces terrains de base : ils ne sont pas lus dans votre collection.",
+      "reason": "{colour} : {target} {untapped, select, yes {sources dégagées visées} other {sources visées}}, {sources} maintenant{count, plural, =0 {} other { → {after} avec ces terrains}}.",
+      "noTarget": "{colour} : aucun sort ne fixe de cible, donc pas de terrain de base.",
+      "add": "Ajouter {basics}",
+      "added": "{basics} : dans le deck",
+      "addFailed": "{basics} : l'ajout a échoué. Réessayez.",
+      "undo": "Annuler l'ajout : {basics}",
+      "undoFailed": "{basics} : l'ajout n'a pas pu être annulé. Réessayez, ou ouvrez le deck."
+    },
     "averageManaValue": "Valeur de mana moyenne : {proposal, select, none {{before}} other {{before} maintenant → {after} avec ces cartes}}",
     "gameChangers": "Game Changers : {proposal, select, none {{before, number}.} other {{before, number} maintenant → {after, number} avec ces cartes.}} {state, select, unlimited {Le bracket {bracket} ne fixe pas de limite.} over {Limite dépassée : le bracket {bracket} {limit, plural, =0 {n'en autorise aucun} other {en autorise # au plus}}.} other {Le bracket {bracket} {limit, plural, =0 {n'en autorise aucun} other {en autorise # au plus}}.}}",
     "left": "{count, plural, =1 {Il reste 1 place pour une carte de votre choix.} other {Il reste # places pour des cartes de votre choix.}}",

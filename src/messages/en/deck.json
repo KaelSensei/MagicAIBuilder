@@ -1417,6 +1417,24 @@
     "openDeck": "Open the deck",
     "lands": "{count, plural, =1 {1 slot is kept for a land.} other {# slots are kept for lands.}}",
     "landFormula": "Karsten's formula for the completed deck: {lands} lands.",
+    "basics": {
+      "title": "Basic lands",
+      "number": "{name} ×{count}",
+      "line": "Basic lands to fill them: {basics}.",
+      "rule": {
+        "bySourceTargets": "Each one goes to the colour furthest below its source target, as the Mana base check gives it. A source is a land that makes the colour.",
+        "evenly": "The source targets have no answer for this deck's costs, so the basic lands are split evenly.",
+        "colourless": "The command zone has no colour, so its basic lands are Wastes."
+      },
+      "assumed": "You are assumed to own these basic lands: they are not read from your collection.",
+      "reason": "{colour}: {target} {untapped, select, yes {untapped sources} other {sources}} aimed at, {sources} now{count, plural, =0 {} other { → {after} with these lands}}.",
+      "noTarget": "{colour}: no spell sets a target, so no basic land.",
+      "add": "Add {basics}",
+      "added": "{basics} added to the deck",
+      "addFailed": "{basics} could not be added. Try again.",
+      "undo": "Undo: {basics}",
+      "undoFailed": "{basics} could not be taken back. Try again, or open the deck."
+    },
     "averageManaValue": "Average mana value: {proposal, select, none {{before}} other {{before} now → {after} with these cards}}",
     "gameChangers": "Game Changers: {proposal, select, none {{before, number}.} other {{before, number} now → {after, number} with these cards.}} {state, select, unlimited {Bracket {bracket} sets no limit.} over {Over the limit: Bracket {bracket} {limit, plural, =0 {allows none} other {allows up to #}}.} other {Bracket {bracket} {limit, plural, =0 {allows none} other {allows up to #}}.}}",
     "left": "{count, plural, =1 {1 slot is left for a card of your choice.} other {# slots are left for cards of your choice.}}",
