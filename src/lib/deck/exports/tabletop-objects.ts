@@ -60,8 +60,12 @@ interface TableObject {
   readonly Nickname: string;
   readonly Description: string;
   readonly ColorDiffuse: typeof CARD_TINT;
-  /** A face-down object shows a question mark instead of its name. */
-  readonly HideWhenFaceDown: true;
+  /**
+   * Whether a face-down object shows a question mark instead of its name and
+   * description: on for a card, so a hidden card stays hidden; off for a pile,
+   * whose name tells the library from the sideboard and Considering.
+   */
+  readonly HideWhenFaceDown: boolean;
   /** Whether the object goes into a player's hand. */
   readonly Hands: boolean;
   readonly CustomDeck: CardSheets;
@@ -185,7 +189,7 @@ export function tablePile(
     Nickname: name,
     Description: FAN_CONTENT_NOTICE,
     ColorDiffuse: CARD_TINT,
-    HideWhenFaceDown: true,
+    HideWhenFaceDown: false,
     Hands: false,
     DeckIDs: cards.map((card) => card.CardID),
     CustomDeck: Object.fromEntries(

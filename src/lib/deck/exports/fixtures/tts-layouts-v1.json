@@ -88,7 +88,7 @@
         "g": 0.713235259,
         "b": 0.713235259
       },
-      "HideWhenFaceDown": true,
+      "HideWhenFaceDown": false,
       "Hands": false,
       "DeckIDs": [300, 400, 500, 600, 800],
       "CustomDeck": {

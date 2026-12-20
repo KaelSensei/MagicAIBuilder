@@ -37,7 +37,7 @@ import {
 import { printingOf } from "./printing";
 import {
   sideboardApartFromCompanion,
-  withoutCompanionRows,
+  withoutCompanionCopy,
   type ZoneEntry,
 } from "./sideboard";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
@@ -76,7 +76,7 @@ function companionEntries(deck: Pick<Deck, "companion">): readonly ZoneEntry[] {
 function leftOut(deck: Deck, options: ExportOptions): readonly ExportNotice[] {
   const sideboard = options.includeSideboard
     ? []
-    : droppedZone(withoutCompanionRows(deck), "sideboard");
+    : droppedZone(withoutCompanionCopy(deck), "sideboard");
   return [...sideboard, ...droppedZone(deck, "maybeboard")];
 }
 

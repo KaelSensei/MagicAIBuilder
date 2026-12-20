@@ -119,7 +119,7 @@
         "g": 0.713235259,
         "b": 0.713235259
       },
-      "HideWhenFaceDown": true,
+      "HideWhenFaceDown": false,
       "Hands": false,
       "DeckIDs": [
         400, 500, 600, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700

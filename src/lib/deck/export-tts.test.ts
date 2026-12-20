@@ -28,6 +28,7 @@ interface SavedObject {
   readonly Name: string;
   readonly Nickname: string;
   readonly Description: string;
+  readonly HideWhenFaceDown: boolean;
   readonly Transform: { readonly posX: number; readonly rotZ: number };
   readonly CardID?: number;
   readonly DeckIDs?: readonly number[];
@@ -282,16 +283,45 @@ describe("Tabletop Simulator export", () => {
     expect(exported(deck, both).notices).toEqual([]);
   });
 
-  it("names each pile, so a hidden pile is told apart from another", () => {
+  // The game hides a face-down object's name when its HideWhenFaceDown is on; each card in a pile
+  // keeps its own, so its name stays hidden.
+  it("names each pile, and shows the name of a pile lying face down, so it is told apart from another", () => {
     const table = tableOf(
-      aDeck({ name: "Lim-Dûl's Vault", cards: [SOL_RING, PLAINS, NEGATE] }),
-      { includeSideboard: true }
+      aDeck({
+        name: "Lim-Dûl's Vault",
+        cards: [SOL_RING, PLAINS, NEGATE, COUNTERSPELL],
+      }),
+      { includeSideboard: true, includeConsidering: true }
     );
 
+    // A card lying alone is no pile: it keeps its own name.
     expect(table.map((object) => object.Nickname)).toEqual([
       "Lim-Dûl's Vault",
       "Lim-Dûl's Vault (sideboard)",
+      "Counterspell",
     ]);
+    expect(table.map((object) => object.HideWhenFaceDown)).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(
+      table[0]?.ContainedObjects?.map((held) => held.HideWhenFaceDown)
+    ).toEqual([true, true, true, true]);
+  });
+
+  it("lays every copy of a Considering card, in a pile named after the deck", () => {
+    const deck = aDeck({
+      name: "Vault",
+      cards: [
+        SOL_RING,
+        card("Counterspell", { zone: "maybeboard", quantity: 2 }),
+      ],
+    });
+    const considering = tableOf(deck, { includeConsidering: true })[1];
+
+    expect(considering?.Nickname).toBe("Vault (considering)");
+    expect(cardsIn(considering)).toEqual(["Counterspell", "Counterspell"]);
   });
 
   it("lays a companion the sideboard also holds once, as the companion", () => {
@@ -314,6 +344,31 @@ describe("Tabletop Simulator export", () => {
     expect(exported(deck).notices).not.toContainEqual(
       expect.objectContaining({ cardName: LURRUS.name })
     );
+  });
+
+  it("keeps the copies of the companion's card the sideboard holds beyond the companion itself", () => {
+    const deck = aDeck({
+      format: "modern",
+      companion: LURRUS,
+      cards: [
+        SOL_RING,
+        card("Lurrus of the Dream-Den", { zone: "sideboard", quantity: 2 }),
+      ],
+    });
+
+    expect(
+      tableOf(deck, { includeSideboard: true })
+        .flatMap(cardsIn)
+        .filter((name) => name === LURRUS.name)
+    ).toHaveLength(2);
+    expect(exported(deck).notices).toEqual([
+      {
+        kind: "cardDropped",
+        cardName: LURRUS.name,
+        quantity: 1,
+        from: "sideboard",
+      },
+    ]);
   });
 
   // `setFormat` keeps a commander in a format that plays none.

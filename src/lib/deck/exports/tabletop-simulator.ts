@@ -27,7 +27,7 @@ import { exportName } from "./name-rules";
 import { commandersMovedToMainDeck, droppedZone } from "./notices";
 import {
   sideboardApartFromCompanion,
-  withoutCompanionRows,
+  withoutCompanionCopy,
   type ZoneEntry,
 } from "./sideboard";
 import {
@@ -73,7 +73,7 @@ function sideboardLayout(deck: Deck, options: ExportOptions): TableLayout {
   if (!options.includeSideboard) {
     return {
       spots: [],
-      notices: droppedZone(withoutCompanionRows(deck), "sideboard"),
+      notices: droppedZone(withoutCompanionCopy(deck), "sideboard"),
     };
   }
   return {

@@ -48,23 +48,36 @@ export function sideboardWithCompanion(
 }
 
 /**
- * The deck's cards other than the companion's own rows, for the notices of a
- * target that writes the companion apart and leaves the sideboard out: a deck
- * may hold its companion in the sideboard too, and that card is written as the
- * companion, so it is neither dropped nor reported.
+ * The deck's cards without the one copy that is the companion, for a target
+ * that writes the companion apart: a deck may hold its companion in the
+ * sideboard too, and that copy is written as the companion, so it is neither
+ * dropped nor reported. Other copies of the card in the sideboard are
+ * sideboard cards like any other. A deck that holds no such row is returned
+ * as it is.
  *
  * @param deck - the deck exported; only its companion and its card rows are
  *   read
  */
-export function withoutCompanionRows(
+export function withoutCompanionCopy(
   deck: Pick<Deck, "cards" | "companion">
 ): Pick<Deck, "cards"> {
   const companionName = deck.companion?.name;
-  return { cards: deck.cards.filter((card) => card.name !== companionName) };
+  const row = deck.cards.find(
+    (card) => card.zone === "sideboard" && card.name === companionName
+  );
+  if (row === undefined) return { cards: deck.cards };
+  return {
+    cards: deck.cards.flatMap((card) => {
+      if (card !== row) return [card];
+      return card.quantity > 1
+        ? [{ ...card, quantity: card.quantity - 1 }]
+        : [];
+    }),
+  };
 }
 
 /**
- * The sideboard rows in deck order, but for a row holding the companion: what
+ * The sideboard rows in deck order, without the copy that is the companion: what
  * a target writes as the sideboard when it writes the companion apart, and
  * only when the player includes the sideboard. The export dialog offers that
  * choice only when this holds a card.
@@ -75,7 +88,7 @@ export function withoutCompanionRows(
 export function sideboardApartFromCompanion(
   deck: Pick<Deck, "cards" | "companion">
 ): readonly ZoneEntry[] {
-  return withoutCompanionRows(deck)
+  return withoutCompanionCopy(deck)
     .cards.filter((card) => card.zone === "sideboard")
     .map((card) => ({ card, quantity: card.quantity }));
 }

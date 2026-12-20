@@ -49,6 +49,18 @@ describe("cardPictures", () => {
     ]);
   });
 
+  it("takes the JPEG under its new name when Scryfall gives both names", () => {
+    expect(
+      cardPictures({ image_uris: { jpeg: DELVER, normal: ABERRATION } })
+    ).toEqual([{ imageUrl: DELVER, artist: null }]);
+  });
+
+  it("names no artist when Scryfall gives an empty name", () => {
+    expect(cardPictures({ artist: "", image_uris: { jpeg: DELVER } })).toEqual([
+      { imageUrl: DELVER, artist: null },
+    ]);
+  });
+
   // The large JPEG and the PNG stop on 2027-01-01, and a WebP or a crop is
   // not a whole card another program can read.
   it("never falls back to a size Scryfall retires, a WebP or a crop", () => {
@@ -76,7 +88,10 @@ describe("cardPictures", () => {
   it.each([
     ["another host", "https://images.example.test/normal/front/x.jpg"],
     ["an unencrypted address", DELVER.replace("https:", "http:")],
-    ["a host that only looks like Scryfall's", "https://cards.scryfall.io.example.test/normal/x.jpg"],
+    [
+      "a host that only looks like Scryfall's",
+      "https://cards.scryfall.io.example.test/normal/x.jpg",
+    ],
     ["no address at all", "normal/front/x.jpg"],
   ])("refuses a picture on %s", (_case, jpeg) => {
     expect(cardPictures({ image_uris: { jpeg } })).toEqual([]);
