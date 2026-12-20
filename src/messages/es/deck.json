@@ -239,6 +239,11 @@
       "includeDescription": "Include the deck description in the {format} file",
       "includeConsidering": "Include the Considering cards in the {format} file, in its maybeboard"
     },
+    "tts": {
+      "where": "Put the file in {format}’s Saves/Saved Objects folder, then open it in the game from Saved Objects. It holds no tokens.",
+      "includeSideboard": "Include the sideboard in the {format} file, in a pile of its own",
+      "includeConsidering": "Include the Considering cards in the {format} file, in a pile of their own"
+    },
     "tabletext": {
       "includeSideboard": "Include the sideboard in the {format} text"
     },
@@ -251,6 +256,7 @@
       "moved": "{format} moves {count, plural, one {# card} other {# cards}} into its main deck",
       "notOnPlatform": "{count, plural, one {# card} other {# cards}} in a printing {format} does not have, written by name only",
       "printingMissing": "{count, plural, one {# card} other {# cards}} written without a printing; {format} picks one by card name",
+      "imageMissing": "{count, plural, one {# card} other {# cards}} without a picture; {format} shows a plain back with {count, plural, one {its name} other {their names}}",
       "brawlIllegal": "{count, plural, one {# card} other {# cards}} not legal in Brawl, kept in the list",
       "card": "{quantity} {name} ({zone})",
       "cardLine": "{quantity} {name}",

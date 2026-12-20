@@ -239,6 +239,11 @@
       "includeDescription": "Inclure la description du deck dans le fichier {format}",
       "includeConsidering": "Inclure les cartes À considérer dans le fichier {format}, dans sa zone maybeboard"
     },
+    "tts": {
+      "where": "Placez le fichier dans le dossier Saves/Saved Objects de {format}, puis ouvrez-le dans le jeu depuis Saved Objects. Il ne contient pas de jetons.",
+      "includeSideboard": "Inclure la réserve dans le fichier {format}, dans sa propre pile",
+      "includeConsidering": "Inclure les cartes À considérer dans le fichier {format}, dans leur propre pile"
+    },
     "tabletext": {
       "includeSideboard": "Inclure la réserve dans le texte {format}"
     },
@@ -251,6 +256,7 @@
       "moved": "{format} place {count, plural, one {# carte} other {# cartes}} dans son deck principal",
       "notOnPlatform": "{count, plural, one {# carte dans une édition absente de {format}, écrite sous son seul nom} other {# cartes dans une édition absente de {format}, écrites sous leur seul nom}}",
       "printingMissing": "{count, plural, one {# carte écrite sans son édition ; {format} en choisit une d’après son nom} other {# cartes écrites sans leur édition ; {format} en choisit une d’après leur nom}}",
+      "imageMissing": "{count, plural, one {# carte sans image ; {format} montre un dos neutre avec son nom} other {# cartes sans image ; {format} montre un dos neutre avec leur nom}}",
       "brawlIllegal": "{count, plural, one {# carte non autorisée en Brawl, gardée dans la liste} other {# cartes non autorisées en Brawl, gardées dans la liste}}",
       "card": "{quantity} {name} ({zone})",
       "cardLine": "{quantity} {name}",

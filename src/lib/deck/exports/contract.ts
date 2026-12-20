@@ -20,8 +20,8 @@ import { underscoreFileStem } from "@/lib/text/slug";
 /**
  * Every shipped export target, in the order the export dialog lists them.
  * Each value is also the file-name suffix of its `.txt` download, so renaming
- * one renames the player's files; MTGO, Cockatrice and XMage files are named
- * after the deck alone, and Forge's `.dck` after the deck and `_forge`, apart
+ * one renames the player's files; MTGO, Cockatrice, XMage and Tabletop
+ * Simulator (`tts`) files are named after the deck alone, and Forge's `.dck` after the deck and `_forge`, apart
  * from XMage's.
  */
 export const EXPORT_TARGETS = [
@@ -31,6 +31,7 @@ export const EXPORT_TARGETS = [
   "cockatrice",
   "xmage",
   "forge",
+  "tts",
   "tabletext",
   "tappedout",
   "archidekt",
@@ -66,6 +67,9 @@ export type ExportSourceZone =
  * - `printingMissing`: the file writes the card without a printing, so the
  *   target picks one by the card's name (requirement 1.2, "left without
  *   one"). The line stays.
+ * - `imageMissing`: the target shows cards by their pictures, and Scryfall
+ *   has none of this printing, or could not be read (requirement 4.7). The
+ *   card stays, under a plain back that carries its name.
  *
  * `quantity` is the number of copies concerned, so the exported counts equal
  * the deck's counts minus the dropped quantities (1.2).
@@ -96,6 +100,11 @@ export type ExportNotice =
     }
   | {
       readonly kind: "printingMissing";
+      readonly cardName: string;
+      readonly quantity: number;
+    }
+  | {
+      readonly kind: "imageMissing";
       readonly cardName: string;
       readonly quantity: number;
     };
@@ -166,21 +175,24 @@ export function platformFactsOf(
  * What the player chose to add to an export, each off until ticked: the same
  * deck, context and options give the same bytes (requirement 1.5). A target
  * with no place for a choice ignores it; today Cockatrice reads the
- * description and the Considering cards (3.1), and the table text the
- * sideboard (3.6 and the Destinations table).
+ * description and the Considering cards (3.1), the table text the sideboard
+ * (3.6 and the Destinations table), and Tabletop Simulator the sideboard and
+ * the Considering cards (4.6).
  */
 export interface ExportOptions {
   /** Write the deck's description where the file has a place for it: Cockatrice's `comments`. */
   readonly includeDescription: boolean;
   /**
    * Write the Considering cards into the target's own Considering zone, one
-   * that never enters a game: Cockatrice's `maybeboard`. Without it, the
+   * that never enters a game: Cockatrice's `maybeboard`, or a pile apart from
+   * the library on a Tabletop Simulator table. Without it, the
    * target drops them with a `cardDropped` notice (1.3).
    */
   readonly includeConsidering: boolean;
   /**
    * Write the sideboard where a target carries it only when ticked: the
-   * table text's `Sideboard` section. Without it, that target drops the
+   * table text's `Sideboard` section, or a pile of its own on a Tabletop
+   * Simulator table. Without it, that target drops the
    * sideboard with a `cardDropped` notice (1.3).
    */
   readonly includeSideboard: boolean;

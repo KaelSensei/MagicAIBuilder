@@ -580,8 +580,8 @@ Click **Export** in the deck builder to copy or download your deck in various
 formats. Before you copy or download, each row lists the cards its format
 leaves out or moves.
 
-The MTG Arena, MTGO, Cockatrice, XMage, Forge and TableCommander rows also
-say "Not yet tested with …". Their files are written from each format's
+The MTG Arena, MTGO, Cockatrice, XMage, Forge, Tabletop Simulator and
+TableCommander rows also say "Not yet tested with …". Their files are written from each format's
 published description or its client's source code, but nobody has yet opened
 one in that game or client and recorded the result, so the row makes no
 promise that it opens. The line goes away once someone has.
@@ -618,6 +618,20 @@ Forge chooses each card's printing. In Forge's deck editor for your format,
 open the file with **Open Deck** (Ctrl+O), or paste the copied text into
 **Import**. A pasted deck name may stop at its first accented letter or
 unusual punctuation mark; the file keeps the whole name.
+
+**Tabletop Simulator** downloads a `.json` file, with no copy button: put it in
+the game's `Saves/Saved Objects` folder (on Windows, in
+`Documents/My Games/Tabletop Simulator`), then open it in the game from Saved
+Objects. Each commander and your companion lie face up on their own, and your
+main deck is one face-down pile. Every card shows Scryfall's picture of the
+printing you chose, with its artist's name, so the game needs an internet
+connection the first time it shows the deck. A card printed on both sides turns
+over to its back as a second state. A card Scryfall has no picture of shows a
+plain back with its name, and the row lists it before you download. Your
+sideboard and Considering cards are left out, unless you tick their boxes under
+the row: each then gets a face-down pile of its own. The file holds no tokens.
+For a format with no commander, a commander the deck kept from another format
+is in the main deck.
 
 **TableCommander** copies or downloads the deck as text for a browser table's
 paste box: a `Commander` section with both of your commanders, a `Companion`

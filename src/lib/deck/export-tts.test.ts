@@ -1,0 +1,400 @@
+/**
+ * The Tabletop Simulator export (I-50 requirements 4.1 to 4.7): a saved
+ * object with the library face down and the command zone apart, each card
+ * shown by Scryfall's own picture. Sociable: run through the export entry
+ * points the dialog calls, and read back as the JSON the game loads
+ * (https://kb.tabletopsimulator.com/custom-content/save-file-format/, read
+ * 2026-12-20).
+ */
+import { describe, expect, it } from "vitest";
+import {
+  NO_EXPORT_CONTEXT,
+  NO_EXPORT_OPTIONS,
+  exportContextOf,
+  exportDeckWithOptions,
+  type ExportContext,
+  type ExportOptions,
+} from "@/lib/deck/export";
+import type { Deck, DeckCard } from "@/lib/deck/types";
+import { aDeckCard } from "@/test/builders/card";
+import { aDeck } from "@/test/builders/deck";
+import { aCardPlatformInfo } from "@/test/builders/platform";
+
+const CARD_BACK =
+  "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png";
+
+/** The part of a saved object these tests read. */
+interface SavedObject {
+  readonly Name: string;
+  readonly Nickname: string;
+  readonly Description: string;
+  readonly Transform: { readonly posX: number; readonly rotZ: number };
+  readonly CardID?: number;
+  readonly DeckIDs?: readonly number[];
+  readonly CustomDeck: Readonly<
+    Record<string, { readonly FaceURL: string; readonly BackURL: string }>
+  >;
+  readonly ContainedObjects?: readonly SavedObject[];
+  readonly States?: Readonly<Record<string, SavedObject>>;
+}
+
+/** The address of the picture these tests give one side of a card. */
+function picture(name: string, side: "front" | "back" = "front"): string {
+  const file = encodeURIComponent(name);
+  return `https://cards.scryfall.io/normal/${side}/0/0/${file}.jpg?1783918420`;
+}
+
+/** A deck card whose printing id is its name, so its picture is found by it. */
+function card(name: string, overrides: Partial<DeckCard> = {}): DeckCard {
+  return aDeckCard({ id: name, name, scryfallId: name, ...overrides });
+}
+
+const SIDAR = card("Sidar Kondo of Jamuraa");
+const VIAL = card("Vial Smasher the Fierce");
+const LURRUS = card("Lurrus of the Dream-Den");
+const SOL_RING = card("Sol Ring");
+const PLAINS = card("Plains", { quantity: 3 });
+const NEGATE = card("Negate", { quantity: 2, zone: "sideboard" });
+const COUNTERSPELL = card("Counterspell", { zone: "maybeboard" });
+const DELVER = card("Delver of Secrets // Insectile Aberration");
+
+/** Every card above, pictured; Delver of Secrets on both of its sides. */
+const PICTURED: ExportContext = exportContextOf(
+  [SIDAR, VIAL, LURRUS, SOL_RING, PLAINS, NEGATE, COUNTERSPELL, DELVER].map(
+    ({ name }) =>
+      aCardPlatformInfo({
+        scryfallId: name,
+        pictures: [
+          { imageUrl: picture(name), artist: `Artist of ${name}` },
+          ...(name === DELVER.name
+            ? [{ imageUrl: picture(name, "back"), artist: "Nils Hamm" }]
+            : []),
+        ],
+      })
+  )
+);
+
+function exported(
+  deck: Deck,
+  options: Partial<ExportOptions> = {},
+  context: ExportContext = PICTURED
+) {
+  return exportDeckWithOptions(deck, "tts", {
+    context,
+    options: { ...NO_EXPORT_OPTIONS, ...options },
+  });
+}
+
+/** What the game would put on the table from the exported file. */
+function tableOf(
+  deck: Deck,
+  options: Partial<ExportOptions> = {},
+  context: ExportContext = PICTURED
+): readonly SavedObject[] {
+  const save: { readonly ObjectStates: readonly SavedObject[] } = JSON.parse(
+    exported(deck, options, context).content
+  );
+  return save.ObjectStates;
+}
+
+/** The card names of a pile, one per copy, or of a card lying alone. */
+function cardsIn(object: SavedObject | undefined): readonly string[] {
+  if (object === undefined) return [];
+  return (object.ContainedObjects ?? [object]).map((held) => held.Nickname);
+}
+
+const FACE_DOWN = 180;
+const FACE_UP = 0;
+
+describe("Tabletop Simulator export", () => {
+  it("lays each commander and the companion face up on their own, and the main deck face down in one pile", () => {
+    const table = tableOf(
+      aDeck({
+        commander: SIDAR,
+        partner: VIAL,
+        companion: LURRUS,
+        cards: [SOL_RING, PLAINS],
+      })
+    );
+
+    expect(
+      table.map((object) => [
+        object.Name,
+        object.Transform.rotZ,
+        cardsIn(object),
+      ])
+    ).toEqual([
+      ["CardCustom", FACE_UP, ["Sidar Kondo of Jamuraa"]],
+      ["CardCustom", FACE_UP, ["Vial Smasher the Fierce"]],
+      ["CardCustom", FACE_UP, ["Lurrus of the Dream-Den"]],
+      ["Deck", FACE_DOWN, ["Sol Ring", "Plains", "Plains", "Plains"]],
+    ]);
+  });
+
+  it("lays the objects beside one another, never on top of one another", () => {
+    const table = tableOf(
+      aDeck({ commander: SIDAR, partner: VIAL, cards: [SOL_RING, PLAINS] })
+    );
+
+    const places = table.map((object) => object.Transform.posX);
+    expect(new Set(places).size).toBe(table.length);
+  });
+
+  it("shows each card by its picture exactly as Scryfall wrote the address, with the product's own back", () => {
+    const [commander] = tableOf(aDeck({ commander: SIDAR, cards: [] }));
+
+    expect(Object.values(commander?.CustomDeck ?? {})).toEqual([
+      {
+        FaceURL: picture("Sidar Kondo of Jamuraa"),
+        BackURL: CARD_BACK,
+        NumWidth: 1,
+        NumHeight: 1,
+        BackIsHidden: true,
+      },
+    ]);
+  });
+
+  // Scryfall asks for the artist beside its pictures, Wizards for its Fan
+  // Content notice (I-50 requirement 4.3).
+  it("says who drew each card, and that the file is unofficial Fan Content", () => {
+    const [commander] = tableOf(aDeck({ commander: SIDAR, cards: [] }));
+
+    expect(commander?.Description).toBe(
+      [
+        "Illustrated by Artist of Sidar Kondo of Jamuraa",
+        "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+      ].join("\n")
+    );
+  });
+
+  it("turns a card printed on both sides over to its back, as a second state", () => {
+    const [library] = tableOf(aDeck({ cards: [DELVER, SOL_RING] }));
+    const delver = library?.ContainedObjects?.[0];
+    const back = delver?.States?.["2"];
+
+    expect(Object.keys(delver?.States ?? {})).toEqual(["2"]);
+    expect(Object.values(delver?.CustomDeck ?? {})[0]?.FaceURL).toBe(
+      picture(DELVER.name)
+    );
+    expect(Object.values(back?.CustomDeck ?? {})[0]?.FaceURL).toBe(
+      picture(DELVER.name, "back")
+    );
+    expect(back?.Description).toContain("Illustrated by Nils Hamm");
+    expect(library?.ContainedObjects?.[1]).not.toHaveProperty("States");
+  });
+
+  // The hundreds of a card's id name its picture in `CustomDeck` ("ex. id =
+  // 354, index = 3", the save file format's own comment).
+  it("gives every side its own picture number, and each card the id that points to it", () => {
+    const table = tableOf(
+      aDeck({ commander: SIDAR, cards: [DELVER, PLAINS, SOL_RING] })
+    );
+    const held = table.flatMap((object) => object.ContainedObjects ?? [object]);
+    const sides = held.flatMap((object) => [
+      object,
+      ...Object.values(object.States ?? {}),
+    ]);
+
+    for (const side of sides) {
+      expect(Object.keys(side.CustomDeck)).toEqual([
+        String((side.CardID ?? 0) / 100),
+      ]);
+    }
+    const faceOf = new Map(
+      sides.map((side) => [
+        side.CardID,
+        Object.values(side.CustomDeck)[0]?.FaceURL,
+      ])
+    );
+    expect(new Set(faceOf.values()).size).toBe(5);
+    expect(faceOf.size).toBe(5);
+  });
+
+  it("lists a pile's cards and pictures as the game reads them", () => {
+    const [library] = tableOf(aDeck({ cards: [SOL_RING, PLAINS] }));
+
+    expect(library?.DeckIDs).toEqual(
+      library?.ContainedObjects?.map((held) => held.CardID)
+    );
+    expect(
+      Object.values(library?.CustomDeck ?? {}).map((sheet) => sheet.FaceURL)
+    ).toEqual([picture("Sol Ring"), picture("Plains")]);
+  });
+
+  // The game has no pile of one card: the converter the format was read from
+  // writes a lone card too (tts-deckconverter, `tts/builder.go`).
+  it("lays a main deck of one card as a card, face down", () => {
+    const table = tableOf(aDeck({ cards: [SOL_RING] }));
+
+    expect(table.map(({ Name, Transform }) => [Name, Transform.rotZ])).toEqual([
+      ["CardCustom", FACE_DOWN],
+    ]);
+  });
+
+  it("puts nothing on the table for an empty deck", () => {
+    expect(tableOf(aDeck({ cards: [] }))).toEqual([]);
+  });
+
+  it("leaves the sideboard and the Considering cards out, and says so, until the player adds them", () => {
+    const deck = aDeck({
+      commander: SIDAR,
+      cards: [SOL_RING, PLAINS, NEGATE, COUNTERSPELL],
+    });
+
+    expect(tableOf(deck).flatMap(cardsIn)).not.toContain("Negate");
+    expect(tableOf(deck).flatMap(cardsIn)).not.toContain("Counterspell");
+    expect(exported(deck).notices).toEqual([
+      {
+        kind: "cardDropped",
+        cardName: "Negate",
+        quantity: 2,
+        from: "sideboard",
+      },
+      {
+        kind: "cardDropped",
+        cardName: "Counterspell",
+        quantity: 1,
+        from: "maybeboard",
+      },
+    ]);
+  });
+
+  it("lays the sideboard and the Considering cards in face-down piles of their own when the player adds them", () => {
+    const deck = aDeck({
+      commander: SIDAR,
+      cards: [SOL_RING, PLAINS, NEGATE, COUNTERSPELL],
+    });
+    const both = { includeSideboard: true, includeConsidering: true };
+
+    const [, library, sideboard, considering] = tableOf(deck, both);
+
+    expect(cardsIn(library)).toEqual([
+      "Sol Ring",
+      "Plains",
+      "Plains",
+      "Plains",
+    ]);
+    expect(cardsIn(sideboard)).toEqual(["Negate", "Negate"]);
+    expect(cardsIn(considering)).toEqual(["Counterspell"]);
+    expect(
+      [sideboard, considering].map((pile) => pile?.Transform.rotZ)
+    ).toEqual([FACE_DOWN, FACE_DOWN]);
+    expect(exported(deck, both).notices).toEqual([]);
+  });
+
+  it("names each pile, so a hidden pile is told apart from another", () => {
+    const table = tableOf(
+      aDeck({ name: "Lim-Dûl's Vault", cards: [SOL_RING, PLAINS, NEGATE] }),
+      { includeSideboard: true }
+    );
+
+    expect(table.map((object) => object.Nickname)).toEqual([
+      "Lim-Dûl's Vault",
+      "Lim-Dûl's Vault (sideboard)",
+    ]);
+  });
+
+  it("lays a companion the sideboard also holds once, as the companion", () => {
+    const deck = aDeck({
+      format: "modern",
+      companion: LURRUS,
+      cards: [
+        SOL_RING,
+        PLAINS,
+        card("Lurrus of the Dream-Den", { zone: "sideboard" }),
+        NEGATE,
+      ],
+    });
+
+    expect(
+      tableOf(deck, { includeSideboard: true })
+        .flatMap(cardsIn)
+        .filter((name) => name === LURRUS.name)
+    ).toHaveLength(1);
+    expect(exported(deck).notices).not.toContainEqual(
+      expect.objectContaining({ cardName: LURRUS.name })
+    );
+  });
+
+  // `setFormat` keeps a commander in a format that plays none.
+  it("shuffles a commander kept from another format into the main deck, and says so", () => {
+    const deck = aDeck({
+      format: "modern",
+      commander: SIDAR,
+      cards: [SOL_RING],
+    });
+
+    expect(tableOf(deck).map(cardsIn)).toEqual([
+      ["Sidar Kondo of Jamuraa", "Sol Ring"],
+    ]);
+    expect(exported(deck).notices).toEqual([
+      {
+        kind: "cardMoved",
+        cardName: "Sidar Kondo of Jamuraa",
+        quantity: 1,
+        from: "commandZone",
+        to: "mainDeck",
+      },
+    ]);
+  });
+
+  it("keeps a card with no picture, under a plain back that carries its name, and says so", () => {
+    const unpictured = card("Unpictured Card", { quantity: 2 });
+    const deck = aDeck({ cards: [unpictured, SOL_RING] });
+
+    const [library] = tableOf(deck);
+    const [first] = library?.ContainedObjects ?? [];
+
+    expect(cardsIn(library)).toEqual([
+      "Unpictured Card",
+      "Unpictured Card",
+      "Sol Ring",
+    ]);
+    expect(Object.values(first?.CustomDeck ?? {})[0]?.FaceURL).toBe(CARD_BACK);
+    expect(first?.Description).not.toContain("Illustrated by");
+    expect(exported(deck).notices).toEqual([
+      { kind: "imageMissing", cardName: "Unpictured Card", quantity: 2 },
+    ]);
+  });
+
+  it("says no card has a picture when Scryfall could not be read", () => {
+    const deck = aDeck({ commander: SIDAR, cards: [PLAINS] });
+
+    expect(exported(deck, {}, NO_EXPORT_CONTEXT).notices).toEqual([
+      { kind: "imageMissing", cardName: SIDAR.name, quantity: 1 },
+      { kind: "imageMissing", cardName: PLAINS.name, quantity: 3 },
+    ]);
+  });
+
+  // I-50 requirements 4.1 and 4.2, the testing strategy's image rule guard.
+  it("links to nothing but Scryfall's whole-card pictures and the product's back", () => {
+    const { content } = exported(
+      aDeck({
+        commander: SIDAR,
+        companion: LURRUS,
+        cards: [DELVER, PLAINS, NEGATE, card("Unpictured Card")],
+      }),
+      { includeSideboard: true }
+    );
+
+    const links = content.match(/https?:[^"\\]+/g) ?? [];
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(
+        link === CARD_BACK ||
+          link.startsWith("https://cards.scryfall.io/normal/")
+      ).toBe(true);
+    }
+    expect(content).not.toMatch(/data:|art_crop|proxy-card-image/);
+  });
+
+  it("downloads as a JSON file named after the deck, the same on every run", () => {
+    const deck = aDeck({ name: "Lim-Dûl's Vault", cards: [DELVER, PLAINS] });
+
+    expect(exported(deck)).toMatchObject({
+      fileName: "lim_dul_s_vault.json",
+      mimeType: "application/json",
+    });
+    expect(exported(deck).content).toBe(exported(deck).content);
+  });
+});

@@ -92,7 +92,7 @@ Verified on `dev` at `72fbfc1` on 2026-11-10:
 
 ### 4. Tabletop Simulator and card images
 
-4.1 Each card face's `FaceURL` is the Scryfall image URI of the deck's stored printing, exactly as Scryfall returns it: `large` JPG (672 × 936) by default, `png` (744 × 1040) as an option [2]. Images are never downloaded, re-encoded, assembled into sheets, uploaded to another host or routed through `/api/proxy-card-image`.
+4.1 Each card face's `FaceURL` is the Scryfall image URI of the deck's stored printing, exactly as Scryfall returns it: `large` JPG (672 × 936) by default, `png` (744 × 1040) as an option [2]. Images are never downloaded, re-encoded, assembled into sheets, uploaded to another host or routed through `/api/proxy-card-image`. _Amended 2026-12-20 by slice 7: the size is the 488 × 680 JPG (`jpeg`, once `normal`). Scryfall stops the `large` JPG and PNG hotlinks on 2027-01-01, the game reads PNG and JPG only, and a saved object is kept for years._
 4.2 Only full card images are used, never `art_crop`, so the artist and copyright lines stay visible, uncropped, undistorted and unmarked, as Scryfall requires [1].
 4.3 Each card's `Description` carries the artist's name from Scryfall and the product's Fan Content notice. The `Nickname` is the card name.
 4.4 Two-faced cards (transform, modal double-faced, meld) use the object's second state for the back face, as tts-deckconverter does for transform and meld cards [9]. Split, adventure and flip cards have one image.

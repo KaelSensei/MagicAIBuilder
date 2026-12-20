@@ -1,0 +1,335 @@
+{
+  "ObjectStates": [
+    {
+      "Name": "CardCustom",
+      "Transform": {
+        "posX": 0,
+        "posY": 1,
+        "posZ": 0,
+        "rotX": 0,
+        "rotY": 180,
+        "rotZ": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1
+      },
+      "Nickname": "Esika, God of the Tree // The Prismatic Bridge",
+      "Description": "Illustrated by Johannes Voss\nMagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+      "ColorDiffuse": {
+        "r": 0.713235259,
+        "g": 0.713235259,
+        "b": 0.713235259
+      },
+      "HideWhenFaceDown": true,
+      "Hands": true,
+      "CardID": 100,
+      "CustomDeck": {
+        "1": {
+          "FaceURL": "https://cards.scryfall.io/normal/front/f/6/f6cd7465-9dd0-473c-ac5e-dd9e2f22f5f6.jpg?1783928221",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        }
+      },
+      "States": {
+        "2": {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 0,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Esika, God of the Tree // The Prismatic Bridge",
+          "Description": "Illustrated by Johannes Voss\nMagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 200,
+          "CustomDeck": {
+            "2": {
+              "FaceURL": "https://cards.scryfall.io/normal/back/f/6/f6cd7465-9dd0-473c-ac5e-dd9e2f22f5f6.jpg?1783928221",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "Name": "Deck",
+      "Transform": {
+        "posX": 3,
+        "posY": 1,
+        "posZ": 0,
+        "rotX": 0,
+        "rotY": 180,
+        "rotZ": 180,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1
+      },
+      "Nickname": "Every Layout",
+      "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+      "ColorDiffuse": {
+        "r": 0.713235259,
+        "g": 0.713235259,
+        "b": 0.713235259
+      },
+      "HideWhenFaceDown": true,
+      "Hands": false,
+      "DeckIDs": [300, 400, 500, 600, 800],
+      "CustomDeck": {
+        "3": {
+          "FaceURL": "https://cards.scryfall.io/normal/front/1/8/18303862-4726-4136-814f-157aa7006579.jpg?1783918420",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        },
+        "4": {
+          "FaceURL": "https://cards.scryfall.io/normal/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.jpg?1783922435",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        },
+        "5": {
+          "FaceURL": "https://cards.scryfall.io/normal/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        },
+        "6": {
+          "FaceURL": "https://cards.scryfall.io/normal/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        },
+        "8": {
+          "FaceURL": "https://cards.scryfall.io/normal/front/6/f/6fccdb60-5fce-4a6e-a709-b986f9a4b653.jpg?1783908189",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        }
+      },
+      "ContainedObjects": [
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 3,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Fire // Ice",
+          "Description": "Illustrated by David Martin & Franz Vohwinkel\nMagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 300,
+          "CustomDeck": {
+            "3": {
+              "FaceURL": "https://cards.scryfall.io/normal/front/1/8/18303862-4726-4136-814f-157aa7006579.jpg?1783918420",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 3,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Bonecrusher Giant // Stomp",
+          "Description": "Illustrated by Victor Adame Minguez\nMagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 400,
+          "CustomDeck": {
+            "4": {
+              "FaceURL": "https://cards.scryfall.io/normal/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.jpg?1783922435",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 3,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Akki Lavarunner // Tok-Tok, Volcano Born",
+          "Description": "Illustrated by Matt Cavotta\nMagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 500,
+          "CustomDeck": {
+            "5": {
+              "FaceURL": "https://cards.scryfall.io/normal/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 3,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Delver of Secrets // Insectile Aberration",
+          "Description": "Illustrated by Nils Hamm\nMagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 600,
+          "CustomDeck": {
+            "6": {
+              "FaceURL": "https://cards.scryfall.io/normal/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          },
+          "States": {
+            "2": {
+              "Name": "CardCustom",
+              "Transform": {
+                "posX": 3,
+                "posY": 1,
+                "posZ": 0,
+                "rotX": 0,
+                "rotY": 180,
+                "rotZ": 180,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scaleZ": 1
+              },
+              "Nickname": "Delver of Secrets // Insectile Aberration",
+              "Description": "Illustrated by Nils Hamm\nMagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+              "ColorDiffuse": {
+                "r": 0.713235259,
+                "g": 0.713235259,
+                "b": 0.713235259
+              },
+              "HideWhenFaceDown": true,
+              "Hands": true,
+              "CardID": 700,
+              "CustomDeck": {
+                "7": {
+                  "FaceURL": "https://cards.scryfall.io/normal/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+                  "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+                  "NumWidth": 1,
+                  "NumHeight": 1,
+                  "BackIsHidden": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 3,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Bruna, the Fading Light",
+          "Description": "Illustrated by Clint Cearley\nMagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 800,
+          "CustomDeck": {
+            "8": {
+              "FaceURL": "https://cards.scryfall.io/normal/front/6/f/6fccdb60-5fce-4a6e-a709-b986f9a4b653.jpg?1783908189",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

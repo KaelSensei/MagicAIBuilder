@@ -46,6 +46,7 @@ const BRAND_LABELS: Record<Exclude<ExportTarget, "plaintext">, string> = {
   cockatrice: "Cockatrice",
   xmage: "XMage",
   forge: "Forge",
+  tts: "Tabletop Simulator",
   tabletext: "TableCommander",
   tappedout: "TappedOut",
   archidekt: "Archidekt",
@@ -63,7 +64,9 @@ function shownNotices(
   printingsRead: boolean
 ): readonly ExportNotice[] {
   if (printingsRead) return notices;
-  return notices.filter((notice) => notice.kind !== "printingMissing");
+  return notices.filter(
+    ({ kind }) => kind !== "printingMissing" && kind !== "imageMissing"
+  );
 }
 
 /** What the player ticked under each target's row; a row's choices change its own target only. */
