@@ -1,14 +1,13 @@
 /**
- * Each colour's current land sources in a Commander deck, and the tapped lands among them (I-58
- * requirements 3.5, lands only, and 3.6).
+ * Each colour's current land sources in a Commander deck, the tapped lands among them, and the
+ * lands that cannot be the first land (I-58 requirements 3.5, lands only, 3.6 and 3.8).
  *
  * Context: deck analysis, mana base (I-58 slice 3). Pure and read-only; it sits beside each
  * colour's target (`colour-source-targets.ts`). What a land makes and whether it enters tapped
  * are Deck Lab's facts (`deck-lab/classify-card.ts`), so the check and Deck Lab never disagree.
  * Not responsible for: Karsten's partial sources (Signets, dorks, land ramp and a spell that can
- * be a land at its weight, `colour-partial-sources.ts`; Treasure makers, not classified yet),
- * turn-1 sources (3.8),
- * or the words on screen (`components/deck/ManaBaseSourceTargets.tsx`).
+ * be a land at its weight, `colour-partial-sources.ts`; Treasure makers, not classified yet), or
+ * the words on screen (`components/deck/ManaBaseSourceTargets.tsx`).
  *
  * The rules, from the I-58 spec and Karsten's article [3]:
  * - **A land.** A card Deck Lab plays as a land, a tapped land or a fetch land: each copy is one
@@ -19,8 +18,12 @@
  *   colour of the identity (CR 903.4); a land of any colour makes all five.
  * - **Tapped.** "Tapped lands count from turn 2" [3] (3.6): a land that enters tapped is counted,
  *   and named, so the player sees how many cannot pay on the turn they arrive.
+ * - **Not the first land.** A land that returns or sacrifices a land as it enters, or that asks for
+ *   mana to stay, cannot be the first land (`first-land.ts`), so it "is not a turn-1 source" (3.8).
+ *   It is still a source, and it is named under its class, whatever colours it makes.
  * - **A one-mana driver.** "A one-mana driver counts untapped sources only" (3.6): a tapped land
- *   cannot pay on turn 1, so `sourcesForDriver` leaves it out for a colour whose driver costs 1.
+ *   cannot pay on turn 1, nor can a land that is not the first land, so `sourcesForDriver` leaves
+ *   both out for a colour whose driver costs 1.
  * - **Not checked.** A land whose colours depend on an opponent's lands, such as Exotic Orchard,
  *   counts in no colour and is named: the deck cannot see the opponents' lands (3.5, 3.9).
  *
@@ -33,6 +36,11 @@
 import { classifyCard } from "@/lib/deck-lab/classify-card";
 import type { LabCard, LabKind } from "@/lib/deck-lab/types";
 
+import {
+  FIRST_LAND_BLOCKERS,
+  firstLandBlockerOf,
+  type FirstLandBlocker,
+} from "./first-land";
 import { PIP_COLORS, type PipColor } from "./mana-alignment";
 import { sortedUniqueNames } from "./sorted-unique-names";
 import type { DeckCard } from "./types";
@@ -46,6 +54,15 @@ export interface ColourLandSources {
   readonly tapped: number;
   /** The tapped lands' names, sorted, each once */
   readonly tappedNames: readonly string[];
+  /** Of `lands`, the copies that can pay on turn 1: untapped, and able to be the first land (3.8) */
+  readonly turnOne: number;
+}
+
+/** The lands of one class that cannot be the first land (3.8). */
+export interface NotFirstLands {
+  readonly blocker: FirstLandBlocker;
+  /** Sorted, each once */
+  readonly names: readonly string[];
 }
 
 /** The land sources of every colour asked for, and the lands no colour counts. */
@@ -54,6 +71,8 @@ export interface LandSources {
   readonly colours: readonly ColourLandSources[];
   /** Lands whose colours depend on the opponents, sorted, each once */
   readonly notChecked: readonly string[];
+  /** The deck's lands that cannot be the first land, by class; a class without one is absent */
+  readonly notFirst: readonly NotFirstLands[];
 }
 
 /** A main-deck row and what Deck Lab's rules make of it, classified once per check. */
@@ -97,6 +116,7 @@ interface LandRow {
   readonly name: string;
   readonly copies: number;
   readonly lab: LabCard;
+  readonly blocker: FirstLandBlocker | null;
 }
 
 /**
@@ -140,23 +160,43 @@ function countColour(
     lands: copies(making),
     tapped: copies(tappedRows),
     tappedNames: sortedUniqueNames(tappedRows.map((row) => row.name)),
+    turnOne: copies(
+      making.filter((row) => !row.lab.entersTapped && row.blocker === null)
+    ),
   };
 }
 
+/** The lands that cannot be the first land, under their class, in the spec's order (3.8). */
+function notFirstLands(lands: readonly LandRow[]): readonly NotFirstLands[] {
+  return FIRST_LAND_BLOCKERS.flatMap((blocker) => {
+    const ofClass = lands.filter((row) => row.blocker === blocker);
+    if (ofClass.length === 0) return [];
+    return [
+      { blocker, names: sortedUniqueNames(ofClass.map((row) => row.name)) },
+    ];
+  });
+}
+
 /**
- * Counts each colour's full land sources and the tapped lands among them.
+ * Counts each colour's full land sources and the tapped lands among them, and names the lands that
+ * cannot be the first land.
  *
  * @example
  * countColourLandSources({ rows: classifyRows([tenForests, twoThornwoodFalls]), identity: ["U", "G"], colours: ["G"] });
- * // → { colours: [{ colour: "G", lands: 12, tapped: 2, tappedNames: ["Thornwood Falls"] }], notChecked: [] }
+ * // → { colours: [{ colour: "G", lands: 12, tapped: 2, tappedNames: ["Thornwood Falls"], turnOne: 10 }], notChecked: [], notFirst: [] }
  *
  * @param input - the 99's main-deck rows, the commanders' identity and the colours asked for
- * @returns one count per colour asked for, and the lands counted in none
+ * @returns one count per colour asked for, the lands counted in none, and those that cannot be first
  */
 export function countColourLandSources(input: LandSourcesInput): LandSources {
   const lands = input.rows
     .filter(({ lab }) => FULL_LAND.has(lab.kind))
-    .map(({ row, lab }) => ({ name: row.name, copies: row.quantity, lab }));
+    .map(({ row, lab }) => ({
+      name: row.name,
+      copies: row.quantity,
+      lab,
+      blocker: firstLandBlockerOf(row),
+    }));
   const counted = lands.filter((row) => !row.lab.dependsOnOpponents);
   return {
     colours: input.colours.map((colour) =>
@@ -165,29 +205,30 @@ export function countColourLandSources(input: LandSourcesInput): LandSources {
     notChecked: sortedUniqueNames(
       lands.filter((row) => row.lab.dependsOnOpponents).map((row) => row.name)
     ),
+    notFirst: notFirstLands(lands),
   };
 }
 
-/** The land sources that count for a colour's driver (3.6). */
+/** The land sources that count for a colour's driver (3.6, 3.8). */
 export type DriverSources =
   | { readonly kind: "all"; readonly lands: number }
   | {
-      readonly kind: "untapped-only";
-      readonly untapped: number;
+      readonly kind: "turn-one-only";
+      readonly turnOne: number;
       readonly lands: number;
     };
 
-/** The mana value at which a driver counts untapped sources only [3] (3.6). */
+/** The mana value at which a driver counts only what can pay on turn 1 [3] (3.6). */
 const ONE_MANA = 1;
 
 /**
  * The land sources that count for a colour's driver: every land, tapped ones from turn 2, except
- * for a one-mana driver, which counts the untapped lands only, since a tapped land cannot pay on
- * turn 1 [3] (3.6).
+ * for a one-mana driver, which counts only the lands that can pay on turn 1: untapped [3] (3.6) and
+ * able to be the first land (3.8).
  *
  * @example
- * sourcesForDriver({ colour: "G", lands: 12, tapped: 2, tappedNames: ["Thornwood Falls"] }, 1);
- * // → { kind: "untapped-only", untapped: 10, lands: 12 }
+ * sourcesForDriver({ colour: "G", lands: 12, tapped: 2, tappedNames: ["Thornwood Falls"], turnOne: 10 }, 1);
+ * // → { kind: "turn-one-only", turnOne: 10, lands: 12 }
  *
  * @param now - the colour's land sources from `countColourLandSources`
  * @param driverManaValue - the mana value of the spell that sets the colour's target
@@ -197,9 +238,5 @@ export function sourcesForDriver(
   driverManaValue: number
 ): DriverSources {
   if (driverManaValue !== ONE_MANA) return { kind: "all", lands: now.lands };
-  return {
-    kind: "untapped-only",
-    untapped: now.lands - now.tapped,
-    lands: now.lands,
-  };
+  return { kind: "turn-one-only", turnOne: now.turnOne, lands: now.lands };
 }

@@ -51,7 +51,24 @@ const THORNWOOD_FALLS = land(
   "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {U}."
 );
 
-describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
+const SIMIC_GROWTH_CHAMBER = land(
+  "Simic Growth Chamber",
+  "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {G}{U}."
+);
+const LAKE_OF_THE_DEAD = land(
+  "Lake of the Dead",
+  "If this land would enter, sacrifice a Swamp instead. If you do, put this land onto the battlefield. If you don't, put it into its owner's graveyard.\n{T}: Add {B}.\n{T}, Sacrifice a Swamp: Add {B}{B}{B}{B}."
+);
+const RUPTURE_SPIRE = land(
+  "Rupture Spire",
+  "This land enters tapped.\nWhen this land enters, sacrifice it unless you pay {1}.\n{T}: Add one mana of any color."
+);
+const GATEWAY_PLAZA = land(
+  "Gateway Plaza",
+  "This land enters tapped.\nWhen this land enters, sacrifice it unless you pay {1}.\n{T}: Add one mana of any color."
+);
+
+describe("countColourLandSources (I-58 requirements 3.5, 3.6 and 3.8)", () => {
   it("counts each land copy that makes a colour, and names the ones that enter tapped", () => {
     const sources = countColourLandSources({
       rows: classifyRows([
@@ -64,8 +81,20 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
     });
 
     expect(sources.colours).toEqual([
-      { colour: "U", lands: 2, tapped: 2, tappedNames: ["Thornwood Falls"] },
-      { colour: "G", lands: 12, tapped: 2, tappedNames: ["Thornwood Falls"] },
+      {
+        colour: "U",
+        lands: 2,
+        tapped: 2,
+        tappedNames: ["Thornwood Falls"],
+        turnOne: 0,
+      },
+      {
+        colour: "G",
+        lands: 12,
+        tapped: 2,
+        tappedNames: ["Thornwood Falls"],
+        turnOne: 10,
+      },
     ]);
   });
 
@@ -95,7 +124,13 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
     });
 
     expect(sources.colours).toEqual([
-      { colour: "R", lands: 1, tapped: 1, tappedNames: ["Evolving Wilds"] },
+      {
+        colour: "R",
+        lands: 1,
+        tapped: 1,
+        tappedNames: ["Evolving Wilds"],
+        turnOne: 0,
+      },
     ]);
   });
 
@@ -107,9 +142,60 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
     });
 
     expect(sources).toEqual({
-      colours: [{ colour: "G", lands: 0, tapped: 0, tappedNames: [] }],
+      colours: [
+        { colour: "G", lands: 0, tapped: 0, tappedNames: [], turnOne: 0 },
+      ],
       notChecked: ["Exotic Orchard"],
+      notFirst: [],
     });
+  });
+
+  it("leaves an untapped land that cannot be the first land out of turn 1, and keeps it a source", () => {
+    const sources = countColourLandSources({
+      rows: classifyRows([
+        addedRow(CITY_OF_BRASS, { quantity: 10 }),
+        addedRow(LAKE_OF_THE_DEAD),
+      ]),
+      identity: ["B"],
+      colours: ["B"],
+    });
+
+    expect(sources.colours).toEqual([
+      { colour: "B", lands: 11, tapped: 0, tappedNames: [], turnOne: 10 },
+    ]);
+  });
+
+  it("takes a tapped land that cannot be the first land out of turn 1 once, not twice", () => {
+    const sources = countColourLandSources({
+      rows: classifyRows([
+        addedRow(FOREST, { quantity: 10 }),
+        addedRow(SIMIC_GROWTH_CHAMBER),
+      ]),
+      identity: ["U", "G"],
+      colours: ["G"],
+    });
+
+    expect(sources.colours.map(({ turnOne }) => turnOne)).toEqual([10]);
+  });
+
+  it("names the lands that cannot be the first land under their class, whatever colours they make", () => {
+    const sources = countColourLandSources({
+      rows: classifyRows([
+        addedRow(RUPTURE_SPIRE),
+        addedRow(LAKE_OF_THE_DEAD),
+        addedRow(GATEWAY_PLAZA),
+        addedRow(FOREST, { quantity: 10 }),
+        addedRow(SIMIC_GROWTH_CHAMBER),
+      ]),
+      identity: ["R"],
+      colours: ["R"],
+    });
+
+    expect(sources.notFirst).toEqual([
+      { blocker: "returns-a-land", names: ["Simic Growth Chamber"] },
+      { blocker: "sacrifices-a-land", names: ["Lake of the Dead"] },
+      { blocker: "pays-to-stay", names: ["Gateway Plaza", "Rupture Spire"] },
+    ]);
   });
 
   it("names only the lands that depend on the opponents as not checked", () => {
@@ -123,18 +209,19 @@ describe("countColourLandSources (I-58 requirements 3.5 and 3.6)", () => {
   });
 });
 
-describe("sourcesForDriver (I-58 requirement 3.6)", () => {
+describe("sourcesForDriver (I-58 requirements 3.6 and 3.8)", () => {
   const twelveWithTwoTapped: ColourLandSources = {
     colour: "G",
     lands: 12,
     tapped: 2,
     tappedNames: ["Thornwood Falls"],
+    turnOne: 9,
   };
 
-  it("counts only the untapped lands for a one-mana driver", () => {
+  it("counts only the lands that can pay on turn 1 for a one-mana driver", () => {
     expect(sourcesForDriver(twelveWithTwoTapped, 1)).toEqual({
-      kind: "untapped-only",
-      untapped: 10,
+      kind: "turn-one-only",
+      turnOne: 9,
       lands: 12,
     });
   });

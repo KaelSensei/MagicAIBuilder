@@ -55,6 +55,35 @@ function aControlDeck(): Deck {
   ]);
 }
 
+/** Brainstorm drives blue; four lands that make it cannot be the first land, and one of them, a Lair, enters untapped. */
+function aDeckWithLandsThatNeedAnother(): Deck {
+  const aLand = (name: string, oracleText: string) =>
+    aRow(name, "", { typeLine: "Land", category: "land", oracleText });
+  return anAzoriusDeck([
+    aRow("Brainstorm", "{U}"),
+    aLand(
+      "Azorius Chancery",
+      "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {W}{U}."
+    ),
+    aLand(
+      "Dromar's Cavern",
+      "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {W}, {U}, or {B}."
+    ),
+    aLand(
+      "Lake of the Dead",
+      "If this land would enter, sacrifice a Swamp instead. If you do, put this land onto the battlefield. If you don't, put it into its owner's graveyard.\n{T}: Add {B}.\n{T}, Sacrifice a Swamp: Add {B}{B}{B}{B}."
+    ),
+    aLand(
+      "Rupture Spire",
+      "This land enters tapped.\nWhen this land enters, sacrifice it unless you pay {1}.\n{T}: Add one mana of any color."
+    ),
+    aLand(
+      "Gateway Plaza",
+      "This land enters tapped.\nWhen this land enters, sacrifice it unless you pay {1}.\n{T}: Add one mana of any color."
+    ),
+  ]);
+}
+
 /** Renders the section for a deck, its average read from `computeDeckStats` as the builder does. */
 function renderCheck(deck: Deck, locale: TestLocale = "en") {
   const check = buildManaBaseCheck({
@@ -263,7 +292,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
     ).toBeInTheDocument();
   });
 
-  it("counts only the untapped lands for a one-mana driver, and says so (3.6)", () => {
+  it("counts only the lands that can make mana on turn 1 for a one-mana driver, and says so (3.6)", () => {
     renderCheck(
       anAzoriusDeck([
         aRow("Brainstorm", "{U}"),
@@ -278,7 +307,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
 
     expect(
       screen.getByText(
-        "Brainstorm costs one mana, so only untapped lands count for it: 17 of the 19."
+        "Brainstorm costs one mana, so only lands that can make mana on turn 1 count for it: 17 of the 19."
       )
     ).toBeInTheDocument();
     expect(
@@ -286,7 +315,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("says in French that a one-mana driver counts only the untapped lands", () => {
+  it("says in French that a one-mana driver counts only the lands that can make mana on turn 1", () => {
     renderCheck(
       anAzoriusDeck([
         aRow("Brainstorm", "{U}"),
@@ -301,9 +330,55 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
 
     expect(
       screen.getByText(
-        "Brainstorm coûte un mana : seuls les terrains dégagés comptent pour lui, 17 sur 18."
+        "Brainstorm coûte un mana : seuls les terrains qui peuvent produire du mana au tour 1 comptent pour lui, 17 sur 18."
       )
     ).toBeInTheDocument();
+  });
+
+  it("names each class of land that cannot be the first land, and does not count an untapped one on turn 1 (3.8)", () => {
+    renderCheck(aDeckWithLandsThatNeedAnother());
+
+    expect(
+      screen.getByText(
+        "Brainstorm costs one mana, so only lands that can make mana on turn 1 count for it: 17 of the 21."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Cannot be your first land, because they need another land to return to your hand: Azorius Chancery and Dromar's Cavern."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Cannot be your first land, because it needs other lands to sacrifice: Lake of the Dead."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Cannot be your first land, because they are sacrificed unless another source pays their mana: Gateway Plaza and Rupture Spire."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("names them in French", () => {
+    renderCheck(aDeckWithLandsThatNeedAnother(), "fr");
+
+    expect(
+      screen.getByText(
+        "Ne peut pas être votre premier terrain, car il lui faut d’autres terrains à sacrifier : Lake of the Dead."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Ne peuvent pas être votre premier terrain, car ils sont sacrifiés si une autre source ne paie pas leur mana : Gateway Plaza et Rupture Spire."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing about first lands when every land can be one", () => {
+    renderCheck(aControlDeck());
+
+    expect(screen.queryByText(/first land/)).not.toBeInTheDocument();
   });
 
   it("says in French how many lands make a colour now", () => {

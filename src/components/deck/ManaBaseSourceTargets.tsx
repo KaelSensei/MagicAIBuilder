@@ -27,7 +27,10 @@ import type {
 
 import { manaSymbolOf } from "./mana-symbol";
 import { ManaBaseDemandTable } from "./ManaBaseDemandTable";
-import { ManaBaseLandSourcesNow } from "./ManaBaseLandSourcesNow";
+import {
+  ManaBaseLandSourcesNow,
+  ManaBaseNotFirstLands,
+} from "./ManaBaseLandSourcesNow";
 import { ManaBaseNotPlacedList } from "./ManaBaseNotPlacedList";
 import { ManaBasePartialSources } from "./ManaBasePartialSources";
 import { NOTE_CLASS, SourceLink } from "./ManaBaseReferences";
@@ -144,6 +147,7 @@ export function ManaBaseSourceTargets({
           ))}
         </ul>
       )}
+      <ManaBaseNotFirstLands notFirst={landSources.notFirst} />
       {notChecked.length > 0 && (
         <p className={NOTE_CLASS}>
           {t("notChecked", {

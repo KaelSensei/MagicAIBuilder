@@ -263,7 +263,7 @@ function countColour(
   });
   const driverLands = sourcesForDriver(target.lands, target.driverManaValue);
   const lands =
-    driverLands.kind === "all" ? driverLands.lands : driverLands.untapped;
+    driverLands.kind === "all" ? driverLands.lands : driverLands.turnOne;
   const partial = lines.reduce((sum, line) => sum + sourcesOf(line.status), 0);
   return { colour, lines, total: toHundredths(lands + partial) };
 }
