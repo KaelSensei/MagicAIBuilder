@@ -6,6 +6,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { likeMatches } from "@/test/postgres-like";
 import { prismaQuery } from "@/test/prisma-query";
 import { stubPrisma } from "@/test/prisma-stub";
 
@@ -31,6 +32,7 @@ interface StoredUser {
 const KAEL: StoredUser = { name: "Kael Sensei", username: "kael" };
 const NAMELESS: StoredUser = { name: "  ", username: "nameless" };
 const ANONYMOUS: StoredUser = { name: null, username: null };
+const DARK_ELF: StoredUser = { name: "Drizzt", username: "dark-elf" };
 
 /** Decks by id. The private one is shared by link, which opens nothing here. */
 const DECKS: ReadonlyMap<
@@ -56,12 +58,12 @@ const findDeck = vi.fn(
 
 const findUser = vi.fn(
   ({ where }: { where: { username: { equals: string; mode: string } } }) =>
-    prismaQuery(() => {
-      const wanted = where.username.equals.toLowerCase();
-      return (
-        [KAEL, NAMELESS].find(({ username }) => username === wanted) ?? null
-      );
-    })
+    prismaQuery(
+      () =>
+        [KAEL, NAMELESS, DARK_ELF].find(({ username }) =>
+          likeMatches(username ?? "", where.username.equals, true)
+        ) ?? null
+    )
 );
 
 const { prisma } = stubPrisma(
@@ -171,6 +173,12 @@ describe("GET /oembed for a profile", () => {
       ],
     ]);
     expect(findDeck).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for /u/dark_elf when only dark-elf exists", async () => {
+    const { status } = await ask({ url: `${SITE}/u/dark_elf` });
+
+    expect(status).toBe(404);
   });
 });
 

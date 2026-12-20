@@ -10,6 +10,7 @@
  */
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
+import { usernameFilter } from "@/lib/social/username-filter";
 import type { OembedTarget } from "./oembed";
 
 /** The account columns an author line is written from. */
@@ -50,7 +51,7 @@ function findPlayer(
   username: string
 ): Promise<LinkAuthor | null> {
   return client.user.findFirst({
-    where: { username: { equals: username, mode: "insensitive" } },
+    where: { username: usernameFilter(username) },
     select: AUTHOR_SELECT,
   });
 }
