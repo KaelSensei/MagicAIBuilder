@@ -74,7 +74,9 @@ export function classifyLandFace(face: FaceText): LabFacts {
       out: 1,
       fetchTypes: search.targets,
       produces: searchedColours(search.targets),
-      entersTapped: search.foundTapped,
+      // Bad River enters tapped itself: its mana comes from turn 2, as Evolving Wilds' does
+      entersTapped:
+        search.foundTapped || entryRuleOf(face.oracleText) === "tapped",
     };
   }
   const production = landProduction(face);

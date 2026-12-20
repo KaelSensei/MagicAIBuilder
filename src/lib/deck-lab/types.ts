@@ -101,7 +101,10 @@ export interface LabCard {
   readonly dependsOnOpponents: boolean;
   /** Mana it adds each turn, net of what its ability costs; a land-ramp spell's lands. */
   readonly out: number;
-  /** For a land, whether it enters tapped; for a fetch or land ramp, whether the land found does. */
+  /**
+   * For a land, whether it enters tapped; for land ramp, whether the land found does; for a
+   * fetch, whether either does, since its mana then comes a turn later.
+   */
   readonly entersTapped: boolean;
   readonly fetchTypes: readonly FetchTarget[];
   /** Cards a draw spell draws, or an engine draws each turn. */
