@@ -22,31 +22,36 @@ function limitStateOf(gameChangers: number, limit: number | null): LimitState {
 }
 
 /**
- * The average mana value and the Game Changers, now and with the proposed cards.
+ * The average mana value and the Game Changers, now and with the proposed cards. With no card to
+ * propose, each figure is given once.
  *
- * @param props.answer - the completion answer: its figures and the bracket they are read against
+ * @param props.answer - the completion answer: its figures, its cards and the bracket they are read
+ *   against
  */
 export function DeckCompletionFigures({
-  answer: { bracket, figures },
+  answer: { bracket, figures, lines },
 }: {
-  readonly answer: Pick<CompletionAnswer, "bracket" | "figures">;
+  readonly answer: Pick<CompletionAnswer, "bracket" | "figures" | "lines">;
 }) {
   const t = useTranslations("deck.completion");
   const format = useFormatter();
   const { before, after, gameChangerLimit } = figures;
   const average = (value: number) =>
     format.number(value, AVERAGE_MANA_VALUE_FORMAT);
+  const proposal = lines.length === 0 ? "none" : "some";
 
   return (
     <div className="space-y-1 text-sm">
       <p>
         {t("averageManaValue", {
+          proposal,
           before: average(before.averageManaValue),
           after: average(after.averageManaValue),
         })}
       </p>
       <p>
         {t("gameChangers", {
+          proposal,
           before: before.gameChangers,
           after: after.gameChangers,
           bracket,

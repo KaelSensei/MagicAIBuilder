@@ -120,7 +120,7 @@ describe("the figures of the summary (7.4)", () => {
     expect(figures.after).toEqual(figures.before);
   });
 
-  it("leave out the cards under consideration until one is proposed", () => {
+  it("leave out the cards under consideration", () => {
     const considered = aDeckCard({
       id: "shortlisted",
       name: "Shortlisted",

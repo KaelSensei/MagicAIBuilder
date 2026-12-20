@@ -253,6 +253,39 @@ describe("with nothing to propose", () => {
   });
 });
 
+describe("the figures of a deck with no proposed card", () => {
+  it.each([
+    [
+      "en",
+      "Average mana value: 3.10",
+      "Game Changers: 1. Bracket 3 allows up to 3.",
+    ],
+    [
+      "fr",
+      "Valeur de mana moyenne : 3,10",
+      "Game Changers : 1. Le bracket 3 en autorise 3 au plus.",
+    ],
+  ] as const)(
+    "are given once, in %s",
+    async (locale, average, gameChangers) => {
+      const asItIs = { averageManaValue: 3.1, gameChangers: 1 };
+      answers(
+        anAnswer({
+          lines: [],
+          shortfalls: [],
+          openSlots: 0,
+          bracket: 3,
+          figures: { before: asItIs, after: asItIs, gameChangerLimit: 3 },
+        })
+      );
+      open(locale);
+
+      expect(await screen.findByText(average)).toBeInTheDocument();
+      expect(screen.getByText(gameChangers)).toBeInTheDocument();
+    }
+  );
+});
+
 describe("adding a proposed card", () => {
   it("writes it to the main deck and says so", async () => {
     answers(anAnswer());
