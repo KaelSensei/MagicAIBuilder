@@ -20,7 +20,7 @@ function generateToken(): string {
  */
 function shareLink(request: Request, token: string): string {
   const origin = process.env.NEXT_PUBLIC_APP_URL || requestOrigin(request);
-  return `${origin}/share/${token}`;
+  return new URL(`/share/${token}`, origin).href;
 }
 
 /**

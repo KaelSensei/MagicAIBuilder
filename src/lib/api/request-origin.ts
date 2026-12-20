@@ -12,8 +12,9 @@
  * Scheme and host, without a trailing slash.
  *
  * `x-forwarded-*` win when present because a proxy sets them and `request.url` then carries the
- * internal address. A caller that forges them changes only the answer it reads itself, so never
- * store this value nor cache an answer that holds it for other callers.
+ * internal address. Vercel sets both itself, whatever the caller sends (checked on production on
+ * 2026-12-20). Behind a proxy that passes a caller's own header through, the caller chooses this
+ * value: do not store it.
  *
  * @param request - the request being answered
  */

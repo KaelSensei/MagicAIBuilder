@@ -108,33 +108,42 @@ describe("POST /api/decks/[id]/share", () => {
     }
 
     // The player copies this link into a chat: "/share/abc" alone opens nothing.
-    it("is a whole one on the site the player is on when no public address is configured", async () => {
-      vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
+    it.each([
+      ["unset", undefined],
+      ["empty", ""],
+    ])(
+      "is a whole one on the site the player is on when the public address is %s",
+      async (_case, configured) => {
+        vi.stubEnv("NEXT_PUBLIC_APP_URL", configured);
 
-      const link = await linkAskedFrom(
-        new Request("https://decks.example.test/api/decks/deck-1/share", {
-          method: "POST",
-        })
-      );
+        const link = await linkAskedFrom(
+          new Request("https://decks.example.test/api/decks/deck-1/share", {
+            method: "POST",
+          })
+        );
 
-      expect(link).toMatchObject({
-        shareUrl: "https://decks.example.test/share/abcdefghijkl",
-      });
-    });
+        expect(link).toMatchObject({
+          shareUrl: "https://decks.example.test/share/abcdefghijkl",
+        });
+      }
+    );
 
-    it("names the configured public address when there is one", async () => {
-      vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://public.example.test");
+    it.each(["https://public.example.test", "https://public.example.test/"])(
+      "names the configured public address, %s",
+      async (configured) => {
+        vi.stubEnv("NEXT_PUBLIC_APP_URL", configured);
 
-      const link = await linkAskedFrom(
-        new Request("https://internal.example.test/api/decks/deck-1/share", {
-          method: "POST",
-        })
-      );
+        const link = await linkAskedFrom(
+          new Request("https://internal.example.test/api/decks/deck-1/share", {
+            method: "POST",
+          })
+        );
 
-      expect(link).toMatchObject({
-        shareUrl: "https://public.example.test/share/abcdefghijkl",
-      });
-    });
+        expect(link).toMatchObject({
+          shareUrl: "https://public.example.test/share/abcdefghijkl",
+        });
+      }
+    );
   });
 
   /**
