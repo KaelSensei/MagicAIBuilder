@@ -242,7 +242,9 @@
     "tts": {
       "where": "Put the file in {format}’s Saves/Saved Objects folder, then open it in the game from Saved Objects. It holds no tokens.",
       "includeSideboard": "Include the sideboard in the {format} file, in a pile of its own",
-      "includeConsidering": "Include the Considering cards in the {format} file, in a pile of their own"
+      "includeConsidering": "Include the Considering cards in the {format} file, in a pile of their own",
+      "picturesUnread": "The cards’ pictures could not be read, so {format} would show their backs.",
+      "retry": "Try again"
     },
     "tabletext": {
       "includeSideboard": "Include the sideboard in the {format} text"

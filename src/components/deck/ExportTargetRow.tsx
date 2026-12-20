@@ -1,7 +1,9 @@
 "use client";
 /**
  * One export target's row in the export dialog: its buttons, the lines and
- * choices of its own, then its notices (I-50 requirements 1.2 and 2.1).
+ * choices of its own, then its notices (I-50 requirements 1.2 and 2.1). The
+ * Tabletop Simulator row says when the printings, and so the pictures, could
+ * not be read, with Try again (AC-50-04).
  *
  * Deck interchange, UI, inside `ExportModal`, which builds each target's
  * result, reads the printings and owns the ticked choices and the "copied"
@@ -11,6 +13,7 @@
  */
 import { ExportArenaCoverage } from "./ExportArenaCoverage";
 import { ExportNotices } from "./ExportNotices";
+import { ExportPicturesUnread } from "./ExportPicturesUnread";
 import { ExportTargetButtons } from "./ExportTargetButtons";
 import { ExportTargetOptions } from "./ExportTargetOptions";
 import type { ExportContextState } from "@/hooks/useExportContext";
@@ -25,16 +28,21 @@ import type { Deck } from "@/lib/deck/types";
 /**
  * The notices a target's row shows: all of them once the printings are read;
  * before that, none about a printing, since every printing looks unknown
- * until the read answers (I-50 requirements 1.2 and 2.1).
+ * until the read answers (I-50 requirements 1.2 and 2.1). After a failed
+ * read, no card is said to lack a picture: the row says the pictures could
+ * not be read (`ExportPicturesUnread`).
  */
 function shownNotices(
   notices: readonly ExportNotice[],
-  printingsRead: boolean
+  state: ExportContextState
 ): readonly ExportNotice[] {
-  if (printingsRead) return notices;
-  return notices.filter(
-    ({ kind }) => kind !== "printingMissing" && kind !== "imageMissing"
-  );
+  if (state.status === "loading") {
+    return notices.filter(
+      ({ kind }) => kind !== "printingMissing" && kind !== "imageMissing"
+    );
+  }
+  if (state.retry) return notices.filter(({ kind }) => kind !== "imageMissing");
+  return notices;
 }
 
 interface ExportTargetRowProps {
@@ -87,9 +95,12 @@ export function ExportTargetRow({
         options={options}
         onChange={onOptionsChange}
       />
+      {format === "tts" && ready && state.retry ? (
+        <ExportPicturesUnread format={label} onRetry={state.retry} />
+      ) : null}
       <ExportNotices
         format={label}
-        notices={shownNotices(result.notices, ready)}
+        notices={shownNotices(result.notices, state)}
       />
     </div>
   );

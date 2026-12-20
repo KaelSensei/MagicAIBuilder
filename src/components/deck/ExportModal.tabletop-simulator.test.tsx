@@ -10,6 +10,7 @@
  * 2026-12-20 (https://api.scryfall.com/cards/inr/60).
  */
 import { screen, waitFor, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Deck } from "@/lib/deck/types";
@@ -26,7 +27,7 @@ const UNPICTURED_ID = "00000000-0000-4000-8000-000000000777";
 const DELVER_FRONT = `https://cards.scryfall.io/normal/front/6/9/${DELVER_ID}.jpg?1783908173`;
 const DELVER_BACK = `https://cards.scryfall.io/normal/back/6/9/${DELVER_ID}.jpg?1783908173`;
 
-setupMsw(
+const server = setupMsw(
   platformRouteStandIn([
     aScryfallCard({
       id: DELVER_ID,
@@ -209,6 +210,48 @@ describe("ExportModal Tabletop Simulator row", () => {
           .getAllByRole("listitem")
           .map((item) => item.textContent)
       ).toEqual(["1 Unpictured Card"]);
+    }
+  );
+
+  it.each([
+    {
+      locale: "en",
+      download: DOWNLOAD,
+      failed:
+        "The cards’ pictures could not be read, so Tabletop Simulator would show their backs.",
+      retry: "Try again",
+    },
+    {
+      locale: "fr",
+      download: "Télécharger le fichier Tabletop Simulator (.json)",
+      failed:
+        "Les images des cartes n’ont pas pu être lues : Tabletop Simulator montrerait leur dos.",
+      retry: "Réessayer",
+    },
+  ] as const)(
+    "says the pictures could not be read, not that the cards have none, and reads them again on Try again ($locale)",
+    async ({ locale, download, failed, retry }) => {
+      const user = userEvent.setup();
+      let refused = true;
+      server.use(
+        http.get("*/api/cards/platform", () =>
+          refused
+            ? HttpResponse.json({ error: "rate-limited" }, { status: 429 })
+            : undefined
+        )
+      );
+      await openDialog(PILED, locale, download);
+
+      expect(screen.getByRole("alert")).toHaveTextContent(failed);
+      expect(screen.queryByText(/without a picture|sans image/)).toBeNull();
+
+      refused = false;
+      await user.click(screen.getByRole("button", { name: retry }));
+
+      await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+      expect(
+        await screen.findByText(/^1 (card without a picture|carte sans image)/)
+      ).toBeInTheDocument();
     }
   );
 

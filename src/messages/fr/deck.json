@@ -242,7 +242,9 @@
     "tts": {
       "where": "Placez le fichier dans le dossier Saves/Saved Objects de {format}, puis ouvrez-le dans le jeu depuis Saved Objects. Il ne contient pas de jetons.",
       "includeSideboard": "Inclure la réserve dans le fichier {format}, dans sa propre pile",
-      "includeConsidering": "Inclure les cartes À considérer dans le fichier {format}, dans leur propre pile"
+      "includeConsidering": "Inclure les cartes À considérer dans le fichier {format}, dans leur propre pile",
+      "picturesUnread": "Les images des cartes n’ont pas pu être lues : {format} montrerait leur dos.",
+      "retry": "Réessayer"
     },
     "tabletext": {
       "includeSideboard": "Inclure la réserve dans le texte {format}"

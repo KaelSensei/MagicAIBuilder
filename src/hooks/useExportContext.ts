@@ -6,7 +6,8 @@
  *
  * Deck interchange, browser side. A failed read is not an error the dialog
  * blocks on: it gives the empty context, so every card keeps its stored name
- * and the dialog says the names were not checked (`uncheckedNames`). A deck
+ * and the dialog says the names were not checked (`uncheckedNames`), with a
+ * way to read again for the targets that need more than names. A deck
  * whose cards name no valid printing needs no read and is ready at once.
  *
  * @module hooks/useExportContext
@@ -28,7 +29,12 @@ import {
 /** Whether the deck's export context is known yet. */
 export type ExportContextState =
   | { readonly status: "loading" }
-  | { readonly status: "ready"; readonly context: ExportContext };
+  | {
+      readonly status: "ready";
+      readonly context: ExportContext;
+      /** Present when the read failed: reads the printings again. */
+      readonly retry?: () => void;
+    };
 
 const LOADING: ExportContextState = { status: "loading" };
 
@@ -56,7 +62,8 @@ function printingsOf(deck: Deck): readonly (string | undefined)[] {
  *
  * @param deck - the deck to export
  * @returns `loading`, then `ready` with the facts read, or with the empty
- *   context when the read failed
+ *   context and `retry` when the read failed; `loading` again while a retry
+ *   reads
  */
 export function useExportContext(deck: Deck): ExportContextState {
   const ids = useMemo(() => platformRequestIds(printingsOf(deck)), [deck]);
@@ -74,5 +81,8 @@ export function useExportContext(deck: Deck): ExportContextState {
     [query.data]
   );
   if (ids.length > 0 && query.isPending) return LOADING;
+  if (query.isError) {
+    return { status: "ready", context, retry: () => void query.refetch() };
+  }
   return { status: "ready", context };
 }
