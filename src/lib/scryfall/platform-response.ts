@@ -23,8 +23,8 @@ import { parsePlatformIds } from "./platform-ids";
  * results; `lookUpCardPlatforms`), 500 ms apart in the Scryfall queue
  * (`ENDPOINT_SPACING_MS`): 2.5 s of the queue. Six such requests hold it 15 s
  * a minute, near the 12 s of `/api/cache/cards`'s budget of 120 fills a
- * minute at the queue's 100 ms spacing. Most related printings are tokens
- * other decks share, which the card cache serves without a request.
+ * minute at the queue's 100 ms spacing. The card cache rarely spares the
+ * related request: common tokens are over its 50 KB limit.
  */
 export const PLATFORM_READS_PER_CLIENT = 6;
 

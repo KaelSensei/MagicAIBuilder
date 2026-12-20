@@ -539,6 +539,37 @@ describe("Tabletop Simulator export, the tokens the cards make", () => {
     expect(facesIn(table.at(-1))).toEqual([picture("Treasure")]);
   });
 
+  // Past the related read's cap, or when Scryfall refused it, a token's printing has no facts.
+  it("lays a token once when one of its printings was read and another was not", () => {
+    const unreadTreasure = { ...piece("Treasure"), scryfallId: "Treasure 2" };
+    const context = withTokens(
+      factsOf(TITHE.name, { related: [unreadTreasure] }),
+      factsOf(SOL_RING.name, { related: [piece("Treasure")] }),
+      factsOf("Treasure", { oracleId: "treasure-oracle" })
+    );
+
+    const table = tableOf(aDeck({ cards: [TITHE, SOL_RING] }), {}, context);
+
+    expect(facesIn(table.at(-1))).toEqual([picture("Treasure")]);
+  });
+
+  it("lays two tokens that share a name and differ, such as a white and a red Soldier", () => {
+    const redSoldier = { ...piece("Soldier"), scryfallId: "Red Soldier" };
+    const context = withTokens(
+      factsOf(TITHE.name, { related: [piece("Soldier")] }),
+      factsOf(SOL_RING.name, { related: [redSoldier] }),
+      factsOf("Soldier", { oracleId: "white-soldier-oracle" }),
+      factsOf("Red Soldier", { oracleId: "red-soldier-oracle" })
+    );
+
+    const table = tableOf(aDeck({ cards: [TITHE, SOL_RING] }), {}, context);
+
+    expect(facesIn(table.at(-1))).toEqual([
+      picture("Soldier"),
+      picture("Red Soldier"),
+    ]);
+  });
+
   it("lays a lone token as a card, under a plain back with its name when it has no picture, and says so", () => {
     const deck = aDeck({ cards: [TITHE, SOL_RING] });
     const context = withTokens(
@@ -626,6 +657,22 @@ describe("Tabletop Simulator export, meld cards", () => {
     expect(facesIn(table[0])).toEqual([picture(BRUNA.name)]);
     expect(facesIn(back)).toEqual([picture(BRISELA)]);
     expect(back?.Description).toContain(`Illustrated by Artist of ${BRISELA}`);
+  });
+
+  it("never shows the card a meld card melds into as its front when the meld card has no picture", () => {
+    const context = withTokens(
+      factsOf(BRUNA.name, {
+        layout: "meld",
+        pictures: [],
+        related: [MELDS_INTO_BRISELA],
+      }),
+      factsOf(BRISELA, { layout: "meld" })
+    );
+
+    const [bruna] = tableOf(aDeck({ cards: [BRUNA] }), {}, context);
+
+    expect(facesIn(bruna)).toEqual([CARD_BACK]);
+    expect(bruna).not.toHaveProperty("States");
   });
 
   it("leaves a meld card one-sided when the card it melds into has no picture", () => {

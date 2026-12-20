@@ -140,6 +140,20 @@ describe("cardPlatformInfo, related cards", () => {
     expect(relatedOf(treasure)).toEqual([]);
   });
 
+  // A set with two checklist cards numbers them (Arlinn Kord, SOI, read on Scryfall 2026-12-20).
+  it.each([
+    ["a numbered checklist card", "Shadows over Innistrad Checklist 2", "Card"],
+    [
+      "a card whose other face is a card in its own right",
+      "Some Creature // Some Helper",
+      "Creature — Human // Card",
+    ],
+  ])("leaves out %s", (_, name, typeLine) => {
+    const entry = part(HELPER_ID, "combo_piece", name, typeLine);
+
+    expect(relatedOf(tithe([TITHE_ITSELF, entry]))).toEqual([]);
+  });
+
   // The ids become card cache keys and collection request identifiers.
   it("skips an entry that is not a related card with a Scryfall id and a name", () => {
     const malformed = [

@@ -10,6 +10,7 @@
 import { describe, expect, it } from "vitest";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import type { PlatformCardSource } from "@/lib/scryfall/card-platform";
+import type { PlatformSetReader } from "@/lib/scryfall/card-platform-lookup";
 import { MAX_PLATFORM_IDS } from "@/lib/scryfall/platform-ids";
 import { platformResponse } from "@/lib/scryfall/platform-response";
 import {
@@ -263,6 +264,30 @@ describe("platformResponse, related printings", () => {
       missing: [UNKNOWN_ID],
       related: [],
     });
+  });
+
+  // Scryfall's rate limit covers every request: once it refuses one, it refuses the next ones
+  // for its wait too. The sets list is the asked printings' own, so it is read first.
+  it("reads the sets list before the related printings, so a refused related read never refuses the answer", async () => {
+    const cards = inMemoryPlatformCards([TITHE, TREASURE], {
+      blockedForMs: 12_000,
+      blockedFromRead: 2,
+    });
+    const held = inMemoryPlatformSets([DOMINARIA_SET]);
+    const sets: PlatformSetReader = {
+      read: (codes) =>
+        cards.asked.length >= 2
+          ? Promise.resolve({ kind: "blocked", retryAfterMs: 12_000 })
+          : held.read(codes),
+    };
+
+    const response = await platformResponse(platformUrl([TITHE.id]), {
+      cards,
+      sets,
+    });
+
+    expect(response.status).toBe(200);
+    expect((await response.json()).related).toEqual([]);
   });
 
   it("answers the related printings it found, and lists none of the others as missing", async () => {

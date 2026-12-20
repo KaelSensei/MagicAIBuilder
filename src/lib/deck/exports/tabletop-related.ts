@@ -21,8 +21,10 @@ import type { PicturedTableCard } from "./tabletop-objects";
 /**
  * The pieces `cards` bring to the table, in the cards' order, each with the
  * pictures of its own printing. A piece two cards bring lies once, even in
- * two printings: pieces are told apart by their Oracle id, or by their
- * printing when its facts were not read; the first printing is kept.
+ * two printings: pieces are told apart by their Oracle id, so a white and a
+ * red Soldier both lie, and the first printing is kept. A printing whose
+ * facts were not read (past the related read's cap, or refused) has no Oracle
+ * id: it lies under its name, unless a piece of that name was read.
  *
  * @param cards - the cards the file holds, in file order
  * @param context - the facts of the cards' printings and of their pieces
@@ -33,16 +35,21 @@ export function tablePieces(
   cards: readonly DeckCard[],
   context: ExportContext
 ): readonly PicturedTableCard[] {
-  const pieces = new Map<string, PicturedTableCard>();
-  for (const card of cards) {
-    for (const piece of piecesOf(card, context)) {
-      const facts = platformFactsOf(piece, context);
-      const key = facts?.oracleId ?? piece.scryfallId;
-      if (pieces.has(key)) continue;
-      pieces.set(key, { name: piece.name, pictures: facts?.pictures ?? [] });
-    }
+  const pieces = cards.flatMap((card) => piecesOf(card, context));
+  const readNames = new Set(
+    pieces
+      .filter((piece) => platformFactsOf(piece, context) !== undefined)
+      .map(({ name }) => name)
+  );
+  const kept = new Map<string, PicturedTableCard>();
+  for (const piece of pieces) {
+    const facts = platformFactsOf(piece, context);
+    if (facts === undefined && readNames.has(piece.name)) continue;
+    const key = facts?.oracleId ?? `name:${piece.name}`;
+    if (kept.has(key)) continue;
+    kept.set(key, { name: piece.name, pictures: facts?.pictures ?? [] });
   }
-  return [...pieces.values()];
+  return [...kept.values()];
 }
 
 /**

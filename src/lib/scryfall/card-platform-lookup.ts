@@ -92,10 +92,11 @@ export type PlatformLookup = PlatformFound | ScryfallBlocked;
 /**
  * The most related printings one lookup reads: the identifiers of one
  * Scryfall `/cards/collection` request (75,
- * https://scryfall.com/docs/api/cards/collection, read 2026-11-10). Most of
- * them are tokens other decks share, which the card cache serves; at worst,
- * the related read adds one collection request to the asked printings' four
- * (`PLATFORM_READS_PER_CLIENT`). A Commander deck's tokens and game helpers
+ * https://scryfall.com/docs/api/cards/collection, read 2026-11-10). The card
+ * cache does not spare it: it keeps no card over 50 KB (`cache-limits.ts`),
+ * and a common token such as Treasure, which lists every card that makes it,
+ * is about 96 KB (read 2026-12-20). So the related read usually adds one
+ * collection request to the asked printings' four (`PLATFORM_READS_PER_CLIENT`). A Commander deck's tokens and game helpers
  * rarely come near it; the ones past it are left out.
  */
 const MAX_RELATED_READS = 75;
@@ -104,10 +105,12 @@ const MAX_RELATED_READS = 75;
  * Platform facts for the printings named by `ids`, and for the printings they
  * bring to the table.
  *
- * The asked cards are read in one call to the card reader, then their related
- * printings that were not asked in one more call, when they have any; every
- * set is read in one call to the set reader. An adapter can batch its own
- * requests. When the asked cards' read or the set read ends blocked, the
+ * The asked cards are read in one call to the card reader, then their sets in
+ * one call to the set reader, then their related printings that were not
+ * asked in one more call to the card reader, when they have any. A related
+ * printing's platform set codes are read only when its set is an asked
+ * printing's; otherwise they are `unread`, as no export writes a token's
+ * platform code. An adapter can batch its own requests. When the asked cards' read or the set read ends blocked, the
  * lookup ends blocked: a partial answer would list printings as missing that
  * Scryfall does have. A related read that ends blocked does not: the answer
  * then holds no related printing.
@@ -121,12 +124,12 @@ export async function lookUpCardPlatforms(
 ): Promise<PlatformLookup> {
   const cardsRead = await readers.cards.read(ids);
   if (cardsRead.kind === "blocked") return cardsRead;
+  // The sets list before the related printings: once Scryfall refuses one request it refuses the
+  // next ones for its wait, and a refused related read must not refuse the asked printings' sets.
+  const setsRead = await readers.sets.read(setCodesOf(cardsRead.cards));
+  if (setsRead.kind === "blocked") return setsRead;
   const relatedIds = relatedIdsOf(ids, cardsRead.cards);
   const relatedFound = await readRelated(relatedIds, readers.cards);
-  const setsRead = await readers.sets.read(
-    setCodesOf([...cardsRead.cards, ...relatedFound])
-  );
-  if (setsRead.kind === "blocked") return setsRead;
   const asked = platformFacts(ids, cardsRead.cards, setsRead.sets);
   const related = platformFacts(relatedIds, relatedFound, setsRead.sets);
   return { kind: "found", ...asked, related: related.cards };

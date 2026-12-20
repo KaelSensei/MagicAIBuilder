@@ -92,6 +92,13 @@ function roleOf(entry: Record<string, unknown>): RelatedCard["role"] | null {
 const GAME_HELPER_FACE = /^(?:Emblem|Dungeon)(?: — .+)?$|^Card$/;
 
 /**
+ * A checklist card's name: "Innistrad Checklist", or "Shadows over Innistrad
+ * Checklist 2" in a set with two (Arlinn Kord's related parts, read on
+ * Scryfall 2026-12-20).
+ */
+const CHECKLIST_NAME = /\bChecklist(?: \d+)?$/;
+
+/**
  * Whether a related part is a game helper: every face of its type line (faces
  * split on " // ") is a helper's, and it is not a checklist card, whose type
  * line is also "Card" but which stands in for a double-faced card in a
@@ -100,6 +107,6 @@ const GAME_HELPER_FACE = /^(?:Emblem|Dungeon)(?: — .+)?$|^Card$/;
 function isGameHelper(entry: Record<string, unknown>): boolean {
   const { name, type_line: typeLine } = entry;
   if (typeof typeLine !== "string") return false;
-  if (typeof name === "string" && name.endsWith("Checklist")) return false;
+  if (typeof name === "string" && CHECKLIST_NAME.test(name)) return false;
   return typeLine.split(" // ").every((face) => GAME_HELPER_FACE.test(face));
 }
