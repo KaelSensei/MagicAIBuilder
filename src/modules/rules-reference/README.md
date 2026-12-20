@@ -157,6 +157,9 @@ accepts CRLF and treats a line of non-breaking spaces as blank, which is how Wiz
 `RULES_FILE` is built from literal path segments so Next.js traces the file into the production
 build; `pnpm build` lists it in `.next/server/app/[locale]/rules/comprehensive/page.js.nft.json`.
 
+Every Monday `.github/workflows/rules-freshness.yml` compares this file with the TXT Wizards links and
+opens an issue while they differ (I-47 requirement 3.6). It never changes the file.
+
 The file name carries the edition date, and documents and agent rules cite the path, so a new
 edition touches every place below. **Drop-in checklist** for `MagicCompRules-<YYYYMMDD>.txt`:
 
