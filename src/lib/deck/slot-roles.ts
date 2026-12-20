@@ -161,7 +161,7 @@ function rulesLinesOf(card: RoleCard): readonly RulesLine[] {
     .flatMap(({ types, text }) =>
       text.split("\n").map((printed) => ({
         printed,
-        text: printed.replace(/\([^)]*\)/g, "").toLowerCase(),
+        text: printed.replace(/\([^()]*\)/g, "").toLowerCase(),
         onPermanent: !/Instant|Sorcery/.test(types),
       }))
     );
