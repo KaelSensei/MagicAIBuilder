@@ -295,6 +295,19 @@ it("cuts a long deck name in the preview title and keeps its author", async () =
   expect(metadata.title).toBe(`${"a".repeat(100)} par Kael — MagicAIBuilder`);
 });
 
+it("credits an author whose name is only spaces by their username, as the deck image does", async () => {
+  findDeckForViewer.mockResolvedValue({
+    ...SOCIAL_DECK,
+    user: { ...SOCIAL_DECK.user, name: "   " },
+  });
+
+  const metadata = await generateMetadata({
+    params: Promise.resolve({ locale: "en", id: "deck-1" }),
+  });
+
+  expect(metadata.openGraph?.title).toBe(`${SOCIAL_DECK.name} by kael`);
+});
+
 it("serves the site's own preview for a deck the viewer cannot see, as for an unknown one", async () => {
   // `findDeckForViewer` answers null for a private deck and for a missing one.
   findDeckForViewer.mockResolvedValue(null);

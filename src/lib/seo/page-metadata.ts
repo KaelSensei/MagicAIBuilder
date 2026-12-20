@@ -68,7 +68,7 @@ export function metadataTranslations(
  * The site's image, for the link preview of a page with no image of its own.
  *
  * @param localeParam The `[locale]` segment as the route supplies it.
- * @returns The image, described by the site's title: the words it shows.
+ * @returns The image, described by the site's title in the page's language.
  */
 export async function sitePreviewImage(
   localeParam: string

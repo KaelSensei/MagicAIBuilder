@@ -16,6 +16,7 @@ import {
   sitePreviewImage,
 } from "@/lib/seo/page-metadata";
 import { socialPreview } from "@/lib/seo/social-preview";
+import { displayNameOf } from "@/lib/social/display-name";
 import { isUsername, type PublicProfile } from "@/lib/social/public-profile";
 import { findPublicProfileForViewer } from "@/lib/social/public-profile-lookup";
 
@@ -89,7 +90,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     return { title: t("notFound") };
   }
 
-  const displayName = profile.name ?? profile.username;
+  const displayName = displayNameOf(profile) ?? username;
   const description = t("description", { name: displayName });
   const path = `/u/${username}`;
 

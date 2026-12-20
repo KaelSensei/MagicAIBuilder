@@ -375,3 +375,12 @@ it("titles a missing or unavailable profile in French under /fr", async () => {
   expect(missing.title).toBe("Profil introuvable — MagicAIBuilder");
   expect(unavailable.title).toBe("Profil indisponible — MagicAIBuilder");
 });
+
+it("previews a player whose name is only spaces under their username", async () => {
+  mockUserFindFirst.mockResolvedValue({ ...KAEL_RECORD, name: "   " });
+
+  const metadata = await generateMetadata(pageParams("kael"));
+
+  expect(metadata.openGraph?.title).toBe("kael");
+  expect(metadata.twitter?.title).toBe("kael");
+});

@@ -72,6 +72,22 @@ describe("the tags of a link preview", () => {
       },
     });
   });
+
+  it("cuts the title and the description it gives X as it cuts Open Graph's", () => {
+    const { openGraph, twitter } = socialPreview({
+      title: bareTitle("a".repeat(71)),
+      description: "b".repeat(351),
+      url: "/",
+      image: IMAGE,
+    });
+
+    expect(twitter.title).toBe(`${"a".repeat(67)}…`);
+    expect(twitter.description).toBe(`${"b".repeat(347)}…`);
+    expect([openGraph.title, openGraph.description]).toEqual([
+      twitter.title,
+      twitter.description,
+    ]);
+  });
 });
 
 describe("a title of at most 70 bytes", () => {

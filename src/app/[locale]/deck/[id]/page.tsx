@@ -14,6 +14,7 @@ import {
   DECK_IMAGE_SIZE,
 } from "@/lib/seo/deck-image";
 import { socialPreview } from "@/lib/seo/social-preview";
+import { displayNameOf } from "@/lib/social/display-name";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const commander = deck.cards?.find((c) => commandSlotOf(c) === "commander");
   const byline = {
     name: deck.name,
-    author: deck.user?.name ?? deck.user?.username ?? t("unknownAuthor"),
+    author: displayNameOf(deck.user) ?? t("unknownAuthor"),
   };
   const summary = {
     commander: commander?.name ?? t("unknownCommander"),
