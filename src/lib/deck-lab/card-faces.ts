@@ -100,3 +100,27 @@ export function hasCardType(
   const [types = ""] = face.typeLine.split(SUBTYPE_SEPARATOR, 1);
   return types.split(/\s+/).includes(cardType);
 }
+
+/**
+ * The words of an ability that turns a nonmodal double-faced card over: "transform", "convert",
+ * or entering "transformed" or "converted" (CR 712.2).
+ */
+const TURNS_OVER = /\b(?:transform|convert)/i;
+
+/**
+ * Whether a double-faced card is modal (CR 712.3), so that its back can be played as a land
+ * (CR 712.9). Scryfall's layout decides when the row kept it, as a card just added does. A row
+ * read back from a saved deck has no layout, since the database stores none: a front face that
+ * transforms or converts is then nonmodal (CR 712.2), and any other is taken as modal.
+ *
+ * @param layout - Scryfall's layout, when the row kept it
+ * @param front - the card's front face
+ * @returns true when the back can be played from the hand
+ */
+export function isModal(
+  layout: string | undefined,
+  front: Pick<FaceText, "oracleText">
+): boolean {
+  if (layout !== undefined) return layout === "modal_dfc";
+  return !TURNS_OVER.test(front.oracleText);
+}
