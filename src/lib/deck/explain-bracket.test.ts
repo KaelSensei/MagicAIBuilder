@@ -80,7 +80,7 @@ describe("explainBracket — the official floors", () => {
       rule: "twoCardCombos",
       count: 1,
       certainty: "estimated",
-      cards: ["Chatterfang, Squirrel General", "Pitiless Plunderer"],
+      combos: [["Chatterfang, Squirrel General", "Pitiless Plunderer"]],
       floor: 4,
       ruleRef: "wotc-brackets-2026-12-14#twoCardCombos",
     });
@@ -90,6 +90,35 @@ describe("explainBracket — the official floors", () => {
       variantIds: ["Pitiless Plunderer+Chatterfang, Squirrel General"],
     });
     expect(assessment.estimate).toBe(4);
+  });
+
+  it("keeps each two-card combo's cards together, in name order", () => {
+    const assessment = explain(aCoreList(), [
+      aTwoCardInfinite("Pitiless Plunderer", "Chatterfang, Squirrel General"),
+      aTwoCardInfinite("Isochron Scepter", "Dramatic Reversal"),
+      aTwoCardInfinite("Pitiless Plunderer", "Basri's Lieutenant"),
+    ]);
+
+    expect(floorRow(assessment, "twoCardCombos")).toMatchObject({
+      count: 3,
+      combos: [
+        ["Basri's Lieutenant", "Pitiless Plunderer"],
+        ["Chatterfang, Squirrel General", "Pitiless Plunderer"],
+        ["Dramatic Reversal", "Isochron Scepter"],
+      ],
+    });
+  });
+
+  it("names once two combos of the same two cards, which Spellbook tells apart by a piece it does not name", () => {
+    const assessment = explain(aCoreList(), [
+      aTwoCardInfinite("Hullbreaker Horror", "Sol Ring"),
+      aTwoCardInfinite("Sol Ring", "Hullbreaker Horror"),
+    ]);
+
+    expect(floorRow(assessment, "twoCardCombos")).toMatchObject({
+      count: 2,
+      combos: [["Hullbreaker Horror", "Sol Ring"]],
+    });
   });
 
   it("reads the two-card-combo floor as not checked, and the audit as incomplete, when combo data is unavailable", () => {

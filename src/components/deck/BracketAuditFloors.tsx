@@ -22,6 +22,7 @@ import type {
 import { BracketAuditCardNames } from "./BracketAuditCardNames";
 import { BracketCountValue } from "./BracketCountValue";
 import { AUDIT_PAIRS_CLASS } from "./bracket-audit-layout";
+import { comboPairName } from "./combo-pair-name";
 import {
   AUDIT_DATE_FORMAT,
   type CountDetail,
@@ -128,14 +129,20 @@ type NotCheckedReason = Extract<
   { status: "notChecked" }
 >["reason"];
 
-/** The cards behind a checked row and the floor it sets. */
+/** The cards, or the combos, behind a checked row and the floor it sets. */
 function CheckedFloor({ row }: { readonly row: CheckedRow }) {
   const t = useTranslations("deck.bracketAudit.floors");
   return (
     <>
       <dt className="text-[var(--text-secondary)]">{t("cards")}</dt>
       <dd>
-        <BracketAuditCardNames names={row.cards} />
+        <BracketAuditCardNames
+          names={
+            row.rule === "twoCardCombos"
+              ? row.combos.map(comboPairName)
+              : row.cards
+          }
+        />
       </dd>
       <dt className="text-[var(--text-secondary)]">{t("floor")}</dt>
       <dd>{t("floorValue", { floor: row.floor })}</dd>
