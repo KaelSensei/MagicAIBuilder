@@ -14,7 +14,10 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   });
 });
 
-vi.mock(import("bcryptjs"), () => ({
+// Only the slow comparison is replaced; `getRounds` stays real, so a test can
+// read the cost of the hash that sign-in compared against.
+vi.mock(import("bcryptjs"), async (importOriginal) => ({
+  ...(await importOriginal()),
   compare: mockCompare,
 }));
 
@@ -72,7 +75,9 @@ vi.stubEnv("GOOGLE_CLIENT_SECRET", "test-secret");
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- side-effect import triggers NextAuth config
 import "./config";
+import { getRounds } from "bcryptjs";
 import Google from "next-auth/providers/google";
+import { PASSWORD_HASH_COST } from "./password-hash";
 
 /** The options `config.ts` handed to the Google provider when it loaded. */
 const googleOptions = vi.mocked(Google).mock.calls[0]?.[0];
@@ -155,5 +160,59 @@ describe("Credentials authorize", () => {
       name: "Test User",
       image: "https://example.com/photo.jpg",
     });
+  });
+
+  it("checks a known address once, against its own stored password", async () => {
+    mockFindUnique.mockResolvedValueOnce({ id: "u1", email: "known@test.com", password: "hashed", name: null, image: null });
+    mockCompare.mockResolvedValueOnce(true);
+    await authorize({ email: "known@test.com", password: "correct" });
+    expect(mockCompare.mock.calls).toEqual([["correct", "hashed"]]);
+  });
+
+  // I-61 requirement 8.6: the response time must not tell which addresses have
+  // a password, so an address without one costs the same comparison.
+  describe.each([
+    { who: "an unknown address", email: "unknown@test.com", account: null },
+    {
+      who: "an account that only uses Google",
+      email: "google-only@test.com",
+      account: { id: "u2", email: "google-only@test.com", password: null, name: "G", image: null },
+    },
+  ])("for $who", ({ email, account }) => {
+    it("refuses after one password check at the cost sign-up uses", async () => {
+      mockFindUnique.mockResolvedValueOnce(account);
+      mockCompare.mockResolvedValueOnce(false);
+
+      expect(await authorize({ email, password: "secret" })).toBeNull();
+
+      const typedPasswords = mockCompare.mock.calls.map(([typed]) => typed);
+      const costs = mockCompare.mock.calls.map(([, storedHash]) => getRounds(storedHash));
+      expect(typedPasswords).toEqual(["secret"]);
+      expect(costs).toEqual([PASSWORD_HASH_COST]);
+    });
+
+    it("refuses even when the password happens to match the dummy hash", async () => {
+      mockFindUnique.mockResolvedValueOnce(account);
+      mockCompare.mockResolvedValueOnce(true);
+
+      expect(await authorize({ email, password: "the dummy's own password" })).toBeNull();
+    });
+  });
+
+  it("does no password check for empty input", async () => {
+    expect(await authorize({ email: "", password: "secret" })).toBeNull();
+    expect(await authorize({ email: "empty@test.com", password: "" })).toBeNull();
+    expect(mockCompare).not.toHaveBeenCalled();
+  });
+
+  it("does no password check once the address is rate-limited", async () => {
+    const attempt = { email: "limited@test.com", password: "secret" };
+    // 10 attempts per address fill the 15-minute window.
+    await Promise.all(Array.from({ length: 10 }, () => authorize(attempt)));
+    vi.clearAllMocks();
+
+    expect(await authorize(attempt)).toBeNull();
+    expect(mockFindUnique).not.toHaveBeenCalled();
+    expect(mockCompare).not.toHaveBeenCalled();
   });
 });
