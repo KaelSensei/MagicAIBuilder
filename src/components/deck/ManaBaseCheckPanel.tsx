@@ -6,8 +6,8 @@
  * Outside Commander it says, in one line, that the check models Commander only (1.1).
  *
  * Read-only: it offers no button and changes nothing in the deck. It renders
- * `buildManaBaseCheck`'s model (`lib/deck/mana-base-check.ts`) and computes only the partial
- * sources from it (`countColourPartialSources`), which keeps that count in this on-demand chunk
+ * `buildManaBaseCheck`'s model (`lib/deck/mana-base-check.ts`) and computes only each colour's
+ * sources now from it (`countColourSourcesNow`), which keeps that count in this on-demand chunk
  * and out of the builder's first load; it shows no probability and no score.
  *
  * @module components/deck/ManaBaseCheckPanel
@@ -16,7 +16,7 @@ import { useId, useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { AVERAGE_MANA_VALUE_FORMAT } from "@/lib/deck/average-mana-value";
-import { countColourPartialSources } from "@/lib/deck/colour-partial-sources";
+import { countColourSourcesNow } from "@/lib/deck/colour-sources-now";
 import type {
   CommanderManaBaseCheck,
   FormulaLine,
@@ -127,11 +127,11 @@ function FormulaRows({ formula }: { readonly formula: FormulaLine }) {
 /** The check of a Commander deck. */
 function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
   const t = useTranslations("deck.manaBaseCheck");
-  const { partialSourcesInput } = check;
-  // Counted here, in the panel's on-demand chunk, not in the builder's first load (3.5)
-  const partialSources = useMemo(
-    () => countColourPartialSources(partialSourcesInput),
-    [partialSourcesInput]
+  const { sourcesNowInput } = check;
+  // Counted here, in the panel's on-demand chunk, not in the builder's first load
+  const { landSources, partialSources } = useMemo(
+    () => countColourSourcesNow(sourcesNowInput),
+    [sourcesNowInput]
   );
   return (
     <>
@@ -143,7 +143,7 @@ function CommanderCheck({ check }: { readonly check: CommanderManaBaseCheck }) {
       />
       <ManaBaseSourceTargets
         targets={check.sourceTargets}
-        landSources={check.landSources}
+        landSources={landSources}
         partialSources={partialSources}
       />
       <p className={`mt-2 ${NOTE_CLASS} opacity-70`}>{t("readOnly")}</p>
