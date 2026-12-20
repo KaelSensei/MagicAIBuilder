@@ -31,7 +31,8 @@ export const EXTRA_TURN_RULE_ID = "restrictions/extraTurns";
  * Mass land denial wordings, matched on lower-cased Oracle text, one
  * sentence at a time where the effect is a sentence:
  * - every land, or every nonbasic land, destroyed, exiled or bounced
- *   (Armageddon, Ruination, Jokulhaups, Sunder);
+ *   (Armageddon, Ruination, Jokulhaups, Sunder), but not an effect that
+ *   spares them ("all permanents except for artifacts and lands", Scourglass);
  * - each player sacrificing several lands, a count Oracle text spells as a
  *   word or X (Wildfire, Tectonic Break), or all but one land (Cataclysm,
  *   Global Ruin);
@@ -39,7 +40,7 @@ export const EXTRA_TURN_RULE_ID = "restrictions/extraTurns";
  * - nonbasic lands turned into one basic type (Blood Moon).
  */
 const MASS_LAND_DENIAL_PATTERNS: readonly RegExp[] = [
-  /\b(?:destroy|exile) all [^.]*\blands\b/,
+  /\b(?:destroy|exile) all (?:(?!\bexcept\b)[^.])*\blands\b/,
   /\breturn all lands\b/,
   /\beach player sacrifices (?:x|two|three|four|five|six|seven) lands\b/,
   /\ba land\b[^.]*\bthen sacrifices the rest\b/,
