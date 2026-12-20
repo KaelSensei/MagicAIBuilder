@@ -42,7 +42,7 @@ import { makeDeckCard } from "./store-card-faces";
 import type { Deck, DeckCard } from "./types";
 
 /** Bump when the cards proposed change, so a stored proposal names the rule it used (5.4). */
-export const COMPLETION_RULE_VERSION = 4;
+export const COMPLETION_RULE_VERSION = 5;
 
 /** One card of the pool, with its data from Scryfall. */
 export interface CompletionCandidate {

@@ -219,7 +219,7 @@ describe("GET /api/decks/[id]/completion", () => {
 
     // The commander is gold: each colour wants 16 sources and one more (Karsten's 3C entry).
     expect(await (await ask()).json()).toMatchObject({
-      ruleVersion: 4,
+      ruleVersion: 5,
       landSlots: 6,
       basicLands: {
         split: "bySourceTargets",
