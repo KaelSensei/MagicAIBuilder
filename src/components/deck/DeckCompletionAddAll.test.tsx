@@ -274,7 +274,10 @@ describe("adding the whole proposal", () => {
       await screen.findByText("Saving the deck, then adding the cards.")
     ).toHaveRole("status");
     expect(await button("Add Mind Stone")).toBeDisabled();
-    expect(await button("Add Island ×10")).toBeDisabled();
+    expect(await button("Add Island ×10")).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    );
     expect(await button(ADD_ALL)).toHaveAttribute("aria-disabled", "true");
     expect(await button(ADD_ALL)).toHaveFocus();
 
@@ -504,6 +507,26 @@ describe("after cards were added one by one", () => {
 
     await screen.findByText(/^Added to the deck/);
     expect(sent.at(-1)?.body).toMatchObject({ expectedVersion: 9 });
+  });
+
+  it("follows no further version when the basic land was already removed elsewhere, so the server refuses", async () => {
+    const sent = serves({ patch: 409 });
+    servesSingleWrites(sent, [8]);
+    server.use(
+      http.delete("*/api/decks/deck-1/cards/row-1", () =>
+        HttpResponse.json({ error: "Card not found" }, { status: 404 })
+      )
+    );
+    open();
+
+    await press("Add Island ×10");
+    await press("Undo: Island ×10");
+    await press(ADD_ALL);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /^The deck has changed since this proposal/
+    );
+    expect(sent.at(-1)?.body).toMatchObject({ expectedVersion: 8 });
   });
 
   it("keeps the reviewed version when another change came between, so the server refuses", async () => {
