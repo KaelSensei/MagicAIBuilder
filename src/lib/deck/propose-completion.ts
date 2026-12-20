@@ -19,6 +19,10 @@ import { facesOf } from "@/lib/deck-lab/card-faces";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { compareCodeUnits } from "@/lib/text/code-unit-order";
 import { averageManaValue } from "./average-mana-value";
+import {
+  completionFiguresOf,
+  type CompletionFigures,
+} from "./completion-figures";
 import { countDeckCards } from "./deck-size";
 import { getFormatConfig } from "./formats";
 import { landShapeOf } from "./land-shape";
@@ -92,6 +96,8 @@ export interface CompletionProposal {
   /** Karsten's land count (I-58 slice 1) for the deck with the proposed cards, as the Mana base
    * check reads it (6.2). Information only: no slot count reads it. Null outside Commander. */
   readonly landFormula: LandCountTarget | null;
+  /** The deck's figures before and after the proposal (7.4). */
+  readonly figures: CompletionFigures;
 }
 
 /** What a proposal is made from. */
@@ -162,6 +168,7 @@ export function proposeCompletion({
     })),
     meter: meterOf(deck, projected, bracket),
     landFormula: landFormulaOf(projected),
+    figures: completionFiguresOf(deck, projected, bracket),
   };
 }
 
