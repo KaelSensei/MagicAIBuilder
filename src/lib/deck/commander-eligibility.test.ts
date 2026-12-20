@@ -96,6 +96,23 @@ const ELIGIBILITY_CASES: readonly {
     eligible: true,
   },
   {
+    // CR 710.2: in the command zone a flip card has only its top half's characteristics.
+    label: "a saved flip card whose bottom half alone is legendary",
+    card: card({
+      name: "Budoka Gardener // Dokai, Weaver of Life",
+      type_line: "Creature — Human Monk // Legendary Creature — Human Monk",
+    }),
+    eligible: false,
+  },
+  {
+    label: "a saved flip card whose top half is legendary",
+    card: card({
+      name: "Erayo, Soratami Ascendant // Erayo's Essence",
+      type_line: "Legendary Creature — Moonfolk Monk // Legendary Enchantment",
+    }),
+    eligible: true,
+  },
+  {
     label: "a Background",
     card: card({
       name: "Raised by Giants",

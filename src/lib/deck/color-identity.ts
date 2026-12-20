@@ -70,7 +70,10 @@ export interface IdentityCard {
   readonly colorIdentity: readonly string[];
   readonly typeLine: string;
   readonly cmc: number;
-  /** The front face's Oracle text, `""` when none: changeling makes it every creature type (CR 702.73a) */
+  /**
+   * Oracle text, `""` when none: changeling makes it every creature type (CR 702.73a). A card in
+   * two parts has both, joined; on 2026-12-20 no card had changeling on its second part alone.
+   */
   readonly oracleText: string;
 }
 
