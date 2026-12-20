@@ -8,8 +8,8 @@
  * brought to its minimum, the largest relative shortfall first.
  *
  * Left for later, with their own data: plan and flex slots (I-65's route roles), and the plan fit
- * and the price in the ranking. Two-card combos are `completion-combo-guard.ts`. A slot no rule can
- * fill stays open.
+ * and the price in the ranking (`completion-ranking.ts`). Two-card combos are
+ * `completion-combo-guard.ts`. A slot no rule can fill stays open.
  *
  * @module deck/propose-completion
  */
@@ -17,13 +17,17 @@ import type { OwnedPoolAvailability } from "@/lib/collection/owned-pool";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import { facesOf } from "@/lib/deck-lab/card-faces";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import { compareCodeUnits } from "@/lib/text/code-unit-order";
-import { averageManaValue } from "./average-mana-value";
 import { splitBasicLands, type BasicLandSplit } from "./basic-land-split";
 import {
   completionFiguresOf,
   type CompletionFigures,
 } from "./completion-figures";
+import {
+  rankedForJob,
+  withCard,
+  type RankedCandidate,
+  type RankingContext,
+} from "./completion-ranking";
 import { countDeckCards } from "./deck-size";
 import { getFormatConfig } from "./formats";
 import { landShapeOf } from "./land-shape";
@@ -31,16 +35,9 @@ import { isLegalCandidate } from "./legal-candidate";
 import { landFormulaOf } from "./land-formula-of";
 import type { LandCountTarget } from "./mana-base-tables";
 import { playedDeckCards } from "./played-deck-cards";
-import { AVERAGE_MANA_VALUE, roleGaps, type RoleGap } from "./role-targets";
+import { roleGaps, type RoleGap } from "./role-targets";
 import { slotRolesOf, type SlotRole, type SlotRoleMatch } from "./slot-roles";
-import type { PipColor } from "./mana-alignment";
-import { castableCosts } from "./cost-demand";
 import { worksIn } from "./cost-reducer-colours";
-import {
-  sourceTargetsByColour,
-  type ColourSourceTarget,
-  type SpellCost,
-} from "./source-targets";
 import { makeDeckCard } from "./store-card-faces";
 import type { Deck, DeckCard } from "./types";
 
@@ -112,18 +109,8 @@ export interface CompletionInput {
   readonly pool: readonly CompletionCandidate[];
 }
 
-/** A nonland candidate with at least one job. */
-interface RankedCandidate extends CompletionCandidate {
-  readonly roles: readonly SlotRoleMatch[];
-}
-
 /** A gap in a job, lands set aside. */
 type JobGap = RoleGap & { readonly slot: SlotRole };
-
-const AVAILABILITY_RANK: Readonly<Record<OwnedPoolAvailability, number>> = {
-  considering: 0,
-  ownedMayBeInAnotherDeck: 1,
-};
 
 /**
  * Proposes cards for a deck's missing jobs.
@@ -278,101 +265,14 @@ function widestGap(
     .toSorted((a, b) => b.missing / b.min - a.missing / a.min)[0];
 }
 
-/** Where the proposal stands when a slot is filled. */
-interface PickContext {
-  readonly deck: Deck;
-  readonly bracket: BracketLevel;
-  readonly gaps: readonly JobGap[];
-  readonly gap: JobGap;
-}
-
-/**
- * The best legal card for a job (5.2): availability, missing jobs done, curve, colour demand,
- * then name and ID.
- */
+/** The best legal card for a job (5.2). */
 function bestCandidate(
   candidates: readonly RankedCandidate[],
-  { deck, bracket, gaps, gap }: PickContext
+  context: RankingContext
 ): RankedCandidate | undefined {
-  const missing = new Set(gaps.map(({ slot }) => slot));
-  // The deck's own targets once per pick; each candidate is then read alone against them.
-  const targets = deckSourceTargets(deck);
-  return candidates
-    .filter(({ roles }) => roles.some(({ role }) => role === gap.slot))
-    .map((candidate) => {
-      const row = makeDeckCard(candidate.card);
-      return {
-        candidate,
-        availability: AVAILABILITY_RANK[candidate.availability],
-        jobs: candidate.roles.filter(({ role }) => missing.has(role)).length,
-        curve: curveDistance(withCard(deck, candidate.card, row), bracket),
-        raises: Number(raisesASourceTarget(row, targets)),
-      };
-    })
-    .toSorted(
-      (a, b) =>
-        a.availability - b.availability ||
-        b.jobs - a.jobs ||
-        a.curve - b.curve ||
-        a.raises - b.raises ||
-        compareCodeUnits(a.candidate.card.name, b.candidate.card.name) ||
-        compareCodeUnits(a.candidate.card.id, b.candidate.card.id)
-    )
-    .find(({ candidate }) => isLegalCandidate(candidate.card, deck, bracket))
-    ?.candidate;
-}
-
-/** How far the deck's average mana value is from the bracket's range; 0 inside it. */
-function curveDistance(deck: Deck, bracket: BracketLevel): number {
-  const average = averageManaValue(deck.cards);
-  const { min, max } = AVERAGE_MANA_VALUE[bracket];
-  return Math.max(0, min - average, average - max);
-}
-
-/**
- * I-58's source target of each colour the deck's played cards, commander included, ask for. These
- * are the wizard's targets (`source-targets.ts`), which read an X as 0; the Mana base check's
- * (`colour-source-targets.ts`) leave such a cost out, so the two can differ on an X spell.
- */
-function deckSourceTargets(
-  deck: Deck
-): ReadonlyMap<PipColor, ColourSourceTarget> {
-  return sourceTargetsByColour(playedDeckCards(deck).flatMap(castableSpells));
-}
-
-/**
- * One spell per half a player can cast: a split or adventure card's halves are cast apart, so
- * each is its own spell, as the Mana base check reads them (`castableCosts`).
- */
-function castableSpells({
-  name,
-  manaCost,
-}: Pick<DeckCard, "name" | "manaCost">): readonly SpellCost[] {
-  return castableCosts(manaCost).map((half) => ({ name, manaCost: half }));
-}
-
-/**
- * True when the card would need more sources of some colour than the deck already does. A colour
- * is set by its most demanding spell, so the card alone, against the deck's targets, decides it.
- * A colour the deck asked for nothing of counts as raised.
- */
-function raisesASourceTarget(
-  card: Pick<DeckCard, "name" | "manaCost">,
-  targets: ReadonlyMap<PipColor, ColourSourceTarget>
-): boolean {
-  return [...sourceTargetsByColour(castableSpells(card))].some(
-    ([colour, { sources }]) => sources > (targets.get(colour)?.sources ?? 0)
+  return rankedForJob(candidates, context).find(({ card }) =>
+    isLegalCandidate(card, context.deck, context.bracket)
   );
-}
-
-/** The deck with the card added, as its row would be stored (`row` when already built). */
-function withCard(
-  deck: Deck,
-  card: ScryfallCard,
-  row: DeckCard = makeDeckCard(card)
-): Deck {
-  const added = { ...row, isGameChanger: card.game_changer === true };
-  return { ...deck, cards: [...deck.cards, added] };
 }
 
 function lineOf(
