@@ -17,7 +17,12 @@ vi.mock(import("@/components/profile/PublicDeckView"), () => ({
 
 import PublicDeckPage, { generateMetadata } from "./page";
 import { deckImageVersion } from "@/lib/seo/deck-image";
-import { linkPreviewTags } from "@/test/link-preview-tags";
+import { oembedLink } from "@/lib/seo/oembed";
+import {
+  alternateLinkTags,
+  linkPreviewTags,
+  TEST_ORIGIN,
+} from "@/test/link-preview-tags";
 
 const ATRAXA: PublicCard = {
   id: "card-1",
@@ -61,7 +66,10 @@ const DECK_LANGUAGES = {
   "x-default": "/deck/deck-1",
 };
 
-afterEach(() => findDeckForViewer.mockReset());
+afterEach(() => {
+  findDeckForViewer.mockReset();
+  vi.unstubAllEnvs();
+});
 
 it("does not label an unavailable public deck as missing in metadata", async () => {
   findDeckForViewer.mockRejectedValue(new Error("PUBLIC_DECK_UNAVAILABLE"));
@@ -91,6 +99,7 @@ it("describes a public deck in English, canonical at its unprefixed URL", async 
   expect(metadata.alternates).toEqual({
     canonical: "/deck/deck-1",
     languages: DECK_LANGUAGES,
+    types: oembedLink("/deck/deck-1"),
   });
 });
 
@@ -112,11 +121,16 @@ it("describes a public deck in French under /fr, canonical at its own French URL
   expect(metadata.alternates).toEqual({
     canonical: "/fr/deck/deck-1",
     languages: DECK_LANGUAGES,
+    types: oembedLink("/fr/deck/deck-1"),
   });
 });
 
 it("names a missing author and commander in the page's language", async () => {
-  findDeckForViewer.mockResolvedValue({ ...PUBLIC_DECK, cards: [], user: null });
+  findDeckForViewer.mockResolvedValue({
+    ...PUBLIC_DECK,
+    cards: [],
+    user: null,
+  });
 
   const metadata = await generateMetadata({
     params: Promise.resolve({ locale: "fr", id: "deck-1" }),
@@ -279,6 +293,61 @@ it.each([
     ]);
   }
 );
+
+/** The `<link>` tags of the deck's page in one locale, as Next serves them. */
+async function deckPageLinks(locale: string) {
+  return alternateLinkTags(
+    await generateMetadata({
+      params: Promise.resolve({ locale, id: "deck-1" }),
+    })
+  );
+}
+
+/**
+ * A chat app that reads oEmbed finds the endpoint here (I-46 requirement 2.7).
+ * Next replaces a nested metadata object, so the whole set of links is pinned:
+ * the oEmbed link must not cost the page its canonical or hreflang links.
+ */
+it.each([
+  {
+    locale: "en",
+    canonical: "https://site.example/deck/deck-1",
+    oembed:
+      "https://site.example/oembed?url=https%3A%2F%2Fsite.example%2Fdeck%2Fdeck-1&format=json",
+  },
+  {
+    locale: "fr",
+    canonical: "https://site.example/fr/deck/deck-1",
+    oembed:
+      "https://site.example/oembed?url=https%3A%2F%2Fsite.example%2Ffr%2Fdeck%2Fdeck-1&format=json",
+  },
+])(
+  "links a public deck's oEmbed beside its canonical and hreflang links in $locale",
+  async ({ locale, canonical, oembed }) => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_URL", TEST_ORIGIN);
+    findDeckForViewer.mockResolvedValue(SOCIAL_DECK);
+
+    expect(await deckPageLinks(locale)).toEqual([
+      ["canonical", "", canonical],
+      ["alternate", "en", "https://site.example/deck/deck-1"],
+      ["alternate", "fr", "https://site.example/fr/deck/deck-1"],
+      ["alternate", "x-default", "https://site.example/deck/deck-1"],
+      ["alternate", "application/json+oembed", oembed],
+    ]);
+  }
+);
+
+it("links the oEmbed of a deck its owner has made public, and none of one they keep private", async () => {
+  // Only the owner opens a private deck's page, and `/oembed` answers them 404.
+  const ownDeck = { ...SOCIAL_DECK, isOwner: true };
+  const linkTypes = async () => (await deckPageLinks("en")).map(([, of]) => of);
+
+  findDeckForViewer.mockResolvedValue({ ...ownDeck, isPublic: true });
+  expect(await linkTypes()).toContain("application/json+oembed");
+
+  findDeckForViewer.mockResolvedValue({ ...ownDeck, isPublic: false });
+  expect(await linkTypes()).toEqual(["", "en", "fr", "x-default"]);
+});
 
 it("cuts a long deck name in the preview title and keeps its author", async () => {
   findDeckForViewer.mockResolvedValue({
