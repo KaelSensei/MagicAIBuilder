@@ -20,10 +20,10 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
-import { DeckCompletionBasics } from "./DeckCompletionBasics";
 import { DeckCompletionFigures } from "./DeckCompletionFigures";
-import { DeckCompletionLandSlots } from "./DeckCompletionLandSlots";
 import { DeckCompletionLine } from "./DeckCompletionLine";
+import { DeckCompletionOpenSlots } from "./DeckCompletionOpenSlots";
+import { DeckCompletionRoleMeter } from "./DeckCompletionRoleMeter";
 
 /** Why there is no proposal, as the page words it (`deck.completion.errors`). */
 type CompletionProblem = "noCommander" | "wait" | "failed";
@@ -122,7 +122,7 @@ function Proposal({ deckId, answer }: ProposalProps) {
           {t("openDeck")}
         </ButtonLink>
       </header>
-      <RoleMeter meter={answer.meter} />
+      <DeckCompletionRoleMeter meter={answer.meter} />
       <DeckCompletionFigures answer={answer} />
       {lines.length === 0 ? (
         <NothingToPropose answer={answer} />
@@ -137,41 +137,8 @@ function Proposal({ deckId, answer }: ProposalProps) {
           ))}
         </ul>
       )}
-      <OpenSlots deckId={deckId} answer={answer} />
+      <DeckCompletionOpenSlots deckId={deckId} answer={answer} />
     </div>
-  );
-}
-
-/** Each job's count now and with the proposed cards, against the range aimed at (7.1). */
-function RoleMeter({ meter }: { readonly meter: CompletionAnswer["meter"] }) {
-  const t = useTranslations("deck.completion");
-  if (meter.length === 0) return null;
-  return (
-    <table className="w-full max-w-xl text-sm">
-      <caption className="text-left font-semibold">{t("meter.title")}</caption>
-      <thead>
-        <tr className="text-left text-[var(--text-secondary)]">
-          <th scope="col">{t("meter.job")}</th>
-          <th scope="col">{t("meter.now")}</th>
-          <th scope="col">{t("meter.after")}</th>
-          <th scope="col">{t("meter.aim")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {meter.map(({ role, before, after, min, max }) => (
-          <tr key={role}>
-            <th scope="row" className="text-left font-normal">
-              {t(`roles.${role}`)}
-            </th>
-            <td>{before}</td>
-            <td>{after}</td>
-            <td>
-              {max === null ? t("atLeast", { min }) : t("range", { min, max })}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 
@@ -183,39 +150,6 @@ function NothingToPropose({ answer }: { readonly answer: CompletionAnswer }) {
     <div className="space-y-3">
       <p>{t("emptyCollection")}</p>
       <ButtonLink href="/collection">{t("openCollection")}</ButtonLink>
-    </div>
-  );
-}
-
-/** The slots the proposal leaves, then the jobs still short. */
-function OpenSlots({ deckId, answer }: ProposalProps) {
-  const { openSlots, landSlots, basicLands, slotsLeft, shortfalls } = answer;
-  const t = useTranslations("deck.completion");
-  if (openSlots === 0) return null;
-  return (
-    <div className="space-y-3 text-sm">
-      <DeckCompletionLandSlots answer={answer} />
-      {landSlots > 0 && (
-        <DeckCompletionBasics deckId={deckId} basicLands={basicLands} />
-      )}
-      {slotsLeft > 0 && <p>{t("left", { count: slotsLeft })}</p>}
-      {shortfalls.length > 0 && (
-        <section aria-labelledby="still-short" className="space-y-1">
-          <h2 id="still-short" className="font-semibold">
-            {t("shortTitle")}
-          </h2>
-          <ul className="space-y-1 text-[var(--text-secondary)]">
-            {shortfalls.map(({ role, missing, because }) => (
-              <li key={role}>
-                {t(because === "noSlot" ? "shortNoSlot" : "shortNoCandidate", {
-                  role: t(`roles.${role}`),
-                  count: missing,
-                })}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }
