@@ -35,7 +35,8 @@ describe("landShapeOf, the one land definition (I-58 requirement 2.7)", () => {
   });
 
   it("counts a reversible land as a full land when added and once its saved deck is reloaded", () => {
-    // Scryfall sends no card-level type line for a reversible card, so the saved row stores "".
+    // Scryfall sends no card-level type line for a reversible card, so a row saved before
+    // 2026-12-20 stores "".
     expect(landShapeOf(addedRow(COMMAND_TOWER_REVERSIBLE)).kind).toBe("land");
     expect(landShapeOf(savedRow(COMMAND_TOWER_REVERSIBLE)).kind).toBe("land");
   });
