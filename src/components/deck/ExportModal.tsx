@@ -4,11 +4,8 @@ import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Printer } from "lucide-react";
 import { ProxyExportModal } from "./ProxyExportModal";
-import { ExportArenaCoverage } from "./ExportArenaCoverage";
 import { ExportNameCheck } from "./ExportNameCheck";
-import { ExportNotices } from "./ExportNotices";
-import { ExportTargetButtons } from "./ExportTargetButtons";
-import { ExportTargetOptions } from "./ExportTargetOptions";
+import { ExportTargetRow } from "./ExportTargetRow";
 import { RegistrationSheetRow } from "./RegistrationSheetRow";
 import { useExportContext } from "@/hooks/useExportContext";
 import type { Deck } from "@/lib/deck/types";
@@ -18,7 +15,6 @@ import {
   NO_EXPORT_OPTIONS,
   exportDeckWithOptions,
   exportPlainText,
-  type ExportNotice,
   type ExportOptions,
   type ExportResult,
   type ExportTarget,
@@ -54,21 +50,6 @@ const BRAND_LABELS: Record<Exclude<ExportTarget, "plaintext">, string> = {
   edhrec: "EDHRec",
 };
 
-/**
- * The notices a target's row shows: all of them once the printings are read;
- * before that, none about a printing, since every printing looks unknown
- * until the read answers (I-50 requirements 1.2 and 2.1).
- */
-function shownNotices(
-  notices: readonly ExportNotice[],
-  printingsRead: boolean
-): readonly ExportNotice[] {
-  if (printingsRead) return notices;
-  return notices.filter(
-    ({ kind }) => kind !== "printingMissing" && kind !== "imageMissing"
-  );
-}
-
 /** What the player ticked under each target's row; a row's choices change its own target only. */
 type TickedOptions = Readonly<Partial<Record<ExportTarget, ExportOptions>>>;
 
@@ -87,7 +68,6 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
   // The names each target reads depend on the printings' layouts, which the
   // deck does not store: no output is offered until they are read (I-50 2.1).
   const exportContext = useExportContext(deck);
-  const ready = exportContext.status === "ready";
   const context =
     exportContext.status === "ready"
       ? exportContext.context
@@ -172,36 +152,20 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
           {/* Export buttons */}
           <div className="px-5 pb-4 pt-2 space-y-2">
             {exports.map(({ format, result }) => (
-              <div key={format}>
-                <ExportTargetButtons
-                  format={format}
-                  label={formatLabel(format)}
-                  result={result}
-                  ready={ready}
-                  copied={copied === format}
-                  onCopy={() => handleCopy(format, result)}
-                />
-                {format === "arena" ? (
-                  <ExportArenaCoverage
-                    deck={deck}
-                    state={exportContext}
-                    format={formatLabel(format)}
-                  />
-                ) : null}
-                <ExportTargetOptions
-                  deck={deck}
-                  format={format}
-                  label={formatLabel(format)}
-                  options={optionsOf(ticked, format)}
-                  onChange={(options) =>
-                    setTicked((current) => ({ ...current, [format]: options }))
-                  }
-                />
-                <ExportNotices
-                  format={formatLabel(format)}
-                  notices={shownNotices(result.notices, ready)}
-                />
-              </div>
+              <ExportTargetRow
+                key={format}
+                deck={deck}
+                format={format}
+                label={formatLabel(format)}
+                result={result}
+                state={exportContext}
+                options={optionsOf(ticked, format)}
+                onOptionsChange={(options) =>
+                  setTicked((current) => ({ ...current, [format]: options }))
+                }
+                copied={copied === format}
+                onCopy={() => handleCopy(format, result)}
+              />
             ))}
             <RegistrationSheetRow deck={deck} />
             {/* Proxy export */}
