@@ -240,7 +240,7 @@
       "includeConsidering": "Inclure les cartes À considérer dans le fichier {format}, dans sa zone maybeboard"
     },
     "tts": {
-      "where": "Placez le fichier dans le dossier Saves/Saved Objects de {format}, puis ouvrez-le dans le jeu depuis Saved Objects. Il ne contient pas de jetons.",
+      "where": "Placez le fichier dans le dossier Saves/Saved Objects de {format}, puis ouvrez-le dans le jeu depuis Saved Objects. Les jetons, emblèmes et marqueurs que créent les cartes sont posés face visible dans une pile à part.",
       "includeSideboard": "Inclure la réserve dans le fichier {format}, dans sa propre pile",
       "includeConsidering": "Inclure les cartes À considérer dans le fichier {format}, dans leur propre pile",
       "picturesUnread": "Les images des cartes n’ont pas pu être lues : {format} montrerait leur dos.",

@@ -240,7 +240,7 @@
       "includeConsidering": "Include the Considering cards in the {format} file, in its maybeboard"
     },
     "tts": {
-      "where": "Put the file in {format}’s Saves/Saved Objects folder, then open it in the game from Saved Objects. It holds no tokens.",
+      "where": "Put the file in {format}’s Saves/Saved Objects folder, then open it in the game from Saved Objects. The tokens, emblems and markers the cards make lie face up in a pile of their own.",
       "includeSideboard": "Include the sideboard in the {format} file, in a pile of its own",
       "includeConsidering": "Include the Considering cards in the {format} file, in a pile of their own",
       "picturesUnread": "The cards’ pictures could not be read, so {format} would show their backs.",

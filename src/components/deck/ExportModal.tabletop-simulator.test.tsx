@@ -167,16 +167,16 @@ describe("ExportModal Tabletop Simulator row", () => {
       locale: "en",
       download: DOWNLOAD,
       where:
-        "Put the file in Tabletop Simulator’s Saves/Saved Objects folder, then open it in the game from Saved Objects. It holds no tokens.",
+        "Put the file in Tabletop Simulator’s Saves/Saved Objects folder, then open it in the game from Saved Objects. The tokens, emblems and markers the cards make lie face up in a pile of their own.",
     },
     {
       locale: "fr",
       download: "Télécharger le fichier Tabletop Simulator (.json)",
       where:
-        "Placez le fichier dans le dossier Saves/Saved Objects de Tabletop Simulator, puis ouvrez-le dans le jeu depuis Saved Objects. Il ne contient pas de jetons.",
+        "Placez le fichier dans le dossier Saves/Saved Objects de Tabletop Simulator, puis ouvrez-le dans le jeu depuis Saved Objects. Les jetons, emblèmes et marqueurs que créent les cartes sont posés face visible dans une pile à part.",
     },
   ] as const)(
-    "says where the file goes, and that it holds no tokens ($locale)",
+    "says where the file goes, and where the tokens the cards make lie ($locale)",
     async ({ locale, download, where }) => {
       await openDialog(PILED, locale, download);
 
