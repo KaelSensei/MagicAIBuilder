@@ -7,7 +7,6 @@
  * Sources:
  * - https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026
  * - docs/product/guides/commander-deckbuilding-by-bracket.md, "The official table"
- *   (still the former table until issue #2128)
  *
  * @module constants/brackets
  */

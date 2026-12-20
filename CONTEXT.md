@@ -22,7 +22,7 @@ against that file on 2026-12-15. The older copy in `docs/rules/` (effective 2026
 reference.
 Bracket and Game Changer facts come from
 [the bracket guide](docs/product/guides/commander-deckbuilding-by-bracket.md) (bracket text of
-2025-10-21) and [game-changers.md](docs/references/game-changers.md) (list of 2026-12-14); banlist
+2026-12-14) and [game-changers.md](docs/references/game-changers.md) (list of 2026-12-14); banlist
 facts from [banlists.md](docs/references/banlists.md).
 
 **Adding a term.** Add it in the same pull request that introduces it in code, under the context
