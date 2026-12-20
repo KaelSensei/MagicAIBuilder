@@ -17,11 +17,15 @@ import type {
   ScryfallCard,
   ScryfallCollectionResponse,
 } from "@/lib/scryfall/types";
+import { SHATTERSKULL_SMASHING } from "@/lib/deck/fixtures/land-shape-cards";
 import { setupMsw } from "@/test/msw";
 import { importCardsInBatches, type ImportEntry } from "./built-deck-import";
 
 const RECORDED_CARD_BY_NAME: ReadonlyMap<string, ScryfallCard> = new Map(
-  WIZARD_COLLECTION_RECORDED.data.map((card) => [card.name, card])
+  [...WIZARD_COLLECTION_RECORDED.data, SHATTERSKULL_SMASHING].map((card) => [
+    card.name,
+    card,
+  ])
 );
 
 const CollectionBody = z.object({
@@ -131,6 +135,35 @@ describe("importCardsInBatches", () => {
 
     expect(report).toEqual({ copiesAdded: 1, copiesNotAdded: 0 });
     expect(deck.written).toEqual(["Sol Ring"]);
+  });
+
+  it("writes a double-faced card with its front face's cost and text and both faces, under the build's category", async () => {
+    const added: DeckCard[] = [];
+    await importCardsInBatches(
+      [{ name: SHATTERSKULL_SMASHING.name, category: "removal", quantity: 1 }],
+      {
+        addDeckCard: async (card) => {
+          added.push(card);
+          return "added";
+        },
+        onProgress: () => undefined,
+        mayWrite: () => true,
+      }
+    );
+
+    expect(added).toEqual([
+      expect.objectContaining({
+        manaCost: "{X}{R}{R}",
+        oracleText: expect.stringMatching(/^Shatterskull Smashing deals X/),
+        cardFaces: [
+          expect.objectContaining({ name: "Shatterskull Smashing" }),
+          expect.objectContaining({ name: "Shatterskull, the Hammer Pass" }),
+        ],
+        isFlexibleLand: true,
+        category: "removal",
+        quantity: 1,
+      }),
+    ]);
   });
 
   it("counts the copies of a batch left unwritten when a save throws part-way, not those written before", async () => {

@@ -167,7 +167,9 @@ test.describe("Deck sharing with a signed-out visitor", () => {
 
     // The seeded deck has no commander, so no art: the header is the plain
     // surface, white in the light theme (I-13, design audit S5).
-    const header = page.getByTestId("share-header");
+    // While React puts the streamed page in place of the loading one, the document can hold a second,
+    // hidden header for a moment.
+    const header = page.getByTestId("share-header").filter({ visible: true });
     const format = header.getByText("commander", { exact: true });
     const cardCount = header.getByText("1 card", { exact: true });
     await expect(format).toBeVisible();
