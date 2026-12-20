@@ -5,6 +5,7 @@ import {
   metadataTranslations,
   type LocaleMetadataProps,
 } from "@/lib/seo/page-metadata";
+import { SITE_PREVIEW_IMAGE } from "@/lib/seo/social-preview";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
@@ -88,9 +89,7 @@ export async function generateMetadata({
       title,
       description,
       type: "website",
-      // What a chat app shows for a link to a page with no image of its own.
-      // A PNG, rendered from `og-image.svg`: Discord reads no SVG (I-46 2.4).
-      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+      images: [SITE_PREVIEW_IMAGE],
     },
   };
 }

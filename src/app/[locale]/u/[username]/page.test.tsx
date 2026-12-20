@@ -76,6 +76,7 @@ vi.mock(import("@/components/profile/PublicProfileView"), () => ({
 
 import { ANONYMOUS_READ_REVALIDATE_SECONDS } from "@/lib/community/anonymous-read-cache";
 import { logger } from "@/lib/logger";
+import { linkPreviewTags } from "@/test/link-preview-tags";
 import UserProfilePage, { generateMetadata } from "./page";
 
 /** Kael's account as Prisma returns it under the public profile allowlist. */
@@ -277,6 +278,63 @@ it("keeps an unavailable profile from producing a not-found metadata title", asy
   expect(metadata.title).toBe("Profile unavailable — MagicAIBuilder");
 });
 
+/**
+ * The tags a chat app reads, after Next merged the page into the layout (I-46
+ * requirement 2.1). A profile has no image of its own, so it shows the site's.
+ */
+it.each([
+  {
+    locale: "en",
+    url: "https://site.example/u/kael",
+    description: "Kael Sensei's public Commander decks on MagicAIBuilder.",
+    alt: "MagicAIBuilder — Commander Deck Builder",
+  },
+  {
+    locale: "fr",
+    url: "https://site.example/fr/u/kael",
+    description:
+      "Les decks Commander publics de Kael Sensei sur MagicAIBuilder.",
+    alt: "MagicAIBuilder — Créateur de decks Commander",
+  },
+])(
+  "serves a chat app every preview tag of a profile in $locale",
+  async ({ locale, url, description, alt }) => {
+    mockUserFindFirst.mockResolvedValue(KAEL_RECORD);
+
+    const tags = await linkPreviewTags(
+      await generateMetadata(pageParams("kael", locale))
+    );
+
+    const image = "https://site.example/og-image.png";
+    expect(tags).toEqual([
+      ["og:title", "Kael Sensei"],
+      ["og:description", description],
+      ["og:url", url],
+      ["og:site_name", "MagicAIBuilder"],
+      ["og:image", image],
+      ["og:image:width", "1200"],
+      ["og:image:height", "630"],
+      ["og:image:alt", alt],
+      ["og:type", "website"],
+      ["twitter:card", "summary_large_image"],
+      ["twitter:title", "Kael Sensei"],
+      ["twitter:description", description],
+      ["twitter:image", image],
+      ["twitter:image:width", "1200"],
+      ["twitter:image:height", "630"],
+      ["twitter:image:alt", alt],
+    ]);
+  }
+);
+
+it("serves the site's own preview for a username nobody has", async () => {
+  mockUserFindFirst.mockResolvedValue(null);
+
+  const metadata = await generateMetadata(pageParams("nobody"));
+
+  expect(await linkPreviewTags(metadata)).toEqual(await linkPreviewTags({}));
+});
+
 it("describes a profile in English, canonical at its unprefixed URL", async () => {
   mockUserFindFirst.mockResolvedValue(KAEL_RECORD);
 
@@ -286,6 +344,8 @@ it("describes a profile in English, canonical at its unprefixed URL", async () =
     title: "Kael Sensei — MagicAIBuilder",
     description: "Kael Sensei's public Commander decks on MagicAIBuilder.",
     alternates: { canonical: "/u/kael", languages: PROFILE_LANGUAGES },
+    openGraph: expect.anything(),
+    twitter: expect.anything(),
   });
 });
 
@@ -299,6 +359,8 @@ it("describes a profile in French under /fr, canonical at its own French URL", a
     description:
       "Les decks Commander publics de Kael Sensei sur MagicAIBuilder.",
     alternates: { canonical: "/fr/u/kael", languages: PROFILE_LANGUAGES },
+    openGraph: expect.anything(),
+    twitter: expect.anything(),
   });
 });
 
@@ -312,4 +374,13 @@ it("titles a missing or unavailable profile in French under /fr", async () => {
 
   expect(missing.title).toBe("Profil introuvable — MagicAIBuilder");
   expect(unavailable.title).toBe("Profil indisponible — MagicAIBuilder");
+});
+
+it("previews a player whose name is only spaces under their username", async () => {
+  mockUserFindFirst.mockResolvedValue({ ...KAEL_RECORD, name: "   " });
+
+  const metadata = await generateMetadata(pageParams("kael"));
+
+  expect(metadata.openGraph?.title).toBe("kael");
+  expect(metadata.twitter?.title).toBe("kael");
 });

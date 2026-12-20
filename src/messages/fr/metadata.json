@@ -25,6 +25,7 @@
   },
   "commanderDecks": {
     "title": "Decks {commander} — MagicAIBuilder",
+    "socialTitle": "Decks {commander}",
     "description": "Decks Commander publics menés par {commander}, classés par votes de la communauté.",
     "notFound": "Commandant introuvable — MagicAIBuilder",
     "unavailable": "Decks du commandant indisponibles — MagicAIBuilder"

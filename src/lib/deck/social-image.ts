@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { isCommanderRow } from "@/lib/deck/bulk-edit-command-zone";
+import { displayNameOf } from "@/lib/social/display-name";
 
 /**
  * Data for the deck image at `/og/deck/{id}`.
@@ -112,16 +113,4 @@ function colorIdentityOf(
 ): readonly ManaColor[] {
   const present = new Set(cards.flatMap((card) => card.colorIdentity));
   return MANA_COLORS.filter((color) => present.has(color));
-}
-
-/**
- * The name the deck page shows for its author.
- *
- * @param user - the deck's author, if any
- * @returns the display name, then the username, then null
- */
-function displayNameOf(user: DeckImageRow["user"]): string | null {
-  const name = user?.name?.trim();
-  if (name) return name;
-  return user?.username ?? null;
 }
