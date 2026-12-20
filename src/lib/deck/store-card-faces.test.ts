@@ -69,22 +69,9 @@ const delver: ScryfallCard = {
 };
 
 describe("makeDeckCard — a card with two parts on one side (CR 709, 710, 716)", () => {
-  it("keeps the text of both parts, which a saved row gives back part by part", () => {
-    const card = makeDeckCard(BONECRUSHER_GIANT);
-    const [giant, stomp] =
-      rebuildCardFaces(
-        BONECRUSHER_GIANT.id,
-        card.name,
-        card.typeLine,
-        card.manaCost,
-        card.oracleText
-      ) ?? [];
-
-    expect(giant?.oracleText).toBe(
-      "Whenever this creature becomes the target of a spell, this creature deals 2 damage to that spell's controller."
-    );
-    expect(stomp?.oracleText).toBe(
-      "Damage can't be prevented this turn. Stomp deals 2 damage to any target."
+  it("keeps the text of both parts, joined as a stored field", () => {
+    expect(makeDeckCard(BONECRUSHER_GIANT).oracleText).toBe(
+      "Whenever this creature becomes the target of a spell, this creature deals 2 damage to that spell's controller. // Damage can't be prevented this turn. Stomp deals 2 damage to any target."
     );
   });
 
@@ -196,8 +183,8 @@ describe("rebuildCardFaces images", () => {
       DELVER_ID,
       "Delver of Secrets // Insectile Aberration",
       "Creature — Human Wizard // Creature — Human Insect",
-      "{U} // ",
-      ""
+      "{U}",
+      "At the beginning of your upkeep, look at the top card of your library. // Flying"
     );
 
     expect(faces?.map((face) => [face.imageUri, face.artCropUri])).toEqual([

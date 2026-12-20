@@ -88,7 +88,9 @@ describe("buildCardFaces", () => {
 
 describe("makeDeckCard", () => {
   it("maps a single-faced card into deck shape", () => {
-    const card = makeDeckCard(scryfallCard({ prices: { usd: "1.50", usd_foil: null, eur: null } }));
+    const card = makeDeckCard(
+      scryfallCard({ prices: { usd: "1.50", usd_foil: null, eur: null } })
+    );
     expect(card).toMatchObject({
       name: "Sol Ring",
       manaCost: "{1}",
@@ -105,10 +107,10 @@ describe("makeDeckCard", () => {
     expect(makeDeckCard(scryfallCard()).price).toBeNull();
   });
 
-  it("takes mana cost, rules and P/T from the front face of a double-faced card", () => {
+  it("takes mana cost and P/T from the front face of a double-faced card, and the rules of both", () => {
     const card = makeDeckCard(DFC);
     expect(card.manaCost).toBe("{U}");
-    expect(card.oracleText).toBe("Look at the top card.");
+    expect(card.oracleText).toBe("Look at the top card. // Flying.");
     expect(card.power).toBe("1");
     expect(card.toughness).toBe("1");
     expect(card.cardFaces).toHaveLength(2);
@@ -119,7 +121,11 @@ describe("makeDeckCard", () => {
       name: "Agadeem's Awakening // Agadeem, the Undercrypt",
       layout: "modal_dfc",
       card_faces: [
-        { name: "Agadeem's Awakening", mana_cost: "{B}{B}{B}", type_line: "Sorcery" },
+        {
+          name: "Agadeem's Awakening",
+          mana_cost: "{B}{B}{B}",
+          type_line: "Sorcery",
+        },
         { name: "Agadeem, the Undercrypt", type_line: "Land" },
       ],
     });
@@ -153,7 +159,9 @@ describe("createEmptyDeck", () => {
   });
 
   it("honours a non-Commander format", () => {
-    expect(createEmptyDeck("d2", "Modern deck", "modern").format).toBe("modern");
+    expect(createEmptyDeck("d2", "Modern deck", "modern").format).toBe(
+      "modern"
+    );
   });
 });
 
@@ -169,7 +177,9 @@ describe("isDeckStub", () => {
 
   it("counts the command zone toward the loaded total", () => {
     const commander = makeDeckCard(scryfallCard());
-    expect(isDeckStub(deck({ cardRowCount: 1, cards: [], commander }))).toBe(false);
+    expect(isDeckStub(deck({ cardRowCount: 1, cards: [], commander }))).toBe(
+      false
+    );
   });
 
   it("is not a stub once the cards are loaded", () => {
@@ -188,7 +198,9 @@ describe("deckCardCount", () => {
   }
 
   it("takes a stub's count from the copies the listing summed", () => {
-    expect(deckCardCount(deck({ cardRowCount: 71, cardCopyCount: 100 }))).toBe(100);
+    expect(deckCardCount(deck({ cardRowCount: 71, cardCopyCount: 100 }))).toBe(
+      100
+    );
   });
 
   it("falls back to a stub's row count when the listing sent no copies", () => {
@@ -202,7 +214,10 @@ describe("deckCardCount", () => {
       commander,
       cards: [
         { ...makeDeckCard(scryfallCard({ name: "Forest" })), quantity: 30 },
-        { ...makeDeckCard(scryfallCard({ name: "Negate" })), zone: "sideboard" },
+        {
+          ...makeDeckCard(scryfallCard({ name: "Negate" })),
+          zone: "sideboard",
+        },
       ],
       cardRowCount: 3,
       cardCopyCount: 7,
@@ -315,7 +330,11 @@ describe("apiDeckToStoreDeck zones", () => {
       updatedAt: "2026-01-01T00:00:00.000Z",
     });
 
-    expect(deck.cards.map((card) => card.zone)).toEqual(["main", "sideboard", "maybeboard"]);
+    expect(deck.cards.map((card) => card.zone)).toEqual([
+      "main",
+      "sideboard",
+      "maybeboard",
+    ]);
     expect(deck.maybeboard.map((card) => card.id)).toEqual(["maybe-card"]);
   });
 });
