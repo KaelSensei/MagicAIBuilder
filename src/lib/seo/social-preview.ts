@@ -10,8 +10,11 @@
  */
 import type { Metadata } from "next";
 
-/** The site's name as a chat app prints it above the title (`og:site_name`). */
-const SITE_NAME = "MagicAIBuilder";
+/**
+ * The site's name as a chat app prints it above the title (`og:site_name`, and
+ * `provider_name` in oEmbed).
+ */
+export const SITE_NAME = "MagicAIBuilder";
 
 /**
  * Discord trims a longer title or description itself, in the middle of a word
