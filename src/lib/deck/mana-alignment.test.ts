@@ -63,6 +63,17 @@ describe("countColorSources", () => {
     expect(sources).toEqual({ W: 1, U: 1, B: 1, R: 1, G: 1 });
   });
 
+  it("credits every colour for a land that taps for mana of any one colour", () => {
+    // Oracle text read on Scryfall, 2026-12-20.
+    const lotusField = land({
+      name: "Lotus Field",
+      oracleText:
+        "Hexproof\nThis land enters tapped.\nWhen this land enters, sacrifice two lands.\n{T}: Add three mana of any one color.",
+    });
+    const sources = countColorSources([lotusField]);
+    expect(sources).toEqual({ W: 1, U: 1, B: 1, R: 1, G: 1 });
+  });
+
   it("ignores coloured symbols that are not part of what the land adds", () => {
     // The {W} here is a cost, not production: crediting it would invent a
     // white source that the deck cannot actually tap for.

@@ -11,7 +11,11 @@
  *
  * @module deck-lab/oracle-text
  */
-import { PIP_COLORS, type PipColor } from "@/lib/deck/mana-alignment";
+import {
+  addsAnyColour,
+  PIP_COLORS,
+  type PipColor,
+} from "@/lib/deck/mana-alignment";
 
 import type { BasicLandType, FetchTarget, ManaProduced } from "./types";
 
@@ -123,7 +127,7 @@ export function namedColourRule(
     return { produces: { kind: "identity" }, dependsOnOpponents: false };
   if (lower.includes("an opponent controls could produce"))
     return { produces: { kind: "identity" }, dependsOnOpponents: true };
-  if (lower.includes("any color"))
+  if (addsAnyColour(lower))
     return { produces: { kind: "any" }, dependsOnOpponents: false };
   return undefined;
 }

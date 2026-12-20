@@ -95,6 +95,20 @@ function subtypesOf(typeLine: string): string {
   return dash === -1 ? "" : typeLine.slice(dash + 1);
 }
 
+/** "Mana of any color" and "mana of any one color", as Oracle text words them. */
+const ANY_COLOUR = /\bany (?:one )?color\b/i;
+
+/**
+ * Whether a text adds mana whose colour is the player's choice among the five (CR 106.1a): "one
+ * mana of any color" (City of Brass) or "three mana of any one color" (Gilded Lotus).
+ *
+ * @param text - an "Add …" clause, or a whole Oracle text
+ * @returns true for both wordings
+ */
+export function addsAnyColour(text: string): boolean {
+  return ANY_COLOUR.test(text);
+}
+
 /**
  * Collects the colours a land's own "Add …" clauses produce.
  *
@@ -115,7 +129,7 @@ function colorsFromOracleText(oracleText: string): ReadonlySet<PipColor> {
     const clause = sentenceEnd === -1 ? oracleText.slice(cursor) : oracleText.slice(cursor, cursor + sentenceEnd);
 
     // "Add one mana of any color" — a single source for all five.
-    if (clause.toLowerCase().includes("any color")) {
+    if (addsAnyColour(clause)) {
       for (const color of PIP_COLORS) found.add(color);
       return found;
     }

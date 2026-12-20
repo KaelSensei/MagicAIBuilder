@@ -36,6 +36,19 @@ describe("manaAbilityOf — reminder text", () => {
   });
 });
 
+describe("manaAbilityOf — mana of any one color", () => {
+  // Gilded Lotus' Oracle text, read 2026-12-20: each activation makes three mana of one colour,
+  // and that colour can be any of the five (CR 106.1a).
+  it("reads any colour, with the amount one activation makes", () => {
+    expect(manaAbilityOf("{T}: Add three mana of any one color.")).toEqual({
+      produces: { kind: "any" },
+      dependsOnOpponents: false,
+      out: 3,
+      filters: false,
+    });
+  });
+});
+
 describe("manaAbilityOf — mana that depends on the opponents' libraries (I-58 requirement 3.9)", () => {
   // Selvala, Explorer Returned's Oracle text as Scryfall prints it, read 2026-12-16.
   const SELVALA =
