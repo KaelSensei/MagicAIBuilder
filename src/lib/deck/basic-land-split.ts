@@ -44,13 +44,20 @@ export interface BasicLandCount {
   readonly count: number;
 }
 
+/** What a colour's number follows: Karsten's sources for its most demanding spell, or no target. */
+type BasisFigure =
+  | { readonly basis: "target"; readonly target: number }
+  | {
+      readonly basis: Exclude<ColourNeedBasis, "target">;
+      readonly target: null;
+    };
+
 /** One colour's basics, and the figures that decide their number. */
-export interface ColourBasics extends BasicLandCount {
+export type ColourBasics = BasicLandCount & ColourFigures & BasisFigure;
+
+/** The figures every colour has, whatever its number follows. */
+interface ColourFigures {
   readonly colour: PipColor;
-  /** Whether the number follows a source target, an estimate, or no card at all. */
-  readonly basis: ColourNeedBasis;
-  /** Karsten's sources for the colour's most demanding spell; null for any other basis. */
-  readonly target: number | null;
   /** The deck's land sources of the colour before these basics. */
   readonly sources: number;
   /** True when a one-mana spell sets the target, so `sources` is the lands that can pay on turn 1. */
@@ -141,12 +148,7 @@ function countOf({ need: { colour }, count }: Dealt): BasicLandCount {
 
 function withFigures(dealt: Dealt): ColourBasics {
   const { colour, basis, aim, sources, turnOneOnly } = dealt.need;
-  return {
-    colour,
-    ...countOf(dealt),
-    basis,
-    target: basis === "target" ? aim : null,
-    sources,
-    turnOneOnly,
-  };
+  const figure: BasisFigure =
+    basis === "target" ? { basis, target: aim } : { basis, target: null };
+  return { colour, ...countOf(dealt), ...figure, sources, turnOneOnly };
 }
