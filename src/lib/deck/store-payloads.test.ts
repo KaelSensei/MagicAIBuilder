@@ -363,6 +363,7 @@ describe("the add-card request each action sends", () => {
     // A Modern deck, so the row's two Sol Rings sit within the copy limit (CR 100.2a).
     useDeckStore.setState({
       decks: { [DECK_ID]: openDeck({ format: "modern", commander: null }) },
+      gameChangerNames: new Set(["Rhystic Study"]),
       bannedNames: new Set(["Sol Ring"]),
     });
 
@@ -410,7 +411,7 @@ describe("the add-card request each action sends", () => {
     ]);
   });
 
-  it("addToMaybeboard sends a maybeboard row, currently without the Game Changer flag from the store's list (pinned; see B2-36)", async () => {
+  it("addToMaybeboard sends a maybeboard row, with the Game Changer flag from the store's list (B2-36)", async () => {
     useDeckStore.setState({ gameChangerNames: new Set(["Grizzly Bears"]) });
 
     await useDeckStore.getState().addToMaybeboard(GRIZZLY_BEARS);
@@ -418,7 +419,7 @@ describe("the add-card request each action sends", () => {
     expect(addCardBodies()).toEqual([
       {
         ...BEARS_FACTS,
-        isGameChanger: false,
+        isGameChanger: true,
         isBanned: false,
         category: "creature",
         quantity: 1,
@@ -516,7 +517,7 @@ describe("the one request a command-zone change sends", () => {
     ]);
   });
 
-  it("setPartner clears the partner slot and adds a partner row, currently without the Game Changer flag from the store's list (pinned; see B2-30)", async () => {
+  it("setPartner clears the partner slot and adds a partner row, with the Game Changer flag from the store's list (B2-30)", async () => {
     useDeckStore.setState({
       decks: {
         [DECK_ID]: openDeck({ commander: THRASIOS, pairingType: "partner" }),
@@ -544,7 +545,7 @@ describe("the one request a command-zone change sends", () => {
               power: "2",
               toughness: "2",
               colorIdentity: ["W", "B"],
-              isGameChanger: false,
+              isGameChanger: true,
               isBanned: false,
               price: null,
               imageUri: "https://img.test/tymna-grid.webp",
@@ -562,7 +563,7 @@ describe("the one request a command-zone change sends", () => {
     ]);
   });
 
-  it("setCompanion clears the companion slot, adds the new row, currently without the Game Changer flag from the store's list (pinned; see B2-30), and writes companionId", async () => {
+  it("setCompanion clears the companion slot, adds the new row with the Game Changer flag from the store's list (B2-30), and writes companionId", async () => {
     useDeckStore.setState({
       decks: { [DECK_ID]: openDeck({ companion: JEGANTHA }) },
       gameChangerNames: new Set(["Lurrus of the Dream-Den"]),
@@ -588,7 +589,7 @@ describe("the one request a command-zone change sends", () => {
               power: "3",
               toughness: "2",
               colorIdentity: ["W", "B"],
-              isGameChanger: false,
+              isGameChanger: true,
               isBanned: false,
               price: null,
               imageUri: "https://img.test/lurrus-grid.webp",
