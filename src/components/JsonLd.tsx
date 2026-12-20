@@ -57,7 +57,7 @@ export function JsonLd({ data }: JsonLdProps) {
  * robots and sitemap URLs use, so the structured data never advertises a
  * different site than the rest of the page. A page may override it with its
  * own canonical URL, as the home page does for its locale. Without
- * `NEXT_PUBLIC_BASE_URL` the value is the shared fallback domain.
+ * `NEXT_PUBLIC_BASE_URL` the value is the address the site answers at.
  *
  * No `offers`: a price or an AI claim here must be verified first.
  */

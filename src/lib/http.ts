@@ -2,6 +2,7 @@
  * Shared HTTP utilities for server-side external fetches.
  * Centralises timeout, User-Agent, and error handling.
  */
+import { SITE_ORIGIN } from "@/lib/site-origin";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 
@@ -21,8 +22,7 @@ const DEFAULT_TIMEOUT_MS = 10_000;
  * Browser code never sends it: Scryfall asks on-page JavaScript to keep the
  * browser's own User-Agent (same source).
  */
-export const USER_AGENT =
-  "MagicAIBuilder/1.0 (+https://magic-ai-builder.vercel.app)";
+export const USER_AGENT = `MagicAIBuilder/1.0 (+${SITE_ORIGIN})`;
 
 /**
  * Strings a bot-challenge interstitial puts in its body.

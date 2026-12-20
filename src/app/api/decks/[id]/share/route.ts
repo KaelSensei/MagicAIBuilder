@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/db/prisma";
 import { requireDeckOwner } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
+import { requestOrigin } from "@/lib/api/request-origin";
 import type { RouteParams } from "@/lib/api/route-kit";
 import { shareLinkCacheTag } from "@/lib/deck/share-link-cache";
 
@@ -13,13 +14,23 @@ function generateToken(): string {
 }
 
 /**
+ * The whole link to copy: on the configured public address, or on the site the
+ * owner is using when none is configured, since a path alone opens nothing
+ * once pasted in a chat.
+ */
+function shareLink(request: Request, token: string): string {
+  const origin = process.env.NEXT_PUBLIC_APP_URL || requestOrigin(request);
+  return new URL(`/share/${token}`, origin).href;
+}
+
+/**
  * POST /api/decks/[id]/share — switches sharing on and answers the link.
  *
  * Idempotent: a deck that already has a token keeps it, so the popover can
  * recover the live link without breaking the copies already handed out.
  * Owner only (401 signed out, 403 another account's deck, 404 unknown deck).
  */
-export async function POST(_req: Request, { params }: RouteParams<"id">) {
+export async function POST(request: Request, { params }: RouteParams<"id">) {
   const { id } = await params;
   try {
     const ownership = await requireDeckOwner(id);
@@ -38,8 +49,10 @@ export async function POST(_req: Request, { params }: RouteParams<"id">) {
       data: { shareToken: token, shareEnabled: true },
     });
 
-    const shareUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/share/${deck.shareToken}`;
-    return NextResponse.json({ shareUrl, shareToken: deck.shareToken });
+    return NextResponse.json({
+      shareUrl: shareLink(request, token),
+      shareToken: deck.shareToken,
+    });
   } catch (error) {
     logger.error(
       error instanceof Error ? error.message : "unknown",

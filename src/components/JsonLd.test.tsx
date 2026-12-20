@@ -54,7 +54,9 @@ describe("softwareApplicationJsonLd", () => {
   });
 
   it("points `url` at the fallback site when no base URL is configured", () => {
-    expect(softwareApplicationJsonLd.url).toBe("https://magicaibuilder.com");
+    expect(softwareApplicationJsonLd.url).toBe(
+      "https://magic-ai-builder.vercel.app"
+    );
   });
 
   it("points `url` at the configured site, like the canonical and the sitemap", async () => {

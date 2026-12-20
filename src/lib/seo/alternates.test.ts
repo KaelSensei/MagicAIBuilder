@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   alternatesFor,
   buildAlternates,
@@ -89,6 +89,32 @@ describe("buildAlternates", () => {
 });
 
 describe("siteUrl", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  // Every canonical, hreflang, sitemap entry and link preview image is built
+  // on this address. On 2026-12-20 production had no `NEXT_PUBLIC_BASE_URL`
+  // and named `magicaibuilder.com`, a domain nobody has registered (D-02).
+  it.each([
+    ["unset", undefined],
+    ["empty", ""],
+    ["blank", "  "],
+  ])(
+    "names the site that answers when the base URL is %s",
+    (_case, configured) => {
+      vi.stubEnv("NEXT_PUBLIC_BASE_URL", configured);
+
+      expect(siteUrl()).toBe("https://magic-ai-builder.vercel.app");
+    }
+  );
+
+  it("names the configured site, such as a domain the owner registers", () => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_URL", "https://decks.example.test/");
+
+    expect(siteUrl()).toBe("https://decks.example.test");
+  });
+
   it("returns an absolute origin usable as metadataBase", () => {
     expect(() => new URL(siteUrl())).not.toThrow();
     expect(siteUrl().startsWith("http")).toBe(true);
