@@ -49,7 +49,7 @@ The `staging` checkpoint includes QA sign-off for the critical desktop and respo
 
 ## CI / GitHub Actions
 
-Three workflows run on every push to `main` and every PR targeting `dev`, `staging` or `main`. A fourth, `e2e.yml`, runs the Playwright suite on PRs targeting `staging` or `main`, nightly on `dev` and on demand. Every push also runs the suite locally first (see [Local DX](#local-dx) and [quality-gate.md](quality-gate.md#e2e-gate)). A fifth, `mutation.yml`, runs StrykerJS on the domain folders nightly and on the PRs that change them; it is advisory.
+Three workflows run on every push to `main` and every PR targeting `dev`, `staging` or `main`. A fourth, `e2e.yml`, runs the Playwright suite on PRs targeting `staging` or `main`, nightly on `dev` and on demand. Every push also runs the suite locally first (see [Local DX](#local-dx) and [quality-gate.md](quality-gate.md#e2e-gate)). A fifth, `mutation.yml`, runs StrykerJS on the domain folders nightly and on the PRs that change them; it is advisory. A sixth, `rules-freshness.yml`, checks no code: it watches for a new edition of the Comprehensive Rules.
 
 ### `ci.yml` — Main pipeline (required on `main`)
 
@@ -112,6 +112,15 @@ pnpm install --frozen-lockfile
 → pnpm mutation                              (stryker run; stryker.config.mjs; writes reports/mutation/)
 → node scripts/mutation-summary.mjs          (the score, appended to the step summary)
 → upload reports/mutation/ as an artifact; save the incremental file to the cache
+```
+
+### `rules-freshness.yml` — Is there a new edition of the Comprehensive Rules?
+
+Runs on Mondays (06:23 UTC) against `dev`, and on demand; never on a PR. It compares the TXT that [Wizards' rules page](https://magic.wizards.com/en/rules) links with the edition the app serves. While they differ, one issue is open with the link and the rules cited in `src/` that moved or changed; the edition itself lands in a reviewed PR, by the [drop-in checklist](../../src/modules/rules-reference/README.md#the-comprehensive-rules-file). A red run means Wizards' page or file could not be read.
+
+```
+node scripts/rules-freshness.mjs                 (locally: prints what the issue would say)
+node scripts/rules-freshness.mjs --open-issue    (the workflow: gh issue create, or edit the open one)
 ```
 
 ---
