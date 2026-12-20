@@ -93,19 +93,33 @@ export function citedRules(text) {
   );
 }
 
-function report(oldPath, newPath, outPath) {
-  const newText = normaliseRulesText(readFileSync(newPath, "utf8"));
-  if (outPath) writeFileSync(outPath, newText);
-  const diff = diffEditions(readFileSync(oldPath, "utf8"), newText);
-  const files = execFileSync("git", ["grep", "-l", "CR [0-9]", "--", "src"], {
+/**
+ * Every rule number `src/` cites, read from the checkout the script runs in.
+ *
+ * @returns {string[]}
+ */
+export function rulesCitedInSource() {
+  return execFileSync("git", ["grep", "-l", "CR [0-9]", "--", "src"], {
     encoding: "utf8",
   })
     .split("\n")
-    .filter(Boolean);
-  const cited = new Set(
-    files.flatMap((file) => citedRules(readFileSync(file, "utf8")))
-  );
-  const lines = [
+    .filter(Boolean)
+    .flatMap((file) => citedRules(readFileSync(file, "utf8")));
+}
+
+/**
+ * The import report: how much an edition changed, and which cited rules it moved, reworded or
+ * removed. It holds rule numbers only, never rules text.
+ *
+ * @param {string} oldText
+ * @param {string} newText
+ * @param {readonly string[]} citedNumbers numbers of the old edition
+ * @returns {string}
+ */
+export function editionReport(oldText, newText, citedNumbers) {
+  const diff = diffEditions(oldText, newText);
+  const cited = new Set(citedNumbers);
+  return [
     `Moved: ${diff.moved.size} · reworded: ${diff.reworded.length} · added: ${diff.added.length} · removed: ${diff.removed.length}`,
     "",
     "Cited in src/ and moved (old -> new):",
@@ -117,8 +131,15 @@ function report(oldPath, newPath, outPath) {
     ...[...diff.reworded, ...diff.removed]
       .filter((number) => cited.has(number))
       .map((n) => `  ${n}`),
-  ];
-  console.log(lines.join("\n"));
+  ].join("\n");
+}
+
+function report(oldPath, newPath, outPath) {
+  const newText = normaliseRulesText(readFileSync(newPath, "utf8"));
+  if (outPath) writeFileSync(outPath, newText);
+  console.log(
+    editionReport(readFileSync(oldPath, "utf8"), newText, rulesCitedInSource())
+  );
 }
 
 if (
