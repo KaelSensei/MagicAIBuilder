@@ -1440,7 +1440,7 @@
     "all": {
       "savedFirst": "Your deck is saved in its History first, so you can go back to it.",
       "what": "{cards, plural, =0 {{lands, plural, =1 {1 basic land} other {# basic lands}}} =1 {1 card{lands, plural, =0 {} =1 { and 1 basic land} other { and # basic lands}}} other {# cards{lands, plural, =0 {} =1 { and 1 basic land} other { and # basic lands}}}}",
-      "add": "Add the {what}",
+      "add": "Add {what}",
       "snapshotName": "Before completion · {time} UTC",
       "adding": "Saving the deck, then adding the cards.",
       "added": "Added to the deck: {what}.",

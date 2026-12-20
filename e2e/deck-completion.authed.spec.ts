@@ -106,7 +106,7 @@ test("adds the whole proposal at once, takes it back, and never drops a later ch
   await suppressOnboarding(page);
   await page.goto(`/decks/${deckId}/complete`);
   const addAll = page.getByRole("button", {
-    name: /^Add the 1 card and \d+ basic lands$/,
+    name: /^Add 1 card and \d+ basic lands$/,
   });
   const islands = /(\d+) basic/.exec((await addAll.textContent()) ?? "")?.[1];
   const completed = [

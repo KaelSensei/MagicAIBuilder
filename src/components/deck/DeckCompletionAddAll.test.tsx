@@ -171,7 +171,7 @@ function serves({
 
 const open = (locale?: TestLocale) =>
   renderWithProviders(<DeckCompletion deckId="deck-1" />, { locale });
-const ADD_ALL = "Add the 2 cards and 18 basic lands";
+const ADD_ALL = "Add 2 cards and 18 basic lands";
 const button = (name: string | RegExp) => screen.findByRole("button", { name });
 const press = async (name: string | RegExp) =>
   userEvent.click(await button(name));
@@ -233,9 +233,9 @@ describe("adding the whole proposal", () => {
   });
 
   it.each([
-    ["cards alone", { ...NO_BASICS }, "Add the 2 cards"],
-    ["one card", { ...NO_BASICS, lines: [aLine(OPT)] }, "Add the 1 card"],
-    ["basic lands alone", { lines: [] }, "Add the 18 basic lands"],
+    ["cards alone", { ...NO_BASICS }, "Add 2 cards"],
+    ["one card", { ...NO_BASICS, lines: [aLine(OPT)] }, "Add 1 card"],
+    ["basic lands alone", { lines: [] }, "Add 18 basic lands"],
   ] as const)("counts %s on the button", async (_case, overrides, name) => {
     serves({ proposals: [aProposal(overrides)] });
     open();
@@ -323,7 +323,7 @@ describe("adding the whole proposal", () => {
     });
     open();
 
-    await press("Add the 2 cards");
+    await press("Add 2 cards");
 
     expect(
       await screen.findByText(/^Added to the deck: 1 card\./)
@@ -343,7 +343,7 @@ describe("adding the whole proposal", () => {
     });
     open();
 
-    await press("Add the 1 card");
+    await press("Add 1 card");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Nothing was added: the rules allow no more copies of Opt in this deck, sideboard included."
@@ -468,7 +468,7 @@ describe("when the whole proposal cannot be added", () => {
 
     await userEvent.click(renew);
 
-    expect(await button("Add the 1 card")).toBeEnabled();
+    expect(await button("Add 1 card")).toBeEnabled();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(document.body).not.toHaveFocus();
   });
@@ -612,7 +612,7 @@ describe("after cards were added one by one", () => {
     await screen.findByText("Mind Stone added to the deck");
     await press("Add Island ×10");
     await screen.findByText("Island ×10 added to the deck");
-    await press("Add the 1 card and 8 basic lands");
+    await press("Add 1 card and 8 basic lands");
 
     await screen.findByText(/^Added to the deck: 1 card and 8 basic lands\./);
     expect(sent.at(-1)?.body).toMatchObject({
@@ -663,7 +663,7 @@ describe("after cards were added one by one", () => {
 
     await press("Add Mind Stone");
     await screen.findByText("Mind Stone added to the deck");
-    await press("Add the 1 card and 18 basic lands");
+    await press("Add 1 card and 18 basic lands");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /^The deck has changed since this proposal/
