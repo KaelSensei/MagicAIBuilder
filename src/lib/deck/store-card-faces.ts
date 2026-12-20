@@ -6,7 +6,7 @@
  * them, and rebuilds the faces of a stored row from its `Front // Back` fields.
  */
 import type { DeckCard, CardFace } from "./types";
-import { categorizeCard, categorizeDfcCard } from "./categories";
+import { categorizeDfcCard } from "./categories";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { buildCardFaces } from "@/lib/scryfall/faces";
 import { getCardImageUri, buildScryfallImageUrl } from "@/lib/scryfall/images";
@@ -55,6 +55,20 @@ export function printingColumns(printing: ScryfallCard): PrintingColumns {
 }
 
 /**
+ * The text of a card whose two parts are printed on one side: a split, flip or adventurer card
+ * (CR 709, 710, 716). Scryfall gives such a card no text of its own, only its parts'. They are
+ * joined as a stored `Front // Back` field, which `rebuildCardFaces` and Deck Lab split again.
+ *
+ * @param card - a card Scryfall sends without a text
+ * @returns the parts' texts, or `""` when it has no parts either
+ */
+function twoPartText(card: ScryfallCard): string {
+  return (card.card_faces ?? [])
+    .map((face) => face.oracle_text ?? "")
+    .join(" // ");
+}
+
+/**
  * Turns a Scryfall card into the deck card the store keeps.
  *
  * The printing is held in `scryfallId` from the start, as a loaded row holds
@@ -78,7 +92,10 @@ export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
     manaCost: scryfallCard.mana_cost ?? cardFaces?.[0].manaCost ?? "",
     cmc: scryfallCard.cmc,
     typeLine: scryfallCard.type_line,
-    oracleText: scryfallCard.oracle_text ?? cardFaces?.[0].oracleText ?? "",
+    oracleText:
+      scryfallCard.oracle_text ??
+      cardFaces?.[0].oracleText ??
+      twoPartText(scryfallCard),
     colorIdentity: scryfallCard.color_identity,
     isGameChanger: false,
     isBanned: false,
@@ -86,9 +103,7 @@ export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
     imageUri: cardFaces?.[0].imageUri ?? getCardImageUri(scryfallCard, "grid"),
     artCropUri:
       cardFaces?.[0].artCropUri ?? getCardImageUri(scryfallCard, "art"),
-    category: cardFaces
-      ? categorizeDfcCard(scryfallCard)
-      : categorizeCard(scryfallCard),
+    category: categorizeDfcCard(scryfallCard),
     power: printedStat(face0?.power, scryfallCard.power),
     toughness: printedStat(face0?.toughness, scryfallCard.toughness),
     quantity: 1,

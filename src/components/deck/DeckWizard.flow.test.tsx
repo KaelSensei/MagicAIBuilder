@@ -10,9 +10,10 @@
  * app's own routes answer with the fields of their real responses that the client reads.
  *
  * These tests pin what the wizard does today, including what B2-33 and B2-34 will change:
- * the bracket and budget the player picked never reach the deck, the deck is saved with one
- * request per card instead of the atomic `POST /api/decks` with `cards`, and the hand-built
- * deck card loses a double-faced card's faces. Tests that pin such behaviour say "currently"
+ * the bracket and budget the player picked never reach the deck, and the deck is saved with one
+ * request per card instead of the atomic `POST /api/decks` with `cards`. The store's own mapper
+ * builds each deck card, so a double-faced card keeps its faces, cost and text and a creature its
+ * power and toughness. Tests that pin a behaviour still to change say "currently"
  * and name the row that will flip them. The split of this file (DB-44, DB-46) must keep them
  * green unchanged.
  *
@@ -49,7 +50,6 @@ import type { BuildEvent, DeckCorrection } from "@/app/api/ai/build/types";
 import type { BuildStep } from "@/lib/ai/build-step";
 import type { ModelCallIdentity } from "@/lib/ai/reproduction-statement";
 import { aiCallDenialBody } from "@/lib/ai/usage/denial";
-import { makeDeckCard } from "@/lib/deck/store-card-faces";
 import { useToastStore } from "@/hooks/useToast";
 import { useDeckStore } from "@/lib/deck/store";
 import { toastText } from "@/test/toast-text";
@@ -915,45 +915,40 @@ describe("DeckWizard flow (characterization)", () => {
       });
     });
 
-    it("currently saves a double-faced card under its full name, filed by its type line, without faces or front-face text (pinned; see B2-34)", async () => {
+    it("saves a double-faced card under its full name with its front face's cost, text and category, and both faces (B2-34)", async () => {
       await generateDeck();
 
       await waitForDeckOpened();
       const seaGate = recordedCard("Sea Gate Restoration");
-      // The stream said "Sea Gate Restoration", category "draw"; Scryfall answers with the
-      // whole card, so the name lookup misses and the type line "Sorcery // Land" decides.
+      // The stream said "Sea Gate Restoration"; Scryfall answers with the whole card, so the name
+      // lookup misses and the front face's text decides the category.
       expect(cardBody(seaGate.name)).toMatchObject({
         scryfallId: seaGate.id,
-        category: "land",
+        category: "draw",
         quantity: 1,
-        manaCost: "",
-        oracleText: "",
+        manaCost: "{4}{U}{U}{U}",
+        oracleText: seaGate.card_faces?.[0]?.oracle_text,
       });
       const stored = storedCard(seaGate.name);
-      expect(stored?.cardFaces).toBeUndefined();
-      expect(stored?.layout).toBeUndefined();
-      expect(stored?.isFlexibleLand).toBeUndefined();
-      // What the store's own mapping keeps for the same Scryfall card.
-      expect(makeDeckCard(seaGate)).toMatchObject({
-        manaCost: "{4}{U}{U}{U}",
-        category: "draw",
+      expect(stored).toMatchObject({
         layout: "modal_dfc",
         isFlexibleLand: true,
       });
-      expect(makeDeckCard(seaGate).cardFaces?.map((face) => face.name)).toEqual(
-        ["Sea Gate Restoration", "Sea Gate, Reborn"]
-      );
+      expect(stored?.cardFaces?.map((face) => face.name)).toEqual([
+        "Sea Gate Restoration",
+        "Sea Gate, Reborn",
+      ]);
     });
 
-    it("currently saves a creature without its printed power and toughness (pinned; see B2-34)", async () => {
+    it("saves a creature with its printed power and toughness (B2-34)", async () => {
       await generateDeck();
 
       await waitForDeckOpened();
       const solemn = recordedCard("Solemn Simulacrum");
       expect([solemn.power, solemn.toughness]).toEqual(["2", "2"]);
       expect(cardBody("Solemn Simulacrum")).toMatchObject({
-        power: null,
-        toughness: null,
+        power: "2",
+        toughness: "2",
       });
     });
 
