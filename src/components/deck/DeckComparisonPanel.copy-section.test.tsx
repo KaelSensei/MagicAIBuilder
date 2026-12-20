@@ -97,6 +97,33 @@ describe("DeckComparisonPanel, copying a section", () => {
     );
   });
 
+  it("copies only the cards the colour filter leaves on screen", async () => {
+    const island = { ...NINE_ISLANDS, colorIdentity: ["U"] };
+    const plains = aDeckCard({
+      id: "plains",
+      name: "Plains",
+      colorIdentity: ["W"],
+      quantity: 2,
+    });
+    await compareDecks(
+      [island, plains, { ...COUNTERSPELL, colorIdentity: ["U"] }],
+      [island, plains]
+    );
+    fireEvent.click(screen.getByRole("button", { name: "White" }));
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Copy the cards in both decks" })
+    );
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith("2 Plains");
+    expect(screen.getByText("1 shared card")).toBeDefined();
+    expect(
+      screen.queryByRole("button", {
+        name: "Copy the cards only in the first deck",
+      })
+    ).toBeNull();
+  });
+
   it("offers no copy for a section without a card", async () => {
     await compareDecks([COUNTERSPELL], []);
 

@@ -6,41 +6,104 @@ describe("compareDeckCards", () => {
   it("separates shared cards, exclusive cards, and quantity changes", () => {
     const result = compareDeckCards(
       [
-        { scryfallId: "sol-ring", name: "Sol Ring", quantity: 1 },
-        { scryfallId: "island", name: "Island", quantity: 3 },
-        { scryfallId: "island", name: "Island", quantity: 2 },
-        { name: "Counterspell", quantity: 1 },
+        {
+          scryfallId: "sol-ring",
+          name: "Sol Ring",
+          colorIdentity: [],
+          quantity: 1,
+        },
+        {
+          scryfallId: "island",
+          name: "Island",
+          colorIdentity: ["U"],
+          quantity: 3,
+        },
+        {
+          scryfallId: "island",
+          name: "Island",
+          colorIdentity: ["U"],
+          quantity: 2,
+        },
+        { name: "Counterspell", colorIdentity: ["U"], quantity: 1 },
       ],
       [
-        { scryfallId: "sol-ring", name: "Sol Ring", quantity: 1 },
-        { scryfallId: "island", name: "Island", quantity: 7 },
-        { name: "Swords to Plowshares", quantity: 1 },
+        {
+          scryfallId: "sol-ring",
+          name: "Sol Ring",
+          colorIdentity: [],
+          quantity: 1,
+        },
+        {
+          scryfallId: "island",
+          name: "Island",
+          colorIdentity: ["U"],
+          quantity: 7,
+        },
+        { name: "Swords to Plowshares", colorIdentity: ["W"], quantity: 1 },
       ]
     );
 
     expect(result.shared).toEqual([
-      { key: "island", name: "Island", leftQuantity: 5, rightQuantity: 7 },
-      { key: "sol-ring", name: "Sol Ring", leftQuantity: 1, rightQuantity: 1 },
+      {
+        key: "island",
+        name: "Island",
+        colorIdentity: ["U"],
+        leftQuantity: 5,
+        rightQuantity: 7,
+      },
+      {
+        key: "sol-ring",
+        name: "Sol Ring",
+        colorIdentity: [],
+        leftQuantity: 1,
+        rightQuantity: 1,
+      },
     ]);
     expect(result.onlyLeft).toEqual([
-      { key: "counterspell", name: "Counterspell", quantity: 1 },
+      {
+        key: "counterspell",
+        name: "Counterspell",
+        colorIdentity: ["U"],
+        quantity: 1,
+      },
     ]);
     expect(result.onlyRight).toEqual([
       {
         key: "swords to plowshares",
         name: "Swords to Plowshares",
+        colorIdentity: ["W"],
         quantity: 1,
       },
     ]);
     expect(result.quantityChanges).toEqual([
-      { key: "island", name: "Island", leftQuantity: 5, rightQuantity: 7 },
+      {
+        key: "island",
+        name: "Island",
+        colorIdentity: ["U"],
+        leftQuantity: 5,
+        rightQuantity: 7,
+      },
     ]);
   });
 
   it("matches printings by card name when their Scryfall ids differ", () => {
     const result = compareDeckCards(
-      [{ scryfallId: "printing-a", name: "Arcane Signet", quantity: 1 }],
-      [{ scryfallId: "printing-b", name: " arcane  signet ", quantity: 1 }]
+      [
+        {
+          scryfallId: "printing-a",
+          name: "Arcane Signet",
+          colorIdentity: [],
+          quantity: 1,
+        },
+      ],
+      [
+        {
+          scryfallId: "printing-b",
+          name: " arcane  signet ",
+          colorIdentity: [],
+          quantity: 1,
+        },
+      ]
     );
 
     expect(result.shared).toHaveLength(1);
