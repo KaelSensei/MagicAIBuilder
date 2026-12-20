@@ -17,6 +17,7 @@ vi.mock(import("@/components/profile/PublicDeckView"), () => ({
 
 import PublicDeckPage, { generateMetadata } from "./page";
 import { deckImageVersion } from "@/lib/seo/deck-image";
+import { linkPreviewTags } from "@/test/link-preview-tags";
 
 const ATRAXA: PublicCard = {
   id: "card-1",
@@ -224,6 +225,99 @@ it("describes the deck image in the page's language", async () => {
       alt: "Aperçu du deck Atraxa Superfriends par Kael",
     }),
   ]);
+});
+
+/**
+ * The tags a chat app reads, after Next merged the page into the layout (I-46
+ * requirement 2.1). Every page must carry the whole set: the merge keeps
+ * nothing of the layout's.
+ */
+it.each([
+  {
+    locale: "en",
+    url: "https://site.example/deck/deck-1",
+    title: "Atraxa Superfriends by Kael",
+    description: "Commander: Atraxa, Praetors' Voice · Bracket 3",
+    alt: "Preview of the deck Atraxa Superfriends by Kael",
+  },
+  {
+    locale: "fr",
+    url: "https://site.example/fr/deck/deck-1",
+    title: "Atraxa Superfriends par Kael",
+    description: "Commandant : Atraxa, Praetors' Voice · Bracket 3",
+    alt: "Aperçu du deck Atraxa Superfriends par Kael",
+  },
+])(
+  "serves a chat app every preview tag of a deck page in $locale",
+  async ({ locale, url, title, description, alt }) => {
+    findDeckForViewer.mockResolvedValue(SOCIAL_DECK);
+
+    const tags = await linkPreviewTags(
+      await generateMetadata({
+        params: Promise.resolve({ locale, id: "deck-1" }),
+      })
+    );
+
+    const image = `https://site.example${DECK_IMAGE_URL}`;
+    expect(tags).toEqual([
+      ["og:title", title],
+      ["og:description", description],
+      ["og:url", url],
+      ["og:site_name", "MagicAIBuilder"],
+      ["og:image", image],
+      ["og:image:width", "1200"],
+      ["og:image:height", "630"],
+      ["og:image:alt", alt],
+      ["og:type", "website"],
+      ["twitter:card", "summary_large_image"],
+      ["twitter:title", title],
+      ["twitter:description", description],
+      ["twitter:image", image],
+      ["twitter:image:width", "1200"],
+      ["twitter:image:height", "630"],
+      ["twitter:image:alt", alt],
+    ]);
+  }
+);
+
+it("cuts a long deck name in the preview title and keeps its author", async () => {
+  findDeckForViewer.mockResolvedValue({
+    ...SOCIAL_DECK,
+    name: "a".repeat(100),
+  });
+
+  const metadata = await generateMetadata({
+    params: Promise.resolve({ locale: "fr", id: "deck-1" }),
+  });
+
+  // 70 bytes, less " par Kael" (9) and "…" (3).
+  expect(metadata.openGraph?.title).toBe(`${"a".repeat(58)}… par Kael`);
+  expect(metadata.title).toBe(`${"a".repeat(100)} par Kael — MagicAIBuilder`);
+});
+
+it("credits an author whose name is only spaces by their username, as the deck image does", async () => {
+  findDeckForViewer.mockResolvedValue({
+    ...SOCIAL_DECK,
+    user: { ...SOCIAL_DECK.user, name: "   " },
+  });
+
+  const metadata = await generateMetadata({
+    params: Promise.resolve({ locale: "en", id: "deck-1" }),
+  });
+
+  expect(metadata.openGraph?.title).toBe(`${SOCIAL_DECK.name} by kael`);
+});
+
+it("serves the site's own preview for a deck the viewer cannot see, as for an unknown one", async () => {
+  // `findDeckForViewer` answers null for a private deck and for a missing one.
+  findDeckForViewer.mockResolvedValue(null);
+
+  const metadata = await generateMetadata({
+    params: Promise.resolve({ locale: "en", id: "private-deck" }),
+  });
+
+  expect(metadata).toEqual({ title: "Deck not found — MagicAIBuilder" });
+  expect(await linkPreviewTags(metadata)).toEqual(await linkPreviewTags({}));
 });
 
 it("sets no deck image for a deck the viewer cannot see", async () => {
