@@ -4,22 +4,25 @@
  * each does, and what stays short (I-76 slice 8, first part).
  *
  * Deck building (ui). It words the answer of `GET /api/decks/[id]/completion` and adds a card only
- * when the player presses its button, one at a time. The proposal is not recomputed after an add:
- * the counts shown already take the cards above into account.
+ * when the player presses a button, for one card or for all of them. The proposal is not recomputed
+ * after an add: the counts shown already take the cards above into account.
  *
  * The role meter shows each job before and after the proposal (7.1); the average mana value and the
  * Game Changers follow it (7.4).
  *
- * Not responsible for: choosing the cards (`proposeCompletion`), alternatives and applying the whole
- * proposal at once (I-76 slices 8 and 9).
+ * Not responsible for: choosing the cards (`proposeCompletion`), writing the whole proposal
+ * (`addCompletion`) and alternatives (I-76 slice 8).
  *
  * @module deck/DeckCompletion
  */
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { useCompletionProgress } from "@/hooks/useCompletionWrites";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
+import { DeckCompletionAddAll } from "./DeckCompletionAddAll";
 import { DeckCompletionFigures } from "./DeckCompletionFigures";
 import { DeckCompletionLine } from "./DeckCompletionLine";
 import { DeckCompletionOpenSlots } from "./DeckCompletionOpenSlots";
@@ -58,7 +61,9 @@ interface DeckCompletionProps {
 /** The proposal for one deck, or why there is none. */
 export function DeckCompletion({ deckId }: DeckCompletionProps) {
   const t = useTranslations("deck.completion");
-  const { data, error, isFetching, refetch } = useQuery({
+  const [isUndone, setIsUndone] = useState(false);
+  const news = useRef<HTMLOutputElement>(null);
+  const query = useQuery({
     queryKey: ["deck-completion", deckId],
     queryFn: () => fetchCompletion(deckId),
     retry: false,
@@ -67,7 +72,42 @@ export function DeckCompletion({ deckId }: DeckCompletionProps) {
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
+  /** Replaces the proposal. Its button goes with it, so the focus moves above what comes next. */
+  const proposeAgain = (afterUndo: boolean) => {
+    setIsUndone(afterUndo);
+    news.current?.focus();
+    void query.refetch();
+  };
 
+  return (
+    <>
+      <output ref={news} tabIndex={-1} className="mb-4 block empty:mb-0">
+        {isUndone && t("all.undone")}
+      </output>
+      <CompletionOf
+        deckId={deckId}
+        query={query}
+        onAddAll={() => setIsUndone(false)}
+        proposeAgain={proposeAgain}
+      />
+    </>
+  );
+}
+
+/** What the whole-proposal button asks of the page. */
+interface ProposalActions extends DeckCompletionProps {
+  readonly onAddAll: () => void;
+  readonly proposeAgain: (afterUndo: boolean) => void;
+}
+
+interface CompletionOfProps extends ProposalActions {
+  readonly query: UseQueryResult<CompletionAnswer>;
+}
+
+/** The read under way, why it failed, or its proposal. */
+function CompletionOf({ query, ...actions }: CompletionOfProps) {
+  const t = useTranslations("deck.completion");
+  const { data, dataUpdatedAt, error, isFetching, refetch } = query;
   if (isFetching) return <output className="block">{t("loading")}</output>;
   if (error) {
     return (
@@ -83,15 +123,17 @@ export function DeckCompletion({ deckId }: DeckCompletionProps) {
       </div>
     );
   }
-  return data && <Proposal deckId={deckId} answer={data} />;
+  // A new proposal starts with nothing added, even when its answer comes before "loading" shows.
+  return data && <Proposal key={dataUpdatedAt} {...actions} answer={data} />;
 }
 
-interface ProposalProps extends DeckCompletionProps {
+interface ProposalProps extends ProposalActions {
   readonly answer: CompletionAnswer;
 }
 
-function Proposal({ deckId, answer }: ProposalProps) {
+function Proposal({ deckId, answer, onAddAll, proposeAgain }: ProposalProps) {
   const t = useTranslations("deck.completion");
+  const progress = useCompletionProgress(answer);
   const { deckName, bracket, lines, combos, ownedCards, ownedCardsRead } =
     answer;
 
@@ -124,6 +166,14 @@ function Proposal({ deckId, answer }: ProposalProps) {
       </header>
       <DeckCompletionRoleMeter meter={answer.meter} />
       <DeckCompletionFigures answer={answer} />
+      <DeckCompletionAddAll
+        deckId={deckId}
+        batch={progress.left}
+        onStart={onAddAll}
+        onAdded={progress.onAdded}
+        onUndone={() => proposeAgain(true)}
+        onRenew={() => proposeAgain(false)}
+      />
       {lines.length === 0 ? (
         <NothingToPropose answer={answer} />
       ) : (
@@ -133,11 +183,17 @@ function Proposal({ deckId, answer }: ProposalProps) {
               key={line.scryfallId}
               deckId={deckId}
               line={line}
+              isAdded={progress.isAdded(line.scryfallId)}
+              onAdded={progress.onAdded}
             />
           ))}
         </ul>
       )}
-      <DeckCompletionOpenSlots deckId={deckId} answer={answer} />
+      <DeckCompletionOpenSlots
+        deckId={deckId}
+        answer={answer}
+        progress={progress}
+      />
     </div>
   );
 }

@@ -1437,6 +1437,27 @@
       "undone": "{basics} : retirés du deck",
       "undoFailed": "{basics} : l'ajout n'a pas pu être annulé. Réessayez, ou ouvrez le deck."
     },
+    "all": {
+      "savedFirst": "Votre deck est d'abord sauvegardé dans son historique : un clic suffit pour tout annuler.",
+      "what": "{cards, plural, =0 {{lands, plural, =1 {1 terrain de base} other {# terrains de base}}} =1 {1 carte{lands, plural, =0 {} =1 { et 1 terrain de base} other { et # terrains de base}}} other {# cartes{lands, plural, =0 {} =1 { et 1 terrain de base} other { et # terrains de base}}}}",
+      "add": "Ajouter {what}",
+      "snapshotName": "Avant complétion · {time} UTC",
+      "adding": "Sauvegarde du deck, puis ajout des cartes.",
+      "added": "Ajout au deck : {what}.",
+      "noRoom": "Non ajouté, car les règles n'en permettent pas plus d'exemplaires dans ce deck : {names}.",
+      "undoNote": "Le deck d'avant est dans son historique sous le nom « {name} ». Annuler le rétablit et efface tout changement fait depuis.",
+      "undo": "Annuler l'ajout",
+      "undoing": "Rétablissement du deck.",
+      "undone": "Ajout annulé : le deck est revenu à sa version sauvegardée.",
+      "undoFailed": "Le deck n'a pas pu être rétabli. Réessayez, ou restaurez « {name} » depuis l'historique du deck.",
+      "renew": "Faire une nouvelle proposition",
+      "errors": {
+        "notSaved": "Le deck n'a pas pu être sauvegardé d'abord : rien n'a été ajouté. Réessayez.",
+        "deckChanged": "Le deck a changé depuis cette proposition : rien n'a été ajouté.",
+        "noData": "Rien n'a été ajouté : Scryfall n'a pas donné les données de {names}. Vous pouvez toujours ajouter les autres cartes une par une.",
+        "failed": "Les cartes n'ont pas pu être ajoutées. Réessayez."
+      }
+    },
     "averageManaValue": "Valeur de mana moyenne : {proposal, select, none {{before}} other {{before} maintenant → {after} avec ces cartes}}",
     "gameChangers": "Game Changers : {proposal, select, none {{before, number}.} other {{before, number} maintenant → {after, number} avec ces cartes.}} {state, select, unlimited {Le bracket {bracket} ne fixe pas de limite.} over {Limite dépassée : le bracket {bracket} {limit, plural, =0 {n'en autorise aucun} other {en autorise # au plus}}.} other {Le bracket {bracket} {limit, plural, =0 {n'en autorise aucun} other {en autorise # au plus}}.}}",
     "left": "{count, plural, =1 {Il reste 1 place pour une carte de votre choix.} other {Il reste # places pour des cartes de votre choix.}}",

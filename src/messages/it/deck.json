@@ -1437,6 +1437,27 @@
       "undone": "{basics} taken back out of the deck",
       "undoFailed": "{basics} could not be taken back. Try again, or open the deck."
     },
+    "all": {
+      "savedFirst": "Your deck is saved in its History first, so one click takes everything back.",
+      "what": "{cards, plural, =0 {{lands, plural, =1 {1 basic land} other {# basic lands}}} =1 {1 card{lands, plural, =0 {} =1 { and 1 basic land} other { and # basic lands}}} other {# cards{lands, plural, =0 {} =1 { and 1 basic land} other { and # basic lands}}}}",
+      "add": "Add the {what}",
+      "snapshotName": "Before completion · {time} UTC",
+      "adding": "Saving the deck, then adding the cards.",
+      "added": "Added to the deck: {what}.",
+      "noRoom": "Not added, because the rules allow no more copies in this deck: {names}.",
+      "undoNote": "The deck as it was is in its History as \"{name}\". Undo puts it back, and drops any change made since.",
+      "undo": "Undo",
+      "undoing": "Putting the deck back.",
+      "undone": "Undone: the deck is back as it was saved.",
+      "undoFailed": "The deck could not be put back. Try again, or restore \"{name}\" from the deck's History.",
+      "renew": "Make a new proposal",
+      "errors": {
+        "notSaved": "The deck could not be saved first, so nothing was added. Try again.",
+        "deckChanged": "The deck has changed since this proposal, so nothing was added.",
+        "noData": "Nothing was added: Scryfall gave no data for {names}. You can still add the other cards one by one.",
+        "failed": "The cards could not be added. Try again."
+      }
+    },
     "averageManaValue": "Average mana value: {proposal, select, none {{before}} other {{before} now → {after} with these cards}}",
     "gameChangers": "Game Changers: {proposal, select, none {{before, number}.} other {{before, number} now → {after, number} with these cards.}} {state, select, unlimited {Bracket {bracket} sets no limit.} over {Over the limit: Bracket {bracket} {limit, plural, =0 {allows none} other {allows up to #}}.} other {Bracket {bracket} {limit, plural, =0 {allows none} other {allows up to #}}.}}",
     "left": "{count, plural, =1 {1 slot is left for a card of your choice.} other {# slots are left for cards of your choice.}}",

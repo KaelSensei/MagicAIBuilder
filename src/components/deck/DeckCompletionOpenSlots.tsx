@@ -8,6 +8,7 @@
  * @module deck/DeckCompletionOpenSlots
  */
 import { useTranslations } from "next-intl";
+import type { CompletionProgress } from "@/hooks/useCompletionWrites";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
 import { DeckCompletionBasics } from "./DeckCompletionBasics";
 import { DeckCompletionLandSlots } from "./DeckCompletionLandSlots";
@@ -16,10 +17,15 @@ interface OpenSlotsProps {
   /** A deck of the signed-in player. */
   readonly deckId: string;
   readonly answer: CompletionAnswer;
+  readonly progress: CompletionProgress;
 }
 
 /** The slots the proposal leaves, then the jobs still short. */
-export function DeckCompletionOpenSlots({ deckId, answer }: OpenSlotsProps) {
+export function DeckCompletionOpenSlots({
+  deckId,
+  answer,
+  progress,
+}: OpenSlotsProps) {
   const { openSlots, landSlots, basicLands, slotsLeft, shortfalls } = answer;
   const t = useTranslations("deck.completion");
   if (openSlots === 0) return null;
@@ -27,7 +33,11 @@ export function DeckCompletionOpenSlots({ deckId, answer }: OpenSlotsProps) {
     <div className="space-y-3 text-sm">
       <DeckCompletionLandSlots answer={answer} />
       {landSlots > 0 && (
-        <DeckCompletionBasics deckId={deckId} basicLands={basicLands} />
+        <DeckCompletionBasics
+          deckId={deckId}
+          basicLands={basicLands}
+          progress={progress}
+        />
       )}
       {slotsLeft > 0 && <p>{t("left", { count: slotsLeft })}</p>}
       {shortfalls.length > 0 && (
