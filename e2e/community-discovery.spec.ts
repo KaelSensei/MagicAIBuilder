@@ -1,6 +1,6 @@
 import type { APIRequestContext } from "@playwright/test";
 import { test, expect, type SeededDecks } from "./fixtures";
-import { suppressOnboarding } from "./helpers";
+import { suppressOnboarding, visibleText } from "./helpers";
 
 /**
  * Seeds a public deck whose commanderName is set the way setCommander sets it,
@@ -73,7 +73,7 @@ test.describe("Commander deck discovery — anonymous viewer", () => {
     await expect(
       page.getByRole("heading", { name: /nobody has this commander decks/i })
     ).toBeVisible();
-    await expect(page.getByText(/no public decks for this commander yet/i)).toBeVisible();
+    await expect(visibleText(page, /no public decks for this commander yet/i)).toBeVisible();
     await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   });
