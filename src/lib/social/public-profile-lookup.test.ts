@@ -47,6 +47,7 @@ vi.mock(import("next/cache"), () => ({
 }));
 
 import { ANONYMOUS_READ_REVALIDATE_SECONDS } from "@/lib/community/anonymous-read-cache";
+import { findAccountByUsername } from "@/test/username-lookup-fake";
 import { isUsername } from "./public-profile";
 import {
   findPublicProfile,
@@ -147,6 +148,31 @@ it("matches the username case-insensitively, so /u/Kael and /u/kael are one prof
       where: { username: { equals: "Kael", mode: "insensitive" } },
     })
   );
+});
+
+it.each([
+  ["dark_elf", "dark-elf"],
+  ["___", "ana"],
+])("finds no profile at /u/%s when only %s exists", async (asked, stored) => {
+  mockUserFindFirst.mockImplementation(
+    findAccountByUsername([{ ...KAEL_RECORD, username: stored }])
+  );
+
+  await expect(findPublicProfile(asked, null)).resolves.toBeNull();
+});
+
+it("finds dark_elf in any casing, and not dark-elf stored before it", async () => {
+  mockUserFindFirst.mockImplementation(
+    findAccountByUsername([
+      { ...KAEL_RECORD, id: "user-0", username: "dark-elf" },
+      { ...KAEL_RECORD, username: "dark_elf" },
+    ])
+  );
+
+  await expect(findPublicProfile("Dark_Elf", null)).resolves.toMatchObject({
+    id: "user-1",
+    username: "dark_elf",
+  });
 });
 
 it("reports isFollowing for a signed-in viewer who follows the profile", async () => {

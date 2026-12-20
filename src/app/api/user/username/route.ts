@@ -5,6 +5,7 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { withRequestLog } from "@/lib/api/route-kit";
+import { usernameFilter } from "@/lib/social/username-filter";
 
 const usernameSchema = z.object({
   username: z
@@ -58,7 +59,7 @@ async function updateUsername(request: Request): Promise<NextResponse> {
     // Check uniqueness (case-insensitive)
     const existing = await prisma.user.findFirst({
       where: {
-        username: { equals: username, mode: "insensitive" },
+        username: usernameFilter(username),
         NOT: { id: result.session.user.id },
       },
       select: { id: true },
