@@ -4,6 +4,7 @@ import {
   routing,
   type SupportedLocale,
 } from "@/i18n/routing";
+import { SITE_ORIGIN } from "@/lib/site-origin";
 
 /**
  * Canonical and hreflang URLs for the two served locales.
@@ -20,16 +21,13 @@ import {
  * Each page supplies its own path instead.
  */
 
-/** The same fallback `robots.ts` and `sitemap.ts` use, so all three agree. */
-const FALLBACK_SITE_URL = "https://magicaibuilder.com";
-
 /**
  * Absolute origin for this deployment, without a trailing slash.
  *
  * Reads `NEXT_PUBLIC_BASE_URL` rather than `NEXT_PUBLIC_APP_URL`: the sitemap
  * and robots directives are built from the former, and a canonical that
  * disagreed with the sitemap would hand a crawler two different answers for the
- * same page.
+ * same page. Unset or empty, the address is `SITE_ORIGIN`, where the site answers.
  *
  * **Never fall back to `VERCEL_URL` here.** That is the host of the deployment
  * that is running, a preview host on a preview deployment. This is the site's
@@ -42,7 +40,7 @@ export function siteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_BASE_URL?.trim();
   const base =
     configured === undefined || configured === ""
-      ? FALLBACK_SITE_URL
+      ? SITE_ORIGIN
       : configured;
 
   return withoutTrailingSlashes(base);
