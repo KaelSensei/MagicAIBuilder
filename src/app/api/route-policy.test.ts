@@ -24,6 +24,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { likeMatches } from "@/test/postgres-like";
 
 const HTTP_VERBS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 type HttpVerb = (typeof HTTP_VERBS)[number];
@@ -259,8 +260,8 @@ function isRow(value: unknown): value is Row {
 }
 
 /**
- * Equality, plus `{ equals, mode: "insensitive" }`: the only operator the
- * routes exercised here put in a WHERE. Any other operator matches nothing.
+ * Equality, plus `{ equals, mode: "insensitive" }`, which Prisma sends as `ILIKE`: the only
+ * operator the routes exercised here put in a WHERE. Any other operator matches nothing.
  */
 function columnMatches(stored: unknown, filter: unknown): boolean {
   if (filter === undefined) return true;
@@ -268,7 +269,7 @@ function columnMatches(stored: unknown, filter: unknown): boolean {
     return (
       typeof stored === "string" &&
       (filter.mode === "insensitive"
-        ? stored.toLowerCase() === filter.equals.toLowerCase()
+        ? likeMatches(stored, filter.equals, true)
         : stored === filter.equals)
     );
   }

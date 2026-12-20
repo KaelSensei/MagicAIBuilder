@@ -14,6 +14,7 @@ import "server-only";
 import type { PrismaClient } from "@prisma/client";
 
 import type { FollowStore, UserIdLookup } from "@/lib/social/follow-ports";
+import { usernameFilter } from "@/lib/social/username-filter";
 
 /**
  * The username lookup over `client`. The match is case-insensitive, as
@@ -27,7 +28,7 @@ export function prismaUserIdLookup(client: PrismaClient): UserIdLookup {
   return {
     async findUserIdByUsername(username) {
       const user = await client.user.findFirst({
-        where: { username: { equals: username, mode: "insensitive" } },
+        where: { username: usernameFilter(username) },
         select: { id: true },
       });
       return user?.id ?? null;

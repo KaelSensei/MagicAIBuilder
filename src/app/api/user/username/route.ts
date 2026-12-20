@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
+import { isUniqueViolation } from "@/lib/db/prisma-errors";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { withRequestLog } from "@/lib/api/route-kit";
+import { usernameFilter } from "@/lib/social/username-filter";
 
 const usernameSchema = z.object({
   username: z
@@ -26,6 +28,9 @@ export async function PATCH(request: Request) {
     () => updateUsername(request)
   );
 }
+
+const usernameTaken = (): NextResponse =>
+  NextResponse.json({ error: "Username already taken" }, { status: 409 });
 
 /**
  * Validates and stores a unique, lowercase username for the signed-in user.
@@ -58,15 +63,13 @@ async function updateUsername(request: Request): Promise<NextResponse> {
     // Check uniqueness (case-insensitive)
     const existing = await prisma.user.findFirst({
       where: {
-        username: { equals: username, mode: "insensitive" },
+        username: usernameFilter(username),
         NOT: { id: result.session.user.id },
       },
       select: { id: true },
     });
 
-    if (existing) {
-      return NextResponse.json({ error: "Username already taken" }, { status: 409 });
-    }
+    if (existing) return usernameTaken();
 
     const user = await prisma.user.update({
       where: { id: result.session.user.id },
@@ -76,6 +79,8 @@ async function updateUsername(request: Request): Promise<NextResponse> {
 
     return NextResponse.json(user);
   } catch (error) {
+    // Two players can pass the check at the same moment: the unique index lets one write through.
+    if (isUniqueViolation(error)) return usernameTaken();
     logger.error(
       error instanceof Error ? error.message : "unknown",
       "PATCH /api/user/username"
