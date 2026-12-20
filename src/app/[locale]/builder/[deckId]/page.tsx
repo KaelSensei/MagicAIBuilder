@@ -108,7 +108,7 @@ import { AISuggestionsPanel } from "@/components/deck/AISuggestionsPanel";
 import type { DeckBrief } from "@/lib/ai/deck-brief";
 import type { DeckQuestion } from "@/lib/ai/deck-question";
 import { useResizePanel } from "@/hooks/useResizePanel";
-import { PlaytestModal } from "@/components/playtest/PlaytestModal";
+import { PlaytestModalSlot } from "@/components/playtest/PlaytestModalSlot";
 import { MetaPanel } from "@/modules/meta-insights/ui/MetaPanel";
 import { MetaTrendsView } from "@/modules/meta-insights/ui/MetaTrendsView";
 import { CollectionStatsPanel } from "@/components/deck/CollectionStatsPanel";
@@ -1441,9 +1441,13 @@ export default function BuilderPage() {
       <KeyboardShortcutsModal />
       <ExternalCardDropTarget zone={activeZone} />
 
-      {/* Playtest modal */}
-      {showPlaytest && deck && (
-        <PlaytestModal deck={deck} onClose={() => setShowPlaytest(false)} />
+      {/* Playtest modal — mounted closed, so its code loads once the builder is idle */}
+      {deck && (
+        <PlaytestModalSlot
+          deck={deck}
+          open={showPlaytest}
+          onClose={() => setShowPlaytest(false)}
+        />
       )}
 
       {/* Export modal — mounted closed, so its code loads once the builder is idle */}
