@@ -74,6 +74,21 @@ describe("PATCH /api/user/username", () => {
     expect(mockUpdate).not.toHaveBeenCalled();
   });
 
+  it("refuses a username another player took between the check and the write", async () => {
+    authed();
+    const logged = vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    mockFindFirst.mockResolvedValueOnce(null);
+    mockUpdate.mockRejectedValueOnce(
+      Object.assign(new Error("Unique constraint failed"), { code: "P2002" })
+    );
+
+    const response = await PATCH(patch(JSON.stringify({ username: "kael" })));
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "Username already taken" });
+    expect(logged).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["a claimed username", () => { authed(); mockFindFirst.mockResolvedValueOnce(null); mockUpdate.mockResolvedValueOnce({ id: "user-1", username: "kael" }); }, JSON.stringify({ username: "kael" }), 200],
     ["an invalid username", () => { authed(); }, JSON.stringify({ username: "a!" }), 400],
