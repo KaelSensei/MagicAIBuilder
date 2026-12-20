@@ -29,6 +29,7 @@ import {
   type PlayerBadge,
 } from "@/lib/social/player-badges";
 import type { PublicProfile } from "@/lib/social/public-profile";
+import { usernameFilter } from "@/lib/social/username-filter";
 
 /**
  * The account columns and public decks a visitor may read. Never the email or
@@ -65,7 +66,7 @@ const PUBLIC_PROFILE_SELECT = {
 /** The account row, matched case-insensitively: `/u/Kael` and `/u/kael` are one profile. */
 function readProfileRecord(username: string) {
   return prisma.user.findFirst({
-    where: { username: { equals: username, mode: "insensitive" } },
+    where: { username: usernameFilter(username) },
     select: PUBLIC_PROFILE_SELECT,
   });
 }

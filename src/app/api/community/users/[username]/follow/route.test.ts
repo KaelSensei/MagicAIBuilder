@@ -44,6 +44,7 @@ vi.mock(import("@/lib/auth/config"), () => ({ auth: mockAuth }));
 // ─── Import after mocks ──────────────────────────────────────────────────────
 
 import { POST, DELETE } from "./route";
+import { findAccountByUsername } from "@/test/username-lookup-fake";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -120,6 +121,18 @@ describe("POST /api/community/users/[username]/follow", () => {
         where: { username: { equals: "Kael", mode: "insensitive" } },
       })
     );
+  });
+
+  it("404s for dark_elf when only dark-elf exists, instead of following that player", async () => {
+    authedAs("follower-1");
+    mockUserFindFirst.mockImplementationOnce(
+      findAccountByUsername([{ id: "target-1", username: "dark-elf" }])
+    );
+
+    const response = await POST(request(), params("dark_elf"));
+
+    expect(response.status).toBe(404);
+    expect(mockFollowUpsert).not.toHaveBeenCalled();
   });
 
   it("400s on a self-follow", async () => {
