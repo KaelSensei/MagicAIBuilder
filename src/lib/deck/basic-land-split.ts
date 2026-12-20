@@ -12,7 +12,7 @@
  *   land (CR 903.5b), so one name may fill every slot.
  * - **One basic at a time, to the largest relative shortfall:** (target − sources) / target, the
  *   basics already given counted as sources. Ties go in WUBRG order. A colour whose target is set by
- *   a one-mana spell counts its untapped lands only (I-58 requirement 3.6).
+ *   a one-mana spell counts only the lands that can pay on turn 1 (`sourcesForDriver`, I-58 3.6).
  * - **With no shortfall left, by demand:** each further basic goes to the colour with the most
  *   spells per basic given in this step, that basic included. Ties again in WUBRG order.
  * - **A colour no spell sets a target for gets none,** and is named with no target.
@@ -59,8 +59,8 @@ export interface ColourBasics extends BasicLandCount {
   readonly target: number | null;
   /** The deck's land sources of the colour before these basics. */
   readonly sources: number;
-  /** True when a one-mana spell sets the target, so `sources` leaves the tapped lands out. */
-  readonly untappedOnly: boolean;
+  /** True when a one-mana spell sets the target, so `sources` is the lands that can pay on turn 1. */
+  readonly turnOneOnly: boolean;
 }
 
 /** The basics of every colour of the deck, zeros included, and the rule that split them. */
@@ -147,17 +147,17 @@ function needOf(
   const name = BASIC_LAND_FOR[colour];
   const demand = colours.find((line) => line.colour === colour);
   if (demand === undefined) {
-    const noTarget = { target: null, untappedOnly: false, spells: 0 };
+    const noTarget = { target: null, turnOneOnly: false, spells: 0 };
     return { colour, name, sources: lands, ...noTarget };
   }
   const counted = sourcesForDriver(now, demand.target.manaValue);
-  const untappedOnly = counted.kind === "untapped-only";
+  const turnOneOnly = counted.kind !== "all";
   return {
     colour,
     name,
     target: demand.target.sources,
-    sources: untappedOnly ? counted.untapped : counted.lands,
-    untappedOnly,
+    sources: turnOneOnly ? counted.untapped : counted.lands,
+    turnOneOnly,
     spells: demand.spells,
   };
 }

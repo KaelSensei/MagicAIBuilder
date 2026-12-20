@@ -1427,7 +1427,7 @@
         "colourless": "La zone de commandement n'a pas de couleur : ses terrains de base sont donc des Wastes."
       },
       "assumed": "On suppose que vous avez ces terrains de base : ils ne sont pas lus dans votre collection.",
-      "reason": "{colour} : {target} {untapped, select, yes {sources dégagées visées} other {sources visées}}, {sources} maintenant{count, plural, =0 {} other { → {after} avec ces terrains}}.",
+      "reason": "{colour} : {target} {turnOne, select, yes {sources visées au tour 1} other {sources visées}}, {sources} maintenant{count, plural, =0 {} other { → {after} avec ces terrains}}.",
       "noTarget": "{colour} : aucun sort ne fixe de cible, donc pas de terrain de base.",
       "add": "Ajouter {basics}",
       "added": "{basics} : dans le deck",

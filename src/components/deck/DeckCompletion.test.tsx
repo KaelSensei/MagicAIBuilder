@@ -31,7 +31,7 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
           count: 6,
           target: 30,
           sources: 24,
-          untappedOnly: false,
+          turnOneOnly: false,
         },
       ],
     },
@@ -491,7 +491,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
         count: 2,
         target: 19,
         sources: 12,
-        untappedOnly: true,
+        turnOneOnly: true,
       },
       {
         colour: "U",
@@ -499,7 +499,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
         count: 4,
         target: 28,
         sources: 9,
-        untappedOnly: false,
+        turnOneOnly: false,
       },
       {
         colour: "B",
@@ -507,7 +507,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
         count: 0,
         target: 14,
         sources: 15,
-        untappedOnly: false,
+        turnOneOnly: false,
       },
       {
         colour: "R",
@@ -515,7 +515,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
         count: 0,
         target: null,
         sources: 0,
-        untappedOnly: false,
+        turnOneOnly: false,
       },
     ],
   };
@@ -555,7 +555,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
       /assumed to own these basic lands/,
       "Basic lands",
       [
-        "White: 19 untapped sources aimed at, 12 now → 14 with these lands.",
+        "White: 19 turn-1 sources aimed at, 12 now → 14 with these lands.",
         "Blue: 28 sources aimed at, 9 now → 13 with these lands.",
         "Black: 14 sources aimed at, 15 now.",
         "Red: no spell sets a target, so no basic land.",
@@ -567,7 +567,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
       /On suppose que vous avez ces terrains de base/,
       "Terrains de base",
       [
-        "Blanc : 19 sources dégagées visées, 12 maintenant → 14 avec ces terrains.",
+        "Blanc : 19 sources visées au tour 1, 12 maintenant → 14 avec ces terrains.",
         "Bleu : 28 sources visées, 9 maintenant → 13 avec ces terrains.",
         "Noir : 14 sources visées, 15 maintenant.",
         "Rouge : aucun sort ne fixe de cible, donc pas de terrain de base.",

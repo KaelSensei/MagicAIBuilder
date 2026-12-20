@@ -65,7 +65,7 @@ export function DeckCompletionBasics({
 
 /** A colour's target and its sources, before and with its basics. */
 function Reason({
-  land: { colour, count, target, sources, untappedOnly },
+  land: { colour, count, target, sources, turnOneOnly },
 }: {
   readonly land: ColourBasics;
 }) {
@@ -77,7 +77,7 @@ function Reason({
       {t("reason", {
         colour: colourName,
         target,
-        untapped: untappedOnly ? "yes" : "no",
+        turnOne: turnOneOnly ? "yes" : "no",
         sources,
         count,
         after: sources + count,

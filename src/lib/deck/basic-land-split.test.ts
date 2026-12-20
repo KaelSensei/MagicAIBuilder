@@ -61,7 +61,7 @@ describe("the basics that fill the land slots", () => {
           count: 6,
           target: 28,
           sources: 30,
-          untappedOnly: false,
+          turnOneOnly: false,
         },
       ],
     });
@@ -131,7 +131,7 @@ describe("the basics that fill the land slots", () => {
 });
 
 describe("the figures behind each colour", () => {
-  it("count the untapped lands only when a one-mana spell sets the target (I-58 3.6)", () => {
+  it("leave the tapped lands out when a one-mana spell sets the target (I-58 3.6)", () => {
     const tapped = aDeckCard({
       id: "falls",
       name: "Thornwood Falls",
@@ -144,7 +144,7 @@ describe("the figures behind each colour", () => {
     const deck = deckOf(["G"], [spell("{G}"), basics("G", 10), tapped]);
 
     expect(splitBasicLands(deck, 1).basics).toEqual([
-      expect.objectContaining({ target: 19, sources: 10, untappedOnly: true }),
+      expect.objectContaining({ target: 19, sources: 10, turnOneOnly: true }),
     ]);
   });
 
