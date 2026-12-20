@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockFindUnique, mockUpdate, mockUserFindUnique, mockUserUpsert } = vi.hoisted(
   () => ({
@@ -86,6 +86,55 @@ describe("POST /api/decks/[id]/share", () => {
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ shareEnabled: true }) })
     );
+  });
+
+  describe("the address of the link", () => {
+    beforeEach(() => {
+      signedInAs(OWNER);
+      mockFindUnique.mockResolvedValue({
+        id: "deck-1",
+        userId: OWNER,
+        shareToken: "abcdefghijkl",
+      });
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    async function linkAskedFrom(request: Request): Promise<unknown> {
+      const response = await POST(request, params());
+      const body: unknown = await response.json();
+      return body;
+    }
+
+    // The player copies this link into a chat: "/share/abc" alone opens nothing.
+    it("is a whole one on the site the player is on when no public address is configured", async () => {
+      vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
+
+      const link = await linkAskedFrom(
+        new Request("https://decks.example.test/api/decks/deck-1/share", {
+          method: "POST",
+        })
+      );
+
+      expect(link).toMatchObject({
+        shareUrl: "https://decks.example.test/share/abcdefghijkl",
+      });
+    });
+
+    it("names the configured public address when there is one", async () => {
+      vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://public.example.test");
+
+      const link = await linkAskedFrom(
+        new Request("https://internal.example.test/api/decks/deck-1/share", {
+          method: "POST",
+        })
+      );
+
+      expect(link).toMatchObject({
+        shareUrl: "https://public.example.test/share/abcdefghijkl",
+      });
+    });
   });
 
   /**
