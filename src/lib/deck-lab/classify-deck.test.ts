@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { MIDGAR } from "@/lib/deck/fixtures/two-part-cards";
 import { makeDeckCard } from "@/lib/deck/store-card-faces";
 import type { DeckCard } from "@/lib/deck/types";
 import { aDeck } from "@/test/builders/deck";
@@ -399,6 +400,20 @@ describe("classifyDeck — determinism", () => {
     ];
 
     expect(classifyCards([...rows].reverse())).toEqual(classifyCards(rows));
+  });
+});
+
+describe("classifyDeck — a land with an adventure (CR 716)", () => {
+  it("reads that Midgar, City of Mako enters tapped and makes black mana", () => {
+    const midgar = makeDeckCard(MIDGAR);
+
+    expect(classifyCards([midgar]).library[0]).toMatchObject({
+      kind: "tland",
+      ruleId: "tapped-land",
+      entersTapped: true,
+      out: 1,
+      produces: { kind: "colours", colours: ["B"] },
+    });
   });
 });
 
