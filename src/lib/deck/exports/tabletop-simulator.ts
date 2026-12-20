@@ -34,28 +34,45 @@ import {
   rowPlace,
   tableCard,
   tablePile,
+  type PicturedTableCard,
   type TableCard,
   type TablePile,
   type TablePlace,
 } from "./tabletop-objects";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
 
-/** Cards that lie together on the table. One card alone lies as a card. */
-interface Spot {
+/**
+ * Cards that lie together on the table. One card alone lies as a card.
+ * `Entry` is a deck's row while the table is laid out, then a
+ * {@link TableEntry} once its pictures are known.
+ */
+interface Spot<Entry> {
   /** The name of the pile; a card alone shows its own name. */
   readonly pileName: string;
   readonly facing: "up" | "down";
-  readonly entries: readonly ZoneEntry[];
+  readonly entries: readonly Entry[];
+}
+
+/** One card of a spot as the file writes it, with its copies. */
+interface TableEntry {
+  /** The name the game shows over it, and its pictures. */
+  readonly card: PicturedTableCard;
+  /** The card's name in the deck, which an `imageMissing` notice gives. */
+  readonly noticeName: string;
+  readonly quantity: number;
 }
 
 /** What goes on the table, left to right, and the notices of what moves or stays out. */
 interface TableLayout {
-  readonly spots: readonly Spot[];
+  readonly spots: readonly Spot<ZoneEntry>[];
   readonly notices: readonly ExportNotice[];
 }
 
 /** A spot for each card, so two commanders lie side by side. */
-function faceUpSpots(deck: Deck, entries: readonly ZoneEntry[]): Spot[] {
+function faceUpSpots(
+  deck: Deck,
+  entries: readonly ZoneEntry[]
+): Spot<ZoneEntry>[] {
   return entries.map((entry) => ({
     pileName: deck.name,
     facing: "up",
@@ -117,7 +134,7 @@ function layoutOf(deck: Deck, options: ExportOptions): TableLayout {
   const commanders = commanderEntries(deck);
   const sideboard = sideboardLayout(deck, options);
   const considering = consideringLayout(deck, options);
-  const spots: readonly Spot[] = [
+  const spots: readonly Spot<ZoneEntry>[] = [
     ...faceUpSpots(deck, playsCommander ? commanders : []),
     ...faceUpSpots(deck, companionEntries(deck)),
     {
@@ -146,6 +163,24 @@ function picturesOf(card: DeckCard, context: ExportContext) {
   return platformFactsOf(card, context)?.pictures ?? [];
 }
 
+/** A laid-out spot with each card's name and pictures, as the file writes them. */
+function writtenSpot(
+  spot: Spot<ZoneEntry>,
+  context: ExportContext
+): Spot<TableEntry> {
+  return {
+    ...spot,
+    entries: spot.entries.map(({ card, quantity }) => ({
+      card: {
+        name: exportName("tts", card, context),
+        pictures: picturesOf(card, context),
+      },
+      noticeName: card.name,
+      quantity,
+    })),
+  };
+}
+
 /** Numbers from 1, each given once: the pictures of one file. */
 function sheetNumbers(): () => number {
   let last = 0;
@@ -157,9 +192,9 @@ function sheetNumbers(): () => number {
 
 /** The object of one spot: a pile, or the card itself when it holds one copy. */
 function spotObject(
-  spot: Spot,
+  spot: Spot<TableEntry>,
   place: TablePlace,
-  objectOf: (card: DeckCard, place: TablePlace) => TableCard
+  objectOf: (card: PicturedTableCard, place: TablePlace) => TableCard
 ): TableCard | TablePile {
   const cards = spot.entries.flatMap(({ card, quantity }) => {
     const object = objectOf(card, place);
@@ -172,17 +207,10 @@ function spotObject(
 }
 
 /** The save file: the game fills in every other field of a save (`SaveState`). */
-function savedObject(spots: readonly Spot[], context: ExportContext): string {
+function savedObject(spots: readonly Spot<TableEntry>[]): string {
   const nextSheet = sheetNumbers();
-  const objectOf = (card: DeckCard, place: TablePlace): TableCard =>
-    tableCard(
-      {
-        name: exportName("tts", card, context),
-        pictures: picturesOf(card, context),
-      },
-      nextSheet,
-      place
-    );
+  const objectOf = (card: PicturedTableCard, place: TablePlace): TableCard =>
+    tableCard(card, nextSheet, place);
   return JSON.stringify({
     ObjectStates: spots.map((spot, index) =>
       spotObject(spot, rowPlace(index, spot.facing), objectOf)
@@ -191,16 +219,13 @@ function savedObject(spots: readonly Spot[], context: ExportContext): string {
 }
 
 /** An `imageMissing` notice for each card written with no picture, in file order (4.7). */
-function picturesMissing(
-  spots: readonly Spot[],
-  context: ExportContext
-): ExportNotice[] {
+function picturesMissing(spots: readonly Spot<TableEntry>[]): ExportNotice[] {
   return spots
     .flatMap(({ entries }) => entries)
-    .filter(({ card }) => picturesOf(card, context).length === 0)
-    .map(({ card, quantity }) => ({
+    .filter(({ card }) => card.pictures.length === 0)
+    .map(({ noticeName, quantity }) => ({
       kind: "imageMissing",
-      cardName: card.name,
+      cardName: noticeName,
       quantity,
     }));
 }
@@ -224,10 +249,11 @@ export function tabletopSimulatorExport(
   options: ExportOptions
 ): ExportResult {
   const { spots, notices } = layoutOf(deck, options);
+  const written = spots.map((spot) => writtenSpot(spot, context));
   return {
-    content: savedObject(spots, context),
+    content: savedObject(written),
     fileName: `${underscoreFileStem(deck.name)}.json`,
     mimeType: "application/json",
-    notices: [...notices, ...picturesMissing(spots, context)],
+    notices: [...notices, ...picturesMissing(written)],
   };
 }
