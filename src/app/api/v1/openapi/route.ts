@@ -8,25 +8,15 @@
 
 import { NextResponse } from "next/server";
 import { buildOpenApiDocument } from "@/lib/api/openapi";
+import { requestOrigin } from "@/lib/api/request-origin";
 
 /**
- * The origin this request actually arrived on.
+ * The document, whose server is the host it was downloaded from.
  *
  * Deliberately not `siteUrl()`: that is the site's public identity, and it
  * would tell a developer reading the spec on a preview deployment to call
- * production. What a client needs is the host it just downloaded the document
- * from — derived from the request, so the two cannot disagree.
- *
- * `x-forwarded-*` win when present because a proxy sets them and `request.url`
- * then carries the internal address.
+ * production.
  */
-function requestOrigin(request: Request): string {
-  const url = new URL(request.url);
-  const host = request.headers.get("x-forwarded-host") ?? url.host;
-  const proto = request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
-  return `${proto}://${host}`;
-}
-
 export function GET(request: Request) {
   const document = buildOpenApiDocument(`${requestOrigin(request)}/api/v1`);
 
