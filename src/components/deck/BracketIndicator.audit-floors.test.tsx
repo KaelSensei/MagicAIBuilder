@@ -216,8 +216,7 @@ describe("the bracket audit — combo data missing", () => {
       "1 Estimated Combos Commander Spellbook listed on December 4, 2026, read by our rules: combos/twoCardInfinite."
     );
     expect(namesIn(definitionOf(combos, "Cards"))).toEqual([
-      "Dramatic Reversal",
-      "Isochron Scepter",
+      "Dramatic Reversal + Isochron Scepter",
     ]);
   });
 });
