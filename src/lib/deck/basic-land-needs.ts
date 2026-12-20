@@ -25,7 +25,7 @@ import {
 } from "./colour-land-sources";
 import {
   buildColourSourceTargets,
-  type ColourDemand,
+  type SourceTargetLine,
 } from "./colour-source-targets";
 import { castableCosts, readCostDemand } from "./cost-demand";
 import { PIP_COLORS, type PipColor } from "./mana-alignment";
@@ -98,9 +98,9 @@ export function colourNeedsOf(deck: Deck): DeckColourNeeds {
       const demand = targets.colours.find(
         ({ colour }) => colour === now.colour
       );
-      return demand === undefined
-        ? withoutTarget(now, asksFor(now.colour, cards, asked))
-        : withTarget(now, demand);
+      return demand?.target
+        ? withTarget(now, demand.target, demand.spells)
+        : withoutTarget(now, asksFor(now.colour, cards, asked));
     }),
     libraryAsks: colours.some(
       (colour) => asksFor(colour, library, asked).length > 0
@@ -184,17 +184,21 @@ function sharedPips(
   ).length;
 }
 
-function withTarget(now: ColourLandSources, demand: ColourDemand): ColourNeed {
-  const counted = sourcesForDriver(now, demand.target.manaValue);
+function withTarget(
+  now: ColourLandSources,
+  target: SourceTargetLine,
+  spells: number
+): ColourNeed {
+  const counted = sourcesForDriver(now, target.manaValue);
   const turnOneOnly = counted.kind === "turn-one-only";
   return {
     colour: now.colour,
     basis: "target",
-    aim: demand.target.sources,
+    aim: target.sources,
     sources: turnOneOnly ? counted.turnOne : counted.lands,
     turnOneOnly,
     lands: now.lands,
-    spells: demand.spells,
+    spells,
   };
 }
 
