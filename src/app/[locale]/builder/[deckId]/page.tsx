@@ -139,7 +139,11 @@ import {
 } from "@/components/builder/BuilderMobileTabBar";
 import { GuestDeckNotice } from "@/components/builder/GuestDeckNotice";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
-import { explicitDropZone, preferSmallerDropTarget, searchDropZone } from "@/lib/deck/drop-targets";
+import {
+  explicitDropZone,
+  preferSmallerDropTarget,
+  searchDropZone,
+} from "@/lib/deck/drop-targets";
 import { ExternalCardDropTarget } from "@/components/builder/ExternalCardDropTarget";
 
 type SearchMode = "name" | "set" | "color";
@@ -195,7 +199,10 @@ function searchQueryOrPinned(pinned: string | null, syntax: string): string {
 }
 
 /** The confirmed description search is active only while description search is allowed. */
-function descriptionSearchIsActive(describing: boolean, allowed: boolean): boolean {
+function descriptionSearchIsActive(
+  describing: boolean,
+  allowed: boolean
+): boolean {
   return describing && allowed;
 }
 
@@ -292,9 +299,13 @@ interface UnavailableBuilderPageProps {
   readonly deckId: string;
   readonly isSyncing: boolean;
   readonly isDeckIncomplete: boolean;
-  readonly activeDeckOpenError: ReturnType<typeof useDeckStore.getState>["deckOpenError"];
+  readonly activeDeckOpenError: ReturnType<
+    typeof useDeckStore.getState
+  >["deckOpenError"];
   readonly loadError: ReturnType<typeof useDeckStore.getState>["loadError"];
-  readonly setActiveDeck: ReturnType<typeof useDeckStore.getState>["setActiveDeck"];
+  readonly setActiveDeck: ReturnType<
+    typeof useDeckStore.getState
+  >["setActiveDeck"];
   readonly loadDecks: ReturnType<typeof useDeckStore.getState>["loadDecks"];
   /** The page deleted this deck itself and is on its way to the library. */
   readonly isLeaving: boolean;
@@ -324,7 +335,10 @@ function UnavailableBuilderPage({
       <div className="flex-1 flex items-center justify-center">
         <DeckDepartureGate isLeaving={isLeaving}>
           <DeckUnavailableState
-            isLoading={isSyncing || (isDeckIncomplete && !activeDeckOpenError && !loadError)}
+            isLoading={
+              isSyncing ||
+              (isDeckIncomplete && !activeDeckOpenError && !loadError)
+            }
             loadError={failureToRetry(activeDeckOpenError, loadError)}
             errorSource={activeDeckOpenError ? "deck" : "list"}
             onRetry={retry}
@@ -368,7 +382,8 @@ export default function BuilderPage() {
   const deckOpenError = useDeckStore((s) => s.deckOpenError);
   const isSyncing = useDeckStore((s) => s.isSyncing);
   const deck = decks[deckId] ?? null;
-  const activeDeckOpenError = deckOpenError?.deckId === deckId ? deckOpenError : null;
+  const activeDeckOpenError =
+    deckOpenError?.deckId === deckId ? deckOpenError : null;
   const isDeckIncomplete = deck !== null && isDeckStub(deck);
   const departure = useDeckDeparture();
 
@@ -555,7 +570,10 @@ export default function BuilderPage() {
     partnerMode,
     companionMode,
   });
-  const describeActive = descriptionSearchIsActive(describeSearch, naturalSearchAllowed);
+  const describeActive = descriptionSearchIsActive(
+    describeSearch,
+    naturalSearchAllowed
+  );
   const identityScope = useCommanderIdentityScope({
     deckId,
     deck: naturalSearchContext,
@@ -762,7 +780,8 @@ export default function BuilderPage() {
           addNamedCardToZone(cardName, activeZone, {
             lookup: getCardByName,
             addCard,
-            onLookupError: (name) => logger.warn("Could not find card", "builder", name),
+            onLookupError: (name) =>
+              logger.warn("Could not find card", "builder", name),
           })
         )
         .catch(() => logger.warn("Could not find card", "builder", cardName));
@@ -1374,7 +1393,9 @@ export default function BuilderPage() {
               isLoading={combosLoading}
               isUnavailable={combosUnavailable}
               isEnabled={combosLookedUp}
-              observedAt={combosUpdatedAt ? new Date(combosUpdatedAt) : undefined}
+              observedAt={
+                combosUpdatedAt ? new Date(combosUpdatedAt) : undefined
+              }
             />
 
             <MetaPanel
