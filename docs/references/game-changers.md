@@ -10,7 +10,7 @@ Game Changers are cards that dramatically warp Commander games. They define brac
 - **Bracket 4:** Up to 6, at most 3 of them Permanent Fast Mana
 - **Bracket 5:** Unlimited
 
-The app still applies the limits of 2025-10-21 (3 at Bracket 3, none above) until [issue #2126](https://github.com/KaelSensei/MagicAIBuilder/issues/2126).
+The app applies these limits (`BRACKET_DEFINITIONS` in `src/lib/constants/brackets.ts`).
 
 The Game Changer count is a floor, not a power reading: a deck with no Game Changers can still belong in a higher bracket. See [Building a Commander deck, bracket by bracket](../product/guides/commander-deckbuilding-by-bracket.md) for the full bracket rules and how to build for each.
 
@@ -231,7 +231,7 @@ const BRACKET_GAME_CHANGER_LIMITS: Record<number, number> = {
   1: 0,
   2: 0,
   3: 3,
-  4: Infinity,
+  4: 6,
   5: Infinity,
 };
 
