@@ -62,6 +62,7 @@ import {
 } from "./store-factories";
 import { printingColumns } from "./store-card-faces";
 import { cardsFromZoneSource, deckFromZoneCards } from "./zone-source";
+import { withListedStatus, type OpenDeckLists } from "./listed-status";
 import { withLoadedCardCount } from "./loaded-card-count";
 import { withDeckToReload } from "./reload-on-next-open";
 import {
@@ -1004,24 +1005,19 @@ async function sendCommandZoneChange(
  * lists.
  *
  * @param card - The card as the search or the deck list holds it
- * @param lists - The store's Game Changer and banned names
+ * @param lists - The open deck and the store's Game Changer and banned names
  * @returns The commander to show and to save
  */
-function commanderCardOf(
-  card: DeckCard,
-  lists: Pick<DeckStore, "gameChangerNames" | "bannedNames">
-): DeckCard {
+function commanderCardOf(card: DeckCard, lists: OpenDeckLists): DeckCard {
   const printingId = card.scryfallId ?? card.id;
   return {
-    ...card,
+    ...withListedStatus(card, lists),
     id: printingId,
     scryfallId: printingId,
     category: "commander",
     quantity: 1,
     zone: "main",
     isMaybeboard: false,
-    isGameChanger: lists.gameChangerNames.has(card.name),
-    isBanned: lists.bannedNames.has(card.name),
   };
 }
 
@@ -1621,13 +1617,11 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   },
 
   applyBulkEdit: async (edit) => {
-    const { activeDeckId, gameChangerNames, bannedNames } = get();
+    const lists = get();
+    const { activeDeckId } = lists;
     if (!activeDeckId) return;
-    const flagged = (card: ScryfallCard): DeckCard => ({
-      ...makeDeckCard(card),
-      isGameChanger: gameChangerNames.has(card.name),
-      isBanned: bannedNames.has(card.name),
-    });
+    const flagged = (card: ScryfallCard): DeckCard =>
+      withListedStatus(makeDeckCard(card), lists);
     const commandCards = edit.commandZone?.cards ?? [];
     const settleWrite = beginWrite(set);
     try {
@@ -1920,7 +1914,11 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const previousPartner = decks[activeDeckId]?.partner ?? null;
     const previousPairingType = decks[activeDeckId]?.pairingType ?? "none";
     const deckCard: DeckCard | null = card
-      ? { ...makeDeckCard(card), scryfallId: card.id, category: "commander" }
+      ? {
+          ...withListedStatus(makeDeckCard(card), get()),
+          scryfallId: card.id,
+          category: "commander",
+        }
       : null;
 
     // CR 702.124: a second commander joins only through a partner ability
@@ -2033,7 +2031,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       return;
     }
 
-    const deckCard: DeckCard = { ...makeDeckCard(card), category: "companion" };
+    const deckCard: DeckCard = {
+      ...withListedStatus(makeDeckCard(card), get()),
+      category: "companion",
+    };
 
     // The companion appears once saved (B2-36 covers making it optimistic).
     const settleWrite = beginWrite(set);
@@ -2069,7 +2070,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     card: ScryfallCard,
     { quantity, zone = "main", printing = "owned-first" }: CardAddition = {}
   ): Promise<CardAdditionResult> => {
-    const { activeDeckId, decks, gameChangerNames, bannedNames } = get();
+    const lists = get();
+    const { activeDeckId, decks } = lists;
     if (!activeDeckId) return { kind: "no-open-deck" };
     const deck = decks[activeDeckId];
     if (!deck) return { kind: "no-open-deck" };
@@ -2105,14 +2107,12 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     set({ isSyncing: true });
     try {
       const selectedCard = await printingToAdd(card, printing);
-      const deckCard = makeDeckCard(selectedCard);
+      const deckCard = withListedStatus(makeDeckCard(selectedCard), lists);
       // The first add clamps to the copy limit, as an edit does (CR 100.2a, CR 903.5b).
       deckCard.quantity = copiesWithinLimit(quantity, room);
       // Apply target zone (sideboard / maybeboard / main)
       deckCard.zone = zone;
       deckCard.isMaybeboard = zone === "maybeboard";
-      deckCard.isGameChanger = gameChangerNames.has(selectedCard.name);
-      deckCard.isBanned = bannedNames.has(selectedCard.name);
 
       warnIfGameChangerAdded(deck, deckCard);
 
@@ -2181,7 +2181,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   },
 
   addDeckCard: async (card: DeckCard, options?: DeckCardAddOptions) => {
-    const { activeDeckId, decks, gameChangerNames, bannedNames } = get();
+    const lists = get();
+    const { activeDeckId, decks } = lists;
     if (!activeDeckId) return "not-sent";
     const deck = decks[activeDeckId];
     if (!deck) return "not-sent";
@@ -2202,12 +2203,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
         : null;
       const enriched = {
-        ...(ownedPrinting ? makeDeckCard(ownedPrinting) : card),
+        ...withListedStatus(ownedPrinting ? makeDeckCard(ownedPrinting) : card, lists),
         category: card.category,
         quantity: copiesWithinLimit(card.quantity, room),
         zone: card.zone,
-        isGameChanger: gameChangerNames.has(card.name),
-        isBanned: bannedNames.has(card.name),
         isMaybeboard: card.zone === "maybeboard",
       };
 
@@ -2838,7 +2837,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       );
     if (exists) return;
 
-    const deckCard = makeDeckCard(card);
+    const deckCard = withListedStatus(makeDeckCard(card), get());
     deckCard.zone = "maybeboard";
     deckCard.isMaybeboard = true;
 
