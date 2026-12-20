@@ -11,7 +11,11 @@
  *
  * @module scryfall/card-platform
  */
-import { cardPictures, type CardPicture, type PicturedCard } from "./card-pictures";
+import {
+  cardPictures,
+  type CardPicture,
+  type PicturedCard,
+} from "./card-pictures";
 
 /** How long a set's platform codes may be reused. */
 export const SET_CODE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -69,7 +73,10 @@ export interface CardPlatformInfo {
 }
 
 /** Why a printing did not become platform info. */
-export type CardPlatformRejection = { readonly kind: "rejected"; readonly reason: "missing-id" };
+export type CardPlatformRejection = {
+  readonly kind: "rejected";
+  readonly reason: "missing-id";
+};
 
 /**
  * Read one printing's platform facts.
@@ -136,7 +143,9 @@ function wholeId(value: number | null | undefined): number | null {
   return value;
 }
 
-function platformGames(values: readonly string[] | null | undefined): readonly PlatformGame[] {
+function platformGames(
+  values: readonly string[] | null | undefined
+): readonly PlatformGame[] {
   if (values === undefined || values === null) return [];
   const games: PlatformGame[] = [];
   for (const value of values) {
@@ -151,6 +160,7 @@ function isPlatformGame(value: string): value is PlatformGame {
 
 function brawlOf(value: string | null | undefined): boolean | null {
   if (value === "legal") return true;
-  if (value === "not_legal" || value === "banned" || value === "restricted") return false;
+  if (value === "not_legal" || value === "banned" || value === "restricted")
+    return false;
   return null;
 }
