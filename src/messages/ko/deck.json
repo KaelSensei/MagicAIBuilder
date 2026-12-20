@@ -410,7 +410,7 @@
       "targetByCommander": "{colour} ({symbol}): {sources} sources for {cost} (Karsten 2022, 99-card column, entry {entry}), driven by your commander, {driver}.",
       "now": "Now: {lands, plural, one {# land makes} other {# lands make}} {symbol}.",
       "nowTapped": "Now: {lands, plural, one {# land makes} other {# lands make}} {symbol}. {tapped, plural, one {# of them enters tapped and counts} other {# of them enter tapped and count}} from turn 2: {names}.",
-      "turnOneOnly": "{driver} costs one mana, so a land that always enters tapped or cannot be your first land does not count for it: {turnOne} of the {lands} lands {turnOne, plural, one {counts} other {count}}.",
+      "turnOneOnly": "{driver} costs one mana, so a land that always enters tapped or cannot be your first land does not count for it. Lands that count: {turnOne} of {lands}.",
       "notChecked": "Not counted in any colour, because their colours depend on the opponents’ lands: {names}.",
       "notFirst": {
         "returnsALand": "Cannot be your first land, because {count, plural, one {it needs} other {they need}} another land to return to your hand: {names}.",

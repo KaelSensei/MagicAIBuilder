@@ -307,7 +307,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
 
     expect(
       screen.getByText(
-        "Brainstorm costs one mana, so a land that always enters tapped or cannot be your first land does not count for it: 17 of the 19 lands count."
+        "Brainstorm costs one mana, so a land that always enters tapped or cannot be your first land does not count for it. Lands that count: 17 of 19."
       )
     ).toBeInTheDocument();
     expect(
@@ -330,7 +330,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
 
     expect(
       screen.getByText(
-        "Brainstorm coûte un mana : un terrain qui arrive toujours engagé ou qui ne peut pas être votre premier terrain ne compte pas pour lui. 17 terrains sur 18 comptent."
+        "Brainstorm coûte un mana : un terrain qui arrive toujours engagé ou qui ne peut pas être votre premier terrain ne compte pas pour lui. Terrains qui comptent : 17 sur 18."
       )
     ).toBeInTheDocument();
   });
@@ -340,7 +340,7 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
 
     expect(
       screen.getByText(
-        "Brainstorm costs one mana, so a land that always enters tapped or cannot be your first land does not count for it: 17 of the 21 lands count."
+        "Brainstorm costs one mana, so a land that always enters tapped or cannot be your first land does not count for it. Lands that count: 17 of 21."
       )
     ).toBeInTheDocument();
     expect(
@@ -396,6 +396,39 @@ describe("ManaBaseCheckPanel: source targets (I-58 slice 3)", () => {
             oracleText:
               "This land enters tapped.\nWhen this land enters, sacrifice it unless you pay {1}.\n{T}: Add one mana of any color.",
           }),
+        ]),
+        locale
+      );
+
+      expect(screen.getByText(sentence)).toBeInTheDocument();
+    }
+  );
+
+  it.each([
+    [
+      "en",
+      "Cannot be your first land, because each needs at least one other land to sacrifice: Lotus Field and Lotus Vale.",
+    ],
+    [
+      "fr",
+      "Ne peuvent pas être votre premier terrain, car il faut à chacun au moins un autre terrain à sacrifier : Lotus Field et Lotus Vale.",
+    ],
+  ] as const)(
+    "names two lands that sacrifice others as they enter, in the plural (%s)",
+    (locale, sentence) => {
+      const aLand = (name: string, oracleText: string) =>
+        aRow(name, "", { typeLine: "Land", category: "land", oracleText });
+      renderCheck(
+        anAzoriusDeck([
+          aRow("Brainstorm", "{U}"),
+          aLand(
+            "Lotus Field",
+            "Hexproof\nThis land enters tapped.\nWhen this land enters, sacrifice two lands.\n{T}: Add three mana of any one color."
+          ),
+          aLand(
+            "Lotus Vale",
+            "If this land would enter, sacrifice two untapped lands instead. If you do, put this land onto the battlefield. If you don't, put it into its owner's graveyard.\n{T}: Add three mana of any one color."
+          ),
         ]),
         locale
       );
