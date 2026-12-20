@@ -915,7 +915,7 @@ describe("DeckWizard flow (characterization)", () => {
       });
     });
 
-    it("saves a double-faced card under its full name with its front face's cost, text and category, and both faces (B2-34)", async () => {
+    it("saves a double-faced card under its full name with its front face's cost and category, and both faces with their text (B2-34)", async () => {
       await generateDeck();
 
       await waitForDeckOpened();
@@ -927,7 +927,9 @@ describe("DeckWizard flow (characterization)", () => {
         category: "draw",
         quantity: 1,
         manaCost: "{4}{U}{U}{U}",
-        oracleText: seaGate.card_faces?.[0]?.oracle_text,
+        oracleText: seaGate.card_faces
+          ?.map((face) => face.oracle_text)
+          .join(" // "),
       });
       const stored = storedCard(seaGate.name);
       expect(stored).toMatchObject({

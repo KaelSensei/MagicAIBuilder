@@ -57,6 +57,14 @@ describe("massLandDenialCards", () => {
     ["Wrath of God", "Destroy all creatures. They can't be regenerated."],
     ["Boil", "Destroy all Islands."],
     [
+      "Scourglass",
+      "{T}, Sacrifice this artifact: Destroy all permanents except for artifacts and lands. Activate only during your upkeep.",
+    ],
+    [
+      "Elspeth Tirel",
+      "+2: You gain 1 life for each creature you control.\n−2: Create three 1/1 white Soldier creature tokens.\n−5: Destroy all other permanents except for lands and tokens.",
+    ],
+    [
       "Splendid Reclamation",
       "Return all land cards from your graveyard to the battlefield tapped.",
     ],

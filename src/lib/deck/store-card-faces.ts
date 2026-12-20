@@ -55,16 +55,22 @@ export function printingColumns(printing: ScryfallCard): PrintingColumns {
 }
 
 /**
- * The text of a card whose two parts are printed on one side: a split, flip, adventurer or
- * preparation card (CR 709, 710, 716, 723). Scryfall gives such a card no text of its own, only its parts'. They are
- * joined as a stored `Front // Back` field, which `rebuildCardFaces` and Deck Lab split again.
+ * The text of a card Scryfall sends without one, because it prints it part by part: a
+ * double-faced card's faces (CR 712.1), or the two parts of a split, flip, adventurer or
+ * preparation card (CR 709, 710, 716, 723). They are joined as a stored `Front // Back` field,
+ * the only text a saved row keeps; `rebuildCardFaces` and Deck Lab split it again.
+ *
+ * A reversible card prints one card on both sides, so its text is kept once: read twice, it
+ * would make twice its tokens.
  *
  * @param card - a card Scryfall sends without a text
  * @returns the parts' texts, or `""` when it has no parts either
  */
-function twoPartText(card: ScryfallCard): string {
-  return (card.card_faces ?? [])
-    .map((face) => face.oracle_text ?? "")
+function textOfParts(card: ScryfallCard): string {
+  const parts = card.card_faces ?? [];
+  const sameCard = parts.every((part) => part.name === parts[0]?.name);
+  return (sameCard ? parts.slice(0, 1) : parts)
+    .map((part) => part.oracle_text ?? "")
     .join(" // ");
 }
 
@@ -92,10 +98,7 @@ export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
     manaCost: scryfallCard.mana_cost ?? cardFaces?.[0].manaCost ?? "",
     cmc: scryfallCard.cmc,
     typeLine: scryfallCard.type_line,
-    oracleText:
-      scryfallCard.oracle_text ??
-      cardFaces?.[0].oracleText ??
-      twoPartText(scryfallCard),
+    oracleText: scryfallCard.oracle_text ?? textOfParts(scryfallCard),
     colorIdentity: scryfallCard.color_identity,
     isGameChanger: false,
     isBanned: false,
@@ -117,11 +120,6 @@ export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
   };
 }
 
-/**
- * Reconstruct cardFaces from DB-stored fields for DFC/MDFC cards.
- * DFC cards have names like "Front Name // Back Name" and their images
- * can be fetched via Scryfall's front/back face URLs using the scryfallId.
- */
 /**
  * Splits a stored `Front // Back` field, leaving the back empty when it is single-faced.
  *
@@ -162,17 +160,52 @@ function storedFace(
   };
 }
 
+/** An adventurer card's second part (CR 716), or an omen card's (CR 721): Scryfall lays both out alike. */
+const SPELL_PART_TYPE = /— (?:Adventure|Omen)\b/;
+
+/** The first half of a flip card says when to flip it (CR 710.1): "flip this creature". */
+const FLIPS_ITSELF = /\bflip (?:this creature|it|[A-Z])|\bflipped\b/;
+
 /**
- * Reconstruct cardFaces from DB-stored fields for DFC/MDFC cards.
- * DFC cards have names like "Front Name // Back Name" and their images
- * can be fetched via Scryfall's front/back face URLs using the scryfallId.
+ * Whether a stored `Front // Back` row is a card printed on one side, so it has no back to show.
+ * The row keeps no layout, but its fields tell:
+ * - Scryfall joins the costs of a split, adventurer or preparation card ("{2}{R} // {1}{R}"); a
+ *   double-faced card has no cost of its own, so its row keeps the front's alone;
+ * - a land with an adventure has one cost, and "Adventure" in its second type;
+ * - a flip card has one cost, and its first half says when to flip it;
+ * - a row with a cost and no text was saved before such cards kept their text (2026-12-20). With no
+ *   cost either, it came from a community package, which wrote neither, so it tells nothing.
+ *
+ * Checked on 2026-12-20 against Scryfall's Commander-legal cards: the 360 printed on one side are
+ * all found, and of the 566 double-faced ones only four are taken for them, reversible cards whose
+ * two sides are the same card (Yargle, Glutton of Urborg, which has no text, and three omens).
+ */
+function isPrintedOnOneSide(row: {
+  readonly typeLine: string;
+  readonly manaCost: string;
+  readonly oracleText: string;
+}): boolean {
+  const [, secondCost] = splitFaceField(row.manaCost);
+  const [frontText] = splitFaceField(row.oracleText);
+  return (
+    secondCost !== "" ||
+    SPELL_PART_TYPE.test(row.typeLine) ||
+    FLIPS_ITSELF.test(frontText) ||
+    (row.oracleText === "" && row.manaCost !== "")
+  );
+}
+
+/**
+ * Rebuilds a double-faced card's faces from its stored `Front // Back` fields, each with
+ * Scryfall's image of that side.
  *
  * @param scryfallId - printing id
  * @param name - stored card name
  * @param typeLine - stored type line
  * @param manaCost - stored mana cost
  * @param oracleText - stored oracle text
- * @returns both faces, or undefined when the name is not a double face
+ * @returns both faces, or undefined when the card has one side: one name, or two parts printed on
+ *   the same side
  */
 export function rebuildCardFaces(
   scryfallId: string,
@@ -182,9 +215,12 @@ export function rebuildCardFaces(
   oracleText: string
 ): [CardFace, CardFace] | undefined {
   if (!name.includes(" // ")) return undefined;
+  if (isPrintedOnOneSide({ typeLine, manaCost, oracleText })) return undefined;
   const [frontName, backName] = splitFaceField(name);
   const [frontType, backType] = splitFaceField(typeLine);
-  const [frontOracle, backOracle] = splitFaceField(oracleText);
+  const [frontOracle, secondOracle] = splitFaceField(oracleText);
+  // The same card on both sides keeps its text once (`textOfParts`)
+  const backOracle = backName === frontName ? frontOracle : secondOracle;
   const [frontMana, backMana] = splitFaceField(manaCost);
   return [
     storedFace(scryfallId, "front", {
