@@ -17,6 +17,17 @@ import type { APIRequestContext, APIResponse, Locator, Page } from "@playwright/
 const ONBOARDING_LS_KEY = "mab-onboarding-done";
 
 /**
+ * The text a person can see, on a route that has a `loading.tsx`.
+ *
+ * While React puts the streamed page in place of the loading one, the document can hold a second,
+ * hidden copy of it. `getByText` then matches twice, and Playwright fails a strict assertion at once
+ * instead of waiting for the copy to go.
+ */
+export function visibleText(page: Page, text: string | RegExp): Locator {
+  return page.getByText(text).filter({ visible: true });
+}
+
+/**
  * Suppress the first-run onboarding wizard for the whole test.
  *
  * For unauthenticated clients (which is what the e2e harness is — auth is only
