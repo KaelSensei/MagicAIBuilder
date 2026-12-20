@@ -33,3 +33,19 @@ for (const path of ["/", "/fr/rules/game-changers"]) {
     expect(image.headers()["content-type"]).toBe("image/png");
   });
 }
+
+/**
+ * The oEmbed endpoint (I-46 requirement 2.7) on the built app. Its own JSON, not
+ * the site's "not found" page, shows that next-intl did not rewrite the address
+ * to a locale path.
+ */
+test("a chat app reaches the oEmbed endpoint outside any locale", async ({
+  request,
+}) => {
+  const unnamed = await request.get("/oembed?format=json");
+  expect(unnamed.status()).toBe(404);
+  expect(await unnamed.json()).toEqual({ error: "Not found" });
+
+  const xml = await request.get("/oembed?format=xml");
+  expect(xml.status()).toBe(501);
+});

@@ -11,11 +11,12 @@
 import Module, { createRequire } from "node:module";
 import type { Metadata } from "next";
 import type * as ResolveMetadata from "next/dist/lib/metadata/resolve-metadata";
+import { AlternatesMetadata } from "next/dist/lib/metadata/generate/alternate";
 import {
   OpenGraphMetadata,
   TwitterMetadata,
 } from "next/dist/lib/metadata/generate/opengraph";
-import { createElement, Fragment } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 /** The origin the stand-in layout resolves relative URLs against. */
@@ -52,6 +53,26 @@ function loadNextMerge(): typeof ResolveMetadata {
   return requireHere(mergePath);
 }
 
+/** The page's metadata once Next merged it into the layout's. */
+function mergeIntoLayout(page: Metadata) {
+  return loadNextMerge().accumulateMetadata(
+    "/",
+    [
+      [LAYOUT_METADATA, null],
+      [page, null],
+    ],
+    Promise.resolve("/"),
+    { trailingSlash: false, isStaticMetadataRouteFile: false }
+  );
+}
+
+/** Next's tags as a browser or a crawler parses them. */
+function parseTags(tags: readonly ReactNode[]): HTMLElement {
+  const head = document.createElement("div");
+  head.innerHTML = renderToStaticMarkup(createElement(Fragment, null, ...tags));
+  return head;
+}
+
 /**
  * The `og:*` and `twitter:*` tags served for a page under a layout whose own
  * title, description and image say "Site".
@@ -62,27 +83,33 @@ function loadNextMerge(): typeof ResolveMetadata {
 export async function linkPreviewTags(
   page: Metadata
 ): Promise<readonly (readonly [name: string, content: string])[]> {
-  const { openGraph, twitter } = await loadNextMerge().accumulateMetadata(
-    "/",
-    [
-      [LAYOUT_METADATA, null],
-      [page, null],
-    ],
-    Promise.resolve("/"),
-    { trailingSlash: false, isStaticMetadataRouteFile: false }
-  );
-
-  const head = document.createElement("div");
-  head.innerHTML = renderToStaticMarkup(
-    createElement(
-      Fragment,
-      null,
-      ...(OpenGraphMetadata({ openGraph }) ?? []),
-      ...(TwitterMetadata({ twitter }) ?? [])
-    )
-  );
+  const { openGraph, twitter } = await mergeIntoLayout(page);
+  const head = parseTags([
+    ...(OpenGraphMetadata({ openGraph }) ?? []),
+    ...(TwitterMetadata({ twitter }) ?? []),
+  ]);
   return [...head.querySelectorAll("meta")].map((tag) => [
     tag.getAttribute("property") ?? tag.name,
     tag.content,
+  ]);
+}
+
+/**
+ * The `<link>` tags served for a page's canonical address and its alternates:
+ * other languages, and other formats such as oEmbed.
+ *
+ * @param page What the page's `generateMetadata` returned.
+ * @returns Each link's `rel`, its `hreflang` or `type` ("" for the canonical),
+ *   and its address, in document order.
+ */
+export async function alternateLinkTags(
+  page: Metadata
+): Promise<readonly (readonly [rel: string, of: string, href: string])[]> {
+  const { alternates } = await mergeIntoLayout(page);
+  const head = parseTags(AlternatesMetadata({ alternates }) ?? []);
+  return [...head.querySelectorAll("link")].map((link) => [
+    link.rel,
+    link.hreflang || link.type,
+    link.href,
   ]);
 }
