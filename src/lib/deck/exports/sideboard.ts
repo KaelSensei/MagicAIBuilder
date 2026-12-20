@@ -62,3 +62,20 @@ export function withoutCompanionRows(
   const companionName = deck.companion?.name;
   return { cards: deck.cards.filter((card) => card.name !== companionName) };
 }
+
+/**
+ * The sideboard rows in deck order, but for a row holding the companion: what
+ * a target writes as the sideboard when it writes the companion apart, and
+ * only when the player includes the sideboard. The export dialog offers that
+ * choice only when this holds a card.
+ *
+ * @param deck - the deck exported; only its companion and its card rows are
+ *   read
+ */
+export function sideboardApartFromCompanion(
+  deck: Pick<Deck, "cards" | "companion">
+): readonly ZoneEntry[] {
+  return withoutCompanionRows(deck)
+    .cards.filter((card) => card.zone === "sideboard")
+    .map((card) => ({ card, quantity: card.quantity }));
+}
