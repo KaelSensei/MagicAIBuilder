@@ -11,7 +11,7 @@
  * colour; fetch lands, which `colour-land-sources.ts` already counts as one full land source
  * each, Karsten's weight; Exotic Orchard, which that module flags; a rock or dork whose colours
  * depend on the opponents and that is no partial row here (a rock of mana value other than 2),
- * which is neither counted nor flagged; turn-1 sources (3.8); or the
+ * which is neither counted nor flagged; or the
  * words on screen (`components/deck/ManaBasePartialSources.tsx`).
  *
  * The rules, from Karsten's article [3]:
@@ -36,10 +36,10 @@
  */
 import type { LabCard } from "@/lib/deck-lab/types";
 
+import type { ClassifiedRow } from "./classified-rows";
 import {
   coloursMadeBy,
   sourcesForDriver,
-  type ClassifiedRow,
   type ColourLandSources,
 } from "./colour-land-sources";
 import { landShapeOf } from "./land-shape";
@@ -113,8 +113,8 @@ export interface PartialSourcesColour {
 }
 
 /**
- * What the count reads. `buildManaBaseCheck` builds it; the on-demand Mana base check panel
- * counts it, so this module stays out of the builder's first load.
+ * What the count reads. `countColourSourcesNow` builds it, in the on-demand Mana base check
+ * panel, so this module stays out of the builder's first load.
  */
 export interface PartialSourcesInput {
   /** The 99's main-deck rows, classified once by the check (`classifyRows`) */

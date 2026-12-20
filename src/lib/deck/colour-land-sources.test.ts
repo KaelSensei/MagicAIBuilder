@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
+import { classifyRows } from "./classified-rows";
 import {
-  classifyRows,
   countColourLandSources,
   sourcesForDriver,
   type ColourLandSources,

@@ -33,9 +33,9 @@
  *
  * @module deck/colour-land-sources
  */
-import { classifyCard } from "@/lib/deck-lab/classify-card";
 import type { LabCard, LabKind } from "@/lib/deck-lab/types";
 
+import type { ClassifiedRow } from "./classified-rows";
 import {
   FIRST_LAND_BLOCKERS,
   firstLandBlockerOf,
@@ -43,7 +43,6 @@ import {
 } from "./first-land";
 import { PIP_COLORS, type PipColor } from "./mana-alignment";
 import { sortedUniqueNames } from "./sorted-unique-names";
-import type { DeckCard } from "./types";
 
 /** One colour's full land sources now, and those among them that enter tapped (3.5, 3.6). */
 export interface ColourLandSources {
@@ -73,26 +72,6 @@ export interface LandSources {
   readonly notChecked: readonly string[];
   /** The deck's lands that cannot be the first land, by class; a class without one is absent */
   readonly notFirst: readonly NotFirstLands[];
-}
-
-/** A main-deck row and what Deck Lab's rules make of it, classified once per check. */
-export interface ClassifiedRow {
-  readonly row: DeckCard;
-  readonly lab: LabCard;
-}
-
-/**
- * Classifies each row once, for every count that reads Deck Lab's facts.
- *
- * @example
- * classifyRows([forestRow]); // → [{ row: forestRow, lab: { kind: "land", … } }]
- *
- * @param library - the rows to classify
- */
-export function classifyRows(
-  library: readonly DeckCard[]
-): readonly ClassifiedRow[] {
-  return library.map((row) => ({ row, lab: classifyCard(row) }));
 }
 
 /** What the count reads. */
