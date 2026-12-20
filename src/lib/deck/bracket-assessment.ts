@@ -76,8 +76,8 @@ interface CheckedCombosRow extends CheckedRow {
   readonly rule: "twoCardCombos";
   /**
    * Each combo's two cards together, both levels in name order. Combos of the same two cards,
-   * which Commander Spellbook tells apart by a piece it does not name, are one entry, so there
-   * can be fewer entries than `count`.
+   * which Commander Spellbook tells apart by a piece it does not name, are one combo here and in
+   * `count`.
    */
   readonly combos: readonly (readonly string[])[];
 }

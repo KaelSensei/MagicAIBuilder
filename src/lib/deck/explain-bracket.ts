@@ -164,15 +164,16 @@ function comboPairs(
  * "two-card" is our reading of them, so the count is estimated (I-77 3.1).
  */
 function twoCardComboRow(twoCardCombos: readonly Combo[]): BracketFloorRow {
+  const combos = comboPairs(twoCardCombos);
   return {
     status: "checked",
     rule: "twoCardCombos",
-    count: twoCardCombos.length,
+    count: combos.length,
     certainty: "estimated",
-    combos: comboPairs(twoCardCombos),
+    combos,
     floor: minimumBracket({
       gameChangers: 0,
-      twoCardCombos: twoCardCombos.length,
+      twoCardCombos: combos.length,
     }),
     ruleRef: ruleRef("twoCardCombos"),
   };

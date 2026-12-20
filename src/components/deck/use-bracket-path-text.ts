@@ -6,8 +6,8 @@
  * Context: deck building (ui), read by `BracketPathList`. The lines carry
  * numbers and card names only; every sentence lives in the catalogues, which
  * name no replacement card and hold no verdict word (I-77 5.3, pinned by
- * `bracket-path-wording.test.ts`). Card names, and combos, are joined with the
- * locale's list format.
+ * `bracket-path-wording.test.ts`). Card names are joined with the locale's
+ * list format; combos with a semicolon, because a card name can hold a comma.
  *
  * @module deck/use-bracket-path-text
  */
@@ -50,7 +50,7 @@ export function useBracketPathText(
         return t("restrictionFloor.twoCardCombos", {
           target: line.target,
           count: line.count,
-          cards: cards(line.combos.map(comboPairName)),
+          cards: line.combos.map(comboPairName).join("; "),
         });
       case "restrictionFloor":
         return t(`restrictionFloor.${line.rule}`, {

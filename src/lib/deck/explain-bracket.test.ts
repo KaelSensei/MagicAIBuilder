@@ -109,15 +109,16 @@ describe("explainBracket — the official floors", () => {
     });
   });
 
-  it("names once two combos of the same two cards, which Spellbook tells apart by a piece it does not name", () => {
+  it("counts once two combos of the same two cards, which Spellbook tells apart by a piece it does not name", () => {
     const assessment = explain(aCoreList(), [
       aTwoCardInfinite("Hullbreaker Horror", "Sol Ring"),
       aTwoCardInfinite("Sol Ring", "Hullbreaker Horror"),
     ]);
 
     expect(floorRow(assessment, "twoCardCombos")).toMatchObject({
-      count: 2,
+      count: 1,
       combos: [["Hullbreaker Horror", "Sol Ring"]],
+      floor: 4,
     });
   });
 

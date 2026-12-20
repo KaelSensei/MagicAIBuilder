@@ -110,7 +110,7 @@ describe("BracketPathList", () => {
 
     expect(
       await within(list).findByText(
-        "Bracket 2 allows no two-card combos. This list has 2 combos, with Chatterfang, Squirrel General + Pitiless Plunderer and Dramatic Reversal + Isochron Scepter."
+        "Bracket 2 allows no two-card combos. This list has 2 combos, with Chatterfang, Squirrel General + Pitiless Plunderer; Dramatic Reversal + Isochron Scepter."
       )
     ).toBeInTheDocument();
     expect(pathLines(list)).not.toContain(PENDING_LINE);
