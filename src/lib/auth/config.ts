@@ -17,6 +17,7 @@ import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { prisma } from "@/lib/db/prisma";
 import { edgeAuthConfig } from "./edge-config";
+import { DUMMY_PASSWORD_HASH } from "./password-hash";
 import { isNonEmptyString } from "@/lib/guards";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -61,12 +62,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           where: { email },
         });
 
-        if (!user?.password) {
-          return null;
-        }
-
-        const isValid = await compare(password, user.password);
-        if (!isValid) {
+        // Compare before looking at whether a password is stored: answering
+        // sooner for an address without one would reveal it by the time taken.
+        const isValid = await compare(password, user?.password ?? DUMMY_PASSWORD_HASH);
+        if (!user?.password || !isValid) {
           return null;
         }
 
