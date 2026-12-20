@@ -9,3 +9,17 @@
  * stores. Sign-up hashes at this cost.
  */
 export const PASSWORD_HASH_COST = 12;
+
+/**
+ * What sign-in compares a password against when the address has no stored
+ * password: an unknown address, or an account that only uses Google. The
+ * comparison then takes as long as a real one, so the response time does not
+ * tell which addresses have a password (I-61 requirement 8.6).
+ *
+ * It is the bcrypt hash of 32 random bytes that nobody kept, so it is safe to
+ * publish. It grants nothing: sign-in refuses these addresses whatever the
+ * comparison answers. Its cost must equal {@link PASSWORD_HASH_COST}; when
+ * that changes, generate a new hash.
+ */
+export const DUMMY_PASSWORD_HASH =
+  "$2b$12$gBFvMSK3SSbhhAxDo9cPzuE3FGIbINlqcbbsiOBuW6WVr9lWt4BTW";
