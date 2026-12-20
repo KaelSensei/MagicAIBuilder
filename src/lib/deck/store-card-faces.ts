@@ -160,7 +160,7 @@ function storedFace(
   };
 }
 
-/** An adventurer card's second part (CR 716), or an omen card's, which Scryfall lays out alike. */
+/** An adventurer card's second part (CR 716), or an omen card's (CR 721): Scryfall lays both out alike. */
 const SPELL_PART_TYPE = /— (?:Adventure|Omen)\b/;
 
 /** The first half of a flip card says when to flip it (CR 710.1): "flip this creature". */
@@ -173,7 +173,8 @@ const FLIPS_ITSELF = /\bflip (?:this creature|it|[A-Z])|\bflipped\b/;
  *   double-faced card has no cost of its own, so its row keeps the front's alone;
  * - a land with an adventure has one cost, and "Adventure" in its second type;
  * - a flip card has one cost, and its first half says when to flip it;
- * - a row with no text at all was saved before such cards kept theirs (2026-12-20).
+ * - a row with a cost and no text was saved before such cards kept their text (2026-12-20). With no
+ *   cost either, it came from a community package, which wrote neither, so it tells nothing.
  *
  * Checked on 2026-12-20 against Scryfall's Commander-legal cards: the 360 printed on one side are
  * all found, and of the 566 double-faced ones only four are taken for them, reversible cards whose
@@ -190,7 +191,7 @@ function isPrintedOnOneSide(row: {
     secondCost !== "" ||
     SPELL_PART_TYPE.test(row.typeLine) ||
     FLIPS_ITSELF.test(frontText) ||
-    row.oracleText === ""
+    (row.oracleText === "" && row.manaCost !== "")
   );
 }
 

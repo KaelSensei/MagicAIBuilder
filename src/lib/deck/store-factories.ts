@@ -15,6 +15,7 @@ import {
 import type * as deckApi from "@/lib/db/deck-api";
 import { parseBracketLevel } from "@/lib/constants/brackets";
 import { rebuildCardFaces } from "./store-card-faces";
+import { hasCardType, isModal } from "@/lib/deck-lab/card-faces";
 import { countLoadedCards, withLoadedCardCount } from "./loaded-card-count";
 import { countDeckCards } from "./deck-size";
 
@@ -79,7 +80,12 @@ export function apiCardToDeckCard(card: deckApi.ApiDeckCard): DeckCard {
     card.oracleText
   );
   const zone = card.zone ?? "main";
-  const backIsLand = cardFaces?.[1].typeLine.toLowerCase().includes("land") ?? false;
+  // The land can be played from the hand on a modal card only (CR 712.9), not on one that
+  // transforms into it, such as Treasure Map. A saved row has no layout: `isModal` reads its text.
+  const isFlexibleLand =
+    cardFaces !== undefined &&
+    isModal(card.layout, cardFaces[0]) &&
+    hasCardType(cardFaces[1], "Land");
   return {
     id: card.id,
     scryfallId: card.scryfallId,
@@ -102,7 +108,7 @@ export function apiCardToDeckCard(card: deckApi.ApiDeckCard): DeckCard {
     zone,
     isMaybeboard: zone === "maybeboard",
     cardFaces,
-    isFlexibleLand: backIsLand || undefined,
+    isFlexibleLand: isFlexibleLand || undefined,
   };
 }
 

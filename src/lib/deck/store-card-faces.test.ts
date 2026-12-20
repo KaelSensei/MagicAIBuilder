@@ -198,4 +198,20 @@ describe("rebuildCardFaces images", () => {
       ],
     ]);
   });
+
+  // Applying a community package wrote its cards with neither a text nor a cost.
+  it("keeps both faces of a stored double-faced card that has neither text nor cost", () => {
+    const faces = rebuildCardFaces(
+      DELVER_ID,
+      "Delver of Secrets // Insectile Aberration",
+      "Creature — Human Wizard // Creature — Human Insect",
+      "",
+      ""
+    );
+
+    expect(faces?.map((face) => face.name)).toEqual([
+      "Delver of Secrets",
+      "Insectile Aberration",
+    ]);
+  });
 });
