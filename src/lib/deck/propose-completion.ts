@@ -15,6 +15,7 @@
  */
 import type { OwnedPoolAvailability } from "@/lib/collection/owned-pool";
 import type { BracketLevel } from "@/lib/constants/brackets";
+import { facesOf } from "@/lib/deck-lab/card-faces";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { compareCodeUnits } from "@/lib/text/code-unit-order";
 import { averageManaValue } from "./average-mana-value";
@@ -262,15 +263,18 @@ function openJobs(deck: Deck, bracket: BracketLevel): readonly JobGap[] {
   );
 }
 
-/** A deck row stores no keyword, so overload (CR 702.96) is read from its text. */
+/**
+ * A deck row stores no keyword, so overload (CR 702.96) is read from its text. Its faces or parts
+ * are read one by one, the same for a card just added as for one read back from the server.
+ */
 function rolesOfRow(row: DeckCard): readonly SlotRole[] {
+  const { front, back } = facesOf(row);
   return slotRolesOf({
     type_line: row.typeLine,
-    oracle_text: row.oracleText,
     keywords: /^Overload\b/m.test(row.oracleText) ? ["Overload"] : [],
-    card_faces: row.cardFaces?.map(({ typeLine, oracleText }) => ({
-      type_line: typeLine,
-      oracle_text: oracleText,
+    card_faces: (back ? [front, back] : [front]).map((face) => ({
+      type_line: face.typeLine,
+      oracle_text: face.oracleText,
     })),
   }).map(({ role }) => role);
 }

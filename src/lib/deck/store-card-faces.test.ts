@@ -5,7 +5,13 @@ import {
   rebuildCardFaces,
 } from "./store-card-faces";
 import type { ScryfallCard, ScryfallImageUris } from "@/lib/scryfall/types";
-import { BONECRUSHER_GIANT, CUT_RIBBONS } from "./fixtures/two-part-cards";
+import {
+  ADVENTUROUS_EATER,
+  BONECRUSHER_GIANT,
+  BUDOKA_GARDENER,
+  CUT_RIBBONS,
+  MURDEROUS_RIDER,
+} from "./fixtures/two-part-cards";
 
 const CDN = "https://cards.scryfall.io";
 const SOL_RING_ID = "fc817e07-c1f3-469f-9cf7-0945dea7400f";
@@ -86,8 +92,17 @@ describe("makeDeckCard — a card with two parts on one side (CR 709, 710, 716)"
     expect(makeDeckCard(CUT_RIBBONS).category).toBe("removal");
   });
 
-  it("files an adventurer by its creature, not by its adventure", () => {
-    expect(makeDeckCard(BONECRUSHER_GIANT).category).toBe("creature");
+  it("files an adventurer by its creature, not by the removal of its adventure", () => {
+    expect(makeDeckCard(MURDEROUS_RIDER).category).toBe("creature");
+  });
+
+  it.each([
+    ["flip", BUDOKA_GARDENER],
+    ["preparation", ADVENTUROUS_EATER],
+  ])("keeps both parts' texts of a %s card", (_kind, card) => {
+    expect(makeDeckCard(card).oracleText).toBe(
+      card.card_faces?.map((face) => face.oracle_text).join(" // ")
+    );
   });
 
   it("keeps an empty text for a card Scryfall sends without any", () => {

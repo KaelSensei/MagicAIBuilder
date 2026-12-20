@@ -55,8 +55,8 @@ export function printingColumns(printing: ScryfallCard): PrintingColumns {
 }
 
 /**
- * The text of a card whose two parts are printed on one side: a split, flip or adventurer card
- * (CR 709, 710, 716). Scryfall gives such a card no text of its own, only its parts'. They are
+ * The text of a card whose two parts are printed on one side: a split, flip, adventurer or
+ * preparation card (CR 709, 710, 716, 723). Scryfall gives such a card no text of its own, only its parts'. They are
  * joined as a stored `Front // Back` field, which `rebuildCardFaces` and Deck Lab split again.
  *
  * @param card - a card Scryfall sends without a text

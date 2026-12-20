@@ -13,6 +13,7 @@ import {
   type CompletionCandidate,
 } from "./propose-completion";
 import { averageManaValue } from "./average-mana-value";
+import { WOODLAND_ACOLYTE } from "./fixtures/two-part-cards";
 import { landCountTarget } from "./mana-base-tables";
 import { makeDeckCard } from "./store-card-faces";
 import type { Deck } from "./types";
@@ -24,6 +25,12 @@ const WIPE = "Destroy all creatures.";
 const PROTECTION = "Permanents you control gain hexproof until end of turn.";
 
 const commander = aDeckCard({ id: "commander", name: "Commander" });
+
+const aGreenWhiteCommander = aDeckCard({
+  id: "commander",
+  name: "Commander",
+  colorIdentity: ["G", "W"],
+});
 
 /** A legal, colourless, owned instant with this text. */
 function owned(
@@ -202,6 +209,24 @@ describe("the role meter (7.1)", () => {
       { role: "ramp", before: 0, after: 1, min: 9, max: 13 },
       { role: "cardDraw", before: 0, after: 1, min: 10, max: 12 },
     ]);
+  });
+
+  it("counts the creature of an adventurer it adds, as it will once the deck is saved", () => {
+    const proposal = proposeCompletion({
+      deck: deckOf(38, 60, { commander: aGreenWhiteCommander }),
+      bracket: 2,
+      pool: [
+        {
+          card: { ...WOODLAND_ACOLYTE, legalities: { commander: "legal" } },
+          availability: "ownedMayBeInAnotherDeck",
+        },
+      ],
+    });
+
+    expect(namesOf(proposal)).toEqual([WOODLAND_ACOLYTE.name]);
+    expect(
+      proposal.meter.find(({ role }) => role === "cardDraw")
+    ).toMatchObject({ before: 0, after: 1 });
   });
 
   it("shows no move for a full deck", () => {
