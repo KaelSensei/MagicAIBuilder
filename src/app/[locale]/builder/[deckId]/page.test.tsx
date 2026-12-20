@@ -41,6 +41,7 @@ import {
 } from "vitest";
 import { exportModalCode } from "@/components/deck/ExportModalSlot";
 import { loadAuditDialog } from "@/components/deck/testing/bracket-audit";
+import { playtestModalCode } from "@/components/playtest/PlaytestModalSlot";
 import { useToastStore } from "@/hooks/useToast";
 import { aiCallDenialBody } from "@/lib/ai/usage/denial";
 import { useCollectionStore } from "@/lib/collection/store";
@@ -51,6 +52,7 @@ import type {
 } from "@/lib/db/deck-api";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
 import { useDeckStore } from "@/lib/deck/store";
+import { summarizeSessions } from "@/lib/playtest/session-input";
 import { EMPTY_SEARCH_RESPONSE, type ScryfallCard } from "@/lib/scryfall/types";
 import { useUIStore } from "@/lib/ui/store";
 import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
@@ -1199,6 +1201,38 @@ describe("characterization: builder page shell", () => {
       await user.keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
       await waitFor(() => expect(exportButton).toHaveFocus());
+    });
+  });
+
+  describe("the playtest", () => {
+    // Loaded on demand as the export dialog is, so its code is loaded here for the same reason.
+    beforeAll(() => playtestModalCode.load());
+
+    it("opens from the title bar's Playtest button with the opening hand to draw, focus inside, and Escape closes it and gives focus back to the button", async () => {
+      const user = userEvent.setup();
+      server.use(
+        http.get("/api/decks/:id/playtest-sessions", () =>
+          HttpResponse.json({ sessions: [], summary: summarizeSessions([]) })
+        )
+      );
+      await openSavedDeck();
+      const playtestButton = screen.getByRole("button", { name: "Playtest" });
+
+      await user.click(playtestButton);
+
+      const drawHand = await screen.findByRole("button", {
+        name: /draw opening hand/i,
+      });
+      const dialog = screen.getByRole("dialog", {
+        name: /^Playtest .* Talrand Spells$/,
+      });
+      expect(dialog).toContainElement(drawHand);
+      await waitFor(() =>
+        expect(dialog.contains(document.activeElement)).toBe(true)
+      );
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(playtestButton).toHaveFocus());
     });
   });
 
