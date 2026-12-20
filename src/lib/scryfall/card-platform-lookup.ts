@@ -1,6 +1,7 @@
 /**
  * The platform lookup (I-50 slice 1): Arena and MTGO facts for a list of
- * printings.
+ * printings, and the facts of the tokens, game helpers and meld results they
+ * bring to the table (I-50 requirements 4.4 and 4.6).
  *
  * Application layer. It reads printings and sets through two ports and turns
  * each printing into `CardPlatformInfo`. The adapters behind the ports decide
@@ -15,6 +16,7 @@ import {
   type PlatformCardSource,
   type PlatformSetSource,
 } from "./card-platform";
+import { relatedCards } from "./related-cards";
 
 /**
  * Scryfall refuses requests for its rate limit, so nothing more can be read
@@ -74,18 +76,41 @@ export interface PlatformFound {
    * Scryfall does not know them, or the request for them failed.
    */
   readonly missing: readonly string[];
+  /**
+   * The facts of the printings the asked ones bring to the table (their
+   * tokens, game helpers and meld results, `CardPlatformInfo.related`), in the
+   * order the asked printings list them, at most 75. A related printing that
+   * was asked is in `cards` instead; one that was not found is left out, and
+   * never listed as missing.
+   */
+  readonly related: readonly CardPlatformInfo[];
 }
 
 /** The lookup's answer. */
 export type PlatformLookup = PlatformFound | ScryfallBlocked;
 
 /**
- * Platform facts for the printings named by `ids`.
+ * The most related printings one lookup reads: the identifiers of one
+ * Scryfall `/cards/collection` request (75,
+ * https://scryfall.com/docs/api/cards/collection, read 2026-11-10). Most of
+ * them are tokens other decks share, which the card cache serves; at worst,
+ * the related read adds one collection request to the asked printings' four
+ * (`PLATFORM_READS_PER_CLIENT`). A Commander deck's tokens and game helpers
+ * rarely come near it; the ones past it are left out.
+ */
+const MAX_RELATED_READS = 75;
+
+/**
+ * Platform facts for the printings named by `ids`, and for the printings they
+ * bring to the table.
  *
- * Every card is read in one call to the card reader, and every set in one
- * call to the set reader, so an adapter can batch its own requests. When
- * either read ends blocked, the lookup ends blocked: a partial answer would
- * list printings as missing that Scryfall does have.
+ * The asked cards are read in one call to the card reader, then their related
+ * printings that were not asked in one more call, when they have any; every
+ * set is read in one call to the set reader. An adapter can batch its own
+ * requests. When the asked cards' read or the set read ends blocked, the
+ * lookup ends blocked: a partial answer would list printings as missing that
+ * Scryfall does have. A related read that ends blocked does not: the answer
+ * then holds no related printing.
  *
  * @param ids - distinct Scryfall ids
  * @param readers - where printings and sets are read from
@@ -96,16 +121,57 @@ export async function lookUpCardPlatforms(
 ): Promise<PlatformLookup> {
   const cardsRead = await readers.cards.read(ids);
   if (cardsRead.kind === "blocked") return cardsRead;
-  const setsRead = await readers.sets.read(setCodesOf(cardsRead.cards));
+  const relatedIds = relatedIdsOf(ids, cardsRead.cards);
+  const relatedFound = await readRelated(relatedIds, readers.cards);
+  const setsRead = await readers.sets.read(
+    setCodesOf([...cardsRead.cards, ...relatedFound])
+  );
   if (setsRead.kind === "blocked") return setsRead;
-  return platformFacts(ids, cardsRead.cards, setsRead.sets);
+  const asked = platformFacts(ids, cardsRead.cards, setsRead.sets);
+  const related = platformFacts(relatedIds, relatedFound, setsRead.sets);
+  return { kind: "found", ...asked, related: related.cards };
+}
+
+/**
+ * The related printings found. A related read Scryfall refuses finds none:
+ * the asked printings' facts are the answer, and their related printings are
+ * extras an export can do without.
+ */
+async function readRelated(
+  ids: readonly string[],
+  reader: PlatformCardReader
+): Promise<readonly PlatformCardSource[]> {
+  if (ids.length === 0) return [];
+  const read = await reader.read(ids);
+  return read.kind === "read" ? read.cards : [];
+}
+
+/**
+ * The related printings of the asked ones found, each once; an asked one is
+ * left out, as its facts are already among the asked printings'.
+ */
+function relatedIdsOf(
+  ids: readonly string[],
+  cards: readonly PlatformCardSource[]
+): readonly string[] {
+  const byId = new Map(cards.map((card) => [card.id, card]));
+  const asked = new Set(ids);
+  const related = new Set<string>();
+  for (const id of ids) {
+    const card = byId.get(id);
+    if (card === undefined) continue;
+    for (const { scryfallId } of relatedCards(card)) {
+      if (!asked.has(scryfallId)) related.add(scryfallId);
+    }
+  }
+  return [...related].slice(0, MAX_RELATED_READS);
 }
 
 function platformFacts(
   ids: readonly string[],
   cards: readonly PlatformCardSource[],
   sets: ReadonlyMap<string, PlatformSetSource>
-): PlatformFound {
+): Pick<PlatformFound, "cards" | "missing"> {
   const byId = new Map(cards.map((card) => [card.id, card]));
   const found: CardPlatformInfo[] = [];
   const missing: string[] = [];
@@ -115,7 +181,7 @@ function platformFacts(
     if (info?.kind === "known") found.push(info);
     else missing.push(id);
   }
-  return { kind: "found", cards: found, missing };
+  return { cards: found, missing };
 }
 
 function setCodesOf(cards: readonly PlatformCardSource[]): readonly string[] {

@@ -18,10 +18,13 @@ import { parsePlatformIds } from "./platform-ids";
 
 /**
  * Requests one client address may send per window. A request that misses all
- * 250 ids sends ceil(250 / 75) = 4 collection requests, 500 ms apart in the
- * Scryfall queue (`ENDPOINT_SPACING_MS`): 2 s of the queue. Six such
- * requests hold it 12 s a minute, the same as `/api/cache/cards`'s budget of
- * 120 fills a minute at the queue's 100 ms spacing.
+ * 250 ids sends ceil(250 / 75) = 4 collection requests, and one more for the
+ * at most 75 printings they bring to the table (tokens, game helpers, meld
+ * results; `lookUpCardPlatforms`), 500 ms apart in the Scryfall queue
+ * (`ENDPOINT_SPACING_MS`): 2.5 s of the queue. Six such requests hold it 15 s
+ * a minute, near the 12 s of `/api/cache/cards`'s budget of 120 fills a
+ * minute at the queue's 100 ms spacing. Most related printings are tokens
+ * other decks share, which the card cache serves without a request.
  */
 export const PLATFORM_READS_PER_CLIENT = 6;
 
@@ -33,9 +36,11 @@ export const PLATFORM_READ_WINDOW_MS = 60_000;
  *
  * @param url - the request URL
  * @param readers - where printings and sets are read from
- * @returns `{ cards, missing }`: the facts of each printing found, and the
- *   ids no printing was found for; 400 `{ error }` when the id list is empty,
- *   holds an id that is not a Scryfall id, or names more than 250 printings;
+ * @returns `{ cards, missing, related }`: the facts of each printing found,
+ *   the ids no printing was found for, and the facts of the printings found
+ *   that the asked ones bring to the table; 400 `{ error }` when the id list
+ *   is empty, holds an id that is not a Scryfall id, or names more than 250
+ *   printings;
  *   503 `{ error: "scryfall-unavailable" }` with `Retry-After` while
  *   Scryfall refuses requests for its rate limit
  */
@@ -52,6 +57,7 @@ export async function platformResponse(
       return NextResponse.json({
         cards: lookup.cards,
         missing: lookup.missing,
+        related: lookup.related,
       });
     case "blocked": {
       const response = jsonError(503, "scryfall-unavailable");
