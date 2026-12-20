@@ -143,20 +143,37 @@ function permanentFastManaRow(stats: DeckStats): BracketFloorRow {
   };
 }
 
+/** Each combo's cards in name order; the combos of the same cards once, in name order too. */
+function comboPairs(
+  combos: readonly Combo[]
+): readonly (readonly string[])[] {
+  const pairs = new Map(
+    combos.map(({ cards }) => {
+      const pair = sortedUniqueNames(cards);
+      return [pair.join(), pair] as const;
+    })
+  );
+  return sortedUniqueNames(pairs.keys()).flatMap((key) => {
+    const pair = pairs.get(key);
+    return pair ? [pair] : [];
+  });
+}
+
 /**
  * The combos come from Spellbook, but which of them are "infinite" and
  * "two-card" is our reading of them, so the count is estimated (I-77 3.1).
  */
 function twoCardComboRow(twoCardCombos: readonly Combo[]): BracketFloorRow {
+  const combos = comboPairs(twoCardCombos);
   return {
     status: "checked",
     rule: "twoCardCombos",
-    count: twoCardCombos.length,
+    count: combos.length,
     certainty: "estimated",
-    cards: sortedUniqueNames(twoCardCombos.flatMap((combo) => combo.cards)),
+    combos,
     floor: minimumBracket({
       gameChangers: 0,
-      twoCardCombos: twoCardCombos.length,
+      twoCardCombos: combos.length,
     }),
     ruleRef: ruleRef("twoCardCombos"),
   };
