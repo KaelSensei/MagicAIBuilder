@@ -8,8 +8,16 @@ import { findCommanderDecksForViewer } from "@/lib/community/commander-decks-loo
 import type { CommanderDecksResponse } from "@/lib/community/discovery-types";
 import { logger } from "@/lib/logger";
 import { isCommanderSlug } from "@/lib/community/commander-slug";
-import { alternatesFor } from "@/lib/seo/alternates";
-import { metadataTranslations } from "@/lib/seo/page-metadata";
+import {
+  alternatesFor,
+  localePath,
+  servedLocaleFor,
+} from "@/lib/seo/alternates";
+import {
+  metadataTranslations,
+  sitePreviewImage,
+} from "@/lib/seo/page-metadata";
+import { socialPreview } from "@/lib/seo/social-preview";
 
 interface Params {
   readonly params: Promise<{ locale: string; slug: string }>;
@@ -91,12 +99,23 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   // An empty listing stays reachable — the builder links to it for any
   // commander being built — but it has nothing to index, and indexing it
-  // would make every typo'd slug a page. No canonical, and noindex.
+  // would make every typo'd slug a page. No canonical, and noindex; a link to
+  // it shows the site's own preview, not a name read back from the address.
   if (listing.decks.length === 0) return { ...page, robots: { index: false } };
 
+  const path = `/commanders/${slug}/decks`;
   return {
     ...page,
-    alternates: alternatesFor(locale, `/commanders/${slug}/decks`),
+    alternates: alternatesFor(locale, path),
+    ...socialPreview({
+      title: {
+        name: commander,
+        phrase: (name) => t("socialTitle", { commander: name }),
+      },
+      description: page.description,
+      url: localePath(servedLocaleFor(locale), path),
+      image: await sitePreviewImage(locale),
+    }),
   };
 }
 
