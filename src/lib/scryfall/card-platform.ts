@@ -16,6 +16,7 @@ import {
   type CardPicture,
   type PicturedCard,
 } from "./card-pictures";
+import { relatedCards, type RelatedCard } from "./related-cards";
 
 /** How long a set's platform codes may be reused. */
 export const SET_CODE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -34,6 +35,8 @@ export interface PlatformCardSource extends PicturedCard {
   readonly mtgo_id?: number | null;
   readonly layout?: string | null;
   readonly legalities?: { readonly brawl?: string | null } | null;
+  /** Scryfall's related parts, read as untrusted: each entry is checked before use. */
+  readonly all_parts?: unknown;
 }
 
 /** Arena and MTGO codes for one Scryfall set. */
@@ -70,6 +73,8 @@ export interface CardPlatformInfo {
   readonly layout: string | null;
   /** The printing's pictures, front first; empty when Scryfall has none (`cardPictures`). */
   readonly pictures: readonly CardPicture[];
+  /** The tokens, game helpers and meld result the printing brings to the table. */
+  readonly related: readonly RelatedCard[];
 }
 
 /** Why a printing did not become platform info. */
@@ -105,6 +110,7 @@ export function cardPlatformInfo(
     artist: textOrNull(card.artist),
     layout: textOrNull(card.layout),
     pictures: cardPictures(card),
+    related: relatedCards(card),
   };
 }
 

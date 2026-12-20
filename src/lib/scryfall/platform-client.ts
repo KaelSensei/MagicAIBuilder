@@ -21,6 +21,7 @@ import type {
   PlatformSetCodes,
 } from "./card-platform";
 import { MAX_PLATFORM_IDS } from "./platform-ids";
+import type { RelatedCard } from "./related-cards";
 import { isScryfallId } from "./scryfall-id";
 
 const PLATFORM_GAMES = [
@@ -33,6 +34,11 @@ const PLATFORM_SET_CODES = [
   "read",
   "unread",
 ] as const satisfies readonly PlatformSetCodes[];
+
+const RELATED_ROLES = [
+  "piece",
+  "meldResult",
+] as const satisfies readonly RelatedCard["role"][];
 
 /** One printing's facts, as the route sends `CardPlatformInfo`. */
 const cardPlatformInfoSchema = z.object({
@@ -52,6 +58,13 @@ const cardPlatformInfoSchema = z.object({
   layout: z.string().nullable(),
   pictures: z.array(
     z.object({ imageUrl: z.string(), artist: z.string().nullable() })
+  ),
+  related: z.array(
+    z.object({
+      role: z.enum(RELATED_ROLES),
+      scryfallId: z.string(),
+      name: z.string(),
+    })
   ),
 }) satisfies z.ZodType<CardPlatformInfo>;
 

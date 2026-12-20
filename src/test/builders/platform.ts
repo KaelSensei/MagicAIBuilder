@@ -17,7 +17,8 @@ import type { CardPlatformInfo } from "@/lib/scryfall/card-platform";
  * - `scryfallId` "00000000-0000-4000-8000-000000000001", the id `aScryfallCard` gives, a
  *   well-formed UUID as the route requires;
  * - `layout` "normal", a card with one name;
- * - no set, collector number, game, platform id, artist, picture or Brawl legality;
+ * - no set, collector number, game, platform id, artist, picture, Brawl legality or related card
+ *   (no token, game helper or meld result);
  * - platform set codes `unread`, as the route answers a printing with no set: a test of a printing
  *   whose set was read gives `platformSetCodes: "read"` with its codes.
  *
@@ -46,6 +47,7 @@ export function aCardPlatformInfo(
     artist: null,
     layout: "normal",
     pictures: [],
+    related: [],
     ...overrides,
   };
 }

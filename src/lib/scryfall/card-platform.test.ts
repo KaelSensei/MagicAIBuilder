@@ -46,6 +46,7 @@ describe("cardPlatformInfo", () => {
           artist: "Adam Paquette",
         },
       ],
+      related: [],
     });
   });
 
