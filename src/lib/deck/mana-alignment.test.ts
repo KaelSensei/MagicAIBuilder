@@ -63,6 +63,35 @@ describe("countColorSources", () => {
     expect(sources).toEqual({ W: 1, U: 1, B: 1, R: 1, G: 1 });
   });
 
+  it("credits every colour for a land that taps for mana of any one colour", () => {
+    // Oracle text read on Scryfall, 2026-12-20.
+    const lotusField = land({
+      name: "Lotus Field",
+      oracleText:
+        "Hexproof\nThis land enters tapped.\nWhen this land enters, sacrifice two lands.\n{T}: Add three mana of any one color.",
+    });
+    const sources = countColorSources([lotusField]);
+    expect(sources).toEqual({ W: 1, U: 1, B: 1, R: 1, G: 1 });
+  });
+
+  it("credits no colour for a land whose mana of any one colour asks for more than a tap", () => {
+    // Oracle texts read on Scryfall, 2026-12-20: each taps for {C} and makes colours on a condition.
+    const conditional = [
+      land({
+        name: "Baldur's Gate",
+        oracleText:
+          "{T}: Add {C}.\n{2}, {T}: Add X mana of any one color, where X is the number of other Gates you control.",
+      }),
+      land({
+        name: "Springjack Pasture",
+        oracleText:
+          "{T}: Add {C}.\n{4}, {T}: Create a 0/1 white Goat creature token.\n{T}, Sacrifice X Goats: Add X mana of any one color. You gain X life.",
+      }),
+    ];
+    const sources = countColorSources(conditional);
+    expect(sources).toEqual({ W: 0, U: 0, B: 0, R: 0, G: 0 });
+  });
+
   it("ignores coloured symbols that are not part of what the land adds", () => {
     // The {W} here is a cost, not production: crediting it would invent a
     // white source that the deck cannot actually tap for.

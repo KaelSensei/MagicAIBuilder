@@ -95,6 +95,21 @@ function subtypesOf(typeLine: string): string {
   return dash === -1 ? "" : typeLine.slice(dash + 1);
 }
 
+/** A line that is a plain tap ability, as Gilded Lotus' "{T}: Add three mana of any one color." */
+const TAPS_FOR_ANY_ONE_COLOUR = /^\{T\}: Add \S+ mana of any one color\b/im;
+
+/**
+ * Whether a card taps, at no other cost, for mana of one colour its player chooses among the five
+ * (CR 106.1a). A dearer ability with that wording is no steady source: Baldur's Gate counts other
+ * Gates, Springjack Pasture sacrifices Goats, Lotus Blossom sacrifices itself.
+ *
+ * @param text - an Oracle text, or one ability with its cost
+ * @returns true when a line of the text is such an ability
+ */
+export function tapsForAnyOneColour(text: string): boolean {
+  return TAPS_FOR_ANY_ONE_COLOUR.test(text);
+}
+
 /**
  * Collects the colours a land's own "Add …" clauses produce.
  *
@@ -106,6 +121,7 @@ function subtypesOf(typeLine: string): string {
  * @returns the colours it adds; every colour when it adds mana of any colour
  */
 function colorsFromOracleText(oracleText: string): ReadonlySet<PipColor> {
+  if (tapsForAnyOneColour(oracleText)) return new Set(PIP_COLORS);
   const found = new Set<PipColor>();
   const lower = oracleText.toLowerCase();
 
