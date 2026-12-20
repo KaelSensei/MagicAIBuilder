@@ -24,15 +24,16 @@ function aCheckedRow(
   rule: BracketRestriction,
   floor: BracketLevel
 ): BracketFloorRow {
-  return {
+  const row = {
     status: "checked",
-    rule,
     count: 1,
     certainty: "estimated",
-    cards: [],
     floor,
     ruleRef: `test#${rule}`,
-  };
+  } as const;
+  return rule === "twoCardCombos"
+    ? { ...row, rule, combos: [] }
+    : { ...row, rule, cards: [] };
 }
 
 const ROWS: readonly BracketFloorRow[] = [
