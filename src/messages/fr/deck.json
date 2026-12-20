@@ -1422,17 +1422,19 @@
       "number": "{name} ×{count}",
       "line": "Terrains de base pour les remplir : {basics}.",
       "rule": {
-        "bySourceTargets": "Chacun va à la couleur la plus loin de sa cible de sources, celle du contrôle de la base de mana. Une source est un terrain qui produit la couleur.",
-        "evenly": "Les cibles de sources n'ont pas de réponse pour les coûts de ce deck : les terrains de base sont donc répartis à parts égales.",
+        "bySourceTargets": "Chacun va à la couleur à qui il manque la plus grande part de ses sources, puis à celle qui a le plus de cartes. Les cibles de sources sont celles du contrôle de la base de mana, cartes proposées comprises. Une source est un terrain qui produit la couleur.",
+        "evenly": "Seule la zone de commandement demande une couleur pour l'instant : les terrains de base équilibrent donc les couleurs du deck.",
         "colourless": "La zone de commandement n'a pas de couleur : ses terrains de base sont donc des Wastes."
       },
       "assumed": "On suppose que vous avez ces terrains de base : ils ne sont pas lus dans votre collection.",
-      "reason": "{colour} : {target} {turnOne, select, yes {sources visées au tour 1} other {sources visées}}, {sources} maintenant{count, plural, =0 {} other { → {after} avec ces terrains}}.",
-      "noTarget": "{colour} : aucun sort ne fixe de cible, donc pas de terrain de base.",
+      "reason": "{colour} : {target} {turnOne, select, yes {sources visées au tour 1} other {sources visées}}, {sources} maintenant{count, plural, =0 {} =1 { → {after} avec ce terrain} other { → {after} avec ces terrains}}.",
+      "estimate": "{colour} : sa part est une estimation. Seuls des coûts sans cible exacte la demandent : X, mana hybride ou phyrexian, ou cinq symboles et plus.",
+      "notAsked": "{colour} : aucune carte ne la demande, donc pas de terrain de base.",
       "add": "Ajouter {basics}",
       "added": "{basics} : dans le deck",
       "addFailed": "{basics} : l'ajout a échoué. Réessayez.",
       "undo": "Annuler l'ajout : {basics}",
+      "undone": "{basics} : retirés du deck",
       "undoFailed": "{basics} : l'ajout n'a pas pu être annulé. Réessayez, ou ouvrez le deck."
     },
     "averageManaValue": "Valeur de mana moyenne : {proposal, select, none {{before}} other {{before} maintenant → {after} avec ces cartes}}",

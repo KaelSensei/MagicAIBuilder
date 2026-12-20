@@ -4,7 +4,7 @@
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
 import { aScryfallCard } from "@/test/builders/scryfall";
@@ -29,6 +29,7 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
           colour: "U",
           name: "Island",
           count: 6,
+          basis: "target",
           target: 30,
           sources: 24,
           turnOneOnly: false,
@@ -482,13 +483,14 @@ describe("the average mana value and the Game Changers (I-76 7.4)", () => {
 
 describe("the basic lands that fill the land slots (I-76 6.2)", () => {
   const ISLAND_ID = "00000000-0000-4000-8000-000000000002";
-  const threeColours: CompletionAnswer["basicLands"] = {
+  const fiveColours: CompletionAnswer["basicLands"] = {
     split: "bySourceTargets",
     basics: [
       {
         colour: "W",
         name: "Plains",
         count: 2,
+        basis: "target",
         target: 19,
         sources: 12,
         turnOneOnly: true,
@@ -496,7 +498,8 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
       {
         colour: "U",
         name: "Island",
-        count: 4,
+        count: 1,
+        basis: "target",
         target: 28,
         sources: 9,
         turnOneOnly: false,
@@ -505,6 +508,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
         colour: "B",
         name: "Swamp",
         count: 0,
+        basis: "target",
         target: 14,
         sources: 15,
         turnOneOnly: false,
@@ -512,7 +516,17 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
       {
         colour: "R",
         name: "Mountain",
+        count: 3,
+        basis: "estimate",
+        target: null,
+        sources: 0,
+        turnOneOnly: false,
+      },
+      {
+        colour: "G",
+        name: "Forest",
         count: 0,
+        basis: "notAsked",
         target: null,
         sources: 0,
         turnOneOnly: false,
@@ -521,7 +535,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
   };
 
   /** Serves the Island and the deck's writes, and keeps what was sent. */
-  function acceptsIslands({ add = 201, remove = 200 } = {}) {
+  function acceptsIslands({ add = 201, remove = 200, takes = 0 } = {}) {
     const sent: unknown[] = [];
     server.use(
       http.get("https://api.scryfall.com/cards/named", ({ request }) => {
@@ -536,6 +550,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
       }),
       http.post("*/api/decks/deck-1/cards", async ({ request }) => {
         sent.push(await request.json());
+        await delay(takes);
         return HttpResponse.json({ id: "row-7", version: 2 }, { status: add });
       }),
       http.delete("*/api/decks/deck-1/cards/:rowId", ({ params }) => {
@@ -551,32 +566,34 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
   it.each([
     [
       "en",
-      "Basic lands to fill them: Plains ×2, Island ×4.",
+      "Basic lands to fill them: Plains ×2, Island ×1, Mountain ×3.",
       /assumed to own these basic lands/,
       "Basic lands",
       [
         "White: 19 turn-1 sources aimed at, 12 now → 14 with these lands.",
-        "Blue: 28 sources aimed at, 9 now → 13 with these lands.",
+        "Blue: 28 sources aimed at, 9 now → 10 with this land.",
         "Black: 14 sources aimed at, 15 now.",
-        "Red: no spell sets a target, so no basic land.",
+        "Red: its share is an estimate. Only costs with no exact target ask for it: X, hybrid or Phyrexian mana, or five symbols or more.",
+        "Green: no card asks for it, so no basic land.",
       ],
     ],
     [
       "fr",
-      "Terrains de base pour les remplir : Plains ×2, Island ×4.",
+      "Terrains de base pour les remplir : Plains ×2, Island ×1, Mountain ×3.",
       /On suppose que vous avez ces terrains de base/,
       "Terrains de base",
       [
         "Blanc : 19 sources visées au tour 1, 12 maintenant → 14 avec ces terrains.",
-        "Bleu : 28 sources visées, 9 maintenant → 13 avec ces terrains.",
+        "Bleu : 28 sources visées, 9 maintenant → 10 avec ce terrain.",
         "Noir : 14 sources visées, 15 maintenant.",
-        "Rouge : aucun sort ne fixe de cible, donc pas de terrain de base.",
+        "Rouge : sa part est une estimation. Seuls des coûts sans cible exacte la demandent : X, mana hybride ou phyrexian, ou cinq symboles et plus.",
+        "Vert : aucune carte ne la demande, donc pas de terrain de base.",
       ],
     ],
   ] as const)(
     "are named with each colour's reason, in %s",
     async (locale, line, assumed, listName, reasons) => {
-      answers(anAnswer({ basicLands: threeColours }));
+      answers(anAnswer({ basicLands: fiveColours }));
       open(locale);
 
       expect(await screen.findByText(line)).toBeInTheDocument();
@@ -585,7 +602,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
       for (const reason of reasons) {
         expect(list.getByText(reason)).toBeInTheDocument();
       }
-      expect(list.getAllByRole("button")).toHaveLength(2);
+      expect(list.getAllByRole("button")).toHaveLength(3);
     }
   );
 
@@ -594,13 +611,13 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
       "en",
       "evenly",
       "Plains",
-      /targets have no answer for this deck's costs, so the basic lands are split evenly/,
+      /Only the command zone asks for a colour so far, so the basic lands even out/,
     ],
     [
       "fr",
       "evenly",
       "Plains",
-      /cibles de sources n'ont pas de réponse pour les coûts de ce deck/,
+      /Seule la zone de commandement demande une couleur pour l'instant/,
     ],
     ["en", "colourless", "Wastes", /no colour, so its basic lands are Wastes/],
     ["fr", "colourless", "Wastes", /n'a pas de couleur : ses terrains de base/],
@@ -629,16 +646,23 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
   });
 
   it.each([
-    ["en", "Add Island ×6", "Island ×6 added to the deck", "Undo: Island ×6"],
+    [
+      "en",
+      "Add Island ×6",
+      "Island ×6 added to the deck",
+      "Undo: Island ×6",
+      "Island ×6 taken back out of the deck",
+    ],
     [
       "fr",
       "Ajouter Island ×6",
       "Island ×6 : dans le deck",
       "Annuler l'ajout : Island ×6",
+      "Island ×6 : retirés du deck",
     ],
   ] as const)(
     "are written only on the button, all at once, and can be taken back, in %s",
-    async (locale, add, added, undo) => {
+    async (locale, add, added, undo, undone) => {
       answers(anAnswer());
       const sent = acceptsIslands();
       open(locale);
@@ -661,6 +685,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
 
       expect(await buttonNamed(add)).toBeEnabled();
       expect(sent.at(-1)).toEqual({ removed: "row-7" });
+      expect(screen.getByText(undone)).toBeInTheDocument();
       expect(screen.queryByText(added)).toBeNull();
     }
   );
@@ -676,6 +701,34 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
       "Island ×6 could not be added. Try again."
     );
     expect(await buttonNamed("Add Island ×6")).toBeEnabled();
+  });
+
+  it("count as taken back when the row is already gone", async () => {
+    answers(anAnswer());
+    acceptsIslands({ remove: 404 });
+    open();
+
+    await userEvent.click(await buttonNamed("Add Island ×6"));
+    await userEvent.click(await buttonNamed("Undo: Island ×6"));
+
+    expect(await buttonNamed("Add Island ×6")).toBeEnabled();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("are written once by a double click, on a button that stays focusable meanwhile", async () => {
+    answers(anAnswer());
+    const sent = acceptsIslands({ takes: 200 });
+    open();
+    const button = await buttonNamed("Add Island ×6");
+
+    await userEvent.dblClick(button);
+
+    // A browser takes the focus away from a button that becomes disabled.
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toBeEnabled();
+    expect(await buttonNamed("Undo: Island ×6")).toBe(button);
+    expect(button).toHaveAttribute("aria-disabled", "false");
+    expect(sent).toHaveLength(1);
   });
 
   it("say when the undo failed, and stay in the deck", async () => {

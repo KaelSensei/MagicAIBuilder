@@ -59,6 +59,7 @@ describe("the basics that fill the land slots", () => {
           colour: "B",
           name: "Swamp",
           count: 6,
+          basis: "target",
           target: 28,
           sources: 30,
           turnOneOnly: false,
@@ -99,13 +100,38 @@ describe("the basics that fill the land slots", () => {
         spell("{5}{W}", "Second"),
         spell("{5}{W}", "Third"),
         spell("{5}{U}", "Fourth"),
-        basics("W", 15),
-        basics("U", 15),
+        basics("W", 14),
+        basics("U", 14),
       ]
     );
 
     expect(countsOf(deck, 4)).toEqual({ Plains: 3, Island: 1 });
   });
+
+  it.each([{ bought: "Plains" }, { bought: "Island" }] as const)(
+    "stay as promised once the $bought are in the deck, past the targets too",
+    ({ bought }) => {
+      const spells = [
+        spell("{5}{W}", "First"),
+        spell("{5}{W}", "Second"),
+        spell("{5}{U}", "Third"),
+        basics("W", 20),
+        basics("U", 17),
+      ];
+      const promised = countsOf(deckOf(["W", "U"], spells), 10);
+      const count = promised[bought] ?? 0;
+      const land = {
+        ...basics(bought === "Plains" ? "W" : "U", count),
+        id: "new",
+      };
+
+      const { [bought]: _, ...rest } = promised;
+      expect(count).toBeGreaterThan(0);
+      expect(
+        countsOf(deckOf(["W", "U"], [...spells, land]), 10 - count)
+      ).toEqual(rest);
+    }
+  );
 
   it("count the costs and the colours of both partners (CR 702.124c)", () => {
     const deck = deckOf([], [basics("W", 10), basics("B", 10)], {
@@ -148,12 +174,17 @@ describe("the figures behind each colour", () => {
     ]);
   });
 
-  it("name a colour no spell sets a target for, and give it no basic", () => {
+  it("name a colour no spell asks for, and give it no basic", () => {
     const deck = deckOf(["W", "U"], [spell("{1}{W}")]);
 
     expect(splitBasicLands(deck, 3).basics).toEqual([
       expect.objectContaining({ name: "Plains", count: 3, target: 19 }),
-      expect.objectContaining({ name: "Island", count: 0, target: null }),
+      expect.objectContaining({
+        name: "Island",
+        count: 0,
+        basis: "notAsked",
+        target: null,
+      }),
     ]);
   });
 
@@ -165,34 +196,92 @@ describe("the figures behind each colour", () => {
   });
 });
 
-describe("with no answer from the source targets", () => {
+describe("a colour asked for only by costs with no exact target", () => {
+  const blueSpells = Array.from({ length: 5 }, (_, index) =>
+    spell("{2}{U}{U}", `Blue ${index}`)
+  );
+
   it.each([
-    ["every coloured cost is hybrid", [spell("{G/W}{G/W}")]],
-    [
-      "one colour is asked for by an X spell only",
-      [spell("{1}{W}"), spell("{X}{G}{G}")],
-    ],
-    [
-      "one colour is asked for by more pips than the table holds",
-      [spell("{1}{W}"), spell("{G}{G}{G}{G}{G}")],
-    ],
-  ])("are split evenly when %s", (_case, spells) => {
-    expect(splitBasicLands(deckOf(["W", "G"], spells), 3)).toEqual({
+    ["an X spell, X read as 0", "{X}{R}"],
+    ["more pips than the table holds", "{R}{R}{R}{R}{R}"],
+  ])(
+    "gets its share for %s, and the other colours keep their target",
+    (_case, cost) => {
+      const deck = deckOf(
+        ["U", "R"],
+        [...blueSpells, spell(cost), basics("U", 18)]
+      );
+      const { split, basics: given } = splitBasicLands(deck, 18);
+
+      expect(split).toBe("bySourceTargets");
+      expect(given).toEqual([
+        expect.objectContaining({
+          name: "Island",
+          basis: "target",
+          target: 26,
+        }),
+        expect.objectContaining({
+          name: "Mountain",
+          basis: "estimate",
+          target: null,
+        }),
+      ]);
+      expect(given[1]?.count).toBeGreaterThan(given[0]?.count ?? 0);
+    }
+  );
+
+  it("shares a hybrid pip between its two colours when no spell asks for either alone", () => {
+    const hybrids = Array.from({ length: 10 }, (_, index) =>
+      spell("{1}{U/R}{U/R}", `Hybrid ${index}`)
+    );
+    const deck = deckOf(["W", "U", "R"], [spell("{2}{W}"), ...hybrids]);
+
+    // White wants 18 sources; blue and red share the 28 a {1}{U}{U} wants.
+    expect(countsOf(deck, 23)).toEqual({ Plains: 9, Island: 7, Mountain: 7 });
+  });
+
+  it("leaves a hybrid pip to the colour the deck already needs", () => {
+    const deck = deckOf(["U", "R"], [...blueSpells, spell("{1}{U/R}{U/R}")]);
+
+    expect(countsOf(deck, 36)).toEqual({ Island: 36 });
+  });
+});
+
+describe("when only the command zone asks for a colour", () => {
+  it("even out the sources of every colour, with no figure", () => {
+    const deck = deckOf([], [basics("W", 2)], {
+      commander: commanderOf(["W", "U", "B"], "{4}{W}"),
+    });
+
+    expect(splitBasicLands(deck, 7)).toEqual({
       split: "evenly",
       basics: [
-        { name: "Plains", count: 2 },
-        { name: "Forest", count: 1 },
+        { name: "Plains", count: 1 },
+        { name: "Island", count: 3 },
+        { name: "Swamp", count: 3 },
       ],
     });
   });
+});
 
-  it("keep the targets when the X spell's colour has one from another spell", () => {
-    const deck = deckOf(
-      ["W", "G"],
-      [spell("{1}{W}"), spell("{X}{G}{G}"), spell("{1}{G}")]
-    );
+describe("for a rulebreaker that may run any basic land (CR 903.5e)", () => {
+  const angels = Array.from({ length: 5 }, (_, index) =>
+    spell("{2}{R}{R}", `Angel ${index}`)
+  );
+  const namedAfter = (name: string) => ({
+    commander: { ...commanderOf(["W", "B"], "{2}{W}{B}"), name },
+  });
 
-    expect(splitBasicLands(deck, 2).split).toBe("bySourceTargets");
+  it("include the colours its cards ask for outside the identity", () => {
+    const deck = deckOf([], angels, namedAfter("Seluma, Light of Aysen"));
+
+    expect(countsOf(deck, 37).Mountain).toBeGreaterThan(9);
+  });
+
+  it("stay in the identity for any other commander with the same cards", () => {
+    const deck = deckOf([], angels, namedAfter("Vona, Butcher of Magan"));
+
+    expect(countsOf(deck, 37)).not.toHaveProperty("Mountain");
   });
 });
 

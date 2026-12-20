@@ -152,9 +152,16 @@ describe("the slots a proposal fills", () => {
         colorIdentity: ["W", "U"],
       }),
     };
+    const started = deckOf(30, 59, azorius);
+    const deck = {
+      ...started,
+      cards: [
+        ...started.cards,
+        aDeckCard({ id: "w", name: "White Spell", manaCost: "{2}{W}" }),
+      ],
+    };
     const split = (pool: readonly CompletionCandidate[]) =>
-      proposeCompletion({ deck: deckOf(30, 60, azorius), bracket: 2, pool })
-        .basicLands;
+      proposeCompletion({ deck, bracket: 2, pool }).basicLands;
 
     // Alone, the deck asks for no blue source; the proposed card does, and there is none yet.
     expect(split([]).basics.map(({ count }) => count)).toEqual([6, 0]);

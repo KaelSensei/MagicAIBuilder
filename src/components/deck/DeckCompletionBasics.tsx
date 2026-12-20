@@ -63,15 +63,15 @@ export function DeckCompletionBasics({
   );
 }
 
-/** A colour's target and its sources, before and with its basics. */
+/** Why a colour gets its number: its target and its sources, or why it has no target. */
 function Reason({
-  land: { colour, count, target, sources, turnOneOnly },
+  land: { colour, count, basis, target, sources, turnOneOnly },
 }: {
   readonly land: ColourBasics;
 }) {
   const t = useTranslations("deck.completion.basics");
   const colourName = useTranslations("deck.stats.color")(colour);
-  if (target === null) return <p>{t("noTarget", { colour: colourName })}</p>;
+  if (basis !== "target") return <p>{t(basis, { colour: colourName })}</p>;
   return (
     <p>
       {t("reason", {

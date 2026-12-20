@@ -1,25 +1,24 @@
 /**
- * The basic lands that fill a deck's land slots, split by each colour's source target (I-76
- * requirement 6.2, until the mana base proposal of I-58 slice 6 replaces it).
+ * The basic lands that fill a deck's land slots, split by what each colour needs (I-76 requirement
+ * 6.2, until the mana base proposal of I-58 slice 6 replaces it).
  *
- * Deck building, pure: the same deck gives the same split, whatever the order of its rows. The
- * targets are Karsten's (`colour-source-targets.ts`) and the sources are the deck's land sources
- * (`colour-land-sources.ts`), both as the Mana base check reads them, so the two screens agree.
+ * Deck building, pure: the same deck gives the same split, whatever the order of its rows. Adding
+ * one colour's share and asking again gives the others the rest of theirs.
  *
  * The rule:
- * - **Which basics.** Those of the command zone's colours only, both commanders together (CR 903.4,
- *   702.124c, 903.5d); Wastes for a command zone without colour. No copy limit applies to a basic
- *   land (CR 903.5b), so one name may fill every slot.
- * - **One basic at a time, to the largest relative shortfall:** (target − sources) / target, the
- *   basics already given counted as sources. Ties go in WUBRG order. A colour whose target is set by
- *   a one-mana spell counts only the lands that can pay on turn 1 (`sourcesForDriver`, I-58 3.6).
- * - **With no shortfall left, by demand:** each further basic goes to the colour with the most
- *   spells per basic given in this step, that basic included. Ties again in WUBRG order.
- * - **A colour no spell sets a target for gets none,** and is named with no target.
- * - **No answer from the targets, an even split:** when no colour has a target, or when a colour is
- *   asked for only by costs the table cannot place (an X cost, an unknown symbol, five pips or
- *   more). The slots are then dealt in turn, in WUBRG order, and no figure is given. A hybrid or
- *   Phyrexian pip asks for no single colour (CR 107.4e, 107.4f), so it never causes this alone.
+ * - **Which basics.** Those of the command zone's colours, both commanders together (CR 903.4,
+ *   702.124c, 903.5d), and for a rulebreaker that admits any basic land (CR 903.5e) those its cards
+ *   ask for. Wastes for a command zone without colour. No copy limit applies to a basic land (CR
+ *   903.5b), so one name may fill every slot.
+ * - **One basic at a time, to the colour that lacks the largest share of its aim:** (aim − sources)
+ *   / aim, the basics already given counted as sources. The aim is the Mana base check's source
+ *   target, or an estimate for costs that check gives no number (`basic-land-needs.ts`). Ties go in
+ *   WUBRG order.
+ * - **With no colour short, by demand:** to the colour with the most cards for each source past its
+ *   aim, the next one included. Ties again in WUBRG order.
+ * - **A colour no card asks for gets none,** and is named with that reason.
+ * - **While only the command zone asks for a colour,** the cards to come are unknown: each basic
+ *   goes to the colour with the fewest land sources, and no figure is given.
  *
  * Not responsible for: how many slots are kept for lands (`propose-completion.ts`), nonbasic lands,
  * snow basics, or the partial sources of rocks and dorks, which the Mana base check shows apart.
@@ -31,19 +30,12 @@ import {
   COLORLESS_BASIC_LAND,
   type BasicLandName,
 } from "./basic-land-names";
-import { classifyRows } from "./classified-rows";
 import {
-  countColourLandSources,
-  sourcesForDriver,
-  type ColourLandSources,
-} from "./colour-land-sources";
-import {
-  buildColourSourceTargets,
-  type ColourSourceTargets,
-} from "./colour-source-targets";
-import { readCostDemand } from "./cost-demand";
+  colourNeedsOf,
+  type ColourNeed,
+  type ColourNeedBasis,
+} from "./basic-land-needs";
 import type { PipColor } from "./mana-alignment";
-import { identityOf } from "./mana-base-check";
 import type { Deck } from "./types";
 
 /** A number of one basic land. */
@@ -55,7 +47,9 @@ export interface BasicLandCount {
 /** One colour's basics, and the figures that decide their number. */
 export interface ColourBasics extends BasicLandCount {
   readonly colour: PipColor;
-  /** Karsten's sources for the colour's most demanding spell; null when no spell sets a target. */
+  /** Whether the number follows a source target, an estimate, or no card at all. */
+  readonly basis: ColourNeedBasis;
+  /** Karsten's sources for the colour's most demanding spell; null for any other basis. */
   readonly target: number | null;
   /** The deck's land sources of the colour before these basics. */
   readonly sources: number;
@@ -70,7 +64,7 @@ export type BasicLandSplit =
       readonly basics: readonly ColourBasics[];
     }
   | {
-      /** `evenly`: the source targets have no answer for this deck. */
+      /** `evenly`: only the command zone asks for a colour so far. */
       readonly split: "evenly" | "colourless";
       readonly basics: readonly BasicLandCount[];
     };
@@ -84,134 +78,75 @@ export type BasicLandSplit =
  * @returns as many basics as `landSlots`, in WUBRG order
  */
 export function splitBasicLands(deck: Deck, landSlots: number): BasicLandSplit {
-  const commanders = [deck.commander, deck.partner].flatMap(
-    (card) => card ?? []
-  );
-  const library = deck.cards.filter(({ zone }) => zone === "main");
-  const identity = identityOf(commanders);
-  if (identity.length === 0) {
+  const { colours, libraryAsks } = colourNeedsOf(deck);
+  if (colours.length === 0) {
     return {
       split: "colourless",
       basics: [{ name: COLORLESS_BASIC_LAND, count: landSlots }],
     };
   }
-  const targets = buildColourSourceTargets({ commanders, library });
-  if (!answersFor(identity, targets)) {
-    return { split: "evenly", basics: dealtEvenly(identity, landSlots) };
+  const isEachAsked = colours.every(({ basis }) => basis !== "notAsked");
+  if (!libraryAsks && !isEachAsked) {
+    const fewestLands = ({ need, count }: Dealt) => -(need.lands + count);
+    return {
+      split: "evenly",
+      basics: deal(colours, landSlots, fewestLands).map(countOf),
+    };
   }
-  const { colours: lands } = countColourLandSources({
-    rows: classifyRows(library),
-    identity,
-    colours: identity,
-  });
-  const needs = lands.map((now) => needOf(now, targets));
-  return { split: "bySourceTargets", basics: dealtByNeed(needs, landSlots) };
-}
-
-/** One colour before any basic is dealt: its figures and how many cards ask for it. */
-interface ColourNeed extends Omit<ColourBasics, "count"> {
-  readonly spells: number;
+  return {
+    split: "bySourceTargets",
+    basics: deal(colours, landSlots, urgencyOf).map(withFigures),
+  };
 }
 
 /** A colour while the basics are dealt. */
 interface Dealt {
   readonly need: ColourNeed;
-  count: number;
-  /** Basics given when no colour was short any more. */
-  beyondTargets: number;
+  readonly count: number;
+}
+
+/** The slots dealt one at a time, each to the colour with the highest score, the first on a tie. */
+function deal(
+  needs: readonly ColourNeed[],
+  landSlots: number,
+  scoreOf: (dealt: Dealt) => number
+): readonly Dealt[] {
+  let tally = needs.map((need): Dealt => ({ need, count: 0 }));
+  for (let basic = 0; basic < landSlots; basic += 1) {
+    const next = tally.toSorted((a, b) => scoreOf(b) - scoreOf(a))[0];
+    tally = tally.map((dealt) =>
+      dealt === next ? { ...dealt, count: dealt.count + 1 } : dealt
+    );
+  }
+  return tally;
 }
 
 /**
- * Whether the targets can split the slots: at least one colour of the identity has a target, and
- * none is asked for only by costs the table cannot place.
+ * How much a colour needs the next basic. A short colour scores above 1, by the share of its aim it
+ * lacks; any other scores 1 at most, by its cards for each source past the aim.
  */
-function answersFor(
-  identity: readonly PipColor[],
-  { colours, notPlaced }: ColourSourceTargets
-): boolean {
-  const withTarget = new Set(colours.map(({ colour }) => colour));
-  const asked = new Set(
-    notPlaced.flatMap(({ cost }) => [...readCostDemand(cost).pips.keys()])
-  );
-  return (
-    identity.some((colour) => withTarget.has(colour)) &&
-    identity.every((colour) => withTarget.has(colour) || !asked.has(colour))
-  );
+function urgencyOf({ need: { aim, sources, spells }, count }: Dealt): number {
+  const missing = aim - sources - count;
+  if (missing > 0) return 1 + missing / aim;
+  const pastAimWithNext = 1 - missing;
+  return spells / pastAimWithNext / MOST_CARDS;
 }
 
-function needOf(
-  now: ColourLandSources,
-  { colours }: ColourSourceTargets
-): ColourNeed {
-  const { colour, lands } = now;
-  const name = BASIC_LAND_FOR[colour];
-  const demand = colours.find((line) => line.colour === colour);
-  if (demand === undefined) {
-    const noTarget = { target: null, turnOneOnly: false, spells: 0 };
-    return { colour, name, sources: lands, ...noTarget };
-  }
-  const counted = sourcesForDriver(now, demand.target.manaValue);
-  const turnOneOnly = counted.kind === "turn-one-only";
+/** More cards than a deck holds (CR 903.5a), so a demand score stays under 1. */
+const MOST_CARDS = 100;
+
+function countOf({ need: { colour }, count }: Dealt): BasicLandCount {
+  return { name: BASIC_LAND_FOR[colour], count };
+}
+
+function withFigures(dealt: Dealt): ColourBasics {
+  const { colour, basis, aim, sources, turnOneOnly } = dealt.need;
   return {
     colour,
-    name,
-    target: demand.target.sources,
-    sources: turnOneOnly ? counted.turnOne : counted.lands,
+    ...countOf(dealt),
+    basis,
+    target: basis === "target" ? aim : null,
+    sources,
     turnOneOnly,
-    spells: demand.spells,
   };
-}
-
-/** The slots dealt in turn: the first colours take the rest of the division. */
-function dealtEvenly(
-  identity: readonly PipColor[],
-  landSlots: number
-): readonly BasicLandCount[] {
-  const each = Math.floor(landSlots / identity.length);
-  const rest = landSlots % identity.length;
-  return identity.map((colour, index) => ({
-    name: BASIC_LAND_FOR[colour],
-    count: each + (index < rest ? 1 : 0),
-  }));
-}
-
-/** The basics dealt one at a time: to the colour shortest of its target, then by demand. */
-function dealtByNeed(
-  needs: readonly ColourNeed[],
-  landSlots: number
-): readonly ColourBasics[] {
-  const tally = needs.map((need): Dealt => ({
-    need,
-    count: 0,
-    beyondTargets: 0,
-  }));
-  for (let basic = 0; basic < landSlots; basic += 1) {
-    const isShort = tally.some((dealt) => shortfallOf(dealt) > 0);
-    const next = firstHighest(tally, isShort ? shortfallOf : demandOf);
-    if (next === undefined) break;
-    next.count += 1;
-    if (!isShort) next.beyondTargets += 1;
-  }
-  return tally.map(({ need: { spells: _, ...figures }, count }) => ({
-    ...figures,
-    count,
-  }));
-}
-
-/** The share of its target a colour lacks; 0 or less once it is reached. */
-function shortfallOf({ need: { target, sources }, count }: Dealt): number {
-  return target === null ? 0 : (target - sources - count) / target;
-}
-
-/** The colour's spells for each basic given beyond the targets, the next one included. */
-function demandOf({ need: { spells }, beyondTargets }: Dealt): number {
-  return spells / (beyondTargets + 1);
-}
-
-/** The item with the highest score, the first of them on a tie. */
-function firstHighest<Item>(
-  items: readonly Item[],
-  scoreOf: (item: Item) => number
-): Item | undefined {
-  return items.toSorted((a, b) => scoreOf(b) - scoreOf(a))[0];
 }
