@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { seedPublicDeck, suppressOnboarding, type PublicDeckFixture } from "./helpers";
+import {
+  seedPublicDeck,
+  suppressOnboarding,
+  visibleText,
+  type PublicDeckFixture,
+} from "./helpers";
 
 /**
  * Covers the community surface end to end: the public deck and profile pages,
@@ -41,14 +46,14 @@ test.describe("Public deck page — anonymous viewer", () => {
     await suppressOnboarding(page);
     await page.goto(`/deck/${fixture.deckId}`);
 
-    await expect(page.getByText(/be the first/i)).toBeVisible();
+    await expect(visibleText(page, /be the first/i)).toBeVisible();
   });
 
   test("offers no rating control to a signed-out viewer", async ({ page }) => {
     await suppressOnboarding(page);
     await page.goto(`/deck/${fixture.deckId}`);
 
-    await expect(page.getByText(/sign in to rate/i)).toBeVisible();
+    await expect(visibleText(page, /sign in to rate/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /rate 5 stars/i })).toHaveCount(0);
   });
 
@@ -56,7 +61,7 @@ test.describe("Public deck page — anonymous viewer", () => {
     await suppressOnboarding(page);
     await page.goto(`/deck/${fixture.deckId}`);
 
-    await expect(page.getByText(/no written reviews yet/i)).toBeVisible();
+    await expect(visibleText(page, /no written reviews yet/i)).toBeVisible();
   });
 });
 
@@ -82,7 +87,7 @@ test.describe("Public profile page — anonymous viewer", () => {
     await suppressOnboarding(page);
     await page.goto(`/u/${fixture.username}`);
 
-    await expect(page.getByText(/sign in to follow/i)).toBeVisible();
+    await expect(visibleText(page, /sign in to follow/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /^follow$/i })).toHaveCount(0);
   });
 
