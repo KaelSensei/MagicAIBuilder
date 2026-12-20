@@ -359,9 +359,9 @@ function commanderOf(deck: StatsDeckContents): readonly [key: string, names: rea
   return [names.join(PAIR_KEY_SEPARATOR), names];
 }
 
-/** Commander-family decks per commander; a partner pair is one entry. */
+/** Commander-family decks per commander; a partner pair is one entry, and a deck without one has none. */
 function groupByCommander(decks: readonly StatsDeckContents[]): readonly DeckGroup<readonly string[]>[] {
-  return groupDecks(decks, (deck) => [commanderOf(deck)]);
+  return groupDecks(decks, (deck) => (deck.commanders.length === 0 ? [] : [commanderOf(deck)]));
 }
 
 /**

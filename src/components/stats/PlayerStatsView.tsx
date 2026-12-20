@@ -48,7 +48,7 @@ export function PlayerStatsView({
 
   return (
     <>
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4 md:flex-nowrap">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
             {t("eyebrow")}
@@ -60,7 +60,7 @@ export function PlayerStatsView({
             {t(allDecks ? "allDecks.description" : "description")}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 text-sm md:shrink-0">
           {!allDecks && (
             <>
               <label htmlFor={pickerId}>{t("yearLabel")}</label>
