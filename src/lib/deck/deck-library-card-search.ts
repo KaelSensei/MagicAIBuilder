@@ -20,6 +20,7 @@
  */
 import "server-only";
 import { Prisma } from "@prisma/client";
+import { likeLiteral } from "@/lib/db/like-literal";
 import { prisma } from "@/lib/db/prisma";
 import {
   cardFilterNames,
@@ -38,17 +39,6 @@ export interface DeckLibraryCardSearch {
   readonly userId: string;
   /** At least one included or excluded name. */
   readonly filter: DeckCardFilter;
-}
-
-/**
- * Escapes a name for a `LIKE` pattern. Prisma 6.19 sends `startsWith` as
- * `ILIKE` with the operand's `%` and `_` left as wildcards (checked against
- * PostgreSQL 16 on 2026-11-20), and PostgreSQL's default escape character is
- * the backslash. A miss here only widens the narrowing; the exact rule runs
- * after it.
- */
-function likeLiteral(name: string): string {
-  return name.replaceAll(/[\\%_]/g, String.raw`\$&`);
 }
 
 /** Most recently edited first; the id breaks a tie, so the order is stable. */
@@ -70,7 +60,7 @@ async function ownedDeckIds(userId: string): Promise<readonly string[]> {
   return [...decks].sort(byMostRecentlyEdited).map((deck) => deck.id);
 }
 
-/** Read 2: the rows of those decks that may name a card of the filter. */
+/** Read 2: the rows of those decks that may name a card of the filter; the exact rule runs after it. */
 function rowsNamingFilterCards(
   deckIds: readonly string[],
   filter: DeckCardFilter
