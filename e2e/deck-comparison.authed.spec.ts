@@ -75,4 +75,49 @@ test.describe("Deck comparison (signed in)", () => {
       );
     }
   });
+
+  // I-08, US-08-14-01: two blue decks could not be compared without reading
+  // through every blue card.
+  test("narrows the sections to a colour, says how many cards it hides, and shows them all again", async ({
+    page,
+    seededDeck,
+  }) => {
+    const [blue, white, shared] = fixtureCards(3);
+    const first = await seededDeck.create({
+      name: "Comparison Filter First",
+      cards: [
+        { ...blue, colorIdentity: ["U"] },
+        { ...white, colorIdentity: ["W"] },
+        { ...shared, colorIdentity: ["U"] },
+      ],
+    });
+    const second = await seededDeck.create({
+      name: "Comparison Filter Second",
+      cards: [{ ...shared, colorIdentity: ["U"] }],
+    });
+
+    await page.goto("/decks");
+    await page.getByLabel("First deck").selectOption(first);
+    await page.getByLabel("Second deck").selectOption(second);
+    await page.getByRole("button", { name: "Compare decks" }).click();
+
+    const comparison = page.getByRole("region", { name: "Compare decks" });
+    const filter = comparison.getByRole("group", {
+      name: "Filter the cards by color",
+    });
+    await filter.getByRole("button", { name: "White" }).click();
+
+    await expect(comparison.getByRole("listitem")).toHaveText([
+      `${white.name}×1`,
+    ]);
+    await expect(filter.getByRole("status")).toHaveText("2 cards hidden");
+
+    await filter.getByRole("button", { name: "All colors" }).click();
+
+    await expect(comparison.getByRole("listitem")).toHaveText([
+      `${blue.name}×1`,
+      `${white.name}×1`,
+    ]);
+    await expect(filter.getByRole("status")).toHaveText("");
+  });
 });
