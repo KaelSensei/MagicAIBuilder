@@ -136,6 +136,7 @@ describe("verifyPackageCards", () => {
       colorIdentity: ["R"], isBanned: true, isBasicLand: false,
       typeLine: "Sorcery",
       imageUri: "https://cards.scryfall.io/red.jpg",
+      deckCard: expect.objectContaining({ scryfallId: "real-id", name: "Red Spell", typeLine: "Sorcery" }),
     }]);
   });
 

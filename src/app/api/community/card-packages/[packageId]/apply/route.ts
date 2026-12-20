@@ -19,6 +19,7 @@ import { verifyPackageCards } from "@/lib/community/verified-package-cards";
 import { prisma } from "@/lib/db/prisma";
 import { deckVersionStep } from "@/lib/deck/deck-repository";
 import { ALL_FORMATS } from "@/lib/deck/formats";
+import { addCardPayload } from "@/lib/deck/store-factories";
 import { logger } from "@/lib/logger";
 
 const ApplyRequestSchema = z.object({
@@ -95,18 +96,14 @@ export async function POST(request: Request, context: RouteContext) {
     const [createResult] = await prisma.$transaction([
       prisma.deckCard.createMany({
         data: readyCards.map((card) => ({
+          // Scryfall's fields, as the builder saves them: the deck's checks read the row alone.
+          ...addCardPayload({
+            ...card.deckCard,
+            quantity: card.quantity,
+            isBanned: card.isBanned,
+            zone: PACKAGE_ZONE,
+          }),
           deckId: body.data.deckId,
-          scryfallId: card.scryfallId,
-          name: card.name,
-          quantity: card.quantity,
-          colorIdentity: [...card.colorIdentity],
-          isBanned: card.isBanned,
-          imageUri: card.imageUri,
-          // Scryfall's, which the deck's identity check reads (CR 903.5e).
-          typeLine: card.typeLine,
-          cmc: card.manaValue,
-          category: card.isBasicLand ? "land" : "other",
-          zone: PACKAGE_ZONE,
         })),
       }),
       // Unconditional: the apply takes no version from the client.

@@ -5,8 +5,9 @@
  * @module community/verified-package-cards
  */
 import type { DeckFormat } from "@/lib/deck/formats";
+import { makeDeckCard } from "@/lib/deck/store-factories";
+import type { DeckCard } from "@/lib/deck/types";
 import { getCardCollection } from "@/lib/scryfall/client";
-import { getListedImageUri } from "@/lib/scryfall/images";
 import { isBasicLand } from "@/lib/scryfall/type-line";
 import { forEachSequential } from "@/lib/async/sequential";
 
@@ -28,6 +29,8 @@ export interface VerifiedPackageCard extends StoredPackageCard {
   readonly typeLine: string;
   /** Scryfall's mana value (CR 202.3), read by Maular's exception */
   readonly manaValue: number;
+  /** The card as the builder adds it, one copy in the main deck: what the apply saves of it */
+  readonly deckCard: DeckCard;
 }
 
 /** Resolve legality from Scryfall at review time; stored package metadata is user input. */
@@ -45,21 +48,20 @@ export async function verifyPackageCards(
     );
     for (const card of result.data) {
       const legality = card.legalities?.[format];
+      const deckCard = makeDeckCard(card);
       verified.set(card.id, {
         scryfallId: card.id,
         name: card.name,
         quantity: 1,
-        oracleText: card.oracle_text ?? "",
+        oracleText: deckCard.oracleText,
         colorIdentity: card.color_identity,
         isBanned: legality !== "legal" && legality !== "restricted",
         isRestricted: legality === "restricted",
         isBasicLand: isBasicLand(card.type_line),
         typeLine: card.type_line,
         manaValue: card.cmc,
-        imageUri:
-          getListedImageUri(card.image_uris, "grid") ??
-          getListedImageUri(card.card_faces?.[0]?.image_uris, "grid") ??
-          "",
+        imageUri: deckCard.imageUri,
+        deckCard,
       });
     }
   });
