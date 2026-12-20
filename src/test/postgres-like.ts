@@ -20,6 +20,7 @@ function literal(char: string): string {
  * @param text - the stored value
  * @param pattern - the pattern as sent
  * @param insensitive - true for `ILIKE`
+ * @throws when the pattern ends with a lone backslash, as PostgreSQL does
  */
 export function likeMatches(
   text: string,
@@ -31,7 +32,10 @@ export function likeMatches(
     const char = pattern[index];
     if (char === "\\") {
       index += 1;
-      source += literal(pattern[index] ?? "");
+      const escaped = pattern[index];
+      if (escaped === undefined)
+        throw new Error("LIKE pattern must not end with escape character");
+      source += literal(escaped);
     } else if (char === "%") source += ".*";
     else if (char === "_") source += ".";
     else source += literal(char ?? "");

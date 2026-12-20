@@ -9,15 +9,25 @@
  */
 import { likeMatches } from "@/test/postgres-like";
 
-/** What the lookups send; anything else is a type error. */
+/** What the lookups send. Without `mode`, the database compares the text itself. */
 interface UsernameQuery {
   readonly where: {
     readonly username: {
       readonly equals: string;
-      readonly mode: "insensitive";
+      readonly mode?: "insensitive";
     };
     readonly NOT?: { readonly id: string };
   };
+}
+
+/** One column comparison, as Prisma sends it: `ILIKE` in insensitive mode, `=` otherwise. */
+function usernameMatches(
+  stored: string,
+  { equals, mode }: UsernameQuery["where"]["username"]
+): boolean {
+  return mode === "insensitive"
+    ? likeMatches(stored, equals, true)
+    : stored === equals;
 }
 
 /**
@@ -26,11 +36,11 @@ interface UsernameQuery {
  */
 export function findAccountByUsername<
   Account extends { readonly id: string; readonly username: string },
->(accounts: readonly Account[]) {
-  return async ({ where }: UsernameQuery): Promise<Account | null> =>
+>(accounts: readonly Account[]): (query: UsernameQuery) => Promise<Account | null> {
+  return async ({ where }) =>
     accounts.find(
       ({ id, username }) =>
-        likeMatches(username, where.username.equals, true) &&
+        usernameMatches(username, where.username) &&
         id !== where.NOT?.id
     ) ?? null;
 }

@@ -20,7 +20,7 @@ import { usernameFilter } from "./username-filter";
 const databaseUrl = process.env.CONTRACT_TEST_DATABASE_URL;
 
 describe.skipIf(!databaseUrl)("usernameFilter on PostgreSQL", () => {
-  const client = new PrismaClient({ datasourceUrl: databaseUrl });
+  let client: PrismaClient;
   /** Makes this run's usernames its own. */
   const run = randomUUID().slice(0, 8);
   const hyphen = `dark-elf-${run}`;
@@ -33,7 +33,9 @@ describe.skipIf(!databaseUrl)("usernameFilter on PostgreSQL", () => {
     return account?.username ?? null;
   };
 
+  // A skipped suite still runs this body to list its cases, and must not build a client.
   beforeAll(async () => {
+    client = new PrismaClient({ datasourceUrl: databaseUrl });
     await client.user.create({
       data: { email: `${run}@username-filter.test`, username: hyphen },
     });

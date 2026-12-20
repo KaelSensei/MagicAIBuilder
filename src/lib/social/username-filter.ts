@@ -10,15 +10,21 @@
 import type { Prisma } from "@prisma/client";
 import { likeLiteral } from "@/lib/db/like-literal";
 
+/** A case-insensitive match on one username. */
+interface UsernameFilter {
+  readonly equals: string;
+  readonly mode: "insensitive";
+}
+
 /**
  * The filter that matches one username, in any casing.
  *
  * @param username - the username as typed or linked to
  * @returns a `where.username` value
  */
-export function usernameFilter(username: string) {
+export function usernameFilter(username: string): UsernameFilter {
   return {
     equals: likeLiteral(username),
     mode: "insensitive",
-  } as const satisfies Prisma.StringNullableFilter<"User">;
+  } satisfies Prisma.StringNullableFilter<"User">;
 }
