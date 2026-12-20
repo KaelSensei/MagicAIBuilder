@@ -11,25 +11,26 @@
  *
  * @module deck/bracket-card-placement
  */
+import { facesOf } from "@/lib/deck-lab/card-faces";
 import { categorizeCard } from "./categories";
 import type { TermCard } from "./bracket-assessment";
 import { compareByNameThenId } from "./card-name-order";
 import type { CardCategory, DeckCard } from "./types";
 
 /**
- * The category the classifier gives a stored card. A double-faced card is
- * read from its front face, as `categorizeDfcCard` reads it when the card is
- * added.
+ * The category the classifier gives a stored card. A card with two faces, or
+ * two parts on one side, is read from the first, as `categorizeDfcCard` reads
+ * it when the card is added.
  */
 function ruleCategoryOf(card: DeckCard): CardCategory {
-  const front = card.cardFaces?.[0];
+  const { front } = facesOf(card);
   return categorizeCard({
     id: card.id,
     name: card.name,
     cmc: card.cmc,
     mana_cost: card.manaCost,
-    type_line: front?.typeLine ?? card.typeLine,
-    oracle_text: front?.oracleText ?? card.oracleText,
+    type_line: front.typeLine,
+    oracle_text: front.oracleText,
     color_identity: card.colorIdentity,
     layout: card.layout,
   });

@@ -90,6 +90,13 @@ export function categorizeCard(card: ScryfallCard): CardCategory {
   return "other";
 }
 
+/**
+ * The category of a card by its front face: a double-faced card's front, or the first part of a
+ * split, flip or adventurer card, whose text Scryfall gives on the parts only.
+ *
+ * @param card - a card as Scryfall sends it, with faces or not
+ * @returns the front face's category; the card's own when it has no faces
+ */
 export function categorizeDfcCard(card: ScryfallCard): CardCategory {
   const faces = card.card_faces;
   if (!faces || faces.length === 0) return categorizeCard(card);
