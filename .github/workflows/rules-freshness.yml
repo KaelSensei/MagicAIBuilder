@@ -1,0 +1,52 @@
+name: Rules freshness
+
+# Compares the Comprehensive Rules edition Wizards links with the one the app
+# serves, and opens an issue while they differ (I-47 requirement 3.6). It never
+# changes or deploys rules text: an edition lands in a reviewed pull request, by
+# the drop-in checklist of src/modules/rules-reference/README.md.
+#
+# When it runs:
+# - on Mondays. GitHub starts scheduled workflows from the default branch
+#   (`main`) only, so the trigger is live once the file has been promoted
+#   there; the checkout below then reads `dev`, where a new edition lands first;
+# - on demand, on any branch.
+#
+# A red run means the check itself failed, most often because Wizards' page or
+# file could not be read. It does not mean that the rules are old.
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Two runs at once could both find no open issue and open two.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  comprehensive-rules:
+    name: Comprehensive Rules edition
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Empty means the branch picked for a manual run.
+          ref: ${{ github.event_name == 'schedule' && 'dev' || '' }}
+
+      # The script uses Node's own modules only, so nothing is installed.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Compare with Wizards' rules page
+        run: node scripts/rules-freshness.mjs --open-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
