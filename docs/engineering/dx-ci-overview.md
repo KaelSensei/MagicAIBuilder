@@ -116,7 +116,7 @@ pnpm install --frozen-lockfile
 
 ### `rules-freshness.yml` — Is there a new edition of the Comprehensive Rules?
 
-Runs on Mondays (06:23 UTC) against `dev`, and on demand; never on a PR. It compares the TXT that [Wizards' rules page](https://magic.wizards.com/en/rules) links with the edition the app serves. While they differ, one issue is open with the link and the rules cited in `src/` that moved or changed; the edition itself lands in a reviewed PR, by the [drop-in checklist](../../src/modules/rules-reference/README.md#the-comprehensive-rules-file). A red run means Wizards' page or file could not be read.
+Runs on Mondays (06:23 UTC) against `dev`, and on demand; never on a PR. It compares the TXT that [Wizards' rules page](https://magic.wizards.com/en/rules) links with the edition the app serves. While they differ, one issue is open with the link and the rules cited in `src/` that moved or changed; the edition itself lands in a reviewed PR, by the [drop-in checklist](../../src/modules/rules-reference/README.md#the-comprehensive-rules-file). A red run means the check itself failed, most often because Wizards' page or file could not be read.
 
 ```
 node scripts/rules-freshness.mjs                 (locally: prints what the issue would say)

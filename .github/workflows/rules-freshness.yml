@@ -11,8 +11,8 @@ name: Rules freshness
 #   there; the checkout below then reads `dev`, where a new edition lands first;
 # - on demand, on any branch.
 #
-# A red run means the check could not read Wizards' page or file, not that the
-# rules are old.
+# A red run means the check itself failed, most often because Wizards' page or
+# file could not be read. It does not mean that the rules are old.
 on:
   schedule:
     - cron: "23 6 * * 1"

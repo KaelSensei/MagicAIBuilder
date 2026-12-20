@@ -174,49 +174,58 @@ function readServedEdition() {
   return readFileSync(join(DATA_FOLDER, editions[0]), "utf8");
 }
 
-/** @param {readonly string[]} args */
-function gh(args) {
+/**
+ * Runs the GitHub CLI without a shell.
+ *
+ * @param {readonly string[]} args
+ * @returns {string} what it printed
+ */
+function runGh(args) {
   return execFileSync("gh", args, { encoding: "utf8" });
 }
 
 /**
- * Only the issues GitHub Actions opened: the repository is public, and an issue of the same title
- * by anybody else must not silence the check.
+ * The issues of this repository, limited to those the GitHub Actions bot wrote: the repository is
+ * public, and an issue of the same title by anybody else must not silence the check. `--author`
+ * finds them; `gh issue list --app github-actions` finds none (`gh` 2.x, checked 2026-12-20).
  *
- * @type {IssueTracker}
+ * @param {(args: readonly string[]) => string} gh
+ * @returns {IssueTracker}
  */
-const githubIssues = {
-  listOpen: () =>
-    JSON.parse(
+export function githubIssues(gh) {
+  return {
+    listOpen: () =>
+      JSON.parse(
+        gh([
+          "issue",
+          "list",
+          "--state",
+          "open",
+          "--limit",
+          "100",
+          "--author",
+          "github-actions[bot]",
+          "--json",
+          "number,title",
+        ])
+      ),
+    open: ({ title, body }) => {
       gh([
         "issue",
-        "list",
-        "--app",
-        "github-actions",
-        "--state",
-        "open",
-        "--limit",
-        "100",
-        "--json",
-        "number,title",
-      ])
-    ),
-  open: ({ title, body }) => {
-    gh([
-      "issue",
-      "create",
-      "--title",
-      title,
-      "--body",
-      body,
-      "--label",
-      "follow-up,area:card-data",
-    ]);
-  },
-  rewrite: (number, { title, body }) => {
-    gh(["issue", "edit", String(number), "--title", title, "--body", body]);
-  },
-};
+        "create",
+        "--title",
+        title,
+        "--body",
+        body,
+        "--label",
+        "follow-up,area:card-data",
+      ]);
+    },
+    rewrite: (number, { title, body }) => {
+      gh(["issue", "edit", String(number), "--title", title, "--body", body]);
+    },
+  };
+}
 
 /** @type {IssueTracker} */
 const printedIssues = {
@@ -235,7 +244,7 @@ if (
       servedText: readServedEdition,
       citedRules: rulesCitedInSource,
       issues: process.argv.includes("--open-issue")
-        ? githubIssues
+        ? githubIssues(runGh)
         : printedIssues,
     })
   );

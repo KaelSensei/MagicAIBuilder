@@ -5,7 +5,7 @@
  * are replaced by in-memory fakes.
  */
 import { describe, expect, it } from "vitest";
-import { checkRulesFreshness } from "./rules-freshness.mjs";
+import { checkRulesFreshness, githubIssues } from "./rules-freshness.mjs";
 
 const RULES_PAGE = "https://magic.wizards.com/en/rules";
 const NOVEMBER_URL =
@@ -37,9 +37,12 @@ const JANUARY = [
 const NEW_EDITION_TITLE =
   "Comprehensive Rules: Wizards links the edition effective January 22, 2027, the app serves November 6, 2026";
 
-/** Wizards' page as it links an edition: the raw space in the file name is theirs. */
+/** Wizards' page as it links an edition: the order of the files and the raw space are theirs. */
 function pageLinking(url: string): string {
-  return `<a href="${decodeURI(url)}">TXT</a> <a href="${decodeURI(url).replace(".txt", ".pdf")}">PDF</a>`;
+  const file = decodeURI(url);
+  return ["docx", "pdf", "txt"]
+    .map((type) => `<a href="${file.replace(/txt$/, type)}">${type}</a>`)
+    .join(" ");
 }
 
 interface Issue {
@@ -124,7 +127,11 @@ describe("checkRulesFreshness", () => {
 
     await check();
 
-    expect(issues()[0]?.body).not.toContain("designation a player can have");
+    const body = issues()[0]?.body ?? "";
+    const rulesText = [...NOVEMBER.split("\n"), ...JANUARY.split("\n")]
+      .map((line) => line.replace(/^[\d.]+ /, ""))
+      .filter((line) => line.length > 0 && !line.startsWith("These rules"));
+    expect(rulesText.filter((line) => body.includes(line))).toEqual([]);
   });
 
   it("leaves the open issue alone when it already names the linked edition", async () => {
@@ -225,5 +232,59 @@ describe("checkRulesFreshness", () => {
     const { check } = setUp({ web: {} });
 
     await expect(check()).rejects.toThrow(`${RULES_PAGE} answered 404`);
+  });
+});
+
+describe("githubIssues", () => {
+  /** `gh` as the tracker calls it: the arguments it got, and the answer it gives. */
+  function ghAnswering(answer: string) {
+    const calls: (readonly string[])[] = [];
+    const gh = (args: readonly string[]) => {
+      calls.push(args);
+      return answer;
+    };
+    return { calls, tracker: githubIssues(gh) };
+  }
+
+  // Read 2026-12-20 against home-assistant/core: `--app github-actions` finds none of the issues
+  // GitHub Actions opened there, this author finds them.
+  it("looks only at the open issues the GitHub Actions bot wrote", () => {
+    const { calls, tracker } = ghAnswering(
+      `[{"number":7,"title":"${NEW_EDITION_TITLE}"}]`
+    );
+
+    expect(tracker.listOpen()).toEqual([
+      { number: 7, title: NEW_EDITION_TITLE },
+    ]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toEqual(
+      expect.arrayContaining(["--author", "github-actions[bot]"])
+    );
+    expect(calls[0]).toEqual(expect.arrayContaining(["--state", "open"]));
+  });
+
+  it("opens an issue with the title and the body it was given", () => {
+    const { calls, tracker } = ghAnswering("");
+
+    tracker.open({ title: "A title", body: "A body" });
+
+    expect(calls[0]?.slice(0, 6)).toEqual([
+      "issue",
+      "create",
+      "--title",
+      "A title",
+      "--body",
+      "A body",
+    ]);
+  });
+
+  it("rewrites the issue it was given, by number", () => {
+    const { calls, tracker } = ghAnswering("");
+
+    tracker.rewrite(7, { title: "A title", body: "A body" });
+
+    expect(calls).toEqual([
+      ["issue", "edit", "7", "--title", "A title", "--body", "A body"],
+    ]);
   });
 });
