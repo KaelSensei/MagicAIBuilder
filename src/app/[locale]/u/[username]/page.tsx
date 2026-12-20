@@ -11,6 +11,7 @@ import {
   servedLocaleFor,
 } from "@/lib/seo/alternates";
 import { isIndexableProfile } from "@/lib/seo/index-policy";
+import { oembedLink } from "@/lib/seo/oembed";
 import {
   metadataTranslations,
   sitePreviewImage,
@@ -93,17 +94,18 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const displayName = displayNameOf(profile) ?? username;
   const description = t("description", { name: displayName });
   const path = `/u/${username}`;
+  const url = localePath(servedLocaleFor(locale), path);
 
   return {
     ...profileRobots(profile),
-    alternates: alternatesFor(locale, path),
+    alternates: { ...alternatesFor(locale, path), types: oembedLink(url) },
     title: t("title", { name: displayName }),
     description,
     ...socialPreview({
       // The player's name alone: the preview prints the site's name above it.
       title: { name: displayName, phrase: (name) => name },
       description,
-      url: localePath(servedLocaleFor(locale), path),
+      url,
       image: await sitePreviewImage(locale),
     }),
   };
