@@ -8,7 +8,8 @@
  * and re-creates the card rows, writes the deck's commander and companion
  * fields and moves the deck to its next version (`deckVersionStep`) in one
  * interactive transaction, so a tab that read the deck before the restore is
- * refused on its next card write. Both pass the
+ * refused on its next card write. Given an expected version, that transaction
+ * starts by checking it. Both pass the
  * contract suite in `testing/snapshot-store-contract.ts`, run by
  * `prisma-snapshot-store.test.ts`.
  *
@@ -56,6 +57,25 @@ function snapshotData(
 }
 
 /**
+ * Whether the deck still has the version its reader saw; true when the reader
+ * named none. It writes the row, so PostgreSQL keeps it locked until the
+ * transaction ends and no card write can land between the check and the
+ * restore (`claimNextVersion` in `deck-repository.ts` explains the lock).
+ */
+async function hasVersion(
+  tx: Prisma.TransactionClient,
+  deckId: string,
+  expectedVersion: number | undefined
+): Promise<boolean> {
+  if (expectedVersion === undefined) return true;
+  const current = await tx.deck.updateMany({
+    where: { id: deckId, version: expectedVersion },
+    data: { updatedAt: new Date() },
+  });
+  return current.count > 0;
+}
+
+/**
  * The snapshot store of the snapshot routes.
  *
  * @param client - The Prisma client; the server passes the shared one.
@@ -86,19 +106,19 @@ export function prismaSnapshotStore(client: PrismaClient): SnapshotStore {
       await client.deckSnapshot.delete({ where: { id: snapshotId } });
     },
 
-    async restoreDeck(deckId, restored) {
-      await client.$transaction(async (tx) => {
+    restoreDeck: (deckId, restored, expectedVersion) =>
+      client.$transaction(async (tx) => {
+        if (!(await hasVersion(tx, deckId, expectedVersion))) return "stale";
         await tx.deckCard.deleteMany({ where: { deckId } });
         if (restored.cards.length > 0) {
           await tx.deckCard.createMany({ data: [...restored.cards] });
         }
-        // Unconditional: the restore takes no version from the client.
         await tx.deck.update({
           where: { id: deckId },
           data: { ...restoredDeckFields(restored), ...deckVersionStep() },
         });
-      });
-    },
+        return "restored";
+      }),
   };
 }
 

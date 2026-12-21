@@ -84,7 +84,8 @@ export type ExpectedVersionQuery =
   | { readonly ok: false; readonly response: NextResponse };
 
 /**
- * Reads the optional `?expectedVersion=<n>` of a card DELETE.
+ * Reads the optional `?expectedVersion=<n>` of a card DELETE, or of a snapshot
+ * restore, which has no body either.
  *
  * @returns `ok: false` with a 400 `{ error, details: flattenError }`, the
  *   shape the card routes use for a bad body, when the value is not a

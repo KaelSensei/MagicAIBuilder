@@ -274,6 +274,40 @@ export const SNAPSHOT_STORE_CONTRACT_CASES: readonly SnapshotStoreContractCase[]
       },
     },
     {
+      name: "restores the deck the caller read, when that version is still the current one",
+      deckCards: [SOL_RING],
+      run: async ({ deckId, snapshots }) => {
+        const read = await snapshots.findDeckWithCards(deckId);
+
+        const outcome = await snapshots.restoreDeck(
+          deckId,
+          restoredDeck(deckId, [ARCANE_SIGNET]),
+          read?.version
+        );
+
+        const after = await snapshots.findDeckWithCards(deckId);
+        expect(outcome).toBe("restored");
+        expect(names(after?.cards ?? [])).toEqual(["Arcane Signet"]);
+        expect(after?.version).toBe(Number(read?.version) + 1);
+      },
+    },
+    {
+      name: "writes nothing when the deck has changed since the version the caller read",
+      deckCards: [SOL_RING],
+      run: async ({ deckId, snapshots }) => {
+        const read = await snapshots.findDeckWithCards(deckId);
+
+        const outcome = await snapshots.restoreDeck(
+          deckId,
+          restoredDeck(deckId, [ARCANE_SIGNET]),
+          Number(read?.version) - 1
+        );
+
+        expect(outcome).toBe("stale");
+        expect(await snapshots.findDeckWithCards(deckId)).toEqual(read);
+      },
+    },
+    {
       name: "leaves the deck without cards or commander when the replacement is empty",
       deckCards: [SOL_RING],
       run: async ({ deckId, snapshots }) => {

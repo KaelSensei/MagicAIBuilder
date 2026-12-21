@@ -9,6 +9,7 @@
  * @module deck/DeckCompletionBasics
  */
 import { useTranslations } from "next-intl";
+import type { CompletionProgress } from "@/hooks/useCompletionWrites";
 import type {
   BasicLandCount,
   BasicLandSplit,
@@ -19,12 +20,14 @@ import { DeckCompletionBasicsButton } from "./DeckCompletionBasicsButton";
 interface DeckCompletionBasicsProps {
   readonly deckId: string;
   readonly basicLands: BasicLandSplit;
+  readonly progress: CompletionProgress;
 }
 
 /** The line that names the basics, the rule that split them, then each basic with its reason. */
 export function DeckCompletionBasics({
   deckId,
   basicLands,
+  progress,
 }: DeckCompletionBasicsProps) {
   const t = useTranslations("deck.completion.basics");
   const { split, basics } = basicLands;
@@ -54,6 +57,7 @@ export function DeckCompletionBasics({
                 deckId={deckId}
                 name={land.name}
                 count={land.count}
+                progress={progress}
               />
             )}
           </li>
