@@ -94,7 +94,8 @@
     "own": "Own",
     "ownCard": "Own {name}",
     "added": "Added!",
-    "owned": "{count, plural, one {You own # copy} other {You own # copies}}"
+    "owned": "{count, plural, one {You own # copy} other {You own # copies}}",
+    "ownedCard": "{count, plural, one {You own # copy of {name}} other {You own # copies of {name}}}"
   },
   "ownership": {
     "owned": "Owned",
