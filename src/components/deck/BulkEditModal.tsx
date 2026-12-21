@@ -4,7 +4,11 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, CheckCircle2, AlertCircle, FileText } from "lucide-react";
-import { DIALOG_POSITION } from "@/components/ui/dialog-layout";
+import {
+  DIALOG_CLOSE_TARGET,
+  DIALOG_FOOTER,
+  DIALOG_POSITION,
+} from "@/components/ui/dialog-layout";
 import { cn } from "@/components/ui/utils";
 import { useDialogClosing } from "@/hooks/useDialogClosing";
 import { exportToText, parseTextDecklist, type ImportResult } from "@/lib/deck/import";
@@ -214,7 +218,7 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
         <Dialog.Content
           className={cn(
             DIALOG_POSITION,
-            "w-[580px] max-w-[95vw] max-h-[90vh] bg-[var(--surface)] border border-[var(--border)] rounded-lg shadow-2xl p-6 flex flex-col gap-4"
+            "sm:w-[580px] sm:max-w-[95vw] sm:max-h-[90vh] bg-[var(--surface)] border border-[var(--border)] rounded-t-lg sm:rounded-lg shadow-2xl p-6 flex flex-col gap-4"
           )}
         >
           {/* Header */}
@@ -229,7 +233,10 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
               <button
                 type="button"
                 aria-label={t("bulkEdit.close")}
-                className="p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                className={cn(
+                  DIALOG_CLOSE_TARGET,
+                  "p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                )}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -264,7 +271,12 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
           {message && <SaveStatusMessage status={status} message={message} />}
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-2 shrink-0">
+          <div
+            className={cn(
+              DIALOG_FOOTER,
+              "flex items-center justify-end gap-2 shrink-0"
+            )}
+          >
             <button
               type="button"
               onClick={closing.close}
@@ -277,16 +289,16 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
               type="button"
               onClick={handleSave}
               disabled={
-                !text.trim() ||
-                status === "saving" ||
-                status === "done"
+                !text.trim() || status === "saving" || status === "done"
               }
               className="px-4 py-2 text-sm bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {status === "saving" && (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               )}
-              {status === "done" ? t("bulkEdit.savedButton") : t("bulkEdit.save")}
+              {status === "done"
+                ? t("bulkEdit.savedButton")
+                : t("bulkEdit.save")}
             </button>
           </div>
         </Dialog.Content>

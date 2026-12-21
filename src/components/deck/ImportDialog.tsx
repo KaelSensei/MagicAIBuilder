@@ -22,8 +22,11 @@ import { Button } from "@/components/ui/Button";
 import { textAreaShellClassName } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
-import { MIN_TARGET_SIZE } from "@/components/ui/target-size";
-import { DIALOG_POSITION } from "@/components/ui/dialog-layout";
+import {
+  DIALOG_CLOSE_TARGET,
+  DIALOG_FOOTER,
+  DIALOG_POSITION,
+} from "@/components/ui/dialog-layout";
 import { useResetAfterClose } from "@/hooks/useResetAfterClose";
 import { getDuplicateImportedNames } from "@/lib/import/import-preview";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -225,7 +228,7 @@ function TextImportActions({
 }) {
   const t = useTranslations("deck");
   return (
-    <div className="flex items-center justify-end gap-2">
+    <div className={cn(DIALOG_FOOTER, "flex items-center justify-end gap-2")}>
       <Button type="button" variant="secondary" size="sm" onClick={onClose}>
         {status === "done" || status === "warning"
           ? t("import.close")
@@ -411,7 +414,7 @@ export function ImportDialog({
         <Dialog.Content
           className={cn(
             DIALOG_POSITION,
-            "flex w-[480px] max-w-[90vw] flex-col gap-4 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
+            "flex sm:w-[480px] sm:max-w-[90vw] flex-col gap-4 rounded-t-[var(--lumen-radius-xl)] sm:rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
           )}
         >
           {/* Header */}
@@ -424,7 +427,7 @@ export function ImportDialog({
                 type="button"
                 aria-label={t("import.close")}
                 className={cn(
-                  MIN_TARGET_SIZE,
+                  DIALOG_CLOSE_TARGET,
                   "p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
                 )}
               >
@@ -451,7 +454,7 @@ export function ImportDialog({
               {/* A successful import closes like any other close, so the
                   next opening starts on the Plain Text tab with empty fields. */}
               <ImportFromUrlTab onSuccess={handleClose} />
-              <div className="flex justify-end">
+              <div className={cn(DIALOG_FOOTER, "flex justify-end")}>
                 <Button
                   type="button"
                   variant="secondary"
