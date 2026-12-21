@@ -269,6 +269,17 @@ describe("list-row actions on touch screens", () => {
       );
     }
   });
+
+  // I-117 touch targets: a phone's primary controls are 44 px on a coarse
+  // pointer. Change art was 32 px there; Remove already was 44.
+  it("makes Change art and Remove 44 px targets on a coarse pointer", async () => {
+    for (const action of await listRowActions()) {
+      expect(action).toHaveClass(
+        "[@media(pointer:coarse)]:min-h-11",
+        "[@media(pointer:coarse)]:min-w-11"
+      );
+    }
+  });
 });
 
 // I-117 requirement 4.1: below `sm` a list row is a stacked card, the name
@@ -301,6 +312,29 @@ describe("the collection list on a phone (I-117 4.1)", () => {
     expect(
       Array.from(row?.querySelectorAll("[data-label]") ?? [], (cell) => cell.getAttribute("data-label"))
     ).toEqual(["listHeaders.foil", "listHeaders.condition", "listHeaders.value"]);
+  });
+
+  // A long name used to keep its full width and push the row past a 768 px
+  // window in WebKit (the phone gate, 854 px): its hover wrapper could not
+  // shrink, and an inline span does not clip.
+  it("lets a long card name shrink and end in an ellipsis", async () => {
+    await renderOneRow();
+
+    const hoverWrapper = screen.getByRole("button", {
+      name: "actions.changeArtFor",
+    }).previousElementSibling;
+    expect(hoverWrapper).toHaveClass("min-w-0");
+    expect(hoverWrapper?.firstElementChild).toHaveClass("block", "truncate");
+  });
+
+  // Below xl the page's grid had one `auto` column, which WebKit sized to the
+  // list's content: the page was 854 px wide in a 768 px window (phone gate).
+  it("keeps the page's single column within the window below xl", async () => {
+    await renderOneRow();
+
+    const searchRow = screen.getByRole("textbox").closest(".flex-wrap");
+    const pageGrid = searchRow?.parentElement?.parentElement;
+    expect(pageGrid).toHaveClass("grid", "grid-cols-1");
   });
 
   it("gives Remove a 44 px target on a coarse pointer", async () => {

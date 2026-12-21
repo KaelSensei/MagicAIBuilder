@@ -15,7 +15,13 @@ import type {
   TestInfo,
 } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { seedPublicDeck, suppressOnboarding } from "../helpers";
+import {
+  addCollectionCardThroughApi,
+  type CollectionCardSeed,
+  deleteCollectionCardsThroughApi,
+  seedPublicDeck,
+  suppressOnboarding,
+} from "../helpers";
 
 /** The seeded owner of the public profile the gate checks. */
 const PROFILE_USERNAME = "phonegateowner";
@@ -36,6 +42,48 @@ export interface PhonePage {
   readonly topBar: PhoneTopBar;
   /** Seeds what the page shows, before it opens. */
   readonly prepare?: (request: APIRequestContext) => Promise<unknown>;
+  /** Removes what `prepare` seeded, pass or fail. */
+  readonly cleanUp?: (request: APIRequestContext) => Promise<unknown>;
+}
+
+/**
+ * The rows the collection page shows on the gate: real names of different
+ * lengths, so a long one has to wrap. Fixture UUIDs, as the collection
+ * filters match by name.
+ */
+const COLLECTION_ROWS: readonly CollectionCardSeed[] = [
+  {
+    scryfallId: "00000000-0000-4000-8000-000000000611",
+    name: "Grizzly Bears",
+    quantity: 4,
+  },
+  {
+    scryfallId: "00000000-0000-4000-8000-000000000612",
+    name: "Sol Ring",
+    foil: true,
+  },
+  {
+    scryfallId: "00000000-0000-4000-8000-000000000613",
+    name: "Asmoranomardicadaistinaculdacar",
+    quantity: 2,
+  },
+];
+
+/** Removes the gate's collection rows. */
+function removeCollectionRows(request: APIRequestContext): Promise<void> {
+  return deleteCollectionCardsThroughApi(
+    request,
+    new Set(COLLECTION_ROWS.map((row) => row.name))
+  );
+}
+
+/** Seeds the gate's collection rows, from a clean slate. */
+async function seedCollectionRows(request: APIRequestContext): Promise<void> {
+  await removeCollectionRows(request);
+  // Three different printings, so the upserts do not collide.
+  await Promise.all(
+    COLLECTION_ROWS.map((row) => addCollectionCardThroughApi(request, row))
+  );
 }
 
 /** Every page the gate blocks on. Add a page here once it passes. */
@@ -64,6 +112,32 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     topBar: "app-header",
     prepare: (request) => seedPublicDeck(request, PROFILE_USERNAME),
   },
+  {
+    name: "account settings",
+    path: "/settings/account",
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
+    name: "API keys settings",
+    path: "/settings/api-keys",
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
+    name: "notification settings",
+    path: "/settings/notifications",
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
+    name: "collection",
+    path: "/collection",
+    signedIn: true,
+    topBar: "app-header",
+    prepare: seedCollectionRows,
+    cleanUp: removeCollectionRows,
+  },
 ];
 
 /**
@@ -91,16 +165,28 @@ export async function openPhonePage(
 
 /**
  * Asserts the page does not scroll sideways (I-117 requirement 1.3):
- * `document.documentElement.scrollWidth <= window.innerWidth`.
+ * `document.documentElement.scrollWidth <= window.innerWidth`. A failure names
+ * the first elements whose right edge passes the window's.
  */
 export async function expectNoHorizontalScroll(page: Page): Promise<void> {
   const widths = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
+    overflowing: Array.from(document.body.querySelectorAll("*"))
+      .filter(
+        (element) => element.getBoundingClientRect().right > window.innerWidth
+      )
+      .slice(0, 5)
+      .map((element) => {
+        const right = Math.round(element.getBoundingClientRect().right);
+        const classes = element.getAttribute("class") ?? "";
+        return `<${element.tagName.toLowerCase()} class="${classes}"> ends at ${right}`;
+      }),
   }));
+  const overflowing = widths.overflowing.join("; ");
   expect(
     widths.scrollWidth,
-    `the page is ${widths.scrollWidth} px wide in a ${widths.innerWidth} px window`
+    `the page is ${widths.scrollWidth} px wide in a ${widths.innerWidth} px window: ${overflowing}`
   ).toBeLessThanOrEqual(widths.innerWidth);
 }
 
@@ -216,10 +302,14 @@ export function definePhoneGateTests({
       { tag: "@phone" },
       async ({ page, request }, testInfo) => {
         await phonePage.prepare?.(request);
-        await openPhonePage(page, phonePage);
-        await expectNoHorizontalScroll(page);
-        await expectTopBarFits(page, phonePage.topBar);
-        await captureWidths(page, testInfo, phonePage);
+        try {
+          await openPhonePage(page, phonePage);
+          await expectNoHorizontalScroll(page);
+          await expectTopBarFits(page, phonePage.topBar);
+          await captureWidths(page, testInfo, phonePage);
+        } finally {
+          await phonePage.cleanUp?.(request);
+        }
       }
     );
   }
