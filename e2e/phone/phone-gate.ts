@@ -1,0 +1,198 @@
+/**
+ * The phone gate's page list and its checks (I-117 slice 1).
+ *
+ * The gate blocks for every page in {@link PHONE_PAGES}; a page joins the
+ * list, one line, once it passes (I-117 decision "The gate", 2026-12-21).
+ * The phone projects of playwright.config.ts run these checks at 360 px in a
+ * Pixel-class Chromium and an iPhone-class WebKit.
+ *
+ * @module e2e/phone/phone-gate
+ */
+import type { Locator, Page, TestInfo } from "@playwright/test";
+import { expect, test } from "../fixtures";
+import { suppressOnboarding } from "../helpers";
+
+/**
+ * The bar at the top of a page: the app's `Header` with its phone menu, the
+ * landing page's own navigation, or none (the sign-in card).
+ */
+export type PhoneTopBar = "app-header" | "landing-nav" | "none";
+
+/** A page the gate checks. */
+export interface PhonePage {
+  /** Names the test. */
+  readonly name: string;
+  readonly path: string;
+  /** Whether the page needs the signed-in project's session. */
+  readonly signedIn: boolean;
+  readonly topBar: PhoneTopBar;
+}
+
+/** Every page the gate blocks on. Add a page here once it passes. */
+export const PHONE_PAGES: readonly PhonePage[] = [
+  { name: "landing", path: "/", signedIn: false, topBar: "landing-nav" },
+  {
+    name: "landing in French",
+    path: "/fr",
+    signedIn: false,
+    topBar: "landing-nav",
+  },
+  { name: "sign-in", path: "/auth/signin", signedIn: false, topBar: "none" },
+  { name: "My Decks", path: "/decks", signedIn: true, topBar: "app-header" },
+];
+
+/**
+ * The tablet-portrait width the gate also checks and captures, beside the
+ * project's 360 px (I-117 requirements 1.1 and 1.3).
+ */
+const TABLET_WIDTH = 768;
+
+/** The header's 4rem bar, with room for a top safe-area inset. */
+const ONE_ROW_BAR_MAX_HEIGHT = 80;
+
+/** My Decks, Collection and Rules: the menu's primary links (primary-nav). */
+const PRIMARY_LINK_COUNT = 3;
+
+/** Opens a page with the onboarding dialog kept out of the way. */
+export async function openPhonePage(
+  page: Page,
+  phonePage: PhonePage
+): Promise<void> {
+  await suppressOnboarding(page);
+  await page.goto(phonePage.path);
+  // The sign-in card has no `main`; every other listed page has one.
+  await expect(page.locator("main, form").first()).toBeVisible();
+}
+
+/**
+ * Asserts the page does not scroll sideways (I-117 requirement 1.3):
+ * `document.documentElement.scrollWidth <= window.innerWidth`.
+ */
+export async function expectNoHorizontalScroll(page: Page): Promise<void> {
+  const widths = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  expect(
+    widths.scrollWidth,
+    `the page is ${widths.scrollWidth} px wide in a ${widths.innerWidth} px window`
+  ).toBeLessThanOrEqual(widths.innerWidth);
+}
+
+/** Asserts a top bar stays one row high (I-117 requirement 2.3). */
+async function expectOneRow(bar: Locator): Promise<void> {
+  await expect(bar).toBeVisible();
+  const box = await bar.boundingBox();
+  expect(box?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(
+    ONE_ROW_BAR_MAX_HEIGHT
+  );
+}
+
+/**
+ * Checks the page's top bar: one row high, and for the app header a menu
+ * that reaches every link.
+ */
+export async function expectTopBarFits(
+  page: Page,
+  topBar: PhoneTopBar
+): Promise<void> {
+  switch (topBar) {
+    case "app-header":
+      await expectOneRow(page.locator("header"));
+      await expectMenuReachesEveryLink(page);
+      return;
+    case "landing-nav":
+      await expectOneRow(page.getByRole("navigation").first());
+      return;
+    case "none":
+      return;
+    default: {
+      const unknown: never = topBar;
+      throw new Error(`Unknown top bar: ${String(unknown)}`);
+    }
+  }
+}
+
+/**
+ * Opens the header's menu and checks each primary link is visible and inside
+ * the window, then that Escape closes the menu and gives focus back to its
+ * toggle (I-117 requirements 2.1 and 2.2).
+ */
+async function expectMenuReachesEveryLink(page: Page): Promise<void> {
+  // Located by structure, not by name, so a page in any locale can join. The
+  // language switches also control a list, but they open a popup menu.
+  const toggle = page.locator(
+    "header button[aria-controls]:not([aria-haspopup]):visible"
+  );
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+  const menuId = await toggle.getAttribute("aria-controls");
+  const links = page.locator(`[id="${menuId}"] a[href]`);
+  await expect(links.first()).toBeVisible();
+  // Each link's text, unless it is hidden or runs past the window's edge.
+  const unreachable = await links.evaluateAll((elements) =>
+    elements
+      .filter((element) => {
+        const { left, right, width } = element.getBoundingClientRect();
+        return width === 0 || left < 0 || right > window.innerWidth;
+      })
+      .map((element) => element.textContent?.trim() ?? "")
+  );
+  expect(unreachable).toEqual([]);
+  // The account menu may add its own links after the primary ones.
+  expect(await links.count()).toBeGreaterThanOrEqual(PRIMARY_LINK_COUNT);
+
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+}
+
+/**
+ * Saves a full-page screenshot at the project's width and at the tablet
+ * width, checking there too that the page does not scroll sideways.
+ */
+export async function captureWidths(
+  page: Page,
+  testInfo: TestInfo,
+  phonePage: PhonePage
+): Promise<void> {
+  const height = page.viewportSize()?.height ?? 780;
+  const project = testInfo.project.name;
+  const slug = phonePage.name.replaceAll(" ", "-");
+  await page.screenshot({
+    path: testInfo.outputPath(`${project}-${slug}-360.png`),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: TABLET_WIDTH, height });
+  await expectNoHorizontalScroll(page);
+  await page.screenshot({
+    path: testInfo.outputPath(`${project}-${slug}-${TABLET_WIDTH}.png`),
+    fullPage: true,
+  });
+}
+
+/**
+ * Declares the gate's test for every listed page of one session kind, tagged
+ * `@phone` so only the phone projects run it.
+ */
+export function definePhoneGateTests({
+  signedIn,
+}: {
+  readonly signedIn: boolean;
+}): void {
+  for (const phonePage of PHONE_PAGES.filter(
+    (listed) => listed.signedIn === signedIn
+  )) {
+    test(
+      `${phonePage.name} fits a phone`,
+      { tag: "@phone" },
+      async ({ page }, testInfo) => {
+        await openPhonePage(page, phonePage);
+        await expectNoHorizontalScroll(page);
+        await expectTopBarFits(page, phonePage.topBar);
+        await captureWidths(page, testInfo, phonePage);
+      }
+    );
+  }
+}
