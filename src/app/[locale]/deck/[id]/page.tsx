@@ -13,6 +13,7 @@ import {
   deckImageVersion,
   DECK_IMAGE_SIZE,
 } from "@/lib/seo/deck-image";
+import { deckPreviewDescription } from "@/lib/seo/deck-preview-description";
 import { oembedLink } from "@/lib/seo/oembed";
 import { socialPreview } from "@/lib/seo/social-preview";
 import { displayNameOf } from "@/lib/social/display-name";
@@ -100,7 +101,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
         ...byline,
         phrase: (name, author) => t("socialTitle", { name, author }),
       },
-      description: t("socialDescription", summary),
+      description: deckPreviewDescription(deck, t),
       url,
       image,
     }),
