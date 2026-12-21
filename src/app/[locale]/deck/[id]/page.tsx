@@ -115,10 +115,8 @@ export default async function PublicDeckPage({ params }: Params) {
   // Read once the deck is found, not beside it: `forkedFromDeckId` has no
   // index, so a missing or hidden deck must not cost the scan. Never rejects.
   const inspiredForks = await findInspiredForks(deck.id);
-  const structuredData = publicDeckStructuredData(
-    deck,
-    `${siteUrl()}${localePath(servedLocaleFor(locale), `/deck/${id}`)}`
-  );
+  const path = localePath(servedLocaleFor(locale), `/deck/${id}`);
+  const structuredData = publicDeckStructuredData(deck, `${siteUrl()}${path}`);
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
