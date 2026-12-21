@@ -248,7 +248,7 @@ This is **not** the same as the Partner / Background slot — it is the optional
 3. Click a card to set it as your companion. It appears under **Companion (sideboard)** above the zone tabs — **not** inside the Sideboard list. In **grid (image) view**, the companion’s **card image** is also shown in the main deck grid **right after** your commander (and partner, if any), with a **COMP** badge; hover the tile and use **×** to clear, or use **Clear** in the companion block.
 4. Use **Clear** in that block to remove the companion.
 
-The editor shows a **short rule summary** where the app encodes it (for example Lurrus → each card’s mana value ≤ 2) and **warnings** if commander color identity or that mechanical check fails. For companions we only describe as **custom**, verify the printed **Companion —** rule yourself; **Lutri** is blocked as a companion in Commander in-app.
+The editor shows a **short rule summary** where the app encodes it (for example Lurrus → each permanent card’s mana value ≤ 2) and **warnings** if commander color identity or that mechanical check fails. For companions we only describe as **custom**, verify the printed **Companion —** rule yourself; **Lutri** is blocked as a companion in Commander in-app.
 
 ### Deck Details
 
@@ -342,6 +342,18 @@ In a Commander deck, the statistics show a **Mana base check**, just before Mana
 - **Lands that cannot be your first land.** The check names them, with the reason: they need another land to return to your hand (Azorius Chancery), at least one other land to sacrifice (Lotus Field), or another source to pay for them (Rupture Spire).
 
 The check does not yet count cards that make Treasures.
+
+### Completing a Deck from Your Collection
+
+For a Commander deck that has its commander, **Complete** in your deck list opens a page that proposes cards **you own** for what the deck still lacks. Nothing is added until you press a button.
+
+- **Jobs of the deck** counts the ramp, card draw, removal, board wipes, protection and tutors you have now, and what you would have with the proposed cards. The numbers aimed at come from the bracket guide and follow the deck's **target bracket**; they are advice, not rules.
+- **Each proposed card** says which job it does and how far it brings you. Cards in this deck's **Considering** come first. A card may already be in another of your decks.
+- **Basic lands** are proposed for the slots kept for lands, shared between your colours, with the count each colour aims at. You are assumed to own them.
+- **Add one card**, or use the button above the list to add everything left at once. The deck is first saved in its **History**, as "Before completion" with the date and time. **Undo** puts that deck back, unless the deck has changed since: your later changes are never dropped without a word.
+- **Cards you own that a rule kept out**, at the end of the page, gives the reason for each: the Game Changer limit of the bracket, a two-card infinite combo below Bracket 4, extra turns, mass land denial, or your companion's condition. You can still add any of them yourself in the editor.
+
+A job can stay short: the page says whether the deck has no slot left, whether a rule keeps the cards out, or whether nothing else you own does that job.
 
 ### Turn 1 Playability
 
