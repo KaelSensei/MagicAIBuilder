@@ -7,7 +7,8 @@
  * `ManaBaseCheckPanel`: the check sits below the Stats panel's first screen,
  * so its sections and reference lines arrive in a chunk of their own instead
  * of the builder's first load (`perf-budgets.json`). The builder still
- * computes the check (`buildManaBaseCheck`); only its rendering waits.
+ * computes the land count and the formula (`buildManaBaseCheck`); the colours'
+ * targets and sources (`checkColours`) wait for the chunk with the rendering.
  *
  * @module deck/ManaBaseCheckPanelSlot
  */
