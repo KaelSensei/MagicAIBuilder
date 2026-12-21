@@ -176,10 +176,10 @@ describe("validateCompanionCondition", () => {
     expect(result.valid).toBe(true);
   });
 
-  it("fails Lurrus when a card exceeds CMC 2", () => {
+  it("fails Lurrus when a permanent card exceeds CMC 2", () => {
     const deckCards: DeckCard[] = [
       dcard({ name: "Bolt", cmc: 1 }),
-      dcard({ name: "Wrath of God", cmc: 4 }),
+      dcard({ name: "Sun Titan", cmc: 6, typeLine: "Creature — Giant" }),
     ];
     const result = validateCompanionCondition(
       { type: "max_cmc", value: 2 },
@@ -188,7 +188,30 @@ describe("validateCompanionCondition", () => {
       null
     );
     expect(result.valid).toBe(false);
-    expect(result.reason).toContain("Wrath of God");
+    expect(result.reason).toContain("Sun Titan");
+  });
+
+  // "Each permanent card in your starting deck has mana value 2 or less": Lurrus's Oracle text,
+  // https://api.scryfall.com/cards/named?exact=Lurrus+of+the+Dream-Den, read 2026-12-20. Permanent
+  // cards: CR 110.4a. A double-faced card has only its front face's types in the deck (CR 712.6a).
+  it.each<[string, string, number, boolean]>([
+    ["Wrath of God", "Sorcery", 4, true],
+    ["Force of Will", "Instant", 5, true],
+    ["Valakut Awakening // Valakut Stoneforge", "Instant // Land", 3, true],
+    ["Bonecrusher Giant // Stomp", "Creature — Giant // Instant — Adventure", 3, false],
+    ["The One Ring", "Legendary Artifact", 4, false],
+    ["Smothering Tithe", "Enchantment", 4, false],
+    ["Karn Liberated", "Legendary Planeswalker — Karn", 7, false],
+    ["Invasion of Ikoria // Zilortha, Apex of Ikoria", "Battle — Siege // Legendary Creature — Dinosaur", 4, false],
+  ])("Lurrus reads %s (%s, mana value %i): allowed %s", (name, typeLine, cmc, valid) => {
+    const result = validateCompanionCondition(
+      { type: "max_cmc", value: 2 },
+      [dcard({ name, typeLine, cmc })],
+      null,
+      null
+    );
+
+    expect(result.valid).toBe(valid);
   });
 
   it("passes Gyruda when nonland CMCs are even", () => {
@@ -289,8 +312,8 @@ describe("validateCompanionCondition", () => {
   });
 
   it("includes commander and partner in max_cmc pool", () => {
-    const cmd = dcard({ id: "c", name: "Big Cmd", cmc: 6, category: "commander" });
-    const prt = dcard({ id: "p", name: "Partner", cmc: 3, category: "creature" });
+    const cmd = dcard({ id: "c", name: "Big Cmd", typeLine: "Legendary Creature", cmc: 6, category: "commander" });
+    const prt = dcard({ id: "p", name: "Partner", typeLine: "Legendary Creature", cmc: 3, category: "creature" });
     const result = validateCompanionCondition(
       { type: "max_cmc", value: 2 },
       [],
@@ -303,10 +326,10 @@ describe("validateCompanionCondition", () => {
 
   it("truncates max_cmc violator list after three names", () => {
     const deckCards = [
-      dcard({ id: "a", name: "V1", cmc: 5 }),
-      dcard({ id: "b", name: "V2", cmc: 5 }),
-      dcard({ id: "c", name: "V3", cmc: 5 }),
-      dcard({ id: "d", name: "V4", cmc: 5 }),
+      dcard({ id: "a", name: "V1", typeLine: "Artifact", cmc: 5 }),
+      dcard({ id: "b", name: "V2", typeLine: "Artifact", cmc: 5 }),
+      dcard({ id: "c", name: "V3", typeLine: "Artifact", cmc: 5 }),
+      dcard({ id: "d", name: "V4", typeLine: "Artifact", cmc: 5 }),
     ];
     const result = validateCompanionCondition({ type: "max_cmc", value: 2 }, deckCards, null, null);
     expect(result.valid).toBe(false);
@@ -315,10 +338,10 @@ describe("validateCompanionCondition", () => {
 
   it("samples max_cmc violators alphabetically regardless of deck order", () => {
     const deckCards = [
-      dcard({ id: "a", name: "Zetalpa", cmc: 8 }),
-      dcard({ id: "b", name: "craterhoof Behemoth", cmc: 8 }),
-      dcard({ id: "c", name: "Avenger of Zendikar", cmc: 7 }),
-      dcard({ id: "d", name: "Blightsteel Colossus", cmc: 12 }),
+      dcard({ id: "a", name: "Zetalpa", typeLine: "Creature", cmc: 8 }),
+      dcard({ id: "b", name: "craterhoof Behemoth", typeLine: "Creature", cmc: 8 }),
+      dcard({ id: "c", name: "Avenger of Zendikar", typeLine: "Creature", cmc: 7 }),
+      dcard({ id: "d", name: "Blightsteel Colossus", typeLine: "Creature", cmc: 12 }),
     ];
     const rule = { type: "max_cmc", value: 2 } satisfies CompanionCondition;
     const forward = validateCompanionCondition(rule, deckCards, null, null);
@@ -331,7 +354,7 @@ describe("validateCompanionCondition", () => {
 
   it("names a max_cmc violator once across printings without a truncation marker", () => {
     const deckCards = ["p1", "p2", "p3", "p4"].map((id) =>
-      dcard({ id, name: "Craterhoof Behemoth", cmc: 8 })
+      dcard({ id, name: "Craterhoof Behemoth", typeLine: "Creature", cmc: 8 })
     );
     const result = validateCompanionCondition({ type: "max_cmc", value: 2 }, deckCards, null, null);
     expect(result.reason).toMatch(/check: Craterhoof Behemoth$/);
@@ -340,7 +363,7 @@ describe("validateCompanionCondition", () => {
 
 describe("describeCompanionCondition", () => {
   it("describes max CMC", () => {
-    expect(describeCompanionCondition({ type: "max_cmc", value: 2 })).toContain("≤ 2");
+    expect(describeCompanionCondition({ type: "max_cmc", value: 2 })).toBe("Each permanent card's mana value ≤ 2");
   });
 
   it("describes custom", () => {
@@ -443,6 +466,7 @@ describe("getCompanionDeckWarnings", () => {
       name: "Kenrith",
       colorIdentity: ["W", "U", "B", "R", "G"],
       category: "commander",
+      typeLine: "Legendary Creature — Human Noble",
       cmc: 5,
     });
     deck.companion = dcard({

@@ -219,7 +219,7 @@ describe("GET /api/decks/[id]/completion", () => {
 
     // The commander is gold: each colour wants 16 sources and one more (Karsten's 3C entry).
     expect(await (await ask()).json()).toMatchObject({
-      ruleVersion: 4,
+      ruleVersion: 5,
       landSlots: 6,
       basicLands: {
         split: "bySourceTargets",
@@ -271,6 +271,13 @@ describe("GET /api/decks/[id]/completion", () => {
       state: "checked",
       heldBack: [{ name: "Demonic Consultation", with: "Thassa's Oracle" }],
     });
+    expect(body.drops.shown).toEqual([
+      {
+        scryfallId: expect.any(String),
+        name: "Demonic Consultation",
+        reason: { rule: "twoCardCombo", with: "Thassa's Oracle" },
+      },
+    ]);
   });
 
   it("still proposes when Commander Spellbook is down, and says combos were not checked", async () => {
