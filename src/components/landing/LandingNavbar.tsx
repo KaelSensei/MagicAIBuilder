@@ -32,7 +32,7 @@ export function LandingNavbar() {
 
   return (
     <nav
-      className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 px-4 safe-pt-3 pb-3 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:px-8"
+      className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 px-4 safe-pt-3 pb-3 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:px-8"
       aria-label={t("navbar.ariaLabel")}
     >
       <Link
@@ -42,12 +42,16 @@ export function LandingNavbar() {
         <span className="flex h-8 w-8 items-center justify-center rounded-[var(--lumen-radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
           <Sparkles className="h-4 w-4" aria-hidden="true" />
         </span>
-        <span className="text-base font-semibold tracking-tight">
+        {/* Below `sm` the wordmark is read but not drawn, as in the app header,
+            so the bar keeps one row at 360 px (I-117 requirement 2.3). */}
+        <span className="sr-only text-base font-semibold tracking-tight sm:not-sr-only">
           Magic<span className="text-[var(--accent-text)]">AI</span>Builder
         </span>
       </Link>
-      <ul className="flex flex-wrap items-center gap-2">
-        <li>
+      <ul className="flex items-center gap-2">
+        {/* The hero's "Explore capabilities" link reaches the same section on
+            a phone, where this one would push the bar to a second row. */}
+        <li className="hidden sm:list-item">
           <Link href="#capabilities" className={NAV_LINK_CLASS}>
             {t("navbar.capabilities")}
           </Link>
