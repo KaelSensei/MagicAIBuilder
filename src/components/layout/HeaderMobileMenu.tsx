@@ -12,7 +12,7 @@
  * @module layout/HeaderMobileMenu
  */
 
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, Ref, SetStateAction } from "react";
 import { Package, Shield } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { UserMenu } from "@/components/auth/UserMenu";
@@ -32,6 +32,10 @@ const MENU_LINK_CLASS = `rounded-[var(--lumen-radius-md)] px-3 py-2.5 text-sm te
 const MENU_ICON_LINK_CLASS = `flex items-center gap-1.5 ${MENU_LINK_CLASS}`;
 
 interface HeaderMobileMenuProps {
+  /** The menu's id, which the toggle's `aria-controls` names. */
+  readonly id: string;
+  /** The menu's navigation, where the open menu keeps focus (I-117 2.2). */
+  readonly ref: Ref<HTMLElement>;
   readonly open: boolean;
   /** The deck open in the builder. Import then fills it instead of a new deck. */
   readonly deckId?: string;
@@ -52,6 +56,8 @@ interface HeaderMobileMenuProps {
  * @returns the menu, or nothing while it is closed
  */
 export function HeaderMobileMenu({
+  id,
+  ref,
   open,
   deckId,
   deckActions,
@@ -65,7 +71,11 @@ export function HeaderMobileMenu({
 
   return (
     <div className="absolute top-full right-0 left-0 z-50 border-b border-[var(--border)] bg-[var(--surface)] shadow-[var(--lumen-shadow-md)] lg:hidden">
-      <nav aria-label={t("nav.myDecks")} className="flex flex-col gap-1 p-4">
+      <nav
+        id={id}
+        ref={ref}
+        aria-label={t("nav.myDecks")}
+        className="flex flex-col gap-1 p-4">
         <Link
           href="/decks"
           aria-current={ariaCurrentPage(current, "decks")}

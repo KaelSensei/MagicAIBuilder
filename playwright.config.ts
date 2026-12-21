@@ -12,6 +12,45 @@ const WEB_SERVER_COMMAND =
     ? "pnpm exec next start"
     : "cross-env NODE_OPTIONS=--max-old-space-size=4096 PLAYWRIGHT_TEST=1 pnpm dev";
 
+/** The phone suite's folder. The desktop projects ignore it. */
+const PHONE_SPECS = /phone\/.*\.spec\.ts/;
+const AUTHED_SPECS = /.*\.authed\.spec\.ts/;
+
+/**
+ * The narrowest supported width (I-117 requirement 1.1: 360 px, the smallest
+ * common Android width). Both phone profiles keep their touch, mobile and
+ * user-agent settings and narrow only the viewport.
+ */
+const PHONE_VIEWPORT = { width: 360, height: 780 };
+
+/**
+ * The phone gate (I-117 slice 1, I-40 slice 4 requirement 3.2): a Pixel-class
+ * Chromium and an iPhone-class WebKit, each split like the desktop projects
+ * into a signed-out and a signed-in project. They run only tests tagged
+ * `@phone`, so the desktop projects and their runtime stay as they were.
+ * The Playwright image of Dockerfile.playwright ships WebKit.
+ */
+function phoneProjects(name: string, device: (typeof devices)[string]) {
+  const use = { ...device, viewport: PHONE_VIEWPORT };
+  return [
+    {
+      name,
+      testMatch: PHONE_SPECS,
+      testIgnore: AUTHED_SPECS,
+      grep: /@phone/,
+      use,
+      dependencies: ["warmup"],
+    },
+    {
+      name: `${name}-authenticated`,
+      testMatch: /phone\/.*\.authed\.spec\.ts/,
+      grep: /@phone/,
+      use: { ...use, storageState: STORAGE_STATE },
+      dependencies: ["auth"],
+    },
+  ];
+}
+
 export default defineConfig({
   testDir: "./e2e",
 
@@ -71,7 +110,7 @@ export default defineConfig({
       name: "chromium",
       // Anything ending in .authed.spec.ts belongs to the signed-in project
       // below; without this it would run here too, with no session.
-      testIgnore: /.*\.authed\.spec\.ts/,
+      testIgnore: [AUTHED_SPECS, PHONE_SPECS],
       use: { ...devices["Desktop Chrome"] },
       dependencies: ["warmup"],
     },
@@ -87,10 +126,13 @@ export default defineConfig({
     },
     {
       name: "authenticated",
-      testMatch: /.*\.authed\.spec\.ts/,
+      testMatch: AUTHED_SPECS,
+      testIgnore: PHONE_SPECS,
       use: { ...devices["Desktop Chrome"], storageState: STORAGE_STATE },
       dependencies: ["auth"],
     },
+    ...phoneProjects("phone-chromium", devices["Pixel 7"]),
+    ...phoneProjects("phone-webkit", devices["iPhone 13"]),
   ],
   webServer: {
     command: WEB_SERVER_COMMAND,
