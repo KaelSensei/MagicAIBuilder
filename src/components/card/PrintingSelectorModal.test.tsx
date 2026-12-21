@@ -246,6 +246,36 @@ describe("PrintingSelectorModal", () => {
   });
 });
 
+// I-117 requirement 5.1: on a phone the sheet stacks its body, so the printings list keeps the
+// full width instead of ~100 px beside a fixed 16 rem column.
+describe("PrintingSelectorModal on a phone", () => {
+  it("stacks its body below sm and keeps the two columns from sm up", () => {
+    renderModal(makeCard());
+
+    const body = screen.getByTestId("printing-selector-body");
+    expect(body).toHaveClass("flex-col", "overflow-y-auto", "sm:flex-row", "sm:overflow-hidden");
+  });
+
+  it("gives the card details the full width below sm and puts them after the printings", () => {
+    renderModal(makeCard());
+
+    const details = screen.getByTestId("printing-selector-details");
+    expect(details).toHaveClass("w-full", "sm:w-64", "order-last", "sm:order-none");
+    expect(details).not.toHaveClass("w-64");
+  });
+
+  it("still selects the printing the player taps", () => {
+    const printing = makeCard({ id: "p1", set: "AAA", set_name: "First Set" });
+    printingsResult.current = { data: { data: [printing] }, isLoading: false };
+    const onSelect = vi.fn();
+
+    renderModal(printing, onSelect);
+    fireEvent.click(screen.getByRole("button", { name: "Lightning Bolt — First Set" }));
+
+    expect(onSelect).toHaveBeenCalledWith(printing);
+  });
+});
+
 describe("PrintingSelectorModal as a dialog", () => {
   it("is a dialog named by the card it shows", () => {
     renderWithIntl(
