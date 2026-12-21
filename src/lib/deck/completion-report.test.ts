@@ -257,6 +257,23 @@ describe.each(FIXTURES)("$title", (fixture) => {
     );
   });
 
+  it("gives the figures of the deck as it is and with the proposed cards (7.4)", () => {
+    const deck = deckOf(fixture);
+    const proposal = propose(fixture);
+    const after = completed(deck, proposal);
+
+    expect(proposal.figures).toMatchObject({
+      before: {
+        averageManaValue: averageManaValue(deck.cards),
+        gameChangers: gameChangersOf(deck),
+      },
+      after: {
+        averageManaValue: averageManaValue(after.cards),
+        gameChangers: gameChangersOf(after),
+      },
+    });
+  });
+
   it("proposes each card once, legal in the deck as it was, within the open slots", () => {
     const deck = deckOf(fixture);
     const { lines, openSlots, landSlots, slotsLeft } = propose(fixture);

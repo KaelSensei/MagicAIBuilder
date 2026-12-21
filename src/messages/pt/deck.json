@@ -1417,6 +1417,8 @@
     "openDeck": "Open the deck",
     "lands": "{count, plural, =1 {1 slot is kept for a land.} other {# slots are kept for lands.}}",
     "landFormula": "Karsten's formula for the completed deck: {lands} lands.",
+    "averageManaValue": "Average mana value: {proposal, select, none {{before}} other {{before} now → {after} with these cards}}",
+    "gameChangers": "Game Changers: {proposal, select, none {{before, number}.} other {{before, number} now → {after, number} with these cards.}} {state, select, unlimited {Bracket {bracket} sets no limit.} over {Over the limit: Bracket {bracket} {limit, plural, =0 {allows none} other {allows up to #}}.} other {Bracket {bracket} {limit, plural, =0 {allows none} other {allows up to #}}.}}",
     "left": "{count, plural, =1 {1 slot is left for a card of your choice.} other {# slots are left for cards of your choice.}}",
     "lines": "Proposed cards",
     "manaValue": "Mana value {value}",

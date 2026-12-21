@@ -46,6 +46,11 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
     ],
     combos: { state: "checked", heldBack: [] },
     landFormula: { kind: "known", lands: 38.46 },
+    figures: {
+      before: { averageManaValue: 3.1, gameChangers: 1 },
+      after: { averageManaValue: 2.95, gameChangers: 2 },
+      gameChangerLimit: 3,
+    },
     meter: [
       { role: "ramp", before: 3, after: 4, min: 9, max: 13 },
       { role: "cardDraw", before: 1, after: 12, min: 10, max: null },
@@ -248,6 +253,39 @@ describe("with nothing to propose", () => {
   });
 });
 
+describe("the figures of a deck with no proposed card", () => {
+  it.each([
+    [
+      "en",
+      "Average mana value: 3.10",
+      "Game Changers: 1. Bracket 3 allows up to 3.",
+    ],
+    [
+      "fr",
+      "Valeur de mana moyenne : 3,10",
+      "Game Changers : 1. Le bracket 3 en autorise 3 au plus.",
+    ],
+  ] as const)(
+    "are given once, in %s",
+    async (locale, average, gameChangers) => {
+      const asItIs = { averageManaValue: 3.1, gameChangers: 1 };
+      answers(
+        anAnswer({
+          lines: [],
+          shortfalls: [],
+          openSlots: 0,
+          bracket: 3,
+          figures: { before: asItIs, after: asItIs, gameChangerLimit: 3 },
+        })
+      );
+      open(locale);
+
+      expect(await screen.findByText(average)).toBeInTheDocument();
+      expect(screen.getByText(gameChangers)).toBeInTheDocument();
+    }
+  );
+});
+
 describe("adding a proposed card", () => {
   it("writes it to the main deck and says so", async () => {
     answers(anAnswer());
@@ -315,6 +353,118 @@ describe("when there is no proposal", () => {
       expect(screen.getByText("Mind Stone")).toBeInTheDocument()
     );
   });
+});
+
+describe("the average mana value and the Game Changers (I-76 7.4)", () => {
+  it("are shown before and after, each figure with its own words", async () => {
+    answers(anAnswer({ bracket: 3 }));
+    open();
+
+    expect(
+      await screen.findByText(
+        "Average mana value: 3.10 now → 2.95 with these cards"
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Game Changers: 1 now → 2 with these cards. Bracket 3 allows up to 3."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("read in French, with a decimal comma", async () => {
+    answers(anAnswer({ bracket: 3 }));
+    open("fr");
+
+    expect(
+      await screen.findByText(
+        "Valeur de mana moyenne : 3,10 maintenant → 2,95 avec ces cartes"
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Game Changers : 1 maintenant → 2 avec ces cartes. Le bracket 3 en autorise 3 au plus."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "a deck over the limit",
+      3,
+      3,
+      "Limite dépassée : le bracket 3 en autorise 3 au plus.",
+    ],
+    [
+      "a bracket that allows none",
+      2,
+      0,
+      "Limite dépassée : le bracket 2 n'en autorise aucun.",
+    ],
+    [
+      "a bracket without a limit",
+      5,
+      null,
+      "Le bracket 5 ne fixe pas de limite.",
+    ],
+  ] as const)(
+    "say the limit in French for %s",
+    async (_case, bracket, gameChangerLimit, words) => {
+      const figures = { averageManaValue: 3, gameChangers: 4 };
+      answers(
+        anAnswer({
+          bracket,
+          figures: { before: figures, after: figures, gameChangerLimit },
+        })
+      );
+      open("fr");
+
+      expect(
+        await screen.findByText(
+          `Game Changers : 4 maintenant → 4 avec ces cartes. ${words}`
+        )
+      ).toBeInTheDocument();
+    }
+  );
+
+  it.each([
+    ["a bracket that allows none", 2, 0, 0, "Bracket 2 allows none."],
+    ["a bracket without a limit", 5, 9, null, "Bracket 5 sets no limit."],
+    ["a deck at the limit", 3, 3, 3, "Bracket 3 allows up to 3."],
+    [
+      "a deck over the limit",
+      3,
+      4,
+      3,
+      "Over the limit: Bracket 3 allows up to 3.",
+    ],
+    [
+      "a deck over a limit of none",
+      2,
+      1,
+      0,
+      "Over the limit: Bracket 2 allows none.",
+    ],
+  ] as const)(
+    "say the limit in words for %s",
+    async (_case, bracket, gameChangers, gameChangerLimit, words) => {
+      const figures = { averageManaValue: 3, gameChangers };
+      answers(
+        anAnswer({
+          bracket,
+          figures: { before: figures, after: figures, gameChangerLimit },
+        })
+      );
+      open();
+
+      expect(
+        await screen.findByText(
+          `Game Changers: ${gameChangers} now → ${gameChangers} with these cards. ${words}`
+        )
+      ).toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent(/Infinity|∞|null/);
+    }
+  );
 });
 
 describe("the role meter (I-76 7.1)", () => {
