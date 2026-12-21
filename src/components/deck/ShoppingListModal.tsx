@@ -6,6 +6,8 @@ import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { X, Copy, Download, Check } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { DIALOG_POSITION } from "@/components/ui/dialog-layout";
+import { cn } from "@/components/ui/utils";
 import type { Deck } from "@/lib/deck/types";
 import {
   buildShoppingList,
@@ -98,7 +100,12 @@ export function ShoppingListModal({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[520px] max-w-[92vw] max-h-[85vh] bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+        <Dialog.Content
+          className={cn(
+            DIALOG_POSITION,
+            "w-[520px] max-w-[92vw] max-h-[85vh] bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-2xl flex flex-col overflow-hidden"
+          )}
+        >
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
             <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">

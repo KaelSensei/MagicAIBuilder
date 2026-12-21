@@ -4,6 +4,8 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, CheckCircle2, AlertCircle, FileText } from "lucide-react";
+import { DIALOG_POSITION } from "@/components/ui/dialog-layout";
+import { cn } from "@/components/ui/utils";
 import { useDialogClosing } from "@/hooks/useDialogClosing";
 import { exportToText, parseTextDecklist, type ImportResult } from "@/lib/deck/import";
 import {
@@ -209,7 +211,12 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
 
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[580px] max-w-[95vw] max-h-[90vh] bg-[var(--surface)] border border-[var(--border)] rounded-lg shadow-2xl p-6 flex flex-col gap-4">
+        <Dialog.Content
+          className={cn(
+            DIALOG_POSITION,
+            "w-[580px] max-w-[95vw] max-h-[90vh] bg-[var(--surface)] border border-[var(--border)] rounded-lg shadow-2xl p-6 flex flex-col gap-4"
+          )}
+        >
           {/* Header */}
           <div className="flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">

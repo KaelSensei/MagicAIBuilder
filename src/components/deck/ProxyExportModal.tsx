@@ -24,6 +24,7 @@ import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { buildProxyPrintDocumentHtml } from "@/lib/deck/proxy-print-html";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
+import { DIALOG_POSITION } from "@/components/ui/dialog-layout";
 
 // ─── Image preloading ─────────────────────────────────────────────────────────
 
@@ -224,7 +225,10 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
         <Dialog.Content
           {...focusReturn}
-          className="fixed top-1/2 left-1/2 z-50 flex w-[460px] max-w-[92vw] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
+          className={cn(
+            DIALOG_POSITION,
+            "flex w-[460px] max-w-[92vw] flex-col gap-5 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
+          )}
         >
           {/* Header */}
           <div className="flex items-center justify-between">

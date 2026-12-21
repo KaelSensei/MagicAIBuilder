@@ -23,6 +23,7 @@ import { textAreaShellClassName } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
 import { MIN_TARGET_SIZE } from "@/components/ui/target-size";
+import { DIALOG_POSITION } from "@/components/ui/dialog-layout";
 import { useResetAfterClose } from "@/hooks/useResetAfterClose";
 import { getDuplicateImportedNames } from "@/lib/import/import-preview";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -407,7 +408,12 @@ export function ImportDialog({
 
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex w-[480px] max-w-[90vw] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]">
+        <Dialog.Content
+          className={cn(
+            DIALOG_POSITION,
+            "flex w-[480px] max-w-[90vw] flex-col gap-4 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
+          )}
+        >
           {/* Header */}
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">
