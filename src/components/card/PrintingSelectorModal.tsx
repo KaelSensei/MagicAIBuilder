@@ -102,10 +102,18 @@ export function PrintingSelectorModal({
         </button>
       </div>
 
-      {/* Body: two columns */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Left — Oracle text */}
-        <div className="w-64 shrink-0 border-r border-(--border) p-4 flex flex-col gap-3 overflow-y-auto">
+      {/* Body: stacked on a phone (I-117 requirement 5.1), two columns from sm up. The sheet
+          scrolls as one below sm, and the card details sit after the printings so choosing one —
+          the dialog's purpose — stays in reach without scrolling past the rules text. */}
+      <div
+        data-testid="printing-selector-body"
+        className="flex flex-1 flex-col overflow-y-auto sm:flex-row sm:overflow-hidden"
+      >
+        {/* Oracle text — left column from sm up, below the printings on a phone */}
+        <div
+          data-testid="printing-selector-details"
+          className="order-last sm:order-none w-full sm:w-64 shrink-0 border-t sm:border-t-0 sm:border-r border-(--border) p-4 flex flex-col gap-3 sm:overflow-y-auto"
+        >
           {manaCost && (
             <div>
               <ManaCostDisplay manaCost={manaCost} />
@@ -137,13 +145,13 @@ export function PrintingSelectorModal({
         </div>
 
         {/* Right — Printings grid + desktop hover preview */}
-        <div className="flex-1 overflow-hidden p-4">
+        <div className="flex-none p-4 sm:flex-1 sm:overflow-hidden">
           {isLoading ? (
             <div className="flex items-center justify-center h-40">
               <Loader2 className="w-6 h-6 animate-spin text-(--accent-text)" />
             </div>
           ) : (
-            <div className="flex h-full gap-4">
+            <div className="flex sm:h-full gap-4">
               <div className="min-w-0 flex-1 flex flex-col gap-3">
                 <button
                   type="button"
@@ -153,7 +161,7 @@ export function PrintingSelectorModal({
                 >
                   {t("ownedPrintingsOnly")}
                 </button>
-                <div className="min-h-0 flex-1 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-5 content-start gap-4">
+                <div className="min-h-0 flex-1 sm:overflow-y-auto grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-5 content-start gap-4">
                   {ownedOnly && visiblePrintings.length === 0 && (
                     <output className="col-span-full py-10 text-center text-sm text-(--text-secondary)">
                       {t("noOwnedPrintings")}
