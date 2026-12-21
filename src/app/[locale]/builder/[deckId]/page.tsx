@@ -938,7 +938,7 @@ export default function BuilderPage() {
       onDragEnd={handleDragEnd}
       measuring={{ droppable: { strategy: MeasuringStrategy.BeforeDragging } }}
     >
-      <div className="flex h-screen flex-col overflow-hidden">
+      <div className="flex h-dvh flex-col overflow-hidden">
         <Header deckId={deckId} />
         {deckId === GUEST_DECK_ID && <GuestDeckNotice />}
 

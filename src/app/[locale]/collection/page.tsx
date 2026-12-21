@@ -6,7 +6,7 @@ export const generateMetadata = fixedPageMetadata("collection");
 
 export default function CollectionPage() {
   return (
-    <div className="flex h-screen flex-col bg-[var(--background)] text-[var(--text-primary)]">
+    <div className="flex h-dvh flex-col bg-[var(--background)] text-[var(--text-primary)]">
       <Header />
       <CollectionPageClient />
     </div>
