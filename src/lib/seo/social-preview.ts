@@ -119,6 +119,35 @@ function fitTitle({ name, author, phrase }: Required<PreviewTitle>): string {
   return phrase(halfName, cutToBytes(author, room - byteLength(halfName)));
 }
 
+/** A description in parts, so that a cut knows what to keep. */
+export interface PreviewDescription {
+  /** The part cut first, such as a deck's commanders. */
+  readonly lead: string;
+  /**
+   * The description in the page's language around the lead given.
+   *
+   * @param lead The lead, possibly cut.
+   */
+  readonly phrase: (lead: string) => string;
+}
+
+/**
+ * A description within `DESCRIPTION_BYTES` that keeps its end whole: the lead
+ * is cut first, so long names cannot push the facts after them out of the
+ * preview. A phrase too long even with no lead is left for `socialPreview` to
+ * cut at its end.
+ *
+ * @param description The lead and the phrase around it.
+ * @returns The phrase around the lead, cut to fit when it does not.
+ */
+export function fitDescription({ lead, phrase }: PreviewDescription): string {
+  const description = phrase(lead);
+  if (byteLength(description) <= DESCRIPTION_BYTES) return description;
+
+  const room = DESCRIPTION_BYTES - byteLength(phrase(""));
+  return phrase(cutToBytes(lead, room));
+}
+
 /**
  * The complete link-preview metadata of one page.
  *
