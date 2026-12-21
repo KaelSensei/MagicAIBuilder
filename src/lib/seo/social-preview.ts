@@ -88,7 +88,7 @@ function byteLength(text: string): number {
  *
  * @returns "…" alone when not even the first grapheme fits.
  */
-function cutToBytes(text: string, budget: number): string {
+export function cutToBytes(text: string, budget: number): string {
   if (byteLength(text) <= budget) return text;
 
   let room = budget - byteLength(ELLIPSIS);
