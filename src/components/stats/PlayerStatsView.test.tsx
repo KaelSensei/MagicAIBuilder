@@ -1,7 +1,8 @@
 /**
  * The `/stats` page body (I-60 slice 2, requirements 1.2, 2.1 to 2.4, 3.4,
  * 3.5): captioned tables with a denominator on every figure, links to the
- * decks behind each row, the year picker and a failed load.
+ * decks behind each row, the year picker, the choice of all decks (3.1) and a
+ * failed load.
  *
  * Sociable: the report comes from the real counting (`buildPlayerStatsReport`
  * over slice 1's `countPlayerStats`); only the network boundary (`fetch`) is
@@ -12,7 +13,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PlayerStatsDeck } from "@/lib/deck/player-stats";
 import {
+  buildAllDecksReport,
   buildPlayerStatsReport,
+  type AllDecksStatsReport,
   type PlayerStatsReport,
 } from "@/lib/deck/player-stats-report";
 import { renderWithProviders } from "@/test/render";
@@ -47,6 +50,24 @@ function twelveDecksSevenGreen(year = 2026): PlayerStatsReport {
     decks: rows.map((row) => ({ id: row.deckId, name: `Deck ${row.deckId}` })),
     rows,
   });
+}
+
+/** The report over all decks of a player who has these, as the route answers it. */
+function allDecksReportOf(
+  rows: readonly PlayerStatsDeck[]
+): AllDecksStatsReport {
+  return buildAllDecksReport({
+    years: [2026, 2025],
+    decks: rows.map((row) => ({ id: row.deckId, name: `Deck ${row.deckId}` })),
+    rows,
+  });
+}
+
+/** The same twelve decks, counted whatever their year. */
+function twelveDecksOfAllYears(): AllDecksStatsReport {
+  return allDecksReportOf(
+    Array.from({ length: 12 }, (_, index) => aStatsDeck(index, index < 7))
+  );
 }
 
 afterEach(() => {
@@ -126,6 +147,164 @@ describe("PlayerStatsView", () => {
     expect(
       await screen.findByRole("heading", { name: "Your decks in 2025" })
     ).toBeVisible();
+  });
+
+  it("starts on the year's active decks and, under all decks, says what is counted and hides the year's figures", async () => {
+    const fetchStats = vi.fn(async () =>
+      Response.json(twelveDecksOfAllYears())
+    );
+    vi.stubGlobal("fetch", fetchStats);
+    renderWithProviders(
+      <PlayerStatsView
+        initialReport={twelveDecksSevenGreen()}
+        initialYear={2026}
+      />
+    );
+    const choice = screen.getByRole("group", { name: "Decks counted" });
+    expect(
+      within(choice).getByRole("button", { name: "Active decks" })
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByText("New this year")).toHaveLength(12);
+
+    await userEvent.click(
+      within(choice).getByRole("button", { name: "All decks" })
+    );
+
+    expect(
+      await screen.findByRole("table", { name: "Decks per format" })
+    ).toBeVisible();
+    expect(fetchStats).toHaveBeenCalledWith(
+      "/api/user/stats?scope=all",
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "All your decks" })
+    ).toBeVisible();
+    expect(
+      screen.getByText(/every deck you have, whenever you created/)
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("table", { name: "Decks added and changed" })
+    ).toBeNull();
+    expect(screen.queryByText("New this year")).toBeNull();
+    expect(screen.queryByLabelText("Year")).toBeNull();
+  });
+
+  it("goes back to the year picked before all decks without reading it again", async () => {
+    const fetchStats = vi.fn(async () =>
+      Response.json(twelveDecksOfAllYears())
+    );
+    vi.stubGlobal("fetch", fetchStats);
+    renderWithProviders(
+      <PlayerStatsView
+        initialReport={twelveDecksSevenGreen()}
+        initialYear={2026}
+      />
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "All decks" }));
+    await screen.findByRole("table", { name: "Decks per format" });
+    await userEvent.click(screen.getByRole("button", { name: "Active decks" }));
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Your decks in 2026" })
+    ).toBeVisible();
+    expect(screen.getByLabelText("Year")).toHaveValue("2026");
+    expect(
+      screen.getByRole("table", { name: "Decks added and changed" })
+    ).toBeVisible();
+    expect(fetchStats).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows all decks in French", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(twelveDecksOfAllYears()))
+    );
+    renderWithProviders(
+      <PlayerStatsView
+        initialReport={twelveDecksSevenGreen()}
+        initialYear={2026}
+      />,
+      { locale: "fr" }
+    );
+
+    await userEvent.click(
+      within(screen.getByRole("group", { name: "Decks comptés" })).getByRole(
+        "button",
+        { name: "Tous les decks" }
+      )
+    );
+
+    expect(
+      await screen.findByRole("table", { name: "Decks par format" })
+    ).toBeVisible();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Tous vos decks" })
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("table", { name: "Decks ajoutés et modifiés" })
+    ).toBeNull();
+    expect(screen.queryByText("Nouveau cette année")).toBeNull();
+  });
+
+  it.each([
+    { locale: "en", all: "All decks", empty: "You have no deck to count yet." },
+    {
+      locale: "fr",
+      all: "Tous les decks",
+      empty: "Vous n’avez encore aucun deck à compter.",
+    },
+  ] as const)(
+    "tells an account with no deck so under all decks ($locale)",
+    async ({ locale, all, empty }) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json(allDecksReportOf([])))
+      );
+      renderWithProviders(
+        <PlayerStatsView
+          initialReport={buildPlayerStatsReport({
+            year: 2026,
+            years: [2026],
+            decks: [],
+            rows: [],
+          })}
+          initialYear={2026}
+        />,
+        { locale }
+      );
+
+      await userEvent.click(screen.getByRole("button", { name: all }));
+
+      expect(await screen.findByText(empty)).toBeVisible();
+      expect(screen.queryByRole("table")).toBeNull();
+    }
+  );
+
+  it("keeps the formats table and says why the card figures are missing when no deck is a Commander deck", async () => {
+    const modern: PlayerStatsDeck = {
+      ...aStatsDeck(0, true),
+      format: "modern",
+      commanders: [],
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(allDecksReportOf([modern])))
+    );
+    renderWithProviders(
+      <PlayerStatsView
+        initialReport={twelveDecksSevenGreen()}
+        initialYear={2026}
+      />
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "All decks" }));
+
+    expect(
+      await screen.findByText(/^You have no Commander deck/)
+    ).toBeVisible();
+    expect(screen.getAllByRole("table")).toHaveLength(1);
   });
 
   it("shows a catalogue message and a retry when the statistics fail to load", async () => {

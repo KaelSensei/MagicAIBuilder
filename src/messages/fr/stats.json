@@ -4,6 +4,18 @@
   "description": "Des comptes sur vos propres decks créés ou modifiés pendant l’année choisie. Chaque chiffre mène aux decks qui le composent. Rien ici ne vous compare à d’autres joueurs.",
   "loading": "Chargement de vos statistiques…",
   "yearLabel": "Année",
+  "scope": {
+    "label": "Decks comptés",
+    "active": "Decks actifs",
+    "all": "Tous les decks"
+  },
+  "allDecks": {
+    "title": "Tous vos decks",
+    "description": "Des comptes sur tous vos decks, quelle que soit la date de leur création ou de leur dernière modification. Les nouveaux commandants et les decks ajoutés ou modifiés ne s’affichent que si vous choisissez une année. Chaque chiffre mène aux decks qui le composent. Rien ici ne vous compare à d’autres joueurs.",
+    "empty": "Vous n’avez encore aucun deck à compter.",
+    "noCommanderDecks": "Vous n’avez aucun deck Commander : il n’y a donc aucun chiffre sur les couleurs, les commandants, les cartes ou les brackets.",
+    "formatsCaption": "Decks par format"
+  },
   "loadFailed": "Vos statistiques n’ont pas pu être chargées.",
   "retry": "Réessayer",
   "empty": "Aucun deck n’a été créé ou modifié en {year}.",
