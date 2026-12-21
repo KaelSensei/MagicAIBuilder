@@ -95,7 +95,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       ...alternatesFor(locale, path),
       ...oembedAlternate(deck, url),
     },
-    icons: discordEmbedIcons(deck, id),
+    icons: discordEmbedIcons(deck, id, servedLocaleFor(locale)),
     title: t("title", byline),
     description: t("description", { ...summary, format: deck.format }),
     ...socialPreview({
