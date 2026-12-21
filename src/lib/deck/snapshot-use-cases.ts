@@ -57,11 +57,18 @@ export type DeleteSnapshotResult =
 /**
  * What restoring answered: the deck as saved after the restore, or null when
  * it vanished in between; `snapshot-not-found` covers another deck's
- * snapshot (404).
+ * snapshot (404); `deck-changed` when the deck has moved past the version the
+ * player saw, and nothing was written (409).
  */
 export type RestoreSnapshotResult =
   | { readonly kind: "restored"; readonly deck: DeckWithCards | null }
-  | { readonly kind: "snapshot-not-found" };
+  | { readonly kind: "snapshot-not-found" }
+  | { readonly kind: "deck-changed" };
+
+/** A restore; with a version, only the deck the player saw is replaced. */
+export interface RestoreSnapshotCommand extends SnapshotRef {
+  readonly expectedVersion?: number;
+}
 
 /** The snapshot use cases, bound to one store. */
 export interface SnapshotUseCases {
@@ -78,7 +85,9 @@ export interface SnapshotUseCases {
    * @throws when the stored card list cannot be read; the deck is then left
    *   untouched, because the list is parsed before anything is deleted.
    */
-  restoreSnapshot(ref: SnapshotRef): Promise<RestoreSnapshotResult>;
+  restoreSnapshot(
+    command: RestoreSnapshotCommand
+  ): Promise<RestoreSnapshotResult>;
 }
 
 /**
@@ -136,12 +145,17 @@ export function makeSnapshotUseCases(store: SnapshotStore): SnapshotUseCases {
       return { kind: "deleted" };
     },
 
-    async restoreSnapshot({ deckId, snapshotId }) {
+    async restoreSnapshot({ deckId, snapshotId, expectedVersion }) {
       const snapshot = await store.findInDeck(deckId, snapshotId);
       if (!snapshot) return { kind: "snapshot-not-found" };
 
       // Parse before deleting: a malformed list must not wipe the live deck.
-      await store.restoreDeck(deckId, restoredDeck(deckId, snapshot.cardList));
+      const outcome = await store.restoreDeck(
+        deckId,
+        restoredDeck(deckId, snapshot.cardList),
+        expectedVersion
+      );
+      if (outcome === "stale") return { kind: "deck-changed" };
       return { kind: "restored", deck: await store.findDeckWithCards(deckId) };
     },
   };

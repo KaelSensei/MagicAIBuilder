@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   deleteMany: vi.fn(),
   createMany: vi.fn(),
   updateDeck: vi.fn(),
+  claimDeck: vi.fn(),
 }));
 
 vi.mock(import("@/lib/auth/helpers"), () => ({
@@ -24,7 +25,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
           deleteMany: mocks.deleteMany,
           createMany: mocks.createMany,
         },
-        deck: { update: mocks.updateDeck },
+        deck: { update: mocks.updateDeck, updateMany: mocks.claimDeck },
       })
     ),
   });
@@ -57,6 +58,40 @@ describe("POST /api/decks/[id]/snapshots/[snapshotId]/restore", () => {
     mocks.createMany.mockResolvedValue({ count: 1 });
     mocks.updateDeck.mockResolvedValue({ id: "deck-1" });
     mocks.findDeck.mockResolvedValue({ id: "deck-1", cards: [] });
+  });
+
+  it("answers 409 and writes nothing when the deck has changed since the version named", async () => {
+    mocks.findSnapshot.mockResolvedValue(
+      snapshotOf([{ scryfallId: "card-1", name: "Sol Ring" }])
+    );
+    mocks.claimDeck.mockResolvedValue({ count: 0 });
+
+    const response = await POST(
+      new Request("http://localhost/restore?expectedVersion=8", {
+        method: "POST",
+      }),
+      params
+    );
+
+    expect(response.status).toBe(409);
+    expect(mocks.claimDeck).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "deck-1", version: 8 } })
+    );
+    expect(mocks.deleteMany).not.toHaveBeenCalled();
+    expect(mocks.createMany).not.toHaveBeenCalled();
+    expect(mocks.updateDeck).not.toHaveBeenCalled();
+  });
+
+  it("answers 400 for a version that is not a whole number", async () => {
+    const response = await POST(
+      new Request("http://localhost/restore?expectedVersion=latest", {
+        method: "POST",
+      }),
+      params
+    );
+
+    expect(response.status).toBe(400);
+    expect(mocks.deleteMany).not.toHaveBeenCalled();
   });
 
   it("keeps the sideboard zone, notes, and power/toughness from the snapshot", async () => {

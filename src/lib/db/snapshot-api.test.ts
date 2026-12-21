@@ -160,6 +160,15 @@ describe("restoreSnapshot", () => {
     );
   });
 
+  it("names the version the deck must still have, when it has one to name", async () => {
+    mockFetch({ success: true });
+    await restoreSnapshot("deck-1", "snap-1", 8);
+    expect(vi.mocked(global.fetch)).toHaveBeenCalledWith(
+      "/api/decks/deck-1/snapshots/snap-1/restore?expectedVersion=8",
+      { method: "POST" }
+    );
+  });
+
   it("returns response data", async () => {
     const data = { restored: true, cardCount: 99 };
     mockFetch(data);
