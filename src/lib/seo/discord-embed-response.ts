@@ -13,9 +13,9 @@
  * @module seo/discord-embed-response
  */
 import type { Metadata } from "next";
-import { routing } from "@/i18n/routing";
+import type { SupportedLocale } from "@/i18n/routing";
 import { displayNameOf } from "@/lib/social/display-name";
-import { localePath, siteUrl } from "./alternates";
+import { localePath, servedLocaleFor, siteUrl } from "./alternates";
 import { deckComponentEmbed } from "./deck-component-embed";
 import type { DeckPreviewTranslate } from "./deck-preview-description";
 import { SITE_ICONS } from "./social-preview";
@@ -65,22 +65,39 @@ export interface DiscordEmbedDeckRow {
   }[];
 }
 
-/** Where the embed of a deck is served, from the site's root. */
-function embedPath(id: string): string {
-  return `/embed/discord/deck/${encodeURIComponent(id)}`;
+/** Query parameter naming the language the embed is written in. */
+const LOCALE_PARAM = "locale";
+
+/** Where the embed of a deck is served in one language, from the site's root. */
+function embedPath(id: string, locale: SupportedLocale): string {
+  return `/embed/discord/deck/${encodeURIComponent(id)}?${LOCALE_PARAM}=${locale}`;
+}
+
+/**
+ * The language an embed request asks for: its `locale` parameter when it
+ * names a served locale, else the default locale. Never fails and never
+ * echoes the raw value, so a crafted address only ever gets the default.
+ *
+ * @param url - the request's address
+ */
+export function discordEmbedLocale(url: URL): SupportedLocale {
+  return servedLocaleFor(url.searchParams.get(LOCALE_PARAM) ?? "");
 }
 
 /**
  * The deck page's `icons`: the site's own, plus the link to the deck's
- * component embed unless the owner keeps the deck private.
+ * component embed in the page's language unless the owner keeps the deck
+ * private.
  *
  * @param deck - the deck as the page read it; only the owner's view carries
  *   `isPublic`
  * @param id - the deck's id, from the page's address
+ * @param locale - the page's served locale (`servedLocaleFor`)
  */
 export function discordEmbedIcons(
   deck: object,
-  id: string
+  id: string,
+  locale: SupportedLocale
 ): Metadata["icons"] {
   if ("isPublic" in deck && deck.isPublic === false) return SITE_ICONS;
   return {
@@ -89,7 +106,7 @@ export function discordEmbedIcons(
       {
         rel: "discord:component-embed",
         type: "application/json",
-        url: siteUrl() + embedPath(id),
+        url: siteUrl() + embedPath(id, locale),
       },
     ],
   };
@@ -100,11 +117,14 @@ export function discordEmbedIcons(
  *
  * @param deck - the public deck, or null when it is private, missing or
  *   unknown: one 404, byte for byte, so the answer never tells them apart
- * @param t - the default locale's translator for `metadata.deck`
+ * @param t - the translator for `metadata.deck` in `locale`
+ * @param locale - the served locale the embed is written in; its deck link
+ *   points at the page in that locale. The 404 never depends on it.
  */
 export function discordEmbedResponse(
   deck: DiscordEmbedDeckRow | null,
-  t: DeckPreviewTranslate
+  t: DeckPreviewTranslate,
+  locale: SupportedLocale
 ): Response {
   if (deck === null) {
     return Response.json(
@@ -118,7 +138,7 @@ export function discordEmbedResponse(
       author: displayNameOf(deck.user) ?? t("unknownAuthor"),
       updatedAt: deck.updatedAt.toISOString(),
     },
-    url: siteUrl() + localePath(routing.defaultLocale, `/deck/${deck.id}`),
+    url: siteUrl() + localePath(locale, `/deck/${deck.id}`),
     t,
   });
   return new Response(payload, {

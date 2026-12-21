@@ -436,8 +436,19 @@ it("links a public deck's Discord component embed beside the site's icons", asyn
     [
       "discord:component-embed",
       "application/json",
-      "https://site.example/embed/discord/deck/deck-1",
+      "https://site.example/embed/discord/deck/deck-1?locale=fr",
     ],
+  ]);
+});
+
+it("links the Discord component embed in the page's served language", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_URL", TEST_ORIGIN);
+  findDeckForViewer.mockResolvedValue(SOCIAL_DECK);
+
+  expect((await deckPageIconLinks("en")).at(-1)).toEqual([
+    "discord:component-embed",
+    "application/json",
+    "https://site.example/embed/discord/deck/deck-1?locale=en",
   ]);
 });
 
