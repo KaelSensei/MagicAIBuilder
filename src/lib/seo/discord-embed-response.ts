@@ -41,6 +41,7 @@ export const DISCORD_EMBED_DECK_SELECT = {
       isPartner: true,
       category: true,
       imageUri: true,
+      zone: true,
     },
   },
 } as const;
@@ -62,6 +63,8 @@ export interface DiscordEmbedDeckRow {
     readonly isPartner: boolean;
     readonly category: string;
     readonly imageUri: string;
+    /** "main", "sideboard" or "maybeboard": only the main deck is counted. */
+    readonly zone: string;
   }[];
 }
 

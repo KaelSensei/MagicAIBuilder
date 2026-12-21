@@ -55,6 +55,7 @@ const deck: PublicDeck = {
       isCommander: false,
       isPartner: false,
       isGameChanger: false,
+      zone: "main",
     },
   ],
   user: null,
@@ -79,6 +80,24 @@ describe("PublicDeckView card count", () => {
     });
 
     expect(screen.getByText("2 cartes")).toBeInTheDocument();
+  });
+
+  it("counts the main deck and the commander, never the sideboard or the maybeboard", () => {
+    const [solRing] = deck.cards;
+    const withBoards: PublicDeck = {
+      ...deck,
+      cards: [
+        { ...solRing, id: "commander", isCommander: true },
+        { ...solRing, id: "main", quantity: 99 },
+        { ...solRing, id: "maybe", quantity: 5, zone: "maybeboard" },
+        { ...solRing, id: "side", quantity: 3, zone: "sideboard" },
+      ],
+    };
+    renderWithIntl(<PublicDeckView deck={withBoards} isSignedIn={false} />, {
+      locale: "en",
+    });
+
+    expect(screen.getByText("100 cards")).toBeInTheDocument();
   });
 });
 

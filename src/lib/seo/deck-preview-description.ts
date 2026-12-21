@@ -21,6 +21,8 @@ import { fitDescription } from "./social-preview";
 export interface DeckPreviewCard extends CommandSlotFlags {
   readonly name: string;
   readonly quantity: number;
+  /** "main", "sideboard" or "maybeboard": only the main deck is counted. */
+  readonly zone: string;
 }
 
 /** The deck fields the description reads. */
