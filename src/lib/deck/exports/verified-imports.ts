@@ -40,6 +40,7 @@ export const VERIFIED_IMPORTS: VerifiedImports = {
   cockatrice: null,
   xmage: null,
   forge: null,
+  tts: null,
   tabletext: null,
   tappedout: null,
   archidekt: null,
@@ -51,7 +52,8 @@ export const VERIFIED_IMPORTS: VerifiedImports = {
 /**
  * The shipped targets that are I-50 destinations, the places Commander is
  * played online (requirement 3's table): MTG Arena and Magic Online, the
- * Cockatrice, XMage and Forge clients, and the browser tables' table text.
+ * Cockatrice, XMage and Forge clients, Tabletop Simulator, and the browser
+ * tables' table text.
  * The deck sites' exports (Moxfield, TappedOut, Archidekt, MTGGoldfish,
  * EDHREC) and plain text stay I-10's (3.7), so they carry no label.
  */
@@ -61,6 +63,7 @@ const PLAY_ONLINE_TARGETS: ReadonlySet<ExportTarget> = new Set([
   "cockatrice",
   "xmage",
   "forge",
+  "tts",
   "tabletext",
 ]);
 

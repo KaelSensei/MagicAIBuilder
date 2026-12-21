@@ -70,8 +70,11 @@ function printingMissing(cardName: string, quantity = 1): ExportNotice {
   return { kind: "printingMissing", cardName, quantity };
 }
 
+/** The targets whose text a caller can ask for alone; a Tabletop Simulator file is only downloaded. */
+type TextTarget = Exclude<ExportTarget, "tts">;
+
 const TEXT_OF: Readonly<
-  Record<ExportTarget, (deck: Deck, context: ExportContext) => string>
+  Record<TextTarget, (deck: Deck, context: ExportContext) => string>
 > = {
   moxfield: exportMoxfield,
   arena: exportArena,
@@ -88,14 +91,13 @@ const TEXT_OF: Readonly<
 };
 
 describe("exportDeck", () => {
-  it.each(EXPORT_TARGETS)(
-    "returns the %s text export as its content",
-    (target) => {
-      expect(exportDeck(EVERY_ZONE, target, NO_EXPORT_CONTEXT).content).toBe(
-        TEXT_OF[target](EVERY_ZONE, NO_EXPORT_CONTEXT)
-      );
-    }
-  );
+  it.each(
+    EXPORT_TARGETS.filter((target): target is TextTarget => target !== "tts")
+  )("returns the %s text export as its content", (target) => {
+    expect(exportDeck(EVERY_ZONE, target, NO_EXPORT_CONTEXT).content).toBe(
+      TEXT_OF[target](EVERY_ZONE, NO_EXPORT_CONTEXT)
+    );
+  });
 
   it("names a text export after the deck and the target, as plain text", () => {
     const result = exportDeck(EVERY_ZONE, "tappedout", NO_EXPORT_CONTEXT);
@@ -225,7 +227,7 @@ describe("exportDeck", () => {
     ).toEqual([COMPANION_LEFT_OUT]);
   });
 
-  it("reports nothing for a deck with only main-deck cards of a known printing", () => {
+  it("reports nothing for a deck with only main-deck cards of a known, pictured printing", () => {
     // Teferi, Hero of Dominaria, DOM 207: on Arena and legal in Brawl
     // (https://scryfall.com/card/dom/207, read 2026-12-04).
     const teferiId = "5d10b752-d9cb-419d-a5c4-d4ee1acb655e";
@@ -239,6 +241,12 @@ describe("exportDeck", () => {
         collectorNumber: "207",
         games: ["arena", "paper", "mtgo"],
         brawlLegal: true,
+        pictures: [
+          {
+            imageUrl: `https://cards.scryfall.io/normal/front/5/d/${teferiId}.jpg`,
+            artist: "Chris Rallis",
+          },
+        ],
       }),
     ]);
 

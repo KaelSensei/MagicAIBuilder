@@ -83,6 +83,25 @@ describe("fetchCardPlatforms", () => {
     ]);
   });
 
+  it("returns the facts of the tokens the printings make beside the printings' own", async () => {
+    const treasure = aScryfallCard({ id: printingId(7), name: "Treasure" });
+    const tithe = {
+      ...aScryfallCard({ id: printingId(1), name: "Smothering Tithe" }),
+      all_parts: [{ id: treasure.id, component: "token", name: "Treasure" }],
+    };
+    server.use(platformRouteStandIn([tithe, treasure]).handler);
+
+    const facts = await fetchCardPlatforms([tithe.id]);
+
+    expect(facts.map((info) => info.scryfallId)).toEqual([
+      tithe.id,
+      treasure.id,
+    ]);
+    expect(facts[0]?.related).toEqual([
+      { role: "piece", scryfallId: treasure.id, name: "Treasure" },
+    ]);
+  });
+
   it("sends no request for no printings", async () => {
     const before = route.requests.length;
 
