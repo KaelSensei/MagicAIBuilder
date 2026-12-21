@@ -93,7 +93,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   const displayName = displayNameOf(profile) ?? username;
   const description = t("description", { name: displayName });
-  const path = `/u/${username}`;
+  // The lookup ignores letter case: `/u/KAEL` is kael's profile, and its
+  // links name the one address worth keeping.
+  const path = `/u/${profile.username}`;
   const url = localePath(servedLocaleFor(locale), path);
 
   return {
