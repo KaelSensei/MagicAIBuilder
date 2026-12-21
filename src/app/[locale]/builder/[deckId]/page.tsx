@@ -66,6 +66,8 @@ import { BracketIndicator } from "@/components/deck/BracketIndicator";
 import { DeckDetailsPanel } from "@/components/deck/DeckDetailsPanel";
 import { useDeckBracketAssessment } from "@/components/deck/use-deck-bracket-assessment";
 import { DeckSummaryBar } from "@/components/builder/DeckSummaryBar";
+import { BuilderToolbarOverflow } from "@/components/builder/BuilderToolbarOverflow";
+import { searchPanelStyle } from "@/components/builder/search-panel-style";
 import { SharePopover } from "@/components/deck/SharePopover";
 import { GameChangersBadge } from "@/components/deck/GameChangersBadge";
 import { BanlistAlert } from "@/components/deck/BanlistAlert";
@@ -930,6 +932,59 @@ export default function BuilderPage() {
     commitDeckName(nameInputRef.current?.value ?? nameInput);
   };
 
+  // I-117 requirement 3.2: inline from `sm` up, inside "More actions" below it.
+  const secondaryToolbarActions = (
+    <>
+      {deckId !== GUEST_DECK_ID && (
+        <button
+          type="button"
+          onClick={handleDuplicate}
+          className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
+          title={t("actions.duplicate")}
+        >
+          <Copy className="w-3 h-3" />
+          <span className="hidden sm:inline">
+            {t("actionLabels.duplicate")}
+          </span>
+        </button>
+      )}
+      <DeleteDeckButton deckId={deckId} departure={departure} />
+      {/* Bulk edit — edit deck as plain text */}
+      <BulkEditModal deck={deck}>
+        <button
+          type="button"
+          className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
+          title={t("actions.bulkEdit")}
+        >
+          <FileText className="w-3 h-3" />
+          <span className="hidden sm:inline">{t("actionLabels.bulkEdit")}</span>
+        </button>
+      </BulkEditModal>
+      <QuickAddPaletteHost
+        scope={{
+          legality: getFormatConfig(deck.format).scryfallLegality,
+          identityClause: identityScope.clause,
+        }}
+        onAdd={handleAddToZone}
+      />
+      {/* Shortcut list — reachable without "?", which a player can turn off */}
+      <KeyboardShortcutsTrigger
+        className="rounded-full border border-[var(--border)] px-2.5 py-1.5 transition-all hover:border-[var(--accent)] md:px-3"
+        labelClassName="hidden sm:inline"
+      />
+      {/* Visibility toggle — public / private */}
+      {deckId !== GUEST_DECK_ID && (
+        <DeckVisibilityToggle
+          deckId={deckId}
+          initialIsPublic={deck.isPublic ?? false}
+          username={
+            (sessionData?.user as { username?: string } | undefined)?.username
+          }
+        />
+      )}
+    </>
+  );
+
   return (
     <DndContext
       sensors={sensors}
@@ -1015,10 +1070,15 @@ export default function BuilderPage() {
               ref={nameButtonRef}
               type="button"
               onClick={handleStartEditName}
-              className="group flex items-center gap-1.5"
+              className="group flex min-w-0 items-center gap-1.5"
               title={t("actions.rename")}
             >
-              <h1 className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
+              {/* Truncates on a phone; the full name stays in its tooltip
+                  and the accessible name (I-117 requirement 3.2). */}
+              <h1
+                title={deck.name}
+                className="truncate text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors"
+              >
                 {deck.name}
               </h1>
               {/* Shown on keyboard focus too: on hover alone, a keyboard
@@ -1044,40 +1104,13 @@ export default function BuilderPage() {
             className="text-xs"
           />
           <DeckSaveIndicator saving={isSyncing} label={t("saving")} />
-          <div className="ml-auto flex items-center gap-1 md:gap-2">
-            {/* Duplicate deck */}
-            {deckId !== GUEST_DECK_ID && (
-              <button
-                type="button"
-                onClick={handleDuplicate}
-                className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
-                title={t("actions.duplicate")}
-              >
-                <Copy className="w-3 h-3" />
-                <span className="hidden sm:inline">
-                  {t("actionLabels.duplicate")}
-                </span>
-              </button>
-            )}
-            <DeleteDeckButton deckId={deckId} departure={departure} />
-            {/* Bulk edit — edit deck as plain text */}
-            <BulkEditModal deck={deck}>
-              <button
-                type="button"
-                className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
-                title={t("actions.bulkEdit")}
-              >
-                <FileText className="w-3 h-3" />
-                <span className="hidden sm:inline">
-                  {t("actionLabels.bulkEdit")}
-                </span>
-              </button>
-            </BulkEditModal>
-            {/* Playtest deck */}
+          <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
+            {/* Playtest deck — a primary action: 44 px on a coarse pointer
+                (owner decision 2026-12-21, I-117 requirement 3.2) */}
             <button
               type="button"
               onClick={() => setShowPlaytest(true)}
-              className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent-text)] md:px-3"
+              className="flex items-center justify-center gap-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent-text)] md:px-3"
               title={t("actions.playtest")}
             >
               <Dices className="w-3 h-3" />
@@ -1089,7 +1122,7 @@ export default function BuilderPage() {
             <button
               type="button"
               onClick={() => setShowExport(true)}
-              className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
+              className="flex items-center justify-center gap-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
               title={t("actions.export")}
             >
               <Download className="w-3 h-3" />
@@ -1105,30 +1138,12 @@ export default function BuilderPage() {
                 labelClassName="hidden sm:inline"
               />
             )}
-            <QuickAddPaletteHost
-              scope={{
-                legality: getFormatConfig(deck.format).scryfallLegality,
-                identityClause: identityScope.clause,
-              }}
-              onAdd={handleAddToZone}
-            />
-            {/* Shortcut list — reachable without "?", which a player can turn off */}
-            <KeyboardShortcutsTrigger
-              className="rounded-full border border-[var(--border)] px-2.5 py-1.5 transition-all hover:border-[var(--accent)] md:px-3"
-              labelClassName="hidden sm:inline"
-            />
-            {/* Visibility toggle — public / private */}
-            {deckId !== GUEST_DECK_ID && (
-              <DeckVisibilityToggle
-                deckId={deckId}
-                initialIsPublic={deck.isPublic ?? false}
-                username={
-                  (sessionData?.user as { username?: string } | undefined)
-                    ?.username
-                }
-                className="hidden sm:flex"
-              />
-            )}
+            <div className="hidden items-center gap-1 sm:flex md:gap-2">
+              {secondaryToolbarActions}
+            </div>
+            <BuilderToolbarOverflow>
+              {secondaryToolbarActions}
+            </BuilderToolbarOverflow>
           </div>
         </div>
 
@@ -1140,9 +1155,12 @@ export default function BuilderPage() {
         <div className="relative flex flex-1 gap-3 overflow-hidden p-3 max-lg:gap-0 max-lg:p-0">
           {/* Panel 1: Search (resizable on desktop, full-width on mobile) */}
           <motion.div
-            style={{ width: searchPanelWidth, minWidth: 220, maxWidth: 520 }}
+            // I-117 requirement 3.1: the player's width only from `lg` up; an
+            // inline `width` beat `max-lg:w-full` and left a 300 px column on a phone.
+            style={searchPanelStyle(searchPanelWidth)}
             className={cn(
               "relative flex shrink-0 flex-col overflow-hidden bg-[var(--surface)]",
+              "lg:w-[var(--search-w)] lg:min-w-[220px] lg:max-w-[520px]",
               "lg:rounded-[var(--lumen-radius-xl)] lg:border lg:border-[var(--border)] lg:shadow-[var(--lumen-shadow-md)]",
               "max-lg:absolute max-lg:inset-0 max-lg:z-20 max-lg:w-full",
               mobilePanel !== "search" && "max-lg:hidden"

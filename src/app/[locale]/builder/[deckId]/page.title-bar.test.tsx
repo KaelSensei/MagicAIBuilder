@@ -311,7 +311,8 @@ describe("builder page: the title bar for keyboard and screen-reader players", (
       await user.tab();
       await user.tab();
 
-      expect(screen.getByRole("button", { name: "Duplicate" })).toHaveFocus();
+      // The primary actions lead the toolbar since I-117 requirement 3.2.
+      expect(screen.getByRole("button", { name: "Playtest" })).toHaveFocus();
       await user.keyboard("?");
       expect(
         await screen.findByRole("dialog", { name: "Keyboard Shortcuts" })
