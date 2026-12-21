@@ -6,6 +6,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Layers3, X } from "lucide-react";
 import { z } from "zod";
 import { Link } from "@/i18n/navigation";
+import { DIALOG_CLOSE_TARGET, DIALOG_POSITION } from "@/components/ui/dialog-layout";
 
 const responseSchema = z.object({
   usages: z.array(z.object({
@@ -104,12 +105,12 @@ export function PrintingDeckUsage({ scryfallId, cardName, compact = false }: Pri
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(28rem,calc(100vw-2rem))] max-h-[80vh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl">
+        <Dialog.Content className={`${DIALOG_POSITION} sm:w-[min(28rem,calc(100vw-2rem))] sm:max-h-[80vh] overflow-y-auto max-sm:safe-pb-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl`}>
           <div className="mb-2 flex items-start justify-between gap-3">
             <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">
               {t("title", { name: cardName })}
             </Dialog.Title>
-            <Dialog.Close aria-label={common("close")} className="rounded p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+            <Dialog.Close aria-label={common("close")} className={`${DIALOG_CLOSE_TARGET} rounded p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]`}>
               <X className="h-4 w-4" />
             </Dialog.Close>
           </div>
