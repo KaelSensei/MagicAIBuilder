@@ -94,7 +94,8 @@
     "own": "J’ai",
     "ownCard": "J’ai {name}",
     "added": "Ajouté !",
-    "owned": "{count, plural, one {Vous possédez # exemplaire} other {Vous possédez # exemplaires}}"
+    "owned": "{count, plural, one {Vous possédez # exemplaire} other {Vous possédez # exemplaires}}",
+    "ownedCard": "{count, plural, one {Vous possédez # exemplaire de la carte {name}} other {Vous possédez # exemplaires de la carte {name}}}"
   },
   "ownership": {
     "owned": "Possédée",
