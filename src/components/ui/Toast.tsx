@@ -18,10 +18,7 @@ import type { Toast, ToastType } from "@/hooks/useToast";
 import { toastAnnouncement } from "@/lib/ui/toast-policy";
 import { cn } from "@/components/ui/utils";
 
-const TOAST_STYLES: Record<
-  ToastType,
-  { icon: React.ReactNode }
-> = {
+const TOAST_STYLES: Record<ToastType, { icon: React.ReactNode }> = {
   success: {
     icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />,
   },
@@ -83,7 +80,7 @@ function ToastItem({ toast }: { readonly toast: Toast }) {
   return (
     <motion.div
       className={cn(
-        "pointer-events-auto flex min-w-[240px] max-w-[360px] items-center gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--text-primary)] shadow-[var(--lumen-shadow-md)]",
+        "pointer-events-auto flex min-w-[240px] max-w-[min(360px,calc(100vw-2rem))] items-center gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--text-primary)] shadow-[var(--lumen-shadow-md)]"
       )}
       initial={{ opacity: 0, x: 48, scale: 0.95 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}

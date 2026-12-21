@@ -50,8 +50,8 @@ function ListItemContent({
         {card.cmc > 0 ? card.cmc : "—"}
       </span>
 
-      {/* Add to deck */}
-      <Plus className="w-3.5 h-3.5 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 shrink-0 transition-opacity" />
+      {/* Add to deck: always shown on touch, revealed by hover or focus where the device can hover (I-117 6.2) */}
+      <Plus className="w-3.5 h-3.5 text-[var(--text-secondary)] opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100 shrink-0 transition-opacity" />
     </motion.button>
   );
 }

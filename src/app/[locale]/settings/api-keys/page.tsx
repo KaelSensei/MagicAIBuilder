@@ -10,7 +10,7 @@ export const generateMetadata = fixedPageMetadata("settings.apiKeys", {
 
 export default function ApiKeysPage() {
   return (
-    <div className="flex h-screen flex-col bg-[var(--bg)] text-[var(--text-primary)]">
+    <div className="flex h-dvh flex-col bg-[var(--bg)] text-[var(--text-primary)]">
       <Header />
       <ApiKeysPageClient />
     </div>
