@@ -41,3 +41,18 @@ describe("TournamentDeckRow", () => {
     expect(screen.queryByText("Duel Commander")).not.toBeInTheDocument();
   });
 });
+
+describe("TournamentDeckRow on touch and keyboard", () => {
+  it("shows the external-link icon on a touch screen and hides it until hover or focus only where the device can hover", () => {
+    render(<TournamentDeckRow deck={deck} />);
+
+    const icon = screen.getByRole("link").querySelector("svg");
+    expect(icon).not.toBeNull();
+    expect(icon).not.toHaveClass("opacity-0");
+    expect(icon).toHaveClass(
+      "[@media(hover:hover)]:opacity-0",
+      "[@media(hover:hover)]:group-hover:opacity-100",
+      "[@media(hover:hover)]:group-focus-visible:opacity-100"
+    );
+  });
+});
