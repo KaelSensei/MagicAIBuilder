@@ -53,7 +53,7 @@ interface ZoneChoiceMenuProps {
  * @param zone - A deck zone
  * @returns The `card` message key for that zone
  */
-function zoneNameKey(zone: DeckZone): "zoneMain" | "zoneSideboard" | "zoneConsidering" {
+export function zoneNameKey(zone: DeckZone): "zoneMain" | "zoneSideboard" | "zoneConsidering" {
   switch (zone) {
     case "main":
       return "zoneMain";
