@@ -1,7 +1,7 @@
 /**
  * The Discord component embed of a public deck page (I-46 requirement 2.8):
  * one container in the site's accent colour with the deck's name and author,
- * its commander's card image, its declared bracket, card count and last
+ * its commander's card image, its target bracket, card count and last
  * update, and an "Open deck" link button. The Open Graph tags stay the
  * fallback for every other chat app.
  *
@@ -55,7 +55,10 @@ export interface ComponentEmbedDeck {
   readonly author: string;
   /** Present on the owner's view only; false for a private deck. */
   readonly isPublic?: boolean;
-  /** The bracket the owner declared. */
+  /**
+   * The deck's target bracket. Stored with a default of 3 (prisma/schema.prisma),
+   * so it is not proof the owner declared one: the copy says "Target".
+   */
   readonly targetBracket: number;
   /** The stored update instant as an ISO string. */
   readonly updatedAt: string;

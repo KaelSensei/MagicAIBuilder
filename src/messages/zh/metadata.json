@@ -21,11 +21,11 @@
       "commander": "Commander: {name}",
       "partners": "Commanders: {first} and {second}",
       "noCommander": "No commander",
-      "summary": "{commanders} · {cardCount, plural, one {# card} other {# cards}} · Bracket {bracket}, declared"
+      "summary": "{commanders} · {cardCount, plural, one {# card} other {# cards}} · Target bracket {bracket}"
     },
     "componentEmbed": {
       "byline": "by {author}",
-      "bracket": "Bracket {bracket}, declared",
+      "bracket": "Target bracket {bracket}",
       "cardCount": "{cardCount, plural, one {# card} other {# cards}}",
       "updated": "Updated {date}",
       "openDeck": "Open deck"
