@@ -1,9 +1,10 @@
-import { act, cleanup, screen } from "@testing-library/react";
+import { act, cleanup, isInaccessible, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QuickAddCollectionButton } from "./QuickAddCollectionButton";
 import { useCollectionStore } from "@/lib/collection/store";
 import type { AddToCollectionInput } from "@/lib/collection/types";
+import { aCollectionCard } from "@/test/builders/collection";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { renderWithProviders } from "@/test/render";
 
@@ -104,6 +105,49 @@ describe("QuickAddCollectionButton name", () => {
     expect(
       screen.getByRole("button", { name: "J’ai Sol Ring" })
     ).toHaveTextContent("J’ai");
+  });
+});
+
+// I-04 accessibility (WCAG 2.2 SC 1.1.1, 1.3.1): once a card is owned, the
+// badge was a check icon and a bare count, named only by a `title`, so a screen
+// reader heard "2" on each owned tile of the grid, with no word of what it counts
+// nor which card it belongs to.
+describe("QuickAddCollectionButton owned state", () => {
+  function renderOwned(locale?: "fr") {
+    useCollectionStore.setState({
+      collectionCards: {
+        "sol-ring": aCollectionCard({ id: "plain", scryfallId: "sol-ring", quantity: 1 }),
+      },
+      collectionCardsFoil: {
+        "sol-ring": aCollectionCard({ id: "foil", scryfallId: "sol-ring", quantity: 1, foil: true }),
+      },
+    });
+    renderWithProviders(
+      <QuickAddCollectionButton
+        card={aScryfallCard({ id: "sol-ring", name: "Sol Ring" })}
+      />,
+      { session: SIGNED_IN, locale }
+    );
+  }
+
+  it("tells a screen reader how many copies of which card you own", () => {
+    renderOwned();
+
+    expect(screen.getByText("You own 2 copies of Sol Ring")).toBeInTheDocument();
+  });
+
+  it("keeps the bare count from a screen reader", () => {
+    renderOwned();
+
+    expect(isInaccessible(screen.getByText("2"))).toBe(true);
+  });
+
+  it("reads in French on a French page", () => {
+    renderOwned("fr");
+
+    expect(
+      screen.getByText("Vous possédez 2 exemplaires de la carte Sol Ring")
+    ).toBeInTheDocument();
   });
 });
 
