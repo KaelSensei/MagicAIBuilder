@@ -15,6 +15,7 @@ import {
   Plus,
 } from "lucide-react";
 import { cn } from "@/components/ui/utils";
+import { MIN_TARGET_SIZE } from "@/components/ui/target-size";
 import { useSnapshotFailureMessage } from "@/hooks/useSnapshotFailureMessage";
 import { useToastStore } from "@/hooks/useToast";
 import {
@@ -386,7 +387,10 @@ export function SnapshotsPanel({
                               type="button"
                               onClick={() => setConfirmRestore(snap.id)}
                               title={t("snapshots.restoreTooltip")}
-                              className="p-1 rounded hover:bg-[var(--surface)] text-[var(--text-secondary)] hover:text-amber-400 transition-colors"
+                              className={cn(
+                                MIN_TARGET_SIZE,
+                                "p-1 rounded hover:bg-[var(--surface)] text-[var(--text-secondary)] hover:text-amber-400 transition-colors"
+                              )}
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                             </button>
@@ -394,7 +398,10 @@ export function SnapshotsPanel({
                               type="button"
                               onClick={() => setConfirmDelete(snap.id)}
                               title={t("snapshots.deleteTooltip")}
-                              className="p-1 rounded hover:bg-[var(--surface)] text-[var(--text-secondary)] hover:text-red-400 transition-colors"
+                              className={cn(
+                                MIN_TARGET_SIZE,
+                                "p-1 rounded hover:bg-[var(--surface)] text-[var(--text-secondary)] hover:text-red-400 transition-colors"
+                              )}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

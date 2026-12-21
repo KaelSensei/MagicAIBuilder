@@ -9,7 +9,7 @@ export const generateMetadata = fixedPageMetadata("settings.notifications", {
 /** Private controls for a signed-in player's community notification events. */
 export default function NotificationPreferencesPage() {
   return (
-    <div className="flex h-screen flex-col bg-[var(--bg)] text-[var(--text-primary)]">
+    <div className="flex h-dvh flex-col bg-[var(--bg)] text-[var(--text-primary)]">
       <Header />
       <NotificationPreferencesPanel />
     </div>
