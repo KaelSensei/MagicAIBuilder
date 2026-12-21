@@ -12,12 +12,14 @@ import Module, { createRequire } from "node:module";
 import type { Metadata } from "next";
 import type * as ResolveMetadata from "next/dist/lib/metadata/resolve-metadata";
 import { AlternatesMetadata } from "next/dist/lib/metadata/generate/alternate";
+import { IconsMetadata } from "next/dist/lib/metadata/generate/icons";
 import {
   OpenGraphMetadata,
   TwitterMetadata,
 } from "next/dist/lib/metadata/generate/opengraph";
 import { createElement, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { SITE_ICONS } from "@/lib/seo/social-preview";
 
 /** The origin the stand-in layout resolves relative URLs against. */
 export const TEST_ORIGIN = "https://site.example";
@@ -25,6 +27,7 @@ export const TEST_ORIGIN = "https://site.example";
 /** The layout's metadata, reduced to what reaches a link preview. */
 const LAYOUT_METADATA: Metadata = {
   metadataBase: new URL(TEST_ORIGIN),
+  icons: SITE_ICONS,
   title: { default: "Site title", template: "%s | Site" },
   description: "Site description",
   openGraph: {
@@ -91,6 +94,25 @@ export async function linkPreviewTags(
   return [...head.querySelectorAll("meta")].map((tag) => [
     tag.getAttribute("property") ?? tag.name,
     tag.content,
+  ]);
+}
+
+/**
+ * The `<link>` tags Next renders from `icons`: the site's icons, and any other
+ * link a page adds through `icons.other`, such as Discord's component embed.
+ *
+ * @param page What the page's `generateMetadata` returned.
+ * @returns Each link's `rel`, `type` and address, in document order.
+ */
+export async function iconLinkTags(
+  page: Metadata
+): Promise<readonly (readonly [rel: string, type: string, href: string])[]> {
+  const { icons } = await mergeIntoLayout(page);
+  const head = parseTags([IconsMetadata({ icons }) ?? []]);
+  return [...head.querySelectorAll("link")].map((link) => [
+    link.rel,
+    link.type,
+    link.getAttribute("href") ?? "",
   ]);
 }
 
