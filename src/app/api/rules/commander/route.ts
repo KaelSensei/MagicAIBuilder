@@ -12,8 +12,9 @@ import { COMMANDER_ANNOUNCEMENTS } from "@/modules/format-rules";
 
 /** GET /api/rules/commander — the rules change with a deploy, so a short cache is enough. */
 export function GET(): NextResponse {
-  const { date, changes } =
-    COMMANDER_ANNOUNCEMENTS[COMMANDER_ANNOUNCEMENTS.length - 1];
+  const newest = COMMANDER_ANNOUNCEMENTS.at(-1);
+  if (newest === undefined) throw new Error("no Commander announcement");
+  const { date, changes } = newest;
   return NextResponse.json(
     { date, changes },
     { headers: { "Cache-Control": "public, max-age=300, must-revalidate" } }
