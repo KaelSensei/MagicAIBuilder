@@ -285,8 +285,8 @@ export function CollectionPageClient() {
         )}
         {filtered.length > 0 && viewMode !== "grid" && (
           <div className={cn(cardSurfaceClassName, "overflow-x-auto")}>
-            <div className="min-w-[40rem] space-y-1">
-              <div className="grid grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 border-b border-[var(--border)] px-3 py-2 text-xs tracking-wide text-[var(--text-secondary)] uppercase">
+            <div className="space-y-1 sm:min-w-[40rem]">
+              <div className="hidden grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 sm:grid border-b border-[var(--border)] px-3 py-2 text-xs tracking-wide text-[var(--text-secondary)] uppercase">
                 <span>{t("listHeaders.card")}</span>
                 <span>{t("listHeaders.qty")}</span>
                 <span>{t("listHeaders.foil")}</span>
@@ -413,11 +413,22 @@ const LIST_ROW_CHANGE_ART_CLASS = cn(
   "border border-transparent hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)]"
 );
 
-/** The list row's "Remove" button, in its last column. */
+/**
+ * The list row's "Remove" button, in its last column; 44 px on a coarse
+ * pointer, as a primary control on a phone (I-117).
+ */
 const LIST_ROW_REMOVE_CLASS = cn(
   LIST_ROW_ACTION_CLASS,
-  "hover:bg-red-500/20 hover:text-red-400"
+  "hover:bg-red-500/20 hover:text-red-400 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
 );
+
+/**
+ * A list row's foil, condition or value. Below `sm` the row is a stacked card
+ * whose column headings are hidden (I-117 4.1), so the figure shows its
+ * heading, from `data-label`, before itself.
+ */
+const LIST_ROW_FIGURE_CLASS =
+  "text-sm text-[var(--text-secondary)] max-sm:before:content-[attr(data-label)] max-sm:before:mr-2 max-sm:before:text-xs max-sm:before:uppercase";
 
 function CollectionListRow({
   card,
@@ -445,8 +456,8 @@ function CollectionListRow({
         });
 
   return (
-    <div className="grid grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 px-3 py-2 rounded hover:bg-[var(--surface-hover)] items-center group">
-      <div className="min-w-0 flex items-center gap-2">
+    <div className="grid grid-cols-2 sm:grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 px-3 py-2 rounded hover:bg-[var(--surface-hover)] items-center group">
+      <div className="col-span-2 sm:col-span-1 min-w-0 flex items-center gap-2">
         <CollectionCardTooltip card={card}>
           <span className="text-sm text-[var(--text-primary)] truncate cursor-default">
             {card.name}
@@ -471,7 +482,7 @@ function CollectionListRow({
         quantity={card.quantity}
         onQuantityChange={handleQuantityChange}
       />
-      <span className="text-sm text-[var(--text-secondary)]">
+      <span data-label={t("listHeaders.foil")} className={LIST_ROW_FIGURE_CLASS}>
         {card.foil ? (
           <span className="text-purple-400 text-xs font-medium">
             ✨ {t("foilBadge")}
@@ -480,10 +491,12 @@ function CollectionListRow({
           "—"
         )}
       </span>
-      <span className="text-sm text-[var(--text-secondary)]">
+      <span data-label={t("listHeaders.condition")} className={LIST_ROW_FIGURE_CLASS}>
         {card.condition ?? "—"}
       </span>
-      <span className="text-sm text-[var(--text-secondary)]">{value}</span>
+      <span data-label={t("listHeaders.value")} className={LIST_ROW_FIGURE_CLASS}>
+        {value}
+      </span>
       <button
         type="button"
         onClick={() => onRemove(card.id)}
