@@ -4,15 +4,19 @@
  *
  * Outside `/api/`, which robots.txt disallows, and outside `[locale]`: Discord
  * needs one signed-out address, so `src/middleware.ts` leaves it alone, as it
- * does `/og/` and `/oembed`. The session is never read. Text is in the default
- * locale, since nothing in the URL may change the answer.
+ * does `/og/` and `/oembed`. The session is never read. Text is in the
+ * `?locale=` the deck page links with, or the default locale when that names
+ * no served locale; a CDN keys its cache on the full URL, so each language is
+ * cached apart.
  *
  * A database failure is thrown, for Next.js to answer 500 and report it.
  */
-import { routing } from "@/i18n/routing";
 import { prisma } from "@/lib/db/prisma";
 import { findDiscordEmbedDeck } from "@/lib/seo/discord-embed-deck";
-import { discordEmbedResponse } from "@/lib/seo/discord-embed-response";
+import {
+  discordEmbedLocale,
+  discordEmbedResponse,
+} from "@/lib/seo/discord-embed-response";
 import { metadataTranslations } from "@/lib/seo/page-metadata";
 
 /** Prisma needs Node.js. */
@@ -27,13 +31,14 @@ interface Params {
  * or unknown deck.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: Params
 ): Promise<Response> {
   const { id } = await params;
+  const locale = discordEmbedLocale(new URL(request.url));
   const [deck, t] = await Promise.all([
     findDiscordEmbedDeck(prisma, id),
-    metadataTranslations(routing.defaultLocale, "deck"),
+    metadataTranslations(locale, "deck"),
   ]);
-  return discordEmbedResponse(deck, t);
+  return discordEmbedResponse(deck, t, locale);
 }
