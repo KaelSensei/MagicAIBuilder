@@ -11,6 +11,12 @@
  *
  * @module scryfall/card-platform
  */
+import {
+  cardPictures,
+  type CardPicture,
+  type PicturedCard,
+} from "./card-pictures";
+import { relatedCards, type RelatedCard } from "./related-cards";
 
 /** How long a set's platform codes may be reused. */
 export const SET_CODE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -19,7 +25,7 @@ export const SET_CODE_TTL_MS = 24 * 60 * 60 * 1000;
 export type PlatformGame = "paper" | "arena" | "mtgo";
 
 /** The printing fields this slice reads. */
-export interface PlatformCardSource {
+export interface PlatformCardSource extends PicturedCard {
   readonly id: string;
   readonly oracle_id?: string | null;
   readonly set?: string | null;
@@ -27,9 +33,10 @@ export interface PlatformCardSource {
   readonly games?: readonly string[] | null;
   readonly arena_id?: number | null;
   readonly mtgo_id?: number | null;
-  readonly artist?: string | null;
   readonly layout?: string | null;
   readonly legalities?: { readonly brawl?: string | null } | null;
+  /** Scryfall's related parts, read as untrusted: each entry is checked before use. */
+  readonly all_parts?: unknown;
 }
 
 /** Arena and MTGO codes for one Scryfall set. */
@@ -64,10 +71,17 @@ export interface CardPlatformInfo {
   readonly brawlLegal: boolean | null;
   readonly artist: string | null;
   readonly layout: string | null;
+  /** The printing's pictures, front first; empty when Scryfall has none (`cardPictures`). */
+  readonly pictures: readonly CardPicture[];
+  /** The tokens, game helpers and meld result the printing brings to the table. */
+  readonly related: readonly RelatedCard[];
 }
 
 /** Why a printing did not become platform info. */
-export type CardPlatformRejection = { readonly kind: "rejected"; readonly reason: "missing-id" };
+export type CardPlatformRejection = {
+  readonly kind: "rejected";
+  readonly reason: "missing-id";
+};
 
 /**
  * Read one printing's platform facts.
@@ -95,6 +109,8 @@ export function cardPlatformInfo(
     brawlLegal: brawlOf(card.legalities?.brawl),
     artist: textOrNull(card.artist),
     layout: textOrNull(card.layout),
+    pictures: cardPictures(card),
+    related: relatedCards(card),
   };
 }
 
@@ -133,7 +149,9 @@ function wholeId(value: number | null | undefined): number | null {
   return value;
 }
 
-function platformGames(values: readonly string[] | null | undefined): readonly PlatformGame[] {
+function platformGames(
+  values: readonly string[] | null | undefined
+): readonly PlatformGame[] {
   if (values === undefined || values === null) return [];
   const games: PlatformGame[] = [];
   for (const value of values) {
@@ -148,6 +166,7 @@ function isPlatformGame(value: string): value is PlatformGame {
 
 function brawlOf(value: string | null | undefined): boolean | null {
   if (value === "legal") return true;
-  if (value === "not_legal" || value === "banned" || value === "restricted") return false;
+  if (value === "not_legal" || value === "banned" || value === "restricted")
+    return false;
   return null;
 }

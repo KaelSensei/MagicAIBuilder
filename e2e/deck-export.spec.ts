@@ -139,6 +139,38 @@ test.describe("Deck export", () => {
     );
   });
 
+  // I-50 requirement 4.6: the command zone apart from the library, face up.
+  test("downloads the Tabletop Simulator file with the commander beside a face-down library", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(EXPORT_DECK);
+    await openDeckInListView(page, deckId);
+    const dialog = await openExport(page);
+
+    const download = page.waitForEvent("download");
+    await dialog
+      .getByRole("button", { name: "Download Tabletop Simulator file (.json)" })
+      .click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("deck_export.json");
+
+    const save: unknown = JSON.parse(await readFile(await file.path(), "utf8"));
+    expect(save).toMatchObject({
+      ObjectStates: [
+        { Nickname: "Export Commander", Transform: { rotZ: 0 } },
+        {
+          Name: "Deck",
+          Transform: { rotZ: 180 },
+          ContainedObjects: [
+            { Nickname: "Fixture Card 0" },
+            { Nickname: "Fixture Card 1" },
+          ],
+        },
+      ],
+    });
+  });
+
   // I-50 requirement 5.5: no person has imported the MTGO fixture into Magic
   // Online, so its row promises nothing; Moxfield's export is I-10's (3.7).
   test("says the MTGO file has not been tested with MTGO, and claims nothing for Moxfield", async ({

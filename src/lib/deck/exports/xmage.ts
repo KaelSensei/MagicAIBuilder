@@ -38,7 +38,7 @@ import {
 import { printingOf } from "./printing";
 import {
   sideboardWithCompanion,
-  withoutCompanionRows,
+  withoutCompanionCopy,
   type ZoneEntry,
 } from "./sideboard";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
@@ -136,7 +136,7 @@ function commanderLayout(deck: Deck): DckLayout {
     main: mainDeckEntries(deck),
     sideboard: commandZoneOf(deck),
     notices: [
-      ...droppedZone(withoutCompanionRows(deck), "sideboard"),
+      ...droppedZone(withoutCompanionCopy(deck), "sideboard"),
       ...droppedZone(deck, "maybeboard"),
     ],
   };

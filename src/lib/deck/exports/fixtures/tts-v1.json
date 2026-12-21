@@ -1,0 +1,590 @@
+{
+  "ObjectStates": [
+    {
+      "Name": "CardCustom",
+      "Transform": {
+        "posX": 0,
+        "posY": 1,
+        "posZ": 0,
+        "rotX": 0,
+        "rotY": 180,
+        "rotZ": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1
+      },
+      "Nickname": "Sidar Kondo of Jamuraa",
+      "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+      "ColorDiffuse": {
+        "r": 0.713235259,
+        "g": 0.713235259,
+        "b": 0.713235259
+      },
+      "HideWhenFaceDown": true,
+      "Hands": true,
+      "CardID": 100,
+      "CustomDeck": {
+        "1": {
+          "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        }
+      }
+    },
+    {
+      "Name": "CardCustom",
+      "Transform": {
+        "posX": 3,
+        "posY": 1,
+        "posZ": 0,
+        "rotX": 0,
+        "rotY": 180,
+        "rotZ": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1
+      },
+      "Nickname": "Vial Smasher the Fierce",
+      "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+      "ColorDiffuse": {
+        "r": 0.713235259,
+        "g": 0.713235259,
+        "b": 0.713235259
+      },
+      "HideWhenFaceDown": true,
+      "Hands": true,
+      "CardID": 200,
+      "CustomDeck": {
+        "2": {
+          "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        }
+      }
+    },
+    {
+      "Name": "CardCustom",
+      "Transform": {
+        "posX": 6,
+        "posY": 1,
+        "posZ": 0,
+        "rotX": 0,
+        "rotY": 180,
+        "rotZ": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1
+      },
+      "Nickname": "Lurrus of the Dream-Den",
+      "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+      "ColorDiffuse": {
+        "r": 0.713235259,
+        "g": 0.713235259,
+        "b": 0.713235259
+      },
+      "HideWhenFaceDown": true,
+      "Hands": true,
+      "CardID": 300,
+      "CustomDeck": {
+        "3": {
+          "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        }
+      }
+    },
+    {
+      "Name": "Deck",
+      "Transform": {
+        "posX": 9,
+        "posY": 1,
+        "posZ": 0,
+        "rotX": 0,
+        "rotY": 180,
+        "rotZ": 180,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1
+      },
+      "Nickname": "Lim-Dûl's Vault",
+      "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+      "ColorDiffuse": {
+        "r": 0.713235259,
+        "g": 0.713235259,
+        "b": 0.713235259
+      },
+      "HideWhenFaceDown": false,
+      "Hands": false,
+      "DeckIDs": [
+        400, 500, 600, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700
+      ],
+      "CustomDeck": {
+        "4": {
+          "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        },
+        "5": {
+          "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        },
+        "6": {
+          "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        },
+        "7": {
+          "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+          "NumWidth": 1,
+          "NumHeight": 1,
+          "BackIsHidden": true
+        }
+      },
+      "ContainedObjects": [
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Sol Ring",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 400,
+          "CustomDeck": {
+            "4": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Fire // Ice",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 500,
+          "CustomDeck": {
+            "5": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Kongming, \"Sleeping Dragon\"",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 600,
+          "CustomDeck": {
+            "6": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        },
+        {
+          "Name": "CardCustom",
+          "Transform": {
+            "posX": 9,
+            "posY": 1,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 180,
+            "rotZ": 180,
+            "scaleX": 1,
+            "scaleY": 1,
+            "scaleZ": 1
+          },
+          "Nickname": "Plains",
+          "Description": "MagicAIBuilder is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+          "ColorDiffuse": {
+            "r": 0.713235259,
+            "g": 0.713235259,
+            "b": 0.713235259
+          },
+          "HideWhenFaceDown": true,
+          "Hands": true,
+          "CardID": 700,
+          "CustomDeck": {
+            "7": {
+              "FaceURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "BackURL": "https://magic-ai-builder.vercel.app/images/tabletop-card-back.png",
+              "NumWidth": 1,
+              "NumHeight": 1,
+              "BackIsHidden": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
