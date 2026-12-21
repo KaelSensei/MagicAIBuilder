@@ -15,7 +15,8 @@ interface CardSearchListItemProps {
   readonly draggable?: boolean;
   readonly className?: string;
   readonly onAddToMaybeboard?: (card: ScryfallCard) => void;
-  readonly onAddToZone?: (card: ScryfallCard, zone: DeckZone) => void;
+  /** Adds the card; resolves `false` when the deck refused it. */
+  readonly onAddToZone?: (card: ScryfallCard, zone: DeckZone) => Promise<boolean>;
   /** Copies already in each zone, shown on the zone menu. */
   readonly zoneCounts?: Readonly<Record<DeckZone, number>>;
   readonly isInMaybeboard?: boolean;

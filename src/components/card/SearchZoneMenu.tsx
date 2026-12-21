@@ -28,7 +28,11 @@ export type SearchZonePlacement = "tile" | "row";
 
 interface SearchZoneMenuProps {
   readonly card: ScryfallCard;
-  readonly onAddToZone: (card: ScryfallCard, zone: DeckZone) => void;
+  /**
+   * Adds the card to the zone. Resolves `true` when the deck took it, `false` when it refused
+   * it (at the copy limit, for one): the caller tells the player why, so nothing here claims an add.
+   */
+  readonly onAddToZone: (card: ScryfallCard, zone: DeckZone) => Promise<boolean>;
   /** Cards already in each zone, not copies of this result. */
   readonly zoneCounts?: Readonly<Record<DeckZone, number>>;
   /** Tile overlay by default. A list row passes `row`. */
@@ -63,8 +67,9 @@ export function SearchZoneMenu({
   }, [added]);
 
   function add(zone: DeckZone) {
-    onAddToZone(card, zone);
-    setAdded(zone);
+    void onAddToZone(card, zone).then((accepted) => {
+      if (accepted) setAdded(zone);
+    });
     const menuWasOpen = openFocus !== null;
     setOpenFocus(null);
     if (menuWasOpen) triggerRef.current?.focus();
