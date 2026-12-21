@@ -9,8 +9,8 @@
  * `cost-demand.ts`. Each colour holds its target beside its demand, so the current sources
  * (requirement 3.5) can sit beside the target.
  * Not responsible for: the sources a deck holds (3.5, 3.6: `colour-land-sources.ts`), turn-1
- * sources (3.8, 3.9), the player's "not needed on curve" exclusion (3.3, which needs stored state), or the
- * words on screen (`components/deck/ManaBaseSourceTargets.tsx`).
+ * sources (3.8, 3.9), keeping the cards the player skips (3.3: the panel does), or the words on
+ * screen (`components/deck/ManaBaseSourceTargets.tsx`).
  *
  * The rules, from the I-58 spec and Karsten's article [3]:
  * - **Which cards.** The commander and, with a partner ability, the second commander are always
@@ -45,6 +45,9 @@
  *     107.4e); a Phyrexian pip, which 2 life can pay (CR 107.4f); {C} and {S}, which Karsten
  *     treats "as colors in their own right" [3] (CR 107.4c, 107.4h). These set no single
  *     colour's target; the plain pips of the same cost still do.
+ * - **Not needed on curve.** A card the player skips, the commander included, drives no colour,
+ *   with either of its halves; the next card drives (3.3). It stays in the demand table, at its
+ *   own place. A colour whose cards are all skipped has no target.
  * - **Ties.** Two drivers with the same target: the commander first, then the first name in
  *   order, so the answer never depends on the row order.
  *
@@ -68,6 +71,9 @@ import type { DeckCard } from "./types";
 
 export type { OtherManaSymbol } from "./cost-demand";
 
+/** No card skipped: every card can drive. */
+const NO_CARD: ReadonlySet<string> = new Set();
+
 /** A deck row as the targets read it. */
 export type DemandRow = Pick<DeckCard, "name" | "manaCost" | "quantity">;
 
@@ -77,6 +83,8 @@ export interface ColourSourceTargetsInput {
   readonly commanders: readonly DemandRow[];
   /** The 99: main-deck rows only, never Considering or the sideboard */
   readonly library: readonly DemandRow[];
+  /** Names of the cards the player says are not needed on curve: none drives (3.3). None unless given */
+  readonly notOnCurve?: ReadonlySet<string>;
 }
 
 /** Karsten's entry for a cost: exact, or the nearest lower one with the same pips (3.1). */
@@ -118,10 +126,13 @@ export interface SourceTargetLine {
 /** One colour the deck's spells ask for. The current sources (3.5) will sit beside the target. */
 export interface ColourDemand {
   readonly colour: PipColor;
-  readonly target: SourceTargetLine;
+  /** Null when the player skipped every card that could set it (3.3) */
+  readonly target: SourceTargetLine | null;
+  /** The colour's cards the player skipped as not needed on curve, the most demanding first (3.3) */
+  readonly skipped: readonly string[];
   /** Cards in the demand, each once whatever its halves: one card or twenty may set the target */
   readonly spells: number;
-  /** The groups in the order of their most demanding card, so the driver's row comes first */
+  /** The groups in the order of their most demanding card, a skipped one included */
   readonly demand: readonly DemandGroup[];
 }
 
@@ -251,8 +262,8 @@ function place(card: ReadCard, cost: string, placement: Placement): void {
 
 /**
  * One colour's cards grouped by mana value and pips. The cards come sorted by demand, the order
- * that picks the driver, and a group takes the place of its first card: the driver's row comes
- * first, even when the gold +1 or the commander decides it.
+ * that picks the driver, and a group takes the place of its first card: unless the player skips
+ * cards, the driver's row comes first, even when the gold +1 or the commander decides it.
  */
 function demandGroups(
   byDemandOrder: readonly Placed[]
@@ -272,22 +283,39 @@ function demandGroups(
   }));
 }
 
-/** One colour's target, driver and demand, or nothing when no card asks for it. */
-function colourDemand(
-  colour: PipColor,
-  placed: readonly Placed[]
-): readonly ColourDemand[] {
-  const byDemandOrder = placed.toSorted(byDemand);
-  const [driver] = byDemandOrder;
-  if (!driver) return [];
-  const target = {
+/** The target the driver sets: its entry's sources, plus one when it is gold (3.2). */
+function targetSetBy(driver: Placed): SourceTargetLine {
+  return {
     sources: sourcesOf(driver),
     entry: driver.entry,
     manaValue: driver.manaValue,
     driver: driver.card,
   };
-  const demand = demandGroups(byDemandOrder);
-  return [{ colour, target, spells: placed.length, demand }];
+}
+
+/**
+ * One colour's target, driver and demand, or nothing when no card asks for it. The driver is the
+ * most demanding card the player did not skip.
+ */
+function colourDemand(
+  colour: PipColor,
+  placed: readonly Placed[],
+  notOnCurve: ReadonlySet<string>
+): readonly ColourDemand[] {
+  if (placed.length === 0) return [];
+  const byDemandOrder = placed.toSorted(byDemand);
+  const driver = byDemandOrder.find(({ card }) => !notOnCurve.has(card.name));
+  return [
+    {
+      colour,
+      target: driver ? targetSetBy(driver) : null,
+      skipped: byDemandOrder.flatMap(({ card }) =>
+        notOnCurve.has(card.name) ? [card.name] : []
+      ),
+      spells: placed.length,
+      demand: demandGroups(byDemandOrder),
+    },
+  ];
 }
 
 /** Orders the costs not placed by name, then cost. */
@@ -308,15 +336,16 @@ function byNameThenCost(left: UnplacedCost, right: UnplacedCost): number {
  *   library: [{ name: "Wrath of God", manaCost: "{2}{W}{W}", quantity: 1 }],
  * });
  * // → { colours: [{ colour: "W", target: { sources: 26, entry: { kind: "exact", entry: "2CC",
- * //     sources: 26 }, driver: { name: "Wrath of God", … } }, spells: 1, demand: […] }],
- * //     notPlaced: [] }
+ * //     sources: 26 }, driver: { name: "Wrath of God", … } }, skipped: [], spells: 1,
+ * //     demand: […] }], notPlaced: [] }
  *
- * @param input - the commanders and the 99's main-deck rows
+ * @param input - the commanders, the 99's main-deck rows and the cards not needed on curve
  * @returns one line per colour asked for, in WUBRG order, and the costs not placed
  */
 export function buildColourSourceTargets(
   input: ColourSourceTargetsInput
 ): ColourSourceTargets {
+  const notOnCurve = input.notOnCurve ?? NO_CARD;
   const placement: Placement = { byColour: new Map(), notPlaced: [] };
   for (const card of readCards(input)) {
     // Each distinct cost once: two halves printing the same cost place identically, and a cost
@@ -327,9 +356,11 @@ export function buildColourSourceTargets(
   }
   return {
     colours: PIP_COLORS.flatMap((colour) =>
-      colourDemand(colour, [
-        ...(placement.byColour.get(colour)?.values() ?? []),
-      ])
+      colourDemand(
+        colour,
+        [...(placement.byColour.get(colour)?.values() ?? [])],
+        notOnCurve
+      )
     ),
     notPlaced: placement.notPlaced.toSorted(byNameThenCost),
   };
