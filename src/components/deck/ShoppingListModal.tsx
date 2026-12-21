@@ -6,6 +6,12 @@ import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { X, Copy, Download, Check } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
+import {
+  DIALOG_CLOSE_TARGET,
+  DIALOG_FOOTER,
+  DIALOG_POSITION,
+} from "@/components/ui/dialog-layout";
+import { cn } from "@/components/ui/utils";
 import type { Deck } from "@/lib/deck/types";
 import {
   buildShoppingList,
@@ -98,7 +104,12 @@ export function ShoppingListModal({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[520px] max-w-[92vw] max-h-[85vh] bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+        <Dialog.Content
+          className={cn(
+            DIALOG_POSITION,
+            "sm:w-[520px] sm:max-w-[92vw] sm:max-h-[85vh] bg-[var(--surface)] border border-[var(--border)] rounded-t-xl sm:rounded-xl shadow-2xl flex flex-col overflow-hidden"
+          )}
+        >
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
             <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">
@@ -107,7 +118,10 @@ export function ShoppingListModal({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                className={cn(
+                  DIALOG_CLOSE_TARGET,
+                  "p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                )}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -144,7 +158,12 @@ export function ShoppingListModal({
           </div>
 
           {/* Footer — totals + actions */}
-          <div className="border-t border-[var(--border)] px-5 py-3 space-y-3">
+          <div
+            className={cn(
+              DIALOG_FOOTER,
+              "border-t border-[var(--border)] px-5 py-3 space-y-3"
+            )}
+          >
             {deferredCount > 0 && (
               <p className="text-[11px] text-[var(--text-secondary)]">
                 {t("buyList.deferredCount", { count: deferredCount })}
