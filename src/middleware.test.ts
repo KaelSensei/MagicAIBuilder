@@ -110,6 +110,15 @@ describe("middleware matcher", () => {
     expect(runsMiddleware("/og-image.png")).toBe(false);
   });
 
+  it("leaves the Discord component embed to signed-out chat apps", () => {
+    expect(runsMiddleware("/embed/discord/deck/deck-1")).toBe(false);
+  });
+
+  it("still runs on a page that merely starts with embed", () => {
+    expect(runsMiddleware("/embeds")).toBe(true);
+    expect(runsMiddleware("/fr/embed/discord/deck/deck-1")).toBe(true);
+  });
+
   it("leaves the oEmbed endpoint to signed-out chat apps", () => {
     expect(runsMiddleware("/oembed")).toBe(false);
   });

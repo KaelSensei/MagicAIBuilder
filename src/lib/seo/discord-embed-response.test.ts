@@ -1,0 +1,96 @@
+// @vitest-environment node
+import { afterEach, expect, it, vi } from "vitest";
+import { createTranslator, type Messages } from "next-intl";
+import { testMessages } from "@/test/intl-catalogs";
+import {
+  DISCORD_EMBED_DECK_SELECT,
+  discordEmbedResponse,
+  type DiscordEmbedDeckRow,
+} from "./discord-embed-response";
+
+const messages: Messages = testMessages("en");
+const t = createTranslator({
+  locale: "en",
+  messages,
+  namespace: "metadata.deck",
+});
+
+const ROW: DiscordEmbedDeckRow = {
+  id: "deck-1",
+  name: "Superfriends",
+  targetBracket: 3,
+  updatedAt: new Date("2026-12-01T10:00:00.000Z"),
+  user: { name: "Kael", username: "kael" },
+  cards: [
+    {
+      name: "Atraxa, Praetors' Voice",
+      quantity: 1,
+      isCommander: true,
+      isPartner: false,
+      category: "Commander",
+      imageUri: "https://cards.scryfall.io/normal/atraxa.jpg",
+    },
+  ],
+};
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+it("answers a public deck's component embed as JSON a chat app may keep a minute", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_URL", "https://site.example");
+
+  const response = discordEmbedResponse(ROW, t);
+  const body = await response.json();
+
+  expect(response.status).toBe(200);
+  expect(response.headers.get("Content-Type")).toBe("application/json");
+  expect(response.headers.get("Cache-Control")).toBe(
+    "public, max-age=60, s-maxage=60"
+  );
+  expect(body.component.type).toBe(17);
+  expect(body.component.components[0].components[0].content).toBe(
+    "## Superfriends\nby Kael"
+  );
+  expect(body.component.components[2].components[0].url).toBe(
+    "https://site.example/deck/deck-1"
+  );
+});
+
+it("credits a deck with no owner to the unknown author", async () => {
+  const body = await discordEmbedResponse({ ...ROW, user: null }, t).json();
+
+  expect(body.component.components[0].components[0].content).toBe(
+    "## Superfriends\nby Unknown"
+  );
+});
+
+it("answers a private, missing or unknown deck with one 404", async () => {
+  const response = discordEmbedResponse(null, t);
+
+  expect(response.status).toBe(404);
+  expect(response.headers.get("Cache-Control")).toBe(
+    "public, max-age=60, s-maxage=60"
+  );
+  expect(await response.text()).toBe('{"error":"Not found"}');
+});
+
+it("reads only the columns the embed prints", () => {
+  expect(DISCORD_EMBED_DECK_SELECT).toEqual({
+    id: true,
+    name: true,
+    targetBracket: true,
+    updatedAt: true,
+    user: { select: { name: true, username: true } },
+    cards: {
+      select: {
+        name: true,
+        quantity: true,
+        isCommander: true,
+        isPartner: true,
+        category: true,
+        imageUri: true,
+      },
+    },
+  });
+});

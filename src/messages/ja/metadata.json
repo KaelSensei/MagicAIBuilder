@@ -23,6 +23,13 @@
       "noCommander": "No commander",
       "summary": "{commanders} · {cardCount, plural, one {# card} other {# cards}} · Bracket {bracket}, declared"
     },
+    "componentEmbed": {
+      "byline": "by {author}",
+      "bracket": "Bracket {bracket}, declared",
+      "cardCount": "{cardCount, plural, one {# card} other {# cards}}",
+      "updated": "Updated {date}",
+      "openDeck": "Open deck"
+    },
     "unknownAuthor": "Unknown",
     "unknownCommander": "Unknown",
     "notFound": "Deck not found — MagicAIBuilder",

@@ -5,7 +5,7 @@ import {
   metadataTranslations,
   type LocaleMetadataProps,
 } from "@/lib/seo/page-metadata";
-import { SITE_PREVIEW_IMAGE } from "@/lib/seo/social-preview";
+import { SITE_ICONS, SITE_PREVIEW_IMAGE } from "@/lib/seo/social-preview";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
@@ -77,14 +77,7 @@ export async function generateMetadata({
       title: "MagicAIBuilder",
       statusBarStyle: "default",
     },
-    icons: {
-      icon: [
-        { url: "/favicon.svg", type: "image/svg+xml" },
-        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-      ],
-      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
-    },
+    icons: SITE_ICONS,
     openGraph: {
       title,
       description,
