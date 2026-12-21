@@ -134,7 +134,8 @@
     "duplicate": "Duplicate",
     "bulkEdit": "Bulk Edit",
     "playtest": "Playtest",
-    "export": "Export"
+    "export": "Export",
+    "moreActions": "More actions"
   },
   "deleteDeck": {
     "button": "Delete deck",
