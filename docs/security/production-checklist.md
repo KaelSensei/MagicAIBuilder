@@ -12,7 +12,7 @@ place or tracked in **Follow-ups** below. Companion to the fuller
 | --- | ----------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | API keys only in `.env` | ✅     | No literal keys in `src/`; every provider key is read from `process.env`                                                                             |
 | 2   | `.env` gitignored       | ✅     | `.gitignore` `.env*`; only `.env.example` / `.env.sonar.example` are tracked                                                                         |
-| 3   | Rate limiting on login  | ✅ ⚠️  | 10 attempts / 15 min per email (`src/lib/auth/config.ts`), signup 5 / 15 min per IP. **In-memory**, so per Vercel instance — see follow-up           |
+| 3   | Rate limiting on login  | ✅ ⚠️  | 10 attempts / 15 min per email, 50 per IP (`src/lib/auth/config.ts`), signup 5 / 15 min per IP. **In-memory**, per Vercel instance — see follow-up   |
 | 4   | Hashed passwords        | ✅     | bcrypt, 12 rounds (`src/lib/auth/password-hash.ts`, `src/lib/auth/config.ts`)                                                                        |
 | 5   | Expiring sessions       | ✅     | _fixed 2026-08-20_ — JWT `maxAge` 7 days, `updateAge` 24 h (`src/lib/auth/edge-config.ts`). Was the library default of 30 days with nothing asserted |
 | 6   | Confirmed email         | ❌     | `emailVerified` and `VerificationToken` exist in the schema but no mail is ever sent; signup creates the account directly — see follow-up            |
