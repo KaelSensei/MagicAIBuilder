@@ -10,9 +10,18 @@
 
 const RULE = /\d{3}(?:\.\d+[a-z]?)?/g;
 const WHOLE_RULE = /^(\d{3})(?:\.\d+[a-z]?)?$/;
-/** "rule 704", "rules 702.140 and 601.2a", "rules 100.1, 100.2, or 100.3". */
-const REFERENCE =
-  /\brules? \d{3}(?:\.\d+[a-z]?)?(?:(?:,? and |,? or |, )\d{3}(?:\.\d+[a-z]?)?)*/g;
+/** The word that makes the number after it a reference: "rule 704". */
+const INTRODUCES_RULE = /\brules? $/;
+/** The longest introduction, "rules ", and the character before it, which shows where the word starts. */
+const INTRODUCTION_LENGTH = 7;
+/** What links a number to the reference before it: "rules 100.1, 100.2, or 100.3". */
+const LIST_SEPARATORS: ReadonlySet<string> = new Set([
+  ", ",
+  " and ",
+  " or ",
+  ", and ",
+  ", or ",
+]);
 
 /** A piece of rule text: plain, or the number of a rule it refers to. */
 export interface RuleTextSegment {
@@ -43,17 +52,23 @@ export function ruleAnchorId(rule: string): string {
 export function ruleTextSegments(text: string): readonly RuleTextSegment[] {
   const segments: RuleTextSegment[] = [];
   let plainFrom = 0;
-  for (const reference of text.matchAll(REFERENCE)) {
-    for (const number of reference[0].matchAll(RULE)) {
-      const start = reference.index + number.index;
-      if (start > plainFrom)
-        segments.push({ text: text.slice(plainFrom, start) });
-      segments.push({ text: number[0], rule: number[0] });
-      plainFrom = start + number[0].length;
-    }
+  for (const { 0: number, index: start } of text.matchAll(RULE)) {
+    const before = text.slice(plainFrom, start);
+    const continuesList = plainFrom > 0 && LIST_SEPARATORS.has(before);
+    if (!continuesList && !isIntroduced(text, start)) continue;
+
+    if (before !== "") segments.push({ text: before });
+    segments.push({ text: number, rule: number });
+    plainFrom = start + number.length;
   }
   if (plainFrom < text.length) segments.push({ text: text.slice(plainFrom) });
   return segments;
+}
+
+/** Whether the number at `start` follows the word "rule" or "rules". */
+function isIntroduced(text: string, start: number): boolean {
+  const before = text.slice(Math.max(0, start - INTRODUCTION_LENGTH), start);
+  return INTRODUCES_RULE.test(before);
 }
 
 /** The address of a rule on the rules page, opened at its paragraph. */
