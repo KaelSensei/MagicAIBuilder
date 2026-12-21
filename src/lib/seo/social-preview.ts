@@ -46,6 +46,20 @@ export const SITE_PREVIEW_IMAGE = {
   height: 630,
 } as const;
 
+/**
+ * The site's icons. Next.js replaces a layout's `icons` with a page's instead
+ * of merging them, so a page that adds a `<link>` through `icons.other` spreads
+ * these first.
+ */
+export const SITE_ICONS = {
+  icon: [
+    { url: "/favicon.svg", type: "image/svg+xml" },
+    { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+  ],
+  apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+} satisfies Metadata["icons"];
+
 /** The title of a preview, in parts, so that a cut knows what to keep. */
 export interface PreviewTitle {
   /** What the page is about: a deck, a player or a commander. Cut first. */
@@ -88,7 +102,7 @@ function byteLength(text: string): number {
  *
  * @returns "…" alone when not even the first grapheme fits.
  */
-function cutToBytes(text: string, budget: number): string {
+export function cutToBytes(text: string, budget: number): string {
   if (byteLength(text) <= budget) return text;
 
   let room = budget - byteLength(ELLIPSIS);
