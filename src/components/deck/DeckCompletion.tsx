@@ -20,6 +20,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
+import { DeckCompletionBasics } from "./DeckCompletionBasics";
 import { DeckCompletionFigures } from "./DeckCompletionFigures";
 import { DeckCompletionLandSlots } from "./DeckCompletionLandSlots";
 import { DeckCompletionLine } from "./DeckCompletionLine";
@@ -136,7 +137,7 @@ function Proposal({ deckId, answer }: ProposalProps) {
           ))}
         </ul>
       )}
-      <OpenSlots answer={answer} />
+      <OpenSlots deckId={deckId} answer={answer} />
     </div>
   );
 }
@@ -187,13 +188,16 @@ function NothingToPropose({ answer }: { readonly answer: CompletionAnswer }) {
 }
 
 /** The slots the proposal leaves, then the jobs still short. */
-function OpenSlots({ answer }: { readonly answer: CompletionAnswer }) {
-  const { openSlots, slotsLeft, shortfalls } = answer;
+function OpenSlots({ deckId, answer }: ProposalProps) {
+  const { openSlots, landSlots, basicLands, slotsLeft, shortfalls } = answer;
   const t = useTranslations("deck.completion");
   if (openSlots === 0) return null;
   return (
     <div className="space-y-3 text-sm">
       <DeckCompletionLandSlots answer={answer} />
+      {landSlots > 0 && (
+        <DeckCompletionBasics deckId={deckId} basicLands={basicLands} />
+      )}
       {slotsLeft > 0 && <p>{t("left", { count: slotsLeft })}</p>}
       {shortfalls.length > 0 && (
         <section aria-labelledby="still-short" className="space-y-1">

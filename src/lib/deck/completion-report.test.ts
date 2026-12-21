@@ -192,10 +192,33 @@ function poolOf({
 const propose = (fixture: Fixture, pool = poolOf(fixture)) =>
   proposeCompletion({ deck: deckOf(fixture), bracket: fixture.bracket, pool });
 
-const completed = (deck: Deck, { lines }: CompletionProposal): Deck => ({
+/** The deck once the player has added everything proposed, the basic lands included. */
+const completed = (
+  deck: Deck,
+  { lines, basicLands }: CompletionProposal
+): Deck => ({
   ...deck,
-  cards: [...deck.cards, ...lines.map(({ card }) => rowOf(card.name))],
+  cards: [
+    ...deck.cards,
+    ...lines.map(({ card }) => rowOf(card.name)),
+    ...basicLands.basics
+      .filter(({ count }) => count > 0)
+      .map(({ name, count }) => rowOf(name, { quantity: count })),
+  ],
 });
+
+/** The basics given, with each colour's land sources and its target when one decided. */
+function basicsOf({ landSlots, basicLands }: CompletionProposal): string {
+  if (landSlots === 0) return "none";
+  if (basicLands.split !== "bySourceTargets")
+    return `${basicLands.split}: ${basicLands.basics.map(({ name, count }) => `${name} ×${count}`).join(", ")}`;
+  return basicLands.basics
+    .map(
+      ({ name, count, sources, target }) =>
+        `${name} ×${count} (${sources} of ${target ?? "no target"})`
+    )
+    .join(", ");
+}
 
 const averageOf = (deck: Deck) => averageManaValue(deck.cards).toFixed(2);
 
@@ -217,6 +240,7 @@ function sectionOf(fixture: Fixture): string {
     `${[fixture.commander, fixture.partner].filter(Boolean).join(" + ")}, Bracket ${fixture.bracket}, ${countDeckCards(deck)} cards.`,
     "",
     `- Open slots: ${proposal.openSlots}; kept for lands: ${proposal.landSlots}; proposed: ${proposal.lines.length}; left: ${proposal.slotsLeft}`,
+    `- Basic lands: ${basicsOf(proposal)}`,
     `- Average mana value: ${averageOf(deck)} → ${averageOf(after)}`,
     `- Game Changers: ${gameChangersOf(deck)} → ${gameChangersOf(after)}`,
     ...ROLE_TARGETS[fixture.bracket].flatMap(({ slot, min, max }) => {
@@ -283,5 +307,14 @@ describe.each(FIXTURES)("$title", (fixture) => {
       lines.filter(({ card }) => !isLegalCandidate(card, deck, fixture.bracket))
     ).toEqual([]);
     expect(lines.length + landSlots + slotsLeft).toBe(openSlots);
+  });
+
+  it("leaves only the player's own slots open once the cards and the basics are added (6.2)", () => {
+    const deck = deckOf(fixture);
+    const proposal = propose(fixture);
+
+    expect(countDeckCards(completed(deck, proposal))).toBe(
+      countDeckCards(deck) + proposal.openSlots - proposal.slotsLeft
+    );
   });
 });
