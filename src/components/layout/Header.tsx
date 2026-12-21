@@ -21,7 +21,7 @@
  * @module layout/Header
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Menu, Package, Shield, Sparkles, X } from "lucide-react";
@@ -33,6 +33,7 @@ import {
 import { HeaderDeckActionsSlot } from "@/components/layout/HeaderDeckActionsSlot";
 import { HeaderMobileMenu } from "@/components/layout/HeaderMobileMenu";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
+import { useMobileMenuDismissal } from "@/components/layout/use-mobile-menu-dismissal";
 import {
   ariaCurrentPage,
   CURRENT_PAGE_LINK_CLASS,
@@ -141,6 +142,15 @@ export function Header({
   const handleCloseMenu = useCallback(() => {
     setMenuOpen(false);
   }, []);
+  const menuId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  useMobileMenuDismissal({
+    open: menuOpen,
+    toggleRef,
+    menuRef,
+    onClose: handleCloseMenu,
+  });
 
   return (
     <header className="relative z-40 flex safe-h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 safe-pt-0 px-4 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:gap-6 md:px-6">
@@ -172,7 +182,10 @@ export function Header({
           <UserMenu />
         </div>
         <button
+          ref={toggleRef}
           type="button"
+          aria-expanded={menuOpen}
+          aria-controls={menuId}
           onClick={() => setMenuOpen((open) => !open)}
           className="rounded-[var(--lumen-radius-pill)] border border-[var(--border)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
           aria-label={t("menu.open")}
@@ -182,6 +195,8 @@ export function Header({
       </div>
 
       <HeaderMobileMenu
+        id={menuId}
+        ref={menuRef}
         open={menuOpen}
         deckId={deckId}
         deckActions={deckActions}
