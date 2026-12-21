@@ -271,6 +271,47 @@ describe("list-row actions on touch screens", () => {
   });
 });
 
+// I-117 requirement 4.1: below `sm` a list row is a stacked card, the name
+// first and each figure labelled with its column heading; from `sm` up the
+// fixed columns return, and the list scrolls in its box when wider.
+describe("the collection list on a phone (I-117 4.1)", () => {
+  async function renderOneRow(): Promise<void> {
+    vi.stubGlobal("fetch", serveCollection([ownedRow({})]));
+    render(<CollectionPageClient />);
+    await screen.findByRole("button", { name: "actions.removeCardFromCollection" });
+  }
+
+  it("hides the column headings below sm and keeps no minimum width there", async () => {
+    await renderOneRow();
+
+    const heading = screen.getByText("listHeaders.condition").parentElement;
+    expect(heading).toHaveClass("hidden", "sm:grid");
+    expect(heading?.parentElement).toHaveClass("sm:min-w-[40rem]");
+    expect(heading?.parentElement).not.toHaveClass("min-w-[40rem]");
+  });
+
+  it("labels the foil, condition and value with their headings below sm", async () => {
+    await renderOneRow();
+
+    const condition = screen.getByText("NM");
+    expect(condition).toHaveAttribute("data-label", "listHeaders.condition");
+    expect(condition).toHaveClass("max-sm:before:content-[attr(data-label)]");
+    const row = condition.parentElement;
+    expect(row).toHaveClass("grid-cols-2", "sm:grid-cols-[1fr_120px_80px_80px_100px_40px]");
+    expect(
+      Array.from(row?.querySelectorAll("[data-label]") ?? [], (cell) => cell.getAttribute("data-label"))
+    ).toEqual(["listHeaders.foil", "listHeaders.condition", "listHeaders.value"]);
+  });
+
+  it("gives Remove a 44 px target on a coarse pointer", async () => {
+    await renderOneRow();
+
+    expect(
+      screen.getByRole("button", { name: "actions.removeCardFromCollection" })
+    ).toHaveClass("[@media(pointer:coarse)]:min-h-11", "[@media(pointer:coarse)]:min-w-11");
+  });
+});
+
 describe("collection figures and list (characterization, COL-01)", () => {
   it("counts each foil and plain row as a unique card, sums copies, and adds up the known prices", async () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));

@@ -71,7 +71,7 @@ export function CardGrid({
 
   return (
     <motion.div
-      className={cn("grid grid-cols-3 gap-2 p-2", className)}
+      className={cn("grid grid-cols-2 min-[400px]:grid-cols-3 gap-2 p-2", className)}
       variants={containerVariants}
       initial="hidden"
       animate="show"

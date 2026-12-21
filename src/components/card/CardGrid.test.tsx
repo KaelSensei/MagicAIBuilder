@@ -171,6 +171,18 @@ const SIGNED_IN = {
  * tests read the reveal classes; `e2e/collection.authed.spec.ts` measures the
  * real page.
  */
+// I-117 requirement 4.2: two or three columns at 360 px, no card under 140 px.
+// Three columns at 360 px left each card about 108 px wide.
+describe("CardGrid — columns on a phone (I-117 4.2)", () => {
+  it("shows two columns below 400 px and three from 400 px", () => {
+    renderGrid([FIRE_ICE]);
+
+    const grid = screen.getByRole("button", { name: /Fire \/\/ Ice/ }).closest(".grid");
+    expect(grid).toHaveClass("grid-cols-2", "min-[400px]:grid-cols-3");
+    expect(grid).not.toHaveClass("grid-cols-3");
+  });
+});
+
 describe("CardGrid — the quick-add-to-collection button", () => {
   it("shows the Own button when keyboard focus reaches it", () => {
     renderWithProviders(<CardGrid cards={[FIRE_ICE]} />, { session: SIGNED_IN });
