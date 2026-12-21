@@ -408,6 +408,15 @@
       "title": "Sources par couleur",
       "target": "{colour} ({symbol}) : {sources} sources pour {cost} (Karsten 2022, colonne des decks de 99 cartes, entrée {entry}), imposées par {driver}.",
       "targetByCommander": "{colour} ({symbol}) : {sources} sources pour {cost} (Karsten 2022, colonne des decks de 99 cartes, entrée {entry}), imposées par votre commandant, {driver}.",
+      "notOnCurve": {
+        "skip": "Écarter {driver} : pas nécessaire dans la courbe",
+        "skipped": "Cartes écartées, pas nécessaires dans la courbe :",
+        "countAgain": "Compter à nouveau {card}",
+        "noTarget": "{colour} ({symbol}) : pas de cible. Vous avez écarté toutes les cartes qui pouvaient en fixer une.",
+        "notSaved": "Votre choix n’est pas enregistré : il dure tant que vous ne quittez pas ce deck.",
+        "announceSkipped": "{card} ne fixe plus de cible.",
+        "announceCounted": "{card} peut de nouveau fixer une cible."
+      },
       "now": "Actuellement : {lands, plural, one {# terrain produit} other {# terrains produisent}} {symbol}.",
       "nowTapped": "Actuellement : {lands, plural, one {# terrain produit} other {# terrains produisent}} {symbol}. {tapped, plural, one {# d’entre eux arrive engagé et compte} other {# d’entre eux arrivent engagés et comptent}} à partir du tour 2 : {names}.",
       "turnOneOnly": "{driver} coûte un mana : un terrain qui arrive toujours engagé ou qui ne peut pas être votre premier terrain ne compte pas pour lui. Terrains qui comptent : {turnOne} sur {lands}.",
@@ -442,7 +451,7 @@
         "sources": "Sources",
         "cards": "Cartes",
         "nearestLower": "{sources} (d’après {entry})",
-        "card": "{name}{copies, plural, =1 {} other { ×#}}{role, select, commander { · commandant} other {}}{gold, select, yes { · multicolore, +1 source} other {}}"
+        "card": "{name}{copies, plural, =1 {} other { ×#}}{role, select, commander { · commandant} other {}}{gold, select, yes { · multicolore, +1 source} other {}}{skipped, select, yes { · écartée} other {}}"
       },
       "notPlaced": {
         "title": "Hors de la table",
