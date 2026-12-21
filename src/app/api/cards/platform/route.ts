@@ -1,8 +1,9 @@
 /**
  * `GET /api/cards/platform?id=` — platform facts for up to 250 printings
- * (I-50 slice 1). Read-only and public, limited to six requests a minute per
- * client address. Printings are read through the shared card cache; set
- * codes come from one sets list, reused for 24 hours.
+ * (I-50 slice 1), and for the tokens, game helpers and meld results they
+ * bring to the table (4.4, 4.6). Read-only and public, limited to six
+ * requests a minute per client address. Printings are read through the
+ * shared card cache; set codes come from one sets list, reused for 24 hours.
  *
  * @module api/cards/platform
  */

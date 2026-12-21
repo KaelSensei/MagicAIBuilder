@@ -9,6 +9,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { aScryfallCard } from "@/test/builders/scryfall";
+import type { PlatformCardSource } from "@/lib/scryfall/card-platform";
+import type { PlatformSetReader } from "@/lib/scryfall/card-platform-lookup";
 import { MAX_PLATFORM_IDS } from "@/lib/scryfall/platform-ids";
 import { platformResponse } from "@/lib/scryfall/platform-response";
 import {
@@ -43,7 +45,7 @@ function platformUrl(ids: readonly string[]): URL {
   return url;
 }
 
-function readersHolding(...cards: ReturnType<typeof aScryfallCard>[]) {
+function readersHolding(...cards: PlatformCardSource[]) {
   return {
     cards: inMemoryPlatformCards(cards),
     sets: inMemoryPlatformSets([DOMINARIA_SET]),
@@ -180,3 +182,129 @@ describe("platformResponse", () => {
     expect(readers.sets.asked).toEqual([["dom"]]);
   });
 });
+
+/** A related part of a printing, as Scryfall's `all_parts` lists it. */
+function tokenPart(card: { readonly id: string; readonly name: string }) {
+  return {
+    object: "related_card",
+    id: card.id,
+    component: "token",
+    name: card.name,
+    type_line: "Token",
+  };
+}
+
+const TREASURE = aScryfallCard({ id: printingId(7), name: "Treasure" });
+const SOLDIER = aScryfallCard({ id: printingId(8), name: "Soldier" });
+/** Smothering Tithe, which makes Treasure. */
+const TITHE = {
+  ...aScryfallCard({ id: printingId(1), name: "Smothering Tithe" }),
+  all_parts: [tokenPart(TREASURE)],
+};
+
+describe("platformResponse, related printings", () => {
+  it("answers the facts of the tokens the asked printings make, beside the asked printings", async () => {
+    const response = await platformResponse(
+      platformUrl([TITHE.id]),
+      readersHolding(TITHE, TREASURE, SOLDIER)
+    );
+
+    const body = await response.json();
+    expect(body.cards.map(idOf)).toEqual([TITHE.id]);
+    expect(body.related.map(idOf)).toEqual([TREASURE.id]);
+    expect(body.missing).toEqual([]);
+  });
+
+  it("reads again no related printing that was asked", async () => {
+    const readers = readersHolding(TITHE, TREASURE);
+
+    const response = await platformResponse(
+      platformUrl([TITHE.id, TREASURE.id]),
+      readers
+    );
+
+    expect(readers.cards.asked).toEqual([[TITHE.id, TREASURE.id]]);
+    const body = await response.json();
+    expect(body.cards.map(idOf)).toEqual([TITHE.id, TREASURE.id]);
+    expect(body.related).toEqual([]);
+  });
+
+  it("reads the first 75 related printings, one Scryfall collection request", async () => {
+    const tokens = Array.from({ length: 80 }, (_, n) =>
+      aScryfallCard({ id: printingId(100 + n), name: `Token ${n}` })
+    );
+    const maker = { ...TITHE, all_parts: tokens.map(tokenPart) };
+    const readers = readersHolding(maker, ...tokens);
+
+    const response = await platformResponse(platformUrl([maker.id]), readers);
+
+    const firstTokens = tokens.slice(0, 75).map((token) => token.id);
+    expect(readers.cards.asked[1]).toEqual(firstTokens);
+    expect((await response.json()).related.map(idOf)).toEqual(firstTokens);
+  });
+
+  it("still answers the asked printings when Scryfall refuses the related read", async () => {
+    const readers = {
+      cards: inMemoryPlatformCards([TITHE, TREASURE], {
+        blockedForMs: 12_000,
+        blockedFromRead: 2,
+      }),
+      sets: inMemoryPlatformSets([DOMINARIA_SET]),
+    };
+
+    const response = await platformResponse(
+      platformUrl([TITHE.id, UNKNOWN_ID]),
+      readers
+    );
+
+    expect(readers.cards.asked).toHaveLength(2);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      cards: [expect.objectContaining({ scryfallId: TITHE.id })],
+      missing: [UNKNOWN_ID],
+      related: [],
+    });
+  });
+
+  // Scryfall's rate limit covers every request: once it refuses one, it refuses the next ones
+  // for its wait too. The sets list is the asked printings' own, so it is read first.
+  it("reads the sets list before the related printings, so a refused related read never refuses the answer", async () => {
+    const cards = inMemoryPlatformCards([TITHE, TREASURE], {
+      blockedForMs: 12_000,
+      blockedFromRead: 2,
+    });
+    const held = inMemoryPlatformSets([DOMINARIA_SET]);
+    const sets: PlatformSetReader = {
+      read: (codes) =>
+        cards.asked.length >= 2
+          ? Promise.resolve({ kind: "blocked", retryAfterMs: 12_000 })
+          : held.read(codes),
+    };
+
+    const response = await platformResponse(platformUrl([TITHE.id]), {
+      cards,
+      sets,
+    });
+
+    expect(response.status).toBe(200);
+    expect((await response.json()).related).toEqual([]);
+  });
+
+  it("answers the related printings it found, and lists none of the others as missing", async () => {
+    const maker = { ...TITHE, all_parts: [TREASURE, SOLDIER].map(tokenPart) };
+
+    const response = await platformResponse(
+      platformUrl([maker.id]),
+      readersHolding(maker, SOLDIER)
+    );
+
+    const body = await response.json();
+    expect(body.cards.map(idOf)).toEqual([maker.id]);
+    expect(body.related.map(idOf)).toEqual([SOLDIER.id]);
+    expect(body.missing).toEqual([]);
+  });
+});
+
+function idOf(info: { readonly scryfallId: string }): string {
+  return info.scryfallId;
+}

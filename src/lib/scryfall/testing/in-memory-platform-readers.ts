@@ -3,7 +3,8 @@
  * for tests of the lookup and of the route's answer. Each fake holds a fixed
  * list and records what it was asked, so a test can check how often and for
  * what the lookup read. Either can stand for a source Scryfall refuses for
- * its rate limit. Both pass `platform-reader-contract.ts`.
+ * its rate limit, from its first read or a later one. Both pass
+ * `platform-reader-contract.ts`.
  *
  * @module scryfall/testing/in-memory-platform-readers
  */
@@ -29,8 +30,17 @@ export interface InMemoryPlatformSets extends PlatformSetReader {
 
 /** How a fake departs from answering what it holds. */
 export interface InMemoryReaderOptions {
-  /** Answer every read blocked, with this wait in milliseconds. */
+  /**
+   * Answer reads blocked, with this wait in milliseconds: every read, or the
+   * reads from `blockedFromRead` on.
+   */
   readonly blockedForMs?: number;
+  /**
+   * The first read answered blocked when `blockedForMs` is given, counted
+   * from 1 (the default); the reads before it answer what the reader holds,
+   * as when Scryfall's rate limit runs out between two reads.
+   */
+  readonly blockedFromRead?: number;
 }
 
 /**
@@ -47,7 +57,12 @@ export function inMemoryPlatformCards(
     asked,
     read: async (ids) => {
       asked.push(ids);
-      return blockedBy(options) ?? { kind: "read", cards: heldOf(ids, byId) };
+      return (
+        blockedBy(options, asked.length) ?? {
+          kind: "read",
+          cards: heldOf(ids, byId),
+        }
+      );
     },
   };
 }
@@ -68,7 +83,7 @@ export function inMemoryPlatformSets(
       asked.push(codes);
       const held = heldOf(codes, byCode);
       return (
-        blockedBy(options) ?? {
+        blockedBy(options, asked.length) ?? {
           kind: "read",
           sets: new Map(held.map((set) => [set.code, set])),
         }
@@ -77,9 +92,14 @@ export function inMemoryPlatformSets(
   };
 }
 
-function blockedBy(options: InMemoryReaderOptions): ScryfallBlocked | null {
-  if (options.blockedForMs === undefined) return null;
-  return { kind: "blocked", retryAfterMs: options.blockedForMs };
+/** The blocked answer of the `read`th read (from 1), or null when it is answered. */
+function blockedBy(
+  options: InMemoryReaderOptions,
+  read: number
+): ScryfallBlocked | null {
+  const { blockedForMs, blockedFromRead = 1 } = options;
+  if (blockedForMs === undefined || read < blockedFromRead) return null;
+  return { kind: "blocked", retryAfterMs: blockedForMs };
 }
 
 function heldOf<T>(keys: readonly string[], held: ReadonlyMap<string, T>): T[] {

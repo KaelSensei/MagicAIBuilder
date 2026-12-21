@@ -134,8 +134,8 @@ const DECK_CARDS = DECK.cards
   .sort((left, right) => left.localeCompare(right));
 
 /**
- * Targets whose file the app's own import does not read: Cockatrice's `.cod`
- * and XMage's and Forge's `.dck`. Reading them is I-10's (I-50 non-goals);
+ * Targets whose file the app's own import does not read: Cockatrice's `.cod`,
+ * XMage's and Forge's `.dck` and Tabletop Simulator's `.json`. Reading them is I-10's (I-50 non-goals);
  * their name rules are read in the clients' own source code instead
  * (`name-rules.ts`).
  */
@@ -143,6 +143,7 @@ const NOT_IMPORTED: ReadonlySet<ExportTarget> = new Set([
   "cockatrice",
   "xmage",
   "forge",
+  "tts",
 ]);
 
 /** The targets whose downloaded file the app's own import reads back. */

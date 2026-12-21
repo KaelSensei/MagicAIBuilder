@@ -33,8 +33,10 @@ import {
  * `[Sideboard]` headers and `N Name` lines, and skips `[metadata]` as
  * unknown text (`DeckRecognizer`, `DeckImportController.accept`; Forge
  * master `ef8103c`, read 2026-12-06, https://github.com/Card-Forge/forge).
+ * Tabletop Simulator lists the files of its Saved Objects folder and has no
+ * box to paste one into (I-50 requirement 4.8).
  */
-const FILE_ONLY_TARGETS: ReadonlySet<ExportTarget> = new Set(["xmage"]);
+const FILE_ONLY_TARGETS: ReadonlySet<ExportTarget> = new Set(["xmage", "tts"]);
 
 interface ExportTargetButtonsProps {
   /** The target, which decides whether its text is offered for copying. */
@@ -51,7 +53,7 @@ interface ExportTargetButtonsProps {
   readonly onCopy: () => void;
 }
 
-/** A download's extension, dot included: `.dek`, `.cod`, `.dck` or `.txt`. */
+/** A download's extension, dot included: `.dek`, `.cod`, `.dck`, `.json` or `.txt`. */
 function extensionOf(fileName: string): string {
   return fileName.slice(fileName.lastIndexOf("."));
 }

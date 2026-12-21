@@ -240,6 +240,18 @@ const ARENA_RULES = sameRuleForEveryLayout(UNVERIFIED_FULL_NAME);
 const TABLE_TEXT_RULES = sameRuleForEveryLayout(UNVERIFIED_FULL_NAME);
 
 /**
+ * Tabletop Simulator. The name is a label the game shows over the card and
+ * looks nothing up by ("Name supplied in game",
+ * https://kb.tabletopsimulator.com/custom-content/save-file-format/, read
+ * 2026-12-20), so the full name is right for every layout: a player who
+ * searches the pile finds the card by either face.
+ */
+const TABLETOP_SIMULATOR_RULES = sameRuleForEveryLayout({
+  form: "fullName",
+  verified: true,
+});
+
+/**
  * The app's own plain text. Verified by the app's own import:
  * `src/components/deck/deck-import.roundtrip.test.ts` exports a card of each
  * layout of {@link MULTI_NAME_LAYOUTS}, imports the file back through the
@@ -269,6 +281,7 @@ export const NAME_RULES: Readonly<Record<ExportTarget, LayoutNameRules>> = {
   cockatrice: COCKATRICE_RULES,
   xmage: XMAGE_RULES,
   forge: FORGE_RULES,
+  tts: TABLETOP_SIMULATOR_RULES,
   tabletext: TABLE_TEXT_RULES,
   tappedout: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
   archidekt: sameRuleForEveryLayout(UNVERIFIED_FULL_NAME),
