@@ -407,3 +407,52 @@ describe("DeckListTable row actions", () => {
     expect(onDelete).toHaveBeenCalledWith(expect.anything(), "deck-1");
   });
 });
+
+// I-117 requirement 4.1: below `sm` each row is a stacked card, the deck's
+// name first and each figure on a line labelled with its column's heading;
+// from `sm` up the table keeps its table layout and semantics.
+describe("DeckListTable on a phone (I-117 4.1)", () => {
+  function renderTable(): void {
+    renderWithProviders(
+      <DeckListTable
+        decks={[makeDeck(["U"])]}
+        deletingId={null}
+        duplicatingId={null}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+      />
+    );
+  }
+
+  it("stacks each row as a card below sm and lays it out as a table row from sm", () => {
+    renderTable();
+
+    const row = screen.getByRole("row", { name: /Test Deck/ });
+    expect(row).toHaveClass("grid", "sm:table-row");
+    expect(row.closest("table")).toHaveClass("block", "sm:table");
+    expect(screen.getAllByRole("rowgroup")[0]).toHaveClass("hidden", "sm:table-header-group");
+  });
+
+  it("labels each figure with its column heading below sm", () => {
+    renderTable();
+
+    const labels = screen
+      .getAllByRole("cell")
+      .map((cell) => cell.getAttribute("data-label"));
+    expect(labels).toEqual([null, "Colors", "Bracket", "Cards", "Updated", null]);
+    expect(screen.getByRole("cell", { name: /100/ })).toHaveClass(
+      "max-sm:before:content-[attr(data-label)]"
+    );
+  });
+
+  it("gives Duplicate and Delete 44 px targets on a coarse pointer", () => {
+    renderTable();
+
+    for (const name of ["Duplicate Test Deck", "Delete Test Deck"]) {
+      expect(screen.getByRole("button", { name })).toHaveClass(
+        "[@media(pointer:coarse)]:min-h-11",
+        "[@media(pointer:coarse)]:min-w-11"
+      );
+    }
+  });
+});
