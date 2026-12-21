@@ -388,13 +388,13 @@ describe("characterization: builder page shell", () => {
     ),
     // An owned row's badge loads the commitment index; no other deck commits a copy here.
     // The bracket audit reads it once opened; no announcement concerns these decks (I-48 slice 5).
-  http.get("/api/rules/commander", () =>
-    HttpResponse.json({
-      date: "2026-02-09",
-      changes: [],
-    })
-  ),
-  http.get("/api/collection/commitments", () =>
+    http.get("/api/rules/commander", () =>
+      HttpResponse.json({
+        date: "2026-02-09",
+        changes: [],
+      })
+    ),
+    http.get("/api/collection/commitments", () =>
       HttpResponse.json({ printings: [] })
     ),
     http.get("/api/meta/:slug/history", () =>
@@ -1108,6 +1108,30 @@ describe("characterization: builder page shell", () => {
       expect(byColor[1]).toHaveAccessibleDescription("Group By Color");
     });
 
+    // I-117 requirement 3.2 and owner decision 2026-12-21: on a phone the
+    // toolbar keeps the deck name and three actions at 44 px on touch; the
+    // others move into "More actions", which holds them all.
+    it("keeps three touch-sized actions on a phone and moves the others into More actions", async () => {
+      await openSavedDeck();
+
+      for (const name of ["Playtest", "Export"]) {
+        expect(screen.getByRole("button", { name })).toHaveClass(
+          "[@media(pointer:coarse)]:min-h-11"
+        );
+      }
+      expect(screen.getByRole("heading", { level: 1 })).toHaveClass("truncate");
+      expect(screen.getAllByRole("button", { name: "Duplicate" })).toHaveLength(
+        1
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+
+      const menu = screen.getByRole("region", { name: "More actions" });
+      for (const name of ["Duplicate", "Bulk Edit", "Delete deck"]) {
+        expect(within(menu).getByRole("button", { name })).toBeInTheDocument();
+      }
+    });
+
     // I-117 requirement 3.1: an inline width beat `max-lg:w-full`, so on a
     // phone the search tab was a 300 px column. The width now applies from
     // `lg` up only, through a class reading the player's width variable.
@@ -1299,7 +1323,9 @@ describe("characterization: builder page shell", () => {
       await openSavedDeck();
       const details = screen.getByRole("region", { name: "Deck details" });
       expect(
-        within(details).getByRole("button", { name: "Bracket 2: Battlecruiser" })
+        within(details).getByRole("button", {
+          name: "Bracket 2: Battlecruiser",
+        })
       ).toHaveAttribute("aria-pressed", "true");
 
       await userEvent.click(
@@ -1436,82 +1462,89 @@ describe("characterization: builder page shell", () => {
     };
 
     // I-57 defect 1: the pick was swapped for the owned printing before it was saved.
-    it("saves the printing the player picked although they own another printing of the card", async () => {
-      onTestFinished(() =>
-        useCollectionStore.setState(useCollectionStore.getInitialState(), true)
-      );
-      useCollectionStore.getState().hydrateCollection([
-        {
-          id: "collection-row-opt",
-          scryfallId: OPT_ELDRAINE.id,
-          name: "Opt",
-          quantity: 1,
-          foil: false,
-          createdAt: "2026-11-01T00:00:00.000Z",
-        },
-      ]);
-      server.use(
-        http.get("/api/cache/search", async ({ request }) => {
-          await record(request);
-          const query = new URL(request.url).searchParams.get("query") ?? "";
-          const data = query.includes("Opt")
-            ? { ...EMPTY_SEARCH_RESPONSE, total_cards: 1, data: [OPT_IXALAN] }
-            : EMPTY_SEARCH_RESPONSE;
-          return HttpResponse.json({ hit: true, data });
-        }),
-        http.get(SCRYFALL_SEARCH, async ({ request }) => {
-          await record(request);
-          return HttpResponse.json({
-            ...EMPTY_SEARCH_RESPONSE,
-            total_cards: 2,
-            data: [OPT_IXALAN, OPT_ELDRAINE],
-          });
-        }),
-        // Before the fix, the store looked the owned printing up here and saved it instead.
-        http.get("/api/cache/cards", async ({ request }) => {
-          await record(request);
-          return HttpResponse.json({ hit: true, data: OPT_ELDRAINE });
-        }),
-        http.post("/api/decks/:id/cards", async ({ request }) => {
-          await record(request);
-          return HttpResponse.json(
-            row("Opt", { id: "row-opt", scryfallId: "saved-printing" })
-          );
-        })
-      );
-      await openSavedDeck();
-
-      await userEvent.type(
-        screen.getByPlaceholderText("Search cards…"),
-        "Opt"
-      );
-      await userEvent.click(
-        await screen.findByRole(
-          "button",
-          { name: "Add Opt to deck" },
-          { timeout: SEARCH_ROW_WAIT_MS }
-        )
-      );
-      await userEvent.click(
-        await screen.findByRole(
-          "button",
-          { name: "Opt — Ixalan" },
-          { timeout: SEARCH_ROW_WAIT_MS }
-        )
-      );
-
-      await waitFor(() =>
-        expect(
-          sent.filter(
-            (request) => request.line === `POST /api/decks/${DECK_ID}/cards`
+    it(
+      "saves the printing the player picked although they own another printing of the card",
+      async () => {
+        onTestFinished(() =>
+          useCollectionStore.setState(
+            useCollectionStore.getInitialState(),
+            true
           )
-        ).toEqual([
+        );
+        useCollectionStore.getState().hydrateCollection([
           {
-            line: `POST /api/decks/${DECK_ID}/cards`,
-            body: expect.objectContaining({ scryfallId: OPT_IXALAN.id }),
+            id: "collection-row-opt",
+            scryfallId: OPT_ELDRAINE.id,
+            name: "Opt",
+            quantity: 1,
+            foil: false,
+            createdAt: "2026-11-01T00:00:00.000Z",
           },
-        ])
-      );
-    }, SEARCH_TEST_TIMEOUT_MS);
+        ]);
+        server.use(
+          http.get("/api/cache/search", async ({ request }) => {
+            await record(request);
+            const query = new URL(request.url).searchParams.get("query") ?? "";
+            const data = query.includes("Opt")
+              ? { ...EMPTY_SEARCH_RESPONSE, total_cards: 1, data: [OPT_IXALAN] }
+              : EMPTY_SEARCH_RESPONSE;
+            return HttpResponse.json({ hit: true, data });
+          }),
+          http.get(SCRYFALL_SEARCH, async ({ request }) => {
+            await record(request);
+            return HttpResponse.json({
+              ...EMPTY_SEARCH_RESPONSE,
+              total_cards: 2,
+              data: [OPT_IXALAN, OPT_ELDRAINE],
+            });
+          }),
+          // Before the fix, the store looked the owned printing up here and saved it instead.
+          http.get("/api/cache/cards", async ({ request }) => {
+            await record(request);
+            return HttpResponse.json({ hit: true, data: OPT_ELDRAINE });
+          }),
+          http.post("/api/decks/:id/cards", async ({ request }) => {
+            await record(request);
+            return HttpResponse.json(
+              row("Opt", { id: "row-opt", scryfallId: "saved-printing" })
+            );
+          })
+        );
+        await openSavedDeck();
+
+        await userEvent.type(
+          screen.getByPlaceholderText("Search cards…"),
+          "Opt"
+        );
+        await userEvent.click(
+          await screen.findByRole(
+            "button",
+            { name: "Add Opt to deck" },
+            { timeout: SEARCH_ROW_WAIT_MS }
+          )
+        );
+        await userEvent.click(
+          await screen.findByRole(
+            "button",
+            { name: "Opt — Ixalan" },
+            { timeout: SEARCH_ROW_WAIT_MS }
+          )
+        );
+
+        await waitFor(() =>
+          expect(
+            sent.filter(
+              (request) => request.line === `POST /api/decks/${DECK_ID}/cards`
+            )
+          ).toEqual([
+            {
+              line: `POST /api/decks/${DECK_ID}/cards`,
+              body: expect.objectContaining({ scryfallId: OPT_IXALAN.id }),
+            },
+          ])
+        );
+      },
+      SEARCH_TEST_TIMEOUT_MS
+    );
   });
 });
