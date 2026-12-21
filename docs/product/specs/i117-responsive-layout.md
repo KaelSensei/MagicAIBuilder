@@ -135,6 +135,18 @@ A redesign branch, `feat/ledger-design`, is local, unmerged and owned by another
 
 Slice 1 can start now. Slices 2 to 6 follow it in any order, one page group per PR. Slice 7 waits for Ledger.
 
+## Decisions
+
+On 2026-12-21 the owner delegated the open questions below to the coordinator ("je te trust sur tout"), which took the recommended answer for questions 2 to 6:
+
+- **Builder on a phone:** full editing, with heavy tools behind the overflow menu (slice 3).
+- **Touch targets:** 44 px for primary controls on a coarse pointer, the 24 px AA floor elsewhere.
+- **Tablet:** tabs first; slice 8 later.
+- **Ledger:** only the deck and share pages (slice 7) wait for it; Ledger rebases on the other slices.
+- **The gate:** blocking for the pages in its list from day one; a page joins the list once it passes.
+
+Question 1 stays open until the owner names the page and the phone.
+
 ## Open questions
 
 1. **Which pages and which phone did you see?** The audit found the builder, the tables and the dialogs; if the page that prompted "le site n'est pas responsive" is another one, it goes first after slice 1. Recommended: send a screenshot or the URL and the phone.
