@@ -76,7 +76,7 @@ export function CardRulingsPanel({ cardId }: CardRulingsPanelProps) {
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-(--text-primary)">{t("title")}</p>
         {state.result.source === "cache" && (
-          <span className="rounded bg-(--surface-hover) px-1.5 py-0.5 text-[10px] text-(--text-secondary)">
+          <span className="rounded bg-(--surface-hover) px-1.5 py-0.5 text-[0.6875rem] text-(--text-secondary)">
             {t("offline")}
           </span>
         )}
@@ -87,7 +87,7 @@ export function CardRulingsPanel({ cardId }: CardRulingsPanelProps) {
         <ul className="space-y-3">
           {state.result.rulings.map((ruling) => (
             <li key={`${ruling.publishedAt}:${ruling.comment}`}>
-              <p className="text-[10px] text-(--text-secondary)">
+              <p className="text-[0.6875rem] text-(--text-secondary)">
                 {ruling.publishedAt}
               </p>
               <p className="text-xs leading-relaxed text-(--text-secondary)">

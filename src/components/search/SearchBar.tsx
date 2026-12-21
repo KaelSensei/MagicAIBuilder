@@ -109,7 +109,7 @@ export function SearchBar({
       />
       {/* Keyboard hint badge — hidden when typing */}
       {!value && showKeyboardHint && singleKeyShortcutsEnabled && (
-        <span className="pr-2 text-[10px] text-[var(--text-secondary)]/60 font-mono shrink-0 select-none">
+        <span className="pr-2 text-[0.6875rem] text-[var(--text-secondary)]/60 font-mono shrink-0 select-none">
           ⌨ /
         </span>
       )}

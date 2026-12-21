@@ -46,7 +46,7 @@ export function BracketCountValue({
       </span>{" "}
       <span
         className={cn(
-          "inline-block rounded border px-1.5 text-[11px] font-medium leading-4 text-[var(--text-primary)]",
+          "inline-block rounded border px-1.5 text-[0.6875rem] font-medium leading-4 text-[var(--text-primary)]",
           BADGE_CLASS[certainty]
         )}
       >

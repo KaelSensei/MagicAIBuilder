@@ -12,13 +12,14 @@ import type { Prisma } from "@prisma/client";
  * listed here.
  *
  * Read today by `/share/[token]`: the page metadata (title, description,
- * OpenGraph image) and `ShareDeckView` (header, command zone, card list, card
- * strip, stats panel, mana curve and its card lists, colour distribution, fork
+ * OpenGraph image) and `ShareDeckView` (header, command zone, card list, stats
+ * panel, mana curve and its card lists, colour distribution, fork
  * button).
  *
  * Compared with `PUBLIC_DECK_SELECT` (the public deck page), this list:
  * - adds deck `budget`: the stats panel shows the budget row when it is set;
- * - adds card `manaCost`: each card row draws its mana symbols;
+ * - adds card `typeLine` and `zone`, which the mana curve and the card count
+ *   read;
  * - leaves out `user`, `description`, `isAIGenerated`, `seekingFeedback`,
  *   `feedbackQuestion`, the `forkedFrom*` attribution and card `scryfallId`
  *   and `price`, because the share page renders none of them. For a private

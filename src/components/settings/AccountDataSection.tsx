@@ -57,7 +57,7 @@ export function AccountDataSection() {
   return (
     <section
       aria-labelledby="account-data-heading"
-      className="space-y-3 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--lumen-shadow-sm)]"
+      className="space-y-3 rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--lumen-shadow-sm)]"
     >
       <h2
         id="account-data-heading"
@@ -73,7 +73,7 @@ export function AccountDataSection() {
         onClick={start}
         disabled={busy}
         aria-busy={busy}
-        className="flex items-center gap-1.5 rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-4 py-2.5 text-sm text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+        className="flex items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent)] px-4 py-2.5 text-sm text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
       >
         {busy ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function AccountDataSection() {
           <button
             type="button"
             onClick={start}
-            className="rounded border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+            className="rounded border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
           >
             {t("retry")}
           </button>

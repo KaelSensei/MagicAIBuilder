@@ -227,12 +227,12 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40" />
         <Dialog.Content
           {...focusReturn}
           className={cn(
             DIALOG_POSITION,
-            "flex sm:w-[460px] sm:max-w-[92vw] flex-col gap-5 rounded-t-[var(--lumen-radius-xl)] sm:rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
+            "flex sm:w-[460px] sm:max-w-[92vw] flex-col gap-5 rounded-t-[var(--lumen-radius-xl)] sm:rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
           )}
         >
           {/* Header */}
@@ -275,7 +275,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
                       "px-3 py-1 rounded text-xs border transition-colors",
                       config.paper === p
                         ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent-text)]"
-                        : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50"
+                        : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"
                     )}
                   >
                     {t(`proxy.paperOption.${p}`)}
@@ -299,7 +299,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
                       "px-3 py-1 rounded text-xs border transition-colors",
                       config.layout === l
                         ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent-text)]"
-                        : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50"
+                        : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"
                     )}
                   >
                     {l} ({cardsPerPage(l)}/page)
@@ -325,7 +325,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
                       !config.includeCardArt && "opacity-40 cursor-not-allowed",
                       config.quality === q
                         ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent-text)]"
-                        : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50"
+                        : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"
                     )}
                   >
                     {t(`proxy.qualityOption.${q}`)}
@@ -349,7 +349,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
                     "px-3 py-1 rounded text-xs border transition-colors",
                     config.includeCardArt
                       ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent-text)]"
-                      : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50"
+                      : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"
                   )}
                 >
                   {t("proxy.cardArt")}
@@ -362,7 +362,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
                   className={cn(
                     "px-3 py-1 rounded text-xs border transition-colors",
                     config.includeCardArt
-                      ? "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50"
+                      ? "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"
                       : "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent-text)]"
                   )}
                 >
@@ -400,7 +400,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
           </div>
 
           {/* Summary */}
-          <div className="rounded-lg bg-[var(--background)] border border-[var(--border)] px-4 py-3 text-xs text-[var(--text-secondary)] flex items-center justify-between">
+          <div className="rounded-lg bg-[var(--background)] border border-[var(--line)] px-4 py-3 text-xs text-[var(--text-secondary)] flex items-center justify-between">
             <span>
               {t.rich("proxy.summary", {
                 cards: slots.length,
@@ -462,7 +462,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
               className={cn(
                 "flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all border",
                 isPreparing || slots.length === 0 || !config.includeCardArt
-                  ? "border-[var(--border)] text-[var(--text-secondary)] cursor-not-allowed opacity-50"
+                  ? "border-[var(--line)] text-[var(--text-secondary)] cursor-not-allowed opacity-50"
                   : "border-[var(--accent)] text-[var(--accent-text)] hover:bg-[var(--accent)]/10"
               )}
             >
@@ -482,7 +482,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
               className={cn(
                 "flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all",
                 canPrint
-                  ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white"
+                  ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)]"
                   : "bg-[var(--border)] text-[var(--text-secondary)] cursor-not-allowed opacity-50"
               )}
             >
@@ -491,7 +491,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
             </button>
           </div>
 
-          <p className="text-[10px] text-[var(--text-secondary)] text-center">
+          <p className="text-[0.6875rem] text-[var(--text-secondary)] text-center">
             {config.includeCardArt ? t("proxy.hintArt") : t("proxy.hintTextOnly")}
           </p>
         </Dialog.Content>

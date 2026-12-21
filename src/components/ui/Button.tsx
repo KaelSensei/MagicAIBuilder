@@ -1,8 +1,8 @@
 /**
- * The Lumen button: a pill in three looks (violet, quiet outline, ghost) and
- * four sizes.
+ * The shared button: three looks (filled, quiet outline, ghost) and four
+ * sizes, at the control radius.
  *
- * Shared kernel (app shell). `buttonVariants` is the one source of the pill's
+ * Shared kernel (app shell). `buttonVariants` is the one source of its
  * classes: `Button` renders it as a `<button>`, and `ButtonLink` (its own
  * module, so that this one stays free of next-intl) renders it as a localized
  * link, so a call to action and a form button cannot drift apart
@@ -16,11 +16,11 @@ import { focusRingClassName } from "@/components/ui/focus";
 import { cn } from "@/components/ui/utils";
 
 /**
- * The class list of a Lumen pill for a variant and a size; primary and small
- * when none is given.
+ * The class list of a button for a variant and a size; primary and small when
+ * none is given.
  *
  * Sizes: `sm` and `md` are the in-app buttons, `lg` the landing's call to
- * action, `icon` a square pill around one icon. Pass the caller's classes
+ * action, `icon` a square around one icon. Pass the caller's classes
  * after it through `cn`, so a spacing utility they add replaces the base one.
  * Keyboard focus is the shared `--focus-ring` outline of `focus.ts`.
  */
@@ -30,17 +30,17 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-[var(--accent)] text-white shadow-[var(--lumen-shadow-sm)] hover:bg-[var(--accent-hover)]",
+          "bg-[var(--accent)] text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)] hover:bg-[var(--accent-hover)]",
         secondary:
-          "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]",
+          "border border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]",
         ghost:
           "text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]",
       },
       size: {
-        sm: "rounded-[var(--lumen-radius-pill)] px-3.5 py-2 text-sm",
-        md: "rounded-[var(--lumen-radius-pill)] px-4 py-2.5 text-sm",
-        lg: "rounded-[var(--lumen-radius-pill)] px-5 py-2.5 text-sm",
-        icon: "rounded-[var(--lumen-radius-pill)] p-2",
+        sm: "rounded-[var(--radius-control)] px-3.5 py-2 text-sm",
+        md: "rounded-[var(--radius-control)] px-4 py-2.5 text-sm",
+        lg: "rounded-[var(--radius-control)] px-5 py-2.5 text-sm",
+        icon: "rounded-[var(--radius-control)] p-2",
       },
     },
     defaultVariants: {
@@ -57,7 +57,8 @@ interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonVariantProps {}
 
 /**
- * Lumen button. Primary is the violet pill; secondary is a quiet outline.
+ * The shared button. Primary is filled in `--accent` under an `--on-accent`
+ * label, at most one per view; secondary is a quiet outline on a hairline.
  * A plain `button` unless the caller asks for `submit`, so a button inside a
  * form never submits it by accident.
  *

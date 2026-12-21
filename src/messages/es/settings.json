@@ -61,7 +61,7 @@
     "lastUsed": "last used {date}",
     "neverUsed": "never used",
     "tokenOnce": {
-      "title": "Copy this key now — it will not be shown again",
+      "title": "Copy this key now. It will not be shown again.",
       "body": "Only a hash of the key is stored, so nobody, including us, can show it to you a second time. If you lose it, revoke it and create another.",
       "copy": "Copy",
       "copied": "Copied",

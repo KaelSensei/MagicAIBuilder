@@ -73,7 +73,7 @@ export function GroupedDeckWarnings({
         blocking
       />
       {(strategy.length > 0 || groups.advice.length > 0) && (
-        <section className="space-y-2.5 border-t border-[var(--border)] pt-2.5" aria-label={t("bracket.warningGroups.optional")}>
+        <section className="space-y-2.5 border-t border-[var(--line)] pt-2.5" aria-label={t("bracket.warningGroups.optional")}>
           <p className="text-xs font-medium text-[var(--text-secondary)]">
             {t("bracket.warningGroups.optional")}
           </p>

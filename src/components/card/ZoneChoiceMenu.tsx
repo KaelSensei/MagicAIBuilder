@@ -234,7 +234,7 @@ export function ZoneChoiceMenu({
         leaveZoneMenuOnTab(event, triggerRef.current, onClose);
         onZoneMenuKeyDown(event, menuRef.current);
       }}
-      className="fixed z-[80] min-w-44 rounded-[var(--lumen-radius-lg)] outline-none border border-[var(--border)] bg-[var(--surface)] p-1 text-[var(--text-primary)] shadow-[var(--lumen-shadow-lg)]"
+      className="fixed z-[80] min-w-44 rounded-[var(--lumen-radius-lg)] outline-none border border-[var(--line)] bg-[var(--surface)] p-1 text-[var(--text-primary)] shadow-[var(--lumen-shadow-lg)]"
     >
       <ZoneMenuItems cardName={cardName} zoneCounts={zoneCounts} onChoose={onChoose} />
     </div>,

@@ -58,7 +58,7 @@ export function LocaleSwitcher() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] hover:bg-[var(--surface-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm"
+        className="flex items-center gap-1.5 p-2 rounded-lg hover:bg-[var(--surface-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm"
         aria-label={t("locale.switchLocale")}
         aria-controls={LOCALE_MENU_ID}
         aria-expanded={open}
@@ -74,7 +74,7 @@ export function LocaleSwitcher() {
           id={LOCALE_MENU_ID}
           role="menu"
           aria-label={t("locale.switchLocale")}
-          className="absolute right-0 top-full mt-1 z-50 min-w-[160px] rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-lg py-1"
+          className="absolute right-0 top-full mt-1 z-50 min-w-[160px] rounded-lg border border-[var(--line)] bg-[var(--surface)] shadow-lg py-1"
         >
           {SUPPORTED_LOCALES.map((loc) => (
             <button

@@ -129,8 +129,8 @@ export function PublicDeckPrimer({
   const cardIndex = useMemo(() => primerCardIndex(cards), [cards]);
 
   return (
-    <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/60 px-4 py-4 sm:px-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+    <section className="border-t border-[var(--line)] pt-6">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <PrimerContents headings={headings} label={labels.contents} />
         <PrimerActions description={description} labels={labels} />
       </div>

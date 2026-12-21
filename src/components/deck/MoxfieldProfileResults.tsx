@@ -26,7 +26,7 @@ export function SavedMoxfieldProfiles({
       {profiles.map((profile) => (
         <span
           key={profile}
-          className="inline-flex overflow-hidden rounded-full border border-[var(--border)]"
+          className="inline-flex overflow-hidden rounded-full border border-[var(--line)]"
         >
           <button
             type="button"
@@ -39,7 +39,7 @@ export function SavedMoxfieldProfiles({
             type="button"
             aria-label={t("removeProfile", { profile })}
             onClick={() => onRemove(profile)}
-            className="border-l border-[var(--border)] px-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="border-l border-[var(--line)] px-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             ×
           </button>
@@ -116,7 +116,7 @@ export function MoxfieldDeckResults({
           aria-label={tPagination("previous")}
           disabled={!canLoadPrevious}
           onClick={onPrevious}
-          className="rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-secondary)] disabled:opacity-50"
+          className="rounded border border-[var(--line)] px-2 py-1 text-xs text-[var(--text-secondary)] disabled:opacity-50"
         >
           {tPagination("previousShort")}
         </button>
@@ -125,7 +125,7 @@ export function MoxfieldDeckResults({
           aria-label={tPagination("next")}
           disabled={!canLoadNext}
           onClick={onNext}
-          className="rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-secondary)] disabled:opacity-50"
+          className="rounded border border-[var(--line)] px-2 py-1 text-xs text-[var(--text-secondary)] disabled:opacity-50"
         >
           {tPagination("nextShort")}
         </button>

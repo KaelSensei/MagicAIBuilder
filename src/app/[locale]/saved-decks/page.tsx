@@ -9,7 +9,7 @@ export default async function SavedDecksPage() {
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <Header />
       <main className="mx-auto w-full max-w-5xl px-4 py-10 md:px-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
+        <p className="text-xs font-medium text-[var(--accent-text)]">
           {t("eyebrow")}
         </p>
         <h1 className="mt-2 text-2xl font-bold">{t("title")}</h1>

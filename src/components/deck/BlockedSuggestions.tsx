@@ -18,11 +18,11 @@ export function BlockedSuggestions({ suggestions }: Props) {
       aria-label={t("title")}
       className="space-y-1.5 rounded-lg border border-red-500/40 bg-red-500/5 p-2"
     >
-      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-red-400">
+      <div className="flex items-center gap-1.5 text-[0.6875rem] font-medium text-red-400">
         <ShieldAlert className="h-3.5 w-3.5" />
         {t("title")}
       </div>
-      <p className="text-[10px] leading-relaxed text-[var(--text-secondary)]">
+      <p className="text-[0.6875rem] leading-relaxed text-[var(--text-secondary)]">
         {t("description")}
       </p>
       {suggestions.map((suggestion) => {
@@ -36,7 +36,7 @@ export function BlockedSuggestions({ suggestions }: Props) {
             <p className="text-xs font-medium text-[var(--text-primary)]">
               {suggestion.name}
             </p>
-            <p className="text-[10px] text-red-400">
+            <p className="text-[0.6875rem] text-red-400">
               {legality.reasons.map((reason) => t(reason)).join(" · ")}
             </p>
           </div>

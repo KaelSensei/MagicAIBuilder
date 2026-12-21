@@ -34,7 +34,7 @@ export function DecksToReviewView({
   return (
     <section
       aria-labelledby="your-decks"
-      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-3"
+      className="max-w-3xl border-t border-[var(--line)] pt-6 flex flex-col gap-3"
     >
       <h2 id="your-decks" className="text-lg font-semibold">
         {t("title")}

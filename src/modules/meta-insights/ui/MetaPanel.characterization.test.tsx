@@ -524,7 +524,7 @@ describe("MetaPanel meta shifts", () => {
       "title",
       "Below the list before, so the rise is a lower bound"
     );
-    expect(entered.querySelector("svg.lucide-sparkles")).not.toBeNull();
+    expect(entered.querySelector("svg.lucide-arrow-up-right")).not.toBeNull();
     expect(screen.getByText("≥ +5 pts")).toHaveClass("text-green-400");
 
     const left = rowAround("≤ -7 pts");

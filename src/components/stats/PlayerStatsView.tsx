@@ -50,7 +50,7 @@ export function PlayerStatsView({
     <>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4 md:flex-nowrap">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
+          <p className="text-xs font-medium text-[var(--accent-text)]">
             {t("eyebrow")}
           </p>
           <h1 className="mt-2 text-2xl font-bold">
@@ -97,7 +97,7 @@ export function PlayerStatsView({
           <button
             type="button"
             onClick={() => void query.refetch()}
-            className="rounded border border-[var(--border)] px-3 py-1 hover:border-[var(--accent)]"
+            className="rounded border border-[var(--line)] px-3 py-1 hover:border-[var(--border)]"
           >
             {t("retry")}
           </button>

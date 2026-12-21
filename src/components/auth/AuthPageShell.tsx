@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowLeft, Layers } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { BrandMark } from "@/components/layout/BrandMark";
 
 interface AuthPageShellProps {
   readonly subtitle: string;
@@ -37,9 +38,12 @@ export function AuthPageShell({ subtitle, error, children }: AuthPageShellProps)
 
         {/* Logo */}
         <div className="flex flex-col items-center gap-2">
-          <Link href="/" className="flex items-center gap-2">
-            <Layers className="w-8 h-8 text-[var(--accent-text)]" />
-            <span className="font-bold text-xl text-[var(--text-primary)]">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-[var(--text-primary)]"
+          >
+            <BrandMark className="h-8 w-8" />
+            <span className="text-xl font-semibold tracking-tight">
               MagicAIBuilder
             </span>
           </Link>

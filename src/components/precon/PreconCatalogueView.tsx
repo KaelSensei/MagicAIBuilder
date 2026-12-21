@@ -57,7 +57,7 @@ function PreconVersionArticle({
   const copies = version.cards.reduce((sum, card) => sum + card.quantity, 0);
 
   return (
-    <article className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+    <article className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4">
       <h2 className="text-lg font-semibold text-[var(--text-primary)]">
         {version.name}
       </h2>

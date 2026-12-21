@@ -38,7 +38,7 @@ export function DrawProgressEvidence({ engine }: DrawProgressEvidenceProps) {
 
   return (
     <div
-      className="rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] px-3 py-2"
+      className="rounded-lg border border-[var(--line)] bg-[var(--surface-hover)] px-3 py-2"
       aria-live="polite"
     >
       <div className="flex items-start gap-2">

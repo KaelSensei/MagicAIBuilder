@@ -48,7 +48,7 @@ export function UserMenu() {
     return (
       <Link
         href="/auth/signin"
-        className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded border border-[var(--border)] hover:border-[var(--accent)] transition-colors"
+        className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded border border-[var(--line)] hover:border-[var(--border)] transition-colors"
       >
         <LogIn className="w-3.5 h-3.5" />
         {t("userMenu.signIn")}
@@ -70,7 +70,7 @@ export function UserMenu() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-2 rounded-full hover:ring-2 hover:ring-[var(--accent)] transition-all"
+        className="flex items-center gap-2 rounded-full ring-1 ring-[var(--line)] hover:ring-[var(--border)] transition-shadow"
         aria-label={t("userMenu.menuLabel")}
       >
         {session.user.image ? (
@@ -84,15 +84,15 @@ export function UserMenu() {
             unoptimized
           />
         ) : (
-          <div className="w-8 h-8 rounded-full bg-[var(--accent)] flex items-center justify-center text-white text-xs font-semibold">
+          <div className="w-8 h-8 rounded-full bg-[var(--surface-elevated)] flex items-center justify-center text-[var(--text-primary)] text-xs font-medium">
             {initials}
           </div>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-10 z-50 w-56 bg-[var(--surface)] border border-[var(--border)] rounded-lg shadow-lg py-1">
-          <div className="px-4 py-2 border-b border-[var(--border)]">
+        <div className="absolute right-0 top-10 z-50 w-56 bg-[var(--surface)] border border-[var(--line)] rounded-lg shadow-lg py-1">
+          <div className="px-4 py-2 border-b border-[var(--line)]">
             <p className="text-sm font-medium text-[var(--text-primary)] truncate">
               {session.user.name}
             </p>

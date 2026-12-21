@@ -24,8 +24,9 @@
 import { useCallback, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { Menu, Package, Shield, Sparkles, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { BrandMark } from "@/components/layout/BrandMark";
 import {
   IDLE_HEADER_DECK_ACTIONS,
   type SharedHeaderDeckActions,
@@ -51,27 +52,7 @@ interface HeaderProps {
   readonly deckActions?: SharedHeaderDeckActions;
 }
 
-const NAV_LINK_CLASS = `inline-flex items-center gap-1.5 rounded-[var(--lumen-radius-pill)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)] ${CURRENT_PAGE_LINK_CLASS}`;
-
-/**
- * Paints the product name with the Lumen violet on the "AI" syllable.
- *
- * @param name - localized product name
- * @returns the wordmark
- */
-function BrandWordmark({ name }: { readonly name: string }) {
-  const marker = "AI";
-  const index = name.indexOf(marker);
-  if (index < 0) return name;
-
-  return (
-    <>
-      {name.slice(0, index)}
-      <span className="text-[var(--accent-text)]">{marker}</span>
-      {name.slice(index + marker.length)}
-    </>
-  );
-}
+const NAV_LINK_CLASS = `inline-flex items-center rounded-[var(--lumen-radius-sm)] px-2.5 py-2 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] ${CURRENT_PAGE_LINK_CLASS}`;
 
 /**
  * The primary navigation on wide screens; `HeaderMobileMenu` holds the same
@@ -99,7 +80,6 @@ function HeaderNav() {
         aria-current={ariaCurrentPage(current, "collection")}
         className={NAV_LINK_CLASS}
       >
-        <Package className="h-3.5 w-3.5" />
         {t("nav.collection")}
       </Link>
       <Link
@@ -107,7 +87,6 @@ function HeaderNav() {
         aria-current={ariaCurrentPage(current, "rules")}
         className={NAV_LINK_CLASS}
       >
-        <Shield className="h-3.5 w-3.5" />
         {t("nav.rules")}
       </Link>
     </nav>
@@ -153,17 +132,15 @@ export function Header({
   });
 
   return (
-    <header className="relative z-40 flex safe-h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 safe-pt-0 px-4 shadow-[var(--lumen-shadow-sm)] backdrop-blur-md md:gap-6 md:px-6">
+    <header className="relative z-40 flex safe-h-16 shrink-0 items-center gap-3 border-b border-[var(--line)] bg-[var(--background)] safe-pt-0 px-4 md:gap-6 md:px-6">
       <Link
         href="/"
         aria-label={t("nav.home")}
         className="flex items-center gap-2.5 rounded-[var(--lumen-radius-md)] text-[var(--text-primary)]"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-[var(--lumen-radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
-          <Sparkles className="h-4 w-4" />
-        </span>
-        <span className="hidden text-base font-semibold tracking-tight sm:inline">
-          <BrandWordmark name={t("appName")} />
+        <BrandMark className="h-6 w-6" />
+        <span className="hidden text-[0.9375rem] font-semibold tracking-tight sm:inline">
+          {t("appName")}
         </span>
       </Link>
 
@@ -187,7 +164,7 @@ export function Header({
           aria-expanded={menuOpen}
           aria-controls={menuId}
           onClick={() => setMenuOpen((open) => !open)}
-          className="rounded-[var(--lumen-radius-pill)] border border-[var(--border)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
+          className="rounded-[var(--radius-control)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
           aria-label={t("menu.open")}
         >
           {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}

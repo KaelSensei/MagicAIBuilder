@@ -260,7 +260,7 @@ describe("setCommander", () => {
     });
     expect(recordedToasts(addToast)).toContainEqual([
       "error",
-      "Could not save commander — try again",
+      "Could not save commander. Try again.",
     ]);
   });
 });
@@ -338,7 +338,7 @@ describe("setPartner", () => {
     });
     expect(recordedToasts(addToast)).toContainEqual([
       "error",
-      "Could not save partner — try again",
+      "Could not save partner. Try again.",
     ]);
   });
 
@@ -392,7 +392,7 @@ describe("setCompanion", () => {
     expect(shownDeck().companion).toMatchObject({ id: JEGANTHA_ROW.id });
     expect(recordedToasts(addToast)).toContainEqual([
       "error",
-      "Could not save companion — try again",
+      "Could not save companion. Try again.",
     ]);
   });
 
@@ -415,7 +415,7 @@ describe("setCompanion", () => {
     expect(shownDeck().companion).toMatchObject({ id: JEGANTHA_ROW.id });
     expect(recordedToasts(addToast)).toContainEqual([
       "error",
-      "Could not remove companion — try again",
+      "Could not remove companion. Try again.",
     ]);
   });
 });
@@ -459,7 +459,7 @@ describe("promoteToCommander", () => {
     expect(shownDeck().commander).toMatchObject({ id: ATRAXA_ROW.id });
     expect(recordedToasts(addToast)).toContainEqual([
       "error",
-      "Could not save commander — try again",
+      "Could not save commander. Try again.",
     ]);
   });
 });

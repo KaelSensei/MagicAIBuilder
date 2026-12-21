@@ -1,6 +1,6 @@
 {
   "title": "Game Changers & Banlist",
-  "subtitle": "Official Commander rules reference — sourced live from Scryfall. Click a card to zoom.",
+  "subtitle": "The cards that raise a Commander deck’s bracket, and the cards nobody may play. Lists read live from Scryfall.",
   "tabs": {
     "gameChangers": "Game Changers",
     "banlist": "Banlist"
@@ -48,7 +48,6 @@
     "tabLabel": "What changed",
     "title": "What changed in Commander",
     "subtitle": "Every change Wizards announced to the Commander banned list and the Game Changers since the brackets began. Changes to the bracket definitions are not listed here.",
-    "currentLists": "See today's lists",
     "everyAnnouncement": "Every announcement",
     "banned": {
       "added": "Newly banned ({count})",
@@ -73,7 +72,7 @@
       "banned": "Banned: {names}",
       "bannedAsCompanion": "Banned as a companion: {names}",
       "gameChangers": "Game Changers ({count}): {names}",
-      "change": "{date} — {label}: {names}",
+      "change": "{date}. {label}: {names}",
       "untouched": "No card of this list is banned by name or a Game Changer, and no announcement since {date} changed one."
     },
     "yourDecks": {
@@ -92,11 +91,11 @@
     "title": "Game Changers by category",
     "intro": "Wizards sorts each Game Changer into one category. Only permanent fast mana has a limit of its own in the brackets.",
     "source": "Wizards' announcement of {date}",
-    "disruption": "Disruption ({count})",
-    "tutors": "Tutors ({count})",
-    "resourceAdvantage": "Resource advantage ({count})",
-    "permanentFastMana": "Permanent fast mana ({count})",
-    "comboPieces": "Combo pieces ({count})",
-    "other": "Other ({count})"
+    "disruption": "Disruption <n>({count})</n>",
+    "tutors": "Tutors <n>({count})</n>",
+    "resourceAdvantage": "Resource advantage <n>({count})</n>",
+    "permanentFastMana": "Permanent fast mana <n>({count})</n>",
+    "comboPieces": "Combo pieces <n>({count})</n>",
+    "other": "Other <n>({count})</n>"
   }
 }

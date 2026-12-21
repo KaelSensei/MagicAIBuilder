@@ -80,7 +80,7 @@ export function RuleZeroSheetSection({
   }
 
   return (
-    <section className="border-t border-[var(--border)]">
+    <section className="border-t border-[var(--line)]">
       <button
         type="button"
         className="w-full px-3 py-2 text-left text-sm font-medium text-[var(--text-primary)]"

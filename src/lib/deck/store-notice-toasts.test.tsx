@@ -151,8 +151,8 @@ const NOTICES: readonly Notice[] = [
       return store().addCard(CYCLONIC_RIFT);
     },
     type: "warning",
-    en: "⚡ Cyclonic Rift is a Game Changer — your deck is now Bracket 3 minimum.",
-    fr: "⚡ Cyclonic Rift est un Game Changer — votre deck est désormais au moins en Bracket 3.",
+    en: "Cyclonic Rift is a Game Changer: your deck is now Bracket 3 minimum.",
+    fr: "Cyclonic Rift est un Game Changer : votre deck est désormais au moins en Bracket 3.",
   },
   {
     notice: "a second Game Changer, counted against Bracket 3's three",
@@ -161,8 +161,8 @@ const NOTICES: readonly Notice[] = [
       return store().addCard(CYCLONIC_RIFT);
     },
     type: "warning",
-    en: "⚡ Cyclonic Rift is a Game Changer (2/3). Bracket 3 minimum applies.",
-    fr: "⚡ Cyclonic Rift est un Game Changer (2/3). Le deck reste au moins en Bracket 3.",
+    en: "Cyclonic Rift is a Game Changer (2/3). Bracket 3 minimum applies.",
+    fr: "Cyclonic Rift est un Game Changer (2/3). Le deck reste au moins en Bracket 3.",
   },
   {
     notice: "a fourth Game Changer, which pushes the deck to Bracket 4",
@@ -175,8 +175,8 @@ const NOTICES: readonly Notice[] = [
       return store().addCard(CYCLONIC_RIFT);
     },
     type: "warning",
-    en: "⚡ Cyclonic Rift is a Game Changer — you now have 4 Game Changers, pushing the deck to Bracket 4.",
-    fr: "⚡ Cyclonic Rift est un Game Changer — vous avez désormais 4 Game Changers, ce qui place le deck en Bracket 4.",
+    en: "Cyclonic Rift is a Game Changer. You now have 4 Game Changers, pushing the deck to Bracket 4.",
+    fr: "Cyclonic Rift est un Game Changer. Vous avez désormais 4 Game Changers, ce qui place le deck en Bracket 4.",
   },
   {
     notice: "a Game Changer chosen as commander",
@@ -185,8 +185,8 @@ const NOTICES: readonly Notice[] = [
       return store().setCommander(URZA);
     },
     type: "warning",
-    en: "⚡ Urza, Lord High Artificer is a Game Changer — your deck is automatically Bracket 3 minimum.",
-    fr: "⚡ Urza, Lord High Artificer est un Game Changer — votre deck est automatiquement au moins en Bracket 3.",
+    en: "Urza, Lord High Artificer is a Game Changer: your deck is automatically Bracket 3 minimum.",
+    fr: "Urza, Lord High Artificer est un Game Changer : votre deck est automatiquement au moins en Bracket 3.",
   },
   {
     notice: "an undo the server saved",

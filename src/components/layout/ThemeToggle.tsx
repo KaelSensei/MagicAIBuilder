@@ -86,7 +86,7 @@ export function ThemeToggle() {
       options={options}
       value={preference}
       onChange={handleSelect}
-      className="border border-[var(--border)]"
+      className="bg-transparent"
     />
   );
 }

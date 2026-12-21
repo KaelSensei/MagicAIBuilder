@@ -53,8 +53,8 @@ function ReadingButton(props: {
       onClick={props.onClick}
       className={
         props.pressed
-          ? "rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-3 py-1 text-xs text-white"
-          : "rounded-[var(--lumen-radius-pill)] border border-[var(--border)] px-3 py-1 text-xs text-[var(--text-secondary)]"
+          ? "rounded-[var(--radius-control)] bg-[var(--accent)] px-3 py-1 text-xs text-[var(--on-accent)]"
+          : "rounded-[var(--radius-control)] border border-[var(--line)] px-3 py-1 text-xs text-[var(--text-secondary)]"
       }
     >
       {props.label}

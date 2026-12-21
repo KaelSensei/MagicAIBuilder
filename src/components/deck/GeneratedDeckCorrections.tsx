@@ -96,7 +96,7 @@ export function GeneratedDeckCorrections({
         {corrections.map((correction, index) => (
           <li
             key={`${correction.action}-${correction.name}-${correction.reason}-${index}`}
-            className="px-3 py-2 rounded-lg border border-[var(--border)]"
+            className="px-3 py-2 rounded-lg border border-[var(--line)]"
           >
             {t(
               correction.action === "removed"
@@ -115,7 +115,7 @@ export function GeneratedDeckCorrections({
         <button
           type="button"
           onClick={onOpenDeck}
-          className="self-center px-5 py-2.5 rounded-xl text-sm font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white"
+          className="self-center px-5 py-2.5 rounded-xl text-sm font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)]"
         >
           {t("wizard.openDeck")}
         </button>

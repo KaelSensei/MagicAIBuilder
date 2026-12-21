@@ -11,6 +11,7 @@
  */
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslations } from "next-intl";
+import { TITLE_ACTION_CLASS } from "@/components/builder/builder-classes";
 import { Plus } from "lucide-react";
 import { useCardSearch } from "@/hooks/useCardSearch";
 import type { DeckZone } from "@/lib/deck/types";
@@ -49,7 +50,7 @@ export function QuickAddPaletteHost({ scope, onAdd }: QuickAddPaletteHostProps) 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
+        className={TITLE_ACTION_CLASS}
         aria-label={t("quickAdd.open")}
         title={t("quickAdd.shortcut")}
       >

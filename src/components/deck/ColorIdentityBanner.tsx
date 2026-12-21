@@ -1,7 +1,7 @@
 "use client";
 /**
- * The commander / partner banner: a card's art strip with its colour identity
- * rendered as mana pips.
+ * The commander / partner banner: the card's name and colour identity, with its
+ * art showing through on the right.
  *
  * Lifted out of `DeckEditor`, which was the project's largest component at
  * 1214 lines. This block was self-contained — four helpers, two gradient
@@ -14,7 +14,9 @@
 import Image from "next/image";
 import { useId, useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { COLOR_SYMBOLS } from "@/lib/mana/colors";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
+import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
 
 /** The identity symbols this banner can draw a pip for. */
 export type BannerManaColor = "W" | "U" | "B" | "R" | "G" | "C";
@@ -28,40 +30,19 @@ const MANA_BANNER_KEYS: Record<BannerManaColor, string> = {
   C: "C",
 };
 
-const COLOR_IDENTITY_BANNER_BACKGROUND =
-  "linear-gradient(135deg, rgba(84, 97, 120, 0.74), rgba(28, 34, 46, 0.96))";
-
-const COLOR_IDENTITY_BANNER_OVERLAY =
-  "radial-gradient(circle at top right, rgba(255,255,255,0.16), transparent 34%), linear-gradient(180deg, rgba(255,255,255,0.08), transparent 45%)";
-
-/**
- * Check whether a raw identity symbol can be rendered as a mana-color banner pip.
- *
- * @param color Raw identity symbol from deck data.
- * @returns `true` when the value is a supported mana-color symbol.
- */
-function isBannerManaColor(color: string): color is BannerManaColor {
-  return ["W", "U", "B", "R", "G", "C"].includes(color);
-}
-
 /**
  * Normalize a card color identity into unique display symbols, with `C` for colorless.
  *
  * @param colorIdentity Raw deck-card color identity.
- * @returns Ordered unique symbols suitable for banner rendering.
+ * @returns Unique symbols in WUBRG order, the order a player reads them in.
  */
 function getDisplayColorIdentity(
   colorIdentity: readonly string[]
 ): readonly BannerManaColor[] {
-  const normalized = Array.from(
-    new Set(
-      colorIdentity
-        .map((color) => color.toUpperCase())
-        .filter(isBannerManaColor)
-    )
-  );
+  const identity = new Set(colorIdentity.map((color) => color.toUpperCase()));
+  const ordered = COLOR_SYMBOLS.filter((color) => identity.has(color));
 
-  return normalized.length > 0 ? normalized : ["C"];
+  return ordered.length > 0 ? ordered : ["C"];
 }
 
 /**
@@ -75,19 +56,24 @@ function getBannerManaColorKey(color: BannerManaColor): string {
 }
 
 /**
- * Decorative banner for a commander slot, using identity symbols on a neutral surface.
+ * Banner for a commander slot. The art fades into the panel before it reaches
+ * the name, so the text always sits on a plain surface. It is decoration: the
+ * grid below shows the whole card, with its artist.
  *
- * @param props Banner content, colors, and remove action for the slot.
- * @returns A dismissible slot banner that replaces the old commander art crop.
+ * @param props Banner content, colors, art and remove action for the slot.
+ * @returns A dismissible slot banner.
  */
 export function ColorIdentityBanner({
   name,
   colorIdentity,
+  artUri,
   onRemove,
   label,
 }: {
   readonly name: string;
   readonly colorIdentity: readonly string[];
+  /** The card's art crop, as the deck stores it; no art is drawn without it. */
+  readonly artUri?: string;
   readonly onRemove: () => void;
   readonly label?: string;
 }) {
@@ -105,49 +91,45 @@ export function ColorIdentityBanner({
   return (
     <fieldset
       aria-labelledby={nameId}
-      className="group/banner relative min-w-0 flex-1 h-[82px] overflow-hidden rounded-lg border border-white/10 text-white shadow-[0_18px_50px_rgba(0,0,0,0.22)]"
-      style={{ backgroundImage: COLOR_IDENTITY_BANNER_BACKGROUND }}
+      className="group/banner relative h-[82px] min-w-0 flex-1 overflow-hidden"
     >
-      <div
-        className="absolute inset-0"
-        style={{ backgroundImage: COLOR_IDENTITY_BANNER_OVERLAY }}
-      />
-      <div className="relative z-10 flex h-full items-end justify-between gap-4 px-3 py-2">
-        <div className="min-w-0 flex-1 space-y-1">
-          {label && (
-            <div className="inline-flex rounded bg-yellow-400/90 px-1 text-[8px] font-bold leading-tight text-black">
-              {label}
-            </div>
-          )}
-          <p
+      {artUri && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 right-0 w-3/5 [mask-image:linear-gradient(to_right,transparent,black_55%)] bg-cover bg-[center_28%]"
+          style={{
+            backgroundImage: `url(${normalizeScryfallImageUrl(artUri)})`,
+          }}
+        />
+      )}
+      <div className="relative z-10 flex h-full flex-col justify-center gap-1.5 px-4">
+        <p className="flex items-baseline gap-2">
+          <span
             id={nameId}
-            className="max-w-[16rem] truncate text-sm font-semibold tracking-[0.01em]"
-            style={{ textShadow: "0 1px 3px rgba(0,0,0,0.35)" }}
+            className="max-w-[22rem] truncate text-lg leading-6 font-medium tracking-tight text-[var(--text-primary)]"
           >
             {name}
-          </p>
-        </div>
-        <div className="shrink-0 rounded-full border border-white/12 bg-white/10 px-3 py-2 shadow-[0_12px_28px_rgba(0,0,0,0.16)] backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            {displayColors.map((color) => (
-              <div
-                key={`${label ?? "slot"}-${color}`}
-                className="relative rounded-full ring-1 ring-black/10 shadow-[0_6px_18px_rgba(0,0,0,0.14)]"
-              >
-                <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.5),_transparent_42%)]" />
-                <Image
-                  src={manaSymbolSvgUrl(color)}
-                  alt={t("manaSymbolAlt", {
-                    color: t(`manaColors.${getBannerManaColorKey(color)}`),
-                  })}
-                  width={34}
-                  height={34}
-                  unoptimized
-                  className="relative h-8 w-8 drop-shadow-[0_3px_8px_rgba(0,0,0,0.28)]"
-                />
-              </div>
-            ))}
-          </div>
+          </span>
+          {label && (
+            <span className="text-xs text-[var(--text-secondary)]">
+              {label}
+            </span>
+          )}
+        </p>
+        <div className="flex items-center gap-1">
+          {displayColors.map((color) => (
+            <Image
+              key={color}
+              src={manaSymbolSvgUrl(color)}
+              alt={t("manaSymbolAlt", {
+                color: t(`manaColors.${getBannerManaColorKey(color)}`),
+              })}
+              width={18}
+              height={18}
+              unoptimized
+              className="h-[1.125rem] w-[1.125rem]"
+            />
+          ))}
         </div>
       </div>
       {/* `z-20` stacks the button above the `z-10` content row, which fills the
@@ -160,7 +142,7 @@ export function ColorIdentityBanner({
       <button
         type="button"
         onClick={onRemove}
-        className="absolute top-1 right-1 z-20 opacity-0 group-hover/banner:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg"
+        className="absolute top-2 right-2 z-20 opacity-0 group-hover/banner:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg"
         // The "×" content would be the button's name; the title alone is only a
         // description, so the label repeats it as the name.
         aria-label={t("actions.removeNamed", { name })}

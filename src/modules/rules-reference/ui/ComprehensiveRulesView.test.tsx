@@ -133,6 +133,53 @@ describe("ComprehensiveRulesView", () => {
     expect(screen.getByText("No matching rules found.")).toBeInTheDocument();
   });
 
+  it("leads to the other rules pages and marks itself as the open one", async () => {
+    request.locale = "en";
+    render(await ComprehensiveRulesView({ rules: RULES }));
+
+    expect(
+      screen.getByRole("link", { name: "Game Changers & Banlist" })
+    ).toHaveAttribute("href", "/rules/game-changers");
+    expect(screen.getByRole("link", { name: "What changed" })).toHaveAttribute(
+      "href",
+      "/rules/changes"
+    );
+    const openTab = screen.getByText("Comprehensive Rules", {
+      selector: "[aria-current=page]",
+    });
+    // A bar under the word, not a colour alone.
+    expect(openTab).toHaveClass("border-b-2", "border-[var(--text-primary)]");
+  });
+
+  it("marks the open chapter, then the glossary, in the contents", async () => {
+    request.locale = "en";
+    const { unmount } = render(await ComprehensiveRulesView({ rules: RULES }));
+    const contents = () =>
+      within(screen.getByRole("navigation", { name: "Contents" }));
+
+    expect(
+      contents().getByRole("link", { name: "100. General" })
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      contents().getByRole("link", { name: "Glossary" })
+    ).not.toHaveAttribute("aria-current");
+    unmount();
+
+    render(
+      await ComprehensiveRulesView({
+        rules: RULES,
+        requestedChapter: "glossary",
+      })
+    );
+    expect(contents().getByRole("link", { name: "Glossary" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(
+      contents().getByRole("link", { name: "100. General" })
+    ).not.toHaveAttribute("aria-current");
+  });
+
   it("opens a rule's chapter at that rule, from its address", async () => {
     request.locale = "en";
     render(

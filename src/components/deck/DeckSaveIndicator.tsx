@@ -17,7 +17,7 @@ export function DeckSaveIndicator({ saving, label }: DeckSaveIndicatorProps) {
     <output
       aria-label={saving ? label : undefined}
       className={cn(
-        "flex min-w-4 items-center gap-1 text-[10px] text-[var(--text-secondary)] transition-opacity",
+        "flex min-w-4 items-center gap-1 text-[0.6875rem] text-[var(--text-secondary)] transition-opacity",
         saving ? "opacity-100" : "pointer-events-none opacity-0"
       )}
     >

@@ -118,7 +118,8 @@ function ActionIcon({
 }
 
 /**
- * "Import" and "New Deck" for the header.
+ * "Import" and "New Deck" for the header. Both stay quiet: the bar is on every
+ * page, and the page below it owns the one primary button.
  *
  * In the builder, "Import" opens the dialog on the current deck. Elsewhere it
  * first creates a deck (see `useImportIntoNewDeck`). "New Deck" creates and opens
@@ -161,7 +162,7 @@ export function HeaderDeckActions({
 
   const importButton = (
     <Button
-      variant="secondary"
+      variant="ghost"
       onClick={press(deckId ? openImport : importFromHome)}
       disabled={waitingForCode || isCreatingImportDeck}
       className={layoutConfig.importClassName}
@@ -183,6 +184,7 @@ export function HeaderDeckActions({
         importButton
       )}
       <Button
+        variant="secondary"
         onClick={press(newDeck)}
         disabled={waitingForCode || isCreatingDeck}
         className={layoutConfig.newDeckClassName}

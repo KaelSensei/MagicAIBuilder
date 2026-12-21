@@ -104,7 +104,7 @@ describe("ExportModal", () => {
     const dialog = screen.getByRole("dialog", { name: "Export Options" });
     expect(dialog).toHaveClass("flex", "max-h-[90dvh]", "flex-col");
     const body = screen
-      .getByRole("textbox", { name: "Deck List — 3 cards" })
+      .getByRole("textbox", { name: "Deck List (3 cards)" })
       .closest(".overflow-y-auto");
     expect(body).toHaveClass("min-h-0", "flex-1", "overflow-y-auto");
     expect(body).toContainElement(
@@ -121,7 +121,7 @@ describe("ExportModal", () => {
     await openExport();
 
     const preview = screen.getByRole("textbox", {
-      name: "Deck List — 3 cards",
+      name: "Deck List (3 cards)",
     });
     expect(preview).toHaveAttribute("readonly");
   });
@@ -132,7 +132,7 @@ describe("ExportModal", () => {
     });
 
     expect(
-      screen.getByRole("textbox", { name: "Liste de deck — 3 cartes" })
+      screen.getByRole("textbox", { name: "Liste de deck (3 cartes)" })
     ).toHaveAttribute("readonly");
   });
 

@@ -51,7 +51,7 @@ export function NaturalLanguageSearchFields(props: NaturalLanguageSearchFieldsPr
     <div className="space-y-2">
       <fieldset
         aria-label={t("naturalLanguage.modeLabel")}
-        className="m-0 flex min-w-0 gap-1 rounded-[var(--lumen-radius-pill)] border-0 bg-[var(--background)] p-1"
+        className="m-0 flex min-w-0 gap-1 rounded-[var(--radius-control)] border-0 bg-[var(--background)] p-1"
       >
         <ModeButton pressed={!props.describing} label={t("naturalLanguage.syntaxMode")} name={t("naturalLanguage.syntaxModeLabel")} onClick={() => props.onDescribing(false)} />
         <ModeButton pressed={props.describing} label={t("naturalLanguage.describeMode")} name={t("naturalLanguage.describeModeLabel")} onClick={() => props.onDescribing(true)} />
@@ -101,7 +101,7 @@ export function NaturalLanguageSearchFields(props: NaturalLanguageSearchFieldsPr
 
 function ModeButton({ pressed, label, name, onClick }: { readonly pressed: boolean; readonly label: string; readonly name: string; readonly onClick: () => void }) {
   return (
-    <button type="button" aria-pressed={pressed} aria-label={name} onClick={onClick} className={cn("min-h-10 flex-1 rounded-[var(--lumen-radius-pill)] px-2 text-xs font-medium", pressed ? "bg-[var(--surface)] text-[var(--text-primary)] shadow-[var(--lumen-shadow-sm)]" : "text-[var(--text-secondary)]")}>
+    <button type="button" aria-pressed={pressed} aria-label={name} onClick={onClick} className={cn("min-h-10 flex-1 rounded-[var(--radius-control)] px-2 text-xs font-medium", pressed ? "bg-[var(--surface)] text-[var(--text-primary)] shadow-[var(--lumen-shadow-sm)]" : "text-[var(--text-secondary)]")}>
       {label}
     </button>
   );

@@ -52,7 +52,7 @@ export function BracketWarnings({ warnings, mismatch }: BracketWarningsProps) {
   if (shown.length === 0) return null;
   if (dismissed) {
     return (
-      <div className="border-t border-[var(--border)] pt-3">
+      <div className="border-t border-[var(--line)] pt-3">
         <button
           type="button"
           onClick={() => setDismissed(false)}
@@ -67,15 +67,15 @@ export function BracketWarnings({ warnings, mismatch }: BracketWarningsProps) {
     );
   }
   return (
-    <div className="space-y-1.5 border-t border-[var(--border)] pt-3">
+    <div className="space-y-1.5 border-t border-[var(--line)] pt-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
+        <p className="text-xs text-[var(--text-secondary)]">
           {t("bracket.warnings")}
         </p>
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)] transition-colors"
+          className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors"
           aria-label={t("banlist.dismissWarnings")}
           title={t("banlist.dismissWarnings")}
         >

@@ -16,6 +16,14 @@ export interface BuilderNameSearchModeBarProps {
   readonly onToggleCompanion: () => void;
 }
 
+const MODE_CLASS =
+  "flex min-h-6 items-center gap-1 rounded border px-1.5 py-0.5 text-xs whitespace-nowrap transition-colors";
+/** An active pick is outlined, not only recoloured. */
+const MODE_ON_CLASS =
+  "border-[var(--border)] bg-[var(--accent-soft)] text-[var(--text-primary)]";
+const MODE_OFF_CLASS =
+  "border-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]";
+
 /**
  * Commander / partner / companion search toggles for the builder name search tab.
  */
@@ -30,15 +38,15 @@ export function BuilderNameSearchModeBar({
 }: BuilderNameSearchModeBarProps) {
   const t = useTranslations("builder");
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1">
       <button
         type="button"
         onClick={onToggleCommander}
         className={cn(
-          "flex items-center gap-1 text-xs px-2 py-1 rounded border transition-colors",
+          MODE_CLASS,
           commanderMode
-            ? "border-amber-500 text-amber-400 bg-amber-500/10"
-            : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+            ? MODE_ON_CLASS
+            : MODE_OFF_CLASS
         )}
         title={t("searchToggles.commanderTitle")}
       >
@@ -50,10 +58,10 @@ export function BuilderNameSearchModeBar({
           type="button"
           onClick={onTogglePartner}
           className={cn(
-            "flex items-center gap-1 text-xs px-2 py-1 rounded border transition-colors",
+            MODE_CLASS,
             partnerMode
-              ? "border-purple-500 text-purple-400 bg-purple-500/10"
-              : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+              ? MODE_ON_CLASS
+              : MODE_OFF_CLASS
           )}
           title={t("searchToggles.partnerTitle", { label: partnerSlotLabel(deck.pairingType) })}
         >
@@ -66,10 +74,10 @@ export function BuilderNameSearchModeBar({
         disabled={!deck.commander}
         onClick={onToggleCompanion}
         className={cn(
-          "flex items-center gap-1 text-xs px-2 py-1 rounded border transition-colors",
+          MODE_CLASS,
           companionMode
-            ? "border-cyan-500 text-cyan-400 bg-cyan-500/10"
-            : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]",
+            ? MODE_ON_CLASS
+            : MODE_OFF_CLASS,
           !deck.commander && "opacity-40"
         )}
         title={

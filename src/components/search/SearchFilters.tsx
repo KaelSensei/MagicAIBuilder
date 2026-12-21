@@ -144,7 +144,7 @@ export function SearchFilters({
           aria-pressed carries the state, as the WAI-ARIA APG toggle button asks:
           https://www.w3.org/WAI/ARIA/apg/patterns/button/ (read 2026-11-12) */}
       <div>
-        <p className="text-xs text-[var(--text-secondary)] mb-1.5 uppercase tracking-wide">
+        <p className="text-xs text-[var(--text-secondary)] mb-1.5">
           {tf("colors")}
         </p>
         <div className="flex gap-1.5 items-center flex-wrap">
@@ -206,10 +206,10 @@ export function SearchFilters({
               "px-2 h-8 rounded transition-all border-2 text-xs font-medium",
               filters.landFilter
                 ? "border-[var(--accent)] text-[var(--accent-text)]"
-                : "border-[var(--border)] text-[var(--text-secondary)] opacity-70 hover:opacity-100"
+                : "border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             )}
           >
-            <span aria-hidden="true">🏔</span> {tf("lands")}
+            {tf("lands")}
           </button>
         </div>
 
@@ -239,7 +239,7 @@ export function SearchFilters({
       {/* ── CMC ── */}
       <div>
         <div className="flex items-center gap-2 mb-1.5">
-          <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
+          <p className="text-xs text-[var(--text-secondary)]">
             {tf("cmc")}
           </p>
           <div className="flex gap-0.5">
@@ -317,7 +317,7 @@ export function SearchFilters({
 
       {/* ── Price ── */}
       <div className="flex gap-2 items-center">
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide w-10 shrink-0">
+        <p className="text-xs text-[var(--text-secondary)] w-10 shrink-0">
           {tf("priceUsd")}
         </p>
         <NumInput
@@ -341,7 +341,7 @@ export function SearchFilters({
       <div className="flex gap-2 items-center">
         <label
           htmlFor={subtypeId}
-          className="text-xs text-[var(--text-secondary)] uppercase tracking-wide w-10 shrink-0"
+          className="text-xs text-[var(--text-secondary)] w-10 shrink-0"
         >
           {tf("type")}
         </label>
@@ -357,7 +357,7 @@ export function SearchFilters({
 
       {/* ── Keyword ability ── */}
       <div className="flex gap-2 items-center">
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide w-10 shrink-0">
+        <p className="text-xs text-[var(--text-secondary)] w-10 shrink-0">
           {tf("keyword")}
         </p>
         <input
@@ -374,7 +374,7 @@ export function SearchFilters({
       {showPowerToughness && (
         <>
           <div className="flex gap-2 items-center">
-            <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide w-10 shrink-0">
+            <p className="text-xs text-[var(--text-secondary)] w-10 shrink-0">
               {tf("power")}
             </p>
             <NumInput
@@ -394,7 +394,7 @@ export function SearchFilters({
             />
           </div>
           <div className="flex gap-2 items-center">
-            <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide w-10 shrink-0">
+            <p className="text-xs text-[var(--text-secondary)] w-10 shrink-0">
               {tf("toughness")}
             </p>
             <NumInput
@@ -420,7 +420,7 @@ export function SearchFilters({
       <div className="flex gap-2 items-center">
         <label
           htmlFor={roleId}
-          className="text-xs text-[var(--text-secondary)] uppercase tracking-wide w-10 shrink-0"
+          className="text-xs text-[var(--text-secondary)] w-10 shrink-0"
         >
           {tf("role")}
         </label>
@@ -459,23 +459,19 @@ export function SearchFilters({
             "flex items-center gap-1.5 text-xs px-2.5 py-1 rounded border transition-colors",
             filters.collectionOnly
               ? "border-green-500 text-green-400 bg-green-500/10"
-              : "border-[var(--border)] text-[var(--text-secondary)] hover:border-green-500/50"
+              : "border-[var(--line)] text-[var(--text-secondary)] hover:border-green-500/50"
           )}
         >
-          {filters.collectionOnly ? (
+          {filters.collectionOnly && (
             <Check className="w-3.5 h-3.5" aria-hidden="true" />
-          ) : (
-            <span className="text-sm" aria-hidden="true">
-              📦
-            </span>
           )}
           {tf("collectionOnly")}
         </button>
       </div>
 
       {/* ── Filter presets ── */}
-      <div className="pt-1 space-y-2 border-t border-[var(--border)]">
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
+      <div className="pt-1 space-y-2 border-t border-[var(--line)]">
+        <p className="text-xs text-[var(--text-secondary)]">
           {tf("presets")}
         </p>
         <div className="flex gap-1.5">
@@ -494,7 +490,7 @@ export function SearchFilters({
             type="button"
             onClick={handleSavePreset}
             disabled={!presetName.trim()}
-            className="text-xs px-2 py-1 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="text-xs px-2 py-1 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:text-[var(--accent-text)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             {tf("savePreset")}
           </button>

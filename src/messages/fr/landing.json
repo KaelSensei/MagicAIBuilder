@@ -1,55 +1,63 @@
 {
   "navbar": {
     "ariaLabel": "Navigation de la page d’accueil",
-    "capabilities": "Capacités",
+    "signIn": "Se connecter",
     "myDecks": "Mes Decks",
     "guestDeck": "Deck invité"
   },
-  "hero": {
-    "eyebrow": "Un guide de terrain Commander",
-    "heading": "Construisez le deck que vous imaginez, puis menez-le jusqu’à la table.",
-    "subtitle": "MagicAIBuilder est un espace Commander pour chercher des cartes, façonner une liste, vérifier ses détails, tester des tours et garder vos besoins de collection en vue.",
-    "ctaLoggedIn": "Ouvrir mes decks",
-    "ctaLoggedOut": "Créer un deck invité",
-    "secondaryCta": "Explorer les capacités",
-    "note": "Commencez en invité. Gardez vos decks privés, ou partagez un lien en lecture seule lorsque vous êtes prêt."
+  "start": {
+    "loggedIn": "Ouvrir mes decks",
+    "loggedOut": "Créer un deck invité",
+    "note": "Aucun compte requis."
   },
-  "atlas": {
-    "eyebrow": "L’atlas des capacités",
-    "heading": "Votre guide de terrain Commander",
-    "introduction": "Suivez un deck, de la première recherche jusqu’à une liste prête pour la table. Chaque étape décrit un travail que vous pouvez faire aujourd’hui dans MagicAIBuilder.",
-    "listLabel": "Capacités Commander",
-    "build": {
-      "title": "Construire la liste",
-      "description": "Cherchez les cartes, choisissez une impression et organisez commandants, deck principal, réserve et zone de réflexion dans un éditeur visuel.",
-      "detail": "Vérifiez l’identité couleur Commander, la taille du deck, les indications de bracket, les alertes de budget et les Game Changers à mesure que la liste prend forme. Importez du texte ou des URL Moxfield et Archidekt prises en charge, puis exportez vers Moxfield, Archidekt, Arena, MTGO ou en texte brut.",
-      "primaryAction": "Créer un deck invité"
-    },
-    "collect": {
-      "title": "Savoir ce que vous possédez",
-      "description": "Suivez votre collection par impression, comparez les exemplaires possédés et manquants avec un deck, et consultez les coûts connus sans confondre toutes les éditions.",
-      "detail": "Créez une liste d’achat pour les cartes manquantes, exportez un plan de collection ou générez des planches de proxies localisées et prêtes à imprimer quand vous avez besoin de cartes de table.",
-      "primaryAction": "Ouvrir la collection"
-    },
-    "playtest": {
-      "title": "Goldfisher avant la soirée",
-      "description": "Simulez mains d’ouverture, mulligans London, tours, phases, vie, marqueurs et zones de jeu à partir d’un deck sauvegardé avant de vous asseoir pour jouer.",
-      "detail": "Enregistrez une session et comparez des instantanés de deck avec des éléments tour par tour, dont la progression des pioches et les signaux de main de départ.",
-      "primaryAction": "Ouvrir mes decks"
-    },
-    "share": {
-      "title": "Partager le travail",
-      "description": "Gardez un deck privé pendant sa préparation, publiez un lien en lecture seule lorsqu’il est prêt et découvrez des decks communautaires par commandant, notes, avis et votes.",
-      "detail": "Consultez la liste des Game Changers et les règles complètes pendant votre travail. Ce sont des références, pas des prédictions sur les cartes à jouer.",
-      "primaryAction": "Voir les Game Changers",
-      "secondaryAction": "Lire les règles complètes"
+  "hero": {
+    "heading": "99 cartes, chacune à sa place.",
+    "subtitle": "MagicAIBuilder est un espace de travail pour vos decks Commander. Cherchez les cartes, construisez la liste, vérifiez le mana, puis jouez vos premiers tours avant la soirée."
+  },
+  "hand": {
+    "label": "Une main de départ",
+    "summary": "Main de départ : {lands, plural, one {# terrain} other {# terrains}}, {spells, plural, one {# sort} other {# sorts}}, valeur de mana moyenne {average, number, ::.0}",
+    "redraw": "Piocher une autre main"
+  },
+  "build": {
+    "title": "Voyez le deck en entier.",
+    "description": "Les cartes par type, la courbe à côté. L’identité couleur, la taille du deck, le bracket et le budget sont vérifiés pendant que vous modifiez la liste : un problème se voit chez vous, pas à la table.",
+    "detail": "Importez une liste depuis Moxfield, Archidekt ou du texte brut. Exportez-la vers l’un ou l’autre, vers Arena ou vers MTGO."
+  },
+  "sheet": {
+    "curve": "Courbe de mana",
+    "average": "{value} en moyenne",
+    "groups": {
+      "creatures": "Créatures",
+      "planeswalkers": "Planeswalkers",
+      "instants": "Éphémères",
+      "sorceries": "Rituels",
+      "artifacts": "Artefacts",
+      "enchantments": "Enchantements",
+      "lands": "Terrains"
     }
   },
+  "playtest": {
+    "title": "Goldfisher avant la soirée",
+    "description": "Piochez des mains, faites des mulligans London et jouez vos tours, avec les points de vie, les marqueurs et toutes les zones.",
+    "detail": "Enregistrez une session, puis comparez deux versions d’un deck tour par tour.",
+    "action": "Ouvrir mes decks"
+  },
+  "collect": {
+    "title": "Savoir ce que vous possédez",
+    "description": "Suivez votre collection par impression et voyez les cartes qui manquent à un deck, avec les prix connus.",
+    "detail": "Transformez ce manque en liste d’achat, ou en planches de proxies prêtes à imprimer.",
+    "action": "Ouvrir la collection"
+  },
+  "share": {
+    "title": "Partager le travail",
+    "description": "Gardez un deck privé pendant que vous y travaillez. Publiez un lien en lecture seule quand il est prêt.",
+    "detail": "Parcourez les decks de la communauté par commandant, avec la liste des Game Changers et les règles complètes à portée de clic.",
+    "gameChangers": "Voir les Game Changers",
+    "rules": "Lire les règles complètes"
+  },
   "cta": {
-    "heading": "Commencez avec les cartes et les questions que vous avez déjà.",
-    "subtitle": "Ouvrez un deck invité pour explorer l’espace, ou retrouvez vos decks privés là où vous les avez laissés.",
-    "ctaLoggedIn": "Ouvrir mes decks",
-    "ctaLoggedOut": "Créer un deck invité"
+    "heading": "Quel sera votre prochain deck ?"
   },
   "footer": {
     "copyright": "© 2026 MagicAIBuilder",

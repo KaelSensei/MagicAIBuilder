@@ -100,7 +100,7 @@ function ComparisonList({
   return (
     <div>
       <div className="mb-2 flex min-h-7 items-center justify-between gap-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+        <h3 className="text-xs font-medium text-[var(--text-secondary)]">
           {title}
         </h3>
         {copyAction}

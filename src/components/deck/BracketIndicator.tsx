@@ -194,7 +194,7 @@ export function BracketIndicator({
                     "flex-1 h-8 rounded text-sm font-bold transition-all border",
                     manualBracket === b
                       ? cn(BRACKET_TEXT[b], "border-current bg-current/10")
-                      : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+                      : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:text-[var(--text-primary)]"
                   )}
                   title={bracketName(b)}
                 >

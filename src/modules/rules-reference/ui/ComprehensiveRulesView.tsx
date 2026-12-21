@@ -8,7 +8,6 @@
  * the context's `server.ts`; `ui/` never reads the file itself (ADR 0002).
  */
 import { getFormatter, getTranslations } from "next-intl/server";
-import { BookOpen, Shield } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
   chapterOfRule,
@@ -17,7 +16,7 @@ import {
 } from "@/modules/rules-reference";
 import { RulesSearchResults } from "@/modules/rules-reference/ui/RulesSearchResults";
 import { RulesChapterArticle } from "@/modules/rules-reference/ui/RulesChapterArticle";
-import { cn } from "@/components/ui/utils";
+import { RulesPageTabs } from "@/modules/rules-reference/ui/RulesPageTabs";
 
 const GLOSSARY_KEY = "glossary";
 
@@ -29,6 +28,13 @@ const EFFECTIVE_DATE_FORMAT = {
   dateStyle: "long",
   timeZone: "UTC",
 } as const satisfies Intl.DateTimeFormatOptions;
+
+/**
+ * An entry of the contents. The open one is heavier and sits on a fill, so it
+ * does not stand out by colour alone.
+ */
+const CONTENTS_LINK_CLASS =
+  "block rounded px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] aria-[current=page]:bg-[var(--accent-soft)] aria-[current=page]:font-medium aria-[current=page]:text-[var(--text-primary)]";
 
 interface ComprehensiveRulesViewProps {
   /** The parsed rules edition to show, loaded by the page. */
@@ -73,13 +79,13 @@ export async function ComprehensiveRulesView({
   const showSearch = requestedQuery.trim().length > 0;
 
   return (
-    <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8 flex flex-col gap-6">
+    <main className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-6">
       {/* Title */}
       <div>
-        <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+        <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
           {t("comprehensive.title")}
         </h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+        <p className="mt-2 max-w-[64ch] text-[0.9375rem] leading-6 text-[var(--text-secondary)]">
           {t("comprehensive.subtitle")}
           {rules.effectiveDate !== null &&
             ` ${t("comprehensive.effectiveDate", {
@@ -88,20 +94,15 @@ export async function ComprehensiveRulesView({
         </p>
       </div>
 
-      {/* Tabs — links across the two rules pages */}
-      <div className="flex gap-1 p-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] w-fit">
-        <Link
-          href="/rules/game-changers"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-        >
-          <Shield className="w-3.5 h-3.5" />
-          {t("title")}
-        </Link>
-        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium bg-[var(--accent)] text-white">
-          <BookOpen className="w-3.5 h-3.5" />
-          {t("comprehensive.tabLabel")}
-        </span>
-      </div>
+      {/* The rules pages, in the order ReferenceListTabs shows them */}
+      <RulesPageTabs
+        current="comprehensive"
+        labels={{
+          gameChangers: t("title"),
+          comprehensive: t("comprehensive.tabLabel"),
+          changes: t("changes.tabLabel"),
+        }}
+      />
 
       <form method="get" className="flex gap-2 max-w-2xl">
         <label htmlFor="rules-search" className="sr-only">
@@ -116,7 +117,7 @@ export async function ComprehensiveRulesView({
         />
         <button
           type="submit"
-          className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white"
+          className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)]"
         >
           {t("comprehensive.search")}
         </button>
@@ -138,7 +139,7 @@ export async function ComprehensiveRulesView({
         >
           {rules.sections.map((section) => (
             <div key={section.number}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] mb-1">
+              <p className="text-xs font-medium text-[var(--text-secondary)] mb-1">
                 {section.number}. {section.title}
               </p>
               <ul className="flex flex-col">
@@ -149,12 +150,12 @@ export async function ComprehensiveRulesView({
                         pathname: "/rules/comprehensive",
                         query: { chapter: chapter.number },
                       }}
-                      className={cn(
-                        "block px-2 py-1 rounded text-sm transition-colors",
+                      aria-current={
                         chapter.number === activeChapter?.number
-                          ? "bg-[var(--accent)]/15 text-[var(--accent-text)] font-medium"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      )}
+                          ? "page"
+                          : undefined
+                      }
+                      className={CONTENTS_LINK_CLASS}
                     >
                       {chapter.number}. {chapter.title}
                     </Link>
@@ -168,19 +169,15 @@ export async function ComprehensiveRulesView({
               pathname: "/rules/comprehensive",
               query: { chapter: GLOSSARY_KEY },
             }}
-            className={cn(
-              "block px-2 py-1 rounded text-sm font-semibold transition-colors",
-              showGlossary
-                ? "bg-[var(--accent)]/15 text-[var(--accent-text)]"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            )}
+            aria-current={showGlossary ? "page" : undefined}
+            className={CONTENTS_LINK_CLASS}
           >
             {t("comprehensive.glossary")}
           </Link>
         </nav>
 
         {/* Chapter content or glossary */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 max-w-[75ch]">
           {showGlossary ? (
             <article className="flex flex-col gap-4">
               <h2 className="text-lg font-semibold text-[var(--text-primary)]">
