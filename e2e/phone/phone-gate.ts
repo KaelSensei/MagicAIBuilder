@@ -119,8 +119,11 @@ export async function expectTopBarFits(
  * toggle (I-117 requirements 2.1 and 2.2).
  */
 async function expectMenuReachesEveryLink(page: Page): Promise<void> {
-  // Located by structure, not by name, so a page in any locale can join.
-  const toggle = page.locator("header button[aria-controls]");
+  // Located by structure, not by name, so a page in any locale can join. The
+  // language switches also control a list, but they open a popup menu.
+  const toggle = page.locator(
+    "header button[aria-controls]:not([aria-haspopup]):visible"
+  );
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
