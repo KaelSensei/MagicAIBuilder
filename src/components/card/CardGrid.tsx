@@ -21,7 +21,8 @@ interface CardGridProps {
   readonly emptyMessage?: string;
   readonly draggable?: boolean;
   readonly onAddToMaybeboard?: (card: ScryfallCard) => void;
-  readonly onAddToZone?: (card: ScryfallCard, zone: DeckZone) => void;
+  /** Adds the card; resolves `false` when the deck refused it. */
+  readonly onAddToZone?: (card: ScryfallCard, zone: DeckZone) => Promise<boolean>;
   /** Copies already in each zone, shown on the zone menu. */
   readonly zoneCounts?: Readonly<Record<DeckZone, number>>;
   readonly maybeboardNames?: Set<string>;
