@@ -1051,6 +1051,8 @@ As a player, I want each section of the comparison exported as text, so that I c
 
 **Acceptance.** The filter is view state. The copy action reads the rows the view has not hidden. English and French labels name the section. A colour filter uses a word as well as a pip, so colour is not the only signal.
 
+**Delivered 2026-12-20.** US-08-14-02 in #2161: each of "in both", "only in first" and "only in second" has a copy button, and "in both" takes the smaller quantity when the decks differ; "Quantity changes" has none, since a row there holds two quantities. US-08-14-01 in #2163: the filter reads each card's colour identity, shows the hidden count, and leaves both decks unchanged.
+
 **Open question.** The comment asks to filter while "stealing" cards into the open deck. Moving a card from a comparison into the open deck is an add, and I-01's recovery applies. Whether the comparison itself grows an "add this row" control, or the player copies the name into search, stays open. Recommended: copy the text, and let the editor's existing add do the write, so comparison stays read-only.
 
 ### Definition of done
