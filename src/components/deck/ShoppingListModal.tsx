@@ -38,6 +38,7 @@ export function ShoppingListModal({
   onClose,
 }: ShoppingListModalProps) {
   const t = useTranslations("deck");
+  const tCommon = useTranslations("common");
   const format = useFormatter();
   const [copied, copy] = useCopyToClipboard();
   const { intentById, setIntent } = useAcquisitionIntent(deck.id);
@@ -118,6 +119,7 @@ export function ShoppingListModal({
             <Dialog.Close asChild>
               <button
                 type="button"
+                aria-label={tCommon("actions.close")}
                 className={cn(
                   DIALOG_CLOSE_TARGET,
                   "p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"

@@ -22,6 +22,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { cn } from "@/components/ui/utils";
+import {
+  DIALOG_CLOSE_TARGET,
+  DIALOG_FOOTER,
+  DIALOG_POSITION,
+} from "@/components/ui/dialog-layout";
 
 /** How the dialog reports that the player is done with it. */
 export interface OnboardingWizardProps {
@@ -100,14 +105,17 @@ export function OnboardingWizard({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[480px] max-w-[92vw] bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden"
+          className={cn(
+            DIALOG_POSITION,
+            "sm:w-[480px] sm:max-w-[92vw] bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl sm:overflow-hidden"
+          )}
           aria-describedby="onboarding-description"
         >
           {/* Skip button */}
           <button
             type="button"
             onClick={onSkip}
-            className="absolute top-4 right-4 p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors z-10"
+            className={cn(DIALOG_CLOSE_TARGET, "absolute top-4 right-4 p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors z-10")}
             aria-label={t("skipTutorial")}
           >
             <X className="w-4 h-4" />
@@ -150,7 +158,7 @@ export function OnboardingWizard({
           </div>
 
           {/* Footer */}
-          <div className="px-8 pb-6 flex items-center justify-between gap-4">
+          <div className={cn(DIALOG_FOOTER, "px-8 pb-6 flex items-center justify-between gap-4")}>
             {/* Step dots */}
             <div className="flex items-center gap-1.5">
               {STEP_DEFS.map((s, i) => (
