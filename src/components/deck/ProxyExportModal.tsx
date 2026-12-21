@@ -24,6 +24,11 @@ import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { buildProxyPrintDocumentHtml } from "@/lib/deck/proxy-print-html";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
+import {
+  DIALOG_CLOSE_TARGET,
+  DIALOG_FOOTER,
+  DIALOG_POSITION,
+} from "@/components/ui/dialog-layout";
 
 // ─── Image preloading ─────────────────────────────────────────────────────────
 
@@ -224,7 +229,10 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
         <Dialog.Content
           {...focusReturn}
-          className="fixed top-1/2 left-1/2 z-50 flex w-[460px] max-w-[92vw] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
+          className={cn(
+            DIALOG_POSITION,
+            "flex sm:w-[460px] sm:max-w-[92vw] flex-col gap-5 rounded-t-[var(--lumen-radius-xl)] sm:rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
+          )}
         >
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -235,7 +243,10 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                className={cn(
+                  DIALOG_CLOSE_TARGET,
+                  "p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                )}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -439,7 +450,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
           )}
 
           {/* Actions */}
-          <div className="flex gap-2">
+          <div className={cn(DIALOG_FOOTER, "flex gap-2")}>
             <button
               type="button"
               onClick={handlePrepare}
