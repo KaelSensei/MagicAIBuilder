@@ -90,7 +90,9 @@ export function SharePopover({
         aria-controls={open ? dialogId : undefined}
         title={t("share.openShare")}
         className={cn(
-          "flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs transition-all md:px-3",
+          // A primary builder action: 44 px on a coarse pointer (owner
+          // decision 2026-12-21, I-117 requirement 3.2).
+          "flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs transition-all md:px-3 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
           link.isEnabled
             ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent-text)]"
             : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
