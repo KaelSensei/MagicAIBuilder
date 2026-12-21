@@ -98,14 +98,20 @@ export function inMemorySnapshotStore(
     stored = stored.filter((snapshot) => snapshot.id !== snapshotId);
   };
 
-  const restoreDeck = (deckId: string, restored: RestoredDeck): void => {
-    if (deckId !== deck.id) return;
+  const restoreDeck = (
+    deckId: string,
+    restored: RestoredDeck,
+    expectedVersion = savedDeck.version
+  ): "restored" | "stale" => {
+    if (deckId !== deck.id) return "restored";
+    if (savedDeck.version !== expectedVersion) return "stale";
     savedCards = [...restored.cards];
     savedDeck = {
       ...savedDeck,
       ...restoredDeckFields(restored),
       version: savedDeck.version + 1,
     };
+    return "restored";
   };
 
   const snapshots: SnapshotStore = {
@@ -134,10 +140,8 @@ export function inMemorySnapshotStore(
       remove(snapshotId);
       return Promise.resolve();
     },
-    restoreDeck: (deckId, restored) => {
-      restoreDeck(deckId, restored);
-      return Promise.resolve();
-    },
+    restoreDeck: (deckId, restored, expectedVersion) =>
+      Promise.resolve(restoreDeck(deckId, restored, expectedVersion)),
   };
 
   const versions: DeckVersionStore = {

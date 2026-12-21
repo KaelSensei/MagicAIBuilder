@@ -21,6 +21,7 @@ import {
   proposeWithoutCombos,
   type CombosOfList,
 } from "./completion-combo-guard";
+import { heldBasicRows } from "./held-basics";
 import { CARD_COLUMNS, DECK_COLUMNS } from "./player-stats-read";
 import { currentDeckOf } from "./player-stats-rows";
 import {
@@ -61,10 +62,12 @@ export async function readCompletion(
 ): Promise<CompletionRead> {
   const stored = await prisma.deck.findUnique({
     where: { id: deckId },
-    select: { ...DECK_COLUMNS, cards: { select: CARD_COLUMNS } },
+    // The version is read before the cards: a write in between leaves it behind the cards, so an
+    // add that names it is refused rather than made on a deck the player did not review (8.1).
+    select: { ...DECK_COLUMNS, version: true, cards: { select: CARD_COLUMNS } },
   });
   if (stored === null) return { kind: "notFound" };
-  const { cards, ...columns } = stored;
+  const { cards, version, ...columns } = stored;
   const deck = currentDeckOf(columns, cards);
   if (deck?.format !== "commander") return { kind: "notCommander" };
   if (deck.commander === null) return { kind: "noCommander" };
@@ -72,7 +75,7 @@ export async function readCompletion(
   const pool = await readPool(userId, deck);
   return "kind" in pool
     ? pool
-    : { kind: "proposed", answer: await answerOf(deck, pool) };
+    : { kind: "proposed", answer: await answerOf({ deck, version }, pool) };
 }
 
 async function readPool(
@@ -129,7 +132,7 @@ const combosOf: CombosOfList = async (list) => {
 };
 
 async function answerOf(
-  deck: Deck,
+  { deck, version }: { readonly deck: Deck; readonly version: number },
   { candidates, ownedCards }: PoolRead
 ): Promise<CompletionAnswer> {
   const bracket = deck.targetBracket;
@@ -141,6 +144,8 @@ async function answerOf(
     ...proposal,
     combos,
     deckName: deck.name,
+    deckVersion: version,
+    heldBasics: heldBasicRows(deck.cards, proposal.basicLands.basics),
     ruleVersion: COMPLETION_RULE_VERSION,
     bracket,
     lines: proposal.lines.map(({ card, availability, fills }) => ({

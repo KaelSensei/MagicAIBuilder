@@ -252,6 +252,9 @@ function createPlaytestDb() {
         Promise.resolve(
           matches(deck, where) ? { ...deck, cards: [...cards] } : null
         ),
+      /** Counts the deck when it matches, version included; a restore's check writes no other column. */
+      updateMany: ({ where }: FindArgs) =>
+        Promise.resolve({ count: matches(deck, where) ? 1 : 0 }),
       /**
        * Writes the commander and companion columns and the version step, the
        * only columns a restore changes. An absent `companionId` or `version`

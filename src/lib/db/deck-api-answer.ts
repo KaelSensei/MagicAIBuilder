@@ -56,6 +56,18 @@ export function isSignedOutRefusal(error: unknown): boolean {
   return error instanceof DeckApiError && error.status === 401;
 }
 
+/**
+ * Whether a write that failed may still have been saved: no answer came (a
+ * timeout, a cut connection, a body cut short), or the server failed (5xx),
+ * which a route can do after its transaction, while it reads the answer back.
+ * A 4xx is a refusal, sent before anything is written.
+ *
+ * @param error - what a deck or snapshot client threw
+ */
+export function mayHaveBeenSaved(error: unknown): boolean {
+  return !(error instanceof DeckApiError) || error.status >= 500;
+}
+
 /** The deck's new version beside a write's answer; absent for a guest deck, which keeps none. */
 export interface VersionedAnswer {
   readonly version?: number;
