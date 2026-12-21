@@ -116,4 +116,13 @@ describe("Closing the import dialog", () => {
 
     expect(decklistBox()).toHaveValue("1 Sol Ring");
   });
+
+  it("gives its close button at least a 24 px target (WCAG 2.2 SC 2.5.8)", () => {
+    renderWithProviders(<DialogHost />);
+
+    expect(screen.getByRole("button", { name: "Close" })).toHaveClass(
+      "min-h-6",
+      "min-w-6"
+    );
+  });
 });

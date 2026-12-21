@@ -440,4 +440,17 @@ describe("a snapshot restore that succeeds", () => {
     expect(toastTexts()).toEqual([]);
     expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
   });
+
+  it("gives a snapshot's restore and delete buttons at least a 24 px target (WCAG 2.2 SC 2.5.8)", async () => {
+    serveSnapshotHolding(100);
+    const user = userEvent.setup();
+    renderWithProviders(
+      <SnapshotsPanel deckId={DECK_ID} currentDeck={HUNDRED_CARD_DECK} />
+    );
+    await user.click(screen.getByRole("button", { name: "Snapshot list" }));
+
+    for (const title of ["Restore to this snapshot", "Delete snapshot"]) {
+      expect(await screen.findByTitle(title)).toHaveClass("min-h-6", "min-w-6");
+    }
+  });
 });
