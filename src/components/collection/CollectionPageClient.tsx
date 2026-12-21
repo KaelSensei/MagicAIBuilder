@@ -222,7 +222,7 @@ export function CollectionPageClient() {
 
         <CollectionStats cards={allCards} />
 
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
         {/* Search + view toggle */}
         <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -401,11 +401,12 @@ function CollectionGridCard({
 
 /**
  * A list row's icon button. Shown on hover, on keyboard focus and on screens
- * without hover, where a hover-only control never appears; 24 px, and 32 px on
- * touch, as the deck editor's remove buttons (WCAG 2.2 SC 2.4.7, 2.5.8).
+ * without hover, where a hover-only control never appears; 24 px, 32 px on
+ * touch, as the deck editor's remove buttons (WCAG 2.2 SC 2.4.7, 2.5.8), and
+ * 44 px on a coarse pointer, as a primary control on a phone (I-117).
  */
 const LIST_ROW_ACTION_CLASS =
-  "flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 transition-opacity text-[var(--text-secondary)]";
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 transition-opacity text-[var(--text-secondary)]";
 
 /** The list row's "Change art" button, beside the card's name. */
 const LIST_ROW_CHANGE_ART_CLASS = cn(
@@ -413,13 +414,10 @@ const LIST_ROW_CHANGE_ART_CLASS = cn(
   "border border-transparent hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)]"
 );
 
-/**
- * The list row's "Remove" button, in its last column; 44 px on a coarse
- * pointer, as a primary control on a phone (I-117).
- */
+/** The list row's "Remove" button, in its last column. */
 const LIST_ROW_REMOVE_CLASS = cn(
   LIST_ROW_ACTION_CLASS,
-  "hover:bg-red-500/20 hover:text-red-400 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+  "hover:bg-red-500/20 hover:text-red-400"
 );
 
 /**
@@ -459,7 +457,7 @@ function CollectionListRow({
     <div className="grid grid-cols-2 sm:grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 px-3 py-2 rounded hover:bg-[var(--surface-hover)] items-center group">
       <div className="col-span-2 sm:col-span-1 min-w-0 flex items-center gap-2">
         <CollectionCardTooltip card={card}>
-          <span className="text-sm text-[var(--text-primary)] truncate cursor-default">
+          <span className="block text-sm text-[var(--text-primary)] truncate cursor-default">
             {card.name}
           </span>
         </CollectionCardTooltip>
