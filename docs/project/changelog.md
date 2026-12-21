@@ -9,6 +9,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### 2026-12-21, late night: a phone gate blocks every push, more pages and every dialog fit a phone, and adding a card from search names its zone
+
+- A blocking `@phone` gate runs in the Docker E2E stack and the pre-push gate: four Playwright phone projects (Pixel 7 and iPhone 13, each with a signed-in twin, at 360 by 780) check that a page has no sideways scroll at 360 and 768 px, keeps a one-row top bar and has a menu that reaches every link (I-117 slice 1 and I-40 slice 4's phone projects, #2213). It first covered the landing in English and French, sign-in and My Decks; the header's phone menu now says whether it is open, keeps Tab inside, and closes on Escape or a tap outside, giving focus back to its toggle, and the landing bar no longer wraps at 360 px (I-117 2.2 and 2.3).
+- The gate now covers stats, `/rules/game-changers`, `/precons` and a seeded public profile (#2215), and the account, API key and notification settings and a seeded collection (#2216). The collection page no longer grows to 854 px in a 768 px WebKit window, every row action is 44 px on touch, and a long card name ends in an ellipsis (I-117 slice 6, partly).
+- Adding a card from search says which zone received it ("Sol Ring added to Main"), and the + is 44 px on touch (I-117 requirement 3.3, #2217). An add the deck refuses, at the copy limit for example, no longer announces an add or flashes the check (#2218).
+- The onboarding wizard, keyboard shortcuts, printing selector and printing deck usage open as bottom sheets on a phone, and the shopping list and proxy export close buttons are named "Close" (I-117 requirement 5.1, #2219). The printing selector's body stacks in one column on a phone, its details below the printings (#2220).
+- **Owner actions.** #2213: the Lighthouse mobile preset (I-40 slice 4's other half) and a German landing entry are open, and the phone projects add about 40 s to the E2E gate. #2215: search and the card page have no route of their own, so they are not in the gate. #2217: a sighted phone player sees a check, not the zone's name; a visible toast would change desktop too, a product call.
+- Reds recorded in each body (for example #2213, 6 failed and 4 passed in the phone gate; #2219, 13 failed and 4 passed; #2218, 2 failed). Each merged through the merge queue's gate, with the Docker E2E gate on push.
+
 ### 2026-12-21, night: a deck link in Discord gets its own card, a public deck counts its main deck only, the bracket reads as the target, and the builder, dialogs, tables and grids work on a phone
 
 - A public deck's page links a Discord component embed served at `/embed/discord/deck/{id}`: one accent-coloured container with the name and author, the commander's card image, the bracket, card count and last update, and an "Open deck" button, within 3,000 bytes; a private, missing or unknown deck gets one 404 (I-46 requirement 2.8, #2203). The embed is written in the deck page's language through `?locale=`, any unknown value falling back to English (#2204).
