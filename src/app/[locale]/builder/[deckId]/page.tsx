@@ -793,11 +793,12 @@ export default function BuilderPage() {
 
   // A search result the deck already holds at its copy limit adds nothing; say why (I-37).
   const addFromSearch = useCallback(
-    async (searchCard: ScryfallCard, zone: DeckZone) => {
+    async (searchCard: ScryfallCard, zone: DeckZone): Promise<boolean> => {
       const result = await addCard(searchCard, { zone });
       if (result.kind === "at-copy-limit") {
         noticeCopyLimit(searchCard.name, result.format);
       }
+      return result.kind === "added";
     },
     [addCard, noticeCopyLimit]
   );
@@ -810,9 +811,8 @@ export default function BuilderPage() {
   );
 
   const handleAddToZone = useCallback(
-    (searchCard: ScryfallCard, zone: DeckZone) => {
-      void addFromSearch(searchCard, zone);
-    },
+    (searchCard: ScryfallCard, zone: DeckZone) =>
+      addFromSearch(searchCard, zone),
     [addFromSearch]
   );
 
