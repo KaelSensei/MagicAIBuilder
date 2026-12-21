@@ -16,6 +16,7 @@ import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Clock } from "lucide-react";
 import { deckSizeRuleInFormat } from "@/lib/deck/deck-size";
+import { cn } from "@/components/ui/utils";
 import { deckCardCount } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
 import { DeckCardActions } from "./DeckCardActions";
@@ -35,6 +36,14 @@ const BRACKET_COLORS: Record<number, string> = {
   4: "text-red-400 bg-red-500/15 border-red-500/30",
   5: "text-fuchsia-400 bg-fuchsia-500/15 border-fuchsia-500/30",
 };
+
+/**
+ * A figure's cell. Below `sm` the row is a stacked card (I-117 4.1), where
+ * the hidden table head no longer names the figure, so the cell shows its
+ * column heading, from `data-label`, before its value.
+ */
+const STACKED_CELL_CLASS =
+  "flex items-center gap-2 sm:table-cell max-sm:before:content-[attr(data-label)] max-sm:before:text-xs max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-[var(--text-secondary)]";
 
 export type DeckListTableProps = {
   readonly decks: readonly Deck[];
@@ -56,8 +65,8 @@ export function DeckListTable({
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead className="bg-[var(--surface-hover)] text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+        <table className="block w-full border-collapse text-left text-sm sm:table">
+          <thead className="hidden bg-[var(--surface-hover)] sm:table-header-group text-xs uppercase tracking-wide text-[var(--text-secondary)]">
             <tr className="[&>th]:px-4 [&>th]:py-3">
               <th scope="col">{t("table.deck")}</th>
               <th scope="col">{t("table.colors")}</th>
@@ -69,7 +78,7 @@ export function DeckListTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--border)]">
+          <tbody className="block divide-y divide-[var(--border)] sm:table-row-group">
             {decks.map((deck) => (
               <DeckListRow
                 key={deck.id}
@@ -108,8 +117,8 @@ function DeckListRow({
   const format = useFormatter();
 
   return (
-    <tr className="group [&>td]:px-4 [&>td]:py-3">
-      <td className="min-w-[280px]">
+    <tr className="group grid grid-cols-2 gap-x-4 gap-y-2 p-4 sm:table-row sm:p-0 sm:[&>td]:px-4 sm:[&>td]:py-3">
+      <td className="col-span-2 sm:min-w-[280px]">
         <Link
           href={`/builder/${deck.id}`}
           className="block text-[var(--text-primary)] hover:text-[var(--accent-text)]"
@@ -123,7 +132,7 @@ function DeckListRow({
         </Link>
       </td>
 
-      <td className="min-w-[120px]">
+      <td data-label={t("table.colors")} className={cn(STACKED_CELL_CLASS, "sm:min-w-[120px]")}>
         {manaColors.length > 0 ? (
           <div className="flex items-center gap-1">
             {manaColors.map((color) => (
@@ -145,7 +154,7 @@ function DeckListRow({
         )}
       </td>
 
-      <td className="min-w-[90px]">
+      <td data-label={t("table.bracket")} className={cn(STACKED_CELL_CLASS, "sm:min-w-[90px]")}>
         <span
           className={`inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold ${BRACKET_COLORS[bracket]}`}
           title={isManual ? t("card.manualBracket") : t("bracket.target")}
@@ -155,7 +164,7 @@ function DeckListRow({
         </span>
       </td>
 
-      <td className="min-w-[90px]">
+      <td data-label={t("table.cards")} className={cn(STACKED_CELL_CLASS, "sm:min-w-[90px]")}>
         <DeckCardCount
           cardCount={deckCardCount(deck)}
           rule={deckSizeRuleInFormat(deck)}
@@ -163,14 +172,17 @@ function DeckListRow({
         />
       </td>
 
-      <td className="min-w-[120px] text-[var(--text-secondary)]">
+      <td
+        data-label={t("table.updated")}
+        className={cn(STACKED_CELL_CLASS, "text-[var(--text-secondary)] sm:min-w-[120px]")}
+      >
         <div className="flex items-center gap-1.5">
           <Clock className="h-3.5 w-3.5" />
           <span>{format.dateTime(new Date(deck.updatedAt))}</span>
         </div>
       </td>
 
-      <td className="min-w-[120px] text-right">
+      <td className="col-span-2 sm:min-w-[120px] sm:text-right">
         <DeckCardActions
           deck={deck}
           placement="row"
