@@ -71,5 +71,5 @@
     "add": "Add a copy of {name}",
     "remove": "Remove a copy of {name}"
   },
-  "addedFlash": "Added {name}"
+  "addedFlash": "{name} added to {zone}"
 }
