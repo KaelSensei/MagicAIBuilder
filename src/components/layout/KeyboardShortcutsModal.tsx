@@ -6,7 +6,7 @@ import { useUIStore } from "@/lib/ui/store";
 import { PLAYTEST_SHOW_KEYS_HOTKEY } from "@/lib/playtest/hotkeys";
 import { Modal, ModalTitle } from "@/components/ui/Modal";
 import { cn } from "@/components/ui/utils";
-import { MIN_TARGET_SIZE } from "@/components/ui/target-size";
+import { DIALOG_CLOSE_TARGET, DIALOG_POSITION } from "@/components/ui/dialog-layout";
 import { SingleKeyShortcutsSwitch } from "@/components/layout/SingleKeyShortcutsSwitch";
 
 interface ShortcutEntry {
@@ -75,7 +75,8 @@ export function KeyboardShortcutsModal() {
     <Modal
       open={showKeyboardModal}
       onClose={() => setShowKeyboardModal(false)}
-      maxWidth="w-[460px] max-w-[90vw]"
+      maxWidth="sm:w-[460px] sm:max-w-[90vw]"
+      className={cn(DIALOG_POSITION, "max-sm:mx-0")}
       showClose={false}
     >
       {/* Header with icon */}
@@ -88,7 +89,7 @@ export function KeyboardShortcutsModal() {
           type="button"
           onClick={() => setShowKeyboardModal(false)}
           className={cn(
-            MIN_TARGET_SIZE,
+            DIALOG_CLOSE_TARGET,
             "p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
           )}
           aria-label={t("actions.close")}
