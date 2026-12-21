@@ -35,7 +35,7 @@ function deckMessages(locale: TestLocale) {
 const ATRAXA = "Atraxa, Praetors' Voice";
 
 describe("deckPreviewDescription", () => {
-  it("names the commander, counts the cards and labels the bracket as declared", () => {
+  it("names the commander, counts the cards and labels the bracket as the deck's target", () => {
     const description = deckPreviewDescription(
       {
         cards: [aCommander(ATRAXA), aMainCard("Forest", 30)],
@@ -45,7 +45,7 @@ describe("deckPreviewDescription", () => {
     );
 
     expect(description).toBe(
-      "Commander: Atraxa, Praetors' Voice · 31 cards · Bracket 3, declared"
+      "Commander: Atraxa, Praetors' Voice · 31 cards · Target bracket 3"
     );
   });
 
@@ -64,7 +64,7 @@ describe("deckPreviewDescription", () => {
     );
 
     expect(description).toBe(
-      "Commander: Atraxa, Praetors' Voice · 100 cards · Bracket 3, declared"
+      "Commander: Atraxa, Praetors' Voice · 100 cards · Target bracket 3"
     );
   });
 
@@ -81,11 +81,11 @@ describe("deckPreviewDescription", () => {
     );
 
     expect(description).toBe(
-      "Commanders: Tymna the Weaver and Thrasios, Triton Hero · 2 cards · Bracket 4, declared"
+      "Commanders: Tymna the Weaver and Thrasios, Triton Hero · 2 cards · Target bracket 4"
     );
   });
 
-  it("describes partners, the card count and the declared bracket in French", () => {
+  it("describes partners, the card count and the target bracket in French", () => {
     const description = deckPreviewDescription(
       {
         cards: [
@@ -99,7 +99,7 @@ describe("deckPreviewDescription", () => {
     );
 
     expect(description).toBe(
-      "Commandants : Tymna the Weaver et Thrasios, Triton Hero · 100 cartes · Bracket 4, déclaré"
+      "Commandants : Tymna the Weaver et Thrasios, Triton Hero · 100 cartes · Bracket cible 4"
     );
   });
 
@@ -109,7 +109,7 @@ describe("deckPreviewDescription", () => {
       deckMessages("en")
     );
 
-    expect(description).toBe("No commander · 1 card · Bracket 2, declared");
+    expect(description).toBe("No commander · 1 card · Target bracket 2");
   });
 
   it("names a partner stored without a commander as the deck's commander", () => {
@@ -119,7 +119,7 @@ describe("deckPreviewDescription", () => {
     );
 
     expect(description).toBe(
-      "Commander: Thrasios, Triton Hero · 1 card · Bracket 3, declared"
+      "Commander: Thrasios, Triton Hero · 1 card · Target bracket 3"
     );
   });
 
@@ -136,7 +136,7 @@ describe("deckPreviewDescription", () => {
       350
     );
     expect(description).toMatch(
-      /^Commanders: é+ and è+… · 2 cards · Bracket 3, declared$/
+      /^Commanders: é+ and è+… · 2 cards · Target bracket 3$/
     );
   });
 });

@@ -81,7 +81,7 @@ describe("deckComponentEmbed", () => {
           },
           {
             type: 10,
-            content: "Bracket 3, declared\n100 cards\nUpdated <t:1796119200:D>",
+            content: "Target bracket 3\n100 cards\nUpdated <t:1796119200:D>",
           },
           {
             type: 1,
@@ -102,7 +102,7 @@ describe("deckComponentEmbed", () => {
     );
 
     expect(payload.component.components[1].content).toBe(
-      "Bracket 3, déclaré\n100 cartes\nMis à jour <t:1796119200:D>"
+      "Bracket cible 3\n100 cartes\nMis à jour <t:1796119200:D>"
     );
   });
 
@@ -149,7 +149,7 @@ describe("deckComponentEmbed", () => {
     );
 
     expect(payload.component.components[1].content).toBe(
-      "Bracket 3, declared\n100 cards"
+      "Target bracket 3\n100 cards"
     );
   });
 
@@ -163,7 +163,7 @@ describe("deckComponentEmbed", () => {
     );
 
     expect(payload.component.components[1].content).toBe(
-      "Bracket 3, declared\n100 cards"
+      "Target bracket 3\n100 cards"
     );
   });
 
