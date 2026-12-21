@@ -7,14 +7,11 @@ import { describe, expect, it } from "vitest";
 
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
+import { checkColours } from "./colour-check";
 import type { LandSources } from "./colour-land-sources";
-import { countColourSourcesNow } from "./colour-sources-now";
 import { addedRow, KAZUULS_FURY } from "./fixtures/land-shape-cards";
 import { aManaBaseDeck } from "./fixtures/mana-base-deck";
-import {
-  buildManaBaseCheck,
-  type ManaBaseCheck,
-} from "./mana-base-check";
+import { buildManaBaseCheck, type ManaBaseCheck } from "./mana-base-check";
 import type { DeckCard } from "./types";
 
 /** The check of a Commander deck, or a failed test when the deck was not modelled. */
@@ -68,12 +65,14 @@ function greenOf(...extra: readonly DeckCard[]) {
   const check = commanderCheck(
     buildManaBaseCheck({ deck, averageManaValue: 2 })
   );
-  const { landSources, partialSources: partial } = countColourSourcesNow(
-    check.sourcesNowInput
-  );
+  const {
+    targets,
+    landSources,
+    partialSources: partial,
+  } = checkColours(check.coloursInput);
   const green = partial.colours.find((line) => line.colour === "G");
   if (!green) throw new Error("no green line");
-  return { check, landSources, partial, green };
+  return { targets, landSources, partial, green };
 }
 
 /** Green's land sources now, found by colour. */
@@ -153,11 +152,10 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
   });
 
   it("keeps a dork out of a one-mana driver, which counts untapped sources only (3.6)", () => {
-    const { check, landSources, green } = greenOf();
+    const { targets, landSources, green } = greenOf();
 
     expect(
-      check.sourceTargets.colours.find((line) => line.colour === "G")?.target
-        .driver.name
+      targets.colours.find((line) => line.colour === "G")?.target?.driver.name
     ).toBe("Llanowar Elves");
     expect(green.lines.map((line) => [line.kind, line.status])).toEqual([
       ["signet", { kind: "not-counted", reason: "mana-value-3-or-more" }],
@@ -279,9 +277,9 @@ describe("buildManaBaseCheck: partial sources (I-58 requirement 3.5)", () => {
     const check = commanderCheck(
       buildManaBaseCheck({ deck, averageManaValue: 2 })
     );
-    const red = countColourSourcesNow(
-      check.sourcesNowInput
-    ).partialSources.colours.find((line) => line.colour === "R");
+    const red = checkColours(check.coloursInput).partialSources.colours.find(
+      (line) => line.colour === "R"
+    );
 
     expect(red?.lines.map((line) => line.status)).toEqual([
       { kind: "not-counted", reason: "one-mana-driver" },

@@ -332,15 +332,16 @@ In a Commander deck, the statistics show a **Mana base check**, just before Mana
 - **The entry.** A cost maps by its mana value and that colour's pips: {1}{G}{G} is entry 1CC, 28 sources. A cost past the table, such as {7}{U}{U}, uses the published entry with the same pips and the nearest lower mana value, here 5CC, and the line says so. Nothing is extrapolated.
 - **Gold spells.** A spell with pips of two or more colours adds one source to the target of each of its colours, as Karsten does, and the line says so. The extra source can make a gold spell the driver.
 - **Your commander.** Your commander's cost, and your partner's, always count as candidate drivers, though they start in the command zone. A tie goes to the commander. Companion, Sideboard and Considering cards never drive.
+- **A spell you do not need on curve.** Under a colour's driver, **Skip** sets that card aside: it drives no colour, the next most demanding card does, and your sources now are counted toward that one. Your commander can be skipped too. The card stays in the demand table, marked, and **Count … again** brings it back. When you skip every card that could set a target, the colour has none. The choice is not saved: it lasts until you leave the deck.
 - **Cards with two halves.** Each half of a split card or an adventurer is a candidate driver, and the card counts once in a colour, at its more demanding half. A modal double-faced card is read by the cost the deck stores, its front face's.
-- **The demand table.** Under each colour, a folded table lists the cards that ask for it, by mana value and pips, with Karsten's sources for each row. The driver's row comes first. Open it to see whether one card or twenty set the target.
+- **The demand table.** Under each colour, a folded table lists the cards that ask for it, by mana value and pips, with Karsten's sources for each row. The most demanding row, the driver's unless you skipped it, comes first. Open it to see whether one card or twenty set the target.
 - **Not in the table.** Some costs have no entry, and the check names them with the reason instead of guessing: an X spell with a coloured pip (Karsten counts it by the lands you expect to tap for it), five or more pips of one colour, hybrid and Phyrexian pips, colourless {C} and snow {S} pips, and a mana symbol the check cannot read. Lands, cards with no mana cost and costs of generic mana only, such as Sol Ring's {1}, ask for no colour and are not listed.
 - **"Consistent."** Karsten calls a mana base consistent for a spell of mana value M when it holds the spell's coloured sources by turn M at least (89 + M)% of the time on the play. The check states no other probability, and links his article.
 - **Your sources now.** Beside each target, the check counts the lands that make the colour and names those that enter tapped, which count from turn 2. Signets, mana creatures, two-mana land ramp and spells that can be lands count for part of a source, at Karsten's weights, each on its own line. A land whose colours depend on your opponents' lands, such as Exotic Orchard, counts in no colour and is named.
 - **A driver that costs one mana.** A land that always enters tapped or cannot be your first land does not count for it, and the check says how many lands do.
 - **Lands that cannot be your first land.** The check names them, with the reason: they need another land to return to your hand (Azorius Chancery), at least one other land to sacrifice (Lotus Field), or another source to pay for them (Rupture Spire).
 
-The check does not yet count cards that make Treasures, or let you exclude a card from driving.
+The check does not yet count cards that make Treasures.
 
 ### Turn 1 Playability
 

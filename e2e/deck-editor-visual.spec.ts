@@ -19,6 +19,7 @@
  *
  * @module e2e/deck-editor-visual
  */
+import type { Locator } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import {
   deckCardRow,
@@ -63,7 +64,10 @@ const VISUAL_CARDS: readonly DeckCardSeed[] = [
   },
 ];
 
-const VISUAL_DECK: DeckSeed = { name: "Deck Editor Visual", cards: VISUAL_CARDS };
+const VISUAL_DECK: DeckSeed = {
+  name: "Deck Editor Visual",
+  cards: VISUAL_CARDS,
+};
 
 const LEGEND_ID = "00000000-0000-4000-8000-000000000304";
 
@@ -156,6 +160,29 @@ const SIDEBOARD_DECK: DeckSeed = {
   ],
 };
 
+/**
+ * Where `element` sits in the layout: its top as if no ancestor were scrolled,
+ * and its height, in CSS pixels.
+ *
+ * Not `boundingBox()`, which reads the screen: Playwright scrolls a button into
+ * view before it clicks it, and on 2026-12-20 that scroll alone moved the whole
+ * three-column area of the builder by 13 px, with no box moving inside it. Each
+ * ancestor's `scrollTop`, the document's included, is added back, so only a
+ * change of layout moves this reading.
+ */
+function layoutBox(
+  element: Locator
+): Promise<{ readonly y: number; readonly height: number }> {
+  return element.evaluate((node) => {
+    let scrolled = 0;
+    for (let up = node.parentElement; up; up = up.parentElement) {
+      scrolled += up.scrollTop;
+    }
+    const box = node.getBoundingClientRect();
+    return { y: box.top + scrolled, height: box.height };
+  });
+}
+
 test.describe("Deck editor visual stability", () => {
   test("keeps the commander banner box stable while warnings open and close", async ({
     page,
@@ -166,18 +193,18 @@ test.describe("Deck editor visual stability", () => {
     await openDeckInListView(page, deckId);
     const banner = page.getByRole("group", { name: "Visual Commander" });
     await expect(banner).toBeVisible();
-    const before = await banner.boundingBox();
-    expect(before?.height).toBeCloseTo(82, 0);
+    const before = await layoutBox(banner);
+    expect(before.height).toBeCloseTo(82, 0);
 
     await page.getByRole("button", { name: "Dismiss deck warnings" }).click();
-    const dismissed = await banner.boundingBox();
-    expect(dismissed?.height).toBeCloseTo(before?.height ?? 0, 0);
-    expect(dismissed?.y).toBeCloseTo(before?.y ?? 0, 0);
+    const dismissed = await layoutBox(banner);
+    expect(dismissed.height).toBeCloseTo(before.height, 0);
+    expect(dismissed.y).toBeCloseTo(before.y, 0);
 
     await page.getByRole("button", { name: "Toggle deck warnings" }).click();
-    const reopened = await banner.boundingBox();
-    expect(reopened?.height).toBeCloseTo(before?.height ?? 0, 0);
-    expect(reopened?.y).toBeCloseTo(before?.y ?? 0, 0);
+    const reopened = await layoutBox(banner);
+    expect(reopened.height).toBeCloseTo(before.height, 0);
+    expect(reopened.y).toBeCloseTo(before.y, 0);
   });
 
   test("opens a fixed card preview without moving the card row", async ({
