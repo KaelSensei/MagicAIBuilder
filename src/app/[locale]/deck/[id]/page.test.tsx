@@ -94,7 +94,8 @@ it("describes a public deck in English, canonical at its unprefixed URL", async 
   );
   expect(metadata.openGraph).toMatchObject({
     title: "Superfriends by kael",
-    description: "Commander: Atraxa, Praetors' Voice · Bracket 3",
+    description:
+      "Commander: Atraxa, Praetors' Voice · 1 card · Bracket 3, declared",
   });
   expect(metadata.alternates).toEqual({
     canonical: "/deck/deck-1",
@@ -116,7 +117,8 @@ it("describes a public deck in French under /fr, canonical at its own French URL
   );
   expect(metadata.openGraph).toMatchObject({
     title: "Superfriends par kael",
-    description: "Commandant : Atraxa, Praetors' Voice · Bracket 3",
+    description:
+      "Commandant : Atraxa, Praetors' Voice · 1 carte · Bracket 3, déclaré",
   });
   expect(metadata.alternates).toEqual({
     canonical: "/fr/deck/deck-1",
@@ -222,7 +224,8 @@ it("points Open Graph and Twitter at the deck image built from stored data", asy
   expect(metadata.twitter).toEqual({
     card: "summary_large_image",
     title: "Atraxa Superfriends by Kael",
-    description: "Commander: Atraxa, Praetors' Voice · Bracket 3",
+    description:
+      "Commander: Atraxa, Praetors' Voice · 1 card · Bracket 3, declared",
     images: [image],
   });
 });
@@ -241,6 +244,57 @@ it("describes the deck image in the page's language", async () => {
   ]);
 });
 
+/** A 100-card partner deck: Tymna and Thrasios, 98 Islands, bracket 4. */
+const PARTNER_DECK: PublicDeck = {
+  ...PUBLIC_DECK,
+  targetBracket: 4,
+  cards: [
+    { ...ATRAXA, id: "card-tymna", name: "Tymna the Weaver" },
+    {
+      ...ATRAXA,
+      id: "card-thrasios",
+      name: "Thrasios, Triton Hero",
+      isPartner: true,
+    },
+    {
+      ...ATRAXA,
+      id: "card-island",
+      name: "Island",
+      category: "Land",
+      quantity: 98,
+      isCommander: false,
+    },
+  ],
+};
+
+/** I-46 requirement 2.3: the deck's commanders, card count and declared bracket. */
+it.each([
+  {
+    locale: "en",
+    description:
+      "Commanders: Tymna the Weaver and Thrasios, Triton Hero · 100 cards · Bracket 4, declared",
+  },
+  {
+    locale: "fr",
+    description:
+      "Commandants : Tymna the Weaver et Thrasios, Triton Hero · 100 cartes · Bracket 4, déclaré",
+  },
+])(
+  "tells a chat app in $locale both partners, the card count and the declared bracket",
+  async ({ locale, description }) => {
+    findDeckForViewer.mockResolvedValue(PARTNER_DECK);
+
+    const tags = await linkPreviewTags(
+      await generateMetadata({
+        params: Promise.resolve({ locale, id: "deck-1" }),
+      })
+    );
+
+    expect(tags).toContainEqual(["og:description", description]);
+    expect(tags).toContainEqual(["twitter:description", description]);
+  }
+);
+
 /**
  * The tags a chat app reads, after Next merged the page into the layout (I-46
  * requirement 2.1). Every page must carry the whole set: the merge keeps
@@ -251,14 +305,16 @@ it.each([
     locale: "en",
     url: "https://site.example/deck/deck-1",
     title: "Atraxa Superfriends by Kael",
-    description: "Commander: Atraxa, Praetors' Voice · Bracket 3",
+    description:
+      "Commander: Atraxa, Praetors' Voice · 1 card · Bracket 3, declared",
     alt: "Preview of the deck Atraxa Superfriends by Kael",
   },
   {
     locale: "fr",
     url: "https://site.example/fr/deck/deck-1",
     title: "Atraxa Superfriends par Kael",
-    description: "Commandant : Atraxa, Praetors' Voice · Bracket 3",
+    description:
+      "Commandant : Atraxa, Praetors' Voice · 1 carte · Bracket 3, déclaré",
     alt: "Aperçu du deck Atraxa Superfriends par Kael",
   },
 ])(
