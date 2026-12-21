@@ -13,8 +13,9 @@
  *
  * @module deck/curve-breakdown
  */
-import { facesOf, hasCardType } from "@/lib/deck-lab/card-faces";
+import { facesOf } from "@/lib/deck-lab/card-faces";
 import { extractColorPips } from "@/lib/mana/parse";
+import { isPermanentCard } from "./permanent-card";
 import type { DeckCard } from "./types";
 
 /** The top bucket of the curve: it holds every card of mana value 7 or more. */
@@ -28,19 +29,6 @@ export interface CurveParts {
   readonly permanents: number;
   readonly spells: number;
 }
-
-/**
- * CR 110.4: the permanent card types. A land is a permanent too, though the curve leaves lands out
- * by category; a land-typed row filed under another category still counts as a permanent.
- */
-const PERMANENT_TYPES = [
-  "Artifact",
-  "Battle",
-  "Creature",
-  "Enchantment",
-  "Land",
-  "Planeswalker",
-] as const;
 
 /**
  * Whether the curve counts a row: a main-deck row (the commander and partner rows included) that
@@ -75,17 +63,14 @@ export function inCurveBucket(card: DeckCard, bucket: number): boolean {
 }
 
 /**
- * Whether a card is a permanent or a spell. CR 712.6a: a double-faced card has only its front
- * face's characteristics outside the stack and the battlefield, so the front face decides.
+ * Whether a card is a permanent or a spell. A land is a permanent too, though the curve leaves lands
+ * out by category; a land-typed row filed under another category still counts as a permanent.
  *
  * @param card - a deck card
- * @returns "permanent" when the front face has a permanent card type (CR 110.4), else "spell"
+ * @returns "permanent" when the front face has a permanent card type (`isPermanentCard`), else "spell"
  */
 export function curveSideOf(card: DeckCard): CurveSide {
-  const { front } = facesOf(card);
-  return PERMANENT_TYPES.some((type) => hasCardType(front, type))
-    ? "permanent"
-    : "spell";
+  return isPermanentCard(facesOf(card).front) ? "permanent" : "spell";
 }
 
 /** Adds a row's copies to the side it belongs to. */

@@ -1407,11 +1407,22 @@
     "intro": "Des cartes que vous possédez et qui font ce qui manque à ce deck au bracket {bracket}. Les quantités visées viennent de notre guide des brackets : ce sont des conseils, pas des règles.",
     "limits": "Une carte peut déjà être dans un autre de vos decks.",
     "combosNotChecked": "Les combos à deux cartes n'ont pas été vérifiés : Commander Spellbook n'a pas donné de réponse complète.",
-    "heldBack": "{name} est laissée de côté : avec {partner}, elle forme un combo infini à deux cartes, ce qu'un deck de bracket {bracket} n'est pas censé avoir.",
+    "comboPiecesLeftOut": "{count, plural, =1 {1 carte que vous possédez a été écartée, car elle forme un combo infini à deux cartes. La liste en bas de page la nomme.} other {# cartes que vous possédez ont été écartées, car elles forment des combos infinis à deux cartes. La liste en bas de page les nomme.}}",
+    "drops": {
+      "title": "Cartes que vous possédez et qu'une règle a écartées ({count})",
+      "more": "{count, plural, =1 {et 1 autre carte} other {et # autres cartes}}",
+      "gameChangerLimit": "{name} non proposée : Game Changer, limite de {limit} au bracket {bracket}",
+      "permanentFastManaLimit": "{name} non proposée : mana rapide permanent, limite de {limit} au bracket {bracket}",
+      "extraTurns": "{name} non proposée : tour supplémentaire ; par prudence, nous n'en proposons aucune au bracket {bracket}",
+      "massLandDenial": "{name} non proposée : destruction massive de terrains, aucune au bracket {bracket}",
+      "twoCardCombo": "{name} non proposée : combo infini à deux cartes avec {partner}, aucun au bracket {bracket}",
+      "companion": "{name} non proposée : elle enfreint la condition de votre compagnon"
+    },
     "partial": "{read} de vos {total} cartes différentes ont été lues. Les autres n'ont pas été prises en compte.",
     "loading": "Lecture de votre collection. La première fois peut prendre quelques secondes.",
     "full": "Ce deck a déjà toutes ses cartes.",
     "none": "Aucune carte que vous possédez ne comble ce qui manque à ce deck.",
+    "allKeptOut": "Une règle écarte les cartes que vous possédez et qui feraient ce qui manque à ce deck. La liste en bas de page donne les raisons.",
     "emptyCollection": "Votre collection est vide : il n'y a rien à proposer.",
     "openCollection": "Ouvrir ma collection",
     "openDeck": "Ouvrir le deck",
@@ -1478,8 +1489,11 @@
     "added": "{name} est dans le deck",
     "addFailed": "{name} n'a pas pu être ajoutée. Réessayez.",
     "shortTitle": "Ce qui manque encore",
-    "shortNoCandidate": "{role} : il en manque {count}. Aucune autre de vos cartes ne fait ce travail ici.",
-    "shortNoSlot": "{role} : il en manque {count}. Le deck n'a plus de place.",
+    "short": {
+      "noCandidate": "{role} : il en manque {count}. Aucune autre de vos cartes ne fait ce travail ici.",
+      "keptOut": "{role} : il en manque {count}. Une règle écarte les autres cartes que vous possédez et qui font ce travail.",
+      "noSlot": "{role} : il en manque {count}. Le deck n'a plus de place."
+    },
     "roles": {
       "ramp": "Accélération de mana",
       "cardDraw": "Pioche",

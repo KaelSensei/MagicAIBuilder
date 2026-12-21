@@ -2,13 +2,16 @@
 import type { Deck, DeckCard } from "./types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { PIP_COLORS } from "./mana-alignment";
+import { isPermanentCard } from "./permanent-card";
 
 /** Banned specifically as companion in Commander (deck may still run the card). */
 export const LUTRI_SPELLCHASER_NAME = "Lutri, the Spellchaser";
 
 /**
  * Companion deck-building rule shape. Several companions use `custom` because
- * full validation would require deeper rules parsing.
+ * full validation would require deeper rules parsing. `max_cmc` reads permanent cards only: "Each
+ * permanent card in your starting deck has mana value 2 or less", Lurrus of the Dream-Den
+ * (https://api.scryfall.com/cards/named?exact=Lurrus+of+the+Dream-Den, read 2026-12-20).
  */
 export type CompanionCondition =
   | { type: "none" }
@@ -144,7 +147,9 @@ export function validateCompanionCondition(
       return { valid: true };
 
     case "max_cmc": {
-      const violators = allCards.filter((c) => c.cmc > companion.value);
+      const violators = allCards.filter(
+        (c) => isPermanentCard(c) && c.cmc > companion.value
+      );
       if (violators.length > 0) {
         // Unique, alphabetical names keep the sample independent of deck row order.
         const names = [...new Set(violators.map((c) => c.name))].toSorted(
@@ -155,7 +160,7 @@ export function validateCompanionCondition(
         const suffix = names.length > 3 ? ", …" : "";
         return {
           valid: false,
-          reason: `Companion needs mana value ≤ ${companion.value} on each card; check: ${sample}${suffix}`,
+          reason: `Companion needs mana value ≤ ${companion.value} on each permanent card; check: ${sample}${suffix}`,
         };
       }
       return { valid: true };
@@ -218,7 +223,7 @@ export function describeCompanionCondition(condition: CompanionCondition): strin
     case "none":
       return "No deck-building restriction";
     case "max_cmc":
-      return `Each card's mana value ≤ ${condition.value}`;
+      return `Each permanent card's mana value ≤ ${condition.value}`;
     case "even_cmc":
       return "Each nonland card's mana value is even";
     case "mono_color":

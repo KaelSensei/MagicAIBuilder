@@ -8,7 +8,8 @@
  * after an add: the counts shown already take the cards above into account.
  *
  * The role meter shows each job before and after the proposal (7.1); the average mana value and the
- * Game Changers follow it (7.4).
+ * Game Changers follow it (7.4). The owned cards a rule kept out, combo pieces included, come last,
+ * on demand (4.6).
  *
  * Not responsible for: choosing the cards (`proposeCompletion`), writing the whole proposal
  * (`addCompletion`) and alternatives (I-76 slice 8).
@@ -26,6 +27,7 @@ import {
 } from "@/hooks/useCompletionWrites";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
 import { DeckCompletionAddAll } from "./DeckCompletionAddAll";
+import { DeckCompletionDrops } from "./DeckCompletionDrops";
 import { DeckCompletionFigures } from "./DeckCompletionFigures";
 import { DeckCompletionLine } from "./DeckCompletionLine";
 import { DeckCompletionOpenSlots } from "./DeckCompletionOpenSlots";
@@ -161,11 +163,11 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
         {combos.state === "notChecked" && (
           <p className="text-sm">{t("combosNotChecked")}</p>
         )}
-        {combos.heldBack.map(({ name, with: partner }) => (
-          <p key={name} className="text-sm">
-            {t("heldBack", { name, partner, bracket })}
+        {combos.heldBack.length > 0 && (
+          <p className="text-sm">
+            {t("comboPiecesLeftOut", { count: combos.heldBack.length })}
           </p>
-        ))}
+        )}
         {ownedCardsRead < ownedCards && (
           <p className="text-sm">
             {t("partial", { read: ownedCardsRead, total: ownedCards })}
@@ -204,6 +206,7 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
         answer={answer}
         progress={progress}
       />
+      <DeckCompletionDrops answer={answer} />
     </div>
   );
 }
@@ -211,6 +214,7 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
 function NothingToPropose({ answer }: { readonly answer: CompletionAnswer }) {
   const t = useTranslations("deck.completion");
   if (answer.openSlots === 0) return <p>{t("full")}</p>;
+  if (answer.drops.total > 0) return <p>{t("allKeptOut")}</p>;
   if (answer.ownedCards > 0) return <p>{t("none")}</p>;
   return (
     <div className="space-y-3">

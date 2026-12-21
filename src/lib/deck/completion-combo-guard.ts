@@ -14,6 +14,7 @@ import {
   type Combo,
   type DeckComboQuery,
 } from "@/modules/combos";
+import type { HeldBackCard } from "./completion-drops";
 import { playedDeckCards } from "./played-deck-cards";
 import {
   proposeCompletion,
@@ -33,12 +34,6 @@ const MAX_LOOKUPS = 3;
 export type CombosOfList = (
   list: DeckComboQuery
 ) => Promise<readonly Pick<Combo, "cards" | "isInfinite">[] | null>;
-
-/** An owned card left out of the proposal, and the card it makes a combo with. */
-export interface HeldBackCard {
-  readonly name: string;
-  readonly with: string;
-}
 
 /** What is known of the proposal's two-card combos. */
 export interface CompletionCombos {
@@ -70,7 +65,6 @@ export async function proposeWithoutCombos(
     };
 
   const heldBack: HeldBackCard[] = [];
-  let pool = input.pool;
   let proposal = proposeCompletion(input);
   for (let lookups = 0; lookups < MAX_LOOKUPS; lookups += 1) {
     if (proposal.lines.length === 0)
@@ -86,9 +80,7 @@ export async function proposeWithoutCombos(
       return { proposal, combos: { state: "checked", heldBack } };
 
     heldBack.push(...uniqueByName(found));
-    const refused = new Set(found.map(({ name }) => name));
-    pool = pool.filter(({ card }) => !refused.has(card.name));
-    proposal = proposeCompletion({ ...input, pool });
+    proposal = proposeCompletion({ ...input, heldBack });
   }
   return { proposal, combos: { state: "notChecked", heldBack } };
 }

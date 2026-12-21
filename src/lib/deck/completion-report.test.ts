@@ -220,6 +220,17 @@ function basicsOf({ landSlots, basicLands }: CompletionProposal): string {
     .join(", ");
 }
 
+/** The cards a rule kept out, as the page shows them, then their number (13.2). */
+function keptOutOf({ drops: { shown, total } }: CompletionProposal): string {
+  if (total === 0) return "none";
+  const named = shown.map(({ name, reason }) =>
+    "limit" in reason
+      ? `${name} (${reason.rule} ${reason.limit})`
+      : `${name} (${reason.rule})`
+  );
+  return `${named.join(", ")}; ${total} in all`;
+}
+
 const averageOf = (deck: Deck) => averageManaValue(deck.cards).toFixed(2);
 
 const gameChangersOf = ({ commander, partner, cards }: Deck) =>
@@ -251,6 +262,7 @@ function sectionOf(fixture: Fixture): string {
         `- ${slot} (${aim}): ${shortfall ? `${shortfall.missing} missing, ${shortfall.because}` : "reached"}`,
       ];
     }),
+    `- Kept out by a rule: ${keptOutOf(proposal)}`,
     "",
     ...proposal.lines.map(
       ({ card, availability, fills }, index) =>
