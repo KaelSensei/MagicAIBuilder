@@ -17,7 +17,12 @@
     "title": "{name} by {author} — MagicAIBuilder",
     "description": "Commander: {commander} · Bracket {bracket} · {format}",
     "socialTitle": "{name} by {author}",
-    "socialDescription": "Commander: {commander} · Bracket {bracket}",
+    "socialDescription": {
+      "commander": "Commander: {name}",
+      "partners": "Commanders: {first} and {second}",
+      "noCommander": "No commander",
+      "summary": "{commanders} · {cardCount, plural, one {# card} other {# cards}} · Bracket {bracket}, declared"
+    },
     "unknownAuthor": "Unknown",
     "unknownCommander": "Unknown",
     "notFound": "Deck not found — MagicAIBuilder",
