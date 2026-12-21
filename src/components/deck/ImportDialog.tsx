@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/Button";
 import { textAreaShellClassName } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
+import { MIN_TARGET_SIZE } from "@/components/ui/target-size";
 import { useResetAfterClose } from "@/hooks/useResetAfterClose";
 import { getDuplicateImportedNames } from "@/lib/import/import-preview";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -57,7 +58,9 @@ function getStatusTextClass(status: ImportStatus): string {
   return "text-[var(--text-secondary)]";
 }
 
-function countPreviewZones(cards: ReturnType<typeof parseTextDecklist>["cards"]) {
+function countPreviewZones(
+  cards: ReturnType<typeof parseTextDecklist>["cards"]
+) {
   const counts = { main: 0, sideboard: 0, maybeboard: 0 };
   for (const card of cards) {
     counts[card.zone ?? "main"] += card.quantity;
@@ -81,7 +84,8 @@ function importedStatus(
   outcome: Extract<DeckImportOutcome, { kind: "imported" }>,
   missingCount: number
 ): ImportStatus {
-  const complete = missingCount === 0 && outcome.refused.length === 0 && outcome.added > 0;
+  const complete =
+    missingCount === 0 && outcome.refused.length === 0 && outcome.added > 0;
   return complete ? "done" : "warning";
 }
 
@@ -90,22 +94,33 @@ function importedCardNames(parsed: ParsedImport): { name: string }[] {
     ...(parsed.commander ? [{ name: parsed.commander }] : []),
     ...(parsed.partner ? [{ name: parsed.partner }] : []),
     ...(parsed.companion ? [{ name: parsed.companion }] : []),
-    ...Array.from(new Set(parsed.cards.map((card) => card.name))).map((name) => ({ name })),
+    ...Array.from(new Set(parsed.cards.map((card) => card.name))).map(
+      (name) => ({ name })
+    ),
   ];
 }
 
-function getTextImportDuplicateNames(preview: ParsedImport | null, previewCards: ScryfallCard[] | null): string[] {
+function getTextImportDuplicateNames(
+  preview: ParsedImport | null,
+  previewCards: ScryfallCard[] | null
+): string[] {
   if (!preview || !previewCards) return [];
 
-  return getDuplicateImportedNames([
-    ...(preview.commander ? [{ name: preview.commander }] : []),
-    ...(preview.partner ? [{ name: preview.partner }] : []),
-    ...(preview.companion ? [{ name: preview.companion }] : []),
-    ...preview.cards,
-  ], buildScryfallNameIndex(previewCards));
+  return getDuplicateImportedNames(
+    [
+      ...(preview.commander ? [{ name: preview.commander }] : []),
+      ...(preview.partner ? [{ name: preview.partner }] : []),
+      ...(preview.companion ? [{ name: preview.companion }] : []),
+      ...preview.cards,
+    ],
+    buildScryfallNameIndex(previewCards)
+  );
 }
 
-function TextImportPreview({ preview, duplicateNames }: {
+function TextImportPreview({
+  preview,
+  duplicateNames,
+}: {
   readonly preview: ParsedImport;
   readonly duplicateNames: readonly string[];
 }) {
@@ -114,18 +129,29 @@ function TextImportPreview({ preview, duplicateNames }: {
     <div className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-sm text-[var(--text-primary)]">
       <p className="font-semibold">{t("import.url.previewReady")}</p>
       {(preview.commander || preview.partner) && (
-        <p>{t("import.url.commanders", {
-          names: [preview.commander, preview.partner].filter(Boolean).join(", "),
-        })}</p>
+        <p>
+          {t("import.url.commanders", {
+            names: [preview.commander, preview.partner]
+              .filter(Boolean)
+              .join(", "),
+          })}
+        </p>
       )}
       <p>{t("import.url.zones", countPreviewZones(preview.cards))}</p>
       {duplicateNames.length > 0 && (
-        <p className="text-amber-300">{t("import.url.duplicates", { names: duplicateNames.join(", ") })}</p>
+        <p className="text-amber-300">
+          {t("import.url.duplicates", { names: duplicateNames.join(", ") })}
+        </p>
       )}
       <ul className="mt-2 max-h-32 overflow-y-auto text-[var(--text-secondary)]">
         {preview.cards.map((card, index) => (
-          <li key={`${index}-${card.name}`} className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 truncate" title={card.name}>{card.quantity} × {card.name}</span>
+          <li
+            key={`${index}-${card.name}`}
+            className="flex items-baseline justify-between gap-3"
+          >
+            <span className="min-w-0 truncate" title={card.name}>
+              {card.quantity} × {card.name}
+            </span>
             <span className="shrink-0 text-xs text-[var(--text-secondary)]">
               {t(`import.previewZone.${card.zone ?? "main"}`)}
             </span>
@@ -136,7 +162,12 @@ function TextImportPreview({ preview, duplicateNames }: {
   );
 }
 
-function TextImportFeedback({ status, message, missingNames, refused }: {
+function TextImportFeedback({
+  status,
+  message,
+  missingNames,
+  refused,
+}: {
   readonly status: ImportStatus;
   readonly message: string;
   readonly missingNames: readonly string[];
@@ -146,10 +177,16 @@ function TextImportFeedback({ status, message, missingNames, refused }: {
   return (
     <>
       {message && (
-        <div className={`flex items-center gap-2 text-sm ${getStatusTextClass(status)}`}>
-          {status === "validating" && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
+        <div
+          className={`flex items-center gap-2 text-sm ${getStatusTextClass(status)}`}
+        >
+          {status === "validating" && (
+            <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+          )}
           {status === "done" && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-          {(status === "error" || status === "warning") && <AlertCircle className="w-4 h-4 shrink-0" />}
+          {(status === "error" || status === "warning") && (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
           {message}
         </div>
       )}
@@ -157,7 +194,9 @@ function TextImportFeedback({ status, message, missingNames, refused }: {
         <div role="alert" className="text-sm text-amber-400">
           <p>{t("import.url.notFound", { count: missingNames.length })}</p>
           <ul className="max-h-24 overflow-y-auto list-disc list-inside break-words">
-            {missingNames.map((name) => <li key={name}>{name}</li>)}
+            {missingNames.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
           </ul>
         </div>
       )}
@@ -166,7 +205,15 @@ function TextImportFeedback({ status, message, missingNames, refused }: {
   );
 }
 
-function TextImportActions({ status, text, preview, previewCards, onClose, onPreview, onImport }: {
+function TextImportActions({
+  status,
+  text,
+  preview,
+  previewCards,
+  onClose,
+  onPreview,
+  onImport,
+}: {
   readonly status: ImportStatus;
   readonly text: string;
   readonly preview: ParsedImport | null;
@@ -179,7 +226,9 @@ function TextImportActions({ status, text, preview, previewCards, onClose, onPre
   return (
     <div className="flex items-center justify-end gap-2">
       <Button type="button" variant="secondary" size="sm" onClick={onClose}>
-        {status === "done" || status === "warning" ? t("import.close") : t("import.cancel")}
+        {status === "done" || status === "warning"
+          ? t("import.close")
+          : t("import.cancel")}
       </Button>
       {status !== "done" && status !== "warning" && (
         <Button
@@ -187,10 +236,18 @@ function TextImportActions({ status, text, preview, previewCards, onClose, onPre
           variant="primary"
           size="sm"
           onClick={preview ? onImport : onPreview}
-          disabled={!text.trim() || status === "validating" || (preview !== null && previewCards?.length === 0)}
+          disabled={
+            !text.trim() ||
+            status === "validating" ||
+            (preview !== null && previewCards?.length === 0)
+          }
         >
-          {status === "validating" && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-          {preview ? t("import.url.confirmImport") : t("import.previewDecklist")}
+          {status === "validating" && (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          )}
+          {preview
+            ? t("import.url.confirmImport")
+            : t("import.previewDecklist")}
         </Button>
       )}
     </div>
@@ -210,7 +267,9 @@ export function ImportDialog({
   const [message, setMessage] = useState("");
   const [missingNames, setMissingNames] = useState<string[]>([]);
   const [refused, setRefused] = useState<readonly RefusedCard[]>([]);
-  const [preview, setPreview] = useState<ReturnType<typeof parseTextDecklist> | null>(null);
+  const [preview, setPreview] = useState<ReturnType<
+    typeof parseTextDecklist
+  > | null>(null);
   const [previewCards, setPreviewCards] = useState<ScryfallCard[] | null>(null);
   const previewRequest = useRef(0);
 
@@ -238,9 +297,16 @@ export function ImportDialog({
     setStatus("validating");
     setMessage(t("import.parsing"));
     try {
-      const outcome = await importIntoDeck(planTextImport(preview, previewCards), {
-        addCard, setCommander, setPartner, setCompanion, openDeck: readOpenDeck,
-      });
+      const outcome = await importIntoDeck(
+        planTextImport(preview, previewCards),
+        {
+          addCard,
+          setCommander,
+          setPartner,
+          setCompanion,
+          openDeck: readOpenDeck,
+        }
+      );
       if (outcome.kind === "no-open-deck") {
         setStatus("error");
         setMessage(t("import.noDeckSelected"));
@@ -248,9 +314,11 @@ export function ImportDialog({
       }
       setRefused(outcome.refused);
       setStatus(importedStatus(outcome, missingNames.length));
-      setMessage(outcome.added > 0
-        ? t("import.importSuccess", { count: outcome.added })
-        : t("import.nothingAdded"));
+      setMessage(
+        outcome.added > 0
+          ? t("import.importSuccess", { count: outcome.added })
+          : t("import.nothingAdded")
+      );
     } catch (err) {
       // Unreachable through the store, whose writes catch their own failures
       // and raise their own toasts; a fault here still shows no thrown text,
@@ -263,7 +331,12 @@ export function ImportDialog({
 
   const handlePreview = async () => {
     const parsed = parseTextDecklist(text);
-    if (!parsed.commander && !parsed.partner && !parsed.companion && parsed.cards.length === 0) {
+    if (
+      !parsed.commander &&
+      !parsed.partner &&
+      !parsed.companion &&
+      parsed.cards.length === 0
+    ) {
       setStatus("error");
       setMessage(t("import.noCardsFound"));
       return;
@@ -276,10 +349,12 @@ export function ImportDialog({
     try {
       const foundCards = await fetchInBatches(allCardNames);
       if (requestId !== previewRequest.current) return;
-      setMissingNames(getUnmatchedImportedNames(
-        allCardNames.map(({ name }) => name),
-        buildScryfallNameIndex(foundCards)
-      ));
+      setMissingNames(
+        getUnmatchedImportedNames(
+          allCardNames.map(({ name }) => name),
+          buildScryfallNameIndex(foundCards)
+        )
+      );
       setPreviewCards(foundCards);
       setPreview(parsed);
       setStatus("idle");
@@ -342,7 +417,10 @@ export function ImportDialog({
               <button
                 type="button"
                 aria-label={t("import.close")}
-                className="p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                className={cn(
+                  MIN_TARGET_SIZE,
+                  "p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                )}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -368,7 +446,12 @@ export function ImportDialog({
                   next opening starts on the Plain Text tab with empty fields. */}
               <ImportFromUrlTab onSuccess={handleClose} />
               <div className="flex justify-end">
-                <Button type="button" variant="secondary" size="sm" onClick={handleClose}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleClose}
+                >
                   {t("import.close")}
                 </Button>
               </div>
@@ -386,7 +469,10 @@ export function ImportDialog({
                   parsePlainTextDecklist matches the English section headers,
                   so a localised example would show input the parser rejects. */}
               <textarea
-                className={cn(textAreaShellClassName, "h-48 resize-none font-mono")}
+                className={cn(
+                  textAreaShellClassName,
+                  "h-48 resize-none font-mono"
+                )}
                 // The sample list is no name (WCAG 2.2 SC 1.3.1, 4.1.2).
                 aria-label={t("import.fieldLabel")}
                 placeholder={`Commander\n1 Atraxa, Praetors' Voice\n\nDeck\n1 Sol Ring\n1 Arcane Signet\n...`}
@@ -412,8 +498,18 @@ export function ImportDialog({
                 }}
               />
 
-              {preview &&<TextImportPreview preview={preview} duplicateNames={duplicateNames} />}
-              <TextImportFeedback status={status} message={message} missingNames={missingNames} refused={refused} />
+              {preview && (
+                <TextImportPreview
+                  preview={preview}
+                  duplicateNames={duplicateNames}
+                />
+              )}
+              <TextImportFeedback
+                status={status}
+                message={message}
+                missingNames={missingNames}
+                refused={refused}
+              />
               <TextImportActions
                 status={status}
                 text={text}

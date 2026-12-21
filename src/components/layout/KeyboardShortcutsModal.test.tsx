@@ -109,4 +109,14 @@ describe("KeyboardShortcutsModal", () => {
       )
     ).toBeInTheDocument();
   });
+
+  it("gives its close button at least a 24 px target (WCAG 2.2 SC 2.5.8)", () => {
+    renderWithIntl(<KeyboardShortcutsModal />);
+    act(() => useUIStore.getState().setShowKeyboardModal(true));
+
+    expect(screen.getByRole("button", { name: "Close" })).toHaveClass(
+      "min-h-6",
+      "min-w-6"
+    );
+  });
 });

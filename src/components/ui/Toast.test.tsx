@@ -50,6 +50,18 @@ function storedMessages(): readonly unknown[] {
 }
 
 describe("ToastContainer", () => {
+  it("keeps a toast inside a 360 px screen, within its 1 rem margins", () => {
+    useToastStore.setState({
+      toasts: [{ id: "t1", type: "info", message: "Deck saved" }],
+    });
+
+    renderWithIntl(<ToastContainer />);
+
+    expect(screen.getByText("Deck saved").parentElement).toHaveClass(
+      "max-w-[min(360px,calc(100vw-2rem))]"
+    );
+  });
+
   it("shows a plain message as it is", () => {
     useToastStore.setState({
       toasts: [

@@ -6,6 +6,7 @@ import { useUIStore } from "@/lib/ui/store";
 import { PLAYTEST_SHOW_KEYS_HOTKEY } from "@/lib/playtest/hotkeys";
 import { Modal, ModalTitle } from "@/components/ui/Modal";
 import { cn } from "@/components/ui/utils";
+import { MIN_TARGET_SIZE } from "@/components/ui/target-size";
 import { SingleKeyShortcutsSwitch } from "@/components/layout/SingleKeyShortcutsSwitch";
 
 interface ShortcutEntry {
@@ -86,7 +87,10 @@ export function KeyboardShortcutsModal() {
         <button
           type="button"
           onClick={() => setShowKeyboardModal(false)}
-          className="p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          className={cn(
+            MIN_TARGET_SIZE,
+            "p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          )}
           aria-label={t("actions.close")}
         >
           ✕
