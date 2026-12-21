@@ -71,5 +71,5 @@
     "add": "Ajouter un exemplaire de {name}",
     "remove": "Retirer un exemplaire de {name}"
   },
-  "addedFlash": "Ajout : {name}"
+  "addedFlash": "{name} ajouté à la zone {zone}"
 }
