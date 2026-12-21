@@ -1140,9 +1140,12 @@ export default function BuilderPage() {
         <div className="relative flex flex-1 gap-3 overflow-hidden p-3 max-lg:gap-0 max-lg:p-0">
           {/* Panel 1: Search (resizable on desktop, full-width on mobile) */}
           <motion.div
-            style={{ width: searchPanelWidth, minWidth: 220, maxWidth: 520 }}
+            // I-117 requirement 3.1: the player's width only from `lg` up; an
+            // inline `width` beat `max-lg:w-full` and left a 300 px column on a phone.
+            style={{ "--search-w": `${searchPanelWidth}px` }}
             className={cn(
               "relative flex shrink-0 flex-col overflow-hidden bg-[var(--surface)]",
+              "lg:w-[var(--search-w)] lg:min-w-[220px] lg:max-w-[520px]",
               "lg:rounded-[var(--lumen-radius-xl)] lg:border lg:border-[var(--border)] lg:shadow-[var(--lumen-shadow-md)]",
               "max-lg:absolute max-lg:inset-0 max-lg:z-20 max-lg:w-full",
               mobilePanel !== "search" && "max-lg:hidden"

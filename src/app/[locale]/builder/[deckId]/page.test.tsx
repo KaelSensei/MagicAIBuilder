@@ -326,16 +326,27 @@ function searchMode(name: string): HTMLElement {
   return screen.getByRole("button", { name, description: "" });
 }
 
-/** The inline width of the search panel: the nearest ancestor of its mode buttons that sets one. */
-function searchPanelWidth(): string {
+/**
+ * The search panel: the nearest ancestor of its mode buttons that carries the
+ * `--search-w` width variable.
+ */
+function searchPanel(): HTMLElement | null {
   for (
     let node: HTMLElement | null = searchMode("By Set");
     node;
     node = node.parentElement
   ) {
-    if (node.style.width) return node.style.width;
+    if (node.style.getPropertyValue("--search-w")) return node;
   }
-  return "";
+  return null;
+}
+
+/**
+ * The width the player set for the search panel. It is a CSS variable that
+ * only the `lg` class reads (I-117 requirement 3.1), not an inline `width`.
+ */
+function searchPanelWidth(): string {
+  return searchPanel()?.style.getPropertyValue("--search-w") ?? "";
 }
 
 beforeEach(() => {
@@ -1095,6 +1106,22 @@ describe("characterization: builder page shell", () => {
       const byColor = screen.getAllByRole("button", { name: "By Color" });
       expect(byColor).toHaveLength(2);
       expect(byColor[1]).toHaveAccessibleDescription("Group By Color");
+    });
+
+    // I-117 requirement 3.1: an inline width beat `max-lg:w-full`, so on a
+    // phone the search tab was a 300 px column. The width now applies from
+    // `lg` up only, through a class reading the player's width variable.
+    it("takes the full width below lg and the player's width from lg up", async () => {
+      await openSavedDeck();
+
+      const panel = searchPanel();
+      expect(panel?.style.width).toBe("");
+      expect(panel).toHaveClass(
+        "max-lg:w-full",
+        "lg:w-[var(--search-w)]",
+        "lg:min-w-[220px]",
+        "lg:max-w-[520px]"
+      );
     });
 
     it("resizes the search panel from the keyboard in 10-pixel steps and remembers the width", async () => {
