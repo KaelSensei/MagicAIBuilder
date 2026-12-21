@@ -14,6 +14,7 @@ import {
   DECK_IMAGE_SIZE,
 } from "@/lib/seo/deck-image";
 import { deckPreviewDescription } from "@/lib/seo/deck-preview-description";
+import { discordEmbedIcons } from "@/lib/seo/discord-embed-response";
 import { oembedLink } from "@/lib/seo/oembed";
 import { socialPreview } from "@/lib/seo/social-preview";
 import { displayNameOf } from "@/lib/social/display-name";
@@ -94,6 +95,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       ...alternatesFor(locale, path),
       ...oembedAlternate(deck, url),
     },
+    icons: discordEmbedIcons(deck, id),
     title: t("title", byline),
     description: t("description", { ...summary, format: deck.format }),
     ...socialPreview({
