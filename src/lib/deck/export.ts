@@ -6,7 +6,7 @@
  * Deck interchange. Each target's exporter lives in `./exports/<target>.ts`;
  * callers import from this file only, so the folder can change behind it.
  * Targets: plain text, Moxfield, MTG Arena, MTGO, Cockatrice, XMage, Forge,
- * table text, TappedOut, Archidekt, MTGGoldfish and EDHREC. The `exportX` functions
+ * Tabletop Simulator, table text, TappedOut, Archidekt, MTGGoldfish and EDHREC. The `exportX` functions
  * return the text alone, for callers that need no file name or notices. The
  * printable registration sheet (`registrationSheetExport`) follows the same
  * contract but also takes locale labels, so it is not one of
@@ -35,6 +35,7 @@ import { cockatriceExport } from "./exports/cockatrice";
 import { xmageExport } from "./exports/xmage";
 import { forgeExport } from "./exports/forge";
 import { tableTextExport } from "./exports/table-text";
+import { tabletopSimulatorExport } from "./exports/tabletop-simulator";
 
 export { exportPlainText } from "./exports/plain-text";
 export { exportMoxfield } from "./exports/moxfield";
@@ -51,7 +52,8 @@ export { exportEdhrec } from "./exports/edhrec";
 export { exportCockatrice } from "./exports/cockatrice";
 export { exportXmage } from "./exports/xmage";
 export { exportForge } from "./exports/forge";
-export { exportTableText, tableTextSideboard } from "./exports/table-text";
+export { exportTableText } from "./exports/table-text";
+export { sideboardApartFromCompanion } from "./exports/sideboard";
 export { uncheckedNames } from "./exports/name-rules";
 export {
   VERIFIED_IMPORTS,
@@ -84,6 +86,7 @@ const EXPORTERS: Readonly<Record<ExportTarget, Exporter>> = {
   cockatrice: cockatriceExport,
   xmage: xmageExport,
   forge: forgeExport,
+  tts: tabletopSimulatorExport,
   tabletext: tableTextExport,
   tappedout: tappedOutExport,
   archidekt: archidektExport,

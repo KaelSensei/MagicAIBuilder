@@ -38,6 +38,8 @@ import { TABLETEXT_EXPORT_V1 } from "./exports/fixtures/tabletext-v1";
 import { TABLETEXT_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/tabletext-layouts-v1";
 import { TAPPEDOUT_EXPORT_V1 } from "./exports/fixtures/tappedout-v1";
 import { TAPPEDOUT_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/tappedout-layouts-v1";
+import { TTS_EXPORT_V1 } from "./exports/fixtures/tts-v1";
+import { TTS_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/tts-layouts-v1";
 import { XMAGE_EXPORT_V1 } from "./exports/fixtures/xmage-v1";
 import { XMAGE_LAYOUTS_EXPORT_V1 } from "./exports/fixtures/xmage-layouts-v1";
 
@@ -48,6 +50,7 @@ const FIXTURES: readonly ExportFixture[] = [
   COCKATRICE_EXPORT_V1,
   XMAGE_EXPORT_V1,
   FORGE_EXPORT_V1,
+  TTS_EXPORT_V1,
   TABLETEXT_EXPORT_V1,
   TAPPEDOUT_EXPORT_V1,
   ARCHIDEKT_EXPORT_V1,
@@ -104,6 +107,7 @@ const LAYOUT_FIXTURES: readonly LayoutExportFixture[] = [
   COCKATRICE_LAYOUTS_EXPORT_V1,
   XMAGE_LAYOUTS_EXPORT_V1,
   FORGE_LAYOUTS_EXPORT_V1,
+  TTS_LAYOUTS_EXPORT_V1,
   TABLETEXT_LAYOUTS_EXPORT_V1,
   TAPPEDOUT_LAYOUTS_EXPORT_V1,
   ARCHIDEKT_LAYOUTS_EXPORT_V1,
