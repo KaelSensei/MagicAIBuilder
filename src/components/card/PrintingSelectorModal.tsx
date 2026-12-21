@@ -9,6 +9,7 @@ import { useCardPrintings } from "@/hooks/useCardPrintings";
 import { getCardImageUri } from "@/lib/scryfall/images";
 import { resolveLocalizedText, toScryfallLang } from "@/lib/scryfall/localized";
 import { Modal, ModalTitle } from "@/components/ui/Modal";
+import { DIALOG_CLOSE_TARGET, DIALOG_POSITION } from "@/components/ui/dialog-layout";
 import { CardRulingsPanel } from "@/components/card/CardRulingsPanel";
 import { ScryfallPrices } from "@/components/card/ScryfallPrices";
 import { useCollectionStore } from "@/lib/collection/store";
@@ -77,7 +78,7 @@ export function PrintingSelectorModal({
       onClose={onClose}
       maxWidth="max-w-5xl"
       showClose={false}
-      className="max-h-[90vh] flex flex-col"
+      className={`${DIALOG_POSITION} max-sm:mx-0 sm:max-h-[90vh] flex flex-col`}
     >
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-(--border) shrink-0">
@@ -95,7 +96,7 @@ export function PrintingSelectorModal({
           type="button"
           onClick={onClose}
           aria-label={tCommon("actions.close")}
-          className="text-(--text-secondary) hover:text-(--text-primary) transition-colors"
+          className={`${DIALOG_CLOSE_TARGET} text-(--text-secondary) hover:text-(--text-primary) transition-colors`}
         >
           <X className="w-4 h-4" />
         </button>
