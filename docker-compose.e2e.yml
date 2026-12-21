@@ -132,14 +132,18 @@ services:
     # the dev server's memory restart threshold; `next start` has none.
     # `--no-lint`: lint, like the type check `next.config.ts` skips here, is
     # gated by CI and the pre-PR gate, and this build only needs bundles.
+    # The four phone projects are the I-117 phone gate (`e2e/phone/`, tagged
+    # `@phone`): naming them here is what makes the pre-push gate and the E2E
+    # workflow block on it.
     command: >
       sh -lc "
         pnpm exec prisma migrate deploy || exit $$?;
         pnpm exec next build --no-lint || exit $$?;
+        PROJECTS='--project chromium --project authenticated --project phone-chromium --project phone-chromium-authenticated --project phone-webkit --project phone-webkit-authenticated';
         if [ -n \"$${PLAYWRIGHT_GREP_INVERT}\" ]; then
-          pnpm exec playwright test $${PLAYWRIGHT_SPEC} --project chromium --project authenticated --grep-invert \"$${PLAYWRIGHT_GREP_INVERT}\";
+          pnpm exec playwright test $${PLAYWRIGHT_SPEC} $$PROJECTS --grep-invert \"$${PLAYWRIGHT_GREP_INVERT}\";
         else
-          pnpm exec playwright test $${PLAYWRIGHT_SPEC} --project chromium --project authenticated;
+          pnpm exec playwright test $${PLAYWRIGHT_SPEC} $$PROJECTS;
         fi
       "
 
