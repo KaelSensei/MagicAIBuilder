@@ -131,6 +131,28 @@ describe("deckComponentEmbed", () => {
     });
   });
 
+  it("counts the main deck and the commander, never the sideboard or the maybeboard", () => {
+    const payload = parsed(
+      deckComponentEmbed({
+        deck: aPublicDeck({
+          updatedAt: "not a date",
+          cards: [
+            aCommander("Atraxa, Praetors' Voice", ATRAXA_IMAGE),
+            aMainCard("Forest", 99),
+            { ...aMainCard("Island", 5), zone: "maybeboard" },
+            { ...aMainCard("Swamp", 3), zone: "sideboard" },
+          ],
+        }),
+        url: URL,
+        t: deckMessages("en"),
+      })
+    );
+
+    expect(payload.component.components[1].content).toBe(
+      "Bracket 3, declared\n100 cards"
+    );
+  });
+
   it("drops the update line when the stored date is unreadable", () => {
     const payload = parsed(
       deckComponentEmbed({
