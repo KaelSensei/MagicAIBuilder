@@ -397,8 +397,8 @@ describe("the card a slot gets", () => {
     });
   });
 
-  it("records the picking rule as version 4 (5.4)", () => {
-    expect(COMPLETION_RULE_VERSION).toBe(4);
+  it("records the picking rule as version 5 (5.4)", () => {
+    expect(COMPLETION_RULE_VERSION).toBe(5);
   });
 
   it("then is the first by name, whatever order the pool has", () => {

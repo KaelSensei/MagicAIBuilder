@@ -63,6 +63,7 @@ function aProposal(
     ownedCardsRead: 40,
     lines: [aLine(STONE), aLine(OPT)],
     combos: { state: "checked", heldBack: [] },
+    drops: { shown: [], total: 0 },
     landFormula: null,
     figures: { before: figures, after: figures, gameChangerLimit: 0 },
     meter: [],

@@ -48,7 +48,7 @@ export function DeckCompletionOpenSlots({
           <ul className="space-y-1 text-[var(--text-secondary)]">
             {shortfalls.map(({ role, missing, because }) => (
               <li key={role}>
-                {t(because === "noSlot" ? "shortNoSlot" : "shortNoCandidate", {
+                {t(`short.${because}`, {
                   role: t(`roles.${role}`),
                   count: missing,
                 })}
