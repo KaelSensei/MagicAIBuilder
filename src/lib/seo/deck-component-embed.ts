@@ -42,6 +42,8 @@ const NAME_BYTES = 200;
 export interface ComponentEmbedCard extends CommandSlotFlags {
   readonly name: string;
   readonly quantity: number;
+  /** "main", "sideboard" or "maybeboard": only the main deck is counted. */
+  readonly zone: string;
   /** The card's full image on Scryfall, empty when none was stored. */
   readonly imageUri: string;
 }

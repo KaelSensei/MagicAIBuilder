@@ -348,6 +348,7 @@ function publicCard(card: CardRow) {
     isCommander: card.isCommander,
     isPartner: card.isPartner,
     isGameChanger: card.isGameChanger,
+    zone: card.zone,
   };
 }
 

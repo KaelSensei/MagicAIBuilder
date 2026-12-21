@@ -30,6 +30,7 @@ const ROW: DiscordEmbedDeckRow = {
       isPartner: false,
       category: "Commander",
       imageUri: "https://cards.scryfall.io/normal/atraxa.jpg",
+      zone: "main",
     },
   ],
 };
@@ -141,6 +142,7 @@ it("reads only the columns the embed prints", () => {
         isPartner: true,
         category: true,
         imageUri: true,
+        zone: true,
       },
     },
   });
