@@ -60,8 +60,11 @@ export function checkRateLimit(
   return { allowed: false, retryAfterMs };
 }
 
+/** What {@link getClientIp} answers when no header names the client. */
+export const UNKNOWN_CLIENT_IP = "unknown";
+
 /**
- * Extract client IP from a Next.js Request.
+ * Extract client IP from a Next.js Request, or {@link UNKNOWN_CLIENT_IP}.
  * Prefers x-real-ip (set by the trusted proxy, e.g. Vercel) over
  * x-forwarded-for, whose first entry is client-spoofable.
  */
@@ -69,6 +72,6 @@ export function getClientIp(request: Request): string {
   return (
     request.headers.get("x-real-ip") ??
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
+    UNKNOWN_CLIENT_IP
   );
 }
