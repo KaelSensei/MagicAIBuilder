@@ -4,26 +4,32 @@
  * each does, and what stays short (I-76 slice 8, first part).
  *
  * Deck building (ui). It words the answer of `GET /api/decks/[id]/completion` and adds a card only
- * when the player presses its button, one at a time. The proposal is not recomputed after an add:
- * the counts shown already take the cards above into account.
+ * when the player presses a button, for one card or for all of them. The proposal is not recomputed
+ * after an add: the counts shown already take the cards above into account.
  *
  * The role meter shows each job before and after the proposal (7.1); the average mana value and the
  * Game Changers follow it (7.4).
  *
- * Not responsible for: choosing the cards (`proposeCompletion`), alternatives and applying the whole
- * proposal at once (I-76 slices 8 and 9).
+ * Not responsible for: choosing the cards (`proposeCompletion`), writing the whole proposal
+ * (`addCompletion`) and alternatives (I-76 slice 8).
  *
  * @module deck/DeckCompletion
  */
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import {
+  useCompletionProgress,
+  type CompletionProgress,
+} from "@/hooks/useCompletionWrites";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
-import { DeckCompletionBasics } from "./DeckCompletionBasics";
+import { DeckCompletionAddAll } from "./DeckCompletionAddAll";
 import { DeckCompletionFigures } from "./DeckCompletionFigures";
-import { DeckCompletionLandSlots } from "./DeckCompletionLandSlots";
 import { DeckCompletionLine } from "./DeckCompletionLine";
+import { DeckCompletionOpenSlots } from "./DeckCompletionOpenSlots";
+import { DeckCompletionRoleMeter } from "./DeckCompletionRoleMeter";
 
 /** Why there is no proposal, as the page words it (`deck.completion.errors`). */
 type CompletionProblem = "noCommander" | "wait" | "failed";
@@ -57,8 +63,9 @@ interface DeckCompletionProps {
 
 /** The proposal for one deck, or why there is none. */
 export function DeckCompletion({ deckId }: DeckCompletionProps) {
-  const t = useTranslations("deck.completion");
-  const { data, error, isFetching, refetch } = useQuery({
+  const [news, setNews] = useState<string | null>(null);
+  const newsLine = useRef<HTMLOutputElement>(null);
+  const query = useQuery({
     queryKey: ["deck-completion", deckId],
     queryFn: () => fetchCompletion(deckId),
     retry: false,
@@ -67,7 +74,44 @@ export function DeckCompletion({ deckId }: DeckCompletionProps) {
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
+  /** Replaces the proposal. Its button goes with it, so the focus moves above what comes next. */
+  const proposeAgain = (why: string | null) => {
+    setNews(why);
+    newsLine.current?.focus();
+    void query.refetch();
+  };
 
+  return (
+    <>
+      <output ref={newsLine} tabIndex={-1} className="mb-4 block empty:mb-0">
+        {news}
+      </output>
+      <CompletionOf
+        deckId={deckId}
+        query={query}
+        onWrite={() => setNews(null)}
+        proposeAgain={proposeAgain}
+      />
+    </>
+  );
+}
+
+/** What the buttons of a proposal ask of the page. */
+interface ProposalActions extends DeckCompletionProps {
+  /** A card is added: the last news is no longer true of the deck. */
+  readonly onWrite: () => void;
+  /** @param why - what the player reads above the new proposal; null when they asked for it */
+  readonly proposeAgain: (why: string | null) => void;
+}
+
+interface CompletionOfProps extends ProposalActions {
+  readonly query: UseQueryResult<CompletionAnswer>;
+}
+
+/** The read under way, why it failed, or its proposal. */
+function CompletionOf({ query, ...actions }: CompletionOfProps) {
+  const t = useTranslations("deck.completion");
+  const { data, dataUpdatedAt, error, isFetching, refetch } = query;
   if (isFetching) return <output className="block">{t("loading")}</output>;
   if (error) {
     return (
@@ -83,15 +127,24 @@ export function DeckCompletion({ deckId }: DeckCompletionProps) {
       </div>
     );
   }
-  return data && <Proposal deckId={deckId} answer={data} />;
+  // A new proposal starts with nothing added, even when its answer comes before "loading" shows.
+  return data && <Proposal key={dataUpdatedAt} {...actions} answer={data} />;
 }
 
-interface ProposalProps extends DeckCompletionProps {
+interface ProposalProps extends ProposalActions {
   readonly answer: CompletionAnswer;
 }
 
-function Proposal({ deckId, answer }: ProposalProps) {
+function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
   const t = useTranslations("deck.completion");
+  const followed = useCompletionProgress(answer);
+  const progress: CompletionProgress = {
+    ...followed,
+    onAdded: (write) => {
+      onWrite();
+      followed.onAdded(write);
+    },
+  };
   const { deckName, bracket, lines, combos, ownedCards, ownedCardsRead } =
     answer;
 
@@ -122,8 +175,15 @@ function Proposal({ deckId, answer }: ProposalProps) {
           {t("openDeck")}
         </ButtonLink>
       </header>
-      <RoleMeter meter={answer.meter} />
+      <DeckCompletionRoleMeter meter={answer.meter} />
       <DeckCompletionFigures answer={answer} />
+      <DeckCompletionAddAll
+        deckId={deckId}
+        batch={progress.left}
+        onStart={onWrite}
+        onAdded={progress.onAdded}
+        onRenew={proposeAgain}
+      />
       {lines.length === 0 ? (
         <NothingToPropose answer={answer} />
       ) : (
@@ -133,45 +193,18 @@ function Proposal({ deckId, answer }: ProposalProps) {
               key={line.scryfallId}
               deckId={deckId}
               line={line}
+              isAdded={progress.isAdded(line.scryfallId)}
+              onAdded={progress.onAdded}
             />
           ))}
         </ul>
       )}
-      <OpenSlots deckId={deckId} answer={answer} />
+      <DeckCompletionOpenSlots
+        deckId={deckId}
+        answer={answer}
+        progress={progress}
+      />
     </div>
-  );
-}
-
-/** Each job's count now and with the proposed cards, against the range aimed at (7.1). */
-function RoleMeter({ meter }: { readonly meter: CompletionAnswer["meter"] }) {
-  const t = useTranslations("deck.completion");
-  if (meter.length === 0) return null;
-  return (
-    <table className="w-full max-w-xl text-sm">
-      <caption className="text-left font-semibold">{t("meter.title")}</caption>
-      <thead>
-        <tr className="text-left text-[var(--text-secondary)]">
-          <th scope="col">{t("meter.job")}</th>
-          <th scope="col">{t("meter.now")}</th>
-          <th scope="col">{t("meter.after")}</th>
-          <th scope="col">{t("meter.aim")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {meter.map(({ role, before, after, min, max }) => (
-          <tr key={role}>
-            <th scope="row" className="text-left font-normal">
-              {t(`roles.${role}`)}
-            </th>
-            <td>{before}</td>
-            <td>{after}</td>
-            <td>
-              {max === null ? t("atLeast", { min }) : t("range", { min, max })}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 
@@ -183,39 +216,6 @@ function NothingToPropose({ answer }: { readonly answer: CompletionAnswer }) {
     <div className="space-y-3">
       <p>{t("emptyCollection")}</p>
       <ButtonLink href="/collection">{t("openCollection")}</ButtonLink>
-    </div>
-  );
-}
-
-/** The slots the proposal leaves, then the jobs still short. */
-function OpenSlots({ deckId, answer }: ProposalProps) {
-  const { openSlots, landSlots, basicLands, slotsLeft, shortfalls } = answer;
-  const t = useTranslations("deck.completion");
-  if (openSlots === 0) return null;
-  return (
-    <div className="space-y-3 text-sm">
-      <DeckCompletionLandSlots answer={answer} />
-      {landSlots > 0 && (
-        <DeckCompletionBasics deckId={deckId} basicLands={basicLands} />
-      )}
-      {slotsLeft > 0 && <p>{t("left", { count: slotsLeft })}</p>}
-      {shortfalls.length > 0 && (
-        <section aria-labelledby="still-short" className="space-y-1">
-          <h2 id="still-short" className="font-semibold">
-            {t("shortTitle")}
-          </h2>
-          <ul className="space-y-1 text-[var(--text-secondary)]">
-            {shortfalls.map(({ role, missing, because }) => (
-              <li key={role}>
-                {t(because === "noSlot" ? "shortNoSlot" : "shortNoCandidate", {
-                  role: t(`roles.${role}`),
-                  count: missing,
-                })}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }

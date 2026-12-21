@@ -18,6 +18,8 @@ const STONE_ID = "00000000-0000-4000-8000-000000000001";
 function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
   return {
     deckName: "Talrand",
+    deckVersion: 1,
+    heldBasics: [],
     ruleVersion: 1,
     bracket: 2,
     openSlots: 20,

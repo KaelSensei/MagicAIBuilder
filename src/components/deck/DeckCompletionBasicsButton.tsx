@@ -12,8 +12,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import {
+  useCompletionWriteTurn,
+  type CompletionProgress,
+} from "@/hooks/useCompletionWrites";
 import { addCard, removeCard } from "@/lib/db/deck-api";
-import { DeckApiError } from "@/lib/db/deck-api-answer";
+import { DeckApiError, type VersionedAnswer } from "@/lib/db/deck-api-answer";
 import type { BasicLandCount } from "@/lib/deck/basic-land-split";
 import { useDeckStore } from "@/lib/deck/store";
 import { makeDeckCard } from "@/lib/deck/store-card-faces";
@@ -22,15 +26,23 @@ import { getCardByName } from "@/lib/scryfall/client";
 
 interface DeckCompletionBasicsButtonProps extends BasicLandCount {
   readonly deckId: string;
+  readonly progress: CompletionProgress;
 }
 
-/** Removes the row; one already removed elsewhere counts as taken back. */
-async function takeBack(deckId: string, rowId: string): Promise<void> {
+/**
+ * Removes the row; one already removed elsewhere counts as taken back, with no version: the deck is
+ * then no longer the one this page follows.
+ */
+async function takeBack(
+  deckId: string,
+  rowId: string
+): Promise<VersionedAnswer> {
   try {
-    await removeCard({ deckId }, rowId);
+    return await removeCard({ deckId }, rowId);
   } catch (error) {
     const isGone = error instanceof DeckApiError && error.status === 404;
-    if (!isGone) throw error;
+    if (isGone) return {};
+    throw error;
   }
 }
 
@@ -39,41 +51,51 @@ export function DeckCompletionBasicsButton({
   deckId,
   name,
   count,
+  progress,
 }: DeckCompletionBasicsButtonProps) {
   const t = useTranslations("deck.completion.basics");
   const reloadDeck = useDeckStore((state) => state.reloadDeckOnNextOpen);
   const basics = t("number", { name, count });
+  const { mutationKey, isBusy, whenIdle } = useCompletionWriteTurn(deckId);
   const add = useMutation({
+    mutationKey,
     mutationFn: async () => {
       const card = makeDeckCard(await getCardByName(name));
       return addCard({ deckId }, addCardPayload({ ...card, quantity: count }));
     },
-    // The builder may hold this deck without the row just written.
-    onSuccess: () => reloadDeck(deckId),
+    onSuccess: ({ version }) => {
+      progress.onAdded({ items: [name], version });
+      // The builder may hold this deck without the row just written.
+      reloadDeck(deckId);
+    },
   });
   const undo = useMutation({
+    mutationKey,
     mutationFn: (rowId: string) => takeBack(deckId, rowId),
-    onSuccess: () => {
+    onSuccess: ({ version }) => {
+      progress.onTakenBack({ items: [name], version });
       add.reset();
       reloadDeck(deckId);
     },
   });
   const addedRow = add.data?.id;
-  const isWriting = add.isPending || undo.isPending;
   const toggle = () => {
-    if (isWriting) return;
     if (addedRow !== undefined) return undo.mutate(addedRow);
     undo.reset();
     add.mutate();
   };
+  // Added with the whole proposal: that button takes it back, with the rest.
+  if (addedRow === undefined && progress.isAdded(name)) {
+    return <p>{t("added", { basics })}</p>;
+  }
 
   return (
     <div className="shrink-0 space-y-1">
       <Button
         variant="secondary"
-        aria-disabled={isWriting}
+        aria-disabled={isBusy}
         className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-        onClick={toggle}
+        onClick={() => whenIdle(toggle)}
       >
         {t(addedRow === undefined ? "add" : "undo", { basics })}
       </Button>

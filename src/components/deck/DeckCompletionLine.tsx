@@ -11,6 +11,10 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import {
+  useCompletionWriteTurn,
+  type CompletionWrite,
+} from "@/hooks/useCompletionWrites";
 import { addCard } from "@/lib/db/deck-api";
 import type { CompletionAnswerLine } from "@/lib/deck/completion-answer";
 import type { FilledRole } from "@/lib/deck/propose-completion";
@@ -22,20 +26,33 @@ import { getCardById } from "@/lib/scryfall/client";
 interface DeckCompletionLineProps {
   readonly deckId: string;
   readonly line: CompletionAnswerLine;
+  /** True once the card is in the deck, by this button or with the whole proposal. */
+  readonly isAdded: boolean;
+  readonly onAdded: (write: CompletionWrite) => void;
 }
 
 /** The card, its reasons and its button. */
-export function DeckCompletionLine({ deckId, line }: DeckCompletionLineProps) {
+export function DeckCompletionLine({
+  deckId,
+  line,
+  isAdded,
+  onAdded,
+}: DeckCompletionLineProps) {
   const t = useTranslations("deck.completion");
   const reloadDeck = useDeckStore((state) => state.reloadDeckOnNextOpen);
   const { name, typeLine, manaValue, availability, fills } = line;
+  const { mutationKey, isBusy, whenIdle } = useCompletionWriteTurn(deckId);
   const add = useMutation({
+    mutationKey,
     mutationFn: async () => {
       const card = await getCardById(line.scryfallId);
-      await addCard({ deckId }, addCardPayload(makeDeckCard(card)));
+      return addCard({ deckId }, addCardPayload(makeDeckCard(card)));
     },
-    // The builder may hold this deck without the card just written.
-    onSuccess: () => reloadDeck(deckId),
+    onSuccess: ({ version }) => {
+      onAdded({ items: [line.scryfallId], version });
+      // The builder may hold this deck without the card just written.
+      reloadDeck(deckId);
+    },
   });
 
   return (
@@ -57,18 +74,23 @@ export function DeckCompletionLine({ deckId, line }: DeckCompletionLineProps) {
         </ul>
       </div>
       <div className="shrink-0 text-sm">
-        {add.isSuccess ? (
-          <output className="block">{t("added", { name })}</output>
+        {isAdded ? (
+          // With the whole proposal, that button speaks for every card.
+          <output className="block" aria-live={add.isIdle ? "off" : undefined}>
+            {t("added", { name })}
+          </output>
         ) : (
           <Button
             variant="secondary"
-            disabled={add.isPending}
-            onClick={() => add.mutate()}
+            disabled={isBusy}
+            onClick={() => whenIdle(add.mutate)}
           >
             {t("add", { name })}
           </Button>
         )}
-        {add.isError && <p role="alert">{t("addFailed", { name })}</p>}
+        {add.isError && !isAdded && (
+          <p role="alert">{t("addFailed", { name })}</p>
+        )}
       </div>
     </li>
   );

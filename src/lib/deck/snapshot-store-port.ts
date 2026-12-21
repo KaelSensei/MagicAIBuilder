@@ -93,9 +93,10 @@ export interface DeckWithCards extends CapturableDeck, DeckCommanders {
  * - `restoreDeck` replaces every card row of the deck, writes the deck
  *   fields `restoredDeckFields` names (commander fields, and the companion
  *   when the snapshot recorded it) and moves the deck to its next version,
- *   all or nothing. The step is unconditional: a restore is a whole-deck
- *   action that takes no version from the client, and it exists so that a
- *   tab still holding the old version is refused on its next card write;
+ *   all or nothing, so that a tab still holding the old version is refused on
+ *   its next card write. Given the version its caller read, it writes nothing
+ *   and answers `stale` when the deck has moved past it; without one, it
+ *   restores whatever the deck holds;
  * - each throws whatever the database throws when it is unavailable.
  *
  * Not responsible for who may act: the routes check the owner first.
@@ -109,7 +110,11 @@ export interface SnapshotStore {
     snapshotId: string
   ): Promise<StoredSnapshot | null>;
   remove(snapshotId: string): Promise<void>;
-  restoreDeck(deckId: string, restored: RestoredDeck): Promise<void>;
+  restoreDeck(
+    deckId: string,
+    restored: RestoredDeck,
+    expectedVersion?: number
+  ): Promise<"restored" | "stale">;
 }
 
 /**

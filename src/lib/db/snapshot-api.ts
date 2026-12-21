@@ -106,10 +106,18 @@ export async function deleteSnapshot(deckId: string, snapshotId: string): Promis
 
 /**
  * Put the deck back as the snapshot holds it.
- * @throws {DeckApiError} when the route refuses or fails.
+ * @param expectedVersion - The only deck version it may replace; without one, whatever the deck
+ *   holds is replaced.
+ * @throws {DeckApiError} when the route refuses or fails; 409 when the deck has changed since
+ *   `expectedVersion`, and nothing was written.
  */
-export async function restoreSnapshot(deckId: string, snapshotId: string): Promise<unknown> {
-  const res = await fetch(`/api/decks/${deckId}/snapshots/${snapshotId}/restore`, {
+export async function restoreSnapshot(
+  deckId: string,
+  snapshotId: string,
+  expectedVersion?: number
+): Promise<unknown> {
+  const query = expectedVersion === undefined ? "" : `?expectedVersion=${expectedVersion}`;
+  const res = await fetch(`/api/decks/${deckId}/snapshots/${snapshotId}/restore${query}`, {
     method: "POST",
   });
   if (!res.ok) {
