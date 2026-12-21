@@ -243,7 +243,49 @@ describe("SearchZoneMenu", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Sol Ring to the main deck" }));
 
-    expect(screen.getByRole("status").textContent).toBe("Added Sol Ring");
+    expect(screen.getByRole("status").textContent).toBe("Sol Ring added to Main");
+  });
+
+  describe("one tap on a phone (I-117 3.3)", () => {
+    it("adds with one tap and names the card and the main deck", async () => {
+      const user = userEvent.setup();
+      const onAddToZone = vi.fn();
+      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={onAddToZone} placement="row" />);
+
+      await user.click(screen.getByRole("button", { name: "Add Sol Ring to the main deck" }));
+
+      expect(onAddToZone).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("status").textContent).toBe("Sol Ring added to Main");
+    });
+
+    it("names the zone chosen from the menu", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn()} placement="row" />);
+
+      await user.click(screen.getByRole("button", { name: "More zones for Sol Ring" }));
+      await user.click(screen.getByRole("menuitem", { name: "Add Sol Ring to the sideboard" }));
+
+      expect(screen.getByRole("status").textContent).toBe("Sol Ring added to Sideboard");
+    });
+
+    it("says it in French", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn()} placement="row" />, {
+        locale: "fr",
+      });
+
+      await user.click(screen.getByRole("button", { name: "Ajouter Sol Ring au principal" }));
+
+      expect(screen.getByRole("status").textContent).toBe("Sol Ring ajouté à la zone Principal");
+    });
+
+    it("gives the add button a 44 px target on a coarse pointer", () => {
+      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn()} placement="row" />);
+
+      const add = screen.getByRole("button", { name: "Add Sol Ring to the main deck" });
+      expect(add.className).toContain("[@media(pointer:coarse)]:h-11");
+      expect(add.className).toContain("[@media(pointer:coarse)]:w-11");
+    });
   });
 
   it("closes the menu when the results scroll", async () => {

@@ -18,7 +18,7 @@ import { Check, Ellipsis, Plus } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import type { DeckZone } from "@/lib/deck/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import { ZoneChoiceMenu, type ZoneMenuInitialFocus } from "@/components/card/ZoneChoiceMenu";
+import { ZoneChoiceMenu, zoneNameKey, type ZoneMenuInitialFocus } from "@/components/card/ZoneChoiceMenu";
 
 /** How long the check stays on the tile after an add, in milliseconds. */
 const ADDED_FLASH_MS = 1200;
@@ -53,17 +53,18 @@ export function SearchZoneMenu({
   const menuId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [openFocus, setOpenFocus] = useState<ZoneMenuInitialFocus | null>(null);
-  const [added, setAdded] = useState(false);
+  // The zone that just received the card, named in the confirmation (I-117 3.3).
+  const [added, setAdded] = useState<DeckZone | null>(null);
 
   useEffect(() => {
     if (!added) return undefined;
-    const timer = setTimeout(() => setAdded(false), ADDED_FLASH_MS);
+    const timer = setTimeout(() => setAdded(null), ADDED_FLASH_MS);
     return () => clearTimeout(timer);
   }, [added]);
 
   function add(zone: DeckZone) {
     onAddToZone(card, zone);
-    setAdded(true);
+    setAdded(zone);
     const menuWasOpen = openFocus !== null;
     setOpenFocus(null);
     if (menuWasOpen) triggerRef.current?.focus();
@@ -118,7 +119,7 @@ export function SearchZoneMenu({
 
 interface ZoneActionsProps {
   readonly card: ScryfallCard;
-  readonly added: boolean;
+  readonly added: DeckZone | null;
   readonly zoneCounts?: Readonly<Record<DeckZone, number>>;
   readonly menuId: string;
   readonly openFocus: ZoneMenuInitialFocus | null;
@@ -136,7 +137,7 @@ function ZoneActions(props: ZoneActionsProps) {
     <>
       <button
         type="button"
-        className={ICON_BUTTON}
+        className={cn(ICON_BUTTON, "[@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11")}
         aria-label={t("addToMain", { name: props.card.name })}
         onClick={(event) => {
           event.stopPropagation();
@@ -182,7 +183,11 @@ function ZoneActions(props: ZoneActionsProps) {
           onClose={props.onClose}
         />
       )}
-      {props.added && <output className="sr-only">{t("addedFlash", { name: props.card.name })}</output>}
+      {props.added && (
+        <output className="sr-only">
+          {t("addedFlash", { name: props.card.name, zone: t(zoneNameKey(props.added)) })}
+        </output>
+      )}
     </>
   );
 }
