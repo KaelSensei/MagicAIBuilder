@@ -371,6 +371,33 @@ it.each([
   }
 );
 
+/**
+ * The lookup ignores letter case, so `/u/KAEL` opens kael's profile; its links
+ * name the one address search engines and chat apps should keep.
+ */
+it("names the stored username, not the typed one, when a profile is opened under another letter case", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_URL", TEST_ORIGIN);
+  mockUserFindFirst.mockResolvedValue(KAEL_RECORD);
+
+  const metadata = await generateMetadata(pageParams("KAEL"));
+
+  expect(await alternateLinkTags(metadata)).toEqual([
+    ["canonical", "", "https://site.example/u/kael"],
+    ["alternate", "en", "https://site.example/u/kael"],
+    ["alternate", "fr", "https://site.example/fr/u/kael"],
+    ["alternate", "x-default", "https://site.example/u/kael"],
+    [
+      "alternate",
+      "application/json+oembed",
+      "https://site.example/oembed?url=https%3A%2F%2Fsite.example%2Fu%2Fkael&format=json",
+    ],
+  ]);
+  expect(await linkPreviewTags(metadata)).toContainEqual([
+    "og:url",
+    "https://site.example/u/kael",
+  ]);
+});
+
 it("serves the site's own preview for a username nobody has", async () => {
   mockUserFindFirst.mockResolvedValue(null);
 
