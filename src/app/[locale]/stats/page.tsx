@@ -5,8 +5,8 @@
  * The middleware sends a signed-out visitor to sign-in (`/stats` is not in
  * `public-paths.ts`); this page does the same for a session whose account is
  * gone. The current year is read in-process, as `/u/[username]` reads its
- * profile, and handed to the client view, which reads other years from
- * `GET /api/user/stats`. A failed read is logged and left to the client view,
+ * profile, and handed to the client view, which reads other years and all
+ * decks from `GET /api/user/stats`. A failed read is logged and left to the client view,
  * whose own read shows a message and a retry.
  */
 import type { Metadata } from "next";
@@ -67,7 +67,12 @@ async function readCurrentYear(
   now: Date
 ): Promise<PlayerStatsReadResult | null> {
   try {
-    return await readPlayerStatsReport({ userId, year: null, now });
+    return await readPlayerStatsReport({
+      userId,
+      scope: null,
+      year: null,
+      now,
+    });
   } catch (error) {
     logger.error(error instanceof Error ? error : String(error), "/stats");
     return null;

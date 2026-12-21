@@ -4,6 +4,18 @@
   "description": "Counts across your own decks created or changed in the year you pick. Each figure links to the decks behind it. Nothing here compares you with other players.",
   "loading": "Loading your statistics…",
   "yearLabel": "Year",
+  "scope": {
+    "label": "Decks counted",
+    "active": "Active decks",
+    "all": "All decks"
+  },
+  "allDecks": {
+    "title": "All your decks",
+    "description": "Counts across every deck you have, whenever you created or last changed it. New commanders and decks added or changed only show when you pick a year. Each figure links to the decks behind it. Nothing here compares you with other players.",
+    "empty": "You have no deck to count yet.",
+    "noCommanderDecks": "You have no Commander deck, so there are no colour, commander, card or bracket figures.",
+    "formatsCaption": "Decks per format"
+  },
   "loadFailed": "Your statistics could not be loaded.",
   "retry": "Try again",
   "empty": "No deck was created or changed in {year}.",
