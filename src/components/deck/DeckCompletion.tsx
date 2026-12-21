@@ -7,7 +7,8 @@
  * when the player presses its button, one at a time. The proposal is not recomputed after an add:
  * the counts shown already take the cards above into account.
  *
- * The role meter shows each job before and after the proposal (7.1).
+ * The role meter shows each job before and after the proposal (7.1); the average mana value and the
+ * Game Changers follow it (7.4).
  *
  * Not responsible for: choosing the cards (`proposeCompletion`), alternatives and applying the whole
  * proposal at once (I-76 slices 8 and 9).
@@ -19,6 +20,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
+import { DeckCompletionFigures } from "./DeckCompletionFigures";
 import { DeckCompletionLandSlots } from "./DeckCompletionLandSlots";
 import { DeckCompletionLine } from "./DeckCompletionLine";
 
@@ -120,6 +122,7 @@ function Proposal({ deckId, answer }: ProposalProps) {
         </ButtonLink>
       </header>
       <RoleMeter meter={answer.meter} />
+      <DeckCompletionFigures answer={answer} />
       {lines.length === 0 ? (
         <NothingToPropose answer={answer} />
       ) : (
