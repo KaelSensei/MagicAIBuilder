@@ -252,18 +252,94 @@ describe("Header deck actions and mobile menu (characterization)", () => {
     expect(screen.getAllByText("language switch")).toHaveLength(2);
   });
 
-  it("currently keeps the menu button named Open menu, with no expanded state, while the menu is open (pinned; see B2-19)", async () => {
+  // Changed by I-117 slice 1: this pinned the toggle with no expanded state
+  // (B2-19). Requirement 2.2 needs a screen reader to hear whether the menu is
+  // open, so the toggle now says so and names the menu it controls.
+  it("keeps the menu button named Open menu and says whether the menu it controls is open", async () => {
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+    const toggle = screen.getByRole("button", { name: "Open menu" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(toggle);
+
+    const [, mobileMenu] = screen.getAllByRole("navigation", {
+      name: "My Decks",
+    });
+    expect(toggle).toHaveAccessibleName("Open menu");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle.getAttribute("aria-controls")).toBe(mobileMenu.id);
+  });
+
+  it("closes the mobile menu on Escape and gives focus back to its toggle (I-117 2.2)", async () => {
     const { Header } = await import("./Header");
 
     renderWithIntl(React.createElement(Header));
     const toggle = screen.getByRole("button", { name: "Open menu" });
     await userEvent.click(toggle);
+    const [, mobileMenu] = screen.getAllByRole("navigation", {
+      name: "My Decks",
+    });
+    within(mobileMenu).getByRole("link", { name: "Collection" }).focus();
+    await userEvent.keyboard("{Escape}");
 
     expect(
       screen.getAllByRole("navigation", { name: "My Decks" })
+    ).toHaveLength(1);
+    expect(toggle).toHaveFocus();
+  });
+
+  it("closes the mobile menu on a tap outside it, but not on a tap inside (I-117 2.2)", async () => {
+    const { Header } = await import("./Header");
+
+    renderWithIntl(
+      React.createElement(
+        "div",
+        null,
+        React.createElement(Header),
+        React.createElement("p", null, "page body")
+      )
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const [, mobileMenu] = screen.getAllByRole("navigation", {
+      name: "My Decks",
+    });
+    await userEvent.click(within(mobileMenu).getByText("user menu"));
+    expect(
+      screen.getAllByRole("navigation", { name: "My Decks" })
     ).toHaveLength(2);
-    expect(toggle).toHaveAccessibleName("Open menu");
-    expect(toggle).not.toHaveAttribute("aria-expanded");
+
+    await userEvent.click(screen.getByText("page body"));
+
+    expect(
+      screen.getAllByRole("navigation", { name: "My Decks" })
+    ).toHaveLength(1);
+  });
+
+  it("keeps Tab inside the open menu and its toggle (I-117 2.2)", async () => {
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+    const toggle = screen.getByRole("button", { name: "Open menu" });
+    await userEvent.click(toggle);
+    const [, mobileMenu] = screen.getAllByRole("navigation", {
+      name: "My Decks",
+    });
+    const inMenu = within(mobileMenu);
+    // The account menu and the switch are inert stand-ins here, so the last
+    // control is the menu's last deck action.
+    const buttons = await inMenu.findAllByRole("button");
+    const last = buttons[buttons.length - 1];
+    last.focus();
+
+    await userEvent.tab();
+    expect(toggle).toHaveFocus();
+    await userEvent.tab();
+    expect(inMenu.getByRole("link", { name: "My Decks" })).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(toggle).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(last).toHaveFocus();
   });
 
   it("closes the mobile menu when the player follows one of its links", async () => {
