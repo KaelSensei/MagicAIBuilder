@@ -1,6 +1,6 @@
 /**
  * What a deck link says about the deck when it is pasted in a chat (I-46
- * requirement 2.3): its commanders, its card count and its declared bracket.
+ * requirement 2.3): its commanders, its card count and its target bracket.
  *
  * Built from the deck `generateMetadata` already read, with no other read.
  * The rest of 2.3 is not here yet: legality needs Scryfall card data the read
@@ -28,7 +28,10 @@ export interface DeckPreviewCard extends CommandSlotFlags {
 /** The deck fields the description reads. */
 export interface DeckPreviewDeck {
   readonly cards: readonly DeckPreviewCard[];
-  /** The bracket the owner declared for the deck. */
+  /**
+   * The deck's target bracket. Stored with a default of 3 (prisma/schema.prisma),
+   * so it is not proof the owner declared one: the copy says "Target".
+   */
   readonly targetBracket: number;
 }
 

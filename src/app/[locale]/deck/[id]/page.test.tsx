@@ -97,7 +97,7 @@ it("describes a public deck in English, canonical at its unprefixed URL", async 
   expect(metadata.openGraph).toMatchObject({
     title: "Superfriends by kael",
     description:
-      "Commander: Atraxa, Praetors' Voice · 1 card · Bracket 3, declared",
+      "Commander: Atraxa, Praetors' Voice · 1 card · Target bracket 3",
   });
   expect(metadata.alternates).toEqual({
     canonical: "/deck/deck-1",
@@ -120,7 +120,7 @@ it("describes a public deck in French under /fr, canonical at its own French URL
   expect(metadata.openGraph).toMatchObject({
     title: "Superfriends par kael",
     description:
-      "Commandant : Atraxa, Praetors' Voice · 1 carte · Bracket 3, déclaré",
+      "Commandant : Atraxa, Praetors' Voice · 1 carte · Bracket cible 3",
   });
   expect(metadata.alternates).toEqual({
     canonical: "/fr/deck/deck-1",
@@ -227,7 +227,7 @@ it("points Open Graph and Twitter at the deck image built from stored data", asy
     card: "summary_large_image",
     title: "Atraxa Superfriends by Kael",
     description:
-      "Commander: Atraxa, Praetors' Voice · 1 card · Bracket 3, declared",
+      "Commander: Atraxa, Praetors' Voice · 1 card · Target bracket 3",
     images: [image],
   });
 });
@@ -269,20 +269,20 @@ const PARTNER_DECK: PublicDeck = {
   ],
 };
 
-/** I-46 requirement 2.3: the deck's commanders, card count and declared bracket. */
+/** I-46 requirement 2.3: the deck's commanders, card count and target bracket. */
 it.each([
   {
     locale: "en",
     description:
-      "Commanders: Tymna the Weaver and Thrasios, Triton Hero · 100 cards · Bracket 4, declared",
+      "Commanders: Tymna the Weaver and Thrasios, Triton Hero · 100 cards · Target bracket 4",
   },
   {
     locale: "fr",
     description:
-      "Commandants : Tymna the Weaver et Thrasios, Triton Hero · 100 cartes · Bracket 4, déclaré",
+      "Commandants : Tymna the Weaver et Thrasios, Triton Hero · 100 cartes · Bracket cible 4",
   },
 ])(
-  "tells a chat app in $locale both partners, the card count and the declared bracket",
+  "tells a chat app in $locale both partners, the card count and the target bracket",
   async ({ locale, description }) => {
     findDeckForViewer.mockResolvedValue(PARTNER_DECK);
 
@@ -308,7 +308,7 @@ it.each([
     url: "https://site.example/deck/deck-1",
     title: "Atraxa Superfriends by Kael",
     description:
-      "Commander: Atraxa, Praetors' Voice · 1 card · Bracket 3, declared",
+      "Commander: Atraxa, Praetors' Voice · 1 card · Target bracket 3",
     alt: "Preview of the deck Atraxa Superfriends by Kael",
   },
   {
@@ -316,7 +316,7 @@ it.each([
     url: "https://site.example/fr/deck/deck-1",
     title: "Atraxa Superfriends par Kael",
     description:
-      "Commandant : Atraxa, Praetors' Voice · 1 carte · Bracket 3, déclaré",
+      "Commandant : Atraxa, Praetors' Voice · 1 carte · Bracket cible 3",
     alt: "Aperçu du deck Atraxa Superfriends par Kael",
   },
 ])(
