@@ -19,6 +19,10 @@ import { facesOf } from "@/lib/deck-lab/card-faces";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { compareCodeUnits } from "@/lib/text/code-unit-order";
 import { averageManaValue } from "./average-mana-value";
+import {
+  completionFiguresOf,
+  type CompletionFigures,
+} from "./completion-figures";
 import { countDeckCards } from "./deck-size";
 import { getFormatConfig } from "./formats";
 import { landShapeOf } from "./land-shape";
@@ -30,6 +34,7 @@ import { AVERAGE_MANA_VALUE, roleGaps, type RoleGap } from "./role-targets";
 import { slotRolesOf, type SlotRole, type SlotRoleMatch } from "./slot-roles";
 import type { PipColor } from "./mana-alignment";
 import { castableCosts } from "./cost-demand";
+import { worksIn } from "./cost-reducer-colours";
 import {
   sourceTargetsByColour,
   type ColourSourceTarget,
@@ -91,6 +96,8 @@ export interface CompletionProposal {
   /** Karsten's land count (I-58 slice 1) for the deck with the proposed cards, as the Mana base
    * check reads it (6.2). Information only: no slot count reads it. Null outside Commander. */
   readonly landFormula: LandCountTarget | null;
+  /** The deck's figures before and after the proposal (7.4). */
+  readonly figures: CompletionFigures;
 }
 
 /** What a proposal is made from. */
@@ -161,6 +168,7 @@ export function proposeCompletion({
     })),
     meter: meterOf(deck, projected, bracket),
     landFormula: landFormulaOf(projected),
+    figures: completionFiguresOf(deck, projected, bracket),
   };
 }
 
@@ -185,30 +193,6 @@ function rankable(
       ({ card, roles }) =>
         roles.length > 0 && landShapeOf(makeDeckCard(card)).kind !== "land"
     );
-}
-
-const COLOR_WORDS: ReadonlyMap<string, string> = new Map([
-  ["white", "W"],
-  ["blue", "U"],
-  ["black", "B"],
-  ["red", "R"],
-  ["green", "G"],
-]);
-
-/**
- * False for a cost reducer that names only colours the deck cannot play: Jet Medallion is
- * colourless, so it is legal in a blue deck (CR 903.4), where it reduces nothing.
- */
-function worksIn({ line }: SlotRoleMatch, deck: Deck): boolean {
-  if (!/\bspells?\b.*\bcosts?\b.*\bless\b/i.test(line)) return true;
-  const named = [...COLOR_WORDS].filter(([word]) =>
-    new RegExp(String.raw`\b${word}\b`, "i").test(line)
-  );
-  const identity = new Set([
-    ...(deck.commander?.colorIdentity ?? []),
-    ...(deck.partner?.colorIdentity ?? []),
-  ]);
-  return named.length === 0 || named.some(([, color]) => identity.has(color));
 }
 
 function gapsOf(deck: Deck, bracket: BracketLevel): readonly RoleGap[] {
