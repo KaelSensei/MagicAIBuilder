@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { User, ExternalLink, Link2, Check } from "lucide-react";
 import type { PublicDeck } from "@/lib/deck/public-deck";
+import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
 import { DeckRatingPanel } from "@/components/community/DeckRatingPanel";
 import { DeckCommentPanel } from "@/components/community/DeckCommentPanel";
@@ -61,7 +62,7 @@ export function PublicDeckView({
   const authorName =
     deck.user?.name ?? deck.user?.username ?? t("community.anonymous");
   const authorUsername = deck.user?.username;
-  const totalCards = deck.cards.reduce((s, c) => s + c.quantity, 0);
+  const totalCards = publicDeckCardCount(deck.cards);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
