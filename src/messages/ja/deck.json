@@ -408,6 +408,15 @@
       "title": "Sources per colour",
       "target": "{colour} ({symbol}): {sources} sources for {cost} (Karsten 2022, 99-card column, entry {entry}), driven by {driver}.",
       "targetByCommander": "{colour} ({symbol}): {sources} sources for {cost} (Karsten 2022, 99-card column, entry {entry}), driven by your commander, {driver}.",
+      "notOnCurve": {
+        "skip": "Skip {driver}: not needed on curve",
+        "skipped": "Skipped, not needed on curve:",
+        "countAgain": "Count {card} again",
+        "noTarget": "{colour} ({symbol}): no target. You skipped every card that could set one.",
+        "notSaved": "Your choice is not saved: it lasts until you leave this deck.",
+        "announceSkipped": "{card} no longer sets a target.",
+        "announceCounted": "{card} can set a target again."
+      },
       "now": "Now: {lands, plural, one {# land makes} other {# lands make}} {symbol}.",
       "nowTapped": "Now: {lands, plural, one {# land makes} other {# lands make}} {symbol}. {tapped, plural, one {# of them enters tapped and counts} other {# of them enter tapped and count}} from turn 2: {names}.",
       "turnOneOnly": "{driver} costs one mana, so a land that always enters tapped or cannot be your first land does not count for it. Lands that count: {turnOne} of {lands}.",
@@ -442,7 +451,7 @@
         "sources": "Sources",
         "cards": "Cards",
         "nearestLower": "{sources} (from {entry})",
-        "card": "{name}{copies, plural, =1 {} other { ×#}}{role, select, commander { · commander} other {}}{gold, select, yes { · gold, +1 source} other {}}"
+        "card": "{name}{copies, plural, =1 {} other { ×#}}{role, select, commander { · commander} other {}}{gold, select, yes { · gold, +1 source} other {}}{skipped, select, yes { · not needed on curve} other {}}"
       },
       "notPlaced": {
         "title": "Not in the table",
