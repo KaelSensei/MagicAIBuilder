@@ -49,6 +49,25 @@ describe("deckPreviewDescription", () => {
     );
   });
 
+  it("counts the main deck and the commander, never the sideboard or the maybeboard", () => {
+    const description = deckPreviewDescription(
+      {
+        cards: [
+          aCommander(ATRAXA),
+          aMainCard("Forest", 99),
+          { ...aMainCard("Island", 5), zone: "maybeboard" },
+          { ...aMainCard("Swamp", 3), zone: "sideboard" },
+        ],
+        targetBracket: 3,
+      },
+      deckMessages("en")
+    );
+
+    expect(description).toBe(
+      "Commander: Atraxa, Praetors' Voice · 100 cards · Bracket 3, declared"
+    );
+  });
+
   it("names both partners, the commander first whatever the row order", () => {
     const description = deckPreviewDescription(
       {
