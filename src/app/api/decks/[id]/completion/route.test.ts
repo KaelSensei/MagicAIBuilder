@@ -180,6 +180,11 @@ describe("GET /api/decks/[id]/completion", () => {
       openSlots: 63,
       landSlots: 0,
       slotsLeft: 61,
+      figures: {
+        before: { averageManaValue: 0, gameChangers: 0 },
+        after: { averageManaValue: 3, gameChangers: 0 },
+        gameChangerLimit: 0,
+      },
       ownedCards: 2,
       ownedCardsRead: 2,
       lines: [
