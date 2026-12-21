@@ -48,7 +48,8 @@ export function TournamentDeckRow({ deck }: TournamentDeckRowProps) {
           </p>
         )}
       </div>
-      <ExternalLink className="w-3 h-3 text-[var(--text-secondary)] shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+      {/* Always shown on touch, revealed by hover or focus where the device can hover (I-117 6.2) */}
+      <ExternalLink className="w-3 h-3 text-[var(--text-secondary)] shrink-0 mt-0.5 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100 transition-opacity" />
     </OutboundLink>
   );
 }
