@@ -36,7 +36,7 @@ const COUNTS: Readonly<Record<DeckZone, number>> = {
 };
 
 function renderMenu(
-  onAddToZone: (card: ScryfallCard, zone: DeckZone) => void,
+  onAddToZone: (card: ScryfallCard, zone: DeckZone) => Promise<boolean>,
   options?: { readonly locale?: "en" | "fr"; readonly withCounts?: boolean }
 ) {
   return renderWithIntl(
@@ -54,7 +54,7 @@ function renderMenu(
 describe("SearchZoneMenu", () => {
   it("adds the card to the main deck from the primary action", async () => {
     const user = userEvent.setup();
-    const onAddToZone = vi.fn();
+    const onAddToZone = vi.fn(async () => true);
     const solRing = card("Sol Ring");
     renderWithIntl(<SearchZoneMenu card={solRing} onAddToZone={onAddToZone} />);
 
@@ -67,7 +67,7 @@ describe("SearchZoneMenu", () => {
 
   it("adds the card to the sideboard from the zone menu", async () => {
     const user = userEvent.setup();
-    const onAddToZone = vi.fn();
+    const onAddToZone = vi.fn(async () => true);
     const solRing = card("Sol Ring");
     renderWithIntl(<SearchZoneMenu card={solRing} onAddToZone={onAddToZone} />);
 
@@ -80,7 +80,7 @@ describe("SearchZoneMenu", () => {
 
   it("adds the card to considering from the zone menu", async () => {
     const user = userEvent.setup();
-    const onAddToZone = vi.fn();
+    const onAddToZone = vi.fn(async () => true);
     const solRing = card("Sol Ring");
     renderWithIntl(<SearchZoneMenu card={solRing} onAddToZone={onAddToZone} />);
 
@@ -94,7 +94,7 @@ describe("SearchZoneMenu", () => {
 
   it("moves through the zones with the arrow keys and adds the focused one with Enter", async () => {
     const user = userEvent.setup();
-    const onAddToZone = vi.fn();
+    const onAddToZone = vi.fn(async () => true);
     const solRing = card("Sol Ring");
     renderWithIntl(<SearchZoneMenu card={solRing} onAddToZone={onAddToZone} />);
 
@@ -118,7 +118,7 @@ describe("SearchZoneMenu", () => {
 
   it("opens on the first zone from a click, jumps to the ends with Home and End, and wraps with the arrows", async () => {
     const user = userEvent.setup();
-    renderMenu(vi.fn());
+    renderMenu(vi.fn(async () => true));
     const main = () => screen.getByRole("menuitem", { name: "Add Sol Ring to the main deck" });
     const considering = () => screen.getByRole("menuitem", { name: "Add Sol Ring to considering" });
 
@@ -140,7 +140,7 @@ describe("SearchZoneMenu", () => {
 
   it("opens on the last zone from ArrowUp on the zone button", async () => {
     const user = userEvent.setup();
-    renderMenu(vi.fn());
+    renderMenu(vi.fn(async () => true));
 
     screen.getByRole("button", { name: "More zones for Sol Ring" }).focus();
     await user.keyboard("{ArrowUp}");
@@ -150,7 +150,7 @@ describe("SearchZoneMenu", () => {
 
   it("keeps the keyboard in the menu after a press on its edge, so ArrowDown reaches the first zone", async () => {
     const user = userEvent.setup();
-    renderMenu(vi.fn());
+    renderMenu(vi.fn(async () => true));
     await user.click(screen.getByRole("button", { name: "More zones for Sol Ring" }));
 
     await user.click(screen.getByRole("menu"));
@@ -162,7 +162,7 @@ describe("SearchZoneMenu", () => {
 
   it("keeps the keyboard in the menu after a press on its edge, so ArrowUp reaches the last zone", async () => {
     const user = userEvent.setup();
-    renderMenu(vi.fn());
+    renderMenu(vi.fn(async () => true));
     await user.click(screen.getByRole("button", { name: "More zones for Sol Ring" }));
 
     await user.click(screen.getByRole("menu"));
@@ -173,7 +173,7 @@ describe("SearchZoneMenu", () => {
 
   it("closes on Escape without adding, and returns focus to the zone button", async () => {
     const user = userEvent.setup();
-    const onAddToZone = vi.fn();
+    const onAddToZone = vi.fn(async () => true);
     renderMenu(onAddToZone);
 
     const more = screen.getByRole("button", { name: "More zones for Sol Ring" });
@@ -189,7 +189,7 @@ describe("SearchZoneMenu", () => {
 
   it("closes when the pointer presses outside the menu", async () => {
     const user = userEvent.setup();
-    renderMenu(vi.fn());
+    renderMenu(vi.fn(async () => true));
 
     await user.click(screen.getByRole("button", { name: "More zones for Sol Ring" }));
     expect(screen.getByRole("menu")).toBeTruthy();
@@ -201,7 +201,7 @@ describe("SearchZoneMenu", () => {
 
   it("draws the menu on the document so a clipped tile cannot hide it", async () => {
     const user = userEvent.setup();
-    renderMenu(vi.fn());
+    renderMenu(vi.fn(async () => true));
 
     await user.click(screen.getByRole("button", { name: "More zones for Sol Ring" }));
 
@@ -210,7 +210,7 @@ describe("SearchZoneMenu", () => {
 
   it("names each zone with the copies already in it", async () => {
     const user = userEvent.setup();
-    renderMenu(vi.fn(), { withCounts: true });
+    renderMenu(vi.fn(async () => true), { withCounts: true });
 
     await user.click(screen.getByRole("button", { name: "More zones for Sol Ring" }));
 
@@ -224,7 +224,7 @@ describe("SearchZoneMenu", () => {
 
   it("uses the French catalogue for the action and the zones", async () => {
     const user = userEvent.setup();
-    renderMenu(vi.fn(), { locale: "fr", withCounts: true });
+    renderMenu(vi.fn(async () => true), { locale: "fr", withCounts: true });
 
     expect(screen.getByRole("button", { name: "Ajouter Sol Ring au principal" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Autres zones pour Sol Ring" }));
@@ -236,7 +236,7 @@ describe("SearchZoneMenu", () => {
 
   it("leaves the card clear until a pointer can hover, and marks an add", async () => {
     const user = userEvent.setup();
-    const onAddToZone = vi.fn();
+    const onAddToZone = vi.fn(async () => true);
     renderWithIntl(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={onAddToZone} />);
 
     expect(screen.getByTestId("zone-tile-chrome").querySelector("[class*='opacity-0']")).toBeTruthy();
@@ -246,10 +246,51 @@ describe("SearchZoneMenu", () => {
     expect(screen.getByRole("status").textContent).toBe("Sol Ring added to Main");
   });
 
+  describe("when the deck refuses the add (at the copy limit)", () => {
+    it("claims no add and keeps the + when the main-deck add is refused", async () => {
+      const user = userEvent.setup();
+      const refuse = vi.fn(async () => false);
+      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={refuse} placement="row" />);
+
+      const add = screen.getByRole("button", { name: "Add Sol Ring to the main deck" });
+      await user.click(add);
+
+      expect(refuse).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("status")).toBeNull();
+      expect(add.querySelector(".lucide-check")).toBeNull();
+      expect(add.querySelector(".lucide-plus")).not.toBeNull();
+    });
+
+    it("claims no add when a zone chosen from the menu is refused", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn(async () => false)} placement="row" />
+      );
+
+      await user.click(screen.getByRole("button", { name: "More zones for Sol Ring" }));
+      await user.click(screen.getByRole("menuitem", { name: "Add Sol Ring to the sideboard" }));
+
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    it("still flashes the check when the deck takes the card", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn(async () => true)} placement="row" />
+      );
+
+      const add = screen.getByRole("button", { name: "Add Sol Ring to the main deck" });
+      await user.click(add);
+
+      expect(await screen.findByRole("status")).toHaveTextContent("Sol Ring added to Main");
+      expect(add.querySelector(".lucide-check")).not.toBeNull();
+    });
+  });
+
   describe("one tap on a phone (I-117 3.3)", () => {
     it("adds with one tap and names the card and the main deck", async () => {
       const user = userEvent.setup();
-      const onAddToZone = vi.fn();
+      const onAddToZone = vi.fn(async () => true);
       renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={onAddToZone} placement="row" />);
 
       await user.click(screen.getByRole("button", { name: "Add Sol Ring to the main deck" }));
@@ -260,7 +301,7 @@ describe("SearchZoneMenu", () => {
 
     it("names the zone chosen from the menu", async () => {
       const user = userEvent.setup();
-      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn()} placement="row" />);
+      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn(async () => true)} placement="row" />);
 
       await user.click(screen.getByRole("button", { name: "More zones for Sol Ring" }));
       await user.click(screen.getByRole("menuitem", { name: "Add Sol Ring to the sideboard" }));
@@ -270,7 +311,7 @@ describe("SearchZoneMenu", () => {
 
     it("says it in French", async () => {
       const user = userEvent.setup();
-      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn()} placement="row" />, {
+      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn(async () => true)} placement="row" />, {
         locale: "fr",
       });
 
@@ -280,7 +321,7 @@ describe("SearchZoneMenu", () => {
     });
 
     it("gives the add button a 44 px target on a coarse pointer", () => {
-      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn()} placement="row" />);
+      renderWithProviders(<SearchZoneMenu card={card("Sol Ring")} onAddToZone={vi.fn(async () => true)} placement="row" />);
 
       const add = screen.getByRole("button", { name: "Add Sol Ring to the main deck" });
       expect(add.className).toContain("[@media(pointer:coarse)]:h-11");
@@ -290,7 +331,7 @@ describe("SearchZoneMenu", () => {
 
   it("closes the menu when the results scroll", async () => {
     const user = userEvent.setup();
-    renderMenu(vi.fn());
+    renderMenu(vi.fn(async () => true));
     await user.click(screen.getByRole("button", { name: "More zones for Sol Ring" }));
     expect(screen.getByRole("menu")).toBeTruthy();
 
@@ -315,7 +356,7 @@ describe("SearchZoneMenu, Tab leaves the zone menu", () => {
         <button type="button">Previous result</button>
         <SearchZoneMenu
           card={aScryfallCard({ name: "Sol Ring" })}
-          onAddToZone={vi.fn()}
+          onAddToZone={vi.fn(async () => true)}
         />
         {after}
       </>
