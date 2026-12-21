@@ -9,6 +9,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### 2026-12-21, night: a deck link in Discord gets its own card, a public deck counts its main deck only, the bracket reads as the target, and the builder, dialogs, tables and grids work on a phone
+
+- A public deck's page links a Discord component embed served at `/embed/discord/deck/{id}`: one accent-coloured container with the name and author, the commander's card image, the bracket, card count and last update, and an "Open deck" button, within 3,000 bytes; a private, missing or unknown deck gets one 404 (I-46 requirement 2.8, #2203). The embed is written in the deck page's language through `?locale=`, any unknown value falling back to English (#2204).
+- A public deck's header, link preview and Discord embed count the main deck and the command zone, not the sideboard or the maybeboard (#2208); the public deck API now returns each card's `zone`. The preview and the embed say "Target bracket N" ("Bracket cible N"), not "Bracket N, declared", because `targetBracket` defaults to 3 (#2212).
+- I-117 Responsive layout is added with Priority Now (#2205) and its open questions answered (#2207). The app shells use the dynamic viewport height, a toast fits a 360 px screen, hover-only icons show on touch, and four icon buttons get a 24 px target (slice 2, #2206). On a phone the builder's search panel is full width and its secondary actions move into "More actions", with Playtest, Export and Share at 44 px on touch (requirements 3.1 and 3.2, #2209). The import, bulk edit, shopping list and proxy export dialogs open as bottom sheets with a sticky footer (slice 4, #2210). My Decks and the collection list stack their rows below `sm`, and card grids keep two columns below 400 px (slice 5, #2211).
+- An owned card's badge in the search grid tells a screen reader "You own 2 copies of Sol Ring" (I-04, #2202).
+- **Owner actions.** #2203: the embed has no legality line and no "Playtest" button (no public playtest URL yet), and was not checked in a live Discord. #2208: the public card list still shows maybeboard and sideboard rows among the cards, a product call. #2209: requirement 3.3, one-tap add with zone feedback, is open. #2212: a real "declared" bracket needs a schema signal, out of scope by decision.
+- Reds recorded in each body (for example #2203, 7 of 8 failed; #2210, 16 failed and 92 passed; #2212, 11 failed). Each merged through the merge queue's gate, with the Docker E2E gate on push.
+
 ### 2026-12-21: The Mana base check skips a driver, completing a deck adds everything at once with its basics, figures and the cards a rule kept out, a deck goes to Tabletop Simulator, the stats page counts all decks, and a deck link in a chat names its commanders
 
 - The Mana base check offers "Skip Wrath of God: not needed on curve" under each colour's driver; the next most demanding card becomes the driver, the skipped card stays marked in the demand table with a way back, and a colour with every candidate skipped has no target. The choice lasts until the player leaves the deck and the commander can be skipped too (I-58 requirement 3.3, #2188).
