@@ -113,6 +113,7 @@ const PROXY_RICH_TAGS = {
 
 export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
   const t = useTranslations("deck");
+  const tCommon = useTranslations("common");
   // Opened from the export dialog's button, which gets focus back on close.
   const focusReturn = useDialogFocusReturn();
   const [config, setConfig] = useState<ProxyConfig>(DEFAULT_PROXY_CONFIG);
@@ -243,6 +244,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
             <Dialog.Close asChild>
               <button
                 type="button"
+                aria-label={tCommon("actions.close")}
                 className={cn(
                   DIALOG_CLOSE_TARGET,
                   "p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
