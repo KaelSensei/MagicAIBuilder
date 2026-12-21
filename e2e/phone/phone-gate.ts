@@ -8,9 +8,17 @@
  *
  * @module e2e/phone/phone-gate
  */
-import type { Locator, Page, TestInfo } from "@playwright/test";
+import type {
+  APIRequestContext,
+  Locator,
+  Page,
+  TestInfo,
+} from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { suppressOnboarding } from "../helpers";
+import { seedPublicDeck, suppressOnboarding } from "../helpers";
+
+/** The seeded owner of the public profile the gate checks. */
+const PROFILE_USERNAME = "phonegateowner";
 
 /**
  * The bar at the top of a page: the app's `Header` with its phone menu, the
@@ -26,6 +34,8 @@ export interface PhonePage {
   /** Whether the page needs the signed-in project's session. */
   readonly signedIn: boolean;
   readonly topBar: PhoneTopBar;
+  /** Seeds what the page shows, before it opens. */
+  readonly prepare?: (request: APIRequestContext) => Promise<unknown>;
 }
 
 /** Every page the gate blocks on. Add a page here once it passes. */
@@ -39,6 +49,21 @@ export const PHONE_PAGES: readonly PhonePage[] = [
   },
   { name: "sign-in", path: "/auth/signin", signedIn: false, topBar: "none" },
   { name: "My Decks", path: "/decks", signedIn: true, topBar: "app-header" },
+  { name: "stats", path: "/stats", signedIn: true, topBar: "app-header" },
+  {
+    name: "game changers",
+    path: "/rules/game-changers",
+    signedIn: false,
+    topBar: "app-header",
+  },
+  { name: "precons", path: "/precons", signedIn: false, topBar: "app-header" },
+  {
+    name: "public profile",
+    path: `/u/${PROFILE_USERNAME}`,
+    signedIn: false,
+    topBar: "app-header",
+    prepare: (request) => seedPublicDeck(request, PROFILE_USERNAME),
+  },
 ];
 
 /**
@@ -98,7 +123,9 @@ export async function expectTopBarFits(
 ): Promise<void> {
   switch (topBar) {
     case "app-header":
-      await expectOneRow(page.locator("header"));
+      // The banner, not every `header`: a page may open its own section with
+      // one (the stats page does).
+      await expectOneRow(page.getByRole("banner"));
       await expectMenuReachesEveryLink(page);
       return;
     case "landing-nav":
@@ -121,9 +148,9 @@ export async function expectTopBarFits(
 async function expectMenuReachesEveryLink(page: Page): Promise<void> {
   // Located by structure, not by name, so a page in any locale can join. The
   // language switches also control a list, but they open a popup menu.
-  const toggle = page.locator(
-    "header button[aria-controls]:not([aria-haspopup]):visible"
-  );
+  const toggle = page
+    .getByRole("banner")
+    .locator("button[aria-controls]:not([aria-haspopup]):visible");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
@@ -187,7 +214,8 @@ export function definePhoneGateTests({
     test(
       `${phonePage.name} fits a phone`,
       { tag: "@phone" },
-      async ({ page }, testInfo) => {
+      async ({ page, request }, testInfo) => {
+        await phonePage.prepare?.(request);
         await openPhonePage(page, phonePage);
         await expectNoHorizontalScroll(page);
         await expectTopBarFits(page, phonePage.topBar);
