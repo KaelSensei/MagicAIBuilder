@@ -2,8 +2,8 @@
  * Whether a card may be proposed for a Commander deck at a target bracket, and the rule that
  * refuses it when not (I-76 slice 3, requirements 4.1, 4.2, 4.5 and 4.6).
  *
- * Format-rules context (still under `lib/deck`, see architecture.md), pure. Nothing calls it yet:
- * the completion of a deck (I-76 slice 5) and the AI copilot's pool (I-02 slice 9) will.
+ * Format-rules context (still under `lib/deck`, see architecture.md), pure. The completion
+ * of a deck calls it (`propose-completion.ts`); the AI copilot's pool (I-02 slice 9) will.
  *
  * It judges one more copy of the card beside the deck as it stands; it never judges the deck's own
  * cards, which are the player's choices. Not responsible for: two-card combos (I-76 slice 6),
@@ -32,6 +32,7 @@ import {
   detectCompanionConditionFromDeckCard,
   validateCompanionCondition,
 } from "./companion";
+import { isCountedZone } from "./counted-copies";
 import { deckCopyLimit } from "./multiples";
 import { playedDeckCards } from "./played-deck-cards";
 import type { Deck } from "./types";
@@ -76,7 +77,7 @@ export type CandidateRefusal =
  *
  * @param card - a printing as Scryfall sent it: its `legalities` and `game_changer` are read, never
  *   the flags a browser stored on a deck row
- * @param deck - the deck being completed; its Considering and sideboard rows hold no copy
+ * @param deck - the deck being completed; its Considering rows hold no copy
  * @param bracket - the target bracket
  * @returns the refusal, or null when the card may be proposed
  */
@@ -124,7 +125,10 @@ function isOutsideCommandZone(
   );
 }
 
-/** Counts the companion too: completion never proposes the player's companion (2.1). */
+/**
+ * Counts the sideboard, as the routes that save a card do (CR 100.4a), so that no proposed card is
+ * refused on "Add"; and the companion, since completion never proposes the player's companion (2.1).
+ */
 function copyLimitRefusal(
   card: ScryfallCard,
   deck: CandidateDeck
@@ -139,11 +143,17 @@ function copyLimitRefusal(
   );
   const cardKey = oracleNameKey(card.name);
   const held = [
-    ...playedDeckCards(deck),
-    ...(deck.companion ? [deck.companion] : []),
-  ]
-    .filter((row) => oracleNameKey(row.name) === cardKey)
-    .reduce((copies, row) => copies + row.quantity, 0);
+    deck.commander,
+    deck.partner,
+    deck.companion,
+    ...deck.cards.filter(({ zone }) => isCountedZone(zone)),
+  ].reduce(
+    (copies, row) =>
+      row && oracleNameKey(row.name) === cardKey
+        ? copies + row.quantity
+        : copies,
+    0
+  );
   return held < limit ? null : { rule: "copyLimit", limit };
 }
 

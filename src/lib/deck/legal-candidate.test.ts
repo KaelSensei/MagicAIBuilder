@@ -100,15 +100,23 @@ describe("candidateRefusal (I-76 slice 3)", () => {
     });
   });
 
-  it("accepts a card that is only in Considering or the sideboard", () => {
+  it("accepts a card that is only in Considering", () => {
     const deck = aTalrandDeck({
-      cards: [
-        aDeckCard({ id: "a", name: "Mind Stone", zone: "maybeboard" }),
-        aDeckCard({ id: "b", name: "Mind Stone", zone: "sideboard" }),
-      ],
+      cards: [aDeckCard({ name: "Mind Stone", zone: "maybeboard" })],
     });
 
     expect(candidateRefusal(aCandidate(), deck, 3)).toBeNull();
+  });
+
+  it("refuses a card the sideboard holds, as the save does (CR 100.4a)", () => {
+    const deck = aTalrandDeck({
+      cards: [aDeckCard({ name: "Mind Stone", zone: "sideboard" })],
+    });
+
+    expect(candidateRefusal(aCandidate(), deck, 3)).toEqual({
+      rule: "copyLimit",
+      limit: 1,
+    });
   });
 
   it("accepts another basic land beside thirty of them", () => {

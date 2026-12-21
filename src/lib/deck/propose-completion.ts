@@ -8,8 +8,8 @@
  * brought to its minimum, the largest relative shortfall first.
  *
  * Left for later, with their own data: plan and flex slots (I-65's route roles), and the plan fit
- * and the price in the ranking. Two-card combos are `completion-combo-guard.ts`. A slot no rule can
- * fill stays open.
+ * and the price in the ranking (`completion-ranking.ts`). Two-card combos are
+ * `completion-combo-guard.ts`. A slot no rule can fill stays open.
  *
  * @module deck/propose-completion
  */
@@ -17,35 +17,40 @@ import type { OwnedPoolAvailability } from "@/lib/collection/owned-pool";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import { facesOf } from "@/lib/deck-lab/card-faces";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import { compareCodeUnits } from "@/lib/text/code-unit-order";
-import { averageManaValue } from "./average-mana-value";
 import { splitBasicLands, type BasicLandSplit } from "./basic-land-split";
+import {
+  dropsOf,
+  isTold,
+  type CompletionDrops,
+  type CompletionRefusal,
+  type HeldBackCard,
+  type RefusedCard,
+} from "./completion-drops";
 import {
   completionFiguresOf,
   type CompletionFigures,
 } from "./completion-figures";
+import {
+  rankedForJob,
+  withCard,
+  type RankedCandidate,
+  type RankingContext,
+} from "./completion-ranking";
 import { countDeckCards } from "./deck-size";
 import { getFormatConfig } from "./formats";
 import { landShapeOf } from "./land-shape";
-import { isLegalCandidate } from "./legal-candidate";
+import { candidateRefusal } from "./legal-candidate";
 import { landFormulaOf } from "./land-formula-of";
 import type { LandCountTarget } from "./mana-base-tables";
 import { playedDeckCards } from "./played-deck-cards";
-import { AVERAGE_MANA_VALUE, roleGaps, type RoleGap } from "./role-targets";
+import { roleGaps, type RoleGap } from "./role-targets";
 import { slotRolesOf, type SlotRole, type SlotRoleMatch } from "./slot-roles";
-import type { PipColor } from "./mana-alignment";
-import { castableCosts } from "./cost-demand";
 import { worksIn } from "./cost-reducer-colours";
-import {
-  sourceTargetsByColour,
-  type ColourSourceTarget,
-  type SpellCost,
-} from "./source-targets";
 import { makeDeckCard } from "./store-card-faces";
 import type { Deck, DeckCard } from "./types";
 
 /** Bump when the cards proposed change, so a stored proposal names the rule it used (5.4). */
-export const COMPLETION_RULE_VERSION = 4;
+export const COMPLETION_RULE_VERSION = 5;
 
 /** One card of the pool, with its data from Scryfall. */
 export interface CompletionCandidate {
@@ -70,7 +75,8 @@ export interface CompletionLine extends CompletionCandidate {
 export interface RoleShortfall {
   readonly role: SlotRole;
   readonly missing: number;
-  readonly because: "noCandidate" | "noSlot";
+  /** `keptOut`: cards the player owns do the job, and a rule of `drops` refuses them. */
+  readonly because: "noCandidate" | "keptOut" | "noSlot";
 }
 
 /** Where one job stands before and after the proposal (7.1). */
@@ -94,6 +100,8 @@ export interface CompletionProposal {
   /** Slots neither kept for lands nor filled: the player's own choices. */
   readonly slotsLeft: number;
   readonly shortfalls: readonly RoleShortfall[];
+  /** The owned cards a bracket rule, a combo or the companion kept out (4.6). */
+  readonly drops: CompletionDrops;
   /** Every job of the bracket's targets, lands aside, in the guide's order. */
   readonly meter: readonly RoleMeterEntry[];
   /** Karsten's land count (I-58 slice 1) for the deck with the proposed cards, as the Mana base
@@ -110,20 +118,12 @@ export interface CompletionInput {
   readonly deck: Deck;
   readonly bracket: BracketLevel;
   readonly pool: readonly CompletionCandidate[];
-}
-
-/** A nonland candidate with at least one job. */
-interface RankedCandidate extends CompletionCandidate {
-  readonly roles: readonly SlotRoleMatch[];
+  /** Cards of the pool a lookup found in a two-card combo: refused like any other rule's (4.3). */
+  readonly heldBack?: readonly HeldBackCard[];
 }
 
 /** A gap in a job, lands set aside. */
 type JobGap = RoleGap & { readonly slot: SlotRole };
-
-const AVAILABILITY_RANK: Readonly<Record<OwnedPoolAvailability, number>> = {
-  considering: 0,
-  ownedMayBeInAnotherDeck: 1,
-};
 
 /**
  * Proposes cards for a deck's missing jobs.
@@ -134,6 +134,7 @@ export function proposeCompletion({
   deck,
   bracket,
   pool,
+  heldBack = [],
 }: CompletionInput): CompletionProposal {
   const openSlots = Math.max(
     0,
@@ -141,18 +142,27 @@ export function proposeCompletion({
   );
   const landSlots = Math.min(openSlots, missingLands(deck, bracket));
   const lines: CompletionLine[] = [];
-  const withoutCandidate = new Set<SlotRole>();
+  const withoutCandidate = new Map<SlotRole, RoleShortfall["because"]>();
   let left = rankable(pool, deck);
+  // Told even when the engine does not come back to them: their job may be filled first.
+  const refused = comboPiecesIn(left, heldBack);
   let projected = deck;
 
   while (lines.length < openSlots - landSlots) {
     const gaps = openJobs(projected, bracket);
     const gap = widestGap(gaps, withoutCandidate);
     if (gap === undefined) break;
-    const pick = bestCandidate(left, { deck: projected, bracket, gaps, gap });
+    const context = { deck: projected, bracket, heldBack, gaps, gap };
+    const { pick, passedOver } = bestCandidate(left, context);
+    refused.push(...passedOver);
     if (pick === undefined) {
       // Adding cards only tightens the rules, so a job with no candidate now never gets one.
-      withoutCandidate.add(gap.slot);
+      withoutCandidate.set(
+        gap.slot,
+        passedOver.some(({ refusal }) => isTold(refusal))
+          ? "keptOut"
+          : "noCandidate"
+      );
       continue;
     }
     lines.push(lineOf(pick, gaps));
@@ -169,8 +179,9 @@ export function proposeCompletion({
     shortfalls: openJobs(projected, bracket).map(({ slot, missing }) => ({
       role: slot,
       missing,
-      because: withoutCandidate.has(slot) ? "noCandidate" : "noSlot",
+      because: withoutCandidate.get(slot) ?? "noSlot",
     })),
+    drops: dropsOf(refused),
     meter: meterOf(deck, projected, bracket),
     landFormula: landFormulaOf(projected),
     figures: completionFiguresOf(deck, projected, bracket),
@@ -271,7 +282,7 @@ function rolesOfRow(row: DeckCard): readonly SlotRole[] {
 /** The job furthest from its minimum in proportion; the guide's order settles equal shares. */
 function widestGap(
   gaps: readonly JobGap[],
-  excluded: ReadonlySet<SlotRole>
+  excluded: ReadonlyMap<SlotRole, unknown>
 ): JobGap | undefined {
   return gaps
     .filter(({ slot }) => !excluded.has(slot))
@@ -279,100 +290,64 @@ function widestGap(
 }
 
 /** Where the proposal stands when a slot is filled. */
-interface PickContext {
-  readonly deck: Deck;
-  readonly bracket: BracketLevel;
-  readonly gaps: readonly JobGap[];
-  readonly gap: JobGap;
+interface PickContext extends RankingContext {
+  readonly heldBack: readonly HeldBackCard[];
+}
+
+/** The card a slot gets, if any, and the cards ranked above it that a rule refused. */
+interface PickSearch {
+  readonly pick: RankedCandidate | undefined;
+  readonly passedOver: readonly RefusedCard[];
 }
 
 /**
- * The best legal card for a job (5.2): availability, missing jobs done, curve, colour demand,
- * then name and ID.
+ * The best legal card for a job (5.2). The one check that refuses a card also gives its reason, so
+ * the two cannot disagree.
  */
 function bestCandidate(
   candidates: readonly RankedCandidate[],
-  { deck, bracket, gaps, gap }: PickContext
-): RankedCandidate | undefined {
-  const missing = new Set(gaps.map(({ slot }) => slot));
-  // The deck's own targets once per pick; each candidate is then read alone against them.
-  const targets = deckSourceTargets(deck);
-  return candidates
-    .filter(({ roles }) => roles.some(({ role }) => role === gap.slot))
-    .map((candidate) => {
-      const row = makeDeckCard(candidate.card);
-      return {
-        candidate,
-        availability: AVAILABILITY_RANK[candidate.availability],
-        jobs: candidate.roles.filter(({ role }) => missing.has(role)).length,
-        curve: curveDistance(withCard(deck, candidate.card, row), bracket),
-        raises: Number(raisesASourceTarget(row, targets)),
-      };
-    })
-    .toSorted(
-      (a, b) =>
-        a.availability - b.availability ||
-        b.jobs - a.jobs ||
-        a.curve - b.curve ||
-        a.raises - b.raises ||
-        compareCodeUnits(a.candidate.card.name, b.candidate.card.name) ||
-        compareCodeUnits(a.candidate.card.id, b.candidate.card.id)
-    )
-    .find(({ candidate }) => isLegalCandidate(candidate.card, deck, bracket))
-    ?.candidate;
+  context: PickContext
+): PickSearch {
+  const passedOver: RefusedCard[] = [];
+  for (const candidate of rankedForJob(candidates, context)) {
+    const { card, availability } = candidate;
+    const refusal = refusalOf(card, context);
+    if (refusal === null) return { pick: candidate, passedOver };
+    passedOver.push({ card, availability, job: context.gap.slot, refusal });
+  }
+  return { pick: undefined, passedOver };
 }
 
-/** How far the deck's average mana value is from the bracket's range; 0 inside it. */
-function curveDistance(deck: Deck, bracket: BracketLevel): number {
-  const average = averageManaValue(deck.cards);
-  const { min, max } = AVERAGE_MANA_VALUE[bracket];
-  return Math.max(0, min - average, average - max);
+/** The cards of the pool a lookup found in a combo, as refusals, in the order they were found. */
+function comboPiecesIn(
+  candidates: readonly RankedCandidate[],
+  heldBack: readonly HeldBackCard[]
+): RefusedCard[] {
+  return heldBack.flatMap((held) => {
+    const piece = candidates.find(({ card }) => card.name === held.name);
+    const job = piece?.roles[0]?.role;
+    return piece === undefined || job === undefined
+      ? []
+      : [
+          {
+            card: piece.card,
+            availability: piece.availability,
+            job,
+            refusal: { rule: "twoCardCombo", with: held.with },
+          },
+        ];
+  });
 }
 
-/**
- * I-58's source target of each colour the deck's played cards, commander included, ask for. These
- * are the wizard's targets (`source-targets.ts`), which read an X as 0; the Mana base check's
- * (`colour-source-targets.ts`) leave such a cost out, so the two can differ on an X spell.
- */
-function deckSourceTargets(
-  deck: Deck
-): ReadonlyMap<PipColor, ColourSourceTarget> {
-  return sourceTargetsByColour(playedDeckCards(deck).flatMap(castableSpells));
-}
-
-/**
- * One spell per half a player can cast: a split or adventure card's halves are cast apart, so
- * each is its own spell, as the Mana base check reads them (`castableCosts`).
- */
-function castableSpells({
-  name,
-  manaCost,
-}: Pick<DeckCard, "name" | "manaCost">): readonly SpellCost[] {
-  return castableCosts(manaCost).map((half) => ({ name, manaCost: half }));
-}
-
-/**
- * True when the card would need more sources of some colour than the deck already does. A colour
- * is set by its most demanding spell, so the card alone, against the deck's targets, decides it.
- * A colour the deck asked for nothing of counts as raised.
- */
-function raisesASourceTarget(
-  card: Pick<DeckCard, "name" | "manaCost">,
-  targets: ReadonlyMap<PipColor, ColourSourceTarget>
-): boolean {
-  return [...sourceTargetsByColour(castableSpells(card))].some(
-    ([colour, { sources }]) => sources > (targets.get(colour)?.sources ?? 0)
-  );
-}
-
-/** The deck with the card added, as its row would be stored (`row` when already built). */
-function withCard(
-  deck: Deck,
+/** The first rule that keeps the card out: the deck's and the bracket's, then a known combo. */
+function refusalOf(
   card: ScryfallCard,
-  row: DeckCard = makeDeckCard(card)
-): Deck {
-  const added = { ...row, isGameChanger: card.game_changer === true };
-  return { ...deck, cards: [...deck.cards, added] };
+  { deck, bracket, heldBack }: PickContext
+): CompletionRefusal | null {
+  const refusal = candidateRefusal(card, deck, bracket);
+  if (refusal !== null) return refusal;
+  const held = heldBack.find(({ name }) => name === card.name);
+  return held ? { rule: "twoCardCombo", with: held.with } : null;
 }
 
 function lineOf(

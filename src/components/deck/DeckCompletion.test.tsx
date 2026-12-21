@@ -61,6 +61,7 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
       },
     ],
     combos: { state: "checked", heldBack: [] },
+    drops: { shown: [], total: 0 },
     landFormula: { kind: "known", lands: 38.46 },
     figures: {
       before: { averageManaValue: 3.1, gameChangers: 1 },
@@ -206,15 +207,182 @@ describe("the proposal", () => {
           state: "checked",
           heldBack: [{ name: "Demonic Consultation", with: "Thassa's Oracle" }],
         },
+        drops: {
+          shown: [
+            {
+              scryfallId: "consultation",
+              name: "Demonic Consultation",
+              reason: { rule: "twoCardCombo", with: "Thassa's Oracle" },
+            },
+          ],
+          total: 1,
+        },
       })
     );
     open();
 
     expect(
       await screen.findByText(
-        "Demonic Consultation is left out: with Thassa's Oracle it makes a two-card infinite combo, which Bracket 2 does not expect."
+        "1 card you own was left out because it makes a two-card infinite combo. The list at the end of this page names it."
+      )
+    ).toBeVisible();
+    expect(screen.getAllByText(/Demonic Consultation/)).toHaveLength(1);
+    expect(
+      screen.getByText(
+        "Demonic Consultation not proposed: two-card infinite combo with Thassa's Oracle, none at Bracket 2"
       )
     ).toBeInTheDocument();
+  });
+
+  describe("the owned cards a rule kept out (4.6)", () => {
+    /** The list an entry is in: it has no name of its own, the line that opens it says what it is. */
+    const listHolding = (entry: string): HTMLElement => {
+      const list = screen.getByText(entry).closest("ul");
+      if (list === null) throw new Error(`"${entry}" is in no list`);
+      return list;
+    };
+    const shown: CompletionAnswer["drops"]["shown"] = [
+      {
+        scryfallId: "rift",
+        name: "Cyclonic Rift",
+        reason: { rule: "gameChangerLimit", limit: 0 },
+      },
+      {
+        scryfallId: "vault",
+        name: "Mana Vault",
+        reason: { rule: "permanentFastManaLimit", limit: 0 },
+      },
+      {
+        scryfallId: "warp",
+        name: "Time Warp",
+        reason: { rule: "extraTurns" },
+      },
+      {
+        scryfallId: "geddon",
+        name: "Armageddon",
+        reason: { rule: "massLandDenial" },
+      },
+      {
+        scryfallId: "stone",
+        name: "Worn Powerstone",
+        reason: { rule: "companion" },
+      },
+    ];
+
+    it.each<[TestLocale, string, readonly string[]]>([
+      [
+        "en",
+        "Cards you own that a rule kept out (5)",
+        [
+          "Cyclonic Rift not proposed: Game Changer, limit 0 at Bracket 2",
+          "Mana Vault not proposed: Permanent Fast Mana, limit 0 at Bracket 2",
+          "Time Warp not proposed: extra turn; out of caution, we propose none at Bracket 2",
+          "Armageddon not proposed: mass land denial, none at Bracket 2",
+          "Worn Powerstone not proposed: it breaks your companion's condition",
+        ],
+      ],
+      [
+        "fr",
+        "Cartes que vous possédez et qu'une règle a écartées (5)",
+        [
+          "Cyclonic Rift non proposée : Game Changer, limite de 0 au bracket 2",
+          "Mana Vault non proposée : mana rapide permanent, limite de 0 au bracket 2",
+          "Time Warp non proposée : tour supplémentaire ; par prudence, nous n'en proposons aucune au bracket 2",
+          "Armageddon non proposée : destruction massive de terrains, aucune au bracket 2",
+          "Worn Powerstone non proposée : elle enfreint la condition de votre compagnon",
+        ],
+      ],
+    ])(
+      "lists them in %s, closed until the player opens it",
+      async (locale, title, sentences) => {
+        answers(anAnswer({ drops: { shown, total: 5 } }));
+        open(locale);
+
+        const summary = await screen.findByText(title);
+        const [first] = sentences;
+        expect(screen.getByText(first ?? "")).not.toBeVisible();
+
+        await userEvent.click(summary);
+
+        const list = within(listHolding(first ?? ""));
+        expect(
+          list.getAllByRole("listitem").map(({ textContent }) => textContent)
+        ).toEqual(sentences);
+        expect(list.queryByRole("button")).toBeNull();
+      }
+    );
+
+    it.each<[TestLocale, number, string, string]>([
+      ["en", 6, "Cards you own that a rule kept out (6)", "and 1 more card"],
+      [
+        "en",
+        47,
+        "Cards you own that a rule kept out (47)",
+        "and 42 more cards",
+      ],
+      [
+        "fr",
+        47,
+        "Cartes que vous possédez et qu'une règle a écartées (47)",
+        "et 42 autres cartes",
+      ],
+    ])(
+      "says in %s that %i were kept out when it names only five",
+      async (locale, total, title, rest) => {
+        answers(anAnswer({ drops: { shown, total } }));
+        open(locale);
+
+        await userEvent.click(await screen.findByText(title));
+
+        expect(
+          within(listHolding(rest)).getAllByRole("listitem").at(-1)
+        ).toHaveTextContent(rest);
+      }
+    );
+
+    it("does not say that no owned card fits when a rule kept them all out", async () => {
+      answers(anAnswer({ lines: [], drops: { shown, total: 5 } }));
+      open();
+
+      expect(
+        await screen.findByText(
+          "A rule keeps out the cards you own that would do what this deck lacks. The list at the end of this page gives the reasons."
+        )
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/No card you own fills/)).toBeNull();
+    });
+
+    it.each<[TestLocale, string]>([
+      [
+        "en",
+        "Ramp: 5 missing. A rule keeps out the other cards you own that do this job.",
+      ],
+      [
+        "fr",
+        "Accélération de mana : il en manque 5. Une règle écarte les autres cartes que vous possédez et qui font ce travail.",
+      ],
+    ])(
+      "says in %s that a job stays short because of a rule",
+      async (locale, sentence) => {
+        answers(
+          anAnswer({
+            drops: { shown, total: 5 },
+            shortfalls: [{ role: "ramp", missing: 5, because: "keptOut" }],
+          })
+        );
+        open(locale);
+
+        expect(await screen.findByText(sentence)).toBeInTheDocument();
+      }
+    );
+
+    it("shows nothing when no rule kept a card out", async () => {
+      answers(anAnswer());
+      open();
+
+      await screen.findByRole("heading", { level: 1 });
+      expect(screen.queryByText(/a rule kept out/)).toBeNull();
+    });
   });
 
   it("says when combos were not checked", async () => {
