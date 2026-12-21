@@ -1,5 +1,6 @@
 /**
- * Reads one year of a player's statistics from the database (I-60 slice 2,
+ * Reads a player's statistics from the database, for one year or over all
+ * their decks (I-60 slice 2 and requirement 3.1,
  * `docs/product/specs/i60-player-stats-and-year-in-review.md`).
  *
  * Deck analysis, Prisma adapter. Every query is scoped to the player: their
@@ -8,10 +9,12 @@
  * has no row, so it is simply absent (3.7). Snapshot dates come from
  * `DeckSnapshot.createdAt`; the card lists they hold are not read.
  *
- * Cards are read only where a figure counts them (#1856): every card of the
- * active Commander-family decks, and the commander rows of the others. A
- * request makes five queries whatever the number of decks: the account, the
- * decks, the snapshot dates, then the two card reads.
+ * Cards are read only where a figure counts them (#1856). For a year: every
+ * card of the active Commander-family decks, and the commander rows of the
+ * others, in five queries whatever the number of decks: the account, the
+ * decks, the snapshot dates, then the two card reads. For all decks: every
+ * card of every Commander-family deck and no other, in three queries (the
+ * account, the decks, the cards), so the rows grow with those decks.
  *
  * Not a snapshot read: the queries run in separate steps, so a deck saved
  * while the read runs may show either version. A read-only page needs no
@@ -25,11 +28,15 @@ import { prisma } from "@/lib/db/prisma";
 import { isDeckFormat } from "./formats";
 import {
   countsDeckCards,
+  isCommanderFamily,
   type PlayerStatsDeck,
+  type StatsDeckContents,
   type StatsWindow,
 } from "./player-stats";
 import {
+  buildAllDecksReport,
   buildPlayerStatsReport,
+  parseStatsScope,
   parseStatsYear,
   statsWindowOf,
   statsYears,
@@ -94,7 +101,9 @@ const COMMANDER_ROWS = {
 export interface PlayerStatsQuery {
   /** The signed-in account's id, as `requireAuth` or `auth()` resolved it */
   readonly userId: string;
-  /** The `year` query value, or null for the current year */
+  /** The `scope` query value: which decks to count, or null for a year's active decks */
+  readonly scope: string | null;
+  /** The `year` query value, or null for the current year; checked, then unused, under all decks */
   readonly year: string | null;
   /** The request time, which sets the current year */
   readonly now: Date;
@@ -104,19 +113,25 @@ export interface PlayerStatsQuery {
 export type PlayerStatsReadResult =
   | { readonly kind: "found"; readonly report: PlayerStatsReport }
   | { readonly kind: "invalid-year" }
+  | { readonly kind: "invalid-scope" }
   | { readonly kind: "no-account" };
 
 /**
- * Reads and counts one year of the player's statistics.
+ * Reads and counts the player's statistics: one year's active decks, or every
+ * deck they have (requirement 3.1).
  *
- * @param query - the player, the year asked for and the request time
- * @returns the report; `invalid-year` for a year outside the current one and
- *   the account's first; `no-account` when the account is gone
+ * @param query - the player, the decks and the year asked for, and the request time
+ * @returns the report; `invalid-scope` for an unknown choice of decks;
+ *   `invalid-year` for a year outside the current one and the account's first;
+ *   `no-account` when the account is gone
  * @throws When the database cannot be read
  */
 export async function readPlayerStatsReport(
   query: PlayerStatsQuery
 ): Promise<PlayerStatsReadResult> {
+  const scope = parseStatsScope(query.scope);
+  if (scope === null) return { kind: "invalid-scope" };
+
   const account = await prisma.user.findUnique({
     where: { id: query.userId },
     select: { createdAt: true },
@@ -127,16 +142,88 @@ export async function readPlayerStatsReport(
   const year = parseStatsYear(query.year, years);
   if (year === null) return { kind: "invalid-year" };
 
-  const { decks, rows } = await readStatsRows(
-    query.userId,
-    statsWindowOf(year)
-  );
-  const report = buildPlayerStatsReport({ year, years, decks, rows });
-  return { kind: "found", report };
+  switch (scope) {
+    case "active": {
+      const read = await readStatsRows(query.userId, statsWindowOf(year));
+      const report = buildPlayerStatsReport({ year, years, ...read });
+      return { kind: "found", report };
+    }
+    case "all": {
+      const read = await readAllDecksRows(query.userId);
+      return { kind: "found", report: buildAllDecksReport({ years, ...read }) };
+    }
+    default: {
+      const unreachable: never = scope;
+      return unreachable;
+    }
+  }
+}
+
+/** What a read hands to the counting: the deck names, and the rows `Row` holds. */
+interface StatsRows<Row> {
+  readonly decks: readonly StatsDeckName[];
+  readonly rows: readonly Row[];
 }
 
 /**
- * The player's deck names and the rows the counting reads, every deck of
+ * Every deck of the player and the cards a figure counts: all the cards of
+ * the Commander-family decks, and none of the others, whose format is all that
+ * counts (requirement 3.2). No date is compared, so no snapshot is read.
+ */
+async function readAllDecksRows(
+  userId: string
+): Promise<StatsRows<StatsDeckContents>> {
+  const decks = await readDecks(userId);
+  const cards = await prisma.deckCard.findMany({
+    where: {
+      deckId: {
+        in: decks
+          .filter(
+            ({ format }) => isDeckFormat(format) && isCommanderFamily(format)
+          )
+          .map((deck) => deck.id),
+      },
+    },
+    select: CARD_COLUMNS,
+  });
+  return {
+    decks: namesOf(decks),
+    rows: toRows({ decks, cards, snapshotDatesOf: () => [] }),
+  };
+}
+
+/** The deck columns of every deck the player has. */
+function readDecks(userId: string): Promise<readonly StoredStatsDeck[]> {
+  return prisma.deck.findMany({ where: { userId }, select: DECK_COLUMNS });
+}
+
+/** The decks' ids and names, which label the links behind each figure. */
+function namesOf(decks: readonly StoredStatsDeck[]): readonly StatsDeckName[] {
+  return decks.map(({ id, name }) => ({ id, name }));
+}
+
+/** The stored rows one read gathered. */
+interface GatheredRows {
+  readonly decks: readonly StoredStatsDeck[];
+  readonly cards: readonly StoredStatsCard[];
+  readonly snapshotDatesOf: (deckId: string) => readonly Date[];
+}
+
+/** The rows the counting reads; a deck of a format this build does not know has none. */
+function toRows(gathered: GatheredRows): readonly PlayerStatsDeck[] {
+  const cardsByDeck = groupByDeck(gathered.cards);
+  return gathered.decks.flatMap((deck) => {
+    const row = toPlayerStatsDeck({
+      deck,
+      cards: cardsByDeck.get(deck.id) ?? [],
+      snapshotDates: gathered.snapshotDatesOf(deck.id),
+    });
+    return row === null ? [] : [row];
+  });
+}
+
+/**
+ * The player's deck names and the rows a year's counting reads, every deck of
  * theirs included. A deck whose cards no figure counts (`countsDeckCards`)
  * comes with its commander and partner rows only: its row names its
  * commanders exactly, and its main cards, colour identity and bracket
@@ -145,14 +232,8 @@ export async function readPlayerStatsReport(
 async function readStatsRows(
   userId: string,
   window: StatsWindow
-): Promise<{
-  readonly decks: readonly StatsDeckName[];
-  readonly rows: readonly PlayerStatsDeck[];
-}> {
-  const decks = await prisma.deck.findMany({
-    where: { userId },
-    select: DECK_COLUMNS,
-  });
+): Promise<StatsRows<PlayerStatsDeck>> {
+  const decks = await readDecks(userId);
   const snapshotDates = await readSnapshotDates(decks.map((deck) => deck.id));
   const datesOf = (deckId: string) => snapshotDates.get(deckId) ?? [];
   const countedIds = new Set(
@@ -160,22 +241,14 @@ async function readStatsRows(
       .filter((deck) => countsCardsOf(deck, datesOf(deck.id), window))
       .map((deck) => deck.id)
   );
-  const cardsByDeck = groupByDeck(
-    await readStatsCards({
-      everyCard: decks.filter((deck) => countedIds.has(deck.id)),
-      commandersOnly: decks.filter((deck) => !countedIds.has(deck.id)),
-    })
-  );
-
-  const rows = decks.flatMap((deck) => {
-    const row = toPlayerStatsDeck({
-      deck,
-      cards: cardsByDeck.get(deck.id) ?? [],
-      snapshotDates: datesOf(deck.id),
-    });
-    return row === null ? [] : [row];
+  const cards = await readStatsCards({
+    everyCard: decks.filter((deck) => countedIds.has(deck.id)),
+    commandersOnly: decks.filter((deck) => !countedIds.has(deck.id)),
   });
-  return { decks: decks.map(({ id, name }) => ({ id, name })), rows };
+  return {
+    decks: namesOf(decks),
+    rows: toRows({ decks, cards, snapshotDatesOf: datesOf }),
+  };
 }
 
 /** When each snapshot of the decks was taken, by deck. */

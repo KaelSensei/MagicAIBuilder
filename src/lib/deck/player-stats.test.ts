@@ -167,6 +167,18 @@ describe("countPlayerStats", () => {
     ]);
   });
 
+  it("names no commander for a deck that has none yet", () => {
+    const stats = countPlayerStats(
+      [
+        aStatsDeck({ deckId: "atraxa", commanders: ["Atraxa, Praetors' Voice"] }),
+        aStatsDeck({ deckId: "unfinished", commanders: [] }),
+      ],
+      YEAR_2026
+    );
+
+    expect(stats.commanders.map(({ names }) => names)).toEqual([["Atraxa, Praetors' Voice"]]);
+  });
+
   it("marks a commander new when none of the player's decks created before the window had it", () => {
     const decks = [
       aStatsDeck({ deckId: "atraxa-2025", createdAt: BEFORE_THE_WINDOW, updatedAt: BEFORE_THE_WINDOW }),

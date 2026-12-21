@@ -12,7 +12,10 @@
  */
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PlayerStatsReport } from "@/lib/deck/player-stats-report";
+import type {
+  AllDecksStatsReport,
+  YearStatsReport,
+} from "@/lib/deck/player-stats-report";
 import type { TableRead, TableRow } from "@/test/in-memory-prisma-tables";
 
 const fake = vi.hoisted(() => {
@@ -218,10 +221,19 @@ function cardNamesReadFor(deckId: string): readonly unknown[] {
     .map((row) => row.name);
 }
 
-/** Reads a 200 answer's report. */
-async function reportOf(response: Response): Promise<PlayerStatsReport> {
+/** Reads a 200 answer's report of one year. */
+async function reportOf(response: Response): Promise<YearStatsReport> {
   expect(response.status).toBe(200);
-  const report: PlayerStatsReport = await response.json();
+  const report: YearStatsReport = await response.json();
+  return report;
+}
+
+/** Reads a 200 answer's report over all decks. */
+async function allDecksReportOf(
+  response: Response
+): Promise<AllDecksStatsReport> {
+  expect(response.status).toBe(200);
+  const report: AllDecksStatsReport = await response.json();
   return report;
 }
 
@@ -414,6 +426,158 @@ describe("GET /api/user/stats", () => {
 
     expect(queriesForAHandful).toBeLessThanOrEqual(2);
     expect(cardReads()).toHaveLength(queriesForAHandful);
+  });
+
+  it("counts every deck under all decks, one last touched before this year included, with no figure that belongs to a year", async () => {
+    signInAs(PLAYER);
+    seedPartnerPairAndOlderDecks();
+
+    const report = await allDecksReportOf(await getStats("?scope=all"));
+
+    const commanderDecks = [ELVES, MARWYN, SHEOLDRED, OLD, PAIR, OLD_PAIR];
+    expect(report.year).toBeNull();
+    expect(report.years).toEqual([2026, 2025]);
+    expect(report.stats).toEqual({
+      countedDeckIds: [
+        ELVES,
+        MARWYN,
+        SHEOLDRED,
+        MODERN,
+        OLD,
+        PAIR,
+        OLD_PAIR,
+        OLD_MODERN,
+      ],
+      formats: [
+        { format: "commander", deckIds: commanderDecks },
+        { format: "modern", deckIds: [MODERN, OLD_MODERN] },
+      ],
+      commanderDeckIds: commanderDecks,
+      colors: [
+        { color: "W", deckIds: [OLD, PAIR, OLD_PAIR] },
+        { color: "U", deckIds: [PAIR, OLD_PAIR] },
+        { color: "B", deckIds: [SHEOLDRED] },
+        { color: "R", deckIds: [] },
+        { color: "G", deckIds: [ELVES, MARWYN] },
+      ],
+      colorIdentities: [
+        { identity: ["G"], deckIds: [ELVES, MARWYN] },
+        { identity: ["W", "U"], deckIds: [PAIR, OLD_PAIR] },
+        { identity: ["B"], deckIds: [SHEOLDRED] },
+        { identity: ["W"], deckIds: [OLD] },
+      ],
+      commanders: [
+        { names: ["Thrasios", "Tymna"], deckIds: [PAIR, OLD_PAIR] },
+        { names: ["Ezuri, Renegade Leader"], deckIds: [ELVES] },
+        { names: ["Marwyn, the Nurturer"], deckIds: [MARWYN] },
+        { names: ["Old Commander"], deckIds: [OLD] },
+        { names: ["Sheoldred, the Apocalypse"], deckIds: [SHEOLDRED] },
+      ],
+      cardsUsedMost: [
+        {
+          name: "Sol Ring",
+          deckIds: [ELVES, MARWYN, SHEOLDRED, PAIR, OLD_PAIR],
+        },
+        { name: "Mana Crypt", deckIds: [OLD_PAIR] },
+      ],
+      sharedCards: {
+        count: 1,
+        mostShared: [
+          {
+            name: "Sol Ring",
+            deckIds: [ELVES, MARWYN, SHEOLDRED, PAIR, OLD_PAIR],
+          },
+        ],
+      },
+      brackets: [1, 2, 3, 4, 5].map((bracket) => ({
+        bracket,
+        computedDeckIds:
+          new Map([
+            [1, [ELVES, MARWYN, SHEOLDRED, OLD, PAIR]],
+            [3, [OLD_PAIR]],
+          ]).get(bracket) ?? [],
+        targetDeckIds: bracket === 3 ? commanderDecks : [],
+      })),
+    });
+  });
+
+  it("leaves a deck of a format this build does not know out of every count, in a year and under all decks", async () => {
+    signInAs(PLAYER);
+    fake.tables.set("deck", [
+      deckRow(ELVES, PLAYER),
+      deckRow(OLD, PLAYER, { format: "retired-format" }),
+    ]);
+
+    const inTheYear = await reportOf(await getStats());
+    const allDecks = await allDecksReportOf(await getStats("?scope=all"));
+
+    expect(inTheYear.stats.formats).toEqual([
+      { format: "commander", deckIds: [ELVES] },
+    ]);
+    expect(allDecks.stats).toMatchObject({
+      countedDeckIds: [ELVES],
+      commanderDeckIds: [ELVES],
+    });
+  });
+
+  it("answers the same for the active decks asked for by name as for no choice", async () => {
+    signInAs(PLAYER);
+
+    const byDefault = await reportOf(await getStats());
+    const byName = await reportOf(await getStats("?scope=active"));
+
+    expect(byName).toEqual(byDefault);
+  });
+
+  it("refuses an unknown choice of decks, and an invalid year even under all decks", async () => {
+    signInAs(PLAYER);
+
+    expect((await getStats("?scope=public")).status).toBe(400);
+    expect((await getStats("?scope=")).status).toBe(400);
+    expect((await getStats("?scope=all&year=2024")).status).toBe(400);
+  });
+
+  it("keeps all decks private: 401 signed out, never another player's deck, never stored by a cache", async () => {
+    fake.auth.mockResolvedValue(null);
+    expect((await getStats("?scope=all")).status).toBe(401);
+
+    signInAs(PLAYER);
+    const response = await getStats("?scope=all");
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    const body = JSON.stringify(await allDecksReportOf(response));
+
+    expect(body).not.toContain(RIVAL_DECK);
+    expect(body).not.toContain("Rival Commander");
+  });
+
+  it("reads the cards of all decks in one query, no snapshot date, and no card of a deck outside the Commander formats", async () => {
+    signInAs(PLAYER);
+    seedPartnerPairAndOlderDecks();
+
+    await allDecksReportOf(await getStats("?scope=all"));
+
+    expect(cardReads()).toHaveLength(1);
+    expect(fake.reads.filter((read) => read.table === "deckSnapshot")).toEqual(
+      []
+    );
+    expect(cardNamesReadFor(OLD_PAIR)).toEqual([
+      "Thrasios",
+      "Tymna",
+      "Sol Ring",
+      "Mana Crypt",
+    ]);
+    expect(cardNamesReadFor(MODERN)).toEqual([]);
+    expect(cardNamesReadFor(OLD_MODERN)).toEqual([]);
+  });
+
+  it("spends one read budget on both choices of decks", async () => {
+    signInAs(PLAYER);
+    const thirtyReads = Array.from({ length: 30 }, (_, index) =>
+      getStats(index % 2 === 0 ? "" : "?scope=all")
+    );
+    await Promise.all(thirtyReads);
+
+    expect((await getStats("?scope=all")).status).toBe(429);
   });
 
   it("estimates each Commander deck's bracket without combo data and says the combo floor was not checked", async () => {
