@@ -26,7 +26,11 @@ export const PUBLIC_DECK_AUTHOR_SELECT = {
   image: true,
 } as const satisfies Prisma.UserSelect;
 
-/** Card columns a public surface renders; owner notes are deliberately absent. */
+/**
+ * Card columns a public surface renders; owner notes are deliberately absent.
+ * The zone is public (the share page and the builder show it) and keeps the
+ * sideboard and the maybeboard out of the public card count.
+ */
 export const PUBLIC_DECK_CARD_SELECT = {
   id: true,
   scryfallId: true,
@@ -41,6 +45,7 @@ export const PUBLIC_DECK_CARD_SELECT = {
   isCommander: true,
   isPartner: true,
   isGameChanger: true,
+  zone: true,
 } as const satisfies Prisma.DeckCardSelect;
 
 /**
@@ -79,9 +84,8 @@ export type PublicDeckRecord = Prisma.DeckGetPayload<{
 
 /**
  * Card columns a fork copies: the public ones, plus what the copy needs to
- * work as a deck of its own — the Scryfall card text the builder reads and the
- * zone that keeps a maybeboard card out of the main deck. Neither belongs to
- * the owner. The owner's notes stay out.
+ * work as a deck of its own — the Scryfall card text the builder reads. None
+ * of it belongs to the owner. The owner's notes stay out.
  */
 const FORK_SOURCE_CARD_SELECT = {
   ...PUBLIC_DECK_CARD_SELECT,
@@ -91,7 +95,6 @@ const FORK_SOURCE_CARD_SELECT = {
   power: true,
   toughness: true,
   isBanned: true,
-  zone: true,
 } as const satisfies Prisma.DeckCardSelect;
 
 /**

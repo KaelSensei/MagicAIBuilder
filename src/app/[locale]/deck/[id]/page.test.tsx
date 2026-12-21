@@ -39,6 +39,7 @@ const ATRAXA: PublicCard = {
   isCommander: true,
   isPartner: false,
   isGameChanger: false,
+  zone: "main",
 };
 
 const PUBLIC_DECK: PublicDeck = {
