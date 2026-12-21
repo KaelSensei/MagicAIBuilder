@@ -811,7 +811,8 @@ export default function BuilderPage() {
   );
 
   const handleAddToZone = useCallback(
-    (searchCard: ScryfallCard, zone: DeckZone) => addFromSearch(searchCard, zone),
+    (searchCard: ScryfallCard, zone: DeckZone) =>
+      addFromSearch(searchCard, zone),
     [addFromSearch]
   );
 

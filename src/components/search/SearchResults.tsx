@@ -40,7 +40,10 @@ interface ResultCardsProps {
   readonly draggable?: boolean;
   readonly onAddToMaybeboard?: (card: ScryfallCard) => void;
   /** Adds the card; resolves `false` when the deck refused it. */
-  readonly onAddToZone?: (card: ScryfallCard, zone: DeckZone) => Promise<boolean>;
+  readonly onAddToZone?: (
+    card: ScryfallCard,
+    zone: DeckZone
+  ) => Promise<boolean>;
 }
 
 interface SearchResultsProps extends ResultCardsProps {
