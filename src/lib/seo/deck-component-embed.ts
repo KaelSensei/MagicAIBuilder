@@ -167,8 +167,9 @@ function bylineWithin(deck: ComponentEmbedDeck, nameBytes: number): Byline {
 }
 
 /**
- * The deck's Discord component embed, as the JSON of an inline
- * `<script id="discord:component-embed" type="application/json">`.
+ * The deck's Discord component embed as JSON, served by
+ * `/embed/discord/deck/[id]`. Escaped as for an inline script too, so either
+ * of Discord's two forms can carry it within the same budget.
  *
  * @returns the payload within `COMPONENT_EMBED_BYTES` with escapes counted:
  *   the name and author are halved until it fits, then the thumbnail goes;
