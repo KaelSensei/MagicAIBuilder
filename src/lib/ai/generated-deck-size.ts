@@ -12,6 +12,10 @@
  * @module ai/generated-deck-size
  */
 import type { AICard, DeckCorrection } from "@/app/api/ai/build/types";
+import {
+  BASIC_LAND_FOR,
+  COLORLESS_BASIC_LAND,
+} from "@/lib/deck/basic-land-names";
 import type { PipColor } from "@/lib/deck/mana-alignment";
 import { describeRejectionRule } from "./rejection-rule";
 import type { RejectionRule } from "./rejection-rule-code";
@@ -42,18 +46,6 @@ export type SizeRepair<Reason = string> =
       readonly corrections: readonly DeckCorrection[];
     }
   | { readonly status: "rejected"; readonly reasons: readonly Reason[] };
-
-/** The basic land that taps for each colour. */
-const BASIC_LAND_FOR: Readonly<Record<PipColor, string>> = {
-  W: "Plains",
-  U: "Island",
-  B: "Swamp",
-  R: "Mountain",
-  G: "Forest",
-};
-
-/** The basic land a colourless command zone may run. */
-const COLORLESS_BASIC_LAND = "Wastes";
 
 /** The basic lands of one name to add. */
 interface BasicLandsToAdd {

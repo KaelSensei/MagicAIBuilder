@@ -288,8 +288,14 @@ function referencesFor(
   ];
 }
 
-/** The commanders' colour identity (CR 903.4), in WUBRG order. */
-function identityOf(commanders: readonly DeckCard[]): readonly PipColor[] {
+/**
+ * The commanders' combined colour identity (CR 903.4, 702.124c), in WUBRG order.
+ *
+ * @param commanders - the commander and, with a partner ability, the second one
+ */
+export function identityOf(
+  commanders: readonly DeckCard[]
+): readonly PipColor[] {
   const identity = new Set(commanders.flatMap((card) => card.colorIdentity));
   return PIP_COLORS.filter((colour) => identity.has(colour));
 }

@@ -204,6 +204,32 @@ describe("GET /api/decks/[id]/completion", () => {
     });
   });
 
+  it("answers the basic lands that fill the land slots, with the figures behind them", async () => {
+    storedDeck([
+      { ...COMMANDER, manaCost: "{2}{W}{U}", colorIdentity: ["W", "U"] },
+      row({
+        id: "p",
+        name: "Plains",
+        typeLine: "Basic Land — Plains",
+        category: "land",
+        quantity: 30,
+      }),
+    ]);
+
+    // The commander is gold: each colour wants 16 sources and one more (Karsten's 3C entry).
+    expect(await (await ask()).json()).toMatchObject({
+      ruleVersion: 4,
+      landSlots: 6,
+      basicLands: {
+        split: "bySourceTargets",
+        basics: [
+          { name: "Plains", count: 0, target: 17, sources: 30 },
+          { name: "Island", count: 6, target: 17, sources: 0 },
+        ],
+      },
+    });
+  });
+
   it("keeps out the second piece of a two-card combo at Bracket 2, and names the first", async () => {
     storedDeck([COMMANDER, LANDS, row({ id: "o", name: "Thassa's Oracle" })]);
     owns([aRampCard(1, { name: "Demonic Consultation" }), aRampCard(2)]);
