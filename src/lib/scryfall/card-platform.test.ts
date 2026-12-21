@@ -16,6 +16,9 @@ const DOMINARIA = {
   artist: "Adam Paquette",
   layout: "normal",
   legalities: { brawl: "legal" },
+  image_uris: {
+    jpeg: "https://cards.scryfall.io/normal/front/d/0/dom-card.jpg?1",
+  },
 };
 
 const DOM_SET = { code: "dom", arena_code: "dar", mtgo_code: "dar" };
@@ -37,6 +40,13 @@ describe("cardPlatformInfo", () => {
       brawlLegal: true,
       artist: "Adam Paquette",
       layout: "normal",
+      pictures: [
+        {
+          imageUrl: "https://cards.scryfall.io/normal/front/d/0/dom-card.jpg?1",
+          artist: "Adam Paquette",
+        },
+      ],
+      related: [],
     });
   });
 
@@ -45,7 +55,11 @@ describe("cardPlatformInfo", () => {
       { ...DOMINARIA, arena_id: undefined, legalities: {} },
       DOM_SET
     );
-    expect(info).toMatchObject({ kind: "known", arenaId: null, brawlLegal: null });
+    expect(info).toMatchObject({
+      kind: "known",
+      arenaId: null,
+      brawlLegal: null,
+    });
   });
 
   it("does not copy the Scryfall set code into the Arena code when the set is unknown", () => {

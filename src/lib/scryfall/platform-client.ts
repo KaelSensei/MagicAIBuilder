@@ -1,7 +1,7 @@
 /**
  * The browser's read of `GET /api/cards/platform` (I-50 slice 1): the
- * platform facts of a deck's printings, which an export context holds (I-50
- * requirement 2.1).
+ * platform facts of a deck's printings and of the printings they bring to the
+ * table, which an export context holds (I-50 requirements 2.1, 4.4, 4.6).
  *
  * Card catalog, browser side. The route answers at most 250 printings a
  * request (`MAX_PLATFORM_IDS`) and refuses a whole list for one malformed id,
@@ -21,6 +21,7 @@ import type {
   PlatformSetCodes,
 } from "./card-platform";
 import { MAX_PLATFORM_IDS } from "./platform-ids";
+import type { RelatedCard } from "./related-cards";
 import { isScryfallId } from "./scryfall-id";
 
 const PLATFORM_GAMES = [
@@ -33,6 +34,11 @@ const PLATFORM_SET_CODES = [
   "read",
   "unread",
 ] as const satisfies readonly PlatformSetCodes[];
+
+const RELATED_ROLES = [
+  "piece",
+  "meldResult",
+] as const satisfies readonly RelatedCard["role"][];
 
 /** One printing's facts, as the route sends `CardPlatformInfo`. */
 const cardPlatformInfoSchema = z.object({
@@ -50,12 +56,26 @@ const cardPlatformInfoSchema = z.object({
   brawlLegal: z.boolean().nullable(),
   artist: z.string().nullable(),
   layout: z.string().nullable(),
+  pictures: z.array(
+    z.object({ imageUrl: z.string(), artist: z.string().nullable() })
+  ),
+  related: z.array(
+    z.object({
+      role: z.enum(RELATED_ROLES),
+      scryfallId: z.string(),
+      name: z.string(),
+    })
+  ),
 }) satisfies z.ZodType<CardPlatformInfo>;
 
-/** The route's 200 answer: the printings found, and the ids it found none for. */
+/**
+ * The route's 200 answer: the printings found, the ids it found none for, and
+ * the printings found that the asked ones bring to the table.
+ */
 const platformAnswerSchema = z.object({
   cards: z.array(cardPlatformInfoSchema),
   missing: z.array(z.string()),
+  related: z.array(cardPlatformInfoSchema),
 });
 
 /**
@@ -82,7 +102,9 @@ export function platformRequestIds(
  *
  * @param ids - distinct well-formed Scryfall ids, from
  *   {@link platformRequestIds}
- * @returns the facts of every printing the route found; a printing it did not
+ * @returns the facts of every printing the route found, then the facts of
+ *   the printings they bring to the table (tokens, game helpers, meld
+ *   results), so one export context holds both; a printing the route did not
  *   find is absent
  * @throws when a request fails, answers an error status, outlasts the
  *   request deadline or sends an unexpected shape
@@ -115,6 +137,6 @@ function readPlatformBatch(
     if (!answer.success) {
       throw new Error("Platform read sent an unexpected answer");
     }
-    return answer.data.cards;
+    return [...answer.data.cards, ...answer.data.related];
   });
 }

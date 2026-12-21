@@ -40,6 +40,7 @@ describe("ExportModal untested destinations", () => {
       "Not yet tested with Cockatrice",
       "Not yet tested with XMage",
       "Not yet tested with Forge",
+      "Not yet tested with Tabletop Simulator",
       "Not yet tested with TableCommander",
     ]);
   });

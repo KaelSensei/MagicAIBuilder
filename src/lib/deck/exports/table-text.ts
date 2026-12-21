@@ -35,7 +35,11 @@ import {
   printingsMissing,
 } from "./notices";
 import { printingOf } from "./printing";
-import { withoutCompanionRows, type ZoneEntry } from "./sideboard";
+import {
+  sideboardApartFromCompanion,
+  withoutCompanionCopy,
+  type ZoneEntry,
+} from "./sideboard";
 import { commanderEntries, mainDeckEntries } from "./zone-entries";
 
 /** A heading TableCommander's import reads. */
@@ -72,7 +76,7 @@ function companionEntries(deck: Pick<Deck, "companion">): readonly ZoneEntry[] {
 function leftOut(deck: Deck, options: ExportOptions): readonly ExportNotice[] {
   const sideboard = options.includeSideboard
     ? []
-    : droppedZone(withoutCompanionRows(deck), "sideboard");
+    : droppedZone(withoutCompanionCopy(deck), "sideboard");
   return [...sideboard, ...droppedZone(deck, "maybeboard")];
 }
 
@@ -113,23 +117,6 @@ function constructedLayout(deck: Deck): TableTextLayout {
 }
 
 /**
- * The cards the table text writes under `Sideboard` when the player includes
- * the sideboard: every sideboard row in deck order, but a row holding the
- * companion, which the file writes once, under `Companion`. The export
- * dialog offers the choice only when this holds a card.
- *
- * @param deck - the deck exported; only its companion and its card rows are
- *   read
- */
-export function tableTextSideboard(
-  deck: Pick<Deck, "cards" | "companion">
-): readonly ZoneEntry[] {
-  return withoutCompanionRows(deck)
-    .cards.filter((card) => card.zone === "sideboard")
-    .map((card) => ({ card, quantity: card.quantity }));
-}
-
-/**
  * The `Sideboard` section, after the deck, when the player includes the
  * sideboard; none otherwise (Destinations table: "Sideboard only if ticked").
  */
@@ -138,7 +125,7 @@ function sideboardSections(
   options: ExportOptions
 ): readonly Section[] {
   if (!options.includeSideboard) return [];
-  return [{ heading: "Sideboard", entries: tableTextSideboard(deck) }];
+  return [{ heading: "Sideboard", entries: sideboardApartFromCompanion(deck) }];
 }
 
 /**

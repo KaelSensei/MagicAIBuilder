@@ -8,12 +8,15 @@
  *
  * Deck interchange, UI. Not responsible for writing the text
  * (`tableTextExport`) or for which cards the sideboard adds
- * (`tableTextSideboard`).
+ * (`sideboardApartFromCompanion`).
  *
  * @module components/deck/ExportTableTextOptions
  */
 import { useTranslations } from "next-intl";
-import { tableTextSideboard, type ExportOptions } from "@/lib/deck/export";
+import {
+  sideboardApartFromCompanion,
+  type ExportOptions,
+} from "@/lib/deck/export";
 import type { Deck } from "@/lib/deck/types";
 import { ExportOptionBox } from "./ExportOptionBox";
 
@@ -36,7 +39,7 @@ export function ExportTableTextOptions({
   onChange,
 }: ExportTableTextOptionsProps) {
   const t = useTranslations("deck.export.tabletext");
-  if (tableTextSideboard(deck).length === 0) return null;
+  if (sideboardApartFromCompanion(deck).length === 0) return null;
   return (
     <div className="mt-1 space-y-1">
       <ExportOptionBox
