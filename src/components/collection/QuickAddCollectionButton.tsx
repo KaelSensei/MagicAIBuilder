@@ -1,7 +1,7 @@
 "use client";
 /**
  * QuickAddCollectionButton — one-click add to collection from search results.
- * Shows a "+" when card is not owned, "Owned" when it is.
+ * Shows "Own" when the card is not owned, and a check with the owned count when it is.
  */
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -30,6 +30,11 @@ interface QuickAddCollectionButtonProps {
  * "Own Sol Ring", because a result grid holds one button per tile and a screen
  * reader must tell them apart (AC-04-08). It starts with the visible label, as
  * WCAG 2.2 SC 2.5.3 (Label in Name) asks, so a voice command can say it.
+ *
+ * Once the card is owned, the badge shows a check and the count. A screen
+ * reader hears one sentence instead, "You own 2 copies of Sol Ring": the bare
+ * count is hidden from it, and its `title` alone is not read reliably (WCAG 2.2
+ * SC 1.1.1 and 1.3.1, I-04 accessibility).
  *
  * @param props - The card to add, and the placement classes of the caller
  * @returns The "Own" button, the owned count once the card is owned, or nothing for a guest
@@ -73,8 +78,15 @@ export function QuickAddCollectionButton({
         )}
         title={t("owned", { count: owned })}
       >
-        <Check className="w-2.5 h-2.5" />
-        {justAdded ? t("added") : owned}
+        <Check className="w-2.5 h-2.5" aria-hidden="true" />
+        {justAdded ? t("added") : (
+          <>
+            <span aria-hidden="true">{owned}</span>
+            <span className="sr-only">
+              {t("ownedCard", { count: owned, name: card.name })}
+            </span>
+          </>
+        )}
       </span>
     );
   }
