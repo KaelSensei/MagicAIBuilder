@@ -20,6 +20,7 @@ import { deckImageVersion } from "@/lib/seo/deck-image";
 import { oembedLink } from "@/lib/seo/oembed";
 import {
   alternateLinkTags,
+  iconLinkTags,
   linkPreviewTags,
   TEST_ORIGIN,
 } from "@/test/link-preview-tags";
@@ -403,6 +404,52 @@ it("links the oEmbed of a deck its owner has made public, and none of one they k
 
   findDeckForViewer.mockResolvedValue({ ...ownDeck, isPublic: false });
   expect(await linkTypes()).toEqual(["", "en", "fr", "x-default"]);
+});
+
+/** The `<link>` tags Next renders from the deck page's `icons`. */
+async function deckPageIconLinks(locale: string) {
+  return iconLinkTags(
+    await generateMetadata({
+      params: Promise.resolve({ locale, id: "deck-1" }),
+    })
+  );
+}
+
+const SITE_ICON_LINKS = [
+  ["icon", "image/svg+xml", "/favicon.svg"],
+  ["icon", "image/png", "/icons/icon-192.png"],
+  ["icon", "image/png", "/icons/icon-512.png"],
+  ["apple-touch-icon", "", "/icons/apple-touch-icon.png"],
+];
+
+/**
+ * Discord reads the component embed from a `<link>` in the head (I-46
+ * requirement 2.8). Next replaces the layout's `icons`, so the site's icons
+ * are pinned beside it.
+ */
+it("links a public deck's Discord component embed beside the site's icons", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_URL", TEST_ORIGIN);
+  findDeckForViewer.mockResolvedValue(SOCIAL_DECK);
+
+  expect(await deckPageIconLinks("fr")).toEqual([
+    ...SITE_ICON_LINKS,
+    [
+      "discord:component-embed",
+      "application/json",
+      "https://site.example/embed/discord/deck/deck-1",
+    ],
+  ]);
+});
+
+it("links no Discord component embed for a deck its owner keeps private", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_URL", TEST_ORIGIN);
+  findDeckForViewer.mockResolvedValue({
+    ...SOCIAL_DECK,
+    isOwner: true,
+    isPublic: false,
+  });
+
+  expect(await deckPageIconLinks("en")).toEqual(SITE_ICON_LINKS);
 });
 
 it("cuts a long deck name in the preview title and keeps its author", async () => {
