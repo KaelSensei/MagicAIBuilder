@@ -27,7 +27,7 @@ Added 2026-11-10, outside the ranking: [L-40](#l-40-the-ai-acts-transparency-dut
 
 ### Facts about the product the lawyer needs
 
-- **What it is.** A Commander deckbuilder for Magic: The Gathering, in English and French, at an unregistered address: `magicaibuilder.com` is hard-coded but nobody has registered it ([roadmap, seventh pass](roadmap.md#backlog-snapshot---2026-10-20)).
+- **What it is.** A Commander deckbuilder for Magic: The Gathering, in English and French, at `https://magic-ai-builder.vercel.app`. It has no domain of its own yet ([D-02](owner-decisions.md#d-02-the-domain)).
 - **Who runs it.** One owner, an individual in France, who is also the only moderator. No company or tax structure has been chosen yet ([I-30 7.2](specs/i30-business-model-and-paid-tier.md#7-the-legal-gate)).
 - **Who uses it.** Commander players, teenagers among them ([I-38 9](specs/i38-trust-safety-and-user-rights.md#9-minors)). No analytics exist, so no audience figure exists.
 - **Hosting.** Vercel for the application; no function region is set, so functions default to Washington, D.C. (`iad1`), and the plan in use is not recorded. The PostgreSQL database is documented as Supabase in `eu-west-1` (Ireland), on the free plan the code assumes ([infrastructure](../engineering/infrastructure.md), [I-66 open questions](specs/i66-running-costs-and-margin.md#open-questions)).

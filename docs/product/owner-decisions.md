@@ -49,12 +49,12 @@ Ranked by what each decision unblocks and by its deadline. Each one is short to 
 
 ### D-02: The domain
 
-- **Question:** does the owner register `magicaibuilder.com`, which the code names but nobody has registered, and which domain and registrar does production use?
-- **Options:** register `magicaibuilder.com`; register a `.fr` and change the hard-coded fallback; change the fallback so that a production build fails when `NEXT_PUBLIC_BASE_URL` is unset. Registrar: Gandi renews a `.com` at €31.98 a year; at-cost registrars are reported near 10.50 USD.
+- **Question:** does the owner register a domain (`magicaibuilder.com` is free), and which domain and registrar does production use?
+- **Options:** register `magicaibuilder.com`; register a `.fr`; keep `magic-ai-builder.vercel.app`. Once a domain is registered, set `NEXT_PUBLIC_BASE_URL` and `NEXT_PUBLIC_APP_URL` on Vercel; no code changes. Registrar: Gandi renews a `.com` at €31.98 a year; at-cost registrars are reported near 10.50 USD.
 - **Specs recommend:** no recommendation in the specs between the options. [I-66 requirement 5.4](specs/i66-running-costs-and-margin.md#5-fixed-costs-and-the-plan-upgrade-line) sets the bar: "Either the owner registers `magicaibuilder.com`, or the fallback changes and a production build fails when `NEXT_PUBLIC_BASE_URL` is unset."
 - **Unblocks:** the [I-05](roadmap.md#i-05-production-safety) owner action; I-66 slice 0; I-34 slice 8, the Search Console baseline; I-63 slice 0's sending subdomains, which sit under the domain the owner holds; I-52 slice 0's status-page address; and the site URL the Moxfield draft asks for.
 - **Deadline:** none fixed. Verisign's lookup answered 404 on 2026-11-10.
-- **Cost of waiting:** the domain is the structured-data site URL, the contact URL in the `User-Agent` sent to Scryfall and Commander Spellbook, and the fallback for canonicals, `robots.txt` and the sitemap. Anyone may register it and receive that traffic and those signals. Note: until 2026-11-10 the roadmap's [Explicitly Parked Or Blocked](roadmap.md#explicitly-parked-or-blocked) list parked "Custom domain and DNS"; that line now points to this decision.
+- **Cost of waiting:** search engines and shared links learn the `vercel.app` address, and a later move needs redirects. Since 2026-12-20 the code no longer names the unregistered domain: canonicals, hreflang, the sitemap, the preview images and the structured data fall back to `https://magic-ai-builder.vercel.app`, the address the site answers at and the one in the `User-Agent` (`src/lib/site-origin.ts`). Until then production, which has no `NEXT_PUBLIC_BASE_URL`, pointed all of them at `magicaibuilder.com`, which does not resolve. Note: until 2026-11-10 the roadmap's [Explicitly Parked Or Blocked](roadmap.md#explicitly-parked-or-blocked) list parked "Custom domain and DNS"; that line now points to this decision.
 
 ### D-03: The email provider
 

@@ -187,20 +187,20 @@ Index-based figures are read from I-29's `CorpusStat` (scope, metric, value, sam
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                         | Depends on                                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 1   | Index policy function; apply it to commander discovery and profile pages; `x-default` in sitemap entries; public-route parity test                            | —                                                                         |
-| 2   | Public `/rules/game-changers` with alternates and localized metadata; `/rules/comprehensive` public but `noindex`, since it reproduces Wizards' text verbatim | 1                                                                         |
-| 3   | Methods page, version 1, in English, with the citation line and the corpus section; the `bracket-estimate` anchor reserved for I-77 (added 2026-11-11)        | 1                                                                         |
-| 4   | Report framework: edition model, permanent URLs, errata, `Dataset` markup, CSV and JSON downloads with checksums                                              | 3                                                                         |
-| 5   | "Commander Opening Hands" first edition from the seeded model, rerun on the rules in force, with intervals and reproduction steps                             | 4                                                                         |
-| 6   | Five bracket pages with opening-hand norms, linked to the I-28 guide sections                                                                                 | 5; I-28 slice 4 for the guide links                                       |
-| 7   | French review of slices 3, 5 and 6, with locale gating                                                                                                        | 3, 5, 6; I-28 slice 6 for the French guides                               |
-| 8   | Measurement baseline: verified Search Console property, analytics tool, citation log                                                                          | **Blocked** on the owner's domain and analytics decisions                 |
-| 9   | Commander × bracket pages from `CorpusStat`, with thresholds and downloads                                                                                    | 1, 4; I-29 slices 8 and 11                                                |
-| 10  | Card × bracket pages                                                                                                                                          | 9                                                                         |
-| 11  | "State of the Brackets" first edition                                                                                                                         | 9; I-28 slice 2; I-29 slice 9; Spellbook data licence for the combo share |
-| 12  | Precon drift in State of the Brackets: distance of upgraded precons from the box, by months since release                                                     | 11; I-29 slice 7; I-17 catalog                                            |
+| #   | Slice                                                                                                                                                                              | Depends on                                                                |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1   | Index policy function; apply it to commander discovery and profile pages; `x-default` in sitemap entries; public-route parity test                                                 | —                                                                         |
+| 2   | Public `/rules/game-changers` with alternates and localized metadata; `/rules/comprehensive` public but `noindex`, since it reproduces Wizards' text verbatim Done (#2093, #2094). | 1                                                                         |
+| 3   | Methods page, version 1, in English, with the citation line and the corpus section; the `bracket-estimate` anchor reserved for I-77 (added 2026-11-11)                             | 1                                                                         |
+| 4   | Report framework: edition model, permanent URLs, errata, `Dataset` markup, CSV and JSON downloads with checksums                                                                   | 3                                                                         |
+| 5   | "Commander Opening Hands" first edition from the seeded model, rerun on the rules in force, with intervals and reproduction steps                                                  | 4                                                                         |
+| 6   | Five bracket pages with opening-hand norms, linked to the I-28 guide sections                                                                                                      | 5; I-28 slice 4 for the guide links                                       |
+| 7   | French review of slices 3, 5 and 6, with locale gating                                                                                                                             | 3, 5, 6; I-28 slice 6 for the French guides                               |
+| 8   | Measurement baseline: verified Search Console property, analytics tool, citation log                                                                                               | **Blocked** on the owner's domain and analytics decisions                 |
+| 9   | Commander × bracket pages from `CorpusStat`, with thresholds and downloads                                                                                                         | 1, 4; I-29 slices 8 and 11                                                |
+| 10  | Card × bracket pages                                                                                                                                                               | 9                                                                         |
+| 11  | "State of the Brackets" first edition                                                                                                                                              | 9; I-28 slice 2; I-29 slice 9; Spellbook data licence for the combo share |
+| 12  | Precon drift in State of the Brackets: distance of upgraded precons from the box, by months since release                                                                          | 11; I-29 slice 7; I-17 catalog                                            |
 
 Slices 1–7 are **Next**: they need no deck index, and slice 1 alone removes today's thin-page exposure. Slices 9–12 are **Later**, behind I-29. Slice 8 waits for the owner and blocks nothing else: until it lands, each edition records its signals as "not measured" (8.3).
 
@@ -617,22 +617,22 @@ Then it does not call the deck fair, unfair, salty, or a win rate unless the mov
 
 The player-visible outcome is: players, creators and search engines can cite dated Commander figures that nobody else publishes, each with its method, sample size and a way to reproduce it, in English and French, and no thin page is offered to search engines.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -699,6 +699,7 @@ Nothing in the roadmap entry was dropped. The section below is the initiative te
 **User story.** As a reader searching for a Commander figure, I want the page to show the method and the sample size, so that a thin page is not in the index.
 
 **Acceptance.**
+
 - Every public figure names its method, its date and its sample size.
 - A page under the sample threshold is noindex and absent from the sitemap.
 - A filtered URL is noindex.
@@ -720,4 +721,3 @@ Nothing in the roadmap entry was dropped. The section below is the initiative te
 A first dated report and five bracket pages are public signed out, in English and in reviewed French, each figure with its label, sample size, date and methods anchor; a rerun from the recorded inputs reproduces them; and every public page kind is indexed or `noindex` by one tested policy.
 
 ---
-
