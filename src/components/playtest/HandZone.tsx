@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Eye, EyeOff, Plus } from "lucide-react";
+import { Eye, EyeOff, Plus, Search } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import { CARD_BACK_URL } from "@/lib/scryfall/images";
 import { PlaytestCardImage } from "@/components/playtest/PlaytestCardImage";
@@ -17,6 +17,8 @@ interface HandZoneProps {
   readonly hand: readonly DeckCard[];
   readonly libraryCount: number;
   readonly onDrawCard: () => void;
+  /** Opens the library search; not offered while a bottom choice waits. */
+  readonly onSearchLibrary: () => void;
   readonly onMoveCard: (
     cardId: string,
     to: "battlefield" | "graveyard"
@@ -34,10 +36,12 @@ export function HandZone({
   hand,
   libraryCount,
   onDrawCard,
+  onSearchLibrary,
   onMoveCard,
   bottomChoice,
 }: HandZoneProps) {
   const t = useTranslations("playtest.hand");
+  const tLibrary = useTranslations("playtest.librarySearch");
   const localize = useLocalizeDeckCard();
   const [showCards, setShowCards] = useState(false);
   const [contextMenu, setContextMenu] = useState<CardContextMenu | null>(null);
@@ -71,7 +75,7 @@ export function HandZone({
       ) : (
         <>
           {/* Actions */}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={onDrawCard}
@@ -93,6 +97,15 @@ export function HandZone({
             >
               {showCards ? <EyeOff size={14} /> : <Eye size={14} />}
               {t(showCards ? "hideCards" : "showCards")}
+            </button>
+            <button
+              type="button"
+              onClick={onSearchLibrary}
+              aria-haspopup="dialog"
+              className="flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--surface-hover)] px-3 py-2 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
+            >
+              <Search size={14} aria-hidden="true" />
+              {tLibrary("open")}
             </button>
           </div>
 

@@ -449,6 +449,8 @@ Click **Playtest** in the builder toolbar to goldfish your deck — play it solo
 
 **Zones.** Click a card in hand to send it to the **battlefield** or the **graveyard**. On the battlefield you can tap and untap it, add or remove counters, or move it to the graveyard. Graveyard and exile are collapsible lists, and any card in them can be returned to another zone.
 
+**Searching your library.** When you goldfish a tutor or a fetch land, choose _Search library_ under your hand. The list shows the cards left in your library by name, with the cards that have a basic land type (Forest, Breeding Pool) in their own section at the top. Tick one card or several, choose how many copies when there are more than one, then _Put onto the battlefield_. The library keeps its order unless you choose _Put onto the battlefield, then shuffle_. Either way it is one step, and _Undo last action_ takes it back.
+
 **Restart** deals the whole deck again from scratch, clearing mulligans, life changes and every zone. Closing the playtest discards the game — reopening always starts fresh.
 
 ---

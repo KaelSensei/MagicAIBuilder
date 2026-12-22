@@ -251,6 +251,9 @@ function toDeckCard(card: DeckCard | BattlefieldCard): DeckCard {
   return card;
 }
 
-function toBattlefieldCard(card: DeckCard | BattlefieldCard): BattlefieldCard {
+/** A card as it enters the battlefield: untapped (CR 110.5b) and without counters. */
+export function toBattlefieldCard(
+  card: DeckCard | BattlefieldCard
+): BattlefieldCard {
   return { ...card, tapped: false, counters: 0 };
 }
