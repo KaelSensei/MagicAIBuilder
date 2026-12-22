@@ -94,11 +94,13 @@ const WORDS = {
   "": {
     remove: (name: string) => `Remove ${name}`,
     actions: (name: string) => `Actions for ${name}`,
+    selectAll: "Select all",
     zones: { sideboard: /^Sideboard \(/, considering: /^Considering \(/ },
   },
   "/fr": {
     remove: (name: string) => `Retirer ${name}`,
     actions: (name: string) => `Actions pour ${name}`,
+    selectAll: "Tout sélectionner",
     zones: { sideboard: /^Réserve \(/, considering: /^À considérer \(/ },
   },
 } as const;
@@ -198,6 +200,8 @@ for (const prefix of LOCALE_PREFIXES) {
       await expectLegibleName(sideboardRow, "Avenger of Zendikar");
       await expect(sideboardRow.getByText("USD")).toBeInViewport();
       await expectTouchTargets(sideboardRow);
+      const selectAll = page.getByRole("button", { name: words.selectAll });
+      await expectTouchTargets(selectAll.locator("xpath=.."));
       await expectNoHorizontalScroll(page);
       await page.screenshot({
         path: testInfo.outputPath("builder-list-sideboard.png"),
