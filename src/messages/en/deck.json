@@ -92,6 +92,7 @@
     "deckCount": "{count, plural, one {1 deck} other {{count} decks}}",
     "startBuilding": "Start building",
     "startBuildingDescription": "Create your first Commander deck with live bracket scoring and Game Changers detection.",
+    "aiBuilderNote": "Build with AI: a model proposes the list, and the app checks it against the deck rules.",
     "createDeck": "Create Deck",
     "importDeck": "Import a decklist",
     "newDeck": "New Deck",
@@ -323,6 +324,7 @@
     "previewDecklist": "Preview decklist",
     "fieldLabel": "Decklist to import",
     "moxfieldRefused": "Moxfield refused MagicAIBuilder's request, so this deck can't be fetched from here. To import it anyway, open the deck on moxfield.com, use Export to copy the list as text, then paste it in the {tab} tab.",
+    "pasteInstead": "Paste the list instead",
     "moxfieldProfiles": {
       "title": "Moxfield profiles",
       "description": "Save a username to quickly import one of its public decks.",

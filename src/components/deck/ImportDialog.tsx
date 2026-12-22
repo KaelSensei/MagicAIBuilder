@@ -2,6 +2,7 @@
 // Import deck from plain text or URL — Radix Dialog, controlled by its host.
 // Pages render it through `ImportDialogSlot`, which loads this module on demand.
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
@@ -266,6 +267,7 @@ export function ImportDialog({
   > | null>(null);
   const [lookup, setLookup] = useState<DecklistLookup | null>(null);
   const previewRequest = useRef(0);
+  const decklistRef = useRef<HTMLTextAreaElement>(null);
 
   const importActions = useDeckImportActions();
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
@@ -369,6 +371,13 @@ export function ImportDialog({
     scheduleFormReset();
   };
 
+  // `flushSync` mounts the tab's field before it takes focus: the button pressed leaves with the
+  // URL tab, and the player's next move is to paste.
+  const pasteInstead = () => {
+    flushSync(() => setActiveTab("text"));
+    decklistRef.current?.focus();
+  };
+
   return (
     <Dialog.Root
       open={open}
@@ -419,7 +428,10 @@ export function ImportDialog({
             <>
               {/* A successful import closes like any other close, so the
                   next opening starts on the Plain Text tab with empty fields. */}
-              <ImportFromUrlTab onSuccess={handleClose} />
+              <ImportFromUrlTab
+                onSuccess={handleClose}
+                onPasteInstead={pasteInstead}
+              />
               <div className={cn(DIALOG_FOOTER, "flex justify-end")}>
                 <Button
                   type="button"
@@ -444,6 +456,7 @@ export function ImportDialog({
                   parsePlainTextDecklist matches the English section headers,
                   so a localised example would show input the parser rejects. */}
               <textarea
+                ref={decklistRef}
                 className={cn(
                   textAreaShellClassName,
                   "h-48 resize-none font-mono"

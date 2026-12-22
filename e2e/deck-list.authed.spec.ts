@@ -61,7 +61,7 @@ test.describe("Deck list (signed in)", () => {
     await expect(page.getByRole("heading", { name: "My Decks" })).toBeVisible();
     await expect(page.getByText("Loading...", { exact: true })).toHaveCount(0);
 
-    // Visibility assertions alone cannot see a modal: the onboarding backdrop
+    // Visibility assertions alone cannot see a modal: a backdrop
     // covers the page without hiding anything, which is how it swallowed the
     // clicks in the first run of this file while every visible-element check
     // still passed. This one names the dialog.
