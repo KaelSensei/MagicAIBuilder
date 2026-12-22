@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/components/ui/utils";
+import { useToastStore } from "@/hooks/useToast";
 import { useCollectionStore } from "@/lib/collection/store";
 import {
   getMissingCollectionCards,
@@ -66,7 +67,11 @@ export function CollectionStatsPanel({
     return getMissingCollectionCards(deck.cards, deck.commander, deck.partner, collectionQuantities);
   }, [deck, collectionQuantities]);
 
-  /** Mark all deck cards as owned */
+  /**
+   * Adds every missing copy to the collection. Copies the server did not save
+   * stay missing, so the button sends only those next time; one toast counts
+   * them, in copies as the panel does (I-06 AC-06-04).
+   */
   const handleMarkAllOwned = useCallback(async () => {
     const missing = getMissingCards();
     if (missing.length === 0) return;
@@ -77,8 +82,11 @@ export function CollectionStatsPanel({
       price: c.price,
       imageUri: c.imageUri,
     }));
-    await bulkAddToCollection(inputs);
-  }, [getMissingCards, bulkAddToCollection]);
+    const notSaved = await bulkAddToCollection(inputs);
+    if (notSaved.length === 0) return;
+    const count = notSaved.reduce((sum, card) => sum + (card.quantity ?? 1), 0);
+    useToastStore.getState().add("error", t("notSaved.addedAll", { count }));
+  }, [getMissingCards, bulkAddToCollection, t]);
 
   if (!session?.user) {
     return (
