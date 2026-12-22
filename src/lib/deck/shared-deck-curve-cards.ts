@@ -6,7 +6,8 @@
  * partner and every non-command row, never the companion. The curve helpers
  * (`curve-breakdown.ts`) pick the main-deck rows out of those by zone. The share link sends one
  * row per stored card, command zone included, through `SHARED_DECK_SELECT`.
- * Not responsible for: the curve rules (`curve-breakdown.ts`), or any other figure of the view.
+ * Not responsible for: the curve rules (`curve-breakdown.ts`), or the view's other counts
+ * (`shared-deck-counts.ts`).
  *
  * @module deck/shared-deck-curve-cards
  */
@@ -22,9 +23,9 @@ export function storedCategory(stored: string): CardCategory {
 
 /**
  * One share row as a deck card. The share select leaves out the Oracle text, the ban flag and the
- * price, which no curve figure reads, so they hold the column defaults.
+ * price, which neither the curve nor the page's counts read, so they hold the column defaults.
  */
-function toDeckCard(card: ApiCard): DeckCard {
+export function sharedRowAsDeckCard(card: ApiCard): DeckCard {
   return {
     id: card.id,
     name: card.name,
@@ -57,5 +58,5 @@ export function sharedDeckCurveCards(
 ): readonly DeckCard[] {
   return cards
     .filter((card) => commandSlotOf(card) !== "companion")
-    .map(toDeckCard);
+    .map(sharedRowAsDeckCard);
 }
