@@ -52,7 +52,7 @@ function deck(overrides: Partial<Deck> = {}): Deck {
 }
 
 function group(key: string, cards: DeckCard[]): CardGroup {
-  return { key, label: key, cards } as CardGroup;
+  return { key, cards };
 }
 
 const baseProps = {

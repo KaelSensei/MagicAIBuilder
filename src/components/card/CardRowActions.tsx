@@ -51,6 +51,13 @@ const STEP_BUTTON_DISABLED_CLASS = cn(
   "group-hover:opacity-20 [@media(hover:none)]:opacity-20 cursor-not-allowed"
 );
 
+/**
+ * On a phone, the − and + show with the row's other actions, on a line of their
+ * own: around the count, they would take the card's name its width.
+ */
+const PHONE_STEPPER_CLASS =
+  "max-sm:group-data-[actions=closed]:[&>button]:hidden max-sm:group-data-[actions=open]:order-1 max-sm:group-data-[actions=open]:basis-full";
+
 /** "Set as commander": a dimmed row icon button that turns gold under the pointer. */
 const SET_AS_COMMANDER_CLASS = cn(
   DIMMED_ROW_ICON_BUTTON_CLASS,
@@ -131,7 +138,10 @@ export function CardQuantityStepper({ card }: { readonly card: DeckCard }) {
   return (
     <fieldset
       aria-label={t("group", { name: card.name })}
-      className="m-0 flex min-w-0 items-center shrink-0 border-0 p-0"
+      className={cn(
+        "m-0 flex min-w-0 items-center shrink-0 border-0 p-0",
+        PHONE_STEPPER_CLASS
+      )}
     >
       <button
         type="button"

@@ -46,11 +46,13 @@ interface LayoutClasses {
 const LAYOUT_CLASSES: Readonly<
   Record<RulebreakerAdmissionNoteLayout, LayoutClasses>
 > = {
-  // The reason floats over the rows below, aligned to the row's end.
+  // The reason floats over the rows below, aligned to the row's end; on a
+  // phone the note has a line of its own and starts at the row's left.
   row: {
     details: "relative shrink-0",
-    summary: "max-w-36",
-    reason: "absolute right-0 top-full z-30 w-64 shadow-xl",
+    summary: "max-w-36 max-sm:max-w-full max-sm:[@media(pointer:coarse)]:py-3",
+    reason:
+      "absolute right-0 top-full z-30 w-64 shadow-xl max-sm:left-0 max-sm:right-auto",
   },
   // A tile can be one narrow column at the screen's edge, so the reason
   // stays in the tile's flow, as wide as the tile, instead of overflowing.

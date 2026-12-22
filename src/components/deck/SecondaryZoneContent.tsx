@@ -15,6 +15,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CardImage } from "@/components/card/CardImage";
 import { CardListItem } from "@/components/card/CardListItem";
+import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { BulkSelectBar } from "@/components/deck/BulkSelectBar";
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { gridColsClass } from "@/components/deck/grid-cols";
@@ -312,7 +313,7 @@ export function SecondaryZoneContent({
             <div
               key={card.id}
               className={cn(
-                "flex items-center gap-1 group/zone rounded transition-colors",
+                "flex items-center gap-1 group/zone rounded transition-colors max-sm:flex-wrap",
                 isSelected && "bg-[var(--accent)]/8"
               )}
             >
@@ -323,6 +324,8 @@ export function SecondaryZoneContent({
                 className={cn(
                   SELECT_BOX_CLASS,
                   "shrink-0 ml-1",
+                  // The box keeps its size; the area around it takes the tap.
+                  "max-sm:[@media(pointer:coarse)]:relative max-sm:[@media(pointer:coarse)]:after:absolute max-sm:[@media(pointer:coarse)]:after:-inset-2",
                   isSelected
                     ? "border-[var(--accent)] bg-[var(--accent)]"
                     : [
@@ -340,10 +343,17 @@ export function SecondaryZoneContent({
                 )}
               </button>
 
-              <div className="flex-1 min-w-0">
+              {/* On a phone the moves go under the row, so the name keeps its width. */}
+              <div className="flex-1 min-w-0 max-sm:basis-[calc(100%-4rem)]">
                 <CardListItem card={card} onRemove={handleSingleRemove} />
               </div>
-              <div className="shrink-0 flex gap-0.5 opacity-0 group-hover/zone:opacity-100 group-focus-within/zone:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
+              <div
+                className={cn(
+                  "shrink-0 flex gap-0.5 opacity-0 group-hover/zone:opacity-100 group-focus-within/zone:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity",
+                  "max-sm:basis-full max-sm:flex-wrap max-sm:justify-end",
+                  PHONE_ROW_TARGETS_CLASS
+                )}
+              >
                 {moveTargets.map(({ zone: z, label, title, namedKey }) => (
                   <button
                     type="button"
