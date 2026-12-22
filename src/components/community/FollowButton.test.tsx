@@ -53,7 +53,9 @@ describe("FollowButton", () => {
     await user.click(screen.getByRole("button", { name: /follow/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /following/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /following/i })
+      ).toBeInTheDocument();
     });
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/community/users/kael/follow",
@@ -88,7 +90,9 @@ describe("FollowButton", () => {
     await waitFor(() => {
       expect(screen.getByText(/could not update follow/i)).toBeInTheDocument();
     });
-    expect(screen.getByRole("button", { name: /^follow$/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /^follow$/i })
+    ).toBeInTheDocument();
     expect(screen.getByText(/4 followers/i)).toBeInTheDocument();
   });
 
@@ -140,5 +144,25 @@ describe("FollowButton in French", () => {
         "Impossible de mettre à jour l’abonnement. Réessayez."
       )
     ).toBeInTheDocument();
+  });
+
+  // I-38 requirement 5.3: the route refuses a player who follows too fast.
+  it("says the follows come too fast, and rolls the button back", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ error: "Too many follows" }, { status: 429 })
+        )
+    );
+    renderFrench(<FollowButton {...defaultProps} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Suivre" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Trop d’actions en peu de temps. Attendez une minute, puis réessayez."
+    );
+    expect(screen.getByRole("button", { name: "Suivre" })).toBeInTheDocument();
   });
 });

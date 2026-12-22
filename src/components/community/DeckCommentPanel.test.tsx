@@ -412,6 +412,95 @@ describe("DeckCommentPanel", () => {
     );
   });
 
+  /** I-38 requirement 5.3: the comment routes refuse a player who writes too fast. */
+  describe("when the comments come too fast", () => {
+    const TOO_FAST =
+      "Too many actions in a short time. Wait a minute, then try again.";
+
+    /** The stream, with every write answered by `status`. */
+    function refuseWrites(threads: readonly DeckCommentThread[], status = 429) {
+      serveStream(threads);
+      const refuse = () =>
+        HttpResponse.json(
+          { error: "Too many requests" },
+          { status, headers: { "Retry-After": "42" } }
+        );
+      server.use(
+        http.post(COMMENTS_ROUTE, refuse),
+        http.patch(COMMENT_ROUTE, refuse),
+        http.delete(COMMENT_ROUTE, refuse)
+      );
+    }
+
+    it("says so and keeps the comment the player typed", async () => {
+      refuseWrites([]);
+      renderPanel({ isSignedIn: true });
+      const box = await screen.findByRole("textbox", { name: "Your comment" });
+
+      fireEvent.change(box, { target: { value: "Nice curve!" } });
+      fireEvent.click(screen.getByRole("button", { name: "Post" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(TOO_FAST);
+      expect(box).toHaveValue("Nice curve!");
+      expect(box).toBeEnabled();
+    });
+
+    it("says so in French", async () => {
+      refuseWrites([]);
+      renderPanel({ isSignedIn: true, locale: "fr" });
+
+      fireEvent.change(
+        await screen.findByRole("textbox", { name: "Votre commentaire" }),
+        { target: { value: "Belle courbe" } }
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Publier" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Trop d’actions en peu de temps. Attendez une minute, puis réessayez."
+      );
+    });
+
+    it("says so beside the reply it refused, and keeps the reply", async () => {
+      refuseWrites([thread()]);
+      renderPanel({ isSignedIn: true });
+
+      fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
+      const item = within(screen.getByRole("listitem"));
+      const box = item.getByRole("textbox", { name: "Your comment" });
+      fireEvent.change(box, { target: { value: "Budget." } });
+      fireEvent.click(item.getByRole("button", { name: "Reply" }));
+
+      expect(await item.findByRole("alert")).toHaveTextContent(TOO_FAST);
+      expect(box).toHaveValue("Budget.");
+      expect(screen.getAllByRole("alert")).toHaveLength(1);
+    });
+
+    it("keeps the wording of any other failure, beside the comment it could not delete", async () => {
+      refuseWrites([thread({ isAuthor: true })], 500);
+      vi.stubGlobal("confirm", vi.fn().mockReturnValue(true));
+      renderPanel({ isSignedIn: true });
+
+      fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+
+      const item = within(screen.getByRole("listitem"));
+      expect(await item.findByRole("alert")).toHaveTextContent(
+        "Something went wrong. Try again."
+      );
+    });
+
+    it("empties the box once the comment is posted", async () => {
+      serveStream([]);
+      renderPanel({ isSignedIn: true });
+      const box = await screen.findByRole("textbox", { name: "Your comment" });
+
+      fireEvent.change(box, { target: { value: "Nice curve!" } });
+      fireEvent.click(screen.getByRole("button", { name: "Post" }));
+
+      await waitFor(() => expect(box).toHaveValue(""));
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+  });
+
   /**
    * Every part of the body is gated on `data`, so a swallowed read left the
    * panel showing its header alone — identical to a deck nobody had commented

@@ -50,7 +50,8 @@
     "description": "Une erreur inattendue a interrompu cette page. Le problème a été signalé. Vous pouvez réessayer ou revenir à vos decks.",
     "retry": "Réessayer",
     "backToDecks": "Retour à mes decks",
-    "reference": "Référence"
+    "reference": "Référence",
+    "tooManyRequests": "Trop d’actions en peu de temps. Attendez une minute, puis réessayez."
   },
   "onDemand": {
     "loading": "Chargement…",
