@@ -7,6 +7,9 @@
  * "More actions" menu included. The boxes are measured: a name cut to one
  * letter still counts as visible.
  *
+ * It also checks the end of the three zones, as a list and as a grid: the last
+ * card stops above the Search / Deck / Stats bar.
+ *
  * @module e2e/phone/builder-list.authed
  */
 import type { Locator, Page } from "@playwright/test";
@@ -165,6 +168,15 @@ async function expectTouchTargets(scope: Locator): Promise<void> {
   }
 }
 
+/** Waits for a row to stop growing: its actions open with an animation. */
+async function waitUntilAtRest(row: Locator): Promise<void> {
+  await expect(async () => {
+    const before = await row.boundingBox();
+    await row.page().waitForTimeout(100);
+    expect(await row.boundingBox()).toEqual(before);
+  }).toPass();
+}
+
 for (const prefix of LOCALE_PREFIXES) {
   test(
     `each row of ${prefix}/builder/[id]'s list names its card on a phone`,
@@ -181,6 +193,9 @@ for (const prefix of LOCALE_PREFIXES) {
         for (const { name, quantity = 1, price } of ROWS) {
           const row = rowOf(page, prefix, name);
           await expectLegibleName(row, name);
+          // The list ends above the tab bar: showing the name can leave the
+          // price, on the line below it, past that end.
+          await row.scrollIntoViewIfNeeded();
           await expect(
             row.getByText(String(quantity), { exact: true }).first()
           ).toBeInViewport();
@@ -243,12 +258,7 @@ for (const prefix of LOCALE_PREFIXES) {
         await expect
           .poll(() => row.getByRole("button").count())
           .toBeGreaterThanOrEqual(closed + 6);
-        // The row grows with an animation; its buttons are measured at rest.
-        await expect(async () => {
-          const before = await row.boundingBox();
-          await page.waitForTimeout(100);
-          expect(await row.boundingBox()).toEqual(before);
-        }).toPass();
+        await waitUntilAtRest(row);
         await expectTouchTargets(lineOf(row));
         await page.screenshot({
           path: testInfo.outputPath(`builder-list-open-${name.length}.png`),
@@ -258,3 +268,103 @@ for (const prefix of LOCALE_PREFIXES) {
     }
   );
 }
+
+/** Enough cards in each zone to fill more than a phone's screen. */
+const LONG_DECK: DeckSeed = {
+  name: "Phone Last Row",
+  cards: (["main", "sideboard", "maybeboard"] as const).flatMap((zone, group) =>
+    Array.from({ length: 8 }, (_, index) => ({
+      scryfallId: `00000000-0000-4000-8000-0000000008${group + 1}${index}`,
+      name: `Last Row ${zone} ${index}`,
+      zone,
+    }))
+  ),
+};
+
+/**
+ * Scrolls the open zone to its end.
+ *
+ * @param lastCard - the row or the tile of the zone's last card
+ * @returns the controls of that card, by name, that end under the tab bar
+ */
+async function hiddenAtTheEnd(lastCard: Locator): Promise<readonly string[]> {
+  const tab = lastCard
+    .page()
+    .getByRole("button", { name: "Deck", exact: true });
+  const barTop = (await tab.boundingBox())?.y ?? 0;
+  return lastCard.evaluate((card, limit) => {
+    let pane = card.parentElement;
+    while (pane && getComputedStyle(pane).overflowY !== "auto") {
+      pane = pane.parentElement;
+    }
+    if (!pane || pane.scrollHeight <= pane.clientHeight) {
+      return ["the zone does not scroll"];
+    }
+    pane.scrollTop = pane.scrollHeight;
+    const cardTop = card.getBoundingClientRect().top;
+    return [...pane.querySelectorAll("button, summary")]
+      .filter((control) => control.checkVisibility())
+      .filter((control) => {
+        const { top, bottom } = control.getBoundingClientRect();
+        return top >= cardTop && bottom > limit;
+      })
+      .map((control) => control.getAttribute("aria-label") ?? "");
+  }, barTop);
+}
+
+for (const view of ["List view", "Grid view"] as const) {
+  test(
+    `the last card of each zone stops above the tab bar, ${view.toLowerCase()}`,
+    { tag: "@phone" },
+    async ({ page, seededDeck }, testInfo) => {
+      const deckId = await seededDeck.create(LONG_DECK);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openDeckInListView(page, deckId);
+      await page
+        .getByRole("toolbar", { name: "Deck view" })
+        .getByRole("button", { name: view })
+        .click();
+
+      for (const zone of [/^Main \(/, /^Sideboard \(/, /^Considering \(/]) {
+        await page.getByRole("button", { name: zone }).click();
+        const removeLast = page
+          .getByRole("button", { name: /^Remove Last Row/ })
+          .last();
+        const lastCard = removeLast.locator("xpath=..");
+        await expect(removeLast).toBeVisible();
+        const actions = lastCard.getByRole("button", { name: /^Actions for/ });
+        if (view === "List view") await actions.tap();
+
+        await waitUntilAtRest(lastCard);
+        await expect
+          .configure({ soft: true })
+          .poll(() => hiddenAtTheEnd(lastCard), { message: String(zone) })
+          .toEqual([]);
+        await page.screenshot({
+          path: testInfo.outputPath(`last-card-${zone.source.slice(1, 5)}.png`),
+        });
+      }
+    }
+  );
+}
+
+test(
+  "a phone player opens the menu of the list's last row",
+  { tag: "@phone" },
+  async ({ page, seededDeck }) => {
+    const deckId = await seededDeck.create(LONG_DECK);
+    await openDeckInListView(page, deckId);
+
+    await page
+      .getByRole("button", { name: /^Actions for Last Row/ })
+      .last()
+      .tap();
+    await page
+      .getByRole("button", { name: /^More actions for Last Row/ })
+      .tap({ timeout: 10_000 });
+
+    await expect(
+      page.getByRole("menuitem", { name: "Add to another deck…" })
+    ).toBeVisible();
+  }
+);

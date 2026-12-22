@@ -139,6 +139,7 @@ import { useCommanderIdentityScope } from "@/hooks/useCommanderIdentityScope";
 import { CommanderIdentityChip } from "@/components/search/CommanderIdentityChip";
 import {
   FLAT_PANELS_CLASS,
+  MOBILE_PANEL_CLASS,
   TITLE_ACTION_CLASS,
 } from "@/components/builder/builder-classes";
 import { BuilderColorSearchPicker } from "@/components/builder/BuilderColorSearchPicker";
@@ -1173,7 +1174,7 @@ export default function BuilderPage() {
         </div>
 
         {/* 3-panel layout — desktop: side-by-side, mobile: tabbed */}
-        <div className="relative flex flex-1 overflow-hidden">
+        <div className="relative flex flex-1 overflow-hidden max-sm:flex-col">
           {/* Panel 1: Search (resizable on desktop, full-width on mobile) */}
           <motion.div
             // I-117 requirement 3.1: the player's width only from `lg` up; an
@@ -1182,7 +1183,8 @@ export default function BuilderPage() {
             className={cn(
               "relative flex shrink-0 flex-col overflow-hidden bg-[var(--background)]",
               "lg:w-[var(--search-w)] lg:min-w-[220px] lg:max-w-[520px]",
-              "max-lg:absolute max-lg:inset-0 max-lg:z-20 max-lg:w-full",
+              MOBILE_PANEL_CLASS,
+              "max-lg:z-20 max-lg:w-full",
               mobilePanel !== "search" && "max-lg:hidden"
             )}
             initial={{ opacity: 0, x: -20 }}
@@ -1323,7 +1325,7 @@ export default function BuilderPage() {
           <motion.div
             className={cn(
               "flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--background)]",
-              "max-lg:absolute max-lg:inset-0",
+              MOBILE_PANEL_CLASS,
               mobilePanel !== "deck" && "max-lg:hidden"
             )}
             initial={{ opacity: 0 }}
@@ -1355,7 +1357,8 @@ export default function BuilderPage() {
             className={cn(
               "flex w-[300px] shrink-0 flex-col overflow-y-auto border-[var(--line)] bg-[var(--background)] lg:border-l",
               FLAT_PANELS_CLASS,
-              "max-lg:absolute max-lg:inset-0 max-lg:w-full",
+              MOBILE_PANEL_CLASS,
+              "max-lg:w-full",
               mobilePanel !== "stats" && "max-lg:hidden"
             )}
             initial={{ opacity: 0, x: 20 }}

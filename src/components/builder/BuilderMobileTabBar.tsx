@@ -2,7 +2,8 @@
 /**
  * The builder's bottom tab bar on phones and tablets: Search, Deck and Stats,
  * one panel at a time. Not a segmented control: it is a full-width tab bar
- * pinned to the bottom of the screen.
+ * at the bottom of the panels. On a phone it has its own line under the panel
+ * (`MOBILE_PANEL_CLASS`), so it covers nothing; from `sm` it lies over it.
  *
  * @module components/builder/BuilderMobileTabBar
  */
@@ -42,8 +43,8 @@ export interface BuilderMobileTabBarProps {
  * (SC 1.4.1, https://www.w3.org/TR/WCAG22/#use-of-color). Each tab is at
  * least 48 px tall (design audit S3, 2026-11-25).
  *
- * It pads by no safe-area inset (I-40 requirement 2.1). It is absolute inside
- * the builder's panels, which sit inside the body's padding, so the side
+ * It pads by no safe-area inset (I-40 requirement 2.1). It sits with the
+ * builder's panels inside the body's padding, so the side
  * insets are already kept clear. The deck summary bar sits under it on the
  * builder page and is the one at the screen's edge, so that bar pads by the
  * bottom inset; padding both would leave an empty strip between them.
@@ -54,7 +55,7 @@ export function BuilderMobileTabBar({
 }: BuilderMobileTabBarProps) {
   const t = useTranslations("builder");
   return (
-    <div className="absolute right-0 bottom-0 left-0 z-30 flex border-t border-[var(--line)] bg-[var(--surface)]/95 lg:hidden">
+    <div className="relative z-30 flex shrink-0 border-t border-[var(--line)] bg-[var(--surface)]/95 sm:absolute sm:right-0 sm:bottom-0 sm:left-0 lg:hidden">
       {MOBILE_TABS.map((tab) => {
         const active = activePanel === tab.id;
         return (
