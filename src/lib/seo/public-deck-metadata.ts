@@ -1,0 +1,103 @@
+/**
+ * The title, description and link preview of a deck's public address.
+ *
+ * SEO (server). Shared by the deck page (`/deck/[id]`) and its table view
+ * (`/deck/[id]/table`), so a link to either previews the same deck.
+ *
+ * @module seo/public-deck-metadata
+ */
+import "server-only";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
+import { fetchDeckForViewer } from "@/lib/deck/deck-for-request";
+import type { DeckForViewer } from "@/lib/deck/deck-for-viewer";
+import { displayNameOf } from "@/lib/social/display-name";
+import { alternatesFor, localePath, servedLocaleFor } from "./alternates";
+import { deckImagePath, deckImageVersion, DECK_IMAGE_SIZE } from "./deck-image";
+import { deckPreviewDescription } from "./deck-preview-description";
+import { discordEmbedIcons } from "./discord-embed-response";
+import { oembedLink } from "./oembed";
+import { metadataTranslations } from "./page-metadata";
+import { socialPreview } from "./social-preview";
+
+/** The route params of a page under `/deck/[id]`. */
+export interface PublicDeckParams {
+  readonly locale: string;
+  readonly id: string;
+}
+
+/**
+ * The page's link to its oEmbed; nothing for a private deck, which `/oembed`
+ * answers 404. Only the owner's view carries `isPublic`: anyone else is served
+ * a public deck or none.
+ */
+function oembedAlternate(deck: DeckForViewer, url: string) {
+  const isPrivate = "isPublic" in deck && !deck.isPublic;
+  return isPrivate ? {} : { types: oembedLink(url) };
+}
+
+/**
+ * The metadata of the deck page.
+ *
+ * @param params - the page's route params
+ * @returns the deck's title, description, addresses and link preview; a title
+ *   alone when this viewer has no such deck or the database is unavailable
+ */
+export async function publicDeckMetadata({
+  id,
+  locale,
+}: PublicDeckParams): Promise<Metadata> {
+  const t = await metadataTranslations(locale, "deck");
+  let deck;
+  try {
+    deck = await fetchDeckForViewer(id);
+  } catch {
+    return { title: t("unavailable") };
+  }
+
+  if (!deck) return { title: t("notFound") };
+
+  const commander = deck.cards?.find((c) => commandSlotOf(c) === "commander");
+  const byline = {
+    name: deck.name,
+    author: displayNameOf(deck.user) ?? t("unknownAuthor"),
+  };
+  const summary = {
+    commander: commander?.name ?? t("unknownCommander"),
+    bracket: deck.targetBracket,
+  };
+  const path = `/deck/${id}`;
+  const imageText = await getTranslations({
+    locale,
+    namespace: "deck.socialImage",
+  });
+  // Built from stored data by /og/deck/[id]. Not the commander's art crop:
+  // Scryfall's crop cuts the artist credit, and art alone says nothing of the deck.
+  const image = {
+    url: deckImagePath(id, deckImageVersion(deck)),
+    ...DECK_IMAGE_SIZE,
+    alt: imageText("imageAlt", { deck: deck.name, author: byline.author }),
+  };
+
+  const url = localePath(servedLocaleFor(locale), path);
+
+  return {
+    alternates: {
+      ...alternatesFor(locale, path),
+      ...oembedAlternate(deck, url),
+    },
+    icons: discordEmbedIcons(deck, id, servedLocaleFor(locale)),
+    title: t("title", byline),
+    description: t("description", { ...summary, format: deck.format }),
+    ...socialPreview({
+      title: {
+        ...byline,
+        phrase: (name, author) => t("socialTitle", { name, author }),
+      },
+      description: deckPreviewDescription(deck, t),
+      url,
+      image,
+    }),
+  };
+}
