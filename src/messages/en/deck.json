@@ -1091,6 +1091,7 @@
     "creatures": "Creatures",
     "gameChangers": "Game Changers",
     "budgetPerCard": "Budget",
+    "budgetPerCardValue": "{price}/card",
     "importThisDeck": "Import this deck",
     "imported": "Imported!",
     "importing": "Importing…",
