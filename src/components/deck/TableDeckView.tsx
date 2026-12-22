@@ -5,17 +5,22 @@
  *
  * Deck building (ui), shared by the public deck and the share link. The
  * commanders stay on top while the search narrows the main deck, and a chosen
- * card opens whole. Nothing here edits a deck.
+ * card opens whole. From there the reader steps through the cards on screen
+ * (I-93). Nothing here edits a deck.
  *
  * @module components/deck/TableDeckView
  */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import { Link } from "@/i18n/navigation";
 import type { TableCommandCard, TableDeck } from "@/lib/deck/table-deck";
-import type { TableCard } from "@/lib/deck/table-deck-groups";
+import {
+  cardsInReadingOrder,
+  searchTableGroups,
+  type TableCard,
+} from "@/lib/deck/table-deck-groups";
 import { DECK_PAGE_CLASS } from "./deck-showcase-layout";
 import { TableCardDialog } from "./TableCardDialog";
 import {
@@ -89,7 +94,16 @@ interface TableDeckViewProps {
 export function TableDeckView({ deck, deckHref }: TableDeckViewProps) {
   const t = useTranslations();
   const [shownCard, setShownCard] = useState<TableCard | null>(null);
+  const [query, setQuery] = useState("");
   const { name, cardCount, commandZone, groups } = deck;
+  const found = useMemo(
+    () => searchTableGroups(groups, query),
+    [groups, query]
+  );
+  const cards = useMemo(
+    () => cardsInReadingOrder(commandZone, found),
+    [commandZone, found]
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)]">
@@ -103,14 +117,24 @@ export function TableDeckView({ deck, deckHref }: TableDeckViewProps) {
         </p>
         <CommandZone cards={commandZone} onShow={setShownCard} />
         {groups.length > 0 ? (
-          <SearchableDeck groups={groups} onShow={setShownCard} />
+          <SearchableDeck
+            groups={found}
+            query={query}
+            onQueryChange={setQuery}
+            onShow={setShownCard}
+          />
         ) : (
           <p className="mt-6 text-[var(--text-secondary)]">
             {t("builder.noCardsYet")}
           </p>
         )}
       </main>
-      <TableCardDialog card={shownCard} onClose={() => setShownCard(null)} />
+      <TableCardDialog
+        card={shownCard}
+        cards={cards}
+        onStep={setShownCard}
+        onClose={() => setShownCard(null)}
+      />
     </div>
   );
 }

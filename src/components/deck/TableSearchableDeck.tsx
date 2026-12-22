@@ -3,19 +3,15 @@
  * The main deck of the table view, by category, under its search box (I-50
  * requirement 6.1).
  *
- * Deck building (ui), used by `TableDeckView`, which owns the card shown whole.
+ * Deck building (ui), used by `TableDeckView`, which owns the search and the card
+ * shown whole.
  *
  * @module components/deck/TableSearchableDeck
  */
-import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/components/ui/utils";
-import {
-  searchTableGroups,
-  type TableCard,
-  type TableGroup,
-} from "@/lib/deck/table-deck-groups";
+import type { TableCard, TableGroup } from "@/lib/deck/table-deck-groups";
 import { LIST_COLUMNS_CLASS } from "./deck-showcase-layout";
 
 /** A control's height on a touch screen (I-117 requirement 6.1). */
@@ -70,22 +66,26 @@ function CardLines({
   );
 }
 
+interface SearchableDeckProps extends ShowsCard {
+  /** The groups the search kept. */
+  readonly groups: readonly TableGroup[];
+  readonly query: string;
+  readonly onQueryChange: (query: string) => void;
+}
+
 /**
  * The main deck under its search box. The box stays at the top of the screen,
  * and what it found is announced to a screen reader.
  */
 export function SearchableDeck({
   groups,
+  query,
+  onQueryChange,
   onShow,
-}: ShowsCard & { readonly groups: readonly TableGroup[] }) {
+}: SearchableDeckProps) {
   const t = useTranslations("deck.tableView");
-  const [query, setQuery] = useState("");
   const wanted = query.trim();
-  const shown = useMemo(
-    () => searchTableGroups(groups, wanted),
-    [groups, wanted]
-  );
-  const found = shown.reduce((sum, group) => sum + group.count, 0);
+  const found = groups.reduce((sum, group) => sum + group.count, 0);
 
   let result = "";
   if (wanted) {
@@ -104,7 +104,7 @@ export function SearchableDeck({
           aria-label={t("search")}
           placeholder={t("search")}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => onQueryChange(event.target.value)}
           className={cn(
             "w-full sm:max-w-sm [@media(pointer:coarse)]:text-base",
             TOUCH_HEIGHT
@@ -115,7 +115,7 @@ export function SearchableDeck({
         </output>
       </div>
       <div className={LIST_COLUMNS_CLASS}>
-        {shown.map((group) => (
+        {groups.map((group) => (
           <CardLines key={group.id} group={group} onShow={onShow} />
         ))}
       </div>

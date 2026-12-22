@@ -5,8 +5,9 @@
  * server-side test bypass.
  *
  * The journeys: from the public deck page to its table view by keyboard, a
- * search, and a card opened and closed; then the same view behind a share
- * link, on a phone in French, until the owner revokes the link.
+ * search, and a card opened and closed; the deck read card by card with the
+ * arrow keys (I-93); then the same view behind a share link, on a phone in
+ * French, upright and sideways, until the owner revokes the link.
  *
  * @module e2e/deck-table-view
  */
@@ -96,6 +97,53 @@ test.describe("Table view of a deck", () => {
     await expect(page).toHaveURL(new RegExp(`/deck/${deckId}$`));
   });
 
+  test("a visitor reads the deck card by card with the keyboard, commander included", async ({
+    page,
+    request,
+    seededDeck,
+  }, testInfo) => {
+    const deckId = await seededDeck.create(TABLE_DECK);
+    await publishDeckThroughApi(request, deckId);
+    await suppressOnboarding(page);
+    await page.goto(`/deck/${deckId}/table`);
+
+    const commander = page.getByRole("button", {
+      name: "Atraxa, Praetors' Voice",
+    });
+    await commander.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("status")).toHaveText(
+      "Atraxa, Praetors' Voice, 1 of 4"
+    );
+    await expect(dialog).toHaveCSS("opacity", "1");
+    await page.waitForLoadState("networkidle");
+    await testInfo.attach("card dialog", {
+      body: await page.screenshot(),
+      contentType: "image/png",
+    });
+
+    for (const place of [
+      "Arcane Signet, 2 of 4",
+      "Sol Ring, 3 of 4",
+      "Forest, 4 of 4",
+    ]) {
+      await page.keyboard.press("ArrowRight");
+      await expect(dialog.getByRole("status")).toHaveText(place);
+    }
+    await expect(
+      dialog.getByRole("button", { name: "Next card" })
+    ).toHaveAttribute("aria-disabled", "true");
+
+    await dialog.getByRole("button", { name: "Previous card" }).press("Enter");
+    await expect(
+      page.getByRole("dialog", { name: "Sol Ring" }).getByRole("img")
+    ).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(commander).toBeFocused();
+  });
+
   test("a share link has it too, in French on a phone, until the owner revokes the link", async ({
     page,
     request,
@@ -138,8 +186,33 @@ test.describe("Table view of a deck", () => {
       body: await page.screenshot(),
       contentType: "image/png",
     });
-    await sheet.getByRole("button", { name: "Fermer" }).click();
-    await expect(sheet).toBeHidden();
+
+    // Upright on the smallest phone, then sideways: nothing to scroll for.
+    const anySheet = page.getByRole("dialog");
+    const next = anySheet.getByRole("button", { name: "Carte suivante" });
+    await next.click();
+    await next.click();
+    await expect(anySheet.getByRole("status")).toHaveText("Sol Ring, 3 sur 4");
+    for (const viewport of [
+      { width: 360, height: 640 },
+      { width: 844, height: 390 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const control of [
+        anySheet.getByRole("button", { name: "Carte précédente" }),
+        anySheet.getByRole("img", { name: "Sol Ring" }),
+        next,
+      ]) {
+        await expect(control).toBeInViewport({ ratio: 1 });
+      }
+      await testInfo.attach(`card sheet ${viewport.width}`, {
+        body: await page.screenshot(),
+        contentType: "image/png",
+      });
+    }
+
+    await anySheet.getByRole("button", { name: "Fermer" }).click();
+    await expect(anySheet).toBeHidden();
 
     const revoked = await request.delete(`/api/decks/${deckId}/share`);
     expect(revoked.ok(), await revoked.text()).toBe(true);
