@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { forEachSequential } from "@/lib/async/sequential";
 import type { CollectionCard, AddToCollectionInput, CardCondition } from "./types";
 import { logger } from "@/lib/logger";
+import { postCollectionCard, withCollectionCard } from "./card-add";
 import { indexCollectionCards } from "./parse";
 import { applyCollectionPatchResult, patchCollectionCard } from "./card-patch";
 import { updateCollectionQuantity } from "./quantity-update";
@@ -120,33 +121,8 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
     const write = newWriteKey();
     set(startWrite(write));
     try {
-      const res = await fetch("/api/collection", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          scryfallId: input.scryfallId,
-          name: input.name,
-          quantity: input.quantity ?? 1,
-          foil: input.foil ?? false,
-          condition: input.condition ?? null,
-          price: input.price ?? null,
-          imageUri: input.imageUri ?? "",
-        }),
-      });
-      if (!res.ok) throw new Error("Failed to add to collection");
-      const card: CollectionCard = await res.json();
-      const hydrated: CollectionCard = {
-        ...card,
-        createdAt: new Date(card.createdAt),
-        acquiredAt: card.acquiredAt ? new Date(card.acquiredAt) : null,
-      };
-
-      set((state) => {
-        if (hydrated.foil) {
-          return { collectionCardsFoil: { ...state.collectionCardsFoil, [hydrated.scryfallId]: hydrated } };
-        }
-        return { collectionCards: { ...state.collectionCards, [hydrated.scryfallId]: hydrated } };
-      });
+      const card = await postCollectionCard(input);
+      set((state) => withCollectionCard(state, card));
     } catch (err) {
       logger.error("Unexpected error", "addToCollection", err);
     } finally {
