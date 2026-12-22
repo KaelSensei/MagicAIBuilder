@@ -65,7 +65,16 @@ function pasted(
   return zone === "main" ? { name, quantity } : { name, quantity, zone };
 }
 
-/** The whole `parseTextDecklist` result; the command zone holds names only. */
+/** A card row whose line names its printing, which the paste parser keeps as data (I-62 slice 1). */
+function inPrinting(
+  card: ImportResult["cards"][number],
+  setCode: string,
+  collectorNumber: string
+): ImportResult["cards"][number] {
+  return { ...card, printing: { setCode, collectorNumber } };
+}
+
+/** The whole `parseTextDecklist` result; the command zone's slots hold names only. */
 function pasteResult(
   commandZone: {
     readonly commander?: string;
@@ -162,19 +171,30 @@ const CORPUS: readonly CorpusCase[] = [
   fixtureCase("arena-companion-and-partners.txt", {
     source:
       "MTG Arena headings with printings, as `exportArena` writes them: two commanders under one Commander heading, the companion repeated in the sideboard",
-    paste: pasteResult(
-      {
-        commander: "Thrasios, Triton Hero",
-        partner: "Tymna the Weaver",
-        companion: "Lurrus of the Dream-Den",
+    paste: {
+      ...pasteResult(
+        {
+          commander: "Thrasios, Triton Hero",
+          partner: "Tymna the Weaver",
+          companion: "Lurrus of the Dream-Den",
+        },
+        [
+          inPrinting(pasted(1, "Sol Ring"), "c21", "263"),
+          inPrinting(pasted(1, "Arcane Signet"), "eld", "331"),
+          pasted(8, "Island"),
+          inPrinting(
+            pasted(1, "Lurrus of the Dream-Den", "sideboard"),
+            "iko",
+            "226"
+          ),
+        ]
+      ),
+      commandZonePrintings: {
+        commander: { setCode: "c16", collectorNumber: "46" },
+        partner: { setCode: "c16", collectorNumber: "48" },
+        companion: { setCode: "iko", collectorNumber: "226" },
       },
-      [
-        pasted(1, "Sol Ring"),
-        pasted(1, "Arcane Signet"),
-        pasted(8, "Island"),
-        pasted(1, "Lurrus of the Dream-Den", "sideboard"),
-      ]
-    ),
+    },
     url: [
       fetched("companion", 1, "Lurrus of the Dream-Den"),
       fetched("commander", 1, "Thrasios, Triton Hero"),
@@ -205,7 +225,7 @@ const CORPUS: readonly CorpusCase[] = [
       [
         pasted(1, "Sol Ring"),
         pasted(1, "Rhystic Study"),
-        pasted(1, "Arcane Signet (ELD) 331"),
+        inPrinting(pasted(1, "Arcane Signet"), "eld", "331"),
         pasted(1, "Mystic Remora [Card Advantage]"),
         pasted(2, "Negate", "sideboard"),
         pasted(1, "Ponder", "maybeboard"),
@@ -225,20 +245,25 @@ const CORPUS: readonly CorpusCase[] = [
       { flips: "url", rule: "Archidekt category tags are stripped" },
       // The paste parser strips only the app's own category names.
       { flips: "both", rule: "Archidekt category tags are stripped" },
-      // The paste parser strips the printing before the tag, so a tag after a printing keeps it.
-      { flips: "both", rule: "set codes and collector numbers are stripped" },
+      // The URL parser strips no tag, so a tag after a printing keeps both in the name.
+      { flips: "url", rule: "set codes and collector numbers are stripped" },
     ],
   }),
   fixtureCase("moxfield-comment-headings.txt", {
     source:
       "Moxfield-style `//` headings, as `exportMoxfield` writes them, with printings and `*F*` foil markers",
-    paste: pasteResult({ commander: "Atraxa, Praetors' Voice" }, [
-      pasted(1, "Sol Ring (C21) 263 *F*"),
-      pasted(1, "Counterspell"),
-      pasted(1, "Lightning Greaves *F*"),
-      pasted(2, "Negate", "sideboard"),
-      pasted(1, "Teferi's Protection", "maybeboard"),
-    ]),
+    paste: {
+      ...pasteResult({ commander: "Atraxa, Praetors' Voice" }, [
+        pasted(1, "Sol Ring (C21) 263 *F*"),
+        inPrinting(pasted(1, "Counterspell"), "mh2", "267"),
+        pasted(1, "Lightning Greaves *F*"),
+        pasted(2, "Negate", "sideboard"),
+        pasted(1, "Teferi's Protection", "maybeboard"),
+      ]),
+      commandZonePrintings: {
+        commander: { setCode: "2x2", collectorNumber: "190" },
+      },
+    },
     url: [
       fetched("commander", 1, "Atraxa, Praetors' Voice"),
       fetched("main", 1, "Sol Ring"),
@@ -391,13 +416,13 @@ const CORPUS: readonly CorpusCase[] = [
     source:
       "set codes and collector numbers: lowercase codes, a letter variant, a star variant, a set code alone and a hyphenated number",
     paste: pasteResult({}, [
-      pasted(1, "Sol Ring"),
-      pasted(1, "Arcane Signet"),
-      pasted(1, "Wastes"),
-      pasted(1, "Liliana, Dreadhorde General"),
+      inPrinting(pasted(1, "Sol Ring"), "c21", "263"),
+      inPrinting(pasted(1, "Arcane Signet"), "eld", "331"),
+      inPrinting(pasted(1, "Wastes"), "ogw", "184a"),
+      inPrinting(pasted(1, "Liliana, Dreadhorde General"), "war", "97★"),
       pasted(1, "Command Tower"),
       pasted(1, "Exotic Orchard (cmr)"),
-      pasted(1, "Lightning Greaves (PLST) M19-235"),
+      inPrinting(pasted(1, "Lightning Greaves"), "plst", "M19-235"),
     ]),
     url: [
       fetched("main", 1, "Sol Ring"),
@@ -413,8 +438,8 @@ const CORPUS: readonly CorpusCase[] = [
       { flips: "url", rule: "set codes and collector numbers are stripped" },
       // `(cmr)` alone: the paste parser's set-only pattern is case-sensitive.
       { flips: "paste", rule: "set codes and collector numbers are stripped" },
-      // `M19-235`: neither parser reads a hyphen in a collector number.
-      { flips: "both", rule: "set codes and collector numbers are stripped" },
+      // `M19-235`: the URL parser reads no hyphen in a collector number.
+      { flips: "url", rule: "set codes and collector numbers are stripped" },
     ],
   }),
   fixtureCase("type-group-headings.txt", {

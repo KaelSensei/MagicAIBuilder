@@ -67,8 +67,7 @@ vi.mock(import("@/components/layout/LocaleSwitcher"), () => ({
 }));
 
 vi.mock(import("@/components/deck/ImportDialog"), () => ({
-  ImportDialog: ({ children }: { children?: React.ReactNode }) =>
-    React.createElement(React.Fragment, null, children),
+  ImportDialog: () => React.createElement(React.Fragment),
 }));
 
 vi.mock("@/lib/deck/store", () => ({
