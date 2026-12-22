@@ -37,7 +37,7 @@ export function SingleKeyShortcutsSwitch({
   return (
     <div
       className={cn(
-        "space-y-1 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] p-3",
+        "space-y-1 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] p-3",
         className
       )}
     >

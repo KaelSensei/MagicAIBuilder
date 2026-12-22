@@ -1,4 +1,5 @@
 {
+  "labelValue": "{label}: {value}",
   "appName": "MagicAIBuilder",
   "nav": {
     "home": "MagicAIBuilder home",
@@ -7,7 +8,7 @@
     "rules": "Rules",
     "newDeck": "New Deck",
     "import": "Import",
-    "importedDeck": "Imported Deck — {date}",
+    "importedDeck": "Imported Deck ({date})",
     "createFailed": "덱을 만들지 못했습니다.",
     "createSignedOut": "Your session has ended. Sign in again to create a deck."
   },
@@ -46,7 +47,7 @@
   },
   "error": {
     "title": "Something went wrong",
-    "description": "An unexpected error interrupted this page. The problem has been reported — you can try again, or head back to your decks.",
+    "description": "An unexpected error interrupted this page. The problem has been reported. You can try again, or head back to your decks.",
     "retry": "Try again",
     "backToDecks": "Back to my decks",
     "reference": "Reference"

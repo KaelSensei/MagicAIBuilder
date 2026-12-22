@@ -87,7 +87,7 @@ function CardPreview({
   return (
     <span
       role="tooltip"
-      className="fixed z-9999 flex flex-col items-center gap-1 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--lumen-shadow-lg)]"
+      className="fixed z-9999 flex flex-col items-center gap-1 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-2 shadow-[var(--lumen-shadow-lg)]"
       style={{ left: position.left, top: position.top, width: PREVIEW_WIDTH }}
     >
       {target.imageUri ? (

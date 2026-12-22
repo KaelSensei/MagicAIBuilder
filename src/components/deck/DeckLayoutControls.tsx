@@ -85,7 +85,7 @@ export function DeckLayoutControls() {
         onChange={setViewMode}
       />
       {viewMode === "grid" && (
-        <div className="ml-1 flex items-center gap-0.5 border-l border-[var(--border)] pl-1">
+        <div className="ml-1 flex items-center gap-0.5 border-l border-[var(--line)] pl-1">
           <Rows3 className="mr-0.5 h-3 w-3 text-[var(--text-secondary)]" />
           <SegmentedControl
             aria-label={t("viewMode.density")}

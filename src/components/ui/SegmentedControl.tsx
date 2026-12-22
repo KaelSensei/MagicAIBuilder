@@ -1,6 +1,6 @@
 /**
- * The Lumen segmented control: a named group of toggle buttons on a pill
- * track, one of them chosen. It replaces the hand-made view, density, theme,
+ * The segmented control: a named group of toggle buttons on a rounded track,
+ * one of them chosen. It replaces the hand-made view, density, theme,
  * search-mode and import-source toggles (design audit S3, 2026-11-25).
  *
  * Shared kernel (app shell), free of next-intl like `Button`: the caller
@@ -88,7 +88,7 @@ export interface SegmentedControlProps<T extends string> {
 }
 
 const TRACK_CLASS_NAME =
-  "items-center gap-0.5 rounded-[var(--lumen-radius-pill)] bg-[var(--background)] p-0.5";
+  "items-center gap-0.5 rounded-[var(--radius-control)] bg-[var(--background)] p-0.5";
 
 /**
  * An option at rest and, through `data-state="on"`, chosen. The ring is the
@@ -97,7 +97,7 @@ const TRACK_CLASS_NAME =
  * changes the track's width.
  */
 const OPTION_CLASS_NAME =
-  "inline-flex items-center justify-center gap-1.5 rounded-[var(--lumen-radius-pill)] text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] data-[state=on]:bg-[var(--surface)] data-[state=on]:text-[var(--text-primary)] data-[state=on]:shadow-[var(--lumen-shadow-sm)] data-[state=on]:ring-1 data-[state=on]:ring-inset data-[state=on]:ring-[var(--border)]";
+  "inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] data-[state=on]:bg-[var(--surface)] data-[state=on]:text-[var(--text-primary)] data-[state=on]:shadow-[var(--lumen-shadow-sm)] data-[state=on]:ring-1 data-[state=on]:ring-inset data-[state=on]:ring-[var(--border)]";
 
 /** The minimum target of an option, by size: 28 px and 32 px. */
 const TARGET_CLASS_NAME: Readonly<Record<SegmentedControlSize, string>> = {

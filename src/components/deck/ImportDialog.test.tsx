@@ -76,7 +76,7 @@ it("labels each preview row with its destination zone", async () => {
   });
   fireEvent.click(screen.getByRole("button", { name: "Preview decklist" }));
 
-  expect(await screen.findByText("Preview ready — review before importing.")).toBeInTheDocument();
+  expect(await screen.findByText("Preview ready. Review it before importing.")).toBeInTheDocument();
   expect(screen.getByText("1 × Sol Ring").closest("li")).toHaveTextContent("Main");
   expect(screen.getByText("1 × Negate").closest("li")).toHaveTextContent("Sideboard");
   expect(screen.getByText("1 × Arcane Signet").closest("li")).toHaveTextContent("Maybeboard");

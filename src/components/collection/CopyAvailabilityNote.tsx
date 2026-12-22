@@ -35,7 +35,7 @@ export function CopyAvailabilityNote({ scryfallId }: CopyAvailabilityNoteProps) 
   if (availability.kind !== "counted" || availability.owned === 0) return null;
 
   return (
-    <span className="text-[10px] leading-none text-[var(--text-secondary)]">
+    <span className="text-[0.6875rem] leading-none text-[var(--text-secondary)]">
       {t("freeCommitted", {
         free: availability.free,
         owned: availability.owned,

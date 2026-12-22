@@ -91,7 +91,7 @@ export function RulebreakerAdmissionNote({
       <summary
         aria-describedby={reasonId}
         className={cn(
-          "block cursor-pointer list-none truncate rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] [&::-webkit-details-marker]:hidden",
+          "block cursor-pointer list-none truncate rounded border border-[var(--line)] px-1.5 py-0.5 text-[0.6875rem] text-[var(--text-secondary)] hover:text-[var(--text-primary)] [&::-webkit-details-marker]:hidden",
           classes.summary
         )}
       >
@@ -101,7 +101,7 @@ export function RulebreakerAdmissionNote({
         id={reasonId}
         role="note"
         className={cn(
-          "mt-1 rounded-md border border-[var(--border)] bg-[var(--surface)] p-2 text-xs text-[var(--text-primary)]",
+          "mt-1 rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 text-xs text-[var(--text-primary)]",
           classes.reason
         )}
       >

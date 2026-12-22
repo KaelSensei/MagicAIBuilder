@@ -69,7 +69,7 @@ export function BattlefieldZone({
             <button
               type="button"
               onClick={() => onCreateToken(selectedToken)}
-              className="flex items-center gap-1 rounded-md bg-purple-500/15 px-2 py-1 text-xs text-purple-200 transition-colors hover:bg-purple-500/25"
+              className="flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 text-xs text-[var(--accent-text)] transition-colors hover:bg-[var(--surface-hover)]"
             >
               <Plus size={12} aria-hidden="true" />
               {t("addToken")}
@@ -88,7 +88,7 @@ export function BattlefieldZone({
             key={card.id}
             {...permanentAttributes(card)}
             className={cn(
-              "relative bg-[var(--surface-hover)] rounded-lg overflow-hidden border border-[var(--border)] transition-all",
+              "relative bg-[var(--surface-hover)] rounded-lg overflow-hidden border border-[var(--line)] transition-all",
               card.tapped && "opacity-70 rotate-6"
             )}
           >
@@ -109,7 +109,7 @@ export function BattlefieldZone({
 
               {/* Counter display */}
               {card.counters > 0 && (
-                <span className="inline-block px-2 py-0.5 bg-purple-600/30 text-purple-200 rounded text-xs font-bold">
+                <span className="inline-block px-2 py-0.5 bg-[var(--accent-soft)] text-[var(--accent-text)] rounded text-xs font-bold">
                   +{card.counters}
                 </span>
               )}
@@ -120,7 +120,7 @@ export function BattlefieldZone({
                   type="button"
                   onClick={() => onTap(card.id)}
                   aria-label={t(card.tapped ? "untapCard" : "tapCard", { name: view.name })}
-                  className="flex items-center gap-0.5 px-1.5 py-1 bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] rounded text-[10px] text-[var(--text-secondary)] transition-colors"
+                  className="flex items-center gap-0.5 px-1.5 py-1 bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] rounded text-[0.6875rem] text-[var(--text-secondary)] transition-colors"
                 >
                   <RotateCcw size={10} />
                   {card.tapped ? t("untap") : t("tap")}
@@ -129,7 +129,7 @@ export function BattlefieldZone({
                   type="button"
                   onClick={() => onAddCounter(card.id, 1)}
                   aria-label={t("addCounterTo", { name: view.name })}
-                  className="px-1.5 py-1 bg-green-600/20 hover:bg-green-600/40 rounded text-[10px] text-green-300 transition-colors"
+                  className="px-1.5 py-1 bg-green-600/20 hover:bg-green-600/40 rounded text-[0.6875rem] text-green-300 transition-colors"
                 >
                   +1
                 </button>
@@ -137,7 +137,7 @@ export function BattlefieldZone({
                   type="button"
                   onClick={() => onAddCounter(card.id, -1)}
                   aria-label={t("removeCounterFrom", { name: view.name })}
-                  className="px-1.5 py-1 bg-red-600/20 hover:bg-red-600/40 rounded text-[10px] text-red-300 transition-colors"
+                  className="px-1.5 py-1 bg-red-600/20 hover:bg-red-600/40 rounded text-[0.6875rem] text-red-300 transition-colors"
                 >
                   -1
                 </button>
@@ -145,7 +145,7 @@ export function BattlefieldZone({
                   type="button"
                   onClick={() => onCreateCopy(card.id)}
                   aria-label={t("copyCard", { name: view.name })}
-                  className="flex items-center gap-0.5 px-1.5 py-1 bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] rounded text-[10px] text-[var(--text-secondary)] transition-colors"
+                  className="flex items-center gap-0.5 px-1.5 py-1 bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] rounded text-[0.6875rem] text-[var(--text-secondary)] transition-colors"
                 >
                   <Copy size={10} aria-hidden="true" />
                   {t("copy")}
@@ -154,7 +154,7 @@ export function BattlefieldZone({
                   type="button"
                   onClick={() => onRemove(card.id)}
                   aria-label={t("removeCard", { name: view.name })}
-                  className="px-1.5 py-1 bg-red-600/20 hover:bg-red-600/40 rounded text-[10px] text-red-300 transition-colors"
+                  className="px-1.5 py-1 bg-red-600/20 hover:bg-red-600/40 rounded text-[0.6875rem] text-red-300 transition-colors"
                 >
                   {t("remove")}
                 </button>

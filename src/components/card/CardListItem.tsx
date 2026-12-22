@@ -70,7 +70,7 @@ const ROLE_EXPLANATION_BUTTON_CLASS = cn(
  * https://www.w3.org/TR/WCAG22/#target-size-minimum, read 2026-12-04).
  */
 const TURN_OVER_BUTTON_CLASS =
-  "shrink-0 flex items-center gap-1 min-h-6 [@media(hover:none)]:min-h-8 px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors text-[10px] leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
+  "shrink-0 flex items-center gap-1 min-h-6 [@media(hover:none)]:min-h-8 px-1.5 py-0.5 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:text-[var(--accent-text)] transition-colors text-[0.6875rem] leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
 
 function TurnOverButton({
   isFlipped,
@@ -112,7 +112,7 @@ function DfcBadge({ isFlexibleLand }: { readonly isFlexibleLand: boolean }) {
   return (
     <span
       className={cn(
-        "shrink-0 text-[9px] font-bold leading-none px-1 py-0.5 rounded",
+        "shrink-0 text-[0.6875rem] font-bold leading-none px-1 py-0.5 rounded",
         isFlexibleLand
           ? "bg-emerald-600/20 text-emerald-400"
           : "bg-[var(--surface-hover)] text-[var(--text-secondary)]"
@@ -159,7 +159,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
       {isOpen && (
         <div
           role="note"
-          className="absolute right-0 top-full z-30 mt-1 w-56 rounded-md border border-[var(--border)] bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--text-secondary)] shadow-xl"
+          className="absolute right-0 top-full z-30 mt-1 w-56 rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--text-secondary)] shadow-xl"
         >
           {description}
         </div>
@@ -217,7 +217,7 @@ export function CardListItem({
         <CardRoleExplanation card={card} />
         {card.price !== null && (
           <span
-            className="shrink-0 text-[10px] font-medium px-1 py-0.5 rounded bg-emerald-600/20 text-emerald-400 leading-none"
+            className="shrink-0 text-[0.6875rem] font-medium px-1 py-0.5 rounded bg-emerald-600/20 text-emerald-400 leading-none"
             title={t("priceLabel", {
               price: formatUsdPrice(locale, card.price),
             })}

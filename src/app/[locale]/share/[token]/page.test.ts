@@ -142,7 +142,7 @@ it("logs a database failure and shows the link as not found", async () => {
   const metadata = await generateMetadata(pageParams(TOKEN));
   await expect(SharePage(pageParams(TOKEN))).rejects.toThrow("NOT_FOUND");
 
-  expect(metadata.title).toBe("Deck not found — MagicAIBuilder");
+  expect(metadata.title).toBe("Deck not found");
   expect(logged).toHaveBeenCalledWith("DB connection lost", "/share/[token]");
 });
 
@@ -209,7 +209,7 @@ it("describes a shared deck in English", async () => {
 
   const metadata = await generateMetadata(pageParams("private-token"));
 
-  expect(metadata.title).toBe("Partners in Crime — MagicAIBuilder");
+  expect(metadata.title).toBe("Partners in Crime");
   expect(metadata.description).toBe(
     "Commander: Thrasios, Triton Hero + Tymna the Weaver · 3 cards · Bracket 2 · commander"
   );
@@ -247,7 +247,7 @@ it("describes a shared deck in French under /fr", async () => {
 
   const metadata = await generateMetadata(pageParams("private-token", "fr"));
 
-  expect(metadata.title).toBe("Partners in Crime — MagicAIBuilder");
+  expect(metadata.title).toBe("Partners in Crime");
   expect(metadata.description).toBe(
     "Commandant : Thrasios, Triton Hero + Tymna the Weaver · 3 cartes · Bracket 2 · commander"
   );
@@ -267,5 +267,5 @@ it("says in French when a shared deck has no commander or cannot be found", asyn
   expect(empty.description).toBe(
     "Commandant : Aucun commandant · 0 carte · Bracket 2 · commander"
   );
-  expect(missing.title).toBe("Deck introuvable — MagicAIBuilder");
+  expect(missing.title).toBe("Deck introuvable");
 });

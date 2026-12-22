@@ -13,7 +13,7 @@
 import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
-import { Layers, Loader2, Plus, Sparkles, Upload } from "lucide-react";
+import { Layers, Loader2, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 /** Props of {@link EmptyLibraryPanel}. */
@@ -68,7 +68,7 @@ export function EmptyLibraryPanel({
         type="button"
         onClick={onCreate}
         disabled={isCreating}
-        className="flex items-center gap-2 rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex items-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isCreating ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -91,7 +91,6 @@ export function EmptyLibraryPanel({
         {t("home.importDeck")}
       </Button>
       <Button variant="secondary" size="lg" onClick={onOpenWizard}>
-        <Sparkles className="h-4 w-4" />
         {t("controls.buildWithAI")}
       </Button>
     </motion.section>

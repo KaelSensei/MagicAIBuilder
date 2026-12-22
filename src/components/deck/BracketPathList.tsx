@@ -60,7 +60,7 @@ export function BracketPathList({ deck, assessment }: BracketPathListProps) {
     <section
       id="bracket-estimate"
       aria-labelledby={headingId}
-      className="space-y-1 border-b border-[var(--border)] px-3 py-2 text-xs"
+      className="space-y-1 border-b border-[var(--line)] px-3 py-2 text-xs"
     >
       <h3 id={headingId} className="font-medium text-[var(--text-primary)]">
         {t("title", { target: deck.targetBracket })}

@@ -33,7 +33,7 @@ export function ExportOptionBox({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="h-4 w-4 shrink-0 accent-purple-600"
+        className="h-4 w-4 shrink-0 accent-[var(--accent)]"
       />
       {label}
     </label>

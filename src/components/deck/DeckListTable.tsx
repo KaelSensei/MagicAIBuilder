@@ -19,23 +19,11 @@ import { deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { cn } from "@/components/ui/utils";
 import { deckCardCount } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
+import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
+import { BRACKET_TAG } from "./bracket-badge-styles";
 import { DeckCardActions } from "./DeckCardActions";
 import { DeckCardCount } from "./DeckCardCount";
 import { getDeckPresentationManaColors } from "./HomeDeckCard";
-
-type HomeDeckManaColor = "W" | "U" | "B" | "R" | "G" | "C";
-
-function getDeckManaSymbolUrl(color: HomeDeckManaColor): string {
-  return `https://svgs.scryfall.io/card-symbols/${color}.svg`;
-}
-
-const BRACKET_COLORS: Record<number, string> = {
-  1: "text-green-400 bg-green-500/15 border-green-500/30",
-  2: "text-blue-400 bg-blue-500/15 border-blue-500/30",
-  3: "text-amber-400 bg-amber-500/15 border-amber-500/30",
-  4: "text-red-400 bg-red-500/15 border-red-500/30",
-  5: "text-fuchsia-400 bg-fuchsia-500/15 border-fuchsia-500/30",
-};
 
 /**
  * A figure's cell. Below `sm` the row is a stacked card (I-117 4.1), where
@@ -43,7 +31,7 @@ const BRACKET_COLORS: Record<number, string> = {
  * column heading, from `data-label`, before its value.
  */
 const STACKED_CELL_CLASS =
-  "flex items-center gap-2 sm:table-cell max-sm:before:content-[attr(data-label)] max-sm:before:text-xs max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-[var(--text-secondary)]";
+  "flex items-center gap-2 sm:table-cell max-sm:before:content-[attr(data-label)] max-sm:before:text-xs max-sm:before:text-[var(--text-secondary)]";
 
 export type DeckListTableProps = {
   readonly decks: readonly Deck[];
@@ -63,10 +51,10 @@ export function DeckListTable({
   const t = useTranslations("deck");
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+    <div className="-mx-4">
       <div className="overflow-x-auto">
         <table className="block w-full border-collapse text-left text-sm sm:table">
-          <thead className="hidden bg-[var(--surface-hover)] sm:table-header-group text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+          <thead className="hidden border-b border-[var(--line)] sm:table-header-group text-xs text-[var(--text-secondary)] [&_th]:font-medium">
             <tr className="[&>th]:px-4 [&>th]:py-3">
               <th scope="col">{t("table.deck")}</th>
               <th scope="col">{t("table.colors")}</th>
@@ -78,7 +66,7 @@ export function DeckListTable({
               </th>
             </tr>
           </thead>
-          <tbody className="block divide-y divide-[var(--border)] sm:table-row-group">
+          <tbody className="block divide-y divide-[var(--line)] sm:table-row-group">
             {decks.map((deck) => (
               <DeckListRow
                 key={deck.id}
@@ -117,7 +105,7 @@ function DeckListRow({
   const format = useFormatter();
 
   return (
-    <tr className="group grid grid-cols-2 gap-x-4 gap-y-2 p-4 sm:table-row sm:p-0 sm:[&>td]:px-4 sm:[&>td]:py-3">
+    <tr className="group grid grid-cols-2 gap-x-4 gap-y-2 p-4 transition-colors hover:bg-[var(--surface)] sm:table-row sm:p-0 sm:[&>td]:px-4 sm:[&>td]:py-2.5">
       <td className="col-span-2 sm:min-w-[280px]">
         <Link
           href={`/builder/${deck.id}`}
@@ -138,7 +126,7 @@ function DeckListRow({
             {manaColors.map((color) => (
               <Image
                 key={`${deck.id}-${color}`}
-                src={getDeckManaSymbolUrl(color)}
+                src={manaSymbolSvgUrl(color)}
                 alt={tBuilder("manaSymbolAlt", {
                   color: tBuilder(`manaColors.${color}`),
                 })}
@@ -156,7 +144,7 @@ function DeckListRow({
 
       <td data-label={t("table.bracket")} className={cn(STACKED_CELL_CLASS, "sm:min-w-[90px]")}>
         <span
-          className={`inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold ${BRACKET_COLORS[bracket]}`}
+          className={`inline-flex items-center rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${BRACKET_TAG[bracket]}`}
           title={isManual ? t("card.manualBracket") : t("bracket.target")}
         >
           B{bracket}

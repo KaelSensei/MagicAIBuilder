@@ -23,7 +23,7 @@ describe("fixedPageMetadata", () => {
     const generateMetadata = fixedPageMetadata("rules.comprehensive");
 
     expect(await generateMetadata(paramsFor("en"))).toEqual({
-      title: "Comprehensive Rules — MagicAIBuilder",
+      title: "Comprehensive Rules",
       description:
         "Browse the official Magic: The Gathering Comprehensive Rules, chapter by chapter, including the full glossary.",
     });
@@ -33,7 +33,7 @@ describe("fixedPageMetadata", () => {
     const generateMetadata = fixedPageMetadata("rules.comprehensive");
 
     expect(await generateMetadata(paramsFor("fr"))).toEqual({
-      title: "Règles complètes — MagicAIBuilder",
+      title: "Règles complètes",
       description:
         "Parcourez les règles complètes officielles de Magic: The Gathering, chapitre par chapitre, glossaire compris.",
     });
@@ -45,7 +45,7 @@ describe("fixedPageMetadata", () => {
     });
 
     expect(await generateMetadata(paramsFor("fr"))).toEqual({
-      title: "Clés d’API — MagicAIBuilder",
+      title: "Clés d’API",
       description:
         "Créez et révoquez des clés pour l’API publique de MagicAIBuilder",
       robots: { index: false, follow: false },
@@ -57,7 +57,7 @@ describe("fixedPageMetadata", () => {
     const generateMetadata = fixedPageMetadata("collection");
 
     expect(await generateMetadata(paramsFor("de"))).toMatchObject({
-      title: "My Collection — MagicAIBuilder",
+      title: "My Collection",
     });
   });
 

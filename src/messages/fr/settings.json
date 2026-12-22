@@ -61,7 +61,7 @@
     "lastUsed": "dernière utilisation le {date}",
     "neverUsed": "jamais utilisée",
     "tokenOnce": {
-      "title": "Copiez cette clé maintenant — elle ne sera plus affichée",
+      "title": "Copiez cette clé maintenant. Elle ne sera plus affichée.",
       "body": "Seule une empreinte de la clé est stockée : personne, nous compris, ne peut vous la remontrer. Si vous la perdez, révoquez-la et créez-en une autre.",
       "copy": "Copier",
       "copied": "Copié",

@@ -127,7 +127,7 @@ export function GameChangersPageClient({
   }, [zoomedCard]);
 
   return (
-    <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-8 flex flex-col gap-6">
+    <main className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-6">
       {zoomedCard && (
         <CardZoomModal
           card={zoomedCard}
@@ -148,10 +148,10 @@ export function GameChangersPageClient({
       )}
 
       <div ref={paged.topRef}>
-        <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+        <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
           {t("title")}
         </h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+        <p className="mt-2 max-w-[64ch] text-[0.9375rem] leading-6 text-[var(--text-secondary)]">
           {t("subtitle")}
         </p>
       </div>
@@ -164,7 +164,6 @@ export function GameChangersPageClient({
       />
 
       <PagedCardList
-        list={activeList}
         paged={paged}
         isLoading={isLoading}
         isError={isError}

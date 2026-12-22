@@ -22,7 +22,7 @@
   "setsLoadFailed": "Échec du chargement des éditions",
   "noSetsFound": "Aucune édition trouvée pour « {query} »",
   "clearSet": "Retirer l'édition sélectionnée",
-  "setsAvailable": "{count, plural, one {# édition disponible} other {# éditions disponibles}} — tapez pour rechercher",
+  "setsAvailable": "{count, plural, one {# édition disponible} other {# éditions disponibles}}, tapez pour rechercher",
   "identityScope": {
     "scoped": "Seulement les cartes aux couleurs de votre commandant",
     "widened": "Cartes de toutes les couleurs",
@@ -39,7 +39,7 @@
   },
   "filters": {
     "colors": "Couleurs",
-    "colorless": "Incolore (c:c) — artefacts, Eldrazi, etc.",
+    "colorless": "Incolore (c:c) : artefacts, Eldrazi, etc.",
     "colorlessAlt": "Incolore",
     "lands": "Terrain",
     "landsTitle": "Terrains (t:land)",

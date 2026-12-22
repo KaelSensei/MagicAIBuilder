@@ -65,7 +65,7 @@ export function DeckSummaryBar({
   return (
     <section
       aria-label={t("label")}
-      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border)] bg-[var(--surface)] px-3 pt-1.5 safe-pb-1.5 text-xs text-[var(--text-secondary)] md:px-4"
+      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--line)] bg-[var(--surface)] px-3 pt-1.5 safe-pb-1.5 text-xs text-[var(--text-secondary)] md:px-4"
     >
       <DeckCardCount
         cardCount={countDeckCards(deck)}
@@ -183,7 +183,7 @@ function TypeCounts({ deck }: { readonly deck: Deck }) {
         aria-expanded={expanded}
         aria-controls={listId}
         onClick={() => setExpanded((open) => !open)}
-        className="inline-flex min-h-8 items-center gap-1 rounded-[var(--lumen-radius-pill)] border border-[var(--border)] px-2.5 text-[var(--text-primary)] lg:hidden"
+        className="inline-flex min-h-8 items-center gap-1 rounded-[var(--radius-control)] border border-[var(--line)] px-2.5 text-[var(--text-primary)] lg:hidden"
       >
         {t("typesToggle")}
         <ChevronDown

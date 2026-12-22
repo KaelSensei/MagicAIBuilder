@@ -39,7 +39,7 @@ export function CurveBucketCards({ cards, bucket }: CurveBucketCardsProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="mt-3 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-secondary)]"
+      className="mt-3 border-t border-[var(--line)] pt-3 text-xs text-[var(--text-secondary)]"
     >
       <h3
         id={headingId}

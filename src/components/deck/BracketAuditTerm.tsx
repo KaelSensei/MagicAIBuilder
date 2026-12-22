@@ -46,7 +46,7 @@ export function BracketAuditTerm({
   return (
     <li
       aria-labelledby={headingId}
-      className="space-y-1 rounded-md border border-[var(--border)] p-2"
+      className="space-y-1 rounded-md border border-[var(--line)] p-2"
     >
       <h4 id={headingId} className="font-medium text-[var(--text-primary)]">
         {t("heuristic.termTitle", { term: tTerm(term.key), score: term.score })}

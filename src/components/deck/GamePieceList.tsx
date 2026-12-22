@@ -13,7 +13,7 @@ import { useId } from "react";
 import { gamePiecesOf, type GamePieceKind } from "@/lib/deck/game-pieces";
 import type { DeckCard } from "@/lib/deck/types";
 
-/** One worded line, such as "The monarch — Palace Jailer, Queen Marchesa". */
+/** One worded line, such as "The monarch: Palace Jailer, Queen Marchesa". */
 export interface GamePieceLine {
   readonly kind: GamePieceKind;
   readonly text: string;
@@ -57,7 +57,7 @@ export function GamePieceList({ heading, lines }: GamePieceListProps) {
     <div className="mt-3">
       <p
         id={headingId}
-        className="mb-1 text-xs uppercase tracking-wide text-[var(--text-secondary)]"
+        className="mb-1 text-xs text-[var(--text-secondary)]"
       >
         {heading}
       </p>

@@ -1,6 +1,6 @@
 {
   "site": {
-    "title": "MagicAIBuilder — Commander Deck Builder",
+    "title": "MagicAIBuilder: Commander Deck Builder",
     "description": "Build Commander decks with live bracket scoring, AI suggestions, and Scryfall integration."
   },
   "manifest": {
@@ -14,7 +14,7 @@
     }
   },
   "deck": {
-    "title": "{name} by {author} — MagicAIBuilder",
+    "title": "{name} by {author}",
     "description": "Commander: {commander} · Bracket {bracket} · {format}",
     "socialTitle": "{name} by {author}",
     "socialDescription": {
@@ -32,74 +32,74 @@
     },
     "unknownAuthor": "Unknown",
     "unknownCommander": "Unknown",
-    "notFound": "Deck not found — MagicAIBuilder",
-    "unavailable": "Deck unavailable — MagicAIBuilder"
+    "notFound": "Deck not found",
+    "unavailable": "Deck unavailable"
   },
   "commanderDecks": {
-    "title": "{commander} decks — MagicAIBuilder",
+    "title": "{commander} decks",
     "socialTitle": "{commander} decks",
     "description": "Public Commander decks led by {commander}, ranked by community votes.",
-    "notFound": "Commander not found — MagicAIBuilder",
-    "unavailable": "Commander decks unavailable — MagicAIBuilder"
+    "notFound": "Commander not found",
+    "unavailable": "Commander decks unavailable"
   },
   "profile": {
-    "title": "{name} — MagicAIBuilder",
+    "title": "{name}",
     "description": "{name}'s public Commander decks on MagicAIBuilder.",
-    "notFound": "Profile not found — MagicAIBuilder",
-    "unavailable": "Profile unavailable — MagicAIBuilder"
+    "notFound": "Profile not found",
+    "unavailable": "Profile unavailable"
   },
   "share": {
-    "title": "{name} — MagicAIBuilder",
+    "title": "{name}",
     "description": "Commander: {commander} · {cardCount, plural, one {# card} other {# cards}} · Bracket {bracket} · {format}",
     "noCommander": "No commander",
-    "notFound": "Deck not found — MagicAIBuilder"
+    "notFound": "Deck not found"
   },
   "rules": {
     "gameChangers": {
-      "title": "Game Changers & Banlist — MagicAIBuilder",
+      "title": "Game Changers & Banlist",
       "description": "Browse the full list of Commander Game Changers and banned cards, with pagination."
     },
     "comprehensive": {
-      "title": "Comprehensive Rules — MagicAIBuilder",
+      "title": "Comprehensive Rules",
       "description": "Browse the official Magic: The Gathering Comprehensive Rules, chapter by chapter, including the full glossary."
     },
     "changes": {
-      "title": "What changed in Commander — MagicAIBuilder",
+      "title": "What changed in Commander",
       "description": "Every dated change to the Commander banned list and the Game Changers, with Wizards' announcements."
     },
     "announcement": {
-      "title": "Commander changes of {day} — MagicAIBuilder",
+      "title": "Commander changes of {day}",
       "description": "The cards Wizards' Commander announcement of {day} banned, unbanned, or added to or removed from the Game Changers."
     }
   },
   "apiChangelog": {
-    "title": "Public read API changelog — MagicAIBuilder",
+    "title": "Public read API changelog",
     "description": "Dated changes to the public read routes under /api/v1."
   },
   "collection": {
-    "title": "My Collection — MagicAIBuilder",
+    "title": "My Collection",
     "description": "Manage your physical MTG card collection"
   },
   "settings": {
     "account": {
-      "title": "Account — MagicAIBuilder",
+      "title": "Account",
       "description": "Download everything tied to your account as one JSON file"
     },
     "apiKeys": {
-      "title": "API Keys — MagicAIBuilder",
+      "title": "API Keys",
       "description": "Create and revoke keys for the MagicAIBuilder public API"
     },
     "notifications": {
-      "title": "Notification preferences — MagicAIBuilder",
+      "title": "Notification preferences",
       "description": "Choose which community events can notify you"
     }
   },
   "precons": {
-    "title": "Commander precons — MagicAIBuilder",
+    "title": "Commander precons",
     "description": "Dated official precon lists, read only."
   },
   "installHelp": {
-    "title": "Install the app — MagicAIBuilder",
+    "title": "Install the app",
     "description": "Add MagicAIBuilder to your home screen or computer, step by step, with Safari, Chrome or Edge."
   }
 }

@@ -143,7 +143,7 @@ function serveCollection(
   });
 }
 
-/** @returns the value shown under a stat card's label */
+/** @returns the value shown after a figure's label */
 function figure(label: string): string | null | undefined {
   return screen.getByText(label).nextElementSibling?.textContent;
 }
@@ -369,7 +369,7 @@ describe("collection figures and list (characterization, COL-01)", () => {
       .getAllByText(/^(Island|Sol Ring)$/)
       .map((name) => name.textContent);
     expect(names).toEqual(["Island", "Sol Ring", "Sol Ring"]);
-    expect(screen.getByText("✨ foilBadge")).toBeInTheDocument();
+    expect(screen.getByText("foilBadge")).toBeInTheDocument();
   });
 
   it("filters rows by a case-insensitive part of the name and keeps the figures for the whole collection", async () => {

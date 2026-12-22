@@ -114,13 +114,14 @@ export function DeckEditor({
   return (
     <LocalizedDeckTextProvider names={cardNames}>
     <div className={cn("flex flex-col h-full", className)}>
-      {/* Commander zone — art crop banner */}
-      <div className="p-2 border-b border-[var(--border)]">
+      {/* Commander zone */}
+      <div className="border-b border-[var(--line)]">
         {deck.commander ? (
-          <div className="flex gap-1.5">
+          <div className="flex divide-x divide-[var(--line)]">
             <ColorIdentityBanner
               name={deck.commander.name}
               colorIdentity={deck.commander.colorIdentity}
+              artUri={deck.commander.artCropUri}
               onRemove={clearCommander}
               label="CMD"
             />
@@ -129,14 +130,15 @@ export function DeckEditor({
               <ColorIdentityBanner
                 name={deck.partner.name}
                 colorIdentity={deck.partner.colorIdentity}
+                artUri={deck.partner.artCropUri}
                 onRemove={() => setPartner(null)}
                 label={partnerSlotLabel(deck.pairingType)}
               />
             )}
             {/* Partner placeholder when slot is open but not filled */}
             {!hasPartner && supportsPartner(deck.pairingType) && (
-              <div className="flex h-[82px] flex-1 items-center justify-center rounded-[var(--lumen-radius-lg)] border border-dashed border-[var(--border)] px-2">
-                <span className="text-[10px] text-[var(--text-secondary)] italic text-center leading-tight">
+              <div className="flex h-[82px] flex-1 items-center px-4">
+                <span className="text-[0.8125rem] text-[var(--text-secondary)]">
                   {t("searchPartner", {
                     partnerLabel: partnerSlotLabel(deck.pairingType),
                   })}
@@ -145,8 +147,8 @@ export function DeckEditor({
             )}
           </div>
         ) : (
-          <div className="flex h-[82px] items-center justify-center rounded-[var(--lumen-radius-lg)] border border-dashed border-[var(--border)]">
-            <p className="text-xs text-[var(--text-secondary)] italic">
+          <div className="flex h-[82px] items-center px-4">
+            <p className="text-[0.9375rem] text-[var(--text-secondary)]">
               {t("searchCommander")}
             </p>
           </div>
@@ -156,7 +158,7 @@ export function DeckEditor({
       <CompanionZone deck={deck} deckViewMode={viewMode} />
 
       {/* Zone tabs: Main / Sideboard / Considering */}
-      <div className="flex min-h-12 items-center justify-between gap-2 overflow-x-auto border-b border-[var(--border)] px-3 py-2 md:px-4">
+      <div className="flex min-h-12 items-center justify-between gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 md:px-4">
         <div className="flex items-center gap-0">
           {(
             [

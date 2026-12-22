@@ -12,5 +12,6 @@ it("keeps a deck-list transition accessible and specific to the deck workspace",
 
   expect(screen.getByRole("status")).toHaveTextContent("home.loading");
   expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
-  expect(screen.getAllByTestId("library-card-skeleton")).toHaveLength(3);
+  // One row of the library's four columns.
+  expect(screen.getAllByTestId("library-card-skeleton")).toHaveLength(4);
 });

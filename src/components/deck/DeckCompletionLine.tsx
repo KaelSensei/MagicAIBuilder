@@ -56,7 +56,7 @@ export function DeckCompletionLine({
   });
 
   return (
-    <li className="flex flex-col gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:flex-row sm:items-start sm:justify-between">
+    <li className="flex flex-col gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-2 text-sm [overflow-wrap:anywhere]">
         <div>
           <p className="font-semibold">{name}</p>

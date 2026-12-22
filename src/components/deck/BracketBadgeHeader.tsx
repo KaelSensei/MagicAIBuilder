@@ -35,7 +35,7 @@ export function BracketBadgeHeader({
   return (
     <div className="flex items-start justify-between">
       <div>
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-1">
+        <p className="text-xs text-[var(--text-secondary)] mb-1">
           {isOverridden ? t("bracket.setByYou") : t("bracketAudit.estimated")}
         </p>
         <AnimatePresence mode="wait">
@@ -56,7 +56,7 @@ export function BracketBadgeHeader({
               {bracketName(displayBracket)}
             </span>
             {/* Wizards still labels the Commander Brackets beta (I-77 1.4). */}
-            <span className="rounded border border-[var(--border)] px-1 text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
+            <span className="rounded border border-[var(--line)] px-1 text-[0.6875rem] font-medium text-[var(--text-secondary)]">
               {t("bracketAudit.beta")}
             </span>
           </motion.div>

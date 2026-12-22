@@ -1,8 +1,9 @@
 "use client";
 /**
- * One deck in the grid view of My Decks (`/decks`): its name, commander and
- * art, its card count against its format's size, its last update, its bracket
- * tag and its colours, with Duplicate and Delete beside its link.
+ * One deck in the grid view of My Decks (`/decks`): the commander's art, whole,
+ * with the caption under it: name, bracket tag, commander, colours, card count
+ * against the format's size and last update. Duplicate and Delete sit beside
+ * its link.
  *
  * Deck building (ui). The bracket tag shows a bracket the owner chose, never
  * the estimate, which only the builder computes: the target, titled "Target"
@@ -14,11 +15,14 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Clock } from "lucide-react";
+import { Layers } from "lucide-react";
 import { deckSizeRuleInFormat, formatDeckCount } from "@/lib/deck/deck-size";
 import { deckCardCount } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
+import { COLOR_SYMBOLS } from "@/lib/mana/colors";
+import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
+import { BRACKET_TAG } from "./bracket-badge-styles";
 import { DeckCardActions } from "./DeckCardActions";
 
 interface HomeDeckCardProps {
@@ -31,30 +35,11 @@ interface HomeDeckCardProps {
 
 type HomeDeckManaColor = "W" | "U" | "B" | "R" | "G" | "C";
 
-/** Colors per bracket level, aligned with the rest of the deck UI. */
-const BRACKET_COLORS: Record<number, string> = {
-  1: "text-green-400 bg-green-500/15 border-green-500/30",
-  2: "text-blue-400 bg-blue-500/15 border-blue-500/30",
-  3: "text-amber-400 bg-amber-500/15 border-amber-500/30",
-  4: "text-red-400 bg-red-500/15 border-red-500/30",
-  5: "text-fuchsia-400 bg-fuchsia-500/15 border-fuchsia-500/30",
-};
-
-/**
- * Check whether a raw deck color identity symbol is supported for home-card display.
- *
- * @param color Raw color identity symbol from deck data.
- * @returns `true` when the symbol maps to an official mana pip we render.
- */
-function isHomeDeckManaColor(color: string): color is HomeDeckManaColor {
-  return ["W", "U", "B", "R", "G", "C"].includes(color);
-}
-
 /**
  * Resolve the ordered mana symbols shown on a deck card from commander and partner identity.
  *
  * @param deck Deck shown on the home page.
- * @returns Unique mana symbols in deck identity order, or `["C"]` for colorless commanders.
+ * @returns Unique mana symbols in WUBRG order, or `["C"]` for colorless commanders.
  */
 export function getDeckPresentationManaColors(
   deck: Deck
@@ -68,23 +53,10 @@ export function getDeckPresentationManaColors(
     ...(deck.partner?.colorIdentity ?? []),
   ];
 
-  const normalized = Array.from(
-    new Set(
-      identity.map((color) => color.toUpperCase()).filter(isHomeDeckManaColor)
-    )
-  );
+  const symbols = new Set(identity.map((color) => color.toUpperCase()));
+  const ordered = COLOR_SYMBOLS.filter((color) => symbols.has(color));
 
-  return normalized.length > 0 ? normalized : ["C"];
-}
-
-/**
- * Build the official Scryfall/WotC mana symbol URL for a deck-card pip.
- *
- * @param color Supported mana color symbol.
- * @returns Remote SVG URL.
- */
-function getDeckManaSymbolUrl(color: HomeDeckManaColor): string {
-  return `https://svgs.scryfall.io/card-symbols/${color}.svg`;
+  return ordered.length > 0 ? ordered : ["C"];
 }
 
 /**
@@ -103,9 +75,7 @@ export function HomeDeckCard({
   deletingId,
   duplicatingId,
 }: HomeDeckCardProps) {
-  const hasArt = Boolean(deck.commander?.artCropUri);
-  const textMuted = hasArt ? "text-white/70" : "text-[var(--text-secondary)]";
-  const textPrimary = hasArt ? "text-white" : "text-[var(--text-primary)]";
+  const artUri = deck.commander?.artCropUri;
   const bracket = deck.manualBracket ?? deck.targetBracket;
   const isManual = Boolean(deck.manualBracket);
   const manaColors = useMemo(() => getDeckPresentationManaColors(deck), [deck]);
@@ -122,110 +92,86 @@ export function HomeDeckCard({
   // focus outline, the shared --focus-ring one, around the whole card.
   return (
     <div
-      className="group relative h-full min-h-48 overflow-hidden rounded-[var(--lumen-radius-xl)] border border-[var(--border)] shadow-[var(--lumen-shadow-sm)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-[var(--lumen-shadow-md)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-[var(--focus-ring)]"
-      style={
-        hasArt
-          ? {
-              backgroundImage: `url(${normalizeScryfallImageUrl(deck.commander?.artCropUri ?? "")})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center top",
-            }
-          : undefined
-      }
+      className="group relative h-full rounded-[var(--lumen-radius-lg)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-[var(--focus-ring)]"
       data-testid="deck-card"
     >
-      <div
-        className={`flex h-full flex-col p-5 ${
-          hasArt
-            ? "bg-gradient-to-t from-black/90 via-black/60 to-black/20"
-            : "bg-[var(--surface)] group-hover:bg-[var(--surface-hover)]"
-        }`}
-      >
-        <div data-testid="deck-identity" className="space-y-2 pr-14">
-          <div className="flex items-start justify-between">
-            <h3
-              className={`truncate pr-2 text-base font-semibold ${textPrimary}`}
-            >
-              <Link
-                href={`/builder/${deck.id}`}
-                className="after:absolute after:inset-0 focus-visible:outline-none"
-              >
-                {deck.name}
-              </Link>
-            </h3>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {deck.isAIGenerated && (
-                <span className="shrink-0 rounded-full border border-purple-500/30 bg-purple-500/20 px-1.5 py-0.5 text-xs text-purple-400">
-                  {t("card.aiBadge")}
-                </span>
-              )}
-              <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
-                  hasArt
-                    ? "bg-black/40 text-white/70"
-                    : "bg-[var(--border)] text-[var(--text-secondary)]"
-                }`}
-              >
-                {deck.format}
-              </span>
-            </div>
+      {/* Nothing is written over the art, so it needs no scrim and the
+          illustration stays whole. 11 / 8 is the ratio of a Scryfall art crop. */}
+      <div className="aspect-[11/8] overflow-hidden rounded-[var(--lumen-radius-lg)] bg-[var(--surface-elevated)]">
+        {artUri ? (
+          <div
+            data-testid="deck-art"
+            className="h-full w-full bg-cover bg-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            style={{
+              backgroundImage: `url(${normalizeScryfallImageUrl(artUri)})`,
+            }}
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <Layers
+              className="h-6 w-6 text-[var(--border)]"
+              aria-hidden="true"
+            />
           </div>
+        )}
+      </div>
 
-          <p className={`truncate text-sm ${textMuted}`}>
-            {deck.commander
-              ? t("card.commander", { name: deck.commander.name })
-              : t("card.noCommander")}
-          </p>
-        </div>
-
-        <div
-          data-testid="deck-status"
-          className={`mt-auto flex items-end justify-between gap-3 border-t pt-3 text-xs ${
-            hasArt ? "border-white/15" : "border-[var(--border)]"
-          }`}
-        >
-          <div className={`space-y-1 ${textMuted}`}>
-            <p>{t("card.cardCount", { counter })}</p>
-            <div className="flex items-center gap-1">
-              <Clock className="h-3 w-3" />
-              <span>{format.dateTime(new Date(deck.updatedAt))}</span>
-            </div>
-          </div>
-
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            <span
-              className={`rounded border px-1.5 py-0.5 text-xs font-bold ${BRACKET_COLORS[bracket]}`}
-              title={isManual ? t("card.manualBracket") : t("bracket.target")}
+      <div data-testid="deck-identity" className="pt-3">
+        <div className="flex items-baseline gap-2">
+          <h3 className="min-w-0 flex-1 truncate text-[15px] leading-5 font-semibold text-[var(--text-primary)]">
+            <Link
+              href={`/builder/${deck.id}`}
+              className="after:absolute after:inset-0 focus-visible:outline-none"
             >
-              B{bracket}
-              {isManual ? " ⚙" : ""}
+              {deck.name}
+            </Link>
+          </h3>
+          {deck.isAIGenerated && (
+            <span className="shrink-0 text-xs font-medium text-[var(--text-secondary)]">
+              {t("card.aiBadge")}
             </span>
-
-            {manaColors.length > 0 && (
-              <div
-                className={`flex items-center gap-1 rounded-full border px-2 py-1 shadow-[0_8px_18px_rgba(0,0,0,0.16)] ${
-                  hasArt
-                    ? "border-white/10 bg-black/35 backdrop-blur-sm"
-                    : "border-white/10 bg-white/8"
-                }`}
-              >
-                {manaColors.map((color) => (
-                  <Image
-                    key={`${deck.id}-${color}`}
-                    src={getDeckManaSymbolUrl(color)}
-                    alt={tBuilder("manaSymbolAlt", {
-                      color: tBuilder(`manaColors.${color}`),
-                    })}
-                    width={18}
-                    height={18}
-                    unoptimized
-                    className="h-[18px] w-[18px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)]"
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+          )}
+          <span
+            className={`shrink-0 rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${BRACKET_TAG[bracket]}`}
+            title={isManual ? t("card.manualBracket") : t("bracket.target")}
+          >
+            B{bracket}
+            {isManual ? " ⚙" : ""}
+          </span>
         </div>
+        <p className="mt-0.5 truncate text-sm text-[var(--text-secondary)]">
+          {deck.commander?.name ?? t("card.noCommander")}
+        </p>
+      </div>
+
+      <div
+        data-testid="deck-status"
+        className="mt-2 flex items-center gap-2 text-xs text-[var(--text-secondary)] tabular-nums"
+      >
+        {manaColors.length > 0 && (
+          <span className="flex shrink-0 items-center gap-0.5">
+            {manaColors.map((color) => (
+              <Image
+                key={`${deck.id}-${color}`}
+                src={manaSymbolSvgUrl(color)}
+                alt={tBuilder("manaSymbolAlt", {
+                  color: tBuilder(`manaColors.${color}`),
+                })}
+                width={14}
+                height={14}
+                unoptimized
+                className="h-3.5 w-3.5"
+              />
+            ))}
+          </span>
+        )}
+        <span className="truncate">{t("card.cardCount", { counter })}</span>
+        <span className="ml-auto shrink-0">
+          {format.dateTime(new Date(deck.updatedAt), {
+            day: "numeric",
+            month: "short",
+          })}
+        </span>
       </div>
 
       <DeckCardActions

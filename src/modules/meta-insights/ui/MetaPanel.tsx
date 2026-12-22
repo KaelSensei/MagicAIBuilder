@@ -48,7 +48,7 @@ export function MetaPanel({
   return (
     <div
       className={cn(
-        "rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden",
+        "rounded-lg border border-[var(--line)] bg-[var(--surface)] overflow-hidden",
         className
       )}
     >
@@ -75,7 +75,7 @@ export function MetaPanel({
                       type="button"
                       onClick={panel.refresh}
                       disabled={panel.isFetching}
-                      className="ml-auto flex items-center gap-1 text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-40"
+                      className="ml-auto flex items-center gap-1 text-[0.6875rem] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-40"
                     >
                       <RefreshCw className="w-3 h-3" />
                       {t("meta.refresh")}

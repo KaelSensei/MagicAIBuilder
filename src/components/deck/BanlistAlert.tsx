@@ -76,7 +76,7 @@ export function BanlistAlert({
               <span className="text-xs font-medium text-red-300">
                 {t("banlist.deckWarnings")}
               </span>
-              <span className="text-[11px] text-[var(--text-secondary)] truncate">
+              <span className="text-[0.6875rem] text-[var(--text-secondary)] truncate">
                 {issueSummary}
               </span>
               <span className="ml-auto text-[var(--text-secondary)]">
@@ -93,7 +93,7 @@ export function BanlistAlert({
                 type="button"
                 onClick={onDismiss}
                 aria-label={t("banlist.dismissWarnings")}
-                className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)] transition-colors"
+                className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

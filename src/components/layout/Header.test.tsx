@@ -137,7 +137,7 @@ describe("Header", () => {
       await screen.findByRole("button", { name: /importer/i })
     );
 
-    expect(createDeck).toHaveBeenCalledWith(expect.stringMatching(/^Deck importé — /));
+    expect(createDeck).toHaveBeenCalledWith(expect.stringMatching(/^Deck importé \(/));
   });
 
   // The blank deck was always stored as "New Deck", whatever the creator's locale.
@@ -401,8 +401,8 @@ describe("Header current page", () => {
     "aria-[current=page]:underline",
     "aria-[current=page]:decoration-2",
     "aria-[current=page]:decoration-[var(--accent-text)]",
-    // The current link's fill would otherwise hide the hover feedback every link has.
-    "aria-[current=page]:hover:bg-[var(--accent-soft)]",
+    // Every link's hover feedback, which the current one has no fill to hide.
+    "hover:text-[var(--text-primary)]",
   ];
 
   /** Each link of a navigation landmark, with its `aria-current` value. */

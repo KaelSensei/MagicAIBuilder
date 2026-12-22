@@ -80,7 +80,7 @@ export function HandZone({
                 "flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium transition-colors",
                 isEmpty
                   ? "bg-[var(--surface-hover)] text-[var(--text-secondary)] cursor-not-allowed"
-                  : "bg-blue-600/20 hover:bg-blue-600/40 text-blue-300"
+                  : "bg-[var(--accent-soft)] hover:bg-[var(--surface-hover)] text-[var(--accent-text)]"
               )}
             >
               <Plus size={14} />
@@ -120,15 +120,15 @@ export function HandZone({
                     {showCards && <span className="sr-only">{view.name}</span>}
                   </button>
                   {showCards && (
-                    <p className="text-[9px] text-[var(--text-secondary)] text-center truncate max-w-14 mt-0.5">
+                    <p className="text-[0.6875rem] text-[var(--text-secondary)] text-center truncate max-w-14 mt-0.5">
                       {view.name}
                     </p>
                   )}
 
                   {/* Context menu */}
                   {contextMenu?.cardId === card.id && (
-                    <div className="absolute bottom-full left-0 mb-1 bg-[var(--surface)] border border-[var(--border)] rounded-lg shadow-xl z-10 min-w-[140px] overflow-hidden">
-                      <p className="px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--border)] truncate">
+                    <div className="absolute bottom-full left-0 mb-1 bg-[var(--surface)] border border-[var(--line)] rounded-lg shadow-xl z-10 min-w-[140px] overflow-hidden">
+                      <p className="px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--line)] truncate">
                         {view.name}
                       </p>
                       <button

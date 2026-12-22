@@ -66,13 +66,13 @@ it("titles and describes the site in English at the root", async () => {
 
   expect(metadata).toMatchObject({
     title: {
-      default: "MagicAIBuilder — Commander Deck Builder",
+      default: "MagicAIBuilder: Commander Deck Builder",
       template: "%s | MagicAIBuilder",
     },
     description:
       "Build Commander decks with live bracket scoring, AI suggestions, and Scryfall integration.",
     openGraph: {
-      title: "MagicAIBuilder — Commander Deck Builder",
+      title: "MagicAIBuilder: Commander Deck Builder",
       description:
         "Build Commander decks with live bracket scoring, AI suggestions, and Scryfall integration.",
     },
@@ -86,13 +86,13 @@ it("titles and describes the site in French under /fr", async () => {
 
   expect(metadata).toMatchObject({
     title: {
-      default: "MagicAIBuilder — Créateur de decks Commander",
+      default: "MagicAIBuilder : créateur de decks Commander",
       template: "%s | MagicAIBuilder",
     },
     description:
       "Créez des decks Commander avec le scoring de bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
     openGraph: {
-      title: "MagicAIBuilder — Créateur de decks Commander",
+      title: "MagicAIBuilder : créateur de decks Commander",
       description:
         "Créez des decks Commander avec le scoring de bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
     },
@@ -134,14 +134,17 @@ describe("default link preview image", () => {
   });
 
   /**
-   * The same mark as `favicon.svg` and the install icons: white strokes on the
-   * violet badge. Drawn without `fill="none"`, the strokes enclosed a black
-   * shape. The pixel read here is between the legs of the M.
+   * The same mark as `favicon.svg` and the install icons: an untapped card
+   * beside a tapped one. The tapped card is shorter, so the ground shows above
+   * it while both cards are filled on the same baseline.
    */
-  it("draws the M of the logo on its violet badge, with no black shape inside", () => {
+  it("draws the untapped and the tapped card of the logo on the dark ground", () => {
     const image = readPng("public/og-image.png");
 
-    expect(colourAt(image, 112, 118)).toBe("#7c3aed");
+    expect(colourAt(image, 101, 88)).toBe("#eceded");
+    expect(colourAt(image, 160, 88)).toBe("#0e0f10");
+    expect(colourAt(image, 101, 118)).toBe("#eceded");
+    expect(colourAt(image, 160, 118)).toBe("#eceded");
   });
 });
 

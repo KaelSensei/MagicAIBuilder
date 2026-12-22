@@ -104,15 +104,15 @@ export function ShoppingListModal({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40" />
         <Dialog.Content
           className={cn(
             DIALOG_POSITION,
-            "sm:w-[520px] sm:max-w-[92vw] sm:max-h-[85vh] bg-[var(--surface)] border border-[var(--border)] rounded-t-xl sm:rounded-xl shadow-2xl flex flex-col overflow-hidden"
+            "sm:w-[520px] sm:max-w-[92vw] sm:max-h-[85vh] bg-[var(--surface)] border border-[var(--line)] rounded-t-xl sm:rounded-xl shadow-2xl flex flex-col overflow-hidden"
           )}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--line)]">
             <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">
               {t("buyList.title", { count: items.length })}
             </Dialog.Title>
@@ -133,7 +133,7 @@ export function ShoppingListModal({
             {t("buyList.description")}
           </Dialog.Description>
           {items.length > 0 && (
-            <p className="px-5 pt-3 text-[11px] text-[var(--text-secondary)]">
+            <p className="px-5 pt-3 text-[0.6875rem] text-[var(--text-secondary)]">
               {t("buyList.intentSaved")}
             </p>
           )}
@@ -163,11 +163,11 @@ export function ShoppingListModal({
           <div
             className={cn(
               DIALOG_FOOTER,
-              "border-t border-[var(--border)] px-5 py-3 space-y-3"
+              "border-t border-[var(--line)] px-5 py-3 space-y-3"
             )}
           >
             {deferredCount > 0 && (
-              <p className="text-[11px] text-[var(--text-secondary)]">
+              <p className="text-[0.6875rem] text-[var(--text-secondary)]">
                 {t("buyList.deferredCount", { count: deferredCount })}
               </p>
             )}
@@ -175,7 +175,7 @@ export function ShoppingListModal({
               <span className="text-[var(--text-secondary)]">
                 {unpricedQuantity > 0 ? t("buyList.knownSubtotal") : t("buyList.totalToBuy")}
                 {unpricedQuantity > 0 && (
-                  <span className="text-[10px] ml-1 text-amber-400">
+                  <span className="text-[0.6875rem] ml-1 text-amber-400">
                     {t("buyList.withoutPrice", { count: unpricedQuantity })}
                   </span>
                 )}
@@ -190,7 +190,7 @@ export function ShoppingListModal({
                 type="button"
                 onClick={handleCopy}
                 disabled={buyNowItems.length === 0}
-                className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border border-[var(--border)] hover:border-[var(--accent)] text-sm text-[var(--text-primary)] transition-colors disabled:opacity-40"
+                className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border border-[var(--line)] hover:border-[var(--border)] text-sm text-[var(--text-primary)] transition-colors disabled:opacity-40"
               >
                 {copied ? (
                   <Check className="w-3.5 h-3.5 text-green-400" />
@@ -203,7 +203,7 @@ export function ShoppingListModal({
                 type="button"
                 onClick={handleExportCsv}
                 disabled={buyNowItems.length === 0}
-                className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium transition-colors disabled:opacity-40"
+                className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-sm font-medium transition-colors disabled:opacity-40"
               >
                 <Download className="w-3.5 h-3.5" />
                 {t("buyList.exportBuyNowCsv")}

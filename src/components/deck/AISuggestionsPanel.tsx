@@ -1,7 +1,6 @@
 "use client";
 // AI-powered deck suggestions panel — with archetype selector, budget filter, timestamps, ignore
 import {
-  Sparkles,
   Loader2,
   AlertCircle,
   Plus,
@@ -74,19 +73,16 @@ const IGNORE_BUTTON_CLASS = cn(
   "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
 );
 
-/** A row's Add or Cut button: filled, its background telling whether the card is picked. */
-const PICK_BUTTON_CLASS = cn(ROW_BUTTON_CLASS, "text-white");
-
-/** A suggestion's Add button: the accent colour, then green once the card is picked. */
+/** A suggestion's Add button: the accent fill, then green once the card is picked. */
 const ADD_BUTTON_COLOURS: SuggestionPickColours = {
-  idle: "bg-[var(--accent)] hover:bg-[var(--accent-hover)]",
-  picked: "bg-green-600",
+  idle: "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)]",
+  picked: "bg-[var(--tone-success)] text-[var(--on-accent)]",
 };
 
 /** A removal's Cut button: red, then the border grey once the card is picked. */
 const CUT_BUTTON_COLOURS: SuggestionPickColours = {
-  idle: "bg-red-500 hover:bg-red-600",
-  picked: "bg-[var(--border)]",
+  idle: "bg-red-600 hover:bg-red-700 text-white",
+  picked: "bg-[var(--border)] text-white",
 };
 
 interface AISuggestionsPanelProps {
@@ -233,19 +229,18 @@ export function AISuggestionsPanel({
   const hasRemovals = (result?.removals?.length ?? 0) > 0;
 
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+    <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
       {/* Header */}
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
         className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-[var(--surface-hover)] transition-colors"
       >
-        <Sparkles className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
         <span className="text-sm font-medium text-[var(--text-primary)] flex-1 text-left">
           {t("ai.title")}
         </span>
         {effectiveArchetype && !isLoading && (
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--accent)]/15 text-[var(--accent-text)] font-medium">
+          <span className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-[var(--accent)]/15 text-[var(--accent-text)] font-medium">
             {effectiveArchetype}
           </span>
         )}
@@ -278,7 +273,7 @@ export function AISuggestionsPanel({
               {/* Archetype selector */}
               {onArchetypeChange && (
                 <div className="space-y-1">
-                  <p className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)] font-semibold">
+                  <p className="text-[0.6875rem] text-[var(--text-secondary)] font-medium">
                     {t("ai.archetype")}{" "}
                     {detectedArchetype && archetypeOverride === null && (
                       <span className="normal-case font-normal opacity-70">
@@ -297,11 +292,11 @@ export function AISuggestionsPanel({
                           )
                         }
                         className={cn(
-                          "text-[10px] px-2 py-0.5 rounded-full border transition-colors",
+                          "text-[0.6875rem] px-2 py-0.5 rounded border transition-colors",
                           archetypeOverride === arch ||
                             (!archetypeOverride && detectedArchetype === arch)
                             ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent-text)]"
-                            : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50"
+                            : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"
                         )}
                       >
                         {arch}
@@ -314,7 +309,7 @@ export function AISuggestionsPanel({
               {/* Budget per card selector */}
               {onBudgetPerCardChange && (
                 <div className="flex items-center gap-2">
-                  <p className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)] font-semibold shrink-0">
+                  <p className="text-[0.6875rem] text-[var(--text-secondary)] font-medium shrink-0">
                     {t("ai.budgetPerCard")}
                   </p>
                   <div className="flex gap-1 flex-wrap">
@@ -324,10 +319,10 @@ export function AISuggestionsPanel({
                         key={value ?? "no-limit"}
                         onClick={() => onBudgetPerCardChange(value)}
                         className={cn(
-                          "text-[10px] px-2 py-0.5 rounded-full border transition-colors",
+                          "text-[0.6875rem] px-2 py-0.5 rounded border transition-colors",
                           budgetPerCard === value
                             ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent-text)]"
-                            : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50"
+                            : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"
                         )}
                       >
                         {value === null
@@ -353,7 +348,7 @@ export function AISuggestionsPanel({
                     "w-full flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all",
                     isLoading || disabled
                       ? "bg-[var(--border)] text-[var(--text-secondary)] cursor-not-allowed"
-                      : "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white"
+                      : "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)]"
                   )}
                 >
                   {isLoading ? (
@@ -362,15 +357,12 @@ export function AISuggestionsPanel({
                       {t("ai.analyzing")}
                     </>
                   ) : (
-                    <>
-                      <Sparkles className="w-3.5 h-3.5" />
-                      {result ? t("ai.reAnalyze") : t("ai.analyzeDeck")}
-                    </>
+                    <>{result ? t("ai.reAnalyze") : t("ai.analyzeDeck")}</>
                   )}
                 </button>
                 {analysedAt && !isLoading && (
                   <>
-                    <p className="flex items-center gap-1 text-[10px] text-[var(--text-secondary)] justify-center">
+                    <p className="flex items-center gap-1 text-[0.6875rem] text-[var(--text-secondary)] justify-center">
                       <Clock className="w-2.5 h-2.5" />
                       {t("ai.analysedAgo", {
                         time: (() => {
@@ -427,7 +419,7 @@ export function AISuggestionsPanel({
               )}
 
               {result?.analysis && (
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed border-l-2 border-[var(--accent)] pl-2">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   {result.analysis}
                 </p>
               )}
@@ -449,7 +441,7 @@ export function AISuggestionsPanel({
               {hasSuggestions && (
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)] font-semibold">
+                    <p className="text-[0.6875rem] text-[var(--text-secondary)] font-medium">
                       {t("ai.cardsToAdd")}
                     </p>
                     {ignoredCount > 0 && (
@@ -458,7 +450,7 @@ export function AISuggestionsPanel({
                         onClick={() => {
                           setShowIgnored((v) => !v);
                         }}
-                        className="text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline"
+                        className="text-[0.6875rem] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline"
                       >
                         {showIgnored
                           ? t("ai.hideIgnored")
@@ -480,7 +472,7 @@ export function AISuggestionsPanel({
                             initial={{ opacity: 0, y: -4 }}
                             animate={{ opacity: isIgnored ? 0.4 : 1, y: 0 }}
                             transition={{ duration: 0.15 }}
-                            className="flex items-start gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]"
+                            className="flex items-start gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--line)]"
                           >
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-1.5 mb-0.5">
@@ -489,7 +481,7 @@ export function AISuggestionsPanel({
                                 </span>
                                 <span
                                   className={cn(
-                                    "text-[10px] font-medium shrink-0",
+                                    "text-[0.6875rem] font-medium shrink-0",
                                     PRIORITY_COLORS[s.priority]
                                   )}
                                 >
@@ -501,7 +493,7 @@ export function AISuggestionsPanel({
                               <RecommendationProvenance kind="ai" />
                               <ModelReasoning
                                 text={s.reason}
-                                className="text-[11px] text-[var(--text-secondary)] leading-tight"
+                                className="text-[0.6875rem] text-[var(--text-secondary)] leading-tight"
                               />
                               {s.evidence && (
                                 <SuggestionEvidenceDetails
@@ -527,7 +519,7 @@ export function AISuggestionsPanel({
                               <SuggestionPickButton
                                 label={t("ai.addCard", { name: s.name })}
                                 picked={addedCards.has(s.name)}
-                                className={PICK_BUTTON_CLASS}
+                                className={ROW_BUTTON_CLASS}
                                 colours={ADD_BUTTON_COLOURS}
                                 icon={<Plus className="w-3 h-3" />}
                                 onToggle={() => handleAdd(s.name)}
@@ -542,7 +534,7 @@ export function AISuggestionsPanel({
                     <button
                       type="button"
                       onClick={onClearIgnored}
-                      className="text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline"
+                      className="text-[0.6875rem] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline"
                     >
                       {t("ai.clearIgnored", { count: ignoredCount })}
                     </button>
@@ -553,12 +545,12 @@ export function AISuggestionsPanel({
               {(pendingDiff.additions.length > 0 ||
                 pendingDiff.removals.length > 0) && (
                 <div className="rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-2 space-y-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+                  <p className="text-[0.6875rem] font-medium text-[var(--accent-text)]">
                     {t("ai.changePreview")}: {t("ai.cardsToAdd")} +
                     {pendingDiff.additions.length} · {t("ai.cardsToCut")} -
                     {pendingDiff.removals.length}
                   </p>
-                  <div className="flex flex-wrap gap-1 text-[11px] text-[var(--text-secondary)]">
+                  <div className="flex flex-wrap gap-1 text-[0.6875rem] text-[var(--text-secondary)]">
                     {pendingDiff.additions.map((name) => (
                       <span
                         key={`add-${name}`}
@@ -585,7 +577,7 @@ export function AISuggestionsPanel({
                     <button
                       type="button"
                       onClick={applyPendingChanges}
-                      className="rounded bg-[var(--accent)] px-2 py-1 text-xs text-white hover:bg-[var(--accent-hover)]"
+                      className="rounded bg-[var(--accent)] px-2 py-1 text-xs text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
                     >
                       {t("ai.applyChanges")}
                     </button>
@@ -606,7 +598,7 @@ export function AISuggestionsPanel({
               {/* Removals */}
               {hasRemovals && (
                 <div className="space-y-1">
-                  <p className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)] font-semibold">
+                  <p className="text-[0.6875rem] text-[var(--text-secondary)] font-medium">
                     {t("ai.cardsToCut")}
                   </p>
                   <div className="space-y-1.5">
@@ -627,13 +619,13 @@ export function AISuggestionsPanel({
                             </div>
                             <ModelReasoning
                               text={r.reason}
-                              className="text-[11px] text-[var(--text-secondary)] leading-tight"
+                              className="text-[0.6875rem] text-[var(--text-secondary)] leading-tight"
                             />
                           </div>
                           <SuggestionPickButton
                             label={t("ai.removeCard", { name: r.name })}
                             picked={removedCards.has(r.name)}
-                            className={PICK_BUTTON_CLASS}
+                            className={ROW_BUTTON_CLASS}
                             colours={CUT_BUTTON_COLOURS}
                             icon={<Minus className="w-3 h-3" />}
                             onToggle={() => handleRemove(r.name)}
@@ -656,7 +648,7 @@ export function AISuggestionsPanel({
                 />
               )}
               {result && (
-                <p className="text-[10px] text-[var(--text-secondary)] text-center">
+                <p className="text-[0.6875rem] text-[var(--text-secondary)] text-center">
                   {result.provider === "mock"
                     ? t("ai.poweredByMock")
                     : t("ai.poweredBy", { provider: result.provider })}

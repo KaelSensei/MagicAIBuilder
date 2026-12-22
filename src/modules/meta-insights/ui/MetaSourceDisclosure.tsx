@@ -69,7 +69,7 @@ export function MetaSourceDisclosure({
 
   if (Number.isNaN(observedDate.getTime())) {
     return (
-      <p className="text-[10px] text-[var(--text-secondary)]">
+      <p className="text-[0.6875rem] text-[var(--text-secondary)]">
         {t("meta.sourceDisclosureUnavailable", { source: label })}{" "}
         <RecommendationProvenance kind={evidenceKind} />
       </p>
@@ -92,8 +92,8 @@ export function MetaSourceDisclosure({
       <p
         className={
           stale
-            ? "text-[10px] text-amber-400"
-            : "text-[10px] text-[var(--text-secondary)]"
+            ? "text-[0.6875rem] text-amber-400"
+            : "text-[0.6875rem] text-[var(--text-secondary)]"
         }
       >
         {t(stale ? "meta.staleSourceDisclosure" : "meta.sourceDisclosure", {
@@ -103,12 +103,12 @@ export function MetaSourceDisclosure({
         <RecommendationProvenance kind={evidenceKind} />
       </p>
       {source === "edhrec" && (
-        <p className="text-[10px] text-[var(--text-secondary)]">
+        <p className="text-[0.6875rem] text-[var(--text-secondary)]">
           {t("meta.edhrecSampleWindowUnavailable")}
         </p>
       )}
       {source === "tournament" && evidenceStart && evidenceEnd && (
-        <p className="text-[10px] text-[var(--text-secondary)]">
+        <p className="text-[0.6875rem] text-[var(--text-secondary)]">
           {t("meta.tournamentEvidenceWindow", {
             start: evidenceStart,
             end: evidenceEnd,
@@ -116,7 +116,7 @@ export function MetaSourceDisclosure({
         </p>
       )}
       {health?.status === "unavailable" && (
-        <p className="text-[10px] text-amber-400">
+        <p className="text-[0.6875rem] text-amber-400">
           {t("meta.sourceHealthUnavailable", { attempts: health.attempts })}
         </p>
       )}

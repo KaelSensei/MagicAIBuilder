@@ -112,7 +112,7 @@ export function DeckReportQueue() {
     );
   if (state === "forbidden")
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="flex items-center gap-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5">
         <ShieldX className="h-5 w-5 text-red-300" />
         <p>{t("forbidden")}</p>
       </div>
@@ -144,7 +144,7 @@ export function DeckReportQueue() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+        <ul className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {reports.map((report) => (
             <li
               key={report.id}
@@ -156,7 +156,7 @@ export function DeckReportQueue() {
                   <span className="rounded bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-200">
                     {t(`reasons.${report.reason}`)}
                   </span>
-                  <span className="text-xs text-[var(--text-muted)]">
+                  <span className="text-xs text-[var(--text-secondary)]">
                     {format.dateTime(new Date(report.createdAt), {
                       dateStyle: "medium",
                       timeStyle: "short",
@@ -182,7 +182,7 @@ export function DeckReportQueue() {
                   type="button"
                   disabled={reviewingId === report.id}
                   onClick={() => void review(report.id, "dismissed")}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-3 py-2 text-xs font-medium hover:bg-[var(--surface)] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--line)] px-3 py-2 text-xs font-medium hover:bg-[var(--surface)] disabled:opacity-50"
                 >
                   <X className="h-3.5 w-3.5" />
                   {t("dismiss")}
@@ -191,7 +191,7 @@ export function DeckReportQueue() {
                   type="button"
                   disabled={reviewingId === report.id}
                   onClick={() => void review(report.id, "reviewed")}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--on-accent)] hover:opacity-90 disabled:opacity-50"
                 >
                   <Check className="h-3.5 w-3.5" />
                   {t("review")}

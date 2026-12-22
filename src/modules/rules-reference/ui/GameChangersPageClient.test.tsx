@@ -239,15 +239,34 @@ const BANLIST_TAB = /^Banlist/;
 const searchField = () =>
   screen.getByRole("searchbox", { name: "Search this list by card name" });
 
+/** The classes of a tab's 2 px bar: the mark of the open list that does not rely on colour. */
+const OPEN_TAB_BAR = ["border-b-2", "border-[var(--text-primary)]"];
+
 describe("the two lists", () => {
-  it("lists the Game Changers Scryfall's is:gamechanger search returns, in Wizards' category order, with a GC badge on each", async () => {
+  // The tab says which list is open, so the cards repeat no GC or Banned badge.
+  it("lists the Game Changers Scryfall's is:gamechanger search returns, in Wizards' category order, under the marked tab", async () => {
     await openPage();
 
     // Rhystic Study is resource advantage, Sol Ring permanent fast mana.
     expect(visibleCardNames()).toEqual(["Rhystic Study", "Sol Ring"]);
     expect(screen.getByText("2 cards")).toBeInTheDocument();
-    expect(screen.getAllByText("GC")).toHaveLength(2);
+    expect(tab(GAME_CHANGERS_TAB)).toHaveClass(...OPEN_TAB_BAR);
+    expect(tab(BANLIST_TAB)).toHaveClass("border-transparent");
+    expect(screen.queryByText("GC")).not.toBeInTheDocument();
     expect(screen.queryByText("Banned")).not.toBeInTheDocument();
+  });
+
+  it("shows each card whole, with nothing written over or under it", async () => {
+    await openPage();
+
+    const tile = screen.getByRole("button", { name: "View Sol Ring" });
+
+    expect(within(tile).getByRole("img", { name: "Sol Ring" })).toHaveAttribute(
+      "src",
+      SOL_RING.image_uris?.grid
+    );
+    expect(tile.textContent).toBe("");
+    expect(tile).toHaveClass("aspect-[63/88]");
   });
 
   it("asks the shared search cache first, then Scryfall, for both lists as soon as the page opens", async () => {
@@ -266,15 +285,15 @@ describe("the two lists", () => {
     expect(tab(BANLIST_TAB)).toHaveTextContent("Banlist(1)");
   });
 
-  it("switches to the banned:commander list on the banlist tab, with a Banned badge on each card", async () => {
+  it("switches to the banned:commander list on the banlist tab, and marks that tab as open", async () => {
     const { user } = await openPage();
 
     await user.click(tab(BANLIST_TAB));
 
     expect(visibleCardNames()).toEqual(["Black Lotus"]);
     expect(screen.getByText("1 card")).toBeInTheDocument();
-    expect(screen.getByText("Banned")).toBeInTheDocument();
-    expect(screen.queryByText("GC")).not.toBeInTheDocument();
+    expect(tab(BANLIST_TAB)).toHaveClass(...OPEN_TAB_BAR);
+    expect(tab(GAME_CHANGERS_TAB)).toHaveClass("border-transparent");
   });
 
   it("links to the Comprehensive Rules from the tab bar", async () => {

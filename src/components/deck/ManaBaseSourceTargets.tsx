@@ -189,13 +189,13 @@ export function ManaBaseSourceTargets({
   const notChecked = [...landSources.notChecked, ...partialSources.notChecked];
   return (
     <div className="mt-2">
-      <h4 className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
+      <h4 className="text-xs text-[var(--text-secondary)]">
         {t("title")}
       </h4>
       {targets.colours.length === 0 ? (
         <p className={NOTE_CLASS}>{t("noColour")}</p>
       ) : (
-        <ul className="divide-y divide-[var(--border)]">
+        <ul className="divide-y divide-[var(--line)]">
           {targets.colours.map((line) => (
             <ColourTargetLine
               key={line.colour}

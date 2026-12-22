@@ -50,7 +50,7 @@ const INSTALL_GUIDES: readonly InstallGuide[] = [
 ];
 
 const SECTION_CLASS =
-  "flex flex-col gap-3 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] p-4";
+  "flex flex-col gap-3 rounded-[var(--lumen-radius-xl)] border border-[var(--line)] p-4";
 const SECTION_TITLE_CLASS = "text-lg font-semibold";
 
 /**

@@ -23,7 +23,7 @@ export function SavedDeckCard({
 }: SavedDeckCardProps) {
   const t = useTranslations("deck.savedFolders");
   return (
-    <article className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+    <article className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4">
       <Link
         href={`/deck/${saved.deck.id}`}
         className="font-semibold hover:text-[var(--accent-text)]"
@@ -34,7 +34,7 @@ export function SavedDeckCard({
         {saved.deck.commanderName ?? t("noCommander")} ·{" "}
         {saved.deck.user.name ?? saved.deck.user.username ?? t("unknown")}
       </p>
-      <label className="mt-3 block text-xs text-[var(--text-muted)]">
+      <label className="mt-3 block text-xs text-[var(--text-secondary)]">
         {t("moveTo")}
         <select
           value={folderId}

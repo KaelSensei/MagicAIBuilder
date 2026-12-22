@@ -22,7 +22,7 @@
   "setsLoadFailed": "Failed to load sets",
   "noSetsFound": "No sets found for \"{query}\"",
   "clearSet": "Clear selected set",
-  "setsAvailable": "{count, plural, one {# set available} other {# sets available}} — type to search",
+  "setsAvailable": "{count, plural, one {# set available} other {# sets available}}, type to search",
   "identityScope": {
     "scoped": "Only cards in your commander's colors",
     "widened": "Cards of every color",
@@ -39,7 +39,7 @@
   },
   "filters": {
     "colors": "Colors",
-    "colorless": "Colorless (c:c) — artifacts, Eldrazi, etc.",
+    "colorless": "Colorless (c:c): artifacts, Eldrazi, etc.",
     "colorlessAlt": "Colorless",
     "lands": "Land",
     "landsTitle": "Lands (t:land)",

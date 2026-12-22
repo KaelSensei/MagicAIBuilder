@@ -35,7 +35,7 @@ export function RuleZeroCalculatedColumn({
   return (
     <aside
       aria-labelledby={labelId}
-      className="space-y-1 rounded border border-[var(--border)] p-2"
+      className="space-y-1 rounded border border-[var(--line)] p-2"
     >
       <p
         id={labelId}

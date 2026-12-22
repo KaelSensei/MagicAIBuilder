@@ -14,6 +14,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Bookmark, CopyPlus, Printer, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
+import { Button } from "@/components/ui/Button";
 import { forkPublicDeck } from "@/lib/db/deck-api";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
 import { InspiredForksLine } from "./InspiredForksLine";
@@ -133,64 +134,68 @@ export function PublicDeckActions({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="mr-auto flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
-        {forkedFrom && (
-          <span>
-            {t.rich("public.forkedFrom", {
-              source: forkedFrom.author
-                ? t("public.forkSource", {
-                    name: forkedFrom.name,
-                    author: forkedFrom.author,
-                  })
-                : forkedFrom.name,
-              link: forkSourceLinkTag(forkedFrom.id),
-            })}
-          </span>
-        )}
-        <InspiredForksLine inspiredForks={inspiredForks} />
-      </div>
-      <button
-        type="button"
-        onClick={() => void handleSave()}
-        disabled={!isSignedIn || saving || saved}
-        aria-label={saveAccessibleLabel}
-        className="flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        <Bookmark className="h-3.5 w-3.5" fill={saved ? "currentColor" : "none"} />
-        {saveLabel}
-      </button>
-      {saveError && (
-        <p role="alert" className="text-xs text-red-400">
-          {t("public.saveFailed")}
+    <div className="flex flex-col gap-2">
+      {forkedFrom ? (
+        <p className="pb-1 text-xs text-[var(--text-secondary)]">
+          {t.rich("public.forkedFrom", {
+            source: forkedFrom.author
+              ? t("public.forkSource", {
+                  name: forkedFrom.name,
+                  author: forkedFrom.author,
+                })
+              : forkedFrom.name,
+            link: forkSourceLinkTag(forkedFrom.id),
+          })}
         </p>
-      )}
-      <button
-        type="button"
+      ) : null}
+      <Button
         onClick={() => void handleFork()}
         disabled={!isSignedIn || forking}
         aria-label={forking ? t("public.forkingDeck") : t("public.forkDeck")}
-        className="flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <CopyPlus className="h-3.5 w-3.5" />
+        <CopyPlus className="h-4 w-4" aria-hidden="true" />
         {forking ? t("public.forking") : t("public.fork")}
-      </button>
-      <button
-        type="button"
-        onClick={() => void handleShare()}
-        aria-label={shared ? t("public.deckShared") : t("share.openShare")}
-        className="rounded-md border border-[var(--border)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-      >
-        <Share2 className="h-3.5 w-3.5" />
-      </button>
-      <button
-        type="button"
-        onClick={() => window.print()}
-        aria-label={t("public.printGuide")}
-        className="rounded-md border border-[var(--border)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-      >
-        <Printer className="h-3.5 w-3.5" />
-      </button>
+      </Button>
+      <div className="flex gap-2">
+        <Button
+          variant="secondary"
+          onClick={() => void handleSave()}
+          disabled={!isSignedIn || saving || saved}
+          aria-label={saveAccessibleLabel}
+          className="flex-1"
+        >
+          <Bookmark
+            className="h-4 w-4"
+            fill={saved ? "currentColor" : "none"}
+            aria-hidden="true"
+          />
+          {saveLabel}
+        </Button>
+        <Button
+          variant="secondary"
+          size="icon"
+          onClick={() => void handleShare()}
+          aria-label={shared ? t("public.deckShared") : t("share.openShare")}
+        >
+          <Share2 className="h-4 w-4" aria-hidden="true" />
+        </Button>
+        <Button
+          variant="secondary"
+          size="icon"
+          onClick={() => window.print()}
+          aria-label={t("public.printGuide")}
+        >
+          <Printer className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      </div>
+      {saveError ? (
+        <p role="alert" className="text-xs text-[var(--tone-danger)]">
+          {t("public.saveFailed")}
+        </p>
+      ) : null}
+      <div className="text-xs text-[var(--text-secondary)]">
+        <InspiredForksLine inspiredForks={inspiredForks} />
+      </div>
     </div>
   );
 }

@@ -21,10 +21,10 @@ export function UserChip({ name, username, image }: UserChipProps) {
         <img
           src={image}
           alt=""
-          className="w-6 h-6 rounded-full object-cover border border-[var(--border)]"
+          className="w-6 h-6 rounded-full object-cover border border-[var(--line)]"
         />
       ) : (
-        <span className="w-6 h-6 rounded-full border border-[var(--border)] bg-[var(--background)] flex items-center justify-center">
+        <span className="w-6 h-6 rounded-full border border-[var(--line)] bg-[var(--background)] flex items-center justify-center">
           <User className="w-3 h-3 text-[var(--text-secondary)]" aria-hidden="true" />
         </span>
       )}

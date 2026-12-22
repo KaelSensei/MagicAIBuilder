@@ -40,7 +40,7 @@ function ShareLinkRow({ shareUrl }: { readonly shareUrl: string }) {
           onClick={() => void copy(shareUrl)}
           aria-label={copied ? t("share.copiedLink") : t("share.copyLink")}
           title={t("share.copyLink")}
-          className="shrink-0 rounded border border-[var(--border)] p-1.5 text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+          className="shrink-0 rounded border border-[var(--line)] p-1.5 text-[var(--text-secondary)] transition-all hover:border-[var(--border)] hover:text-[var(--text-primary)]"
         >
           {copied ? (
             <Check className="w-3.5 h-3.5 text-green-400" />
@@ -79,7 +79,7 @@ export function SharePopoverPanel({
       open
       id={id}
       aria-label={t("share.title")}
-      className="absolute left-auto right-0 top-full z-50 m-0 mt-2 w-72 max-w-none max-h-none rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--text-primary)] shadow-[var(--lumen-shadow-md)]"
+      className="absolute left-auto right-0 top-full z-50 m-0 mt-2 w-72 max-w-none max-h-none rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-4 text-[var(--text-primary)] shadow-[var(--lumen-shadow-md)]"
     >
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -122,12 +122,12 @@ export function SharePopoverPanel({
           )}
         >
           {loading ? (
-            <Loader2 className="absolute inset-0 m-auto w-3 h-3 animate-spin text-white" />
+            <Loader2 className="absolute inset-0 m-auto w-3 h-3 animate-spin text-[var(--on-accent)]" />
           ) : (
             <span
               className={cn(
-                "absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform duration-200",
-                isEnabled ? "translate-x-5" : "translate-x-0"
+                "absolute left-0.5 top-0.5 h-4 w-4 rounded-full shadow transition-transform duration-200",
+                isEnabled ? "translate-x-5 bg-[var(--on-accent)]" : "translate-x-0 bg-white"
               )}
             />
           )}

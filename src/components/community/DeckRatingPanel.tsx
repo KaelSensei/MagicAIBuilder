@@ -36,7 +36,7 @@ interface DeckRatingPanelProps {
 const BADGE_STYLES: Record<NonNullable<QualityBadge>, string> = {
   highly_rated: "text-amber-400 border-amber-400/30 bg-amber-400/10",
   low_rated:
-    "text-[var(--text-secondary)] border-[var(--border)] bg-[var(--surface)]",
+    "text-[var(--text-secondary)] border-[var(--line)] bg-[var(--surface)]",
 };
 
 const BADGE_LABEL_KEYS: Record<NonNullable<QualityBadge>, string> = {
@@ -107,7 +107,7 @@ function RatingsLoadFailed({ onRetry }: { readonly onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="text-xs px-2 py-1 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors"
+        className="text-xs px-2 py-1 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border)] transition-colors"
       >
         {tCommon("error.retry")}
       </button>
@@ -128,14 +128,14 @@ export function DeckRatingPanel({
   const canRate = isSignedIn && !isOwner;
 
   return (
-    <section className="flex flex-col gap-4 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--lumen-shadow-sm)]">
+    <section className="flex flex-col gap-4 border-t border-[var(--line)] pt-6">
       <header className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">
           {t("title")}
         </h2>
         {data?.badge && (
           <span
-            className={`text-xs px-2 py-0.5 rounded-full border font-medium ${BADGE_STYLES[data.badge]}`}
+            className={`text-xs px-2 py-0.5 rounded border font-medium ${BADGE_STYLES[data.badge]}`}
           >
             {t(BADGE_LABEL_KEYS[data.badge])}
           </span>
@@ -185,7 +185,7 @@ export function DeckRatingPanel({
             />
           )}
 
-          <div className="border-t border-[var(--border)] pt-4">
+          <div className="border-t border-[var(--line)] pt-4">
             <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-3">
               {t("reviewsTitle")}
             </h3>

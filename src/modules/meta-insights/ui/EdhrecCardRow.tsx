@@ -46,12 +46,12 @@ export function EdhrecCardRow({ card, inDeck, onAdd }: EdhrecCardRowProps) {
               style={{ width: `${pct}%` }}
             />
           </div>
-          <span className="text-[10px] text-[var(--text-secondary)] shrink-0">
+          <span className="text-[0.6875rem] text-[var(--text-secondary)] shrink-0">
             {pct}%
           </span>
         </div>
         {card.sample && (
-          <p className="mt-0.5 text-[10px] text-[var(--text-secondary)] tabular-nums">
+          <p className="mt-0.5 text-[0.6875rem] text-[var(--text-secondary)] tabular-nums">
             {t("meta.sampleSize", {
               included: card.sample.decksWithCard,
               total: card.sample.eligibleDecks,
@@ -70,7 +70,7 @@ export function EdhrecCardRow({ card, inDeck, onAdd }: EdhrecCardRowProps) {
             onAdd(card.name);
             setAdded(true);
           }}
-          className="shrink-0 w-10 h-10 rounded-lg bg-[var(--accent)]/20 hover:bg-[var(--accent)] flex items-center justify-center text-[var(--accent-text)] hover:text-white transition-colors"
+          className="shrink-0 w-10 h-10 rounded-lg bg-[var(--accent)]/20 hover:bg-[var(--accent)] flex items-center justify-center text-[var(--accent-text)] hover:text-[var(--on-accent)] transition-colors"
           aria-label={t("meta.addNamedCard", { name: card.name })}
         >
           <Plus className="w-4 h-4" />

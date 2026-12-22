@@ -69,6 +69,25 @@ describe("RuleZeroSheetEditor", () => {
     expect(screen.queryByText(/bracket/i)).not.toBeInTheDocument();
   });
 
+  it("names each presence note after its topic, with a colon and no dash", () => {
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        onSave={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getByRole("textbox", {
+        name: "Combos: What you want the table to know",
+      })
+    ).toHaveValue("Thoracle");
+  });
+
   it("uses the French catalogue", () => {
     renderWithIntl(
       <RuleZeroSheetEditor

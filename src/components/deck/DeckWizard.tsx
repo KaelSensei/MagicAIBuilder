@@ -16,11 +16,8 @@ import {
   ChevronLeft,
   X,
   Loader2,
-  Sparkles,
+  AlertTriangle,
   Check,
-  Target,
-  ListChecks,
-  ShieldCheck,
 } from "lucide-react";
 import {
   autocompleteCardName,
@@ -69,14 +66,14 @@ const COLORS = [
 ] as const;
 
 const STRATEGIES = [
-  { value: "Aggro", emoji: "⚡", labelKey: "stratAggro", subtitleKey: "stratAggroSub" },
-  { value: "Control", emoji: "🧠", labelKey: "stratControl", subtitleKey: "stratControlSub" },
-  { value: "Combo", emoji: "🔄", labelKey: "stratCombo", subtitleKey: "stratComboSub" },
-  { value: "Midrange", emoji: "🤝", labelKey: "stratMidrange", subtitleKey: "stratMidrangeSub" },
-  { value: "Tokens", emoji: "🔁", labelKey: "stratTokens", subtitleKey: "stratTokensSub" },
-  { value: "Sacrifice", emoji: "💀", labelKey: "stratSacrifice", subtitleKey: "stratSacrificeSub" },
-  { value: "Ramp", emoji: "🌿", labelKey: "stratRamp", subtitleKey: "stratRampSub" },
-  { value: "Voltron", emoji: "🎯", labelKey: "stratVoltron", subtitleKey: "stratVoltronSub" },
+  { value: "Aggro", labelKey: "stratAggro", subtitleKey: "stratAggroSub" },
+  { value: "Control", labelKey: "stratControl", subtitleKey: "stratControlSub" },
+  { value: "Combo", labelKey: "stratCombo", subtitleKey: "stratComboSub" },
+  { value: "Midrange", labelKey: "stratMidrange", subtitleKey: "stratMidrangeSub" },
+  { value: "Tokens", labelKey: "stratTokens", subtitleKey: "stratTokensSub" },
+  { value: "Sacrifice", labelKey: "stratSacrifice", subtitleKey: "stratSacrificeSub" },
+  { value: "Ramp", labelKey: "stratRamp", subtitleKey: "stratRampSub" },
+  { value: "Voltron", labelKey: "stratVoltron", subtitleKey: "stratVoltronSub" },
 ] as const;
 
 const BUDGET_OPTIONS = [
@@ -113,7 +110,7 @@ function ProgressBar({
       {Array.from({ length: total }, (_, i) => i).map((stepIdx) => (
         <div
           key={`progress-${stepIdx}`}
-          className="h-1 flex-1 rounded-full overflow-hidden bg-white/10"
+          className="h-1 flex-1 rounded-full overflow-hidden bg-[var(--accent-soft)]"
         >
           <motion.div
             className="h-full rounded-full bg-[var(--accent)]"
@@ -149,7 +146,7 @@ function ColorButton({
         ${
           selected
             ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/30 scale-110"
-            : "border-white/10 hover:border-white/30 opacity-60 hover:opacity-100"
+            : "border-[var(--line)] hover:border-[var(--border)] opacity-60 hover:opacity-100"
         }
       `}
       title={label}
@@ -189,13 +186,17 @@ function StepBudget({
             ${
               value === opt.value
                 ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-primary)]"
-                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-hover)]"
+                : "border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:bg-[var(--surface-hover)]"
             }
           `}
         >
           <div className="text-left">
-            <div className="font-semibold text-base">{t(opt.labelKey)}</div>
-            <div className="text-sm opacity-70 mt-0.5">{t(opt.subtitleKey)}</div>
+            <div className="font-semibold text-base text-[var(--text-primary)]">
+              {t(opt.labelKey)}
+            </div>
+            <div className="text-sm text-[var(--text-secondary)] mt-0.5">
+              {t(opt.subtitleKey)}
+            </div>
           </div>
           {value === opt.value && (
             <Check className="w-5 h-5 text-[var(--accent-text)] shrink-0" />
@@ -249,13 +250,16 @@ function StepStrategy({
             ${
               value === s.value
                 ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-primary)]"
-                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-hover)]"
+                : "border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:bg-[var(--surface-hover)]"
             }
           `}
         >
-          <span className="text-xl mb-1">{s.emoji}</span>
-          <span className="font-semibold text-sm">{t(s.labelKey)}</span>
-          <span className="text-xs opacity-60 mt-0.5">{t(s.subtitleKey)}</span>
+          <span className="font-semibold text-sm text-[var(--text-primary)]">
+            {t(s.labelKey)}
+          </span>
+          <span className="text-xs text-[var(--text-secondary)] mt-0.5">
+            {t(s.subtitleKey)}
+          </span>
         </button>
       ))}
     </div>
@@ -319,6 +323,7 @@ function StepBracket({
   readonly onChange: (v: BracketLevel) => void;
 }) {
   const t = useTranslations("deck.wizard");
+  const tCommon = useTranslations("common");
   return (
     <div className="flex flex-col gap-3 w-full max-w-md mx-auto">
       {BRACKET_OPTIONS.map((opt) => (
@@ -331,7 +336,7 @@ function StepBracket({
             ${
               value === opt.value
                 ? `${opt.border} ${opt.bg}`
-                : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border)] hover:bg-[var(--surface-hover)]"
+                : "border-[var(--line)] bg-[var(--surface)] hover:border-[var(--line)] hover:bg-[var(--surface-hover)]"
             }
           `}
         >
@@ -344,7 +349,10 @@ function StepBracket({
             <div
               className={`font-semibold text-sm ${value === opt.value ? opt.color : "text-[var(--text-primary)]"}`}
             >
-              {t(opt.labelKey)} — {t(opt.subtitleKey)}
+              {tCommon("labelValue", {
+                label: t(opt.labelKey),
+                value: t(opt.subtitleKey),
+              })}
             </div>
             <div className="text-xs text-[var(--text-secondary)] mt-0.5">
               {t(opt.descriptionKey)}
@@ -446,7 +454,7 @@ function StepCommander({
 
         {/* Dropdown suggestions */}
         {suggestions.length > 0 && (
-          <div className="absolute z-10 mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl overflow-hidden">
+          <div className="absolute z-10 mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-xl overflow-hidden">
             {suggestions.map((name) => (
               <button
                 type="button"
@@ -517,20 +525,18 @@ function StepPlan({ request }: { readonly request: BuildRequest }) {
   return (
     <div className="grid gap-3 w-full max-w-lg mx-auto sm:grid-cols-2">
       <section className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4 sm:col-span-2">
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
-          <Target className="h-4 w-4" />
+        <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
           {t("wizard.planGameplan")}
-        </div>
+        </h3>
         <p className="text-sm leading-relaxed text-[var(--text-primary)]">
           {plan.gameplan}
         </p>
       </section>
 
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-          <Sparkles className="h-4 w-4" />
+      <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
+        <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
           {t("wizard.planWinConditions")}
-        </div>
+        </h3>
         <ul className="space-y-2 text-sm text-[var(--text-primary)]">
           {plan.winConditions.map((condition) => (
             <li key={condition} className="flex gap-2">
@@ -541,11 +547,10 @@ function StepPlan({ request }: { readonly request: BuildRequest }) {
         </ul>
       </section>
 
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-          <ListChecks className="h-4 w-4" />
+      <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
+        <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
           {t("wizard.planRoles")}
-        </div>
+        </h3>
         <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
           {plan.roles.map(({ role, target }) => (
             <div
@@ -561,16 +566,15 @@ function StepPlan({ request }: { readonly request: BuildRequest }) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:col-span-2">
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-          <ShieldCheck className="h-4 w-4" />
+      <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:col-span-2">
+        <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
           {t("wizard.planConstraints")}
-        </div>
+        </h3>
         <div className="flex flex-wrap gap-2">
           {plan.constraints.map((constraint) => (
             <span
               key={constraint}
-              className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-2.5 py-1 text-xs text-[var(--text-secondary)]"
+              className="rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--background)] px-2.5 py-1 text-xs text-[var(--text-secondary)]"
             >
               {constraint}
             </span>
@@ -619,17 +623,18 @@ function StepLoading({
     <div className="flex flex-col items-center gap-6 w-full max-w-md mx-auto text-center">
       {error ? (
         <>
-          <div className="text-4xl">⚠️</div>
+          <AlertTriangle
+            className="h-8 w-8 text-red-400"
+            aria-hidden="true"
+          />
           <p className="text-red-400 text-sm">{error}</p>
         </>
       ) : (
         <>
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-          >
-            <Sparkles className="w-12 h-12 text-[var(--accent-text)]" />
-          </motion.div>
+          <Loader2
+            className="h-8 w-8 animate-spin text-[var(--text-secondary)]"
+            aria-hidden="true"
+          />
 
           <div>
             <p className="text-[var(--text-secondary)] text-sm">{lastMsg}</p>
@@ -647,7 +652,7 @@ function StepLoading({
           )}
 
           {/* Progress bar */}
-          <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+          <div className="w-full bg-[var(--accent-soft)] rounded-full h-1.5 overflow-hidden">
             <motion.div
               className="h-full bg-[var(--accent)] rounded-full"
               animate={{ width: `${percent}%` }}
@@ -690,7 +695,7 @@ function BuildFailureActions({
         <button
           type="button"
           onClick={onRetrySave}
-          className="px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors"
+          className="px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] transition-colors"
         >
           {t("wizard.trySavingAgain")}
         </button>
@@ -911,7 +916,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" />
+        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-50" />
 
         <Dialog.Content
           className="
@@ -926,22 +931,19 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ duration: 0.2 }}
             className="
-              relative w-full max-w-xl bg-[var(--bg-secondary,#1a1a2e)] border border-[var(--border)]
+              relative w-full max-w-xl bg-[var(--surface)] border border-[var(--line)]
               rounded-2xl shadow-2xl overflow-hidden max-h-[calc(100vh-2rem)]
             "
             style={{ minHeight: 520 }}
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 pt-6 pb-4">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[var(--accent-text)]" />
-                <Dialog.Title className="text-sm font-semibold text-[var(--text-secondary)]">
-                  {t("wizard.title")}
-                </Dialog.Title>
-              </div>
+              <Dialog.Title className="text-sm font-semibold text-[var(--text-secondary)]">
+                {t("wizard.title")}
+              </Dialog.Title>
               <Dialog.Close
                 onClick={onClose}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                className="p-1.5 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 aria-label={t("wizard.closeWizard")}
               >
                 <X className="w-4 h-4" />
@@ -1122,7 +1124,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                     disabled={!canContinue()}
                     className="
                       px-5 py-2.5 rounded-xl text-sm font-semibold transition-all
-                      bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white
+                      bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)]
                       disabled:opacity-40 disabled:cursor-not-allowed
                     "
                   >
@@ -1134,12 +1136,11 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                     onClick={() => handleGenerateWith(false)}
                     disabled={!canContinue()}
                     className="
-                      flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all
-                      bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white
+                      px-5 py-2.5 rounded-xl text-sm font-semibold transition-all
+                      bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)]
                       disabled:opacity-40 disabled:cursor-not-allowed
                     "
                   >
-                    <Sparkles className="w-4 h-4" />
                     {t("wizard.generateDeck")}
                   </button>
                 )}
