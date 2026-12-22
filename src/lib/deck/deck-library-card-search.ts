@@ -9,7 +9,9 @@
  * 1. the player's deck ids and edit dates (`@@index([userId])`);
  * 2. the card rows of those decks whose name starts with a filter name
  *    (`@@index([deckId])`), a coarse narrowing in the database;
- * 3. the passing decks of the page, in the listing shape, and their counts.
+ * 3. the first page of the passing decks, in the listing shape, and their
+ *    counts. The library holds every deck already; these are for one it lacks
+ *    (added in another tab since, or on a page that failed to load).
  * The exact rule (whole name or front face, committed zones) is applied in
  * between by `decksPassingCardFilter`.
  *
@@ -27,9 +29,9 @@ import {
   decksPassingCardFilter,
   type DeckCardFilter,
 } from "@/lib/deck/deck-card-filter";
+import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
 import {
   DECK_LISTING_INCLUDE,
-  DECK_LISTING_MAX_PAGE_SIZE,
   toDeckListing,
 } from "@/lib/deck/deck-listing-read";
 
@@ -100,12 +102,12 @@ async function listedDecks(userId: string, page: readonly string[]) {
 }
 
 /**
- * The owner's decks that pass the filter, most recently edited first, at
- * most {@link DECK_LISTING_MAX_PAGE_SIZE} of them.
+ * The owner's decks that pass the filter, most recently edited first.
  *
  * @param search - the owner and a filter naming at least one card
- * @returns the decks, each in the listing shape with its `cardCopyCount`,
- *   and whether more decks passed than came back
+ * @returns `deckIds`, every deck that passes, and `decks`, the first
+ *   {@link DECK_LISTING_MAX_PAGE_SIZE} of them in the listing shape with
+ *   their `cardCopyCount`
  * @throws when the database fails; the caller answers 500
  */
 export async function searchOwnedDecksByCard(search: DeckLibraryCardSearch) {
@@ -116,7 +118,7 @@ export async function searchOwnedDecksByCard(search: DeckLibraryCardSearch) {
   const passing = decksPassingCardFilter(deckIds, rows, filter);
   const page = passing.slice(0, DECK_LISTING_MAX_PAGE_SIZE);
   return {
+    deckIds: passing,
     decks: await listedDecks(userId, page),
-    hasMore: passing.length > page.length,
   };
 }

@@ -36,6 +36,8 @@ export interface LibraryViewInput<TDeck> {
   readonly loadError: string | null;
   /** Every deck the store holds. */
   readonly decks: readonly TDeck[];
+  /** The player's decks the last listing could not bring; 0 when all are held. */
+  readonly unlistedDeckCount: number;
   /** The decks left after the folder filter, the search and the sort. */
   readonly visibleDecks: readonly TDeck[];
 }
@@ -50,7 +52,8 @@ export interface LibraryViewInput<TDeck> {
  *   in the log, never shown to the player (I-04).
  * - `empty`: the "start building" panel.
  * - `searchEmpty`: the "no deck matches" notice; `deckCount` feeds the
- *   subtitle and `refreshFailed` the refresh notice above the list.
+ *   subtitle, the decks that could not be loaded included, and `refreshFailed`
+ *   the refresh notice above the list.
  * - `ready`: the deck grid or table over `decks`, with the same two fields.
  */
 export type LibraryView<TDeck> =
@@ -100,14 +103,10 @@ export function deriveLibraryView<TDeck>(
   const { decks, visibleDecks, loadError } = input;
   if (decks.length > 0) {
     const refreshFailed = loadError !== null;
+    const deckCount = decks.length + input.unlistedDeckCount;
     return visibleDecks.length === 0
-      ? { kind: "searchEmpty", deckCount: decks.length, refreshFailed }
-      : {
-          kind: "ready",
-          decks: visibleDecks,
-          deckCount: decks.length,
-          refreshFailed,
-        };
+      ? { kind: "searchEmpty", deckCount, refreshFailed }
+      : { kind: "ready", decks: visibleDecks, deckCount, refreshFailed };
   }
   if (isFirstListingPending(input)) return { kind: "loading" };
   if (input.sessionTimedOut) return { kind: "sessionBlocked" };

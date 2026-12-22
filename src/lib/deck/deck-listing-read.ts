@@ -20,9 +20,6 @@ import {
   type StoredCardStatus,
 } from "@/modules/format-rules";
 
-/** The most decks one listing answer carries. */
-export const DECK_LISTING_MAX_PAGE_SIZE = 50;
-
 /**
  * The relations a listed deck carries: its command-zone rows, at most three
  * (commander, partner, companion), and its row count.
