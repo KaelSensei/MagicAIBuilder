@@ -1375,11 +1375,6 @@
       "count": 1
     }
   },
-  "src/lib/deck/stats.ts": {
-    "max-depth": {
-      "count": 1
-    }
-  },
   "src/lib/deck/store-bulk-edit.test.ts": {
     "no-restricted-syntax": {
       "count": 2

@@ -103,10 +103,11 @@ test.describe("Deck charts everyone can read", () => {
         .getByRole("table", { name: "Courbe de mana" })
         .getByRole("row", { name: "2 2 1 3", exact: true })
     ).toBeVisible();
+    // One blue symbol on Coiling Oracle and two on Counterspell (B2-41).
     await expect(
       page
         .getByRole("table", { name: "Répartition des couleurs" })
-        .getByRole("row", { name: "Bleu 2", exact: true })
+        .getByRole("row", { name: "Bleu 3", exact: true })
     ).toBeVisible();
     await testInfo.attach("tables", {
       body: await page.screenshot({ fullPage: true }),
