@@ -159,6 +159,7 @@ describe("MainZoneContent", () => {
           {...baseProps}
           viewMode="grid"
           mainCards={[card("c1", "Sol Ring")]}
+          cardGroups={[group("artifact", [card("c1", "Sol Ring")])]}
           onChangeCategory={onChangeCategory}
         />
       );
@@ -195,6 +196,7 @@ describe("MainZoneContent", () => {
           {...baseProps}
           viewMode="grid"
           mainCards={[card("c1", "Sol Ring")]}
+          cardGroups={[group("artifact", [card("c1", "Sol Ring")])]}
           onMoveToMaybeboard={onMoveToMaybeboard}
         />
       );
@@ -211,6 +213,7 @@ describe("MainZoneContent", () => {
           {...baseProps}
           viewMode="grid"
           mainCards={[card("c1", "Sol Ring")]}
+          cardGroups={[group("artifact", [card("c1", "Sol Ring")])]}
           onMoveToSideboard={onMoveToSideboard}
         />
       );
@@ -226,6 +229,7 @@ describe("MainZoneContent", () => {
           {...baseProps}
           viewMode="grid"
           mainCards={[card("c1", "Sol Ring")]}
+          cardGroups={[group("artifact", [card("c1", "Sol Ring")])]}
         />
       );
 
@@ -241,6 +245,7 @@ describe("MainZoneContent", () => {
           {...baseProps}
           viewMode="grid"
           mainCards={[card("c1", "Sol Ring")]}
+          cardGroups={[group("artifact", [card("c1", "Sol Ring")])]}
         />
       );
 
@@ -256,6 +261,7 @@ describe("MainZoneContent", () => {
           {...baseProps}
           viewMode="grid"
           mainCards={[card("c1", "Sol Ring")]}
+          cardGroups={[group("artifact", [card("c1", "Sol Ring")])]}
         />
       );
 

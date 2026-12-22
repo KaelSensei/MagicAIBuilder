@@ -1,5 +1,6 @@
 "use client";
 // Toolbar for sorting and grouping cards in the DeckEditor
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDownAZ, ArrowUpAZ, Layers } from "lucide-react";
 import { cn } from "@/components/ui/utils";
@@ -34,11 +35,16 @@ const GROUP_OPTIONS: GroupOption[] = [
   { value: "color", labelKey: "color" },
 ];
 
+interface SortGroupToolbarProps {
+  /** Controls of the groups on screen, shown after the group buttons. */
+  readonly children?: ReactNode;
+}
+
 /**
  * The Main zone's sort and group buttons, plus the Collection switch shared by
- * the List and Grid views. Reads and writes the deck store; takes no props.
+ * the List and Grid views. Reads and writes the deck store's sort and grouping.
  */
-export function SortGroupToolbar() {
+export function SortGroupToolbar({ children }: SortGroupToolbarProps) {
   const t = useTranslations("builder");
   const sortField = useDeckStore((s) => s.sortField);
   const sortDirection = useDeckStore((s) => s.sortDirection);
@@ -115,6 +121,7 @@ export function SortGroupToolbar() {
           </button>
         ))}
       </div>
+      {children}
 
       {/* Both the List view's rows and the Grid view's cards carry the Owned
           and Buy badges, so the one switch serves both views (I-37). */}
