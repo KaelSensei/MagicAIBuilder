@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { X, RotateCcw, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { Deck, DeckCard } from "@/lib/deck/types";
-import type { DeckFormat } from "@/lib/deck/formats";
+import type { Deck } from "@/lib/deck/types";
 import type {
   BattlefieldCard,
   CardZone,
@@ -68,19 +67,16 @@ const BOARD_GROUP_CLASS = "m-0 min-w-0 space-y-4 border-0 p-0";
 const NO_PERMANENTS: readonly BattlefieldCard[] = [];
 
 function PlaytestStartScreen({
-  deckId,
-  format,
-  cards,
+  deck,
   savedVersion,
   onStart,
 }: {
-  readonly deckId: string;
-  readonly format: DeckFormat;
-  readonly cards: readonly DeckCard[];
+  readonly deck: Deck;
   readonly savedVersion: PlayedVersion | undefined;
   readonly onStart: (options: PlaytestOptions) => void;
 }) {
   const t = useTranslations("playtest");
+  const { format } = deck;
   // Commander, Brawl and Oathbreaker are usually multiplayer. A one-on-one game
   // skips the turn-1 draw (CR 103.8a), gets no free first mulligan outside
   // Brawl (CR 103.5c) and starts Brawl at 25 life (CR 903.12f). The answer
@@ -116,7 +112,7 @@ function PlaytestStartScreen({
         </label>
       )}
       <TrialCardsPicker
-        cards={cards}
+        cards={deck.cards}
         selected={trialCardIds}
         onChange={setTrialCardIds}
       />
@@ -128,7 +124,7 @@ function PlaytestStartScreen({
         {t("start.action")}
       </button>
       {/* Past runs, so the deck's record is in front of you before the next one */}
-      <PlaytestHistoryPanel deckId={deckId} />
+      <PlaytestHistoryPanel deckId={deck.id} />
     </div>
   );
 }
@@ -354,9 +350,7 @@ export function PlaytestModal({
         {engine === null ? (
           <div className="flex flex-1 overflow-y-auto p-6">
             <PlaytestStartScreen
-              deckId={deck.id}
-              format={deck.format}
-              cards={deck.cards}
+              deck={deck}
               savedVersion={savedVersion}
               onStart={handleStart}
             />
