@@ -188,9 +188,8 @@ describe("ImportDialog — cards the deck refuses", () => {
     ).toBeInTheDocument();
   });
 
-  // CR 903.5b exempts basic lands from the singleton rule, but an add never raises the quantity
-  // of a basic land its zone already holds: the player sets it on the first add.
-  it("names a basic land its zone already holds, and says its quantity was left as it was", async () => {
+  // CR 903.5b exempts basic lands from the singleton rule, so a line's lands all join the row.
+  it("adds a line's basic lands to the row its zone already holds, and refuses nothing", async () => {
     openCommanderDeck(
       aDeckCard({
         id: "island-row",
@@ -203,13 +202,51 @@ describe("ImportDialog — cards the deck refuses", () => {
     await importDecklist("Deck\n10 Island\n1 Sol Ring\n1 Arcane Signet");
 
     expect(
-      await screen.findByText("Successfully imported 2 cards.")
-    ).toBeInTheDocument();
+      await screen.findByText("Successfully imported 3 cards.")
+    ).toHaveClass("text-green-400");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Island: this basic land is already in that zone, so its quantity was left as it was"
+      useDeckStore
+        .getState()
+        .decks["deck-1"]?.cards.find((card) => card.name === "Island")?.quantity
+    ).toBe(18);
+  });
+
+  // CR 100.2a: three Negate leave room for one of the four the line asks for.
+  it("counts a line the deck took in part, and says how many of its copies joined, in French", async () => {
+    useDeckStore.setState({
+      decks: {
+        "deck-1": aDeck({
+          format: "modern",
+          cards: [aDeckCard({ id: "negate-row", name: "Negate", quantity: 3 })],
+          cardRowCount: 1,
+        }),
+      },
+    });
+
+    await importDecklist("Deck\n4 Negate\n4 Opt", "fr");
+
+    expect(
+      await screen.findByText("2 cartes importées avec succès.")
+    ).toHaveClass("text-amber-400");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Cartes ajoutées en moins d’exemplaires que demandé (1) :Negate : 1 sur 4, la limite d’exemplaires en Modern est atteinte"
+    );
+  });
+
+  it("adds up a card's copies when two of its lines join in part, and names it once", async () => {
+    await importDecklist(
+      "Deck\n2 Sol Ring\n1 Arcane Signet\n\nMaybeboard\n3 Sol Ring"
+    );
+
+    expect(
+      await screen.findByText(
+        "Sol Ring: 2 of 5 added, its copy limit for Commander is reached"
       )
     ).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Cards added in fewer copies than the list asks for (1):"
+    );
   });
 
   // CR 702.124a: a second commander joins only through a partner ability both cards allow.

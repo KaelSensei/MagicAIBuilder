@@ -1,8 +1,9 @@
 /**
- * Adds a decklist the player previewed to the open deck, and reports what the deck took (I-01).
+ * Adds a decklist the player previewed, pasted or fetched from a URL, to the open deck, and reports
+ * what the deck took (I-01).
  *
- * The deck store refuses some adds and says which: a card already at its copy limit
- * (CR 100.2a, CR 903.5b) or a basic land its zone already holds. The command-zone setters
+ * The deck store refuses a card already at its copy limit, and takes only the copies that fit
+ * when a line asks for more (CR 100.2a, CR 903.5b); it says which. The command-zone setters
  * return nothing, so the import reads the deck once each has settled: a partner the commander
  * cannot pair with (CR 702.124a), a companion without a commander, or a save the server
  * refused leaves the slot without the card, and the store's own notice says why.
@@ -20,8 +21,10 @@ import {
   type DecklistLine,
   type NamedPrintings,
 } from "@/lib/deck/import-printings";
-import type { CardAdditionResult, DeckStore } from "@/lib/deck/store";
+import type { CardAdditionResult } from "@/lib/deck/card-addition";
+import type { DeckStore } from "@/lib/deck/store";
 import type { Deck, DeckZone, PrintingChoice } from "@/lib/deck/types";
+import type { UrlImportCard } from "@/lib/import/url-import";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
   buildScryfallNameIndex,
@@ -66,14 +69,31 @@ export interface RefusedCard {
   readonly refusal: DeckImportRefusal;
 }
 
+/** The cards of an import that joined the deck in part or not at all. */
+export type ImportShortfall = Pick<
+  Extract<DeckImportOutcome, { readonly kind: "imported" }>,
+  "shortened" | "refused"
+>;
+
+/** Every line joined in full, or no import has run. */
+export const NO_SHORTFALL: ImportShortfall = { shortened: [], refused: [] };
+
+/** A card the deck took in fewer copies than the decklist asks for, named as Scryfall prints it. */
+export type ShortenedCard = { readonly name: string } & Omit<
+  Extract<CardAdditionResult, { readonly kind: "partly-added" }>,
+  "kind"
+>;
+
 /**
- * What an import did. `imported` counts the cards the deck took and lists the refused ones,
- * each name once; `no-open-deck` means the deck closed before the import ended.
+ * What an import did. `imported` counts the cards the deck took, in full or in part, and lists
+ * the shortened and the refused ones, each name once per list; `no-open-deck` means the deck
+ * closed before the import ended.
  */
 export type DeckImportOutcome =
   | {
       readonly kind: "imported";
       readonly added: number;
+      readonly shortened: readonly ShortenedCard[];
       readonly refused: readonly RefusedCard[];
     }
   | { readonly kind: "no-open-deck" };
@@ -157,12 +177,48 @@ export function planTextImport(
   };
 }
 
+/** The command-zone slot the source site gives the card, if any; a partner is a commander too. */
+function slotOf(card: UrlImportCard): CommandZoneSlot | undefined {
+  if (card.isPartner) return "partner";
+  if (card.isCommander) return "commander";
+  return card.isCompanion ? "companion" : undefined;
+}
+
+/**
+ * The import of a deck fetched from a URL: each card Scryfall found, by its name. A name it did not
+ * find is left out; the preview already lists it.
+ *
+ * @param cards - The deck's cards, as the source site's importer read them
+ * @param foundCards - The cards Scryfall returned for their names
+ * @returns The cards to add, command zone first
+ */
+export function planUrlImport(
+  cards: readonly UrlImportCard[],
+  foundCards: readonly ScryfallCard[]
+): DeckImportPlan {
+  const byName = buildScryfallNameIndex(foundCards);
+  const found = cards.flatMap((line) => {
+    const card = byName.get(normalizeImportedName(line.name));
+    return card ? [{ line, card, slot: slotOf(line) }] : [];
+  });
+  return {
+    commandZone: COMMAND_ZONE_SLOTS.flatMap((slot) =>
+      found
+        .filter((planned) => planned.slot === slot)
+        .map(({ card }) => ({ slot, card }))
+    ),
+    lines: found.flatMap(({ line, card, slot }) =>
+      slot ? [] : [{ card, quantity: line.quantity, zone: line.zone }]
+    ),
+  };
+}
+
 /**
  * Adds the planned cards to the open deck one after another, and reports what the deck took.
  *
- * @param plan - The cards to add, from {@link planTextImport}
+ * @param plan - The cards to add, from {@link planTextImport} or {@link planUrlImport}
  * @param actions - The deck store's actions and a read of the open deck
- * @returns The cards added and the cards refused, or `no-open-deck` when no deck was open
+ * @returns The cards added, shortened and refused, or `no-open-deck` when no deck was open
  */
 export async function importIntoDeck(
   plan: DeckImportPlan,
@@ -197,9 +253,13 @@ async function seat(
     : { kind: "command-zone-unchanged" };
 }
 
-/** Counts the cards the deck took and lists each refused name once, with its first reason. */
+/**
+ * Counts the cards the deck took, adds up the copies of each shortened name (its main-deck and
+ * Considering lines, say), and lists each refused name once, with its first reason.
+ */
 function tally(imported: readonly ImportedCard[]): DeckImportOutcome {
   let added = 0;
+  const shortened = new Map<string, ShortenedCard>();
   const refused = new Map<string, RefusedCard>();
   for (const { name, outcome } of imported) {
     switch (outcome.kind) {
@@ -208,6 +268,17 @@ function tally(imported: readonly ImportedCard[]): DeckImportOutcome {
       case "added":
         added += 1;
         break;
+      case "partly-added": {
+        added += 1;
+        const earlier = shortened.get(name);
+        shortened.set(name, {
+          name,
+          copies: outcome.copies + (earlier?.copies ?? 0),
+          requested: outcome.requested + (earlier?.requested ?? 0),
+          format: outcome.format,
+        });
+        break;
+      }
       case "at-copy-limit":
       case "basic-land-held":
       case "command-zone-unchanged":
@@ -219,5 +290,10 @@ function tally(imported: readonly ImportedCard[]): DeckImportOutcome {
       }
     }
   }
-  return { kind: "imported", added, refused: [...refused.values()] };
+  return {
+    kind: "imported",
+    added,
+    shortened: [...shortened.values()],
+    refused: [...refused.values()],
+  };
 }
