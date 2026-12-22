@@ -1,5 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { filterDecksByQuery, getStoredDecksViewMode, storeDecksViewMode, sortDecks } from "./deck-listing";
+import {
+  filterDecksByQuery,
+  formatDecksSort,
+  getStoredDecksSort,
+  getStoredDecksViewMode,
+  sortDecks,
+  storeDecksSort,
+  storeDecksViewMode,
+} from "./deck-listing";
 import type { Deck } from "./types";
 import { aDeck } from "@/test/builders/deck";
 
@@ -33,6 +41,7 @@ describe("deck listing preferences", () => {
     Object.defineProperty(globalThis, "localStorage", {
       value: localStorageMock,
       writable: true,
+      configurable: true,
     });
     vi.restoreAllMocks();
   });
@@ -49,6 +58,48 @@ describe("deck listing preferences", () => {
   it("ignores invalid stored value", () => {
     localStorage.setItem("mab-decks-view-mode", "table");
     expect(getStoredDecksViewMode()).toBeNull();
+  });
+
+  it("reads back the sort the player chose last", () => {
+    storeDecksSort({ key: "name", dir: "asc" });
+
+    expect(getStoredDecksSort()).toEqual({ key: "name", dir: "asc" });
+  });
+
+  it.each(["price:asc", "name:up", "name", "", "name:asc:desc"])(
+    "ignores the stored sort %j, which My Decks does not offer",
+    (stored) => {
+      localStorage.setItem("mab-decks-sort", stored);
+
+      expect(getStoredDecksSort()).toBeNull();
+    }
+  );
+
+  it.each([
+    "updatedAt:desc",
+    "updatedAt:asc",
+    "name:desc",
+    "bracket:asc",
+    "bracket:desc",
+  ])("reads back the stored sort %j", (stored) => {
+    localStorage.setItem("mab-decks-sort", stored);
+
+    const sort = getStoredDecksSort();
+
+    expect(sort && formatDecksSort(sort)).toBe(stored);
+  });
+
+  // A browser that blocks site data throws on any use of localStorage.
+  it("remembers no sort, and fails nothing, when the browser blocks storage", () => {
+    Object.defineProperty(globalThis, "localStorage", {
+      get: () => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      },
+      configurable: true,
+    });
+
+    expect(() => storeDecksSort({ key: "name", dir: "asc" })).not.toThrow();
+    expect(getStoredDecksSort()).toBeNull();
   });
 });
 

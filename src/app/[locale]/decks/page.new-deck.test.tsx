@@ -545,9 +545,7 @@ describe("naming the copy of a deck", () => {
     renderWithProviders(<DecksPage />, { locale: "fr" });
     await screen.findByRole("button", { name: "Duplicate Atraxa" });
 
-    await user.click(
-      screen.getByRole("button", { name: "Filtrer par carte" })
-    );
+    await user.click(screen.getByRole("button", { name: "Filtrer" }));
     const include = screen.getByRole("group", { name: "Contient la carte" });
     await user.type(within(include).getByRole("textbox"), "Sol Ring");
     await user.click(within(include).getByRole("button", { name: "Ajouter" }));

@@ -107,7 +107,7 @@
     "sessionTimeoutDescription": "账户检查没有完成。已保存的套牌没有变化。请重试。",
     "profileLoadFailed": "无法刷新个人资料。已保存的套牌仍然可用。",
     "cardFilter": {
-      "toggle": "Filter by card",
+      "toggle": "Filter",
       "includeLabel": "Has the card",
       "excludeLabel": "Leaves out",
       "placeholder": "Card name, e.g. Sol Ring",
@@ -119,6 +119,17 @@
       "retry": "Try again",
       "truncated": "Showing the {count} most recently edited decks that match. Name another card to narrow the search.",
       "searchEmpty": "No deck matches the card filter. Remove a card above, or clear the search, to see more decks."
+    },
+    "traitFilter": {
+      "colorIdentity": "Color identity",
+      "colorMatch": "How the colors match",
+      "matches": {
+        "exactly": "Exactly",
+        "within": "Within",
+        "including": "Including"
+      },
+      "bracket": "Bracket",
+      "searchEmpty": "No deck matches these filters. Change them above, or clear the search, to see more decks."
     },
     "folders": {
       "organize": "Organize",

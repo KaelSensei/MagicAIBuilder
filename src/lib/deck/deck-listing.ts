@@ -2,6 +2,10 @@ import type { Deck } from "@/lib/deck/types";
 
 export type DecksViewMode = "grid" | "list";
 
+/** What My Decks can be sorted by. */
+export type DecksSortKey = "updatedAt" | "name" | "bracket";
+export type DecksSortDir = "asc" | "desc";
+
 const DECKS_VIEW_MODE_KEY = "mab-decks-view-mode";
 
 function isDecksViewMode(value: string): value is DecksViewMode {
@@ -24,6 +28,69 @@ export function storeDecksViewMode(mode: DecksViewMode): void {
     globalThis.localStorage?.setItem(DECKS_VIEW_MODE_KEY, mode);
   } catch {
     // ignore: preference persistence should not break UI
+  }
+}
+
+/** How My Decks is ordered: by what, and which way. */
+export interface DecksSort {
+  readonly key: DecksSortKey;
+  readonly dir: DecksSortDir;
+}
+
+/** The orders My Decks offers, as its select lists them. */
+const DECKS_SORTS: readonly DecksSort[] = [
+  { key: "updatedAt", dir: "desc" },
+  { key: "updatedAt", dir: "asc" },
+  { key: "name", dir: "asc" },
+  { key: "name", dir: "desc" },
+  { key: "bracket", dir: "asc" },
+  { key: "bracket", dir: "desc" },
+];
+
+/** Newest edit first, until the player chooses another order. */
+export const DEFAULT_DECKS_SORT: DecksSort = { key: "updatedAt", dir: "desc" };
+
+const DECKS_SORT_KEY = "mab-decks-sort";
+
+/** A sort as one word, `name:asc`: the select's option values and the stored preference. */
+export function formatDecksSort({ key, dir }: DecksSort): string {
+  return `${key}:${dir}`;
+}
+
+/**
+ * @param word - a sort as {@link formatDecksSort} writes it, unchecked
+ * @returns the sort, or `null` when My Decks does not offer it
+ */
+export function parseDecksSort(word: string): DecksSort | null {
+  return DECKS_SORTS.find((sort) => formatDecksSort(sort) === word) ?? null;
+}
+
+/**
+ * @returns the sort this browser remembers for My Decks, or `null` when it
+ *   remembers none or its storage is blocked
+ */
+export function getStoredDecksSort(): DecksSort | null {
+  try {
+    return parseDecksSort(
+      globalThis.localStorage.getItem(DECKS_SORT_KEY) ?? ""
+    );
+  } catch {
+    // Blocked storage: the page keeps its default order.
+    return null;
+  }
+}
+
+/**
+ * Remembers the sort of My Decks in this browser. Blocked or full storage is
+ * ignored: the order still applies until the page closes.
+ *
+ * @param sort - the order the player chose
+ */
+export function storeDecksSort(sort: DecksSort): void {
+  try {
+    globalThis.localStorage.setItem(DECKS_SORT_KEY, formatDecksSort(sort));
+  } catch {
+    // A preference that cannot be stored must not break the page.
   }
 }
 
@@ -55,9 +122,6 @@ export function filterDecksByQuery<T extends DeckQueryTarget>(
     return name.includes(needle) || commander.includes(needle) || partner.includes(needle);
   });
 }
-
-export type DecksSortKey = "updatedAt" | "name" | "bracket";
-export type DecksSortDir = "asc" | "desc";
 
 export function sortDecks(
   decks: readonly Deck[],
