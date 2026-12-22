@@ -533,3 +533,114 @@ it("fills every job of a half-built deck from a large enough collection", () => 
   expect(proposal.shortfalls).toEqual([]);
   expect(proposal.lines).toHaveLength(9 + 10 + 8 + 2 + 1);
 });
+
+describe("the alternatives of a slot (7.1)", () => {
+  /** One open slot, in a deck whose lands are complete. */
+  const oneSlot = (
+    pool: readonly CompletionCandidate[],
+    overrides: Partial<Deck> = {}
+  ) => proposeCompletion({ deck: deckOf(36, 62, overrides), bracket: 2, pool });
+  const alternativesOf = (proposal: ReturnType<typeof proposeCompletion>) =>
+    proposal.lines.map(({ alternatives }) =>
+      alternatives.map(({ card }) => card.name)
+    );
+
+  it("are the next four cards for its job, in the order of the pick", () => {
+    const pool = [
+      ...many(6, "Ramp", RAMP),
+      { ...owned("Zed", RAMP), availability: "considering" } as const,
+      owned("Draw", DRAW),
+    ];
+
+    const proposal = oneSlot(pool);
+
+    expect(namesOf(proposal)).toEqual(["Zed"]);
+    expect(alternativesOf(proposal)).toEqual([
+      ["Ramp 00", "Ramp 01", "Ramp 02", "Ramp 03"],
+    ]);
+  });
+
+  it("name the slot's job, and every job each card does", () => {
+    const [line] = oneSlot([
+      owned("Abe", `${RAMP}\n${DRAW}\n${WIPE}`),
+      owned("Zed", `${RAMP}\n${DRAW}`),
+    ]).lines;
+
+    expect(line?.job).toBe("ramp");
+    expect(line?.alternatives).toMatchObject([
+      {
+        availability: "ownedMayBeInAnotherDeck",
+        jobs: [
+          { role: "ramp", line: RAMP },
+          { role: "cardDraw", line: DRAW },
+        ],
+      },
+    ]);
+  });
+
+  it("are never a card another slot proposes", () => {
+    const proposal = proposeCompletion({
+      deck: deckOf(36, 60),
+      bracket: 2,
+      pool: [
+        ...many(3, "Ramp", RAMP),
+        owned("Draw", DRAW),
+        owned("Wipe", WIPE),
+      ],
+    });
+
+    expect(namesOf(proposal)).toEqual(["Ramp 00", "Draw", "Wipe"]);
+    expect(alternativesOf(proposal)).toEqual([["Ramp 01", "Ramp 02"], [], []]);
+  });
+
+  it("are never a card a rule refuses, nor a combo piece held back", () => {
+    const proposal = proposeCompletion({
+      deck: deckOf(36, 62),
+      bracket: 2,
+      heldBack: [{ name: "Combo", with: "Filler" }],
+      pool: [
+        owned("Abe", RAMP),
+        owned("Banned", RAMP, { legalities: { commander: "banned" } }),
+        owned("Changer", RAMP, { game_changer: true }),
+        owned("Combo", RAMP),
+        owned("Red", RAMP, { color_identity: ["R"] }),
+        owned("Zed", RAMP),
+      ],
+    });
+
+    expect(alternativesOf(proposal)).toEqual([["Zed"]]);
+  });
+
+  it("may be a Game Changer only where the other slots leave room for it", () => {
+    const changer = (name: string, text: string) =>
+      owned(name, text, { game_changer: true });
+    const proposal = proposeCompletion({
+      deck: deckOf(35, 60),
+      bracket: 3,
+      pool: [
+        changer("Ramp A", RAMP),
+        changer("Ramp B", RAMP),
+        changer("Draw A", DRAW),
+        changer("Draw B", DRAW),
+        changer("Removal A", REMOVAL),
+        changer("Removal B", REMOVAL),
+        owned("Wipe A", WIPE),
+        changer("Wipe B", WIPE),
+      ],
+    });
+
+    // Three Game Changers fill Bracket 3's limit: only their own slots may take another one.
+    expect(namesOf(proposal)).toEqual([
+      "Ramp A",
+      "Draw A",
+      "Removal A",
+      "Wipe A",
+    ]);
+    expect(alternativesOf(proposal)).toEqual([
+      ["Ramp B"],
+      ["Draw B"],
+      ["Removal B"],
+      [],
+    ]);
+  });
+});

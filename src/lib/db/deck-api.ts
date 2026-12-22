@@ -447,6 +447,12 @@ function guestRowFromPayload(deckId: string, id: string, payload: AddCardPayload
   };
 }
 
+/** The deck an added card goes to, and where the card comes from. */
+export interface AddCardTarget extends DeckWriteTarget {
+  /** The completion page chose the card, so the server checks it as a proposal (422). */
+  readonly fromCompletion?: boolean;
+}
+
 /**
  * Adds a row through `POST /api/decks/[id]/cards`.
  *
@@ -454,17 +460,18 @@ function guestRowFromPayload(deckId: string, id: string, payload: AddCardPayload
  *   vouch for one; a guest deck answers locally and writes nothing
  * @param payload - the card as a row
  * @returns the saved row and the deck's new version
- * @throws DeckApiError when the server refuses (409 for a stale version) or fails the write
+ * @throws DeckApiError when the server refuses (409 for a stale version, 422 for a completion's card
+ *   that no longer fits) or fails the write
  */
 export async function addCard(
-  { deckId, expectedVersion }: DeckWriteTarget,
+  { deckId, expectedVersion, fromCompletion }: AddCardTarget,
   payload: AddCardPayload
 ): Promise<ApiDeckCard & VersionedAnswer> {
   if (isGuestDeckId(deckId)) return guestRowFromPayload(deckId, payload.scryfallId, payload);
   const res = await fetch(`/api/decks/${deckId}/cards`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...payload, expectedVersion }),
+    body: JSON.stringify({ ...payload, expectedVersion, fromCompletion }),
     signal: AbortSignal.timeout(DECK_WRITE_TIMEOUT_MS),
   });
   if (!res.ok) await handleApiError(res, "addCard");
@@ -588,6 +595,8 @@ export interface DeckCardChanges {
   readonly commandZone?: CommandZonePatch;
   /** The deck version the client last read; absent means "do not check". */
   readonly expectedVersion?: number;
+  /** The completion page chose the added cards, so the server checks them as proposals (422). */
+  readonly fromCompletion?: boolean;
 }
 
 /**

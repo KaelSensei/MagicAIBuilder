@@ -19,6 +19,7 @@ import {
   type ApiDeck,
 } from "@/lib/db/deck-api";
 import {
+  isMisfitRefusal,
   isSignedOutRefusal,
   isStaleDeckRefusal,
   mayHaveBeenSaved,
@@ -72,6 +73,7 @@ export interface CompletionAdded {
  * - `notSaved`: no snapshot, so nothing was written.
  * - `signedOut`: the session has ended, so nothing was written.
  * - `deckChanged`: the deck is no longer the one reviewed (409), so nothing was written.
+ * - `refused`: a card no longer fits the deck or is no longer owned (422), so nothing was written.
  * - `noData`: Scryfall does not know these cards, so nothing was written.
  * - `noRoom`: the copy limit left no room for any card, so none was stored.
  * - `unsure`: the cards were sent and no clear answer came back; they may be in the deck.
@@ -79,7 +81,8 @@ export interface CompletionAdded {
 export type AddCompletionOutcome =
   | CompletionAdded
   | {
-      readonly kind: "failed" | "notSaved" | "signedOut" | "deckChanged";
+      readonly kind:
+        "failed" | "notSaved" | "signedOut" | "deckChanged" | "refused";
     }
   | { readonly kind: "noData" | "noRoom"; readonly names: readonly string[] }
   | { readonly kind: "unsure"; readonly snapshotName: string };
@@ -148,6 +151,7 @@ function writeFailure(
 ): AddCompletionOutcome {
   if (isStaleDeckRefusal(error)) return { kind: "deckChanged" };
   if (isSignedOutRefusal(error)) return { kind: "signedOut" };
+  if (isMisfitRefusal(error)) return { kind: "refused" };
   return mayHaveBeenSaved(error)
     ? { kind: "unsure", snapshotName }
     : { kind: "failed" };
@@ -162,6 +166,7 @@ function write(
   const given = new Map(basics.map(({ name, count }) => [name, count]));
   return applyCardChanges(deckId, {
     expectedVersion: deckVersion,
+    fromCompletion: true,
     removeCardIds: [],
     quantityChanges: heldBasics.flatMap(({ cardId, name, quantity }) => {
       const count = given.get(name);

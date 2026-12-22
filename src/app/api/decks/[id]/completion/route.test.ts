@@ -205,6 +205,31 @@ describe("GET /api/decks/[id]/completion", () => {
     });
   });
 
+  it("answers each slot's alternatives once, and what the page needs to count again (7.1)", async () => {
+    owns(Array.from({ length: 11 }, (_, index) => aRampCard(index + 1)));
+
+    const body = await (await ask()).json();
+
+    // Nine rocks bring ramp to its minimum at Bracket 2; the two others are offered in every slot.
+    expect(body.lines).toHaveLength(9);
+    expect(body.lines[0]).toMatchObject({
+      job: "ramp",
+      jobs: [{ role: "ramp", line: "{T}: Add {C}." }],
+      row: { name: "Stone 0001", cmc: 3, quantity: 1, zone: "main" },
+      alternatives: [idOf(10), idOf(11)],
+    });
+    expect(body.lines[8].alternatives).toEqual([idOf(10), idOf(11)]);
+    expect(body.alternativeCards).toMatchObject([
+      { scryfallId: idOf(10), name: "Stone 0010", typeLine: "Artifact" },
+      { scryfallId: idOf(11), name: "Stone 0011", manaValue: 3 },
+    ]);
+    expect(body.deck).toMatchObject({
+      id: "deck-1",
+      commander: { name: "Boss" },
+      cards: [{ name: "Wastes", quantity: 36 }],
+    });
+  });
+
   it("answers the basic lands that fill the land slots, with the figures behind them", async () => {
     storedDeck([
       { ...COMMANDER, manaCost: "{2}{W}{U}", colorIdentity: ["W", "U"] },

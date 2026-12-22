@@ -72,8 +72,17 @@ export const deckVersionSchema = z.number().int().min(0).max(2_147_483_647);
  */
 const expectedVersionField = { expectedVersion: deckVersionSchema.optional() };
 
-/** Body of POST /api/decks/[id]/cards: one card, and the version the writer read. */
-export const addCardRequestSchema = addCardSchema.extend(expectedVersionField);
+/**
+ * The mark of a write whose cards the completion page chose (I-76 slice 8): the
+ * route checks them again as proposals. Absent from a player's own edit.
+ */
+const fromCompletionField = { fromCompletion: z.boolean().optional() };
+
+/** Body of POST /api/decks/[id]/cards: one card, the version the writer read, and where it comes from. */
+export const addCardRequestSchema = addCardSchema.extend({
+  ...expectedVersionField,
+  ...fromCompletionField,
+});
 
 /**
  * Query string of the card DELETE routes: `?expectedVersion=<n>`, optional.
@@ -162,6 +171,7 @@ export const deckCardChangesSchema = z.object({
     })
     .optional(),
   ...expectedVersionField,
+  ...fromCompletionField,
 });
 
 export type DeckCardChangesInput = z.infer<typeof deckCardChangesSchema>;
