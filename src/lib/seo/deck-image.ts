@@ -5,6 +5,11 @@
  */
 import { compareCodeUnits } from "@/lib/text/code-unit-order";
 import { isCommanderRow } from "@/lib/deck/bulk-edit-command-zone";
+import {
+  printedTargetBracket,
+  type TargetBracketColumns,
+} from "@/lib/deck/printed-target-bracket";
+import type { PublicForkSource } from "@/lib/deck/public-fork-source";
 
 /** Open Graph's recommended size, which X's large summary card also uses. */
 export const DECK_IMAGE_SIZE = { width: 1200, height: 630 } as const;
@@ -19,7 +24,7 @@ interface DeckImageSourceCard {
 }
 
 /** The parts of a public deck, as the deck page receives it, that the image prints. */
-export interface DeckImageSource {
+export interface DeckImageSource extends TargetBracketColumns {
   readonly name: string;
   readonly cards: readonly DeckImageSourceCard[];
   readonly user: {
@@ -32,15 +37,20 @@ export interface DeckImageSource {
  * Version token of a deck's social image.
  *
  * It is derived from what the image prints: the deck name, the commanders and
- * their colours, the card count and the author's display name. A chat app that
- * caches previews by URL then fetches a new image when one of those changes,
- * and only then. It is not the deck's `updatedAt`, which the public deck API
+ * their colours, the card count, the author's display name, the target bracket
+ * and the fork's credit. A chat app that caches previews by URL then fetches a
+ * new image when one of those changes, and only then: once a fork's original
+ * turns private, the next preview is a new address without its name. It is not the deck's `updatedAt`, which the public deck API
  * does not expose.
  *
  * @param deck - the public deck as the deck page receives it
+ * @param forkedFrom - the fork's public original, from `findPublicForkSource`
  * @returns a short, stable token
  */
-export function deckImageVersion(deck: DeckImageSource): string {
+export function deckImageVersion(
+  deck: DeckImageSource,
+  forkedFrom: PublicForkSource | null
+): string {
   // Code-unit order, not `localeCompare`: the token must not change with the
   // locale or ICU data of the server that builds the page.
   const commanders = deck.cards
@@ -54,7 +64,16 @@ export function deckImageVersion(deck: DeckImageSource): string {
   // `||`, not `??`: a display name that is blank once trimmed falls back too.
   const author = deck.user?.name?.trim() || (deck.user?.username ?? null);
 
-  return fnv1a(JSON.stringify([deck.name, commanders, cardCount, author]));
+  return fnv1a(
+    JSON.stringify([
+      deck.name,
+      commanders,
+      cardCount,
+      author,
+      printedTargetBracket(deck),
+      forkedFrom && [forkedFrom.name, forkedFrom.author],
+    ])
+  );
 }
 
 /**

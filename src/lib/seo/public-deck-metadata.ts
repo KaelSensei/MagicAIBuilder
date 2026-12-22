@@ -12,6 +12,7 @@ import { getTranslations } from "next-intl/server";
 import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
 import { fetchDeckForViewer } from "@/lib/deck/deck-for-request";
 import type { DeckForViewer } from "@/lib/deck/deck-for-viewer";
+import { findPublicForkSource } from "@/lib/deck/public-fork-source";
 import { displayNameOf } from "@/lib/social/display-name";
 import { alternatesFor, localePath, servedLocaleFor } from "./alternates";
 import { deckImagePath, deckImageVersion, DECK_IMAGE_SIZE } from "./deck-image";
@@ -68,14 +69,14 @@ export async function publicDeckMetadata({
     bracket: deck.targetBracket,
   };
   const path = `/deck/${id}`;
-  const imageText = await getTranslations({
-    locale,
-    namespace: "deck.socialImage",
-  });
+  const [imageText, forkedFrom] = await Promise.all([
+    getTranslations({ locale, namespace: "deck.socialImage" }),
+    findPublicForkSource(deck.forkedFromDeckId),
+  ]);
   // Built from stored data by /og/deck/[id]. Not the commander's art crop:
   // Scryfall's crop cuts the artist credit, and art alone says nothing of the deck.
   const image = {
-    url: deckImagePath(id, deckImageVersion(deck)),
+    url: deckImagePath(id, deckImageVersion(deck, forkedFrom)),
     ...DECK_IMAGE_SIZE,
     alt: imageText("imageAlt", { deck: deck.name, author: byline.author }),
   };

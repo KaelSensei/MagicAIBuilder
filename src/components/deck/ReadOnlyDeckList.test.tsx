@@ -78,6 +78,35 @@ describe("ReadOnlyDeckList, the text view", () => {
     expect(headings()).toEqual(["Instants1", "Artifacts2", "Lands9"]);
   });
 
+  it("names the categories in the reader's language", () => {
+    renderList(CARDS, "fr");
+
+    expect(headings()).toEqual(["Éphémères1", "Artefacts2", "Terrains9"]);
+  });
+
+  it("lists a category the app does not know last, under the name it was typed with", () => {
+    const typed = aRow("Krenko, Mob Boss", { category: "Goblins & amis" });
+
+    renderList([typed, ...CARDS], "fr");
+
+    expect(headings()).toEqual([
+      "Éphémères1",
+      "Artefacts2",
+      "Terrains9",
+      "Goblins & amis1",
+    ]);
+    expect(rowOf("Krenko, Mob Boss")).toBeInTheDocument();
+  });
+
+  it("lists no companion, which the share page shows beside the list", () => {
+    renderList([
+      aRow("Lurrus of the Dream-Den", { category: "companion" }),
+      ISLAND,
+    ]);
+
+    expect(headings()).toEqual(["Lands9"]);
+  });
+
   it("writes the copies of a card it holds more than once, and no number for a single card", () => {
     renderList();
 
@@ -158,12 +187,16 @@ describe("ReadOnlyDeckList, the category filter", () => {
     expect(headings()).toEqual(["Artifacts2"]);
   });
 
-  it("is named in French", () => {
+  it("is named in French, and so are its choices", () => {
     renderList(CARDS, "fr");
 
+    const filter = screen.getByRole("toolbar", { name: "Catégorie" });
+
     expect(
-      screen.getByRole("toolbar", { name: "Catégorie" })
-    ).toBeInTheDocument();
+      within(filter)
+        .getAllByRole("button")
+        .map((choice) => choice.textContent)
+    ).toEqual(["Tout", "Éphémères1", "Artefacts2", "Terrains9"]);
   });
 });
 
