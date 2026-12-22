@@ -21,6 +21,11 @@ import {
   REPORT_REASONS,
   type ReportReason,
 } from "@/lib/community/community-contracts";
+import {
+  writeFailureOf,
+  type WriteFailure,
+} from "@/lib/community/write-failure";
+import { WriteFailureLine } from "./WriteFailureLine";
 
 interface DeckReportButtonProps {
   readonly deckId: string;
@@ -29,11 +34,16 @@ interface DeckReportButtonProps {
 }
 
 /** Lets a signed-in viewer report someone else's public deck to a moderator. */
-export function DeckReportButton({ deckId, isSignedIn, isOwner }: DeckReportButtonProps) {
+export function DeckReportButton({
+  deckId,
+  isSignedIn,
+  isOwner,
+}: DeckReportButtonProps) {
   const t = useTranslations("deck.report");
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason>("spam");
-  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "sent">("idle");
+  const [failure, setFailure] = useState<WriteFailure | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -50,7 +60,9 @@ export function DeckReportButton({ deckId, isSignedIn, isOwner }: DeckReportButt
 
   const handleDialogKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (event.key !== "Tab" || !event.shiftKey) return;
-    const controls = event.currentTarget.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)");
+    const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+      "button:not(:disabled), select:not(:disabled)"
+    );
     const first = controls.item(0);
     const last = controls.item(controls.length - 1);
     if (first && last && document.activeElement === first) {
@@ -63,12 +75,14 @@ export function DeckReportButton({ deckId, isSignedIn, isOwner }: DeckReportButt
 
   const submit = async () => {
     setStatus("submitting");
+    setFailure(null);
     try {
       await reportDeck(deckId, reason);
       setStatus("sent");
       setOpen(false);
-    } catch {
-      setStatus("error");
+    } catch (error) {
+      setStatus("idle");
+      setFailure(writeFailureOf(error));
     }
   };
 
@@ -93,26 +107,55 @@ export function DeckReportButton({ deckId, isSignedIn, isOwner }: DeckReportButt
         {t("action")}
       </button>
       {open && (
-          <dialog ref={dialogRef} onKeyDown={handleDialogKeyDown} onCancel={() => setOpen(false)} aria-labelledby="report-title" className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-2xl backdrop:bg-black/70">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 id="report-title" className="font-semibold text-[var(--text-primary)]">{t("title")}</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label={t("close")} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <label className="mb-4 block text-sm text-[var(--text-secondary)]">
-              {t("reason")}
-              <select value={reason} onChange={(event) => chooseReason(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[var(--text-primary)]">
-                {REPORT_REASONS.map((value) => (
-                  <option key={value} value={value}>{t(`reasons.${value}`)}</option>
-                ))}
-              </select>
-            </label>
-            {status === "error" && <p className="mb-3 text-xs text-red-300">{t("failed")}</p>}
-            <button type="button" onClick={() => void submit()} disabled={status === "submitting"} className="w-full rounded-lg bg-red-500/15 px-4 py-2 text-sm font-medium text-red-200 hover:bg-red-500/25 disabled:opacity-50">
-              {status === "submitting" ? t("submitting") : t("submit")}
+        <dialog
+          ref={dialogRef}
+          onKeyDown={handleDialogKeyDown}
+          onCancel={() => setOpen(false)}
+          aria-labelledby="report-title"
+          className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-2xl backdrop:bg-black/70"
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <h2
+              id="report-title"
+              className="font-semibold text-[var(--text-primary)]"
+            >
+              {t("title")}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={t("close")}
+              className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
-          </dialog>
+          </div>
+          <label className="mb-4 block text-sm text-[var(--text-secondary)]">
+            {t("reason")}
+            <select
+              value={reason}
+              onChange={(event) => chooseReason(event.target.value)}
+              className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[var(--text-primary)]"
+            >
+              {REPORT_REASONS.map((value) => (
+                <option key={value} value={value}>
+                  {t(`reasons.${value}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="mb-3 empty:hidden">
+            <WriteFailureLine failure={failure} failedText={t("failed")} />
+          </div>
+          <button
+            type="button"
+            onClick={() => void submit()}
+            disabled={status === "submitting"}
+            className="w-full rounded-lg bg-red-500/15 px-4 py-2 text-sm font-medium text-red-200 hover:bg-red-500/25 disabled:opacity-50"
+          >
+            {status === "submitting" ? t("submitting") : t("submit")}
+          </button>
+        </dialog>
       )}
     </>
   );

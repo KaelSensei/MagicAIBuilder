@@ -1,16 +1,20 @@
 "use client";
 // One textarea + submit/cancel pair, reused for posting, replying and editing.
+// A write that did not go through is said here, and the text stays in the box.
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { MAX_COMMENT_LENGTH } from "@/lib/community/comments";
+import type { WriteFailure } from "@/lib/community/write-failure";
 import { Button } from "@/components/ui/Button";
 import { textAreaShellClassName } from "@/components/ui/Input";
+import { WriteFailureLine } from "./WriteFailureLine";
 
 interface CommentFormProps {
   readonly initialValue?: string;
   readonly saving: boolean;
   readonly submitLabel: string;
-  readonly onSubmit: (body: string) => void;
+  /** Sends the comment; resolves to why it did not go through, null once it did. */
+  readonly onSubmit: (body: string) => Promise<WriteFailure | null>;
   /** Omit for the always-visible top-level form, which has nothing to cancel */
   readonly onCancel?: () => void;
 }
@@ -24,18 +28,26 @@ export function CommentForm({
 }: CommentFormProps) {
   const t = useTranslations("deck.comments");
   const [body, setBody] = useState(initialValue);
+  const [failure, setFailure] = useState<WriteFailure | null>(null);
 
   const trimmed = body.trim();
-  const canSubmit = trimmed.length > 0 && trimmed.length <= MAX_COMMENT_LENGTH && !saving;
+  const canSubmit =
+    trimmed.length > 0 && trimmed.length <= MAX_COMMENT_LENGTH && !saving;
+
+  async function submit() {
+    setFailure(null);
+    const refused = await onSubmit(trimmed);
+    setFailure(refused);
+    // A reply or an edit closes its form; the top-level one stays, emptied.
+    if (refused === null && onCancel === undefined) setBody("");
+  }
 
   return (
     <form
       className="flex flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!canSubmit) return;
-        onSubmit(trimmed);
-        if (onCancel === undefined) setBody("");
+        if (canSubmit) void submit();
       }}
     >
       <textarea
@@ -50,9 +62,16 @@ export function CommentForm({
         disabled={saving}
         className={textAreaShellClassName}
       />
+      <WriteFailureLine failure={failure} failedText={t("failed")} />
       <div className="flex items-center gap-2 self-end">
         {onCancel && (
-          <Button type="button" variant="secondary" size="sm" onClick={onCancel} disabled={saving}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={onCancel}
+            disabled={saving}
+          >
             {t("cancel")}
           </Button>
         )}

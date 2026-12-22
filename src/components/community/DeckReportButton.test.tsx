@@ -1,4 +1,12 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { DeckReportButton } from "./DeckReportButton";
@@ -9,11 +17,15 @@ afterEach(() => vi.unstubAllGlobals());
 beforeAll(() => {
   Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
     configurable: true,
-    value: function (this: HTMLDialogElement) { this.setAttribute("open", ""); },
+    value: function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    },
   });
   Object.defineProperty(HTMLDialogElement.prototype, "close", {
     configurable: true,
-    value: function (this: HTMLDialogElement) { this.removeAttribute("open"); },
+    value: function (this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    },
   });
 });
 afterAll(() => {
@@ -23,15 +35,21 @@ afterAll(() => {
 
 describe("DeckReportButton", () => {
   it("wraps backward keyboard navigation inside the report dialog", () => {
-    renderWithIntl(<DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />);
+    renderWithIntl(
+      <DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />
+    );
     fireEvent.click(screen.getByRole("button", { name: /report deck/i }));
     const close = screen.getByRole("button", { name: /close/i });
     close.focus();
     fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
-    expect(screen.getByRole("button", { name: /submit report/i })).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: /submit report/i })
+    ).toHaveFocus();
   });
   it("dismisses native cancellation and restores focus to the report trigger", () => {
-    renderWithIntl(<DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />);
+    renderWithIntl(
+      <DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />
+    );
     const trigger = screen.getByRole("button", { name: /report deck/i });
     trigger.focus();
     fireEvent.click(trigger);
@@ -40,7 +58,9 @@ describe("DeckReportButton", () => {
     expect(trigger).toHaveFocus();
   });
   it("opens the report in a native dialog", () => {
-    renderWithIntl(<DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />);
+    renderWithIntl(
+      <DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />
+    );
     fireEvent.click(screen.getByRole("button", { name: /report deck/i }));
     expect(screen.getByRole("dialog").tagName).toBe("DIALOG");
   });
@@ -61,16 +81,25 @@ describe("DeckReportButton", () => {
         new Response(JSON.stringify({ status: "pending" }), { status: 201 })
       );
     vi.stubGlobal("fetch", fetchMock);
-    renderWithIntl(<DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />);
+    renderWithIntl(
+      <DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /report deck/i }));
-    fireEvent.change(screen.getByLabelText(/reason/i), { target: { value: "harassment" } });
+    fireEvent.change(screen.getByLabelText(/reason/i), {
+      target: { value: "harassment" },
+    });
     fireEvent.click(screen.getByRole("button", { name: /submit report/i }));
 
-    await waitFor(() => expect(screen.getByText(/report submitted/i)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(/report submitted/i)).toBeInTheDocument()
+    );
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/community/decks/deck-1/reports",
-      expect.objectContaining({ method: "POST", body: JSON.stringify({ reason: "harassment" }) })
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ reason: "harassment" }),
+      })
     );
   });
 
@@ -83,10 +112,37 @@ describe("DeckReportButton", () => {
         })
       )
     );
-    renderWithIntl(<DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />);
+    renderWithIntl(
+      <DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />
+    );
     fireEvent.click(screen.getByRole("button", { name: /report deck/i }));
     fireEvent.click(screen.getByRole("button", { name: /submit report/i }));
     expect(await screen.findByText(/could not submit/i)).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  // I-38 requirement 5.3: the route refuses a player who reports too fast.
+  it("says the reports come too fast, and keeps the reason chosen", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ error: "Too many reports" }, { status: 429 })
+        )
+    );
+    renderWithIntl(
+      <DeckReportButton deckId="deck-1" isSignedIn isOwner={false} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /report deck/i }));
+    fireEvent.change(screen.getByLabelText(/reason/i), {
+      target: { value: "harassment" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /submit report/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Too many actions in a short time. Wait a minute, then try again."
+    );
+    expect(screen.getByLabelText(/reason/i)).toHaveValue("harassment");
   });
 });

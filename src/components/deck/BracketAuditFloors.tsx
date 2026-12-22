@@ -8,7 +8,8 @@
  * Deck building (ui). It words the assessment's floor rows and computes
  * nothing. A row method version 1 does not let set the estimate says so; a
  * combo row the lookup left unchecked says "not checked" in the words the
- * "To reach Bracket N" list and the summary bar use.
+ * "To reach Bracket N" list and the summary bar use. The Game Changers stand
+ * under their categories (`BracketAuditGameChangers`).
  *
  * @module deck/BracketAuditFloors
  */
@@ -20,6 +21,7 @@ import type {
   BracketFloorRow,
 } from "@/lib/deck/bracket-assessment";
 import { BracketAuditCardNames } from "./BracketAuditCardNames";
+import { BracketAuditGameChangers } from "./BracketAuditGameChangers";
 import { BracketCountValue } from "./BracketCountValue";
 import { AUDIT_PAIRS_CLASS } from "./bracket-audit-layout";
 import { comboPairName } from "./combo-pair-name";
@@ -136,18 +138,23 @@ function CheckedFloor({ row }: { readonly row: CheckedRow }) {
     <>
       <dt className="text-[var(--text-secondary)]">{t("cards")}</dt>
       <dd>
-        <BracketAuditCardNames
-          names={
-            row.rule === "twoCardCombos"
-              ? row.combos.map(comboPairName)
-              : row.cards
-          }
-        />
+        <FloorCards row={row} />
       </dd>
       <dt className="text-[var(--text-secondary)]">{t("floor")}</dt>
       <dd>{t("floorValue", { floor: row.floor })}</dd>
     </>
   );
+}
+
+/** The names behind a checked row: combos as pairs, Game Changers by category. */
+function FloorCards({ row }: { readonly row: CheckedRow }) {
+  if (row.rule === "twoCardCombos") {
+    return <BracketAuditCardNames names={row.combos.map(comboPairName)} />;
+  }
+  if (row.rule === "gameChangers") {
+    return <BracketAuditGameChangers names={row.cards} />;
+  }
+  return <BracketAuditCardNames names={row.cards} />;
 }
 
 /**

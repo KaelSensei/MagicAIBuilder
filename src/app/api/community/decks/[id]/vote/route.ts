@@ -5,6 +5,9 @@
  * POST   — cast or flip the caller's vote
  * DELETE — clear the caller's vote
  *
+ * POST and DELETE share one limit per account, 429 past it (I-38 requirement
+ * 5.3).
+ *
  * HTTP only: session, body parsing and the status for each outcome. The
  * rules live in the use cases of `@/lib/community/deck-vote-use-cases`.
  * GET is open to signed-out readers, like the ratings route. The middleware
@@ -17,6 +20,12 @@ import { auth } from "@/lib/auth/config";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
+import { rateLimitResponse } from "@/lib/api/route-kit";
+import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  SOCIAL_WRITE_WINDOW_MS,
+  SOCIAL_WRITES_PER_PLAYER,
+} from "@/lib/community/social-write-limits";
 import { voteUseCasePorts } from "@/lib/community/deck-interaction-server";
 import {
   castVote,
@@ -34,6 +43,16 @@ const VoteSchema = z.object({
 });
 
 const NOT_FOUND = { error: "Deck not found" };
+
+/** The 429 of a player who votes too fast, or null. */
+function refuseTooFast(playerId: string): NextResponse | null {
+  const budget = checkRateLimit(
+    `community-vote:${playerId}`,
+    SOCIAL_WRITES_PER_PLAYER.vote,
+    SOCIAL_WRITE_WINDOW_MS
+  );
+  return budget.allowed ? null : rateLimitResponse(budget, "Too many votes");
+}
 
 /** The tally as the body, or the 404 a hidden or missing deck earns. */
 function tallyResponse(result: VoteTallyResult, okStatus = 200) {
@@ -91,6 +110,8 @@ export async function POST(request: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const voterId = authResult.session.user.id;
+    const refused = refuseTooFast(voterId);
+    if (refused) return refused;
 
     const jsonBody = await readJsonBody(request);
     if (!jsonBody.ok) return jsonBody.response;
@@ -122,6 +143,8 @@ export async function DELETE(_req: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const voterId = authResult.session.user.id;
+    const refused = refuseTooFast(voterId);
+    if (refused) return refused;
 
     return tallyResponse(
       await clearVote({ deckId: id, voterId }, voteUseCasePorts)

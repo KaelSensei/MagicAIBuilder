@@ -16,9 +16,19 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { TableViewLink } from "@/components/deck/TableViewLink";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/utils";
 import { forkPublicDeck } from "@/lib/db/deck-api";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
 import { InspiredForksLine } from "./InspiredForksLine";
+
+/** At least 44 px high under a finger (I-117 requirement 6.1). */
+const TOUCH_HEIGHT = "[@media(pointer:coarse)]:min-h-11";
+
+/**
+ * A button around one icon: at least 44 px each way under a finger. On a phone
+ * the two of them share a line.
+ */
+const ICON_ACTION_CLASS = `flex-1 sm:flex-none ${TOUCH_HEIGHT} [@media(pointer:coarse)]:min-w-11`;
 
 interface ForkAttribution {
   readonly id: string;
@@ -156,17 +166,19 @@ export function PublicDeckActions({
         onClick={() => void handleFork()}
         disabled={!isSignedIn || forking}
         aria-label={forking ? t("public.forkingDeck") : t("public.forkDeck")}
+        className={TOUCH_HEIGHT}
       >
         <CopyPlus className="h-4 w-4" aria-hidden="true" />
         {forking ? t("public.forking") : t("public.fork")}
       </Button>
-      <div className="flex gap-2">
+      {/* Beside the commander, a phone leaves the row 164 px: saving takes a line of its own. */}
+      <div className="flex flex-wrap gap-2 sm:flex-nowrap">
         <Button
           variant="secondary"
           onClick={() => void handleSave()}
           disabled={!isSignedIn || saving || saved}
           aria-label={saveAccessibleLabel}
-          className="flex-1"
+          className={cn("basis-full sm:flex-1", TOUCH_HEIGHT)}
         >
           <Bookmark
             className="h-4 w-4"
@@ -180,6 +192,7 @@ export function PublicDeckActions({
           size="icon"
           onClick={() => void handleShare()}
           aria-label={shared ? t("public.deckShared") : t("share.openShare")}
+          className={ICON_ACTION_CLASS}
         >
           <Share2 className="h-4 w-4" aria-hidden="true" />
         </Button>
@@ -188,6 +201,7 @@ export function PublicDeckActions({
           size="icon"
           onClick={() => window.print()}
           aria-label={t("public.printGuide")}
+          className={ICON_ACTION_CLASS}
         >
           <Printer className="h-4 w-4" aria-hidden="true" />
         </Button>

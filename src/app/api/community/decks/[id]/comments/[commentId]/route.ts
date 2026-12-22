@@ -1,9 +1,11 @@
 /**
  * One deck comment.
  *
- * PATCH  — edit the caller's own comment body
+ * PATCH  — edit the caller's own comment body; counts as a comment against the
+ *          limit per account (I-38 requirement 5.3), 429 past it
  * DELETE — remove a comment; allowed for its author, and for the deck owner
- *          as the stream's minimal moderation surface. Replies cascade.
+ *          as the stream's minimal moderation surface. Replies cascade. Never
+ *          limited: an owner under a flood of comments deletes many at once.
  *
  * HTTP concerns only: the session, the JSON body and its schema, and the
  * mapping of each use-case outcome to a status code. The rules live in
@@ -17,9 +19,15 @@ import type {
   DeleteCommentResult,
   EditCommentResult,
 } from "@/lib/community/comment-use-cases";
+import {
+  SOCIAL_WRITE_WINDOW_MS,
+  SOCIAL_WRITES_PER_PLAYER,
+} from "@/lib/community/social-write-limits";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
+import { rateLimitResponse } from "@/lib/api/route-kit";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 type Params = { params: Promise<{ id: string; commentId: string }> };
 
@@ -75,6 +83,13 @@ export async function PATCH(request: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const userId = authResult.session.user.id;
+
+    const budget = checkRateLimit(
+      `community-comment:${userId}`,
+      SOCIAL_WRITES_PER_PLAYER.comment,
+      SOCIAL_WRITE_WINDOW_MS
+    );
+    if (!budget.allowed) return rateLimitResponse(budget, "Too many comments");
 
     const jsonBody = await readJsonBody(request);
     if (!jsonBody.ok) return jsonBody.response;

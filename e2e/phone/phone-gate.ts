@@ -98,10 +98,11 @@ async function seedCollectionRows(request: APIRequestContext): Promise<void> {
 }
 
 /**
- * The deck behind the table views: a long deck name, a card name that is one
- * long word, and a count of two digits.
+ * The deck behind the public deck's page and the table views: a long deck
+ * name, a commander, which stands beside the page's actions and narrows them,
+ * a card name that is one long word, and a count of two digits.
  */
-const TABLE_VIEW_DECK: DeckSeed = {
+export const LONG_NAMES_DECK: DeckSeed = {
   name: "Phone Gate Table View of a Deck With a Long Name",
   cards: [
     {
@@ -124,6 +125,16 @@ const TABLE_VIEW_DECK: DeckSeed = {
     },
   ],
 };
+
+/** Seeds {@link LONG_NAMES_DECK} and makes it public. */
+export async function seedPublishedDeck({
+  request,
+  seededDeck,
+}: PhonePageSeeds): Promise<string> {
+  const deckId = await seededDeck.create(LONG_NAMES_DECK);
+  await publishDeckThroughApi(request, deckId);
+  return deckId;
+}
 
 /** Every page the gate blocks on. Add a page here once it passes. */
 export const PHONE_PAGES: readonly PhonePage[] = [
@@ -178,19 +189,33 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     cleanUp: removeCollectionRows,
   },
   {
+    name: "public deck",
+    path: async (seeds) => `/deck/${await seedPublishedDeck(seeds)}`,
+    signedIn: false,
+    topBar: "app-header",
+  },
+  {
+    name: "public deck in French",
+    path: async (seeds) => `/fr/deck/${await seedPublishedDeck(seeds)}`,
+    signedIn: false,
+    topBar: "app-header",
+  },
+  {
+    name: "own public deck in French",
+    path: async (seeds) => `/fr/deck/${await seedPublishedDeck(seeds)}`,
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
     name: "table view of a public deck",
-    path: async ({ request, seededDeck }) => {
-      const deckId = await seededDeck.create(TABLE_VIEW_DECK);
-      await publishDeckThroughApi(request, deckId);
-      return `/deck/${deckId}/table`;
-    },
+    path: async (seeds) => `/deck/${await seedPublishedDeck(seeds)}/table`,
     signedIn: false,
     topBar: "none",
   },
   {
     name: "table view of a shared deck in French",
     path: async ({ request, seededDeck }) => {
-      const deckId = await seededDeck.create(TABLE_VIEW_DECK);
+      const deckId = await seededDeck.create(LONG_NAMES_DECK);
       return `/fr/share/${await shareDeckThroughApi(request, deckId)}/table`;
     },
     signedIn: false,
@@ -219,30 +244,32 @@ export async function openPhonePage(page: Page, path: string): Promise<void> {
 }
 
 /**
- * Asserts the page does not scroll sideways (I-117 requirement 1.3):
- * `document.documentElement.scrollWidth <= window.innerWidth`. A failure names
- * the first elements whose right edge passes the window's.
+ * Asserts the page does not scroll sideways (I-117 requirement 1.3): it is no
+ * wider than the viewport the test set. `window.innerWidth` is no measure of
+ * that: Chromium's mobile mode zooms out to fit a page too wide, and it grows
+ * with the page. A failure names the first elements past the right edge.
  */
 export async function expectNoHorizontalScroll(page: Page): Promise<void> {
-  const widths = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    innerWidth: window.innerWidth,
-    overflowing: Array.from(document.body.querySelectorAll("*"))
-      .filter(
-        (element) => element.getBoundingClientRect().right > window.innerWidth
-      )
-      .slice(0, 5)
-      .map((element) => {
-        const right = Math.round(element.getBoundingClientRect().right);
-        const classes = element.getAttribute("class") ?? "";
-        return `<${element.tagName.toLowerCase()} class="${classes}"> ends at ${right}`;
-      }),
-  }));
+  const viewportWidth = page.viewportSize()?.width ?? 0;
+  const widths = await page.evaluate(
+    (width) => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      overflowing: Array.from(document.body.querySelectorAll("*"))
+        .filter((element) => element.getBoundingClientRect().right > width)
+        .slice(0, 5)
+        .map((element) => {
+          const right = Math.round(element.getBoundingClientRect().right);
+          const classes = element.getAttribute("class") ?? "";
+          return `<${element.tagName.toLowerCase()} class="${classes}"> ends at ${right}`;
+        }),
+    }),
+    viewportWidth
+  );
   const overflowing = widths.overflowing.join("; ");
   expect(
     widths.scrollWidth,
-    `the page is ${widths.scrollWidth} px wide in a ${widths.innerWidth} px window: ${overflowing}`
-  ).toBeLessThanOrEqual(widths.innerWidth);
+    `the page is ${widths.scrollWidth} px wide in a ${viewportWidth} px window: ${overflowing}`
+  ).toBeLessThanOrEqual(viewportWidth);
 }
 
 /** Asserts a top bar stays one row high (I-117 requirement 2.3). */
