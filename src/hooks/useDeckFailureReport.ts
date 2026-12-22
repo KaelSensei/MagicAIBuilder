@@ -37,6 +37,17 @@ export const DECK_DUPLICATE_FAILURE_MESSAGES: DeckFailureMessages = {
 };
 
 /**
+ * How a refused change of who can see a deck reads. An answer that was lost
+ * may hide a change that was saved, so `failed` sends the owner to the page's
+ * own setting rather than promise the old one.
+ */
+export const DECK_VISIBILITY_FAILURE_MESSAGES: DeckFailureMessages = {
+  "signed-out": "deckVisibility.signedOut",
+  missing: "deckVisibility.missing",
+  failed: "deckVisibility.failed",
+};
+
+/**
  * Logs a failed deck request and tells the player in a toast, in their
  * language.
  *

@@ -118,4 +118,18 @@ describe("useCopyToClipboard", () => {
     // copied stays false on error
     expect(result.current[0]).toBe(false);
   });
+
+  it("answers whether the text reached the clipboard, so a caller can say it did not", async () => {
+    vi.mocked(navigator.clipboard.writeText)
+      .mockRejectedValueOnce(new Error("Not allowed"))
+      .mockResolvedValueOnce(undefined);
+    const { result } = renderHook(() => useCopyToClipboard());
+
+    const answers = await act(async () => [
+      await result.current[1]("refused"),
+      await result.current[1]("copied"),
+    ]);
+
+    expect(answers).toEqual([false, true]);
+  });
 });
