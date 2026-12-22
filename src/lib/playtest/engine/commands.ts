@@ -48,6 +48,7 @@ import { applyUndo } from "./history";
 import { applyDamage, applyHeal } from "./life";
 import { applyBottomCards, applyMulligan } from "./mulligan";
 import { defaultPlaytestCommandDeps, type PlaytestCommandDeps } from "./ports";
+import { applyPutFromLibrary, type LibraryFind } from "./put-from-library";
 import { applyShuffleLibrary } from "./shuffle-library";
 import { applyDrawCard, applyNextPhase, applyNextTurn } from "./turn";
 import type {
@@ -120,6 +121,11 @@ export type PlaytestCommand =
       readonly from: CardZone;
       readonly to: CardZone;
     }
+  /**
+   * Put cards found in the library onto the battlefield together (CR 701.23a), then shuffle the
+   * library if the player asked to.
+   */
+  | ({ readonly type: "putFromLibrary" } & LibraryFind)
   /** Add `amount` counters to a permanent, or remove them when negative (CR 122.1). */
   | {
       readonly type: "addCounter";
@@ -231,6 +237,8 @@ export function reducePlaytest(
         command.to,
         deps
       );
+    case "putFromLibrary":
+      return applyPutFromLibrary(state, command, deps);
     case "addCounter":
       return applyAddCounter(state, command.cardId, command.amount, deps);
     case "createCardCopy":
@@ -238,12 +246,7 @@ export function reducePlaytest(
     case "createToken":
       return applyCreateToken(state, command.token, nextTokenId(deps), deps);
     case "rollDie":
-      return applyRollDie(
-        state,
-        command.sides,
-        deps.random.intBelow(command.sides) + 1,
-        deps
-      );
+      return rollDie(state, command.sides, deps);
     case "addLogEntry":
       return applyAddActionLogEntry(state, command.description, deps);
     case "recordMana":
@@ -264,4 +267,13 @@ export function reducePlaytest(
       return exhaustive;
     }
   }
+}
+
+/** Rolls a die with `sides` sides: its result, from 1 to `sides`, comes from the random port. */
+function rollDie(
+  state: PlaytestEngine,
+  sides: number,
+  deps: PlaytestCommandDeps
+): PlaytestEngine {
+  return applyRollDie(state, sides, deps.random.intBelow(sides) + 1, deps);
 }

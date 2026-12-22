@@ -16,6 +16,7 @@ import { useId, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { DeckCard } from "@/lib/deck/types";
 import { cardListText } from "@/lib/playtest/card-list-text";
+import { matchingCardName } from "@/lib/playtest/card-name-search";
 import {
   MAX_TRIAL_CARDS,
   trialCardChoices,
@@ -35,6 +36,8 @@ interface TrialCardsPickerProps {
 /** A choice with the name the player reads, translated when a printing is known. */
 interface NamedChoice extends TrialCardChoice {
   readonly name: string;
+  /** The English name, which the search finds the card by too. */
+  readonly cardName: string;
 }
 
 /**
@@ -87,10 +90,11 @@ function TrialCardsChooser({
       choices.map((choice) => ({
         ...choice,
         name: localize(choice.card).name,
+        cardName: choice.card.name,
       })),
     [choices, localize]
   );
-  const visible = useMemo(() => matchingName(named, query), [named, query]);
+  const visible = useMemo(() => matchingCardName(named, query), [named, query]);
   const chosenNames = useMemo(
     () => namesInOrder(named, selected),
     [named, selected]
@@ -181,20 +185,6 @@ function TrialCardList({
         );
       })}
     </ul>
-  );
-}
-
-/** The choices whose shown or English name holds `query`, ignoring case; all when it is blank. */
-function matchingName(
-  choices: readonly NamedChoice[],
-  query: string
-): readonly NamedChoice[] {
-  const needle = query.trim().toLocaleLowerCase();
-  if (needle === "") return choices;
-  return choices.filter(
-    ({ name, card }) =>
-      name.toLocaleLowerCase().includes(needle) ||
-      card.name.toLocaleLowerCase().includes(needle)
   );
 }
 

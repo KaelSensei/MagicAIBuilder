@@ -37,6 +37,7 @@ describe("HandZone", () => {
     hand: [makeCard("c1", "Lightning Bolt"), makeCard("c2", "Counterspell")],
     libraryCount: 90,
     onDrawCard: vi.fn(),
+    onSearchLibrary: vi.fn(),
     onMoveCard: vi.fn(),
   };
 
@@ -140,6 +141,7 @@ describe("HandZone bottom choice", () => {
       <HandZone
         hand={hand}
         libraryCount={90}
+        onSearchLibrary={vi.fn()}
         onDrawCard={vi.fn()}
         onMoveCard={vi.fn()}
         bottomChoice={{ count, onConfirm, onUndo }}

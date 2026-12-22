@@ -66,6 +66,22 @@
       "confirm": "{count, plural, one {Mettre # carte au-dessous} other {Mettre # cartes au-dessous}}"
     }
   },
+  "librarySearch": {
+    "open": "Chercher dans la bibliothèque",
+    "title": "Chercher dans votre bibliothèque",
+    "hint": "Les cartes sont listées par nom : l’ordre de votre bibliothèque reste caché.",
+    "search": "Rechercher par nom",
+    "basicLandTypes": "Cartes avec un type de terrain de base",
+    "otherCards": "Autres cartes",
+    "copies": "{count, plural, one {# exemplaire} other {# exemplaires}}",
+    "copiesToTake": "Exemplaires de {name}",
+    "nameWithCount": "{name} ×{count}",
+    "chosen": "{count, plural, =0 {Aucune carte choisie} one {# carte choisie : {names}} other {# cartes choisies : {names}}}",
+    "put": "Mettre sur le champ de bataille",
+    "putAndShuffle": "Mettre sur le champ de bataille, puis mélanger",
+    "empty": "Votre bibliothèque est vide.",
+    "noMatch": "Aucune carte de votre bibliothèque ne correspond à « {query} »."
+  },
   "battlefield": {
     "title": "Champ de bataille ({count})",
     "empty": "Aucun permanent en jeu",
@@ -196,6 +212,8 @@
       "returnedToCommandZone": "Vous avez renvoyé {card} dans la zone de commandement",
       "moved": "Vous avez déplacé {card} {from, select, hand {de votre main} library {de votre bibliothèque} battlefield {du champ de bataille} graveyard {de votre cimetière} exile {de l’exil} command {de la zone de commandement} other {de {from}}} vers {to, select, hand {votre main} library {votre bibliothèque} battlefield {le champ de bataille} graveyard {votre cimetière} exile {l’exil} command {la zone de commandement} other {{to}}}",
       "libraryShuffled": "Vous avez mélangé votre bibliothèque",
+      "putFromLibrary": "Vous avez mis {cards} de votre bibliothèque sur le champ de bataille",
+      "putFromLibraryAndShuffled": "Vous avez mis {cards} de votre bibliothèque sur le champ de bataille, puis mélangé votre bibliothèque",
       "rolledDie": "Lancer d’un d{sides} : {result}",
       "lostLife": "Vous avez perdu {amount, plural, one {# point de vie} other {# points de vie}} : blessures",
       "lostLifeTo": "Vous avez perdu {amount, plural, one {# point de vie} other {# points de vie}} : {cause}",

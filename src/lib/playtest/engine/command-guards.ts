@@ -29,6 +29,7 @@ import type {
   PlaytestCommandGuard,
   PlaytestGuardReason,
 } from "./guards/shared";
+import { PUT_FROM_LIBRARY_GUARDS } from "./guards/put-from-library-guards";
 import { SHUFFLE_LIBRARY_GUARDS } from "./guards/shuffle-library-guards";
 import { TURN_GUARDS } from "./guards/turn-guards";
 import { ZONE_GUARDS } from "./guards/zone-guards";
@@ -61,6 +62,7 @@ export const PLAYTEST_COMMAND_GUARDS: Readonly<
   ...DESIGNATION_GUARDS,
   ...BATTLEFIELD_GUARDS,
   ...ZONE_GUARDS,
+  ...PUT_FROM_LIBRARY_GUARDS,
   ...DICE_GUARDS,
   ...ACTION_LOG_GUARDS,
   ...HISTORY_GUARDS,

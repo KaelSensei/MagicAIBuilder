@@ -66,6 +66,22 @@
       "confirm": "{count, plural, one {Put # card on the bottom} other {Put # cards on the bottom}}"
     }
   },
+  "librarySearch": {
+    "open": "Search library",
+    "title": "Search your library",
+    "hint": "Cards are listed by name, so the order of your library stays hidden.",
+    "search": "Search by name",
+    "basicLandTypes": "Cards with a basic land type",
+    "otherCards": "Other cards",
+    "copies": "{count, plural, one {# copy} other {# copies}}",
+    "copiesToTake": "Copies of {name}",
+    "nameWithCount": "{name} ×{count}",
+    "chosen": "{count, plural, =0 {No card chosen} one {# card chosen: {names}} other {# cards chosen: {names}}}",
+    "put": "Put onto the battlefield",
+    "putAndShuffle": "Put onto the battlefield, then shuffle",
+    "empty": "Your library is empty.",
+    "noMatch": "No card in your library matches “{query}”."
+  },
   "battlefield": {
     "title": "Battlefield ({count})",
     "empty": "No permanents in play",
@@ -196,6 +212,8 @@
       "returnedToCommandZone": "Returned {card} to the command zone",
       "moved": "Moved {card} from {from, select, hand {hand} library {library} battlefield {battlefield} graveyard {graveyard} exile {exile} command {command} other {{from}}} to {to, select, hand {hand} library {library} battlefield {battlefield} graveyard {graveyard} exile {exile} command {command} other {{to}}}",
       "libraryShuffled": "Library shuffled",
+      "putFromLibrary": "Put {cards} from the library onto the battlefield",
+      "putFromLibraryAndShuffled": "Put {cards} from the library onto the battlefield, then shuffled the library",
       "rolledDie": "Rolled d{sides}: {result}",
       "lostLife": "Lost {amount} life: damage",
       "lostLifeTo": "Lost {amount} life: {cause}",
