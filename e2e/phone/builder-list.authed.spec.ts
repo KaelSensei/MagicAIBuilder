@@ -312,13 +312,24 @@ async function hiddenAtTheEnd(lastCard: Locator): Promise<readonly string[]> {
   }, barTop);
 }
 
-for (const view of ["List view", "Grid view"] as const) {
+/**
+ * A phone, and a tablet: below 1024 px the bar shows one panel at a time.
+ * From 640 px a row keeps its actions on its line, without "Actions for".
+ */
+const TAB_BAR_SCREENS = [
+  { width: 390, height: 844, view: "List view", hasRowActions: true },
+  { width: 390, height: 844, view: "Grid view", hasRowActions: false },
+  { width: 768, height: 700, view: "List view", hasRowActions: false },
+  { width: 768, height: 700, view: "Grid view", hasRowActions: false },
+] as const;
+
+for (const { width, height, view, hasRowActions } of TAB_BAR_SCREENS) {
   test(
-    `the last card of each zone stops above the tab bar, ${view.toLowerCase()}`,
+    `the last card of each zone stops above the tab bar at ${width} px, ${view.toLowerCase()}`,
     { tag: "@phone" },
     async ({ page, seededDeck }, testInfo) => {
       const deckId = await seededDeck.create(LONG_DECK);
-      await page.setViewportSize({ width: 390, height: 844 });
+      await page.setViewportSize({ width, height });
       await openDeckInListView(page, deckId);
       await page
         .getByRole("toolbar", { name: "Deck view" })
@@ -333,7 +344,7 @@ for (const view of ["List view", "Grid view"] as const) {
         const lastCard = removeLast.locator("xpath=..");
         await expect(removeLast).toBeVisible();
         const actions = lastCard.getByRole("button", { name: /^Actions for/ });
-        if (view === "List view") await actions.tap();
+        if (hasRowActions) await actions.tap();
 
         await waitUntilAtRest(lastCard);
         await expect

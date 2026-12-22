@@ -1171,7 +1171,7 @@ export default function BuilderPage() {
         </div>
 
         {/* 3-panel layout — desktop: side-by-side, mobile: tabbed */}
-        <div className="relative flex flex-1 overflow-hidden max-sm:flex-col">
+        <div className="relative flex flex-1 overflow-hidden max-lg:flex-col">
           {/* Panel 1: Search (resizable on desktop, full-width on mobile) */}
           <motion.div
             // I-117 requirement 3.1: the player's width only from `lg` up; an
