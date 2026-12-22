@@ -14,12 +14,15 @@ import { ImportFromUrlTab } from "@/components/deck/ImportFromUrlTab";
 import { ImportFileButton } from "@/components/deck/ImportFileButton";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
+import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import {
   importIntoDeck,
+  NO_SHORTFALL,
   planTextImport,
   type DeckImportOutcome,
-  type RefusedCard,
+  type ImportShortfall,
 } from "@/components/deck/deck-import";
+import { useDeckImportActions } from "@/components/deck/use-deck-import-actions";
 import { Button } from "@/components/ui/Button";
 import { textAreaShellClassName } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -76,15 +79,9 @@ function countPreviewZones(
 
 type ParsedImport = ReturnType<typeof parseTextDecklist>;
 
-/** The open deck as the store holds it now, read after an import's command-zone setter settles. */
-function readOpenDeck() {
-  const { activeDeckId, decks } = useDeckStore.getState();
-  return activeDeckId ? decks[activeDeckId] : undefined;
-}
-
 /**
  * The dialog's state after an import: a warning when a name went unfound, a line fell back from
- * its printing to its name, the deck refused a card, or nothing was added.
+ * its printing to its name, the deck refused a card or some of its copies, or nothing was added.
  */
 function importedStatus(
   outcome: Extract<DeckImportOutcome, { kind: "imported" }>,
@@ -93,6 +90,7 @@ function importedStatus(
   const complete =
     missingNames.length === 0 &&
     fallbacks.length === 0 &&
+    outcome.shortened.length === 0 &&
     outcome.refused.length === 0 &&
     outcome.added > 0;
   return complete ? "done" : "warning";
@@ -159,12 +157,12 @@ function TextImportFeedback({
   status,
   message,
   lookup,
-  refused,
+  shortfall,
 }: {
   readonly status: ImportStatus;
   readonly message: string;
   readonly lookup: DecklistLookup | null;
-  readonly refused: readonly RefusedCard[];
+  readonly shortfall: ImportShortfall;
 }) {
   const t = useTranslations("deck");
   const missingNames = lookup?.missingNames ?? [];
@@ -195,7 +193,8 @@ function TextImportFeedback({
         </div>
       )}
       <ImportPrintingFallbacks lines={lookup?.fallbacks ?? []} />
-      <ImportRefusedCards refused={refused} />
+      <ImportShortenedCards shortened={shortfall.shortened} />
+      <ImportRefusedCards refused={shortfall.refused} />
     </>
   );
 }
@@ -261,17 +260,14 @@ export function ImportDialog({
   const [text, setText] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [message, setMessage] = useState("");
-  const [refused, setRefused] = useState<readonly RefusedCard[]>([]);
+  const [shortfall, setShortfall] = useState(NO_SHORTFALL);
   const [preview, setPreview] = useState<ReturnType<
     typeof parseTextDecklist
   > | null>(null);
   const [lookup, setLookup] = useState<DecklistLookup | null>(null);
   const previewRequest = useRef(0);
 
-  const addCard = useDeckStore((s) => s.addCard);
-  const setCommander = useDeckStore((s) => s.setCommander);
-  const setPartner = useDeckStore((s) => s.setPartner);
-  const setCompanion = useDeckStore((s) => s.setCompanion);
+  const importActions = useDeckImportActions();
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
   const duplicateNames = getTextImportDuplicateNames(preview, lookup);
 
@@ -288,20 +284,14 @@ export function ImportDialog({
     try {
       const outcome = await importIntoDeck(
         planTextImport(preview, lookup.cards, lookup.printings),
-        {
-          addCard,
-          setCommander,
-          setPartner,
-          setCompanion,
-          openDeck: readOpenDeck,
-        }
+        importActions
       );
       if (outcome.kind === "no-open-deck") {
         setStatus("error");
         setMessage(t("import.noDeckSelected"));
         return;
       }
-      setRefused(outcome.refused);
+      setShortfall(outcome);
       setStatus(importedStatus(outcome, lookup));
       setMessage(
         outcome.added > 0
@@ -359,14 +349,14 @@ export function ImportDialog({
     previewRequest.current++;
     setPreview(null);
     setLookup(null);
-    setRefused([]);
+    setShortfall(NO_SHORTFALL);
   };
 
   const resetForm = useCallback(() => {
     setText("");
     setStatus("idle");
     setMessage("");
-    setRefused([]);
+    setShortfall(NO_SHORTFALL);
     setPreview(null);
     setLookup(null);
     setActiveTab("text");
@@ -493,7 +483,7 @@ export function ImportDialog({
                 status={status}
                 message={message}
                 lookup={lookup}
-                refused={refused}
+                shortfall={shortfall}
               />
               <TextImportActions
                 status={status}
