@@ -20,6 +20,10 @@ import {
   fetchDeckComments,
   postComment,
 } from "@/lib/community/community-client";
+import {
+  writeFailureOf,
+  type WriteFailure,
+} from "@/lib/community/write-failure";
 import { CommentForm } from "./CommentForm";
 import { CommentThreadItem, type CommentActions } from "./CommentThreadItem";
 
@@ -34,10 +38,8 @@ interface DeckCommentPanelProps {
 interface CommentWrites {
   /** A write or the reload that follows it is in flight. */
   readonly saving: boolean;
-  /** The last write was refused or failed; cleared when the next one starts. */
-  readonly failed: boolean;
-  /** Posts a top-level comment; resolves true once it stuck. */
-  readonly post: (body: string) => Promise<boolean>;
+  /** Posts a top-level comment; resolves to why it failed, null once it stuck. */
+  readonly post: (body: string) => Promise<WriteFailure | null>;
   /** Reply, edit and delete, for the thread items. */
   readonly actions: CommentActions;
 }
@@ -46,26 +48,26 @@ interface CommentWrites {
  * Sends the viewer's comment writes and reloads the stream after each one.
  * Unlike the ratings panel, a write resolves only once the reload has landed,
  * so a thread item keeps its form open and disabled until the stream shows
- * the change, as the panel always did.
+ * the change, as the panel always did. The form or the item that sent a write
+ * says why it failed.
  */
 function useCommentWrites(
   deckId: string,
   reload: () => Promise<void>
 ): CommentWrites {
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
 
-  async function write(send: () => Promise<unknown>): Promise<boolean> {
+  async function write(
+    send: () => Promise<unknown>
+  ): Promise<WriteFailure | null> {
     setSaving(true);
-    setFailed(false);
     try {
       await send();
       // `reload` never rejects: a failed read shows in the resource's status.
       await reload();
-      return true;
-    } catch {
-      setFailed(true);
-      return false;
+      return null;
+    } catch (error) {
+      return writeFailureOf(error);
     } finally {
       setSaving(false);
     }
@@ -73,7 +75,6 @@ function useCommentWrites(
 
   return {
     saving,
-    failed,
     post: (body) => write(() => postComment(deckId, body)),
     actions: {
       onReply: (parentId, body) =>
@@ -164,16 +165,12 @@ export function DeckCommentPanel({
             <CommentForm
               saving={writes.saving}
               submitLabel={t("post")}
-              onSubmit={(body) => void writes.post(body)}
+              onSubmit={writes.post}
             />
           ) : (
             <p className="text-sm text-[var(--text-secondary)]">
               {t("signInToComment")}
             </p>
-          )}
-
-          {writes.failed && (
-            <p className="text-xs text-red-400">{t("failed")}</p>
           )}
 
           {data.comments.length === 0 ? (

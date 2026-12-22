@@ -1,12 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { mockDeckFindUnique, mockCommentFindMany, mockCommentFindUnique, mockCommentCreate } =
-  vi.hoisted(() => ({
-    mockDeckFindUnique: vi.fn(),
-    mockCommentFindMany: vi.fn(),
-    mockCommentFindUnique: vi.fn(),
-    mockCommentCreate: vi.fn(),
-  }));
+const {
+  mockDeckFindUnique,
+  mockCommentFindMany,
+  mockCommentFindUnique,
+  mockCommentCreate,
+} = vi.hoisted(() => ({
+  mockDeckFindUnique: vi.fn(),
+  mockCommentFindMany: vi.fn(),
+  mockCommentFindUnique: vi.fn(),
+  mockCommentCreate: vi.fn(),
+}));
 
 // requireAuth resolves the session id against the database, so authenticated
 // route tests need that row to exist. These routes never query prisma.user
@@ -37,6 +41,8 @@ const { mockAuth } = vi.hoisted(() => ({ mockAuth: vi.fn() }));
 vi.mock(import("@/lib/auth/config"), () => ({ auth: mockAuth }));
 
 import { GET, POST } from "./route";
+import { PATCH } from "./[commentId]/route";
+import { answerPastTheLimit } from "@/test/route-budget";
 
 const PUBLIC_DECK = { id: "deck-1", userId: "owner-1", isPublic: true };
 const PRIVATE_DECK = { id: "deck-1", userId: "owner-1", isPublic: false };
@@ -85,7 +91,11 @@ describe("GET /api/community/decks/[id]/comments", () => {
     mockDeckFindUnique.mockResolvedValue(PUBLIC_DECK);
     mockCommentFindMany.mockResolvedValue([
       commentRow(),
-      commentRow({ id: "c2", parentId: "c1", createdAt: new Date("2026-08-19T11:00:00Z") }),
+      commentRow({
+        id: "c2",
+        parentId: "c1",
+        createdAt: new Date("2026-08-19T11:00:00Z"),
+      }),
     ]);
 
     const res = await GET(new Request("http://test"), params());
@@ -173,7 +183,12 @@ describe("POST /api/community/decks/[id]/comments", () => {
     expect(res.status).toBe(201);
     expect(mockCommentCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: { deckId: "deck-1", userId: "author-1", parentId: null, body: "Nice list!" },
+        data: {
+          deckId: "deck-1",
+          userId: "author-1",
+          parentId: null,
+          body: "Nice list!",
+        },
       })
     );
   });
@@ -203,7 +218,10 @@ describe("POST /api/community/decks/[id]/comments", () => {
     mockDeckFindUnique.mockResolvedValue(PUBLIC_DECK);
     mockCommentFindUnique.mockResolvedValue({ deckId: "other-deck" });
 
-    const res = await POST(postRequest({ body: "reply", parentId: "px" }), params());
+    const res = await POST(
+      postRequest({ body: "reply", parentId: "px" }),
+      params()
+    );
 
     expect(res.status).toBe(400);
     expect(mockCommentCreate).not.toHaveBeenCalled();
@@ -214,7 +232,10 @@ describe("POST /api/community/decks/[id]/comments", () => {
     mockDeckFindUnique.mockResolvedValue(PUBLIC_DECK);
     mockCommentFindUnique.mockResolvedValue(null);
 
-    const res = await POST(postRequest({ body: "reply", parentId: "gone" }), params());
+    const res = await POST(
+      postRequest({ body: "reply", parentId: "gone" }),
+      params()
+    );
 
     expect(res.status).toBe(400);
   });
@@ -223,13 +244,20 @@ describe("POST /api/community/decks/[id]/comments", () => {
     authedAs("author-1");
     mockDeckFindUnique.mockResolvedValue(PUBLIC_DECK);
     mockCommentFindUnique.mockResolvedValue({ deckId: "deck-1" });
-    mockCommentCreate.mockResolvedValue(commentRow({ id: "c2", parentId: "c1" }));
+    mockCommentCreate.mockResolvedValue(
+      commentRow({ id: "c2", parentId: "c1" })
+    );
 
-    const res = await POST(postRequest({ body: "reply", parentId: "c1" }), params());
+    const res = await POST(
+      postRequest({ body: "reply", parentId: "c1" }),
+      params()
+    );
 
     expect(res.status).toBe(201);
     expect(mockCommentCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ parentId: "c1" }) })
+      expect.objectContaining({
+        data: expect.objectContaining({ parentId: "c1" }),
+      })
     );
   });
 
@@ -240,5 +268,53 @@ describe("POST /api/community/decks/[id]/comments", () => {
     const res = await POST(postRequest({ body: "hello" }), params());
 
     expect(res.status).toBe(404);
+  });
+});
+
+describe("the rate limit on comments (I-38 requirement 5.3)", () => {
+  beforeEach(() => {
+    mockDeckFindUnique.mockResolvedValue(null);
+  });
+
+  it("refuses a player's comment past the limit before it reads the deck, and nobody else's", async () => {
+    authedAs("flooder-1");
+    const refused = await answerPastTheLimit(
+      "community/decks/[id]/comments",
+      () => POST(postRequest({ body: "Again" }), params())
+    );
+
+    expect(refused).toEqual({ status: 429, retryAfter: "60" });
+    // One read per comment let through, none for the refused one.
+    expect(mockDeckFindUnique).toHaveBeenCalledTimes(10);
+
+    authedAs("neighbour-1");
+    const neighbour = await POST(postRequest({ body: "Hello" }), params());
+    expect(neighbour.status).toBe(404);
+  });
+
+  it("counts an edit with the comments, so rewriting one is no way around", async () => {
+    authedAs("flooder-2");
+    await answerPastTheLimit("community/decks/[id]/comments", () =>
+      POST(postRequest({ body: "Again" }), params())
+    );
+
+    const edit = await PATCH(postRequest({ body: "Rewritten" }), {
+      params: Promise.resolve({ id: "deck-1", commentId: "c1" }),
+    });
+
+    expect(edit.status).toBe(429);
+  });
+
+  it("keeps the stream readable for a player past the limit", async () => {
+    authedAs("flooder-3");
+    await answerPastTheLimit("community/decks/[id]/comments", () =>
+      POST(postRequest({ body: "Again" }), params())
+    );
+    mockDeckFindUnique.mockResolvedValue(PUBLIC_DECK);
+    mockCommentFindMany.mockResolvedValue([]);
+
+    const read = await GET(new Request("http://test"), params());
+
+    expect(read.status).toBe(200);
   });
 });

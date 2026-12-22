@@ -4,6 +4,8 @@
  * POST   — follow the user behind :username
  * DELETE — unfollow them
  *
+ * Both share one limit per account, 429 past it (I-38 requirement 5.3).
+ *
  * HTTP only: session, the username check and the status for each outcome.
  * The rules live in the use cases of `@/lib/social/follow-use-cases`. The
  * username rule is `isUsername`, shared with `/api/users/[username]`; the
@@ -12,8 +14,14 @@
  */
 
 import { NextResponse } from "next/server";
+import { rateLimitResponse } from "@/lib/api/route-kit";
 import { requireAuth } from "@/lib/auth/helpers";
+import {
+  SOCIAL_WRITE_WINDOW_MS,
+  SOCIAL_WRITES_PER_PLAYER,
+} from "@/lib/community/social-write-limits";
 import { logger } from "@/lib/logger";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { followUseCasePorts } from "@/lib/social/follow-server";
 import {
   followUser,
@@ -57,7 +65,7 @@ function followResponse(result: FollowResult, following: boolean) {
 
 /**
  * Runs one follow use case for the signed-in caller. Both verbs share the
- * session check, the username check and the response mapping.
+ * session check, the rate limit, the username check and the response mapping.
  */
 async function changeFollow(
   username: string,
@@ -66,12 +74,20 @@ async function changeFollow(
 ) {
   const authResult = await requireAuth();
   if (authResult.error) return authResult.error;
+  const followerId = authResult.session.user.id;
+
+  const budget = checkRateLimit(
+    `community-follow:${followerId}`,
+    SOCIAL_WRITES_PER_PLAYER.follow,
+    SOCIAL_WRITE_WINDOW_MS
+  );
+  if (!budget.allowed) return rateLimitResponse(budget, "Too many follows");
 
   if (!isUsername(username)) {
     return NextResponse.json({ error: "Invalid username" }, { status: 400 });
   }
 
-  const command = { followerId: authResult.session.user.id, username };
+  const command = { followerId, username };
   return followResponse(await run(command, followUseCasePorts), following);
 }
 

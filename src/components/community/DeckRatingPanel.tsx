@@ -21,6 +21,10 @@ import {
   removeRating,
 } from "@/lib/community/community-client";
 import type { RatingRequest } from "@/lib/community/community-contracts";
+import {
+  writeFailureOf,
+  type WriteFailure,
+} from "@/lib/community/write-failure";
 import { StarRating } from "./StarRating";
 import { RatingHistogramBars } from "./RatingHistogramBars";
 import { ReviewList } from "./ReviewList";
@@ -48,8 +52,8 @@ const BADGE_LABEL_KEYS: Record<NonNullable<QualityBadge>, string> = {
 interface RatingWrites {
   /** A write or the reload that follows it is in flight. */
   readonly saving: boolean;
-  /** The last write was refused or failed; cleared when the next one starts. */
-  readonly failed: boolean;
+  /** Why the last write did not go through; null once the next one starts. */
+  readonly failure: WriteFailure | null;
   /** Resolves true once the route accepted the rating or review. */
   readonly rate: (request: RatingRequest) => Promise<boolean>;
   readonly remove: () => Promise<void>;
@@ -66,15 +70,15 @@ function useRatingWrites(
   reload: () => Promise<void>
 ): RatingWrites {
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<WriteFailure | null>(null);
 
   async function write(send: () => Promise<unknown>): Promise<boolean> {
     setSaving(true);
-    setFailed(false);
+    setFailure(null);
     try {
       await send();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailure(writeFailureOf(error));
       setSaving(false);
       return false;
     }
@@ -85,7 +89,7 @@ function useRatingWrites(
 
   return {
     saving,
-    failed,
+    failure,
     rate: (request) => write(() => rateDeck(deckId, request)),
     remove: async () => {
       await write(() => removeRating(deckId));
@@ -179,7 +183,7 @@ export function DeckRatingPanel({
             <ViewerRatingControls
               viewerRating={data.viewerRating}
               saving={writes.saving}
-              failed={writes.failed}
+              failure={writes.failure}
               onRate={writes.rate}
               onRemove={writes.remove}
             />

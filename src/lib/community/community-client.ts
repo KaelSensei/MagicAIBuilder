@@ -7,7 +7,8 @@
  * sends the request the component used to send by hand, then either answers
  * the data the route's contract promises (`community-contracts.ts`), checked
  * by that contract's guard, or throws: a {@link CommunityApiError} for a
- * refusal, a {@link MalformedCommunityAnswerError} for a 2xx whose body the
+ * refusal (429 for a comment, rating, report, vote or follow sent too fast,
+ * I-38 requirement 5.3), a {@link MalformedCommunityAnswerError} for a 2xx whose body the
  * guard refuses (`community-request.ts` does the sending and the checking).
  * A network failure or a timeout rejects with the browser's own error, as
  * `fetch` does. Not responsible for: retries, optimistic state and messages

@@ -12,6 +12,11 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { UserPlus, UserCheck } from "lucide-react";
 import { followUser, unfollowUser } from "@/lib/community/community-client";
+import {
+  writeFailureOf,
+  type WriteFailure,
+} from "@/lib/community/write-failure";
+import { WriteFailureLine } from "./WriteFailureLine";
 
 interface FollowButtonProps {
   readonly username: string;
@@ -30,7 +35,7 @@ export function FollowButton({
   const t = useTranslations("profile");
   const [following, setFollowing] = useState(initialFollowing);
   const [followerCount, setFollowerCount] = useState(initialFollowerCount);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<WriteFailure | null>(null);
   const [isPending, startTransition] = useTransition();
 
   async function toggle() {
@@ -39,7 +44,7 @@ export function FollowButton({
     // Optimistic: flip immediately, roll back if the request fails.
     setFollowing(nextFollowing);
     setFollowerCount((count) => count + (nextFollowing ? 1 : -1));
-    setFailed(false);
+    setFailure(null);
 
     try {
       const data = nextFollowing
@@ -47,10 +52,10 @@ export function FollowButton({
         : await unfollowUser(username);
       setFollowing(data.following);
       setFollowerCount(data.followerCount);
-    } catch {
+    } catch (error) {
       setFollowing(!nextFollowing);
       setFollowerCount((count) => count + (nextFollowing ? -1 : 1));
-      setFailed(true);
+      setFailure(writeFailureOf(error));
     }
   }
 
@@ -87,7 +92,7 @@ export function FollowButton({
           {t("followers", { count: followerCount })}
         </span>
       </div>
-      {failed && <p className="text-xs text-red-400">{t("followFailed")}</p>}
+      <WriteFailureLine failure={failure} failedText={t("followFailed")} />
     </div>
   );
 }
