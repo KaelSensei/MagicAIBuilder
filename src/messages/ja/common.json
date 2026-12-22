@@ -24,6 +24,11 @@
     "missing": "This deck no longer exists, so it cannot be duplicated.",
     "copyName": "{name} (Copy)"
   },
+  "deckVisibility": {
+    "failed": "Could not change who can see this deck. Reload the page to see its current setting, then try again.",
+    "signedOut": "Your session has ended. Sign in again to change who can see this deck.",
+    "missing": "This deck no longer exists."
+  },
   "theme": {
     "toggle": "テーマを切り替える",
     "switchToLight": "ライトテーマにする",
