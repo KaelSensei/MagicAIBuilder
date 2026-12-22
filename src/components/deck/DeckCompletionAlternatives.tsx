@@ -50,7 +50,7 @@ export function DeckCompletionAlternatives({
             <Button
               variant="secondary"
               aria-disabled={isBusy}
-              className="shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
+              className="shrink-0 self-start aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
               onClick={() => onSwap(card.scryfallId)}
             >
               {t("swapIn", { name: card.name })}

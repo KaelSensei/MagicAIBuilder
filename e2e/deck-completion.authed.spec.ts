@@ -4,6 +4,9 @@
  * saving the deck, and takes it back as long as the deck has not changed since (8.1, 8.2). A card
  * can be swapped for another owned one, or skipped, before anything is written (7.1).
  *
+ * A player may ask for six proposals a minute and every test here is the same player, so a journey
+ * checks several things on one proposal.
+ *
  * Scryfall is the stand-in: every card named here is in its recorded cards.
  *
  * @module e2e/deck-completion
@@ -223,68 +226,43 @@ test("swaps one card, skips another, and writes exactly what is left on screen",
     "1 Talrand, Sky Summoner",
     "97 Island",
   ]);
-});
 
-test("refuses a card that left the collection since the proposal", async ({
-  page,
-  seededDeck,
-  seededCollection,
-}, testInfo) => {
-  const deckId = await seededDeck.create({
-    name: `Sold ${testInfo.testId}`,
-    cards: TWO_SLOTS,
-  });
-  for (const card of OWNED) await seededCollection.add(card);
-  await suppressOnboarding(page);
-  await page.goto(`/decks/${deckId}/complete`);
-  const addAll = page.getByRole("button", { name: "Add 2 cards" });
-  await expect(addAll).toBeVisible();
+  // A card sold since the proposal is refused by the server, whatever the page still shows.
   await deleteCollectionCardsThroughApi(
     page.request,
     new Set(["Counterspell"])
   );
-
-  await addAll.click();
-
+  await page.getByRole("button", { name: "Put back Counterspell" }).click();
+  await page
+    .getByRole("button", { name: "Add Counterspell", exact: true })
+    .click();
   await expect(
-    page.getByText(/^Nothing was added: a proposed card no longer fits/)
+    page.getByText(/^Counterspell was not added: it no longer fits/)
   ).toBeVisible();
-  expect(await storedRows(page.request, deckId)).toEqual([
-    "1 Talrand, Sky Summoner",
-    "97 Island",
-  ]);
+  expect(await storedRows(page.request, deckId)).not.toContain(
+    "1 Counterspell"
+  );
 });
 
-test("shows a slot's choices on a phone in French", async ({
-  page,
-  seededDeck,
-  seededCollection,
-}, testInfo) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  const deckId = await seededDeck.create({
-    name: `Choix ${testInfo.testId}`,
-    cards: TWO_SLOTS,
-  });
-  for (const card of OWNED) await seededCollection.add(card);
-  await suppressOnboarding(page);
-  await page.goto(`/fr/decks/${deckId}/complete`);
-  await page.getByText("1 autre choix").click();
-  await page.getByRole("button", { name: "Passer Counterspell" }).click();
-  await expect(page.getByText("Passée : la place reste libre.")).toBeVisible();
+/**
+ * 62 copies of a card a deck may hold any number of (CR 903.5b), and no land: 35 slots are kept for
+ * basic lands, which leaves the same two. The page reads the row as stored, so the id is made up.
+ */
+const TWO_SLOTS_AND_LANDS: readonly DeckCardSeed[] = [
+  TALRAND,
+  {
+    scryfallId: "00000000-0000-4000-8000-000000000062",
+    name: "Persistent Petitioners",
+    typeLine: "Creature — Human Advisor",
+    oracleText:
+      "A deck can have any number of cards named Persistent Petitioners.",
+    colorIdentity: ["U"],
+    category: "creature",
+    quantity: 62,
+  },
+];
 
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth
-    )
-  ).toBe(true);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await testInfo.attach("choices on a phone", {
-    body: await page.screenshot({ fullPage: true }),
-    contentType: "image/png",
-  });
-});
-
-test("fits a phone in French", async ({
+test("fits a phone in French, a slot's choices open", async ({
   page,
   seededDeck,
   seededCollection,
@@ -292,34 +270,38 @@ test("fits a phone in French", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   const deckId = await seededDeck.create({
     name: `Phone ${testInfo.testId}`,
-    cards: [
-      {
-        scryfallId: "1be3ed47-072e-481a-b3d9-dc232ac4b24f",
-        name: "Talrand, Sky Summoner",
-        typeLine: "Legendary Creature — Merfolk Wizard",
-        category: "commander",
-        colorIdentity: ["U"],
-        isCommander: true,
-      },
-    ],
+    cards: TWO_SLOTS_AND_LANDS,
   });
-  await seededCollection.add({
-    scryfallId: "fc817e07-c1f3-469f-9cf7-0945dea7400f",
-    name: "Sol Ring",
-  });
+  for (const card of OWNED) await seededCollection.add(card);
   await suppressOnboarding(page);
 
   await page.goto(`/fr/decks/${deckId}/complete`);
   await expect(
+    page.getByRole("button", { name: "Ajouter Solemn Simulacrum" })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Ajouter Island ×35" })
+  ).toBeVisible();
+  await testInfo.attach("phone, first proposal", {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: "image/png",
+  });
+  await page.getByText("1 autre choix").click();
+  await page.getByRole("button", { name: "Prendre Sol Ring" }).click();
+  await expect(
     page.getByRole("button", { name: "Ajouter Sol Ring" })
   ).toBeVisible();
+  await page.getByRole("button", { name: "Passer Counterspell" }).click();
+  await expect(page.getByText("Passée : la place reste libre.")).toBeVisible();
+  await testInfo.attach("phone", {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: "image/png",
+  });
+
+  await page.setViewportSize({ width: 360, height: 780 });
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth
     )
   ).toBe(true);
-  await testInfo.attach("phone", {
-    body: await page.screenshot({ fullPage: true }),
-    contentType: "image/png",
-  });
 });
