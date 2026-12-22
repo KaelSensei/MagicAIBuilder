@@ -19,6 +19,7 @@ import type { UrlImportCard, UrlImportResult } from "@/lib/import/url-import";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { __resetRateLimiter } from "@/lib/scryfall/client";
+import { RECORDED_CATALOG_CARDS } from "@/lib/scryfall/fixtures/catalog-cards-v1";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { aCollectionCard } from "@/test/builders/collection";
 import { aDeckCard } from "@/test/builders/card";
@@ -55,12 +56,14 @@ function aPrinting(
 const SOL_RING_BY_ID = "a73297d2-580c-4174-a427-265f6916d09f";
 const UNKNOWN_ID = "00000000-0000-4000-8000-000000000000";
 
+const SIGNET = aPrinting("Arcane Signet", "eld", "331");
+
 /** What Scryfall knows; the first printing of a name is the one a name finds. */
 const CATALOG: readonly ScryfallCard[] = [
   aPrinting("Sol Ring", "msc", "210"),
   aPrinting("Sol Ring", "c21", "263"),
   aPrinting("Sol Ring", "cmr", "472", { id: SOL_RING_BY_ID }),
-  aPrinting("Arcane Signet", "eld", "331"),
+  SIGNET,
   aPrinting("Fountain of Renewal", "plst", "M19-235"),
   aPrinting("Lightning Greaves", "cmm", "396"),
   aPrinting("Negate", "mom", "68"),
@@ -409,6 +412,46 @@ describe("ImportDialog: a deck site that names its cards' printings", () => {
     expect(rowsHeld()).toEqual(["1 msc-210 [main]", "1 eld-331 [main]"]);
     expect(screen.getByText("Arcane Signet (ELD) 9999")).toBeInTheDocument();
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  // Scryfall gives a reversible card its type line and mana value on its sides only, and names it
+  // twice. The deck takes the card, once and under its own name, which the copy limit counts by
+  // (CR 903.5b).
+  it("imports a reversible printing under the card's own name, and goes on with the list", async () => {
+    server.use(
+      http.post("*/cards/collection", () =>
+        HttpResponse.json({
+          object: "list",
+          not_found: [],
+          data: [RECORDED_CATALOG_CARDS.reversible, SIGNET],
+        })
+      )
+    );
+    const onOpenChange = vi.fn();
+    fireEvent.click(
+      await previewFromUrl(
+        [
+          siteCard("Conjurer's Closet", {
+            printing: { scryfallId: RECORDED_CATALOG_CARDS.reversible.id },
+          }),
+          siteCard("Arcane Signet", {
+            printing: { setCode: "eld", collectorNumber: "331" },
+          }),
+        ],
+        onOpenChange
+      )
+    );
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(useDeckStore.getState().getActiveDeck()?.cards).toMatchObject([
+      {
+        name: "Conjurer's Closet",
+        scryfallId: RECORDED_CATALOG_CARDS.reversible.id,
+        typeLine: "Artifact",
+        imageUri: expect.stringContaining("/front/"),
+      },
+      { name: "Arcane Signet", scryfallId: "eld-331" },
+    ]);
   });
 
   // #2234: an import adds its copies to the row held, and one undo takes them back.

@@ -30,6 +30,7 @@ import {
   buildScryfallNameIndex,
   normalizeImportedName,
 } from "@/lib/scryfall/name-index";
+import { frontOfReversible } from "@/lib/scryfall/reversible";
 
 /** A command-zone card Scryfall found. */
 interface PlannedCommandZoneCard {
@@ -152,9 +153,11 @@ function cardFinder(
   const byName = buildScryfallNameIndex(foundCards);
   return (line) => {
     const inPrinting = printingOfLine(line, printings);
-    if (inPrinting) return { card: inPrinting, printing: "explicit" };
+    if (inPrinting) {
+      return { card: frontOfReversible(inPrinting), printing: "explicit" };
+    }
     const card = byName.get(normalizeImportedName(line.name));
-    return card && { card };
+    return card && { card: frontOfReversible(card) };
   };
 }
 
