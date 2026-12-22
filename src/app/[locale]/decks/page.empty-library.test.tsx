@@ -124,6 +124,35 @@ it("names its actions in French, as the toolbar and the import dialog do", async
   ]);
 });
 
+// I-39 functional requirement 4.1: the label is the button's description too,
+// so a screen reader hears it with the button.
+it.each([
+  {
+    locale: "en",
+    panel: "Start building",
+    action: "Build with AI",
+    label:
+      "Build with AI: a model proposes the list, and the app checks it against the deck rules.",
+  },
+  {
+    locale: "fr",
+    panel: "Commencez à construire",
+    action: "Construire avec l’IA",
+    label:
+      "Construire avec l’IA : un modèle propose la liste, et l’application la vérifie selon les règles de construction.",
+  },
+] as const)(
+  "labels the AI builder as a model's proposal checked by rules, in $locale",
+  async ({ locale, panel, action, label }) => {
+    openEmptyLibrary(locale);
+
+    expect(
+      within(await emptyLibrary(panel)).getByRole("button", { name: action })
+    ).toHaveAccessibleDescription(label);
+    expect(screen.getByText(label)).toBeInTheDocument();
+  }
+);
+
 it("opens the deck wizard from Build with AI", async () => {
   const user = userEvent.setup();
   openEmptyLibrary();

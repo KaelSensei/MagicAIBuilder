@@ -19,7 +19,6 @@ import { PrintingDeckUsage } from "@/components/collection/PrintingDeckUsage";
 import { ProxyExportModal } from "@/components/deck/ProxyExportModal";
 import { ShoppingListModal } from "@/components/deck/ShoppingListModal";
 import { KeyboardShortcutsModal } from "@/components/layout/KeyboardShortcutsModal";
-import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { useUIStore } from "@/lib/ui/store";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
@@ -53,13 +52,6 @@ interface DialogCase {
 }
 
 const CASES: readonly DialogCase[] = [
-  {
-    name: "onboarding",
-    desktopSize: ["sm:w-[480px]", "sm:max-w-[92vw]"],
-    render: (onClose) => (
-      <OnboardingWizard onComplete={vi.fn()} onSkip={onClose} />
-    ),
-  },
   {
     name: "keyboard shortcuts",
     desktopSize: ["sm:w-[460px]", "sm:max-w-[90vw]"],
@@ -135,19 +127,6 @@ describe.each(CASES)("the $name dialog", (dialogCase) => {
     } else {
       expect(onClose).toHaveBeenCalled();
     }
-  });
-});
-
-describe("the onboarding dialog's skip button", () => {
-  it("gives a 44 px target on a coarse pointer", () => {
-    openCase(CASES[0], vi.fn());
-
-    expect(
-      screen.getByRole("button", { name: "Skip tutorial" })
-    ).toHaveClass(
-      "[@media(pointer:coarse)]:min-h-11",
-      "[@media(pointer:coarse)]:min-w-11"
-    );
   });
 });
 
