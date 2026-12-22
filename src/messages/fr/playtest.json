@@ -86,6 +86,15 @@
     "noMatch": "Aucune carte de votre bibliothèque ne correspond à « {query} »."
   },
   "battlefield": {
+    "select": "Sélectionner plusieurs",
+    "selectCard": "Sélectionner {tapped, select, yes {{name}, engagé} other {{name}}}",
+    "selection": "Permanents sélectionnés",
+    "selected": "{count, plural, =0 {Aucune sélection} one {# sélectionné} other {# sélectionnés}}",
+    "selectAll": "Tout sélectionner",
+    "done": "Terminer",
+    "toHand": "En main",
+    "toGraveyard": "Au cimetière",
+    "toExile": "Exiler",
     "title": "Champ de bataille ({count})",
     "empty": "Aucun permanent en jeu",
     "tap": "Engager",
@@ -155,6 +164,7 @@
     "title": "Touches du test de jeu",
     "intro": "Appuyez sur une touche quand le focus n’est pas dans un champ de texte. Les touches de déplacement agissent sur la carte qui a le focus dans votre main ou sur le champ de bataille. Échap ferme cette liste.",
     "singleKeysOff": "Les raccourcis à une touche sont désactivés : seuls Ctrl+Z et ⌘Z fonctionnent. Réactivez-les avec l’interrupteur ci-dessous.",
+    "selection": "Quand des permanents sont sélectionnés, G, E et H agissent sur tous à la fois.",
     "actions": {
       "draw": "Piocher une carte",
       "nextTurn": "Passer au tour suivant",
@@ -206,6 +216,9 @@
       "tapped": "Vous avez engagé {card}",
       "untapped": "Vous avez dégagé {card}",
       "untappedAll": "Vous avez dégagé tous vos permanents",
+      "tappedPermanents": "Vous avez engagé {cards}",
+      "untappedPermanents": "Vous avez dégagé {cards}",
+      "movedPermanents": "Vous avez déplacé {cards} du champ de bataille vers {to, select, hand {votre main} graveyard {votre cimetière} exile {l’exil} other {{to}}}",
       "createdCopy": "Vous avez créé une copie de {card}",
       "created": "Vous avez créé {card}",
       "counterAdded": "Vous avez ajouté un marqueur sur {card}",

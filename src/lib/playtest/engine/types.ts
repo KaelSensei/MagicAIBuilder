@@ -46,6 +46,12 @@ export type CardZone =
 /** Where cards found in the library go (`applyPutFromLibrary`). */
 export type LibraryFindDestination = Extract<CardZone, "battlefield" | "hand">;
 
+/** Where permanents sent away together go (`applyMovePermanents`). */
+export type PermanentDestination = Extract<
+  CardZone,
+  "graveyard" | "exile" | "hand"
+>;
+
 /**
  * What the player asks for when creating a token or an emblem (`applyCreateToken`).
  *
@@ -151,6 +157,14 @@ export type PlaytestLogMessage =
   | { readonly key: "freeMulligan" }
   | { readonly key: "mulligan"; readonly params: { readonly toBottom: number } }
   | { readonly key: "bottomed"; readonly params: CardsLogParams }
+  | {
+      readonly key: "tappedPermanents" | "untappedPermanents";
+      readonly params: CardsLogParams;
+    }
+  | {
+      readonly key: "movedPermanents";
+      readonly params: CardsLogParams & { readonly to: PermanentDestination };
+    }
   | {
       readonly key: "putFromLibrary" | "putFromLibraryAndShuffled";
       readonly params: CardsLogParams & { readonly to: LibraryFindDestination };

@@ -86,6 +86,15 @@
     "noMatch": "No card in your library matches “{query}”."
   },
   "battlefield": {
+    "select": "Select several",
+    "selectCard": "Select {tapped, select, yes {{name}, tapped} other {{name}}}",
+    "selection": "Selected permanents",
+    "selected": "{count, plural, =0 {No permanent selected} one {# permanent selected} other {# permanents selected}}",
+    "selectAll": "Select all",
+    "done": "Done",
+    "toHand": "To hand",
+    "toGraveyard": "To graveyard",
+    "toExile": "Exile",
     "title": "Battlefield ({count})",
     "empty": "No permanents in play",
     "tap": "Tap",
@@ -155,6 +164,7 @@
     "title": "Playtest keys",
     "intro": "Press a key while the focus is not in a text field. Move keys act on the card that has the focus in your hand or on the battlefield. Escape closes this list.",
     "singleKeysOff": "Single-key shortcuts are off, so only Ctrl+Z and ⌘Z work. Turn them back on with the switch below.",
+    "selection": "While permanents are selected, G, E and H act on all of them.",
     "actions": {
       "draw": "Draw a card",
       "nextTurn": "Go to the next turn",
@@ -206,6 +216,9 @@
       "tapped": "Tapped {card}",
       "untapped": "Untapped {card}",
       "untappedAll": "Untapped all permanents",
+      "tappedPermanents": "Tapped {cards}",
+      "untappedPermanents": "Untapped {cards}",
+      "movedPermanents": "Moved {cards} from battlefield to {to, select, hand {hand} graveyard {graveyard} exile {exile} other {{to}}}",
       "createdCopy": "Created a copy of {card}",
       "created": "Created {card}",
       "counterAdded": "Added a counter to {card}",

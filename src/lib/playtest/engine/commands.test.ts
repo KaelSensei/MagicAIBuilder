@@ -22,6 +22,7 @@ import {
   applyEditActionLogEntry,
   applyGainCitysBlessing,
   applyHeal,
+  applyMovePermanents,
   applyMoveToZone,
   applyMulligan,
   applyNextPhase,
@@ -33,6 +34,7 @@ import {
   applyRingTempts,
   applyRollDie,
   applySetDayNight,
+  applySetTapped,
   applyShuffleLibrary,
   applyTap,
   applyToggleDesignation,
@@ -300,6 +302,28 @@ const ROWS: readonly ReducerRow[] = [
         { cardIds: [libraryId(s)], to: "battlefield", shuffle: true },
         deps
       ),
+  },
+  {
+    label: "setTapped taps the chosen permanents together",
+    type: "setTapped",
+    command: (s) => ({
+      type: "setTapped",
+      cardIds: [permanentId(s)],
+      tapped: true,
+    }),
+    expected: (s) =>
+      applySetTapped(s, { cardIds: [permanentId(s)], tapped: true }, deps),
+  },
+  {
+    label: "movePermanents sends the chosen permanents away together",
+    type: "movePermanents",
+    command: (s) => ({
+      type: "movePermanents",
+      cardIds: [permanentId(s)],
+      to: "exile",
+    }),
+    expected: (s) =>
+      applyMovePermanents(s, { cardIds: [permanentId(s)], to: "exile" }, deps),
   },
   {
     label: "addCounter puts a counter on a permanent",
@@ -575,11 +599,16 @@ function blockedScenario(
               },
       };
     case "no-card-chosen":
-      return { state: base, command: putFromLibraryCommand([]) };
-    case "card-chosen-twice":
+      return { state: base, command: chosenCardsCommand(type, []) };
+    case "card-chosen-twice": {
+      const id =
+        type === "putFromLibrary" ? libraryId(base) : permanentId(base);
+      return { state: base, command: chosenCardsCommand(type, [id, id]) };
+    }
+    case "already-turned":
       return {
-        state: base,
-        command: putFromLibraryCommand([libraryId(base), libraryId(base)]),
+        state: applyTap(base, permanentId(base), deps),
+        command: chosenCardsCommand(type, [permanentId(base)]),
       };
     case "bad-die":
       return { state: base, command: { type: "rollDie", sides: 1 } };
@@ -618,6 +647,23 @@ function putFromLibraryCommand(cardIds: readonly string[]): PlaytestCommand {
   return { type: "putFromLibrary", cardIds, to: "battlefield", shuffle: false };
 }
 
+/** A command of `type` that names these cards; only the commands that name several do. */
+function chosenCardsCommand(
+  type: PlaytestCommandType,
+  cardIds: readonly string[]
+): PlaytestCommand {
+  switch (type) {
+    case "putFromLibrary":
+      return putFromLibraryCommand(cardIds);
+    case "setTapped":
+      return { type: "setTapped", cardIds, tapped: true };
+    case "movePermanents":
+      return { type: "movePermanents", cardIds, to: "graveyard" };
+    default:
+      throw new Error(`${type} names no list of chosen cards`);
+  }
+}
+
 function notOnBattlefieldCommand(type: PlaytestCommandType): PlaytestCommand {
   switch (type) {
     case "tap":
@@ -626,6 +672,9 @@ function notOnBattlefieldCommand(type: PlaytestCommandType): PlaytestCommand {
       return { type: "addCounter", cardId: "absent", amount: 1 };
     case "createCardCopy":
       return { type: "createCardCopy", cardId: "absent" };
+    case "setTapped":
+    case "movePermanents":
+      return chosenCardsCommand(type, ["c1", "absent"]);
     default:
       throw new Error(`${type} has no not-on-battlefield guard`);
   }
@@ -678,6 +727,20 @@ describe("the guard table", () => {
       ).toBeNull();
     }
     expect(state.cardsToBottom).toBe(0);
+  });
+
+  it("reports no reason to tap a group in which one permanent is tapped already", () => {
+    const base = baseState();
+    const [permanent] = base.battlefield;
+    if (permanent === undefined) throw new Error("the base game has none");
+    const state = {
+      ...base,
+      battlefield: [permanent, { ...permanent, id: "attacker", tapped: true }],
+    };
+    const command = chosenCardsCommand("setTapped", [permanent.id, "attacker"]);
+
+    expect(playtestCommandBlockReason(state, command, deps)).toBeNull();
+    expect(reducePlaytest(state, command, deps)).not.toBe(state);
   });
 });
 
@@ -736,6 +799,19 @@ const PINNED_REASONS: Readonly<
     "no-card-chosen",
     "card-chosen-twice",
     "not-in-zone",
+  ],
+  setTapped: [
+    "choosing-bottom",
+    "no-card-chosen",
+    "card-chosen-twice",
+    "not-on-battlefield",
+    "already-turned",
+  ],
+  movePermanents: [
+    "choosing-bottom",
+    "no-card-chosen",
+    "card-chosen-twice",
+    "not-on-battlefield",
   ],
   addCounter: ["choosing-bottom", "not-on-battlefield"],
   createCardCopy: ["choosing-bottom", "id-taken", "not-on-battlefield"],

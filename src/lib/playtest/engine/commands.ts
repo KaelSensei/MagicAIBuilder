@@ -47,6 +47,12 @@ import { applyRollDie } from "./dice";
 import { applyUndo } from "./history";
 import { applyDamage, applyHeal } from "./life";
 import { applyBottomCards, applyMulligan } from "./mulligan";
+import {
+  applyMovePermanents,
+  applySetTapped,
+  type PermanentDeparture,
+  type PermanentTurn,
+} from "./permanent-group";
 import { defaultPlaytestCommandDeps, type PlaytestCommandDeps } from "./ports";
 import { applyPutFromLibrary, type LibraryFind } from "./put-from-library";
 import { applyShuffleLibrary } from "./shuffle-library";
@@ -114,6 +120,10 @@ export type PlaytestCommand =
   | { readonly type: "tap"; readonly cardId: string }
   /** Untap every permanent at once (CR 502.3). */
   | { readonly type: "untapAll" }
+  /** Tap the chosen permanents together, or untap them (CR 701.26a, 701.26b). */
+  | ({ readonly type: "setTapped" } & PermanentTurn)
+  /** Send the chosen permanents to the graveyard, to exile or to the hand together. */
+  | ({ readonly type: "movePermanents" } & PermanentDeparture)
   /** Move one card from one zone to another (CR 903.9 for the command zone). */
   | {
       readonly type: "moveToZone";
@@ -229,14 +239,12 @@ export function reducePlaytest(
       return applyTap(state, command.cardId, deps);
     case "untapAll":
       return applyUntapAll(state, deps);
+    case "setTapped":
+      return applySetTapped(state, command, deps);
+    case "movePermanents":
+      return applyMovePermanents(state, command, deps);
     case "moveToZone":
-      return applyMoveToZone(
-        state,
-        command.cardId,
-        command.from,
-        command.to,
-        deps
-      );
+      return moveToZone(state, command, deps);
     case "putFromLibrary":
       return applyPutFromLibrary(state, command, deps);
     case "addCounter":
@@ -267,6 +275,19 @@ export function reducePlaytest(
       return exhaustive;
     }
   }
+}
+
+/** Moves one card between zones, as its command names them. */
+function moveToZone(
+  state: PlaytestEngine,
+  {
+    cardId,
+    from,
+    to,
+  }: Extract<PlaytestCommand, { readonly type: "moveToZone" }>,
+  deps: PlaytestCommandDeps
+): PlaytestEngine {
+  return applyMoveToZone(state, cardId, from, to, deps);
 }
 
 /** Rolls a die with `sides` sides: its result, from 1 to `sides`, comes from the random port. */

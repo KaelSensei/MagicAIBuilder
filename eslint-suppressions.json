@@ -950,11 +950,6 @@
       "count": 1
     }
   },
-  "src/components/playtest/BattlefieldZone.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/playtest/CommandZone.test.tsx": {
     "vitest/prefer-import-in-mock": {
       "count": 1
