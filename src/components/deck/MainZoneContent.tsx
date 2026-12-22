@@ -14,18 +14,19 @@
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, ChevronRight, GripVertical, Layers } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import { GripVertical, Layers } from "lucide-react";
+import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { CardImage } from "@/components/card/CardImage";
 import { CardListItem } from "@/components/card/CardListItem";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
 import { CommandZoneRemoveButton } from "@/components/deck/CommandZoneRemoveButton";
+import { DeckGroupHeading } from "@/components/deck/DeckGroupHeading";
 import { GridZoneCard } from "@/components/deck/GridZoneCard";
-import { GroupPriceSubtotal } from "@/components/deck/GroupPriceSubtotal";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
 import { gridColsClass } from "@/components/deck/grid-cols";
 import { cn } from "@/components/ui/utils";
+import { useGroupFold } from "@/hooks/useGroupFold";
 import {
   isCompanionOutsideColorIdentity,
   rulebreakerAdmissions,
@@ -40,6 +41,7 @@ const CARD_CATEGORIES: readonly CardCategory[] = [
 ];
 
 interface CategorySectionProps {
+  readonly deckId: string;
   readonly category: CardCategory;
   readonly cards: Deck["cards"];
   readonly onRemoveCard: (id: string) => void;
@@ -163,6 +165,8 @@ function DraggableDeckCard({
 
 // Generic collapsible group (for CMC/color groupings that don't map to a DnD category)
 function GenericGroup({
+  deckId,
+  groupKey,
   label,
   cards,
   onRemoveCard,
@@ -172,6 +176,8 @@ function GenericGroup({
   violationCardIds,
   admissions,
 }: RowIdentityProps & {
+  readonly deckId: string;
+  readonly groupKey: string;
   readonly label: string;
   readonly cards: Deck["cards"];
   readonly onRemoveCard: (id: string) => void;
@@ -179,28 +185,16 @@ function GenericGroup({
   readonly onMoveToSideboard?: (id: string) => void;
   readonly onChangeCategory?: (id: string, category: CardCategory) => void;
 }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const { folded, toggle } = useGroupFold(deckId, groupKey);
   return (
     <div className="mb-2">
-      <button
-        type="button"
-        onClick={() => setCollapsed((c) => !c)}
-        className="w-full flex items-center gap-2 px-2 py-1 rounded hover:bg-[var(--surface-hover)] transition-colors group"
-      >
-        {collapsed ? (
-          <ChevronRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-        ) : (
-          <ChevronDown className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-        )}
-        <span className="text-xs font-medium text-[var(--text-secondary)]">
-          {label}
-        </span>
-        <span className="text-xs text-[var(--text-secondary)] ml-auto">
-          {cards.reduce((sum, c) => sum + c.quantity, 0)}
-        </span>
-        <GroupPriceSubtotal cards={cards} />
-      </button>
-      {!collapsed && (
+      <DeckGroupHeading
+        label={label}
+        cards={cards}
+        folded={folded}
+        onToggle={toggle}
+      />
+      {!folded && (
         <div className="pl-1">
           {cards.map((card) => (
             <DraggableDeckCard
@@ -230,6 +224,7 @@ function getDropZoneClass(isOver: boolean, isEmpty: boolean): string {
 
 
 function DroppableCategory({
+  deckId,
   category,
   cards,
   onRemoveCard,
@@ -240,7 +235,7 @@ function DroppableCategory({
   admissions,
 }: CategorySectionProps & RowIdentityProps) {
   const t = useTranslations("builder");
-  const [collapsed, setCollapsed] = useState(false);
+  const { folded, toggle } = useGroupFold(deckId, category);
   const { setNodeRef, isOver } = useDroppable({
     id: `deck-category-${category}`,
     data: { category },
@@ -250,31 +245,19 @@ function DroppableCategory({
   const label = t(`categories.${category}`);
 
   return (
-    <div className="mb-2">
-      {/* Category header */}
-      <button
-        type="button"
-        onClick={() => setCollapsed((c) => !c)}
-        className="w-full flex items-center gap-2 px-2 py-1 rounded hover:bg-[var(--surface-hover)] transition-colors group"
-      >
-        {collapsed ? (
-          <ChevronRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-        ) : (
-          <ChevronDown className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-        )}
-        <span className="text-xs font-medium text-[var(--text-secondary)]">
-          {label}
-        </span>
-        <span className="text-xs text-[var(--text-secondary)] ml-auto">
-          {cards.reduce((sum, c) => sum + c.quantity, 0)}
-        </span>
-        <GroupPriceSubtotal cards={cards} />
-      </button>
+    // The whole group is the drop target, heading included: a folded group
+    // still takes a dragged card.
+    <div ref={setNodeRef} className="mb-2">
+      <DeckGroupHeading
+        label={label}
+        cards={cards}
+        folded={folded}
+        onToggle={toggle}
+        isDropTarget={isOver}
+      />
 
-      {/* Droppable area — always rendered so drag targets exist even when empty */}
-      {!collapsed && (
+      {!folded && (
         <div
-          ref={setNodeRef}
           className={cn(
             "pl-1 rounded transition-colors",
             getDropZoneClass(isOver, cards.length === 0)
@@ -471,6 +454,7 @@ export function MainZoneContent({
           return (
             <DroppableCategory
               key={group.key}
+              deckId={deck.id}
               category={group.key}
               cards={group.cards}
               onRemoveCard={onRemoveCard}
@@ -485,6 +469,8 @@ export function MainZoneContent({
         return (
           <GenericGroup
             key={group.key}
+            deckId={deck.id}
+            groupKey={group.key}
             label={group.label}
             cards={group.cards}
             onRemoveCard={onRemoveCard}

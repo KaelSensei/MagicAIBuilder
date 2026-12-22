@@ -321,6 +321,10 @@
     "ascending": "(ascending)",
     "descending": "(descending)"
   },
+  "groups": {
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all"
+  },
   "collectionToggle": {
     "label": "Collection",
     "hide": "Hide the Owned and Buy badges on the deck's rows",

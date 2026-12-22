@@ -23,6 +23,7 @@ import { createGuestDeck } from "@/lib/deck/guest-deck";
 import { useDeckStore } from "@/lib/deck/store";
 import { EMPTY_SEARCH_RESPONSE, type ScryfallCard } from "@/lib/scryfall/types";
 import type { Deck, DeckCard } from "@/lib/deck/types";
+import { useDeckViewPreferencesStore } from "@/lib/ui/deck-view-preferences";
 import { aDeckCard } from "@/test/builders/card";
 import { aLegalityVerdict } from "@/test/builders/legality";
 import { setupMsw } from "@/test/msw";
@@ -100,8 +101,8 @@ function renderOpenDeck(deck: Deck): void {
     loadError: null,
     deckOpenError: null,
     searchViewMode: "list",
-    deckViewMode: "list",
   });
+  useDeckViewPreferencesStore.setState({ viewMode: "list" });
   const router = {
     back: vi.fn(),
     forward: vi.fn(),

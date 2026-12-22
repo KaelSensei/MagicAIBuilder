@@ -321,6 +321,10 @@
     "ascending": "(croissant)",
     "descending": "(décroissant)"
   },
+  "groups": {
+    "collapseAll": "Tout replier",
+    "expandAll": "Tout déplier"
+  },
   "collectionToggle": {
     "label": "Collection",
     "hide": "Masquer les badges Possédée et Acheter sur les lignes du deck",
