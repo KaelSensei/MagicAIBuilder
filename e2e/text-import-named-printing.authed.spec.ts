@@ -69,7 +69,10 @@ test("a pasted list imports the printing a line names, and says which line fell 
       "Printing not found for these cards, matched by name instead (1):"
     )
   ).toBeVisible();
-  await expect(dialog.getByText("Arcane Signet (ELD) 9999")).toBeVisible();
+  // Exact: the text box holds the same line among others.
+  await expect(
+    dialog.getByText("Arcane Signet (ELD) 9999", { exact: true })
+  ).toBeVisible();
 
   await dialog.getByRole("button", { name: "Import this preview" }).click();
   await expect(

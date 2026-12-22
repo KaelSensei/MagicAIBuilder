@@ -17,7 +17,8 @@
  */
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { importDialogCode } from "@/components/deck/ImportDialogSlot";
 import { useDeckStore } from "@/lib/deck/store";
 import { renderWithProviders } from "@/test/render";
 import { Header } from "./Header";
@@ -60,6 +61,10 @@ function navigationCount() {
   return screen.getAllByRole("navigation", { ...NAVIGATION, hidden: true })
     .length;
 }
+
+// The dialog's code loads on demand. Loaded once here, it opens at once in each test: a test that
+// found the loading state, which has the same name, would hold a dialog about to be replaced.
+beforeAll(() => importDialogCode.load());
 
 afterEach(() => {
   // Vitest runs `afterEach` hooks last-registered first, so Testing Library's
