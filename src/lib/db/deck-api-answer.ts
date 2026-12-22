@@ -57,6 +57,17 @@ export function isSignedOutRefusal(error: unknown): boolean {
 }
 
 /**
+ * Whether the server refused a card of a completion that no longer fits the
+ * deck, or that the player no longer owns: the cards routes' 422
+ * (`completionWriteRefusal`). Trying again meets the same refusal.
+ *
+ * @param error - what the deck client threw
+ */
+export function isMisfitRefusal(error: unknown): boolean {
+  return error instanceof DeckApiError && error.status === 422;
+}
+
+/**
  * Whether a write that failed may still have been saved: no answer came (a
  * timeout, a cut connection, a body cut short), or the server failed (5xx),
  * which a route can do after its transaction, while it reads the answer back.

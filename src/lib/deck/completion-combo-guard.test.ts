@@ -188,6 +188,74 @@ describe("a proposal below Bracket 4", () => {
   });
 });
 
+describe("the alternatives of a proposal below Bracket 4", () => {
+  /** Nine rocks fill the job; the next ones are the alternatives of all nine slots. */
+  const rocks = Array.from({ length: 12 }, (_, index) => `Stone ${10 + index}`);
+  const alternativesOf = ({
+    proposal,
+  }: Awaited<ReturnType<typeof proposeWithoutCombos>>) =>
+    proposal.lines.map(({ alternatives }) =>
+      alternatives.map(({ card }) => card.name)
+    );
+  const inEverySlot = (names: readonly string[]) =>
+    Array.from({ length: 9 }, () => names);
+
+  it.each([
+    ["a card of the deck", ["Stone 20", "Oracle"]],
+    ["a proposed card", ["Stone 20", "Stone 10"]],
+    ["a better-ranked alternative", ["Stone 20", "Stone 19"]],
+  ])(
+    "leave out, in every slot, one that makes a two-card combo with %s",
+    async (_case, cards) => {
+      const result = await propose(rocks, knows({ cards }).combosOf);
+
+      expect(namesOf(result)).toEqual(rocks.slice(0, 9));
+      expect(alternativesOf(result)).toEqual(
+        inEverySlot(["Stone 19", "Stone 21"])
+      );
+      expect(result.combos).toEqual({ state: "checked", heldBack: [] });
+    }
+  );
+
+  it("are looked up once, all together, after the proposed cards", async () => {
+    const { asked, combosOf } = knows();
+
+    await propose(rocks, combosOf);
+
+    const played = ["Boss", "Wastes", "Oracle", "Pact"];
+    expect(asked).toEqual([
+      [...played, ...rocks.slice(0, 9)],
+      [...played, ...rocks],
+    ]);
+  });
+
+  it("say combos were not checked when only their lookup fails, and are still offered", async () => {
+    const { asked, combosOf } = knows();
+    const failsSecond: CombosOfList = async (list) => {
+      const combos = await combosOf(list);
+      return asked.length === 2 ? null : combos;
+    };
+
+    const result = await propose(rocks, failsSecond);
+
+    expect(alternativesOf(result)).toEqual(inEverySlot(rocks.slice(9)));
+    expect(result.combos).toEqual({ state: "notChecked", heldBack: [] });
+  });
+
+  it("are not looked up when the proposed cards could not be", async () => {
+    let lookups = 0;
+    const fails: CombosOfList = () => {
+      lookups += 1;
+      return Promise.resolve(null);
+    };
+
+    const result = await propose(rocks, fails);
+
+    expect(lookups).toBe(1);
+    expect(result.combos.state).toBe("notChecked");
+  });
+});
+
 it("allows combos at Bracket 4 without asking", async () => {
   const { asked, combosOf } = knows({ cards: ["Oracle", "Abe"] });
 

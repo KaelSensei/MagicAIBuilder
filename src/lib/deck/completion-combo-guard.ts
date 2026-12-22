@@ -5,6 +5,9 @@
  * Deck building. The lookup is passed in, so this file holds the rule only. Brackets 1 to 3 allow no
  * two-card combo (`BRACKET_DEFINITIONS`). A lookup that fails never reads as "no combos" (1.4).
  *
+ * The alternatives are looked up together with the deck and every proposed card, so whatever the
+ * player swaps in, the cards kept hold no two-card combo that Commander Spellbook knows.
+ *
  * @module deck/completion-combo-guard
  */
 import { oracleNameKey } from "@/lib/collection/owned-oracle-names";
@@ -18,6 +21,8 @@ import type { HeldBackCard } from "./completion-drops";
 import { playedDeckCards } from "./played-deck-cards";
 import {
   proposeCompletion,
+  type CompletionAlternative,
+  type CompletionCandidate,
   type CompletionInput,
   type CompletionLine,
   type CompletionProposal,
@@ -25,10 +30,14 @@ import {
 import type { Deck } from "./types";
 
 /**
- * Lookups one proposal may cost. Product choice: a replacement can itself make a combo, and
- * Commander Spellbook asks for sparse use (`SPELLBOOK_CALLS_PER_WINDOW`).
+ * Lookups the proposed cards may cost, before the one for their alternatives. Product choice: a
+ * replacement can itself make a combo, and Commander Spellbook asks for sparse use
+ * (`SPELLBOOK_CALLS_PER_WINDOW`).
  */
 const MAX_LOOKUPS = 3;
+
+/** What the guard reads of a card. */
+type NamedCard = Pick<CompletionCandidate, "card">;
 
 /** The combos a list holds, or null when the lookup failed. */
 export type CombosOfList = (
@@ -49,10 +58,10 @@ export interface CheckedProposal {
 }
 
 /**
- * Proposes cards, leaving out those that finish a two-card infinite combo.
+ * Proposes cards and their alternatives, leaving out those that finish a two-card infinite combo.
  *
  * @param input - the deck, its bracket and the pool, as `proposeCompletion` takes them
- * @param combosOf - looks a card list up; called three times at most
+ * @param combosOf - looks a card list up; called four times at most
  */
 export async function proposeWithoutCombos(
   input: CompletionInput,
@@ -72,12 +81,12 @@ export async function proposeWithoutCombos(
     // Each lookup depends on what the one before it held back.
     const combos = await combosOf(listOf(input.deck, proposal.lines));
     if (combos === null) break;
-    const found = combos.filter(isTwoCardInfiniteCombo).flatMap(({ cards }) => {
-      const held = heldBackBy(cards, proposal.lines);
-      return held === undefined ? [] : [held];
-    });
+    const found = comboPieces(combos, proposal.lines);
     if (found.length === 0)
-      return { proposal, combos: { state: "checked", heldBack } };
+      return withoutComboAlternatives(input.deck, proposal, {
+        heldBack,
+        combosOf,
+      });
 
     heldBack.push(...uniqueByName(found));
     proposal = proposeCompletion({ ...input, heldBack });
@@ -85,8 +94,62 @@ export async function proposeWithoutCombos(
   return { proposal, combos: { state: "notChecked", heldBack } };
 }
 
-/** The deck as it would be played with the proposed cards. */
-function listOf(deck: Deck, lines: readonly CompletionLine[]): DeckComboQuery {
+/** A checked proposal, without the alternatives that would bring a combo in. */
+async function withoutComboAlternatives(
+  deck: Deck,
+  proposal: CompletionProposal,
+  {
+    heldBack,
+    combosOf,
+  }: Pick<CompletionCombos, "heldBack"> & { readonly combosOf: CombosOfList }
+): Promise<CheckedProposal> {
+  const offered = alternativesIn(proposal.lines);
+  if (offered.length === 0)
+    return { proposal, combos: { state: "checked", heldBack } };
+  // The alternatives come last, so of a pair it is always one of them that goes.
+  const cards = [...proposal.lines, ...offered];
+  const combos = await combosOf(listOf(deck, cards));
+  if (combos === null)
+    return { proposal, combos: { state: "notChecked", heldBack } };
+
+  const pieces = new Set(comboPieces(combos, cards).map(({ name }) => name));
+  const lines = proposal.lines.map((line) => ({
+    ...line,
+    alternatives: line.alternatives.filter(
+      ({ card }) => !pieces.has(card.name)
+    ),
+  }));
+  return {
+    proposal: { ...proposal, lines },
+    combos: { state: "checked", heldBack },
+  };
+}
+
+/** Every alternative once: several slots may offer the same card. */
+export function alternativesIn(
+  lines: readonly CompletionLine[]
+): readonly CompletionAlternative[] {
+  const byId = new Map(
+    lines
+      .flatMap(({ alternatives }) => alternatives)
+      .map((alternative) => [alternative.card.id, alternative])
+  );
+  return [...byId.values()];
+}
+
+/** For each two-card combo of a lookup, the last of these cards that it needs. */
+function comboPieces(
+  combos: readonly Pick<Combo, "cards" | "isInfinite">[],
+  cards: readonly NamedCard[]
+): readonly HeldBackCard[] {
+  return combos.filter(isTwoCardInfiniteCombo).flatMap((combo) => {
+    const held = heldBackBy(combo.cards, cards);
+    return held === undefined ? [] : [held];
+  });
+}
+
+/** The deck as it would be played with these cards. */
+function listOf(deck: Deck, added: readonly NamedCard[]): DeckComboQuery {
   const commanders = [deck.commander, deck.partner].flatMap((card) =>
     card ? [card.name] : []
   );
@@ -97,18 +160,18 @@ function listOf(deck: Deck, lines: readonly CompletionLine[]): DeckComboQuery {
       ...playedDeckCards(deck)
         .map(({ name }) => name)
         .filter((name) => !inCommandZone.has(name)),
-      ...lines.map(({ card }) => card.name),
+      ...added.map(({ card }) => card.name),
     ],
   };
 }
 
-/** The last proposed card of a pair; nothing when the deck already holds both. */
+/** The last of these cards in a pair; nothing when the deck already holds both. */
 function heldBackBy(
   pair: readonly string[],
-  lines: readonly CompletionLine[]
+  cards: readonly NamedCard[]
 ): HeldBackCard | undefined {
   const keys = new Set(pair.map(oracleNameKey));
-  const last = lines.findLast(({ card }) => keys.has(oracleNameKey(card.name)));
+  const last = cards.findLast(({ card }) => keys.has(oracleNameKey(card.name)));
   if (last === undefined) return undefined;
   const { name } = last.card;
   const partner = pair.find(
