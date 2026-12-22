@@ -56,7 +56,8 @@ export function summarizeActionLog(
           draws += 1;
           cardsSeen += 1;
         } else if (entry.kind === "cardSeen") {
-          cardsSeen += 1;
+          // One line may name several cards found in the library; it then carries their number.
+          cardsSeen += entry.amount ?? 1;
         } else if (entry.kind === "mana") {
           manaProduced += entry.amount ?? 0;
         } else if (entry.kind === "life") {

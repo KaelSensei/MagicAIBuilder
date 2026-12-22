@@ -6,7 +6,7 @@
  * one module per concern: `ports` (randomness and time), `types`, `shuffle`, `initial-state`
  * (the deal), `mulligan`, `turn`, `shuffle-library` (the player's own shuffle), `life`, `commander-damage`, `designations` (player counters,
  * the monarch, the initiative, the Ring, day and night, the city's blessing), `battlefield`,
- * `zones`, `dice`, `action-log` and `history` (undo). Each `apply*` transition is a pure function from one readonly
+ * `zones`, `put-from-library` (a library search), `dice`, `action-log` and `history` (undo). Each `apply*` transition is a pure function from one readonly
  * `PlaytestEngine` to the next, and returns the same state when the move does not apply.
  * `commands` names every move as a `PlaytestCommand` and reduces it to its transition
  * (`reducePlaytest`); `store.ts` dispatches those commands and holds the current state for the
@@ -82,6 +82,9 @@ export type { MulliganTally } from "./engine/mulligan";
 export { applyDrawCard, applyNextPhase, applyNextTurn } from "./engine/turn";
 
 export { applyShuffleLibrary } from "./engine/shuffle-library";
+
+export { applyPutFromLibrary } from "./engine/put-from-library";
+export type { LibraryFind } from "./engine/put-from-library";
 
 export { applyDamage, applyHeal, hasLostOnLife } from "./engine/life";
 

@@ -145,6 +145,51 @@ test.describe("Playtest mode", () => {
     await expect(page.getByText(/1 mulligan/)).toBeHidden();
   });
 
+  // I-07, US-07-14-01, at the phone width of I-117.
+  test("finds a card in the library on a phone and puts it onto the battlefield", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: /draw opening hand/i }).click();
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect(page.getByText("Deck: 13")).toBeVisible();
+
+    const search = page.getByRole("button", { name: "Search library" });
+    expect((await search.boundingBox())?.height).toBeGreaterThanOrEqual(40);
+    await search.click();
+
+    const library = page.getByRole("dialog", { name: "Search your library" });
+    const cards = library.getByRole("list", { name: "Other cards" });
+    await expect(cards.getByRole("checkbox")).toHaveCount(13);
+    const names = await cards.getByRole("listitem").allInnerTexts();
+    expect(names).toEqual(
+      [...names].sort((left, right) => left.localeCompare(right, "en"))
+    );
+
+    await cards.getByRole("checkbox").nth(2).check();
+    const put = library.getByRole("button", {
+      name: "Put onto the battlefield",
+      exact: true,
+    });
+    await expect(put).toBeInViewport({ ratio: 1 });
+    expect((await put.boundingBox())?.height).toBeGreaterThanOrEqual(40);
+    expect(
+      await library.evaluate((sheet) => sheet.scrollWidth - sheet.clientWidth)
+    ).toBe(0);
+    await put.click();
+
+    await expect(library).toBeHidden();
+    await expect(page.getByText("Battlefield (1)")).toBeVisible();
+    await expect(page.getByText("Deck: 12")).toBeVisible();
+    await expect(
+      page.getByText(`Put ${names[2]} from the library onto the battlefield`)
+    ).toBeVisible();
+
+    // The move is one step: one undo puts the card back.
+    await page.getByRole("button", { name: /undo last action/i }).click();
+    await expect(page.getByText("Battlefield (0)")).toBeVisible();
+    await expect(page.getByText("Deck: 13")).toBeVisible();
+  });
+
   test("closing discards the session instead of resuming it", async ({
     page,
   }) => {
