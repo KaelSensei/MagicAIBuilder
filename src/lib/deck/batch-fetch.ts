@@ -15,7 +15,7 @@ import type {
   ScryfallCollectionResponse,
 } from "@/lib/scryfall/types";
 import { CardLookupError } from "./card-lookup-error";
-import type { PrintingRef } from "./exports/printing";
+import type { SourcePrinting } from "./line-printing";
 import { scryfallCollectionLookupNames } from "@/lib/scryfall/name-index";
 import { forEachSequential } from "@/lib/async/sequential";
 
@@ -72,7 +72,8 @@ export async function fetchInBatches(
 }
 
 /**
- * Fetch Scryfall cards by set code and collector number, 75 per request.
+ * Fetch Scryfall cards by the printing a decklist names, 75 per request, ids beside sets and
+ * numbers.
  *
  * @param printings - the printings asked for, each once; Scryfall ignores the case of a set code
  *   and heeds that of a collector number (checked on `/cards/collection`, 2026-12-22)
@@ -80,13 +81,14 @@ export async function fetchInBatches(
  * @throws {CardLookupError} when a request did not answer
  */
 export async function fetchPrintingsInBatches(
-  printings: readonly PrintingRef[]
+  printings: readonly SourcePrinting[]
 ): Promise<ScryfallCard[]> {
   return collectInBatches(
-    printings.map(({ setCode, collectorNumber }) => ({
-      set: setCode,
-      collector_number: collectorNumber,
-    }))
+    printings.map((printing) =>
+      "scryfallId" in printing
+        ? { id: printing.scryfallId }
+        : { set: printing.setCode, collector_number: printing.collectorNumber }
+    )
   );
 }
 
