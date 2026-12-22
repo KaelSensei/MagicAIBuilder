@@ -18,7 +18,7 @@ import { sanitizeDisplayName } from "@/lib/deck/display-name";
 import { snapshotCardCopies } from "@/lib/deck/snapshot-card-count";
 import {
   playedSnapshotCards,
-  type PlayedSnapshotCard,
+  type PlayableSnapshotCard,
 } from "@/lib/deck/snapshot-played-cards";
 import { restoredDeck } from "@/lib/deck/snapshot-restore";
 import type {
@@ -55,9 +55,13 @@ export type SaveSnapshotResult =
   | { readonly kind: "blank-name" }
   | { readonly kind: "deck-not-found" };
 
-/** What reading a snapshot's played cards answered; `snapshot-not-found` covers another deck's snapshot (404). */
+/** What reading a snapshot's name and played cards answered; `snapshot-not-found` covers another deck's snapshot (404). */
 export type ReadPlayedCardsResult =
-  | { readonly kind: "read"; readonly cards: readonly PlayedSnapshotCard[] }
+  | {
+      readonly kind: "read";
+      readonly name: string;
+      readonly cards: readonly PlayableSnapshotCard[];
+    }
   | { readonly kind: "snapshot-not-found" };
 
 /** What deleting answered;`snapshot-not-found` covers another deck's snapshot (404). */
@@ -85,7 +89,8 @@ export interface SnapshotUseCases {
   /** @returns the deck's snapshots, newest first, without their card lists */
   listSnapshots(deckId: string): Promise<readonly SnapshotSummary[]>;
   /**
-   * Reads the cards a snapshot plays, to compare the deck with them (I-82).
+   * Reads the cards a snapshot plays, to compare the deck with them (I-82)
+   * or to playtest that version (I-07).
    * No private column of the stored rows is in the answer
    * (`playedSnapshotCards`).
    *
@@ -146,6 +151,7 @@ export function makeSnapshotUseCases(store: SnapshotStore): SnapshotUseCases {
 
       return {
         kind: "read",
+        name: snapshot.name,
         cards: playedSnapshotCards(deckId, snapshot.cardList),
       };
     },

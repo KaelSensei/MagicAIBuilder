@@ -1,6 +1,7 @@
 "use client";
-// Deck Snapshots / History panel — save named versions of a deck, and see what
-// changed since the last recorded playtest (I-82, `PlaytestChanges`). A failed
+// Deck Snapshots / History panel — save named versions of a deck, playtest one
+// (I-07, `SavedVersionPlaytestSlot`), and see what changed since the last
+// recorded playtest (I-82, `PlaytestChanges`). A failed
 // load or save is told inline where the player is looking; a failed delete or
 // restore in a toast. Each reads in the player's language (I-01).
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -8,6 +9,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import {
   Camera,
   Clock,
+  Dices,
   RotateCcw,
   Trash2,
   Loader2,
@@ -16,7 +18,8 @@ import {
   Plus,
 } from "lucide-react";
 import { cn } from "@/components/ui/utils";
-import { MIN_TARGET_SIZE } from "@/components/ui/target-size";
+import { SavedVersionPlaytestSlot } from "@/components/playtest/SavedVersionPlaytestSlot";
+import { MIN_TARGET_SIZE, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { useSnapshotFailureMessage } from "@/hooks/useSnapshotFailureMessage";
 import { useToastStore } from "@/hooks/useToast";
 import {
@@ -37,10 +40,17 @@ interface SnapshotsPanelProps {
    * (`countDeckCards`), the rule each snapshot's count follows, so an unchanged deck shows no
    * difference.
    */
-  readonly currentDeck: Pick<Deck, "cards" | "commander" | "partner">;
+  readonly currentDeck: Deck;
   /** Called after a successful restore so the builder can reload the deck */
   readonly onRestore?: () => void;
 }
+
+/** A row's icon button: 24 px for a mouse, 44 px for a finger (I-117 requirement 6.1). */
+const ROW_ACTION = cn(
+  MIN_TARGET_SIZE,
+  TOUCH_MIN_WIDTH,
+  "p-1 rounded hover:bg-[var(--surface)] text-[var(--text-secondary)] transition-colors [@media(pointer:coarse)]:min-h-11"
+);
 
 /** What the open snapshot list shows. A failed load is not an empty history. */
 type ListView = "loading" | "failed" | "empty" | "list";
@@ -108,6 +118,8 @@ export function SnapshotsPanel({
   const [confirmRestore, setConfirmRestore] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [isActioning, setIsActioning] = useState(false);
+  // The snapshot being playtested; the slot reads its cards itself.
+  const [playedId, setPlayedId] = useState<string | null>(null);
   // The last playtest is filed under one of these snapshots: deleting one may
   // delete the list its changes are read from.
   const [deletedCount, setDeletedCount] = useState(0);
@@ -391,12 +403,23 @@ export function SnapshotsPanel({
                           <>
                             <button
                               type="button"
+                              onClick={() => setPlayedId(snap.id)}
+                              title={t("snapshots.playtestTooltip")}
+                              className={cn(
+                                ROW_ACTION,
+                                "hover:text-[var(--text-primary)]"
+                              )}
+                            >
+                              <Dices
+                                className="w-3.5 h-3.5"
+                                aria-hidden="true"
+                              />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => setConfirmRestore(snap.id)}
                               title={t("snapshots.restoreTooltip")}
-                              className={cn(
-                                MIN_TARGET_SIZE,
-                                "p-1 rounded hover:bg-[var(--surface)] text-[var(--text-secondary)] hover:text-amber-400 transition-colors"
-                              )}
+                              className={cn(ROW_ACTION, "hover:text-amber-400")}
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                             </button>
@@ -404,10 +427,7 @@ export function SnapshotsPanel({
                               type="button"
                               onClick={() => setConfirmDelete(snap.id)}
                               title={t("snapshots.deleteTooltip")}
-                              className={cn(
-                                MIN_TARGET_SIZE,
-                                "p-1 rounded hover:bg-[var(--surface)] text-[var(--text-secondary)] hover:text-red-400 transition-colors"
-                              )}
+                              className={cn(ROW_ACTION, "hover:text-red-400")}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -426,6 +446,12 @@ export function SnapshotsPanel({
         deckId={deckId}
         currentDeck={currentDeck}
         savedListsRevision={deletedCount}
+      />
+
+      <SavedVersionPlaytestSlot
+        deck={currentDeck}
+        snapshotId={playedId}
+        onClose={() => setPlayedId(null)}
       />
     </div>
   );
