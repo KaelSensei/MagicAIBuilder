@@ -34,6 +34,7 @@ import { DeckShowcase } from "./DeckShowcase";
 import { DECK_PAGE_CLASS } from "./deck-showcase-layout";
 import { ManaCurve } from "./ManaCurve";
 import { TableViewLink } from "./TableViewLink";
+import { ViewerExportButton } from "./ViewerExportButton";
 
 /** Takes a chart out of its box: on this page a hairline separates sections. */
 const FLAT_CHART_CLASS = "rounded-none border-0 bg-transparent p-0";
@@ -322,6 +323,7 @@ export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
               <ForkButton deckId={deck.id} />
               <CopyLinkButton />
               <TableViewLink href={tableHref} className="mt-2 w-full" />
+              <ViewerExportButton deck={deck} className="mt-2 w-full" />
             </>
           }
         >

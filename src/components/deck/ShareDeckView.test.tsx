@@ -1,5 +1,5 @@
 import React from "react";
-import { screen, within, type RenderResult } from "@testing-library/react";
+import { act, screen, within, type RenderResult } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
@@ -539,6 +539,25 @@ describe("ShareDeckView against computeDeckStats", () => {
     ]);
     expect(curveFigures(sharedPage.container)).toEqual(
       curveFigures(builderChart.container)
+    );
+  });
+});
+
+describe("ShareDeckView export (I-50 requirement 5.2)", () => {
+  it("copies the shared list for a link holder without an account", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ShareDeckView tableHref={TABLE_HREF} deck={deck} />, {
+      session: null,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Export" }));
+    await act(() => vi.dynamicImportSettled());
+    await user.click(
+      await screen.findByRole("button", { name: "Copy for Moxfield" })
+    );
+
+    expect(await navigator.clipboard.readText()).toBe(
+      "// Commander\n1 Atraxa\n\n// Deck\n1 Sol Ring"
     );
   });
 });

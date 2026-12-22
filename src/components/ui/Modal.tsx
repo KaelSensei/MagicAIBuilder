@@ -8,6 +8,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { motion } from "framer-motion";
 import { cardSurfaceClassName } from "@/components/ui/Card";
+import { DIALOG_CLOSE_TARGET } from "@/components/ui/dialog-layout";
 import { cn } from "@/components/ui/utils";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 
@@ -127,7 +128,10 @@ export function Modal({
                     )}
                     {showClose && (
                       <Dialog.Close
-                        className="ml-auto text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                        className={cn(
+                          DIALOG_CLOSE_TARGET,
+                          "ml-auto text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                        )}
                         aria-label={t("actions.close")}
                       >
                         <X className="w-4 h-4" />

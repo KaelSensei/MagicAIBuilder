@@ -6,11 +6,12 @@ import { Printer } from "lucide-react";
 import { ProxyExportModal } from "./ProxyExportModal";
 import { ExportNameCheck } from "./ExportNameCheck";
 import { ExportTargetRow } from "./ExportTargetRow";
+import { ExportWithheldTargets } from "./ExportWithheldTargets";
 import { RegistrationSheetRow } from "./RegistrationSheetRow";
 import { useExportContext } from "@/hooks/useExportContext";
+import { OWNER_EXPORT_OFFER, type ExportOffer } from "@/lib/deck/export-offer";
 import type { Deck } from "@/lib/deck/types";
 import {
-  EXPORT_TARGETS,
   NO_EXPORT_CONTEXT,
   NO_EXPORT_OPTIONS,
   exportDeckWithOptions,
@@ -28,6 +29,8 @@ import { cn } from "@/components/ui/utils";
 interface ExportModalProps {
   readonly deck: Deck;
   readonly onClose: () => void;
+  /** What the dialog offers; its owner's offer, everything, when left out. */
+  readonly offer?: ExportOffer;
 }
 
 // Brand names, deliberately not translated. Plain text is not a brand: its
@@ -58,7 +61,11 @@ function optionsOf(ticked: TickedOptions, format: ExportTarget): ExportOptions {
   return ticked[format] ?? NO_EXPORT_OPTIONS;
 }
 
-export function ExportModal({ deck, onClose }: ExportModalProps) {
+export function ExportModal({
+  deck,
+  onClose,
+  offer = OWNER_EXPORT_OFFER,
+}: ExportModalProps) {
   const t = useTranslations("deck");
   const [copied, setCopied] = useState<ExportTarget | null>(null);
   const [showProxy, setShowProxy] = useState(false);
@@ -73,18 +80,18 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
       ? exportContext.context
       : NO_EXPORT_CONTEXT;
   const [ticked, setTicked] = useState<TickedOptions>({});
-  // Every target's result, built once per deck, context and options: the rows
-  // show its notices before the player copies or downloads (I-50 requirement 1.2).
+  // Every offered target's result, built once per deck, context and options: the
+  // rows show its notices before the player copies or downloads (I-50 requirement 1.2).
   const exports = useMemo(
     () =>
-      EXPORT_TARGETS.map((format) => ({
+      offer.targets.map((format) => ({
         format,
         result: exportDeckWithOptions(deck, format, {
           context,
           options: optionsOf(ticked, format),
         }),
       })),
-    [deck, context, ticked]
+    [deck, offer, context, ticked]
   );
 
   // On a phone, copy opens the share sheet (I-50 requirement 5.4); only a
@@ -118,14 +125,15 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
         <ProxyExportModal deck={deck} onClose={() => setShowProxy(false)} />
       )}
       {/* Capped to the viewport: a paper deck's notice lists can make the dialog taller than a
-          laptop screen, so its body scrolls under the title bar and Close stays in view. */}
+          laptop screen, so its body scrolls under the title bar and Close stays in view.
+          Below `sm` it is a sheet from the bottom edge (I-117 requirement 5.1). */}
       <Modal
         open
         onClose={onClose}
         title={t("export.title")}
-        className="flex max-h-[90dvh] flex-col"
+        className="flex max-h-[90dvh] flex-col max-sm:mx-0 max-sm:max-w-none max-sm:self-end max-sm:rounded-b-none max-sm:safe-pb-0"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto [@media(pointer:coarse)]:[&_button]:min-h-11">
           {/* Preview, named by its visible heading (WCAG 2.2 SC 1.3.1, 4.1.2) */}
           <div className="px-5 pt-4">
             <label
@@ -145,9 +153,13 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
             />
           </div>
 
-          <div className="px-5 pt-3">
-            <ExportNameCheck deck={deck} state={exportContext} />
-          </div>
+          {/* Without the printings, only targets that keep every name as stored are
+              offered (`viewerExportOffer`), so there is no name to check. */}
+          {offer.withheld.length === 0 ? (
+            <div className="px-5 pt-3">
+              <ExportNameCheck deck={deck} state={exportContext} />
+            </div>
+          ) : null}
 
           {/* Export buttons */}
           <div className="px-5 pb-4 pt-2 space-y-2">
@@ -168,25 +180,27 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
               />
             ))}
             <RegistrationSheetRow deck={deck} />
-            {/* Proxy export */}
-            <div className="pt-2 border-t border-[var(--line)]">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => setShowProxy(true)}
-                disabled={totalDeckCards === 0}
-                className="w-full justify-start"
-                title={
-                  totalDeckCards === 0
-                    ? t("export.addCardsForProxy")
-                    : t("export.proxyTooltip")
-                }
-              >
-                <Printer className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-                {t("export.proxySheets")}
-              </Button>
-            </div>
+            <ExportWithheldTargets labels={offer.withheld.map(formatLabel)} />
+            {offer.proxySheets ? (
+              <div className="pt-2 border-t border-[var(--line)]">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setShowProxy(true)}
+                  disabled={totalDeckCards === 0}
+                  className="w-full justify-start"
+                  title={
+                    totalDeckCards === 0
+                      ? t("export.addCardsForProxy")
+                      : t("export.proxyTooltip")
+                  }
+                >
+                  <Printer className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
+                  {t("export.proxySheets")}
+                </Button>
+              </div>
+            ) : null}
           </div>
         </div>
       </Modal>

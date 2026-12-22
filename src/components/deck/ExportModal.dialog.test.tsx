@@ -115,6 +115,24 @@ describe("ExportModal", () => {
     );
   });
 
+  // I-117 requirements 5.1 and 6.1. jsdom applies no media query, so the
+  // classes that carry the phone layout are what this test can see.
+  it("is a sheet from the bottom edge on a phone, with controls a thumb can press", async () => {
+    await openExport();
+
+    const dialog = screen.getByRole("dialog", { name: "Export Options" });
+    expect(dialog).toHaveClass("max-sm:self-end", "max-sm:mx-0", "w-full");
+    expect(screen.getByRole("button", { name: "Close" })).toHaveClass(
+      "[@media(pointer:coarse)]:min-h-11",
+      "[@media(pointer:coarse)]:min-w-11"
+    );
+    expect(
+      screen
+        .getByRole("button", { name: "Copy for Moxfield" })
+        .closest(".overflow-y-auto")
+    ).toHaveClass("[@media(pointer:coarse)]:[&_button]:min-h-11");
+  });
+
   // WCAG 2.2 SC 1.3.1 and 4.1.2: the preview is named by its visible
   // heading, so a screen reader announces what the text field holds.
   it("names the read-only preview by its visible deck-list heading", async () => {
