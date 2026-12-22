@@ -1,9 +1,9 @@
 "use client";
 /**
  * The client-side composition root of every localized page: the session,
- * TanStack Query, the theme painter, the sign-in bootstrap, the open deck
- * reopened after a page load, the onboarding state, and the app-wide overlays
- * (guest-deck claim offer, toasts).
+ * TanStack Query, the theme painter, the device's motion setting, the sign-in
+ * bootstrap, the open deck reopened after a page load, the onboarding state,
+ * and the app-wide overlays (guest-deck claim offer, toasts).
  *
  * Wiring lives here, not in the providers it composes: the bootstrap payload
  * is handed to the collection store from this file, so `InitProvider` knows
@@ -12,6 +12,7 @@
  * @module app/[locale]/providers
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
 import { SessionProvider } from "next-auth/react";
 import { useCallback, useState } from "react";
 import { InitProvider } from "@/components/providers/InitProvider";
@@ -57,16 +58,20 @@ export function Providers({
     <SessionProvider refetchOnWindowFocus={false}>
       <QueryClientProvider client={queryClient}>
         <ThemeSync />
-        <InitProvider onInitialized={hydrateCollectionFromBootstrap}>
-          <OnboardingProvider>{children}</OnboardingProvider>
-          {/* Here rather than on one page: sign-in can return to any page. */}
-          <GuestDeckClaimPrompt />
-          {/* Every page adds to the open deck, so every page reopens it. */}
-          <OpenDeckAccountSync />
-          {/* Mounted once here: it used to live only in the builder page, so
-              toasts raised anywhere else were queued and never rendered. */}
-          <ToastContainer />
-        </InitProvider>
+        {/* "user": framer-motion follows the device's setting. Under less
+            motion it places and sizes at once, and fades keep playing. */}
+        <MotionConfig reducedMotion="user">
+          <InitProvider onInitialized={hydrateCollectionFromBootstrap}>
+            <OnboardingProvider>{children}</OnboardingProvider>
+            {/* Here rather than on one page: sign-in can return to any page. */}
+            <GuestDeckClaimPrompt />
+            {/* Every page adds to the open deck, so every page reopens it. */}
+            <OpenDeckAccountSync />
+            {/* Mounted once here: it used to live only in the builder page, so
+                toasts raised anywhere else were queued and never rendered. */}
+            <ToastContainer />
+          </InitProvider>
+        </MotionConfig>
       </QueryClientProvider>
     </SessionProvider>
   );

@@ -35,7 +35,10 @@ export function CommanderChangesView({ yourDecks }: CommanderChangesViewProps) {
   // leaves it out, as the tabs already end on one. Its own decks stream in
   // first when signed in, the list check otherwise, so the rule picks it by place.
   return (
-    <main className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-8 [&>*:nth-child(3)]:border-t-0 [&>*:nth-child(3)]:pt-0">
+    <main
+      id="main-content"
+      className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-8 [&>*:nth-child(3)]:border-t-0 [&>*:nth-child(3)]:pt-0"
+    >
       <div>
         <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
           {t("title")}

@@ -40,7 +40,10 @@ const DECK_ROWS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
  */
 export function EditorRouteSkeleton({ label }: RouteSkeletonProps) {
   return (
-    <main className="flex h-screen flex-col overflow-hidden bg-[var(--background)] text-[var(--text-primary)]">
+    <main
+      id="main-content"
+      className="flex h-screen flex-col overflow-hidden bg-[var(--background)] text-[var(--text-primary)]"
+    >
       <output aria-busy="true" className="sr-only">
         {label}
       </output>
@@ -108,7 +111,10 @@ export function LibraryRouteSkeleton({ label }: RouteSkeletonProps) {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <SkeletonHeaderBar />
-      <main className="mx-auto w-full max-w-7xl px-4 pt-10 pb-20 sm:px-8">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-7xl px-4 pt-10 pb-20 sm:px-8"
+      >
         <output aria-busy="true" className="sr-only">
           {label}
         </output>
