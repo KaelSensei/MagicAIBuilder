@@ -211,7 +211,10 @@ export function ApiKeysPageClient() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto p-6 space-y-6">
+    <main
+      id="main-content"
+      className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto p-6 space-y-6"
+    >
       <header className="space-y-1">
         <h1 className="flex items-center gap-2 text-xl font-semibold text-[var(--text-primary)]">
           <KeyRound className="w-5 h-5 text-[var(--accent-text)]" aria-hidden="true" />

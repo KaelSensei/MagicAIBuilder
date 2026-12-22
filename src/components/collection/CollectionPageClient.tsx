@@ -151,14 +151,20 @@ export function CollectionPageClient() {
 
   if (loadError && allCards.length === 0) {
     return (
-      <main className="flex flex-1 items-center justify-center p-6">
+      <main
+        id="main-content"
+        className="flex flex-1 items-center justify-center p-6"
+      >
         <CollectionLoadNotice onRetry={loadCollection} />
       </main>
     );
   }
 
   return (
-    <main className="flex-1 overflow-y-auto px-4 pt-10 pb-20 sm:px-8">
+    <main
+      id="main-content"
+      className="flex-1 overflow-y-auto px-4 pt-10 pb-20 sm:px-8"
+    >
       {loadError && (
         <div className="mx-auto mb-6 max-w-7xl">
           <CollectionLoadNotice onRetry={loadCollection} />

@@ -3,6 +3,7 @@ import enDeck from "@/messages/en/deck.json";
 import enMetadata from "@/messages/en/metadata.json";
 import frDeck from "@/messages/fr/deck.json";
 import frMetadata from "@/messages/fr/metadata.json";
+import { testMessages, type TestLocale } from "@/test/intl-catalogs";
 
 /**
  * A stand-in for `next-intl/server`, for tests of `generateMetadata`.
@@ -54,4 +55,17 @@ export function getTranslations({ locale, namespace }: GetTranslationsOptions) {
   }
 
   return Promise.resolve(createTranslator({ locale, messages, namespace }));
+}
+
+/** The locale the layout under test set, English until it sets one, as `src/i18n/request.ts`. */
+let requestLocale: TestLocale = "en";
+
+/** Remembers the locale of the page being rendered, as next-intl does for one request. */
+export function setRequestLocale(locale: TestLocale): void {
+  requestLocale = locale;
+}
+
+/** Every message of the locale {@link setRequestLocale} last received. */
+export function getMessages(): Promise<AbstractIntlMessages> {
+  return Promise.resolve(testMessages(requestLocale));
 }

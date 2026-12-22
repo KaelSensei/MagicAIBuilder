@@ -62,4 +62,33 @@ describe("DeckUnavailableState", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledOnce();
   });
+
+  // I-24 bundle 6 (WCAG 1.3.1, 2.4.1): the builder shows this in place of the deck, so it holds
+  // the page's one main landmark in every state.
+  it.each([
+    { state: "loading", isLoading: true, loadError: null, text: "Loading deck…" },
+    { state: "missing", isLoading: false, loadError: null, text: "Deck not found" },
+    {
+      state: "failed",
+      isLoading: false,
+      loadError: "offline",
+      text: "Could not load your decks",
+    },
+  ])(
+    "holds the $state message in the page's main landmark",
+    ({ isLoading, loadError, text }) => {
+      renderWithIntl(
+        <DeckUnavailableState
+          isLoading={isLoading}
+          loadError={loadError}
+          onRetry={vi.fn()}
+        />
+      );
+
+      const main = screen.getByRole("main");
+
+      expect(main).toHaveAttribute("id", "main-content");
+      expect(main).toContainElement(screen.getByText(text));
+    }
+  );
 });

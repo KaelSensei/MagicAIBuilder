@@ -209,18 +209,16 @@ export function BracketIndicator({
       {/* Overall progress bar */}
       <div className="flex gap-1">
         {BRACKET_LEVELS.map((b) => (
-          <motion.div
+          <div
             key={b}
-            className="h-2 flex-1 rounded-full"
+            className="h-2 flex-1 origin-left rounded-full motion-safe:animate-chart-fill"
             style={{
               backgroundColor:
                 b <= displayBracket
                   ? BRACKET_DEFINITIONS[b].color
                   : "var(--border)",
+              animationDelay: `${(b - 1) * 80}ms`,
             }}
-            initial={{ scaleX: 0, originX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: (b - 1) * 0.08, duration: 0.3 }}
           />
         ))}
       </div>

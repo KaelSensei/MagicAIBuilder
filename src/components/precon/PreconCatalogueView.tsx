@@ -23,7 +23,7 @@ export function PreconCatalogueView({ catalogue }: PreconCatalogueViewProps) {
   const t = useTranslations("precon");
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8">
+    <main id="main-content" className="mx-auto w-full max-w-3xl px-4 py-8">
       <h1 className="text-2xl font-semibold text-[var(--text-primary)]">
         {t("title")}
       </h1>

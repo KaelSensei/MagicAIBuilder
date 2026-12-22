@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStringWithIntl } from "@/test/hydrate-with-intl";
 import { renderWithProviders } from "@/test/render";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
@@ -373,5 +374,31 @@ describe("ManaCurve", () => {
     const rows = rowsOf(screen.getByRole("table", { name: "Courbe de mana" }));
     expect(rows[0]).toEqual(["Valeur de mana", "Cartes"]);
     expect(rows[4]).toEqual(["3", "2"]);
+  });
+
+  // I-49 requirement 6.1. The served page and the first frame both show the figures, so nothing
+  // has to run for the bars to be right; the growth plays over them, for a player who takes motion.
+  it("draws each bar at its full height on the first frame, and grows it only where motion is welcome", () => {
+    const html = renderToStringWithIntl(<ManaCurve curve={{ 2: 1, 3: 4 }} />);
+    const page = new DOMParser().parseFromString(html, "text/html");
+    const chart = document.importNode(page.body, true);
+
+    const bars = [
+      ...chart.querySelectorAll<HTMLElement>("button [style*=height]"),
+    ];
+
+    expect(bars.map((bar) => bar.style.height)).toEqual([
+      "0%",
+      "0%",
+      "25%",
+      "100%",
+      "0%",
+      "0%",
+      "0%",
+      "0%",
+    ]);
+    for (const bar of bars) {
+      expect(bar).toHaveClass("motion-safe:animate-chart-rise");
+    }
   });
 });
