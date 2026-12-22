@@ -1,6 +1,7 @@
 /**
- * The four things an owner does with a deck's saved versions: list them,
- * save the deck as a new one, delete one, and restore the deck to one.
+ * The five things an owner does with a deck's saved versions: list them, read
+ * the cards one plays, save the deck as a new one, delete one, and restore the
+ * deck to one.
  *
  * Deck-building context, application layer (master plan DB-01, server audit
  * S3.5). Each use case runs on the `SnapshotStore` port and answers a
@@ -15,6 +16,10 @@
 import { snapshotContent } from "@/lib/deck/deck-version";
 import { sanitizeDisplayName } from "@/lib/deck/display-name";
 import { snapshotCardCopies } from "@/lib/deck/snapshot-card-count";
+import {
+  playedSnapshotCards,
+  type PlayedSnapshotCard,
+} from "@/lib/deck/snapshot-played-cards";
 import { restoredDeck } from "@/lib/deck/snapshot-restore";
 import type {
   DeckWithCards,
@@ -50,7 +55,12 @@ export type SaveSnapshotResult =
   | { readonly kind: "blank-name" }
   | { readonly kind: "deck-not-found" };
 
-/** What deleting answered; `snapshot-not-found` covers another deck's snapshot (404). */
+/** What reading a snapshot's played cards answered; `snapshot-not-found` covers another deck's snapshot (404). */
+export type ReadPlayedCardsResult =
+  | { readonly kind: "read"; readonly cards: readonly PlayedSnapshotCard[] }
+  | { readonly kind: "snapshot-not-found" };
+
+/** What deleting answered;`snapshot-not-found` covers another deck's snapshot (404). */
 export type DeleteSnapshotResult =
   { readonly kind: "deleted" } | { readonly kind: "snapshot-not-found" };
 
@@ -74,6 +84,14 @@ export interface RestoreSnapshotCommand extends SnapshotRef {
 export interface SnapshotUseCases {
   /** @returns the deck's snapshots, newest first, without their card lists */
   listSnapshots(deckId: string): Promise<readonly SnapshotSummary[]>;
+  /**
+   * Reads the cards a snapshot plays, to compare the deck with them (I-82).
+   * No private column of the stored rows is in the answer
+   * (`playedSnapshotCards`).
+   *
+   * @throws when the stored card list cannot be read.
+   */
+  readPlayedCards(ref: SnapshotRef): Promise<ReadPlayedCardsResult>;
   saveSnapshot(command: SaveSnapshotCommand): Promise<SaveSnapshotResult>;
   deleteSnapshot(ref: SnapshotRef): Promise<DeleteSnapshotResult>;
   /**
@@ -113,13 +131,23 @@ function summaryOf(deckId: string, snapshot: ListedSnapshot): SnapshotSummary {
  * Binds the snapshot use cases to a store.
  *
  * @param store - The snapshot store; the server passes the Prisma one.
- * @returns The four use cases.
+ * @returns The five use cases.
  */
 export function makeSnapshotUseCases(store: SnapshotStore): SnapshotUseCases {
   return {
     async listSnapshots(deckId) {
       const listed = await store.listSummaries(deckId);
       return listed.map((snapshot) => summaryOf(deckId, snapshot));
+    },
+
+    async readPlayedCards({ deckId, snapshotId }) {
+      const snapshot = await store.findInDeck(deckId, snapshotId);
+      if (!snapshot) return { kind: "snapshot-not-found" };
+
+      return {
+        kind: "read",
+        cards: playedSnapshotCards(deckId, snapshot.cardList),
+      };
     },
 
     async saveSnapshot({ deckId, rawName }) {

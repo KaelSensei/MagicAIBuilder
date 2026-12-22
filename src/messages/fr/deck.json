@@ -1032,6 +1032,22 @@
     "restoreFailed": "Le deck n’a pas été restauré. Réessayez.",
     "signedOut": "Votre session a expiré. Reconnectez-vous pour utiliser l’historique."
   },
+  "playtestChanges": {
+    "title": "Changements depuis le dernier test",
+    "loading": "Comparaison avec la dernière liste jouée…",
+    "comparedWith": "Comparé à votre test du {date} : {result, select, win {victoire} loss {défaite} other {égalité}}, tour {turns, number}.",
+    "unchanged": "Mêmes cartes que lors de votre test du {date} : {result, select, win {victoire} loss {défaite} other {égalité}}, tour {turns, number}. Aucun ajout, aucun retrait, aucune quantité modifiée.",
+    "added": "Ajoutées",
+    "cut": "Retirées",
+    "quantityChanged": "Quantité modifiée",
+    "copies": "×{count, number}",
+    "fromTo": "de {before, number} à {after, number}",
+    "noPlaytest": "Aucun test enregistré pour ce deck. Testez-le et enregistrez le résultat : les cartes modifiées ensuite s’afficheront ici.",
+    "noSavedList": "La liste jouée le {date} n’est pas sauvegardée : il n’y a rien à comparer. Enregistrez un nouveau test pour voir ce qui change ensuite.",
+    "signIn": "Les tests sont enregistrés sur votre compte. Connectez-vous pour voir ce qui a changé depuis le dernier.",
+    "failed": "Impossible de comparer le deck à votre dernier test.",
+    "retry": "Réessayer"
+  },
   "tableView": {
     "open": "Vue de table",
     "back": "Retour au deck",

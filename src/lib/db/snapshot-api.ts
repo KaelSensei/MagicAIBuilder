@@ -7,6 +7,7 @@
  * @module db/snapshot-api
  */
 import { DeckApiError } from "@/lib/db/deck-api-answer";
+import type { PlayedSnapshotCard } from "@/lib/deck/snapshot-played-cards";
 
 export interface SnapshotMeta {
   id: string;
@@ -20,7 +21,7 @@ export interface SnapshotFull extends SnapshotMeta {
   cardList: unknown[];
 }
 
-/** Longest wait for the snapshot list, matching the other deck loading deadlines. */
+/** Longest wait for a read of the snapshots, matching the other deck loading deadlines. */
 export const SNAPSHOT_LIST_TIMEOUT_MS = 15_000;
 
 /**
@@ -73,6 +74,29 @@ export async function listSnapshots(deckId: string): Promise<SnapshotMeta[]> {
     return rejectRefusal(res, "listSnapshots", "Failed to fetch snapshots");
   }
   return res.json();
+}
+
+/**
+ * Read the cards one snapshot plays, to compare the deck with them (I-82).
+ * @returns The command zone and the main deck as saved, or null when the
+ *   snapshot is no longer there (404): it was deleted, which is no failure.
+ * @throws {DeckApiError} when the route refuses or fails otherwise.
+ */
+export async function readPlayedCards(
+  deckId: string,
+  snapshotId: string
+): Promise<readonly PlayedSnapshotCard[] | null> {
+  const res = await fetch(
+    `/api/decks/${encodeURIComponent(deckId)}/snapshots/${encodeURIComponent(snapshotId)}`,
+    { signal: AbortSignal.timeout(SNAPSHOT_LIST_TIMEOUT_MS) }
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    return rejectRefusal(res, "readPlayedCards", "Failed to read snapshot");
+  }
+  const answer: { readonly cards: readonly PlayedSnapshotCard[] } =
+    await res.json();
+  return answer.cards;
 }
 
 /**
