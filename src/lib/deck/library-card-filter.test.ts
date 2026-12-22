@@ -43,7 +43,7 @@ describe("librarySourceDecks", () => {
     aDeck({ id: "b", name: "Loaded B" }),
   ];
 
-  it("keeps the loaded page while the search is off, pending or failed", () => {
+  it("keeps the whole library while the search is off, pending or failed", () => {
     expect(librarySourceDecks(loaded, { kind: "off" })).toBe(loaded);
     expect(librarySourceDecks(loaded, { kind: "searching" })).toBe(loaded);
     expect(
@@ -54,18 +54,30 @@ describe("librarySourceDecks", () => {
   it("lists the found decks, taking the store's copy of a deck it holds", () => {
     const found = [
       aDeck({ id: "a", name: "Searched A", folderId: null }),
-      aDeck({ id: "z", name: "Beyond the page" }),
+      aDeck({ id: "z", name: "Not in the store" }),
     ];
 
     const listed = librarySourceDecks(loaded, {
       kind: "found",
+      deckIds: ["a", "z"],
       decks: found,
-      hasMore: false,
     });
 
     expect(listed.map((deck) => [deck.name, deck.folderId ?? null])).toEqual([
       ["Loaded A", "moved"],
-      ["Beyond the page", null],
+      ["Not in the store", null],
     ]);
+  });
+
+  // The answer names every match but carries fifty decks; the library can miss
+  // the others when a page of the listing failed.
+  it("leaves out a found deck that neither the library nor the answer holds", () => {
+    const listed = librarySourceDecks(loaded, {
+      kind: "found",
+      deckIds: ["b", "missing"],
+      decks: [],
+    });
+
+    expect(listed.map((deck) => deck.id)).toEqual(["b"]);
   });
 });

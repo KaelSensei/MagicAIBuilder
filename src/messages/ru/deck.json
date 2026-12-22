@@ -102,6 +102,8 @@
     "loadFailedTitle": "Не удалось загрузить ваши колоды",
     "loadFailedDescription": "Сервер отклонил запрос, поэтому список может быть неполным. Ваши колоды не потеряны. Повторите попытку через мгновение.",
     "loadFailedSubtitle": "Список колод недоступен",
+    "incompleteTitle": "{count, plural, one {1 of your decks} other {{count} of your decks}} could not be loaded",
+    "incompleteDescription": "This list is incomplete: the search, the filters and the sort leave {count, plural, one {it} other {them}} out.",
     "retry": "Повторить",
     "sessionTimeoutTitle": "Сессия проверялась слишком долго",
     "sessionTimeoutDescription": "Проверка аккаунта не завершилась. Сохранённые колоды не изменились. Попробуйте снова.",
@@ -117,7 +119,6 @@
       "searching": "Searching your decks…",
       "failed": "Your decks could not be searched by card. The full list stays on screen.",
       "retry": "Try again",
-      "truncated": "Showing the {count} most recently edited decks that match. Name another card to narrow the search.",
       "searchEmpty": "No deck matches the card filter. Remove a card above, or clear the search, to see more decks."
     },
     "traitFilter": {

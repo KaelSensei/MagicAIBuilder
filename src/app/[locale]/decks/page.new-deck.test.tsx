@@ -530,14 +530,14 @@ describe("naming the copy of a deck", () => {
     expect(duplications).toEqual([{ name: `${"a".repeat(192)} (copie)` }]);
   });
 
-  // The store loads one page of decks; a card search also lists decks beyond it.
-  it("names the copy in French for a deck a card search found beyond the loaded page", async () => {
+  // A deck added in another tab since the library loaded is found by the search alone.
+  it("names the copy in French for a deck a card search found outside the loaded library", async () => {
     serveLibraryOf(ATRAXA);
     server.use(
       http.get("*/api/decks/search", () =>
         HttpResponse.json({
+          deckIds: ["deck-31"],
           decks: [emptyApiDeck("deck-31", "Edgar's Vampires")],
-          hasMore: false,
         })
       )
     );

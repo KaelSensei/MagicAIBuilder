@@ -25,6 +25,12 @@ import {
 } from "@/lib/deck/multiples";
 import { copiesCountedFor, isCountedZone } from "@/lib/deck/counted-copies";
 import { deleteOnServer, type DeckDeletion } from "@/lib/deck/deck-deletion";
+import {
+  libraryAfterReading,
+  listingFailure,
+} from "@/lib/deck/deck-library-merge";
+import { readDeckLibrary } from "@/lib/deck/deck-library-read";
+import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
 import * as deckApi from "@/lib/db/deck-api";
 import {
   DeckApiError,
@@ -679,8 +685,10 @@ export interface DeckStore {
   decks: Record<string, Deck>;
   activeDeckId: string | null;
   isSyncing: boolean;
-  /** Why the last deck listing failed, or null when it succeeded. */
+  /** Why the last deck listing failed, in whole or in part, or null when it succeeded. */
   loadError: string | null;
+  /** The player's decks missing from `decks`: a page of the last listing failed. 0 when all are there. */
+  unlistedDeckCount: number;
   /** Individual deck hydration failure, scoped to the deck being opened: missing or failed. */
   deckOpenError: DeckOpenError | null;
 
@@ -1345,6 +1353,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   activeDeckId: null,
   isSyncing: false,
   loadError: null,
+  unlistedDeckCount: 0,
   deckOpenError: null,
   undoStack: [],
   gameChangerNames: new Set<string>(),
@@ -1702,29 +1711,19 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }
   },
 
-  // Load deck listing from the DB (lightweight: only commander/partner/companion + card count)
+  // Load the whole deck library from the DB (lightweight: only commander/partner/companion + card count)
   loadDecks: async () => {
     const requestId = ++latestDeckListRequest;
     set({ isSyncing: true });
     try {
-      const response = await deckApi.fetchDecks();
+      const reading = await readDeckLibrary((page) =>
+        deckApi.fetchDecks(page, DECK_LISTING_MAX_PAGE_SIZE)
+      );
       if (requestId !== latestDeckListRequest) return;
 
-      set((state) => {
-        const decks: Record<string, Deck> = {};
-        for (const d of response.decks) {
-          const incoming = apiDeckToStoreDeck(d);
-          const existing = state.decks[d.id];
-
-          // Keep the fuller copy. The listing is deliberately lightweight, so
-          // overwriting wholesale threw away cards that setActiveDeck had just
-          // fetched — the deck went back to empty moments after loading.
-          decks[d.id] = existing && !isDeckStub(existing) ? existing : incoming;
-        }
-        // Decks absent from the listing were deleted server-side, so the
-        // rebuilt map drops them rather than merging them back in.
-        return { decks, loadError: null };
-      });
+      if (reading.kind === "partial")
+        logger.error("Some decks were not listed", "loadDecks", reading.error);
+      set((state) => libraryAfterReading(state.decks, reading));
     } catch (err) {
       if (requestId !== latestDeckListRequest) return;
       // Record the failure as well as logging it. Swallowing it left the page
@@ -1732,7 +1731,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       // account, with no way for the user to tell the difference or retry.
       logger.error("Unexpected error", "loadDecks", err);
       set({
-        loadError: err instanceof Error ? err.message : "Failed to load decks",
+        loadError: listingFailure(err),
       });
     } finally {
       if (requestId === latestDeckListRequest)
