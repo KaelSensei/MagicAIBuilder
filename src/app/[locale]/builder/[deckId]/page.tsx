@@ -70,7 +70,7 @@ import { BuilderToolbarOverflow } from "@/components/builder/BuilderToolbarOverf
 import { searchPanelStyle } from "@/components/builder/search-panel-style";
 import { SharePopover } from "@/components/deck/SharePopover";
 import { GameChangersBadge } from "@/components/deck/GameChangersBadge";
-import { BanlistAlert } from "@/components/deck/BanlistAlert";
+import { DeckProblemsSlot } from "@/components/deck/DeckProblemsSlot";
 import {
   buildSearchQuery,
   buildCommanderSearchQuery,
@@ -518,7 +518,6 @@ export default function BuilderPage() {
   );
   const [showPlaytest, setShowPlaytest] = useState(false);
   const [printingCard, setPrintingCard] = useState<ScryfallCard | null>(null);
-  const [isBanlistAlertDismissed, setIsBanlistAlertDismissed] = useState(false);
 
   // State for changing the printing/edition of an existing deck card
   const [deckCardForPrinting, setDeckCardForPrinting] =
@@ -542,19 +541,6 @@ export default function BuilderPage() {
     ],
     [deck]
   );
-
-  const banlistAlertKey = useMemo(() => {
-    if (!stats) {
-      return "";
-    }
-
-    const ruleIssueIds = stats.commanderRuleIssues.map((issue) => issue.cardId);
-    return `${stats.bannedCards.join("\u0000")}::${stats.colorIdentityViolations.join("\u0000")}::${ruleIssueIds.join("\u0000")}`;
-  }, [stats]);
-
-  useEffect(() => {
-    setIsBanlistAlertDismissed(false);
-  }, [banlistAlertKey]);
 
   const naturalSearchContext = useMemo(
     () =>
@@ -1312,21 +1298,14 @@ export default function BuilderPage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3, delay: 0.1 }}
           >
-            {/* Banlist alert */}
-            {stats &&
-              !isBanlistAlertDismissed &&
-              (stats.bannedCards.length > 0 ||
-                stats.colorIdentityViolations.length > 0 ||
-                stats.commanderRuleIssues.length > 0) && (
-                <div className="p-3 border-b border-[var(--line)]">
-                  <BanlistAlert
-                    bannedCards={stats.bannedCards}
-                    colorViolations={stats.colorIdentityViolations}
-                    rulesIssues={stats.commanderRuleIssues}
-                    onDismiss={() => setIsBanlistAlertDismissed(true)}
-                  />
-                </div>
-              )}
+            {stats && (
+              <DeckProblemsSlot
+                key={deckId}
+                deck={deck}
+                stats={stats}
+                isSaving={isSyncing}
+              />
+            )}
 
             <DeckEditor
               deck={deck}
