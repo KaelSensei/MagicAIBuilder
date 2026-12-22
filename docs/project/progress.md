@@ -5,7 +5,7 @@
 | Field         | Value                                  |
 | ------------- | -------------------------------------- |
 | Current Phase | Phase 15 — Internationalization (i18n) |
-| Last Updated  | 2026-12-21                             |
+| Last Updated  | 2026-12-22                             |
 | Status        | 🚀 Active Development                  |
 | Main Branch   | `main`                                 |
 
@@ -35,6 +35,7 @@
 
 ### Latest delivery
 
+- 2026-12-22: the Ledger redesign in production, and a night of merges. #2226 restyles the whole app and reached `main` the same night (#2227, #2228), after #2222 and #2177 had released #2167 to #2221; 24 migrations production lacked were applied on 2026-12-21, so its schema is up to date at 44. On `dev` since: #2231 adds the table view of a public or shared deck (I-50 slice 9) and #2235 the export by any visitor (I-50 slice 8, requirement 5.2); #2232 imports the printing a line names (I-62 slice 1, partly); #2233 shows the server's legality verdict in the builder (I-42 slice 2); #2234 adds every copy an import asks for to a row already held; #2236 names each Game Changer's category in the bracket audit (I-48 slice 14), limits community writes per account (I-38 requirement 5.3) and fits the public deck's actions on a phone in French. #2237 gives each slot of a completion its alternatives, a skip and "Fill this role" (I-76 slice 8, partly). #2223, #2225 and #2229 update dependencies. Each feature and fix passed the merge queue's full unit suite (13,277 to 13,605 tests at the rebase tips). No migration merged. The metrics above were not recounted for this entry.
 - 2026-12-21, late night: the phone gate and the phone layout. #2213 adds a blocking `@phone` Playwright gate in mobile Chromium and WebKit and fixes the header's phone menu and the landing bar (I-117 slice 1, I-40 slice 4's phone projects); #2215 and #2216 add stats, Game Changers, precons, a public profile, settings and the collection to it (I-117 slice 6, partly); #2217 names the zone a search add went to, with a 44 px + on touch (I-117 3.3), and #2218 stops a refused add from claiming one; #2219 and #2220 turn the remaining dialogs into phone sheets and stack the printing selector (I-117 5.1). Each passed the merge queue's full unit suite (13,083 to 13,113 tests at the rebase tips). No migration. The metrics above were not recounted for this entry.
 - 2026-12-21, night: Discord embed and the phone layout. #2203 and #2204 serve a public deck's Discord component embed in the page's language (I-46 requirement 2.8); #2208 counts a public deck's main deck and command zone only; #2212 words its bracket "Target bracket N"; #2205 and #2207 add I-117 Responsive layout and its decisions; #2206, #2209, #2210 and #2211 deliver its slices 2, 4 and 5 and requirements 3.1 and 3.2; #2202 names an owned card's badge for a screen reader (I-04). Each passed the merge queue's full unit suite (13,028 to 13,080 tests at the rebase tips). No migration. The metrics above were not recounted for this entry.
 - 2026-12-21: The Mana base check, the completion, Tabletop Simulator, stats and chat previews. #2188 lets the Mana base check skip a driver not needed on curve (I-58 requirement 3.3); #2190, #2191, #2193 and #2194 give the completion its average mana value and Game Changers before and after, the basics by source target, an add-everything button after a snapshot, and the cards a rule kept out (I-76 requirements 7.4, 6.2, 8.1 and 4.6); #2197 exports to Tabletop Simulator (I-50 slice 7); #2195 lets the stats page count all decks (I-60 requirement 3.1); #2199 names a deck's commanders, card count and declared bracket in its chat preview (I-46 requirement 2.3); #2198 gives a profile one canonical whatever the letter case; #2192 guards against Scryfall's retired image sizes (I-05); #2196 clears the four SonarCloud findings on `main`. The metrics above were not recounted for this entry.
@@ -384,6 +385,13 @@
 
 ## Known open issues
 
+- **Gaps left by the merges of #2226 to #2237** (2026-12-22), from their bodies' follow-ups, not confirmed again in the code.
+  - Completion (#2237): the two-card combo check just before the write is slice 9's, and the summary has no owned share or cost to acquire.
+  - Ledger (#2226): the share page's header counts rows, not copies; `/u/<name>` tells its own signed-in owner "Sign in to follow"; em dashes remain outside the locale files, in some accessible names, bracket warnings, printed sheets and API messages.
+  - Public and shared decks: the deck and share pages print category names in English under `/fr`, and the table view shows a double-faced card's front only (#2231); a share link offers six export targets of 13 (#2235); the quiet links under the public deck's actions stay under 44 px (#2236).
+  - Import: `*F*` after a printing stays in the card's name, and URL imports, `.csv` files and Bulk Edit still go by name (#2232). A line whose save fails is still counted as added (#2234).
+  - Legality (#2233): the bracket panel's "Banned cards in deck" line and the card rows' badge still read the browser's own list, and a guest deck's alert says "Banned in Commander" whatever the format.
+  - The community limits are counted in each server instance's memory, and card packages have none (#2236).
 - **Gaps left by the merges of #2213 and #2215 to #2220** (2026-12-21), from their bodies' follow-ups, not confirmed again in the code.
   - I-117: the gate has no German landing entry, and the builder, search and card page are not in it (search lives in the builder; there is no card route) (#2213, #2215). The Lighthouse mobile preset of I-40 slice 4 is not built (#2213).
   - A sighted phone player sees a check after a search add, not the zone's name, and the 44 px + also enlarges the grid tiles' corner badge on touch (#2217); the check now appears only after the add settles (#2218).
