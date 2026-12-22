@@ -367,3 +367,24 @@ describe("PublicDeckActions", () => {
     });
   });
 });
+
+describe("PublicDeckActions table view (I-50 requirement 6.1)", () => {
+  it.each([
+    ["en", "Table view", "/deck/deck-1/table"],
+    ["fr", "Vue de table", "/fr/deck/deck-1/table"],
+  ] as const)(
+    "links it under %s, for a signed-out visitor too",
+    (locale, name, href) => {
+      renderWithIntl(
+        <PublicDeckActions
+          deckId="deck-1"
+          deckName="Superfriends"
+          isSignedIn={false}
+        />,
+        { locale }
+      );
+
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  );
+});

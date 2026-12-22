@@ -32,6 +32,9 @@ vi.mock(
   () => import("@/test/i18n-navigation-stub")
 );
 
+/** Where the share link's table view lives. */
+const TABLE_HREF = "/share/abc123XYZ-_0/table";
+
 const ATRAXA = "d0d33d52-3d28-4635-b985-51e126289259";
 const SOL_RING = "fc817e07-c1f3-469f-9cf7-0945dea7400f";
 
@@ -85,7 +88,9 @@ describe("ShareDeckView images", () => {
   // The art crop drops the artist's name, so this page draws whole cards only.
   // Scryfall retires its JPEGs, which older decks still store.
   it("draws the commander whole from Scryfall's WebP version of its stored JPEG, and no art crop", () => {
-    const { container } = renderWithIntl(<ShareDeckView deck={deck} />);
+    const { container } = renderWithIntl(
+      <ShareDeckView tableHref={TABLE_HREF} deck={deck} />
+    );
 
     expect(screen.getByRole("img", { name: "Atraxa" })).toHaveAttribute(
       "src",
@@ -97,7 +102,9 @@ describe("ShareDeckView images", () => {
 
   it("lists the other cards as text, and draws them whole in the card view", async () => {
     const user = userEvent.setup();
-    const { container } = renderWithIntl(<ShareDeckView deck={deck} />);
+    const { container } = renderWithIntl(
+      <ShareDeckView tableHref={TABLE_HREF} deck={deck} />
+    );
     expect(screen.getByText("Sol Ring")).toBeInTheDocument();
     expect(container.innerHTML).not.toContain(SOL_RING);
 
@@ -283,7 +290,9 @@ const TWO_DROP_DECK = aDeck({
 });
 
 function renderSharedPage(deck: Deck): RenderResult {
-  return renderWithProviders(<ShareDeckView deck={sharedDeckOf(deck)} />);
+  return renderWithProviders(
+    <ShareDeckView tableHref={TABLE_HREF} deck={sharedDeckOf(deck)} />
+  );
 }
 
 /** The builder's chart for the same deck, as `DeckStats` draws it from `deckAnalysisCards`. */
@@ -455,9 +464,12 @@ describe("ShareDeckView against computeDeckStats", () => {
   });
 
   it("writes both averages with a decimal comma for a French reader (I-37)", () => {
-    renderWithProviders(<ShareDeckView deck={sharedDeckOf(DECK)} />, {
-      locale: "fr",
-    });
+    renderWithProviders(
+      <ShareDeckView tableHref={TABLE_HREF} deck={sharedDeckOf(DECK)} />,
+      {
+        locale: "fr",
+      }
+    );
 
     expect(screen.getByText("CMC moy.").nextElementSibling?.textContent).toBe(
       "2,25"
@@ -527,6 +539,22 @@ describe("ShareDeckView against computeDeckStats", () => {
     ]);
     expect(curveFigures(sharedPage.container)).toEqual(
       curveFigures(builderChart.container)
+    );
+  });
+});
+
+describe("ShareDeckView table view (I-50 requirement 6.1)", () => {
+  it.each([
+    ["en", "Table view"],
+    ["fr", "Vue de table"],
+  ] as const)("links it under %s, behind the same token", (locale, name) => {
+    renderWithIntl(<ShareDeckView tableHref={TABLE_HREF} deck={deck} />, {
+      locale,
+    });
+
+    expect(screen.getByRole("link", { name })).toHaveAttribute(
+      "href",
+      TABLE_HREF
     );
   });
 });
