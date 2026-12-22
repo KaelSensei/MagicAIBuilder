@@ -4,7 +4,7 @@
  * or fails by hand (`controlledImport`). The dialog it loads is the shared
  * `Modal`, so focus, Escape and focus return are Radix's own.
  */
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -49,6 +49,44 @@ function AuditPage({ part }: { readonly part: OnDemandPart<AuditDialogCode> }) {
         open={open}
         title="Deck audit"
         onClose={close}
+      >
+        {(Dialog) => <Dialog open={open} onClose={close} />}
+      </OnDemandDialog>
+    </>
+  );
+}
+
+/** A page whose opener leaves once pressed, as My Decks' empty panel does on an import. */
+function LeavingOpenerPage({
+  part,
+}: {
+  readonly part: OnDemandPart<AuditDialogCode>;
+}) {
+  const [pressed, setPressed] = useState(false);
+  const [open, setOpen] = useState(false);
+  const fallback = useRef<HTMLButtonElement>(null);
+  const focusFallback = useCallback(() => fallback.current, []);
+  const close = () => setOpen(false);
+  const press = () => {
+    setPressed(true);
+    setOpen(true);
+  };
+  return (
+    <>
+      <button type="button" ref={fallback}>
+        Back
+      </button>
+      {!pressed && (
+        <button type="button" onClick={press}>
+          Audit
+        </button>
+      )}
+      <OnDemandDialog
+        part={part}
+        open={open}
+        title="Deck audit"
+        onClose={close}
+        returnFocusFallback={focusFallback}
       >
         {(Dialog) => <Dialog open={open} onClose={close} />}
       </OnDemandDialog>
@@ -114,6 +152,21 @@ describe("OnDemandDialog", () => {
     await act(async () => calls[0].resolve(AuditDialog));
 
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("gives focus to the fallback when the player closes the loading state and the opener has left the page", async () => {
+    const user = userEvent.setup();
+    const code = controlledImport<AuditDialogCode>();
+    renderWithIntl(
+      <LeavingOpenerPage part={onDemandPart("AuditDialog", code.importCode)} />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Audit" }));
+    await user.keyboard("{Escape}");
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Back" })).toHaveFocus()
+    );
   });
 
   it("loads its code once the browser is idle, before any press, so a press opens the dialog at once", async () => {

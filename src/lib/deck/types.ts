@@ -52,10 +52,11 @@ export type { BracketLevel };
 /**
  * How a card added to a deck gets its printing (I-57 requirement 2.1, slice 1).
  *
- * - `explicit`: the player chose this printing in this action, in the printing selector. It is
- *   added as chosen, whatever the collection holds: the first precedence rule of I-57.
- * - `owned-first`: the card was named, searched, dragged or imported, so its printing is
- *   incidental. An owned printing of the same name replaces it when the collection holds one.
+ * - `explicit`: the player chose this printing in this action, in the printing selector, or the
+ *   decklist they import names it (I-62 slice 1). It is added as chosen, whatever the collection
+ *   holds: the first two precedence rules of I-57.
+ * - `owned-first`: the card was named, searched, dragged or imported by its name alone, so its
+ *   printing is incidental. An owned printing of the same name replaces it when the collection holds one.
  */
 export type PrintingChoice = "explicit" | "owned-first";
 
