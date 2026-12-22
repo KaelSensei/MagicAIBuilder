@@ -20,6 +20,7 @@ import {
 import { useDeckStore } from "@/lib/deck/store";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
 import type { Deck, DeckCard } from "@/lib/deck/types";
+import { useDeckViewPreferencesStore } from "@/lib/ui/deck-view-preferences";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { setupMsw } from "@/test/msw";
@@ -96,8 +97,8 @@ function renderEditor(deck: Deck, view: "list" | "grid", locale: TestLocale) {
     decks: { [deck.id]: deck },
     activeDeckId: deck.id,
     isSyncing: false,
-    deckViewMode: view,
   });
+  useDeckViewPreferencesStore.setState({ viewMode: view });
   renderWithProviders(
     <DndContext>
       <DeckEditor deck={deck} onRemoveCard={vi.fn()} />
