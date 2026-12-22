@@ -1,6 +1,6 @@
 /**
- * Batched Scryfall card lookups: names or printing ids, 75 per collection request, one request
- * after another through the client's queue.
+ * Batched Scryfall card lookups: names, printing ids, or set codes with collector numbers, 75 per
+ * collection request, one request after another through the client's queue.
  *
  * The one place the deck dialogs ask Scryfall for a list of cards. A request that breaks (timeout,
  * network, error status) surfaces as a `CardLookupError`, so a dialog can tell the player the
@@ -15,6 +15,7 @@ import type {
   ScryfallCollectionResponse,
 } from "@/lib/scryfall/types";
 import { CardLookupError } from "./card-lookup-error";
+import type { PrintingRef } from "./exports/printing";
 import { scryfallCollectionLookupNames } from "@/lib/scryfall/name-index";
 import { forEachSequential } from "@/lib/async/sequential";
 
@@ -67,6 +68,25 @@ export async function fetchInBatches(
     names.flatMap((n) =>
       scryfallCollectionLookupNames(n.name).map((name) => ({ name }))
     )
+  );
+}
+
+/**
+ * Fetch Scryfall cards by set code and collector number, 75 per request.
+ *
+ * @param printings - the printings asked for, each once; Scryfall ignores the case of a set code
+ *   and heeds that of a collector number (checked on `/cards/collection`, 2026-12-22)
+ * @returns the cards Scryfall found; printings it did not know are absent
+ * @throws {CardLookupError} when a request did not answer
+ */
+export async function fetchPrintingsInBatches(
+  printings: readonly PrintingRef[]
+): Promise<ScryfallCard[]> {
+  return collectInBatches(
+    printings.map(({ setCode, collectorNumber }) => ({
+      set: setCode,
+      collector_number: collectorNumber,
+    }))
   );
 }
 

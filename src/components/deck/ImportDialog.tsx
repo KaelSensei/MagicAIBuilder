@@ -1,16 +1,18 @@
 "use client";
-// Import deck from plain text or URL — Radix Dialog
-// Supports both trigger-based (children) and controlled (open/onOpenChange) usage
+// Import deck from plain text or URL — Radix Dialog, controlled by its host.
+// Pages render it through `ImportDialogSlot`, which loads this module on demand.
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { parseTextDecklist } from "@/lib/deck/import";
-import { fetchInBatches } from "@/lib/deck/batch-fetch";
+import { lookUpDecklist, type DecklistLookup } from "@/lib/deck/import-lookup";
+import { decklistLines } from "@/lib/deck/import-printings";
 import { useDeckStore } from "@/lib/deck/store";
 import { logger } from "@/lib/logger";
 import { ImportFromUrlTab } from "@/components/deck/ImportFromUrlTab";
 import { ImportFileButton } from "@/components/deck/ImportFileButton";
+import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import {
   importIntoDeck,
@@ -27,23 +29,23 @@ import {
   DIALOG_FOOTER,
   DIALOG_POSITION,
 } from "@/components/ui/dialog-layout";
+import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { useResetAfterClose } from "@/hooks/useResetAfterClose";
 import { getDuplicateImportedNames } from "@/lib/import/import-preview";
-import type { ScryfallCard } from "@/lib/scryfall/types";
-import {
-  buildScryfallNameIndex,
-  getUnmatchedImportedNames,
-} from "@/lib/scryfall/name-index";
+import { buildScryfallNameIndex } from "@/lib/scryfall/name-index";
 
 type ImportTab = "text" | "url";
 
-type ImportDialogProps =
-  | { children: React.ReactNode; open?: never; onOpenChange?: never }
-  | {
-      children?: React.ReactNode;
-      open: boolean;
-      onOpenChange: (v: boolean) => void;
-    };
+/** Whether the import dialog is open, and who hears that it should close. */
+export interface ImportDialogProps {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  /**
+   * Where focus goes on close when nothing had it as the dialog opened, or when the opener has
+   * left the page. Keep it stable across renders (a `useCallback`).
+   */
+  readonly returnFocusFallback?: () => HTMLElement | null;
+}
 
 type ImportStatus = "idle" | "validating" | "done" | "warning" | "error";
 
@@ -81,43 +83,30 @@ function readOpenDeck() {
 }
 
 /**
- * The dialog's state after an import: a warning when a name went unfound, the deck refused a
- * card, or nothing was added.
+ * The dialog's state after an import: a warning when a name went unfound, a line fell back from
+ * its printing to its name, the deck refused a card, or nothing was added.
  */
 function importedStatus(
   outcome: Extract<DeckImportOutcome, { kind: "imported" }>,
-  missingCount: number
+  { missingNames, fallbacks }: DecklistLookup
 ): ImportStatus {
   const complete =
-    missingCount === 0 && outcome.refused.length === 0 && outcome.added > 0;
+    missingNames.length === 0 &&
+    fallbacks.length === 0 &&
+    outcome.refused.length === 0 &&
+    outcome.added > 0;
   return complete ? "done" : "warning";
-}
-
-function importedCardNames(parsed: ParsedImport): { name: string }[] {
-  return [
-    ...(parsed.commander ? [{ name: parsed.commander }] : []),
-    ...(parsed.partner ? [{ name: parsed.partner }] : []),
-    ...(parsed.companion ? [{ name: parsed.companion }] : []),
-    ...Array.from(new Set(parsed.cards.map((card) => card.name))).map(
-      (name) => ({ name })
-    ),
-  ];
 }
 
 function getTextImportDuplicateNames(
   preview: ParsedImport | null,
-  previewCards: ScryfallCard[] | null
+  lookup: DecklistLookup | null
 ): string[] {
-  if (!preview || !previewCards) return [];
+  if (!preview || !lookup) return [];
 
   return getDuplicateImportedNames(
-    [
-      ...(preview.commander ? [{ name: preview.commander }] : []),
-      ...(preview.partner ? [{ name: preview.partner }] : []),
-      ...(preview.companion ? [{ name: preview.companion }] : []),
-      ...preview.cards,
-    ],
-    buildScryfallNameIndex(previewCards)
+    decklistLines(preview),
+    buildScryfallNameIndex(lookup.cards)
   );
 }
 
@@ -169,15 +158,16 @@ function TextImportPreview({
 function TextImportFeedback({
   status,
   message,
-  missingNames,
+  lookup,
   refused,
 }: {
   readonly status: ImportStatus;
   readonly message: string;
-  readonly missingNames: readonly string[];
+  readonly lookup: DecklistLookup | null;
   readonly refused: readonly RefusedCard[];
 }) {
   const t = useTranslations("deck");
+  const missingNames = lookup?.missingNames ?? [];
   return (
     <>
       {message && (
@@ -204,6 +194,7 @@ function TextImportFeedback({
           </ul>
         </div>
       )}
+      <ImportPrintingFallbacks lines={lookup?.fallbacks ?? []} />
       <ImportRefusedCards refused={refused} />
     </>
   );
@@ -213,7 +204,7 @@ function TextImportActions({
   status,
   text,
   preview,
-  previewCards,
+  lookup,
   onClose,
   onPreview,
   onImport,
@@ -221,7 +212,7 @@ function TextImportActions({
   readonly status: ImportStatus;
   readonly text: string;
   readonly preview: ParsedImport | null;
-  readonly previewCards: readonly ScryfallCard[] | null;
+  readonly lookup: DecklistLookup | null;
   readonly onClose: () => void;
   readonly onPreview: () => void;
   readonly onImport: () => void;
@@ -243,7 +234,7 @@ function TextImportActions({
           disabled={
             !text.trim() ||
             status === "validating" ||
-            (preview !== null && previewCards?.length === 0)
+            (preview !== null && lookup?.cards.length === 0)
           }
         >
           {status === "validating" && (
@@ -258,40 +249,34 @@ function TextImportActions({
   );
 }
 
+/** The import dialog: a decklist pasted, read from files or fetched from a URL, into the open deck. */
 export function ImportDialog({
-  children,
-  open: controlledOpen,
-  onOpenChange: controlledOnOpenChange,
+  open,
+  onOpenChange,
+  returnFocusFallback,
 }: ImportDialogProps) {
   const t = useTranslations("deck");
-  const [internalOpen, setInternalOpen] = useState(false);
+  const focusReturn = useDialogFocusReturn(returnFocusFallback);
   const [activeTab, setActiveTab] = useState<ImportTab>("text");
   const [text, setText] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [message, setMessage] = useState("");
-  const [missingNames, setMissingNames] = useState<string[]>([]);
   const [refused, setRefused] = useState<readonly RefusedCard[]>([]);
   const [preview, setPreview] = useState<ReturnType<
     typeof parseTextDecklist
   > | null>(null);
-  const [previewCards, setPreviewCards] = useState<ScryfallCard[] | null>(null);
+  const [lookup, setLookup] = useState<DecklistLookup | null>(null);
   const previewRequest = useRef(0);
-
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : internalOpen;
-  const setOpen = isControlled
-    ? (v: boolean) => controlledOnOpenChange?.(v)
-    : setInternalOpen;
 
   const addCard = useDeckStore((s) => s.addCard);
   const setCommander = useDeckStore((s) => s.setCommander);
   const setPartner = useDeckStore((s) => s.setPartner);
   const setCompanion = useDeckStore((s) => s.setCompanion);
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
-  const duplicateNames = getTextImportDuplicateNames(preview, previewCards);
+  const duplicateNames = getTextImportDuplicateNames(preview, lookup);
 
   const handleImport = async () => {
-    if (!preview || !previewCards?.length) return;
+    if (!preview || !lookup?.cards.length) return;
     if (!activeDeckId) {
       setStatus("error");
       setMessage(t("import.noDeckSelected"));
@@ -302,7 +287,7 @@ export function ImportDialog({
     setMessage(t("import.parsing"));
     try {
       const outcome = await importIntoDeck(
-        planTextImport(preview, previewCards),
+        planTextImport(preview, lookup.cards, lookup.printings),
         {
           addCard,
           setCommander,
@@ -317,7 +302,7 @@ export function ImportDialog({
         return;
       }
       setRefused(outcome.refused);
-      setStatus(importedStatus(outcome, missingNames.length));
+      setStatus(importedStatus(outcome, lookup));
       setMessage(
         outcome.added > 0
           ? t("import.importSuccess", { count: outcome.added })
@@ -345,27 +330,21 @@ export function ImportDialog({
       setMessage(t("import.noCardsFound"));
       return;
     }
-    const allCardNames = importedCardNames(parsed);
+    const names = new Set(decklistLines(parsed).map((line) => line.name));
     setStatus("validating");
-    setMessage(t("import.validating", { count: allCardNames.length }));
-    setMissingNames([]);
+    setMessage(t("import.validating", { count: names.size }));
+    setLookup(null);
     const requestId = ++previewRequest.current;
     try {
-      const foundCards = await fetchInBatches(allCardNames);
+      const found = await lookUpDecklist(parsed);
       if (requestId !== previewRequest.current) return;
-      setMissingNames(
-        getUnmatchedImportedNames(
-          allCardNames.map(({ name }) => name),
-          buildScryfallNameIndex(foundCards)
-        )
-      );
-      setPreviewCards(foundCards);
+      setLookup(found);
       setPreview(parsed);
       setStatus("idle");
       setMessage("");
     } catch (err) {
       if (requestId !== previewRequest.current) return;
-      // Only the card lookup can fail here, and `fetchInBatches` reports any
+      // Only the card lookup can fail here, and `lookUpDecklist` reports any
       // Scryfall failure (timeout, network, 5xx) as a CardLookupError, so the
       // lookup sentence fits whatever was thrown. The thrown text is
       // diagnostic and goes to the log (I-01).
@@ -379,8 +358,7 @@ export function ImportDialog({
   const clearPreview = () => {
     previewRequest.current++;
     setPreview(null);
-    setPreviewCards(null);
-    setMissingNames([]);
+    setLookup(null);
     setRefused([]);
   };
 
@@ -388,30 +366,28 @@ export function ImportDialog({
     setText("");
     setStatus("idle");
     setMessage("");
-    setMissingNames([]);
     setRefused([]);
     setPreview(null);
-    setPreviewCards(null);
+    setLookup(null);
     setActiveTab("text");
   }, []);
   const scheduleFormReset = useResetAfterClose(open, resetForm);
 
   const handleClose = () => {
     previewRequest.current++;
-    setOpen(false);
+    onOpenChange(false);
     scheduleFormReset();
   };
 
   return (
     <Dialog.Root
       open={open}
-      onOpenChange={(v) => (v ? setOpen(true) : handleClose())}
+      onOpenChange={(v) => (v ? onOpenChange(true) : handleClose())}
     >
-      {children && <Dialog.Trigger asChild>{children}</Dialog.Trigger>}
-
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40" />
         <Dialog.Content
+          {...focusReturn}
           className={cn(
             DIALOG_POSITION,
             "flex sm:w-[480px] sm:max-w-[90vw] flex-col gap-4 rounded-t-[var(--lumen-radius-xl)] sm:rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
@@ -516,14 +492,14 @@ export function ImportDialog({
               <TextImportFeedback
                 status={status}
                 message={message}
-                missingNames={missingNames}
+                lookup={lookup}
                 refused={refused}
               />
               <TextImportActions
                 status={status}
                 text={text}
                 preview={preview}
-                previewCards={previewCards}
+                lookup={lookup}
                 onClose={handleClose}
                 onPreview={() => void handlePreview()}
                 onImport={() => void handleImport()}
