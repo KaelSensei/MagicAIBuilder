@@ -17,6 +17,11 @@ import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
 import { CardLookupError } from "./card-lookup-error";
 import { lookUpDecklist } from "./import-lookup";
+import {
+  decklistLines,
+  printedLineText,
+  printingOfLine,
+} from "./import-printings";
 
 /** A printing as Scryfall sends it, its id made of its set and number. */
 function aPrinting(name: string, set: string, number: string): ScryfallCard {
@@ -28,6 +33,9 @@ function aPrinting(name: string, set: string, number: string): ScryfallCard {
   });
 }
 
+const SOL_RING_BY_ID = "a73297d2-580c-4174-a427-265f6916d09f";
+const UNKNOWN_ID = "00000000-0000-4000-8000-000000000000";
+
 /** What Scryfall knows; the first printing of a name is the one a name finds. */
 const CATALOG: readonly ScryfallCard[] = [
   aPrinting("Sol Ring", "msc", "210"),
@@ -36,11 +44,13 @@ const CATALOG: readonly ScryfallCard[] = [
   aPrinting("Fountain of Renewal", "plst", "M19-235"),
   aPrinting("Lightning Greaves", "cmm", "396"),
   aPrinting("Fire // Ice", "dmr", "215"),
+  { ...aPrinting("Sol Ring", "cmr", "472"), id: SOL_RING_BY_ID },
 ];
 
 const COLLECTION_REQUEST = z.object({
   identifiers: z.array(
     z.object({
+      id: z.string().optional(),
       name: z.string().optional(),
       set: z.string().optional(),
       collector_number: z.string().optional(),
@@ -52,7 +62,8 @@ type Identifier = z.infer<typeof COLLECTION_REQUEST>["identifiers"][number];
 /** The identifiers of each request, in order. */
 const requests: Identifier[][] = [];
 
-function find({ name, set, collector_number }: Identifier) {
+function find({ id, name, set, collector_number }: Identifier) {
+  if (id !== undefined) return CATALOG.find((card) => card.id === id);
   if (name === undefined) {
     return CATALOG.find(
       (card) => card.set === set && card.collector_number === collector_number
@@ -85,7 +96,8 @@ afterEach(() => {
 });
 
 /** Looks up a pasted decklist. */
-const lookUp = (text: string) => lookUpDecklist(parseTextDecklist(text));
+const lookUp = (text: string) =>
+  lookUpDecklist(decklistLines(parseTextDecklist(text)));
 
 describe("lookUpDecklist", () => {
   it("asks for a named printing by set and number, and for nothing else", async () => {
@@ -146,11 +158,54 @@ describe("lookUpDecklist", () => {
       "1 Sol Ring (C21) 9999\nSideboard\n1 sol ring (c21) 9999\n1 Sol Ring (C21) 8888"
     );
 
+    expect(lookup.fallbacks.map(printedLineText)).toEqual([
+      "Sol Ring (C21) 9999",
+      "Sol Ring (C21) 8888",
+    ]);
+  });
+
+  it("asks for a printing named by its Scryfall id, once, and for nothing else", async () => {
+    const lookup = await lookUpDecklist([
+      { name: "Sol Ring", printing: { scryfallId: SOL_RING_BY_ID } },
+      { name: "sol ring", printing: { scryfallId: SOL_RING_BY_ID } },
+    ]);
+
+    expect(requests).toEqual([[{ id: SOL_RING_BY_ID }]]);
     expect(
-      lookup.fallbacks.map(
-        ({ name, printing }) => `${name} ${printing.collectorNumber}`
+      printingOfLine(
+        { name: "Sol Ring", printing: { scryfallId: SOL_RING_BY_ID } },
+        lookup.printings
       )
-    ).toEqual(["Sol Ring 9999", "Sol Ring 8888"]);
+    ).toMatchObject({ name: "Sol Ring", set: "cmr" });
+    expect(lookup).toMatchObject({ missingNames: [], fallbacks: [] });
+  });
+
+  it("falls back to the name, listed by its name alone, when no card has the Scryfall id", async () => {
+    const lookup = await lookUpDecklist([
+      { name: "Sol Ring", printing: { scryfallId: UNKNOWN_ID } },
+      { name: "Lightning Greaves", printing: { scryfallId: SOL_RING_BY_ID } },
+    ]);
+
+    expect(lookup.cards.map((card) => card.id)).toEqual(["msc-210", "cmm-396"]);
+    // An id means nothing to a player, so only the name is shown.
+    expect(lookup.fallbacks.map(printedLineText)).toEqual([
+      "Sol Ring",
+      "Lightning Greaves",
+    ]);
+  });
+
+  it("asks for ids and set numbers in one request", async () => {
+    await lookUpDecklist([
+      { name: "Sol Ring", printing: { scryfallId: SOL_RING_BY_ID } },
+      {
+        name: "Arcane Signet",
+        printing: { setCode: "eld", collectorNumber: "331" },
+      },
+    ]);
+
+    expect(requests).toEqual([
+      [{ id: SOL_RING_BY_ID }, { set: "eld", collector_number: "331" }],
+    ]);
   });
 
   it("matches a double-faced card's printing by its front face, its full name or Magic Online's spelling", async () => {

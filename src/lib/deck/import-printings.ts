@@ -3,9 +3,9 @@
  * for them (I-62 slice 1, I-57 requirement 3.2).
  *
  * Deck building, pure. A line keeps the printing it names only when Scryfall's
- * card at that set and number is the card the line names; any other line goes
- * by its name. The parser that reads the lines is `import.ts`, the lookup that
- * asks Scryfall is `import-lookup.ts`.
+ * card at that set and number, or at that id, is the card the line names; any
+ * other line goes by its name. The parsers read a line's printing through
+ * `line-printing.ts`, the lookup that asks Scryfall is `import-lookup.ts`.
  *
  * @module deck/import-printings
  */
@@ -14,13 +14,13 @@ import {
   normalizeImportedName,
 } from "@/lib/scryfall/name-index";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import type { PrintingRef } from "./exports/printing";
 import type { CommandZoneSlot, ImportResult } from "./import";
+import { printingText, type SourcePrinting } from "./line-printing";
 
 /** A decklist line's card name, and the printing it names, if any. */
 export interface DecklistLine {
   readonly name: string;
-  readonly printing?: PrintingRef;
+  readonly printing?: SourcePrinting;
 }
 
 /** A decklist line that names its printing. */
@@ -36,9 +36,11 @@ export const COMMAND_ZONE_SLOTS: readonly CommandZoneSlot[] = [
   "companion",
 ];
 
-/** Identifies a printing: the parser and Scryfall both write the set code in lower case. */
-function printingKey({ setCode, collectorNumber }: PrintingRef): string {
-  return `${setCode}/${collectorNumber}`;
+/** Identifies a printing: the parser and Scryfall both write a set code and an id in lower case. */
+function printingKey(printing: SourcePrinting): string {
+  return "scryfallId" in printing
+    ? printing.scryfallId
+    : `${printing.setCode}/${printing.collectorNumber}`;
 }
 
 /**
@@ -73,8 +75,8 @@ export function namesPrinting(line: DecklistLine): line is PrintedLine {
  */
 export function printingsNamed(
   lines: readonly DecklistLine[]
-): readonly PrintingRef[] {
-  const byKey = new Map<string, PrintingRef>();
+): readonly SourcePrinting[] {
+  const byKey = new Map<string, SourcePrinting>();
   for (const { printing } of lines.filter(namesPrinting)) {
     byKey.set(printingKey(printing), printing);
   }
@@ -84,25 +86,24 @@ export function printingsNamed(
 /**
  * Indexes the cards Scryfall returned for a set of printings.
  *
- * @param cards - cards asked for by set and collector number; one without
- *   either field cannot answer a line and is left out
+ * @param cards - cards asked for by set and collector number, or by id; one
+ *   without a set or a number answers only a line that names its id
  */
 export function indexPrintings(cards: readonly ScryfallCard[]): NamedPrintings {
-  return new Map(
-    cards.flatMap((card) =>
-      card.set && card.collector_number
-        ? [
-            [
-              printingKey({
-                setCode: card.set,
-                collectorNumber: card.collector_number,
-              }),
-              card,
-            ] as const,
-          ]
-        : []
-    )
-  );
+  const index = new Map<string, ScryfallCard>();
+  for (const card of cards) {
+    index.set(printingKey({ scryfallId: card.id }), card);
+    if (card.set && card.collector_number) {
+      index.set(
+        printingKey({
+          setCode: card.set,
+          collectorNumber: card.collector_number,
+        }),
+        card
+      );
+    }
+  }
+  return index;
 }
 
 /**
@@ -128,11 +129,12 @@ export function printingOfLine(
 }
 
 /**
- * A line as a decklist writes it, without its quantity: `Sol Ring (C21) 263`.
- * The spelling is the same in every language.
+ * A line as the player is shown it, without its quantity: `Sol Ring (C21) 263`,
+ * or its name alone when it names its printing by an id, which means nothing to
+ * a reader. The spelling is the same in every language.
  *
  * @param line - a line that names its printing
  */
 export function printedLineText({ name, printing }: PrintedLine): string {
-  return `${name} (${printing.setCode.toUpperCase()}) ${printing.collectorNumber}`;
+  return "scryfallId" in printing ? name : `${name} ${printingText(printing)}`;
 }

@@ -13,6 +13,8 @@
  * All external calls happen server-side (called from /api/import/url).
  */
 
+import { sourcePrinting, type PrintingFacts, type SourcePrinting } from "@/lib/deck/line-printing";
+
 export type ImportSource =
   | "moxfield"
   | "archidekt"
@@ -29,6 +31,8 @@ export interface UrlImportCard {
   readonly isPartner: boolean;
   readonly isCompanion?: boolean;
   readonly zone: "main" | "sideboard" | "maybeboard";
+  /** The printing the source names; absent when it names none (I-57 requirement 3.2). */
+  readonly printing?: SourcePrinting;
 }
 
 export interface UrlImportResult {
@@ -111,11 +115,23 @@ import {
   mtgTop8FormatCode,
 } from "./mtgtop8-command-zone";
 
+/**
+ * The printing a site's card names, as a field to spread into the imported card.
+ *
+ * @param facts - the site's own values, unchecked; they come from a third party's payload
+ * @returns the field, or nothing when the card names no printing in full
+ */
+function printingField(facts: PrintingFacts): Pick<UrlImportCard, "printing"> {
+  const printing = sourcePrinting(facts);
+  return printing ? { printing } : {};
+}
+
 // ─── Moxfield ─────────────────────────────────────────────────────────────────
 
 interface MoxfieldCard {
   quantity: number;
-  card: { name: string };
+  /** `scryfall_id` is the printing the deck's owner chose. */
+  card: { name: string; scryfall_id?: unknown };
 }
 
 interface MoxfieldBoard {
@@ -203,6 +219,7 @@ function appendMoxfieldCards(
         ? commandZoneRole(index)
         : NO_COMMAND_ZONE_ROLE),
       zone,
+      ...printingField({ scryfallId: entry.card.scryfall_id }),
     };
     cards.push(options?.companion === true ? { ...imported, isCompanion: true } : imported);
   }
@@ -247,7 +264,16 @@ async function importMoxfield(id: string): Promise<UrlImportResult> {
 
 interface ArchidektCard {
   quantity: number;
-  card: { oracleCard: { name: string } };
+  /**
+   * The printing: `uid` is its Scryfall id (read on https://archidekt.com/api/decks/25314868/,
+   * 2026-12-22). `oracleCard.uid`, not read here, is the card's Oracle id.
+   */
+  card: {
+    uid?: unknown;
+    collectorNumber?: unknown;
+    edition?: { editioncode?: unknown } | null;
+    oracleCard: { name: string };
+  };
   categories: string[];
 }
 
@@ -314,6 +340,11 @@ async function importArchidekt(id: string): Promise<UrlImportResult> {
       quantity: entry.quantity,
       ...role,
       zone: inCommanderCategory ? "main" : archidektZone(entry.categories, notIncluded),
+      ...printingField({
+        scryfallId: entry.card.uid,
+        setCode: entry.card.edition?.editioncode,
+        collectorNumber: entry.card.collectorNumber,
+      }),
     });
   }
 

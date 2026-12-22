@@ -1,5 +1,5 @@
 // Deck import from text format — with input sanitization
-import type { PrintingRef } from "./exports/printing";
+import { splitPrinting, type SourcePrinting } from "./line-printing";
 import type { DeckCard, DeckZone } from "./types";
 
 /** A command-zone slot a decklist can fill. */
@@ -11,8 +11,8 @@ export interface ImportedCard {
   quantity: number;
   /** The section the line sits in; absent for the main deck. */
   zone?: DeckZone;
-  /** The printing the line names, `(SET) number`; absent when it names none (I-62 slice 1). */
-  printing?: PrintingRef;
+  /** The printing the line names; absent when it names none (I-62 slice 1). */
+  printing?: SourcePrinting;
 }
 
 export interface ImportResult {
@@ -20,7 +20,7 @@ export interface ImportResult {
   partner: string | null;
   companion: string | null;
   /** The printings the command-zone lines name; absent when none of them names one. */
-  commandZonePrintings?: Partial<Record<CommandZoneSlot, PrintingRef>>;
+  commandZonePrintings?: Partial<Record<CommandZoneSlot, SourcePrinting>>;
   cards: ImportedCard[];
   errors: string[];
 }
@@ -48,16 +48,6 @@ function clampQuantity(n: number): number {
   return Math.floor(n);
 }
 
-/**
- * A trailing printing: "Card Name (SET) 123". A collector number is one word that holds a digit:
- * `184a`, `97★`, `2†`, and on The List the original printing's set too, `M19-235`
- * (https://scryfall.com/sets/plst, read 2026-12-22).
- */
-// Bounded quantifiers prevent ReDoS: set codes ≤6 chars, collector numbers ≤12
-const PRINTING_PATTERN = /\s\(([A-Z0-9]{1,6})\)\s{1,5}(?=\D{0,11}\d)([^\s()]{1,12})$/i;
-const SET_ONLY_PATTERN = /\s{1,5}\((?:[A-Z0-9]{2,6}|[a-z0-9]*\d[a-z0-9]{0,5})\)$/;
-const ARCHIDEKT_CATEGORY_TAG_PATTERN = /\s\[(?:commander|companion|creature|instant|sorcery|artifact|enchantment|planeswalker|land|ramp|draw|removal|boardwipe|wincondition|protection|other)(?:\{top\})?\]$/i;
-
 type ParseState = ImportResult & { section: CommandZoneSlot | DeckZone };
 
 /** The empty command-zone slot the next line of `state`'s section fills, or null for a deck line. */
@@ -83,21 +73,6 @@ function assignImportCard(state: ParseState, { name, quantity, printing }: Impor
   }
   const zone = state.section === "sideboard" || state.section === "maybeboard" ? state.section : null;
   state.cards.push({ name, quantity, ...(zone && { zone }), ...(printing && { printing }) });
-}
-
-/**
- * Splits a line's text, its count removed, into the card name and the printing it names.
- * Archidekt writes its category after the printing, other lists before it.
- */
-function splitPrinting(cardText: string): Pick<ImportedCard, "name" | "printing"> {
-  const text = cardText.replace(ARCHIDEKT_CATEGORY_TAG_PATTERN, "");
-  const match = PRINTING_PATTERN.exec(text);
-  const name = text
-    .slice(0, match?.index)
-    .replace(SET_ONLY_PATTERN, "")
-    .trimEnd()
-    .replace(ARCHIDEKT_CATEGORY_TAG_PATTERN, "");
-  return match ? { name, printing: { setCode: match[1].toLowerCase(), collectorNumber: match[2] } } : { name };
 }
 
 /** Process a single line and mutate state accordingly */

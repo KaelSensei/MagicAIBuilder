@@ -1,9 +1,9 @@
 /**
- * Looks up the cards of a parsed decklist on Scryfall: first the printings its
- * lines name, then, by name, every line that names none or whose printing was
- * not found (I-62 slice 1, I-57 requirement 3.2).
+ * Looks up the cards of a decklist on Scryfall: first the printings its lines
+ * name, then, by name, every line that names none or whose printing was not
+ * found (I-62 slice 1, I-57 requirement 3.2).
  *
- * Deck building. Asking for the printings first spares a name request for each
+ * Deck building. The one lookup of every import: pasted text, files and URLs. Asking for the printings first spares a name request for each
  * line they answer, so a decklist that names every printing costs no more
  * requests than one that names none.
  *
@@ -17,7 +17,6 @@ import {
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { fetchInBatches, fetchPrintingsInBatches } from "./batch-fetch";
 import {
-  decklistLines,
   indexPrintings,
   namesPrinting,
   printedLineText,
@@ -64,17 +63,16 @@ function distinctLines(lines: readonly PrintedLine[]): readonly PrintedLine[] {
 }
 
 /**
- * Resolves the lines of a parsed decklist.
+ * Resolves the lines of a decklist.
  *
- * @param parsed - the decklist as the text parser read it
+ * @param lines - the decklist's lines, whatever source they were read from
  * @returns the cards found, the names not found, and the lines that fell back
  *   from their printing to their name
  * @throws {CardLookupError} when a request did not answer
  */
 export async function lookUpDecklist(
-  parsed: Parameters<typeof decklistLines>[0]
+  lines: readonly DecklistLine[]
 ): Promise<DecklistLookup> {
-  const lines = decklistLines(parsed);
   const printings = await fetchPrintings(lines);
   const inPrinting: ScryfallCard[] = [];
   const goByName: DecklistLine[] = [];
