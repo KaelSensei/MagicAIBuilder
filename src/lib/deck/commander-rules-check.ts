@@ -6,12 +6,14 @@
  * a rules fact, so each pattern is narrow: a missed card is preferable to a
  * false alarm in a check players are asked to trust.
  */
+import { hasCreatureType, isEveryCreatureType } from "@/modules/format-rules";
 import type { DeckFormat } from "./formats";
 import { PIP_COLORS } from "./mana-alignment";
 import type { Deck, DeckCard } from "./types";
 
 /** One kind of finding; each maps to its citation and a localized reason. */
-export type CommanderRuleId = "colorless-identity-mana";
+export type CommanderRuleId =
+  "colorless-identity-mana" | "commander-without-creature-type";
 
 /** A main-deck card that cannot work with the deck's commander. */
 export interface CommanderRuleIssue {
@@ -29,11 +31,16 @@ export interface CommanderRuleIssue {
  * ability that would add mana of an undefined type adds none (CR 106.5). The
  * Gatherer rulings of 2020-11-10 on Arcane Signet, Command Tower and Path of
  * Ancestry say so directly: "It doesn't produce {C}."
+ *
+ * `commander-without-creature-type`: a chosen creature type must be a creature
+ * type (CR 205.3e), one of the list in CR 205.3m. A commander whose only
+ * subtype is an enchantment type, such as Shrine (CR 205.3h), has none.
  */
 export const COMMANDER_RULE_CITATIONS: Readonly<
   Record<CommanderRuleId, readonly string[]>
 > = {
   "colorless-identity-mana": ["903.4", "106.5"],
+  "commander-without-creature-type": ["205.3e", "205.3h", "205.3m"],
 };
 
 /**
@@ -67,6 +74,16 @@ const COLORED_MANA_SYMBOL = /\{[^{}WUBRG]*[WUBRG]/;
  */
 const IDENTITY_MANA_ABILITY =
   /^\{T\}: Add one mana of any color in your commander's color identity\.(?: When that mana is spent to [^.]+\.)?$/;
+
+/**
+ * Roaming Throne's payoff, the only card with this line on 2026-12-22
+ * (https://api.scryfall.com/cards/search?q=o%3A%22of+the+chosen+type+triggers%22).
+ */
+const CHOSEN_TYPE_TRIGGERS_AGAIN =
+  "If a triggered ability of another creature you control of the chosen type triggers, it triggers an additional time.";
+
+/** Says that what comes before it on the line has a chosen, or every, creature type. */
+const HAS_GIVEN_TYPE = /\b(?:is|are) (?:the chosen type|every creature type)\b/;
 
 /** Reminder text has no game function (CR 207.2a). */
 const REMINDER_TEXT = /\([^()]*\)/g;
@@ -153,6 +170,69 @@ function mayHaveColor(commander: DeckCard): boolean {
 }
 
 /**
+ * Whether a commander may have a creature type to choose.
+ *
+ * A commander that is no creature counts, as its text may say which creature
+ * it becomes, and so does one stored without its type line.
+ *
+ * @param commander - the commander or second commander
+ * @returns false only for a creature none of whose subtypes is a creature type
+ */
+function mayHaveCreatureType(commander: DeckCard): boolean {
+  const [cardTypes = ""] = commander.typeLine.split("—", 1);
+  return (
+    !cardTypes.includes("Creature") ||
+    hasCreatureType(commander.typeLine) ||
+    isEveryCreatureType(commander.oracleText)
+  );
+}
+
+/**
+ * Whether a card can make another creature, so the commander, the chosen type
+ * or every creature type: Arcane Adaptation, Maskwood Nexus, Runed Stalactite.
+ *
+ * @param card - deck card as stored
+ * @returns false for a card that only changes its own type, or the type of lands
+ */
+function canGiveCreatureType(card: DeckCard): boolean {
+  return rulesTextLines(card).some((line) => {
+    const given = HAS_GIVEN_TYPE.exec(line);
+    const receiver = given ? line.slice(0, given.index) : "";
+    return /creature/i.test(receiver) && !receiver.startsWith("This creature");
+  });
+}
+
+/**
+ * Which rule, if any, stops a card from working with these commanders.
+ *
+ * @param commanders - the commander, and the second commander if there is one
+ * @param mainDeck - the main-deck cards, which may give a commander a creature type
+ * @returns a test of one main-deck card: the rule it runs into, or null
+ */
+function commanderRuleTest(
+  commanders: readonly DeckCard[],
+  mainDeck: readonly DeckCard[]
+): (card: DeckCard) => CommanderRuleId | null {
+  // CR 702.124c: two commanders share one combined identity.
+  const isColorless = !commanders.some(mayHaveColor);
+  const hasNoCreatureType =
+    !commanders.some(mayHaveCreatureType) &&
+    !mainDeck.some(canGiveCreatureType);
+  return (card) => {
+    if (isColorless && onlyAddsCommanderIdentityMana(card)) {
+      return "colorless-identity-mana";
+    }
+    if (
+      hasNoCreatureType &&
+      rulesTextLines(card).includes(CHOSEN_TYPE_TRIGGERS_AGAIN)
+    ) {
+      return "commander-without-creature-type";
+    }
+    return null;
+  };
+}
+
+/**
  * Find main-deck cards that cannot work with this deck's commander.
  *
  * @param deck - deck with its commander, optional second commander and cards
@@ -162,21 +242,17 @@ export function getCommanderRuleIssues(
   deck: Deck
 ): readonly CommanderRuleIssue[] {
   if (!CR_903_FORMATS.has(deck.format) || !deck.commander) return [];
-  const commanders = deck.partner
-    ? [deck.commander, deck.partner]
-    : [deck.commander];
-  // CR 702.124c: two commanders share one combined identity.
-  if (commanders.some(mayHaveColor)) return [];
+  const mainDeck = deck.cards.filter((card) => card.zone === "main");
+  const brokenRule = commanderRuleTest(
+    deck.partner ? [deck.commander, deck.partner] : [deck.commander],
+    mainDeck
+  );
 
-  return deck.cards
-    .filter(
-      (card) => card.zone === "main" && onlyAddsCommanderIdentityMana(card)
-    )
-    .map((card): CommanderRuleIssue => ({
-      cardId: card.id,
-      cardName: card.name,
-      rule: "colorless-identity-mana",
-    }))
+  return mainDeck
+    .flatMap((card): readonly CommanderRuleIssue[] => {
+      const rule = brokenRule(card);
+      return rule ? [{ cardId: card.id, cardName: card.name, rule }] : [];
+    })
     .toSorted(
       (left, right) =>
         left.cardName.localeCompare(right.cardName, "en") ||
