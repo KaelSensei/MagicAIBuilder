@@ -202,34 +202,35 @@ function canGiveCreatureType(card: DeckCard): boolean {
   });
 }
 
+/** What the commanders lack that a card may need. */
+interface CommanderLimits {
+  /** Their combined identity has no color (CR 702.124c). */
+  readonly isColorless: boolean;
+  /** None of them has, or can be given, a creature type. */
+  readonly hasNoCreatureType: boolean;
+}
+
 /**
- * Which rule, if any, stops a card from working with these commanders.
+ * Which rule, if any, stops a card from working with the deck's commanders.
  *
- * @param commanders - the commander, and the second commander if there is one
- * @param mainDeck - the main-deck cards, which may give a commander a creature type
- * @returns a test of one main-deck card: the rule it runs into, or null
+ * @param card - one main-deck card
+ * @param limits - what the commanders lack
+ * @returns the rule the card runs into, or null when it works
  */
-function commanderRuleTest(
-  commanders: readonly DeckCard[],
-  mainDeck: readonly DeckCard[]
-): (card: DeckCard) => CommanderRuleId | null {
-  // CR 702.124c: two commanders share one combined identity.
-  const isColorless = !commanders.some(mayHaveColor);
-  const hasNoCreatureType =
-    !commanders.some(mayHaveCreatureType) &&
-    !mainDeck.some(canGiveCreatureType);
-  return (card) => {
-    if (isColorless && onlyAddsCommanderIdentityMana(card)) {
-      return "colorless-identity-mana";
-    }
-    if (
-      hasNoCreatureType &&
-      rulesTextLines(card).includes(CHOSEN_TYPE_TRIGGERS_AGAIN)
-    ) {
-      return "commander-without-creature-type";
-    }
-    return null;
-  };
+function brokenRule(
+  card: DeckCard,
+  limits: CommanderLimits
+): CommanderRuleId | null {
+  if (limits.isColorless && onlyAddsCommanderIdentityMana(card)) {
+    return "colorless-identity-mana";
+  }
+  if (
+    limits.hasNoCreatureType &&
+    rulesTextLines(card).includes(CHOSEN_TYPE_TRIGGERS_AGAIN)
+  ) {
+    return "commander-without-creature-type";
+  }
+  return null;
 }
 
 /**
@@ -243,14 +244,19 @@ export function getCommanderRuleIssues(
 ): readonly CommanderRuleIssue[] {
   if (!CR_903_FORMATS.has(deck.format) || !deck.commander) return [];
   const mainDeck = deck.cards.filter((card) => card.zone === "main");
-  const brokenRule = commanderRuleTest(
-    deck.partner ? [deck.commander, deck.partner] : [deck.commander],
-    mainDeck
-  );
+  const commanders = deck.partner
+    ? [deck.commander, deck.partner]
+    : [deck.commander];
+  const limits: CommanderLimits = {
+    isColorless: !commanders.some(mayHaveColor),
+    hasNoCreatureType:
+      !commanders.some(mayHaveCreatureType) &&
+      !mainDeck.some(canGiveCreatureType),
+  };
 
   return mainDeck
     .flatMap((card): readonly CommanderRuleIssue[] => {
-      const rule = brokenRule(card);
+      const rule = brokenRule(card, limits);
       return rule ? [{ cardId: card.id, cardName: card.name, rule }] : [];
     })
     .toSorted(
