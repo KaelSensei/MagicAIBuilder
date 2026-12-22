@@ -8,15 +8,15 @@
  *
  * @module profile/PublicDeckView
  */
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Check, Link2, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import type { PublicDeck } from "@/lib/deck/public-deck";
 import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
 import { DeckRatingPanel } from "@/components/community/DeckRatingPanel";
 import { DeckCommentPanel } from "@/components/community/DeckCommentPanel";
+import { CopyPageLinkButton } from "./CopyPageLinkButton";
 import { PublicDeckPrimer } from "./PublicDeckPrimer";
 import { PublicDeckActions } from "./PublicDeckActions";
 import { FocusedFeedbackPanel } from "@/components/community/FocusedFeedbackPanel";
@@ -107,33 +107,6 @@ function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
   );
 }
 
-/** Copies the page's address, then says so for two seconds. */
-function CopyLinkButton() {
-  const t = useTranslations("deck.share");
-  const [copied, setCopied] = useState(false);
-
-  const copyLink = async () => {
-    await navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={() => void copyLink()}
-      className={QUIET_ACTION_CLASS}
-    >
-      {copied ? (
-        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-      ) : (
-        <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-      )}
-      {copied ? t("copiedLink") : t("copyLink")}
-    </button>
-  );
-}
-
 /** The public deck page's content. */
 export function PublicDeckView({
   deck,
@@ -181,7 +154,7 @@ export function PublicDeckView({
                   {t("share.editDeck")}
                 </Link>
               ) : null}
-              <CopyLinkButton />
+              <CopyPageLinkButton className={QUIET_ACTION_CLASS} />
               <SavePublicDeckButton deckId={deck.id} {...viewer} />
               <DeckReportButton deckId={deck.id} {...viewer} />
             </div>

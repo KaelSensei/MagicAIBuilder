@@ -837,6 +837,14 @@
     "nextCard": "Next card",
     "cardPosition": "{current} of {total}"
   },
+  "fork": {
+    "accountRequired": "You need an account to copy this deck. You will come back to this page afterwards.",
+    "saveAccountRequired": "You need an account to save this deck. You will come back to this page afterwards.",
+    "signUp": "Create account",
+    "signIn": "Sign in",
+    "notPublic": "This deck is not public, so it cannot be copied. Its owner can make it public.",
+    "failed": "The deck could not be copied. Try again."
+  },
   "share": {
     "title": "Compartilhar o deck",
     "editDeck": "Edit",
@@ -850,6 +858,7 @@
     "enableToGenerate": "Ative o compartilhamento para gerar um link público somente leitura para este deck.",
     "copyLink": "Copiar o link",
     "copiedLink": "Copiado!",
+    "copyLinkFailed": "The link could not be copied. Copy it from the address bar.",
     "linkLabel": "Link de compartilhamento",
     "readOnly": "Read-only",
     "statsTitle": "Stats",

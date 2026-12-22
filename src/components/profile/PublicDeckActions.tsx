@@ -4,21 +4,29 @@
  * view, with the credit to the source deck when this one is a fork and the public forks this
  * one inspired.
  *
- * Community context (ui). Saving and forking need a signed-in visitor and
- * leave the owner's deck untouched: a save bookmarks it as a saved deck of the
- * visitor, a fork copies it into a private deck the visitor owns.
+ * Community context (ui). Saving and forking need an account and leave the
+ * owner's deck untouched: a save bookmarks it as a saved deck of the visitor, a
+ * fork copies it into a private deck the visitor owns. Both answer a visitor
+ * without an account with the way to get one, and every refusal with its
+ * reason (I-08).
  *
  * @module profile/PublicDeckActions
  */
 import { useCallback, useState, type ReactNode } from "react";
 import { Bookmark, CopyPlus, Printer, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import {
+  AccountRequired,
+  DeckActionFailure,
+  ForkRefusalNotice,
+} from "@/components/deck/DeckActionRefusal";
 import { TableViewLink } from "@/components/deck/TableViewLink";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/utils";
-import { forkPublicDeck } from "@/lib/db/deck-api";
+import { useDeckFork } from "@/hooks/useDeckFork";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
+import { shareLinkOrCopy } from "@/lib/share-or-copy";
 import { InspiredForksLine } from "./InspiredForksLine";
 
 /** At least 44 px high under a finger (I-117 requirement 6.1). */
@@ -29,6 +37,18 @@ const TOUCH_HEIGHT = "[@media(pointer:coarse)]:min-h-11";
  * the two of them share a line.
  */
 const ICON_ACTION_CLASS = `flex-1 sm:flex-none ${TOUCH_HEIGHT} [@media(pointer:coarse)]:min-w-11`;
+
+/** Where the bookmark stands. `signed-out`: it needs an account first. */
+type SaveStatus = "idle" | "saving" | "saved" | "signed-out" | "failed";
+
+/** Whether the page's link left it; closing the share sheet is no failure. */
+type ShareStatus = "idle" | "shared" | "failed";
+
+/** What the save route answered; its 401 means the session ended. */
+function saveStatusOf(response: Response): SaveStatus {
+  if (response.ok) return "saved";
+  return response.status === 401 ? "signed-out" : "failed";
+}
 
 interface ForkAttribution {
   readonly id: string;
@@ -93,48 +113,45 @@ export function PublicDeckActions({
   exportAction,
 }: PublicDeckActionsProps) {
   const t = useTranslations("deck");
-  const router = useRouter();
-  const [forking, setForking] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [saveError, setSaveError] = useState(false);
-  const [shared, setShared] = useState(false);
-
-  const handleFork = useCallback(async () => {
-    if (!isSignedIn || forking) return;
-    setForking(true);
-    try {
-      const fork = await forkPublicDeck(deckId);
-      router.push(`/builder/${fork.id}`);
-    } finally {
-      setForking(false);
-    }
-  }, [deckId, forking, isSignedIn, router]);
+  const { state: forkState, fork } = useDeckFork(deckId, {
+    isSignedOut: !isSignedIn,
+  });
+  const forking =
+    forkState.status === "copying" || forkState.status === "copied";
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const saving = saveStatus === "saving";
+  const saved = saveStatus === "saved";
+  const [shareStatus, setShareStatus] = useState<ShareStatus>("idle");
+  const shared = shareStatus === "shared";
 
   const handleSave = useCallback(async () => {
-    if (!isSignedIn || saving || saved) return;
-    setSaving(true);
-    setSaveError(false);
+    if (!isSignedIn) {
+      setSaveStatus("signed-out");
+      return;
+    }
+    setSaveStatus("saving");
     try {
       const response = await fetch("/api/community/decks/" + deckId + "/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ folderId: null }),
       });
-      if (response.ok) setSaved(true);
-      else setSaveError(true);
+      setSaveStatus(saveStatusOf(response));
     } catch {
-      setSaveError(true);
-    } finally {
-      setSaving(false);
+      setSaveStatus("failed");
     }
-  }, [deckId, isSignedIn, saved, saving]);
+  }, [deckId, isSignedIn]);
 
   const handleShare = useCallback(async () => {
-    const shareData = { title: deckName, url: window.location.href };
-    if (navigator.share) await navigator.share(shareData);
-    else await navigator.clipboard.writeText(shareData.url);
-    setShared(true);
+    try {
+      const outcome = await shareLinkOrCopy({
+        title: deckName,
+        url: window.location.href,
+      });
+      setShareStatus(outcome === "dismissed" ? "idle" : "shared");
+    } catch {
+      setShareStatus("failed");
+    }
   }, [deckName]);
 
   let saveLabel = t("savedFolders.save");
@@ -163,20 +180,23 @@ export function PublicDeckActions({
         </p>
       ) : null}
       <Button
-        onClick={() => void handleFork()}
-        disabled={!isSignedIn || forking}
+        onClick={() => void fork()}
+        disabled={forking}
         aria-label={forking ? t("public.forkingDeck") : t("public.forkDeck")}
         className={TOUCH_HEIGHT}
       >
         <CopyPlus className="h-4 w-4" aria-hidden="true" />
         {forking ? t("public.forking") : t("public.fork")}
       </Button>
+      {forkState.status === "refused" ? (
+        <ForkRefusalNotice reason={forkState.reason} />
+      ) : null}
       {/* Beside the commander, a phone leaves the row 164 px: saving takes a line of its own. */}
       <div className="flex flex-wrap gap-2 sm:flex-nowrap">
         <Button
           variant="secondary"
           onClick={() => void handleSave()}
-          disabled={!isSignedIn || saving || saved}
+          disabled={saving || saved}
           aria-label={saveAccessibleLabel}
           className={cn("basis-full sm:flex-1", TOUCH_HEIGHT)}
         >
@@ -206,13 +226,17 @@ export function PublicDeckActions({
           <Printer className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
+      {saveStatus === "signed-out" ? (
+        <AccountRequired message={t("fork.saveAccountRequired")} />
+      ) : null}
+      {saveStatus === "failed" ? (
+        <DeckActionFailure>{t("public.saveFailed")}</DeckActionFailure>
+      ) : null}
+      {shareStatus === "failed" ? (
+        <DeckActionFailure>{t("share.copyLinkFailed")}</DeckActionFailure>
+      ) : null}
       <TableViewLink href={`/deck/${deckId}/table`} />
       {exportAction}
-      {saveError ? (
-        <p role="alert" className="text-xs text-[var(--tone-danger)]">
-          {t("public.saveFailed")}
-        </p>
-      ) : null}
       <div className="text-xs text-[var(--text-secondary)]">
         <InspiredForksLine inspiredForks={inspiredForks} />
       </div>

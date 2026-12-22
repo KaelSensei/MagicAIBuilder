@@ -1,11 +1,24 @@
 "use client";
-// Toggle deck visibility: Public (visible on profile) vs Private
+/**
+ * The builder's switch between a public deck, on its owner's profile and open
+ * to anyone, and a private one.
+ *
+ * The switch shows what the server last confirmed. A refused change leaves it
+ * where it was and says so in a toast, so an owner never takes a public deck
+ * for a private one (I-08).
+ *
+ * @module components/deck/DeckVisibilityToggle
+ */
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Globe, Lock, Loader2 } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import { Link } from "@/i18n/navigation";
-import { logger } from "@/lib/logger";
+import {
+  DECK_VISIBILITY_FAILURE_MESSAGES,
+  useDeckFailureReport,
+} from "@/hooks/useDeckFailureReport";
+import { updateDeck } from "@/lib/db/deck-api";
 
 interface DeckVisibilityToggleProps {
   readonly deckId: string;
@@ -23,29 +36,29 @@ export function DeckVisibilityToggle({
   const t = useTranslations("deck");
   const [isPublic, setIsPublic] = useState(initialIsPublic);
   const [loading, setLoading] = useState(false);
+  const reportFailure = useDeckFailureReport(DECK_VISIBILITY_FAILURE_MESSAGES);
 
   const handleToggle = async () => {
     if (loading) return;
     setLoading(true);
     const next = !isPublic;
     try {
-      const res = await fetch(`/api/decks/${deckId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isPublic: next }),
-      });
-      if (res.ok) {
-        setIsPublic(next);
-      }
-    } catch (err) {
-      logger.error("Unexpected error", "DeckVisibilityToggle", err);
+      await updateDeck(deckId, { isPublic: next });
+      setIsPublic(next);
+    } catch (error) {
+      reportFailure("changeDeckVisibility", error);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className={cn("ml-1 flex items-center gap-2 border-l border-[var(--line)] pl-3 whitespace-nowrap", className)}>
+    <div
+      className={cn(
+        "ml-1 flex items-center gap-2 border-l border-[var(--line)] pl-3 whitespace-nowrap",
+        className
+      )}
+    >
       <button
         type="button"
         onClick={handleToggle}
@@ -67,7 +80,9 @@ export function DeckVisibilityToggle({
           <span
             className={cn(
               "absolute top-0.5 left-0.5 w-4 h-4 rounded-full shadow transition-transform duration-200",
-              isPublic ? "translate-x-4 bg-[var(--on-accent)]" : "translate-x-0 bg-white"
+              isPublic
+                ? "translate-x-4 bg-[var(--on-accent)]"
+                : "translate-x-0 bg-white"
             )}
           />
         )}
