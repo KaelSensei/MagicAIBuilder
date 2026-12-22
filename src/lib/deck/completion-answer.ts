@@ -8,17 +8,30 @@ import type { BracketLevel } from "@/lib/constants/brackets";
 import type { CompletionCombos } from "./completion-combo-guard";
 import type { HeldBasicRow } from "./held-basics";
 import type { CompletionLine, CompletionProposal } from "./propose-completion";
+import type { Deck, DeckCard } from "./types";
 
-/** One proposed card: what a line shows, not the whole Scryfall card. */
-export interface CompletionAnswerLine extends Pick<
+/** One owned card of a slot: what a line shows, not the whole Scryfall card. */
+export interface CompletionAnswerCard extends Pick<
   CompletionLine,
-  "availability" | "fills"
+  "availability" | "jobs"
 > {
   readonly scryfallId: string;
   readonly name: string;
   readonly typeLine: string;
   readonly manaValue: number;
+  /** The card as a row of the deck, from which the page counts again after a swap or a skip. */
+  readonly row: DeckCard;
 }
+
+/** One slot: the card proposed, why, and the cards it could take instead. */
+export interface CompletionAnswerLine
+  extends CompletionAnswerCard, Pick<CompletionLine, "job" | "fills"> {
+  /** Printings of `alternativeCards`, best first. */
+  readonly alternatives: readonly string[];
+}
+
+/** The deck a proposal was made for. Its dates are left out: JSON has none, and no figure reads them. */
+export type AnsweredDeck = Omit<Deck, "createdAt" | "updatedAt">;
 
 /** A proposal for one deck, and how much of the collection it was chosen from. */
 export interface CompletionAnswer extends Omit<CompletionProposal, "lines"> {
@@ -31,7 +44,11 @@ export interface CompletionAnswer extends Omit<CompletionProposal, "lines"> {
   readonly ruleVersion: number;
   /** The deck's target bracket, whose figures the proposal aims at. */
   readonly bracket: BracketLevel;
+  /** The deck the proposal completes, with every row it was counted from. */
+  readonly deck: AnsweredDeck;
   readonly lines: readonly CompletionAnswerLine[];
+  /** Every alternative once; several lines may name the same one. */
+  readonly alternativeCards: readonly CompletionAnswerCard[];
   /** Whether two-card combos were looked up, and the cards left out for one. */
   readonly combos: CompletionCombos;
   /** Different cards owned. */

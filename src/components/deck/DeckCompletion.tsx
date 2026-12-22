@@ -4,15 +4,15 @@
  * each does, and what stays short (I-76 slice 8, first part).
  *
  * Deck building (ui). It words the answer of `GET /api/decks/[id]/completion` and adds a card only
- * when the player presses a button, for one card or for all of them. The proposal is not recomputed
- * after an add: the counts shown already take the cards above into account.
+ * when the player presses a button, for one card or for all of them. The server is not asked again
+ * after an add, a swap or a skip: the counts shown already take every card of the page into account.
  *
  * The role meter shows each job before and after the proposal (7.1); the average mana value and the
  * Game Changers follow it (7.4). The owned cards a rule kept out, combo pieces included, come last,
  * on demand (4.6).
  *
- * Not responsible for: choosing the cards (`proposeCompletion`), writing the whole proposal
- * (`addCompletion`) and alternatives (I-76 slice 8).
+ * Not responsible for: choosing the cards (`proposeCompletion`), counting them again after a swap or
+ * a skip (`reviewCompletion`) or writing the whole proposal (`addCompletion`).
  *
  * @module deck/DeckCompletion
  */
@@ -21,6 +21,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { useCompletionReview } from "@/hooks/useCompletionReview";
 import {
   useCompletionProgress,
   type CompletionProgress,
@@ -29,9 +30,9 @@ import type { CompletionAnswer } from "@/lib/deck/completion-answer";
 import { DeckCompletionAddAll } from "./DeckCompletionAddAll";
 import { DeckCompletionDrops } from "./DeckCompletionDrops";
 import { DeckCompletionFigures } from "./DeckCompletionFigures";
-import { DeckCompletionLine } from "./DeckCompletionLine";
 import { DeckCompletionOpenSlots } from "./DeckCompletionOpenSlots";
 import { DeckCompletionRoleMeter } from "./DeckCompletionRoleMeter";
+import { DeckCompletionSlots } from "./DeckCompletionSlots";
 
 /** Why there is no proposal, as the page words it (`deck.completion.errors`). */
 type CompletionProblem = "noCommander" | "wait" | "failed";
@@ -139,7 +140,9 @@ interface ProposalProps extends ProposalActions {
 
 function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
   const t = useTranslations("deck.completion");
-  const followed = useCompletionProgress(answer);
+  const choices = useCompletionReview(answer);
+  const { review } = choices;
+  const followed = useCompletionProgress(answer.deckVersion, review);
   const progress: CompletionProgress = {
     ...followed,
     onAdded: (write) => {
@@ -177,8 +180,12 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
           {t("openDeck")}
         </ButtonLink>
       </header>
-      <DeckCompletionRoleMeter meter={answer.meter} />
-      <DeckCompletionFigures answer={answer} />
+      <DeckCompletionRoleMeter meter={review.meter} />
+      <DeckCompletionFigures
+        bracket={bracket}
+        figures={review.figures}
+        hasCards={review.slots.some(({ isSkipped }) => !isSkipped)}
+      />
       <DeckCompletionAddAll
         deckId={deckId}
         batch={progress.left}
@@ -189,21 +196,16 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
       {lines.length === 0 ? (
         <NothingToPropose answer={answer} />
       ) : (
-        <ul aria-label={t("lines")} className="space-y-3">
-          {lines.map((line) => (
-            <DeckCompletionLine
-              key={line.scryfallId}
-              deckId={deckId}
-              line={line}
-              isAdded={progress.isAdded(line.scryfallId)}
-              onAdded={progress.onAdded}
-            />
-          ))}
-        </ul>
+        <DeckCompletionSlots
+          deckId={deckId}
+          choices={choices}
+          progress={progress}
+        />
       )}
       <DeckCompletionOpenSlots
         deckId={deckId}
         answer={answer}
+        review={review}
         progress={progress}
       />
       <DeckCompletionDrops answer={answer} />

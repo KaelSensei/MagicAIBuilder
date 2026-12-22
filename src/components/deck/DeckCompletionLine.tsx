@@ -1,119 +1,170 @@
 "use client";
 /**
- * One proposed card: its jobs with the card's own text and the count each moves, and the button that
- * adds it to the deck (I-76 slice 8, first part).
+ * One slot of the completion page: its card with the jobs it does, the button that adds it to the
+ * deck, the one that skips it, and the cards the slot could take instead (I-76 requirement 7.1).
  *
- * Deck building (ui). The add goes through the deck's own route, which applies the copy limit. Not
- * responsible for the rest of the proposal.
+ * Deck building (ui). The add goes through the deck's own route, which checks the card again and
+ * applies the copy limit. A swap and a skip only change the proposal on screen, and both end once
+ * the card is in the deck. Not responsible for the rest of the proposal.
  *
  * @module deck/DeckCompletionLine
  */
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import {
   useCompletionWriteTurn,
   type CompletionWrite,
 } from "@/hooks/useCompletionWrites";
 import { addCard } from "@/lib/db/deck-api";
-import type { CompletionAnswerLine } from "@/lib/deck/completion-answer";
-import type { FilledRole } from "@/lib/deck/propose-completion";
+import { isMisfitRefusal } from "@/lib/db/deck-api-answer";
+import type { ReviewedSlot, SlotChoice } from "@/lib/deck/completion-review";
 import { makeDeckCard } from "@/lib/deck/store-card-faces";
 import { addCardPayload } from "@/lib/deck/store-factories";
 import { useDeckStore } from "@/lib/deck/store";
 import { getCardById } from "@/lib/scryfall/client";
+import { DeckCompletionAlternatives } from "./DeckCompletionAlternatives";
+import { DeckCompletionReasons } from "./DeckCompletionReasons";
 
 interface DeckCompletionLineProps {
   readonly deckId: string;
-  readonly line: CompletionAnswerLine;
+  readonly slot: ReviewedSlot;
   /** True once the card is in the deck, by this button or with the whole proposal. */
   readonly isAdded: boolean;
   readonly onAdded: (write: CompletionWrite) => void;
+  /** The player swapped, skipped or put back the slot's card. */
+  readonly onChoose: (choice: SlotChoice) => void;
 }
 
-/** The card, its reasons and its button. */
-export function DeckCompletionLine({
+const TOUCH_HEIGHT = "[@media(pointer:coarse)]:min-h-11";
+/** Not `disabled`, which would drop the keyboard focus. */
+const ARIA_DISABLED =
+  "aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
+
+/** The add of one card, and what it tells the page. */
+function useAddCard({
   deckId,
-  line,
-  isAdded,
+  slot: { card },
   onAdded,
-}: DeckCompletionLineProps) {
-  const t = useTranslations("deck.completion");
+}: Pick<DeckCompletionLineProps, "deckId" | "slot" | "onAdded">) {
   const reloadDeck = useDeckStore((state) => state.reloadDeckOnNextOpen);
-  const { name, typeLine, manaValue, availability, fills } = line;
   const { mutationKey, isBusy, whenIdle } = useCompletionWriteTurn(deckId);
   const add = useMutation({
     mutationKey,
     mutationFn: async () => {
-      const card = await getCardById(line.scryfallId);
-      return addCard({ deckId }, addCardPayload(makeDeckCard(card)));
+      const found = await getCardById(card.scryfallId);
+      return addCard(
+        { deckId, fromCompletion: true },
+        addCardPayload(makeDeckCard(found))
+      );
     },
     onSuccess: ({ version }) => {
-      onAdded({ items: [line.scryfallId], version });
+      onAdded({ items: [card.scryfallId], version });
       // The builder may hold this deck without the card just written.
       reloadDeck(deckId);
     },
   });
+  return { add, isBusy, whenIdle };
+}
+
+/** The card, its reasons and its buttons. */
+export function DeckCompletionLine({
+  deckId,
+  slot,
+  isAdded,
+  onAdded,
+  onChoose,
+}: DeckCompletionLineProps) {
+  const t = useTranslations("deck.completion");
+  const title = useRef<HTMLParagraphElement>(null);
+  const { add, isBusy, whenIdle } = useAddCard({ deckId, slot, onAdded });
+  const { card, isSkipped, canPutBack } = slot;
+  const { name } = card;
+  /** A failed add was about the card that leaves. */
+  const choose = (choice: SlotChoice) => {
+    add.reset();
+    onChoose(choice);
+  };
+  const swap = (cardId: string) =>
+    whenIdle(() => {
+      choose({ cardId, isSkipped: false });
+      // The pressed button leaves the list with its card.
+      title.current?.focus();
+    });
+  const toggleSkip = () => {
+    if (canPutBack) choose({ cardId: card.scryfallId, isSkipped: !isSkipped });
+  };
 
   return (
-    <li className="flex flex-col gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-2 text-sm [overflow-wrap:anywhere]">
-        <div>
-          <p className="font-semibold">{name}</p>
-          <p className="text-[var(--text-secondary)]">
-            {typeLine} · {t("manaValue", { value: manaValue })}
+    <li className="space-y-2 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4 text-sm [overflow-wrap:anywhere]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <p ref={title} tabIndex={-1} className="font-semibold">
+            {name}
           </p>
-          {availability === "considering" && <p>{t("considering")}</p>}
+          <DeckCompletionReasons card={card} />
         </div>
-        <ul className="space-y-1">
-          {fills.map((fill) => (
-            <li key={fill.role}>
-              <Reason fill={fill} />
-            </li>
-          ))}
-        </ul>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {isAdded && (
+            // With the whole proposal, that button speaks for every card.
+            <output
+              className="block"
+              aria-live={add.isIdle ? "off" : undefined}
+            >
+              {t("added", { name })}
+            </output>
+          )}
+          {!isAdded && !isSkipped && (
+            <Button
+              variant="secondary"
+              className={TOUCH_HEIGHT}
+              disabled={isBusy}
+              onClick={() => whenIdle(add.mutate)}
+            >
+              {t("add", { name })}
+            </Button>
+          )}
+          {!isAdded && (
+            <Button
+              key="skip"
+              variant="ghost"
+              aria-disabled={isBusy || !canPutBack}
+              className={`${TOUCH_HEIGHT} ${ARIA_DISABLED}`}
+              onClick={() => whenIdle(toggleSkip)}
+            >
+              {t(isSkipped ? "putBack" : "skip", { name })}
+            </Button>
+          )}
+        </div>
       </div>
-      <div className="shrink-0 text-sm">
-        {isAdded ? (
-          // With the whole proposal, that button speaks for every card.
-          <output className="block" aria-live={add.isIdle ? "off" : undefined}>
-            {t("added", { name })}
-          </output>
-        ) : (
-          <Button
-            variant="secondary"
-            disabled={isBusy}
-            onClick={() => whenIdle(add.mutate)}
-          >
-            {t("add", { name })}
-          </Button>
-        )}
-        {add.isError && !isAdded && (
-          <p role="alert">{t("addFailed", { name })}</p>
-        )}
-      </div>
+      <SlotNews slot={slot} />
+      {add.isError && !isAdded && (
+        <p role="alert">
+          {t(isMisfitRefusal(add.error) ? "notAllowed" : "addFailed", { name })}
+        </p>
+      )}
+      {!isAdded && (
+        <DeckCompletionAlternatives slot={slot} isBusy={isBusy} onSwap={swap} />
+      )}
     </li>
   );
 }
 
-function Reason({
-  fill: { role, line, from, min, max },
-}: {
-  readonly fill: FilledRole;
-}) {
+/** What the player made of the slot, said as it changes. */
+function SlotNews({
+  slot: { id, firstPick, card, isSkipped, canPutBack },
+}: Pick<DeckCompletionLineProps, "slot">) {
   const t = useTranslations("deck.completion");
   return (
-    <>
-      <p>
-        {t("fills", {
-          role: t(`roles.${role}`),
-          from,
-          to: from + 1,
-          target:
-            max === null ? t("atLeast", { min }) : t("range", { min, max }),
-        })}
-      </p>
-      <p className="text-xs text-[var(--text-secondary)]">{line}</p>
-    </>
+    <output className="block space-y-1 text-[var(--text-secondary)] empty:hidden">
+      {isSkipped && <span className="block">{t("skipped")}</span>}
+      {!canPutBack && (
+        <span className="block">{t("noPlace", { name: card.name })}</span>
+      )}
+      {!isSkipped && card.scryfallId !== id && (
+        <span className="block">{t("insteadOf", { name: firstPick })}</span>
+      )}
+    </output>
   );
 }

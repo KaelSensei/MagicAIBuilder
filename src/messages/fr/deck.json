@@ -1516,6 +1516,7 @@
       "errors": {
         "notSaved": "Le deck n'a pas pu être sauvegardé d'abord : rien n'a été ajouté. Réessayez.",
         "deckChanged": "Le deck a changé depuis cette proposition : rien n'a été ajouté.",
+        "refused": "Rien n'a été ajouté : une carte proposée ne convient plus à ce deck, ou n'est plus dans votre collection.",
         "noData": "Rien n'a été ajouté : Scryfall n'a pas donné les données de {names}. Vous pouvez toujours ajouter les autres cartes une par une.",
         "failed": "Les cartes n'ont pas pu être ajoutées. Réessayez.",
         "signedOut": "Votre session a expiré. Reconnectez-vous, puis ajoutez les cartes.",
@@ -1534,11 +1535,22 @@
     "add": "Ajouter {name}",
     "added": "{name} est dans le deck",
     "addFailed": "{name} n'a pas pu être ajoutée. Réessayez.",
+    "skip": "Passer {name}",
+    "putBack": "Remettre {name}",
+    "skipped": "Passée : la place reste libre.",
+    "noPlace": "{name} ne peut pas revenir : vos autres choix ne lui laissent pas de place.",
+    "insteadOf": "À la place de {name}",
+    "alternatives": "{count, plural, =1 {1 autre choix} other {# autres choix}}",
+    "alternativesTo": "Autres choix que {name}",
+    "swapIn": "Prendre {name}",
+    "fillRole": "Remplir ce rôle : {role}",
+    "notAllowed": "{name} n'a pas été ajoutée : elle ne convient plus à ce deck, ou n'est plus dans votre collection.",
     "shortTitle": "Ce qui manque encore",
     "short": {
       "noCandidate": "{role} : il en manque {count}. Aucune autre de vos cartes ne fait ce travail ici.",
       "keptOut": "{role} : il en manque {count}. Une règle écarte les autres cartes que vous possédez et qui font ce travail.",
-      "noSlot": "{role} : il en manque {count}. Le deck n'a plus de place."
+      "noSlot": "{role} : il en manque {count}. Le deck n'a plus de place.",
+      "yourChoice": "{role} : il en manque {count} avec vos choix."
     },
     "roles": {
       "ramp": "Accélération de mana",

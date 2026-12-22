@@ -10,32 +10,35 @@
 import { useTranslations } from "next-intl";
 import type { CompletionProgress } from "@/hooks/useCompletionWrites";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
+import type { CompletionReview } from "@/lib/deck/completion-review";
 import { DeckCompletionBasics } from "./DeckCompletionBasics";
 import { DeckCompletionLandSlots } from "./DeckCompletionLandSlots";
 
 interface OpenSlotsProps {
   /** A deck of the signed-in player. */
   readonly deckId: string;
-  readonly answer: CompletionAnswer;
+  readonly answer: Pick<CompletionAnswer, "openSlots" | "landSlots">;
+  /** The proposal with the player's swaps and skips. */
+  readonly review: CompletionReview;
   readonly progress: CompletionProgress;
 }
 
 /** The slots the proposal leaves, then the jobs still short. */
 export function DeckCompletionOpenSlots({
   deckId,
-  answer,
+  answer: { openSlots, landSlots },
+  review: { landFormula, slotsLeft, shortfalls },
   progress,
 }: OpenSlotsProps) {
-  const { openSlots, landSlots, basicLands, slotsLeft, shortfalls } = answer;
   const t = useTranslations("deck.completion");
   if (openSlots === 0) return null;
   return (
     <div className="space-y-3 text-sm">
-      <DeckCompletionLandSlots answer={answer} />
+      <DeckCompletionLandSlots answer={{ landSlots, landFormula }} />
       {landSlots > 0 && (
         <DeckCompletionBasics
           deckId={deckId}
-          basicLands={basicLands}
+          basicLands={progress.basicLands}
           progress={progress}
         />
       )}
