@@ -27,6 +27,7 @@ import {
   applyNextPhase,
   applyNextTurn,
   applyPlayerCounter,
+  applyPutFromLibrary,
   applyRecordMana,
   applyRemoveActionLogEntry,
   applyRingTempts,
@@ -140,6 +141,7 @@ const first = <T>(items: readonly T[]): T => {
   return item;
 };
 const handId = (state: PlaytestEngine): string => first(state.hand).id;
+const libraryId = (state: PlaytestEngine): string => first(state.library).id;
 const permanentId = (state: PlaytestEngine): string =>
   first(state.battlefield).id;
 const lastLogId = (state: PlaytestEngine): number => state.nextActionId - 1;
@@ -282,6 +284,17 @@ const ROWS: readonly ReducerRow[] = [
       to: "graveyard",
     }),
     expected: (s) => applyMoveToZone(s, handId(s), "hand", "graveyard", deps),
+  },
+  {
+    label: "putFromLibrary puts found cards onto the battlefield",
+    type: "putFromLibrary",
+    command: (s) => ({
+      type: "putFromLibrary",
+      cardIds: [libraryId(s)],
+      shuffle: true,
+    }),
+    expected: (s) =>
+      applyPutFromLibrary(s, { cardIds: [libraryId(s)], shuffle: true }, deps),
   },
   {
     label: "addCounter puts a counter on a permanent",
@@ -546,12 +559,22 @@ function blockedScenario(
     case "not-in-zone":
       return {
         state: base,
-        command: {
-          type: "moveToZone",
-          cardId: "absent",
-          from: "hand",
-          to: "graveyard",
-        },
+        command:
+          type === "putFromLibrary"
+            ? putFromLibraryCommand([libraryId(base), handId(base)])
+            : {
+                type: "moveToZone",
+                cardId: "absent",
+                from: "hand",
+                to: "graveyard",
+              },
+      };
+    case "no-card-chosen":
+      return { state: base, command: putFromLibraryCommand([]) };
+    case "card-chosen-twice":
+      return {
+        state: base,
+        command: putFromLibraryCommand([libraryId(base), libraryId(base)]),
       };
     case "bad-die":
       return { state: base, command: { type: "rollDie", sides: 1 } };
@@ -584,6 +607,10 @@ function blockedScenario(
       return exhaustive;
     }
   }
+}
+
+function putFromLibraryCommand(cardIds: readonly string[]): PlaytestCommand {
+  return { type: "putFromLibrary", cardIds, shuffle: false };
 }
 
 function notOnBattlefieldCommand(type: PlaytestCommandType): PlaytestCommand {
@@ -697,6 +724,12 @@ const PINNED_REASONS: Readonly<
     "choosing-bottom",
     "same-zone",
     "not-a-commander",
+    "not-in-zone",
+  ],
+  putFromLibrary: [
+    "choosing-bottom",
+    "no-card-chosen",
+    "card-chosen-twice",
     "not-in-zone",
   ],
   addCounter: ["choosing-bottom", "not-on-battlefield"],

@@ -185,6 +185,22 @@ const LINES: readonly Line[] = [
     fr: "Vous avez mélangé votre bibliothèque",
   },
   {
+    message: {
+      key: "putFromLibrary",
+      params: { cards: ["Forest", "Sol Ring"] },
+    },
+    en: "Put Forest and Sol Ring from the library onto the battlefield",
+    fr: "Vous avez mis Forest et Sol Ring de votre bibliothèque sur le champ de bataille",
+  },
+  {
+    message: {
+      key: "putFromLibraryAndShuffled",
+      params: { cards: ["Sol Ring"] },
+    },
+    en: "Put Sol Ring from the library onto the battlefield, then shuffled the library",
+    fr: "Vous avez mis Sol Ring de votre bibliothèque sur le champ de bataille, puis mélangé votre bibliothèque",
+  },
+  {
     message: { key: "rolledDie", params: { sides: 20, result: 17 } },
     en: "Rolled d20: 17",
     fr: "Lancer d’un d20 : 17",
@@ -329,6 +345,8 @@ const EVERY_KEY = {
   returnedToCommandZone: true,
   moved: true,
   libraryShuffled: true,
+  putFromLibrary: true,
+  putFromLibraryAndShuffled: true,
   rolledDie: true,
   lostLife: true,
   lostLifeTo: true,

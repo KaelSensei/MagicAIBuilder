@@ -32,8 +32,8 @@ export interface PlaytestHotkeyHandlers {
   /** Opens the cheat sheet. */
   readonly onShowKeys: () => void;
   /**
-   * True while the cheat sheet is open: a key then neither plays a move behind it nor reaches
-   * the builder.
+   * True while a dialog covers the game (the cheat sheet, the library search): a key then
+   * neither plays a move behind it nor reaches the builder.
    */
   readonly paused: boolean;
 }
