@@ -43,15 +43,6 @@ export interface DecklistLookup {
   readonly fallbacks: readonly PrintedLine[];
 }
 
-/** The cards Scryfall knows under these names, or none, unasked, for no name. */
-async function fetchByName(
-  names: readonly string[]
-): Promise<readonly ScryfallCard[]> {
-  return names.length > 0
-    ? fetchInBatches(names.map((name) => ({ name })))
-    : [];
-}
-
 /** The printings Scryfall finds among those the lines name, or none, unasked. */
 async function fetchPrintings(
   lines: readonly DecklistLine[]
@@ -93,7 +84,7 @@ export async function lookUpDecklist(
     else goByName.push(line);
   }
   const names = [...new Set(goByName.map((line) => line.name))];
-  const foundByName = await fetchByName(names);
+  const foundByName = await fetchInBatches(names.map((name) => ({ name })));
   const nameIndex = buildScryfallNameIndex(foundByName);
   return {
     cards: [...inPrinting, ...foundByName],

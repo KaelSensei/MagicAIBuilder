@@ -36,9 +36,9 @@ export const COMMAND_ZONE_SLOTS: readonly CommandZoneSlot[] = [
   "companion",
 ];
 
-/** Identifies a printing. Scryfall tells `184a` from `184A`, so only the set code ignores case. */
+/** Identifies a printing: the parser and Scryfall both write the set code in lower case. */
 function printingKey({ setCode, collectorNumber }: PrintingRef): string {
-  return `${setCode.toLowerCase()}/${collectorNumber}`;
+  return `${setCode}/${collectorNumber}`;
 }
 
 /**

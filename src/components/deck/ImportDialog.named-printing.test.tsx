@@ -208,6 +208,16 @@ describe("ImportDialog: a line that names its printing", () => {
     });
   });
 
+  it("keeps the commander's printing when the list also holds the card by its name alone", async () => {
+    await importDecklist(
+      "Commander\n1 Thrasios, Triton Hero (C16) 46\nConsidering\n1 Thrasios, Triton Hero"
+    );
+
+    expect(useDeckStore.getState().getActiveDeck()?.commander).toMatchObject({
+      scryfallId: "c16-46",
+    });
+  });
+
   // CR 903.5b exempts basic lands from the singleton rule.
   it("imports a basic land in two printings as two rows, with their quantities", async () => {
     await importDecklist("5 Island (ONE) 270\n4 Island (NEO) 293");

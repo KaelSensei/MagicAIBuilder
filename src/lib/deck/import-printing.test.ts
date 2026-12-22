@@ -60,6 +60,19 @@ describe("parseTextDecklist: the printing a line names", () => {
     ]);
   });
 
+  it.each(["1 Sol Ring [Ramp] (C21) 263", "1 Sol Ring  [Ramp]  (C21)   263"])(
+    "reads the printing written after a category, however the line is spaced: %s",
+    (line) => {
+      expect(parseTextDecklist(line).cards).toEqual([
+        {
+          name: "Sol Ring",
+          quantity: 1,
+          printing: { setCode: "c21", collectorNumber: "263" },
+        },
+      ]);
+    }
+  );
+
   it("keeps the same card in two printings as two lines", () => {
     expect(
       parseTextDecklist("5 Island (ONE) 270\n4 Island (NEO) 293").cards

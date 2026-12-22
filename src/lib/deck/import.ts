@@ -54,7 +54,7 @@ function clampQuantity(n: number): number {
  * (https://scryfall.com/sets/plst, read 2026-12-22).
  */
 // Bounded quantifiers prevent ReDoS: set codes ≤6 chars, collector numbers ≤12
-const PRINTING_PATTERN = /\s{1,5}\(([A-Z0-9]{1,6})\)\s{1,5}(?=\D{0,11}\d)([^\s()]{1,12})$/i;
+const PRINTING_PATTERN = /\s\(([A-Z0-9]{1,6})\)\s{1,5}(?=\D{0,11}\d)([^\s()]{1,12})$/i;
 const SET_ONLY_PATTERN = /\s{1,5}\((?:[A-Z0-9]{2,6}|[a-z0-9]*\d[a-z0-9]{0,5})\)$/;
 const ARCHIDEKT_CATEGORY_TAG_PATTERN = /\s\[(?:commander|companion|creature|instant|sorcery|artifact|enchantment|planeswalker|land|ramp|draw|removal|boardwipe|wincondition|protection|other)(?:\{top\})?\]$/i;
 
@@ -96,8 +96,7 @@ function splitPrinting(cardText: string): Pick<ImportedCard, "name" | "printing"
     .slice(0, match?.index)
     .replace(SET_ONLY_PATTERN, "")
     .trimEnd()
-    .replace(ARCHIDEKT_CATEGORY_TAG_PATTERN, "")
-    .trim();
+    .replace(ARCHIDEKT_CATEGORY_TAG_PATTERN, "");
   return match ? { name, printing: { setCode: match[1].toLowerCase(), collectorNumber: match[2] } } : { name };
 }
 

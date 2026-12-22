@@ -147,8 +147,10 @@ describe("lookUpDecklist", () => {
     );
 
     expect(
-      lookup.fallbacks.map((line) => line.printing.collectorNumber)
-    ).toEqual(["9999", "8888"]);
+      lookup.fallbacks.map(
+        ({ name, printing }) => `${name} ${printing.collectorNumber}`
+      )
+    ).toEqual(["Sol Ring 9999", "Sol Ring 8888"]);
   });
 
   it("matches a double-faced card's printing by its front face, its full name or Magic Online's spelling", async () => {
