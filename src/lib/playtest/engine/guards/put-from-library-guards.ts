@@ -16,7 +16,7 @@ import {
   zoneCards,
   type PlaytestGuardTable,
 } from "@/lib/playtest/engine/guards/shared";
-import { namesACardTwice } from "@/lib/playtest/engine/put-from-library";
+import { namesACardTwice } from "@/lib/playtest/engine/chosen-cards";
 
 /** The guards of `putFromLibrary`. */
 export const PUT_FROM_LIBRARY_GUARDS: PlaytestGuardTable<"putFromLibrary"> = {

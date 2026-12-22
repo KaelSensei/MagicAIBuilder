@@ -16,6 +16,7 @@
  */
 
 import type { DeckCard } from "@/lib/deck/types";
+import { takeChosen, type ChosenCards } from "./chosen-cards";
 import { pushHistory } from "./history";
 import { isChoosingBottom } from "./mulligan";
 import { defaultPlaytestDeps, type PlaytestDeps } from "./ports";
@@ -31,18 +32,9 @@ import { toBattlefieldCard } from "./zones";
  * What the player found in the library, where it goes, and whether the library is shuffled
  * afterwards.
  */
-export interface LibraryFind {
-  /** The found cards, by id, in the order they enter their new zone. */
-  readonly cardIds: readonly string[];
+export interface LibraryFind extends ChosenCards {
   readonly to: LibraryFindDestination;
   readonly shuffle: boolean;
-}
-
-/** True when the find names the same card more than once: one card can be found only once. */
-export function namesACardTwice({
-  cardIds,
-}: Pick<LibraryFind, "cardIds">): boolean {
-  return new Set(cardIds).size !== cardIds.length;
 }
 
 /**
@@ -60,15 +52,12 @@ export function applyPutFromLibrary(
   find: LibraryFind,
   deps: PlaytestDeps = defaultPlaytestDeps
 ): PlaytestEngine {
-  const { cardIds, to, shuffle } = find;
-  if (isChoosingBottom(state) || cardIds.length === 0 || namesACardTwice(find))
-    return state;
+  if (isChoosingBottom(state)) return state;
+  const search = takeChosen(state.library, find);
+  if (search === null) return state;
 
-  const found = cardsOf(state.library, cardIds);
-  if (found.length !== cardIds.length) return state;
-
-  const foundIds = new Set(cardIds);
-  const left = state.library.filter((card) => !foundIds.has(card.id));
+  const { to, shuffle } = find;
+  const { taken: found, left } = search;
 
   return pushHistory(state, deps.clock, {
     patch: {
@@ -101,13 +90,4 @@ function arrival(
       return exhaustive;
     }
   }
-}
-
-/** The library's cards with these ids, in the ids' order; an id it does not hold is left out. */
-function cardsOf(
-  library: readonly DeckCard[],
-  cardIds: readonly string[]
-): readonly DeckCard[] {
-  const byId = new Map(library.map((card) => [card.id, card]));
-  return cardIds.flatMap((id) => byId.get(id) ?? []);
 }
