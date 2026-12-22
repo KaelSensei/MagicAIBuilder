@@ -1,7 +1,7 @@
 "use client";
 /**
- * The action bar of a public deck page: save, fork, share and print, with the
- * credit to the source deck when this one is a fork and the public forks this
+ * The action bar of a public deck page: save, fork, share, print and the table
+ * view, with the credit to the source deck when this one is a fork and the public forks this
  * one inspired.
  *
  * Community context (ui). Saving and forking need a signed-in visitor and
@@ -14,6 +14,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Bookmark, CopyPlus, Printer, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
+import { TableViewLink } from "@/components/deck/TableViewLink";
 import { Button } from "@/components/ui/Button";
 import { forkPublicDeck } from "@/lib/db/deck-api";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
@@ -188,6 +189,7 @@ export function PublicDeckActions({
           <Printer className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
+      <TableViewLink href={`/deck/${deckId}/table`} />
       {saveError ? (
         <p role="alert" className="text-xs text-[var(--tone-danger)]">
           {t("public.saveFailed")}

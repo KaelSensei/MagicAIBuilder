@@ -101,3 +101,34 @@ export async function publicDeckMetadata({
     }),
   };
 }
+
+/**
+ * The metadata of a deck's table view, a second look at the deck page: the
+ * same description and link preview under a title of its own.
+ *
+ * The deck page is its canonical address, so a search engine keeps one page
+ * per deck. It carries no hreflang, which belongs to the canonical page, and
+ * no `noindex`, which would contradict the canonical address.
+ *
+ * @param params - the page's route params
+ * @returns that metadata; the deck page's own when there is no deck to show
+ */
+export async function publicDeckTableMetadata(
+  params: PublicDeckParams
+): Promise<Metadata> {
+  const page = await publicDeckMetadata(params);
+  // A title alone: no deck for this viewer, or no database.
+  if (!page.alternates) return page;
+  const [t, deck] = await Promise.all([
+    metadataTranslations(params.locale, "deck"),
+    // The request's one read, from React's cache.
+    fetchDeckForViewer(params.id),
+  ]);
+  if (!deck) return page;
+
+  return {
+    ...page,
+    title: t("tableTitle", { name: deck.name }),
+    alternates: { canonical: page.alternates.canonical },
+  };
+}

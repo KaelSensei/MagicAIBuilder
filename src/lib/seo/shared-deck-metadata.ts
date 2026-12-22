@@ -93,3 +93,22 @@ export async function sharedDeckMetadata({
     },
   };
 }
+
+/**
+ * The metadata of a shared deck's table view: the share page's, closed to
+ * search engines like it, under a title of its own.
+ *
+ * @param params - the page's route params
+ * @returns that metadata; the share page's own when the link opens nothing
+ */
+export async function sharedDeckTableMetadata(
+  params: SharedDeckParams
+): Promise<Metadata> {
+  const [t, page, deck] = await Promise.all([
+    metadataTranslations(params.locale, "share"),
+    sharedDeckMetadata(params),
+    // The request's one read, from React's cache.
+    fetchSharedDeck(params.token),
+  ]);
+  return deck ? { ...page, title: t("tableTitle", { name: deck.name }) } : page;
+}

@@ -1,6 +1,6 @@
 /**
- * What the public pages show while they load: a deck, a player's profile, or a
- * set of decks, each in the shape of its page.
+ * What the public pages show while they load: a deck, its table view, a
+ * player's profile, or a set of decks, each in the shape of its page.
  *
  * Public pages (ui), used by their `loading.tsx` files.
  *
@@ -17,7 +17,7 @@ interface PublicPageLoadingProps {
   /** Read by a screen reader while the page loads. */
   readonly label: string;
   /** The page to come. */
-  readonly variant: "deck" | "decks" | "profile";
+  readonly variant: "deck" | "decks" | "profile" | "table";
 }
 
 /** The page width of each variant: a profile has the width of My Decks. */
@@ -25,6 +25,7 @@ const PAGE_CLASS = {
   deck: DECK_PAGE_CLASS,
   decks: "mx-auto w-full max-w-4xl px-4 py-8",
   profile: "mx-auto w-full max-w-7xl px-4 pt-10 pb-20 sm:px-8",
+  table: DECK_PAGE_CLASS,
 } as const satisfies Record<PublicPageLoadingProps["variant"], string>;
 
 /** A profile's avatar and name above its decks, laid out as the library. */
@@ -82,6 +83,18 @@ function DeckGridSkeleton() {
   );
 }
 
+/** A deck's name, its commander and the search box of its table view. */
+function TableDeckSkeleton() {
+  return (
+    <div aria-hidden="true" className="motion-safe:animate-pulse">
+      <div className="h-8 w-64 max-w-full rounded bg-[var(--surface)]" />
+      <div className="mt-2 h-4 w-20 rounded bg-[var(--surface)]" />
+      <div className="mt-6 aspect-[488/680] w-36 rounded-[var(--radius-card)] bg-[var(--surface)] sm:w-44" />
+      <div className="mt-12 h-11 w-full rounded-[var(--radius-control)] bg-[var(--surface)] sm:max-w-sm" />
+    </div>
+  );
+}
+
 /** The loading state of a public page, announced once by its `label`. */
 export function PublicPageLoading({ label, variant }: PublicPageLoadingProps) {
   return (
@@ -94,6 +107,7 @@ export function PublicPageLoading({ label, variant }: PublicPageLoadingProps) {
         {variant === "deck" && <DeckShowcaseSkeleton />}
         {variant === "profile" && <ProfileSkeleton />}
         {variant === "decks" && <DeckGridSkeleton />}
+        {variant === "table" && <TableDeckSkeleton />}
       </main>
     </div>
   );
