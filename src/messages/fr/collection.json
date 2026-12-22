@@ -97,6 +97,14 @@
     "owned": "{count, plural, one {Vous possédez # exemplaire} other {Vous possédez # exemplaires}}",
     "ownedCard": "{count, plural, one {Vous possédez # exemplaire de la carte {name}} other {Vous possédez # exemplaires de la carte {name}}}"
   },
+  "notSaved": {
+    "added": "Impossible d’ajouter {name} à votre collection. Réessayez.",
+    "addedAll": "{count, plural, one {# carte n’a pas été ajoutée à votre collection.} other {# cartes n’ont pas été ajoutées à votre collection.}} Réessayez avec « Tout marquer comme possédé ».",
+    "removed": "Impossible de retirer {name} de votre collection. Réessayez.",
+    "quantity": "La nouvelle quantité de {name} n’a pas été enregistrée. Réessayez.",
+    "printing": "L’édition de {name} n’a pas été changée. Réessayez.",
+    "printingsLoad": "Impossible de charger les éditions de {name}. Réessayez."
+  },
   "ownership": {
     "owned": "Possédée",
     "ownedCount": "Possédée (×{count})",
@@ -116,6 +124,11 @@
     "foil": "Foil",
     "nonFoil": "Non-foil",
     "cancel": "Annuler",
-    "submit": "Ajouter à la collection"
+    "submit": "Ajouter à la collection",
+    "added": "Ajouté !",
+    "adding": "Ajout en cours…",
+    "noMatch": "Aucune carte ne correspond à cette recherche.",
+    "searchFailed": "La recherche de cartes a échoué.",
+    "retrySearch": "Relancer la recherche"
   }
 }

@@ -97,6 +97,14 @@
     "owned": "{count, plural, one {You own # copy} other {You own # copies}}",
     "ownedCard": "{count, plural, one {You own # copy of {name}} other {You own # copies of {name}}}"
   },
+  "notSaved": {
+    "added": "Could not add {name} to your collection. Try again.",
+    "addedAll": "{count, plural, one {# card was not added to your collection.} other {# cards were not added to your collection.}} Use “Mark all owned” again to retry.",
+    "removed": "Could not remove {name} from your collection. Try again.",
+    "quantity": "The new quantity of {name} was not saved. Try again.",
+    "printing": "The printing of {name} was not changed. Try again.",
+    "printingsLoad": "Could not load the printings of {name}. Try again."
+  },
   "ownership": {
     "owned": "Owned",
     "ownedCount": "Owned (×{count})",
@@ -116,6 +124,11 @@
     "foil": "Foil",
     "nonFoil": "Non-Foil",
     "cancel": "Cancel",
-    "submit": "Add to Collection"
+    "submit": "Add to Collection",
+    "added": "Added!",
+    "adding": "Adding…",
+    "noMatch": "No card matches this search.",
+    "searchFailed": "The card search failed.",
+    "retrySearch": "Search again"
   }
 }
