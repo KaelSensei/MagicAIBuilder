@@ -204,7 +204,7 @@ Routes: `GET|POST /api/wishlist/items`; `PATCH|DELETE /api/wishlist/items/[id]`;
 
 | #   | Slice                                                                                                                                                         | Depends on                                                 |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 0   | Retire the favorites stubs: both routes, `src/lib/favorites`, `FavoriteButton`, and the three models, with a migration that refuses to drop a non-empty table | —                                                          |
+| 0   | Retire the favorites stubs: both routes, `src/lib/favorites`, `FavoriteButton`, and the three models, with a migration that refuses to drop a non-empty table Done (#1433), except the refusal: its migration drops the tables whatever they hold. | —                                                          |
 | 1   | One wanted list: `WantedItem`, owner page, add by hand with the printing selector, all item fields, the two switches, paste and export                        | —                                                          |
 | 2   | Fill from the acquisition plan: preview with owned copies, intents and borrowed flags; refresh on request                                                     | 1                                                          |
 | 3   | Gift link: settings, token, allowlisted page, plain-language items, `noindex` and robots rules for both locales, rotate and disable, dated USD prices         | 1                                                          |
@@ -601,7 +601,7 @@ Players keep a list of cards they want, and around a birthday or the holidays a 
 
 ### Scope
 
-- [ ] Retire the favorites stubs: both routes, `src/lib/favorites`, `FavoriteButton` and the three models, with a migration that refuses to drop a non-empty table (slice 0). Today `POST /api/favorites` (`src/app/api/favorites/route.ts`) checks no session and answers 201 for data it discards, `DELETE /api/favorites/[scryfallId]` answers 200 the same way, and `GET` returns `[]`. This answers I-44's open question 6.
+- [x] Retire the favorites stubs: both routes, `src/lib/favorites`, `FavoriteButton` and the three models, with a migration that refuses to drop a non-empty table (slice 0, done in #1433, whose migration drops the tables without that refusal; the rest of this item records why it was open). Today `POST /api/favorites` (`src/app/api/favorites/route.ts`) checks no session and answers 201 for data it discards, `DELETE /api/favorites/[scryfallId]` answers 200 the same way, and `GET` returns `[]`. This answers I-44's open question 6.
 - [ ] One wanted list: `WantedItem`, an owner page, items added by hand with the printing selector, every item field, the "open to gifts" and "open to trades" switches, paste and export (slice 1).
 - [ ] Fill from the acquisition plan, with a preview of owned copies, intents and borrowed flags, and a refresh on request that never overwrites an item the player edited (slice 2).
 - [ ] A gift link: an unguessable token, an allowlisted page with plain-language items and dated USD prices, `noindex`, robots rules under both `/` and `/fr/`, and rotate and disable (slice 3). Today `src/app/robots.ts` disallows `/share/` but not `/fr/share/`; that item is under I-08.
