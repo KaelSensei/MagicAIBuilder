@@ -368,3 +368,99 @@ test(
     ).toBeVisible();
   }
 );
+
+/** The filter's words, by the prefix of the locale's addresses. */
+const FILTER_WORDS = {
+  "": {
+    toggle: "Find a card",
+    text: "Name, type or rules text",
+    more: "More filters",
+    close: "Close the filters",
+    category: "Category",
+    lands: "Lands",
+    showing: "Showing 1 of 32",
+    remove: "Remove the filter Category: Lands",
+  },
+  "/fr": {
+    toggle: "Trouver une carte",
+    text: "Nom, type ou texte de règles",
+    more: "Plus de filtres",
+    close: "Fermer les filtres",
+    category: "Catégorie",
+    lands: "Terrains",
+    showing: "1 carte sur 32",
+    remove: "Retirer le filtre Catégorie : Terrains",
+  },
+} as const;
+
+for (const prefix of LOCALE_PREFIXES) {
+  test(
+    `a phone player finds a card inside the deck, ${prefix}/builder/[id]`,
+    { tag: "@phone" },
+    async ({ page, seededDeck }, testInfo) => {
+      const words = FILTER_WORDS[prefix];
+      const deckId = await seededDeck.create(DECK);
+      await openDeckInListView(page, deckId);
+      await page.goto(`${prefix}/builder/${deckId}`);
+      const cradle = rowOf(page, prefix, "Gaea's Cradle");
+      const mountain = rowOf(page, prefix, "Snow-Covered Mountain");
+      await expect(mountain).toBeAttached();
+      const toggle = page.getByRole("button", { name: words.toggle });
+
+      for (const width of PHONE_WIDTHS) {
+        await page.setViewportSize({ width, height: 780 });
+        await toggle.tap();
+        const text = page.getByRole("searchbox", { name: words.text });
+        await expect(text).toBeFocused();
+        await text.fill("cradle");
+
+        // What the words found shows under the bar, without a scroll.
+        await expect(page.getByText(words.showing)).toBeVisible();
+        await expect(mountain).toHaveCount(0);
+        await waitUntilAtRest(cradle);
+        await page.screenshot({
+          path: testInfo.outputPath(`builder-filter-${width}.png`),
+        });
+        await expect(cradle).toBeInViewport({ ratio: 0.95 });
+
+        await page.getByRole("button", { name: words.more }).tap();
+        await page
+          .getByRole("combobox", { name: words.category, exact: true })
+          .selectOption(words.lands);
+        await expect(page.getByText(words.showing)).toBeVisible();
+        await expectNoHorizontalScroll(page);
+        const bar = text.locator("xpath=ancestor::section[1]");
+        for (const control of await bar
+          .locator("button, select, label, input[type=search]")
+          .filter({ visible: true })
+          .all()) {
+          const box = await control.boundingBox();
+          expect
+            .soft(box?.height, await control.innerText())
+            .toBeGreaterThanOrEqual(TOUCH_TARGET);
+          expect
+            .soft((box?.x ?? 0) + (box?.width ?? 0))
+            .toBeLessThanOrEqual(width);
+        }
+        await page.screenshot({
+          path: testInfo.outputPath(`builder-filter-values-${width}.png`),
+        });
+
+        // Closed, the fields give their height back; the chips stay.
+        await page.getByRole("button", { name: words.close }).tap();
+        await expect(text).toHaveCount(0);
+        await expect(toggle).toBeFocused();
+        await page.screenshot({
+          path: testInfo.outputPath(`builder-filter-closed-${width}.png`),
+        });
+        await page.getByRole("button", { name: words.remove }).tap();
+        await expect(mountain).toHaveCount(0);
+        await page
+          .getByRole("button", { name: /cradle/ })
+          .and(page.getByRole("button", { name: /filter|filtre/ }))
+          .tap();
+        await expect(mountain).toBeAttached();
+      }
+    }
+  );
+}
