@@ -68,4 +68,16 @@ describe("librarySourceDecks", () => {
       ["Not in the store", null],
     ]);
   });
+
+  // The answer names every match but carries fifty decks; the library can miss
+  // the others when a page of the listing failed.
+  it("leaves out a found deck that neither the library nor the answer holds", () => {
+    const listed = librarySourceDecks(loaded, {
+      kind: "found",
+      deckIds: ["b", "missing"],
+      decks: [],
+    });
+
+    expect(listed.map((deck) => deck.id)).toEqual(["b"]);
+  });
 });

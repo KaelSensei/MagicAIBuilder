@@ -48,6 +48,17 @@ describe("readDeckLibrary", () => {
     expect(reading.decks).toHaveLength(count);
   });
 
+  // The count and the decks come from two queries: a deck created between them
+  // is in one only.
+  it("takes a single page as the whole library, though its count is one off", async () => {
+    const reading = await readDeckLibrary(async (page) => {
+      expect(page).toBe(0);
+      return { decks: decksUpTo(3), total: 2 };
+    });
+
+    expect(reading).toEqual({ kind: "whole", decks: decksUpTo(3) });
+  });
+
   it("keeps the decks that came back when a later page fails, and says how many the player owns", async () => {
     const library = decksUpTo(123);
     const refusal = new Error("[fetchDecks] HTTP 500");
