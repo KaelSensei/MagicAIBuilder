@@ -12,7 +12,6 @@
  *
  * @module deck/legal-candidate
  */
-import { permanentFastManaIn } from "./bracket-floor";
 import {
   BRACKET_DEFINITIONS,
   type BracketLevel,
@@ -33,8 +32,11 @@ import {
   validateCompanionCondition,
 } from "./companion";
 import { isCountedZone } from "./counted-copies";
+import {
+  gameChangerRefusal,
+  type GameChangerRefusal,
+} from "./game-changer-room";
 import { deckCopyLimit } from "./multiples";
-import { playedDeckCards } from "./played-deck-cards";
 import type { Deck } from "./types";
 
 /** The parts of a deck a candidate is judged against. */
@@ -50,8 +52,7 @@ export type CandidateDeck = Pick<
  * - `notLegal`: Scryfall does not call it legal in Commander: banned, not legal or not known.
  * - `colorIdentity`: outside the command zone's colours (CR 903.5c), with no rulebreaker exception.
  * - `copyLimit`: the deck holds `limit` copies, all the rules allow (CR 903.5b).
- * - `gameChangerLimit`: the deck holds the `limit` Game Changers of its target bracket, or more.
- * - `permanentFastManaLimit`: the same for the Permanent Fast Mana among them.
+ * - `gameChangerLimit`, `permanentFastManaLimit`: see {@link GameChangerRefusal}.
  * - `extraTurns`: below Bracket 4; `massLandDenial`: below Bracket 5, by our Oracle-text wordings.
  *   Conservative: below Bracket 4 the official table only asks for no intent to take several.
  * - `companion`: it breaks the companion's condition (CR 702.139a).
@@ -66,11 +67,8 @@ export type CandidateRefusal =
         | "massLandDenial"
         | "companion";
     }
-  | {
-      readonly rule:
-        "copyLimit" | "gameChangerLimit" | "permanentFastManaLimit";
-      readonly limit: number;
-    };
+  | { readonly rule: "copyLimit"; readonly limit: number }
+  | GameChangerRefusal;
 
 /**
  * The first rule that refuses one more copy of the card, in the order of {@link CandidateRefusal}.
@@ -163,20 +161,12 @@ function bracketRefusal(
   bracket: BracketLevel
 ): CandidateRefusal | null {
   const rules = BRACKET_DEFINITIONS[bracket];
-  if (card.game_changer === true) {
-    const changers = playedDeckCards(deck).filter((row) => row.isGameChanger);
-    const held = changers.length;
-    const limit = rules.maxGameChangers;
-    if (held >= limit) return { rule: "gameChangerLimit", limit };
-    const fastManaLimit = rules.maxPermanentFastMana;
-    if (
-      permanentFastManaIn([card.name]).length > 0 &&
-      permanentFastManaIn(changers.map((row) => row.name)).length >=
-        fastManaLimit
-    ) {
-      return { rule: "permanentFastManaLimit", limit: fastManaLimit };
-    }
-  }
+  const noRoom = gameChangerRefusal(
+    { name: card.name, isGameChanger: card.game_changer === true },
+    deck,
+    bracket
+  );
+  if (noRoom !== null) return noRoom;
   const worded = [{ name: card.name, oracleText: oracleTextOf(card) }];
   if (
     rules.extraTurns !== "unrestricted" &&

@@ -13,6 +13,14 @@ import { useFormatter, useTranslations } from "next-intl";
 import { AVERAGE_MANA_VALUE_FORMAT } from "@/lib/deck/average-mana-value";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
 
+interface DeckCompletionFiguresProps extends Pick<
+  CompletionAnswer,
+  "bracket" | "figures"
+> {
+  /** False when the proposal holds no card, or the player skipped them all. */
+  readonly hasCards: boolean;
+}
+
 /** Where the completed deck stands against its bracket's limit, as the message selects it. */
 type LimitState = "unlimited" | "within" | "over";
 
@@ -24,21 +32,18 @@ function limitStateOf(gameChangers: number, limit: number | null): LimitState {
 /**
  * The average mana value and the Game Changers, now and with the proposed cards. With no card to
  * propose, each figure is given once.
- *
- * @param props.answer - the completion answer: its figures, its cards and the bracket they are read
- *   against
  */
 export function DeckCompletionFigures({
-  answer: { bracket, figures, lines },
-}: {
-  readonly answer: Pick<CompletionAnswer, "bracket" | "figures" | "lines">;
-}) {
+  bracket,
+  figures,
+  hasCards,
+}: DeckCompletionFiguresProps) {
   const t = useTranslations("deck.completion");
   const format = useFormatter();
   const { before, after, gameChangerLimit } = figures;
   const average = (value: number) =>
     format.number(value, AVERAGE_MANA_VALUE_FORMAT);
-  const proposal = lines.length === 0 ? "none" : "some";
+  const proposal = hasCards ? "some" : "none";
 
   return (
     <div className="space-y-1 text-sm">

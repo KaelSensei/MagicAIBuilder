@@ -219,6 +219,14 @@ is the command-zone route's (`commandPairRefusal`). The client sends
 it read with the whole deck; the other deck writes (metadata, creation,
 imports) do not move the version.
 
+The POST and the bulk edit also take `fromCompletion: true`, which the
+completion page sends with the cards it adds. The route then judges each added
+card as a proposal, beside the stored deck and the cards before it
+(`src/lib/deck/completion-write-check.ts`): 422 when one is no longer owned,
+legal or within the bracket's limits, 424 when Scryfall gave no data to judge
+with. Neither stores anything. Without the flag, a card is the player's own
+choice and is not judged.
+
 ---
 
 ## Data Flow

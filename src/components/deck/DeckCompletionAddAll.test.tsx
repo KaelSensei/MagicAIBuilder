@@ -12,6 +12,7 @@ import type {
   CompletionAnswerLine,
 } from "@/lib/deck/completion-answer";
 import { useDeckStore } from "@/lib/deck/store";
+import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
@@ -35,6 +36,10 @@ const aLine = (
   typeLine: "Artifact",
   manaValue: 2,
   availability: "ownedMayBeInAnotherDeck",
+  job: "ramp",
+  jobs: [],
+  row: aDeckCard({ id: card.scryfallId, name: card.name }),
+  alternatives: [],
   fills: [],
 });
 
@@ -46,6 +51,8 @@ function aProposal(
   return {
     deckName: "Talrand",
     deckVersion: 7,
+    deck: aDeck(),
+    alternativeCards: [],
     heldBasics: [{ cardId: "plains-row", name: "Plains", quantity: 4 }],
     ruleVersion: 4,
     bracket: 2,
@@ -200,6 +207,7 @@ describe("adding the whole proposal", () => {
     });
     expect(sent.at(-1)?.body).toEqual({
       expectedVersion: 7,
+      fromCompletion: true,
       removeCardIds: [],
       // The deck holds 4 Plains: its row takes the 8 more, with no second row.
       quantityChanges: [{ cardId: "plains-row", quantity: 12 }],

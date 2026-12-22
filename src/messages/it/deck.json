@@ -1516,6 +1516,7 @@
       "errors": {
         "notSaved": "The deck could not be saved first, so nothing was added. Try again.",
         "deckChanged": "The deck has changed since this proposal, so nothing was added.",
+        "refused": "Nothing was added: a proposed card no longer fits this deck, or is no longer in your collection.",
         "noData": "Nothing was added: Scryfall gave no data for {names}. You can still add the other cards one by one.",
         "failed": "The cards could not be added. Try again.",
         "signedOut": "Your session has ended. Sign in again, then add the cards.",
@@ -1534,11 +1535,22 @@
     "add": "Add {name}",
     "added": "{name} added to the deck",
     "addFailed": "{name} could not be added. Try again.",
+    "skip": "Skip {name}",
+    "putBack": "Put back {name}",
+    "skipped": "Skipped: the slot stays open.",
+    "noPlace": "{name} cannot come back: your other choices leave no room for it.",
+    "insteadOf": "In place of {name}",
+    "alternatives": "{count, plural, =1 {1 alternative} other {# alternatives}}",
+    "alternativesTo": "Alternatives to {name}",
+    "swapIn": "Swap in {name}",
+    "fillRole": "Fill this role: {role}",
+    "notAllowed": "{name} was not added: it no longer fits this deck, or it is no longer in your collection.",
     "shortTitle": "Still short",
     "short": {
       "noCandidate": "{role}: {count} missing. No other card you own does this job here.",
       "keptOut": "{role}: {count} missing. A rule keeps out the other cards you own that do this job.",
-      "noSlot": "{role}: {count} missing. The deck has no slot left."
+      "noSlot": "{role}: {count} missing. The deck has no slot left.",
+      "yourChoice": "{role}: {count} missing with your choices."
     },
     "roles": {
       "ramp": "Ramp",

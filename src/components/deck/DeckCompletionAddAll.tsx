@@ -117,6 +117,7 @@ function nextStep(
     case "added":
       return isUndoOver(undoRefusalOf(undoError)) ? "renew" : "undo";
     case "deckChanged":
+    case "refused":
     case "noRoom":
       return "renew";
     default:

@@ -7,6 +7,8 @@ import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
+import { aDeckCard } from "@/test/builders/card";
+import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
@@ -19,6 +21,8 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
   return {
     deckName: "Talrand",
     deckVersion: 1,
+    deck: aDeck(),
+    alternativeCards: [],
     heldBasics: [],
     ruleVersion: 1,
     bracket: 2,
@@ -48,6 +52,10 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
         typeLine: "Artifact",
         manaValue: 2,
         availability: "ownedMayBeInAnotherDeck",
+        job: "ramp",
+        jobs: [],
+        row: aDeckCard({ id: STONE_ID, name: "Mind Stone" }),
+        alternatives: [],
         fills: [
           { role: "ramp", line: "{T}: Add {C}.", from: 3, min: 9, max: 13 },
           {
