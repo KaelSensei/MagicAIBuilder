@@ -16,11 +16,11 @@ import {
   ChevronRight,
   ChevronLeft,
   X,
-  Layers,
   Search,
   BarChart3,
-  Sparkles,
+  Plus,
 } from "lucide-react";
+import { BrandMark } from "@/components/layout/BrandMark";
 import { cn } from "@/components/ui/utils";
 import {
   DIALOG_CLOSE_TARGET,
@@ -48,22 +48,22 @@ interface StepDef {
 const STEP_DEFS: readonly StepDef[] = [
   {
     key: "welcome",
-    icon: <Layers className="w-8 h-8 text-[var(--accent-text)]" />,
+    icon: <BrandMark className="w-8 h-8 text-[var(--text-primary)]" />,
     hasHint: false,
   },
   {
     key: "createDeck",
-    icon: <Sparkles className="w-8 h-8 text-purple-400" />,
+    icon: <Plus className="w-8 h-8 text-[var(--text-primary)]" />,
     hasHint: true,
   },
   {
     key: "searchCards",
-    icon: <Search className="w-8 h-8 text-blue-400" />,
+    icon: <Search className="w-8 h-8 text-[var(--text-primary)]" />,
     hasHint: true,
   },
   {
     key: "trackStats",
-    icon: <BarChart3 className="w-8 h-8 text-amber-400" />,
+    icon: <BarChart3 className="w-8 h-8 text-[var(--text-primary)]" />,
     hasHint: true,
   },
 ];
@@ -103,11 +103,11 @@ export function OnboardingWizard({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40" />
         <Dialog.Content
           className={cn(
             DIALOG_POSITION,
-            "sm:w-[480px] sm:max-w-[92vw] bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl sm:overflow-hidden"
+            "sm:w-[480px] sm:max-w-[92vw] bg-[var(--surface)] border border-[var(--line)] rounded-2xl shadow-2xl sm:overflow-hidden"
           )}
           aria-describedby="onboarding-description"
         >
@@ -132,7 +132,7 @@ export function OnboardingWizard({
                 transition={{ duration: 0.22 }}
                 className="flex flex-col items-center text-center gap-4 flex-1"
               >
-                <div className="w-16 h-16 rounded-2xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                <div className="w-16 h-16 rounded-2xl bg-[var(--background)] border border-[var(--line)] flex items-center justify-center shrink-0">
                   {current.icon}
                 </div>
 
@@ -149,7 +149,7 @@ export function OnboardingWizard({
                 </div>
 
                 {current.hasHint && (
-                  <p className="text-xs text-[var(--text-secondary)] bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 w-full text-left">
+                  <p className="text-xs text-[var(--text-secondary)] bg-[var(--background)] border border-[var(--line)] rounded-lg px-3 py-2 w-full text-left">
                     {t(`steps.${current.key}.hint`)}
                   </p>
                 )}
@@ -180,7 +180,7 @@ export function OnboardingWizard({
                 <button
                   type="button"
                   onClick={goPrev}
-                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] rounded-lg transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--line)] rounded-lg transition-colors"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   {t("back")}
@@ -189,7 +189,7 @@ export function OnboardingWizard({
               <button
                 type="button"
                 onClick={goNext}
-                className="flex items-center gap-1.5 px-4 py-1.5 text-sm bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-lg transition-colors font-medium"
+                className="flex items-center gap-1.5 px-4 py-1.5 text-sm bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] rounded-lg transition-colors font-medium"
               >
                 {isLast ? t("getStarted") : t("next")}
                 {!isLast && <ChevronRight className="w-3.5 h-3.5" />}

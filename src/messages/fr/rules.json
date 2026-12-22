@@ -1,6 +1,6 @@
 {
   "title": "Cartes à impact & Liste de ban",
-  "subtitle": "Référence officielle des règles Commander — alimentée en direct depuis Scryfall. Cliquez sur une carte pour zoomer.",
+  "subtitle": "Les cartes qui font monter le bracket d’un deck Commander, et celles que personne ne peut jouer. Listes lues en direct depuis Scryfall.",
   "tabs": {
     "gameChangers": "Cartes à impact",
     "banlist": "Liste de ban"
@@ -48,7 +48,6 @@
     "tabLabel": "Ce qui a changé",
     "title": "Ce qui a changé en Commander",
     "subtitle": "Tous les changements annoncés par Wizards pour la liste de ban Commander et les cartes à impact depuis la création des brackets. Les changements de définition des brackets ne figurent pas ici.",
-    "currentLists": "Voir les listes du jour",
     "everyAnnouncement": "Toutes les annonces",
     "banned": {
       "added": "Nouvellement bannies ({count})",
@@ -73,7 +72,7 @@
       "banned": "Bannies : {names}",
       "bannedAsCompanion": "Bannie comme compagnon : {names}",
       "gameChangers": "Cartes à impact ({count}) : {names}",
-      "change": "{date} — {label} : {names}",
+      "change": "{date}. {label} : {names}",
       "untouched": "Aucune carte de cette liste n’est bannie nommément ni une carte à impact, et aucune annonce depuis le {date} n’en a changé une."
     },
     "yourDecks": {
@@ -92,11 +91,11 @@
     "title": "Cartes à impact par catégorie",
     "intro": "Wizards range chaque carte à impact dans une catégorie. Seul le mana rapide permanent a sa propre limite dans les brackets.",
     "source": "Annonce de Wizards du {date}",
-    "disruption": "Perturbation ({count})",
-    "tutors": "Tuteurs ({count})",
-    "resourceAdvantage": "Avantage de ressources ({count})",
-    "permanentFastMana": "Mana rapide permanent ({count})",
-    "comboPieces": "Pièces de combo ({count})",
-    "other": "Autres ({count})"
+    "disruption": "Perturbation <n>({count})</n>",
+    "tutors": "Tuteurs <n>({count})</n>",
+    "resourceAdvantage": "Avantage de ressources <n>({count})</n>",
+    "permanentFastMana": "Mana rapide permanent <n>({count})</n>",
+    "comboPieces": "Pièces de combo <n>({count})</n>",
+    "other": "Autres <n>({count})</n>"
   }
 }

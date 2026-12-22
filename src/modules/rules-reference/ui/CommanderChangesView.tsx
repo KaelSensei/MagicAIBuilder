@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { AnnouncementChanges } from "@/modules/rules-reference/ui/AnnouncementChanges";
 import { CommanderListCheck } from "@/modules/rules-reference/ui/CommanderListCheck";
 import { announcementDayText } from "@/modules/rules-reference/ui/announcement-day-text";
+import { RulesPageTabs } from "@/modules/rules-reference/ui/RulesPageTabs";
 import {
   COMMANDER_ANNOUNCEMENTS,
   currentCommanderRules,
@@ -27,22 +28,30 @@ export interface CommanderChangesViewProps {
 
 /** The page's content under `/rules/changes`. */
 export function CommanderChangesView({ yourDecks }: CommanderChangesViewProps) {
+  const tRules = useTranslations("rules");
   const t = useTranslations("rules.changes");
 
+  // Every section opens on its own hairline; the first one after the tabs
+  // leaves it out, as the tabs already end on one. Its own decks stream in
+  // first when signed in, the list check otherwise, so the rule picks it by place.
   return (
-    <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 flex flex-col gap-6">
+    <main className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-8 [&>*:nth-child(3)]:border-t-0 [&>*:nth-child(3)]:pt-0">
       <div>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+        <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
+          {t("title")}
+        </h1>
+        <p className="mt-2 max-w-[64ch] text-[0.9375rem] leading-6 text-[var(--text-secondary)]">
           {t("subtitle")}
         </p>
-        <Link
-          href="/rules/game-changers"
-          className="mt-2 inline-block text-sm underline"
-        >
-          {t("currentLists")}
-        </Link>
       </div>
+      <RulesPageTabs
+        current="changes"
+        labels={{
+          gameChangers: tRules("title"),
+          comprehensive: tRules("comprehensive.tabLabel"),
+          changes: tRules("changes.tabLabel"),
+        }}
+      />
       {yourDecks}
       <CommanderListCheck
         rules={currentCommanderRules()}
@@ -69,7 +78,7 @@ function AnnouncementSection({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-3"
+      className="max-w-3xl border-t border-[var(--line)] pt-6 flex flex-col gap-3"
     >
       <h2 id={headingId} className="text-lg font-semibold">
         <Link

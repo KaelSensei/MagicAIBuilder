@@ -30,7 +30,7 @@ interface DeckCardOwnershipBadgeProps {
 }
 
 const BADGE_CLASS =
-  "shrink-0 inline-flex items-center gap-0.5 text-[10px] font-medium leading-none rounded px-1 py-0.5";
+  "shrink-0 inline-flex items-center gap-0.5 text-[0.6875rem] font-medium leading-none rounded px-1 py-0.5";
 
 /**
  * Shows whether the player owns this row's card, or must buy copies of it.

@@ -13,7 +13,6 @@
 import { useTranslations } from "next-intl";
 import { Loader2, Search } from "lucide-react";
 import type { PagedFilteredList } from "@/modules/rules-reference/client/usePagedFilteredList";
-import type { ReferenceList } from "@/modules/rules-reference/client/useReferenceLists";
 import type {
   GameChangerCatalogue,
   GameChangerGroup,
@@ -25,8 +24,6 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 
 /** The active list's state, as the page holds it, and the zoom callback. */
 export interface PagedCardListProps {
-  /** The list on screen; it picks the badge on every tile. */
-  readonly list: ReferenceList;
   /** The search, page slice and pager state of that list. */
   readonly paged: PagedFilteredList<ScryfallCard>;
   /** Whether the list is still loading: shows the loading message alone. */
@@ -49,7 +46,6 @@ export interface PagedCardListProps {
  * message, or the count of matching cards with the groups, or the grid and the pager.
  */
 export function PagedCardList({
-  list,
   paged,
   isLoading,
   isError,
@@ -61,7 +57,7 @@ export function PagedCardList({
 
   return (
     <>
-      <div className="relative">
+      <div className="relative w-full max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
         <input
           type="search"
@@ -71,7 +67,7 @@ export function PagedCardList({
           placeholder={t("searchPlaceholder")}
           value={paged.search}
           onChange={(e) => paged.changeSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors"
+          className="w-full pl-9 pr-4 py-2 rounded-lg border border-[var(--border)] bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors"
         />
       </div>
 
@@ -90,7 +86,7 @@ export function PagedCardList({
 
       {!isLoading && !isError && (
         <>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-sm text-[var(--text-secondary)] tabular-nums">
             {t("resultsCount", { count: paged.filtered.length })}
             {paged.search && ` ${t("resultsFor", { query: paged.search })}`}
           </p>
@@ -103,7 +99,6 @@ export function PagedCardList({
           ) : (
             <>
               <ReferenceCardGrid
-                list={list}
                 cards={paged.pageSlice}
                 onClickZoom={onClickZoom}
               />

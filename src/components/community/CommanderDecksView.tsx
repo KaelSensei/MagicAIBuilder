@@ -87,18 +87,18 @@ function DeckRow({
               <Star className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
               {format.number(deck.averageRating, AVERAGE_RATING_FORMAT)}
             </p>
-            <p className="text-[11px] text-[var(--text-secondary)]">
+            <p className="text-[0.6875rem] text-[var(--text-secondary)]">
               {t("ratedBy", { count: deck.ratingCount })}
             </p>
           </>
         ) : (
-          <p className="text-[11px] text-[var(--text-secondary)]">
+          <p className="text-[0.6875rem] text-[var(--text-secondary)]">
             {t("unrated")}
           </p>
         )}
 
         {deck.badge === "highly_rated" && (
-          <span className="mt-1 inline-block rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+          <span className="mt-1 inline-block rounded bg-amber-500/15 px-2 py-0.5 text-[0.6875rem] font-medium text-amber-300">
             {tRatings("badgeHighlyRated")}
           </span>
         )}

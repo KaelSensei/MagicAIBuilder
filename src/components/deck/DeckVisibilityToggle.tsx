@@ -45,7 +45,7 @@ export function DeckVisibilityToggle({
   };
 
   return (
-    <div className={cn("flex items-center gap-2", className)}>
+    <div className={cn("ml-1 flex items-center gap-2 border-l border-[var(--line)] pl-3 whitespace-nowrap", className)}>
       <button
         type="button"
         onClick={handleToggle}
@@ -57,17 +57,17 @@ export function DeckVisibilityToggle({
         }
         className={cn(
           "relative w-9 h-5 rounded-full transition-colors duration-200 shrink-0",
-          isPublic ? "bg-[var(--accent)]" : "bg-[var(--border)]",
+          isPublic ? "bg-[var(--tone-success)]" : "bg-[var(--border)]",
           loading && "opacity-60 cursor-not-allowed"
         )}
       >
         {loading ? (
-          <Loader2 className="absolute inset-0 m-auto w-3 h-3 animate-spin text-white" />
+          <Loader2 className="absolute inset-0 m-auto w-3 h-3 animate-spin text-[var(--on-accent)]" />
         ) : (
           <span
             className={cn(
-              "absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200",
-              isPublic ? "translate-x-4" : "translate-x-0"
+              "absolute top-0.5 left-0.5 w-4 h-4 rounded-full shadow transition-transform duration-200",
+              isPublic ? "translate-x-4 bg-[var(--on-accent)]" : "translate-x-0 bg-white"
             )}
           />
         )}
@@ -75,7 +75,7 @@ export function DeckVisibilityToggle({
 
       <div className="flex items-center gap-1.5">
         {isPublic ? (
-          <Globe className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+          <Globe className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
         ) : (
           <Lock className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
         )}
@@ -99,7 +99,7 @@ export function DeckVisibilityToggle({
 
       {isPublic && !username && (
         <span
-          className="text-xs text-amber-400 ml-1"
+          className="ml-1 max-w-[9rem] truncate text-xs text-[var(--text-secondary)]"
           title={t("visibility.noUsername")}
         >
           {t("visibility.noUsername")}

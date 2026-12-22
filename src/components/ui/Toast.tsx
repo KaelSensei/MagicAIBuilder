@@ -20,16 +20,16 @@ import { cn } from "@/components/ui/utils";
 
 const TOAST_STYLES: Record<ToastType, { icon: React.ReactNode }> = {
   success: {
-    icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />,
+    icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-green-500" />,
   },
   error: {
-    icon: <XCircle className="h-4 w-4 shrink-0 text-red-600" />,
+    icon: <XCircle className="h-4 w-4 shrink-0 text-red-500" />,
   },
   warning: {
-    icon: <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />,
+    icon: <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />,
   },
   info: {
-    icon: <Info className="h-4 w-4 shrink-0 text-violet-600" />,
+    icon: <Info className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />,
   },
 };
 
@@ -80,7 +80,7 @@ function ToastItem({ toast }: { readonly toast: Toast }) {
   return (
     <motion.div
       className={cn(
-        "pointer-events-auto flex min-w-[240px] max-w-[min(360px,calc(100vw-2rem))] items-center gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--text-primary)] shadow-[var(--lumen-shadow-md)]"
+        "pointer-events-auto flex min-w-[240px] max-w-[min(360px,calc(100vw-2rem))] items-center gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--text-primary)] shadow-[var(--lumen-shadow-md)]"
       )}
       initial={{ opacity: 0, x: 48, scale: 0.95 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}

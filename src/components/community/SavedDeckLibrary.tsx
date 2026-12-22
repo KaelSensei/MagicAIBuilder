@@ -130,7 +130,7 @@ export function SavedDeckLibrary() {
         <button
           type="button"
           onClick={() => void createFolder()}
-          className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+          className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]"
         >
           <FolderPlus className="h-4 w-4" />
           {t("createFolder")}
@@ -148,7 +148,7 @@ export function SavedDeckLibrary() {
                 <div className="flex items-center gap-2">
                   <Folder className="h-4 w-4 text-[var(--accent-text)]" />
                   <h2 className="font-semibold">{section.name}</h2>
-                  <span className="text-xs text-[var(--text-muted)]">
+                  <span className="text-xs text-[var(--text-secondary)]">
                     {section.savedDecks.length}
                   </span>
                   {section.id && (

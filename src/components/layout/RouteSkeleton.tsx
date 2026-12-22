@@ -1,51 +1,105 @@
+/**
+ * What a route shows while it loads: the page's own shape, empty.
+ *
+ * Shell (`components/layout`). A skeleton keeps the widths, columns and
+ * hairlines of the loaded page, so nothing moves when the page takes its place.
+ *
+ * @module layout/RouteSkeleton
+ */
+import { cn } from "@/components/ui/utils";
+
 interface RouteSkeletonProps {
+  /** Read by a screen reader while the route loads. */
   readonly label: string;
 }
 
+/** A line of text or a control to come. Its size comes from `className`. */
+export function SkeletonBlock({ className }: { readonly className: string }) {
+  return <div className={cn("rounded bg-[var(--accent-soft)]", className)} />;
+}
+
+/** The bar every page has at its top. */
+export function SkeletonHeaderBar() {
+  return (
+    <div
+      aria-hidden="true"
+      className="safe-h-16 shrink-0 border-b border-[var(--line)]"
+    />
+  );
+}
+
+const DECK_ROWS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+
 /**
- * Stable editor-shaped placeholder used while a deck route is loading.
+ * The editor's workspace: its title bar, then the search, the deck and the
+ * figures as three flush panels parted by hairlines. Below `lg` the editor
+ * shows one panel at a time and opens on the deck, so the skeleton does too.
  *
  * @param props - Accessible loading label
  * @returns The editor skeleton
  */
 export function EditorRouteSkeleton({ label }: RouteSkeletonProps) {
   return (
-    <main className="min-h-screen bg-[var(--background)] p-4 text-[var(--text-primary)] sm:p-6">
-      <output aria-busy="true" className="sr-only">{label}</output>
+    <main className="flex h-screen flex-col overflow-hidden bg-[var(--background)] text-[var(--text-primary)]">
+      <output aria-busy="true" className="sr-only">
+        {label}
+      </output>
+      <SkeletonHeaderBar />
       <div
         aria-hidden="true"
-        className="mx-auto grid max-w-[1800px] gap-4 motion-safe:animate-pulse lg:grid-cols-[minmax(15rem,1fr)_minmax(26rem,2fr)_minmax(15rem,1fr)]"
+        className="flex min-h-0 flex-1 flex-col motion-safe:animate-pulse"
       >
-        <div className="h-96 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)]" />
-        <div className="space-y-4 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="h-8 w-1/3 rounded bg-[var(--border)]/60" />
-          {[0, 1, 2, 3, 4].map((slot) => (
-            <div key={slot} className="h-14 rounded bg-[var(--border)]/60" />
-          ))}
+        <div className="flex items-center gap-3 border-b border-[var(--line)] px-3 py-3 md:px-6">
+          <SkeletonBlock className="h-5 w-48" />
         </div>
-        <div className="h-72 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)]" />
+        <div className="flex min-h-0 flex-1">
+          <div className="hidden w-[300px] shrink-0 space-y-3 border-r border-[var(--line)] p-4 lg:block">
+            <SkeletonBlock className="h-9" />
+            <SkeletonBlock className="h-9" />
+          </div>
+          <div className="min-w-0 flex-1 space-y-4 p-4">
+            {DECK_ROWS.map((row) => (
+              <SkeletonBlock key={row} className="h-5" />
+            ))}
+          </div>
+          <div className="hidden w-[300px] shrink-0 space-y-3 border-l border-[var(--line)] p-4 lg:block">
+            <SkeletonBlock className="h-4 w-1/2" />
+            <SkeletonBlock className="h-24" />
+          </div>
+        </div>
       </div>
     </main>
   );
 }
 
 /**
- * One deck-library card placeholder with the same height as a loaded card.
+ * One deck of the library to come: the art on top, then the name, the
+ * commander and the status line, at the sizes `HomeDeckCard` gives them.
  *
- * @returns A fixed-height skeleton card
+ * @returns A skeleton with the shape of a deck card
  */
 export function LibraryCardSkeleton() {
   return (
-    <div data-testid="library-card-skeleton" className="h-48 animate-pulse rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--lumen-shadow-sm)]">
-      <div className="mb-3 h-4 w-2/3 rounded bg-[var(--border)]" />
-      <div className="mt-2 h-3 w-1/2 rounded bg-[var(--border)]" />
-      <div className="mt-2 h-3 w-1/3 rounded bg-[var(--border)]" />
+    <div
+      data-testid="library-card-skeleton"
+      className="motion-safe:animate-pulse"
+    >
+      <div className="aspect-[11/8] rounded-[var(--lumen-radius-lg)] bg-[var(--accent-soft)]" />
+      <SkeletonBlock className="mt-3 h-5 w-2/3" />
+      <SkeletonBlock className="mt-1 h-4 w-1/2" />
+      <SkeletonBlock className="mt-2.5 h-4 w-1/3" />
     </div>
   );
 }
 
+/** The columns of the library, shared by the page and its skeleton. */
+export const LIBRARY_GRID_CLASS =
+  "grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+
+const LIBRARY_CARDS = [0, 1, 2, 3] as const;
+
 /**
- * Library route placeholder. Card slots match {@link LibraryCardSkeleton}.
+ * The library: its title, its search row and one row of {@link LibraryCardSkeleton}.
  *
  * @param props - Accessible loading label
  * @returns The library skeleton
@@ -53,13 +107,21 @@ export function LibraryCardSkeleton() {
 export function LibraryRouteSkeleton({ label }: RouteSkeletonProps) {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
-      <div aria-hidden="true" className="h-16 border-b border-[var(--border)] bg-[var(--surface)]" />
-      <main className="mx-auto w-full max-w-5xl px-6 py-10">
-        <output aria-busy="true" className="sr-only">{label}</output>
-        <div aria-hidden="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((slot) => (
-            <LibraryCardSkeleton key={slot} />
-          ))}
+      <SkeletonHeaderBar />
+      <main className="mx-auto w-full max-w-7xl px-4 pt-10 pb-20 sm:px-8">
+        <output aria-busy="true" className="sr-only">
+          {label}
+        </output>
+        <div aria-hidden="true">
+          <div className="mb-5 space-y-6 motion-safe:animate-pulse">
+            <SkeletonBlock className="h-9 w-48" />
+            <SkeletonBlock className="h-10 w-full" />
+          </div>
+          <div className={LIBRARY_GRID_CLASS}>
+            {LIBRARY_CARDS.map((card) => (
+              <LibraryCardSkeleton key={card} />
+            ))}
+          </div>
         </div>
       </main>
     </div>

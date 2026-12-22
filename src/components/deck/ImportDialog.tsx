@@ -130,7 +130,7 @@ function TextImportPreview({
 }) {
   const t = useTranslations("deck");
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-sm text-[var(--text-primary)]">
+    <div className="rounded-lg border border-[var(--line)] bg-[var(--background)] p-3 text-sm text-[var(--text-primary)]">
       <p className="font-semibold">{t("import.url.previewReady")}</p>
       {(preview.commander || preview.partner) && (
         <p>
@@ -410,11 +410,11 @@ export function ImportDialog({
       {children && <Dialog.Trigger asChild>{children}</Dialog.Trigger>}
 
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40" />
         <Dialog.Content
           className={cn(
             DIALOG_POSITION,
-            "flex sm:w-[480px] sm:max-w-[90vw] flex-col gap-4 rounded-t-[var(--lumen-radius-xl)] sm:rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
+            "flex sm:w-[480px] sm:max-w-[90vw] flex-col gap-4 rounded-t-[var(--lumen-radius-xl)] sm:rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"
           )}
         >
           {/* Header */}
@@ -445,7 +445,7 @@ export function ImportDialog({
             ]}
             value={activeTab}
             onChange={setActiveTab}
-            className="w-fit border border-[var(--border)]"
+            className="w-fit border border-[var(--line)]"
           />
 
           {/* URL tab */}

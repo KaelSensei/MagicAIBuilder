@@ -7,8 +7,15 @@
  *
  * @module e2e/deck-comparison
  */
+import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { fixtureCards } from "./helpers";
+
+/** Opens My Decks, then its comparison, which stays closed until it is asked for. */
+async function openComparison(page: Page): Promise<void> {
+  await page.goto("/decks");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+}
 
 test.describe("Deck comparison (signed in)", () => {
   // I-08, AC-08-05: a card without a price used to add $0.00 without a word,
@@ -27,7 +34,7 @@ test.describe("Deck comparison (signed in)", () => {
       cards: [unpriced],
     });
 
-    await page.goto("/decks");
+    await openComparison(page);
     // By id: the account keeps decks of other runs, which may share a name.
     await page.getByLabel("First deck").selectOption(partlyPriced);
     await page.getByLabel("Second deck").selectOption(neverPriced);
@@ -56,7 +63,7 @@ test.describe("Deck comparison (signed in)", () => {
       cards: [shared, onlySecond],
     });
 
-    await page.goto("/decks");
+    await openComparison(page);
     await page.getByLabel("First deck").selectOption(first);
     await page.getByLabel("Second deck").selectOption(second);
     await page.getByRole("button", { name: "Compare decks" }).click();
@@ -96,7 +103,7 @@ test.describe("Deck comparison (signed in)", () => {
       cards: [{ ...shared, colorIdentity: ["U"] }],
     });
 
-    await page.goto("/decks");
+    await openComparison(page);
     await page.getByLabel("First deck").selectOption(first);
     await page.getByLabel("Second deck").selectOption(second);
     await page.getByRole("button", { name: "Compare decks" }).click();

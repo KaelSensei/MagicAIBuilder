@@ -12,6 +12,7 @@
  * @module deck/UnfinishedDeckNotice
  */
 import { useTranslations } from "next-intl";
+import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { GeneratedDeckCorrections } from "./GeneratedDeckCorrections";
 import type { UnfinishedDeck } from "./use-built-deck-save";
@@ -34,9 +35,7 @@ export function UnfinishedDeckNotice({
 
   return (
     <section className="flex flex-col items-center gap-6 w-full max-w-md mx-auto">
-      <div className="text-4xl" aria-hidden="true">
-        ⚠️
-      </div>
+      <AlertTriangle className="h-8 w-8 text-amber-400" aria-hidden="true" />
       <p
         role="alert"
         className="text-sm text-center text-[var(--text-primary)]"

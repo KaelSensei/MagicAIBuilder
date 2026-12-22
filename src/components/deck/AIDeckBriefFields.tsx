@@ -17,16 +17,16 @@ export function AIDeckBriefFields({ value, onChange }: AIDeckBriefFieldsProps) {
   const t = useTranslations("deck.ai.brief");
 
   return (
-    <fieldset className="space-y-2 rounded-md border border-[var(--border)] p-2">
-      <legend className="px-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+    <fieldset className="space-y-2 rounded-md border border-[var(--line)] p-2">
+      <legend className="px-1 text-[0.6875rem] font-medium text-[var(--text-secondary)]">
         {t("title")}
       </legend>
-      <p className="text-[10px] leading-relaxed text-[var(--text-secondary)]">
+      <p className="text-[0.6875rem] leading-relaxed text-[var(--text-secondary)]">
         {t("description")}
       </p>
       {FIELDS.map((field) => (
         <label key={field} className="block space-y-1">
-          <span className="text-[10px] font-medium text-[var(--text-secondary)]">
+          <span className="text-[0.6875rem] font-medium text-[var(--text-secondary)]">
             {t(`${field}Label`)}
           </span>
           <input

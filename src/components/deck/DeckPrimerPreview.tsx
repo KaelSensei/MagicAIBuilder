@@ -120,7 +120,7 @@ export function DeckPrimerPreview({
         {label}
       </span>
       <div
-        className={`rounded-md border border-[var(--border)] bg-[var(--surface)]/60 px-3 py-2 ${bodyClassName}`}
+        className={`rounded-md border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-2 ${bodyClassName}`}
       >
         {keyedBlocks.length === 0 ? (
           <p className="text-xs italic text-[var(--text-secondary)]/70">

@@ -5,11 +5,12 @@ import { join } from "node:path";
 /**
  * `--accent` is the button fill and never a text colour.
  *
- * As text it measures 3.09:1 on the dark canvas and 2.32:1 on the dark
- * `--surface-hover`, under the 4.5:1 that WCAG 2.1 SC 1.4.3 asks of body text
- * (docs/product/specs/i13-visual-direction.md, token requirement 3). Violet
- * copy and icons use `--accent-text`, which `contrast.test.ts` holds at 4.5:1
- * on every surface of both themes.
+ * The two tokens hold the same neutral today, but they answer to different
+ * rules: a fill needs a readable label (`--on-accent`), a text needs 4.5:1 on
+ * every surface (WCAG 2.1 SC 1.4.3, docs/product/specs/i13-visual-direction.md,
+ * token requirement 3). With one name for both, a new fill would change copy
+ * unseen, as it did when the accent was violet. Emphasised copy and icons use
+ * `--accent-text`, which `contrast.test.ts` holds at 4.5:1 in both themes.
  *
  * Tailwind writes the same colour two ways, `text-[var(--accent)]` and the v4
  * shorthand `text-(--accent)`; both are caught, with any variant prefix such
@@ -51,7 +52,7 @@ describe("accent colour", () => {
     "text-[var(--accent-text)]",
     "text-(--accent-text)",
     "hover:text-[var(--accent-hover)]",
-    "bg-[var(--accent)] text-white",
+    "bg-[var(--accent)] text-[var(--on-accent)]",
     "border-[var(--accent)]",
   ])("leaves %s alone", (className) => {
     expect(ACCENT_AS_TEXT.test(className)).toBe(false);

@@ -503,7 +503,7 @@ describe("useAcquisitionIntent: when a save fails", () => {
       expect(toasts).toHaveBeenCalledTimes(1);
       expect(toasts).toHaveBeenCalledWith(
         "error",
-        "Could not save your choice — try again"
+        "Could not save your choice. Try again."
       );
     });
   }
@@ -521,7 +521,7 @@ describe("useAcquisitionIntent: when a save fails", () => {
     await waitFor(() =>
       expect(toasts).toHaveBeenCalledWith(
         "error",
-        "Impossible d'enregistrer votre choix — réessayez"
+        "Impossible d'enregistrer votre choix. Réessayez."
       )
     );
   });

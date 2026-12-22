@@ -21,6 +21,7 @@ import {
 } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { TITLE_ACTION_CLASS } from "@/components/builder/builder-classes";
 
 export interface BuilderToolbarOverflowProps {
   /** The secondary actions; mounted only while the overflow is open. */
@@ -57,7 +58,7 @@ export function BuilderToolbarOverflow({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((wasOpen) => !wasOpen)}
-        className="flex min-h-6 items-center justify-center rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+        className={`min-h-6 ${TITLE_ACTION_CLASS}`}
       >
         <MoreHorizontal className="h-3 w-3" aria-hidden="true" />
       </button>
@@ -68,7 +69,7 @@ export function BuilderToolbarOverflow({
           onKeyDown={closeOnEscape}
           // The actions hide their labels below `sm` (`hidden sm:inline`);
           // in this panel each shows its label beside its icon.
-          className="[&_span.hidden]:inline absolute top-full right-0 z-40 mt-2 flex flex-col items-stretch gap-1 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--lumen-shadow-md)]"
+          className="[&_span.hidden]:inline absolute top-full right-0 z-40 mt-2 flex flex-col items-stretch gap-1 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-2 shadow-[var(--lumen-shadow-md)]"
         >
           {children}
         </section>

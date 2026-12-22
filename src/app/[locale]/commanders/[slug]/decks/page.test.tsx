@@ -259,7 +259,7 @@ it("keeps an empty listing out of the index, with no canonical URL", async () =>
   expect(metadata.robots).toEqual({ index: false });
   expect(metadata.alternates).toBeUndefined();
   expect(metadata.title).toBe(
-    "Decks nobody has this commander — MagicAIBuilder"
+    "Decks nobody has this commander"
   );
 });
 
@@ -274,7 +274,7 @@ it.each([
     title: "Atraxa, Praetors' Voice decks",
     description:
       "Public Commander decks led by Atraxa, Praetors' Voice, ranked by community votes.",
-    alt: "MagicAIBuilder — Commander Deck Builder",
+    alt: "MagicAIBuilder: Commander Deck Builder",
   },
   {
     locale: "fr",
@@ -282,7 +282,7 @@ it.each([
     title: "Decks Atraxa, Praetors' Voice",
     description:
       "Decks Commander publics menés par Atraxa, Praetors' Voice, classés par votes de la communauté.",
-    alt: "MagicAIBuilder — Créateur de decks Commander",
+    alt: "MagicAIBuilder : créateur de decks Commander",
   },
 ])(
   "serves a chat app every preview tag of a commander's listing in $locale",
@@ -331,7 +331,7 @@ it("describes a commander's listing in English, canonical at its unprefixed URL"
   const metadata = await generateMetadata(pageParams(ATRAXA_SLUG));
 
   expect(metadata).toEqual({
-    title: "Atraxa, Praetors' Voice decks — MagicAIBuilder",
+    title: "Atraxa, Praetors' Voice decks",
     description:
       "Public Commander decks led by Atraxa, Praetors' Voice, ranked by community votes.",
     alternates: {
@@ -349,7 +349,7 @@ it("describes a commander's listing in French under /fr, canonical at its own Fr
   const metadata = await generateMetadata(pageParams(ATRAXA_SLUG, "fr"));
 
   expect(metadata).toEqual({
-    title: "Decks Atraxa, Praetors' Voice — MagicAIBuilder",
+    title: "Decks Atraxa, Praetors' Voice",
     description:
       "Decks Commander publics menés par Atraxa, Praetors' Voice, classés par votes de la communauté.",
     alternates: {
@@ -368,9 +368,9 @@ it("titles an unknown or unavailable commander in French under /fr", async () =>
   const notFound = await generateMetadata(pageParams("Not_A_Slug", "fr"));
   const unavailable = await generateMetadata(pageParams(ATRAXA_SLUG, "fr"));
 
-  expect(notFound.title).toBe("Commandant introuvable — MagicAIBuilder");
+  expect(notFound.title).toBe("Commandant introuvable");
   expect(unavailable.title).toBe(
-    "Decks du commandant indisponibles — MagicAIBuilder"
+    "Decks du commandant indisponibles"
   );
 });
 
@@ -379,7 +379,7 @@ it("titles a slug no commander name can produce as not found, without asking the
 
   const metadata = await generateMetadata(pageParams("Not_A_Slug"));
 
-  expect(metadata).toEqual({ title: "Commander not found — MagicAIBuilder" });
+  expect(metadata).toEqual({ title: "Commander not found" });
   expect(mockQueryRaw).not.toHaveBeenCalled();
 });
 
@@ -389,5 +389,5 @@ it("keeps an unavailable listing from producing a not-found title", async () => 
 
   const metadata = await generateMetadata(pageParams(ATRAXA_SLUG));
 
-  expect(metadata.title).toBe("Commander decks unavailable — MagicAIBuilder");
+  expect(metadata.title).toBe("Commander decks unavailable");
 });

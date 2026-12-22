@@ -12,7 +12,7 @@
  */
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDownRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import {
   shiftMagnitude,
@@ -61,7 +61,7 @@ export function MetaShiftRow({ shift }: MetaShiftRowProps) {
         <ShiftLine
           name={shift.name}
           tone="up"
-          icon={<Sparkles className="w-3 h-3" aria-hidden="true" />}
+          icon={<ArrowUpRight className="w-3 h-3" aria-hidden="true" />}
           label={t("meta.shifts.atLeast", { points: `+${points}` })}
           note={t("meta.shifts.entered")}
           title={t("meta.shifts.enteredHint")}
@@ -109,7 +109,7 @@ function ShiftLine({ name, tone, icon, label, note, title }: ShiftLineProps) {
     >
       <span
         className={cn(
-          "shrink-0 flex items-center gap-0.5 text-[10px] font-semibold tabular-nums",
+          "shrink-0 flex items-center gap-0.5 text-[0.6875rem] font-semibold tabular-nums",
           tone === "up" ? "text-green-400" : "text-red-400"
         )}
       >
@@ -120,7 +120,7 @@ function ShiftLine({ name, tone, icon, label, note, title }: ShiftLineProps) {
         {name}
       </span>
       {note && (
-        <span className="shrink-0 text-[10px] text-[var(--text-secondary)]">
+        <span className="shrink-0 text-[0.6875rem] text-[var(--text-secondary)]">
           {note}
         </span>
       )}

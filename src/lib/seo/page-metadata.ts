@@ -7,6 +7,9 @@ import { SITE_PREVIEW_IMAGE, type PreviewImage } from "./social-preview";
 /**
  * Page titles and descriptions in the language the page is served in.
  *
+ * A page's title leaves the site's name out: the template of the root layout
+ * adds it, and a title that held it too showed it twice in the browser's tab.
+ *
  * Every `generateMetadata` under `[locale]` used to write English, so a
  * crawler reading `/fr/...` found a French page with an English title and
  * description. The text now lives in the `metadata` message namespace, one

@@ -9,7 +9,7 @@
  *
  * @module rules-reference/ui/GameChangerGroups
  */
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import type {
@@ -30,6 +30,22 @@ export interface GameChangerGroupsProps {
   readonly source: GameChangerCatalogue["source"];
 }
 
+/**
+ * The category's name in the margin and its cards beside it, from `lg` up; the
+ * name stays in view while its cards scroll past.
+ */
+const GROUP_GRID_CLASS =
+  "grid gap-x-8 gap-y-4 border-t border-[var(--line)] pt-6 first:border-t-0 first:pt-0 lg:grid-cols-[13rem_minmax(0,1fr)]";
+
+/** The count beside a category's name, quieter than the name. */
+const COUNT_TAG = {
+  n: (chunks: ReactNode) => (
+    <span className="font-normal text-[var(--text-secondary)] tabular-nums">
+      {chunks}
+    </span>
+  ),
+};
+
 /** The source of the categories, then one section per group, or the empty message. */
 export function GameChangerGroups({
   groups,
@@ -40,22 +56,21 @@ export function GameChangerGroups({
   const format = useFormatter();
 
   return (
-    <div className="flex flex-col gap-6 min-w-0">
-      <div>
-        <h2 className="text-xl font-bold">{t("title")}</h2>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          {t("intro")}
+    <div className="flex min-w-0 flex-col gap-14">
+      <div className={GROUP_GRID_CLASS}>
+        <h2 className="text-[0.9375rem] font-medium">{t("title")}</h2>
+        <p className="max-w-[64ch] text-[0.9375rem] leading-6 text-[var(--text-secondary)]">
+          {t("intro")}{" "}
+          <OutboundLink
+            href={url}
+            className="text-[var(--text-primary)] underline decoration-[var(--border)] underline-offset-4"
+          >
+            {t("source", { date: announcementDayText(format, announcedOn) })}
+          </OutboundLink>
         </p>
-        <OutboundLink href={url} className="text-sm underline">
-          {t("source", { date: announcementDayText(format, announcedOn) })}
-        </OutboundLink>
       </div>
       {groups.length === 0 ? (
-        <ReferenceCardGrid
-          list="game-changers"
-          cards={[]}
-          onClickZoom={onClickZoom}
-        />
+        <ReferenceCardGrid cards={[]} onClickZoom={onClickZoom} />
       ) : (
         groups.map((group) => (
           <GroupSection
@@ -80,18 +95,17 @@ function GroupSection({
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section aria-labelledby={headingId} className={GROUP_GRID_CLASS}>
       <h2
         id={headingId}
-        className="text-lg font-semibold break-words border-b border-[var(--border)] pb-1"
+        className="text-2xl leading-8 font-medium tracking-tight break-words lg:sticky lg:top-6 lg:self-start"
       >
-        {t(id, { count: cards.length })}
+        {t.rich(id, {
+          count: cards.length,
+          ...COUNT_TAG,
+        })}
       </h2>
-      <ReferenceCardGrid
-        list="game-changers"
-        cards={cards}
-        onClickZoom={onClickZoom}
-      />
+      <ReferenceCardGrid cards={cards} onClickZoom={onClickZoom} />
     </section>
   );
 }

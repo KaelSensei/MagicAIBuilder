@@ -32,7 +32,7 @@ export function BulkSelectBar({
   const allSelected = selectedCount === totalCount && totalCount > 0;
 
   return (
-    <div className="flex items-center gap-2 px-3 py-2 bg-[var(--surface)] border-b border-[var(--border)] flex-wrap">
+    <div className="flex items-center gap-2 px-3 py-2 bg-[var(--surface)] border-b border-[var(--line)] flex-wrap">
       {/* Select all / deselect all */}
       <button
         type="button"

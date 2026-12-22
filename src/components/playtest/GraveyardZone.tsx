@@ -69,14 +69,14 @@ function ZoneList({ cards, zone, onRestore, commanderIds }: ZoneListProps) {
                   <button
                     type="button"
                     onClick={() => onRestore(card.id, zone, "hand")}
-                    className="px-2 py-0.5 text-[10px] bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded transition-colors whitespace-nowrap"
+                    className="px-2 py-0.5 text-[0.6875rem] bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded transition-colors whitespace-nowrap"
                   >
                     {t("restoreToHand")}
                   </button>
                   <button
                     type="button"
                     onClick={() => onRestore(card.id, zone, "battlefield")}
-                    className="px-2 py-0.5 text-[10px] bg-green-600/20 hover:bg-green-600/40 text-green-300 rounded transition-colors whitespace-nowrap"
+                    className="px-2 py-0.5 text-[0.6875rem] bg-green-600/20 hover:bg-green-600/40 text-green-300 rounded transition-colors whitespace-nowrap"
                   >
                     → {t("play")}
                   </button>
@@ -85,7 +85,7 @@ function ZoneList({ cards, zone, onRestore, commanderIds }: ZoneListProps) {
                       type="button"
                       onClick={() => onRestore(card.id, zone, "command")}
                       aria-label={t("returnToCommandZone", { name: localize(card).name })}
-                      className="px-2 py-0.5 text-[10px] bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 rounded transition-colors whitespace-nowrap"
+                      className="px-2 py-0.5 text-[0.6875rem] bg-[var(--accent-soft)] hover:bg-[var(--surface-hover)] text-[var(--accent-text)] rounded transition-colors whitespace-nowrap"
                     >
                       → {t("toCommandZone")}
                     </button>

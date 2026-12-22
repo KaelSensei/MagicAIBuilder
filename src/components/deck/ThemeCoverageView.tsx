@@ -40,7 +40,7 @@ function ThemeSection({
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <h3
         id={headingId}
-        className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]"
+        className="flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)]"
       >
         {icon}
         {title}

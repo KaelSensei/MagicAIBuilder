@@ -53,7 +53,7 @@ export function CommanderRulesNotice() {
   return (
     <section
       aria-labelledby={titleId}
-      className="mb-6 flex items-start gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface-elevated)] p-4"
+      className="mb-6 flex items-start gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface-elevated)] p-4"
     >
       <ScrollText
         aria-hidden="true"

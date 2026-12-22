@@ -123,7 +123,7 @@ describe("ExportModal in French", () => {
 
     expect(
       screen.getByText(
-        "Fenêtre pop-up bloquée — autorisez les pop-ups pour ce site"
+        "Fenêtre pop-up bloquée. Autorisez les pop-ups pour ce site."
       )
     ).toBeInTheDocument();
   });

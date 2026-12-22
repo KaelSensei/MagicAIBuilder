@@ -18,7 +18,7 @@ import {
 } from "@/lib/deck/mana-base-check";
 
 /** The small print under a figure. */
-export const NOTE_CLASS = "text-[10px] leading-snug text-[var(--text-secondary)]";
+export const NOTE_CLASS = "text-[0.6875rem] leading-snug text-[var(--text-secondary)]";
 
 export { LANDS_FORMAT } from "@/lib/deck/mana-base-tables";
 
@@ -160,7 +160,7 @@ export function ManaBaseReferences({
       <p className="mt-3 text-xs text-[var(--text-secondary)]">
         {t("references.title")}
       </p>
-      <ul className="divide-y divide-[var(--border)]">
+      <ul className="divide-y divide-[var(--line)]">
         {references.map((reference) => (
           <ReferenceLine key={reference.source} reference={reference} />
         ))}

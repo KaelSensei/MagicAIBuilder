@@ -97,7 +97,7 @@ export function DeckDescriptionEditor({
   const hasContent = description?.trim();
 
   return (
-    <div className="border-b border-[var(--border)]">
+    <div className="border-b border-[var(--line)]">
       {/* Header row */}
       <div className="group flex items-center hover:bg-[var(--surface-hover)] transition-colors">
         <button

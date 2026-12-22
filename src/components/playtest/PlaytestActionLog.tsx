@@ -49,7 +49,7 @@ export function PlaytestActionLog({
   const filter = useActionLogFilter(entries);
 
   return (
-    <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+    <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
       <ActionLogHeader deckName={deckName} entries={entries} />
       <ActionLogComposer onAdd={onAdd} onRecordMana={onRecordMana} />
       <ActionLogTurnEvidence summaries={filter.visibleSummaries} />

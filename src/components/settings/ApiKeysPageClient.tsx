@@ -64,7 +64,7 @@ function FreshTokenPanel({
         <button
           type="button"
           onClick={() => void copy()}
-          className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--border)] px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--line)] px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
         >
           {copied ? (
             <Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -77,7 +77,7 @@ function FreshTokenPanel({
       <button
         type="button"
         onClick={onDismiss}
-        className="rounded bg-[var(--accent)] px-3 py-1.5 text-xs text-white hover:bg-[var(--accent-hover)] transition-colors"
+        className="rounded bg-[var(--accent)] px-3 py-1.5 text-xs text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors"
       >
         {t("apiKeys.tokenOnce.dismiss")}
       </button>
@@ -102,7 +102,7 @@ function KeyRow({
   return (
     <li
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-lg border border-[var(--border)] p-3",
+        "flex flex-wrap items-center gap-3 rounded-lg border border-[var(--line)] p-3",
         (revoked || expired) && "opacity-60"
       )}
     >
@@ -113,7 +113,7 @@ function KeyRow({
         <p className="font-mono text-xs text-[var(--text-secondary)]">
           {apiKey.displayPrefix}…
         </p>
-        <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+        <p className="mt-1 text-[0.6875rem] text-[var(--text-secondary)]">
           {apiKey.scopes.join(", ")} ·{" "}
           {apiKey.lastUsedAt
             ? t("apiKeys.lastUsed", {
@@ -124,12 +124,12 @@ function KeyRow({
       </div>
 
       {revoked && (
-        <span className="shrink-0 rounded bg-red-500/15 px-2 py-0.5 text-[11px] text-red-300">
+        <span className="shrink-0 rounded bg-red-500/15 px-2 py-0.5 text-[0.6875rem] text-red-300">
           {t("apiKeys.revoked")}
         </span>
       )}
       {!revoked && expired && (
-        <span className="shrink-0 rounded bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-300">
+        <span className="shrink-0 rounded bg-amber-500/15 px-2 py-0.5 text-[0.6875rem] text-amber-300">
           {t("apiKeys.expired")}
         </span>
       )}
@@ -156,7 +156,7 @@ function KeyRow({
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-secondary)] hover:border-red-500 hover:text-red-400 transition-colors"
+            className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--line)] px-2 py-1 text-xs text-[var(--text-secondary)] hover:border-red-500 hover:text-red-400 transition-colors"
             // Revocation is immediate and cannot be undone, so the label names
             // the key rather than saying "revoke" twenty times over.
             aria-label={t("apiKeys.revokeNamed", { name: apiKey.name })}
@@ -232,7 +232,7 @@ export function ApiKeysPageClient() {
 
       <form
         onSubmit={submit}
-        className="space-y-3 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--lumen-shadow-sm)]"
+        className="space-y-3 rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--lumen-shadow-sm)]"
       >
         <div className="space-y-1">
           <label
@@ -247,7 +247,7 @@ export function ApiKeysPageClient() {
             onChange={(e) => setName(e.target.value)}
             maxLength={100}
             placeholder={t("apiKeys.namePlaceholder")}
-            className="w-full rounded-[var(--lumen-radius-pill)] border border-[var(--border)] bg-[var(--background)] px-4 py-2.5 text-sm text-[var(--text-primary)] shadow-[var(--lumen-shadow-sm)]"
+            className="w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--background)] px-4 py-2.5 text-sm text-[var(--text-primary)] shadow-[var(--lumen-shadow-sm)]"
           />
         </div>
 
@@ -281,7 +281,7 @@ export function ApiKeysPageClient() {
             id="api-key-expiry"
             value={expiresInDays}
             onChange={(e) => setExpiresInDays(Number(e.target.value))}
-            className="rounded-[var(--lumen-radius-pill)] border border-[var(--border)] bg-[var(--background)] px-4 py-2.5 text-sm text-[var(--text-primary)] shadow-[var(--lumen-shadow-sm)]"
+            className="rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--background)] px-4 py-2.5 text-sm text-[var(--text-primary)] shadow-[var(--lumen-shadow-sm)]"
           >
             {EXPIRY_CHOICES.map((days) => (
               <option key={days} value={days}>
@@ -296,7 +296,7 @@ export function ApiKeysPageClient() {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="flex items-center gap-1.5 rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-4 py-2.5 text-sm text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent)] px-4 py-2.5 text-sm text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
         >
           {isSubmitting ? (
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -310,7 +310,7 @@ export function ApiKeysPageClient() {
       <section aria-labelledby="api-keys-list-heading" className="space-y-2">
         <h2
           id="api-keys-list-heading"
-          className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
+          className="text-xs font-medium text-[var(--text-secondary)]"
         >
           {t("apiKeys.existing")}
         </h2>

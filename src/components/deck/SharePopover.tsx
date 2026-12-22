@@ -3,13 +3,14 @@
  * Share popover: the owner's control over a deck's share link, mounted in the
  * builder's deck action row.
  *
- * The "Share" pill opens a non-modal dialog where the owner switches the link
+ * The "Share" button opens a non-modal dialog where the owner switches the link
  * on, copies it and revokes it (`useShareLink`). Dropped from the action row
  * by 7ce381b4 without a stated reason; mounted again under OD-01 (2026-11-10).
  */
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { Share2 } from "lucide-react";
+import { TITLE_ACTION_CLASS } from "@/components/builder/builder-classes";
 import { cn } from "@/components/ui/utils";
 import { useShareLink } from "@/hooks/useShareLink";
 import { SharePopoverPanel } from "./SharePopoverPanel";
@@ -52,7 +53,7 @@ function useCloseOnOutsideOrEscape(
 }
 
 /**
- * The "Share" pill of the deck action row and its popover.
+ * The "Share" button of the deck action row and its popover.
  *
  * The trigger is named "Share" for assistive technology whatever its label
  * shows, and a "Public" badge describes it while a link is live. Opening the
@@ -90,12 +91,10 @@ export function SharePopover({
         aria-controls={open ? dialogId : undefined}
         title={t("share.openShare")}
         className={cn(
-          // A primary builder action: 44 px on a coarse pointer (owner
-          // decision 2026-12-21, I-117 requirement 3.2).
-          "flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs transition-all md:px-3 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
-          link.isEnabled
-            ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent-text)]"
-            : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+          // A primary builder action: 44 px on a coarse pointer, carried by
+          // TITLE_ACTION_CLASS (I-117 requirement 3.2).
+          TITLE_ACTION_CLASS,
+          link.isEnabled && "text-[var(--text-primary)]"
         )}
       >
         <Share2 className="w-3 h-3" />
@@ -103,7 +102,7 @@ export function SharePopover({
         {link.isEnabled && (
           <span
             id={badgeId}
-            className="ml-0.5 rounded-full bg-[var(--accent)] px-1 py-0 text-[10px] font-semibold leading-none text-white"
+            className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[0.6875rem] leading-none font-medium text-[var(--text-primary)]"
           >
             {t("share.public")}
           </span>

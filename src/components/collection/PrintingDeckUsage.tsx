@@ -104,8 +104,8 @@ export function PrintingDeckUsage({ scryfallId, cardName, compact = false }: Pri
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm" />
-        <Dialog.Content className={`${DIALOG_POSITION} sm:w-[min(28rem,calc(100vw-2rem))] sm:max-h-[80vh] overflow-y-auto max-sm:safe-pb-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl`}>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <Dialog.Content className={`${DIALOG_POSITION} sm:w-[min(28rem,calc(100vw-2rem))] sm:max-h-[80vh] overflow-y-auto max-sm:safe-pb-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-2xl`}>
           <div className="mb-2 flex items-start justify-between gap-3">
             <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">
               {t("title", { name: cardName })}
@@ -133,7 +133,7 @@ export function PrintingDeckUsage({ scryfallId, cardName, compact = false }: Pri
             </p>
           )}
           {state.status === "ready" && state.usages.length > 0 && (
-            <ul className="divide-y divide-[var(--border)]">
+            <ul className="divide-y divide-[var(--line)]">
               {state.usages.map((usage) => (
                 <li key={`${usage.deckId}-${usage.zone}`} className="py-2">
                   <Link href={`/builder/${usage.deckId}`} onClick={() => setOpen(false)} className="text-sm font-medium text-[var(--accent-text)] hover:underline">

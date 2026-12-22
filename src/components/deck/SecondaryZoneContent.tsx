@@ -247,7 +247,7 @@ export function SecondaryZoneContent({
                 aria-pressed={isSelected}
               >
                 {isSelected && (
-                  <span className="text-white text-xs font-bold leading-none">
+                  <span className="text-[var(--on-accent)] text-xs font-bold leading-none">
                     ✓
                   </span>
                 )}
@@ -290,7 +290,7 @@ export function SecondaryZoneContent({
                     type="button"
                     key={targetZone}
                     onClick={() => moveCardToZone(card.id, targetZone)}
-                    className="min-h-8 rounded bg-black/80 px-1.5 py-1 text-[10px] text-white hover:bg-black"
+                    className="min-h-8 rounded bg-black/80 px-1.5 py-1 text-[0.6875rem] text-white hover:bg-black"
                     aria-label={tCard(namedKey, { name: card.name })}
                     title={title}
                   >
@@ -334,7 +334,7 @@ export function SecondaryZoneContent({
                 aria-pressed={isSelected}
               >
                 {isSelected && (
-                  <span className="text-white text-xs font-bold leading-none">
+                  <span className="text-[var(--on-accent)] text-xs font-bold leading-none">
                     ✓
                   </span>
                 )}
@@ -349,7 +349,7 @@ export function SecondaryZoneContent({
                     type="button"
                     key={z}
                     onClick={() => moveCardToZone(card.id, z)}
-                    className="min-h-8 text-[10px] px-1 py-0.5 rounded border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                    className="min-h-8 text-[0.6875rem] px-1 py-0.5 rounded border border-[var(--line)] hover:border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                     aria-label={tCard(namedKey, { name: card.name })}
                     title={title}
                   >

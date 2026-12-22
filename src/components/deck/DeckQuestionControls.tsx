@@ -31,11 +31,11 @@ export function DeckQuestionControls({
   >(undefined);
 
   return (
-    <div className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--background)] p-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+    <div className="space-y-2 rounded-lg border border-[var(--line)] bg-[var(--background)] p-2">
+      <p className="text-[0.6875rem] font-medium text-[var(--text-secondary)]">
         {t("title")}
       </p>
-      <label className="block text-[10px] text-[var(--text-secondary)]">
+      <label className="block text-[0.6875rem] text-[var(--text-secondary)]">
         {t("cardLabel")}
         <select
           value={cardName}
@@ -56,7 +56,7 @@ export function DeckQuestionControls({
           type="button"
           disabled={disabled || !cardName}
           onClick={() => onAsk({ type: "why-card", cardName })}
-          className="inline-flex items-center justify-center gap-1 rounded border border-[var(--border)] px-2 py-1.5 text-[10px] hover:border-[var(--accent)] disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-1 rounded border border-[var(--line)] px-2 py-1.5 text-[0.6875rem] hover:border-[var(--border)] disabled:opacity-40"
         >
           <HelpCircle className="h-3 w-3" />
           {t("whyCard")}
@@ -65,7 +65,7 @@ export function DeckQuestionControls({
           type="button"
           disabled={disabled || cardNames.length === 0}
           onClick={() => setWeakestCard(findWeakestCard(cards))}
-          className="inline-flex items-center justify-center gap-1 rounded border border-[var(--border)] px-2 py-1.5 text-[10px] hover:border-[var(--accent)] disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-1 rounded border border-[var(--line)] px-2 py-1.5 text-[0.6875rem] hover:border-[var(--border)] disabled:opacity-40"
         >
           <Search className="h-3 w-3" />
           {t("weakestCard")}
@@ -74,7 +74,7 @@ export function DeckQuestionControls({
       {weakestCard && (
         <section
           aria-live="polite"
-          className="rounded border border-[var(--border)] bg-[var(--surface)] p-2 text-xs"
+          className="rounded border border-[var(--line)] bg-[var(--surface)] p-2 text-xs"
         >
           <p className="font-semibold text-[var(--text-primary)]">
             {t("weakestResult", { card: weakestCard.card.name })}

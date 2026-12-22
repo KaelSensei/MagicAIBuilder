@@ -24,7 +24,7 @@ export function Footer() {
   const t = useTranslations("common");
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--surface)] px-6 pt-6 safe-pb-6 mt-auto">
+    <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-6 pt-6 safe-pb-6 mt-auto">
       <div className="max-w-4xl mx-auto space-y-3 text-xs text-[var(--text-secondary)] leading-relaxed">
         <p>{t("footer.wizardsTrademarks")}</p>
         <p>{t.rich("footer.notAffiliated", LINK_TAG)}</p>

@@ -82,6 +82,32 @@ describe("CommanderChangesView (I-48 slice 3)", () => {
     ).toBeInTheDocument();
   });
 
+  it("is the third rules tab: leads to the other two and marks itself as the open one", () => {
+    renderWithProviders(<CommanderChangesView />);
+
+    expect(
+      screen.getByRole("link", { name: "Game Changers & Banlist" })
+    ).toHaveAttribute("href", "/rules/game-changers");
+    expect(
+      screen.getByRole("link", { name: "Comprehensive Rules" })
+    ).toHaveAttribute("href", "/rules/comprehensive");
+    const openTab = screen.getByText("What changed", {
+      selector: "[aria-current=page]",
+    });
+    // A bar under the word, not a colour alone.
+    expect(openTab).toHaveClass("border-b-2", "border-[var(--text-primary)]");
+  });
+
+  it("parts its sections with hairlines: only the field a player types in has a box", () => {
+    const { container } = renderWithProviders(<CommanderChangesView />);
+
+    const boxed = [...container.querySelectorAll("[class]")].filter((element) =>
+      /(^|\s)border(\s|$)/.test(element.getAttribute("class") ?? "")
+    );
+
+    expect(boxed).toEqual([screen.getByRole("textbox")]);
+  });
+
   it("speaks French to a French player", () => {
     renderWithProviders(<CommanderChangesView />, { locale: "fr" });
 

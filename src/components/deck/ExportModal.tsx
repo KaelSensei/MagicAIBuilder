@@ -130,7 +130,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
           <div className="px-5 pt-4">
             <label
               htmlFor={previewId}
-              className="block text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2"
+              className="block text-xs text-[var(--text-secondary)] mb-2"
             >
               {t("export.deckList", { count: totalCards })}
             </label>
@@ -169,7 +169,7 @@ export function ExportModal({ deck, onClose }: ExportModalProps) {
             ))}
             <RegistrationSheetRow deck={deck} />
             {/* Proxy export */}
-            <div className="pt-2 border-t border-[var(--border)]">
+            <div className="pt-2 border-t border-[var(--line)]">
               <Button
                 type="button"
                 variant="secondary"

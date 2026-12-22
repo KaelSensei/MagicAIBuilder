@@ -117,7 +117,7 @@ export function MulliganBottomChoice({
                 className={cn(
                   "relative block w-14 overflow-hidden rounded-md transition-transform",
                   isChosen
-                    ? "ring-2 ring-purple-500"
+                    ? "ring-2 ring-[var(--accent)]"
                     : "hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
                 )}
               >
@@ -128,13 +128,13 @@ export function MulliganBottomChoice({
                 {isChosen && (
                   <span
                     aria-hidden="true"
-                    className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-purple-600 px-1 text-[10px] font-bold text-white"
+                    className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[0.6875rem] font-bold text-[var(--on-accent)]"
                   >
                     {position}
                   </span>
                 )}
               </button>
-              <p className="mt-0.5 max-w-14 truncate text-center text-[9px] text-[var(--text-secondary)]">
+              <p className="mt-0.5 max-w-14 truncate text-center text-[0.6875rem] text-[var(--text-secondary)]">
                 {view.name}
               </p>
             </div>
@@ -147,7 +147,7 @@ export function MulliganBottomChoice({
           type="button"
           onClick={() => onConfirm(chosenIds)}
           disabled={!isComplete}
-          className="flex-1 rounded-lg bg-purple-600/20 py-2 text-sm font-medium text-purple-300 transition-colors hover:bg-purple-600/40 disabled:cursor-not-allowed disabled:bg-[var(--surface-hover)] disabled:text-[var(--text-secondary)]"
+          className="flex-1 rounded-lg bg-[var(--accent-soft)] py-2 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:bg-[var(--surface-hover)] disabled:text-[var(--text-secondary)]"
         >
           {t("hand.bottom.confirm", { count })}
         </button>

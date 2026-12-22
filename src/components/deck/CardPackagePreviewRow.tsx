@@ -68,7 +68,7 @@ export function CardPackagePreviewRow({
         {hasReasons && (
           <span
             id={reasonsId}
-            className="block text-[10px] text-[var(--text-secondary)]"
+            className="block text-[0.6875rem] text-[var(--text-secondary)]"
           >
             {card.issueKinds.map((kind) => (
               <span key={kind} className="block">

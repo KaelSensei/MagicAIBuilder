@@ -37,7 +37,7 @@ export function GameChangersBadge({
         "rounded-lg border p-3 flex items-start gap-3",
         isOverLimit
           ? "bg-amber-500/10 border-amber-500/30"
-          : "bg-[var(--surface)] border-[var(--border)]",
+          : "bg-[var(--surface)] border-[var(--line)]",
         className
       )}
     >

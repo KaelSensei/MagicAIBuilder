@@ -159,7 +159,7 @@ export function CardNoteInline({
         />
         <div
           id={hintId}
-          className="pointer-events-none text-[10px] text-(--text-secondary)/50 mt-1"
+          className="pointer-events-none text-[0.6875rem] text-(--text-secondary)/50 mt-1"
         >
           {t("hint")}
         </div>

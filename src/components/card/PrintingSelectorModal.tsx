@@ -202,11 +202,11 @@ export function PrintingSelectorModal({
                           unoptimized
                         />
                       </button>
-                      <p className="text-[10px] text-(--text-secondary) text-center truncate uppercase tracking-wide">
+                      <p className="text-[0.6875rem] text-(--text-secondary) text-center truncate">
                         {printing.set}
                       </p>
                       {ownedQuantity(printing.id, collectionCards, collectionCardsFoil) > 0 && (
-                        <p className="text-[10px] text-emerald-400 text-center font-medium">
+                        <p className="text-[0.6875rem] text-emerald-400 text-center font-medium">
                           {tOwnership("ownedCount", { count: ownedQuantity(printing.id, collectionCards, collectionCardsFoil) })}
                         </p>
                       )}
@@ -231,7 +231,7 @@ export function PrintingSelectorModal({
                     <p className="text-sm font-medium text-(--text-primary)">
                       {previewedPrinting.set_name ?? previewedPrinting.name}
                     </p>
-                    <p className="mt-1 text-xs uppercase tracking-wide text-(--text-secondary)">
+                    <p className="mt-1 text-xs text-(--text-secondary)">
                       {previewedPrinting.set}
                     </p>
                   </div>

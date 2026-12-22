@@ -68,7 +68,7 @@ function DiffBadge({
   return (
     <span
       className={cn(
-        "text-[10px] px-1.5 py-0.5 rounded font-semibold",
+        "text-[0.6875rem] px-1.5 py-0.5 rounded font-semibold",
         diff > 0
           ? "bg-green-500/15 text-green-400 border border-green-500/20"
           : "bg-red-500/15 text-red-400 border border-red-500/20"
@@ -178,7 +178,7 @@ export function SnapshotsPanel({
   };
 
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+    <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
       {/* Header row */}
       <div className="flex items-center gap-2 px-3 py-2">
         <Clock className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
@@ -195,14 +195,14 @@ export function SnapshotsPanel({
               setSaveError(null);
             }}
             title={t("snapshots.saveSnapshot")}
-            className="flex items-center gap-1 text-xs px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
+            className="flex items-center gap-1 text-xs px-2 py-1 rounded border border-[var(--line)] hover:border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
           >
             <Camera className="w-3.5 h-3.5" />
             {t("snapshots.save")}
           </button>
 
           {showSavePopover && (
-            <div className="absolute right-0 top-full mt-1 z-50 w-56 bg-[var(--surface)] border border-[var(--border)] rounded-lg shadow-xl p-3 space-y-2">
+            <div className="absolute right-0 top-full mt-1 z-50 w-56 bg-[var(--surface)] border border-[var(--line)] rounded-lg shadow-xl p-3 space-y-2">
               <p className="text-xs font-semibold text-[var(--text-primary)]">
                 {t("snapshots.saveSnapshot")}
               </p>
@@ -222,7 +222,7 @@ export function SnapshotsPanel({
                 className="w-full text-xs bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1.5 text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
               />
               {saveError && (
-                <p role="alert" className="text-[10px] text-red-400">
+                <p role="alert" className="text-[0.6875rem] text-red-400">
                   {saveError}
                 </p>
               )}
@@ -231,7 +231,7 @@ export function SnapshotsPanel({
                   type="button"
                   onClick={handleSave}
                   disabled={!snapshotName.trim() || isSaving}
-                  className="flex-1 flex items-center justify-center gap-1 text-xs px-2 py-1.5 rounded bg-[var(--accent)] text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
+                  className="flex-1 flex items-center justify-center gap-1 text-xs px-2 py-1.5 rounded bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-50 hover:opacity-90 transition-opacity"
                 >
                   {isSaving ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -243,7 +243,7 @@ export function SnapshotsPanel({
                 <button
                   type="button"
                   onClick={() => setShowSavePopover(false)}
-                  className="text-xs px-2 py-1.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                  className="text-xs px-2 py-1.5 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 >
                   {t("snapshots.cancel")}
                 </button>
@@ -272,7 +272,7 @@ export function SnapshotsPanel({
 
       {/* Expandable snapshot list */}
       {isExpanded && (
-        <div className="border-t border-[var(--border)] max-h-72 overflow-y-auto">
+        <div className="border-t border-[var(--line)] max-h-72 overflow-y-auto">
           {listView === "loading" && (
             <div className="flex items-center justify-center py-6">
               <Loader2 className="w-4 h-4 animate-spin text-[var(--text-secondary)]" />
@@ -287,7 +287,7 @@ export function SnapshotsPanel({
               <button
                 type="button"
                 onClick={() => void load()}
-                className="px-2 py-1 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                className="px-2 py-1 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
                 {t("snapshots.retry")}
               </button>
@@ -299,7 +299,7 @@ export function SnapshotsPanel({
             </p>
           )}
           {listView === "list" && (
-            <ul className="divide-y divide-[var(--border)]">
+            <ul className="divide-y divide-[var(--line)]">
               {snapshots.map((snap) => (
                 <li
                   key={snap.id}
@@ -311,7 +311,7 @@ export function SnapshotsPanel({
                         {snap.name}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                        <span className="text-[10px] text-[var(--text-secondary)]">
+                        <span className="text-[0.6875rem] text-[var(--text-secondary)]">
                           {format.dateTime(new Date(snap.createdAt), {
                             month: "short",
                             day: "numeric",
@@ -320,15 +320,15 @@ export function SnapshotsPanel({
                         </span>
                         <span
                           aria-hidden="true"
-                          className="text-[10px] text-[var(--text-secondary)]"
+                          className="text-[0.6875rem] text-[var(--text-secondary)]"
                         >
                           ·
                         </span>
-                        <span className="text-[10px] text-[var(--text-secondary)]">
+                        <span className="text-[0.6875rem] text-[var(--text-secondary)]">
                           {t("snapshots.cards", { count: snap.cardCount })}
                         </span>
                         {snap.commander && (
-                          <span className="text-[10px] text-amber-400 truncate max-w-[100px]">
+                          <span className="text-[0.6875rem] text-amber-400 truncate max-w-[100px]">
                             {snap.commander}
                           </span>
                         )}
@@ -347,14 +347,14 @@ export function SnapshotsPanel({
                             type="button"
                             onClick={() => handleRestore(snap.id)}
                             disabled={isActioning}
-                            className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30 transition-colors disabled:opacity-50"
+                            className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30 transition-colors disabled:opacity-50"
                           >
                             {t("snapshots.confirm")}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmRestore(null)}
-                            className="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                            className="text-[0.6875rem] px-1.5 py-0.5 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                           >
                             {t("snapshots.no")}
                           </button>
@@ -367,14 +367,14 @@ export function SnapshotsPanel({
                               type="button"
                               onClick={() => handleDelete(snap.id)}
                               disabled={isActioning}
-                              className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30 transition-colors disabled:opacity-50"
+                              className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30 transition-colors disabled:opacity-50"
                             >
                               {t("snapshots.deleteConfirm")}
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDelete(null)}
-                              className="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                              className="text-[0.6875rem] px-1.5 py-0.5 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                             >
                               {t("snapshots.no")}
                             </button>

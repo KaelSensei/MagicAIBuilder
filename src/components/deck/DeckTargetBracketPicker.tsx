@@ -52,7 +52,7 @@ export function DeckTargetBracketPicker({
     // rather than as a <legend>, which would leave that row.
     <fieldset
       aria-labelledby={labelId}
-      className="m-0 min-w-0 space-y-1.5 border-b border-[var(--border)] px-3 py-2"
+      className="m-0 min-w-0 space-y-1.5 border-b border-[var(--line)] px-3 py-2"
     >
       <div className="flex items-baseline justify-between gap-2">
         <span id={labelId} className="text-xs text-[var(--text-secondary)]">
@@ -85,10 +85,10 @@ export function DeckTargetBracketPicker({
                   : undefined
               }
               className={cn(
-                "h-7 flex-1 rounded border text-xs font-bold transition-colors",
+                "h-7 flex-1 rounded border text-xs font-medium tabular-nums transition-colors",
                 pressed
                   ? "border-current bg-current/10"
-                  : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+                  : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:text-[var(--text-primary)]"
               )}
             >
               {level}

@@ -59,31 +59,23 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
 
   if (!companion) {
     return (
-      <div className="px-3 pb-2 border-b border-[var(--border)]">
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-1">
-          {t("companion.title")}{" "}
-          <span className="text-[10px] normal-case opacity-70">{t("companion.zoneHint")}</span>
-        </p>
-        <div className="rounded-lg border border-dashed border-[var(--border)] px-2 py-2">
-          <p className="text-[10px] text-[var(--text-secondary)] leading-snug">
-            {t.rich("companion.emptyHint", RICH_TAGS)}
-          </p>
-        </div>
-      </div>
+      <p className="border-b border-[var(--line)] px-4 py-2 text-xs leading-5 text-[var(--text-secondary)]">
+        {t.rich("companion.emptyHint", RICH_TAGS)}
+      </p>
     );
   }
 
   return (
-    <div className={`px-3 pb-3 border-b ${hasColorViolation ? "border-red-500/40 bg-red-500/5" : "border-[var(--border)]"}`}>
+    <div className={`px-4 py-2.5 border-b ${hasColorViolation ? "border-red-500/40 bg-red-500/5" : "border-[var(--line)]"}`}>
       <div className="flex items-start justify-between gap-2 mb-1">
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
+        <p className="text-xs text-[var(--text-secondary)]">
           {t("companion.title")}{" "}
-          <span className="text-[10px] normal-case opacity-70">{t("companion.zoneHint")}</span>
+          <span className="text-[0.6875rem] normal-case opacity-70">{t("companion.zoneHint")}</span>
         </p>
         <button
           type="button"
           onClick={() => void setCompanion(null)}
-          className="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:border-red-500/50 hover:text-red-400 transition-colors shrink-0"
+          className="text-[0.6875rem] px-1.5 py-0.5 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:border-red-500/50 hover:text-red-400 transition-colors shrink-0"
         >
           {t("companion.clear")}
         </button>
@@ -96,10 +88,10 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
         </CardTooltip>
       )}
       {ruleSummary && (
-        <p className="text-[10px] text-[var(--text-secondary)] mt-1.5 leading-snug">{ruleSummary}</p>
+        <p className="text-[0.6875rem] text-[var(--text-secondary)] mt-1.5 leading-snug">{ruleSummary}</p>
       )}
       {warnings.length > 0 && (
-        <ul className={`mt-2 space-y-1 text-[10px] leading-snug list-disc pl-3.5 ${hasColorViolation ? "text-red-400" : "text-amber-400/95"}`}>
+        <ul className={`mt-2 space-y-1 text-[0.6875rem] leading-snug list-disc pl-3.5 ${hasColorViolation ? "text-red-400" : "text-amber-400/95"}`}>
           {warnings.map((w, i) => (
             <li key={`${i}-${w.slice(0, 24)}`}>{w}</li>
           ))}

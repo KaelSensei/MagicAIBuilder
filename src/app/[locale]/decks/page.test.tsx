@@ -423,9 +423,12 @@ describe("DecksPage card filter", () => {
     return asked;
   }
 
-  /** Types a card name into one of the two fields and adds it. */
+  /** Opens the card filter from the toolbar, types a card name into one of its two fields and adds it. */
   async function addCard(field: string, name: string): Promise<void> {
     const user = userEvent.setup();
+    await user.click(
+      screen.getByRole("button", { name: "home.cardFilter.toggle" })
+    );
     const group = screen.getByRole("group", { name: field });
     await user.type(within(group).getByRole("textbox"), name);
     await user.click(
@@ -508,6 +511,22 @@ describe("DecksPage card filter", () => {
       await screen.findByText("home.cardFilter.searchEmpty")
     ).toBeInTheDocument();
     expect(screen.queryByText("home.searchEmpty")).toBeNull();
+  });
+
+  it("leaves the card filter open when no deck runs the card, so the player can take the card back out", async () => {
+    serveSearch(() => HttpResponse.json({ decks: [], hasMore: false }));
+    render(<DecksPage />);
+    await addCard("home.cardFilter.includeLabel", "Black Lotus");
+    await screen.findByText("home.cardFilter.searchEmpty");
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "home.cardFilter.remove" }));
+
+    expect(shownDeckNames()).toEqual(["Atraxa Superfriends", "Krenko Goblins"]);
+    expect(
+      screen.getByRole("button", { name: "home.cardFilter.toggle" })
+    ).toHaveAttribute("aria-expanded", "true");
   });
 
   it("says when more decks run the card than the page shows", async () => {

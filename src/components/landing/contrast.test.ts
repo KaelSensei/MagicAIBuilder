@@ -7,9 +7,11 @@ import { contrastRatio } from "@/lib/a11y/palette";
 /**
  * The landing page used to ship its own gold and Cinzel palette. Small text
  * on those surfaces failed contrast, and the palette ignored the light theme.
- * The page now paints with the shared Lumen tokens, so this file checks two
- * things: the separate stylesheet is gone, and the tokens the page uses still
- * clear WCAG AA for small text on every canvas they can land on.
+ * The page now paints with the app's shared tokens and no hue of its own: the
+ * colour on it comes from the cards. This file checks three things: the
+ * separate stylesheet is gone, no section hard-codes a colour or draws a
+ * gradient, and the tokens the page uses clear WCAG AA for small text on
+ * every canvas they can land on.
  */
 
 const LANDING_DIR = join(process.cwd(), "src", "components", "landing");
@@ -64,22 +66,33 @@ const TEXT_PAIRS = [
   ["--accent-text", "--background"],
   ["--accent-text", "--surface"],
   ["--accent-text", "--accent-soft"],
+  // The filled button's label, at rest and under the pointer.
+  ["--on-accent", "--accent"],
+  ["--on-accent", "--accent-hover"],
 ] as const;
 
-describe("landing page Lumen contrast", () => {
+/** The landing's own components, as one text. */
+const LANDING_SOURCES = readdirSync(LANDING_DIR)
+  .filter((name) => name.endsWith(".tsx") && !name.includes(".test."))
+  .map((name) => readFileSync(join(LANDING_DIR, name), "utf8"))
+  .join("\n");
+
+describe("landing page colours", () => {
   it("no longer ships a separate gold and Cinzel stylesheet", () => {
     expect(existsSync(join(LANDING_DIR, "landing.css"))).toBe(false);
-    const sources = readdirSync(LANDING_DIR)
-      .filter((name) => name.endsWith(".tsx"))
-      .map((name) => readFileSync(join(LANDING_DIR, name), "utf8"))
-      .join("\n");
 
-    expect(sources).toContain("var(--accent)");
-    expect(sources).toContain("var(--text-primary)");
-    expect(sources).toContain("var(--lumen-radius-pill)");
-    expect(sources.toLowerCase()).not.toContain("cinzel");
-    expect(sources).not.toContain("--gold");
+    expect(LANDING_SOURCES).toContain("var(--background)");
+    expect(LANDING_SOURCES).toContain("var(--text-primary)");
+    expect(LANDING_SOURCES).toContain("var(--line)");
+    expect(LANDING_SOURCES.toLowerCase()).not.toContain("cinzel");
+    expect(LANDING_SOURCES).not.toContain("--gold");
     expect(LAYOUT_SOURCE).not.toContain("Cinzel");
+  });
+
+  it("takes every colour from the shared tokens and draws no gradient", () => {
+    expect(LANDING_SOURCES).not.toMatch(/#[0-9a-f]{6}\b/i);
+    expect(LANDING_SOURCES).not.toMatch(/gradient/i);
+    expect(LANDING_SOURCES).not.toMatch(/\b(?:text|bg|border)-(?:violet|purple|indigo|fuchsia)-/);
   });
 
   describe.each([
@@ -99,11 +112,5 @@ describe("landing page Lumen contrast", () => {
         ).toBeGreaterThanOrEqual(MIN_RATIO_SMALL_TEXT);
       }
     );
-
-    it("keeps white button labels readable on the violet accent", () => {
-      const accent = tokens.get("--accent") ?? "";
-      const ratio = contrastRatio("#ffffff", accent);
-      expect(ratio).toBeGreaterThanOrEqual(MIN_RATIO_SMALL_TEXT);
-    });
   });
 });

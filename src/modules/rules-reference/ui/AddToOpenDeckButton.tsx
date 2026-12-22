@@ -41,7 +41,7 @@ export function AddToOpenDeckButton({ addition }: AddToOpenDeckButtonProps) {
         onClick={onAdd}
         disabled={isAdding}
         aria-busy={isAdding}
-        className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {t(justAdded ? "zoom.addedToDeck" : "zoom.addToDeck", {
           deck: deckName,

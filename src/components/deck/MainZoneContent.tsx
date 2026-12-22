@@ -115,7 +115,7 @@ function DraggableDeckCard({
           >
             <Layers className="h-3.5 w-3.5" />
           </summary>
-          <div className="absolute right-0 top-full z-30 mt-1 min-w-40 rounded-md border border-[var(--border)] bg-[var(--surface)] p-2 shadow-xl">
+          <div className="absolute right-0 top-full z-30 mt-1 min-w-40 rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
             <label className="sr-only" htmlFor={`category-${card.id}`}>
               {t("actions.changeCategoryFor", { name: card.name })}
             </label>
@@ -192,7 +192,7 @@ function GenericGroup({
         ) : (
           <ChevronDown className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
         )}
-        <span className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+        <span className="text-xs font-medium text-[var(--text-secondary)]">
           {label}
         </span>
         <span className="text-xs text-[var(--text-secondary)] ml-auto">
@@ -262,7 +262,7 @@ function DroppableCategory({
         ) : (
           <ChevronDown className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
         )}
-        <span className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+        <span className="text-xs font-medium text-[var(--text-secondary)]">
           {label}
         </span>
         <span className="text-xs text-[var(--text-secondary)] ml-auto">
@@ -366,14 +366,14 @@ export function MainZoneContent({
               cmc={deck.commander.cmc}
               showOverlay={!deck.commander.cardFaces}
               zoomOnHover={false}
-              className="w-full ring-2 ring-yellow-400/70 rounded-[4%] cursor-pointer"
+              className="w-full cursor-pointer"
               onClick={() => onCardClick?.(deck.commander!)}
               cardFaces={deck.commander.cardFaces}
               isFlexibleLand={deck.commander.isFlexibleLand}
             />
-            <div className="absolute bottom-1 left-1 bg-yellow-400/90 text-black text-[9px] font-bold px-1 rounded leading-tight">
+            <p className="h-7 px-1 text-xs leading-7 text-[var(--text-secondary)]">
               {t("badges.cmd")}
-            </div>
+            </p>
             <CommandZoneRemoveButton
               label={t("actions.removeCommander")}
               onRemove={clearCommander}
@@ -390,14 +390,14 @@ export function MainZoneContent({
               cmc={deck.partner.cmc}
               showOverlay={!deck.partner.cardFaces}
               zoomOnHover={false}
-              className="w-full ring-2 ring-yellow-400/70 rounded-[4%] cursor-pointer"
+              className="w-full cursor-pointer"
               onClick={() => onCardClick?.(deck.partner!)}
               cardFaces={deck.partner.cardFaces}
               isFlexibleLand={deck.partner.isFlexibleLand}
             />
-            <div className="absolute bottom-1 left-1 bg-yellow-400/90 text-black text-[9px] font-bold px-1 rounded leading-tight">
+            <p className="h-7 px-1 text-xs leading-7 text-[var(--text-secondary)]">
               {t("badges.cmd")}
-            </div>
+            </p>
             <CommandZoneRemoveButton
               label={t("actions.removePartner")}
               onRemove={() => setPartner(null)}
@@ -423,7 +423,7 @@ export function MainZoneContent({
                   isFlexibleLand={deck.companion.isFlexibleLand}
                 />
                 <div
-                  className={`absolute bottom-1 left-1 text-black text-[8px] font-bold px-1 rounded leading-tight ${companionViolation ? "bg-red-500/90" : "bg-teal-500/90"}`}
+                  className={`absolute bottom-1 left-1 text-black text-[0.6875rem] font-bold px-1 rounded leading-tight ${companionViolation ? "bg-red-500/90" : "bg-teal-500/90"}`}
                 >
                   {t("badges.comp")}
                 </div>

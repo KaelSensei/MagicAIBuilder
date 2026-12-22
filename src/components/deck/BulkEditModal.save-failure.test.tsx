@@ -40,7 +40,7 @@ const toastAdd = recordToasts();
 const DIAGNOSTIC_TEXT = /HTTP \d{3}|\[applyCardChanges\]|fetch/i;
 /** What the dialog says once a stale save made the store reload the deck. */
 const STALE_SENTENCE =
-  "Nothing was saved — this deck was changed elsewhere and has been reloaded. Check the list, then make your changes again.";
+  "Nothing was saved: this deck was changed elsewhere and has been reloaded. Check the list, then make your changes again.";
 
 /** The deck the player has open: two ramp cards and some Forests, no commander. */
 function openDeck(): void {
@@ -142,7 +142,7 @@ describe("BulkEditModal — when the deck API does not save the list", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-      "Nothing was saved — your session has ended. Sign in again to save your changes."
+      "Nothing was saved: your session has ended. Sign in again to save your changes."
     );
     expect(alert).not.toHaveTextContent(DIAGNOSTIC_TEXT);
     expect(textarea).toHaveValue("1 Sol Ring");

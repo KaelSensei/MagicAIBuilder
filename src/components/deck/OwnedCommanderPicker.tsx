@@ -58,7 +58,7 @@ export function OwnedCommanderPicker({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((shown) => !shown)}
-        className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+        className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-sm text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
       >
         {t("open")}
         <ChevronDown
@@ -104,7 +104,7 @@ function OwnedCommanderList({
       {commanders.length > 0 && (
         <ul
           aria-label={t("listLabel")}
-          className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-[var(--border)]"
+          className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-[var(--line)]"
         >
           {commanders.map((card) => (
             <li key={card.id}>

@@ -47,21 +47,22 @@ describe("getDeckPresentationManaColors", () => {
     expect(getDeckPresentationManaColors(makeDeck())).toEqual([]);
   });
 
-  it("keeps commander identity order", () => {
+  // Scryfall lists an identity in alphabetical order; a player reads WUBRG.
+  it("puts the commander's identity in WUBRG order", () => {
     const deck = makeDeck({
-      commander: makeCard("cmd", "Atraxa", ["W", "U", "B", "G"]),
+      commander: makeCard("cmd", "Atraxa", ["G", "B", "U", "W"]),
     });
 
     expect(getDeckPresentationManaColors(deck)).toEqual(["W", "U", "B", "G"]);
   });
 
-  it("merges commander and partner identity without duplicates", () => {
+  it("merges commander and partner identity without duplicates, in WUBRG order", () => {
     const deck = makeDeck({
       commander: makeCard("cmd", "Thrasios", ["U", "G"]),
-      partner: makeCard("partner", "Rograkh", ["R"]),
+      partner: makeCard("partner", "Kraum", ["U", "R"]),
     });
 
-    expect(getDeckPresentationManaColors(deck)).toEqual(["U", "G", "R"]);
+    expect(getDeckPresentationManaColors(deck)).toEqual(["U", "R", "G"]);
   });
 
   it("falls back to colorless for a colorless commander", () => {
@@ -313,6 +314,22 @@ describe("HomeDeckCard actions beside its link", () => {
 });
 
 describe("HomeDeckCard commander art", () => {
+  it("writes nothing over the art, so the illustration stays whole", () => {
+    renderDeckCard(
+      makeDeck({
+        commander: {
+          ...makeCard("cmd", "Atraxa", ["G"]),
+          artCropUri: "https://cards.scryfall.io/art/front/d/0/atraxa.webp",
+        },
+      })
+    );
+
+    expect(screen.getByTestId("deck-art")).toBeEmptyDOMElement();
+    expect(screen.getByTestId("deck-art")).not.toContainElement(
+      screen.getByTestId("deck-identity")
+    );
+  });
+
   // Scryfall retires the art_crop JPEG on 2027-01-01; decks saved before then
   // still store it.
   it("paints a stored JPEG art crop from Scryfall's WebP art", () => {
@@ -332,7 +349,7 @@ describe("HomeDeckCard commander art", () => {
       />
     );
 
-    expect(screen.getByTestId("deck-card").style.backgroundImage).toContain(
+    expect(screen.getByTestId("deck-art").style.backgroundImage).toContain(
       "https://cards.scryfall.io/art/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.webp?1599707796"
     );
   });

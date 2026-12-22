@@ -33,7 +33,7 @@ export interface DeckCardFilterFieldsProps {
 }
 
 const SMALL_BUTTON =
-  "shrink-0 rounded-[var(--lumen-radius-pill)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60";
+  "shrink-0 rounded-[var(--radius-control)] border border-[var(--line)] px-3 py-2 text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--border)] disabled:cursor-not-allowed disabled:opacity-60";
 
 /**
  * The two card name lists and the search's status line.
@@ -117,7 +117,7 @@ function CardNameList({ label, names, onChange }: Readonly<CardNameListProps>) {
             {names.map((name) => (
               <li
                 key={name}
-                className="flex items-center gap-1 rounded-[var(--lumen-radius-pill)] border border-[var(--border)] bg-[var(--surface)] py-1 pr-1 pl-3 text-xs text-[var(--text-primary)]"
+                className="flex items-center gap-1 rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--surface)] py-1 pr-1 pl-3 text-xs text-[var(--text-primary)]"
               >
                 <span>{name}</span>
                 <button
@@ -155,7 +155,7 @@ function CardSearchStatus({ search }: Readonly<{ search: LibraryCardSearch }>) {
       return (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text-primary)]"
+          className="flex items-center justify-between gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text-primary)]"
         >
           <p>{t("home.cardFilter.failed")}</p>
           <button type="button" onClick={search.retry} className={SMALL_BUTTON}>

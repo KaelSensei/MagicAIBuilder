@@ -96,7 +96,7 @@ test.describe("Deck export", () => {
     await openDeckInListView(page, deckId);
 
     const dialog = await openExport(page);
-    await expect(dialog.getByText("Deck List — 3 cards")).toBeVisible();
+    await expect(dialog.getByText("Deck List (3 cards)")).toBeVisible();
     await expect(dialog.getByRole("textbox")).toHaveValue(
       "Commander\n1 Export Commander\n\nDeck\n1 Fixture Card 0\n1 Fixture Card 1"
     );

@@ -27,10 +27,10 @@ export function ActionLogTurnEvidence({
 
   return (
     <div
-      className="mb-3 space-y-1 rounded-md border border-[var(--border)] bg-[var(--background)] p-2"
+      className="mb-3 space-y-1 rounded-md border border-[var(--line)] bg-[var(--background)] p-2"
       aria-label={t("evidenceTitle")}
     >
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+      <p className="text-[0.6875rem] font-medium text-[var(--text-secondary)]">
         {t("evidenceTitle")}
       </p>
       {summaries.map((summary) => (
@@ -46,7 +46,7 @@ export function ActionLogTurnEvidence({
           })}
         </p>
       ))}
-      <p className="text-[10px] text-[var(--text-secondary)]">
+      <p className="text-[0.6875rem] text-[var(--text-secondary)]">
         {t("evidenceLimit")}
       </p>
     </div>
