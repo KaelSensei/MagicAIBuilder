@@ -149,6 +149,10 @@ export type PlaytestLogMessage =
   | { readonly key: "mulligan"; readonly params: { readonly toBottom: number } }
   | { readonly key: "bottomed"; readonly params: CardsLogParams }
   | {
+      readonly key: "putFromLibrary" | "putFromLibraryAndShuffled";
+      readonly params: CardsLogParams;
+    }
+  | {
       readonly key:
         | "drewCard"
         | "drewFirstTurnCard"
