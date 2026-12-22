@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   DECK_VIEW_PREFERENCES_STORAGE_KEY,
+  GRID_DENSITIES,
   isGroupFolded,
   readDeckViewPreferences,
   useDeckViewPreferencesStore,
@@ -54,6 +55,26 @@ beforeEach(() => {
 });
 
 describe("the view and the card size of the deck editor (I-37 requirement 2.2)", () => {
+  it("starts in the grid, six cards a row", () => {
+    expect(useDeckViewPreferencesStore.getInitialState()).toMatchObject({
+      viewMode: "grid",
+      gridCols: 6,
+    });
+  });
+
+  it("goes back to the grid from the list", () => {
+    useDeckViewPreferencesStore.getState().setViewMode("list");
+    useDeckViewPreferencesStore.getState().setViewMode("grid");
+
+    expect(useDeckViewPreferencesStore.getState().viewMode).toBe("grid");
+  });
+
+  it.each(GRID_DENSITIES)("shows %d cards a row when asked", (density) => {
+    useDeckViewPreferencesStore.getState().setGridCols(density);
+
+    expect(useDeckViewPreferencesStore.getState().gridCols).toBe(density);
+  });
+
   it("keeps the list view after a reload", async () => {
     useDeckViewPreferencesStore.getState().setViewMode("list");
 

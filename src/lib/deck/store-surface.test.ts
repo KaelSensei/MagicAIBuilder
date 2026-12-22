@@ -29,9 +29,7 @@ const SORT_PREFERENCE_KEY = "deckSortPreference";
 const STATE_FIELDS = [
   "activeDeckId",
   "bannedNames",
-  "deckGridCols",
   "deckOpenError",
-  "deckViewMode",
   "decks",
   "gameChangerNames",
   "groupBy",
@@ -75,8 +73,6 @@ const ACTIONS = [
   "setBudget",
   "setCommander",
   "setCompanion",
-  "setDeckGridCols",
-  "setDeckViewMode",
   "setFormat",
   "setGameChangerNames",
   "setGroupBy",
@@ -218,33 +214,20 @@ describe("deck store surface", () => {
   });
 });
 
-describe("deck store view preferences", () => {
-  it("starts with grid views of six columns", async () => {
+describe("deck store view preference", () => {
+  it("starts the search results in the grid", async () => {
     const useDeckStore = await freshStore();
 
-    const { searchViewMode, deckViewMode, deckGridCols } =
-      useDeckStore.getState();
-
-    expect({ searchViewMode, deckViewMode, deckGridCols }).toEqual({
-      searchViewMode: "grid",
-      deckViewMode: "grid",
-      deckGridCols: 6,
-    });
+    expect(useDeckStore.getState().searchViewMode).toBe("grid");
   });
 
-  it("currently keeps view modes and grid columns in memory only, so a reload resets them (pinned; see DB-35)", async () => {
+  it("currently keeps the search results' view in memory only, so a reload resets it (pinned; see DB-35)", async () => {
     const useDeckStore = await freshStore();
     useDeckStore.getState().setSearchViewMode("list");
-    useDeckStore.getState().setDeckViewMode("list");
-    useDeckStore.getState().setDeckGridCols(3);
 
     expect(localStorage).toHaveLength(0);
     const reloaded = (await freshStore()).getState();
-    expect([
-      reloaded.searchViewMode,
-      reloaded.deckViewMode,
-      reloaded.deckGridCols,
-    ]).toEqual(["grid", "grid", 6]);
+    expect(reloaded.searchViewMode).toBe("grid");
   });
 });
 
@@ -392,7 +375,7 @@ describe("deck store guest deck", () => {
     await useDeckStore.getState().setActiveDeck(GUEST_DECK_ID);
     localStorage.removeItem(GUEST_DECK_STORAGE_KEY);
 
-    useDeckStore.getState().setDeckViewMode("list");
+    useDeckStore.getState().setSearchViewMode("list");
 
     expect(storedGuestDeck()?.id).toBe(GUEST_DECK_ID);
   });
@@ -403,7 +386,7 @@ describe("deck store guest deck", () => {
       decks: { "deck-1": createEmptyDeck("deck-1", "Goblins") },
     });
 
-    useDeckStore.getState().setDeckViewMode("list");
+    useDeckStore.getState().setSearchViewMode("list");
 
     expect(localStorage.getItem(GUEST_DECK_STORAGE_KEY)).toBeNull();
   });
@@ -445,7 +428,7 @@ describe("deck store forgetGuestDeck", () => {
     await useDeckStore.getState().setActiveDeck(GUEST_DECK_ID);
 
     useDeckStore.getState().forgetGuestDeck();
-    useDeckStore.getState().setDeckViewMode("list");
+    useDeckStore.getState().setSearchViewMode("list");
 
     expect(localStorage.getItem(GUEST_DECK_STORAGE_KEY)).toBeNull();
   });
