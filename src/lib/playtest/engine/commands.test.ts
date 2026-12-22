@@ -291,10 +291,15 @@ const ROWS: readonly ReducerRow[] = [
     command: (s) => ({
       type: "putFromLibrary",
       cardIds: [libraryId(s)],
+      to: "battlefield",
       shuffle: true,
     }),
     expected: (s) =>
-      applyPutFromLibrary(s, { cardIds: [libraryId(s)], shuffle: true }, deps),
+      applyPutFromLibrary(
+        s,
+        { cardIds: [libraryId(s)], to: "battlefield", shuffle: true },
+        deps
+      ),
   },
   {
     label: "addCounter puts a counter on a permanent",
@@ -610,7 +615,7 @@ function blockedScenario(
 }
 
 function putFromLibraryCommand(cardIds: readonly string[]): PlaytestCommand {
-  return { type: "putFromLibrary", cardIds, shuffle: false };
+  return { type: "putFromLibrary", cardIds, to: "battlefield", shuffle: false };
 }
 
 function notOnBattlefieldCommand(type: PlaytestCommandType): PlaytestCommand {

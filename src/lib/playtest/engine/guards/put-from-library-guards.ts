@@ -1,6 +1,6 @@
 /**
- * When putting found library cards onto the battlefield changes nothing today: no card named,
- * one named twice, or one that is not in the library.
+ * When putting found library cards into play or into the hand changes nothing today: no card
+ * named, one named twice, or one that is not in the library.
  *
  * Context: playtest, the engine's guard table; the guards of the transition in
  * `put-from-library.ts`, composed with the other concerns' tables by `command-guards.ts`.

@@ -43,6 +43,9 @@ export type Phase = (typeof PHASES)[number];
 export type CardZone =
   "hand" | "library" | "battlefield" | "graveyard" | "exile" | "command";
 
+/** Where cards found in the library go (`applyPutFromLibrary`). */
+export type LibraryFindDestination = Extract<CardZone, "battlefield" | "hand">;
+
 /**
  * What the player asks for when creating a token or an emblem (`applyCreateToken`).
  *
@@ -150,7 +153,7 @@ export type PlaytestLogMessage =
   | { readonly key: "bottomed"; readonly params: CardsLogParams }
   | {
       readonly key: "putFromLibrary" | "putFromLibraryAndShuffled";
-      readonly params: CardsLogParams;
+      readonly params: CardsLogParams & { readonly to: LibraryFindDestination };
     }
   | {
       readonly key:

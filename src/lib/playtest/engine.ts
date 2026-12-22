@@ -54,6 +54,7 @@ export type {
   DayNight,
   DayOrNight,
   DiceRoll,
+  LibraryFindDestination,
   LifeHistoryEntry,
   Phase,
   PlayerCounterKind,

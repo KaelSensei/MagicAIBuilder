@@ -187,7 +187,7 @@ const LINES: readonly Line[] = [
   {
     message: {
       key: "putFromLibrary",
-      params: { cards: ["Forest", "Sol Ring"] },
+      params: { cards: ["Forest", "Sol Ring"], to: "battlefield" },
     },
     en: "Put Forest and Sol Ring from the library onto the battlefield",
     fr: "Vous avez mis Forest et Sol Ring de votre bibliothèque sur le champ de bataille",
@@ -195,10 +195,26 @@ const LINES: readonly Line[] = [
   {
     message: {
       key: "putFromLibraryAndShuffled",
-      params: { cards: ["Sol Ring"] },
+      params: { cards: ["Sol Ring"], to: "battlefield" },
     },
     en: "Put Sol Ring from the library onto the battlefield, then shuffled the library",
     fr: "Vous avez mis Sol Ring de votre bibliothèque sur le champ de bataille, puis mélangé votre bibliothèque",
+  },
+  {
+    message: {
+      key: "putFromLibrary",
+      params: { cards: ["Forest", "Sol Ring"], to: "hand" },
+    },
+    en: "Put Forest and Sol Ring from the library into your hand",
+    fr: "Vous avez mis Forest et Sol Ring de votre bibliothèque dans votre main",
+  },
+  {
+    message: {
+      key: "putFromLibraryAndShuffled",
+      params: { cards: ["Sol Ring"], to: "hand" },
+    },
+    en: "Put Sol Ring from the library into your hand, then shuffled the library",
+    fr: "Vous avez mis Sol Ring de votre bibliothèque dans votre main, puis mélangé votre bibliothèque",
   },
   {
     message: { key: "rolledDie", params: { sides: 20, result: 17 } },

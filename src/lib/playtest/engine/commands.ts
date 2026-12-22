@@ -122,8 +122,8 @@ export type PlaytestCommand =
       readonly to: CardZone;
     }
   /**
-   * Put cards found in the library onto the battlefield together (CR 701.23a), then shuffle the
-   * library if the player asked to.
+   * Put cards found in the library onto the battlefield or into the hand together (CR 701.23a),
+   * then shuffle the library if the player asked to.
    */
   | ({ readonly type: "putFromLibrary" } & LibraryFind)
   /** Add `amount` counters to a permanent, or remove them when negative (CR 122.1). */

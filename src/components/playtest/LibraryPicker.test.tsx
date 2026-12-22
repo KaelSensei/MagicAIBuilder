@@ -1,7 +1,7 @@
 /**
  * Searching the library in the playtest (I-07, US-07-14-01), driven through the real playtest:
- * the player opens the list, picks one card or several, and they enter the battlefield. Nothing
- * is shuffled unless the player asks, and no playtest key acts behind the open list.
+ * the player opens the list, picks one card or several, and they enter the battlefield or the
+ * hand. Nothing is shuffled unless the player asks, and no playtest key acts behind the open list.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
@@ -91,6 +91,12 @@ const pick = (dialog: HTMLElement, name: RegExp | string): HTMLElement =>
 const PUT = "Put onto the battlefield";
 const PUT_AND_SHUFFLE = "Put onto the battlefield, then shuffle";
 
+/** The toggle that sends the found cards to this zone. */
+const sendTo = (dialog: HTMLElement, destination: string): HTMLElement =>
+  within(
+    within(dialog).getByRole("group", { name: "Where the chosen cards go" })
+  ).getByRole("button", { name: destination });
+
 beforeEach(() => {
   useShortcutPreferencesStore.setState({ singleKeyShortcutsEnabled: true });
 });
@@ -170,6 +176,58 @@ describe("searching the library in the playtest", () => {
     expect(
       screen.getByText(
         "Put Sol Ring from the library onto the battlefield, then shuffled the library"
+      )
+    ).toBeVisible();
+  });
+
+  it("puts the chosen cards into the hand when the player chooses it, once for both buttons", async () => {
+    const user = renderGame();
+    const dialog = await openLibrary(user);
+    expect(sendTo(dialog, "Battlefield")).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    await user.click(pick(dialog, "Mind Stone"));
+    await user.click(sendTo(dialog, "Hand"));
+
+    expect(within(dialog).queryByRole("button", { name: PUT })).toBeNull();
+    expect(
+      within(dialog).getByRole("button", {
+        name: "Put into your hand, then shuffle",
+      })
+    ).toBeEnabled();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Put into your hand" })
+    );
+
+    expect(game().battlefield).toEqual([]);
+    expect(ids(game().hand)).toEqual([...ids(HAND), "stone"]);
+    expect(ids(game().library)).toEqual(
+      ids(LIBRARY).filter((id) => id !== "stone")
+    );
+    expect(
+      screen.getByText("Put Mind Stone from the library into your hand")
+    ).toBeVisible();
+    expect(openerButton()).toHaveFocus();
+  });
+
+  it("shuffles after a card goes to the hand when the player asks for it", async () => {
+    const user = renderGame();
+    const dialog = await openLibrary(user);
+
+    await user.click(sendTo(dialog, "Hand"));
+    await user.click(pick(dialog, "Sol Ring"));
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Put into your hand, then shuffle",
+      })
+    );
+
+    expect(ids(game().hand).at(-1)).toBe("ring");
+    expect(
+      screen.getByText(
+        "Put Sol Ring from the library into your hand, then shuffled the library"
       )
     ).toBeVisible();
   });
@@ -285,6 +343,19 @@ describe("searching the library in the playtest", () => {
     expect(
       within(dialog).getByRole("button", {
         name: "Mettre sur le champ de bataille, puis mélanger",
+      })
+    ).toBeDisabled();
+
+    await user.click(
+      within(
+        within(dialog).getByRole("group", {
+          name: "Où vont les cartes choisies",
+        })
+      ).getByRole("button", { name: "Main" })
+    );
+    expect(
+      within(dialog).getByRole("button", {
+        name: "Mettre dans votre main, puis mélanger",
       })
     ).toBeDisabled();
   });
