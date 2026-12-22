@@ -8,9 +8,7 @@
  * side by side on one deck, odd parts included, and names the plan row that
  * will unify it (the owner's analysis decision OD-07 says how). Structural
  * moves (FR-02 to FR-04, DA-01, DA-02) must leave these tests green; only the
- * named `fix/` pull request changes them. The shared deck page's own numbers
- * are pinned in `components/deck/ShareDeckView.test.tsx` ("ShareDeckView
- * against computeDeckStats").
+ * named `fix/` pull request changes them.
  *
  * Already unified since the audit, so not pinned here:
  * - Game Changer limits per bracket: the badge and the bracket floor read
@@ -26,6 +24,9 @@
  *   opening-hand land test call `landShapeOf` (I-58 slice 3), so the "land
  *   count" tests below pin that they agree. The curve and the ramp count still
  *   read the category.
+ * - The shared deck page's numbers (B2-41): the page and `computeDeckStats`
+ *   both count with `countPlayedCards`, and `components/deck/ShareDeckView.test.tsx`
+ *   ("ShareDeckView against computeDeckStats") asserts that they agree.
  *
  * @module deck/rule-divergences.characterization.test
  */
