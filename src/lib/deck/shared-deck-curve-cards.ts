@@ -16,7 +16,7 @@ import type { ApiCard } from "./share-types";
 import { CARD_CATEGORIES, type CardCategory, type DeckCard } from "./types";
 
 /** A stored category, or `other`, the column default, for one this build does not know. */
-function categoryOf(stored: string): CardCategory {
+export function storedCategory(stored: string): CardCategory {
   return CARD_CATEGORIES.find((category) => category === stored) ?? "other";
 }
 
@@ -38,7 +38,7 @@ function toDeckCard(card: ApiCard): DeckCard {
     price: null,
     imageUri: card.imageUri,
     artCropUri: card.artCropUri,
-    category: categoryOf(card.category),
+    category: storedCategory(card.category),
     quantity: card.quantity,
     zone: isDeckZone(card.zone) ? card.zone : "main",
   };
