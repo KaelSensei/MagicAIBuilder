@@ -179,6 +179,56 @@ const LINES: readonly Line[] = [
     en: "Moved Forest from battlefield to exile",
     fr: "Vous avez déplacé Forest du champ de bataille vers l’exil",
   },
+  // A group action can name a dozen tokens: the same name is said once, with its count.
+  {
+    message: {
+      key: "tappedPermanents",
+      params: { cards: ["1/1 Soldier token", "Sol Ring", "1/1 Soldier token"] },
+    },
+    en: "Tapped 1/1 Soldier token ×2 and Sol Ring",
+    fr: "Vous avez engagé 1/1 Soldier token ×2 et Sol Ring",
+  },
+  {
+    message: {
+      key: "untappedPermanents",
+      params: { cards: ["Llanowar Elves", "Sol Ring"] },
+    },
+    en: "Untapped Llanowar Elves and Sol Ring",
+    fr: "Vous avez dégagé Llanowar Elves et Sol Ring",
+  },
+  {
+    message: {
+      key: "movedPermanents",
+      params: { cards: ["Llanowar Elves", "Sol Ring"], to: "graveyard" },
+    },
+    en: "Moved Llanowar Elves and Sol Ring from battlefield to graveyard",
+    fr: "Vous avez déplacé Llanowar Elves et Sol Ring du champ de bataille vers votre cimetière",
+  },
+  {
+    message: {
+      key: "movedPermanents",
+      params: { cards: ["Sol Ring"], to: "exile" },
+    },
+    en: "Moved Sol Ring from battlefield to exile",
+    fr: "Vous avez déplacé Sol Ring du champ de bataille vers l’exil",
+  },
+  {
+    message: {
+      key: "movedPermanents",
+      params: { cards: ["Sol Ring"], to: "hand" },
+    },
+    en: "Moved Sol Ring from battlefield to hand",
+    fr: "Vous avez déplacé Sol Ring du champ de bataille vers votre main",
+  },
+  // The order of the cards put on the bottom is a choice (CR 103.5), so none is grouped.
+  {
+    message: {
+      key: "bottomed",
+      params: { cards: ["Forest", "Sol Ring", "Forest"] },
+    },
+    en: "Put Forest, Sol Ring, and Forest on the bottom of the library",
+    fr: "Vous avez mis Forest, Sol Ring et Forest au-dessous de votre bibliothèque",
+  },
   {
     message: { key: "libraryShuffled" },
     en: "Library shuffled",
@@ -187,7 +237,7 @@ const LINES: readonly Line[] = [
   {
     message: {
       key: "putFromLibrary",
-      params: { cards: ["Forest", "Sol Ring"] },
+      params: { cards: ["Forest", "Sol Ring"], to: "battlefield" },
     },
     en: "Put Forest and Sol Ring from the library onto the battlefield",
     fr: "Vous avez mis Forest et Sol Ring de votre bibliothèque sur le champ de bataille",
@@ -195,10 +245,26 @@ const LINES: readonly Line[] = [
   {
     message: {
       key: "putFromLibraryAndShuffled",
-      params: { cards: ["Sol Ring"] },
+      params: { cards: ["Sol Ring"], to: "battlefield" },
     },
     en: "Put Sol Ring from the library onto the battlefield, then shuffled the library",
     fr: "Vous avez mis Sol Ring de votre bibliothèque sur le champ de bataille, puis mélangé votre bibliothèque",
+  },
+  {
+    message: {
+      key: "putFromLibrary",
+      params: { cards: ["Forest", "Sol Ring"], to: "hand" },
+    },
+    en: "Put Forest and Sol Ring from the library into your hand",
+    fr: "Vous avez mis Forest et Sol Ring de votre bibliothèque dans votre main",
+  },
+  {
+    message: {
+      key: "putFromLibraryAndShuffled",
+      params: { cards: ["Sol Ring"], to: "hand" },
+    },
+    en: "Put Sol Ring from the library into your hand, then shuffled the library",
+    fr: "Vous avez mis Sol Ring de votre bibliothèque dans votre main, puis mélangé votre bibliothèque",
   },
   {
     message: { key: "rolledDie", params: { sides: 20, result: 17 } },
@@ -336,6 +402,9 @@ const EVERY_KEY = {
   tapped: true,
   untapped: true,
   untappedAll: true,
+  tappedPermanents: true,
+  untappedPermanents: true,
+  movedPermanents: true,
   createdCopy: true,
   created: true,
   counterAdded: true,

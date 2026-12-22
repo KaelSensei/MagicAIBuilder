@@ -56,14 +56,19 @@ export function RecordResultBar({
   const [difficulty, setDifficulty] = useState<SessionDifficulty | "">("");
   const [notes, setNotes] = useState("");
   const [proposedChange, setProposedChange] = useState("");
-  const { record, pendingResult, failed } = useRecordPlaytestSession(deckId, onRecorded);
+  const { record, pendingResult, failed } = useRecordPlaytestSession(
+    deckId,
+    onRecorded
+  );
 
   return (
     <div
       data-testid="playtest-result-bar"
       className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center"
     >
-      <span className="text-xs text-[var(--text-secondary)]">{t("recordResult")}</span>
+      <span className="text-xs text-[var(--text-secondary)]">
+        {t("recordResult")}
+      </span>
       <label className="sr-only" htmlFor="playtest-difficulty">
         {t("difficultyLabel")}
       </label>
@@ -72,7 +77,9 @@ export function RecordResultBar({
         value={difficulty}
         onChange={(event) => {
           const selectedDifficulty =
-            SESSION_DIFFICULTIES.find((value) => value === event.target.value) ?? "";
+            SESSION_DIFFICULTIES.find(
+              (value) => value === event.target.value
+            ) ?? "";
           setDifficulty(selectedDifficulty);
         }}
         className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text-primary)] sm:w-auto"
@@ -108,45 +115,50 @@ export function RecordResultBar({
         placeholder={t("proposedChangePlaceholder")}
         className="w-full min-w-0 flex-1 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:min-w-48"
       />
-      {SESSION_RESULTS.map((result) => (
+      {/* Side by side on a phone: stacked, the thumb-sized buttons would hide the game. */}
+      <div className="flex flex-wrap items-center gap-2 sm:contents">
+        {SESSION_RESULTS.map((result) => (
+          <button
+            key={result}
+            type="button"
+            disabled={pendingResult !== null || isBlocked}
+            aria-describedby={isBlocked ? blockedReasonId : undefined}
+            onClick={() =>
+              record({
+                result,
+                turns,
+                mulliganCount,
+                cardsSeen,
+                additionalCardsSeen,
+                difficulty,
+                notes,
+                proposedChange,
+              })
+            }
+            className="px-2.5 py-1 rounded text-xs font-medium bg-[var(--surface-hover)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-40 transition-colors"
+          >
+            {pendingResult === result ? t("recording") : t(`result.${result}`)}
+          </button>
+        ))}
+        {isBlocked && (
+          <span
+            id={blockedReasonId}
+            className="text-xs text-[var(--text-secondary)]"
+          >
+            {blockedReason}
+          </span>
+        )}
         <button
-          key={result}
           type="button"
-          disabled={pendingResult !== null || isBlocked}
-          aria-describedby={isBlocked ? blockedReasonId : undefined}
-          onClick={() =>
-            record({
-              result,
-              turns,
-              mulliganCount,
-              cardsSeen,
-              additionalCardsSeen,
-              difficulty,
-              notes,
-              proposedChange,
-            })
-          }
-          className="px-2.5 py-1 rounded text-xs font-medium bg-[var(--surface-hover)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-40 transition-colors"
+          onClick={onRecorded}
+          className="px-2.5 py-1 rounded text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
-          {pendingResult === result ? t("recording") : t(`result.${result}`)}
+          {t("skipRecording")}
         </button>
-      ))}
-      {isBlocked && (
-        <span
-          id={blockedReasonId}
-          className="text-xs text-[var(--text-secondary)]"
-        >
-          {blockedReason}
-        </span>
+      </div>
+      {failed && (
+        <span className="text-xs text-red-400">{t("recordFailed")}</span>
       )}
-      <button
-        type="button"
-        onClick={onRecorded}
-        className="px-2.5 py-1 rounded text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-      >
-        {t("skipRecording")}
-      </button>
-      {failed && <span className="text-xs text-red-400">{t("recordFailed")}</span>}
     </div>
   );
 }

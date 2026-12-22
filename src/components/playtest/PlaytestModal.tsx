@@ -5,7 +5,11 @@ import { X, RotateCcw, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import type { DeckFormat } from "@/lib/deck/formats";
-import type { CardZone, LibraryFind } from "@/lib/playtest/engine";
+import type {
+  BattlefieldCard,
+  CardZone,
+  LibraryFind,
+} from "@/lib/playtest/engine";
 import {
   isChoosingBottom,
   maxMulligans,
@@ -17,6 +21,8 @@ import {
   offersMultiplayerChoice,
 } from "@/lib/playtest/free-mulligan";
 import { ModalTitle } from "@/components/ui/Modal";
+import { MIN_TARGET_SIZE, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import { PlaytestDialog } from "@/components/playtest/PlaytestDialog";
 import { PhaseTracker } from "@/components/playtest/PhaseTracker";
 import { LifeTracker } from "@/components/playtest/LifeTracker";
@@ -35,6 +41,7 @@ import { DiceRoller } from "@/components/playtest/DiceRoller";
 import { PlaytestActionLog } from "@/components/playtest/PlaytestActionLog";
 import { PlaytestKeys } from "@/components/playtest/PlaytestKeys";
 import { TrialCardsPicker } from "@/components/playtest/TrialCardsPicker";
+import { useBattlefieldSelection } from "@/components/playtest/useBattlefieldSelection";
 import { useRecordBlockedReason } from "@/components/playtest/useRecordBlockedReason";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { analyzeEngineDrawProgress } from "@/lib/playtest/draw-progress-evidence";
@@ -48,6 +55,9 @@ interface PlaytestModalProps {
 
 /** Fieldset reset: groups board controls so a pending choice can disable them at once. */
 const BOARD_GROUP_CLASS = "m-0 min-w-0 space-y-4 border-0 p-0";
+
+/** The battlefield before a game starts; one array, so the selection's memo holds. */
+const NO_PERMANENTS: readonly BattlefieldCard[] = [];
 
 function PlaytestStartScreen({
   deckId,
@@ -138,6 +148,20 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
   const removeLogEntry = usePlaytestStore((s) => s.removeLogEntry);
   const undo = usePlaytestStore((s) => s.undo);
   const dispatch = usePlaytestStore((s) => s.dispatch);
+
+  const selection = useBattlefieldSelection(
+    engine?.battlefield ?? NO_PERMANENTS,
+    dispatch
+  );
+  const { isSelecting, stop: stopSelecting } = selection;
+  const leaveSelection = useCallback((): boolean => {
+    if (isSelecting) stopSelecting();
+    return isSelecting;
+  }, [isSelecting, stopSelecting]);
+  const handleRestart = useCallback(() => {
+    stopSelecting();
+    resetPlaytest();
+  }, [stopSelecting, resetPlaytest]);
 
   // The store outlives the modal, so a stale session would otherwise reappear
   // the next time it opens.
@@ -246,7 +270,7 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
 
   return (
     <LocalizedDeckTextProvider names={cardNames}>
-      <PlaytestDialog onClose={handleClose}>
+      <PlaytestDialog onClose={handleClose} onEscape={leaveSelection}>
         {/* Header */}
         <div
           data-testid="playtest-header"
@@ -268,24 +292,37 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
               </span>
             )}
           </div>
-          <div className="flex min-w-0 items-start gap-3 lg:items-center">
+          <div className="flex min-w-0 items-start justify-end gap-3 lg:items-center">
             {engine && (
-              <RecordResultBar
-                deckId={deck.id}
-                turns={engine.turn}
-                mulliganCount={engine.mulliganCount}
-                cardsSeen={drawEvidence?.cardsSeen ?? 0}
-                additionalCardsSeen={drawEvidence?.additionalCardsSeen ?? 0}
-                onRecorded={handleClose}
-                blockedReason={recordBlockedReason}
-              />
+              // The form takes 40% of a phone's screen, so it makes room for the board while the
+              // player selects permanents. Hidden, not removed: it keeps what was typed.
+              <div
+                className={cn(
+                  "flex min-w-0 flex-1",
+                  isSelecting && "max-lg:hidden"
+                )}
+              >
+                <RecordResultBar
+                  deckId={deck.id}
+                  turns={engine.turn}
+                  mulliganCount={engine.mulliganCount}
+                  cardsSeen={drawEvidence?.cardsSeen ?? 0}
+                  additionalCardsSeen={drawEvidence?.additionalCardsSeen ?? 0}
+                  onRecorded={handleClose}
+                  blockedReason={recordBlockedReason}
+                />
+              </div>
             )}
-            <PlaytestKeys paused={searchingLibrary} />
+            <PlaytestKeys paused={searchingLibrary} selection={selection} />
             <button
               type="button"
               onClick={handleClose}
               aria-label={t("close")}
-              className="shrink-0 rounded p-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              className={cn(
+                MIN_TARGET_SIZE,
+                TOUCH_MIN_WIDTH,
+                "shrink-0 rounded p-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              )}
             >
               <X className="w-5 h-5" />
             </button>
@@ -352,6 +389,7 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
                   <DiceRoller rolls={engine.diceRolls} onRoll={rollDie} />
                   <BattlefieldZone
                     battlefield={engine.battlefield}
+                    selection={selection}
                     onTap={tap}
                     onAddCounter={addCounter}
                     onCreateCopy={createCardCopy}
@@ -420,8 +458,8 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
 
                   <button
                     type="button"
-                    onClick={resetPlaytest}
-                    className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-secondary)] transition-colors"
+                    onClick={handleRestart}
+                    className="min-h-6 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                   >
                     {t("restart")}
                   </button>

@@ -31,6 +31,8 @@ export interface PlaytestHotkeyHandlers {
   readonly onDispatch: (command: PlaytestCommand) => void;
   /** Opens the cheat sheet. */
   readonly onShowKeys: () => void;
+  /** The permanents selected on the battlefield, which a move key acts on together. */
+  readonly selectedPermanentIds: readonly string[];
   /**
    * True while a dialog covers the game (the cheat sheet, the library search): a key then
    * neither plays a move behind it nor reaches the builder.
@@ -58,6 +60,7 @@ function belongsElsewhere(event: KeyboardEvent): boolean {
 export function usePlaytestHotkeys({
   onDispatch,
   onShowKeys,
+  selectedPermanentIds,
   paused,
 }: PlaytestHotkeyHandlers): void {
   useEffect(() => {
@@ -74,6 +77,7 @@ export function usePlaytestHotkeys({
         },
         {
           focusedCard: focusedPlaytestCard(event.target),
+          selectedPermanentIds,
           singleKeysEnabled:
             useShortcutPreferencesStore.getState().singleKeyShortcutsEnabled,
         }
@@ -87,5 +91,5 @@ export function usePlaytestHotkeys({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onDispatch, onShowKeys, paused]);
+  }, [onDispatch, onShowKeys, selectedPermanentIds, paused]);
 }

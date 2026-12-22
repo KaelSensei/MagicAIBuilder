@@ -8,6 +8,13 @@
  * question 3).
  */
 
+/**
+ * Tailwind class that makes a control at least 44 px wide on a touch screen, for one whose label
+ * is an icon or a few characters. It replaces the automatic minimum width, so a control with a
+ * longer label in a flex row must not take it: it could then shrink below its own text.
+ */
+export const TOUCH_MIN_WIDTH = "[@media(pointer:coarse)]:min-w-11";
+
 /** Tailwind classes that give an icon button at least a 24 × 24 px target, its icon centred. */
 export const MIN_TARGET_SIZE =
   "inline-flex min-h-6 min-w-6 items-center justify-center";
