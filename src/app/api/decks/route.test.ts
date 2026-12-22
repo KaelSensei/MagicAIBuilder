@@ -165,6 +165,20 @@ describe("GET /api/decks", () => {
     );
   });
 
+  // Moving decks to a folder gives them all the same edit date, and PostgreSQL
+  // returns tied rows in any order: a deck could be on two pages, or on none.
+  it("orders decks edited at the same moment by id, so the pages never overlap", async () => {
+    authed();
+
+    await GET(listRequest("?page=1"));
+
+    expect(mockFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+      })
+    );
+  });
+
   it("clamps an oversized page size to the maximum", async () => {
     authed();
 

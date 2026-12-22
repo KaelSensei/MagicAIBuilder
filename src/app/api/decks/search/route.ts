@@ -8,8 +8,8 @@
  * caller's, private ones included. The query string follows I-75's deck
  * search contract (`lib/community/deck-search-query.ts`): the same keys, the
  * same name length and the same `DECK_SEARCH_LIMITS.cardsPerList`; other
- * keys of that contract are ignored here. Answers at most 50 decks and says
- * whether more passed.
+ * keys of that contract are ignored here. Answers the id of every deck that
+ * passes, and the 50 most recently edited of them in the listing shape.
  *
  * @module api/decks/search
  */

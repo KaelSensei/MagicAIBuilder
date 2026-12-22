@@ -515,7 +515,7 @@ describe("characterization: builder page shell", () => {
 
       expect([...deckApiLines()].sort()).toEqual([
         `GET /api/decks/${DECK_ID}`,
-        "GET /api/decks?page=0&limit=20",
+        "GET /api/decks?page=0&limit=50",
       ]);
     });
 

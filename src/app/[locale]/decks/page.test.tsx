@@ -12,6 +12,7 @@ import { http, HttpResponse } from "msw";
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createEmptyDeck } from "@/lib/deck/store-factories";
+import type { ApiDeck } from "@/lib/db/deck-api";
 import type { Deck } from "@/lib/deck/types";
 import { aDeck } from "@/test/builders/deck";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
@@ -82,6 +83,7 @@ vi.mock("@/lib/deck/store", () => ({
     deleteDeck: vi.fn(),
     duplicateDeck: vi.fn(),
     loadError: deckStore.loadError,
+    unlistedDeckCount: 0,
   }),
 }));
 vi.mock("@/hooks/useToast", () => ({
@@ -423,6 +425,11 @@ describe("DecksPage card filter", () => {
     return asked;
   }
 
+  /** The search's answer when `decks` are all the decks that pass. */
+  function foundDecks(decks: readonly ApiDeck[]): Response {
+    return HttpResponse.json({ deckIds: decks.map((deck) => deck.id), decks });
+  }
+
   /** Opens the card filter from the toolbar, types a card name into one of its two fields and adds it. */
   async function addCard(field: string, name: string): Promise<void> {
     const user = userEvent.setup();
@@ -447,10 +454,7 @@ describe("DecksPage card filter", () => {
 
   it("shows a deck that runs the card although it was not on the loaded page", async () => {
     const asked = serveSearch(() =>
-      HttpResponse.json({
-        decks: [emptyApiDeck("deck-31", "Edgar's Vampires")],
-        hasMore: false,
-      })
+      foundDecks([emptyApiDeck("deck-31", "Edgar's Vampires")])
     );
     render(<DecksPage />);
 
@@ -464,10 +468,7 @@ describe("DecksPage card filter", () => {
 
   it("asks for the decks that leave the card out", async () => {
     const asked = serveSearch(() =>
-      HttpResponse.json({
-        decks: [emptyApiDeck("deck-2", "Krenko Goblins")],
-        hasMore: false,
-      })
+      foundDecks([emptyApiDeck("deck-2", "Krenko Goblins")])
     );
     render(<DecksPage />);
 
@@ -481,13 +482,10 @@ describe("DecksPage card filter", () => {
 
   it("combines the card filter with the name search", async () => {
     serveSearch(() =>
-      HttpResponse.json({
-        decks: [
-          emptyApiDeck("deck-31", "Edgar's Vampires"),
-          emptyApiDeck("deck-32", "Krenko Tokens"),
-        ],
-        hasMore: false,
-      })
+      foundDecks([
+        emptyApiDeck("deck-31", "Edgar's Vampires"),
+        emptyApiDeck("deck-32", "Krenko Tokens"),
+      ])
     );
     render(<DecksPage />);
     await addCard("home.cardFilter.includeLabel", "Sol Ring");
@@ -502,7 +500,7 @@ describe("DecksPage card filter", () => {
   });
 
   it("names the card filter when no deck runs the card", async () => {
-    serveSearch(() => HttpResponse.json({ decks: [], hasMore: false }));
+    serveSearch(() => foundDecks([]));
     render(<DecksPage />);
 
     await addCard("home.cardFilter.includeLabel", "Black Lotus");
@@ -514,7 +512,7 @@ describe("DecksPage card filter", () => {
   });
 
   it("leaves the card filter open when no deck runs the card, so the player can take the card back out", async () => {
-    serveSearch(() => HttpResponse.json({ decks: [], hasMore: false }));
+    serveSearch(() => foundDecks([]));
     render(<DecksPage />);
     await addCard("home.cardFilter.includeLabel", "Black Lotus");
     await screen.findByText("home.cardFilter.searchEmpty");
@@ -529,20 +527,23 @@ describe("DecksPage card filter", () => {
     ).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("says when more decks run the card than the page shows", async () => {
+  it("lists a matching deck of the library that the answer only names by its id", async () => {
     serveSearch(() =>
       HttpResponse.json({
+        deckIds: ["deck-31", "deck-2"],
         decks: [emptyApiDeck("deck-31", "Edgar's Vampires")],
-        hasMore: true,
       })
     );
     render(<DecksPage />);
 
     await addCard("home.cardFilter.includeLabel", "Sol Ring");
 
-    expect(
-      await screen.findByText("home.cardFilter.truncated")
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect([...shownDeckNames()].sort()).toEqual([
+        "Edgar's Vampires",
+        "Krenko Goblins",
+      ])
+    );
   });
 
   it("keeps the library on screen with a catalogue message and a retry when the search fails", async () => {
@@ -553,10 +554,7 @@ describe("DecksPage card filter", () => {
             { error: "Failed to search decks" },
             { status: 500 }
           )
-        : HttpResponse.json({
-            decks: [emptyApiDeck("deck-31", "Edgar's Vampires")],
-            hasMore: false,
-          })
+        : foundDecks([emptyApiDeck("deck-31", "Edgar's Vampires")])
     );
     render(<DecksPage />);
 
@@ -579,10 +577,7 @@ describe("DecksPage card filter", () => {
 
   it("shows the loaded library again when the last card is removed", async () => {
     serveSearch(() =>
-      HttpResponse.json({
-        decks: [emptyApiDeck("deck-31", "Edgar's Vampires")],
-        hasMore: false,
-      })
+      foundDecks([emptyApiDeck("deck-31", "Edgar's Vampires")])
     );
     render(<DecksPage />);
     await addCard("home.cardFilter.includeLabel", "Sol Ring");

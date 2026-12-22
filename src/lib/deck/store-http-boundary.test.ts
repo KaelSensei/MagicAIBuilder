@@ -431,7 +431,7 @@ describe("the raw-fetch deck store actions", () => {
           url: `/api/decks/${DECK_ID}/duplicate`,
           body: { name: "Goblins (copie)" },
         },
-        { method: "GET", url: "/api/decks?page=0&limit=20", body: null },
+        { method: "GET", url: "/api/decks?page=0&limit=50", body: null },
       ]);
     });
 

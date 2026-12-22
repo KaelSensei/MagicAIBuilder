@@ -364,8 +364,9 @@ export function createInMemoryDeckApi(): InMemoryDeckApi {
     fetchDecks: vi.fn<FetchDecks>((page: number, limit: number) =>
       prismaQuery(() => {
         const listing = [...decks.values()].map(listed);
+        const start = page * limit;
         return {
-          decks: structuredClone(listing),
+          decks: structuredClone(listing.slice(start, start + limit)),
           total: listing.length,
           page,
           limit,

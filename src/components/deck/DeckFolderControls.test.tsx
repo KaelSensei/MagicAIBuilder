@@ -130,3 +130,65 @@ describe("DeckFolderControls", () => {
     );
   });
 });
+
+describe("DeckFolderControls over a large library", () => {
+  /** Selects `count` decks and presses Move; each request is refused unless `accepts` it. */
+  async function moveDecks(
+    count: number,
+    accepts: (deckIds: readonly string[]) => boolean
+  ) {
+    const sent: (readonly string[])[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+      if (init?.method !== "PATCH")
+        return Response.json({ folders: [{ id: "f1", name: "Tribal" }] });
+      const { deckIds }: { deckIds: readonly string[] } = JSON.parse(
+        String(init.body)
+      );
+      sent.push(deckIds);
+      return new Response(null, { status: accepts(deckIds) ? 200 : 500 });
+    });
+    const decks = Array.from({ length: count }, (_, index) => ({
+      id: `deck-${index + 1}`,
+      name: `Deck ${index + 1}`,
+      folderId: null,
+    }));
+    const onMoved = vi.fn().mockResolvedValue(undefined);
+    renderWithIntl(
+      <DeckFolderControls
+        decks={decks}
+        filterId="all"
+        onFilterChange={vi.fn()}
+        onMoved={onMoved}
+      />
+    );
+    await openOrganizer();
+    const select = await screen.findByLabelText(/deck to move/i);
+    await userEvent.selectOptions(
+      select,
+      decks.map((deck) => deck.id)
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: new RegExp(`${count}`) })
+    );
+    return { decks, sent, onMoved, select };
+  }
+
+  // The move takes at most 100 decks, a number the 20 listed decks never reached.
+  it("moves 101 decks in two requests", async () => {
+    const { decks, sent, onMoved } = await moveDecks(101, () => true);
+
+    await waitFor(() => expect(onMoved).toHaveBeenCalledTimes(1));
+    expect(sent.map((ids) => ids.length)).toEqual([100, 1]);
+    expect(sent.flat()).toEqual(decks.map((deck) => deck.id));
+  });
+
+  it("shows the decks that moved and keeps the others selected when one of the requests is refused", async () => {
+    const { onMoved, select } = await moveDecks(
+      101,
+      (deckIds) => deckIds.length === 100
+    );
+
+    await waitFor(() => expect(onMoved).toHaveBeenCalledTimes(1));
+    expect(select).toHaveValue(["deck-101"]);
+  });
+});

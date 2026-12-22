@@ -29,9 +29,9 @@ import { deckCardIdSchema, pairingTypeSchema } from "@/lib/validation/deck";
 import { addCardSchema, type AddCardInput } from "@/lib/validation/card";
 import { readIdempotencyKey } from "@/lib/api/idempotency-key";
 import { createOnce } from "@/lib/db/create-once";
+import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
 import {
   DECK_LISTING_INCLUDE,
-  DECK_LISTING_MAX_PAGE_SIZE,
   toDeckListing,
 } from "@/lib/deck/deck-listing-read";
 
@@ -190,7 +190,8 @@ export async function GET(request: NextRequest) {
       prisma.deck.findMany({
         where: { userId },
         include: DECK_LISTING_INCLUDE,
-        orderBy: { updatedAt: "desc" },
+        // The id breaks a tie, or two pages could overlap and miss a deck.
+        orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
         skip: page * limit,
         take: limit,
       }),
