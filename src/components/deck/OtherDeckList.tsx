@@ -1,8 +1,8 @@
 "use client";
 /**
  * The list of the player's other decks in the "Add to another deck…" picker
- * (I-37), with a name filter, and the empty, loading and failed states of the
- * listing.
+ * (I-37), with a name filter, and the empty, loading, failed and incomplete
+ * states of the listing.
  *
  * Deck-building context, presentational list over `useOtherDecks`. Choosing a
  * deck hands it to the dialog, which adds the card.
@@ -12,11 +12,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "@/components/ui/utils";
-import {
-  OTHER_DECKS_PAGE_SIZE,
-  useOtherDecks,
-  type OtherDeckSummary,
-} from "@/hooks/useOtherDecks";
+import { useOtherDecks, type OtherDeckSummary } from "@/hooks/useOtherDecks";
 
 const MESSAGE = "px-5 py-3 text-sm text-[var(--text-secondary)]";
 
@@ -35,6 +31,20 @@ function matchesFilter(deck: OtherDeckSummary, filter: string): boolean {
     .includes(filter.trim().toLocaleLowerCase());
 }
 
+/** Reads the listing again; 44 px high on a coarse pointer (I-117). */
+function RetryButton({ onRetry }: { readonly onRetry: () => void }) {
+  const t = useTranslations("builder.rowAddElsewhere");
+  return (
+    <button
+      type="button"
+      onClick={onRetry}
+      className="rounded px-2 py-1 text-[var(--accent-text)] hover:bg-[var(--surface-hover)] [@media(pointer:coarse)]:min-h-11"
+    >
+      {t("retry")}
+    </button>
+  );
+}
+
 /**
  * Lists the other decks as buttons, filtered by name.
  */
@@ -44,7 +54,7 @@ export function OtherDeckList({
   onPick,
 }: OtherDeckListProps) {
   const t = useTranslations("builder.rowAddElsewhere");
-  const { decks, isTruncated, isLoading, isError, retry } =
+  const { decks, missingCount, isLoading, isError, retry } =
     useOtherDecks(openDeckId);
   const [filter, setFilter] = useState("");
 
@@ -55,13 +65,7 @@ export function OtherDeckList({
     return (
       <div role="alert" className={cn(MESSAGE, "flex items-center gap-3")}>
         <span>{t("listFailed")}</span>
-        <button
-          type="button"
-          onClick={retry}
-          className="rounded px-2 py-1 text-[var(--accent-text)] hover:bg-[var(--surface-hover)]"
-        >
-          {t("retry")}
-        </button>
+        <RetryButton onRetry={retry} />
       </div>
     );
   }
@@ -101,10 +105,11 @@ export function OtherDeckList({
           ))}
         </ul>
       )}
-      {isTruncated && (
-        <p className="mt-2 text-xs text-[var(--text-secondary)]">
-          {t("onlyLatest", { count: OTHER_DECKS_PAGE_SIZE })}
-        </p>
+      {missingCount > 0 && (
+        <output className="mt-2 flex items-center gap-3 text-xs text-[var(--text-secondary)]">
+          <span>{t("someMissing", { count: missingCount })}</span>
+          <RetryButton onRetry={retry} />
+        </output>
       )}
     </div>
   );
