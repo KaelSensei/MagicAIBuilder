@@ -235,7 +235,7 @@ const ONE_ROW_BAR_MAX_HEIGHT = 80;
 /** My Decks, Collection and Rules: the menu's primary links (primary-nav). */
 const PRIMARY_LINK_COUNT = 3;
 
-/** Opens a page with the onboarding dialog kept out of the way. */
+/** Opens a page without the first-run start panel (I-39), whose own spec is `onboarding.spec.ts`. */
 export async function openPhonePage(page: Page, path: string): Promise<void> {
   await suppressOnboarding(page);
   await page.goto(path);

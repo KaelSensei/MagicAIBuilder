@@ -1,27 +1,20 @@
 {
-  "skipTutorial": "Skip tutorial",
-  "back": "Back",
-  "next": "Next",
-  "getStarted": "Get started",
-  "steps": {
-    "welcome": {
-      "title": "Welcome to MagicAIBuilder",
-      "description": "Build Commander decks with live bracket scoring, AI suggestions, and Scryfall integration. Let's walk you through the basics in 4 quick steps."
-    },
-    "createDeck": {
-      "title": "Create your first deck",
-      "description": "Click \"New Deck\" at the top right of the page, or in the menu on a small screen. Give it a name, choose your format, and set a target bracket.",
-      "hint": "With an account, you can also click \"Build with AI\" on My Decks to build a full deck from scratch."
+  "replayed": "The start panel is back. It shows in the builder on a deck with no cards.",
+  "startPanel": {
+    "title": "Start this deck",
+    "description": "It holds no card yet. Start in one of these two ways.",
+    "dismiss": "Dismiss the start panel",
+    "chooseCommander": {
+      "title": "Choose a commander",
+      "hint": "Search the cards that can lead a deck."
     },
     "searchCards": {
-      "title": "Search & add cards",
-      "description": "Use the left search panel to find any MTG card. Click a result to add it to your deck. The first card you add as Commander will set your color identity.",
-      "hint": "Filter by color, type, or CMC to narrow results quickly."
+      "title": "Search for cards",
+      "hint": "Look up any card by name and add it to the deck."
     },
-    "trackStats": {
-      "title": "Track stats & bracket",
-      "description": "The right panel shows your live bracket score, game changers, mana curve, and AI suggestions. Keep an eye on the bracket indicator to stay in your pod's range.",
-      "hint": "Hover over the bracket badge to see which cards are pushing your score up."
+    "importList": {
+      "title": "Paste or import a list",
+      "hint": "Text, a file or a deck's address, with a preview before anything is added."
     }
   }
 }

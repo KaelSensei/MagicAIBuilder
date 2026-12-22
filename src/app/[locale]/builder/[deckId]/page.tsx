@@ -44,6 +44,7 @@ import { computeDeckStats } from "@/lib/deck/stats";
 import { buildManaBaseCheck } from "@/lib/deck/mana-base-check";
 import { comboDataOf } from "@/lib/deck/combo-data-of";
 import { countDeckCards, deckSizeRuleInFormat } from "@/lib/deck/deck-size";
+import { deckHoldsACard } from "@/lib/deck/empty-deck";
 import { addNamedCardToZone } from "@/lib/deck/ai-add-card";
 import { logger } from "@/lib/logger";
 import { useUIStore } from "@/lib/ui/store";
@@ -60,6 +61,8 @@ import { searchWaitingFor } from "@/components/builder/search-waiting-for";
 import { QuickAddPaletteHost } from "@/components/search/QuickAddPaletteHost";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckEditor } from "@/components/deck/DeckEditor";
+import { useOnboardingContext } from "@/components/onboarding/OnboardingProvider";
+import { StartPanel } from "@/components/onboarding/StartPanel";
 import { DeckStats } from "@/components/deck/DeckStats";
 import { DrawOddsPanel } from "@/components/deck/DrawOddsPanel";
 import { BracketIndicator } from "@/components/deck/BracketIndicator";
@@ -621,6 +624,22 @@ export default function BuilderPage() {
     clearFilters
   );
 
+  // The start panel's first step. On a phone the search is its own tab, hidden until opened, so
+  // `flushSync` shows it before its field takes focus; a focus set later, outside the press, would
+  // not bring up the keyboard in iOS Safari.
+  const startSearching = (pick: SearchPick | null) => {
+    flushSync(() => {
+      setMobilePanel("search");
+      // The picks run from the Name tab only. Already there, the typed text stays as it is.
+      if (searchMode !== "name") switchSearchTab("name");
+      setSearchPick(pick);
+    });
+    focusSearchField(searchControlsRef.current);
+  };
+  const { startPanelWanted, dismissStartPanel } = useOnboardingContext();
+  // Where focus goes when the control that had it left with the start panel.
+  const deckNameButton = useCallback(() => nameButtonRef.current, []);
+
   const handleSearch = useCallback((text: string) => {
     setSearchText(text);
     if (text.trim().length > 0) setPinnedQuery(null);
@@ -975,6 +994,19 @@ export default function BuilderPage() {
     </>
   );
 
+  const leadsWithCommander = getFormatConfig(deck.format).hasCommander;
+  const startPanel = startPanelWanted && !deckHoldsACard(deck) && (
+    <StartPanel
+      leadsWithCommander={leadsWithCommander}
+      onSearch={() => startSearching(leadsWithCommander ? "commander" : null)}
+      onImport={() => setShowImportModal(true)}
+      onDismiss={() => {
+        dismissStartPanel();
+        deckNameButton()?.focus();
+      }}
+    />
+  );
+
   return (
     <DndContext
       sensors={sensors}
@@ -1314,6 +1346,7 @@ export default function BuilderPage() {
               className="flex-1 overflow-hidden"
               activeZone={activeZone}
               onActiveZoneChange={setActiveZone}
+              startPanel={startPanel}
             />
           </motion.div>
 
@@ -1455,6 +1488,7 @@ export default function BuilderPage() {
       <ImportDialogSlot
         open={showImportModal}
         onOpenChange={setShowImportModal}
+        returnFocusFallback={deckNameButton}
       />
 
       {/* Printing selector modal — for adding a card from search results */}
