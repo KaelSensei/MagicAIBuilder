@@ -8,6 +8,7 @@ import { ColorIdentityBanner } from "@/components/deck/ColorIdentityBanner";
 import { CompanionZone } from "@/components/deck/CompanionZone";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
+import { FoldAllGroupsButton } from "@/components/deck/FoldAllGroupsButton";
 import { MainZoneContent } from "@/components/deck/MainZoneContent";
 import { SecondaryZoneContent } from "@/components/deck/SecondaryZoneContent";
 import { DeckZoneTab } from "@/components/deck/DeckZoneTab";
@@ -21,6 +22,7 @@ import { supportsPartner, partnerSlotLabel } from "@/lib/deck/pairing";
 import { sortCards, groupCards } from "@/lib/deck/sort";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckCard } from "@/lib/deck/types";
+import { useDeckViewPreferencesStore } from "@/lib/ui/deck-view-preferences";
 
 type DeckZone = "main" | "sideboard" | "maybeboard";
 
@@ -55,8 +57,8 @@ export function DeckEditor({
   startPanel,
 }: DeckEditorProps) {
   const t = useTranslations("builder");
-  const viewMode = useDeckStore((s) => s.deckViewMode);
-  const gridCols = useDeckStore((s) => s.deckGridCols);
+  const viewMode = useDeckViewPreferencesStore((s) => s.viewMode);
+  const gridCols = useDeckViewPreferencesStore((s) => s.gridCols);
   const clearCommander = useDeckStore((s) => s.clearCommander);
   const setPartner = useDeckStore((s) => s.setPartner);
   const setCompanion = useDeckStore((s) => s.setCompanion);
@@ -86,9 +88,12 @@ export function DeckEditor({
   const sideboardCards = uniqueCards.filter((c) => c.zone === "sideboard");
   const maybeboardCards = uniqueCards.filter((c) => c.zone === "maybeboard");
 
-  // Sort then group main-zone cards for list view
+  // Sort then group main-zone cards, for both views
   const sortedMainCards = sortCards(mainCards, sortField, sortDirection);
   const cardGroups = groupCards(sortedMainCards, groupBy);
+  // An ungrouped deck without cards still has one group, with nothing to fold.
+  const foldableKeys =
+    mainCards.length > 0 ? cardGroups.map((group) => group.key) : [];
 
   const violationCardIds = useMemo(() => {
     const ids = new Set<string>();
@@ -220,10 +225,23 @@ export function DeckEditor({
       </div>
 
       {/* Sort & group toolbar — only for main zone */}
-      {activeZone === "main" && <SortGroupToolbar />}
+      {activeZone === "main" && (
+        <SortGroupToolbar>
+          <FoldAllGroupsButton
+            deckId={deck.id}
+            groupKeys={foldableKeys}
+          />
+        </SortGroupToolbar>
+      )}
 
-      {/* Zone content — uses parent DndContext from BuilderPage (main zone only) */}
-      <div ref={setDeckPanelRef} className="flex-1 overflow-y-auto p-3 md:p-4">
+      {/* Zone content — uses parent DndContext from BuilderPage (main zone only).
+          The scroll padding keeps a row focused with Tab clear of the group
+          heading stuck above it (WCAG 2.2 SC 2.4.11,
+          https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum, read 2026-12-22). */}
+      <div
+        ref={setDeckPanelRef}
+        className="flex-1 scroll-pt-10 overflow-y-auto p-3 md:p-4 [@media(pointer:coarse)]:scroll-pt-14"
+      >
         {activeZone === "main" && startPanel}
         {activeZone === "main" && !startPanel && (
           <MainZoneContent
