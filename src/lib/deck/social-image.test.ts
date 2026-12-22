@@ -30,6 +30,11 @@ const PRIVATE_COLUMNS = [
   "userId",
   "email",
   "description",
+  // A fork's own copies of its original's names outlive that deck's visibility.
+  "forkedFromDeckName",
+  "forkedFromUserName",
+  // Stored with no date, so the image has no price it could date.
+  "price",
 ] as const;
 
 function card(
@@ -53,6 +58,9 @@ function card(
 
 const PARTNER_DECK_ROW = {
   name: "Tymna Kraum Turbo",
+  format: "commander",
+  targetBracket: 4,
+  forkedFromDeckId: null,
   user: { name: "Kael", username: "kael" },
   cards: [
     card({
@@ -70,6 +78,42 @@ const PARTNER_DECK_ROW = {
     }),
   ],
 };
+
+/** The deck {@link FORK_ROW} was forked from, as the database holds it. */
+const ORIGINAL = {
+  isPublic: true,
+  name: "Turbo Naus",
+  user: { name: "Alex", username: "alex" },
+};
+
+const FORK_ROW = { ...PARTNER_DECK_ROW, forkedFromDeckId: "original-1" };
+
+interface DeckQuery {
+  readonly where: { readonly id: string; readonly isPublic?: boolean };
+}
+
+/**
+ * Stores a public fork, "fork-1", and its original, if it still exists. Reads
+ * answer as the database does: every `where` column must match the row.
+ */
+function storeFork(
+  original:
+    | (Readonly<Omit<typeof ORIGINAL, "user">> & {
+        readonly user: typeof ORIGINAL.user | null;
+      })
+    | null
+): void {
+  const rows = new Map<string, { readonly isPublic: boolean } | null>([
+    ["fork-1", { ...FORK_ROW, isPublic: true }],
+    ["original-1", original],
+  ]);
+  mockDeckFindFirst.mockImplementation(async ({ where }: DeckQuery) => {
+    const row = rows.get(where.id) ?? null;
+    const hidden =
+      where.isPublic !== undefined && where.isPublic !== row?.isPublic;
+    return hidden ? null : row;
+  });
+}
 
 beforeEach(() => {
   mockDeckFindFirst.mockReset();
@@ -101,7 +145,7 @@ describe("loadPublicDeckImage", () => {
     expect(mockDeckFindFirst).not.toHaveBeenCalled();
   });
 
-  it("projects the name, commanders, colour identity, card count and author", async () => {
+  it("projects the name, commanders, colour identity, card count, author and target bracket", async () => {
     mockDeckFindFirst.mockResolvedValue(PARTNER_DECK_ROW);
 
     expect(await loadPublicDeckImage("deck-1")).toEqual({
@@ -110,7 +154,17 @@ describe("loadPublicDeckImage", () => {
       colorIdentity: ["W", "U", "B", "R"],
       cardCount: 33,
       author: "Kael",
+      targetBracket: 4,
+      forkedFrom: null,
     });
+  });
+
+  it("asks nothing more of the database for a deck that is not a fork", async () => {
+    mockDeckFindFirst.mockResolvedValue(PARTNER_DECK_ROW);
+
+    await loadPublicDeckImage("deck-1");
+
+    expect(mockDeckFindFirst).toHaveBeenCalledTimes(1);
   });
 
   it("falls back to the username when the author has no display name", async () => {
@@ -130,6 +184,7 @@ describe("loadPublicDeckImage", () => {
 
   it("takes the colour identity from the cards when the deck has no commander", async () => {
     mockDeckFindFirst.mockResolvedValue({
+      ...PARTNER_DECK_ROW,
       name: "Pauper Elves",
       user: null,
       cards: [
@@ -164,10 +219,76 @@ describe("loadPublicDeckImage", () => {
   });
 });
 
+describe("the credit of a forked deck", () => {
+  it("names the public original and its author as they are called today", async () => {
+    storeFork(ORIGINAL);
+
+    expect((await loadPublicDeckImage("fork-1"))?.forkedFrom).toEqual({
+      name: "Turbo Naus",
+      author: "Alex",
+    });
+  });
+
+  it("names no author when the original has none", async () => {
+    storeFork({ ...ORIGINAL, user: null });
+
+    expect((await loadPublicDeckImage("fork-1"))?.forkedFrom).toEqual({
+      name: "Turbo Naus",
+      author: null,
+    });
+  });
+
+  it.each([
+    ["private", { ...ORIGINAL, isPublic: false }],
+    ["deleted", null],
+  ])(
+    "is left out once the original is %s, its name and owner with it",
+    async (_state, original) => {
+      storeFork(original);
+
+      const image = await loadPublicDeckImage("fork-1");
+
+      expect(image?.name).toBe("Tymna Kraum Turbo");
+      expect(image?.forkedFrom).toBeNull();
+    }
+  );
+
+  it("reads the original's name and its author's public names, nothing else", async () => {
+    storeFork(ORIGINAL);
+
+    await loadPublicDeckImage("fork-1");
+
+    expect(mockDeckFindFirst).toHaveBeenLastCalledWith({
+      where: { id: "original-1", isPublic: true },
+      select: { name: true, user: { select: { name: true, username: true } } },
+    });
+  });
+
+  it("is left out, and the deck still shown, when the original cannot be read", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockDeckFindFirst
+      .mockResolvedValueOnce(FORK_ROW)
+      .mockRejectedValueOnce(new Error("DB connection lost"));
+
+    const image = await loadPublicDeckImage("fork-1");
+
+    expect(image).toMatchObject({ name: FORK_ROW.name, forkedFrom: null });
+    expect(logged).toHaveBeenCalledWith(
+      "[findPublicForkSource]",
+      "Could not read the original of a forked deck",
+      expect.any(Error)
+    );
+    logged.mockRestore();
+  });
+});
+
 describe("DECK_IMAGE_SELECT", () => {
   it("reads only the fields the image renders", () => {
     expect(DECK_IMAGE_SELECT).toEqual({
       name: true,
+      format: true,
+      targetBracket: true,
+      forkedFromDeckId: true,
       user: { select: { name: true, username: true } },
       cards: {
         where: { zone: "main" },

@@ -9,14 +9,15 @@
  */
 import { useTranslations } from "next-intl";
 import { ManaCostDisplay } from "@/components/card/ManaSymbol";
-import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/deck/categories";
+import { CATEGORY_ORDER } from "@/lib/deck/categories";
+import { CARD_CATEGORIES, type CardCategory } from "@/lib/deck/types";
 import { WholeCard } from "./WholeCard";
 
 /** What the list reads from a card row, public or shared. */
 export interface ReadOnlyCard {
   readonly id: string;
   readonly name: string;
-  /** A category id; a row under an id the app does not know is not listed. */
+  /** One of the app's category ids, or a name its author typed. */
   readonly category: string;
   readonly quantity: number;
   /** The cost as Scryfall writes it; empty for a land. */
@@ -26,15 +27,36 @@ export interface ReadOnlyCard {
   readonly isGameChanger: boolean;
 }
 
-/** One category with at least one card, in the app's category order. */
+/** One category with at least one card. */
 export interface CardGroup {
+  /** The category as the rows store it; {@link useCategoryName} names it. */
   readonly id: string;
-  readonly label: string;
   readonly count: number;
   readonly cards: readonly ReadOnlyCard[];
 }
 
-/** The cards by category, in `CATEGORY_ORDER`, each with its copies counted. */
+/** The app's own category under this id, or undefined for a typed name. */
+function builtInCategory(id: string): CardCategory | undefined {
+  return CARD_CATEGORIES.find((category) => category === id);
+}
+
+/**
+ * Names a category in the reader's language, with the builder's own words; a
+ * name its author typed is shown as typed.
+ */
+export function useCategoryName(): (id: string) => string {
+  const t = useTranslations("builder.categories");
+  return (id) => {
+    const category = builtInCategory(id);
+    return category === undefined ? id : t(category);
+  };
+}
+
+/**
+ * The cards by category, each with its copies counted: the app's categories in
+ * `CATEGORY_ORDER`, then the typed ones as they come. A companion has no group,
+ * because `CATEGORY_ORDER` leaves it to the page.
+ */
 export function groupCards(
   cards: readonly ReadOnlyCard[]
 ): readonly CardGroup[] {
@@ -45,25 +67,24 @@ export function groupCards(
     else byCategory.set(card.category, [card]);
   }
 
-  return CATEGORY_ORDER.flatMap((id) => {
+  const typed = [...byCategory.keys()].filter(
+    (id) => builtInCategory(id) === undefined
+  );
+  return [...CATEGORY_ORDER, ...typed].flatMap((id) => {
     const group = byCategory.get(id);
     if (!group) return [];
-    return [
-      {
-        id,
-        label: CATEGORY_LABELS[id],
-        count: group.reduce((sum, card) => sum + card.quantity, 0),
-        cards: group,
-      },
-    ];
+    const count = group.reduce((sum, card) => sum + card.quantity, 0);
+    return [{ id, count, cards: group }];
   });
 }
 
 /** A category's name and its number of cards, on a hairline. */
 function GroupHeading({ group }: { readonly group: CardGroup }) {
+  const categoryName = useCategoryName();
+
   return (
     <h2 className="flex items-baseline justify-between border-b border-[var(--line)] pb-1.5 text-[0.8125rem] font-medium text-[var(--text-primary)]">
-      {group.label}
+      {categoryName(group.id)}
       <span className="font-normal text-[var(--text-secondary)] tabular-nums">
         {group.count}
       </span>

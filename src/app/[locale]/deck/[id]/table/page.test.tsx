@@ -5,7 +5,8 @@
  *
  * Sociable: the real visibility policy, deck read and metadata under the page.
  * The database is a stub that answers `deck.findUnique` by matching the
- * query's `where` against one stored deck. The test reads what the page hands
+ * query's `where` against one stored deck, a fork, and `deck.findFirst` with
+ * the public deck it was forked from. The test reads what the page hands
  * its view (`@/test/page-tree`); the view's rendering is pinned by its own
  * tests.
  */
@@ -14,18 +15,18 @@ import { TableDeckView } from "@/components/deck/TableDeckView";
 import { propsHandedTo } from "@/test/page-tree";
 import { getTranslations } from "@/test/server-intl";
 
-const { mockDeckFindUnique, mockAuth, mockGetTranslations } = vi.hoisted(
-  () => ({
+const { mockDeckFindUnique, mockDeckFindFirst, mockAuth, mockGetTranslations } =
+  vi.hoisted(() => ({
     mockDeckFindUnique: vi.fn(),
+    mockDeckFindFirst: vi.fn(),
     mockAuth: vi.fn(),
     mockGetTranslations: vi.fn(),
-  })
-);
+  }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
-    deck: { findUnique: mockDeckFindUnique },
+    deck: { findUnique: mockDeckFindUnique, findFirst: mockDeckFindFirst },
   });
 });
 vi.mock(import("@/lib/auth/config"), () => ({ auth: mockAuth }));
@@ -70,6 +71,7 @@ const DECK_ROW = {
   format: "commander",
   targetBracket: 3,
   isAIGenerated: false,
+  forkedFromDeckId: "original-1",
   createdAt: new Date("2026-03-03T09:00:00.000Z"),
   updatedAt: new Date("2026-11-19T12:00:00.000Z"),
   cards: [SOL_RING_ROW],
@@ -92,6 +94,13 @@ function storeDeck({ isPublic }: { readonly isPublic: boolean }): void {
   });
 }
 
+/** Stores the public deck this one was forked from, or none that is public. */
+function storeOriginal(name: string | null): void {
+  mockDeckFindFirst.mockResolvedValue(
+    name === null ? null : { name, user: null }
+  );
+}
+
 /** Signs the request's viewer in, or out with null. */
 function viewAs(viewerId: string | null): void {
   mockAuth.mockResolvedValue(
@@ -106,11 +115,13 @@ function pageParams(id: string = DECK_ROW.id, locale = "en") {
 beforeEach(() => {
   mockGetTranslations.mockImplementation(getTranslations);
   storeDeck({ isPublic: true });
+  storeOriginal(null);
   viewAs(null);
 });
 
 afterEach(() => {
   mockDeckFindUnique.mockReset();
+  mockDeckFindFirst.mockReset();
   mockAuth.mockReset();
   mockGetTranslations.mockReset();
 });
@@ -176,6 +187,21 @@ describe("the page's metadata", () => {
       expect(metadata.openGraph).toMatchObject({ url: canonical });
     }
   );
+
+  it("gives the preview image a new address once the fork's original stops being public", async () => {
+    // A chat app keeps an image by its address: under the same one it would go
+    // on showing the name of a deck its owner made private.
+    const imagesOf = async () =>
+      (await generateMetadata(pageParams())).openGraph?.images;
+    storeOriginal("Turbo Naus");
+    const credited = await imagesOf();
+
+    storeOriginal(null);
+    const uncredited = await imagesOf();
+
+    expect(uncredited).toBeDefined();
+    expect(uncredited).not.toEqual(credited);
+  });
 
   it("says a private deck is not found, and gives no address", async () => {
     storeDeck({ isPublic: false });

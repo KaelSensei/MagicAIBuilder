@@ -1378,6 +1378,9 @@
     "imageAlt": "Aperçu du deck {deck} par {author}",
     "byAuthor": "par {author}",
     "cardCount": "{count, plural, one {# carte} other {# cartes}}",
+    "targetBracket": "Bracket cible {bracket}",
+    "forkedFrom": "Copie de {name}",
+    "forkedFromBy": "Copie de {name} par {author}",
     "tagline": "Créateur de decks Commander"
   },
   "dates": {
