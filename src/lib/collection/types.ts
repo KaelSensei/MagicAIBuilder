@@ -46,3 +46,21 @@ export interface AddToCollectionInput {
   price?: number | null;
   imageUri?: string;
 }
+
+/**
+ * Whether the server saved one collection write. The store's actions resolve
+ * with it instead of rejecting, because some callers do not wait for them; a
+ * caller that shows a success must read it first (I-06 AC-06-04).
+ *
+ * - `saved`: the store holds the row as the server returned it.
+ * - `failed`: nothing is known to be saved; the store shows the last confirmed state.
+ */
+export type CollectionWriteOutcome = "saved" | "failed";
+
+/**
+ * The outcome of a quantity edit. `replaced` means its own answer no longer
+ * matters: a newer edit of the row was made, or the row has left the
+ * collection. Only the newest edit reports a failure, so a burst of presses
+ * raises one message.
+ */
+export type CollectionQuantityOutcome = CollectionWriteOutcome | "replaced";

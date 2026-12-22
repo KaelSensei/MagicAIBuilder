@@ -1,12 +1,26 @@
-import { act, cleanup, isInaccessible, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  isInaccessible,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QuickAddCollectionButton } from "./QuickAddCollectionButton";
+import { http, HttpResponse } from "msw";
+import { useToastStore } from "@/hooks/useToast";
 import { useCollectionStore } from "@/lib/collection/store";
-import type { AddToCollectionInput } from "@/lib/collection/types";
+import type {
+  AddToCollectionInput,
+  CollectionWriteOutcome,
+} from "@/lib/collection/types";
 import { aCollectionCard } from "@/test/builders/collection";
 import { aScryfallCard } from "@/test/builders/scryfall";
+import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
+
+const server = setupMsw();
 
 const SIGNED_IN = {
   user: { id: "player-1", name: "Kael" },
@@ -19,10 +33,12 @@ const SIGNED_IN = {
 // would once its POST answered.
 const realAddToCollection = useCollectionStore.getState().addToCollection;
 let settleAdd: () => void = () => {};
-const addToCollection = vi.fn<(input: AddToCollectionInput) => Promise<void>>(
+const addToCollection = vi.fn<
+  (input: AddToCollectionInput) => Promise<CollectionWriteOutcome>
+>(
   () =>
-    new Promise<void>((resolve) => {
-      settleAdd = resolve;
+    new Promise((resolve) => {
+      settleAdd = () => resolve("saved");
     })
 );
 
@@ -116,10 +132,19 @@ describe("QuickAddCollectionButton owned state", () => {
   function renderOwned(locale?: "fr") {
     useCollectionStore.setState({
       collectionCards: {
-        "sol-ring": aCollectionCard({ id: "plain", scryfallId: "sol-ring", quantity: 1 }),
+        "sol-ring": aCollectionCard({
+          id: "plain",
+          scryfallId: "sol-ring",
+          quantity: 1,
+        }),
       },
       collectionCardsFoil: {
-        "sol-ring": aCollectionCard({ id: "foil", scryfallId: "sol-ring", quantity: 1, foil: true }),
+        "sol-ring": aCollectionCard({
+          id: "foil",
+          scryfallId: "sol-ring",
+          quantity: 1,
+          foil: true,
+        }),
       },
     });
     renderWithProviders(
@@ -133,7 +158,9 @@ describe("QuickAddCollectionButton owned state", () => {
   it("tells a screen reader how many copies of which card you own", () => {
     renderOwned();
 
-    expect(screen.getByText("You own 2 copies of Sol Ring")).toBeInTheDocument();
+    expect(
+      screen.getByText("You own 2 copies of Sol Ring")
+    ).toBeInTheDocument();
   });
 
   it("keeps the bare count from a screen reader", () => {
@@ -151,6 +178,49 @@ describe("QuickAddCollectionButton owned state", () => {
   });
 });
 
+// I-06 AC-06-04: the button said "Added!" for a card the server had refused.
+describe("QuickAddCollectionButton when the card is not saved", () => {
+  it("says so instead of Added!, and adds the card on the next press", async () => {
+    useToastStore.setState({ toasts: [] });
+    useCollectionStore.setState({ addToCollection: realAddToCollection });
+    const solRing = { scryfallId: "sol-ring", name: "Sol Ring" };
+    server.use(
+      http.post(
+        "/api/collection",
+        () => HttpResponse.json({ error: "Failed" }, { status: 500 }),
+        { once: true }
+      ),
+      http.post("/api/collection", () =>
+        HttpResponse.json(aCollectionCard(solRing), { status: 201 })
+      )
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuickAddCollectionButton
+        card={aScryfallCard({ id: "sol-ring", name: "Sol Ring" })}
+      />,
+      { session: SIGNED_IN }
+    );
+
+    await user.click(screen.getByRole("button", { name: "Own Sol Ring" }));
+
+    await waitFor(() =>
+      expect(useToastStore.getState().toasts).toEqual([
+        expect.objectContaining({
+          type: "error",
+          message: "Could not add Sol Ring to your collection. Try again.",
+        }),
+      ])
+    );
+    expect(screen.queryByText("Added!")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Own Sol Ring" }));
+
+    expect(await screen.findByText("Added!")).toBeInTheDocument();
+    expect(useToastStore.getState().toasts).toHaveLength(1);
+  });
+});
+
 describe("QuickAddCollectionButton target size", () => {
   // WCAG 2.2 SC 2.5.8 (I-04 accessibility bundle 5): the 10 px label and its
   // padding made a button about 21 px tall, over the card image's own button.
@@ -159,6 +229,8 @@ describe("QuickAddCollectionButton target size", () => {
       session: SIGNED_IN,
     });
 
-    expect(screen.getByRole("button", { name: "Own Card" })).toHaveClass("min-h-6");
+    expect(screen.getByRole("button", { name: "Own Card" })).toHaveClass(
+      "min-h-6"
+    );
   });
 });

@@ -7,6 +7,7 @@ import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, Check } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useToastStore } from "@/hooks/useToast";
 import { useCollectionStore } from "@/lib/collection/store";
 import { cn } from "@/components/ui/utils";
 import { getListedImageUri } from "@/lib/scryfall/images";
@@ -36,6 +37,10 @@ interface QuickAddCollectionButtonProps {
  * count is hidden from it, and its `title` alone is not read reliably (WCAG 2.2
  * SC 1.1.1 and 1.3.1, I-04 accessibility).
  *
+ * "Added!" shows only once the server has saved the card. An add it did not
+ * save raises an error toast, and the button stays, to press again (I-06
+ * AC-06-04).
+ *
  * @param props - The card to add, and the placement classes of the caller
  * @returns The "Own" button, the owned count once the card is owned, or nothing for a guest
  */
@@ -44,6 +49,7 @@ export function QuickAddCollectionButton({
   className,
 }: QuickAddCollectionButtonProps) {
   const t = useTranslations("collection.quickAdd");
+  const tNotSaved = useTranslations("collection.notSaved");
   const { data: session } = useSession();
   const getTotalOwned = useCollectionStore((s) => s.getTotalOwned);
   const addToCollection = useCollectionStore((s) => s.addToCollection);
@@ -54,17 +60,23 @@ export function QuickAddCollectionButton({
   const handleClick = useCallback(
     async (e: React.MouseEvent) => {
       e.stopPropagation();
-      await addToCollection({
+      const outcome = await addToCollection({
         scryfallId: card.id,
         name: card.name,
         quantity: 1,
         price: priceUsdOf(card),
         imageUri: getListedImageUri(card.image_uris, "grid") ?? "",
       });
+      if (outcome === "failed") {
+        useToastStore
+          .getState()
+          .add("error", tNotSaved("added", { name: card.name }));
+        return;
+      }
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 1200);
     },
-    [card, addToCollection]
+    [card, addToCollection, tNotSaved]
   );
 
   if (!session?.user) return null;

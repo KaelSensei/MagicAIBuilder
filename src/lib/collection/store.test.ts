@@ -402,8 +402,9 @@ describe("Collection store — updateQuantity", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    await useCollectionStore.getState().updateQuantity("card-1", 5);
+    const outcome = await useCollectionStore.getState().updateQuantity("card-1", 5);
 
+    expect(outcome).toBe("failed");
     expect(useCollectionStore.getState().collectionCards["scryfall-1"]?.quantity).toBe(2);
     consoleSpy.mockRestore();
   });
@@ -459,7 +460,8 @@ describe("Collection store — updateCondition", () => {
   it("handles updateCondition failure gracefully", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500, statusText: "Error" }));
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    await useCollectionStore.getState().updateCondition("card-1", "LP");
+    const outcome = await useCollectionStore.getState().updateCondition("card-1", "LP");
+    expect(outcome).toBe("failed");
     expect(useCollectionStore.getState().isSyncing).toBe(false);
     consoleSpy.mockRestore();
   });
@@ -506,12 +508,13 @@ describe("Collection store — swapPrinting", () => {
   it("handles swapPrinting failure gracefully", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500, statusText: "Error" }));
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    await useCollectionStore.getState().swapPrinting("card-1", {
+    const outcome = await useCollectionStore.getState().swapPrinting("card-1", {
       scryfallId: "sf-new",
       name: "Sol Ring",
       imageUri: "https://example.com/new.jpg",
       price: null,
     });
+    expect(outcome).toBe("failed");
     expect(useCollectionStore.getState().isSyncing).toBe(false);
     consoleSpy.mockRestore();
   });
@@ -676,11 +679,12 @@ describe("Collection store — bulkAddToCollection", () => {
       };
     }));
 
-    await useCollectionStore.getState().bulkAddToCollection([
+    const notSaved = await useCollectionStore.getState().bulkAddToCollection([
       { scryfallId: "sf-1", name: "Card 1" },
       { scryfallId: "sf-2", name: "Card 2" },
     ]);
 
+    expect(notSaved).toEqual([{ scryfallId: "sf-1", name: "Card 1" }]);
     const { collectionCards } = useCollectionStore.getState();
     expect(Object.keys(collectionCards)).toHaveLength(1);
     expect(collectionCards["sf-2"]?.name).toBe("Card 2");
