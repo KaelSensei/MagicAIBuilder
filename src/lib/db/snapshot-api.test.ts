@@ -3,6 +3,7 @@ import {
   listSnapshots,
   createSnapshot,
   deleteSnapshot,
+  readPlayedCards,
   restoreSnapshot,
   SNAPSHOT_LIST_TIMEOUT_MS,
 } from "./snapshot-api";
@@ -71,6 +72,33 @@ describe("listSnapshots", () => {
   it("throws when response is not ok", async () => {
     mockFetch(null, false, 500);
     await expect(listSnapshots("deck-1")).rejects.toThrow("Failed to fetch snapshots");
+  });
+});
+
+describe("readPlayedCards", () => {
+  const CARDS = [{ name: "Counterspell", quantity: 2, colorIdentity: ["U"] }];
+
+  it("reads the played cards of one snapshot, with its ids encoded in the URL", async () => {
+    mockFetch({ cards: CARDS });
+
+    expect(await readPlayedCards("deck/1", "snap?1")).toEqual(CARDS);
+    expect(vi.mocked(global.fetch)).toHaveBeenCalledWith(
+      "/api/decks/deck%2F1/snapshots/snap%3F1",
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    );
+  });
+
+  it("answers null for a snapshot that is no longer there", async () => {
+    mockFetch({ error: "Snapshot not found" }, false, 404);
+    expect(await readPlayedCards("deck-1", "snap-1")).toBeNull();
+  });
+
+  it("rejects any other refusal with its status", async () => {
+    mockFetch({ error: "Unauthorized" }, false, 401);
+    await expect(readPlayedCards("deck-1", "snap-1")).rejects.toMatchObject({
+      name: "DeckApiError",
+      status: 401,
+    });
   });
 });
 
