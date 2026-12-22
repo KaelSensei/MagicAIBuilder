@@ -49,7 +49,7 @@ export function PublicProfileView({
   });
 
   return (
-    <main className={PROFILE_PAGE_CLASS}>
+    <main id="main-content" className={PROFILE_PAGE_CLASS}>
       <div className="flex items-center gap-5">
         {profile.image && profile.image !== failedImage ? (
           // eslint-disable-next-line @next/next/no-img-element

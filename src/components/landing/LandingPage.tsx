@@ -14,7 +14,7 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <LandingNavbar />
-      <main>
+      <main id="main-content">
         <Hero />
         <Capabilities />
         <FinalCta />

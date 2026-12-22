@@ -32,6 +32,10 @@ const IN_APP_ANCHORS: Readonly<
     count: 1,
     reason: "the in-page anchor to the bracket estimate",
   },
+  "src/components/layout/SkipLink.tsx": {
+    count: 1,
+    reason: "the in-page anchor past the header",
+  },
   "src/components/profile/PrimerBlocks.tsx": {
     count: 1,
     reason: "an author's link that the primer classified as same-site",

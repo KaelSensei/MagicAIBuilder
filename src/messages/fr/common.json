@@ -2,6 +2,7 @@
   "labelValue": "{label} : {value}",
   "appName": "MagicAIBuilder",
   "nav": {
+    "skipToContent": "Aller au contenu",
     "home": "Accueil MagicAIBuilder",
     "myDecks": "Mes Decks",
     "collection": "Collection",

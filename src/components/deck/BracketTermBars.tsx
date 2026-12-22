@@ -10,7 +10,6 @@
  * @module deck/BracketTermBars
  */
 import { useTranslations } from "next-intl";
-import { motion } from "framer-motion";
 import type { BracketScore } from "@/lib/deck/analysis-types";
 
 // The five dimensions of the bracket engine. Kept separate from `stats.*` even
@@ -43,15 +42,13 @@ function MiniBar({
       </span>
       <div className="flex-1 flex gap-0.5">
         {DIMENSION_STEPS.map((b) => (
-          <motion.div
+          <div
             key={b}
-            className="h-2 flex-1 rounded-full"
+            className="h-2 flex-1 origin-left rounded-full motion-safe:animate-chart-fill"
             style={{
               backgroundColor: b <= value ? bracketColor : "var(--border)",
+              animationDelay: `${b * 50}ms`,
             }}
-            initial={{ scaleX: 0, originX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: b * 0.05, duration: 0.2 }}
           />
         ))}
       </div>

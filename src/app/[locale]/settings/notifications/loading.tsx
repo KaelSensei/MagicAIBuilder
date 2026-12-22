@@ -6,7 +6,10 @@ import { useTranslations } from "next-intl";
 export default function Loading() {
   const t = useTranslations("settings.notifications");
   return (
-    <main className="min-h-screen bg-[var(--bg)] p-6 text-[var(--text-primary)]">
+    <main
+      id="main-content"
+      className="min-h-screen bg-[var(--bg)] p-6 text-[var(--text-primary)]"
+    >
       <output aria-busy="true" className="sr-only">{t("loading")}</output>
       <div aria-hidden="true" className="mx-auto max-w-2xl space-y-4 motion-safe:animate-pulse">
         <div className="h-8 w-56 rounded bg-[var(--surface)]" />

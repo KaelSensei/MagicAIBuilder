@@ -13,11 +13,13 @@
  * the onboarding provider reads it.
  */
 import { afterEach, describe, it, expect, vi, beforeEach } from "vitest";
-import { waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
+import { motion } from "framer-motion";
 import { http, HttpResponse } from "msw";
 import { setupMsw } from "@/test/msw";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
+import { preferReducedMotion } from "@/test/reduced-motion";
 import { useCollectionStore } from "@/lib/collection/store";
 import { useDeckStore } from "@/lib/deck/store";
 import { OPEN_DECK_STORAGE_KEY } from "@/lib/deck/open-deck-memory";
@@ -135,6 +137,31 @@ describe("Providers", () => {
         expect(localStorage.getItem(OPEN_DECK_STORAGE_KEY)).toBeNull();
       });
       expect(useDeckStore.getState().activeDeckId).toBeNull();
+    });
+  });
+
+  /**
+   * I-24 bundle 6 (WCAG 2.3.3): framer-motion ignores the device's setting
+   * unless it is told to follow it. The one long slide stands in for every
+   * panel, dialog and toast of the app.
+   */
+  it("moves things at once for a player whose device asks for less motion", async () => {
+    preferReducedMotion();
+
+    renderWithIntl(
+      <Providers>
+        <motion.p
+          initial={{ x: 48 }}
+          animate={{ x: 0 }}
+          transition={{ duration: 60 }}
+        >
+          panel
+        </motion.p>
+      </Providers>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("panel").style.transform).toBe("none");
     });
   });
 });

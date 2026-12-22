@@ -45,6 +45,22 @@ beforeEach(() => {
   signIn.mockReset();
 });
 
+// I-24 bundle 6 (WCAG 1.3.1, 2.4.1): both pages are the shell and nothing else, so the shell holds
+// their main landmark, the target of the skip link.
+describe("the main landmark of the account pages", () => {
+  it.each([
+    { page: "sign-in", form: <SignInForm /> },
+    { page: "sign-up", form: <SignUpForm /> },
+  ])("holds the $page form and is where the skip link leads", ({ form }) => {
+    renderWithProviders(form);
+
+    const main = screen.getByRole("main");
+
+    expect(main).toContainElement(screen.getByLabelText("Password"));
+    expect(main).toHaveAttribute("id", "main-content");
+  });
+});
+
 describe("SignInForm — autocomplete", () => {
   it("the sign-in password field asks for the current password", () => {
     renderWithProviders(<SignInForm />);

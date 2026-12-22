@@ -530,3 +530,19 @@ describe("builder page: the title bar for keyboard and screen-reader players", (
     });
   });
 });
+
+// I-24 bundle 6 (WCAG 1.3.1, 2.4.1): the skip link leads past the header, to the deck.
+describe("builder page: the main landmark", () => {
+  it("holds the deck's title bar and its panels, and leaves the site header out", async () => {
+    const deckName = await openAtraxa();
+
+    const main = screen.getByRole("main");
+
+    expect(main).toHaveAttribute("id", "main-content");
+    expect(main).toContainElement(deckName);
+    expect(main).toContainElement(
+      screen.getByRole("textbox", { name: /search/i })
+    );
+    expect(main).not.toContainElement(screen.getByRole("banner"));
+  });
+});
