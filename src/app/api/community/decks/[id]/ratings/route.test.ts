@@ -48,6 +48,7 @@ vi.mock(import("@/lib/auth/config"), () => ({ auth: mockAuth }));
 // ─── Import after mocks ──────────────────────────────────────────────────────
 
 import { GET, POST, DELETE } from "./route";
+import { answerPastTheLimit } from "@/test/route-budget";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -74,7 +75,9 @@ function ratingRow(overrides: Record<string, unknown> = {}) {
 }
 
 function authedAs(userId: string) {
-  mockAuth.mockResolvedValue({ user: { id: userId, email: `${userId}@test.com` } });
+  mockAuth.mockResolvedValue({
+    user: { id: userId, email: `${userId}@test.com` },
+  });
 }
 
 function unauthed() {
@@ -122,7 +125,9 @@ describe("GET /api/community/decks/[id]/ratings", () => {
       ratingRow({ id: "r-2", userId: "voter-2", title: null }),
     ]);
 
-    const json = await (await GET(new Request("http://localhost"), params())).json();
+    const json = await (
+      await GET(new Request("http://localhost"), params())
+    ).json();
 
     expect(json.reviews).toHaveLength(1);
     expect(json.reviews[0].title).toBe("Great");
@@ -137,7 +142,9 @@ describe("GET /api/community/decks/[id]/ratings", () => {
       ratingRow({ id: "r-2", rating: 2, userId: "voter-2" }),
     ]);
 
-    const json = await (await GET(new Request("http://localhost"), params())).json();
+    const json = await (
+      await GET(new Request("http://localhost"), params())
+    ).json();
 
     expect(json.viewerRating).toBe(2);
   });
@@ -151,7 +158,9 @@ describe("GET /api/community/decks/[id]/ratings", () => {
       )
     );
 
-    const json = await (await GET(new Request("http://localhost"), params())).json();
+    const json = await (
+      await GET(new Request("http://localhost"), params())
+    ).json();
 
     expect(json.badge).toBe("highly_rated");
   });
@@ -180,7 +189,9 @@ describe("GET /api/community/decks/[id]/ratings", () => {
     unauthed();
     mockDeckFindUnique.mockResolvedValueOnce(null);
 
-    expect((await GET(new Request("http://localhost"), params())).status).toBe(404);
+    expect((await GET(new Request("http://localhost"), params())).status).toBe(
+      404
+    );
   });
 
   it("returns a zeroed aggregate when nobody has rated yet", async () => {
@@ -188,9 +199,16 @@ describe("GET /api/community/decks/[id]/ratings", () => {
     mockDeckFindUnique.mockResolvedValueOnce(PUBLIC_DECK);
     mockRatingFindMany.mockResolvedValueOnce([]);
 
-    const json = await (await GET(new Request("http://localhost"), params())).json();
+    const json = await (
+      await GET(new Request("http://localhost"), params())
+    ).json();
 
-    expect(json).toMatchObject({ average: 0, count: 0, badge: null, reviews: [] });
+    expect(json).toMatchObject({
+      average: 0,
+      count: 0,
+      badge: null,
+      reviews: [],
+    });
   });
 });
 
@@ -230,15 +248,24 @@ describe("POST /api/community/decks/[id]/ratings", () => {
 
     const call = mockRatingUpsert.mock.calls[0][0];
     expect(call.update).toMatchObject({ rating: 2 });
-    expect(call.create).toMatchObject({ rating: 2, userId: "voter-1", deckId: "deck-1" });
+    expect(call.create).toMatchObject({
+      rating: 2,
+      userId: "voter-1",
+      deckId: "deck-1",
+    });
   });
 
   it("stores title and body when a written review is supplied", async () => {
     authedAs("voter-1");
     mockDeckFindUnique.mockResolvedValueOnce(PUBLIC_DECK);
-    mockRatingUpsert.mockResolvedValueOnce(ratingRow({ title: "Solid", body: "Good ramp" }));
+    mockRatingUpsert.mockResolvedValueOnce(
+      ratingRow({ title: "Solid", body: "Good ramp" })
+    );
 
-    await POST(postRequest({ rating: 5, title: "Solid", body: "Good ramp" }), params());
+    await POST(
+      postRequest({ rating: 5, title: "Solid", body: "Good ramp" }),
+      params()
+    );
 
     expect(mockRatingUpsert.mock.calls[0][0].create).toMatchObject({
       title: "Solid",
@@ -275,7 +302,9 @@ describe("POST /api/community/decks/[id]/ratings", () => {
     authedAs("voter-1");
     mockDeckFindUnique.mockResolvedValueOnce(PUBLIC_DECK);
 
-    expect((await POST(postRequest({ rating: 3.5 }), params())).status).toBe(400);
+    expect((await POST(postRequest({ rating: 3.5 }), params())).status).toBe(
+      400
+    );
   });
 
   it("400s when a review title exceeds the domain limit", async () => {
@@ -296,7 +325,8 @@ describe("POST /api/community/decks/[id]/ratings", () => {
     mockDeckFindUnique.mockResolvedValueOnce(PUBLIC_DECK);
 
     expect(
-      (await POST(postRequest({ rating: 4, title: "Missing body" }), params())).status
+      (await POST(postRequest({ rating: 4, title: "Missing body" }), params()))
+        .status
     ).toBe(400);
   });
 });
@@ -307,7 +337,9 @@ describe("DELETE /api/community/decks/[id]/ratings", () => {
   it("401s without a session", async () => {
     unauthed();
 
-    expect((await DELETE(new Request("http://localhost"), params())).status).toBe(401);
+    expect(
+      (await DELETE(new Request("http://localhost"), params())).status
+    ).toBe(401);
     expect(mockRatingDeleteMany).not.toHaveBeenCalled();
   });
 
@@ -327,6 +359,48 @@ describe("DELETE /api/community/decks/[id]/ratings", () => {
     authedAs("voter-1");
     mockRatingDeleteMany.mockResolvedValueOnce({ count: 0 });
 
-    expect((await DELETE(new Request("http://localhost"), params())).status).toBe(200);
+    expect(
+      (await DELETE(new Request("http://localhost"), params())).status
+    ).toBe(200);
+  });
+});
+
+describe("the rate limit on ratings and reviews (I-38 requirement 5.3)", () => {
+  function reviewRequest() {
+    return new Request("http://localhost/api/community/decks/deck-1/ratings", {
+      method: "POST",
+      body: JSON.stringify({ rating: 5 }),
+    });
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockDeckFindUnique.mockResolvedValue(null);
+    mockAuth.mockResolvedValue({ user: { id: "flooder-1" } });
+  });
+
+  it("refuses a player's rating past the limit before it reads the deck, and nobody else's", async () => {
+    const refused = await answerPastTheLimit(
+      "community/decks/[id]/ratings",
+      () => POST(reviewRequest(), params())
+    );
+
+    expect(refused).toEqual({ status: 429, retryAfter: "60" });
+    expect(mockDeckFindUnique).toHaveBeenCalledTimes(10);
+
+    mockAuth.mockResolvedValue({ user: { id: "neighbour-1" } });
+    expect((await POST(reviewRequest(), params())).status).toBe(404);
+  });
+
+  it("counts a removal with the ratings", async () => {
+    mockAuth.mockResolvedValue({ user: { id: "flooder-2" } });
+    await answerPastTheLimit("community/decks/[id]/ratings", () =>
+      POST(reviewRequest(), params())
+    );
+
+    const removal = await DELETE(new Request("http://localhost"), params());
+
+    expect(removal.status).toBe(429);
+    expect(mockRatingDeleteMany).not.toHaveBeenCalled();
   });
 });

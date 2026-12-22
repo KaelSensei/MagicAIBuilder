@@ -4,33 +4,20 @@
  * to every change (I-48 slice 5, the notice in the editor).
  *
  * Deck building (ui). It reads the open deck from the store rather than through the badge's props,
- * and the announcement from `GET /api/rules/commander`. It imports types only from the rules
- * contexts: the builder already loads their entry points, so a value taken from one lands in its
- * first load, over its budget, even from the audit's own chunk. The assessment above it
- * already uses today's lists; this says why it may have moved. While the rules load, and when they
- * cannot be read, it shows nothing: the audit stands without it.
+ * and the announcement through `useCommanderRules`. The assessment above it already uses today's
+ * lists; this says why it may have moved. While the rules load, and when they cannot be read, it
+ * shows nothing: the audit stands without it.
  *
  * @module deck/BracketAuditRulesChange
  */
 import { useId } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { playedDeckCards } from "@/lib/deck/played-deck-cards";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck } from "@/lib/deck/types";
-import type { CommanderAnnouncement } from "@/modules/format-rules";
 import { StandingLines } from "@/modules/rules-reference/ui/StandingLines";
-
-type NewestAnnouncement = Pick<CommanderAnnouncement, "date" | "changes">;
-
-async function fetchNewestAnnouncement(): Promise<NewestAnnouncement> {
-  const response = await fetch("/api/rules/commander");
-  if (!response.ok) {
-    throw new Error(`Commander rules read failed (${response.status})`);
-  }
-  return response.json();
-}
+import { useCommanderRules, type CommanderRules } from "./use-commander-rules";
 
 /** The section, or nothing when the announcement touched no card of the open deck. */
 export function BracketAuditRulesChange() {
@@ -39,12 +26,7 @@ export function BracketAuditRulesChange() {
   const deck = useDeckStore(({ decks, activeDeckId }) =>
     activeDeckId === null ? undefined : decks[activeDeckId]
   );
-  const { data: newest } = useQuery({
-    queryKey: ["newest-commander-announcement"],
-    queryFn: fetchNewestAnnouncement,
-    enabled: deck !== undefined,
-    retry: false,
-  });
+  const newest = useCommanderRules(deck !== undefined);
   const changes =
     deck === undefined || newest === undefined
       ? []
@@ -82,8 +64,8 @@ export function BracketAuditRulesChange() {
  */
 function changesIn(
   deck: Deck,
-  changes: NewestAnnouncement["changes"]
-): NewestAnnouncement["changes"] {
+  changes: CommanderRules["changes"]
+): CommanderRules["changes"] {
   const cards = playedDeckCards(deck).map(({ name, category }) => ({
     name: name.toLowerCase(),
     isCompanion: category === "companion",

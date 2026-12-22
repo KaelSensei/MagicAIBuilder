@@ -44,6 +44,7 @@ vi.mock(import("@/lib/auth/config"), () => ({ auth: mockAuth }));
 // ─── Import after mocks ──────────────────────────────────────────────────────
 
 import { POST, DELETE } from "./route";
+import { answerPastTheLimit } from "@/test/route-budget";
 import { findAccountByUsername } from "@/test/username-lookup-fake";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -59,7 +60,9 @@ function request() {
 }
 
 function authedAs(userId: string) {
-  mockAuth.mockResolvedValue({ user: { id: userId, email: `${userId}@test.com` } });
+  mockAuth.mockResolvedValue({
+    user: { id: userId, email: `${userId}@test.com` },
+  });
 }
 
 function unauthed() {
@@ -95,7 +98,10 @@ describe("POST /api/community/users/[username]/follow", () => {
     expect(mockFollowUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          followerId_followingId: { followerId: "follower-1", followingId: "target-1" },
+          followerId_followingId: {
+            followerId: "follower-1",
+            followingId: "target-1",
+          },
         },
       })
     );
@@ -201,5 +207,35 @@ describe("DELETE /api/community/users/[username]/follow", () => {
     mockUserFindFirst.mockResolvedValueOnce(null);
 
     expect((await DELETE(request(), params())).status).toBe(404);
+  });
+});
+
+describe("the rate limit on follows (I-38 requirement 5.3)", () => {
+  beforeEach(() => {
+    mockUserFindFirst.mockResolvedValue(null);
+  });
+
+  it("refuses a player's follow past the limit before it looks the user up, and nobody else's", async () => {
+    authedAs("flooder-1");
+    const refused = await answerPastTheLimit(
+      "community/users/[username]/follow",
+      () => POST(request(), params())
+    );
+
+    expect(refused).toEqual({ status: 429, retryAfter: "60" });
+    expect(mockUserFindFirst).toHaveBeenCalledTimes(30);
+
+    authedAs("neighbour-1");
+    expect((await POST(request(), params())).status).toBe(404);
+  });
+
+  it("counts an unfollow with the follows", async () => {
+    authedAs("flooder-2");
+    await answerPastTheLimit("community/users/[username]/follow", () =>
+      POST(request(), params())
+    );
+
+    expect((await DELETE(request(), params())).status).toBe(429);
+    expect(mockFollowDeleteMany).not.toHaveBeenCalled();
   });
 });

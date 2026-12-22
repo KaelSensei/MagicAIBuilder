@@ -50,7 +50,8 @@
     "description": "An unexpected error interrupted this page. The problem has been reported. You can try again, or head back to your decks.",
     "retry": "Try again",
     "backToDecks": "Back to my decks",
-    "reference": "Reference"
+    "reference": "Reference",
+    "tooManyRequests": "Too many actions in a short time. Wait a minute, then try again."
   },
   "onDemand": {
     "loading": "Loading…",

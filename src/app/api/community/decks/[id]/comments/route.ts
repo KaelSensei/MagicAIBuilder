@@ -2,7 +2,8 @@
  * Deck comment stream.
  *
  * GET  — the deck's threaded comments (no session required)
- * POST — add a comment or a reply as the caller
+ * POST — add a comment or a reply as the caller, 429 past the limit per account
+ *        (I-38 requirement 5.3)
  *
  * GET is open to signed-out readers. The middleware skips /api, so each
  * handler here checks its own caller. Unlike ratings and votes,
@@ -21,10 +22,16 @@ import type {
   ListCommentsResult,
   PostCommentResult,
 } from "@/lib/community/comment-use-cases";
+import {
+  SOCIAL_WRITE_WINDOW_MS,
+  SOCIAL_WRITES_PER_PLAYER,
+} from "@/lib/community/social-write-limits";
 import { auth } from "@/lib/auth/config";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
+import { rateLimitResponse } from "@/lib/api/route-kit";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -103,6 +110,13 @@ export async function POST(request: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const userId = authResult.session.user.id;
+
+    const budget = checkRateLimit(
+      `community-comment:${userId}`,
+      SOCIAL_WRITES_PER_PLAYER.comment,
+      SOCIAL_WRITE_WINDOW_MS
+    );
+    if (!budget.allowed) return rateLimitResponse(budget, "Too many comments");
 
     const jsonBody = await readJsonBody(request);
     if (!jsonBody.ok) return jsonBody.response;
