@@ -349,11 +349,12 @@ For a Commander deck that has its commander, **Complete** in your deck list open
 
 - **Jobs of the deck** counts the ramp, card draw, removal, board wipes, protection and tutors you have now, and what you would have with the proposed cards. The numbers aimed at come from the bracket guide and follow the deck's **target bracket**; they are advice, not rules.
 - **Each proposed card** says which job it does and how far it brings you. Cards in this deck's **Considering** come first. A card may already be in another of your decks.
+- **Your choices.** The cards are grouped by job. Under each one, the **alternatives** list up to four other cards you own for the same slot, with their reasons: **Swap in** puts one in its place. **Skip** leaves the slot open, and **Fill this role** brings back the cards you skipped for a job. The counts, the lands and the buttons follow at once, and nothing is written until you add. One card is never in two slots.
 - **Basic lands** are proposed for the slots kept for lands, shared between your colours, with the count each colour aims at. You are assumed to own them.
-- **Add one card**, or use the button above the list to add everything left at once. The deck is first saved in its **History**, as "Before completion" with the date and time. **Undo** puts that deck back, unless the deck has changed since: your later changes are never dropped without a word.
+- **Add one card**, or use the button above the list to add everything left at once. The deck is first saved in its **History**, as "Before completion" with the date and time. **Undo** puts that deck back, unless the deck has changed since: your later changes are never dropped without a word. Each card is checked once more when it is added: one that no longer fits the deck, or that left your collection, stops the add.
 - **Cards you own that a rule kept out**, at the end of the page, gives the reason for each: the Game Changer limit of the bracket, a two-card infinite combo below Bracket 4, extra turns, mass land denial, or your companion's condition. You can still add any of them yourself in the editor.
 
-A job can stay short: the page says whether the deck has no slot left, whether a rule keeps the cards out, or whether nothing else you own does that job.
+A job can stay short: the page says whether the deck has no slot left, whether a rule keeps the cards out, whether nothing else you own does that job, or whether it comes from your own swaps and skips.
 
 ### Turn 1 Playability
 
