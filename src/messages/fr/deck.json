@@ -1037,7 +1037,10 @@
     "back": "Retour au deck",
     "search": "Chercher une carte par son nom",
     "found": "{count, plural, one {# carte trouvée} other {# cartes trouvées}}",
-    "noMatch": "Aucune carte du deck principal ne correspond à « {query} »."
+    "noMatch": "Aucune carte du deck principal ne correspond à « {query} ».",
+    "previousCard": "Carte précédente",
+    "nextCard": "Carte suivante",
+    "cardPosition": "{current} sur {total}"
   },
   "share": {
     "title": "Partager le deck",

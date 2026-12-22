@@ -219,3 +219,125 @@ describe("TableDeckView, a card shown whole", () => {
     );
   });
 });
+
+describe("TableDeckView, read card by card", () => {
+  /** Opens a card from the page, by the name of its button. */
+  async function openCard(name: string, locale: TestLocale = "en") {
+    const user = renderTable(CARDS, locale);
+    const opener = screen.getByRole("button", { name });
+    await user.click(opener);
+    return { user, opener };
+  }
+
+  /** The card on screen: the name of the open dialog. */
+  function shownCard() {
+    return screen.getByRole("dialog");
+  }
+
+  it("goes from the commander through the deck and back with the two buttons", async () => {
+    const { user } = await openCard("Atraxa, Praetors' Voice");
+    const next = screen.getByRole("button", { name: "Next card" });
+
+    await user.click(next);
+    expect(shownCard()).toHaveAccessibleName("Lurrus of the Dream-Den");
+    await user.click(next);
+    expect(shownCard()).toHaveAccessibleName("Arcane Signet");
+    await user.click(next);
+    expect(shownCard()).toHaveAccessibleName("Sol Ring");
+
+    await user.click(screen.getByRole("button", { name: "Previous card" }));
+    expect(shownCard()).toHaveAccessibleName("Arcane Signet");
+  });
+
+  it("steps with the arrow keys and stops at both ends", async () => {
+    const { user } = await openCard("Sol Ring");
+
+    await user.keyboard("{ArrowRight}");
+    expect(shownCard()).toHaveAccessibleName("Island");
+    await user.keyboard("{ArrowRight}");
+    expect(shownCard()).toHaveAccessibleName("Island");
+
+    await user.keyboard("{ArrowLeft>4/}");
+    expect(shownCard()).toHaveAccessibleName("Atraxa, Praetors' Voice");
+    await user.keyboard("{ArrowLeft}");
+    expect(shownCard()).toHaveAccessibleName("Atraxa, Praetors' Voice");
+  });
+
+  it("leaves the browser's own shortcuts on the arrow keys alone", async () => {
+    const { user } = await openCard("Sol Ring");
+
+    await user.keyboard("{Alt>}{ArrowLeft}{/Alt}");
+    await user.keyboard("{Meta>}{ArrowLeft}{/Meta}");
+    await user.keyboard("{Control>}{ArrowLeft}{/Control}");
+    await user.keyboard("{Shift>}{ArrowLeft}{/Shift}");
+
+    expect(shownCard()).toHaveAccessibleName("Sol Ring");
+  });
+
+  it("reads only the commanders and the cards found while a search is on", async () => {
+    const user = renderTable();
+    await user.type(screen.getByRole("searchbox"), "sol");
+    await user.click(
+      screen.getByRole("button", { name: "Atraxa, Praetors' Voice" })
+    );
+
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(shownCard()).toHaveAccessibleName("Sol Ring");
+    await user.keyboard("{ArrowRight}");
+    expect(shownCard()).toHaveAccessibleName("Sol Ring");
+  });
+
+  it("announces the card and its place in the sequence, in French too", async () => {
+    const { user } = await openCard("Sol Ring", "fr");
+    const place = within(shownCard()).getByRole("status");
+    expect(place).toHaveTextContent("Sol Ring, 4 sur 5");
+
+    await user.click(screen.getByRole("button", { name: "Carte suivante" }));
+    expect(place).toHaveTextContent("Island, 5 sur 5");
+
+    await user.click(screen.getByRole("button", { name: "Carte précédente" }));
+    expect(place).toHaveTextContent("Sol Ring, 4 sur 5");
+  });
+
+  it("keeps the focus on the button, which says when it leads nowhere", async () => {
+    const { user } = await openCard("Sol Ring");
+    const next = screen.getByRole("button", { name: "Next card" });
+    const previous = screen.getByRole("button", { name: "Previous card" });
+    next.focus();
+    expect(next).toHaveAttribute("aria-disabled", "false");
+
+    await user.keyboard("{Enter}");
+
+    expect(shownCard()).toHaveAccessibleName("Island");
+    expect(next).toHaveFocus();
+    expect(next).toHaveAttribute("aria-disabled", "true");
+    expect(previous).toHaveAttribute("aria-disabled", "false");
+
+    await user.keyboard("{Enter}");
+    expect(shownCard()).toHaveAccessibleName("Island");
+  });
+
+  it("gives both buttons a height a thumb can hit", async () => {
+    await openCard("Sol Ring");
+
+    for (const name of ["Previous card", "Next card"]) {
+      expect(screen.getByRole("button", { name })).toHaveClass(
+        "[@media(pointer:coarse)]:min-h-11"
+      );
+    }
+  });
+
+  it("never leaves a card's image under the next name while the next image loads", async () => {
+    const user = renderTable([
+      aRow("Arcane Signet", { imageUri: SOL_RING_IMAGE }),
+      aRow("Sol Ring", { imageUri: SOL_RING_IMAGE }),
+    ]);
+    await user.click(screen.getByRole("button", { name: "Arcane Signet" }));
+    const image = screen.getByRole("img", { name: "Arcane Signet" });
+
+    await user.keyboard("{ArrowRight}");
+
+    expect(screen.getByRole("img", { name: "Sol Ring" })).toBeInTheDocument();
+    expect(image).not.toBeInTheDocument();
+  });
+});

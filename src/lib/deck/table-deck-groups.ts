@@ -74,3 +74,52 @@ export function searchTableGroups(
     return tableGroup(id, found);
   });
 }
+
+/**
+ * The cards of the table view one after the other, as the page shows them from
+ * top to bottom (I-93: the command zone is in the sequence).
+ *
+ * @param commandZone - the commander, its partner and the companion
+ * @param groups - the main deck's groups on screen, already searched
+ * @returns every card once, whatever its number of copies
+ */
+export function cardsInReadingOrder(
+  commandZone: readonly { readonly card: TableCard }[],
+  groups: readonly TableGroup[]
+): readonly TableCard[] {
+  return [
+    ...commandZone.map(({ card }) => card),
+    ...groups.flatMap(({ cards }) => cards),
+  ];
+}
+
+/** Where a card stands in the reading order. */
+export interface ReadingPlace {
+  /** From 1. */
+  readonly current: number;
+  readonly total: number;
+  /** The card before it, absent on the first one. */
+  readonly previous: TableCard | undefined;
+  /** The card after it, absent on the last one. */
+  readonly next: TableCard | undefined;
+}
+
+/**
+ * Finds a card's place among the cards being read.
+ *
+ * @param cards - the cards in reading order
+ * @param id - the card on screen; it must be one of `cards`
+ */
+export function placeInReadingOrder(
+  cards: readonly TableCard[],
+  id: string
+): ReadingPlace {
+  const index = cards.findIndex((card) => card.id === id);
+  return {
+    current: index + 1,
+    total: cards.length,
+    // Past either end the list holds no card, so each is undefined there.
+    previous: cards[index - 1],
+    next: cards[index + 1],
+  };
+}
