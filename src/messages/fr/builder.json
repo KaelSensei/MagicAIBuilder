@@ -17,7 +17,6 @@
     "protection": "Protection",
     "other": "Autre"
   },
-  "dropToMove": "Déposez ici pour déplacer vers {label}",
   "noCardsYet": "Aucune carte pour le moment",
   "colorIdentityViolation": "Hors identité couleur du commandant",
   "tags": {
@@ -320,6 +319,10 @@
     },
     "ascending": "(croissant)",
     "descending": "(décroissant)"
+  },
+  "groups": {
+    "collapseAll": "Tout replier",
+    "expandAll": "Tout déplier"
   },
   "collectionToggle": {
     "label": "Collection",

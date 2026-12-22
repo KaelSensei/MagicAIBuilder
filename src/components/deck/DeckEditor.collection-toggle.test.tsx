@@ -24,6 +24,7 @@ import {
   useDeckRowPreferencesStore,
 } from "@/lib/ui/deck-row-preferences";
 import type { Deck } from "@/lib/deck/types";
+import { useDeckViewPreferencesStore } from "@/lib/ui/deck-view-preferences";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { setupMsw } from "@/test/msw";
@@ -107,8 +108,8 @@ function renderInView(deck: Deck, viewMode: "grid" | "list") {
     decks: { [deck.id]: deck },
     activeDeckId: deck.id,
     isSyncing: false,
-    deckViewMode: viewMode,
   });
+  useDeckViewPreferencesStore.setState({ viewMode });
   renderWithProviders(
     <DndContext>
       <DeckEditor deck={deck} onRemoveCard={vi.fn()} />

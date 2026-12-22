@@ -2,7 +2,7 @@
  * Unit tests for core deck store actions.
  *
  * Covers: setGameChangerNames, setBannedNames, setSearchViewMode,
- * setDeckViewMode, setActiveDeck, loadDecks, createDeck, deleteDeck,
+ * setActiveDeck, loadDecks, createDeck, deleteDeck,
  * renameDeck, getActiveDeck, setTargetBracket, setBudget, setManualBracket,
  * addCard, removeCard, updateCardCategory.
  *
@@ -430,7 +430,7 @@ describe("useDeckStore — setGameChangerNames / setBannedNames", () => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe("useDeckStore — setSearchViewMode / setDeckViewMode", () => {
+describe("useDeckStore — setSearchViewMode", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     seedDeck();
@@ -445,21 +445,6 @@ describe("useDeckStore — setSearchViewMode / setDeckViewMode", () => {
     useDeckStore.getState().setSearchViewMode("list");
     useDeckStore.getState().setSearchViewMode("grid");
     expect(useDeckStore.getState().searchViewMode).toBe("grid");
-  });
-
-  it("starts deck editing in grid view", () => {
-    expect(useDeckStore.getInitialState().deckViewMode).toBe("grid");
-  });
-
-  it("setDeckViewMode switches to grid", () => {
-    useDeckStore.getState().setDeckViewMode("grid");
-    expect(useDeckStore.getState().deckViewMode).toBe("grid");
-  });
-
-  it("setDeckViewMode switches back to list", () => {
-    useDeckStore.getState().setDeckViewMode("grid");
-    useDeckStore.getState().setDeckViewMode("list");
-    expect(useDeckStore.getState().deckViewMode).toBe("list");
   });
 });
 

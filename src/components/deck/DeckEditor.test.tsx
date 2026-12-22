@@ -23,6 +23,7 @@ import { createGuestDeck } from "@/lib/deck/guest-deck";
 import { useDeckStore } from "@/lib/deck/store";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
 import type { Deck, DeckCard, DeckZone } from "@/lib/deck/types";
+import { useDeckViewPreferencesStore } from "@/lib/ui/deck-view-preferences";
 import { aDeckCard } from "@/test/builders/card";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
@@ -175,6 +176,10 @@ beforeEach(() => {
   sent = [];
   localStorage.clear();
   useDeckStore.setState(useDeckStore.getInitialState(), true);
+  useDeckViewPreferencesStore.setState(
+    useDeckViewPreferencesStore.getInitialState(),
+    true
+  );
 });
 
 describe("characterization: DeckEditor commands", () => {
@@ -203,33 +208,33 @@ describe("characterization: DeckEditor commands", () => {
   );
 
   describe("view", () => {
-    it("starts in the grid view and switches the store's deck view to the list and back", async () => {
+    it("starts in the grid view and switches to the list and back", async () => {
       renderEditor(talrandDeck());
-      expect(useDeckStore.getState().deckViewMode).toBe("grid");
+      expect(useDeckViewPreferencesStore.getState().viewMode).toBe("grid");
 
       await userEvent.click(screen.getByRole("button", { name: "List view" }));
-      expect(useDeckStore.getState().deckViewMode).toBe("list");
+      expect(useDeckViewPreferencesStore.getState().viewMode).toBe("list");
       expect(
         screen.queryByRole("button", { name: "4 cards per row" })
       ).not.toBeInTheDocument();
 
       await userEvent.click(screen.getByRole("button", { name: "Grid view" }));
-      expect(useDeckStore.getState().deckViewMode).toBe("grid");
+      expect(useDeckViewPreferencesStore.getState().viewMode).toBe("grid");
       expect(sent).toEqual([]);
     });
 
     // Was pinned as "currently each density button is named by its bare
     // number": a screen reader heard "4", and "4 cards per row" was only a
     // tooltip. Design audit S3 names the button by the sentence.
-    it("sets the store's grid density from the button named for it", async () => {
+    it("sets the grid density from the button named for it", async () => {
       renderEditor(talrandDeck());
-      expect(useDeckStore.getState().deckGridCols).toBe(6);
+      expect(useDeckViewPreferencesStore.getState().gridCols).toBe(6);
 
       await userEvent.click(
         screen.getByRole("button", { name: "4 cards per row" })
       );
 
-      expect(useDeckStore.getState().deckGridCols).toBe(4);
+      expect(useDeckViewPreferencesStore.getState().gridCols).toBe(4);
     });
 
     it("presses the chosen density, and only that one", async () => {

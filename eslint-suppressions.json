@@ -854,9 +854,6 @@
     }
   },
   "src/components/deck/MainZoneContent.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
-    },
     "max-lines": {
       "count": 1
     },

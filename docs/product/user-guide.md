@@ -209,7 +209,11 @@ Other action combinations remain outside this guarantee.
 
 Toggle between **Grid** (card images) and **List** (categorized rows) using the icons in the toolbar.
 
+Both views show the deck in the groups you chose (type, CMC, color or none). Click a group's heading to fold it, and **Collapse all** in the sort toolbar to fold every group (**Expand all** opens them again). A folded heading still shows its number of cards and its price, and still takes a card you drag onto it. The heading stays in view while its cards scroll. This browser remembers each deck's folded groups.
+
 In **Grid mode**, a density picker appears (2 / 3 / 4 / 6 / 8 columns). Default is 6.
+
+This browser remembers the view and the density: every deck opens the way you left the last one, reloads included.
 
 - Hover a card to see the **remove** button (×) and zone move shortcuts
 - Click any card (including commander) to open the **printing selector**

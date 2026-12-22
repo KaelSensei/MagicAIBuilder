@@ -706,11 +706,7 @@ export interface DeckStore {
 
   // View preferences
   searchViewMode: "grid" | "list";
-  deckViewMode: "grid" | "list";
-  deckGridCols: 2 | 3 | 4 | 6 | 8;
   setSearchViewMode: (mode: "grid" | "list") => void;
-  setDeckViewMode: (mode: "grid" | "list") => void;
-  setDeckGridCols: (cols: 2 | 3 | 4 | 6 | 8) => void;
 
   // Sort & group preferences
   sortField: SortField;
@@ -1359,8 +1355,6 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   gameChangerNames: new Set<string>(),
   bannedNames: new Set<string>(),
   searchViewMode: "grid",
-  deckViewMode: "grid",
-  deckGridCols: 6,
 
   // Sort & group — initialised from localStorage for persistence
   ...((): Pick<DeckStore, "sortField" | "sortDirection" | "groupBy"> => {
@@ -1385,8 +1379,6 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         : { bannedNames: names }
     ),
   setSearchViewMode: (mode) => set({ searchViewMode: mode }),
-  setDeckViewMode: (mode) => set({ deckViewMode: mode }),
-  setDeckGridCols: (cols) => set({ deckGridCols: cols }),
 
   setSortField: (field) => {
     set({ sortField: field });
