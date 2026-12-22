@@ -36,7 +36,7 @@ const LANGUAGES = {
 describe("the Game Changers page's metadata", () => {
   it("names its English address as canonical, and its English, French and default versions", async () => {
     expect(await generateMetadata(paramsFor("en"))).toEqual({
-      title: "Game Changers & Banlist — MagicAIBuilder",
+      title: "Game Changers & Banlist",
       description:
         "Browse the full list of Commander Game Changers and banned cards, with pagination.",
       alternates: { canonical: "/rules/game-changers", languages: LANGUAGES },
@@ -45,7 +45,7 @@ describe("the Game Changers page's metadata", () => {
 
   it("names its French address as canonical under /fr, with the same versions", async () => {
     expect(await generateMetadata(paramsFor("fr"))).toEqual({
-      title: "Cartes à impact & Liste de ban — MagicAIBuilder",
+      title: "Cartes à impact & Liste de ban",
       description:
         "Parcourez la liste complète des cartes à impact et des cartes bannies en Commander, page par page.",
       alternates: {

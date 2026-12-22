@@ -5,12 +5,14 @@ import { FolderPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Deck } from "@/lib/deck/types";
 import { Button } from "@/components/ui/Button";
-import { cardSurfaceClassName } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
-import { cn } from "@/components/ui/utils";
 import { DeckBulkFolderMove } from "./DeckBulkFolderMove";
 import { DeckFolderActions, type DeckFolderOption } from "./DeckFolderActions";
 import { FolderName } from "./FolderName";
+import { LibraryTool } from "./LibraryTool";
+
+const FOLDER_TAB_CLASS =
+  "inline-flex h-8 items-center rounded-[var(--radius-control)] px-2.5 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] aria-pressed:bg-[var(--surface-hover)] aria-pressed:font-medium aria-pressed:text-[var(--text-primary)]";
 
 interface Props {
   readonly decks: readonly Pick<Deck, "id" | "name" | "folderId">[];
@@ -19,7 +21,12 @@ interface Props {
   readonly onMoved: () => Promise<void>;
 }
 
-/** Creates, filters and assigns private folders for decks owned by the viewer. */
+/**
+ * Creates, filters and assigns private folders for decks owned by the viewer.
+ * The folders are tabs of the library's toolbar; creating, renaming and filling
+ * them is the "Organize" tool beside them. Render it inside a `flex flex-wrap`
+ * row (see `LibraryTool`).
+ */
 export function DeckFolderControls({
   decks,
   filterId,
@@ -75,69 +82,68 @@ export function DeckFolderControls({
     setBusy(false);
   };
 
+  const tabs = [
+    { id: "all", label: t("all") },
+    { id: "", label: t("unfiled") },
+    ...folders.map((folder) => ({
+      id: folder.id,
+      label: <FolderName name={folder.name} />,
+    })),
+  ];
+
   return (
-    <section className={cn(cardSurfaceClassName, "mb-6 space-y-3 p-4")}>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => onFilterChange("all")}
-          className={`rounded-[var(--lumen-radius-pill)] border px-3 py-1 text-xs ${filterId === "all" ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]" : "border-[var(--border)] text-[var(--text-secondary)]"}`}
-        >
-          {t("all")}
-        </button>
-        <button
-          type="button"
-          onClick={() => onFilterChange("")}
-          className={`rounded-[var(--lumen-radius-pill)] border px-3 py-1 text-xs ${filterId === "" ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]" : "border-[var(--border)] text-[var(--text-secondary)]"}`}
-        >
-          {t("unfiled")}
-        </button>
-        {folders.map((folder) => (
+    <>
+      <div className="mr-auto flex flex-wrap items-center gap-1">
+        {tabs.map(({ id, label }) => (
           <button
-            key={folder.id}
+            key={id}
             type="button"
-            onClick={() => onFilterChange(folder.id)}
-            className={`rounded-[var(--lumen-radius-pill)] border px-3 py-1 text-xs ${filterId === folder.id ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]" : "border-[var(--border)] text-[var(--text-secondary)]"}`}
+            aria-pressed={filterId === id}
+            onClick={() => onFilterChange(id)}
+            className={FOLDER_TAB_CLASS}
           >
-            <FolderName name={folder.name} />
+            {label}
           </button>
         ))}
       </div>
-      <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr]">
-        <Input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          maxLength={80}
-          placeholder={t("namePlaceholder")}
-          aria-label={t("namePlaceholder")}
-        />
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          disabled={busy || !name.trim()}
-          onClick={() => void createFolder()}
-        >
-          <FolderPlus className="h-3.5 w-3.5" />
-          {t("create")}
-        </Button>
-        <DeckFolderActions
-          folders={folders}
-          busy={busy}
-          setBusy={setBusy}
-          onChanged={loadFolders}
-          onDeleted={(folderId) => {
-            if (filterId === folderId) onFilterChange("all");
-          }}
-        />
-      </div>
-      <DeckBulkFolderMove
-        decks={decks}
-        folders={folders}
-        busy={busy}
-        setBusy={setBusy}
-        onMoved={onMoved}
-      />
-    </section>
+      <LibraryTool label={t("organize")} icon={FolderPlus}>
+        <div className="space-y-3">
+          <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr]">
+            <Input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={80}
+              placeholder={t("namePlaceholder")}
+              aria-label={t("namePlaceholder")}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={busy || !name.trim()}
+              onClick={() => void createFolder()}
+            >
+              {t("create")}
+            </Button>
+            <DeckFolderActions
+              folders={folders}
+              busy={busy}
+              setBusy={setBusy}
+              onChanged={loadFolders}
+              onDeleted={(folderId) => {
+                if (filterId === folderId) onFilterChange("all");
+              }}
+            />
+          </div>
+          <DeckBulkFolderMove
+            decks={decks}
+            folders={folders}
+            busy={busy}
+            setBusy={setBusy}
+            onMoved={onMoved}
+          />
+        </div>
+      </LibraryTool>
+    </>
   );
 }

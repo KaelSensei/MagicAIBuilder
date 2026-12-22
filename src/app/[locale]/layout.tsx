@@ -22,7 +22,7 @@ import { Providers } from "./providers";
 // builds (backlog row 54). Sources, licences, and how the files were cut to
 // match what Google served: `src/styles/fonts/README.md`.
 
-/** Geist, second in the body font stack (`globals.css`): Latin. */
+/** Geist, the interface font, first in the body font stack (`globals.css`): Latin. */
 const geistSans = localFont({
   src: "../../styles/fonts/geist/geist-variable-latin.woff2",
   weight: "100 900",
@@ -30,9 +30,9 @@ const geistSans = localFont({
 });
 
 /**
- * Inter, the body font: Latin, and Cyrillic for the `ru` locale. The weight
- * range is the 300–600 the app has always loaded; bolder text renders at
- * 600, as it did.
+ * Inter, behind Geist in the body font stack, for the Cyrillic of the `ru`
+ * locale, which Geist lacks. The weight range is the 300–600 the app has
+ * always loaded; bolder text renders at 600, as it did.
  */
 const inter = localFont({
   src: "../../styles/fonts/inter/inter-variable-latin-cyrillic.woff2",
@@ -88,7 +88,7 @@ export async function generateMetadata({
 }
 
 /**
- * Theme colour for light and dark schemes, the Lumen backgrounds, and an
+ * Theme colour for light and dark schemes, the page backgrounds, and an
  * edge-to-edge page.
  *
  * `viewportFit: "cover"` lets the page draw under the notch and the home
@@ -100,8 +100,8 @@ export async function generateMetadata({
  */
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#1b1628" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0f10" },
   ],
   viewportFit: "cover",
 };

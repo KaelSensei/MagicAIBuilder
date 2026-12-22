@@ -5,7 +5,7 @@
     "signIn": "Sign in to track your collection",
     "progress": "{owned} owned · {proxy} proxy · {missing} missing",
     "missingCost": "Missing cards cost",
-    "complete": "Deck complete — you own all cards!",
+    "complete": "Deck complete: you own all its cards!",
     "shoppingList": "Shopping list ({count, plural, one {# card} other {# cards}})",
     "markAllOwned": "Mark all owned"
   },
@@ -40,8 +40,8 @@
     "toAcquire": "{count} to acquire",
     "deferredTitle": "Deferred · {count, plural, one {# copy} other {# copies}}",
     "deferredHint": "Copies you chose to proxy or buy later in a deck's shopping list. They are not in the total or the CSV.",
-    "proxyNowFor": "Proxy for now — <link>{deck}</link>",
-    "buyLaterFor": "Buy later — <link>{deck}</link>"
+    "proxyNowFor": "Proxy for now: <link>{deck}</link>",
+    "buyLaterFor": "Buy later: <link>{deck}</link>"
   },
   "loading": "Loading collection…",
   "loadFailed": "Could not refresh your collection. Your saved cards are unchanged.",

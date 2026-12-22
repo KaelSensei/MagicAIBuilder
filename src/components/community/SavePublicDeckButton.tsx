@@ -79,7 +79,7 @@ export function SavePublicDeckButton({ deckId, isSignedIn, isOwner }: Props) {
         {t("saveDeck")}
       </button>
       {open && (
-        <div className="absolute right-0 top-7 z-40 w-72 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xl">
+        <div className="absolute right-0 top-7 z-40 w-72 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4 shadow-xl">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold">{t("chooseFolder")}</p>
             <button
@@ -124,7 +124,7 @@ export function SavePublicDeckButton({ deckId, isSignedIn, isOwner }: Props) {
                   type="button"
                   onClick={() => void save()}
                   disabled={status === "saving"}
-                  className="mt-3 w-full rounded-md bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  className="mt-3 w-full rounded-md bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
                 >
                   {status === "saving" ? t("saving") : t("save")}
                 </button>

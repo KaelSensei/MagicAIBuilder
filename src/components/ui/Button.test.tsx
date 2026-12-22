@@ -1,5 +1,5 @@
 /**
- * Pins the Lumen button's class set, so that exporting its variants for
+ * Pins the shared button's class set, so that exporting its variants for
  * links (master plan P1-50, audit com S-11) cannot shift what every button in
  * the app already renders.
  */
@@ -8,11 +8,11 @@ import { render, screen } from "@testing-library/react";
 import { Button } from "./Button";
 
 /**
- * What every Lumen button carries, whatever its variant and size. Keyboard
+ * What every button carries, whatever its variant and size. Keyboard
  * focus is the shared `--focus-ring` outline (design audit S1); it was an
  * `--accent` ring, at 2.76:1 on the dark surface.
  */
-const PILL_BASE =
+const BUTTON_BASE =
   "inline-flex items-center justify-center gap-1.5 font-medium transition-colors outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50";
 
 /** One class list, for the exact form of `toHaveClass`, which takes a single string. */
@@ -21,31 +21,33 @@ function classList(...parts: readonly string[]): string {
 }
 
 describe("Button", () => {
-  it("grows to the large pill of a call to action on request", () => {
+  it("grows to the large button of a call to action on request", () => {
     render(<Button size="lg">Start</Button>);
 
     expect(screen.getByRole("button", { name: "Start" })).toHaveClass(
-      "rounded-[var(--lumen-radius-pill)]",
+      "rounded-[var(--radius-control)]",
       "px-5",
       "py-2.5",
       "text-sm",
-      "bg-[var(--accent)]"
+      "bg-[var(--accent)]",
+      "text-[var(--on-accent)]"
     );
   });
 
-  it("is the small violet pill by default, and a plain button rather than a submit", () => {
+  // The label is `--on-accent`, never white: the dark theme's fill is near-white.
+  it("is the small filled button by default, and a plain button rather than a submit", () => {
     render(<Button>Save</Button>);
 
     const button = screen.getByRole("button", { name: "Save" });
     expect(button).toHaveAttribute("type", "button");
     expect(button).toHaveClass(
       classList(
-        PILL_BASE,
+        BUTTON_BASE,
         "bg-[var(--accent)]",
-        "text-white",
+        "text-[var(--on-accent)]",
         "shadow-[var(--lumen-shadow-sm)]",
         "hover:bg-[var(--accent-hover)]",
-        "rounded-[var(--lumen-radius-pill)]",
+        "rounded-[var(--radius-control)]",
         "px-3.5",
         "py-2",
         "text-sm"
@@ -63,15 +65,15 @@ describe("Button", () => {
 
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass(
       classList(
-        PILL_BASE,
+        BUTTON_BASE,
         "border",
-        "border-[var(--border)]",
+        "border-[var(--line)]",
         "bg-[var(--surface)]",
         "text-[var(--text-secondary)]",
-        "hover:border-[var(--accent)]",
+        "hover:border-[var(--border)]",
         "hover:bg-[var(--surface-hover)]",
         "hover:text-[var(--text-primary)]",
-        "rounded-[var(--lumen-radius-pill)]",
+        "rounded-[var(--radius-control)]",
         "px-4",
         "py-2.5",
         "text-sm",

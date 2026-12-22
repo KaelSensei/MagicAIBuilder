@@ -26,6 +26,7 @@ export function RuleZeroPresenceField({
   onChange,
 }: RuleZeroPresenceFieldProps) {
   const t = useTranslations("ruleZero");
+  const tCommon = useTranslations("common");
   const noteId = useId();
 
   return (
@@ -47,7 +48,7 @@ export function RuleZeroPresenceField({
         className="block text-sm text-[var(--text-secondary)]"
         htmlFor={noteId}
       >
-        {t(labelKey)} — {t("note")}
+        {tCommon("labelValue", { label: t(labelKey), value: t("note") })}
         <input
           id={noteId}
           className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[var(--text-primary)]"

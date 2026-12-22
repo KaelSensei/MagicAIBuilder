@@ -27,8 +27,8 @@ describe("install manifest", () => {
     expect(manifest.scope).toBe("/");
     expect(manifest.start_url).toBe("/");
     expect(manifest.id).toBe("/");
-    expect(manifest.theme_color).toBe("#7c3aed");
-    expect(manifest.background_color).toBe("#1b1628");
+    expect(manifest.theme_color).toBe("#0e0f10");
+    expect(manifest.background_color).toBe("#0e0f10");
     expect(manifest).not.toHaveProperty("serviceworker");
     expect(manifest.shortcuts?.map((shortcut) => shortcut.url)).toEqual([
       "/decks",
@@ -121,7 +121,7 @@ describe("install icons", () => {
       height: 512,
     });
     expect(translucentPixelCount(icon)).toBe(0);
-    expect(pixelsOffAccentOutsideSafeZone(icon)).toBe(0);
+    expect(pixelsOffGroundOutsideSafeZone(icon)).toBe(0);
   });
 
   /** iOS paints any transparent pixel of a home-screen icon black. */
@@ -133,18 +133,18 @@ describe("install icons", () => {
       height: 180,
     });
     expect(translucentPixelCount(icon)).toBe(0);
-    expect(colourAt(icon, 0, 0)).toBe("#7c3aed");
+    expect(colourAt(icon, 0, 0)).toBe("#0e0f10");
   });
 });
 
 /**
- * Counts the pixels outside the maskable safe zone that are not the accent
+ * Counts the pixels outside the maskable safe zone that are not the ground
  * colour: a mask may show any of them, so each must be the icon's background.
  *
  * @param icon A decoded square icon.
  * @returns How many pixels outside the central 80% circle are another colour.
  */
-function pixelsOffAccentOutsideSafeZone(icon: Png): number {
+function pixelsOffGroundOutsideSafeZone(icon: Png): number {
   const centre = icon.width / 2;
   const safeRadius = icon.width * 0.4;
   let count = 0;
@@ -152,7 +152,7 @@ function pixelsOffAccentOutsideSafeZone(icon: Png): number {
     for (let x = 0; x < icon.width; x++) {
       const outside =
         Math.hypot(x + 0.5 - centre, y + 0.5 - centre) > safeRadius;
-      if (outside && colourAt(icon, x, y) !== "#7c3aed") count++;
+      if (outside && colourAt(icon, x, y) !== "#0e0f10") count++;
     }
   }
   return count;

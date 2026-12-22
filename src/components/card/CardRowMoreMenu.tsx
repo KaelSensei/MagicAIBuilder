@@ -66,7 +66,7 @@ export function CardRowMoreMenu({ card }: { readonly card: DeckCard }) {
           <DropdownMenu.Content
             align="end"
             sideOffset={4}
-            className="z-50 min-w-[12rem] rounded-md border border-[var(--border)] bg-[var(--surface)] p-1 shadow-lg"
+            className="z-50 min-w-[12rem] rounded-md border border-[var(--line)] bg-[var(--surface)] p-1 shadow-lg"
           >
             <DropdownMenu.Item
               className={MENU_ITEM}

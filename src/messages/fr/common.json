@@ -1,4 +1,5 @@
 {
+  "labelValue": "{label} : {value}",
   "appName": "MagicAIBuilder",
   "nav": {
     "home": "Accueil MagicAIBuilder",
@@ -7,7 +8,7 @@
     "rules": "Règles",
     "newDeck": "Nouveau deck",
     "import": "Importer",
-    "importedDeck": "Deck importé — {date}",
+    "importedDeck": "Deck importé ({date})",
     "createFailed": "Impossible de créer le deck. Réessayez.",
     "createSignedOut": "Votre session a expiré. Reconnectez-vous pour créer un deck."
   },
@@ -46,7 +47,7 @@
   },
   "error": {
     "title": "Une erreur est survenue",
-    "description": "Une erreur inattendue a interrompu cette page. Le problème a été signalé — vous pouvez réessayer ou revenir à vos decks.",
+    "description": "Une erreur inattendue a interrompu cette page. Le problème a été signalé. Vous pouvez réessayer ou revenir à vos decks.",
     "retry": "Réessayer",
     "backToDecks": "Retour à mes decks",
     "reference": "Référence"

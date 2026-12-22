@@ -214,11 +214,11 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
 
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40" />
         <Dialog.Content
           className={cn(
             DIALOG_POSITION,
-            "sm:w-[580px] sm:max-w-[95vw] sm:max-h-[90vh] bg-[var(--surface)] border border-[var(--border)] rounded-t-lg sm:rounded-lg shadow-2xl p-6 flex flex-col gap-4"
+            "sm:w-[580px] sm:max-w-[95vw] sm:max-h-[90vh] bg-[var(--surface)] border border-[var(--line)] rounded-t-lg sm:rounded-lg shadow-2xl p-6 flex flex-col gap-4"
           )}
         >
           {/* Header */}
@@ -281,7 +281,7 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
               type="button"
               onClick={closing.close}
               disabled={status === "saving"}
-              className="px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] rounded hover:border-[var(--text-secondary)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--line)] rounded hover:border-[var(--text-secondary)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {t("import.cancel")}
             </button>
@@ -291,7 +291,7 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
               disabled={
                 !text.trim() || status === "saving" || status === "done"
               }
-              className="px-4 py-2 text-sm bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-4 py-2 text-sm bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {status === "saving" && (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

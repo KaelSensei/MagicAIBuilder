@@ -79,7 +79,7 @@ export function BracketTermBars({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
+        <p className="text-xs text-[var(--text-secondary)]">
           {t("bracket.dimensions")}
         </p>
         <p className="text-xs text-[var(--text-secondary)] italic">

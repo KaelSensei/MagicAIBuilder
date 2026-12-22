@@ -1,11 +1,19 @@
 "use client";
-// Public profile page — shows user info + list of public decks
+/**
+ * A player's public profile: who they are, then their public decks.
+ *
+ * Community (ui). The decks are laid out as the library on My Decks is: the
+ * commander's art whole above the name, no box around a tile.
+ *
+ * @module profile/PublicProfileView
+ */
 import { Link } from "@/i18n/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Layers } from "lucide-react";
 import { useState } from "react";
 import { FollowButton } from "@/components/community/FollowButton";
 import { PlayerBadges } from "@/components/community/PlayerBadges";
+import { bracketTagClass } from "@/components/deck/bracket-badge-styles";
+import { LIBRARY_GRID_CLASS } from "@/components/layout/RouteSkeleton";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
 import type { PublicProfile } from "@/lib/social/public-profile";
 
@@ -22,15 +30,14 @@ interface PublicProfileViewProps {
  */
 const AVATAR_PLACEHOLDER_SRC = "/images/avatar-placeholder.svg";
 
-const BRACKET_COLORS: Record<number, string> = {
-  1: "text-green-400 border-green-400/30 bg-green-400/10",
-  2: "text-blue-400 border-blue-400/30 bg-blue-400/10",
-  3: "text-amber-400 border-amber-400/30 bg-amber-400/10",
-  4: "text-red-400 border-red-400/30 bg-red-400/10",
-  5: "text-fuchsia-400 border-fuchsia-400/30 bg-fuchsia-400/10",
-};
+/** The width of My Decks, so a player's decks line up as one's own do. */
+const PROFILE_PAGE_CLASS =
+  "mx-auto w-full max-w-7xl flex-1 px-4 pt-10 pb-20 sm:px-8";
 
-export function PublicProfileView({ profile, canFollow }: PublicProfileViewProps) {
+export function PublicProfileView({
+  profile,
+  canFollow,
+}: PublicProfileViewProps) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const t = useTranslations("profile");
   const tDeck = useTranslations("deck");
@@ -42,29 +49,33 @@ export function PublicProfileView({ profile, canFollow }: PublicProfileViewProps
   });
 
   return (
-    <main className="flex-1 w-full max-w-4xl mx-auto px-4 py-8 flex flex-col gap-8">
-      {/* Profile header */}
-      <div className="flex items-center gap-4">
+    <main className={PROFILE_PAGE_CLASS}>
+      <div className="flex items-center gap-5">
         {profile.image && profile.image !== failedImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={profile.image}
             alt={displayName}
             onError={() => setFailedImage(profile.image)}
-            className="w-16 h-16 rounded-full border-2 border-[var(--border)] object-cover"
+            className="h-16 w-16 shrink-0 rounded-full border border-[var(--line)] object-cover"
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={AVATAR_PLACEHOLDER_SRC}
             alt={displayName}
-            className="w-16 h-16 rounded-full border-2 border-[var(--border)] bg-[var(--surface)] p-4"
+            className="h-16 w-16 shrink-0 rounded-full border border-[var(--line)] bg-[var(--surface)] p-4"
           />
         )}
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">{displayName}</h1>
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
+            {displayName}
+          </h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            {t("memberSince", { username: profile.username, date: memberSince })}
+            {t("memberSince", {
+              username: profile.username,
+              date: memberSince,
+            })}
             {" · "}
             {t("followingCount", { count: profile.followingCount })}
           </p>
@@ -78,59 +89,54 @@ export function PublicProfileView({ profile, canFollow }: PublicProfileViewProps
         </div>
       </div>
 
-      {/* Decks */}
-      <section>
-        <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[var(--accent-text)]" />
+      <section className="mt-12">
+        <h2 className="mb-6 flex items-baseline gap-2 border-b border-[var(--line)] pb-3 text-[15px] font-semibold text-[var(--text-primary)]">
           {t("publicDecks")}
-          <span className="text-sm font-normal text-[var(--text-secondary)]">
-            ({profile.decks.length})
+          <span className="text-sm font-normal text-[var(--text-secondary)] tabular-nums">
+            {profile.decks.length}
           </span>
         </h2>
 
         {profile.decks.length === 0 ? (
-          <p className="text-sm text-[var(--text-secondary)] py-8 text-center">
+          <p className="py-8 text-sm text-[var(--text-secondary)]">
             {t("noPublicDecks")}
           </p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className={LIBRARY_GRID_CLASS}>
             {profile.decks.map((deck) => {
               const commander = deck.cards[0];
               return (
                 <Link
                   key={deck.id}
                   href={`/deck/${deck.id}`}
-                  className="group rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden hover:border-[var(--accent)]/50 transition-colors"
+                  className="group block rounded-[var(--lumen-radius-lg)] focus-visible:outline-offset-4"
                 >
-                  {/* Commander art */}
-                  <div className="h-24 bg-[var(--background)] overflow-hidden relative">
+                  {/* 11 / 8 is the ratio of a Scryfall art crop: the art stays whole. */}
+                  <div className="aspect-[11/8] overflow-hidden rounded-[var(--lumen-radius-lg)] bg-[var(--surface-elevated)]">
                     {commander?.artCropUri ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={normalizeScryfallImageUrl(commander.artCropUri)}
                         alt={commander.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Layers className="w-8 h-8 text-[var(--border)]" />
-                      </div>
+                      <div className="h-full w-full" />
                     )}
                   </div>
 
-                  {/* Info */}
-                  <div className="p-3">
-                    <p className="text-sm font-medium text-[var(--text-primary)] truncate">
+                  <div className="pt-3">
+                    <p className="truncate text-[15px] leading-5 font-semibold text-[var(--text-primary)]">
                       {deck.name}
                     </p>
                     {commander && (
-                      <p className="text-xs text-[var(--text-secondary)] truncate mt-0.5">
+                      <p className="mt-0.5 truncate text-sm text-[var(--text-secondary)]">
                         {commander.name}
                       </p>
                     )}
                     <div className="flex items-center gap-2 mt-2">
                       <span
-                        className={`text-xs px-1.5 py-0.5 rounded border font-medium ${BRACKET_COLORS[deck.targetBracket] ?? ""}`}
+                        className={`rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${bracketTagClass(deck.targetBracket)}`}
                       >
                         B{deck.targetBracket}
                       </span>
@@ -138,8 +144,7 @@ export function PublicProfileView({ profile, canFollow }: PublicProfileViewProps
                         {deck.format}
                       </span>
                       {deck.isAIGenerated && (
-                        <span className="text-xs text-purple-400">
-                          <span aria-hidden="true">✦ </span>
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">
                           {tDeck("card.aiBadge")}
                         </span>
                       )}

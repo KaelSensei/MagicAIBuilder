@@ -22,7 +22,7 @@ test("a first-time visitor reads the landing page without the onboarding dialog 
 
   // The click fails if a modal backdrop covers the page.
   await page
-    .getByRole("region", { name: "Build the deck you mean, then see it through." })
+    .getByRole("region", { name: "Ninety-nine cards, each for a reason." })
     .getByRole("link", { name: "Start a guest deck", exact: true })
     .click();
 

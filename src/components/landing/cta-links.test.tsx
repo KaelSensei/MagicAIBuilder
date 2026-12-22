@@ -1,9 +1,8 @@
 /**
- * Pins the Lumen classes of the landing's call-to-action links before they
- * move onto the shared button variants (master plan P1-50, audit com S-11):
- * every class a link carried as a local constant must still be on it after
- * the refactor. `toHaveClass` is a superset check, so inert classes the
- * shared base adds are tolerated; the pull request lists them.
+ * Pins the classes of the landing's call-to-action links, drawn by the shared
+ * button variants (master plan P1-50, audit com S-11): one filled button per
+ * section, and quiet links beside it. `toHaveClass` is a superset check, so
+ * inert classes the shared base adds are tolerated.
  *
  * Sociable: the real Auth.js `SessionProvider` takes the session as a prop.
  * The one module replaced is `@/i18n/navigation`: next-intl's navigation
@@ -31,24 +30,20 @@ const SIGNED_IN: Session = {
 };
 
 /**
- * The violet pill of the hero and of the closing call to action. Its focus is
- * the shared `--focus-ring` outline of the button (design audit S1); it was an
- * `--accent` ring.
+ * The filled button of the hero and of the closing call to action: the one
+ * primary action, in `--accent` with its own label colour. Its focus is the
+ * shared `--focus-ring` outline of the button (design audit S1).
  */
-const HERO_PILL =
-  "inline-flex items-center gap-2 rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid";
+const CALL_TO_ACTION =
+  "inline-flex items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid";
 
-/**
- * The quiet accent-coloured link next to the hero's pill. Its focus is the
- * shared outline that globals.css draws on every link; it lost its own
- * `--accent` ring (design audit S1).
- */
-const HERO_QUIET_LINK =
-  "inline-flex items-center rounded-[var(--lumen-radius-pill)] px-4 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)]";
+/** The filled button of the landing bar, smaller than the hero's, with the same focus outline. */
+const NAVBAR_BUTTON =
+  "inline-flex items-center rounded-[var(--radius-control)] bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid";
 
-/** The violet pill of the landing bar, shorter than the hero's, with the same focus outline. */
-const NAVBAR_PILL =
-  "inline-flex items-center rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)] outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid";
+/** The quiet way in for a player who has an account, beside the bar's filled button. */
+const NAVBAR_QUIET_LINK =
+  "inline-flex items-center rounded-[var(--radius-control)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)] outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid";
 
 function classesOf(list: string): readonly string[] {
   return list.split(" ");
@@ -59,56 +54,62 @@ function renderLanding(ui: ReactElement, session: Session | null) {
 }
 
 describe("Hero", () => {
-  it("offers a visitor the guest deck as the violet pill and the capabilities as the quiet link", () => {
+  it("offers a visitor the guest deck as the one filled button, and says it takes no account", () => {
     renderLanding(<Hero />, null);
 
-    const pill = screen.getByRole("link", { name: "Start a guest deck" });
-    expect(pill).toHaveAttribute("href", "/builder/guest");
-    expect(pill).toHaveClass(...classesOf(HERO_PILL));
-
-    const quiet = screen.getByRole("link", { name: "Explore capabilities" });
-    expect(quiet).toHaveAttribute("href", "#capabilities");
-    expect(quiet).toHaveClass(...classesOf(HERO_QUIET_LINK));
+    const start = screen.getByRole("link", { name: "Start a guest deck" });
+    expect(start).toHaveAttribute("href", "/builder/guest");
+    expect(start).toHaveClass(...classesOf(CALL_TO_ACTION));
+    expect(screen.getByText("No account needed.")).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toEqual([start]);
   });
 
-  it("sends a signed-in player to their decks with the same pill", () => {
+  it("sends a signed-in player to their decks with the same button, without the visitor's note", () => {
     renderLanding(<Hero />, SIGNED_IN);
 
-    const pill = screen.getByRole("link", { name: "Open my decks" });
-    expect(pill).toHaveAttribute("href", "/decks");
-    expect(pill).toHaveClass(...classesOf(HERO_PILL));
+    const start = screen.getByRole("link", { name: "Open my decks" });
+    expect(start).toHaveAttribute("href", "/decks");
+    expect(start).toHaveClass(...classesOf(CALL_TO_ACTION));
+    expect(screen.queryByText("No account needed.")).not.toBeInTheDocument();
   });
 });
 
 describe("FinalCta", () => {
-  it("closes with the violet pill, spaced below the subtitle", () => {
+  it("closes with the same button, spaced below the question", () => {
     renderLanding(<FinalCta />, SIGNED_IN);
 
-    const pill = screen.getByRole("link", { name: "Open my decks" });
-    expect(pill).toHaveAttribute("href", "/decks");
-    expect(pill).toHaveClass(...classesOf(HERO_PILL), "mt-6");
+    const start = screen.getByRole("link", { name: "Open my decks" });
+    expect(start).toHaveAttribute("href", "/decks");
+    expect(start).toHaveClass(...classesOf(CALL_TO_ACTION));
+    expect(start.parentElement).toHaveClass("mt-8");
   });
 });
 
 describe("LandingNavbar", () => {
-  it("offers a visitor the guest deck as the bar's pill", () => {
+  it("offers a visitor the guest deck as the bar's filled button, beside a quiet way to sign in", () => {
     renderLanding(<LandingNavbar />, null);
 
-    const pill = screen.getByRole("link", { name: "Guest deck" });
-    expect(pill).toHaveAttribute("href", "/builder/guest");
-    expect(pill).toHaveClass(...classesOf(NAVBAR_PILL));
+    const guestDeck = screen.getByRole("link", { name: "Guest deck" });
+    expect(guestDeck).toHaveAttribute("href", "/builder/guest");
+    expect(guestDeck).toHaveClass(...classesOf(NAVBAR_BUTTON));
+    const signIn = screen.getByRole("link", { name: "Sign in" });
+    expect(signIn).toHaveAttribute("href", "/auth/signin");
+    expect(signIn).toHaveClass(...classesOf(NAVBAR_QUIET_LINK));
   });
 
-  it("sends a signed-in player to their decks with the bar's pill", () => {
+  it("sends a signed-in player to their decks with the bar's button, and drops the sign-in link", () => {
     renderLanding(<LandingNavbar />, SIGNED_IN);
 
-    const pill = screen.getByRole("link", { name: "My Decks" });
-    expect(pill).toHaveAttribute("href", "/decks");
-    expect(pill).toHaveClass(...classesOf(NAVBAR_PILL));
+    const myDecks = screen.getByRole("link", { name: "My Decks" });
+    expect(myDecks).toHaveAttribute("href", "/decks");
+    expect(myDecks).toHaveClass(...classesOf(NAVBAR_BUTTON));
+    expect(
+      screen.queryByRole("link", { name: "Sign in" })
+    ).not.toBeInTheDocument();
   });
 
   // I-40 requirement 2.1: with the cover viewport the page draws under the status bar, so the
-  // sticky bar pads by the top inset on top of its own padding. It stays in the flow, so the
+  // bar pads by the top inset on top of its own padding. It stays in the flow, so the
   // body's side padding keeps it off the notch in landscape and it adds no side inset of its own.
   it("pads by the top safe-area inset and leaves the sides to the body", () => {
     renderLanding(<LandingNavbar />, null);

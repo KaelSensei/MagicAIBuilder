@@ -44,7 +44,7 @@ export function EdhrecCardsSection({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)] font-semibold">
+        <p className="text-[0.6875rem] text-[var(--text-secondary)] font-medium">
           {t("meta.popularEdhrec")}
         </p>
         {edhrec.cards.length > 0 && (
@@ -57,7 +57,7 @@ export function EdhrecCardsSection({
               }
               className="w-3 h-3 accent-[var(--accent)]"
             />
-            <span className="text-[10px] text-[var(--text-secondary)]">
+            <span className="text-[0.6875rem] text-[var(--text-secondary)]">
               {t("meta.notInDeck")}
             </span>
           </label>

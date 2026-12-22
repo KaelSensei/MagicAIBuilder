@@ -1,62 +1,37 @@
-"use client";
-
-import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { useSession } from "next-auth/react";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { ButtonLink } from "@/components/ui/ButtonLink";
-import { HeroPreview } from "./HeroPreview";
-
-const SECONDARY_LINK_CLASS =
-  "inline-flex items-center rounded-[var(--lumen-radius-pill)] px-4 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)]";
+import { OpeningHand } from "./OpeningHand";
+import { StartLink } from "./StartLink";
 
 /**
- * Introduces the Commander-first capabilities available in the application.
+ * The page's opening: what the product is for, the way in, and a hand of seven
+ * real cards to draw again.
  *
  * @returns the hero section
  */
 export function Hero() {
   const t = useTranslations("landing");
-  const { status } = useSession();
-  const isLoggedIn = status === "authenticated";
-  const ctaHref = isLoggedIn ? "/decks" : "/builder/guest";
-  const ctaLabel = isLoggedIn ? t("hero.ctaLoggedIn") : t("hero.ctaLoggedOut");
 
   return (
     <section
-      className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:px-8 md:py-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]"
+      className="overflow-x-clip pt-14 md:pt-20"
       id="top"
       aria-labelledby="landing-title"
     >
-      <div>
-        <p className="mb-5 inline-flex items-center gap-2 rounded-[var(--lumen-radius-pill)] bg-[var(--accent-soft)] px-3 py-1 text-sm font-medium text-[var(--accent-text)]">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("hero.eyebrow")}
-        </p>
+      <div className="mx-auto max-w-[82rem] px-4 md:px-8">
         <h1
           id="landing-title"
-          className="max-w-[16ch] text-4xl font-semibold tracking-tight text-[var(--text-primary)] md:text-6xl"
+          className="max-w-[16ch] text-[clamp(2.625rem,6.6vw,5.75rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-[var(--text-primary)]"
         >
           {t("hero.heading")}
         </h1>
-        <p className="mt-5 max-w-xl text-base leading-7 text-[var(--text-secondary)] md:text-lg">
-          {t("hero.subtitle")}
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          {/* gap-2 keeps the arrow 8px from the label, as the landing drew it. */}
-          <ButtonLink href={ctaHref} size="lg" className="gap-2">
-            {ctaLabel}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </ButtonLink>
-          <Link href="#capabilities" className={SECONDARY_LINK_CLASS}>
-            {t("hero.secondaryCta")}
-          </Link>
+        <div className="mt-7 flex flex-col gap-6 md:mt-9 md:flex-row md:items-end md:justify-between md:gap-12">
+          <p className="max-w-[46ch] text-base leading-7 text-pretty text-[var(--text-secondary)] md:text-lg md:leading-8">
+            {t("hero.subtitle")}
+          </p>
+          <StartLink />
         </div>
-        <p className="mt-4 max-w-xl text-sm text-[var(--text-secondary)]">
-          {t("hero.note")}
-        </p>
       </div>
-      <HeroPreview />
+      <OpeningHand />
     </section>
   );
 }

@@ -12,7 +12,7 @@
 
 /** The class of the section card around the check. */
 export const MANA_BASE_CHECK_FRAME =
-  "rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4";
+  "rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4";
 
 /** The class of the check's title. */
 export const MANA_BASE_CHECK_TITLE =

@@ -28,7 +28,7 @@ export function TournamentDecksSection({
 
   return (
     <div className="space-y-2">
-      <p className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)] font-semibold">
+      <p className="text-[0.6875rem] text-[var(--text-secondary)] font-medium">
         {t("meta.competitive")}
       </p>
       {tournament.observedAt && (

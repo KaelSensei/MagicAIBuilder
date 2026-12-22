@@ -63,8 +63,8 @@ describe("the page of one Commander announcement", () => {
   });
 
   it.each([
-    ["en", "Commander changes of February 9, 2026 — MagicAIBuilder"],
-    ["fr", "Changements Commander du 9 février 2026 — MagicAIBuilder"],
+    ["en", "Commander changes of February 9, 2026"],
+    ["fr", "Changements Commander du 9 février 2026"],
   ])(
     "asks search engines not to index it, titled with its day in %s",
     async (locale, title) => {

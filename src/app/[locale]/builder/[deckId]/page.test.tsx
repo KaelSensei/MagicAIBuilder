@@ -1275,7 +1275,7 @@ describe("characterization: builder page shell", () => {
         name: /draw opening hand/i,
       });
       const dialog = screen.getByRole("dialog", {
-        name: /^Playtest .* Talrand Spells$/,
+        name: "Playtest: Talrand Spells",
       });
       expect(dialog).toContainElement(drawHand);
       await waitFor(() =>

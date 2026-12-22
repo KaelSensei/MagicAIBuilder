@@ -35,7 +35,7 @@ export function RulesSearchResults({
       {results.map((result) => (
         <article
           key={`${result.kind}-${result.reference}`}
-          className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-3"
+          className="rounded-md border border-[var(--line)] bg-[var(--surface)] p-3"
         >
           <p className="text-xs font-semibold text-[var(--accent-text)]">
             {result.kind === "rule" ? (

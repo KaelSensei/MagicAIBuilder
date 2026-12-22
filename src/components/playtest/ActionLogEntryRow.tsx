@@ -47,7 +47,7 @@ export function ActionLogEntryRow({
 
   return (
     <li className="flex items-center gap-2 rounded-md px-2 py-1 text-xs hover:bg-[var(--surface-hover)]">
-      <span className="shrink-0 text-[10px] text-[var(--text-secondary)]">
+      <span className="shrink-0 text-[0.6875rem] text-[var(--text-secondary)]">
         {t("turn", { turn: entry.turn })} · {phaseLabel(entry.phase)}
       </span>
       {editing ? (
@@ -120,7 +120,7 @@ function EntryEditor({
         if (event.key === "Escape") onCancel();
       }}
       aria-label={t("editEntry")}
-      className="min-w-0 flex-1 rounded border border-purple-400/50 bg-[var(--background)] px-2 py-1 text-[var(--text-primary)]"
+      className="min-w-0 flex-1 rounded border border-[var(--accent)] bg-[var(--background)] px-2 py-1 text-[var(--text-primary)]"
     />
   );
 }

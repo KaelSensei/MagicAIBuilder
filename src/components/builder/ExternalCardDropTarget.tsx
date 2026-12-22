@@ -87,7 +87,7 @@ export function ExternalCardDropTarget({ zone }: ExternalCardDropTargetProps) {
       {isDragOver && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/40"
         >
           <p className="rounded-[var(--lumen-radius-xl)] border border-dashed border-[var(--accent)] bg-[var(--surface)] px-6 py-4 text-base font-semibold text-[var(--text-primary)] shadow-[var(--lumen-shadow-lg)]">
             {hint}

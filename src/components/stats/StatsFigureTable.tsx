@@ -36,7 +36,7 @@ export interface StatsFigureTableProps {
 }
 
 /** The class of a body cell in every table of the page. */
-export const STATS_CELL = "border-t border-[var(--border)] px-2 py-2 align-top";
+export const STATS_CELL = "border-t border-[var(--line)] px-2 py-2 align-top";
 
 /** A captioned table of deck counts, each with its denominator and its decks. */
 export function StatsFigureTable(props: StatsFigureTableProps) {
@@ -51,7 +51,7 @@ export function StatsFigureTable(props: StatsFigureTableProps) {
         <caption className="mb-2 text-left text-lg font-semibold">
           {caption}
         </caption>
-        <thead className="text-xs uppercase text-[var(--text-secondary)]">
+        <thead className="text-xs text-[var(--text-secondary)] [&_th]:font-medium">
           <tr>
             <th scope="col" className="px-2 py-1">
               {header}

@@ -39,8 +39,8 @@ export function TabButton({
       className={cn(
         "px-2 py-0.5 text-xs rounded transition-colors",
         active
-          ? "bg-[var(--accent)] text-white"
-          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5"
+          ? "bg-[var(--accent)] text-[var(--on-accent)]"
+          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
       )}
     >
       {children}

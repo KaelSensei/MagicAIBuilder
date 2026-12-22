@@ -43,7 +43,7 @@ export function ViewerRatingControls({
   }
 
   return (
-    <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-4">
+    <div className="flex flex-col gap-2 border-t border-[var(--line)] pt-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-[var(--text-primary)]">
           {t("yourRating")}

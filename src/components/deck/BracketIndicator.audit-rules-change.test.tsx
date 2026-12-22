@@ -73,7 +73,7 @@ describe("the bracket audit — the newest Commander announcement", () => {
     const audit = await auditOf(aDeckOf([card("Mana Drain"), card("Opt")]));
 
     expect(await audit.findByRole("region", { name: TITLE })).toHaveTextContent(
-      "December 14, 2026 — New Game Changers (1): Mana Drain"
+      "December 14, 2026. New Game Changers (1): Mana Drain"
     );
     expect(
       audit.getByRole("link", { name: "Every Commander rules change" })

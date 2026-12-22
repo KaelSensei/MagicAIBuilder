@@ -44,7 +44,7 @@ function ManaPips({ manaCost, cmc }: { readonly manaCost?: string; readonly cmc?
   }
   if (cmc != null) {
     return (
-      <span className="text-[10px] font-mono text-white/80 bg-black/40 rounded px-1 py-0.5 leading-none">
+      <span className="text-[0.6875rem] font-mono text-white/80 bg-black/40 rounded px-1 py-0.5 leading-none">
         {cmc}
       </span>
     );
@@ -132,7 +132,7 @@ export function CardImage({
           transition={{ duration: 0.18 }}
         >
           <div className="bg-gradient-to-t from-black/85 via-black/40 to-transparent pt-6 pb-2 px-2">
-            <p className="text-white text-[11px] font-semibold leading-tight truncate drop-shadow">
+            <p className="text-white text-[0.6875rem] font-semibold leading-tight truncate drop-shadow">
               {name}
             </p>
             {(manaCost || cmc != null) && (
@@ -153,7 +153,9 @@ export function CardImage({
           exit={{ opacity: 0, scale: 0.7 }}
           transition={{ duration: 0.15 }}
         >
-          <span className="text-white text-base font-bold leading-none">+</span>
+          <span className="text-[var(--on-accent)] text-base font-bold leading-none">
+            +
+          </span>
         </motion.div>
       )}
     </>

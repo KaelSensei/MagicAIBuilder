@@ -86,7 +86,7 @@ function PlaytestStartScreen({
             type="checkbox"
             checked={multiplayer}
             onChange={(event) => setMultiplayer(event.target.checked)}
-            className="h-4 w-4 accent-purple-600"
+            className="h-4 w-4 accent-[var(--accent)]"
           />
           {t("start.multiplayer")}
         </label>
@@ -99,7 +99,7 @@ function PlaytestStartScreen({
       <button
         type="button"
         onClick={() => onStart({ multiplayer, trialCardIds })}
-        className="px-8 py-3 bg-purple-600 hover:bg-purple-500 text-white font-medium rounded-lg transition-colors text-sm shadow-lg shadow-purple-900/50"
+        className="px-8 py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] font-medium rounded-lg transition-colors text-sm"
       >
         {t("start.action")}
       </button>
@@ -111,6 +111,7 @@ function PlaytestStartScreen({
 
 export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
   const t = useTranslations("playtest");
+  const tCommon = useTranslations("common");
 
   // Fine-grained selectors: the modal re-renders on engine changes only.
   const engine = usePlaytestStore((s) => s.engine);
@@ -236,18 +237,18 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
         {/* Header */}
         <div
           data-testid="playtest-header"
-          className="flex shrink-0 flex-col gap-3 border-b border-[var(--border)] px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between"
+          className="flex shrink-0 flex-col gap-3 border-b border-[var(--line)] px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between"
         >
           <div className="flex min-w-0 items-center gap-3">
             <Layers
-              className="w-5 h-5 text-purple-400 shrink-0"
+              className="w-5 h-5 text-[var(--accent-text)] shrink-0"
               aria-hidden="true"
             />
             <ModalTitle className="truncate font-semibold text-[var(--text-primary)]">
-              {t("title")} — {deck.name}
+              {tCommon("labelValue", { label: t("title"), value: deck.name })}
             </ModalTitle>
             {engine && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 whitespace-nowrap">
+              <span className="text-xs px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] whitespace-nowrap">
                 {t("turn", { turn: engine.turn })}
                 {engine.mulliganCount > 0 &&
                   ` · ${t("mulliganCount", { count: engine.mulliganCount })}`}
@@ -387,7 +388,7 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
                     type="button"
                     onClick={mulligan}
                     disabled={!canMulligan}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text-secondary)] transition-all hover:border-purple-500 hover:text-[var(--text-primary)] hover:bg-purple-500/10 disabled:border-[var(--border)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg border border-[var(--line)] text-sm font-medium text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:border-[var(--line)] disabled:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:hover:bg-transparent"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     {t("mulligan")}

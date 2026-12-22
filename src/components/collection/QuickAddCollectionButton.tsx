@@ -73,7 +73,7 @@ export function QuickAddCollectionButton({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-0.5 text-[10px] font-medium text-green-400 bg-green-400/15 border border-green-400/30 rounded px-1.5 py-0.5",
+          "inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-green-400 bg-green-400/15 border border-green-400/30 rounded px-1.5 py-0.5",
           className
         )}
         title={t("owned", { count: owned })}
@@ -96,7 +96,7 @@ export function QuickAddCollectionButton({
       type="button"
       onClick={handleClick}
       className={cn(
-        "inline-flex min-h-6 items-center gap-0.5 text-[10px] font-medium text-[var(--accent-text)] bg-[var(--accent)]/10 border border-[var(--accent)]/30 rounded px-1.5 py-0.5 hover:bg-[var(--accent)]/20 transition-colors",
+        "inline-flex min-h-6 items-center gap-0.5 text-[0.6875rem] font-medium text-[var(--accent-text)] bg-[var(--accent)]/10 border border-[var(--accent)]/30 rounded px-1.5 py-0.5 hover:bg-[var(--accent)]/20 transition-colors",
         className
       )}
       aria-label={t("ownCard", { name: card.name })}

@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/components/ui/utils";
 
-/** A pick button's background, at rest and once its card is picked. */
+/** A pick button's background and glyph colour, at rest and once its card is picked. */
 export interface SuggestionPickColours {
   readonly idle: string;
   readonly picked: string;
@@ -29,7 +29,7 @@ export interface SuggestionPickButtonProps {
   readonly label: string;
   /** Whether the card is picked for the change preview. */
   readonly picked: boolean;
-  /** Its box and shape, apart from the background. */
+  /** Its box and shape, apart from the colours. */
   readonly className: string;
   readonly colours: SuggestionPickColours;
   /** The glyph shown while the card is not picked; a check mark replaces it once picked. */

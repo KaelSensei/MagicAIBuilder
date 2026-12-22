@@ -52,7 +52,7 @@ export function TrialCardsPicker({
   const choices = useMemo(() => trialCardChoices(cards), [cards]);
 
   return (
-    <fieldset className="w-full max-w-md space-y-2 rounded-lg border border-[var(--border)] p-3 text-sm text-[var(--text-secondary)]">
+    <fieldset className="w-full max-w-md space-y-2 rounded-lg border border-[var(--line)] p-3 text-sm text-[var(--text-secondary)]">
       <legend className="px-1 font-medium text-[var(--text-primary)]">
         {t("legend")}
       </legend>
@@ -171,7 +171,7 @@ function TrialCardList({
                 checked={checked}
                 disabled={atLimit && !checked}
                 onChange={() => onToggle(card.id)}
-                className="h-4 w-4 accent-purple-600"
+                className="h-4 w-4 accent-[var(--accent)]"
               />
               <span>
                 {copies > 1 ? t("copy", { name, copy, copies }) : name}

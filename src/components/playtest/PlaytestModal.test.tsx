@@ -478,7 +478,7 @@ describe("PlaytestModal", () => {
       await openFromBuilder();
 
       expect(
-        screen.getByRole("dialog", { name: "Playtest — Kenrith Goodstuff" })
+        screen.getByRole("dialog", { name: "Playtest: Kenrith Goodstuff" })
       ).toBeInTheDocument();
       // The builder leaves the accessibility tree, so Tab and a screen
       // reader no longer reach the page covered by the playtest.

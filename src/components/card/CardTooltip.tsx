@@ -67,7 +67,7 @@ export function CardTooltip({ card, children }: CardTooltipProps) {
       {pos &&
         createPortal(
           <div
-            className="pointer-events-none fixed z-9999 overflow-hidden rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--lumen-shadow-lg)]"
+            className="pointer-events-none fixed z-9999 overflow-hidden rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--lumen-shadow-lg)]"
             style={{ left: pos.x, top: pos.y, width: TOOLTIP_WIDTH, height: TOOLTIP_HEIGHT }}
           >
             <Image

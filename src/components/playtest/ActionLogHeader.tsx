@@ -32,7 +32,7 @@ export interface ActionLogHeaderProps {
 }
 
 const ACTION_CLASS =
-  "flex items-center gap-1 rounded px-2 py-1 text-[10px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]";
+  "flex items-center gap-1 rounded px-2 py-1 text-[0.6875rem] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]";
 
 type CopyStatus = "idle" | "copied" | "error";
 

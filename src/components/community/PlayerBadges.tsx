@@ -38,7 +38,7 @@ export function PlayerBadges({ badges }: PlayerBadgesProps) {
         return (
           <li
             key={badge}
-            className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border font-medium ${BADGE_STYLES[badge]}`}
+            className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded border font-medium ${BADGE_STYLES[badge]}`}
           >
             <Icon className="w-3 h-3" aria-hidden="true" />
             {t(BADGE_LABEL_KEYS[badge])}

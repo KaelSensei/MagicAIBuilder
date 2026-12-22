@@ -1,162 +1,122 @@
-# MagicAIBuilder — Design System
+# MagicAIBuilder design system: Ledger
 
-Color scheme, typography, and visual identity reference.
+The interface is a neutral instrument around the cards. Its chrome has no hue: the colour on screen comes from card art and from data that means something (mana, brackets, warnings).
 
----
+The source of truth is the code: [`src/styles/globals.css`](../../src/styles/globals.css) for the tokens, `src/components/ui/` for the primitives. This page says what they are for. When the two disagree, the code is right and this page needs a fix.
 
-## Color Scheme
+## Colour
 
-### App (Authenticated UI)
+Dark is the default. `[data-theme="light"]` overrides the same names.
 
-| Token              | Hex       | Usage                   |
-| ------------------ | --------- | ----------------------- |
-| `--background`     | `#0a0a0f` | Page background         |
-| `--surface`        | `#12121a` | Cards, panels           |
-| `--surface-hover`  | `#1a1a25` | Hovered surfaces        |
-| `--border`         | `#2a2a35` | Borders, dividers       |
-| `--text-primary`   | `#e8e8ec` | Body text               |
-| `--text-secondary` | `#8888a0` | Muted / secondary text  |
-| `--accent`         | `#6366f1` | Primary action (indigo) |
-| `--accent-hover`   | `#818cf8` | Hovered accent          |
+| Token                | Dark      | Light     | Use                                                                            |
+| -------------------- | --------- | --------- | ------------------------------------------------------------------------------ |
+| `--background`       | `#0e0f10` | `#f7f7f5` | The page, the header, the editor's panels                                      |
+| `--surface`          | `#151618` | `#ffffff` | A panel that must leave the page: dialog, menu, card                           |
+| `--surface-elevated` | `#1b1c1f` | `#ffffff` | A panel on a panel                                                             |
+| `--surface-hover`    | `#222428` | `#eeeeeb` | The fill under the pointer                                                     |
+| `--border`           | `#6d7179` | `#85878c` | The outline of a control that a player types in or picks from. 3:1 on surfaces |
+| `--line`             | `#2a2c30` | `#e2e2de` | The hairline between panels and rows. Decoration: nothing may depend on it     |
+| `--text-primary`     | `#eceded` | `#17181a` | Names, titles, figures                                                         |
+| `--text-secondary`   | `#a1a4aa` | `#56585e` | Labels, help, what can wait                                                    |
+| `--accent`           | `#eceded` | `#17181a` | The fill of the primary button. Never a text colour                            |
+| `--accent-hover`     | `#cfd1d4` | `#3a3c41` | That fill under the pointer                                                    |
+| `--on-accent`        | `#111213` | `#fafafa` | The label on that fill. Never `text-white`: the fill is near-white in dark     |
+| `--accent-text`      | `#eceded` | `#17181a` | Emphasised copy: a link, the chosen state                                      |
+| `--accent-soft`      | `#26282c` | `#e9e9e6` | The quiet fill of a chosen option, and of a skeleton                           |
+| `--focus-ring`       | `#7aa2ff` | `#1f4fd1` | Keyboard focus, and nothing else                                               |
 
-**Light theme overrides** (via `[data-theme="light"]`):
+### Status
 
-| Token              | Hex       |
-| ------------------ | --------- |
-| `--background`     | `#f8f9fa` |
-| `--surface`        | `#ffffff` |
-| `--surface-hover`  | `#f1f3f5` |
-| `--border`         | `#e2e8f0` |
-| `--text-primary`   | `#0f172a` |
-| `--text-secondary` | `#64748b` |
-| `--accent`         | `#6366f1` |
-| `--accent-hover`   | `#4f46e5` |
+| Token            | Dark      | Light     | Means               | Bracket |
+| ---------------- | --------- | --------- | ------------------- | ------- |
+| `--tone-success` | `#5cc489` | `#1c7243` | Done, legal, owned  | 1       |
+| `--tone-info`    | `#79a8f0` | `#245cb0` | Neutral information | 2       |
+| `--tone-warning` | `#e0ac4a` | `#8a5a00` | Look at this        | 3       |
+| `--tone-danger`  | `#f07f76` | `#b3302a` | Error, illegal      | 4       |
+| `--tone-special` | `#d692d8` | `#8d3a92` | cEDH                | 5       |
 
-### MTG Mana Colors
+Components write status with Tailwind names. `@theme` maps them onto the tones, so `text-red-400`, `text-amber-400`, `text-green-400`, `text-blue-400` and `text-fuchsia-400` are readable in both themes. The mapped shades are 200 to 500, depending on the hue. `red-600` and `red-700` are fills under white text.
 
-| Color     | Hex       | CSS variable       |
-| --------- | --------- | ------------------ |
-| White     | `#f9faf4` | `--mana-white`     |
-| Blue      | `#0e68ab` | `--mana-blue`      |
-| Black     | `#150b00` | `--mana-black`     |
-| Red       | `#d3202a` | `--mana-red`       |
-| Green     | `#00733e` | `--mana-green`     |
-| Colorless | `#ccc2c0` | `--mana-colorless` |
+A status is never told by its hue alone: write the number, the word or the icon beside it. Bracket colours come from `src/components/deck/bracket-badge-styles.ts` and the number is always there.
 
-### Bracket Colors
+### Mana
 
-| Bracket   | Hex       | CSS variable  |
-| --------- | --------- | ------------- |
-| Bracket 1 | `#22c55e` | `--bracket-1` |
-| Bracket 2 | `#3b82f6` | `--bracket-2` |
-| Bracket 3 | `#f59e0b` | `--bracket-3` |
-| Bracket 4 | `#ef4444` | `--bracket-4` |
-| Bracket 5 | `#d946ef` | `--bracket-5` |
+Mana symbols are the official ones that Scryfall serves, drawn by `ManaSymbol` and `ManaCostDisplay` (`src/components/card/ManaSymbol.tsx`), in WUBRG order. The `--mana-*` tokens are for charts.
 
-### Landing Page (Marketing)
+## Type
 
-| Token              | Hex                     | Usage                                       |
-| ------------------ | ----------------------- | ------------------------------------------- |
-| `--gold` (primary) | `#7c5cfc`               | Brand violet — all UI elements              |
-| `--gold-light`     | `#a78bfa`               | Lighter violet — gradients, text highlights |
-| `--gold-dark`      | `#4f35c2`               | Deeper violet — button dark end             |
-| `--accent`         | `#00e5ff`               | Cyan — AI-specific elements only            |
-| `--black`          | `#07060f`               | Page background                             |
-| `--deep`           | `#0c0b18`               | Alternate section background                |
-| `--card-bg`        | `#100f1e`               | Card/panel backgrounds                      |
-| `--surface`        | `#16152a`               | Elevated surfaces (nav, headers)            |
-| `--border`         | `rgba(124,92,252,0.22)` | Default border                              |
-| `--text`           | `#e2dff5`               | Body text                                   |
-| `--muted`          | `#6b6890`               | Secondary text                              |
-| `--white`          | `#f0eeff`               | Near-white headings                         |
+Geist for everything, with tabular numerals (`tabular-nums`) wherever figures line up. Inter follows it in the stack for Cyrillic, which Geist lacks. Both are files under `src/styles/fonts/`; a build downloads no font.
 
-**Color logic:** Violet (`--gold` family) = product/brand. Cyan (`--accent`) = exclusively AI-related elements (AI prompt bar, AI badge, AI suggestion box). This creates an instant visual language: violet = product, cyan = intelligence.
+Three weights: 400 to read, 500 for a control or a label, 600 for a title. `font-bold` is 600.
 
----
+| Role                   | Size and classes                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| Page title             | 28 px: `text-[28px] leading-9 font-semibold tracking-tight`                           |
+| A deck's name, public  | 28 px, 36 px from `md`                                                                |
+| Landing headings       | `clamp()` sizes in `src/components/landing/`, weight 500                              |
+| Section title          | `text-lg font-semibold`                                                               |
+| Page introduction      | 15 px: `text-[0.9375rem] leading-6 text-[var(--text-secondary)]`, at most `64ch` wide |
+| Body                   | `text-sm`                                                                             |
+| Dense rows and labels  | 13 px: `text-[0.8125rem]`, or `text-xs`                                               |
+| The smallest text used | 11 px: `text-[0.6875rem]`, for a mark inside a row. Nothing is smaller                |
 
-## Typography
+No uppercase labels above titles and no gradient text.
 
-### Font Families
+## Space and shape
 
-| Font                  | CSS Variable         | Weights            | Usage                                   |
-| --------------------- | -------------------- | ------------------ | --------------------------------------- |
-| **Cinzel Decorative** | `--font-cinzel-deco` | 700, 900           | Hero H1, section H2, logo, step numbers |
-| **Cinzel**            | `--font-cinzel`      | 400, 600, 700      | Nav links, labels, buttons, plan names  |
-| **Inter**             | `--font-inter`       | 300, 400, 500, 600 | Body text, paragraphs, descriptions     |
-| **Geist**             | `--font-geist-sans`  | variable           | App UI (authenticated pages)            |
+- **Page**: `max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8`, sections `gap-6` or `gap-8` apart. Text to read stays under 75 characters a line.
+- **Panels lie flat.** A hairline (`border-[var(--line)]`) parts two sections. A box is for what stands apart from the page: a dialog, a menu, a notice.
+- **Radii**: `--radius-control` (8 px) for buttons and fields, `--lumen-radius-sm` to `-3xl` (4 to 16 px) for panels, `--lumen-radius-pill` only for what is round by nature (switch, dot, avatar).
+- **Shadows**: `--lumen-shadow-sm` is empty on purpose. `-md` and `-lg` are for what floats: menus, dialogs, a dragged card.
+- **Phone**: nothing scrolls sideways at 390 px except a row of tabs. A bar at the edge of the window uses the `safe-*` utilities, explained in `globals.css`.
 
-Inter and Geist are loaded with `next/font/local` in `src/app/[locale]/layout.tsx`, from files committed under `src/styles/fonts/` (sources, licences and coverage in its README). A build never downloads a font. Monospace text uses Tailwind's `font-mono`, the system monospace stack.
+## Cards
 
-### Usage Rules
+A card is shown whole, with its artist and copyright lines, as Scryfall asks (https://scryfall.com/docs/api/images). Its corners are `--radius-card`, 3 mm on a card of 63 by 88 mm. An art crop is for a deck's cover and the editor's commander banner, where the whole card is one step away.
 
-| Context               | Font              | Weight  | Size                       | Style                                 |
-| --------------------- | ----------------- | ------- | -------------------------- | ------------------------------------- |
-| Landing hero H1       | Cinzel Decorative | 900     | `clamp(2.8rem, 7vw, 6rem)` | Gradient text (violet → cyan)         |
-| Landing section H2    | Cinzel Decorative | 700     | `clamp(1.8rem, 4vw, 3rem)` | White (`--white`)                     |
-| Landing eyebrow/label | Cinzel            | 400–600 | `0.7–0.85rem`              | Uppercase, wide tracking (`0.3em`)    |
-| Landing nav links     | Cinzel            | 500     | `0.85rem`                  | Uppercase, `0.08em` tracking          |
-| Landing body text     | Inter             | 300–400 | `1–1.2rem`                 | Muted color, `1.7` line-height        |
-| App headings          | Geist             | 600–700 | `1.5–2rem`                 | `--text-primary`                      |
-| App body              | Geist             | 400     | `0.875–1rem`               | `--text-primary` / `--text-secondary` |
-| App monospace         | `font-mono`       | 400     | `0.8rem`                   | Mana costs, code-like data            |
+A row saved without an image shows the card's name in the card's place (`WholeCard`).
 
-### Gradient Text Effect
+## Motion
 
-Used on hero headlines and stat numbers:
+`--transition-fast` (120 ms), `--transition-normal` (200 ms) and `--transition-slow` (400 ms) share one curve, `--ease-out`. A card under the pointer rises by 2 px. Anything that moves by itself sits behind `motion-safe:` or stops under `prefers-reduced-motion`.
 
-```css
-background: linear-gradient(
-  135deg,
-  var(--white) 0%,
-  var(--gold-light) 60%,
-  var(--accent) 100%
-);
--webkit-background-clip: text;
-background-clip: text;
-color: transparent;
-```
+## Focus
 
----
+One indicator: a 2 px solid outline in `--focus-ring`, 2 px outside the control. The base layer of `globals.css` draws it on every native control, so a component adds no focus class. A field inside a shell hides its own outline and the shell draws it (`src/components/ui/focus.ts`).
 
-## Visual Effects
+## Components
 
-| Effect            | Where                | Implementation                                                       |
-| ----------------- | -------------------- | -------------------------------------------------------------------- |
-| Noise overlay     | Landing background   | SVG `feTurbulence` as `::before` fixed layer, `opacity: 0.4`         |
-| Gradient glow BG  | Hero section         | 3 layered radial gradients (violet center, cyan accents, dark edges) |
-| Scroll reveal     | All landing sections | IntersectionObserver adds `.visible` class, CSS transition `0.7s`    |
-| Floating mana     | Hero background      | Emoji particles with CSS `@keyframes float`, `opacity: 0.06`         |
-| Typewriter AI bar | Product section      | `useTypewriter` hook rotates text every 3.5s                         |
-| Button glow       | CTA buttons          | `box-shadow` with rgba violet, expands on hover                      |
-| Card hover lift   | Pain/stat cards      | `translateY(-3px)` + border color change on hover                    |
+| Component                                           | Use                                                                                 |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `ui/Button`, `ui/ButtonLink`                        | `primary` (one per view), `secondary` (outline), `ghost` (no outline)               |
+| `ui/Input`                                          | Text field. `fieldShellClassName` gives a select the same look                      |
+| `ui/SegmentedControl`                               | Two to five exclusive choices, such as a view or a density                          |
+| `ui/Modal`, `ui/Card`, `ui/Toast`                   | What leaves the page                                                                |
+| `rules-tab-styles.ts` (rules reference)             | Tabs: words on a hairline, a 2 px bar under the open one                            |
+| `layout/RouteSkeleton`, `deck/DeckShowcaseSkeleton` | The loading state of a page: its own columns and hairlines, empty, so nothing moves |
+| `deck/LibraryTool`                                  | A tool that opens under the library's toolbar when it is asked for                  |
+| `deck/DeckShowcase`, `deck/ReadOnlyDeckList`        | A deck someone else reads: the commander whole, the list in columns                 |
+| `layout/BrandMark`                                  | The product's mark: an untapped card beside a tapped one                            |
 
----
+Icons are Lucide, in the text's colour. An icon does not decorate a title.
 
-## Mana Symbols
+## Copy
 
-Real Scryfall SVGs used throughout the app:
+- Say what happened and what to do next, in short sentences.
+- No em dash: use a full stop, a colon, a comma or parentheses. A card's type line keeps its own ("Creature — Elf"); it comes from the card data.
+- No emoji, and no sparkle for what a model writes: the word "AI" says it.
+- `en` and `fr` are written; the other locales carry the English text until someone translates them.
+- A page's title leaves the product's name out: the root layout's template adds it.
 
-```
-https://svgs.scryfall.io/card-symbols/{W,U,B,R,G,C}.svg
-```
+## What the tests enforce
 
-In-app colored pills (ManaSymbol component):
+| Test                                   | Fails when                                                                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/styles/contrast.test.ts`          | A text or a tone is under 4.5:1, or `--border` or `--focus-ring` under 3:1, on any surface of a theme; a chrome token has a hue; `--line` is as strong as `--border`     |
+| `src/styles/chrome-policy.test.ts`     | A component writes white on the accent fill, uses a violet, purple or indigo class, a `Sparkles` icon or an emoji, or reads a `var()` that `globals.css` does not define |
+| `src/styles/accent-not-text.test.ts`   | `--accent` colours a text. It is a fill; `--accent-text` is for copy                                                                                                     |
+| `src/styles/focus-ring-policy.test.ts` | A component draws its own focus ring                                                                                                                                     |
+| `src/styles/lumen-tokens.test.ts`      | A radius or a shadow token leaves the values above                                                                                                                       |
+| `src/i18n/messages.test.ts`            | A locale file contains an em dash                                                                                                                                        |
 
-| Color         | Background   | Text         | Border       |
-| ------------- | ------------ | ------------ | ------------ |
-| W (White)     | `yellow-100` | `yellow-900` | `yellow-300` |
-| U (Blue)      | `blue-600`   | `white`      | `blue-400`   |
-| B (Black)     | `gray-900`   | `gray-100`   | `gray-600`   |
-| R (Red)       | `red-600`    | `white`      | `red-400`    |
-| G (Green)     | `green-700`  | `white`      | `green-500`  |
-| C (Colorless) | `gray-400`   | `gray-900`   | `gray-300`   |
-
----
-
-## Spacing & Layout
-
-- Max content width: `1100px` (product section), `900px` (how it works), `800px` (stats)
-- Section padding: `6rem 2rem` (desktop), tighter on mobile
-- Card border radius: `8–12px`
-- Button border radius: `4px`
-- Transition timing: `0.2–0.35s ease` or `cubic-bezier(0.4, 0, 0.2, 1)`
+The policy test exists because nothing else reports these: white on the accent fill cannot be read in the dark theme, and an undefined `var()` paints nothing while TypeScript and Tailwind stay silent. Violet, sparkles and emoji are the look this design replaced, and the test keeps them out.

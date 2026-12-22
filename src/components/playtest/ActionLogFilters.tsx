@@ -25,7 +25,7 @@ export interface ActionLogFiltersProps {
 }
 
 const TOGGLE_CLASS =
-  "rounded-md border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-secondary)] aria-pressed:border-purple-400/60 aria-pressed:text-[var(--text-primary)]";
+  "rounded-md border border-[var(--line)] px-2 py-1 text-xs text-[var(--text-secondary)] aria-pressed:border-[var(--accent)] aria-pressed:text-[var(--text-primary)]";
 
 /**
  * Two fieldsets of toggle buttons, turns then phases, each with a first

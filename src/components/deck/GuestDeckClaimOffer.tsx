@@ -160,7 +160,7 @@ export function GuestDeckClaimOffer({
       aria-labelledby={state.kind === "saved" ? undefined : titleId}
       aria-live="polite"
       className={cn(
-        "flex gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface-elevated)] p-4",
+        "flex gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface-elevated)] p-4",
         PLACEMENT_CLASSES[placement]
       )}
     >

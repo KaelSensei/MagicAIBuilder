@@ -56,7 +56,7 @@ export function SortGroupToolbar() {
   }
 
   return (
-    <div className="flex items-center gap-2 px-2 py-1 border-b border-[var(--border)] flex-wrap">
+    <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--line)] flex-wrap">
       {/* Sort buttons */}
       <div className="flex items-center gap-0.5">
         {SORT_OPTIONS.map(({ field, labelKey }) => {
@@ -73,9 +73,9 @@ export function SortGroupToolbar() {
               key={field}
               onClick={() => handleSortFieldClick(field)}
               className={cn(
-                "flex items-center gap-0.5 px-2 py-0.5 rounded text-[10px] font-medium transition-colors",
+                "flex items-center gap-0.5 rounded px-2 py-1 text-xs transition-colors",
                 isActive
-                  ? "bg-[var(--accent)]/20 text-[var(--accent-text)]"
+                  ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
               )}
               title={t("actions.sortByField", { label, hint: activeSortHint }).trim()}
@@ -93,7 +93,7 @@ export function SortGroupToolbar() {
       </div>
 
       {/* Divider */}
-      <div className="w-px h-4 bg-[var(--border)] mx-0.5" />
+      <div className="mx-1 h-4 w-px bg-[var(--line)]" />
 
       {/* Group by selector */}
       <div className="flex items-center gap-0.5">
@@ -104,9 +104,9 @@ export function SortGroupToolbar() {
             key={value}
             onClick={() => setGroupBy(value)}
             className={cn(
-              "px-2 py-0.5 rounded text-[10px] font-medium transition-colors",
+              "rounded px-2 py-1 text-xs transition-colors",
               groupBy === value
-                ? "bg-[var(--accent)]/20 text-[var(--accent-text)]"
+                ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
             )}
             title={t("actions.groupByField", { label: t(`sort.groups.${labelKey}`) })}

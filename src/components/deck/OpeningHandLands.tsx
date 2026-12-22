@@ -38,7 +38,7 @@ const LANDS: DrawOddsTarget = { kind: "lands" };
 
 /** A small explanatory line, as under the panel's figure. */
 const NOTE_CLASS =
-  "mt-2 text-[10px] leading-snug text-[var(--text-secondary)] opacity-70";
+  "mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)] opacity-70";
 
 const TABLE_CLASS = "mt-2 w-full text-xs";
 const CAPTION_CLASS = "mb-1 text-left text-[var(--text-secondary)]";
@@ -73,7 +73,7 @@ function LandSpreadTable({
           </th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-[var(--border)]">
+      <tbody className="divide-y divide-[var(--line)]">
         {spread.map((row) => (
           <tr key={row.lands}>
             <th scope="row" className={ROW_HEAD_CLASS}>
@@ -119,7 +119,7 @@ function LandDropTable({
           </th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-[var(--border)]">
+      <tbody className="divide-y divide-[var(--line)]">
         {landDrops.map((drop) => (
           <tr key={drop.turn}>
             <th scope="row" className={ROW_HEAD_CLASS}>
@@ -208,11 +208,11 @@ export function OpeningHandLands({ deck, table }: OpeningHandLandsProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="mt-3 border-t border-[var(--border)] pt-3"
+      className="mt-3 border-t border-[var(--line)] pt-3"
     >
       <h4
         id={headingId}
-        className="mb-2 text-xs uppercase tracking-wide text-[var(--text-secondary)]"
+        className="mb-2 text-xs text-[var(--text-secondary)]"
       >
         {t("title")}
       </h4>

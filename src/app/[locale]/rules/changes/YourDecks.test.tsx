@@ -79,7 +79,7 @@ describe("YourDecks", () => {
       expect.stringContaining("/builder/a")
     );
     expect(first).toHaveTextContent(
-      "December 14, 2026 — New Game Changers (1): Mana Drain"
+      "December 14, 2026. New Game Changers (1): Mana Drain"
     );
     expect(second).toHaveTextContent("Banned: Mana Crypt");
   });

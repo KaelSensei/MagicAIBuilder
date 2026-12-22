@@ -1,55 +1,63 @@
 {
   "navbar": {
     "ariaLabel": "Landing navigation",
-    "capabilities": "Capabilities",
+    "signIn": "Sign in",
     "myDecks": "My Decks",
     "guestDeck": "Guest deck"
   },
-  "hero": {
-    "eyebrow": "A Commander field guide",
-    "heading": "Build the deck you mean, then see it through.",
-    "subtitle": "MagicAIBuilder is a Commander-first workspace for searching cards, shaping a list, checking the details, goldfishing turns, and keeping the cards you need in view.",
-    "ctaLoggedIn": "Open my decks",
-    "ctaLoggedOut": "Start a guest deck",
-    "secondaryCta": "Explore capabilities",
-    "note": "Begin as a guest. Keep decks private, or share a read-only link when you are ready."
+  "start": {
+    "loggedIn": "Open my decks",
+    "loggedOut": "Start a guest deck",
+    "note": "No account needed."
   },
-  "atlas": {
-    "eyebrow": "The capability atlas",
-    "heading": "Your Commander field guide",
-    "introduction": "Follow one deck from first search to a table-ready list. Each stop names work you can do in MagicAIBuilder today.",
-    "listLabel": "Commander capabilities",
-    "build": {
-      "title": "Build the list",
-      "description": "Search card data, choose a printing, and organize commanders, the main deck, sideboard, and considering zone in a visual editor.",
-      "detail": "Check Commander color identity, deck size, bracket guidance, budget warnings, and Game Changers as the list takes shape. Bring in text or supported Moxfield and Archidekt URLs; export finished lists for Moxfield, Archidekt, Arena, MTGO, or plain text.",
-      "primaryAction": "Start a guest deck"
-    },
-    "collect": {
-      "title": "Know what you own",
-      "description": "Keep a collection by printing, compare owned and missing copies against a deck, and see known card costs without treating every edition as the same card.",
-      "detail": "Build a shopping list for missing cards, export a collection plan, or generate localized, print-ready proxy sheets when you need table copies.",
-      "primaryAction": "Open collection"
-    },
-    "playtest": {
-      "title": "Goldfish before game night",
-      "description": "Run opening hands, London mulligans, turns, phases, life, counters, and game zones from a saved deck before you sit down to play.",
-      "detail": "Record a session and compare deck snapshots with turn-by-turn evidence, including draw progression and opening-hand signals.",
-      "primaryAction": "Open my decks"
-    },
-    "share": {
-      "title": "Share the work",
-      "description": "Keep a deck private while it is in progress, publish a read-only link when it is ready, and discover community decks by commander, ratings, reviews, and votes.",
-      "detail": "Use the Game Changers list and comprehensive rules reference alongside your deck work. They are references, not predictions about what to play.",
-      "primaryAction": "Browse Game Changers",
-      "secondaryAction": "Read comprehensive rules"
+  "hero": {
+    "heading": "Ninety-nine cards, each for a reason.",
+    "subtitle": "MagicAIBuilder is a workspace for Commander decks. Search the cards, build the list, check the mana, then play out your opening turns before game night."
+  },
+  "hand": {
+    "label": "An opening hand",
+    "summary": "Opening hand: {lands, plural, one {# land} other {# lands}}, {spells, plural, one {# spell} other {# spells}}, average mana value {average, number, ::.0}",
+    "redraw": "Draw another hand"
+  },
+  "build": {
+    "title": "See the whole deck at once.",
+    "description": "Cards by type, the curve beside them. Color identity, deck size, bracket and budget are checked while you edit, so a problem shows up at your desk and not at the table.",
+    "detail": "Bring a list in from Moxfield, Archidekt or plain text. Take it out to either, to Arena or to MTGO."
+  },
+  "sheet": {
+    "curve": "Mana curve",
+    "average": "{value} average",
+    "groups": {
+      "creatures": "Creatures",
+      "planeswalkers": "Planeswalkers",
+      "instants": "Instants",
+      "sorceries": "Sorceries",
+      "artifacts": "Artifacts",
+      "enchantments": "Enchantments",
+      "lands": "Lands"
     }
   },
+  "playtest": {
+    "title": "Goldfish before game night",
+    "description": "Draw hands, take London mulligans and play out turns, with life, counters and every zone in place.",
+    "detail": "Record a session, then compare two versions of a deck turn by turn.",
+    "action": "Open my decks"
+  },
+  "collect": {
+    "title": "Know what you own",
+    "description": "Track your collection by printing and see which cards a deck still needs, with the prices we know.",
+    "detail": "Turn the gap into a shopping list, or into proxy sheets ready to print.",
+    "action": "Open collection"
+  },
+  "share": {
+    "title": "Share the work",
+    "description": "Keep a deck private while you work on it. Publish a read-only link when it is ready.",
+    "detail": "Browse community decks by commander, with the Game Changers list and the comprehensive rules one click away.",
+    "gameChangers": "Browse Game Changers",
+    "rules": "Read comprehensive rules"
+  },
   "cta": {
-    "heading": "Start with the cards and questions you already have.",
-    "subtitle": "Open a guest deck to explore the workspace, or return to your private decks and pick up where you left off.",
-    "ctaLoggedIn": "Open my decks",
-    "ctaLoggedOut": "Start a guest deck"
+    "heading": "What are you building next?"
   },
   "footer": {
     "copyright": "© 2026 MagicAIBuilder",

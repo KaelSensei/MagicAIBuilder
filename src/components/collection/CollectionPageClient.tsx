@@ -158,9 +158,9 @@ export function CollectionPageClient() {
   }
 
   return (
-    <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8">
+    <main className="flex-1 overflow-y-auto px-4 pt-10 pb-20 sm:px-8">
       {loadError && (
-        <div className="mx-auto mb-6 max-w-6xl">
+        <div className="mx-auto mb-6 max-w-7xl">
           <CollectionLoadNotice onRetry={loadCollection} />
         </div>
       )}
@@ -177,14 +177,14 @@ export function CollectionPageClient() {
       )}
       {/* Header */}
       <div className="mx-auto max-w-7xl">
-        <div className="mb-6 flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Package className="w-6 h-6 text-[var(--accent-text)]" />
-            <h1 className="text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+        <div className="mb-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          <div>
+            <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
               {t("title")}
             </h1>
+            <CollectionStats cards={allCards} />
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex items-center gap-2">
             {allCards.length > 0 && (
               <>
                 <Button
@@ -220,13 +220,11 @@ export function CollectionPageClient() {
           </div>
         </div>
 
-        <CollectionStats cards={allCards} />
-
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
         {/* Search + view toggle */}
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <div className="relative min-w-0 flex-1">
+          <div className="relative min-w-0 max-w-md flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
             <Input
               type="text"
@@ -256,7 +254,7 @@ export function CollectionPageClient() {
             value={viewMode}
             onChange={setViewMode}
             size="md"
-            className="ml-auto border border-[var(--border)]"
+            className="ml-auto border border-[var(--line)]"
           />
         </div>
 
@@ -286,7 +284,7 @@ export function CollectionPageClient() {
         {filtered.length > 0 && viewMode !== "grid" && (
           <div className={cn(cardSurfaceClassName, "overflow-x-auto")}>
             <div className="space-y-1 sm:min-w-[40rem]">
-              <div className="hidden grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 sm:grid border-b border-[var(--border)] px-3 py-2 text-xs tracking-wide text-[var(--text-secondary)] uppercase">
+              <div className="hidden grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 sm:grid border-b border-[var(--line)] px-3 py-2 text-xs text-[var(--text-secondary)]">
                 <span>{t("listHeaders.card")}</span>
                 <span>{t("listHeaders.qty")}</span>
                 <span>{t("listHeaders.foil")}</span>
@@ -342,19 +340,19 @@ function CollectionGridCard({
           className="w-full"
         />
       ) : (
-        <div className="flex aspect-[488/680] items-center justify-center rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)]">
+        <div className="flex aspect-[488/680] items-center justify-center rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)]">
           <p className="text-xs text-center text-[var(--text-secondary)] px-1">
             {card.name}
           </p>
         </div>
       )}
       {/* Quantity badge */}
-      <div className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-1 text-xs font-bold text-white shadow-[var(--lumen-shadow-sm)]">
+      <div className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent)] px-1 text-xs font-bold text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)]">
         {card.quantity}
       </div>
       {/* Foil badge */}
       {card.foil && (
-        <div className="absolute top-1 left-1 rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-1.5 text-[10px] text-white shadow-[var(--lumen-shadow-sm)]">
+        <div className="absolute top-1 left-1 rounded-[var(--radius-control)] bg-[var(--accent)] px-1.5 text-[0.6875rem] text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)]">
           {t("foilBadge")}
         </div>
       )}
@@ -411,7 +409,7 @@ const LIST_ROW_ACTION_CLASS =
 /** The list row's "Change art" button, beside the card's name. */
 const LIST_ROW_CHANGE_ART_CLASS = cn(
   LIST_ROW_ACTION_CLASS,
-  "border border-transparent hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)]"
+  "border border-transparent hover:border-[var(--line)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)]"
 );
 
 /** The list row's "Remove" button, in its last column. */
@@ -482,8 +480,8 @@ function CollectionListRow({
       />
       <span data-label={t("listHeaders.foil")} className={LIST_ROW_FIGURE_CLASS}>
         {card.foil ? (
-          <span className="text-purple-400 text-xs font-medium">
-            ✨ {t("foilBadge")}
+          <span className="text-[var(--accent-text)] text-xs font-medium">
+            {t("foilBadge")}
           </span>
         ) : (
           "—"

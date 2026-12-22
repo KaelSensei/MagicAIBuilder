@@ -115,7 +115,7 @@ export const BRACKET_DEFINITIONS: Readonly<
 > = {
   1: {
     level: 1,
-    color: "#22c55e",
+    color: "var(--bracket-1)",
     maxGameChangers: 0,
     maxPermanentFastMana: 0,
     massLandDenial: "none",
@@ -124,7 +124,7 @@ export const BRACKET_DEFINITIONS: Readonly<
   },
   2: {
     level: 2,
-    color: "#3b82f6",
+    color: "var(--bracket-2)",
     maxGameChangers: 0,
     maxPermanentFastMana: 0,
     massLandDenial: "none",
@@ -133,7 +133,7 @@ export const BRACKET_DEFINITIONS: Readonly<
   },
   3: {
     level: 3,
-    color: "#f59e0b",
+    color: "var(--bracket-3)",
     maxGameChangers: 3,
     maxPermanentFastMana: 0,
     massLandDenial: "none",
@@ -142,7 +142,7 @@ export const BRACKET_DEFINITIONS: Readonly<
   },
   4: {
     level: 4,
-    color: "#ef4444",
+    color: "var(--bracket-4)",
     maxGameChangers: 6,
     maxPermanentFastMana: 3,
     massLandDenial: "none",
@@ -151,7 +151,7 @@ export const BRACKET_DEFINITIONS: Readonly<
   },
   5: {
     level: 5,
-    color: "#d946ef",
+    color: "var(--bracket-5)",
     maxGameChangers: Infinity,
     maxPermanentFastMana: Infinity,
     massLandDenial: "unrestricted",

@@ -115,7 +115,7 @@ export function DeckPrimerEditorDialog({
           <button
             type="button"
             onClick={insertPrimerTemplate}
-            className="flex w-fit items-center gap-1.5 rounded-md border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+            className="flex w-fit items-center gap-1.5 rounded-md border border-[var(--line)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--border)] hover:text-[var(--text-primary)]"
           >
             <ListPlus className="h-3.5 w-3.5" />
             {t("description.usePrimerTemplate")}
@@ -138,7 +138,7 @@ export function DeckPrimerEditorDialog({
           />
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-[10px] text-[var(--text-secondary)]/50">
+          <span className="text-[0.6875rem] text-[var(--text-secondary)]/50">
             {t("description.editorHelp", {
               count: draft.length,
               max: DESCRIPTION_MAX_LENGTH,
@@ -147,7 +147,7 @@ export function DeckPrimerEditorDialog({
           <button
             type="button"
             onClick={onSave}
-            className="text-xs px-2 py-0.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded transition-colors"
+            className="text-xs px-2 py-0.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] rounded transition-colors"
           >
             {t("description.save")}
           </button>

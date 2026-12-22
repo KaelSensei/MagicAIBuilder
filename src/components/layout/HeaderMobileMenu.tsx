@@ -13,7 +13,6 @@
  */
 
 import type { Dispatch, Ref, SetStateAction } from "react";
-import { Package, Shield } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { UserMenu } from "@/components/auth/UserMenu";
 import type { HeaderDeckActionsUiState } from "@/components/layout/header-deck-actions-state";
@@ -26,10 +25,7 @@ import {
 } from "@/components/layout/primary-nav";
 import { Link, usePathname } from "@/i18n/navigation";
 
-const MENU_LINK_CLASS = `rounded-[var(--lumen-radius-md)] px-3 py-2.5 text-sm text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)] ${CURRENT_PAGE_LINK_CLASS}`;
-
-/** A menu link led by an icon. */
-const MENU_ICON_LINK_CLASS = `flex items-center gap-1.5 ${MENU_LINK_CLASS}`;
+const MENU_LINK_CLASS = `rounded-[var(--lumen-radius-md)] px-3 py-2.5 text-base text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)] ${CURRENT_PAGE_LINK_CLASS}`;
 
 interface HeaderMobileMenuProps {
   /** The menu's id, which the toggle's `aria-controls` names. */
@@ -70,7 +66,7 @@ export function HeaderMobileMenu({
   if (!open) return null;
 
   return (
-    <div className="absolute top-full right-0 left-0 z-50 border-b border-[var(--border)] bg-[var(--surface)] shadow-[var(--lumen-shadow-md)] lg:hidden">
+    <div className="absolute top-full right-0 left-0 z-50 border-b border-[var(--line)] bg-[var(--surface)] shadow-[var(--lumen-shadow-md)] lg:hidden">
       <nav
         id={id}
         ref={ref}
@@ -88,21 +84,19 @@ export function HeaderMobileMenu({
           href="/collection"
           aria-current={ariaCurrentPage(current, "collection")}
           onClick={onClose}
-          className={MENU_ICON_LINK_CLASS}
+          className={MENU_LINK_CLASS}
         >
-          <Package className="h-3.5 w-3.5" />
           {t("nav.collection")}
         </Link>
         <Link
           href="/rules/game-changers"
           aria-current={ariaCurrentPage(current, "rules")}
           onClick={onClose}
-          className={MENU_ICON_LINK_CLASS}
+          className={MENU_LINK_CLASS}
         >
-          <Shield className="h-3.5 w-3.5" />
           {t("nav.rules")}
         </Link>
-        <hr className="my-2 border-[var(--border)]" />
+        <hr className="my-2 border-[var(--line)]" />
         <HeaderDeckActionsSlot
           deckId={deckId}
           layout="mobile"

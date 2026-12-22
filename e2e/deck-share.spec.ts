@@ -10,9 +10,8 @@
  * (`SharePopover` is unmounted, audit §6.1), so the API is the only way to
  * create one today; that is reported as a follow-up.
  *
- * The share link is also opened in the light theme, where the header of a
- * deck without commander art is a white surface: its text must take the
- * theme's colours, not white (I-13, design audit S5).
+ * The share link is also opened in the light theme: the text of its header
+ * must take the theme's colours, not white (I-13, design audit S5).
  *
  * @module e2e/deck-share
  */
@@ -34,10 +33,10 @@ const SHARE_DECK: DeckSeed = {
 };
 
 /**
- * The light theme's `--text-secondary` (#5c5470 in `src/styles/globals.css`),
+ * The light theme's `--text-secondary` (#56585e in `src/styles/globals.css`),
  * as the browser computes it.
  */
-const LIGHT_THEME_SECONDARY_TEXT = "rgb(92, 84, 112)";
+const LIGHT_THEME_SECONDARY_TEXT = "rgb(86, 88, 94)";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

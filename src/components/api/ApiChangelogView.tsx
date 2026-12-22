@@ -56,7 +56,7 @@ export function ApiChangelogView({ entries }: { readonly entries: readonly ApiCh
           {entries.map((entry) => (
             <li
               key={`${entry.date}-${entry.documentHash}`}
-              className="flex flex-col gap-2 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] p-4"
+              className="flex flex-col gap-2 rounded-[var(--lumen-radius-xl)] border border-[var(--line)] p-4"
             >
               <p className="text-sm text-[var(--text-secondary)]">{t("date", { date: entry.date })}</p>
               <p className="text-sm font-medium">

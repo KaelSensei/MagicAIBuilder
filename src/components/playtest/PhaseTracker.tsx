@@ -42,7 +42,7 @@ export function PhaseTracker({
             className={cn(
               "px-2 py-1 rounded text-xs font-medium transition-colors",
               p === phase
-                ? "bg-blue-600 text-white"
+                ? "bg-[var(--accent)] text-[var(--on-accent)]"
                 : "bg-[var(--surface-hover)] text-[var(--text-secondary)]"
             )}
           >
@@ -56,7 +56,7 @@ export function PhaseTracker({
         <button
           type="button"
           onClick={onNextPhase}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded-lg text-sm font-medium transition-colors"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-[var(--accent-soft)] hover:bg-[var(--surface-hover)] text-[var(--accent-text)] rounded-lg text-sm font-medium transition-colors"
         >
           <ChevronRight size={16} />
           {t("phaseTracker.nextPhase")}
@@ -64,7 +64,7 @@ export function PhaseTracker({
         <button
           type="button"
           onClick={onNextTurn}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 rounded-lg text-sm font-medium transition-colors"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-[var(--accent-soft)] hover:bg-[var(--surface-hover)] text-[var(--accent-text)] rounded-lg text-sm font-medium transition-colors"
         >
           <SkipForward size={16} />
           {t("phaseTracker.nextTurn")}

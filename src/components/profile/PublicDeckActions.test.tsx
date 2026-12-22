@@ -79,11 +79,14 @@ describe("PublicDeckActions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save deck" }));
 
     await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith("/api/community/decks/source/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ folderId: null }),
-      })
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/community/decks/source/save",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ folderId: null }),
+        }
+      )
     );
     expect(
       await screen.findByRole("button", { name: "Saved deck" })
@@ -98,7 +101,9 @@ describe("PublicDeckActions", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Save deck" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Unable to save deck");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Unable to save deck"
+    );
     expect(screen.getByRole("button", { name: "Save deck" })).toBeEnabled();
   });
 

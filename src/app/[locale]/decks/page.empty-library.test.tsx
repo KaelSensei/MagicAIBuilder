@@ -153,7 +153,7 @@ describe("Import a decklist", () => {
     ).toBeInTheDocument();
     expect(creations).toEqual([
       expect.objectContaining({
-        name: expect.stringMatching(/^Imported Deck — /),
+        name: expect.stringMatching(/^Imported Deck \(/),
       }),
     ]);
     expect(useDeckStore.getState().activeDeckId).toBe(NEW_DECK_ID);

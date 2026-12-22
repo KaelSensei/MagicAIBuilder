@@ -30,53 +30,36 @@ interface ManaCurveBarProps {
   readonly selection?: CurveBarSelection;
 }
 
-// MTG-inspired color palette per CMC bucket
-const CMC_COLORS: Readonly<Record<number, string>> = {
-  0: "#6b7280", // gray (colorless)
-  1: "#10b981", // emerald
-  2: "#3b82f6", // blue
-  3: "#8b5cf6", // violet
-  4: "#f59e0b", // amber
-  5: "#ef4444", // red
-  6: "#ec4899", // pink
-  7: "#64748b", // slate (7+)
-};
-
 /** A bar's label: "7+" for the top bucket. */
 export function bucketLabel(bucket: number): string {
   return bucket === CURVE_TOP_BUCKET ? "7+" : String(bucket);
 }
 
-/** The solid fill of the permanents part. */
-export function permanentFill(color: string): string {
-  return `linear-gradient(to bottom, ${color}99, ${color})`;
-}
+/** The solid fill of the permanents part. The height is the data, so every bar has one colour. */
+export const PERMANENT_FILL = "var(--text-secondary)";
 
 /** The striped fill of the spells part, so the parts differ by more than colour. */
-export function spellFill(color: string): string {
-  return `repeating-linear-gradient(135deg, ${color}, ${color} 3px, ${color}55 3px, ${color}55 6px)`;
-}
+export const SPELL_FILL =
+  "repeating-linear-gradient(135deg, var(--text-secondary), var(--text-secondary) 2px, transparent 2px, transparent 5px)";
 
 /** The stacked parts of a bar, spells on top; one plain part without a selection. */
 function BarParts({
-  color,
   count,
   parts,
 }: {
-  readonly color: string;
   readonly count: number;
   readonly parts: CurveParts | undefined;
 }) {
   const stack = parts
     ? [
-        { side: "spell", copies: parts.spells, fill: spellFill(color) },
+        { side: "spell", copies: parts.spells, fill: SPELL_FILL },
         {
           side: "permanent",
           copies: parts.permanents,
-          fill: permanentFill(color),
+          fill: PERMANENT_FILL,
         },
       ]
-    : [{ side: "all", copies: count, fill: permanentFill(color) }];
+    : [{ side: "all", copies: count, fill: PERMANENT_FILL }];
   return (
     <div
       className="absolute inset-0 flex flex-col overflow-hidden rounded-t"
@@ -113,7 +96,6 @@ export function ManaCurveBar({
   const label = selection
     ? t("curve.barLabel", { cmc, ...selection.parts })
     : t("stats.curveBucket", { cmc, count });
-  const color = CMC_COLORS[bucket] ?? CMC_COLORS[CURVE_TOP_BUCKET];
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "Escape") selection?.onClose();
@@ -141,7 +123,7 @@ export function ManaCurveBar({
       <AnimatePresence>
         {hovered && count > 0 && (
           <motion.div
-            className="absolute bottom-full mb-2 whitespace-nowrap z-10 bg-[var(--surface)] border border-[var(--border)] rounded px-2 py-1 text-xs text-[var(--text-primary)] pointer-events-none shadow-lg"
+            className="absolute bottom-full mb-2 whitespace-nowrap z-10 bg-[var(--surface)] border border-[var(--line)] rounded px-2 py-1 text-xs text-[var(--text-primary)] pointer-events-none shadow-lg"
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
@@ -163,13 +145,13 @@ export function ManaCurveBar({
           ease: [0.25, 0.46, 0.45, 0.94],
         }}
       >
-        <BarParts color={color} count={count} parts={selection?.parts} />
+        <BarParts count={count} parts={selection?.parts} />
         {/* Count label pinned just above the bar top */}
         <AnimatePresence mode="wait">
           {count > 0 && (
             <motion.span
               key={count}
-              className="absolute left-1/2 -translate-x-1/2 -top-4 text-[10px] font-medium text-[var(--text-secondary)] whitespace-nowrap"
+              className="absolute left-1/2 -translate-x-1/2 -top-4 text-[0.6875rem] font-medium text-[var(--text-secondary)] whitespace-nowrap"
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}

@@ -41,7 +41,7 @@ export function CommanderListCheck({
         event.preventDefault();
         setChecked(checkList(text, { rules, announcements }));
       }}
-      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-2"
+      className="max-w-3xl border-t border-[var(--line)] pt-6 flex flex-col gap-2"
     >
       <label htmlFor={fieldId} className="text-lg font-semibold">
         {t("label")}
@@ -61,11 +61,11 @@ export function CommanderListCheck({
           setText(event.target.value);
           setChecked(null);
         }}
-        className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"
+        className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
       />
       <button
         type="submit"
-        className="w-fit rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white"
+        className="w-fit rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)]"
       >
         {t("submit")}
       </button>
