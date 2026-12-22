@@ -1,5 +1,4 @@
 "use client";
-import { forEachSequential } from "@/lib/async/sequential";
 // Import deck from supported URL sources (Moxfield, Archidekt, MTGTop8, MTGDecks, EDHRec)
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -15,16 +14,20 @@ import { fetchInBatches } from "@/lib/deck/batch-fetch";
 import { CardLookupError } from "@/lib/deck/card-lookup-error";
 import { useDeckStore } from "@/lib/deck/store";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import type { UrlImportCard, UrlImportResult } from "@/lib/import/url-import";
+import type { UrlImportResult } from "@/lib/import/url-import";
 import { detectSource } from "@/lib/import/url-import";
 import type { ImportPreview } from "@/lib/import/import-preview";
 import { buildImportPreview } from "@/lib/import/import-preview";
 import { isMoxfieldRefusal } from "@/lib/import/moxfield-refusal";
 import {
-  buildScryfallNameIndex,
-  normalizeImportedName,
-} from "@/lib/scryfall/name-index";
+  importIntoDeck,
+  NO_SHORTFALL,
+  planUrlImport,
+} from "@/components/deck/deck-import";
+import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
+import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import { MoxfieldProfileImport } from "@/components/deck/MoxfieldProfileImport";
+import { useDeckImportActions } from "@/components/deck/use-deck-import-actions";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
@@ -74,6 +77,7 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [message, setMessage] = useState("");
   const [ignored, setIgnored] = useState<readonly string[]>([]);
+  const [shortfall, setShortfall] = useState(NO_SHORTFALL);
   const [formatWarning, setFormatWarning] = useState<string | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [pendingResult, setPendingResult] = useState<UrlImportResult | null>(null);
@@ -87,67 +91,15 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
     setStatus("idle");
     setMessage("");
     setIgnored([]);
+    setShortfall(NO_SHORTFALL);
     setFormatWarning(null);
     setPreview(null);
     setPendingResult(null);
     setPendingCards([]);
   };
 
-  const addCard = useDeckStore((s) => s.addCard);
-  const setCommander = useDeckStore((s) => s.setCommander);
-  const setPartner = useDeckStore((s) => s.setPartner);
-  const setCompanion = useDeckStore((s) => s.setCompanion);
+  const importActions = useDeckImportActions();
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
-
-  async function addUrlCards(
-    importedCards: readonly UrlImportCard[],
-    foundCards: ScryfallCard[]
-  ): Promise<{ added: number; ignoredNames: string[] }> {
-    const byName = buildScryfallNameIndex(foundCards);
-    const ignoredNames: string[] = [];
-    let added = 0;
-
-    const commanders = importedCards.filter(
-      (c) => c.isCommander && !c.isPartner
-    );
-    const partners = importedCards.filter((c) => c.isPartner);
-    const companions = importedCards.filter((c) => c.isCompanion);
-    const rest = importedCards.filter((c) => !c.isCommander && !c.isPartner && !c.isCompanion);
-
-    await forEachSequential(commanders, async (c) => {
-      const card = byName.get(normalizeImportedName(c.name));
-      if (card) {
-        await setCommander(card);
-        added++;
-      } else ignoredNames.push(c.name);
-    });
-
-    await forEachSequential(partners, async (c) => {
-      const card = byName.get(normalizeImportedName(c.name));
-      if (card) {
-        await setPartner(card);
-        added++;
-      } else ignoredNames.push(c.name);
-    });
-
-    await forEachSequential(companions, async (c) => {
-      const card = byName.get(normalizeImportedName(c.name));
-      if (card) {
-        await setCompanion(card);
-        added++;
-      } else ignoredNames.push(c.name);
-    });
-
-    await forEachSequential(rest, async (c) => {
-      const card = byName.get(normalizeImportedName(c.name));
-      if (card) {
-        await addCard(card, { quantity: c.quantity, zone: c.zone });
-        added++;
-      } else ignoredNames.push(c.name);
-    });
-
-    return { added, ignoredNames };
-  }
 
   /**
    * Explains a fetch that threw: the card lookup's failure in the player's
@@ -172,6 +124,7 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
     setStatus("loading");
     setMessage(t("import.url.fetching"));
     setIgnored([]);
+    setShortfall(NO_SHORTFALL);
 
     try {
       const res = await fetch("/api/import/url", {
@@ -216,23 +169,31 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
     if (!pendingResult || status === "loading") return;
     setStatus("loading");
     try {
-      const { added, ignoredNames } = await addUrlCards(
-        pendingResult.cards,
-        [...pendingCards]
+      const outcome = await importIntoDeck(
+        planUrlImport(pendingResult.cards, pendingCards),
+        importActions
       );
-      setIgnored([...pendingResult.ignored, ...ignoredNames]);
+      if (outcome.kind === "no-open-deck") {
+        setStatus("error");
+        setMessage(t("import.noDeckSelected"));
+        return;
+      }
+      setShortfall(outcome);
       setStatus("done");
       setMessage(
         t("import.url.success", {
           name: pendingResult.name,
-          added,
-          ignored: pendingResult.ignored.length + ignoredNames.length,
+          added: outcome.added,
+          ignored: ignored.length,
         })
       );
       setPreview(null);
       setPendingResult(null);
       setPendingCards([]);
-      if (ignoredNames.length === 0 && pendingResult.ignored.length === 0) onSuccess?.();
+      // The dialog stays open while there is a missing card or copy to read about.
+      const missing =
+        ignored.length + outcome.shortened.length + outcome.refused.length;
+      if (missing === 0) onSuccess?.();
     } catch (err) {
       setStatus("error");
       setMessage(err instanceof Error ? err.message : t("import.url.importFailed"));
@@ -349,6 +310,9 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
           </ul>
         </div>
       )}
+
+      <ImportShortenedCards shortened={shortfall.shortened} />
+      <ImportRefusedCards refused={shortfall.refused} />
 
       {/* Supported sources note — same list as the intro, deck must be public */}
       <p className="text-xs text-[var(--text-secondary)]">

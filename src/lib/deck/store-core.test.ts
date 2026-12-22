@@ -186,7 +186,7 @@ function seedDeck(deck: Deck = makeActiveDeck()): void {
 describe("addCard quantity save completion", () => {
   it("waits for an existing card quantity save before completing", async () => {
     seedDeck(makeActiveDeck({ cards: [makeDeckCard({ name: "Relentless Rats" })] }));
-    const pending = Promise.withResolvers<void>();
+    const pending = Promise.withResolvers<boolean>();
     const update = vi.spyOn(useDeckStore.getState(), "updateCardQuantity").mockReturnValueOnce(pending.promise);
     let completed = false;
     const addition = useDeckStore.getState().addCard(makeScryfallCard({ name: "Relentless Rats", oracle_text: "A deck can have any number of cards named Relentless Rats." }))
@@ -195,7 +195,7 @@ describe("addCard quantity save completion", () => {
       await vi.waitFor(() => expect(update).toHaveBeenCalled());
       expect(completed).toBe(false);
     } finally {
-      pending.resolve();
+      pending.resolve(true);
       await addition;
       update.mockRestore();
     }

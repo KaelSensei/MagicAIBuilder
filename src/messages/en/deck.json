@@ -304,6 +304,10 @@
     "importFailed": "Failed to import cards.",
     "nothingAdded": "No card was added to the deck.",
     "printingNotFound": "Printing not found for these cards, matched by name instead ({count}):",
+    "shortened": {
+      "title": "Cards added in fewer copies than the list asks for ({count}):",
+      "line": "{name}: {copies} of {requested} added, its copy limit for {format} is reached"
+    },
     "refused": {
       "title": "Cards the deck refused ({count}):",
       "atCopyLimit": "{name}: already at its copy limit for {format}",

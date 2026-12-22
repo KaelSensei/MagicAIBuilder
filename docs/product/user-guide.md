@@ -574,6 +574,12 @@ number. Nothing is set as the commander from a `.dek` file: set it after the
 import. The files are read in your browser and never uploaded; only the card
 names go to Scryfall when you preview.
 
+An import adds to what the deck already holds: `10 Forest` in a deck with 5
+Forest makes 15, and `4 Negate` joins the Negate already there. When the format's
+copy limit leaves room for fewer copies than the list asks for, the copies that
+fit are added and the result names the card with both numbers. Ctrl+Z (Cmd+Z)
+takes the copies back, one line of the list at a time.
+
 ### Exporting a Deck
 
 Click **Export** in the deck builder to copy or download your deck in various
