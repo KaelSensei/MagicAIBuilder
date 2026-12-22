@@ -102,6 +102,8 @@
     "loadFailedTitle": "Could not load your decks",
     "loadFailedDescription": "The server rejected the request, so this list may be incomplete. Your decks are not lost. Try again in a moment.",
     "loadFailedSubtitle": "Deck list unavailable",
+    "incompleteTitle": "{count, plural, one {1 of your decks} other {{count} of your decks}} could not be loaded",
+    "incompleteDescription": "This list is incomplete: the search, the filters and the sort leave {count, plural, one {it} other {them}} out.",
     "retry": "Retry",
     "sessionTimeoutTitle": "Your session took too long",
     "sessionTimeoutDescription": "The account check did not finish. Your saved decks are unchanged. Try again.",
@@ -117,7 +119,6 @@
       "searching": "Searching your decks…",
       "failed": "Your decks could not be searched by card. The full list stays on screen.",
       "retry": "Try again",
-      "truncated": "Showing the {count} most recently edited decks that match. Name another card to narrow the search.",
       "searchEmpty": "No deck matches the card filter. Remove a card above, or clear the search, to see more decks."
     },
     "traitFilter": {

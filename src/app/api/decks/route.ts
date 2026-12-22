@@ -190,7 +190,8 @@ export async function GET(request: NextRequest) {
       prisma.deck.findMany({
         where: { userId },
         include: DECK_LISTING_INCLUDE,
-        orderBy: { updatedAt: "desc" },
+        // The id breaks a tie, or two pages could overlap and miss a deck.
+        orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
         skip: page * limit,
         take: limit,
       }),

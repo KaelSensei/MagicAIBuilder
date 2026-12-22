@@ -41,6 +41,7 @@ const STATE_FIELDS = [
   "sortDirection",
   "sortField",
   "undoStack",
+  "unlistedDeckCount",
 ];
 
 const ACTIONS = [

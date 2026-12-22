@@ -6,6 +6,44 @@ import { useTranslations } from "next-intl";
 import type { Deck } from "@/lib/deck/types";
 import type { DeckFolderOption } from "./DeckFolderActions";
 
+/** The most decks one move takes (`BulkMoveSchema` in `api/decks/folders/route.ts`). */
+const MAX_DECKS_PER_MOVE = 100;
+
+/** The selected ids in lists one move accepts. */
+function moveBatches(
+  deckIds: readonly string[]
+): readonly (readonly string[])[] {
+  const count = Math.ceil(deckIds.length / MAX_DECKS_PER_MOVE);
+  return Array.from({ length: count }, (_, index) =>
+    deckIds.slice(index * MAX_DECKS_PER_MOVE, (index + 1) * MAX_DECKS_PER_MOVE)
+  );
+}
+
+/** Sends one move; `folderId` null takes the decks out of their folder. */
+function moveToFolder(
+  deckIds: readonly string[],
+  folderId: string | null
+): Promise<Response> {
+  return fetch("/api/decks/folders", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ deckIds, folderId }),
+  });
+}
+
+/** Moves the decks, however many, and returns the ones the server refused. */
+async function refusedDecks(
+  deckIds: readonly string[],
+  folderId: string | null
+): Promise<readonly string[]> {
+  const refused = await Promise.all(
+    moveBatches(deckIds).map(async (batch) =>
+      (await moveToFolder(batch, folderId)).ok ? [] : batch
+    )
+  );
+  return refused.flat();
+}
+
 interface Props {
   readonly decks: readonly Pick<Deck, "id" | "name">[];
   readonly folders: readonly DeckFolderOption[];
@@ -14,7 +52,10 @@ interface Props {
   readonly onMoved: () => Promise<void>;
 }
 
-/** Selects and moves several owned decks to one private folder. */
+/**
+ * Selects and moves several owned decks to one private folder. Decks whose
+ * move is refused stay selected, so pressing the button again retries them.
+ */
 export function DeckBulkFolderMove({
   decks,
   folders,
@@ -29,18 +70,10 @@ export function DeckBulkFolderMove({
   const move = async () => {
     if (selectedIds.length === 0) return;
     setBusy(true);
-    const response = await fetch("/api/decks/folders", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        deckIds: selectedIds,
-        folderId: targetId || null,
-      }),
-    });
-    if (response.ok) {
-      setSelectedIds([]);
-      await onMoved();
-    }
+    const folderId = targetId || null;
+    const refused = await refusedDecks(selectedIds, folderId);
+    setSelectedIds(refused);
+    if (refused.length < selectedIds.length) await onMoved();
     setBusy(false);
   };
 

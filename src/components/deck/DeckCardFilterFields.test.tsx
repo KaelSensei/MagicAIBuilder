@@ -105,15 +105,14 @@ describe("DeckCardFilterFields", () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
-  it("says how many decks it shows when more matched", () => {
+  it("adds no status once the decks are found, since the library lists every one", () => {
     const decks = [aDeck({ id: "a" }), aDeck({ id: "b" })];
     renderWithIntl(
-      <Harness search={{ kind: "found", decks, hasMore: true }} />
+      <Harness search={{ kind: "found", deckIds: ["a", "b", "c"], decks }} />
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Showing the 2 most recently edited decks that match."
-    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("speaks French with the French catalog", () => {

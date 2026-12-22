@@ -102,6 +102,8 @@
     "loadFailedTitle": "デッキを読み込めませんでした",
     "loadFailedDescription": "サーバーがリクエストを拒否したため、この一覧は不完全な可能性があります。デッキは失われていません。少し待ってから再試行してください。",
     "loadFailedSubtitle": "デッキ一覧を取得できません",
+    "incompleteTitle": "{count, plural, one {1 of your decks} other {{count} of your decks}} could not be loaded",
+    "incompleteDescription": "This list is incomplete: the search, the filters and the sort leave {count, plural, one {it} other {them}} out.",
     "retry": "再試行",
     "sessionTimeoutTitle": "セッションの確認に時間がかかりすぎました",
     "sessionTimeoutDescription": "アカウント確認が完了しませんでした。保存したデッキはそのままです。もう一度試してください。",
@@ -117,7 +119,6 @@
       "searching": "Searching your decks…",
       "failed": "Your decks could not be searched by card. The full list stays on screen.",
       "retry": "Try again",
-      "truncated": "Showing the {count} most recently edited decks that match. Name another card to narrow the search.",
       "searchEmpty": "No deck matches the card filter. Remove a card above, or clear the search, to see more decks."
     },
     "traitFilter": {

@@ -5,8 +5,8 @@
  * key TanStack Query caches them under.
  *
  * Deck-building context, browser side. The deck store is not touched: the
- * library lists the searched decks in place of its loaded page while a card
- * is named (`librarySourceDecks`).
+ * library lists the decks the search names while a card is named
+ * (`librarySourceDecks`).
  *
  * @module hooks/useLibraryCardSearch
  */
@@ -37,8 +37,14 @@ const KEY_ROOT = "deck-library-card-search";
 
 /** The route's answer, as `GET /api/decks/search` sends it. */
 interface DeckCardSearchAnswer {
+  readonly deckIds: readonly string[];
   readonly decks: readonly ApiDeck[];
-  readonly hasMore: boolean;
+}
+
+/** The same answer with its decks as the store holds them. */
+interface FoundDecks {
+  readonly deckIds: readonly string[];
+  readonly decks: readonly Deck[];
 }
 
 /** What the library reads from the search. */
@@ -60,7 +66,7 @@ export function libraryCardSearchKey(filter: DeckCardFilter) {
 /** Asks the route; any non-2xx answer is an error, its body is not shown. */
 async function fetchDecksWithCards(
   filter: DeckCardFilter
-): Promise<{ readonly decks: readonly Deck[]; readonly hasMore: boolean }> {
+): Promise<FoundDecks> {
   const response = await fetch(
     `/api/decks/search?${cardFilterQueryString(filter)}`
   );
@@ -69,8 +75,8 @@ async function fetchDecksWithCards(
   }
   const answer: DeckCardSearchAnswer = await response.json();
   return {
+    deckIds: answer.deckIds,
     decks: answer.decks.map(apiDeckToStoreDeck),
-    hasMore: answer.hasMore,
   };
 }
 
@@ -110,18 +116,13 @@ function searchState(
   active: boolean,
   query: {
     readonly isError: boolean;
-    readonly data:
-      | { readonly decks: readonly Deck[]; readonly hasMore: boolean }
-      | undefined;
+    readonly data: FoundDecks | undefined;
   },
   retry: () => void
 ): LibraryCardSearch {
   if (!active) return { kind: "off" };
   if (query.isError) return { kind: "failed", retry };
   if (query.data === undefined) return { kind: "searching" };
-  return {
-    kind: "found",
-    decks: query.data.decks,
-    hasMore: query.data.hasMore,
-  };
+  const { deckIds, decks } = query.data;
+  return { kind: "found", deckIds, decks };
 }

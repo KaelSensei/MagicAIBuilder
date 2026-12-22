@@ -73,7 +73,14 @@ export default function DecksPage() {
   const { status: sessionStatus, timedOut, retry: retrySession } = useBoundedSession();
   const { initializationStatus, retryInitialization } = useInitContext();
   const router = useRouter();
-  const { decks, createDeck, loadDecks, isSyncing, loadError } = useDeckStore();
+  const {
+    decks,
+    unlistedDeckCount,
+    createDeck,
+    loadDecks,
+    isSyncing,
+    loadError,
+  } = useDeckStore();
   const deleteDeck = useDeckDeletion();
   const reportCreateFailure = useDeckCreateFailureReport();
   const [isLoading, setIsLoading] = useState(true);
@@ -106,7 +113,7 @@ export default function DecksPage() {
   }, [loadDecks, refreshCardSearch]);
   const duplicateDeck = useDeckDuplication({ onMissing: refreshLibrary });
   const deckList = Object.values(decks);
-  // A found card search replaces the loaded page; folder, traits, name and sort follow.
+  // The store holds the whole library, so every filter and the sort read all of it.
   const sourceDecks = librarySourceDecks(deckList, cardSearch);
   const sortedDeckList = useMemo(() => {
     const folderFiltered =
@@ -129,6 +136,7 @@ export default function DecksPage() {
     isLoadingDecks: isLoading,
     loadError,
     decks: deckList,
+    unlistedDeckCount,
     visibleDecks: sortedDeckList,
   });
 
@@ -157,7 +165,7 @@ export default function DecksPage() {
     async (e: React.MouseEvent, id: string) => {
       e.preventDefault();
       e.stopPropagation();
-      // The shown deck, which a card search may have found beyond the store's page.
+      // The shown deck, which a card search may have found although the store lacks it.
       const shown = sortedDeckList.find((deck) => deck.id === id);
       if (!shown) return;
       setDuplicatingId(id);
@@ -175,7 +183,9 @@ export default function DecksPage() {
     setIsCreating(true);
     try {
       // Stored once, in the creator's locale; renaming stays the user's call.
-      const name = t("home.newDeckName", { index: deckList.length + 1 });
+      const name = t("home.newDeckName", {
+        index: deckList.length + unlistedDeckCount + 1,
+      });
       const id = await createDeck(name, { format: newDeckFormat });
       router.push(`/builder/${id}`);
     } catch (error) {
@@ -185,6 +195,7 @@ export default function DecksPage() {
   }, [
     createDeck,
     deckList.length,
+    unlistedDeckCount,
     isCreating,
     newDeckFormat,
     router,
@@ -318,7 +329,10 @@ export default function DecksPage() {
         return (
           <>
             {libraryView.refreshFailed && (
-              <DeckListRefreshNotice onRetry={handleRetryLoad} />
+              <DeckListRefreshNotice
+                missingDeckCount={unlistedDeckCount}
+                onRetry={handleRetryLoad}
+              />
             )}
             {libraryControls}
             <p className="py-16 text-center text-sm text-[var(--text-secondary)]">
@@ -330,7 +344,10 @@ export default function DecksPage() {
         return (
           <>
             {libraryView.refreshFailed && (
-              <DeckListRefreshNotice onRetry={handleRetryLoad} />
+              <DeckListRefreshNotice
+                missingDeckCount={unlistedDeckCount}
+                onRetry={handleRetryLoad}
+              />
             )}
             <CommanderRulesNotice />
             {libraryControls}
