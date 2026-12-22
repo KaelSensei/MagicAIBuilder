@@ -1,6 +1,6 @@
 "use client";
-// Import deck from plain text or URL — Radix Dialog
-// Supports both trigger-based (children) and controlled (open/onOpenChange) usage
+// Import deck from plain text or URL — Radix Dialog, controlled by its host.
+// Pages render it through `ImportDialogSlot`, which loads this module on demand.
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -27,6 +27,7 @@ import {
   DIALOG_FOOTER,
   DIALOG_POSITION,
 } from "@/components/ui/dialog-layout";
+import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { useResetAfterClose } from "@/hooks/useResetAfterClose";
 import { getDuplicateImportedNames } from "@/lib/import/import-preview";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -37,13 +38,16 @@ import {
 
 type ImportTab = "text" | "url";
 
-type ImportDialogProps =
-  | { children: React.ReactNode; open?: never; onOpenChange?: never }
-  | {
-      children?: React.ReactNode;
-      open: boolean;
-      onOpenChange: (v: boolean) => void;
-    };
+/** Whether the import dialog is open, and who hears that it should close. */
+export interface ImportDialogProps {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  /**
+   * Where focus goes on close when nothing had it as the dialog opened, or when the opener has
+   * left the page. Keep it stable across renders (a `useCallback`).
+   */
+  readonly returnFocusFallback?: () => HTMLElement | null;
+}
 
 type ImportStatus = "idle" | "validating" | "done" | "warning" | "error";
 
@@ -258,13 +262,14 @@ function TextImportActions({
   );
 }
 
+/** The import dialog: a decklist pasted, read from files or fetched from a URL, into the open deck. */
 export function ImportDialog({
-  children,
-  open: controlledOpen,
-  onOpenChange: controlledOnOpenChange,
+  open,
+  onOpenChange,
+  returnFocusFallback,
 }: ImportDialogProps) {
   const t = useTranslations("deck");
-  const [internalOpen, setInternalOpen] = useState(false);
+  const focusReturn = useDialogFocusReturn(returnFocusFallback);
   const [activeTab, setActiveTab] = useState<ImportTab>("text");
   const [text, setText] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
@@ -276,12 +281,6 @@ export function ImportDialog({
   > | null>(null);
   const [previewCards, setPreviewCards] = useState<ScryfallCard[] | null>(null);
   const previewRequest = useRef(0);
-
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : internalOpen;
-  const setOpen = isControlled
-    ? (v: boolean) => controlledOnOpenChange?.(v)
-    : setInternalOpen;
 
   const addCard = useDeckStore((s) => s.addCard);
   const setCommander = useDeckStore((s) => s.setCommander);
@@ -398,20 +397,19 @@ export function ImportDialog({
 
   const handleClose = () => {
     previewRequest.current++;
-    setOpen(false);
+    onOpenChange(false);
     scheduleFormReset();
   };
 
   return (
     <Dialog.Root
       open={open}
-      onOpenChange={(v) => (v ? setOpen(true) : handleClose())}
+      onOpenChange={(v) => (v ? onOpenChange(true) : handleClose())}
     >
-      {children && <Dialog.Trigger asChild>{children}</Dialog.Trigger>}
-
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40" />
         <Dialog.Content
+          {...focusReturn}
           className={cn(
             DIALOG_POSITION,
             "flex sm:w-[480px] sm:max-w-[90vw] flex-col gap-4 rounded-t-[var(--lumen-radius-xl)] sm:rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--lumen-shadow-lg)]"

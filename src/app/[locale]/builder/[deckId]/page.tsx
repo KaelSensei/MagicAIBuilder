@@ -102,7 +102,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { CombosPanel } from "@/modules/combos/ui/CombosPanel";
 import { useCombos } from "@/modules/combos/client";
 import { ExportModalSlot } from "@/components/deck/ExportModalSlot";
-import { ImportDialog } from "@/components/deck/ImportDialog";
+import { ImportDialogSlot } from "@/components/deck/ImportDialogSlot";
 import { BulkEditModal } from "@/components/deck/BulkEditModal";
 import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
 import { useAISuggestions } from "@/hooks/useAISuggestions";
@@ -1473,7 +1473,10 @@ export default function BuilderPage() {
       {deck && <ExportModalSlot deck={deck} />}
 
       {/* Import modal — controlled via UI store (Cmd+I) */}
-      <ImportDialog open={showImportModal} onOpenChange={setShowImportModal} />
+      <ImportDialogSlot
+        open={showImportModal}
+        onOpenChange={setShowImportModal}
+      />
 
       {/* Printing selector modal — for adding a card from search results */}
       {printingCard && (

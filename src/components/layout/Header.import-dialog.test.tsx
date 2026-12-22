@@ -134,4 +134,32 @@ describe("Import from the desktop bar", () => {
     expect(createDeck).toHaveBeenCalledTimes(1);
     expect(setActiveDeck).toHaveBeenCalledWith("deck-123");
   });
+
+  // The press disables the button while the deck is created, so the button has lost focus by the
+  // time the dialog opens; closing still brings the keyboard back to it.
+  it("gives focus back to Import when the dialog it opened from home closes", async () => {
+    const user = userEvent.setup();
+    stubDeckCreation("deck-123");
+    renderHeader();
+
+    const importButton = await screen.findByRole("button", { name: "Import" });
+    await user.click(importButton);
+    await screen.findByRole("dialog", DIALOG);
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(importButton).toHaveFocus());
+  });
+
+  it("tells assistive technology that Import opens a dialog, and when it is open", async () => {
+    const user = userEvent.setup();
+    renderHeader("deck-1");
+
+    const importButton = await screen.findByRole("button", { name: "Import" });
+    expect(importButton).toHaveAttribute("aria-haspopup", "dialog");
+    expect(importButton).toHaveAttribute("aria-expanded", "false");
+    await user.click(importButton);
+    await screen.findByRole("dialog", DIALOG);
+
+    expect(importButton).toHaveAttribute("aria-expanded", "true");
+  });
 });

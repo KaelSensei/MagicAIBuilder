@@ -45,6 +45,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
       "after the player asks for an export (the Export button, or Ctrl/Cmd+E)",
   },
   {
+    file: "src/components/deck/ImportDialog.tsx",
+    loadedBy: "src/components/deck/ImportDialogSlot.tsx",
+    shown: "after the player asks for an import (the header, or Ctrl/Cmd+I)",
+  },
+  {
     file: "src/components/playtest/PlaytestModal.tsx",
     loadedBy: "src/components/playtest/PlaytestModalSlot.tsx",
     shown: "after a press on Playtest this deck",
