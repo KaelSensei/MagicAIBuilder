@@ -70,7 +70,7 @@ Verified on `dev` (commit `49983a9`) on 2026-11-09:
 
 ### 3. Shareable deck images
 
-3.1 `/og/deck/{id}`, outside `/api/` and allowed by robots.txt, returns a 1200×630 PNG built only from stored data: deck name, author, commander, color identity, card count, declared bracket label, an optional dated price and the fork line. It takes no free-text parameter, and the free-text `/api/og` is removed so no one can print arbitrary text under the product's name.
+3.1 `/og/deck/{id}`, outside `/api/` and allowed by robots.txt, returns a 1200×630 PNG built only from stored data: deck name, author, commander, color identity, card count, "Target bracket N" and the fork line. The bracket is the deck's stored target, never our estimate or the private `manualBracket`; it is not called "declared", because `Deck.targetBracket` defaults to 3, and a format without brackets prints none. The fork line names the original and its author only while the original is public. No price is printed until stored prices carry a date (I-67 slice 5) _(reworded 2026-12-22 to what #2244 shipped)_. It takes no free-text parameter, and the free-text `/api/og` is removed so no one can print arbitrary text under the product's name.
 3.2 Card art follows Scryfall's image rules: no cropped artist or copyright line, no distortion, color shift or watermark [10]. The artist's name is printed beside any art crop.
 3.3 `/deck/{id}` points `og:image`, `og:image:alt`, `twitter:card` (`summary_large_image`) and `twitter:image` at this route, and the site default image becomes a PNG.
 3.4 Images are cached per deck and `updatedAt`. A private or missing deck gets the generic site image; share-token pages keep their current preview.
@@ -93,7 +93,7 @@ Verified on `dev` (commit `49983a9`) on 2026-11-09:
 
 6.1 `/u/{username}` gains an optional plain-text bio of at most 280 characters, up to five https links (YouTube, Twitch, website, Bluesky, other) with `rel="ugc nofollow noopener"`, up to six pinned public decks, and a "Primers" list marking those with video.
 6.2 Each public deck shows how many public forks it has and links to them; private forks are counted nowhere.
-6.3 Fork attribution appears on the fork's page, embed, image and API response. While the source is public it shows the author's current name and links to it; otherwise it shows the stored names without a link.
+6.3 Fork attribution appears on the fork's page, embed, image and API response. While the source is public it shows the author's current name and links to it; otherwise it shows the stored names without a link. The deck image is stricter: it prints no fork line then (3.1).
 6.4 A published fork whose primer is still the source's text shows "Primer by" the source author until the forker edits it.
 6.5 No creator badge is sold. Any badge needs a published, non-monetary criterion.
 
@@ -164,14 +164,14 @@ No table stores an IP address or a user agent, and a schema test guards that abs
 | #   | Slice                                                                                                                              | Depends on                                                               |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | 1   | Public projection used by the deck page and `/api/deck/[id]`, with the field snapshot test                                         | —                                                                        |
-| 2   | `/og/deck/{id}` from stored data; deck-page Open Graph and Twitter tags; PNG default; free-text `/api/og` removed Done (#1358, and #2104 for the PNG default); the image does not print 3.1's declared bracket, dated price or fork line. | 1                                                                        |
+| 2   | `/og/deck/{id}` from stored data; deck-page Open Graph and Twitter tags; PNG default; free-text `/api/og` removed Done (#1358; #2104 for the PNG default; #2244 for 3.1's target bracket and fork line); no price is printed until prices carry a date (I-67 slice 5). | 1                                                                        |
 | 3   | Embed route: list layout, themes, locale, canonical link, scoped headers, no-tracking tests, snippet dialog, per-deck switch       | 1                                                                        |
 | 4   | Embed badges: legality, declared bracket, dated price _(prices re-pointed 2026-11-10 to I-67 slice 5)_                             | 3; dated prices from I-67 slice 5; bracket estimate from I-28 slice 2    |
 | 5   | Overlay layout and the auto-height script                                                                                          | 3                                                                        |
 | 6   | Primer card links with preview and unresolved-name disclosure _(partly done 2026-11-20, #1631: the deck's own cards are linked with their preview, and the editor lists the other names; 4.1's second step, a lookup through Scryfall, and the printing named by `[[Name\|SET]]` stay open)_ | — (editor placement agreed with I-37)                                    |
 | 7   | Unique heading anchors and timestamp syntax in the primer parser                                                                   | —                                                                        |
 | 8   | Click-to-load video blocks, `frame-src`, timestamp controls                                                                        | 7                                                                        |
-| 9   | Fork attribution on embed and image, fork counts, current-name fallback, "Primer by"                                               | 2, 3                                                                     |
+| 9   | Fork attribution on embed and image, fork counts, current-name fallback, "Primer by" _(the image's fork line is done, #2244)_ | 2, 3                                                                     |
 | 10  | Creator page: bio, links, pinned decks, primer list                                                                                | —                                                                        |
 | 11  | Public read API: scope, two endpoints, attribution, a limiter on I-05 M2's shared store _(one owner, decided 2026-11-10)_, OpenAPI | 1; I-05 M2's shared store; the terms page is **blocked** on legal review |
 | 12  | View counter with public count and owner toggle                                                                                    | 1; **blocked** on the legal answer to open question 1                    |
