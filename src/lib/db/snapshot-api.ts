@@ -7,7 +7,7 @@
  * @module db/snapshot-api
  */
 import { DeckApiError } from "@/lib/db/deck-api-answer";
-import type { PlayedSnapshotCard } from "@/lib/deck/snapshot-played-cards";
+import type { PlayableSnapshotCard } from "@/lib/deck/snapshot-played-cards";
 
 export interface SnapshotMeta {
   id: string;
@@ -19,6 +19,12 @@ export interface SnapshotMeta {
 
 export interface SnapshotFull extends SnapshotMeta {
   cardList: unknown[];
+}
+
+/** A saved version as it is played: its name, its command zone and its main deck. */
+export interface SavedVersion {
+  readonly name: string;
+  readonly cards: readonly PlayableSnapshotCard[];
 }
 
 /** Longest wait for a read of the snapshots, matching the other deck loading deadlines. */
@@ -77,15 +83,16 @@ export async function listSnapshots(deckId: string): Promise<SnapshotMeta[]> {
 }
 
 /**
- * Read the cards one snapshot plays, to compare the deck with them (I-82).
- * @returns The command zone and the main deck as saved, or null when the
- *   snapshot is no longer there (404): it was deleted, which is no failure.
+ * Read the cards one snapshot plays, to compare the deck with them (I-82) or
+ * to playtest that version (I-07).
+ * @returns The version as saved, or null when the snapshot is no longer there
+ *   (404): it was deleted, which is no failure.
  * @throws {DeckApiError} when the route refuses or fails otherwise.
  */
 export async function readPlayedCards(
   deckId: string,
   snapshotId: string
-): Promise<readonly PlayedSnapshotCard[] | null> {
+): Promise<SavedVersion | null> {
   const res = await fetch(
     `/api/decks/${encodeURIComponent(deckId)}/snapshots/${encodeURIComponent(snapshotId)}`,
     { signal: AbortSignal.timeout(SNAPSHOT_LIST_TIMEOUT_MS) }
@@ -94,9 +101,7 @@ export async function readPlayedCards(
   if (!res.ok) {
     return rejectRefusal(res, "readPlayedCards", "Failed to read snapshot");
   }
-  const answer: { readonly cards: readonly PlayedSnapshotCard[] } =
-    await res.json();
-  return answer.cards;
+  return res.json();
 }
 
 /**

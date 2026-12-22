@@ -17,7 +17,8 @@
  * fullscreen playtest blocks the builder during a run, so the saved deck is the
  * deck that was played. The exceptions are an edit made in another tab during
  * the run, or one whose save had not finished or failed; those runs are filed
- * under the saved version. The choice is `snapshotOfSavedDeck`
+ * under the saved version. A run of a saved version names its snapshot instead.
+ * Otherwise the choice is `snapshotOfSavedDeck`
  * (`lib/deck/snapshot-of-saved-deck.ts`), run inside the recording
  * transaction.
  */
@@ -204,8 +205,8 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
     }
 
     // One transaction, so a snapshot created for a run is never left behind
-    // without it. An explicit snapshotId, validated above, is still honoured for
-    // older clients; the result bar no longer sends one.
+    // without it. An explicit snapshotId, validated above, is the saved version
+    // that was played instead of the current deck (I-07, US-07-14-02).
     const explicitSnapshotId = parsed.value.snapshotId;
     await prisma.$transaction(async (tx) => {
       const snapshotId =
