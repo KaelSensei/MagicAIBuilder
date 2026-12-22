@@ -1,27 +1,20 @@
 {
-  "skipTutorial": "Passer le tutoriel",
-  "back": "Retour",
-  "next": "Suivant",
-  "getStarted": "Commencer",
-  "steps": {
-    "welcome": {
-      "title": "Bienvenue sur MagicAIBuilder",
-      "description": "Construisez des decks Commander avec un score de bracket en direct, des suggestions IA et l'intégration Scryfall. Découvrons les bases en 4 étapes rapides."
-    },
-    "createDeck": {
-      "title": "Créez votre premier deck",
-      "description": "Cliquez sur « Nouveau deck » en haut à droite de la page, ou dans le menu sur un petit écran. Donnez-lui un nom, choisissez votre format et définissez un bracket cible.",
-      "hint": "Avec un compte, vous pouvez aussi cliquer sur « Construire avec l’IA » dans Mes Decks pour construire un deck complet à partir de zéro."
+  "replayed": "Le panneau de départ est de retour. Il s’affiche dans l’éditeur, sur un deck sans carte.",
+  "startPanel": {
+    "title": "Commencer ce deck",
+    "description": "Il ne contient encore aucune carte. Commencez de l’une de ces deux façons.",
+    "dismiss": "Masquer le panneau de départ",
+    "chooseCommander": {
+      "title": "Choisir un commandant",
+      "hint": "Cherchez les cartes qui peuvent mener un deck."
     },
     "searchCards": {
-      "title": "Recherchez et ajoutez des cartes",
-      "description": "Utilisez le panneau de recherche à gauche pour trouver n'importe quelle carte MTG. Cliquez sur un résultat pour l'ajouter à votre deck. La première carte ajoutée comme Commandant définira votre identité de couleur.",
-      "hint": "Filtrez par couleur, type ou CMC pour affiner rapidement les résultats."
+      "title": "Chercher des cartes",
+      "hint": "Trouvez une carte par son nom et ajoutez-la au deck."
     },
-    "trackStats": {
-      "title": "Suivez les stats et le bracket",
-      "description": "Le panneau de droite affiche votre score de bracket en direct, les cartes à impact, la courbe de mana et les suggestions IA. Gardez un œil sur l'indicateur de bracket pour rester dans la plage de votre pod.",
-      "hint": "Survolez le badge de bracket pour voir quelles cartes font monter votre score."
+    "importList": {
+      "title": "Coller ou importer une liste",
+      "hint": "Texte, fichier ou adresse d’un deck, avec un aperçu avant l’ajout."
     }
   }
 }

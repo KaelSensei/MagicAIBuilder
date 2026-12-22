@@ -31,8 +31,8 @@ setup("authenticate", async ({ page, request }) => {
     await created.text()
   ).toBe(true);
 
-  // The onboarding dialog never opens by itself on a sign-in page (I-39
-  // requirement 1.1), so nothing covers the submit button.
+  // No dialog opens by itself on a sign-in page (I-39 requirement 1.1), so
+  // nothing covers the submit button.
   await page.goto("/auth/signin");
   await page.fill("#email", ACCOUNT.email);
   await page.fill("#password", ACCOUNT.password);
@@ -43,9 +43,9 @@ setup("authenticate", async ({ page, request }) => {
   await page.waitForURL(/\/decks$/);
   // Signed in, useOnboarding reads `user.onboardingDone` from the database, not
   // the localStorage flag `suppressOnboarding` sets for anonymous visitors. So
-  // the wizard mounts for this new account on the pages below, and its backdrop
-  // swallows every click there. Marking it done through the app's own route is
-  // the signed-in equivalent of `suppressOnboarding`.
+  // every empty deck of this new account would show the start panel. Marking
+  // the onboarding done through the app's own route is the signed-in equivalent
+  // of `suppressOnboarding`.
   const onboarded = await page.request.post("/api/user/onboarding");
   expect(onboarded.ok(), await onboarded.text()).toBe(true);
   await page.reload();

@@ -28,12 +28,12 @@ export function visibleText(page: Page, text: string | RegExp): Locator {
 }
 
 /**
- * Suppress the first-run onboarding wizard for the whole test.
+ * Keep the first-run start panel of an empty deck (I-39) out of the whole test.
  *
  * For unauthenticated clients (which is what the e2e harness is — auth is only
- * bypassed server-side) the wizard's "done" flag lives in localStorage. Seeding
- * it before any navigation keeps the wizard — whose backdrop intercepts pointer
- * events — from ever mounting. Must be called before the first `page.goto`.
+ * bypassed server-side) the panel's "dismissed" flag lives in localStorage.
+ * Seeding it before any navigation leaves an empty builder without the panel
+ * and its buttons. Must be called before the first `page.goto`.
  */
 export async function suppressOnboarding(page: Page): Promise<void> {
   await page.addInitScript(

@@ -8,7 +8,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 /**
- * Avoid first-run onboarding overlay (Radix) blocking clicks on the home page.
+ * Keep the first-run start panel (I-39) out of the new, empty deck.
  */
 async function dismissOnboardingLocalStorage(page: Page): Promise<void> {
   await page.addInitScript(() => {

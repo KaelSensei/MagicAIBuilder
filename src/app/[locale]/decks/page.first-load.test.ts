@@ -23,11 +23,6 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     loadedBy: "src/components/deck/DeckWizardSlot.tsx",
     shown: "after a press on Build with AI",
   },
-  {
-    file: "src/components/onboarding/OnboardingWizard.tsx",
-    loadedBy: "src/components/onboarding/OnboardingWizardSlot.tsx",
-    shown: "once per visitor or account, and after Replay tutorial",
-  },
 ];
 
 describe("the My Decks page's first load", () => {
