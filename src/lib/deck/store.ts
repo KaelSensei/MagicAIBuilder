@@ -83,6 +83,7 @@ import {
   type FailedCommanderSave,
 } from "./commander-save-recovery";
 import { withSavedCommandRows } from "./command-zone-rows";
+import { planCardAddition, type CardAdditionResult } from "./card-addition";
 import {
   commandZoneRequest,
   savedRowsBySlot,
@@ -110,6 +111,8 @@ import {
 export type DeckAction =
   | { type: "ADD_CARD"; deckId: string; card: DeckCard }
   | { type: "REMOVE_CARD"; deckId: string; card: DeckCard }
+  // An add that raised a row already held, from `previousQuantity` copies.
+  | { type: "RAISE_QUANTITY"; deckId: string; cardId: string; previousQuantity: number }
   | { type: "MOVE_ZONE"; deckId: string; cardId: string; from: DeckZone; to: DeckZone };
 
 function withoutCard(cards: DeckCard[], cardId: string): DeckCard[] {
@@ -628,7 +631,10 @@ function beginWrite(set: StoreApi<DeckStore>["setState"]): () => void {
 
 /** How {@link DeckStore.addCard} adds a card. Every field has a default. */
 export interface CardAddition {
-  /** Copies to add when the zone does not hold the card yet; one when omitted. */
+  /**
+   * Copies to add, cut to the room the copy limit leaves; one when omitted. An add that states
+   * them also raises a basic land the zone already holds, which a single click never does.
+   */
   readonly quantity?: number;
   /** The zone the card goes to; the main deck when omitted. */
   readonly zone?: DeckZone;
@@ -641,27 +647,10 @@ export interface CardAddition {
 }
 
 /**
- * What {@link DeckStore.addCard} did, so the caller can say why nothing was added.
- *
- * - `added`: the zone gained the card or one more copy of it; a failed save is reported by
- *   the store itself and rolled back.
- * - `at-copy-limit`: the deck already holds every copy the format allows across the zones the
- *   limit counts (CR 100.2a, CR 903.5b); `format` names that format.
- * - `basic-land-held`: the zone already holds this basic land, and an add never raises a basic
- *   land's quantity (the caller passes the quantity on its first add).
- * - `no-open-deck`: no deck is open.
- */
-export type CardAdditionResult =
-  | { readonly kind: "added" }
-  | { readonly kind: "at-copy-limit"; readonly format: DeckFormat }
-  | { readonly kind: "basic-land-held" }
-  | { readonly kind: "no-open-deck" };
-
-/**
  * What {@link DeckStore.addDeckCard} did with a card, so a caller that adds many can count them.
  *
  * - `added`: the deck holds the card: the server saved its new row, or the zone already held the
- *   card and took one more copy (that step reports its own failure).
+ *   card and took the copies that fit (that step reports its own failure).
  * - `refused`: the server did not confirm the new row (it refused it, or the request failed or timed
  *   out), so the store took it back off the deck.
  * - `not-sent`: nothing was sent and the deck is as it was: no deck is open, or the deck already
@@ -816,19 +805,20 @@ export interface DeckStore {
   setPartner: (card: ScryfallCard | null) => Promise<void>;
   setCompanion: (card: ScryfallCard | null) => Promise<void>;
   /**
-   * Adds `card` to the active deck, or one more copy when its zone already holds the card.
+   * Adds `card` to the active deck, or its copies to the row when its zone already holds the card.
    *
    * @param card - The card, as search, import or a suggestion found it
    * @param addition - The copies and the zone; one copy in the main deck when omitted
-   * @returns What the add did; anything but `added` means the deck did not change
+   * @returns What the add did; anything but `added` and `partly-added` means the deck did not
+   *   change
    */
   addCard: (
     card: ScryfallCard,
     addition?: CardAddition
   ) => Promise<CardAdditionResult>;
   /**
-   * Adds a deck card row as given (the AI deck wizard's import), or one more copy when its zone
-   * already holds the card. A row the server refuses is taken back off the deck, and the player is
+   * Adds a deck card row as given (the AI deck wizard's import), or its copies to the row when its
+   * zone already holds the card. A row the server refuses is taken back off the deck, and the player is
    * told, unless the add is `quiet`.
    *
    * @param card - The row to add; its quantity is cut to the copies the format still allows
@@ -841,7 +831,13 @@ export interface DeckStore {
   ) => Promise<DeckCardAddOutcome>;
   removeCard: (cardId: string) => Promise<void>;
   updateCardCategory: (cardId: string, category: CardCategory) => Promise<void>;
-  updateCardQuantity: (cardId: string, delta: number) => Promise<void>;
+  /**
+   * Steps a row of the active deck by `delta` copies, from one copy to the room the format leaves.
+   *
+   * @returns Whether the server holds the row's new number; false when the row was not found, the
+   *   step changed nothing, or the save failed (the store rolls it back and says so itself)
+   */
+  updateCardQuantity: (cardId: string, delta: number) => Promise<boolean>;
   promoteToCommander: (cardId: string) => Promise<void>;
 
   // Maybeboard management
@@ -1563,6 +1559,23 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       }
       return true;
     };
+    const undoRaise = async () => {
+      if (last.type !== "RAISE_QUANTITY") return;
+      const row = uniqueDeckCards(get().decks[last.deckId]).find(
+        (candidate) => candidate.id === last.cardId
+      );
+      // Removed or lowered since: nothing of the add is left to take back.
+      if (!row || row.quantity <= last.previousQuantity) return;
+      const saved = await get().updateCardQuantity(
+        last.cardId,
+        last.previousQuantity - row.quantity
+      );
+      if (!saved) {
+        set((state) => ({ undoStack: [...state.undoStack, last] }));
+        return;
+      }
+      return true;
+    };
     let applied: true | undefined;
     switch (last.type) {
       case "ADD_CARD":
@@ -1573,6 +1586,9 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         break;
       case "MOVE_ZONE":
         applied = await undoZoneMove();
+        break;
+      case "RAISE_QUANTITY":
+        applied = await undoRaise();
         break;
       default: {
         const _exhaustive: never = last;
@@ -2095,26 +2111,35 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const deck = decks[activeDeckId];
     if (!deck) return { kind: "no-open-deck" };
 
-    const isBasic = isBasicLand(card.type_line);
-
-    const room = copyRoom(
-      deck,
-      {
-        name: card.name,
-        typeLine: card.type_line,
-        oracleText: card.oracle_text,
-      },
-      zone
-    );
-    // At the limit across every row and zone the limit counts → skip, and say so
-    if (room < 1) return { kind: "at-copy-limit", format: deck.format };
     const exists = rowTakingCopy(deck, card, { zone, printing });
+    const plan = planCardAddition({
+      requested: quantity,
+      // Counted across every row and zone the limit counts.
+      room: copyRoom(
+        deck,
+        {
+          name: card.name,
+          typeLine: card.type_line,
+          oracleText: card.oracle_text,
+        },
+        zone
+      ),
+      format: deck.format,
+      raisesBasicLand: exists !== undefined && isBasicLand(card.type_line),
+    });
+    if (plan.kind !== "write") return plan;
     if (exists) {
-      // Basic land already present — skip (caller should pass quantity on first add)
-      if (isBasic) return { kind: "basic-land-held" };
-      // Can add more → increment quantity
-      await get().updateCardQuantity(exists.id, 1);
-      return { kind: "added" };
+      const saved = await get().updateCardQuantity(exists.id, plan.copies);
+      if (saved) {
+        const raise: DeckAction = {
+          type: "RAISE_QUANTITY",
+          deckId: activeDeckId,
+          cardId: exists.id,
+          previousQuantity: exists.quantity,
+        };
+        set((state) => ({ undoStack: [...state.undoStack, raise] }));
+      }
+      return plan.result;
     }
 
     // Counted from before the owned-printing lookup, which may go over the
@@ -2126,7 +2151,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       const selectedCard = await printingToAdd(card, printing);
       const deckCard = withListedStatus(makeDeckCard(selectedCard), lists);
       // The first add clamps to the copy limit, as an edit does (CR 100.2a, CR 903.5b).
-      deckCard.quantity = copiesWithinLimit(quantity, room);
+      deckCard.quantity = plan.copies;
       // Apply target zone (sideboard / maybeboard / main)
       deckCard.zone = zone;
       deckCard.isMaybeboard = zone === "maybeboard";
@@ -2194,7 +2219,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       pendingCardAdditionsAndRemovals -= 1;
       set({ isSyncing: hasPendingSaves() });
     }
-    return { kind: "added" };
+    return plan.result;
   },
 
   addDeckCard: async (card: DeckCard, options?: DeckCardAddOptions) => {
@@ -2209,7 +2234,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       (c) => c.name === card.name && c.zone === card.zone
     );
     if (exists) {
-      await get().updateCardQuantity(exists.id, 1);
+      await get().updateCardQuantity(
+        exists.id,
+        copiesWithinLimit(card.quantity, room)
+      );
       return "added";
     }
     // Counted from before the owned-printing lookup, as in `addCard`: the
@@ -2414,18 +2442,18 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
 
   updateCardQuantity: async (cardId, delta) => {
     const { activeDeckId, decks } = get();
-    if (!activeDeckId) return;
+    if (!activeDeckId) return false;
     const deck = decks[activeDeckId];
-    if (!deck) return;
+    if (!deck) return false;
     const card = uniqueDeckCards(deck).find((c) => c.id === cardId);
-    if (!card) return;
+    if (!card) return false;
 
     const newQty = steppedQuantity(
       card.quantity,
       delta,
       copyRoom(deck, card, card.zone)
     );
-    if (newQty === card.quantity) return;
+    if (newQty === card.quantity) return false;
     const writeKey = `${activeDeckId}:${cardId}`;
     const previousWrite = pendingQuantityWrites.get(writeKey);
     const confirmedQuantity = previousWrite?.confirmedQuantity ?? card.quantity;
@@ -2486,6 +2514,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       }
     })();
     await write.promise;
+    return write.confirmedQuantity === newQty;
   },
 
   promoteToCommander: async (cardId) => {

@@ -17,6 +17,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useDeckStore } from "@/lib/deck/store";
 import type { UrlImportResult } from "@/lib/import/url-import";
+import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { deckApiHandlers } from "@/test/fake-deck-client";
 import { createInMemoryDeckApi, emptyApiDeck } from "@/test/in-memory-deck-api";
@@ -125,5 +126,65 @@ describe("Importing a deck from a URL in the import dialog", () => {
     expect(await screen.findByText("Deck not found.")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(urlBox()).toHaveValue(DECK_URL);
+  });
+
+  // CR 100.2a: three Sol Ring leave room for one of the four the deck at that address holds.
+  it("keeps the dialog open to say how many copies joined when fewer than the deck lists fit", async () => {
+    useDeckStore.setState({
+      decks: {
+        "deck-1": aDeck({
+          id: "deck-1",
+          format: "legacy",
+          cards: [aDeckCard({ id: "ring-row", name: "Sol Ring", quantity: 3 })],
+        }),
+      },
+    });
+    server.use(
+      http.post("/api/import/url", () =>
+        HttpResponse.json({
+          ...FETCHED_DECK,
+          cards: FETCHED_DECK.cards.map((card) => ({ ...card, quantity: 4 })),
+        })
+      )
+    );
+    // A deck the fake API does not hold takes every write, so the row's raise is saved.
+    deckApi.reset();
+    const user = userEvent.setup();
+    renderWithProviders(<DialogHost />);
+
+    await importFromUrl(user);
+    await confirmPreview(user);
+
+    expect(
+      await screen.findByText(
+        "Sol Ring: 1 of 4 added, its copy limit for Legacy is reached"
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  // CR 100.2a: the deck already holds every Sol Ring the format allows.
+  it("keeps the dialog open to name a card the deck refused, and does not count it", async () => {
+    useDeckStore.setState({
+      decks: {
+        "deck-1": aDeck({
+          id: "deck-1",
+          format: "legacy",
+          cards: [aDeckCard({ id: "ring-row", name: "Sol Ring", quantity: 4 })],
+        }),
+      },
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<DialogHost />);
+
+    await importFromUrl(user);
+    await confirmPreview(user);
+
+    expect(
+      await screen.findByText("Sol Ring: already at its copy limit for Legacy")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Imported “Sol Ring and friends”: 0 cards added.")
+    ).toBeInTheDocument();
   });
 });
