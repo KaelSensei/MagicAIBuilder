@@ -1,0 +1,256 @@
+/**
+ * The builder's list view on a phone: every row shows its card's name, with
+ * the quantity and the price beside it, and its actions open from one button
+ * (I-117 requirements 1.3 and 6.1).
+ *
+ * Signed in, because only a signed-in player has every action of a row, the
+ * "More actions" menu included. The boxes are measured: a name cut to one
+ * letter still counts as visible.
+ *
+ * @module e2e/phone/builder-list.authed
+ */
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "../fixtures";
+import {
+  openDeckInListView,
+  type DeckCardSeed,
+  type DeckSeed,
+} from "../helpers";
+import { expectNoHorizontalScroll } from "./phone-gate";
+
+const TOUCH_TARGET = 44;
+
+/** The smallest common Android width, and the iPhone's. */
+const PHONE_WIDTHS = [360, 390] as const;
+
+/** Room for "Swords to" or "Planeswalker": any one word of an ordinary name. */
+const LEGIBLE_NAME_WIDTH = 100;
+
+/** A split card's full name, longer than two lines of a row. */
+const SPLIT_CARD = "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki";
+
+/** One long word, a split card, a three-digit price, no price, a stepper. */
+const ROWS: readonly DeckCardSeed[] = [
+  {
+    scryfallId: "00000000-0000-4000-8000-000000000801",
+    name: "Asmoranomardicadaistinaculdacar",
+    typeLine: "Legendary Creature — Human Wizard",
+    category: "creature",
+    price: 0.29,
+  },
+  {
+    scryfallId: "00000000-0000-4000-8000-000000000802",
+    name: SPLIT_CARD,
+    cmc: 3,
+    category: "enchantment",
+    price: 9.66,
+  },
+  {
+    scryfallId: "00000000-0000-4000-8000-000000000803",
+    name: "Swords to Plowshares",
+    cmc: 1,
+    category: "removal",
+  },
+  {
+    scryfallId: "00000000-0000-4000-8000-000000000804",
+    name: "Gaea's Cradle",
+    typeLine: "Legendary Land",
+    category: "land",
+    price: 812.34,
+  },
+  {
+    scryfallId: "00000000-0000-4000-8000-000000000805",
+    name: "Snow-Covered Mountain",
+    typeLine: "Basic Snow Land — Mountain",
+    category: "land",
+    quantity: 28,
+    price: 0.5,
+  },
+];
+
+/** {@link ROWS} in the main deck, and one card in each other zone. */
+const DECK: DeckSeed = {
+  name: "Phone List Names",
+  cards: [
+    ...ROWS,
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000806",
+      name: "Avenger of Zendikar",
+      zone: "sideboard",
+      cmc: 7,
+      price: 123.45,
+    },
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000807",
+      name: "Rishkar, Peema Renegade",
+      zone: "maybeboard",
+      cmc: 3,
+    },
+  ],
+};
+
+/** The words the check looks for, by the prefix of the locale's addresses. */
+const WORDS = {
+  "": {
+    remove: (name: string) => `Remove ${name}`,
+    actions: (name: string) => `Actions for ${name}`,
+    zones: { sideboard: /^Sideboard \(/, considering: /^Considering \(/ },
+  },
+  "/fr": {
+    remove: (name: string) => `Retirer ${name}`,
+    actions: (name: string) => `Actions pour ${name}`,
+    zones: { sideboard: /^Réserve \(/, considering: /^À considérer \(/ },
+  },
+} as const;
+
+type LocalePrefix = keyof typeof WORDS;
+const LOCALE_PREFIXES: readonly LocalePrefix[] = ["", "/fr"];
+
+/** A card's row: the element that holds its remove button. */
+function rowOf(page: Page, prefix: LocalePrefix, name: string): Locator {
+  return page
+    .getByRole("button", { name: WORDS[prefix].remove(name), exact: true })
+    .locator("xpath=..");
+}
+
+/** The line of the list that holds a main deck row and its category button. */
+function lineOf(row: Locator): Locator {
+  return row.locator("xpath=../..");
+}
+
+/** Asserts a card's name can be read, whole unless it is {@link SPLIT_CARD}. */
+async function expectLegibleName(row: Locator, name: string): Promise<void> {
+  const text = row.getByText(name, { exact: true });
+  await text.scrollIntoViewIfNeeded();
+  const seen = await text.evaluate((node) => ({
+    width: node.getBoundingClientRect().width,
+    right: node.getBoundingClientRect().right,
+    cut:
+      node.scrollWidth > node.clientWidth ||
+      node.scrollHeight > node.clientHeight + 1,
+  }));
+  expect(seen.width, `the width of "${name}"`).toBeGreaterThanOrEqual(
+    LEGIBLE_NAME_WIDTH
+  );
+  expect(seen.right, `the right edge of "${name}"`).toBeLessThanOrEqual(
+    row.page().viewportSize()?.width ?? 0
+  );
+  // The split card's name is longer than two lines at 360 px, and may be cut.
+  expect(seen.cut && name !== SPLIT_CARD, `"${name}" is cut`).toBe(false);
+}
+
+/** Asserts every control shown under `scope` is 44 px and inside the window. */
+async function expectTouchTargets(scope: Locator): Promise<void> {
+  const viewportWidth = scope.page().viewportSize()?.width ?? 0;
+  const controls = await scope
+    .locator("button, summary")
+    .filter({ visible: true })
+    .all();
+  expect(controls.length).toBeGreaterThan(0);
+  for (const control of controls) {
+    const label = await control.getAttribute("aria-label");
+    const box = await control.boundingBox();
+    const width = box?.width ?? 0;
+    const left = box?.x ?? Number.NEGATIVE_INFINITY;
+    expect.soft(width, `${label}: width`).toBeGreaterThanOrEqual(TOUCH_TARGET);
+    expect
+      .soft(box?.height, `${label}: height`)
+      .toBeGreaterThanOrEqual(TOUCH_TARGET);
+    expect.soft(left, `${label}: left edge`).toBeGreaterThanOrEqual(0);
+    expect
+      .soft(left + width, `${label}: right edge`)
+      .toBeLessThanOrEqual(viewportWidth);
+  }
+}
+
+for (const prefix of LOCALE_PREFIXES) {
+  test(
+    `each row of ${prefix}/builder/[id]'s list names its card on a phone`,
+    { tag: "@phone" },
+    async ({ page, seededDeck }, testInfo) => {
+      const deckId = await seededDeck.create(DECK);
+      // The browser remembers the list view, so the other locale opens on it.
+      await openDeckInListView(page, deckId);
+      await page.goto(`${prefix}/builder/${deckId}`);
+      const words = WORDS[prefix];
+
+      for (const width of PHONE_WIDTHS) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const { name, quantity = 1, price } of ROWS) {
+          const row = rowOf(page, prefix, name);
+          await expectLegibleName(row, name);
+          await expect(
+            row.getByText(String(quantity), { exact: true }).first()
+          ).toBeInViewport();
+          if (price !== undefined) {
+            await expect(row.getByText("USD")).toBeInViewport({ ratio: 0.95 });
+          }
+          await expectTouchTargets(lineOf(row));
+        }
+        await expectNoHorizontalScroll(page);
+        await page.screenshot({
+          path: testInfo.outputPath(`builder-list-${width}.png`),
+        });
+      }
+
+      await page.getByRole("button", { name: words.zones.sideboard }).click();
+      const sideboardRow = rowOf(page, prefix, "Avenger of Zendikar");
+      await expectLegibleName(sideboardRow, "Avenger of Zendikar");
+      await expect(sideboardRow.getByText("USD")).toBeInViewport();
+      await expectTouchTargets(sideboardRow);
+      await expectNoHorizontalScroll(page);
+      await page.screenshot({
+        path: testInfo.outputPath("builder-list-sideboard.png"),
+      });
+
+      await page.getByRole("button", { name: words.zones.considering }).click();
+      await expectLegibleName(
+        rowOf(page, prefix, "Rishkar, Peema Renegade"),
+        "Rishkar, Peema Renegade"
+      );
+      await expectNoHorizontalScroll(page);
+    }
+  );
+
+  test(
+    `the actions of a row of ${prefix}/builder/[id]'s list open under a thumb`,
+    { tag: "@phone" },
+    async ({ page, seededDeck }, testInfo) => {
+      const deckId = await seededDeck.create(DECK);
+      await openDeckInListView(page, deckId);
+      await page.goto(`${prefix}/builder/${deckId}`);
+      const words = WORDS[prefix];
+
+      for (const name of [
+        "Asmoranomardicadaistinaculdacar",
+        "Snow-Covered Mountain",
+      ]) {
+        const row = rowOf(page, prefix, name);
+        const toggle = row.getByRole("button", {
+          name: words.actions(name),
+          exact: true,
+        });
+        await expect(toggle).toHaveAttribute("aria-expanded", "false");
+        const closed = await row.getByRole("button").count();
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+        // Why it is in the deck, note, printing, more, and the two moves.
+        await expect
+          .poll(() => row.getByRole("button").count())
+          .toBeGreaterThanOrEqual(closed + 6);
+        // The row grows with an animation; its buttons are measured at rest.
+        await expect(async () => {
+          const before = await row.boundingBox();
+          await page.waitForTimeout(100);
+          expect(await row.boundingBox()).toEqual(before);
+        }).toPass();
+        await expectTouchTargets(lineOf(row));
+        await page.screenshot({
+          path: testInfo.outputPath(`builder-list-open-${name.length}.png`),
+        });
+      }
+      await expectNoHorizontalScroll(page);
+    }
+  );
+}

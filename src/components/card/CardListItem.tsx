@@ -3,12 +3,27 @@
  * One row of a deck zone in the editor's list view: quantity, name, mana
  * value, the row's badges and its move and remove actions.
  *
+ * Below `sm` the row is a stacked one: the name, on up to two lines, over the
+ * mana value, the price and the badges. The actions, up to eight targets of
+ * 44 px, wait behind one button and open on lines of their own; on one line
+ * they left the name no width at all (I-117 requirements 1.3 and 6.1).
+ *
  * @module card/CardListItem
  */
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
-import { X, AlertTriangle, Zap, Bookmark, RefreshCw, Layers, CircleHelp } from "lucide-react";
-import { useState } from "react";
+import {
+  X,
+  AlertTriangle,
+  Zap,
+  Bookmark,
+  RefreshCw,
+  Layers,
+  CircleHelp,
+  ChevronDown,
+  FileText,
+} from "lucide-react";
+import { useId, useState } from "react";
 import { cn } from "@/components/ui/utils";
 import type { DeckCard } from "@/lib/deck/types";
 import { CardTooltip } from "@/components/card/CardTooltip";
@@ -22,6 +37,7 @@ import {
 } from "@/components/card/CardRowActions";
 import {
   DIMMED_ROW_ICON_BUTTON_CLASS,
+  PHONE_ROW_TARGETS_CLASS,
   ROW_ICON_BUTTON_CLASS,
   ROW_ICON_BUTTON_SIZE_CLASS,
 } from "@/components/card/row-icon-button";
@@ -146,7 +162,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
   }
 
   return (
-    <div className="relative shrink-0">
+    <div className="relative shrink-0 max-sm:group-data-[actions=closed]:hidden">
       <button
         type="button"
         aria-label={t("roleExplanation.label", { name: card.name })}
@@ -159,7 +175,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
       {isOpen && (
         <div
           role="note"
-          className="absolute right-0 top-full z-30 mt-1 w-56 rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--text-secondary)] shadow-xl"
+          className="absolute right-0 top-full z-30 mt-1 w-56 max-sm:left-0 max-sm:right-auto rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--text-secondary)] shadow-xl"
         >
           {description}
         </div>
@@ -167,6 +183,37 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
     </div>
   );
 }
+
+/** Opens and closes the row's actions on a phone; wider rows show them all. */
+function PhoneActionsButton({
+  cardName,
+  isOpen,
+  panelId,
+  onToggle,
+}: {
+  readonly cardName: string;
+  readonly isOpen: boolean;
+  readonly panelId: string;
+  readonly onToggle: () => void;
+}) {
+  const t = useTranslations("card");
+  return (
+    <button
+      type="button"
+      aria-label={t("rowActionsNamed", { name: cardName })}
+      aria-expanded={isOpen}
+      aria-controls={panelId}
+      onClick={onToggle}
+      className={cn(ROLE_EXPLANATION_BUTTON_CLASS, "sm:hidden")}
+    >
+      <ChevronDown
+        className={cn("h-4 w-4", isOpen && "rotate-180")}
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
 /**
  * A deck card row. Each move or remove button appears only when its handler
  * is passed; the ownership badge appears once the player's collection holds
@@ -184,6 +231,8 @@ export function CardListItem({
   const locale = useLocale();
   const tBuilder = useTranslations("builder");
   const [isFlipped, setIsFlipped] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const actionsId = useId();
   const isDfc = Boolean(card.cardFaces);
   // Translated front name only: the batch resolves the front face, and the
   // back face is read straight from the English snapshot on flip.
@@ -199,74 +248,102 @@ export function CardListItem({
       <motion.div
         className={cn(
           "relative flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[var(--surface-hover)] group transition-colors",
+          "max-sm:flex-wrap max-sm:gap-1 max-sm:px-1",
+          PHONE_ROW_TARGETS_CLASS,
           className
         )}
+        data-actions={actionsOpen ? "open" : "closed"}
         layout
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: -10 }}
       >
         <CardQuantityStepper card={card} />
-        {isDfc && <DfcBadge isFlexibleLand={card.isFlexibleLand ?? false} />}
-        <span className="flex-1 text-sm truncate text-[var(--text-primary)]">
-          {activeName}
-        </span>
-        <span className="text-xs text-[var(--text-secondary)] shrink-0">
-          {card.cmc > 0 ? card.cmc : "—"}
-        </span>
-        <CardRoleExplanation card={card} />
-        {card.price !== null && (
-          <span
-            className="shrink-0 text-[0.6875rem] font-medium px-1 py-0.5 rounded bg-emerald-600/20 text-emerald-400 leading-none"
-            title={t("priceLabel", {
-              price: formatUsdPrice(locale, card.price),
-            })}
-          >
-            {formatUsdPrice(locale, card.price)}
+        {/* One box on a phone, the name over the rest; on a wider row, `contents` leaves each part to the row. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 sm:contents">
+          {isDfc && <DfcBadge isFlexibleLand={card.isFlexibleLand ?? false} />}
+          <span className="text-sm text-[var(--text-primary)] max-sm:order-first max-sm:line-clamp-2 max-sm:basis-full max-sm:wrap-anywhere sm:flex-1 sm:truncate">
+            {activeName}
           </span>
-        )}
-        <DeckCardOwnershipBadge card={card} />
-        {card.isGameChanger && (
-          <span title={t("gameChanger")}>
-            <Zap className="w-3 h-3 text-amber-400" />
+          <span className="text-xs text-[var(--text-secondary)] shrink-0">
+            {card.cmc > 0 ? card.cmc : "—"}
           </span>
-        )}
-        {card.isBanned && (
-          <span title={t("banned")}>
-            <AlertTriangle className="w-3 h-3 text-red-500" />
-          </span>
-        )}
-        {isDfc && card.cardFaces && (
-          <TurnOverButton
-            isFlipped={isFlipped}
-            frontName={card.cardFaces[0].name}
-            backName={card.cardFaces[1].name}
-            onFlip={flip}
-          />
-        )}
-        <CardRowActions card={card} showNotes={showNotes} />
-        {onMoveToMaybeboard && (
-          <button
-            type="button"
-            onClick={() => onMoveToMaybeboard(card.id)}
-            className={MOVE_TO_MAYBEBOARD_CLASS}
-            aria-label={t("moveNamedToMaybeboard", { name: card.name })}
-            title={tBuilder("zoneMoveTargets.toMaybeboard")}
-          >
-            <Bookmark className="w-3 h-3" />
-          </button>
-        )}
-        {onMoveToSideboard && (
-          <button
-            type="button"
-            onClick={() => onMoveToSideboard(card.id)}
-            className={MOVE_TO_SIDEBOARD_CLASS}
-            aria-label={t("moveNamedToSideboard", { name: card.name })}
-            title={tBuilder("zoneMoveTargets.toSideboard")}
-          >
-            <Layers className="w-3 h-3" />
-          </button>
-        )}
+          <CardRoleExplanation card={card} />
+          {card.price !== null && (
+            <span
+              className="shrink-0 text-[0.6875rem] font-medium px-1 py-0.5 rounded bg-emerald-600/20 text-emerald-400 leading-none"
+              title={t("priceLabel", {
+                price: formatUsdPrice(locale, card.price),
+              })}
+            >
+              {formatUsdPrice(locale, card.price)}
+            </span>
+          )}
+          <DeckCardOwnershipBadge card={card} />
+          {card.isGameChanger && (
+            <span title={t("gameChanger")}>
+              <Zap className="w-3 h-3 text-amber-400" />
+            </span>
+          )}
+          {card.isBanned && (
+            <span title={t("banned")}>
+              <AlertTriangle className="w-3 h-3 text-red-500" />
+            </span>
+          )}
+          {showNotes && card.notes && (
+            <span title={card.notes} className="sm:hidden">
+              <FileText className="h-3 w-3 text-amber-400" aria-hidden="true" />
+              <span className="sr-only">{card.notes}</span>
+            </span>
+          )}
+        </div>
+        <PhoneActionsButton
+          cardName={card.name}
+          isOpen={actionsOpen}
+          panelId={actionsId}
+          onToggle={() => setActionsOpen((open) => !open)}
+        />
+        <div
+          id={actionsId}
+          className={cn(
+            "sm:contents",
+            actionsOpen
+              ? "max-sm:order-1 max-sm:flex max-sm:basis-full max-sm:flex-wrap max-sm:items-center max-sm:[&>button]:opacity-100"
+              : "max-sm:hidden"
+          )}
+        >
+          {isDfc && card.cardFaces && (
+            <TurnOverButton
+              isFlipped={isFlipped}
+              frontName={card.cardFaces[0].name}
+              backName={card.cardFaces[1].name}
+              onFlip={flip}
+            />
+          )}
+          <CardRowActions card={card} showNotes={showNotes} />
+          {onMoveToMaybeboard && (
+            <button
+              type="button"
+              onClick={() => onMoveToMaybeboard(card.id)}
+              className={MOVE_TO_MAYBEBOARD_CLASS}
+              aria-label={t("moveNamedToMaybeboard", { name: card.name })}
+              title={tBuilder("zoneMoveTargets.toMaybeboard")}
+            >
+              <Bookmark className="w-3 h-3" />
+            </button>
+          )}
+          {onMoveToSideboard && (
+            <button
+              type="button"
+              onClick={() => onMoveToSideboard(card.id)}
+              className={MOVE_TO_SIDEBOARD_CLASS}
+              aria-label={t("moveNamedToSideboard", { name: card.name })}
+              title={tBuilder("zoneMoveTargets.toSideboard")}
+            >
+              <Layers className="w-3 h-3" />
+            </button>
+          )}
+        </div>
         {onRemove && (
           <button
             type="button"

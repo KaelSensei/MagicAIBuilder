@@ -34,6 +34,15 @@ export const ROW_ICON_BUTTON_SIZE_CLASS =
   "flex h-6 w-6 shrink-0 items-center justify-center rounded [@media(hover:none)]:h-8 [@media(hover:none)]:w-8";
 
 /**
+ * Put on a deck card row, makes every control in it a 44 px target on a phone's
+ * touch screen (I-117 requirement 6.1). A wider touch screen keeps the 32 px of
+ * {@link ROW_ICON_BUTTON_SIZE_CLASS}: there the row holds all its buttons on
+ * one line, beside the builder's other panels.
+ */
+export const PHONE_ROW_TARGETS_CLASS =
+  "max-sm:[@media(pointer:coarse)]:[&_:is(button,summary,select)]:min-h-11 max-sm:[@media(pointer:coarse)]:[&_:is(button,summary)]:min-w-11";
+
+/**
  * A row icon button: hidden at rest, shown on keyboard focus and on screens
  * without hover, 24 px and 32 px on touch. The caller adds how the row's
  * hover reveals it and the button's hover colours.
