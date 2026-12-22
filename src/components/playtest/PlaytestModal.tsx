@@ -40,6 +40,11 @@ import { OpeningHandEvidence } from "@/components/playtest/OpeningHandEvidence";
 import { DiceRoller } from "@/components/playtest/DiceRoller";
 import { PlaytestActionLog } from "@/components/playtest/PlaytestActionLog";
 import { PlaytestKeys } from "@/components/playtest/PlaytestKeys";
+import {
+  SavedVersionName,
+  SavedVersionNotice,
+  type PlayedVersion,
+} from "@/components/playtest/SavedVersionName";
 import { TrialCardsPicker } from "@/components/playtest/TrialCardsPicker";
 import { useBattlefieldSelection } from "@/components/playtest/useBattlefieldSelection";
 import { useRecordBlockedReason } from "@/components/playtest/useRecordBlockedReason";
@@ -49,7 +54,10 @@ import { buildTokenLibrary } from "@/lib/deck/token-library";
 import { hasComputedKeepRules } from "@/lib/playtest/keep-rules";
 
 interface PlaytestModalProps {
+  /** The deck to deal: the current one, or a saved version's cards (`savedVersionDeck`). */
   readonly deck: Deck;
+  /** The saved version `deck` was built from; left out for the current deck. */
+  readonly savedVersion?: PlayedVersion;
   readonly onClose: () => void;
 }
 
@@ -63,11 +71,13 @@ function PlaytestStartScreen({
   deckId,
   format,
   cards,
+  savedVersion,
   onStart,
 }: {
   readonly deckId: string;
   readonly format: DeckFormat;
   readonly cards: readonly DeckCard[];
+  readonly savedVersion: PlayedVersion | undefined;
   readonly onStart: (options: PlaytestOptions) => void;
 }) {
   const t = useTranslations("playtest");
@@ -82,7 +92,10 @@ function PlaytestStartScreen({
   const [trialCardIds, setTrialCardIds] = useState<readonly string[]>([]);
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    // Centred by its margins, not by its parent: taller than the screen, it then starts at the
+    // top and scrolls, so the button that deals the hand stays in reach on a phone.
+    <div className="m-auto flex flex-col items-center gap-6">
+      <SavedVersionNotice version={savedVersion} />
       <div className="text-center">
         <p className="text-[var(--text-secondary)] text-sm mb-1">
           {t("start.prompt")}
@@ -120,7 +133,11 @@ function PlaytestStartScreen({
   );
 }
 
-export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
+export function PlaytestModal({
+  deck,
+  savedVersion,
+  onClose,
+}: PlaytestModalProps) {
   const t = useTranslations("playtest");
   const tCommon = useTranslations("common");
 
@@ -281,9 +298,12 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
               className="w-5 h-5 text-[var(--accent-text)] shrink-0"
               aria-hidden="true"
             />
-            <ModalTitle className="truncate font-semibold text-[var(--text-primary)]">
-              {tCommon("labelValue", { label: t("title"), value: deck.name })}
-            </ModalTitle>
+            <div className="min-w-0">
+              <ModalTitle className="truncate font-semibold text-[var(--text-primary)]">
+                {tCommon("labelValue", { label: t("title"), value: deck.name })}
+              </ModalTitle>
+              <SavedVersionName version={savedVersion} />
+            </div>
             {engine && (
               <span className="text-xs px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] whitespace-nowrap">
                 {t("turn", { turn: engine.turn })}
@@ -308,6 +328,7 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
                   mulliganCount={engine.mulliganCount}
                   cardsSeen={drawEvidence?.cardsSeen ?? 0}
                   additionalCardsSeen={drawEvidence?.additionalCardsSeen ?? 0}
+                  savedVersion={savedVersion}
                   onRecorded={handleClose}
                   blockedReason={recordBlockedReason}
                 />
@@ -331,11 +352,12 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
 
         {/* Body */}
         {engine === null ? (
-          <div className="flex-1 flex items-center justify-center p-6">
+          <div className="flex flex-1 overflow-y-auto p-6">
             <PlaytestStartScreen
               deckId={deck.id}
               format={deck.format}
               cards={deck.cards}
+              savedVersion={savedVersion}
               onStart={handleStart}
             />
           </div>

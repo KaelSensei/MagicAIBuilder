@@ -17,6 +17,7 @@ import {
   withCurrentCommanderStatus,
   withPreviousCommanderStatus,
 } from "@/modules/format-rules";
+import { cardCategoryOf } from "./card-category";
 import { isDeckZone } from "./drop-targets";
 import { explainBracket, type ComboData } from "./explain-bracket";
 import { FORMAT_CONFIG, isDeckFormat, type DeckFormat } from "./formats";
@@ -28,9 +29,7 @@ import {
   partitionApiCards,
 } from "./store-factories";
 import {
-  CARD_CATEGORIES,
   PAIRING_TYPES,
-  type CardCategory,
   type CommanderPairingType,
   type Deck,
   type DeckCard,
@@ -176,15 +175,10 @@ function toDeck(
 function toApiCard(row: StoredStatsCard): ApiDeckCard {
   return {
     ...row,
-    category: categoryOf(row.category),
+    category: cardCategoryOf(row.category),
     zone: isDeckZone(row.zone) ? row.zone : "main",
     colorIdentity: [...row.colorIdentity],
   };
-}
-
-/** A stored category, or `other` as a card write names none. */
-function categoryOf(stored: string): CardCategory {
-  return CARD_CATEGORIES.find((category) => category === stored) ?? "other";
 }
 
 /** A stored pairing, or `none` (a single commander) for an unknown value. */

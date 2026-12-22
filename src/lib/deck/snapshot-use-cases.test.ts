@@ -129,8 +129,15 @@ describe("saveSnapshot", () => {
 });
 
 describe("readPlayedCards", () => {
-  /** Counterspell as an owner stores it: with a private note, a price and a colour identity. */
+  /** Counterspell as an owner stores it: with a private note, a price and its card text. */
   const NOTED_COUNTERSPELL = deckCard("Counterspell", {
+    manaCost: "{U}{U}",
+    cmc: 2,
+    typeLine: "Instant",
+    oracleText: "Counter target spell.",
+    imageUri: "https://cards.scryfall.io/normal/counterspell.jpg",
+    artCropUri: "https://cards.scryfall.io/art_crop/counterspell.jpg",
+    category: "removal",
     notes: "My secret plan",
     price: 1.5,
     colorIdentity: ["U"],
@@ -149,11 +156,56 @@ describe("readPlayedCards", () => {
     });
   }
 
-  it("answers each card's name, copies and colours, and nothing else the row holds, such as its note", async () => {
+  // I-82 compares the first three columns; I-07 (US-07-14-02) deals the cards.
+  it("answers the version's name and what a playtest reads of each card, and nothing else the row holds, such as its note or its price", async () => {
     expect(await readSnapshotOf([NOTED_COUNTERSPELL])).toEqual({
       kind: "read",
-      cards: [{ name: "Counterspell", quantity: 2, colorIdentity: ["U"] }],
+      name: "Before",
+      cards: [
+        {
+          name: "Counterspell",
+          quantity: 2,
+          colorIdentity: ["U"],
+          scryfallId: "scryfall-counterspell",
+          manaCost: "{U}{U}",
+          cmc: 2,
+          typeLine: "Instant",
+          oracleText: "Counter target spell.",
+          imageUri: "https://cards.scryfall.io/normal/counterspell.jpg",
+          category: "removal",
+          isCommander: false,
+          isPartner: false,
+        },
+      ],
     });
+  });
+
+  it("reads a category the app no longer knows as other", async () => {
+    const result = await readSnapshotOf([
+      deckCard("Counterspell", { category: "retired-category" }),
+    ]);
+
+    expect(
+      result.kind === "read" && result.cards.map((card) => card.category)
+    ).toEqual(["other"]);
+  });
+
+  // CR 903.6: the commanders start in the command zone, so a playtest must
+  // know which rows they are.
+  it("tells the commander and the partner from the main deck", async () => {
+    const result = await readSnapshotOf([SOL_RING, THRASIOS, ATRAXA]);
+
+    expect(
+      result.kind === "read" &&
+        result.cards.map(({ isCommander, isPartner }) => ({
+          isCommander,
+          isPartner,
+        }))
+    ).toEqual([
+      { isCommander: true, isPartner: false },
+      { isCommander: false, isPartner: true },
+      { isCommander: false, isPartner: false },
+    ]);
   });
 
   // CR 903.5a: the commander counts among the deck's cards. CR 100.4 and

@@ -7,6 +7,10 @@
     "multiplayer": "Multiplayer game (more than two players)",
     "action": "Draw opening hand"
   },
+  "savedVersion": {
+    "name": "Saved version: {name}",
+    "notice": "You are playing the saved version “{name}”. Your current deck does not change."
+  },
   "trialCards": {
     "legend": "Start with these cards",
     "hint": "Try new cards: choose up to {max} main-deck cards to start in your opening hand. The rest of the hand is drawn at random.",

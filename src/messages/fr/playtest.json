@@ -7,6 +7,10 @@
     "multiplayer": "Partie multijoueur (plus de deux joueurs)",
     "action": "Piocher la main de départ"
   },
+  "savedVersion": {
+    "name": "Version sauvegardée : {name}",
+    "notice": "Vous jouez la version sauvegardée « {name} ». Votre deck actuel ne change pas."
+  },
   "trialCards": {
     "legend": "Commencer avec ces cartes",
     "hint": "Essayez de nouvelles cartes : choisissez jusqu’à {max} cartes du deck principal pour votre main de départ. Le reste de la main est pioché au hasard.",

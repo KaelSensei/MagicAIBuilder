@@ -78,10 +78,13 @@ describe("listSnapshots", () => {
 describe("readPlayedCards", () => {
   const CARDS = [{ name: "Counterspell", quantity: 2, colorIdentity: ["U"] }];
 
-  it("reads the played cards of one snapshot, with its ids encoded in the URL", async () => {
-    mockFetch({ cards: CARDS });
+  it("reads the name and the played cards of one snapshot, with its ids encoded in the URL", async () => {
+    mockFetch({ name: "v1 budget", cards: CARDS });
 
-    expect(await readPlayedCards("deck/1", "snap?1")).toEqual(CARDS);
+    expect(await readPlayedCards("deck/1", "snap?1")).toEqual({
+      name: "v1 budget",
+      cards: CARDS,
+    });
     expect(vi.mocked(global.fetch)).toHaveBeenCalledWith(
       "/api/decks/deck%2F1/snapshots/snap%3F1",
       expect.objectContaining({ signal: expect.any(AbortSignal) })
