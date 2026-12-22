@@ -349,8 +349,24 @@ describe("HomeDeckCard commander art", () => {
       />
     );
 
-    expect(screen.getByTestId("deck-art").style.backgroundImage).toContain(
+    expect(screen.getByTestId("deck-art")).toHaveAttribute(
+      "src",
       "https://cards.scryfall.io/art/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.webp?1599707796"
     );
+  });
+
+  // My Decks lists the whole library: a player with 100 decks must not
+  // download 100 pictures to see the first four.
+  it("waits for the card to come near the window before asking for its art", () => {
+    renderDeckCard(
+      makeDeck({
+        commander: {
+          ...makeCard("cmd", "Atraxa", ["G"]),
+          artCropUri: "https://cards.scryfall.io/art/front/d/0/atraxa.webp",
+        },
+      })
+    );
+
+    expect(screen.getByTestId("deck-art")).toHaveAttribute("loading", "lazy");
   });
 });

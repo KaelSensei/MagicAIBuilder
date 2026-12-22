@@ -139,11 +139,12 @@ function CardNameList({ label, names, onChange }: Readonly<CardNameListProps>) {
   );
 }
 
-/** Pending, failed with a retry, or found with more than the page holds. */
+/** Pending, or failed with a retry; a found search shows in the list itself. */
 function CardSearchStatus({ search }: Readonly<{ search: LibraryCardSearch }>) {
   const t = useTranslations("deck");
   switch (search.kind) {
     case "off":
+    case "found":
       return null;
     case "searching":
       return (
@@ -163,12 +164,6 @@ function CardSearchStatus({ search }: Readonly<{ search: LibraryCardSearch }>) {
           </button>
         </div>
       );
-    case "found":
-      return search.hasMore ? (
-        <output className="block text-xs text-[var(--text-secondary)]">
-          {t("home.cardFilter.truncated", { count: search.decks.length })}
-        </output>
-      ) : null;
     default: {
       const unreachable: never = search;
       return unreachable;

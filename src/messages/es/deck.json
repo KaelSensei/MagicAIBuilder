@@ -102,6 +102,8 @@
     "loadFailedTitle": "No se pudieron cargar tus mazos",
     "loadFailedDescription": "El servidor rechazó la solicitud, por lo que esta lista puede estar incompleta. Tus mazos no se han perdido: inténtalo de nuevo en un momento.",
     "loadFailedSubtitle": "Lista de mazos no disponible",
+    "incompleteTitle": "{count, plural, one {1 of your decks} other {{count} of your decks}} could not be loaded",
+    "incompleteDescription": "This list is incomplete: the search, the filters and the sort leave {count, plural, one {it} other {them}} out.",
     "retry": "Reintentar",
     "sessionTimeoutTitle": "La sesión tardó demasiado",
     "sessionTimeoutDescription": "La comprobación de la cuenta no terminó. Tus mazos guardados no cambiaron. Inténtalo de nuevo.",
@@ -117,7 +119,6 @@
       "searching": "Searching your decks…",
       "failed": "Your decks could not be searched by card. The full list stays on screen.",
       "retry": "Try again",
-      "truncated": "Showing the {count} most recently edited decks that match. Name another card to narrow the search.",
       "searchEmpty": "No deck matches the card filter. Remove a card above, or clear the search, to see more decks."
     },
     "traitFilter": {

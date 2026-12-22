@@ -32,10 +32,11 @@ export const NO_CARD_FILTER: DeckCardFilter = { all: [], none: [] };
 /**
  * Where the card search of the library stands.
  *
- * - `off`: no card named; the library lists the decks it loaded.
+ * - `off`: no card named; the library lists every deck it loaded.
  * - `searching`: the first answer for this filter has not come back.
  * - `failed`: the search failed; `retry` asks again.
- * - `found`: the owner's decks that pass, and whether more passed than came.
+ * - `found`: the id of every deck of the owner that passes, most recently
+ *   edited first, and the first ones in full, for a deck the store lacks.
  */
 export type LibraryCardSearch =
   | { readonly kind: "off" }
@@ -43,8 +44,8 @@ export type LibraryCardSearch =
   | { readonly kind: "failed"; readonly retry: () => void }
   | {
       readonly kind: "found";
+      readonly deckIds: readonly string[];
       readonly decks: readonly Deck[];
-      readonly hasMore: boolean;
     };
 
 /**
@@ -105,10 +106,10 @@ export function cardFilterQueryString(filter: DeckCardFilter): string {
 }
 
 /**
- * The decks the library filters, searches and sorts next. A found search
- * replaces the loaded page, so a deck beyond it shows; a deck the store also
- * holds is taken from the store, whose copy follows a folder move or a
- * fuller load. Any other state keeps the loaded page on screen.
+ * The decks the library filters, searches and sorts next. A found search keeps
+ * the decks it names: from the store, whose copy follows a folder move or a
+ * fuller load, or else from the answer, for a deck the store lacks. Any other
+ * state keeps the whole library on screen.
  *
  * @param loaded - the decks the store holds
  * @param search - the card search's state
@@ -119,6 +120,8 @@ export function librarySourceDecks(
   search: LibraryCardSearch
 ): readonly Deck[] {
   if (search.kind !== "found") return loaded;
-  const loadedById = new Map(loaded.map((deck) => [deck.id, deck]));
-  return search.decks.map((deck) => loadedById.get(deck.id) ?? deck);
+  const byId = new Map(
+    [...search.decks, ...loaded].map((deck) => [deck.id, deck])
+  );
+  return search.deckIds.flatMap((id) => byId.get(id) ?? []);
 }

@@ -81,8 +81,8 @@ function search(query: string): Promise<Response> {
 }
 
 interface SearchAnswer {
+  readonly deckIds: readonly string[];
   readonly decks: readonly { readonly id: string }[];
-  readonly hasMore: boolean;
 }
 
 /** The ids of a 200 answer's decks, in the order they came back. */
@@ -270,11 +270,11 @@ describe("GET /api/decks/search", () => {
           cardCopyCount: 32,
         },
       ],
-      hasMore: false,
+      deckIds: ["talrand"],
     });
   });
 
-  it("returns the 50 most recently edited matching decks and says more passed", async () => {
+  it("names every matching deck, and carries the 50 most recently edited in the listing shape", async () => {
     const ids = Array.from({ length: 51 }, (_, index) => `deck-${index + 1}`);
     fake.tables.decks = ids.map((id, index) => deckRow(id, PLAYER, index + 1));
     fake.tables.cards = ids.map((id) => cardIn(id, "Sol Ring"));
@@ -286,7 +286,7 @@ describe("GET /api/decks/search", () => {
     expect(answer.decks).toHaveLength(50);
     expect(answer.decks[0]?.id).toBe("deck-51");
     expect(answer.decks.map((deck) => deck.id)).not.toContain("deck-1");
-    expect(answer.hasMore).toBe(true);
+    expect(answer.deckIds).toEqual([...ids].reverse());
   });
 
   it("answers 400 when no card is named", async () => {

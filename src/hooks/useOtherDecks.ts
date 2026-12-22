@@ -12,12 +12,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { fetchDecks, type ApiDeck } from "@/lib/db/deck-api";
+import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
 
-/**
- * The most decks one listing answer carries (`DECK_LISTING_MAX_PAGE_SIZE` in
- * `deck-listing-read.ts`, a server module this browser code cannot import).
- */
-export const OTHER_DECKS_PAGE_SIZE = 50;
+/** The most decks the picker lists: one page of the listing, at its largest. */
+export const OTHER_DECKS_PAGE_SIZE = DECK_LISTING_MAX_PAGE_SIZE;
 
 /** A deck the card can be sent to. */
 export interface OtherDeckSummary {

@@ -11,6 +11,7 @@ function signedInLibrary(
     isLoadingDecks: false,
     loadError: null,
     decks: [],
+    unlistedDeckCount: 0,
     visibleDecks: [],
     ...overrides,
   };
@@ -64,6 +65,26 @@ describe("deriveLibraryView: one screen per state", () => {
     );
 
     expect(view).toEqual({ kind: "empty" });
+  });
+
+  it.each([
+    { visibleDecks: ["atraxa"], kind: "ready" },
+    { visibleDecks: [], kind: "searchEmpty" },
+  ])("counts the decks that could not be loaded when it is $kind", (input) => {
+    const view = deriveLibraryView(
+      signedInLibrary({
+        decks: ["atraxa", "krenko"],
+        visibleDecks: input.visibleDecks,
+        unlistedDeckCount: 13,
+        loadError: "[fetchDecks] HTTP 500",
+      })
+    );
+
+    expect(view).toMatchObject({
+      kind: input.kind,
+      deckCount: 15,
+      refreshFailed: true,
+    });
   });
 
   it("says no deck matches when the filter hides every deck", () => {
