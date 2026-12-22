@@ -191,6 +191,22 @@ describe("a swap (7.1)", () => {
     expect(countsOf(swapped)).toMatchObject({ ramp: 1, cardDraw: 1 });
   });
 
+  it("names only the missing job of a card that also does one the deck has enough of", () => {
+    const deck = deckWith(1);
+    const rampDone = {
+      ...deck,
+      cards: deck.cards.map((card) =>
+        card.name === "Filler" ? { ...card, oracleText: RAMP } : card
+      ),
+    };
+    const answer = answerOf(rampDone, [both, owned("Draw A", DRAW)]);
+
+    const swapped = review(answer, { Both: swappedTo("Draw A") });
+
+    expect(shownIn(swapped)).toEqual(["Draw A: Both"]);
+    expect(reasonsOf(swapped, 0, 0)).toEqual(["cardDraw from 0"]);
+  });
+
   it("gives the figures and the basic lands the engine gives for the same cards (7.4)", () => {
     const deck = deckWith(2 + 6, 30);
     const answer = twoSlots();
