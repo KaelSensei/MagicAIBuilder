@@ -69,6 +69,7 @@ export function PlaytestKeysDialog({ open, onClose }: PlaytestKeysDialogProps) {
             </div>
           ))}
         </dl>
+        <p className="text-xs text-[var(--text-secondary)]">{t("selection")}</p>
         <SingleKeyShortcutsSwitch />
       </div>
     </Modal>

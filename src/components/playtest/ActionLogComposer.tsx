@@ -14,6 +14,8 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { MIN_TARGET_SIZE, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 
 /** What adding a free-text action and recording mana do. */
 export interface ActionLogComposerProps {
@@ -62,7 +64,11 @@ export function ActionLogComposer({
           type="button"
           onClick={addEntry}
           aria-label={t("add")}
-          className="rounded-md bg-[var(--accent-soft)] p-2 text-[var(--accent-text)] hover:bg-[var(--surface-hover)]"
+          className={cn(
+            MIN_TARGET_SIZE,
+            TOUCH_MIN_WIDTH,
+            "rounded-md bg-[var(--accent-soft)] p-2 text-[var(--accent-text)] hover:bg-[var(--surface-hover)]"
+          )}
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

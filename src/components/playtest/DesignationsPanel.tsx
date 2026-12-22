@@ -16,6 +16,8 @@
  */
 import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import {
   hasCitysBlessing,
   hasLostOnPoison,
@@ -55,8 +57,10 @@ const TOGGLE_KEYS = {
 
 const DAY_NIGHT_KEYS = { day: "becomeDay", night: "becomeNight" } as const;
 
-const BUTTON_CLASS =
-  "shrink-0 rounded px-2 py-1 bg-[var(--surface-hover)] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-50";
+const BUTTON_CLASS = cn(
+  TOUCH_MIN_WIDTH,
+  "shrink-0 rounded px-2 py-1 bg-[var(--surface-hover)] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+);
 
 /** "yes" or "no", the value the messages' `select` reads for a designation the player has. */
 const yesNo = (has: boolean): "yes" | "no" => (has ? "yes" : "no");

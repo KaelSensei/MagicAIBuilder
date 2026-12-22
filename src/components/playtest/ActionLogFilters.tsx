@@ -10,6 +10,8 @@
  * @module playtest/ActionLogFilters
  */
 import { useTranslations } from "next-intl";
+import { TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import type { ActionLogPhase } from "@/hooks/useActionLogFilter";
 
 /** The turns and phases offered, the selected ones, and what selecting does. */
@@ -24,8 +26,10 @@ export interface ActionLogFiltersProps {
   readonly onSelectPhase: (phase: ActionLogPhase | null) => void;
 }
 
-const TOGGLE_CLASS =
-  "rounded-md border border-[var(--line)] px-2 py-1 text-xs text-[var(--text-secondary)] aria-pressed:border-[var(--accent)] aria-pressed:text-[var(--text-primary)]";
+const TOGGLE_CLASS = cn(
+  TOUCH_MIN_WIDTH,
+  "rounded-md border border-[var(--line)] px-2 py-1 text-xs text-[var(--text-secondary)] aria-pressed:border-[var(--accent)] aria-pressed:text-[var(--text-primary)]"
+);
 
 /**
  * Two fieldsets of toggle buttons, turns then phases, each with a first

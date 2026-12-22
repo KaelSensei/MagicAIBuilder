@@ -24,11 +24,13 @@ const press = (
 
 const NOTHING_FOCUSED: PlaytestKeyContext = {
   focusedCard: null,
+  selectedPermanentIds: [],
   singleKeysEnabled: true,
 };
 
 const HAND_CARD_FOCUSED: PlaytestKeyContext = {
   focusedCard: { cardId: "c1", zone: "hand" },
+  selectedPermanentIds: [],
   singleKeysEnabled: true,
 };
 
@@ -82,6 +84,63 @@ describe("resolvePlaytestHotkey", () => {
 
   it("does nothing for a move key with no focused card", () => {
     expect(resolvePlaytestHotkey(press("g"), NOTHING_FOCUSED)).toBeNull();
+  });
+
+  describe("while permanents are selected (US-07-115)", () => {
+    const TWO_SELECTED: PlaytestKeyContext = {
+      ...NOTHING_FOCUSED,
+      selectedPermanentIds: ["p1", "p2"],
+    };
+
+    it.each([
+      { key: "g", to: "graveyard" },
+      { key: "e", to: "exile" },
+      { key: "h", to: "hand" },
+    ])(
+      "$key sends them all to the $to, wherever the focus is",
+      ({ key, to }) => {
+        const sent = {
+          kind: "dispatch",
+          command: { type: "movePermanents", cardIds: ["p1", "p2"], to },
+        };
+
+        expect(resolvePlaytestHotkey(press(key), TWO_SELECTED)).toEqual(sent);
+        expect(
+          resolvePlaytestHotkey(press(key), {
+            ...TWO_SELECTED,
+            focusedCard: { cardId: "p3", zone: "battlefield" },
+          })
+        ).toEqual(sent);
+      }
+    );
+
+    it("leaves them where they are for B: they are on the battlefield", () => {
+      expect(resolvePlaytestHotkey(press("b"), TWO_SELECTED)).toBeNull();
+    });
+
+    it("moves the hand card that has the focus instead", () => {
+      expect(
+        resolvePlaytestHotkey(press("g"), {
+          ...HAND_CARD_FOCUSED,
+          selectedPermanentIds: ["p1", "p2"],
+        })
+      ).toEqual({
+        kind: "dispatch",
+        command: {
+          type: "moveToZone",
+          cardId: "c1",
+          from: "hand",
+          to: "graveyard",
+        },
+      });
+    });
+
+    it("keeps U for every permanent", () => {
+      expect(resolvePlaytestHotkey(press("u"), TWO_SELECTED)).toEqual({
+        kind: "dispatch",
+        command: { type: "untapAll" },
+      });
+    });
   });
 
   it("reads ? as the cheat sheet", () => {

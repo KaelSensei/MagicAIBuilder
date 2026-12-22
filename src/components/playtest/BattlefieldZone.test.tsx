@@ -17,6 +17,16 @@ function makePermanent(id: string, name = "Creature", tapped = false): Battlefie
 describe("BattlefieldZone", () => {
   const defaultProps = {
     battlefield: [makePermanent("p1", "Rhystic Study"), makePermanent("p2", "Sol Ring")],
+    // Not selecting: `BattlefieldSelection.test.tsx` covers the selection.
+    selection: {
+      isSelecting: false,
+      selectedIds: [],
+      start: vi.fn(),
+      stop: vi.fn(),
+      toggle: vi.fn(),
+      selectAll: vi.fn(),
+      dispatch: vi.fn(),
+    },
     onTap: vi.fn(),
     onAddCounter: vi.fn(),
     onCreateCopy: vi.fn(),
