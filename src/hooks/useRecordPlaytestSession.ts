@@ -5,8 +5,9 @@
  * renders.
  *
  * Playtest context, browser side. `RecordResultBar` is its only caller today.
- * The deck version is not sent: the route snapshots the saved deck itself when
- * it stores the run, so the browser cannot file a run under a stale version.
+ * For a run of the current deck no version is sent: the route snapshots the
+ * saved deck itself when it stores the run, so the browser cannot file it under
+ * a stale version. A run of a saved version names that snapshot (US-07-14-02).
  *
  * @module hooks/useRecordPlaytestSession
  */
@@ -36,6 +37,8 @@ export interface PlaytestRunDraft {
   readonly difficulty: SessionDifficulty | "";
   readonly notes: string;
   readonly proposedChange: string;
+  /** The saved version played; left out for the current deck. */
+  readonly snapshotId?: string;
 }
 
 /** What the result bar needs to drive and render the recording. */
@@ -53,6 +56,7 @@ export interface RecordPlaytestSession {
  *
  * An optional field is omitted rather than sent empty: `parseSessionInput`
  * rejects `""` for `difficulty`, and an empty note is "no note", not a note.
+ * JSON leaves an undefined `snapshotId` out by itself.
  */
 function toSessionRequestBody(draft: PlaytestRunDraft) {
   const notes = draft.notes.trim();
@@ -66,6 +70,7 @@ function toSessionRequestBody(draft: PlaytestRunDraft) {
     ...(draft.difficulty === "" ? {} : { difficulty: draft.difficulty }),
     ...(notes === "" ? {} : { notes }),
     ...(proposedChange === "" ? {} : { proposedChange }),
+    snapshotId: draft.snapshotId,
   };
 }
 

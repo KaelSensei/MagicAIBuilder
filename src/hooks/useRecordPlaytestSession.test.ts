@@ -103,6 +103,16 @@ describe("useRecordPlaytestSession", () => {
     });
   });
 
+  // US-07-14-02: the run is filed under the version played, not the saved deck.
+  it("names the saved version the run was played with", async () => {
+    const { result, onRecorded } = renderRecorder();
+
+    act(() => result.current.record({ ...A_RUN, snapshotId: "snapshot-1" }));
+
+    await waitFor(() => expect(onRecorded).toHaveBeenCalledTimes(1));
+    expect(lastBody).toMatchObject({ snapshotId: "snapshot-1" });
+  });
+
   it("names the result being stored while the request is in flight", async () => {
     let release: () => void = () => undefined;
     const held = new Promise<void>((resolve) => {

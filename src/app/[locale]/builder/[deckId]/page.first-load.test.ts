@@ -50,6 +50,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Playtest this deck",
   },
   {
+    file: "src/components/playtest/SavedVersionPlaytest.tsx",
+    loadedBy: "src/components/playtest/SavedVersionPlaytestSlot.tsx",
+    shown: "after a press on Playtest this snapshot, in the History panel",
+  },
+  {
     file: "src/components/deck/ManaBaseCheckPanel.tsx",
     loadedBy: "src/components/deck/ManaBaseCheckPanelSlot.tsx",
     shown: "in the Stats panel, below its first screen",

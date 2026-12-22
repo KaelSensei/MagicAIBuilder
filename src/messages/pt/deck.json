@@ -800,6 +800,8 @@
     "no": "No",
     "deleteConfirm": "Delete?",
     "restoreTooltip": "Restore to this snapshot",
+    "playtestTooltip": "Playtest this snapshot",
+    "playtestDeleted": "This snapshot was deleted, so it cannot be played.",
     "deleteTooltip": "Delete snapshot",
     "toggleList": "Snapshot list",
     "loadFailed": "Could not load the history. Try again.",

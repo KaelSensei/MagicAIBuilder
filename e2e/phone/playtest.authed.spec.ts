@@ -1,7 +1,8 @@
 /**
  * Playing a test game with a thumb (I-07, US-07-115; I-117 requirement 6.1): at 360 px every
  * control of the playtest is at least 44 px on a touch screen, nothing scrolls sideways, and the
- * player acts on several permanents at once.
+ * player acts on several permanents at once. A saved version of the deck is played from its row
+ * in the History panel (US-07-14-02).
  *
  * In French, whose labels are the longer ones; `playtest.spec.ts` plays in English.
  *
@@ -111,5 +112,43 @@ test(
       .getByRole("button", { name: /Annuler la dernière action/ })
       .click();
     await expect(playtest.getByText("Champ de bataille (2)")).toBeVisible();
+  }
+);
+
+test(
+  "a phone player goldfishes a saved version of the deck",
+  { tag: "@phone" },
+  async ({ page, request, seededDeck }) => {
+    const deckId = await seededDeck.create({
+      name: "Phone Saved Version Deck",
+      cards: fixtureCards(20),
+    });
+    const saved = await request.post(`/api/decks/${deckId}/snapshots`, {
+      data: { name: "v1 budget, avant les coupes" },
+    });
+    expect(saved.ok(), await saved.text()).toBe(true);
+    await openPhonePage(page, `/fr/builder/${deckId}`);
+    await page.getByRole("button", { name: "Stats", exact: true }).click();
+    await page.getByRole("button", { name: "Liste des snapshots" }).click();
+    const play = page.getByRole("button", { name: "Tester ce snapshot" });
+    await expect(play).toBeVisible();
+    const box = await play.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(TOUCH_TARGET);
+    expect(box?.height).toBeGreaterThanOrEqual(TOUCH_TARGET);
+    await play.click();
+
+    const playtest = page.getByRole("dialog");
+    await expect(
+      playtest.getByText("Version sauvegardée : v1 budget, avant les coupes")
+    ).toBeVisible();
+    expect(await badControls(playtest)).toEqual([]);
+    await expectNoHorizontalScroll(page);
+
+    // The start screen is taller than the phone, so it scrolls to its button.
+    await playtest
+      .getByRole("button", { name: "Piocher la main de départ" })
+      .click();
+    await expect(playtest.getByText("Main : 7 cartes")).toBeVisible();
+    await expectNoHorizontalScroll(page);
   }
 );

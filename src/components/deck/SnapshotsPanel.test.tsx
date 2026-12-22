@@ -17,6 +17,8 @@ import {
   vi,
   type MockInstance,
 } from "vitest";
+// Loaded with the file, so the slot's own dynamic import answers at once.
+import "@/components/playtest/SavedVersionPlaytest";
 import { SnapshotsPanel } from "./SnapshotsPanel";
 import { useToastStore } from "@/hooks/useToast";
 import { logger } from "@/lib/logger";
@@ -221,6 +223,39 @@ it("shows the changes since the last playtest, and stops when the player deletes
     await screen.findByText(/^The list played on Nov 9, 2026 is not saved/)
   ).toBeInTheDocument();
   expect(screen.queryByText("Divination")).toBeNull();
+});
+
+// US-07-14-02: an old version is goldfished from its row.
+it("opens the playtest of a snapshot from its row, and gives focus back to the row's button on close", async () => {
+  serveSnapshotHolding(100);
+  server.use(
+    http.get(`/api/decks/${DECK_ID}/playtest-sessions`, () =>
+      HttpResponse.json({ sessions: [], summary: { total: 0 } })
+    ),
+    http.get(`/api/decks/${DECK_ID}/snapshots/snapshot-1`, () =>
+      HttpResponse.json({ name: "Before the cuts", cards: [] })
+    )
+  );
+  const user = userEvent.setup();
+  renderWithProviders(
+    <SnapshotsPanel
+      deckId={DECK_ID}
+      currentDeck={{ ...HUNDRED_CARD_DECK, id: DECK_ID }}
+    />
+  );
+  await user.click(screen.getByRole("button", { name: "Snapshot list" }));
+  const play = await screen.findByRole("button", {
+    name: "Playtest this snapshot",
+  });
+  await user.click(play);
+
+  expect(
+    await screen.findByText("Saved version: Before the cuts")
+  ).toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Close playtest" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await waitFor(() => expect(play).toHaveFocus());
 });
 
 /** The text of every toast on screen, in order. */

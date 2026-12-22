@@ -92,5 +92,5 @@ export function useLastPlayedList(
   if (!snapshotId) return { kind: "no-saved-list", playtest };
   if (played.data === undefined) return unanswered(played);
   if (played.data === null) return { kind: "no-saved-list", playtest };
-  return { kind: "list", playtest, cards: played.data };
+  return { kind: "list", playtest, cards: played.data.cards };
 }
