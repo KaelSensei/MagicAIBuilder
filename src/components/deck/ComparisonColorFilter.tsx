@@ -1,10 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ManaSymbol } from "@/components/card/ManaSymbol";
 import type { ComparisonColor } from "@/lib/deck/comparison-color-filter";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
+import { FilterToggle } from "./FilterToggle";
 
 interface ComparisonColorFilterProps {
   /** The colours the sections are narrowed to; none means every card shows. */
@@ -58,26 +58,5 @@ export function ComparisonColorFilter({
         {chosen.length > 0 && t("hiddenByFilter", { count: hiddenCount })}
       </output>
     </fieldset>
-  );
-}
-
-function FilterToggle({
-  pressed,
-  onPress,
-  children,
-}: {
-  readonly pressed: boolean;
-  readonly onPress: () => void;
-  readonly children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onPress}
-      className="inline-flex min-h-7 items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] aria-pressed:border-[var(--accent)] aria-pressed:text-[var(--text-primary)]"
-    >
-      {children}
-    </button>
   );
 }
