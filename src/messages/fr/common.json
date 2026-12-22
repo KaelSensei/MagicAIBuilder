@@ -24,6 +24,11 @@
     "missing": "Ce deck n’existe plus : impossible de le dupliquer.",
     "copyName": "{name} (copie)"
   },
+  "deckVisibility": {
+    "failed": "Impossible de changer qui peut voir ce deck. Rechargez la page pour voir son réglage actuel, puis réessayez.",
+    "signedOut": "Votre session a expiré. Reconnectez-vous pour changer qui peut voir ce deck.",
+    "missing": "Ce deck n’existe plus."
+  },
   "theme": {
     "toggle": "Changer le thème",
     "switchToLight": "Passer au thème clair",
