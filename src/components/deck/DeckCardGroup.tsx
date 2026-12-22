@@ -17,7 +17,7 @@ import { useTranslations } from "next-intl";
 import { DeckGroupHeading } from "@/components/deck/DeckGroupHeading";
 import { cn } from "@/components/ui/utils";
 import { useGroupFold } from "@/hooks/useGroupFold";
-import type { CardGroup } from "@/lib/deck/sort";
+import { TOP_MANA_VALUE_GROUP, type CardGroup } from "@/lib/deck/sort";
 import type { CardCategory } from "@/lib/deck/types";
 
 interface DeckCardGroupProps {
@@ -29,6 +29,31 @@ interface DeckCardGroupProps {
 
 interface CategoryGroupProps extends DeckCardGroupProps {
   readonly category: CardCategory;
+}
+
+/** The mana colour each colour group stands for, by the group's key. */
+const COLOR_OF_GROUP: ReadonlyMap<string, "W" | "U" | "B" | "R" | "G" | "C"> =
+  new Map([
+    ["White", "W"],
+    ["Blue", "U"],
+    ["Black", "B"],
+    ["Red", "R"],
+    ["Green", "G"],
+    ["Colorless", "C"],
+  ]);
+
+/**
+ * Names, in the reader's language, a group that stands for no category: every
+ * card, a colour, several colours, or a mana value.
+ */
+function usePlainGroupName(key: string): string {
+  const t = useTranslations("builder");
+  if (key === "all") return t("groups.allCards");
+  if (key === "Multicolor") return t("groups.multicolor");
+  const color = COLOR_OF_GROUP.get(key);
+  if (color) return t(`manaColors.${color}`);
+  const isTop = key === String(TOP_MANA_VALUE_GROUP);
+  return t("groups.manaValue", { value: isTop ? `${key}+` : key });
 }
 
 /**
@@ -80,10 +105,11 @@ function CategoryGroup({
 
 function PlainGroup({ deckId, group, children }: DeckCardGroupProps) {
   const { folded, toggle } = useGroupFold(deckId, group.key);
+  const name = usePlainGroupName(group.key);
   return (
     <div className="mb-2">
       <DeckGroupHeading
-        label={group.label}
+        label={name}
         cards={group.cards}
         folded={folded}
         onToggle={toggle}
