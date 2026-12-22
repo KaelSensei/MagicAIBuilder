@@ -25,6 +25,7 @@ import { DICE_GUARDS } from "./guards/dice-guards";
 import { HISTORY_GUARDS } from "./guards/history-guards";
 import { LIFE_GUARDS } from "./guards/life-guards";
 import { MULLIGAN_GUARDS } from "./guards/mulligan-guards";
+import { PERMANENT_GROUP_GUARDS } from "./guards/permanent-group-guards";
 import type {
   PlaytestCommandGuard,
   PlaytestGuardReason,
@@ -61,6 +62,7 @@ export const PLAYTEST_COMMAND_GUARDS: Readonly<
   ...COMMANDER_DAMAGE_GUARDS,
   ...DESIGNATION_GUARDS,
   ...BATTLEFIELD_GUARDS,
+  ...PERMANENT_GROUP_GUARDS,
   ...ZONE_GUARDS,
   ...PUT_FROM_LIBRARY_GUARDS,
   ...DICE_GUARDS,

@@ -196,6 +196,17 @@ test.describe("Playtest mode", () => {
     await page.getByRole("button", { name: /undo last action/i }).click();
     await expect(page.getByText("Battlefield (0)")).toBeVisible();
     await expect(page.getByText("Deck: 13")).toBeVisible();
+
+    // Most tutors put the card into the hand: the player chooses it once.
+    await search.click();
+    await cards.getByRole("checkbox").nth(2).check();
+    await library.getByRole("button", { name: "Hand", exact: true }).click();
+    await library
+      .getByRole("button", { name: "Put into your hand", exact: true })
+      .click();
+    await expect(page.getByText("Hand: 8 cards")).toBeVisible();
+    await expect(page.getByText("Battlefield (0)")).toBeVisible();
+    await expect(page.getByText("Deck: 12")).toBeVisible();
   });
 
   test("closing discards the session instead of resuming it", async ({

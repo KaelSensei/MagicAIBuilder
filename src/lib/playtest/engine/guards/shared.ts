@@ -46,6 +46,7 @@ export type PlaytestGuardReason =
   | "not-in-zone"
   | "no-card-chosen"
   | "card-chosen-twice"
+  | "already-turned"
   | "bad-die"
   | "blank-note"
   | "mana-out-of-range"

@@ -1,7 +1,9 @@
 "use client";
 /**
  * The library search of the playtest (I-07, US-07-14-01): the player goldfishing a tutor reads
- * the library by name, picks one card or several, and puts them onto the battlefield.
+ * the library by name, picks one card or several, and puts them onto the battlefield or into the
+ * hand. The destination is chosen once and both buttons follow it, so the sheet stays short on a
+ * phone.
  *
  * Context: playtest, the UI. `PlaytestModal` opens it from the hand's "Search library" button
  * and dispatches the `putFromLibrary` command it answers with. A sheet from the bottom edge on a
@@ -22,11 +24,15 @@ import {
 import { Button } from "@/components/ui/Button";
 import { DIALOG_FOOTER, DIALOG_POSITION } from "@/components/ui/dialog-layout";
 import { Modal } from "@/components/ui/Modal";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
 import type { DeckCard } from "@/lib/deck/types";
 import { cardListText } from "@/lib/playtest/card-list-text";
 import { matchingCardName } from "@/lib/playtest/card-name-search";
-import type { LibraryFind } from "@/lib/playtest/engine";
+import type {
+  LibraryFind,
+  LibraryFindDestination,
+} from "@/lib/playtest/engine";
 import {
   cardIdsToTake,
   listLibrary,
@@ -39,7 +45,7 @@ const NOTHING_CHOSEN: ChosenCopies = new Map();
 interface LibraryPickerProps {
   /** The cards still in the library, in library order, which the list does not show. */
   readonly library: readonly DeckCard[];
-  /** Receives the chosen cards, and whether to shuffle once they have left the library. */
+  /** Receives the chosen cards, where they go, and whether to shuffle what is left. */
   readonly onPut: (find: LibraryFind) => void;
   readonly onClose: () => void;
 }
@@ -141,7 +147,10 @@ function LibraryChooser({
   );
 }
 
-/** What is chosen so far, in words, and the two ways to put it onto the battlefield. */
+/**
+ * What is chosen so far, in words, where it goes, and the two ways to put it there. It goes onto
+ * the battlefield until the player chooses the hand (US-07-14-01).
+ */
 function LibraryActions({
   entries,
   chosen,
@@ -153,6 +162,7 @@ function LibraryActions({
 }) {
   const t = useTranslations("playtest.librarySearch");
   const locale = useLocale();
+  const [to, setTo] = useState<LibraryFindDestination>("battlefield");
   const cardIds = cardIdsToTake(entries, chosen);
   const nameByCard = new Map(
     entries.map(({ cardName, name }) => [cardName, name])
@@ -176,21 +186,32 @@ function LibraryActions({
           names: cardListText(names, locale),
         })}
       </output>
+      <SegmentedControl
+        aria-label={t("destination")}
+        options={[
+          { value: "battlefield", label: t("toBattlefield") },
+          { value: "hand", label: t("toHand") },
+        ]}
+        value={to}
+        onChange={setTo}
+        size="touch"
+        fullWidth
+      />
       <div className="flex flex-col gap-2">
         <Button
           disabled={nothingChosen}
-          onClick={() => onPut({ cardIds, shuffle: false })}
+          onClick={() => onPut({ cardIds, to, shuffle: false })}
           className="min-h-10 [@media(pointer:coarse)]:min-h-11"
         >
-          {t("put")}
+          {t("put", { to })}
         </Button>
         <Button
           variant="secondary"
           disabled={nothingChosen}
-          onClick={() => onPut({ cardIds, shuffle: true })}
+          onClick={() => onPut({ cardIds, to, shuffle: true })}
           className="min-h-10 [@media(pointer:coarse)]:min-h-11"
         >
-          {t("putAndShuffle")}
+          {t("putAndShuffle", { to })}
         </Button>
       </div>
     </div>
