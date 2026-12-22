@@ -4,7 +4,7 @@
  * click, then taps, untaps or sends them away together. The move keys act on the selection too.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   createPlaytestState,
@@ -313,11 +313,14 @@ describe("the move keys while permanents are selected", () => {
 
     await user.click(screen.getByRole("button", { name: "Keys" }));
 
-    expect(
-      screen.getByText(
-        "While permanents are selected, G, E and H act on all of them."
-      )
-    ).toBeVisible();
+    // The dialog fades in from transparent, which reads as not visible.
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          "While permanents are selected, G, E and H act on all of them."
+        )
+      ).toBeVisible()
+    );
   });
 });
 
