@@ -45,6 +45,7 @@ export function EmptyLibraryPanel({
 }: EmptyLibraryPanelProps) {
   const t = useTranslations("deck");
   const headingId = useId();
+  const aiNoteId = useId();
   return (
     <motion.section
       aria-labelledby={headingId}
@@ -90,9 +91,21 @@ export function EmptyLibraryPanel({
         )}
         {t("home.importDeck")}
       </Button>
-      <Button variant="secondary" size="lg" onClick={onOpenWizard}>
+      <Button
+        variant="secondary"
+        size="lg"
+        onClick={onOpenWizard}
+        aria-describedby={aiNoteId}
+      >
         {t("controls.buildWithAI")}
       </Button>
+      {/* I-39 requirement 4.1: a player knows what the AI builder is before they open it. */}
+      <p
+        id={aiNoteId}
+        className="w-full text-[0.8125rem] text-[var(--text-secondary)]"
+      >
+        {t("home.aiBuilderNote")}
+      </p>
     </motion.section>
   );
 }

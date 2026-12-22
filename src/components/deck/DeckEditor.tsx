@@ -1,7 +1,7 @@
 "use client";
 // Main deck editor with drag & drop zones, category drag, and grid/list toggle
 import { useDroppable } from "@dnd-kit/core";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { ColorIdentityBanner } from "@/components/deck/ColorIdentityBanner";
@@ -34,6 +34,11 @@ interface DeckEditorProps {
   readonly onActiveZoneChange?: (
     zone: "main" | "sideboard" | "maybeboard"
   ) => void;
+  /**
+   * Shown in the main zone in place of its card list. The page passes it only
+   * while the deck holds no card, so it never hides one.
+   */
+  readonly startPanel?: ReactNode;
 }
 
 
@@ -47,6 +52,7 @@ export function DeckEditor({
   className,
   activeZone: activeZoneProp,
   onActiveZoneChange,
+  startPanel,
 }: DeckEditorProps) {
   const t = useTranslations("builder");
   const viewMode = useDeckStore((s) => s.deckViewMode);
@@ -218,7 +224,8 @@ export function DeckEditor({
 
       {/* Zone content — uses parent DndContext from BuilderPage (main zone only) */}
       <div ref={setDeckPanelRef} className="flex-1 overflow-y-auto p-3 md:p-4">
-        {activeZone === "main" && (
+        {activeZone === "main" && startPanel}
+        {activeZone === "main" && !startPanel && (
           <MainZoneContent
             deck={deck}
             mainCards={sortedMainCards}

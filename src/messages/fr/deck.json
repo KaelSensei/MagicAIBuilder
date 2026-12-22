@@ -92,6 +92,7 @@
     "deckCount": "{count, plural, one {1 deck} other {{count} decks}}",
     "startBuilding": "Commencez à construire",
     "startBuildingDescription": "Créez votre premier deck Commander avec le scoring de bracket en direct et la détection de Game Changers.",
+    "aiBuilderNote": "Construire avec l’IA : un modèle propose la liste, et l’application la vérifie selon les règles de construction.",
     "createDeck": "Créer un deck",
     "importDeck": "Importer une liste de deck",
     "newDeck": "Nouveau deck",
@@ -323,6 +324,7 @@
     "previewDecklist": "Prévisualiser la liste",
     "fieldLabel": "Liste de deck à importer",
     "moxfieldRefused": "Moxfield a refusé la requête de MagicAIBuilder : ce deck ne peut donc pas être récupéré d’ici. Pour l’importer quand même, ouvrez le deck sur moxfield.com, utilisez Export pour copier la liste en texte, puis collez-la dans l’onglet {tab}.",
+    "pasteInstead": "Coller la liste à la place",
     "moxfieldProfiles": {
       "title": "Profils Moxfield",
       "description": "Enregistrez un nom d’utilisateur pour importer rapidement l’un de ses decks publics.",

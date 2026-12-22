@@ -29,11 +29,6 @@ const PAGE = "src/app/[locale]/builder/[deckId]/page.tsx";
 
 const ON_DEMAND: readonly OnDemandPartFiles[] = [
   {
-    file: "src/components/onboarding/OnboardingWizard.tsx",
-    loadedBy: "src/components/onboarding/OnboardingWizardSlot.tsx",
-    shown: "once per visitor or account, and after Replay tutorial",
-  },
-  {
     file: "src/components/deck/BracketAuditDialog.tsx",
     loadedBy: "src/components/deck/BracketAuditDialogSlot.tsx",
     shown: "after a press on the bracket badge's audit button",

@@ -7,6 +7,7 @@ import type {
   MoxfieldUserDeckPage,
   MoxfieldUserDeckSummary,
 } from "@/lib/import/moxfield-user";
+import { PasteInsteadButton } from "./PasteInsteadButton";
 import {
   MoxfieldDeckResults,
   SavedMoxfieldProfiles,
@@ -29,6 +30,8 @@ interface ProfileLoadError {
 
 interface MoxfieldProfileImportProps {
   readonly onDeckSelected: (url: string) => void;
+  /** Opens the paste tab, the one way on from a refusal (I-39 requirement 2.2). */
+  readonly onPasteInstead?: () => void;
 }
 
 function readSavedProfiles(): string[] {
@@ -61,6 +64,7 @@ function isDeckPage(value: unknown): value is MoxfieldUserDeckPage {
 /** Saved Moxfield usernames and a public-deck picker for the URL importer. */
 export function MoxfieldProfileImport({
   onDeckSelected,
+  onPasteInstead,
 }: MoxfieldProfileImportProps) {
   const t = useTranslations("deck");
   const tProfiles = useTranslations("deck.import.moxfieldProfiles");
@@ -231,6 +235,9 @@ export function MoxfieldProfileImport({
             </button>
           )}
         </div>
+      )}
+      {error?.retryable === false && (
+        <PasteInsteadButton onPress={onPasteInstead} />
       )}
       <MoxfieldDeckResults
         decks={decks}
