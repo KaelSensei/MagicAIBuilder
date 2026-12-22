@@ -23,6 +23,17 @@ describe("BulkSelectBar", () => {
     expect(screen.getByRole("button", { name: /select all/i })).toBeInTheDocument();
   });
 
+  it.each([
+    ["Select all", 0],
+    ["Deselect all", 5],
+  ])("gives %s a 24 px target, and 44 px on a coarse pointer", (name, count) => {
+    renderWithIntl(<BulkSelectBar {...defaultProps} selectedCount={count} />);
+    expect(screen.getByRole("button", { name })).toHaveClass(
+      "min-h-6",
+      "[@media(pointer:coarse)]:min-h-11"
+    );
+  });
+
   it("calls onSelectAll when clicking Select all", async () => {
     const onSelectAll = vi.fn();
     const user = userEvent.setup();
