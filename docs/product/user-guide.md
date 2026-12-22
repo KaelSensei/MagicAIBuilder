@@ -728,6 +728,17 @@ in the light and the dark theme alike, and the outline stays in Windows
 high-contrast mode. A text field shows it as soon as you click in it; a button
 you click with the mouse shows none.
 
+The first Tab on a page shows a **Skip to content** link. Press Enter on it to
+pass the menu: the next Tab lands in the page itself, or on the deck's title bar
+in the builder.
+
+### Less motion
+
+If your device asks for reduced motion, panels, dialogs and cards appear in
+place without sliding or growing, and loading signs stand still. Colours and
+opacity still fade. The setting is your system's: MagicAIBuilder has no switch of
+its own.
+
 ### Single-key shortcuts
 
 **/** (focus the search bar), **?** (list the shortcuts), **Esc** (clear the

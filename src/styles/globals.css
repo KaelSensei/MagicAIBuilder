@@ -69,6 +69,27 @@
       translate: 0 2rem;
     }
   }
+
+  /*
+   * A chart bar growing to its figure (I-49 requirement 6.1): `chart-rise` from
+   * the base of a column, `chart-fill` from the start of a row, with
+   * `origin-left`. The bar carries its final size, so it is right before the
+   * animation runs and without it. Use them behind `motion-safe:`.
+   */
+  --animate-chart-rise: chart-rise 500ms var(--ease-out) backwards;
+  --animate-chart-fill: chart-fill 300ms var(--ease-out) backwards;
+
+  @keyframes chart-rise {
+    from {
+      height: 0;
+    }
+  }
+
+  @keyframes chart-fill {
+    from {
+      scale: 0 1;
+    }
+  }
 }
 
 :root {
@@ -288,7 +309,23 @@ select:not([multiple], [size]) {
   z-index: 10;
 }
 
+/*
+ * A device that asks for less motion gets none from CSS (I-24 bundle 6, WCAG
+ * 2.3.3, https://www.w3.org/TR/WCAG22/#animation-from-interactions, read
+ * 2026-12-22). No keyframe animation runs, and a transition may only fade:
+ * what moves, resizes or turns arrives at once. `!important` so that no class,
+ * nor the inline transition dnd-kit writes on a sorted card, outranks it.
+ * `Providers` sets the same preference for framer-motion.
+ */
 @media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-property: color, background-color, border-color,
+      text-decoration-color, fill, stroke, opacity, box-shadow, filter !important;
+  }
+
   body {
     transition: none;
   }
