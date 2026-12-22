@@ -293,7 +293,7 @@ export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)]">
       <ShareTopBar />
-      <main className={DECK_PAGE_CLASS}>
+      <main id="main-content" className={DECK_PAGE_CLASS}>
         <DeckShowcase
           commandZone={commandZone}
           cards={mainCards}

@@ -239,8 +239,7 @@ const PRIMARY_LINK_COUNT = 3;
 export async function openPhonePage(page: Page, path: string): Promise<void> {
   await suppressOnboarding(page);
   await page.goto(path);
-  // The sign-in card has no `main`; every other listed page has one.
-  await expect(page.locator("main, form").first()).toBeVisible();
+  await expect(page.locator("main").first()).toBeVisible();
 }
 
 /**

@@ -12,6 +12,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import localFont from "next/font/local";
 import { ScrubbedSpeedInsights } from "@/components/layout/ScrubbedSpeedInsights";
+import { SkipLink } from "@/components/layout/SkipLink";
 import "@/styles/globals.css";
 import { routing } from "@/i18n/routing";
 import { themeBootScript } from "@/lib/theme/preference";
@@ -143,6 +144,7 @@ export default async function LocaleLayout({
             path. This is hardening, not a proven fix: the flake has never been
             reproduced deliberately. */}
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <SkipLink />
           <Providers>{children}</Providers>
         </NextIntlClientProvider>
         <ScrubbedSpeedInsights />

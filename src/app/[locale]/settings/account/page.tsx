@@ -21,7 +21,10 @@ export default async function AccountSettingsPage() {
   return (
     <div className="flex h-dvh flex-col bg-[var(--bg)] text-[var(--text-primary)]">
       <Header />
-      <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 overflow-y-auto p-6">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-3xl flex-1 space-y-6 overflow-y-auto p-6"
+      >
         <header className="space-y-1">
           <h1 className="text-xl font-semibold text-[var(--text-primary)]">
             {t("title")}
