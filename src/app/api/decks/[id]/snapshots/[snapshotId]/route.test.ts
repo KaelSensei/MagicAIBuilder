@@ -107,13 +107,23 @@ afterEach(() => {
 });
 
 describe("GET /api/decks/[id]/snapshots/[snapshotId]", () => {
-  it("answers the owner the played cards, without their private notes or the sideboard", async () => {
+  it("answers the owner the version's name and the played cards, without their private notes or the sideboard", async () => {
     const response = await readSnapshot();
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({
-      cards: [{ name: "Counterspell", quantity: 2, colorIdentity: ["U"] }],
+    const body = await response.text();
+    expect(JSON.parse(body)).toEqual({
+      name: "Before the cuts",
+      cards: [
+        expect.objectContaining({
+          name: "Counterspell",
+          quantity: 2,
+          colorIdentity: ["U"],
+        }),
+      ],
     });
+    expect(body).not.toContain("My secret plan");
+    expect(body).not.toContain("notes");
   });
 
   it("looks the snapshot up within the deck in the path, and answers 404 when it is not there", async () => {

@@ -1032,6 +1032,8 @@
     "no": "Non",
     "deleteConfirm": "Supprimer ?",
     "restoreTooltip": "Restaurer ce snapshot",
+    "playtestTooltip": "Tester ce snapshot",
+    "playtestDeleted": "Ce snapshot a été supprimé : il ne peut plus être joué.",
     "deleteTooltip": "Supprimer le snapshot",
     "toggleList": "Liste des snapshots",
     "loadFailed": "Impossible de charger l’historique. Réessayez.",

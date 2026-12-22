@@ -3,7 +3,8 @@
  * sees it listed with its card count, restores the deck to it after a cut, and
  * deletes it. The deck is read back through the API after the restore. The
  * panel also names the last recorded playtest and lists the cards added, cut or
- * changed in quantity since its list (I-82).
+ * changed in quantity since its list (I-82), and playtests a snapshot without
+ * touching the deck (I-07, US-07-14-02).
  *
  * Every control is found by role and accessible name. The snapshots go with
  * the deck when the fixture deletes it (`DeckSnapshot.deck` cascades).
@@ -220,6 +221,65 @@ test.describe("Deck snapshots", () => {
       "Fixture Card 0",
       "Fixture Card 1",
     ]);
+  });
+
+  // US-07-14-02 (I-07): the version played is the snapshot, never the deck as it is now.
+  test("playtests a snapshot, files the run under it and leaves the deck as it is", async ({
+    page,
+    request,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(SNAPSHOT_DECK);
+    await openDeckInListView(page, deckId);
+    await saveSnapshot(page, deckId, "both cards");
+
+    const cut = await request.delete(
+      `/api/decks/${deckId}/cards/${await cardIdOf(request, deckId, "Fixture Card 1")}`
+    );
+    expect(cut.ok(), await cut.text()).toBe(true);
+    await reloadDeckIntoListView(page);
+    await expect(deckCardRow(page, "Fixture Card 1")).toHaveCount(0);
+
+    await expandHistory(page);
+    const entry = page.getByRole("listitem").filter({ hasText: "both cards" });
+    await activate(
+      entry.getByRole("button", { name: "Playtest this snapshot" })
+    );
+
+    const playtest = page.getByRole("dialog", { name: /Playtest/ });
+    await expect(playtest.getByText("Saved version: both cards")).toBeVisible();
+    await playtest.getByRole("button", { name: "Draw opening hand" }).click();
+    // The hand holds the whole two-card list, the card cut since included.
+    await expect(playtest.getByText("Hand: 2 cards")).toBeVisible();
+
+    const recorded = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url().endsWith(`/api/decks/${deckId}/playtest-sessions`)
+    );
+    await playtest.getByRole("button", { name: "Win", exact: true }).click();
+    expect((await recorded).status()).toBe(201);
+    await expect(playtest).toBeHidden();
+
+    const snapshots: unknown = await (
+      await getThroughApi(request, `/api/decks/${deckId}/snapshots`)
+    ).json();
+    const history: unknown = await (
+      await getThroughApi(request, `/api/decks/${deckId}/playtest-sessions`)
+    ).json();
+    // One snapshot still: the run did not file a new one for the current deck.
+    expect(snapshots).toEqual([
+      expect.objectContaining({ name: "both cards" }),
+    ]);
+    const [played]: readonly unknown[] = Array.isArray(snapshots)
+      ? snapshots
+      : [];
+    expect(history).toMatchObject({
+      sessions: [{ snapshotId: isRecord(played) ? played.id : undefined }],
+    });
+
+    const loaded = await getThroughApi(request, `/api/decks/${deckId}`);
+    expect(readCardNames(await loaded.json())).toEqual(["Fixture Card 0"]);
   });
 
   test("lists the cards added, cut and changed in quantity since the last recorded playtest", async ({
