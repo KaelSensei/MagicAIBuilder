@@ -128,7 +128,10 @@ const ROUTE_POLICIES: Readonly<
   },
   "decks/[id]/share": { POST: "deck-owner", DELETE: "deck-owner" },
   "decks/[id]/snapshots": { GET: "deck-owner", POST: "deck-owner" },
-  "decks/[id]/snapshots/[snapshotId]": { DELETE: "deck-owner" },
+  "decks/[id]/snapshots/[snapshotId]": {
+    GET: "deck-owner",
+    DELETE: "deck-owner",
+  },
   "decks/[id]/snapshots/[snapshotId]/restore": { POST: "deck-owner" },
   "decks/folders": { PATCH: "session" },
   "decks/rules-changes": { GET: "session" },
