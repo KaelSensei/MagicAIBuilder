@@ -23,6 +23,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrintingSelectorModal as RealPrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
+import { useToastStore } from "@/hooks/useToast";
 import {
   useCollectionStore,
   type CollectionStore,
@@ -161,6 +162,7 @@ function readText(blob: Blob): Promise<string> {
 beforeEach(() => {
   // Back to the real store, actions included, so a stubbed action never leaks into the next test.
   useCollectionStore.setState(useCollectionStore.getInitialState(), true);
+  useToastStore.setState({ toasts: [] });
   vi.restoreAllMocks();
 });
 
@@ -520,7 +522,7 @@ describe("printing swap (characterization, COL-01)", () => {
   function spyOnSwap() {
     const swapPrinting = vi
       .fn<CollectionStore["swapPrinting"]>()
-      .mockResolvedValue(undefined);
+      .mockResolvedValue("saved");
     useCollectionStore.setState({ swapPrinting });
     return swapPrinting;
   }
@@ -599,7 +601,7 @@ describe("printing swap (characterization, COL-01)", () => {
     expect(swapPrinting).not.toHaveBeenCalled();
   });
 
-  it("currently opens nothing and says nothing when the printing cannot be looked up (pinned)", async () => {
+  it("opens nothing and says why when the printing cannot be looked up", async () => {
     const fetchMock = serveCollection([ownedRow({})]);
     vi.stubGlobal("fetch", fetchMock);
     const swapPrinting = spyOnSwap();
@@ -616,8 +618,13 @@ describe("printing swap (characterization, COL-01)", () => {
         expect.anything()
       )
     );
+    // I-06 AC-06-04. The words are in `CollectionPageClient.save-failures.test.tsx`.
+    await waitFor(() =>
+      expect(useToastStore.getState().toasts).toEqual([
+        expect.objectContaining({ type: "error", message: "printingsLoad" }),
+      ])
+    );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(swapPrinting).not.toHaveBeenCalled();
   });
 });

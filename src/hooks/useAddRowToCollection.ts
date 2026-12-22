@@ -4,9 +4,8 @@
  * printing, through the collection store's own `addToCollection`, with the
  * fields the search results' quick add sends (`QuickAddCollectionButton`).
  *
- * Collection context, client hook. The store logs a failed save and keeps the
- * collection as it was, without telling its caller; the hook tells by the
- * printing's row: only a saved add puts a new row object there.
+ * Collection context, client hook. The store resolves with the write's outcome
+ * and keeps the collection as it was when it failed.
  *
  * @module hooks/useAddRowToCollection
  */
@@ -29,24 +28,19 @@ export function useAddRowToCollection(card: DeckCard) {
   const [failed, setFailed] = useState(false);
 
   const add = useCallback(async () => {
-    const scryfallId = card.scryfallId ?? card.id;
-    const heldRow = () =>
-      useCollectionStore.getState().collectionCards[scryfallId];
-    const before = heldRow();
-    await addToCollection({
-      scryfallId,
+    const outcome = await addToCollection({
+      scryfallId: card.scryfallId ?? card.id,
       name: card.name,
       quantity: 1,
       price: card.price,
       imageUri: card.imageUri,
     });
-    const saved = heldRow() !== undefined && heldRow() !== before;
-    setFailed(!saved);
+    setFailed(outcome === "failed");
     const toast = useToastStore.getState();
-    if (saved) {
-      toast.add("success", t("addedToCollection", { name: card.name }));
-    } else {
+    if (outcome === "failed") {
       toast.add("error", t("collectionFailed", { name: card.name }));
+    } else {
+      toast.add("success", t("addedToCollection", { name: card.name }));
     }
   }, [addToCollection, card, t]);
 

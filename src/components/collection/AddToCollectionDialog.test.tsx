@@ -4,7 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useCollectionStore } from "@/lib/collection/store";
-import type { AddToCollectionInput } from "@/lib/collection/types";
+import type {
+  AddToCollectionInput,
+  CollectionWriteOutcome,
+} from "@/lib/collection/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
@@ -154,10 +157,12 @@ describe("AddToCollectionDialog add flow", () => {
   // store would once its POST answered.
   const realAddToCollection = useCollectionStore.getState().addToCollection;
   let settleAdd: () => void = () => {};
-  const addToCollection = vi.fn<(input: AddToCollectionInput) => Promise<void>>(
+  const addToCollection = vi.fn<
+    (input: AddToCollectionInput) => Promise<CollectionWriteOutcome>
+  >(
     () =>
-      new Promise<void>((resolve) => {
-        settleAdd = resolve;
+      new Promise((resolve) => {
+        settleAdd = () => resolve("saved");
       })
   );
 

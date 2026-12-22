@@ -539,6 +539,8 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 **In Grid view:** Hover over a card to see quantity controls and a Remove button.
 
+**When a change is not saved:** a message names the card, and the page goes back to the last saved quantity or printing; use the same control again to retry. The **Add Card** dialog keeps the card, quantity, condition and finish you chose, and tells a search that failed from one that found no card. In a deck, **Mark all owned** says how many cards were not added; pressing it again sends only those.
+
 ### Seeing Your Collection in the Deck Builder
 
 When you have cards in your collection:
