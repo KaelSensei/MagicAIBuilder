@@ -1372,7 +1372,7 @@
   },
   "src/lib/deck/sort.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "src/lib/deck/stats.ts": {
