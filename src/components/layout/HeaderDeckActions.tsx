@@ -9,7 +9,8 @@
  * the mobile menu each render one instance; both read and write the UI state
  * that `Header` owns (see `header-deck-actions-state`).
  *
- * Only the desktop instance renders the `ImportDialog`. The mobile menu
+ * Only the desktop instance renders the import dialog, through
+ * `ImportDialogSlot`, which loads its code on demand. The mobile menu
  * unmounts itself on every press, so a dialog rendered inside it disappeared
  * with the menu the moment "Import" opened it; the desktop bar is always
  * mounted, only hidden by CSS on small screens, and the dialog is a portal, so
@@ -24,11 +25,11 @@
  * @module layout/HeaderDeckActions
  */
 
-import { useCallback, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useRef, type Dispatch, type SetStateAction } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Plus, Upload, type LucideIcon } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
-import { ImportDialog } from "@/components/deck/ImportDialog";
+import { ImportDialogSlot } from "@/components/deck/ImportDialogSlot";
 import type { HeaderDeckActionsUiState } from "@/components/layout/header-deck-actions-state";
 import { useImportIntoNewDeck } from "@/components/layout/use-import-into-new-deck";
 import { Button } from "@/components/ui/Button";
@@ -53,7 +54,7 @@ export interface HeaderDeckActionsProps {
 type UiStateChange = HeaderDeckActionsProps["onUiStateChange"];
 
 interface LayoutConfig {
-  /** Renders the one `ImportDialog`; the other instance only asks to open it. */
+  /** Renders the one import dialog; the other instance only asks to open it. */
   readonly hostsImportDialog: boolean;
   readonly importClassName: string | undefined;
   readonly newDeckClassName: string | undefined;
@@ -155,33 +156,34 @@ export function HeaderDeckActions({
     [handleImportOpenChange]
   );
 
+  const importButtonRef = useRef<HTMLButtonElement>(null);
+  const importButtonElement = useCallback(() => importButtonRef.current, []);
+
   const press = (action: () => void | Promise<void>) => () => {
     onAction?.();
     void action();
   };
 
-  const importButton = (
-    <Button
-      variant="ghost"
-      onClick={press(deckId ? openImport : importFromHome)}
-      disabled={waitingForCode || isCreatingImportDeck}
-      className={layoutConfig.importClassName}
-    >
-      <ActionIcon pending={isCreatingImportDeck} icon={Upload} />
-      {t("nav.import")}
-    </Button>
-  );
-
   return (
     <>
-      {layoutConfig.hostsImportDialog ? (
-        // The button stays the dialog's trigger here, so it keeps the popup
-        // semantics and gets focus back when the dialog closes.
-        <ImportDialog open={importOpen} onOpenChange={handleImportOpenChange}>
-          {importButton}
-        </ImportDialog>
-      ) : (
-        importButton
+      <Button
+        ref={importButtonRef}
+        variant="ghost"
+        aria-haspopup="dialog"
+        aria-expanded={importOpen}
+        onClick={press(deckId ? openImport : importFromHome)}
+        disabled={waitingForCode || isCreatingImportDeck}
+        className={layoutConfig.importClassName}
+      >
+        <ActionIcon pending={isCreatingImportDeck} icon={Upload} />
+        {t("nav.import")}
+      </Button>
+      {layoutConfig.hostsImportDialog && (
+        <ImportDialogSlot
+          open={importOpen}
+          onOpenChange={handleImportOpenChange}
+          returnFocusFallback={importButtonElement}
+        />
       )}
       <Button
         variant="secondary"

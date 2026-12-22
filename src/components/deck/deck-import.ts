@@ -13,34 +13,32 @@
  * @module components/deck/deck-import
  */
 import { forEachSequential } from "@/lib/async/sequential";
-import type { ImportResult } from "@/lib/deck/import";
+import type { CommandZoneSlot, ImportResult } from "@/lib/deck/import";
+import {
+  COMMAND_ZONE_SLOTS,
+  printingOfLine,
+  type DecklistLine,
+  type NamedPrintings,
+} from "@/lib/deck/import-printings";
 import type { CardAdditionResult, DeckStore } from "@/lib/deck/store";
-import type { Deck, DeckZone } from "@/lib/deck/types";
+import type { Deck, DeckZone, PrintingChoice } from "@/lib/deck/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
   buildScryfallNameIndex,
   normalizeImportedName,
 } from "@/lib/scryfall/name-index";
 
-/** A command-zone slot a decklist can fill. */
-export type CommandZoneSlot = "commander" | "partner" | "companion";
-
-/** The slots in the order the import fills them: a partner pairs with the commander set first. */
-const COMMAND_ZONE_SLOTS: readonly CommandZoneSlot[] = [
-  "commander",
-  "partner",
-  "companion",
-];
-
-/** A command-zone card whose name Scryfall found. */
+/** A command-zone card Scryfall found. */
 interface PlannedCommandZoneCard {
   readonly slot: CommandZoneSlot;
   readonly card: ScryfallCard;
 }
 
-/** A decklist line whose name Scryfall found. */
+/** A decklist line whose card Scryfall found. */
 interface PlannedLine {
   readonly card: ScryfallCard;
+  /** `explicit` when the card is in the printing the line names; `owned-first` when omitted. */
+  readonly printing?: PrintingChoice;
   readonly quantity: number;
   readonly zone: DeckZone;
 }
@@ -112,29 +110,49 @@ const SEAT_IN: Readonly<
   companion: (actions, card) => actions.setCompanion(card),
 };
 
+/** No printing found: every line goes by its name. */
+const NO_PRINTINGS: NamedPrintings = new Map();
+
 /**
- * The import of a previewed text decklist: each name Scryfall found, with the card it found.
- * A name it did not find is left out; the preview already lists it.
+ * The import of a previewed text decklist: each line Scryfall found a card for, in the printing
+ * the line names, else in the one its name found. A name it did not find is left out; the
+ * preview already lists it.
  *
  * @param parsed - The decklist as the text parser read it
- * @param foundCards - The cards Scryfall returned for the decklist's names
+ * @param foundCards - The cards Scryfall returned for the decklist; of two with the same name, a
+ *   line without a printing takes the last
+ * @param printings - The printings it found among those the lines name
  * @returns The cards to add, command zone first
  */
 export function planTextImport(
-  parsed: Pick<ImportResult, CommandZoneSlot | "cards">,
-  foundCards: readonly ScryfallCard[]
+  parsed: Pick<
+    ImportResult,
+    CommandZoneSlot | "commandZonePrintings" | "cards"
+  >,
+  foundCards: readonly ScryfallCard[],
+  printings: NamedPrintings = NO_PRINTINGS
 ): DeckImportPlan {
   const byName = buildScryfallNameIndex(foundCards);
-  const find = (name: string) => byName.get(normalizeImportedName(name));
+  const find = (
+    line: DecklistLine
+  ): Pick<PlannedLine, "card" | "printing"> | undefined => {
+    const inPrinting = printingOfLine(line, printings);
+    if (inPrinting) return { card: inPrinting, printing: "explicit" };
+    const card = byName.get(normalizeImportedName(line.name));
+    return card && { card };
+  };
   return {
     commandZone: COMMAND_ZONE_SLOTS.flatMap((slot) => {
       const name = parsed[slot];
-      const card = name ? find(name) : undefined;
-      return card ? [{ slot, card }] : [];
+      const printing = parsed.commandZonePrintings?.[slot];
+      const found = name ? find({ name, printing }) : undefined;
+      return found ? [{ slot, card: found.card }] : [];
     }),
-    lines: parsed.cards.flatMap(({ name, quantity, zone = "main" }) => {
-      const card = find(name);
-      return card ? [{ card, quantity, zone }] : [];
+    lines: parsed.cards.flatMap((line) => {
+      const found = find(line);
+      return found
+        ? [{ ...found, quantity: line.quantity, zone: line.zone ?? "main" }]
+        : [];
     }),
   };
 }
@@ -157,10 +175,10 @@ export async function importIntoDeck(
       outcome: await seat(planned, actions),
     });
   });
-  await forEachSequential(plan.lines, async ({ card, quantity, zone }) => {
+  await forEachSequential(plan.lines, async ({ card, ...addition }) => {
     imported.push({
       name: card.name,
-      outcome: await actions.addCard(card, { quantity, zone }),
+      outcome: await actions.addCard(card, addition),
     });
   });
   return tally(imported);
