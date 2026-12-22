@@ -6,7 +6,7 @@
  * one module per concern: `ports` (randomness and time), `types`, `shuffle`, `initial-state`
  * (the deal), `mulligan`, `turn`, `shuffle-library` (the player's own shuffle), `life`, `commander-damage`, `designations` (player counters,
  * the monarch, the initiative, the Ring, day and night, the city's blessing), `battlefield`,
- * `zones`, `put-from-library` (a library search), `dice`, `action-log` and `history` (undo). Each `apply*` transition is a pure function from one readonly
+ * `permanent-group` (several permanents at once), `zones`, `put-from-library` (a library search), `dice`, `action-log` and `history` (undo). Each `apply*` transition is a pure function from one readonly
  * `PlaytestEngine` to the next, and returns the same state when the move does not apply.
  * `commands` names every move as a `PlaytestCommand` and reduces it to its transition
  * (`reducePlaytest`); `store.ts` dispatches those commands and holds the current state for the
@@ -54,7 +54,9 @@ export type {
   DayNight,
   DayOrNight,
   DiceRoll,
+  LibraryFindDestination,
   LifeHistoryEntry,
+  PermanentDestination,
   Phase,
   PlayerCounterKind,
   PlayerDesignations,
@@ -123,6 +125,8 @@ export {
   applyTap,
   applyUntapAll,
 } from "./engine/battlefield";
+
+export { applyMovePermanents, applySetTapped } from "./engine/permanent-group";
 
 export { applyMoveToZone } from "./engine/zones";
 

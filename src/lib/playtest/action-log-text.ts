@@ -11,7 +11,7 @@
  * @module playtest/action-log-text
  */
 
-import { cardListText } from "./card-list-text";
+import { cardListText, countedNames } from "./card-list-text";
 import type { PlaytestLogMessage } from "./engine";
 
 /** The values a catalog message receives: numbers, names and identifiers. */
@@ -34,7 +34,8 @@ type LogParamValue = string | number | readonly string[];
  *
  * A note is the player's own text and is returned as typed; every other message goes through
  * `translate` with its parameters, a list of card names read as one phrase of `locale`
- * ("A and B", "A et B") by `cardListText`, as the trial-card picker lists them (#1854).
+ * ("A and B", "A et B") by `cardListText`, as the trial-card picker lists them (#1854). A name
+ * that comes back is said once with its count, unless the order of the cards is the point.
  *
  * @param message - the line as the engine recorded it
  * @param translate - renders a `playtest.log.entries` key in the player's locale
@@ -49,20 +50,27 @@ export function logMessageText(
   if (message.key === "note") return message.params.text;
   const params: Readonly<Record<string, LogParamValue>> =
     "params" in message ? message.params : {};
-  return translate(message.key, toCatalogValues(params, locale));
+  // CR 103.5: the player chooses the order of the cards put on the bottom, so it is told.
+  const isOrdered = message.key === "bottomed";
+  return translate(
+    message.key,
+    toCatalogValues(params, (names) =>
+      cardListText(isOrdered ? names : countedNames(names), locale)
+    )
+  );
 }
 
-/** The parameters as catalog values: a list of names becomes one phrase of `locale`. */
+/** The parameters as catalog values: `listText` turns a list of names into one phrase. */
 function toCatalogValues(
   params: Readonly<Record<string, LogParamValue>>,
-  locale: string
+  listText: (names: readonly string[]) => string
 ): LogMessageValues {
   return Object.fromEntries(
     Object.entries(params).map(([name, value]) => [
       name,
       typeof value === "string" || typeof value === "number"
         ? value
-        : cardListText(value, locale),
+        : listText(value),
     ])
   );
 }

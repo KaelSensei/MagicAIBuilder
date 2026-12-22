@@ -133,6 +133,11 @@ export interface FocusedPlaytestCard {
 /** What the page knows when a key is pressed. */
 export interface PlaytestKeyContext {
   readonly focusedCard: FocusedPlaytestCard | null;
+  /**
+   * The permanents selected to act on together (US-07-115), empty most of the time. A move key
+   * acts on all of them, unless a hand card has the focus.
+   */
+  readonly selectedPermanentIds: readonly string[];
   /** The player's single-key switch (I-04 AC-04-06); chords ignore it. */
   readonly singleKeysEnabled: boolean;
 }
@@ -158,13 +163,21 @@ function matchingHotkey(press: PlaytestKeyPress): PlaytestHotkey | undefined {
 }
 
 /**
- * The move that sends the focused card to `to`, or null when no card has the focus or it is
- * already there (a move to the same zone would log a move that did not happen).
+ * The move that sends the selected permanents to `to` together, or the focused card when it is
+ * in the hand or nothing is selected; null when there is no card to move or it is already there
+ * (a move to the same zone would log a move that did not happen).
  */
-function moveFocusedCard(
-  focusedCard: FocusedPlaytestCard | null,
+function moveCards(
+  { focusedCard, selectedPermanentIds: cardIds }: PlaytestKeyContext,
   to: HotkeyDestination
 ): PlaytestHotkeyOutcome | null {
+  if (cardIds.length > 0 && focusedCard?.zone !== "hand") {
+    if (to === "battlefield") return null;
+    return {
+      kind: "dispatch",
+      command: { type: "movePermanents", cardIds, to },
+    };
+  }
   if (focusedCard === null || focusedCard.zone === to) return null;
   return {
     kind: "dispatch",
@@ -179,8 +192,8 @@ function moveFocusedCard(
 
 /**
  * What a key press asks the playtest to do, or null when the press is not one of its keys or
- * cannot act now: a single key while the player has single keys off, or a move key with no
- * focused card. Pure; the hook decides beforehand whether the focus is in a text field.
+ * cannot act now: a single key while the player has single keys off, or a move key with no card
+ * focused or selected. Pure; the hook decides beforehand whether the focus is in a text field.
  */
 export function resolvePlaytestHotkey(
   press: PlaytestKeyPress,
@@ -195,7 +208,7 @@ export function resolvePlaytestHotkey(
     case "command":
       return { kind: "dispatch", command: action.command };
     case "moveFocusedCard":
-      return moveFocusedCard(context.focusedCard, action.to);
+      return moveCards(context, action.to);
     case "showKeys":
       return { kind: "showKeys" };
     default: {

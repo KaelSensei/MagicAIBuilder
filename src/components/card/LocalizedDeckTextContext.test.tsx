@@ -77,6 +77,15 @@ describe("LocalizedDeckTextProvider", () => {
           battlefield={[
             { ...makeDeckCard("Sol Ring"), tapped: false, counters: 0 },
           ]}
+          selection={{
+            isSelecting: false,
+            selectedIds: [],
+            start: vi.fn(),
+            stop: vi.fn(),
+            toggle: vi.fn(),
+            selectAll: vi.fn(),
+            dispatch: vi.fn(),
+          }}
           onTap={vi.fn()}
           onAddCounter={vi.fn()}
           onCreateCopy={vi.fn()}

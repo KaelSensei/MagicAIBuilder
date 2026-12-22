@@ -1,6 +1,6 @@
 /**
- * Searching the library for cards and putting them onto the battlefield, as a tutor or a fetch
- * land does.
+ * Searching the library for cards and putting them onto the battlefield, as a fetch land does, or
+ * into the hand, as most tutors do.
  *
  * Context: playtest, the engine. The library list (`components/playtest/LibraryPicker.tsx`)
  * sends the `putFromLibrary` command (`commands.ts`), which lands here. The new order of a
@@ -16,31 +16,31 @@
  */
 
 import type { DeckCard } from "@/lib/deck/types";
+import { takeChosen, type ChosenCards } from "./chosen-cards";
 import { pushHistory } from "./history";
 import { isChoosingBottom } from "./mulligan";
 import { defaultPlaytestDeps, type PlaytestDeps } from "./ports";
 import { shuffleCards } from "./shuffle";
-import type { PlaytestEngine } from "./types";
+import type {
+  LibraryFindDestination,
+  PlaytestEngine,
+  PlaytestEnginePatch,
+} from "./types";
 import { toBattlefieldCard } from "./zones";
 
-/** What the player found in the library, and whether the library is shuffled afterwards. */
-export interface LibraryFind {
-  /** The found cards, by id, in the order they enter the battlefield. */
-  readonly cardIds: readonly string[];
+/**
+ * What the player found in the library, where it goes, and whether the library is shuffled
+ * afterwards.
+ */
+export interface LibraryFind extends ChosenCards {
+  readonly to: LibraryFindDestination;
   readonly shuffle: boolean;
 }
 
-/** True when the find names the same card more than once: one card can be found only once. */
-export function namesACardTwice({
-  cardIds,
-}: Pick<LibraryFind, "cardIds">): boolean {
-  return new Set(cardIds).size !== cardIds.length;
-}
-
 /**
- * Moves the found cards from the library to the battlefield, untapped and without counters, then
- * shuffles what is left when asked: one undo step and one log line that names the cards. Each of
- * them counts as a card seen.
+ * Moves the found cards from the library to the battlefield, untapped and without counters, or to
+ * the hand, then shuffles what is left when asked: one undo step and one log line that names the
+ * cards. Each of them counts as a card seen, never as a card drawn (CR 121.5).
  *
  * All or nothing: returns the same state when no card is named, one is named twice or one is not
  * in the library, and while a bottom choice is pending (CR 103.5).
@@ -52,34 +52,42 @@ export function applyPutFromLibrary(
   find: LibraryFind,
   deps: PlaytestDeps = defaultPlaytestDeps
 ): PlaytestEngine {
-  const { cardIds, shuffle } = find;
-  if (isChoosingBottom(state) || cardIds.length === 0 || namesACardTwice(find))
-    return state;
+  if (isChoosingBottom(state)) return state;
+  const search = takeChosen(state.library, find);
+  if (search === null) return state;
 
-  const found = cardsOf(state.library, cardIds);
-  if (found.length !== cardIds.length) return state;
-
-  const foundIds = new Set(cardIds);
-  const left = state.library.filter((card) => !foundIds.has(card.id));
+  const { to, shuffle } = find;
+  const { taken: found, left } = search;
 
   return pushHistory(state, deps.clock, {
     patch: {
       library: shuffle ? shuffleCards(left, deps.random) : left,
-      battlefield: [...state.battlefield, ...found.map(toBattlefieldCard)],
+      ...arrival(state, found, to),
     },
     message: {
       key: shuffle ? "putFromLibraryAndShuffled" : "putFromLibrary",
-      params: { cards: found.map((card) => card.name) },
+      params: { cards: found.map((card) => card.name), to },
     },
     evidence: { kind: "cardSeen", amount: found.length },
   });
 }
 
-/** The library's cards with these ids, in the ids' order; an id it does not hold is left out. */
-function cardsOf(
-  library: readonly DeckCard[],
-  cardIds: readonly string[]
-): readonly DeckCard[] {
-  const byId = new Map(library.map((card) => [card.id, card]));
-  return cardIds.flatMap((id) => byId.get(id) ?? []);
+/** The zone the found cards enter, with them after the cards already there. */
+function arrival(
+  state: PlaytestEngine,
+  found: readonly DeckCard[],
+  to: LibraryFindDestination
+): PlaytestEnginePatch {
+  switch (to) {
+    case "battlefield":
+      return {
+        battlefield: [...state.battlefield, ...found.map(toBattlefieldCard)],
+      };
+    case "hand":
+      return { hand: [...state.hand, ...found] };
+    default: {
+      const exhaustive: never = to;
+      return exhaustive;
+    }
+  }
 }
