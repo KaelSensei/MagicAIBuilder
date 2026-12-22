@@ -161,7 +161,7 @@ Deck            + theme Json? (DeckTheme)                         -- one nullabl
 | 0   | Owner: the public defaults, the first plane list, and whether art tags are ever used (D-99)                                                                  | — (owner)                            |
 | 1   | `HandleKind` v1 on stored fields (creature type, word in name, first letter, word in text, card type); `matchTheme`; `themeCoverage`; fixtures Done (#1539). | —                                    |
 | 2   | `Deck.theme`, the owner-only route and its schema; the theme editor in the deck settings                                                                     | 1 (migration)                        |
-| 3   | Builder panel "Theme": coverage, on-theme by handle, off-theme by stored category; English and French templates; verdict-word test                           | 1                                    |
+| 3   | Builder panel "Theme": coverage, on-theme by handle, off-theme by stored category; English and French templates; verdict-word test Done (#1630); the theme lives in the panel until slice 2 stores it. | 1                                    |
 | 4   | On-theme alternatives for a role: the visible query, mana-value order, add through the editor                                                                | 3                                    |
 | 5   | The theme line in I-15's calculated column; the guide's Exhibition link                                                                                      | 2; I-15 slice 2                      |
 | 6   | Artist, plane or set, watermark and flavour text from I-67's printings; the printing that matched                                                            | 1; I-67 slice 2                      |
@@ -423,7 +423,7 @@ Wizards' update of 2025-10-21 made Bracket 1 "all about theme over function" [1]
 ### Scope
 
 - [ ] Handles v1 on stored fields, `matchTheme` and `themeCoverage`, deterministic, with fixtures for changelings, "The", reminder text and both faces (slice 1).
-- [ ] `Deck.theme` and its owner-only route (slice 2); the builder panel with coverage, on-theme by handle and off-theme by category, English and French, verdict-word test (slice 3).
+- [ ] `Deck.theme` and its owner-only route (slice 2); the builder panel with coverage, on-theme by handle and off-theme by category, English and French, verdict-word test (slice 3, done in #1630).
 - [ ] On-theme alternatives for a role from a visible Scryfall query, ordered by mana value (slice 4); the theme line on the Rule 0 sheet and the guide's Exhibition link (slice 5).
 - [ ] Later: artist, plane or set, watermark and flavour from I-67 (slice 6); I-76's roles and "on theme first" (slice 7); the public switches (slice 8); I-53 rule types (slice 9); art tags after L-22 (slice 10).
 - [ ] Added 2026-11-16 (sixteenth pass): under a rulebreaker commander, the alternatives query reads [I-03](i03-trustworthy-deck-feedback.md)'s exception table, so a Seluma, Light of Aysen deck themed on Angels searches Angels of every colour identity, and Valko Indorian's deck Phyrexians of every identity (CR 903.5e, whose own example is Seluma's Angels). The theme stays the owner's handle; the rulebreaker only widens the identity the query uses. An r/EDH thread, "Thoughts on Rulebreaker vs '5 color mush'?", quotes a creator who prefers rulebreakers because they let decks be thematic while "staying committed to the bit" (38 points, 63 comments, 2026-09-16, [thread](https://www.reddit.com/r/EDH/comments/1whzaex/)).

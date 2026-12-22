@@ -907,8 +907,8 @@ graph TB
 
     subgraph Prod["🚀 Production"]
         VERCEL[Vercel\nNext.js 15]
-        SUPABASE[Supabase\nPostgreSQL]
-        POOLER[Transaction Pooler\nport 6543]
+        NEON[Neon\nPostgreSQL]
+        POOLER[Neon pooler\nPgBouncer]
     end
 
     subgraph Observability["📡 Observability"]
@@ -926,12 +926,12 @@ graph TB
     CI --> PROTECT
     PROTECT -->|merge| REPO
     REPO -->|push to main| VERCEL
-    VERCEL -->|pgbouncer| POOLER
-    POOLER --> SUPABASE
+    VERCEL -->|pooled connection| POOLER
+    POOLER --> NEON
     VERCEL -->|errors| SENTRY
     HEALTH -->|200/503| UPTIME
     VERCEL --> SCRYFALL
-    DEV -->|prisma migrate deploy\ndirect connection| SUPABASE
+    DEV -->|prisma migrate deploy\ndirect connection| NEON
 ```
 
 ### Stack
@@ -939,7 +939,7 @@ graph TB
 | Layer             | Service     | Plan         | Notes                            |
 | ----------------- | ----------- | ------------ | -------------------------------- |
 | Hosting           | Vercel      | Hobby (free) | Auto-deploy on push to `main`    |
-| Database          | Supabase    | Free         | PostgreSQL 16, West EU (Ireland) |
+| Database          | Neon        | Not recorded | PostgreSQL, Vercel Marketplace   |
 | Error tracking    | Sentry      | Free         | `@sentry/nextjs`, EU data center |
 | Uptime monitoring | UptimeRobot | Free         | Ping `/api/health` every 5 min   |
 
@@ -947,24 +947,21 @@ graph TB
 
 Two different URLs are required — one for migrations, one for the running app:
 
-| Usage              | URL type           | Host                                  | Port | Extra param       |
-| ------------------ | ------------------ | ------------------------------------- | ---- | ----------------- |
-| Migrations (local) | Direct connection  | `db.[ref].supabase.co`                | 5432 | —                 |
-| App on Vercel      | Transaction pooler | `aws-0-eu-west-1.pooler.supabase.com` | 6543 | `?pgbouncer=true` |
+| Usage              | URL type | Vercel variable         | How to recognise it              |
+| ------------------ | -------- | ----------------------- | -------------------------------- |
+| Migrations (local) | Direct   | `DATABASE_URL_UNPOOLED` | No `-pooler` in the host name    |
+| App on Vercel      | Pooled   | `DATABASE_URL`          | The host name contains `-pooler` |
 
-> The migration engine does not support `pgbouncer=true`. Always use Direct connection for `prisma migrate deploy`.
-> Vercel is IPv6-only — Direct connection fails. Use Transaction Pooler for the app.
-> The username in the Transaction Pooler URL is `postgres.[project-ref]` (not just `postgres`).
-> Use alphanumeric-only passwords — special characters (`'`, `"`, `/`, `@`, `#`) break shell commands and require percent-encoding.
+> The pooler runs in transaction mode, so always use the direct connection for `prisma migrate deploy`, given as `DATABASE_URL`, the only variable `prisma/schema.prisma` reads. Steps: [infrastructure.md](infrastructure.md#3-run-migrations-on-neon).
 
 ### Environment variables
 
-| Variable                 | Where to set                  | Description                                            |
-| ------------------------ | ----------------------------- | ------------------------------------------------------ |
-| `DATABASE_URL`           | `.env.local` (local) + Vercel | Supabase Transaction Pooler URL with `?pgbouncer=true` |
-| `NEXT_PUBLIC_SENTRY_DSN` | `.env.local` (local) + Vercel | Sentry DSN (public, safe to expose)                    |
-| `SENTRY_AUTH_TOKEN`      | Vercel only                   | Sentry auth token for source maps upload               |
-| `ANTHROPIC_API_KEY`      | `.env.local` (local) + Vercel | AI suggestions (optional)                              |
+| Variable                 | Where to set                  | Description                                        |
+| ------------------------ | ----------------------------- | -------------------------------------------------- |
+| `DATABASE_URL`           | `.env.local` (local) + Vercel | Local Docker URL; in production, Neon's pooled URL |
+| `NEXT_PUBLIC_SENTRY_DSN` | `.env.local` (local) + Vercel | Sentry DSN (public, safe to expose)                |
+| `SENTRY_AUTH_TOKEN`      | Vercel only                   | Sentry auth token for source maps upload           |
+| `ANTHROPIC_API_KEY`      | `.env.local` (local) + Vercel | AI suggestions (optional)                          |
 
 ### CI / Quality gates
 
