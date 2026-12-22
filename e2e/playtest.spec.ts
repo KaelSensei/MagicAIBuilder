@@ -165,6 +165,14 @@ test.describe("Playtest mode", () => {
       [...names].sort((left, right) => left.localeCompare(right, "en"))
     );
 
+    // A long library scrolls under the search: the way out stays on screen.
+    await cards.getByRole("checkbox").first().hover();
+    await page.mouse.wheel(0, 2000);
+    await cards.getByRole("checkbox").last().click({ trial: true });
+    await expect(
+      library.getByRole("button", { name: "Close" })
+    ).toBeInViewport({ ratio: 1 });
+
     await cards.getByRole("checkbox").nth(2).check();
     const put = library.getByRole("button", {
       name: "Put onto the battlefield",

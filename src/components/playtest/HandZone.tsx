@@ -17,7 +17,7 @@ interface HandZoneProps {
   readonly hand: readonly DeckCard[];
   readonly libraryCount: number;
   readonly onDrawCard: () => void;
-  /** Opens the library search, which replaces neither the hand nor the draw. */
+  /** Opens the library search; not offered while a bottom choice waits. */
   readonly onSearchLibrary: () => void;
   readonly onMoveCard: (
     cardId: string,

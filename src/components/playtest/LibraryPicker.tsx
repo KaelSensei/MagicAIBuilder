@@ -56,7 +56,7 @@ export function LibraryPicker({ library, onPut, onClose }: LibraryPickerProps) {
       maxWidth="sm:w-[480px] sm:max-w-[90vw]"
       className={cn(
         DIALOG_POSITION,
-        "mx-0 flex flex-col max-sm:rounded-b-none sm:mx-0 sm:max-h-[85vh]"
+        "mx-0 flex flex-col overflow-y-auto max-sm:rounded-b-none sm:mx-0 sm:max-h-[85vh]"
       )}
     >
       {library.length === 0 ? (
@@ -121,7 +121,9 @@ function LibraryChooser({
           className="min-h-10 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] sm:text-sm [@media(pointer:coarse)]:min-h-11"
         />
       </div>
-      <div className="min-h-0 space-y-4 px-5 py-4 sm:flex-1 sm:overflow-y-auto">
+      {/* The list scrolls between the title and the actions. It keeps some height on a phone held
+          sideways, where the whole dialog scrolls instead. */}
+      <div className="min-h-40 flex-1 space-y-4 overflow-y-auto px-5 py-4">
         <LibrarySection
           title={t("basicLandTypes")}
           entries={lands}
