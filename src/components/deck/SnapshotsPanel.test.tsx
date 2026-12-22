@@ -173,6 +173,56 @@ describe("SnapshotsPanel", () => {
   });
 });
 
+// I-82: the snapshot a playtest was filed under is one of the list's rows, so
+// the player can delete the very list the changes are read from.
+it("shows the changes since the last playtest, and stops when the player deletes the list they were read from", async () => {
+  serveSnapshotHolding(100);
+  let isDeleted = false;
+  server.use(
+    http.get(`/api/decks/${DECK_ID}/playtest-sessions`, () =>
+      HttpResponse.json({
+        sessions: [
+          {
+            id: "session-1",
+            result: "loss",
+            turns: 9,
+            snapshotId: "snapshot-1",
+            createdAt: "2026-11-09T12:00:00.000Z",
+          },
+        ],
+      })
+    ),
+    http.get(`/api/decks/${DECK_ID}/snapshots/snapshot-1`, () =>
+      isDeleted
+        ? HttpResponse.json({ error: "Snapshot not found" }, { status: 404 })
+        : HttpResponse.json({
+            cards: [{ name: "Divination", quantity: 1, colorIdentity: ["U"] }],
+          })
+    ),
+    http.delete(`/api/decks/${DECK_ID}/snapshots/snapshot-1`, () => {
+      isDeleted = true;
+      return HttpResponse.json({ success: true });
+    })
+  );
+  const user = userEvent.setup();
+  renderWithProviders(
+    <SnapshotsPanel deckId={DECK_ID} currentDeck={HUNDRED_CARD_DECK} />
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Changes since the last playtest" })
+  );
+  expect(await screen.findByText("Divination")).toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Snapshot list" }));
+  await user.click(await screen.findByTitle("Delete snapshot"));
+  await user.click(screen.getByRole("button", { name: "Delete?" }));
+
+  expect(
+    await screen.findByText(/^The list played on Nov 9, 2026 is not saved/)
+  ).toBeInTheDocument();
+  expect(screen.queryByText("Divination")).toBeNull();
+});
+
 /** The text of every toast on screen, in order. */
 function toastTexts(): readonly string[] {
   return useToastStore

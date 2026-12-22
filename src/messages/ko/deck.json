@@ -808,6 +808,22 @@
     "restoreFailed": "The deck was not restored. Please try again.",
     "signedOut": "Your session has ended. Sign in again to use the history."
   },
+  "playtestChanges": {
+    "title": "Changes since the last playtest",
+    "loading": "Comparing with the list you last played…",
+    "comparedWith": "Compared with your playtest of {date}: {result, select, win {win} loss {loss} other {draw}}, turn {turns, number}.",
+    "unchanged": "Same cards as in your playtest of {date}: {result, select, win {win} loss {loss} other {draw}}, turn {turns, number}. Nothing was added, cut or changed in quantity.",
+    "added": "Added",
+    "cut": "Cut",
+    "quantityChanged": "Quantity changed",
+    "copies": "×{count, number}",
+    "fromTo": "{before, number} to {after, number}",
+    "noPlaytest": "No playtest is recorded for this deck. Playtest it and record the result: the cards you change afterwards will show here.",
+    "noSavedList": "The list played on {date} is not saved, so there is nothing to compare. Record another playtest to see what changes after it.",
+    "signIn": "Playtests are recorded on your account. Sign in to see what changed since the last one.",
+    "failed": "Could not compare the deck with your last playtest.",
+    "retry": "Try again"
+  },
   "tableView": {
     "open": "Table view",
     "back": "Back to the deck",

@@ -1,5 +1,6 @@
 "use client";
-// Deck Snapshots / History panel — save named versions of a deck. A failed
+// Deck Snapshots / History panel — save named versions of a deck, and see what
+// changed since the last recorded playtest (I-82, `PlaytestChanges`). A failed
 // load or save is told inline where the player is looking; a failed delete or
 // restore in a toast. Each reads in the player's language (I-01).
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -27,6 +28,7 @@ import {
 } from "@/lib/db/snapshot-api";
 import { countDeckCards } from "@/lib/deck/deck-size";
 import type { Deck } from "@/lib/deck/types";
+import { PlaytestChangesSlot } from "./PlaytestChangesSlot";
 
 interface SnapshotsPanelProps {
   readonly deckId: string;
@@ -106,6 +108,9 @@ export function SnapshotsPanel({
   const [confirmRestore, setConfirmRestore] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [isActioning, setIsActioning] = useState(false);
+  // The last playtest is filed under one of these snapshots: deleting one may
+  // delete the list its changes are read from.
+  const [deletedCount, setDeletedCount] = useState(0);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -156,6 +161,7 @@ export function SnapshotsPanel({
     try {
       await deleteSnapshot(deckId, snapshotId);
       setSnapshots((prev) => prev.filter((s) => s.id !== snapshotId));
+      setDeletedCount((count) => count + 1);
     } catch (error) {
       addToast("error", describeFailure("delete", error));
     } finally {
@@ -415,6 +421,12 @@ export function SnapshotsPanel({
           )}
         </div>
       )}
+
+      <PlaytestChangesSlot
+        deckId={deckId}
+        currentDeck={currentDeck}
+        savedListsRevision={deletedCount}
+      />
     </div>
   );
 }

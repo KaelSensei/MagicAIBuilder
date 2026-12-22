@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeSnapshotUseCases } from "@/lib/deck/snapshot-use-cases";
 import { inMemorySnapshotStore } from "@/lib/deck/testing/in-memory-snapshot-store";
-import { deckCard } from "@/test/playtest-db-fake";
+import { deckCard, type FakeDeckCard } from "@/test/playtest-db-fake";
 
 const DECK = {
   id: "deck-1",
@@ -125,6 +125,64 @@ describe("saveSnapshot", () => {
 
     expect(result).toEqual({ kind: "deck-not-found" });
     expect(fake.storedSnapshots()).toEqual([]);
+  });
+});
+
+describe("readPlayedCards", () => {
+  /** Counterspell as an owner stores it: with a private note, a price and a colour identity. */
+  const NOTED_COUNTERSPELL = deckCard("Counterspell", {
+    notes: "My secret plan",
+    price: 1.5,
+    colorIdentity: ["U"],
+    quantity: 2,
+  });
+  const THRASIOS = deckCard("Thrasios, Triton Hero", { isPartner: true });
+
+  /** @returns what reading a snapshot of a deck holding `cards` answers */
+  async function readSnapshotOf(cards: readonly FakeDeckCard[]) {
+    const fake = inMemorySnapshotStore(DECK, cards);
+    const snapshots = makeSnapshotUseCases(fake.snapshots);
+    await snapshots.saveSnapshot({ deckId: DECK.id, rawName: "Before" });
+    return snapshots.readPlayedCards({
+      deckId: DECK.id,
+      snapshotId: fake.storedSnapshots()[0].id,
+    });
+  }
+
+  it("answers each card's name, copies and colours, and nothing else the row holds, such as its note", async () => {
+    expect(await readSnapshotOf([NOTED_COUNTERSPELL])).toEqual({
+      kind: "read",
+      cards: [{ name: "Counterspell", quantity: 2, colorIdentity: ["U"] }],
+    });
+  });
+
+  // CR 903.5a: the commander counts among the deck's cards. CR 100.4 and
+  // CR 702.139a: the sideboard and the companion stay outside it.
+  it("answers the command zone and the main deck, without the sideboard, Considering or the companion", async () => {
+    const result = await readSnapshotOf([
+      FORESTS,
+      deckCard("Rhystic Study", { zone: "maybeboard" }),
+      LURRUS,
+      SOL_RING,
+      THRASIOS,
+      ATRAXA,
+    ]);
+
+    expect(
+      result.kind === "read" && result.cards.map((card) => card.name)
+    ).toEqual(["Atraxa, Praetors' Voice", "Thrasios, Triton Hero", "Sol Ring"]);
+  });
+
+  it("does not find a snapshot through another deck", async () => {
+    const { fake, snapshots } = setUp();
+    await snapshots.saveSnapshot({ deckId: DECK.id, rawName: "Before" });
+
+    expect(
+      await snapshots.readPlayedCards({
+        deckId: "deck-elsewhere",
+        snapshotId: fake.storedSnapshots()[0].id,
+      })
+    ).toEqual({ kind: "snapshot-not-found" });
   });
 });
 

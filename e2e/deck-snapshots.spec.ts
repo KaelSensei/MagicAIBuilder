@@ -1,7 +1,9 @@
 /**
  * Deck snapshots: the player saves a named version from the History panel,
  * sees it listed with its card count, restores the deck to it after a cut, and
- * deletes it. The deck is read back through the API after the restore.
+ * deletes it. The deck is read back through the API after the restore. The
+ * panel also names the last recorded playtest and lists the cards added, cut or
+ * changed in quantity since its list (I-82).
  *
  * Every control is found by role and accessible name. The snapshots go with
  * the deck when the fixture deletes it (`DeckSnapshot.deck` cascades).
@@ -29,6 +31,7 @@ import {
   getThroughApi,
   openDeckInListView,
   reloadDeckIntoListView,
+  type DeckCardSeed,
   type DeckSeed,
 } from "./helpers";
 
@@ -37,6 +40,22 @@ const SNAPSHOT_DECK: DeckSeed = {
   name: "Deck Snapshots",
   cards: fixtureCards(2),
 };
+
+/** A basic land, so a deck may hold more than one copy of it (CR 903.5b). */
+const FORESTS = {
+  scryfallId: "00000000-0000-4000-8000-000000000100",
+  name: "Forest",
+  typeLine: "Basic Land — Forest",
+  category: "land",
+  quantity: 10,
+} as const;
+
+/** A card held outside the deck (CR 100.4). */
+const SIDEBOARD_CARD = {
+  scryfallId: "00000000-0000-4000-8000-000000000101",
+  name: "Fixture Sideboard Card",
+  zone: "sideboard",
+} as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -57,6 +76,18 @@ async function cardIdOf(
   if (!isRecord(row) || typeof row.id !== "string")
     throw new Error(`${name} is not in the deck`);
   return row.id;
+}
+
+/** Adds one more card to a deck that already holds some. */
+async function addCard(
+  request: APIRequestContext,
+  deckId: string,
+  card: DeckCardSeed
+): Promise<void> {
+  const added = await request.post(`/api/decks/${deckId}/cards`, {
+    data: card,
+  });
+  expect(added.ok(), await added.text()).toBe(true);
 }
 
 /** The card names the API reports for a deck, in storage order. */
@@ -189,5 +220,53 @@ test.describe("Deck snapshots", () => {
       "Fixture Card 0",
       "Fixture Card 1",
     ]);
+  });
+
+  test("lists the cards added, cut and changed in quantity since the last recorded playtest", async ({
+    page,
+    request,
+    seededDeck,
+  }) => {
+    const [kept, cut, added] = fixtureCards(3);
+    const deckId = await seededDeck.create({
+      name: "Deck Since Playtest",
+      cards: [kept, cut, FORESTS],
+    });
+    const recorded = await request.post(
+      `/api/decks/${deckId}/playtest-sessions`,
+      { data: { result: "win", turns: 7 } }
+    );
+    expect(recorded.ok(), await recorded.text()).toBe(true);
+
+    const removed = await request.delete(
+      `/api/decks/${deckId}/cards/${await cardIdOf(request, deckId, cut.name)}`
+    );
+    expect(removed.ok(), await removed.text()).toBe(true);
+    const more = await request.patch(
+      `/api/decks/${deckId}/cards/${await cardIdOf(request, deckId, FORESTS.name)}`,
+      { data: { quantity: 12 } }
+    );
+    expect(more.ok(), await more.text()).toBe(true);
+    // The Sideboard card is not part of the deck played, so it is no change.
+    await addCard(request, deckId, added);
+    await addCard(request, deckId, SIDEBOARD_CARD);
+
+    await openDeckInListView(page, deckId);
+    await activate(
+      page.getByRole("button", { name: "Changes since the last playtest" })
+    );
+
+    await expect(
+      page.getByText(/^Compared with your playtest of .+: win, turn 7\.$/)
+    ).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: "Added" }).getByRole("listitem")
+    ).toHaveText([`${added.name}×1`]);
+    await expect(
+      page.getByRole("list", { name: "Cut", exact: true }).getByRole("listitem")
+    ).toHaveText([`${cut.name}×1`]);
+    await expect(
+      page.getByRole("list", { name: "Quantity changed" }).getByRole("listitem")
+    ).toHaveText(["Forest10 to 12"]);
   });
 });
