@@ -17,7 +17,7 @@ import {
 } from "@/hooks/useCompletionWrites";
 import { addCard } from "@/lib/db/deck-api";
 import type { CompletionAnswerLine } from "@/lib/deck/completion-answer";
-import type { FilledRole } from "@/lib/deck/propose-completion";
+import type { FilledRole } from "@/lib/deck/completion-jobs";
 import { makeDeckCard } from "@/lib/deck/store-card-faces";
 import { addCardPayload } from "@/lib/deck/store-factories";
 import { useDeckStore } from "@/lib/deck/store";
