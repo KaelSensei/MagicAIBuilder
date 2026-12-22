@@ -17,17 +17,14 @@ import { isScryfallCard } from "@/lib/scryfall/guards";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
 import { lookupDeckCombos } from "@/modules/combos/server";
 import type { CompletionAnswer } from "./completion-answer";
+import { completionAnswerOf } from "./completion-answer-of";
 import {
   proposeWithoutCombos,
   type CombosOfList,
 } from "./completion-combo-guard";
-import { heldBasicRows } from "./held-basics";
 import { CARD_COLUMNS, DECK_COLUMNS } from "./player-stats-read";
 import { currentDeckOf } from "./player-stats-rows";
-import {
-  COMPLETION_RULE_VERSION,
-  type CompletionCandidate,
-} from "./propose-completion";
+import type { CompletionCandidate } from "./propose-completion";
 import type { Deck } from "./types";
 
 /**
@@ -135,28 +132,15 @@ async function answerOf(
   { deck, version }: { readonly deck: Deck; readonly version: number },
   { candidates, ownedCards }: PoolRead
 ): Promise<CompletionAnswer> {
-  const bracket = deck.targetBracket;
-  const { proposal, combos } = await proposeWithoutCombos(
-    { deck, bracket, pool: candidates },
+  const checked = await proposeWithoutCombos(
+    { deck, bracket: deck.targetBracket, pool: candidates },
     combosOf
   );
-  return {
-    ...proposal,
-    combos,
-    deckName: deck.name,
-    deckVersion: version,
-    heldBasics: heldBasicRows(deck.cards, proposal.basicLands.basics),
-    ruleVersion: COMPLETION_RULE_VERSION,
-    bracket,
-    lines: proposal.lines.map(({ card, availability, fills }) => ({
-      scryfallId: card.id,
-      name: card.name,
-      typeLine: card.type_line,
-      manaValue: card.cmc,
-      availability,
-      fills,
-    })),
+  return completionAnswerOf({
+    ...checked,
+    deck,
+    version,
     ownedCards,
     ownedCardsRead: candidates.length,
-  };
+  });
 }

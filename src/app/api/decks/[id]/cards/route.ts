@@ -16,6 +16,10 @@
  * silently to the room the deck has left, and the response carries the stored
  * rows. A bulk edit drops an add with no room; a POST with no room stores
  * nothing and answers 409 (`copyLimitResponse`).
+ *
+ * Both accept `fromCompletion: true` from the completion page: each added card
+ * is then checked again as a proposal, and 422 stores nothing
+ * (`lib/api/completion-write.ts`). A player's own edit is never judged.
  */
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -27,6 +31,7 @@ import {
 } from "@/lib/validation/card";
 import { requireDeckOwner } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
+import { completionWriteRefusal } from "@/lib/api/completion-write";
 import { readJsonBody } from "@/lib/api/json-body";
 import { requireCopyRuleDeckOwner } from "@/lib/api/copy-rule-deck-owner";
 import {
@@ -84,9 +89,15 @@ export async function POST(request: Request, { params }: Params) {
       );
     }
 
-    // The schema is the allow-list: past `expectedVersion`, the parsed body is
-    // exactly the card's columns.
-    const { expectedVersion, ...card } = parsed.data;
+    // The schema is the allow-list: past `expectedVersion` and
+    // `fromCompletion`, the parsed body is exactly the card's columns.
+    const { expectedVersion, fromCompletion, ...card } = parsed.data;
+
+    const misfit = await completionWriteRefusal(deckId, {
+      fromCompletion,
+      rows: [card],
+    });
+    if (misfit) return misfit;
 
     if (await duplicatesCommandPairing(deckId, card)) {
       return NextResponse.json(
@@ -146,6 +157,7 @@ export async function PATCH(request: Request, { params }: Params) {
 
     const {
       expectedVersion,
+      fromCompletion,
       commandZone,
       removeCardIds,
       quantityChanges,
@@ -159,6 +171,12 @@ export async function PATCH(request: Request, { params }: Params) {
       ? await commandPairRefusal(commandZone, NO_STORED_SLOTS)
       : null;
     if (refusal) return NextResponse.json({ error: refusal }, { status: 400 });
+
+    const misfit = await completionWriteRefusal(deckId, {
+      fromCompletion,
+      rows: addCards,
+    });
+    if (misfit) return misfit;
 
     // The copy limit reads the stored command zone, even when this edit
     // changes it: only a commander with no maximum deck size changes a

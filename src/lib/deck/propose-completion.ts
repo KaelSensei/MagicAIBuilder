@@ -9,7 +9,8 @@
  *
  * Left for later, with their own data: plan and flex slots (I-65's route roles), and the plan fit
  * and the price in the ranking (`completion-ranking.ts`). Two-card combos are
- * `completion-combo-guard.ts`. A slot no rule can fill stays open.
+ * `completion-combo-guard.ts`. A slot no rule can fill stays open. Each filled slot also offers the
+ * next cards of the same ranking (7.1); what the player makes of them is `completion-review.ts`.
  *
  * @module deck/propose-completion
  */
@@ -47,7 +48,7 @@ import { getFormatConfig } from "./formats";
 import { landShapeOf } from "./land-shape";
 import { candidateRefusal } from "./legal-candidate";
 import { roleGaps } from "./role-targets";
-import { slotRolesOf, type SlotRole } from "./slot-roles";
+import { slotRolesOf, type SlotRole, type SlotRoleMatch } from "./slot-roles";
 import { worksIn } from "./cost-reducer-colours";
 import { makeDeckCard } from "./store-card-faces";
 import type { Deck } from "./types";
@@ -61,9 +62,24 @@ export interface CompletionCandidate {
   readonly availability: OwnedPoolAvailability;
 }
 
-/** One proposed card and why. */
-export interface CompletionLine extends CompletionCandidate {
+/** Most cards offered in place of a pick (7.1). */
+const MAX_ALTERNATIVES = 4;
+
+/** An owned card a slot may take, and every job it does in this deck. */
+export interface CompletionAlternative extends CompletionCandidate {
+  readonly jobs: readonly SlotRoleMatch[];
+}
+
+/** One proposed card and why, with the cards its slot could take instead. */
+export interface CompletionLine extends CompletionAlternative {
+  /** The job the slot is for. */
+  readonly job: SlotRole;
   readonly fills: readonly FilledRole[];
+  /**
+   * The next cards for the same job, best first: none is proposed in another slot, and each is legal
+   * beside the cards of all the others. Two slots may offer the same one.
+   */
+  readonly alternatives: readonly CompletionAlternative[];
 }
 
 /** A job still under its minimum, and what ran out: cards that do it, or open slots. */
@@ -114,19 +130,19 @@ export function proposeCompletion({
     getFormatConfig("commander").deckSize - countDeckCards(deck)
   );
   const landSlots = Math.min(openSlots, missingLands(deck, bracket));
-  const lines: CompletionLine[] = [];
+  const slots: FilledSlot[] = [];
   const withoutCandidate = new Map<SlotRole, RoleShortfall["because"]>();
   let left = rankable(pool, deck);
   // Told even when the engine does not come back to them: their job may be filled first.
   const refused = comboPiecesIn(left, heldBack);
   let projected = deck;
 
-  while (lines.length < openSlots - landSlots) {
+  while (slots.length < openSlots - landSlots) {
     const gaps = openJobsOf(projected, bracket);
     const gap = widestGap(gaps, withoutCandidate);
     if (gap === undefined) break;
     const context = { deck: projected, bracket, heldBack, gaps, gap };
-    const { pick, passedOver } = bestCandidate(left, context);
+    const { pick, passedOver, runnersUp } = bestCandidate(left, context);
     refused.push(...passedOver);
     if (pick === undefined) {
       // Adding cards only tightens the rules, so a job with no candidate now never gets one.
@@ -138,8 +154,12 @@ export function proposeCompletion({
       );
       continue;
     }
-    const { card, availability, roles } = pick;
-    lines.push({ card, availability, fills: fillsOf(roles, gaps) });
+    slots.push({
+      pick,
+      job: gap.slot,
+      fills: fillsOf(pick.roles, gaps),
+      runnersUp,
+    });
     left = left.filter((candidate) => candidate !== pick);
     projected = withCard(projected, pick.card);
   }
@@ -148,8 +168,8 @@ export function proposeCompletion({
     ...completionOutcomeOf({ deck, projected, bracket, landSlots }),
     openSlots,
     landSlots,
-    lines,
-    slotsLeft: openSlots - landSlots - lines.length,
+    lines: linesOf(slots, { deck, bracket, heldBack }),
+    slotsLeft: openSlots - landSlots - slots.length,
     shortfalls: openJobsOf(projected, bracket).map(({ slot, missing }) => ({
       role: slot,
       missing,
@@ -192,15 +212,26 @@ function widestGap(
     .toSorted((a, b) => b.missing / b.min - a.missing / a.min)[0];
 }
 
-/** Where the proposal stands when a slot is filled. */
-interface PickContext extends RankingContext {
+/** What a card is judged against: the deck, its bracket and the combo pieces held back. */
+interface RefusalContext extends Pick<RankingContext, "deck" | "bracket"> {
   readonly heldBack: readonly HeldBackCard[];
 }
+
+/** Where the proposal stands when a slot is filled. */
+type PickContext = RankingContext & RefusalContext;
 
 /** The card a slot gets, if any, and the cards ranked above it that a rule refused. */
 interface PickSearch {
   readonly pick: RankedCandidate | undefined;
   readonly passedOver: readonly RefusedCard[];
+  /** The cards ranked below it, not judged yet. */
+  readonly runnersUp: readonly RankedCandidate[];
+}
+
+/** A slot once its card is picked. */
+interface FilledSlot extends Pick<CompletionLine, "job" | "fills"> {
+  readonly pick: RankedCandidate;
+  readonly runnersUp: readonly RankedCandidate[];
 }
 
 /**
@@ -212,14 +243,53 @@ function bestCandidate(
   context: PickContext
 ): PickSearch {
   const passedOver: RefusedCard[] = [];
-  for (const candidate of rankedForJob(candidates, context)) {
+  const ranked = rankedForJob(candidates, context);
+  for (const [rank, candidate] of ranked.entries()) {
     const { card, availability } = candidate;
     const refusal = refusalOf(card, context);
-    if (refusal === null) return { pick: candidate, passedOver };
+    if (refusal === null) {
+      return { pick: candidate, passedOver, runnersUp: ranked.slice(rank + 1) };
+    }
     passedOver.push({ card, availability, job: context.gap.slot, refusal });
   }
-  return { pick: undefined, passedOver };
+  return { pick: undefined, passedOver, runnersUp: [] };
 }
+
+/**
+ * The filled slots with their alternatives. They are read once every slot is filled, because a
+ * runner-up may have been picked since, or a later pick may have taken the last Game Changer.
+ */
+function linesOf(
+  slots: readonly FilledSlot[],
+  { deck, ...rules }: RefusalContext
+): readonly CompletionLine[] {
+  const picked = new Set(slots.map(({ pick }) => pick.card.id));
+  return slots.map((slot) => {
+    const { pick, job, fills, runnersUp } = slot;
+    const others = slots
+      .filter((other) => other !== slot)
+      .reduce((built, other) => withCard(built, other.pick.card), deck);
+    const alternatives: CompletionAlternative[] = [];
+    for (const candidate of runnersUp) {
+      if (alternatives.length === MAX_ALTERNATIVES) break;
+      if (picked.has(candidate.card.id)) continue;
+      if (refusalOf(candidate.card, { deck: others, ...rules }) === null) {
+        alternatives.push(alternativeOf(candidate));
+      }
+    }
+    return { ...alternativeOf(pick), job, fills, alternatives };
+  });
+}
+
+const alternativeOf = ({
+  card,
+  availability,
+  roles,
+}: RankedCandidate): CompletionAlternative => ({
+  card,
+  availability,
+  jobs: roles,
+});
 
 /** The cards of the pool a lookup found in a combo, as refusals, in the order they were found. */
 function comboPiecesIn(
@@ -245,7 +315,7 @@ function comboPiecesIn(
 /** The first rule that keeps the card out: the deck's and the bracket's, then a known combo. */
 function refusalOf(
   card: ScryfallCard,
-  { deck, bracket, heldBack }: PickContext
+  { deck, bracket, heldBack }: RefusalContext
 ): CompletionRefusal | null {
   const refusal = candidateRefusal(card, deck, bracket);
   if (refusal !== null) return refusal;
