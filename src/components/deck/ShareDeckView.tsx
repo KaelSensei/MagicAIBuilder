@@ -10,14 +10,13 @@
  *
  * @module components/deck/ShareDeckView
  */
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, CopyPlus, Link2 } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Button } from "@/components/ui/Button";
-import { useDeckStore } from "@/lib/deck/store";
-import { forkPublicDeck } from "@/lib/db/deck-api";
+import { useDeckFork, type DeckForkState } from "@/hooks/useDeckFork";
+import { usePageLinkCopy } from "@/hooks/usePageLinkCopy";
 import { Link } from "@/i18n/navigation";
 import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
 import {
@@ -27,9 +26,9 @@ import {
 import { manaCurveOf } from "@/lib/deck/curve-breakdown";
 import { sharedDeckCurveCards } from "@/lib/deck/shared-deck-curve-cards";
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
-import { logger } from "@/lib/logger";
 import { bracketTagClass } from "./bracket-badge-styles";
 import { ColorDistribution } from "./ColorDistribution";
+import { DeckActionFailure, ForkRefusalNotice } from "./DeckActionRefusal";
 import { DeckShowcase } from "./DeckShowcase";
 import { DECK_PAGE_CLASS } from "./deck-showcase-layout";
 import { ManaCurve } from "./ManaCurve";
@@ -128,77 +127,62 @@ function ShareHeader({
   );
 }
 
-/** Copies the deck into the reader's own decks, then opens the copy. */
+/** The button's label for each state of the copy; a refusal leaves it ready. */
+const FORK_LABEL = {
+  idle: "forkThisDeck",
+  copying: "importing",
+  copied: "imported",
+  refused: "forkThisDeck",
+} as const satisfies Record<DeckForkState["status"], string>;
+
+/** Copies the deck into the reader's own decks and opens it, or says why not. */
 function ForkButton({ deckId }: { readonly deckId: string }) {
   const t = useTranslations("deck.share");
-  const router = useRouter();
-  const { setActiveDeck } = useDeckStore();
-  const [importing, setImporting] = useState(false);
-  const [imported, setImported] = useState(false);
-
-  const fork = async () => {
-    if (importing) return;
-    setImporting(true);
-    try {
-      const copy = await forkPublicDeck(deckId);
-      await setActiveDeck(copy.id);
-      setImported(true);
-      setTimeout(() => router.push(`/builder/${copy.id}`), 800);
-    } catch (err) {
-      logger.error("Fork failed", "ShareDeckView", err);
-    } finally {
-      setImporting(false);
-    }
-  };
-
-  let label = t("forkThisDeck");
-  if (imported) label = t("imported");
-  else if (importing) label = t("importing");
+  const { state, fork } = useDeckFork(deckId);
+  const Icon = state.status === "copied" ? Check : CopyPlus;
 
   return (
-    <Button
-      onClick={() => void fork()}
-      disabled={importing || imported}
-      className="w-full"
-    >
-      {imported ? (
-        <Check className="h-4 w-4" aria-hidden="true" />
-      ) : (
-        <CopyPlus className="h-4 w-4" aria-hidden="true" />
-      )}
-      {label}
-    </Button>
+    <>
+      <Button
+        onClick={() => void fork()}
+        disabled={state.status === "copying" || state.status === "copied"}
+        className="w-full"
+      >
+        <Icon className="h-4 w-4" aria-hidden="true" />
+        {t(FORK_LABEL[state.status])}
+      </Button>
+      {state.status === "refused" ? (
+        <ForkRefusalNotice reason={state.reason} className="mt-2" />
+      ) : null}
+    </>
   );
 }
 
-/** Copies the page's address, then says so for two seconds. */
+/** Copies the page's address, then says so for two seconds, or that it could not. */
 function CopyLinkButton() {
   const t = useTranslations("deck.share");
-  const [copied, setCopied] = useState(false);
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(globalThis.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      logger.error("Copying the share link failed", "ShareDeckView", err);
-    }
-  };
+  const { copied, refused, copyLink } = usePageLinkCopy();
 
   return (
-    <Button
-      variant="secondary"
-      onClick={() => void copyLink()}
-      className="mt-2 w-full"
-    >
-      {copied ? (
-        <Check className="h-4 w-4" aria-hidden="true" />
-      ) : (
-        <Link2 className="h-4 w-4" aria-hidden="true" />
-      )}
-      {copied ? t("copiedLink") : t("copyLink")}
-    </Button>
+    <>
+      <Button
+        variant="secondary"
+        onClick={() => void copyLink()}
+        className="mt-2 w-full"
+      >
+        {copied ? (
+          <Check className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <Link2 className="h-4 w-4" aria-hidden="true" />
+        )}
+        {copied ? t("copiedLink") : t("copyLink")}
+      </Button>
+      {refused ? (
+        <DeckActionFailure className="mt-2">
+          {t("copyLinkFailed")}
+        </DeckActionFailure>
+      ) : null}
+    </>
   );
 }
 
