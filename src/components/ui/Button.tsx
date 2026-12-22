@@ -11,7 +11,7 @@
  * @module components/ui/Button
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import { focusRingClassName } from "@/components/ui/focus";
 import { cn } from "@/components/ui/utils";
 
@@ -54,7 +54,10 @@ export const buttonVariants = cva(
 export type ButtonVariantProps = VariantProps<typeof buttonVariants>;
 
 interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonVariantProps {}
+  extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonVariantProps {
+  /** The `<button>` itself, for a caller that gives it focus. */
+  readonly ref?: Ref<HTMLButtonElement>;
+}
 
 /**
  * The shared button. Primary is filled in `--accent` under an `--on-accent`

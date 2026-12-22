@@ -14,7 +14,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { importDialogCode } from "@/components/deck/ImportDialogSlot";
 import { useToastStore } from "@/hooks/useToast";
 import { useDeckStore } from "@/lib/deck/store";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
@@ -60,6 +61,10 @@ const server = setupMsw(
     return HttpResponse.json(emptyApiDeck(NEW_DECK_ID), { status: 201 });
   })
 );
+
+// The import dialog's code loads on demand. Loaded once here, it opens at once: a test that found
+// the loading state, which has the same name, would hold a dialog about to be replaced.
+beforeAll(() => importDialogCode.load());
 
 // The store is reset before each test, not after: resetting it while the page
 // is still mounted would re-render the page and send requests after the test.

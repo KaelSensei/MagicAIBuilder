@@ -36,6 +36,11 @@ export interface OnDemandDialogProps<T> {
   readonly title: string;
   /** Closes the dialog; before its code has arrived, cancels the press. */
   readonly onClose: () => void;
+  /**
+   * Where focus goes when the player closes the loading state and the opener has left the page
+   * (`Modal`). The loaded dialog takes its own.
+   */
+  readonly returnFocusFallback?: () => HTMLElement | null;
   /** Renders the dialog from its loaded code, open or closed. */
   readonly children: (code: T) => ReactNode;
 }
@@ -49,6 +54,7 @@ export function OnDemandDialog<T>({
   open,
   title,
   onClose,
+  returnFocusFallback,
   children,
 }: OnDemandDialogProps<T>) {
   useWarmUpWhenIdle(part);
@@ -57,7 +63,12 @@ export function OnDemandDialog<T>({
   if (code.status === "ready") return children(code.value);
   if (!open) return null;
   return (
-    <Modal open onClose={onClose} title={title}>
+    <Modal
+      open
+      onClose={onClose}
+      title={title}
+      returnFocusFallback={returnFocusFallback}
+    >
       <div className="px-5 py-4">
         {code.status === "failed" ? (
           <OnDemandFailure onRetry={() => void part.load()} />

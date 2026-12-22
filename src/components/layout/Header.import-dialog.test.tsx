@@ -17,7 +17,8 @@
  */
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { importDialogCode } from "@/components/deck/ImportDialogSlot";
 import { useDeckStore } from "@/lib/deck/store";
 import { renderWithProviders } from "@/test/render";
 import { Header } from "./Header";
@@ -60,6 +61,10 @@ function navigationCount() {
   return screen.getAllByRole("navigation", { ...NAVIGATION, hidden: true })
     .length;
 }
+
+// The dialog's code loads on demand. Loaded once here, it opens at once in each test: a test that
+// found the loading state, which has the same name, would hold a dialog about to be replaced.
+beforeAll(() => importDialogCode.load());
 
 afterEach(() => {
   // Vitest runs `afterEach` hooks last-registered first, so Testing Library's
@@ -133,5 +138,33 @@ describe("Import from the desktop bar", () => {
     );
     expect(createDeck).toHaveBeenCalledTimes(1);
     expect(setActiveDeck).toHaveBeenCalledWith("deck-123");
+  });
+
+  // The press disables the button while the deck is created, so the button has lost focus by the
+  // time the dialog opens; closing still brings the keyboard back to it.
+  it("gives focus back to Import when the dialog it opened from home closes", async () => {
+    const user = userEvent.setup();
+    stubDeckCreation("deck-123");
+    renderHeader();
+
+    const importButton = await screen.findByRole("button", { name: "Import" });
+    await user.click(importButton);
+    await screen.findByRole("dialog", DIALOG);
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(importButton).toHaveFocus());
+  });
+
+  it("tells assistive technology that Import opens a dialog, and when it is open", async () => {
+    const user = userEvent.setup();
+    renderHeader("deck-1");
+
+    const importButton = await screen.findByRole("button", { name: "Import" });
+    expect(importButton).toHaveAttribute("aria-haspopup", "dialog");
+    expect(importButton).toHaveAttribute("aria-expanded", "false");
+    await user.click(importButton);
+    await screen.findByRole("dialog", DIALOG);
+
+    expect(importButton).toHaveAttribute("aria-expanded", "true");
   });
 });
