@@ -273,7 +273,11 @@ describe("the credit of a forked deck", () => {
     const image = await loadPublicDeckImage("fork-1");
 
     expect(image).toMatchObject({ name: FORK_ROW.name, forkedFrom: null });
-    expect(logged).toHaveBeenCalled();
+    expect(logged).toHaveBeenCalledWith(
+      "[findPublicForkSource]",
+      "Could not read the original of a forked deck",
+      expect.any(Error)
+    );
     logged.mockRestore();
   });
 });
