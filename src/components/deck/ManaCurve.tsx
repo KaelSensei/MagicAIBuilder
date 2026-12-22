@@ -9,19 +9,15 @@
  * @module components/deck/ManaCurve
  */
 import { useCallback, useMemo, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
 import type { DeckCard } from "@/lib/deck/types";
-import { AVERAGE_MANA_VALUE_FORMAT } from "@/lib/deck/average-mana-value";
-import {
-  curveMedians,
-  curvePartsByBucket,
-  NO_PARTS,
-  totalManaValue,
-} from "@/lib/deck/curve-breakdown";
+import { curvePartsByBucket, NO_PARTS } from "@/lib/deck/curve-breakdown";
 import { CurveBucketCards } from "./CurveBucketCards";
+import { CurveAverage, CurveFigures } from "./CurveFigures";
 import {
   bucketLabel,
+  CURVE_BUCKETS,
   ManaCurveBar,
   PERMANENT_FILL,
   SPELL_FILL,
@@ -51,58 +47,8 @@ interface ManaCurveProps {
 /** The elements the chart's title can be. */
 export type ManaCurveTitleElement = "p" | "h2" | "h3" | "h4";
 
-const BUCKETS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
-
 // Ghost grid lines at 25%, 50%, 75%, 100% of chart height
 const GRID_LINES = [0.25, 0.5, 0.75, 1];
-
-
-/**
- * The deck's average mana value beside the chart's title, as its caller computed it: the bars
- * count the commanders and cap at 7+, so an average of the bars would disagree with the Stats
- * panel's (I-37). An empty curve has nothing to average and shows a dash.
- */
-function CurveAverage({
-  curve,
-  value,
-}: {
-  readonly curve: Readonly<Record<number, number>>;
-  readonly value: number;
-}) {
-  const t = useTranslations("deck");
-  const format = useFormatter();
-  const hasCopies = BUCKETS.some((bucket) => (curve[bucket] ?? 0) > 0);
-  const shown = hasCopies
-    ? format.number(value, AVERAGE_MANA_VALUE_FORMAT)
-    : "—";
-  return (
-    <span className="text-xs text-[var(--text-secondary)] tabular-nums">
-      {t("stats.avgCmcInline", { value: shown })}
-    </span>
-  );
-}
-
-/** The medians, without and with lands, and the total mana value of the deck's cards. */
-function CurveFigures({ cards }: { readonly cards: readonly DeckCard[] }) {
-  const t = useTranslations("deck");
-  const format = useFormatter();
-  const medians = useMemo(() => curveMedians(cards), [cards]);
-  const total = useMemo(() => totalManaValue(cards), [cards]);
-  // An even count's median is the mean of two values: one decimal at most.
-  const shown = (median: number | null) =>
-    median === null ? "—" : format.number(median, { maximumFractionDigits: 1 });
-  return (
-    <div className="-mt-3 mb-4 flex flex-wrap justify-between gap-x-3 text-xs text-[var(--text-secondary)] tabular-nums">
-      <span>
-        {t("curve.median", {
-          value: shown(medians.withoutLands),
-          withLands: shown(medians.withLands),
-        })}
-      </span>
-      <span>{t("curve.total", { value: format.number(total) })}</span>
-    </div>
-  );
-}
 
 /** Names both parts of a bar in words, beside their fills. */
 function CurveLegend() {
@@ -179,7 +125,7 @@ export function ManaCurve({
 }: ManaCurveProps) {
   const t = useTranslations("deck");
   const { hasParts, shownBucket, selectionOf } = useCurveSelection(cards);
-  const maxCount = Math.max(...BUCKETS.map((b) => curve[b] ?? 0), 1);
+  const maxCount = Math.max(...CURVE_BUCKETS.map((b) => curve[b] ?? 0), 1);
 
   return (
     <div
@@ -212,7 +158,7 @@ export function ManaCurve({
 
         {/* Bars */}
         <div className="absolute inset-0 flex items-end gap-1.5">
-          {BUCKETS.map((bucket) => (
+          {CURVE_BUCKETS.map((bucket) => (
             <ManaCurveBar
               key={bucket}
               bucket={bucket}
@@ -226,7 +172,7 @@ export function ManaCurve({
 
       {/* CMC labels below chart */}
       <div className="flex gap-1.5 mt-1.5">
-        {BUCKETS.map((bucket) => (
+        {CURVE_BUCKETS.map((bucket) => (
           <div key={bucket} className="flex-1 flex justify-center">
             <span className="text-[0.6875rem] text-[var(--text-secondary)]">
               {bucketLabel(bucket)}

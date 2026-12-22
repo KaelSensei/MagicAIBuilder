@@ -30,6 +30,9 @@ interface ManaCurveBarProps {
   readonly selection?: CurveBarSelection;
 }
 
+/** The chart's bars, in order: a mana value each, and `CURVE_TOP_BUCKET` for 7 and more. */
+export const CURVE_BUCKETS = [0, 1, 2, 3, 4, 5, 6, CURVE_TOP_BUCKET] as const;
+
 /** A bar's label: "7+" for the top bucket. */
 export function bucketLabel(bucket: number): string {
   return bucket === CURVE_TOP_BUCKET ? "7+" : String(bucket);
