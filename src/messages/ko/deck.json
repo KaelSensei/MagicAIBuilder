@@ -837,6 +837,14 @@
     "nextCard": "Next card",
     "cardPosition": "{current} of {total}"
   },
+  "fork": {
+    "accountRequired": "You need an account to copy this deck. You will come back to this page afterwards.",
+    "saveAccountRequired": "You need an account to save this deck. You will come back to this page afterwards.",
+    "signUp": "Create account",
+    "signIn": "Sign in",
+    "notPublic": "This deck is not public, so it cannot be copied. Its owner can make it public.",
+    "failed": "The deck could not be copied. Try again."
+  },
   "share": {
     "title": "덱 공유",
     "editDeck": "Edit",
@@ -850,6 +858,7 @@
     "enableToGenerate": "공유를 켜면 이 덱의 읽기 전용 공개 링크가 생성됩니다.",
     "copyLink": "링크 복사",
     "copiedLink": "복사됨!",
+    "copyLinkFailed": "The link could not be copied. Copy it from the address bar.",
     "linkLabel": "공유 링크",
     "readOnly": "Read-only",
     "statsTitle": "Stats",

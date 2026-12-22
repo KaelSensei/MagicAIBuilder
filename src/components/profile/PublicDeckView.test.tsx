@@ -189,6 +189,24 @@ describe("PublicDeckView focused feedback request", () => {
   });
 });
 
+describe("PublicDeckView link copy (I-08)", () => {
+  it("tells a French visitor to take the address bar when the browser refuses the clipboard", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<PublicDeckView deck={deck} isSignedIn={false} />, {
+      locale: "fr",
+    });
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(
+      new DOMException("Write permission denied.", "NotAllowedError")
+    );
+
+    await user.click(screen.getByRole("button", { name: "Copier le lien" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Impossible de copier le lien. Copiez-le depuis la barre d’adresse."
+    );
+  });
+});
+
 describe("PublicDeckView export (I-50 requirement 5.2)", () => {
   it("copies the public list, with every client on offer, for a visitor without an account", async () => {
     const user = userEvent.setup();

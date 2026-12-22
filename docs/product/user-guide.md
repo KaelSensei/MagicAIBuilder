@@ -477,6 +477,13 @@ The page is public: anyone can read it, signed in or not. Decks are ordered by c
 
 If nobody has published a deck for that commander yet, the page says so rather than showing an error.
 
+### Copying a deck
+
+**Fork** on a public deck's page, or **Fork this deck** on a share link, makes a private copy in your account and opens it in the builder. The original stays as it is.
+
+- Without an account, the page offers to create one or sign in, then brings you back to the deck. Saving a public deck works the same way.
+- A share link also opens decks that are not public. Those cannot be copied: the page says so, and only the deck's owner can make it public.
+
 ### Voting
 
 Each deck has an up/down arrow. Voting says "this deck belongs near the top of the list" — it is a separate signal from the 1–5 stars, which say "this deck is good".
