@@ -1,0 +1,164 @@
+/**
+ * The library's colour identity and bracket filter (I-01, the library filter
+ * line of 2026-11-20), as pure rules over listed decks.
+ */
+import { describe, expect, it } from "vitest";
+import type { Deck } from "@/lib/deck/types";
+import { aDeckCard } from "@/test/builders/card";
+import { aDeck } from "@/test/builders/deck";
+import {
+  filterDecksByTraits,
+  NO_TRAIT_FILTER,
+  withColorlessToggled,
+  withColorToggled,
+} from "./deck-trait-filter";
+
+/** A deck named after its commander's colour identity. */
+function deckOf(name: string, ...identity: readonly string[]): Deck {
+  return aDeck({
+    id: name,
+    name,
+    commander: aDeckCard({ colorIdentity: [...identity] }),
+  });
+}
+
+const MONO_BLUE = deckOf("mono-blue", "U");
+const AZORIUS = deckOf("azorius", "W", "U");
+const ESPER = deckOf("esper", "W", "U", "B");
+const MONO_RED = deckOf("mono-red", "R");
+const COLORLESS = deckOf("colorless");
+
+const LIBRARY = [MONO_BLUE, AZORIUS, ESPER, MONO_RED, COLORLESS];
+
+/** The names of the decks a colour identity filter keeps. */
+function keptBy(
+  colorIdentity: NonNullable<
+    Parameters<typeof filterDecksByTraits>[1]["colorIdentity"]
+  >,
+  decks: readonly Deck[] = LIBRARY
+): readonly string[] {
+  return filterDecksByTraits(decks, { ...NO_TRAIT_FILTER, colorIdentity }).map(
+    (deck) => deck.name
+  );
+}
+
+describe("the colour identity filter of the library", () => {
+  it("keeps the decks whose identity is exactly the chosen colours", () => {
+    expect(keptBy({ match: "exactly", colors: ["W", "U"] })).toEqual([
+      "azorius",
+    ]);
+  });
+
+  // CR 903.4: a colourless commander has no colour in its identity, so its
+  // deck fits within any colours.
+  it("keeps the decks whose identity holds no colour beyond the chosen ones", () => {
+    expect(keptBy({ match: "within", colors: ["W", "U"] })).toEqual([
+      "mono-blue",
+      "azorius",
+      "colorless",
+    ]);
+  });
+
+  it("keeps the decks whose identity holds every chosen colour, whatever else it holds", () => {
+    expect(keptBy({ match: "including", colors: ["W", "U"] })).toEqual([
+      "azorius",
+      "esper",
+    ]);
+  });
+
+  // CR 702.124c: with two commanders, the identity is both cards' together.
+  it("reads the identity of a pair from both commanders", () => {
+    const pair = aDeck({
+      name: "pair",
+      commander: aDeckCard({ colorIdentity: ["W"] }),
+      partner: aDeckCard({ colorIdentity: ["U"] }),
+    });
+
+    expect(keptBy({ match: "exactly", colors: ["W", "U"] }, [pair])).toEqual([
+      "pair",
+    ]);
+  });
+
+  // A deck's identity is its commander's (CR 903.4), so a deck without one has
+  // none to compare: it is not a colourless deck.
+  it("leaves out a deck that has no commander yet, colourless search included", () => {
+    const unled = aDeck({ name: "unled", commander: null });
+
+    expect(
+      keptBy({ match: "exactly", colors: [] }, [unled, COLORLESS])
+    ).toEqual(["colorless"]);
+  });
+});
+
+describe("the bracket filter of the library", () => {
+  it("keeps the decks in any of the chosen brackets", () => {
+    const decks = [
+      aDeck({ name: "two", targetBracket: 2 }),
+      aDeck({ name: "three", targetBracket: 3 }),
+      aDeck({ name: "four", targetBracket: 4 }),
+    ];
+
+    const kept = filterDecksByTraits(decks, {
+      ...NO_TRAIT_FILTER,
+      brackets: [2, 4],
+    });
+
+    expect(kept.map((deck) => deck.name)).toEqual(["two", "four"]);
+  });
+
+  it("reads the bracket the owner set by hand before the target, as the deck's card does", () => {
+    const overridden = aDeck({
+      name: "overridden",
+      targetBracket: 2,
+      manualBracket: 4,
+    });
+
+    const keptIn = (bracket: 2 | 4) =>
+      filterDecksByTraits([overridden], {
+        ...NO_TRAIT_FILTER,
+        brackets: [bracket],
+      });
+
+    expect(keptIn(4)).toEqual([overridden]);
+    expect(keptIn(2)).toEqual([]);
+  });
+});
+
+describe("choosing the colours of the library's filter", () => {
+  it("starts an exact search on the first colour, as the public deck search does", () => {
+    expect(withColorToggled(null, "U")).toEqual({
+      match: "exactly",
+      colors: ["U"],
+    });
+  });
+
+  it("adds a colour in WUBRG order and keeps the way colours are compared", () => {
+    expect(
+      withColorToggled({ match: "including", colors: ["U", "R"] }, "W")
+    ).toEqual({ match: "including", colors: ["W", "U", "R"] });
+  });
+
+  it("takes a chosen colour back out", () => {
+    expect(
+      withColorToggled({ match: "within", colors: ["W", "U"] }, "W")
+    ).toEqual({ match: "within", colors: ["U"] });
+  });
+
+  // An empty list of colours means colourless, so taking the last colour out
+  // must lift the filter instead of asking for colourless decks.
+  it("lifts the filter when the last colour is taken out", () => {
+    expect(
+      withColorToggled({ match: "exactly", colors: ["G"] }, "G")
+    ).toBeNull();
+  });
+
+  it("replaces the chosen colours when the player asks for colourless decks", () => {
+    expect(withColorlessToggled({ match: "including", colors: ["W"] })).toEqual(
+      { match: "exactly", colors: [] }
+    );
+  });
+
+  it("lifts the filter on a second press on colourless", () => {
+    expect(withColorlessToggled({ match: "exactly", colors: [] })).toBeNull();
+  });
+});
