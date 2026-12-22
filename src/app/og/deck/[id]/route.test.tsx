@@ -24,6 +24,8 @@ const DECK = {
   colorIdentity: ["W", "U", "B", "R"],
   cardCount: 100,
   author: "Kael",
+  targetBracket: 4,
+  forkedFrom: { name: "Turbo Naus", author: "Alex" },
 };
 
 /** The eight bytes every PNG file starts with. */
@@ -56,6 +58,52 @@ describe("GET /og/deck/[id]", () => {
       "public, max-age=60, s-maxage=60"
     );
     expect([...bytes.slice(0, 8)]).toEqual(PNG_SIGNATURE);
+  });
+
+  it("draws the target bracket and the fork's credit", async () => {
+    const address = "https://example.test/og/deck/deck-1";
+    loadPublicDeckImage.mockResolvedValue(DECK);
+    const full = await fetchImage(address);
+
+    loadPublicDeckImage.mockResolvedValue({ ...DECK, targetBracket: null });
+    const withoutBracket = await fetchImage(address);
+    loadPublicDeckImage.mockResolvedValue({ ...DECK, forkedFrom: null });
+    const withoutCredit = await fetchImage(address);
+
+    expect(withoutBracket.bytes).not.toEqual(full.bytes);
+    expect(withoutCredit.bytes).not.toEqual(full.bytes);
+  });
+
+  it("breaks a long name without a space onto a second line", async () => {
+    // About 18 of these letters fill a line: cut there, both names would draw
+    // the same image.
+    const imageOf = async (letters: number) => {
+      const name = "W".repeat(letters);
+      loadPublicDeckImage.mockResolvedValue({ ...DECK, name });
+      return (await fetchImage("https://example.test/og/deck/deck-1")).bytes;
+    };
+
+    expect(await imageOf(25)).not.toEqual(await imageOf(30));
+  });
+
+  it("serves the generic image for a deck the renderer cannot draw", async () => {
+    loadPublicDeckImage.mockResolvedValue(null);
+    const generic = await fetchImage("https://example.test/og/deck/missing");
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    // Stands for a name in Arabic, whose font Satori rejects while drawing:
+    // that font comes from the network, so the test fails the drawing with a
+    // colour that has no pip instead.
+    loadPublicDeckImage.mockResolvedValue({ ...DECK, colorIdentity: ["?"] });
+
+    const { response, bytes } = await fetchImage(
+      "https://example.test/og/deck/deck-1"
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(bytes).toEqual(generic.bytes);
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
   });
 
   it("ignores the query string", async () => {
