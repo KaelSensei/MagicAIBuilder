@@ -1,6 +1,12 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import type { BracketLevel } from "@/lib/constants/brackets";
 import { isCommanderRow } from "@/lib/deck/bulk-edit-command-zone";
+import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
+import {
+  findPublicForkSource,
+  type PublicForkSource,
+} from "@/lib/deck/public-fork-source";
 import { displayNameOf } from "@/lib/social/display-name";
 
 /**
@@ -8,7 +14,9 @@ import { displayNameOf } from "@/lib/social/display-name";
  *
  * That route answers anyone, signed out, so everything it prints comes from
  * here: one query that refuses private decks and reads only the columns the
- * image shows. It replaces `/api/og`, which printed whatever text the caller
+ * image shows, and for a fork a second one, under the same rule, that names its
+ * original. No price is read: `DeckCard.price` carries no date, and I-36
+ * requirement 3.1 prints a dated price or none. It replaces `/api/og`, which printed whatever text the caller
  * put in the query string under the product's name.
  *
  * The select is local on purpose. The public deck API's projection serves a
@@ -33,6 +41,9 @@ const MAX_DECK_ID_LENGTH = 50;
  */
 export const DECK_IMAGE_SELECT = {
   name: true,
+  format: true,
+  targetBracket: true,
+  forkedFromDeckId: true,
   user: { select: { name: true, username: true } },
   cards: {
     where: { zone: "main" },
@@ -60,6 +71,10 @@ export interface DeckImage {
   readonly cardCount: number;
   /** The author's display name, or null when the deck has no author. */
   readonly author: string | null;
+  /** The bracket its author targets, or null when the format has none. */
+  readonly targetBracket: BracketLevel | null;
+  /** The deck it was forked from, only while that deck is public. */
+  readonly forkedFrom: PublicForkSource | null;
 }
 
 /**
@@ -78,16 +93,21 @@ export async function loadPublicDeckImage(
     select: DECK_IMAGE_SELECT,
   });
 
-  return row === null ? null : toDeckImage(row);
+  if (row === null) return null;
+  return toDeckImage(row, await findPublicForkSource(row.forkedFromDeckId));
 }
 
 /**
  * Reduces a stored deck to the image's fields.
  *
  * @param row - the deck as `DECK_IMAGE_SELECT` reads it
+ * @param forkedFrom - its public original, if it has one
  * @returns the image data
  */
-function toDeckImage(row: DeckImageRow): DeckImage {
+function toDeckImage(
+  row: DeckImageRow,
+  forkedFrom: PublicForkSource | null
+): DeckImage {
   const commanderCards = row.cards
     .filter(isCommanderRow)
     .sort((a, b) => Number(a.isPartner) - Number(b.isPartner));
@@ -99,6 +119,8 @@ function toDeckImage(row: DeckImageRow): DeckImage {
     colorIdentity: colorIdentityOf(identitySource),
     cardCount: row.cards.reduce((sum, card) => sum + card.quantity, 0),
     author: displayNameOf(row.user),
+    targetBracket: printedTargetBracket(row),
+    forkedFrom,
   };
 }
 

@@ -187,6 +187,7 @@ const SOCIAL_DECK = {
   targetBracket: 3,
   isAIGenerated: false,
   isOwner: false,
+  forkedFromDeckId: null,
   cards: [
     {
       id: "c1",
@@ -206,7 +207,7 @@ const SOCIAL_DECK = {
 };
 
 /** The image URL carries a version of what it prints, so a chat app re-fetches it after an edit. */
-const DECK_IMAGE_URL = `/og/deck/deck-1?v=${deckImageVersion(SOCIAL_DECK)}`;
+const DECK_IMAGE_URL = `/og/deck/deck-1?v=${deckImageVersion(SOCIAL_DECK, null)}`;
 
 it("points Open Graph and Twitter at the deck image built from stored data", async () => {
   findDeckForViewer.mockResolvedValue(SOCIAL_DECK);
