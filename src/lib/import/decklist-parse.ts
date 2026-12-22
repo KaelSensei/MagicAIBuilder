@@ -12,6 +12,7 @@
  * @module import/decklist-parse
  */
 
+import { splitPrinting, type NamedCardText } from "@/lib/deck/line-printing";
 // Type-only, so this creates no runtime edge back to the module importing us.
 import type { UrlImportCard } from "./url-import";
 
@@ -102,10 +103,18 @@ function stripTrailingSetCodeSuffix(name: string): string {
   return name.slice(0, beforeParen);
 }
 
-/** CardNexus marks foil printings with a terminal `*F*`; finish is not part of a deck card name. */
-function stripTrailingFoilMarker(name: string): string {
-  const trimmed = name.trimEnd();
-  return trimmed.endsWith("*F*") ? trimmed.slice(0, -3).trimEnd() : trimmed;
+/**
+ * Splits a site's line, its count removed, into the card name and the printing it names.
+ *
+ * The printing is read before the comment is cut: ` // ` also joins the two names of a card, and
+ * the printing follows the second (`Fire // Ice (DMR) 215`).
+ */
+function readCardText(cardText: string): NamedCardText {
+  const written = splitPrinting(cardText);
+  const uncommented = stripSlashOrPipeCommentSuffix(written.name);
+  // Without a printing at its end, the line may still name one before its comment.
+  const { name, printing = written.printing } = splitPrinting(uncommented);
+  return { name: stripTrailingSetCodeSuffix(name), printing };
 }
 
 type DecklistSection = "main" | "sideboard" | "maybeboard" | "commander" | "partner" | "companion";
@@ -131,9 +140,7 @@ function parseDecklistCard(line: string, section: DecklistSection): UrlImportCar
   const match = /^(\d+)[xX]?\s+(\S.*)$/.exec(line);
   if (!match) return null;
   const quantity = Math.min(Math.max(1, Number.parseInt(match[1], 10)), 99);
-  const name = stripTrailingSetCodeSuffix(
-    stripTrailingFoilMarker(stripSlashOrPipeCommentSuffix(match[2]))
-  ).trim();
+  const { name, printing } = readCardText(match[2]);
   if (!name) return null;
   return {
     name,
@@ -142,6 +149,7 @@ function parseDecklistCard(line: string, section: DecklistSection): UrlImportCar
     isPartner: section === "partner",
     isCompanion: section === "companion" || undefined,
     zone: section === "sideboard" || section === "maybeboard" ? section : "main",
+    ...(printing && { printing }),
   };
 }
 
@@ -151,6 +159,13 @@ function sectionAfterCard(section: DecklistSection, countedPartner: boolean): De
   return section;
 }
 
+/**
+ * The cards of a decklist a deck site serves as text.
+ *
+ * @param text - the site's text; only its first 500 lines are read
+ * @returns one entry per counted line, in order, with its section's role and zone and the printing
+ *   the line names, `(SET) number`; lines without a count are skipped
+ */
 export function parsePlainTextDecklist(text: string): UrlImportCard[] {
   const cards: UrlImportCard[] = [];
   let section: DecklistSection = "main";
