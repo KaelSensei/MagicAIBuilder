@@ -109,6 +109,25 @@ describe("planUrlImport", () => {
     ]);
   });
 
+  // Scryfall may answer a name with a reversible printing too, which it names twice.
+  it("takes a card found by its name in a reversible printing under the card's own name", () => {
+    const side = { name: "Sol Ring", type_line: "Artifact", cmc: 1 };
+    const plan = planUrlImport(
+      [listed("Sol Ring")],
+      [
+        aScryfallCard({
+          name: "Sol Ring // Sol Ring",
+          layout: "reversible_card",
+          card_faces: [side, side],
+        }),
+      ]
+    );
+
+    expect(plan.lines).toMatchObject([
+      { card: { name: "Sol Ring", type_line: "Artifact", cmc: 1 } },
+    ]);
+  });
+
   it("leaves out a card Scryfall did not find", () => {
     const plan = planUrlImport(
       [listed("Not A Card"), listed("Negate")],
