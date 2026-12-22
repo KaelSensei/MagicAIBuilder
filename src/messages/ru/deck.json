@@ -1378,6 +1378,9 @@
     "imageAlt": "Preview of the deck {deck} by {author}",
     "byAuthor": "by {author}",
     "cardCount": "{count, plural, one {# card} other {# cards}}",
+    "targetBracket": "Target bracket {bracket}",
+    "forkedFrom": "Forked from {name}",
+    "forkedFromBy": "Forked from {name} by {author}",
     "tagline": "Commander deck builder"
   },
   "dates": {
