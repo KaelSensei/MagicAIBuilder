@@ -14,7 +14,7 @@ import type { Prisma } from "@prisma/client";
  * Read today by `/share/[token]`: the page metadata (title, description,
  * OpenGraph image) and `ShareDeckView` (header, command zone, card list, stats
  * panel, mana curve and its card lists, colour distribution, fork
- * button).
+ * button). Its table view (`/share/[token]/table`) shows a part of the same.
  *
  * Compared with `PUBLIC_DECK_SELECT` (the public deck page), this list:
  * - adds deck `budget`: the stats panel shows the budget row when it is set;

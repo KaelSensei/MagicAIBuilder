@@ -22,6 +22,8 @@ const ROUTES = [
   "/decks",
   "/builder/warmup-nonexistent-id",
   "/deck/warmup-nonexistent-id",
+  "/deck/warmup-nonexistent-id/table",
+  "/share/warmup-nonexistent-token/table",
   "/u/warmup-nonexistent-user",
   "/commanders/warmup-nonexistent/decks",
   "/rules/game-changers",

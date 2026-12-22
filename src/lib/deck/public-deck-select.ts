@@ -12,7 +12,7 @@ import type { Prisma } from "@prisma/client";
  *
  * Read today by the public deck page (`/deck/[id]`: header, creation and
  * update dates, primer, fork attribution, focused-feedback request, card
- * list, metadata), by the
+ * list, metadata) and its table view (`/deck/[id]/table`), by the
  * community deck comparison (cards matched by Scryfall id, compared by mana
  * value, price, colour identity and role), and, widened by
  * {@link FORK_SOURCE_SELECT}, by a fork.
