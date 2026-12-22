@@ -1,21 +1,22 @@
 "use client";
 /**
- * The player's decks a card can be sent to from the open deck: every deck the
- * listing returns but the open one, most recently updated first.
+ * The player's decks a card can be sent to from the open deck: every deck but
+ * the open one, most recently updated first.
  *
- * Deck-building context, client hook. It reads `GET /api/decks` through the
- * deck client, one page at the listing's largest size; a player with more
- * decks than that sees the latest ones and is told so.
+ * Deck-building context, client hook. It reads every page of `GET /api/decks`
+ * through the deck client (`deck-library-read.ts`); when a page fails, the
+ * decks that came back are offered and the missing ones are counted.
  *
  * @module hooks/useOtherDecks
  */
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { fetchDecks, type ApiDeck } from "@/lib/db/deck-api";
+import {
+  readDeckLibrary,
+  type DeckLibraryReading,
+} from "@/lib/deck/deck-library-read";
 import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
-
-/** The most decks the picker lists: one page of the listing, at its largest. */
-export const OTHER_DECKS_PAGE_SIZE = DECK_LISTING_MAX_PAGE_SIZE;
 
 /** A deck the card can be sent to. */
 export interface OtherDeckSummary {
@@ -34,17 +35,30 @@ function otherDecksByLatest(
     .map(({ id, name }) => ({ id, name }));
 }
 
+/** Every deck of the player, or those of the pages that came back. */
+function readPlayerDecks(): Promise<DeckLibraryReading<ApiDeck>> {
+  return readDeckLibrary((page) =>
+    fetchDecks(page, DECK_LISTING_MAX_PAGE_SIZE)
+  );
+}
+
+/** How many of the player's decks the reading did not bring back. */
+function missingDeckCount(reading: DeckLibraryReading<ApiDeck>): number {
+  if (reading.kind === "whole") return 0;
+  return Math.max(0, reading.total - reading.decks.length);
+}
+
 /**
  * Lists the player's other decks.
  *
  * @param openDeckId - the deck open in the editor, left out of the list
- * @returns the decks once read; whether the listing held more than one page;
- *   the load state; and `retry`, which reads the listing again
+ * @returns the decks once read; how many could not be read, 0 when the list is
+ *   complete; the load state; and `retry`, which reads the listing again
  */
 export function useOtherDecks(openDeckId: string) {
   const query = useQuery({
     queryKey: ["decks", "other-deck-picker"],
-    queryFn: () => fetchDecks(0, OTHER_DECKS_PAGE_SIZE),
+    queryFn: readPlayerDecks,
   });
   const decks = useMemo(
     () => (query.data ? otherDecksByLatest(query.data.decks, openDeckId) : []),
@@ -52,7 +66,7 @@ export function useOtherDecks(openDeckId: string) {
   );
   return {
     decks,
-    isTruncated: (query.data?.total ?? 0) > OTHER_DECKS_PAGE_SIZE,
+    missingCount: query.data ? missingDeckCount(query.data) : 0,
     isLoading: query.isPending,
     isError: query.isError,
     retry: () => void query.refetch(),

@@ -229,7 +229,7 @@
     "loading": "Chargement de vos decks…",
     "noOtherDeck": "Vous n’avez aucun autre deck.",
     "noMatch": "Aucun deck ne porte ce nom.",
-    "onlyLatest": "Seuls vos {count} decks modifiés le plus récemment sont affichés.",
+    "someMissing": "{count, plural, one {Un de vos decks n’a pas pu être chargé.} other {{count, number} de vos decks n’ont pas pu être chargés.}}",
     "listFailed": "Impossible de charger vos decks.",
     "addFailed": "Impossible d’ajouter {name} à {deck}.",
     "retry": "Réessayer",

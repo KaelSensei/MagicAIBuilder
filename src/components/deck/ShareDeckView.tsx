@@ -262,10 +262,12 @@ function ShareStats({
       {budget === null ? null : (
         <StatRow
           label={t("share.budgetPerCard")}
-          value={`${format.number(budget, {
-            style: "currency",
-            currency: "USD",
-          })}/card`}
+          value={t("share.budgetPerCardValue", {
+            price: format.number(budget, {
+              style: "currency",
+              currency: "USD",
+            }),
+          })}
         />
       )}
     </div>
