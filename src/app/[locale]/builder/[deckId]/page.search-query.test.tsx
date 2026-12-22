@@ -38,6 +38,7 @@ import {
   type ScryfallSetList,
 } from "@/lib/scryfall/types";
 import { useUIStore } from "@/lib/ui/store";
+import { aLegalityVerdict } from "@/test/builders/legality";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
 import BuilderPage from "./page";
@@ -298,6 +299,9 @@ afterEach(() => {
 
 // One server for the whole file: `setupMsw` is called once per file (its header says why).
 const server = setupMsw(
+  http.get("/api/decks/:id/legality", () =>
+    HttpResponse.json(aLegalityVerdict())
+  ),
   http.get("/api/decks/:id", () => HttpResponse.json(DECK)),
   http.get("/api/decks", () =>
     HttpResponse.json({

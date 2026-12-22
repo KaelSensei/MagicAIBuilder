@@ -844,6 +844,26 @@
     "colorIdentityExplanation": "These cards contain mana symbols outside your commander's color identity.",
     "colorIdentityAction": "Replace each card with one inside the commander's colors."
   },
+  "cardLegality": {
+    "title": "Card legality",
+    "checking": "Checking card legality…",
+    "rechecking": "Checking your last change…",
+    "allLegal": "Every card is legal in {format}.",
+    "illegal": "{count, plural, one {# card is not legal in {format}} other {# cards are not legal in {format}}}",
+    "unverified": "{count, plural, one {# card could not be checked} other {# cards could not be checked}}",
+    "source": "Scryfall's {format} list, card data of {date}",
+    "notRun": "The legality check did not run. This deck may hold cards that are not legal in {format}.",
+    "retry": "Check again",
+    "unsupported": "Card legality is not checked for this deck's format.",
+    "reasons": {
+      "banned": "Banned in {format}",
+      "not_legal": "Not legal in {format}",
+      "preview": "Preview card, not legal in {format} before its release on {date}",
+      "restricted_over_limit": "Restricted in {format}: one copy at most, main deck and sideboard together",
+      "unverified": "Not checked: Scryfall has no data for this printing"
+    },
+    "outsideIdentity": "Also outside your commander's color identity"
+  },
   "visibility": {
     "public": "Public",
     "private": "Private",

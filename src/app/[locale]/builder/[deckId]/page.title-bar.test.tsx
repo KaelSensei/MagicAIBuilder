@@ -26,6 +26,7 @@ import { useUIStore } from "@/lib/ui/store";
 import { deckApiHandlers } from "@/test/fake-deck-client";
 import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
 import { createInMemoryDeckApi, emptyApiDeck } from "@/test/in-memory-deck-api";
+import { aLegalityVerdict } from "@/test/builders/legality";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
 import BuilderPage from "./page";
@@ -50,6 +51,9 @@ const api = createInMemoryDeckApi();
 
 setupMsw(
   ...deckApiHandlers(api),
+  http.get("/api/decks/:id/legality", () =>
+    HttpResponse.json(aLegalityVerdict())
+  ),
   // Game Changers, banlist and the search panel read the shared Scryfall cache; empty lists will do.
   http.get("/api/cache/search", () =>
     HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
