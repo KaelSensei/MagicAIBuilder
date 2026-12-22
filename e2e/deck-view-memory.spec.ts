@@ -206,7 +206,9 @@ test.describe("The builder remembers the deck's view", () => {
 
         await deckCardRow(page, "Fixture Card 9").scrollIntoViewIfNeeded();
 
-        await expect(heading).toBeInViewport({ ratio: 1 });
+        // Not `ratio: 1`: on a fraction of a pixel, the browser reports 0.997
+        // for a heading in full view. The distance below is the strict check.
+        await expect(heading).toBeInViewport({ ratio: 0.95 });
         expect(Math.abs(await distanceFromScrollTop(heading))).toBeLessThan(1);
       });
     }
