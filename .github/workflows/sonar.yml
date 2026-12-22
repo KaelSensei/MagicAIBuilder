@@ -83,6 +83,6 @@ jobs:
 
       - name: SonarCloud Scan
         if: ${{ env.SECRETS_WITHHELD != 'true' }}
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_HOST_URL: https://sonarcloud.io
