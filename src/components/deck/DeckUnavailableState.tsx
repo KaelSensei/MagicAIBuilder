@@ -10,7 +10,12 @@ interface DeckUnavailableStateProps {
   readonly onRetry: () => void;
 }
 
-/** Show a retry for a failed deck-list request, but not for a genuinely missing deck. */
+/**
+ * Show a retry for a failed deck-list request, but not for a genuinely missing deck.
+ *
+ * It stands in for the whole deck, so each state is the page's main landmark
+ * and the target of the skip link.
+ */
 export function DeckUnavailableState({
   isLoading,
   loadError,
@@ -26,7 +31,10 @@ export function DeckUnavailableState({
 
   if (isLoading) {
     return (
-      <div className="flex w-full flex-col self-stretch text-[var(--text-secondary)]">
+      <main
+        id="main-content"
+        className="flex w-full flex-col self-stretch text-[var(--text-secondary)]"
+      >
         <div className="flex h-11 items-center gap-4 border-b border-[var(--line)] px-4">
           <output aria-busy="true" className="text-sm">{t("loading")}</output>
           <div aria-hidden="true" className="h-2 w-20 rounded bg-[var(--surface)]" />
@@ -40,7 +48,7 @@ export function DeckUnavailableState({
               ))}
             </div>
           </aside>
-          <main className="min-w-0 p-4">
+          <div className="min-w-0 p-4">
             <div className="mb-4 h-20 rounded-lg bg-[var(--surface)]" />
             <div className="mb-5 h-8 rounded bg-[var(--surface)]" />
             <div className="space-y-3">
@@ -48,7 +56,7 @@ export function DeckUnavailableState({
                 <div key={slot} className="h-10 rounded bg-[var(--surface)]" />
               ))}
             </div>
-          </main>
+          </div>
           <aside className="hidden border-l border-[var(--line)] p-3 lg:block">
             {[0, 1, 2].map((slot) => (
               <div key={slot} className="mb-4 rounded-lg border border-[var(--line)] p-4">
@@ -58,12 +66,12 @@ export function DeckUnavailableState({
             ))}
           </aside>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="text-center max-w-sm px-6">
+    <main id="main-content" className="text-center max-w-sm px-6">
       <p className="text-[var(--text-primary)] font-medium mb-2">
         {loadError ? errorTitle : t("deckNotFound.title")}
       </p>
@@ -87,6 +95,6 @@ export function DeckUnavailableState({
       >
         {t("deckNotFound.back")}
       </Link>
-    </div>
+    </main>
   );
 }

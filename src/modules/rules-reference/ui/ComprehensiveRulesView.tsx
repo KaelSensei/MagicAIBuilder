@@ -79,7 +79,10 @@ export async function ComprehensiveRulesView({
   const showSearch = requestedQuery.trim().length > 0;
 
   return (
-    <main className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-6">
+    <main
+      id="main-content"
+      className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-6"
+    >
       {/* Title */}
       <div>
         <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">

@@ -32,6 +32,7 @@ import {
   useRouter,
   useSearchParams,
 } from "next/navigation";
+import { comfortableScrollBehavior } from "@/lib/a11y/scroll-behavior";
 
 /** What the hook needs from its caller: the list, how to search it, and its load state. */
 export interface PagedFilteredListOptions<T> {
@@ -128,7 +129,10 @@ export function usePagedFilteredList<T>({
     (page: number) => {
       setCurrentPage(page);
       writePageToUrl(page);
-      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      topRef.current?.scrollIntoView({
+        behavior: comfortableScrollBehavior(),
+        block: "start",
+      });
     },
     [writePageToUrl]
   );

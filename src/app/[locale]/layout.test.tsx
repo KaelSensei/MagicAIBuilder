@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 /** The part of a `next/font/local` call these tests read. */
@@ -50,7 +51,7 @@ vi.mock("./providers", () => ({
 import { GET as englishManifest } from "@/app/manifest.webmanifest/route";
 import { fileBasedManifestLink } from "@/test/next-file-metadata";
 import { colourAt, readPng } from "@/test/png";
-import { generateMetadata, viewport } from "./layout";
+import LocaleLayout, { generateMetadata, viewport } from "./layout";
 import { GET as localeManifest } from "./manifest.webmanifest/route";
 
 /**
@@ -299,5 +300,52 @@ describe("fonts", () => {
 
     expect(used).not.toEqual([]);
     expect(defined).toEqual(expect.arrayContaining(used));
+  });
+});
+
+/**
+ * Every page opens with a link past the header, so a keyboard player does not
+ * tab through the navigation on each one (I-24 bundle 6, WCAG 2.4.1).
+ */
+describe("skip link", () => {
+  /** The body the layout serves around a page, in one locale. */
+  async function servedBody(locale: string): Promise<HTMLElement> {
+    const html = renderToStaticMarkup(
+      await LocaleLayout({
+        children: (
+          <>
+            <header>
+              <button type="button">Menu</button>
+            </header>
+            <main id="main-content">Page</main>
+          </>
+        ),
+        params: Promise.resolve({ locale }),
+      })
+    );
+    const page = new DOMParser().parseFromString(html, "text/html");
+    return document.importNode(page.body, true);
+  }
+
+  it.each([
+    { locale: "en", text: "Skip to content" },
+    { locale: "fr", text: "Aller au contenu" },
+  ])(
+    "is the first control of a page and leads to its main content ($locale)",
+    async ({ locale, text }) => {
+      const body = await servedBody(locale);
+
+      const first = body.querySelector("a, button, input");
+      expect(first).toHaveTextContent(text);
+      expect(body.querySelector(first?.getAttribute("href") ?? "")).toBe(
+        body.querySelector("main")
+      );
+    }
+  );
+
+  it("stays out of sight until the keyboard reaches it", async () => {
+    const body = await servedBody("en");
+
+    expect(body.querySelector("a")).toHaveClass("not-focus:sr-only");
   });
 });

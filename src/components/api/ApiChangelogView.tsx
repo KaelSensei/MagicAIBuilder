@@ -46,7 +46,10 @@ export function ApiChangelogView({ entries }: { readonly entries: readonly ApiCh
   const t = useTranslations("api");
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+    <main
+      id="main-content"
+      className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8"
+    >
       <h1 className="text-2xl font-bold text-[var(--text-primary)]">{t("title")}</h1>
       <p className="text-sm text-[var(--text-secondary)]">{t("description")}</p>
       {entries.length === 0 ? (

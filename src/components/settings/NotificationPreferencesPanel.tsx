@@ -80,7 +80,10 @@ export function NotificationPreferencesPanel() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto p-6">
+    <main
+      id="main-content"
+      className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto p-6"
+    >
       <section className="space-y-5 rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--lumen-shadow-sm)]">
         <header className="space-y-1">
           <h1 className="flex items-center gap-2 text-xl font-semibold text-[var(--text-primary)]">

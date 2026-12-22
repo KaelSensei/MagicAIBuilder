@@ -337,3 +337,22 @@ describe("bracket names in dormant catalogs", () => {
     }
   );
 });
+
+// I-49 requirement 6.1: no script has to run for a bar to have its size.
+describe("BracketIndicator bars", () => {
+  it("draws the bracket scale and the five term bars in full on the first frame, and fills them only where motion is welcome", () => {
+    const { container } = renderWithIntl(
+      <BracketIndicator score={score} assessment={assessment} />
+    );
+
+    const marks = [
+      ...container.querySelectorAll<HTMLElement>(
+        '[class~="motion-safe:animate-chart-fill"]'
+      ),
+    ];
+
+    // Five brackets, then five terms scored from 1 to 4.
+    expect(marks).toHaveLength(5 + 5 * 4);
+    expect(marks.filter((mark) => mark.style.transform !== "")).toEqual([]);
+  });
+});

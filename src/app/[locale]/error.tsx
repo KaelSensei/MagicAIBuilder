@@ -25,7 +25,10 @@ export default function LocaleError({ error, reset }: ErrorBoundaryProps) {
   }, [error]);
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-6">
+    <main
+      id="main-content"
+      className="min-h-screen flex items-center justify-center px-6"
+    >
       <div className="max-w-md w-full text-center">
         <AlertTriangle
           className="w-10 h-10 mx-auto mb-4 text-amber-400"
