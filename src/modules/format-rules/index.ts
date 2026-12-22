@@ -10,6 +10,7 @@
  * @module format-rules
  */
 export { hasChangeling } from "@/modules/format-rules/domain/changeling";
+export { hasCreatureType } from "@/modules/format-rules/domain/creature-type";
 export { isEveryCreatureType } from "@/modules/format-rules/domain/every-creature-type";
 export {
   withCurrentCommanderStatus,
