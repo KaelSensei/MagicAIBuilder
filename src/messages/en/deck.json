@@ -676,6 +676,14 @@
     "copied": "Copied!",
     "exportCsv": "Export CSV"
   },
+  "chart": {
+    "showTable": "Show as table",
+    "showChart": "Show as chart",
+    "manaValue": "Mana value",
+    "cards": "Cards",
+    "colour": "Color",
+    "count": "Count"
+  },
   "curve": {
     "barLabel": "Mana value {cmc}: {permanents, plural, one {# permanent} other {# permanents}}, {spells, plural, one {# spell} other {# spells}}",
     "permanents": "Permanents",

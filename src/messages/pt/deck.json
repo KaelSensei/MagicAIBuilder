@@ -1099,6 +1099,14 @@
     "emptyHint": "Turn on <strong>Companion</strong> in search, then click a Companion card. It stays separate from the Sideboard tab.",
     "clear": "Clear"
   },
+  "chart": {
+    "showTable": "Show as table",
+    "showChart": "Show as chart",
+    "manaValue": "Mana value",
+    "cards": "Cards",
+    "colour": "Color",
+    "count": "Count"
+  },
   "curve": {
     "barLabel": "Mana value {cmc}: {permanents, plural, one {# permanent} other {# permanents}}, {spells, plural, one {# spell} other {# spells}}",
     "permanents": "Permanents",

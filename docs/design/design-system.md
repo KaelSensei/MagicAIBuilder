@@ -41,7 +41,20 @@ A status is never told by its hue alone: write the number, the word or the icon 
 
 ### Mana
 
-Mana symbols are the official ones that Scryfall serves, drawn by `ManaSymbol` and `ManaCostDisplay` (`src/components/card/ManaSymbol.tsx`), in WUBRG order. The `--mana-*` tokens are for charts.
+Mana symbols are the official ones that Scryfall serves, drawn by `ManaSymbol` and `ManaCostDisplay` (`src/components/card/ManaSymbol.tsx`), in WUBRG order.
+
+### Charts
+
+A chart reads without its colours. Every mark carries a symbol, a pattern or a label, and every chart offers the same figures as a table: put the drawing in `ChartOrTable` (`src/components/deck/ChartOrTable.tsx`).
+
+| Token                        | Use                                                                                 |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `--chart-mana-{w,u,b,r,g,c}` | A mana colour's marks. Each theme sets how light they are; the hue stays the mana's |
+| `--chart-neutral`            | Marks whose height is the data, such as the mana curve's bars                       |
+| `--chart-outline`            | The 1 px edge of black on dark and white on light, which melt into the page         |
+| `--chart-grid`               | Guide lines behind the marks                                                        |
+
+`src/styles/chart-tokens.test.ts` keeps every pair of mana colours apart under each colour-vision deficiency, and each mark at 3:1 or outlined. Put `chart-mark` on every mark: Windows contrast themes repaint fills, and that class gives the mark an outline there. `chart-solid`, `chart-striped` and `chart-grid` are the matching fills and guide line.
 
 ## Type
 
