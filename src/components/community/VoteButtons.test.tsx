@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render-with-intl";
+import { recordToasts } from "@/test/toast-recorder";
+import { recordedToasts } from "@/test/toast-text";
 import { VoteButtons } from "./VoteButtons";
+
+const raised = recordToasts();
 
 function renderButtons(props: Partial<Parameters<typeof VoteButtons>[0]> = {}) {
   return renderWithIntl(
@@ -26,6 +30,7 @@ function mockVoteResponse(body: unknown, ok = true) {
 
 describe("VoteButtons", () => {
   beforeEach(() => {
+    raised.mockClear();
     vi.stubGlobal("fetch", mockVoteResponse({ score: 4, viewerVote: 1 }));
   });
 
@@ -119,5 +124,31 @@ describe("VoteButtons", () => {
 
     await waitFor(() => expect(fetch).toHaveBeenCalled());
     expect(screen.getByText("3")).toBeDefined();
+  });
+
+  // I-38 requirement 5.3: the route refuses a player who votes too fast. The
+  // control is two arrows wide, so a toast carries the words.
+  it("says the votes come too fast, and keeps the previous score", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ error: "Too many votes" }, { status: 429 })
+        )
+    );
+    renderButtons();
+
+    fireEvent.click(screen.getByRole("button", { name: /upvote/i }));
+
+    await waitFor(() =>
+      expect(recordedToasts(raised)).toEqual([
+        [
+          "warning",
+          "Too many actions in a short time. Wait a minute, then try again.",
+        ],
+      ])
+    );
+    expect(screen.getByText("3")).toBeInTheDocument();
   });
 });

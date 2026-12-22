@@ -4,8 +4,9 @@
  * it answers on 2xx, the typed refusal it throws for each status the route
  * answers, and the refusal of a 2xx body the contract's guard does not accept.
  *
- * No route answers 409 or 429 today (`src/app/api/community/**`), so neither
- * status appears below; the client would carry them like any other refusal.
+ * No route answers 409 today (`src/app/api/community/**`), so it does not
+ * appear below. The 429 of a write sent too fast is carried like any other
+ * refusal; `write-failure.test.ts` and the components' tests read it.
  */
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse, type JsonBodyType } from "msw";

@@ -3,13 +3,22 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { DeckCommentThread } from "@/lib/community/comments";
+import type { WriteFailure } from "@/lib/community/write-failure";
 import { CommentForm } from "./CommentForm";
 import { UserChip } from "./UserChip";
+import { WriteFailureLine } from "./WriteFailureLine";
 
+/** The writes of a thread item; each resolves to why it failed, null once it stuck. */
 export interface CommentActions {
-  readonly onReply: (parentId: string, body: string) => Promise<boolean>;
-  readonly onEdit: (commentId: string, body: string) => Promise<boolean>;
-  readonly onDelete: (commentId: string) => Promise<boolean>;
+  readonly onReply: (
+    parentId: string,
+    body: string
+  ) => Promise<WriteFailure | null>;
+  readonly onEdit: (
+    commentId: string,
+    body: string
+  ) => Promise<WriteFailure | null>;
+  readonly onDelete: (commentId: string) => Promise<WriteFailure | null>;
 }
 
 interface CommentThreadItemProps {
@@ -30,17 +39,28 @@ export function CommentThreadItem({
   const format = useFormatter();
   const [mode, setMode] = useState<"read" | "reply" | "edit">("read");
   const [saving, setSaving] = useState(false);
+  const [deleteFailure, setDeleteFailure] = useState<WriteFailure | null>(null);
 
   const canDelete = comment.isAuthor || viewerOwnsDeck;
   const wasEdited = comment.updatedAt !== comment.createdAt;
 
-  async function run(action: () => Promise<boolean>) {
+  /** Runs a write; its form closes once the write stuck, and stays open otherwise. */
+  async function run(
+    action: () => Promise<WriteFailure | null>
+  ): Promise<WriteFailure | null> {
     setSaving(true);
     try {
-      if (await action()) setMode("read");
+      const failure = await action();
+      if (failure === null) setMode("read");
+      return failure;
     } finally {
       setSaving(false);
     }
+  }
+
+  async function remove() {
+    setDeleteFailure(null);
+    setDeleteFailure(await run(() => actions.onDelete(comment.id)));
   }
 
   return (
@@ -63,7 +83,7 @@ export function CommentThreadItem({
           initialValue={comment.body}
           saving={saving}
           submitLabel={t("save")}
-          onSubmit={(body) => void run(() => actions.onEdit(comment.id, body))}
+          onSubmit={(body) => run(() => actions.onEdit(comment.id, body))}
           onCancel={() => setMode("read")}
         />
       ) : (
@@ -97,9 +117,7 @@ export function CommentThreadItem({
               type="button"
               disabled={saving}
               onClick={() => {
-                if (window.confirm(t("deleteConfirm"))) {
-                  void run(() => actions.onDelete(comment.id));
-                }
+                if (window.confirm(t("deleteConfirm"))) void remove();
               }}
               className="text-xs text-[var(--text-secondary)] hover:text-red-400 disabled:opacity-50"
             >
@@ -109,11 +127,13 @@ export function CommentThreadItem({
         </div>
       )}
 
+      <WriteFailureLine failure={deleteFailure} failedText={t("failed")} />
+
       {mode === "reply" && (
         <CommentForm
           saving={saving}
           submitLabel={t("reply")}
-          onSubmit={(body) => void run(() => actions.onReply(comment.id, body))}
+          onSubmit={(body) => run(() => actions.onReply(comment.id, body))}
           onCancel={() => setMode("read")}
         />
       )}

@@ -41,6 +41,7 @@ const { mockAuth } = vi.hoisted(() => ({ mockAuth: vi.fn() }));
 vi.mock(import("@/lib/auth/config"), () => ({ auth: mockAuth }));
 
 import { PATCH, DELETE } from "./route";
+import { answerPastTheLimit } from "@/test/route-budget";
 
 const PUBLIC_DECK = { id: "deck-1", userId: "owner-1", isPublic: true };
 
@@ -131,7 +132,10 @@ describe("DELETE /api/community/decks/[id]/comments/[commentId]", () => {
   it("lets the author delete their comment", async () => {
     authedAs("author-1");
     mockDeckFindUnique.mockResolvedValue(PUBLIC_DECK);
-    mockCommentFindUnique.mockResolvedValue({ userId: "author-1", deckId: "deck-1" });
+    mockCommentFindUnique.mockResolvedValue({
+      userId: "author-1",
+      deckId: "deck-1",
+    });
     mockCommentDelete.mockResolvedValue({});
 
     const res = await DELETE(new Request("http://test"), params());
@@ -144,7 +148,10 @@ describe("DELETE /api/community/decks/[id]/comments/[commentId]", () => {
   it("lets the deck owner delete anyone's comment", async () => {
     authedAs("owner-1");
     mockDeckFindUnique.mockResolvedValue(PUBLIC_DECK);
-    mockCommentFindUnique.mockResolvedValue({ userId: "author-1", deckId: "deck-1" });
+    mockCommentFindUnique.mockResolvedValue({
+      userId: "author-1",
+      deckId: "deck-1",
+    });
     mockCommentDelete.mockResolvedValue({});
 
     const res = await DELETE(new Request("http://test"), params());
@@ -155,7 +162,10 @@ describe("DELETE /api/community/decks/[id]/comments/[commentId]", () => {
   it("403s a stranger", async () => {
     authedAs("stranger-1");
     mockDeckFindUnique.mockResolvedValue(PUBLIC_DECK);
-    mockCommentFindUnique.mockResolvedValue({ userId: "author-1", deckId: "deck-1" });
+    mockCommentFindUnique.mockResolvedValue({
+      userId: "author-1",
+      deckId: "deck-1",
+    });
 
     const res = await DELETE(new Request("http://test"), params());
 
@@ -166,7 +176,10 @@ describe("DELETE /api/community/decks/[id]/comments/[commentId]", () => {
   it("404s a comment that belongs to a different deck", async () => {
     authedAs("author-1");
     mockDeckFindUnique.mockResolvedValue(PUBLIC_DECK);
-    mockCommentFindUnique.mockResolvedValue({ userId: "author-1", deckId: "other-deck" });
+    mockCommentFindUnique.mockResolvedValue({
+      userId: "author-1",
+      deckId: "other-deck",
+    });
 
     const res = await DELETE(new Request("http://test"), params());
 
@@ -181,5 +194,22 @@ describe("DELETE /api/community/decks/[id]/comments/[commentId]", () => {
     const res = await DELETE(new Request("http://test"), params());
 
     expect(res.status).toBe(404);
+  });
+});
+
+describe("the rate limit on comment edits (I-38 requirement 5.3)", () => {
+  it("refuses an edit past the limit, and still lets the player delete", async () => {
+    mockDeckFindUnique.mockResolvedValue(null);
+    authedAs("editor-1");
+    const refused = await answerPastTheLimit(
+      "community/decks/[id]/comments/[commentId]",
+      () => PATCH(patchRequest({ body: "Edited" }), params())
+    );
+    expect(refused).toEqual({ status: 429, retryAfter: "60" });
+
+    // Taking a comment down is never refused: a deck owner under a flood
+    // deletes many at once.
+    const removal = await DELETE(new Request("http://test"), params());
+    expect(removal.status).toBe(404);
   });
 });

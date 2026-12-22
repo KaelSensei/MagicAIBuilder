@@ -4,7 +4,9 @@
  * vote through the community client and adopts the tally the route answers.
  *
  * Community context (UI). A failed vote leaves the tally as it was and is only
- * logged: the control has no error surface of its own. Not responsible for:
+ * logged: the control has no error surface of its own. A vote sent too fast
+ * (I-38 requirement 5.3) also raises a toast, since the player's next presses
+ * would fail too. Not responsible for:
  * the vote rules (`lib/community/votes.ts`) and the request wire format
  * (`lib/community/community-client.ts`).
  */
@@ -12,6 +14,7 @@ import { useCallback, useState } from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
+import { useToastStore } from "@/hooks/useToast";
 import { logger } from "@/lib/logger";
 import {
   castVote,
@@ -19,6 +22,7 @@ import {
   CommunityApiError,
 } from "@/lib/community/community-client";
 import type { VoteValue } from "@/lib/community/votes";
+import { writeFailureOf } from "@/lib/community/write-failure";
 
 interface VoteButtonsProps {
   readonly deckId: string;
@@ -50,6 +54,8 @@ export function VoteButtons({
   className,
 }: VoteButtonsProps) {
   const t = useTranslations("deck.community");
+  const tError = useTranslations("common.error");
+  const addToast = useToastStore((state) => state.add);
   const [tally, setTally] = useState({ score, viewerVote });
   const [isPending, setIsPending] = useState(false);
 
@@ -66,6 +72,9 @@ export function VoteButtons({
           : await castVote(deckId, value);
         setTally({ score: next.score, viewerVote: next.viewerVote });
       } catch (error) {
+        if (writeFailureOf(error) === "rate-limited") {
+          addToast("warning", tError("tooManyRequests"));
+        }
         // A refusal is the route's answer, so a warning; anything else (the
         // network, a malformed answer) is unexpected and logged as an error.
         if (error instanceof CommunityApiError) {
@@ -77,7 +86,7 @@ export function VoteButtons({
         setIsPending(false);
       }
     },
-    [canVote, deckId, isPending, tally.viewerVote]
+    [addToast, canVote, deckId, isPending, tally.viewerVote, tError]
   );
 
   const title = canVote ? undefined : t("signInToVote");

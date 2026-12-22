@@ -30,6 +30,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 });
 
 import { POST } from "./route";
+import { answerPastTheLimit } from "@/test/route-budget";
 
 /**
  * The `DeckReport` table is replaced by an in-memory one that keeps its
@@ -221,5 +222,22 @@ describe("POST /api/community/decks/[id]/reports", () => {
   it("forbids reporting your own deck", async () => {
     mockAuth.mockResolvedValue({ user: { id: "owner-1" } });
     expect((await POST(request("spam"), params)).status).toBe(403);
+  });
+
+  // I-38 requirement 5.3: a flood of reports would bury the moderators' queue.
+  it("refuses a player's report past the limit before it reads the deck, and nobody else's", async () => {
+    mockDeckFindUnique.mockResolvedValue(null);
+    mockAuth.mockResolvedValue({ user: { id: "flooder-1" } });
+
+    const refused = await answerPastTheLimit(
+      "community/decks/[id]/reports",
+      () => POST(request("spam"), params)
+    );
+
+    expect(refused).toEqual({ status: 429, retryAfter: "60" });
+    expect(mockDeckFindUnique).toHaveBeenCalledTimes(10);
+
+    mockAuth.mockResolvedValue({ user: { id: "neighbour-1" } });
+    expect((await POST(request("spam"), params)).status).toBe(404);
   });
 });
