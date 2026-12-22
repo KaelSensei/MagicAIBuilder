@@ -102,6 +102,8 @@
     "loadFailedTitle": "无法加载你的套牌",
     "loadFailedDescription": "服务器拒绝了该请求，此列表可能不完整。你的套牌并未丢失，请稍后重试。",
     "loadFailedSubtitle": "套牌列表不可用",
+    "incompleteTitle": "{count, plural, one {1 of your decks} other {{count} of your decks}} could not be loaded",
+    "incompleteDescription": "This list is incomplete: the search, the filters and the sort leave {count, plural, one {it} other {them}} out.",
     "retry": "重试",
     "sessionTimeoutTitle": "会话检查耗时过长",
     "sessionTimeoutDescription": "账户检查没有完成。已保存的套牌没有变化。请重试。",
@@ -117,7 +119,6 @@
       "searching": "Searching your decks…",
       "failed": "Your decks could not be searched by card. The full list stays on screen.",
       "retry": "Try again",
-      "truncated": "Showing the {count} most recently edited decks that match. Name another card to narrow the search.",
       "searchEmpty": "No deck matches the card filter. Remove a card above, or clear the search, to see more decks."
     },
     "traitFilter": {

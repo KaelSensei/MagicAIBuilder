@@ -102,6 +102,8 @@
     "loadFailedTitle": "Impossible de charger vos decks",
     "loadFailedDescription": "Le serveur a rejeté la requête, cette liste peut donc être incomplète. Vos decks ne sont pas perdus. Réessayez dans un instant.",
     "loadFailedSubtitle": "Liste de decks indisponible",
+    "incompleteTitle": "{count, plural, one {1 de vos decks n'a pas pu être chargé} other {{count} de vos decks n'ont pas pu être chargés}}",
+    "incompleteDescription": "Cette liste est incomplète : la recherche, les filtres et le tri {count, plural, one {l'ignorent} other {les ignorent}}.",
     "retry": "Réessayer",
     "sessionTimeoutTitle": "La session a pris trop de temps",
     "sessionTimeoutDescription": "La vérification du compte ne s'est pas terminée. Vos decks enregistrés sont inchangés. Réessayez.",
@@ -117,7 +119,6 @@
       "searching": "Recherche dans vos decks…",
       "failed": "La recherche de vos decks par carte a échoué. La liste complète reste affichée.",
       "retry": "Réessayer",
-      "truncated": "Voici les {count} decks modifiés le plus récemment qui correspondent. Ajoutez une carte pour affiner la recherche.",
       "searchEmpty": "Aucun deck ne correspond au filtre de cartes. Retirez une carte ci-dessus, ou videz la recherche, pour voir plus de decks."
     },
     "traitFilter": {

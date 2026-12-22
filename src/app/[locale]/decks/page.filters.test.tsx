@@ -93,7 +93,10 @@ const server = setupMsw(
   ),
   // The card search answers the two decks with blue in their identity.
   http.get("/api/decks/search", () =>
-    HttpResponse.json({ decks: [TALRAND, BRAGO], hasMore: false })
+    HttpResponse.json({
+      deckIds: [TALRAND.id, BRAGO.id],
+      decks: [TALRAND, BRAGO],
+    })
   ),
   http.get("/api/deck-folders", () => HttpResponse.json({ folders: [] }))
 );

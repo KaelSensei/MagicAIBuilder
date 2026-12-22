@@ -99,12 +99,14 @@ export function HomeDeckCard({
           illustration stays whole. 11 / 8 is the ratio of a Scryfall art crop. */}
       <div className="aspect-[11/8] overflow-hidden rounded-[var(--lumen-radius-lg)] bg-[var(--surface-elevated)]">
         {artUri ? (
-          <div
+          // Lazy: the library lists every deck, and most are below the window.
+          // eslint-disable-next-line @next/next/no-img-element -- Scryfall serves the sized WebP already
+          <img
             data-testid="deck-art"
-            className="h-full w-full bg-cover bg-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            style={{
-              backgroundImage: `url(${normalizeScryfallImageUrl(artUri)})`,
-            }}
+            loading="lazy"
+            src={normalizeScryfallImageUrl(artUri)}
+            alt=""
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
           <div className="flex h-full items-center justify-center">

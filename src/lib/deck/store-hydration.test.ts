@@ -209,6 +209,20 @@ describe("loadDecks — preserving hydrated decks", () => {
     ]);
   });
 
+  it("shows the new name of a deck renamed elsewhere, when its cards are not loaded", async () => {
+    for (const name of ["Goblins", "Goblin Storm"]) {
+      mockFetchDecks.mockResolvedValue({
+        decks: [apiDeck([], { name, _count: { cards: 20 } })],
+        total: 1,
+        page: 0,
+        limit: 50,
+      });
+      await useDeckStore.getState().loadDecks();
+
+      expect(useDeckStore.getState().decks["deck-1"]?.name).toBe(name);
+    }
+  });
+
   it("drops decks that no longer exist server-side", async () => {
     mockFetchDeck.mockResolvedValue(apiDeck(TWENTY_CARDS));
     await useDeckStore.getState().setActiveDeck("deck-1");
