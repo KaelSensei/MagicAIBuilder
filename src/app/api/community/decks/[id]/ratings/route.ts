@@ -6,6 +6,9 @@
  * POST   — rate or re-rate the deck, with an optional written review
  * DELETE — remove the caller's own rating
  *
+ * POST and DELETE share one limit per account, 429 past it (I-38 requirement
+ * 5.3).
+ *
  * HTTP only: session, body parsing and the status for each outcome. The
  * rules live in the use cases of `@/lib/community/deck-rating-use-cases`.
  * GET is open to signed-out readers. The middleware skips /api, so POST and
@@ -18,6 +21,12 @@ import { auth } from "@/lib/auth/config";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
+import { rateLimitResponse } from "@/lib/api/route-kit";
+import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  SOCIAL_WRITE_WINDOW_MS,
+  SOCIAL_WRITES_PER_PLAYER,
+} from "@/lib/community/social-write-limits";
 import { ratingUseCasePorts } from "@/lib/community/deck-interaction-server";
 import {
   rateDeck,
@@ -35,6 +44,16 @@ const RatingSchema = z.object({
 });
 
 const NOT_FOUND = { error: "Deck not found" };
+
+/** The 429 of a player who rates too fast, or null. */
+function refuseTooFast(playerId: string): NextResponse | null {
+  const budget = checkRateLimit(
+    `community-rating:${playerId}`,
+    SOCIAL_WRITES_PER_PLAYER.rating,
+    SOCIAL_WRITE_WINDOW_MS
+  );
+  return budget.allowed ? null : rateLimitResponse(budget, "Too many ratings");
+}
 
 function rateDeckResponse(result: RateDeckResult) {
   switch (result.kind) {
@@ -95,6 +114,8 @@ export async function POST(request: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const raterId = authResult.session.user.id;
+    const refused = refuseTooFast(raterId);
+    if (refused) return refused;
 
     const jsonBody = await readJsonBody(request);
     if (!jsonBody.ok) return jsonBody.response;
@@ -125,6 +146,8 @@ export async function DELETE(_req: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const raterId = authResult.session.user.id;
+    const refused = refuseTooFast(raterId);
+    if (refused) return refused;
 
     return NextResponse.json(
       await removeRating({ deckId: id, raterId }, ratingUseCasePorts)

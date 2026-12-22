@@ -4,7 +4,7 @@
  * they have rated, and a written review they can open, fill in and post.
  *
  * Community context (ui). Presentational: `DeckRatingPanel` sends the writes
- * and reports `saving` and `failed`; this component only knows whether the
+ * and reports `saving` and `failure`; this component only knows whether the
  * review form is open. Not responsible for: who may rate, which the panel
  * decides (it hides these controls from owners and visitors).
  */
@@ -12,16 +12,18 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { MessageSquare } from "lucide-react";
 import type { RatingRequest } from "@/lib/community/community-contracts";
+import type { WriteFailure } from "@/lib/community/write-failure";
 import { StarRating } from "./StarRating";
 import { ReviewForm } from "./ReviewForm";
+import { WriteFailureLine } from "./WriteFailureLine";
 
 interface ViewerRatingControlsProps {
   /** The stars the viewer gave, `null` when they have not rated yet. */
   readonly viewerRating: number | null;
   /** A write is in flight: the stars, the remove link and the form are disabled. */
   readonly saving: boolean;
-  /** The last write was refused or failed; shows the save-failed line. */
-  readonly failed: boolean;
+  /** Why the last write did not go through; null shows no line. */
+  readonly failure: WriteFailure | null;
   /** Sends a bare star or a written review; resolves true once the route accepted it. */
   readonly onRate: (request: RatingRequest) => Promise<boolean>;
   readonly onRemove: () => Promise<void>;
@@ -30,7 +32,7 @@ interface ViewerRatingControlsProps {
 export function ViewerRatingControls({
   viewerRating,
   saving,
-  failed,
+  failure,
   onRate,
   onRemove,
 }: ViewerRatingControlsProps) {
@@ -83,7 +85,7 @@ export function ViewerRatingControls({
         </button>
       )}
 
-      {failed && <p className="text-xs text-red-400">{t("saveFailed")}</p>}
+      <WriteFailureLine failure={failure} failedText={t("saveFailed")} />
     </div>
   );
 }
