@@ -168,8 +168,10 @@ export function DeckEditor({
 
       <CompanionZone deck={deck} deckViewMode={viewMode} />
 
-      {/* Zone tabs: Main / Sideboard / Considering */}
-      <div className="flex min-h-12 items-center justify-between gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 md:px-4">
+      {/* Zone tabs: Main / Sideboard / Considering. `relative` keeps the layout
+          buttons' `sr-only` labels, which are absolute, inside this bar's own
+          scroll: outside it, they made the whole panel scroll sideways on a phone. */}
+      <div className="relative flex min-h-12 items-center justify-between gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 md:px-4">
         <div className="flex items-center gap-0">
           {(
             [

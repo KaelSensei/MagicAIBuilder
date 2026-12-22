@@ -134,10 +134,8 @@ describe("groupCards", () => {
   it("groups by CMC with 7+ bucket", () => {
     const bigCard = makeCard({ id: "x", name: "Emrakul", cmc: 15 });
     const groups = groupCards([...CARDS, bigCard], "cmc");
-    const labels = groups.map((g) => g.label);
-    expect(labels).toContain("7+ CMC");
-    expect(labels).toContain("0 CMC");
-    expect(labels).toContain("1 CMC");
+    expect(groups.map((g) => g.key)).toEqual(["0", "1", "2", "7"]);
+    expect(groups.at(-1)?.cards).toEqual([bigCard]);
   });
 
   it("groups by color in WUBRG order with Multicolor and Colorless last", () => {
@@ -151,6 +149,8 @@ describe("groupCards", () => {
     const keys = groups.map((g) => g.key);
     expect(keys.indexOf("White")).toBeLessThan(keys.indexOf("Red"));
     expect(keys.indexOf("Multicolor")).toBeLessThan(keys.indexOf("Colorless"));
+    // A color without a card has no group.
+    expect(keys).toEqual(["White", "Red", "Multicolor", "Colorless"]);
   });
 
   it("each group contains only its own cards", () => {
