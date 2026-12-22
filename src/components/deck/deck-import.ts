@@ -133,6 +133,31 @@ const SEAT_IN: Readonly<
 /** No printing found: every line goes by its name. */
 const NO_PRINTINGS: NamedPrintings = new Map();
 
+/** The card a line resolves to, and whether it is in the printing the line names. */
+type FoundCard = Pick<PlannedLine, "card" | "printing">;
+
+/**
+ * Finds each line's card among those Scryfall returned: the printing the line names, else the card
+ * its name found. The text and the URL import share it.
+ *
+ * @param foundCards - The cards Scryfall returned; of two with the same name, a line without a
+ *   printing takes the last
+ * @param printings - The printings it found among those the lines name
+ * @returns The lookup of one line, undefined when neither its printing nor its name was found
+ */
+function cardFinder(
+  foundCards: readonly ScryfallCard[],
+  printings: NamedPrintings
+): (line: DecklistLine) => FoundCard | undefined {
+  const byName = buildScryfallNameIndex(foundCards);
+  return (line) => {
+    const inPrinting = printingOfLine(line, printings);
+    if (inPrinting) return { card: inPrinting, printing: "explicit" };
+    const card = byName.get(normalizeImportedName(line.name));
+    return card && { card };
+  };
+}
+
 /**
  * The import of a previewed text decklist: each line Scryfall found a card for, in the printing
  * the line names, else in the one its name found. A name it did not find is left out; the
@@ -152,15 +177,7 @@ export function planTextImport(
   foundCards: readonly ScryfallCard[],
   printings: NamedPrintings = NO_PRINTINGS
 ): DeckImportPlan {
-  const byName = buildScryfallNameIndex(foundCards);
-  const find = (
-    line: DecklistLine
-  ): Pick<PlannedLine, "card" | "printing"> | undefined => {
-    const inPrinting = printingOfLine(line, printings);
-    if (inPrinting) return { card: inPrinting, printing: "explicit" };
-    const card = byName.get(normalizeImportedName(line.name));
-    return card && { card };
-  };
+  const find = cardFinder(foundCards, printings);
   return {
     commandZone: COMMAND_ZONE_SLOTS.flatMap((slot) => {
       const name = parsed[slot];
@@ -185,30 +202,33 @@ function slotOf(card: UrlImportCard): CommandZoneSlot | undefined {
 }
 
 /**
- * The import of a deck fetched from a URL: each card Scryfall found, by its name. A name it did not
- * find is left out; the preview already lists it.
+ * The import of a deck fetched from a URL: each card Scryfall found, in the printing the site
+ * names, else in the one its name found. A name it did not find is left out; the preview already
+ * lists it.
  *
  * @param cards - The deck's cards, as the source site's importer read them
- * @param foundCards - The cards Scryfall returned for their names
+ * @param foundCards - The cards Scryfall returned for them
+ * @param printings - The printings it found among those the site names
  * @returns The cards to add, command zone first
  */
 export function planUrlImport(
   cards: readonly UrlImportCard[],
-  foundCards: readonly ScryfallCard[]
+  foundCards: readonly ScryfallCard[],
+  printings: NamedPrintings = NO_PRINTINGS
 ): DeckImportPlan {
-  const byName = buildScryfallNameIndex(foundCards);
-  const found = cards.flatMap((line) => {
-    const card = byName.get(normalizeImportedName(line.name));
-    return card ? [{ line, card, slot: slotOf(line) }] : [];
+  const find = cardFinder(foundCards, printings);
+  const planned = cards.flatMap((line) => {
+    const found = find(line);
+    return found ? [{ line, found, slot: slotOf(line) }] : [];
   });
   return {
     commandZone: COMMAND_ZONE_SLOTS.flatMap((slot) =>
-      found
-        .filter((planned) => planned.slot === slot)
-        .map(({ card }) => ({ slot, card }))
+      planned
+        .filter((card) => card.slot === slot)
+        .map(({ found }) => ({ slot, card: found.card }))
     ),
-    lines: found.flatMap(({ line, card, slot }) =>
-      slot ? [] : [{ card, quantity: line.quantity, zone: line.zone }]
+    lines: planned.flatMap(({ line, found, slot }) =>
+      slot ? [] : [{ ...found, quantity: line.quantity, zone: line.zone }]
     ),
   };
 }

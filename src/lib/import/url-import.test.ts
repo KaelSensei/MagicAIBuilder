@@ -235,6 +235,38 @@ describe("importFromUrl", () => {
     });
   });
 
+  // `scryfall_id` is the field public clients of this API read; Moxfield refuses this app's own
+  // requests, so its answer was not recorded (2026-12-22).
+  it("Moxfield: keeps the printing each card names, on every board", async () => {
+    vi.spyOn(http, "httpGet").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          name: "Mox Printings",
+          format: "commander",
+          boards: {
+            commanders: { cards: { c: { quantity: 1, card: { name: "Atraxa, Praetors' Voice", scryfall_id: "d0d33d52-3d28-4635-b985-51e126289259" } } } },
+            sideboard: { cards: { s: { quantity: 2, card: { name: "Negate", scryfall_id: null } } } },
+          },
+        }),
+        { status: 200 }
+      )
+    );
+
+    const result = await importFromUrl("https://moxfield.com/decks/printings");
+
+    expect(result.cards).toStrictEqual([
+      {
+        name: "Atraxa, Praetors' Voice",
+        quantity: 1,
+        isCommander: true,
+        isPartner: false,
+        zone: "main",
+        printing: { scryfallId: "d0d33d52-3d28-4635-b985-51e126289259" },
+      },
+      { name: "Negate", quantity: 2, isCommander: false, isPartner: false, zone: "sideboard" },
+    ]);
+  });
+
   it("sets formatWarning for non-commander Moxfield format", async () => {
     vi.spyOn(http, "httpGet").mockResolvedValueOnce(
       new Response(
@@ -334,6 +366,66 @@ describe("importFromUrl", () => {
     const result = await importFromUrl("https://archidekt.com/decks/557");
     expect(result.cards.find((c) => c.name === "Ponder")?.zone).toBe("maybeboard");
     expect(result.cards.find((c) => c.name === "Pyroblast")?.zone).toBe("sideboard");
+  });
+
+  // The first card is as Archidekt's API answered on 2026-12-22, cut to the fields the importer
+  // reads. `oracleCard.uid` is the card's Oracle id, which names no printing.
+  it("Archidekt: keeps the printing each card names, by its Scryfall id, else its set and number", async () => {
+    vi.spyOn(http, "httpGet").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          name: "Cat",
+          deckFormat: 3,
+          cards: [
+            {
+              quantity: 1,
+              categories: ["Land"],
+              modifier: "Normal",
+              card: {
+                uid: "a73297d2-580c-4174-a427-265f6916d09f",
+                collectorNumber: "521",
+                edition: { editioncode: "trc", editionname: "Star Trek Commander" },
+                oracleCard: { name: "Command Tower", uid: "0895c9b7-ae7d-4bb3-af17-3b75deb50a25" },
+              },
+            },
+            {
+              quantity: 2,
+              categories: ["Sideboard"],
+              modifier: "Foil",
+              card: { collectorNumber: "68", edition: { editioncode: "mom" }, oracleCard: { name: "Negate" } },
+            },
+            {
+              quantity: 1,
+              categories: [],
+              card: { uid: null, edition: null, oracleCard: { name: "Ponder", uid: "0895c9b7-ae7d-4bb3-af17-3b75deb50a25" } },
+            },
+          ],
+        }),
+        { status: 200 }
+      )
+    );
+
+    const result = await importFromUrl("https://archidekt.com/decks/25314868");
+
+    expect(result.cards).toStrictEqual([
+      {
+        name: "Command Tower",
+        quantity: 1,
+        isCommander: false,
+        isPartner: false,
+        zone: "main",
+        printing: { scryfallId: "a73297d2-580c-4174-a427-265f6916d09f" },
+      },
+      {
+        name: "Negate",
+        quantity: 2,
+        isCommander: false,
+        isPartner: false,
+        zone: "sideboard",
+        printing: { setCode: "mom", collectorNumber: "68" },
+      },
+      { name: "Ponder", quantity: 1, isCommander: false, isPartner: false, zone: "main" },
+    ]);
   });
 
   it("Archidekt: the second commander imports as the partner", async () => {
