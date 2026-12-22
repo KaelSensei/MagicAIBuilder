@@ -1,7 +1,8 @@
 import React from "react";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/render";
 import { renderWithIntl } from "@/test/render-with-intl";
 import type { PublicDeck } from "@/lib/deck/public-deck";
 import { PublicDeckView } from "./PublicDeckView";
@@ -23,7 +24,7 @@ vi.mock(import("@/components/community/SavePublicDeckButton"), () => ({
   SavePublicDeckButton: () => null,
 }));
 vi.mock(import("./PublicDeckActions"), () => ({
-  PublicDeckActions: () => <></>,
+  PublicDeckActions: ({ exportAction }) => <>{exportAction}</>,
 }));
 
 const deck: PublicDeck = {
@@ -185,6 +186,46 @@ describe("PublicDeckView focused feedback request", () => {
     expect(
       screen.getByRole("textbox", { name: "Votre question aux autres joueurs" })
     ).toBeInTheDocument();
+  });
+});
+
+describe("PublicDeckView export (I-50 requirement 5.2)", () => {
+  it("copies the public list, with every client on offer, for a visitor without an account", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PublicDeckView deck={deck} isSignedIn={false} />, {
+      session: null,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Export" }));
+    await act(() => vi.dynamicImportSettled());
+    await user.click(
+      await screen.findByRole("button", { name: "Copy for Moxfield" })
+    );
+
+    expect(await navigator.clipboard.readText()).toBe("// Deck\n1 Sol Ring");
+    expect(
+      screen.getByRole("button", { name: "Copy for MTGO" })
+    ).toBeInTheDocument();
+  });
+
+  it("offers the deck's public description for the Cockatrice file", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <PublicDeckView
+        deck={{ ...deck, description: "How it plays" }}
+        isSignedIn={false}
+      />,
+      { session: null }
+    );
+
+    await user.click(screen.getByRole("button", { name: "Export" }));
+    await act(() => vi.dynamicImportSettled());
+
+    expect(
+      await screen.findByRole("checkbox", {
+        name: "Include the deck description in the Cockatrice file",
+      })
+    ).not.toBeChecked();
   });
 });
 

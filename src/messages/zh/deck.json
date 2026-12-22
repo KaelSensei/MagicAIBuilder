@@ -209,7 +209,9 @@
     "over": "{count, plural, one {# card over} other {# cards over}}"
   },
   "export": {
+    "open": "Export",
     "title": "Export Options",
+    "withheld": "Not offered here: {formats}. These files need each card’s printing, which a share link does not include.",
     "deckList": "Deck List ({count} cards)",
     "copyFor": "Copy for {format}",
     "copied": "Copied!",
