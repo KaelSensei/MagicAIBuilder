@@ -10,7 +10,10 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { DecksViewMode } from "@/lib/deck/deck-listing";
+import {
+  DEFAULT_DECKS_SORT,
+  type DecksViewMode,
+} from "@/lib/deck/deck-listing";
 import { renderWithProviders } from "@/test/render";
 import { DecksHomeControls } from "./DecksHomeControls";
 
@@ -23,8 +26,7 @@ function ControlsHost() {
   return (
     <DecksHomeControls
       viewMode={viewMode}
-      sortKey="updatedAt"
-      sortDir="desc"
+      sort={DEFAULT_DECKS_SORT}
       onSetViewMode={(mode) => {
         requestedViews.push(mode);
         setViewMode(mode);
@@ -54,20 +56,49 @@ describe("the My Decks view switch", () => {
     expect(pressedViews(group)).toEqual(["Grid"]);
   });
 
-  // The labels stay visible (32 px `md` options with side padding), a hairline
-  // shows the track's extent, and the switch stays hidden on phones. The chosen
-  // option's own 3:1 outline is pinned in `SegmentedControl.test.tsx`.
-  it("draws labelled 32 px options on a hairline track, hidden below the sm breakpoint", () => {
+  // The labels stay visible (32 px `touch` options with side padding) and a
+  // hairline shows the track's extent. The chosen option's own 3:1 outline is
+  // pinned in `SegmentedControl.test.tsx`.
+  it("draws labelled 32 px options on a hairline track", () => {
     renderWithProviders(<ControlsHost />);
 
     const group = screen.getByRole("group", { name: "Deck view" });
 
     expect(group).toHaveClass("border", "border-[var(--line)]");
-    expect(group.parentElement).toHaveClass("hidden", "sm:flex");
     for (const option of within(group).getAllByRole("button")) {
       expect(option).toHaveClass("min-h-8", "px-3");
       expect(option.querySelector(".sr-only")).toBeNull();
     }
+  });
+
+  // Both were `hidden` below 640 px, so a phone had no sort and no list view.
+  // The sizes themselves are measured in `e2e/phone/my-decks.authed.spec.ts`.
+  it("shows the switch and the sort at every width, on a row of their own on a phone", () => {
+    renderWithProviders(<ControlsHost />);
+
+    const row = screen.getByRole("group", { name: "Deck view" }).parentElement;
+
+    expect(row).toContainElement(
+      screen.getByRole("combobox", { name: "Sort decks" })
+    );
+    expect(row).toHaveClass("flex", "w-full", "sm:w-auto");
+    expect(row).not.toHaveClass("hidden");
+  });
+
+  // I-117 requirement 6.1: 44 px for primary controls on a coarse pointer.
+  it("gives the views and the sort 44 px targets on a coarse pointer", () => {
+    renderWithProviders(<ControlsHost />);
+
+    const group = screen.getByRole("group", { name: "Deck view" });
+    for (const option of within(group).getAllByRole("button")) {
+      expect(option).toHaveClass(
+        "[@media(pointer:coarse)]:min-h-11",
+        "[@media(pointer:coarse)]:min-w-11"
+      );
+    }
+    expect(screen.getByRole("combobox", { name: "Sort decks" })).toHaveClass(
+      "[@media(pointer:coarse)]:min-h-11"
+    );
   });
 
   it("asks for the list view when the player presses List, and shows List as the chosen view", async () => {

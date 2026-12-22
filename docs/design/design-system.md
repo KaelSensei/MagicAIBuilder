@@ -95,6 +95,7 @@ One indicator: a 2 px solid outline in `--focus-ring`, 2 px outside the control.
 | `rules-tab-styles.ts` (rules reference)             | Tabs: words on a hairline, a 2 px bar under the open one                            |
 | `layout/RouteSkeleton`, `deck/DeckShowcaseSkeleton` | The loading state of a page: its own columns and hairlines, empty, so nothing moves |
 | `deck/LibraryTool`                                  | A tool that opens under the library's toolbar when it is asked for                  |
+| `deck/FilterToggle`                                 | One choice of a filter that takes several, such as a colour or a bracket            |
 | `deck/DeckShowcase`, `deck/ReadOnlyDeckList`        | A deck someone else reads: the commander whole, the list in columns                 |
 | `layout/BrandMark`                                  | The product's mark: an untapped card beside a tapped one                            |
 
