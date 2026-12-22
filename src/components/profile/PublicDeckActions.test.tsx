@@ -368,6 +368,19 @@ describe("PublicDeckActions", () => {
   });
 });
 
+it("shows its page's Export button, for a signed-out visitor too", () => {
+  renderWithIntl(
+    <PublicDeckActions
+      deckId="deck-1"
+      deckName="Superfriends"
+      isSignedIn={false}
+      exportAction={<button type="button">Export</button>}
+    />
+  );
+
+  expect(screen.getByRole("button", { name: "Export" })).toBeEnabled();
+});
+
 describe("PublicDeckActions table view (I-50 requirement 6.1)", () => {
   it.each([
     ["en", "Table view", "/deck/deck-1/table"],

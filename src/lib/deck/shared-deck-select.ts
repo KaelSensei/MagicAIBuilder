@@ -23,7 +23,9 @@ import type { Prisma } from "@prisma/client";
  * - leaves out `user`, `description`, `isAIGenerated`, `seekingFeedback`,
  *   `feedbackQuestion`, the `forkedFrom*` attribution and card `scryfallId`
  *   and `price`, because the share page renders none of them. For a private
- *   deck that also keeps the owner's identity off the link.
+ *   deck that also keeps the owner's identity off the link. The page's export
+ *   says which files that rules out (`viewerExportOffer`): those that need
+ *   each card's printing.
  */
 
 /**
