@@ -23,7 +23,10 @@ async function openPlaytest(page: Page, deckId: string): Promise<void> {
     .getByRole("button", { name: "Vue liste" })
     .click();
   await expect(
-    page.getByRole("button", { name: /Fixture Card 0 .*À considérer/ })
+    page.getByRole("button", {
+      name: "Actions pour Fixture Card 0",
+      exact: true,
+    })
   ).toBeVisible({ timeout: 30_000 });
   await page.getByTitle("Tester ce deck").click();
 }

@@ -10,6 +10,7 @@
   "moveNamedToMaybeboard": "Déplacer {name} vers À considérer",
   "moveNamedToSideboard": "Déplacer {name} vers la réserve",
   "removeNamed": "Retirer {name}",
+  "rowActionsNamed": "Actions pour {name}",
   "setAsCommander": "Définir comme commandant",
   "setAsCommanderNamed": "Définir {name} comme commandant",
   "changePrinting": "Changer d'édition",

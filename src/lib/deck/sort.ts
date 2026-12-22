@@ -1,6 +1,5 @@
 // Card sorting and grouping logic for the DeckEditor
 import type { DeckCard } from "./types";
-import { CATEGORY_LABELS } from "./categories";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -32,7 +31,7 @@ function colorSortKey(card: DeckCard): number {
   return COLOR_ORDER[colors[0]] ?? 4;
 }
 
-/** Primary color label for grouping. */
+/** The key of a card's color group. */
 function colorGroupKey(card: DeckCard): string {
   const colors = card.colorIdentity;
   if (colors.length === 0) return "Colorless";
@@ -73,16 +72,24 @@ export function sortCards(
 
 // ─── Grouping ─────────────────────────────────────────────────────────────
 
+/** The last mana value group, which also takes every higher mana value. */
+export const TOP_MANA_VALUE_GROUP = 7;
+
+/** A section of the deck, under the grouping the player chose. */
 export interface CardGroup {
+  /**
+   * What the cards share: a category, a mana value, a color, or "all". It is
+   * stored as the group's fold, so it never changes with the language;
+   * `DeckCardGroup` names the group for the reader.
+   */
   key: string;
-  label: string;
   cards: DeckCard[];
 }
 
 function buildCmcGroups(cards: DeckCard[]): CardGroup[] {
   const buckets = new Map<number, DeckCard[]>();
   for (const card of cards) {
-    const cmc = Math.min(card.cmc, 7); // 7+ bucket
+    const cmc = Math.min(card.cmc, TOP_MANA_VALUE_GROUP);
     const existing = buckets.get(cmc) ?? [];
     existing.push(card);
     buckets.set(cmc, existing);
@@ -91,7 +98,6 @@ function buildCmcGroups(cards: DeckCard[]): CardGroup[] {
     .sort(([a], [b]) => a - b)
     .map(([cmc, groupCards]) => ({
       key: String(cmc),
-      label: cmc >= 7 ? "7+ CMC" : `${cmc} CMC`,
       cards: groupCards,
     }));
 }
@@ -106,7 +112,7 @@ function buildColorGroups(cards: DeckCard[]): CardGroup[] {
   }
   return COLOR_GROUP_ORDER
     .filter((key) => buckets.has(key))
-    .map((key) => ({ key, label: key, cards: buckets.get(key) ?? [] }));
+    .map((key) => ({ key, cards: buckets.get(key) ?? [] }));
 }
 
 function buildTypeGroups(cards: DeckCard[]): CardGroup[] {
@@ -117,21 +123,19 @@ function buildTypeGroups(cards: DeckCard[]): CardGroup[] {
     existing.push(card);
     buckets.set(key, existing);
   }
-  const label = (key: string) => CATEGORY_LABELS[key as keyof typeof CATEGORY_LABELS] ?? key;
   return Array.from(buckets.entries()).map(([key, groupCards]) => ({
     key,
-    label: label(key),
     cards: groupCards,
   }));
 }
 
 /**
- * Groups an already-sorted list of cards into labelled sections.
+ * Groups an already-sorted list of cards into sections.
  * Returns a single group when groupBy is "none".
  */
 export function groupCards(cards: DeckCard[], groupBy: GroupBy): CardGroup[] {
   if (groupBy === "none") {
-    return [{ key: "all", label: "All Cards", cards }];
+    return [{ key: "all", cards }];
   }
   if (groupBy === "cmc") return buildCmcGroups(cards);
   if (groupBy === "color") return buildColorGroups(cards);
