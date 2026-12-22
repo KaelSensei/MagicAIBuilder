@@ -5,7 +5,7 @@ import { X, RotateCcw, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import type { DeckFormat } from "@/lib/deck/formats";
-import type { CardZone } from "@/lib/playtest/engine";
+import type { CardZone, LibraryFind } from "@/lib/playtest/engine";
 import {
   isChoosingBottom,
   maxMulligans,
@@ -23,6 +23,7 @@ import { LifeTracker } from "@/components/playtest/LifeTracker";
 import { CommanderDamageTally } from "@/components/playtest/CommanderDamageTally";
 import { DesignationsPanel } from "@/components/playtest/DesignationsPanel";
 import { HandZone } from "@/components/playtest/HandZone";
+import { LibraryPicker } from "@/components/playtest/LibraryPicker";
 import { BattlefieldZone } from "@/components/playtest/BattlefieldZone";
 import { GraveyardZone } from "@/components/playtest/GraveyardZone";
 import { CommandZone } from "@/components/playtest/CommandZone";
@@ -174,6 +175,18 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
     [moveToZone]
   );
 
+  // While the library search is open the playtest's keys wait (`PlaytestKeys`).
+  const [searchingLibrary, setSearchingLibrary] = useState(false);
+  const openLibrary = useCallback(() => setSearchingLibrary(true), []);
+  const closeLibrary = useCallback(() => setSearchingLibrary(false), []);
+  const handlePutFromLibrary = useCallback(
+    (find: LibraryFind) => {
+      dispatch({ type: "putFromLibrary", ...find });
+      closeLibrary();
+    },
+    [dispatch, closeLibrary]
+  );
+
   // The engine's list is fixed for the game, so the set is rebuilt only on a new deal.
   const commanderIdList = engine?.commanderIds;
   const commanderIds = useMemo(
@@ -267,7 +280,7 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
                 blockedReason={recordBlockedReason}
               />
             )}
-            <PlaytestKeys />
+            <PlaytestKeys paused={searchingLibrary} />
             <button
               type="button"
               onClick={handleClose}
@@ -351,6 +364,7 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
                   hand={engine.hand}
                   libraryCount={engine.library.length}
                   onDrawCard={drawCard}
+                  onSearchLibrary={openLibrary}
                   onMoveCard={handleMoveFromHand}
                   bottomChoice={
                     choosingBottom
@@ -415,6 +429,13 @@ export function PlaytestModal({ deck, onClose }: PlaytestModalProps) {
               </div>
             </div>
           </div>
+        )}
+        {engine !== null && searchingLibrary && (
+          <LibraryPicker
+            library={engine.library}
+            onPut={handlePutFromLibrary}
+            onClose={closeLibrary}
+          />
         )}
       </PlaytestDialog>
     </LocalizedDeckTextProvider>

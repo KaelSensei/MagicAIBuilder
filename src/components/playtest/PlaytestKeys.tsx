@@ -5,7 +5,8 @@
  *
  * Context: playtest, the UI. `PlaytestModal` mounts it once in its header, so the keys work for
  * as long as the playtest is open, from the start screen on. Each key sends its command through
- * the store's `dispatch`, as the buttons do.
+ * the store's `dispatch`, as the buttons do. While the library search is open the modal pauses the
+ * keys, so none plays a move behind it.
  *
  * @module components/playtest/PlaytestKeys
  */
@@ -17,8 +18,13 @@ import { usePlaytestStore } from "@/lib/playtest/store";
 import { PlaytestKeysDialog } from "@/components/playtest/PlaytestKeysDialog";
 import { usePlaytestHotkeys } from "@/components/playtest/usePlaytestHotkeys";
 
+interface PlaytestKeysProps {
+  /** True while another dialog covers the game: no key then plays a move behind it. */
+  readonly paused: boolean;
+}
+
 /** The "Keys" button and cheat sheet, and the playtest's keyboard while it is mounted. */
-export function PlaytestKeys() {
+export function PlaytestKeys({ paused }: PlaytestKeysProps) {
   const t = useTranslations("playtest.hotkeys");
   const dispatch = usePlaytestStore((s) => s.dispatch);
   const [open, setOpen] = useState(false);
@@ -28,7 +34,7 @@ export function PlaytestKeys() {
   usePlaytestHotkeys({
     onDispatch: dispatch,
     onShowKeys: showKeys,
-    paused: open,
+    paused: paused || open,
   });
 
   return (

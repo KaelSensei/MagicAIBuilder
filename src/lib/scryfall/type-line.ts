@@ -9,6 +9,18 @@
 /** Separates the supertypes and card types from the subtypes. */
 const SUBTYPE_SEPARATOR = "—";
 
+/** Separates the two faces of a double-faced or split card's type line. */
+const FACE_SEPARATOR = "//";
+
+/** CR 305.6: the basic land types, in lower case. */
+const BASIC_LAND_TYPES: ReadonlySet<string> = new Set([
+  "plains",
+  "island",
+  "swamp",
+  "mountain",
+  "forest",
+]);
+
 /**
  * Whether a card is a basic land.
  *
@@ -27,4 +39,23 @@ export function isBasicLand(typeLine: string): boolean {
   const [types = ""] = typeLine.split(SUBTYPE_SEPARATOR, 1);
   const words = new Set(types.toLowerCase().split(/\s+/));
   return words.has("basic") && words.has("land");
+}
+
+/**
+ * Whether a card has a basic land type, basic land or not.
+ *
+ * CR 305.6: the basic land types are Plains, Island, Swamp, Mountain and Forest, printed among
+ * the subtypes. So Breeding Pool ("Land — Forest Island") has two, while Wastes ("Basic Land")
+ * has none. CR 712.6a: away from the battlefield and the stack, a double-faced card has only its
+ * front face's characteristics, so only the front face is read.
+ *
+ * @param typeLine - the card's English type line, both faces when it has two
+ */
+export function hasBasicLandType(typeLine: string): boolean {
+  const [frontFace = ""] = typeLine.split(FACE_SEPARATOR, 1);
+  const [, subtypes = ""] = frontFace.split(SUBTYPE_SEPARATOR);
+  return subtypes
+    .toLowerCase()
+    .split(/\s+/)
+    .some((subtype) => BASIC_LAND_TYPES.has(subtype));
 }
