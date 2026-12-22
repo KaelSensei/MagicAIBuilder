@@ -4,7 +4,7 @@
  * Covers: undo, setCommander, clearCommander, setPartner, setCompanion,
  * updateCardQuantity, updateCardNotes, moveCardToZone, addToMaybeboard,
  * removeFromMaybeboard, moveToMaybeboard, moveToDeck, updateDeckDescription,
- * addTag, removeTag, duplicateDeck, setDeckGridCols.
+ * addTag, removeTag, duplicateDeck.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -1601,20 +1601,6 @@ describe("useDeckStore — addTag / removeTag", () => {
     expect(deckApi.updateDeck).toHaveBeenCalledWith("deck-1", {
       tags: ["stax"],
     });
-  });
-});
-
-describe("useDeckStore — setDeckGridCols", () => {
-  it("updates deckGridCols", () => {
-    useDeckStore.getState().setDeckGridCols(4);
-    expect(useDeckStore.getState().deckGridCols).toBe(4);
-  });
-
-  it("accepts all valid column values", () => {
-    for (const cols of [2, 3, 4, 6, 8] as const) {
-      useDeckStore.getState().setDeckGridCols(cols);
-      expect(useDeckStore.getState().deckGridCols).toBe(cols);
-    }
   });
 });
 

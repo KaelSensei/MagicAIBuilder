@@ -17,7 +17,6 @@
     "protection": "Protection",
     "other": "Other"
   },
-  "dropToMove": "Drop here to move to {label}",
   "noCardsYet": "No cards yet",
   "colorIdentityViolation": "Outside commander color identity",
   "tags": {
@@ -320,6 +319,10 @@
     },
     "ascending": "(ascending)",
     "descending": "(descending)"
+  },
+  "groups": {
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all"
   },
   "collectionToggle": {
     "label": "Collection",

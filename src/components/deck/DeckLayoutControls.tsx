@@ -6,8 +6,9 @@
  * screen reader (design audit S3). They were 20 px buttons, and the density
  * buttons exposed no state.
  *
- * Reads and writes the deck store's view preferences; the editor reads the
- * same preferences to lay its zones out.
+ * Reads and writes the view preferences this browser remembers
+ * (`lib/ui/deck-view-preferences.ts`); the editor reads the same ones to lay
+ * its zones out.
  *
  * @module components/deck/DeckLayoutControls
  */
@@ -18,13 +19,12 @@ import {
   SegmentedControl,
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
-import { useDeckStore, type DeckStore } from "@/lib/deck/store";
-
-type DeckViewMode = DeckStore["deckViewMode"];
-type GridDensity = DeckStore["deckGridCols"];
-
-/** The grid densities the editor offers, in cards per row. */
-const GRID_DENSITIES: readonly GridDensity[] = [2, 3, 4, 6, 8];
+import {
+  GRID_DENSITIES,
+  useDeckViewPreferencesStore,
+  type DeckViewMode,
+  type GridDensity,
+} from "@/lib/ui/deck-view-preferences";
 
 /**
  * The density an option value stands for. The control's values are strings,
@@ -40,10 +40,10 @@ function densityOf(value: string): GridDensity | undefined {
  */
 export function DeckLayoutControls() {
   const t = useTranslations("builder");
-  const viewMode = useDeckStore((s) => s.deckViewMode);
-  const setViewMode = useDeckStore((s) => s.setDeckViewMode);
-  const gridCols = useDeckStore((s) => s.deckGridCols);
-  const setGridCols = useDeckStore((s) => s.setDeckGridCols);
+  const viewMode = useDeckViewPreferencesStore((s) => s.viewMode);
+  const setViewMode = useDeckViewPreferencesStore((s) => s.setViewMode);
+  const gridCols = useDeckViewPreferencesStore((s) => s.gridCols);
+  const setGridCols = useDeckViewPreferencesStore((s) => s.setGridCols);
 
   const chooseDensity = useCallback(
     (value: string) => {
