@@ -1,7 +1,8 @@
 /**
- * One saved version of the owner's deck: GET answers the cards it plays, for
- * the deck to be compared with (I-82), and DELETE removes it. The route checks
- * the owner and maps the result of `deckSnapshots`
+ * One saved version of the owner's deck: GET answers its name and the cards it
+ * plays, for the deck to be compared with (I-82) or the version to be
+ * playtested (I-07), and DELETE removes it. The route checks the owner and
+ * maps the result of `deckSnapshots`
  * (`lib/deck/snapshot-use-cases.ts`) to a status.
  *
  * Only the owner reads a snapshot, even of a public or shared deck, and the
@@ -24,7 +25,7 @@ import {
 function readResponse(result: ReadPlayedCardsResult): NextResponse {
   switch (result.kind) {
     case "read":
-      return NextResponse.json({ cards: result.cards });
+      return NextResponse.json({ name: result.name, cards: result.cards });
     case "snapshot-not-found":
       return jsonError(404, "Snapshot not found");
     default: {
@@ -47,7 +48,7 @@ function deleteResponse(result: DeleteSnapshotResult): NextResponse {
   }
 }
 
-// GET /api/decks/[id]/snapshots/[snapshotId] — the cards the snapshot plays
+// GET /api/decks/[id]/snapshots/[snapshotId] — the snapshot's name and the cards it plays
 export async function GET(
   _req: Request,
   { params }: RouteParams<"id" | "snapshotId">

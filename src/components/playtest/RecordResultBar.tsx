@@ -15,6 +15,7 @@ import {
   SESSION_RESULTS,
   type SessionDifficulty,
 } from "@/lib/playtest/session-enums";
+import type { PlayedVersion } from "./SavedVersionName";
 
 interface RecordResultBarProps {
   readonly deckId: string;
@@ -22,6 +23,8 @@ interface RecordResultBarProps {
   readonly mulliganCount: number;
   readonly cardsSeen: number;
   readonly additionalCardsSeen: number;
+  /** The saved version played, which the run is filed under; left out for the current deck. */
+  readonly savedVersion?: PlayedVersion;
   /** Called once the session is stored, or immediately if the player skips */
   readonly onRecorded: () => void;
   /**
@@ -45,6 +48,7 @@ export function RecordResultBar({
   mulliganCount,
   cardsSeen,
   additionalCardsSeen,
+  savedVersion,
   onRecorded,
   blockedReason,
 }: RecordResultBarProps) {
@@ -133,6 +137,7 @@ export function RecordResultBar({
                 difficulty,
                 notes,
                 proposedChange,
+                snapshotId: savedVersion?.snapshotId,
               })
             }
             className="px-2.5 py-1 rounded text-xs font-medium bg-[var(--surface-hover)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-40 transition-colors"
