@@ -18,7 +18,10 @@ import type { UrlImportResult } from "@/lib/import/url-import";
 import { detectSource } from "@/lib/import/url-import";
 import type { ImportPreview } from "@/lib/import/import-preview";
 import { buildImportPreview } from "@/lib/import/import-preview";
-import { isMoxfieldRefusal } from "@/lib/import/moxfield-refusal";
+import {
+  isMoxfieldRefusal,
+  MoxfieldRefusedError,
+} from "@/lib/import/moxfield-refusal";
 import {
   importIntoDeck,
   NO_SHORTFALL,
@@ -27,6 +30,7 @@ import {
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import { MoxfieldProfileImport } from "@/components/deck/MoxfieldProfileImport";
+import { PasteInsteadButton } from "@/components/deck/PasteInsteadButton";
 import { useDeckImportActions } from "@/components/deck/use-deck-import-actions";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -63,6 +67,8 @@ type ImportStatus = "idle" | "loading" | "preview" | "done" | "error";
 
 interface ImportFromUrlTabProps {
   readonly onSuccess?: () => void;
+  /** Opens the paste tab, the one way on from a Moxfield refusal (I-39 requirement 2.2). */
+  readonly onPasteInstead?: () => void;
 }
 
 function statusTextClass(status: ImportStatus): string {
@@ -71,11 +77,15 @@ function statusTextClass(status: ImportStatus): string {
   return "text-[var(--text-secondary)]";
 }
 
-export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
+export function ImportFromUrlTab({
+  onSuccess,
+  onPasteInstead,
+}: ImportFromUrlTabProps) {
   const t = useTranslations("deck");
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [message, setMessage] = useState("");
+  const [refused, setRefused] = useState(false);
   const [ignored, setIgnored] = useState<readonly string[]>([]);
   const [shortfall, setShortfall] = useState(NO_SHORTFALL);
   const [formatWarning, setFormatWarning] = useState<string | null>(null);
@@ -90,6 +100,7 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
     setUrl(selectedUrl);
     setStatus("idle");
     setMessage("");
+    setRefused(false);
     setIgnored([]);
     setShortfall(NO_SHORTFALL);
     setFormatWarning(null);
@@ -108,6 +119,9 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
    */
   function fetchFailureMessage(error: unknown): string {
     if (error instanceof CardLookupError) return t("import.lookupFailed");
+    if (error instanceof MoxfieldRefusedError) {
+      return t("import.moxfieldRefused", { tab: t("import.tabText") });
+    }
     return error instanceof Error
       ? error.message
       : t("import.url.importFailed");
@@ -123,6 +137,7 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
 
     setStatus("loading");
     setMessage(t("import.url.fetching"));
+    setRefused(false);
     setIgnored([]);
     setShortfall(NO_SHORTFALL);
 
@@ -136,7 +151,7 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         if (isMoxfieldRefusal(data)) {
-          throw new Error(t("import.moxfieldRefused", { tab: t("import.tabText") }));
+          throw new MoxfieldRefusedError(res.status);
         }
         throw new Error(
           (data as { error?: string }).error ?? `HTTP ${res.status}`
@@ -162,6 +177,7 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
       setStatus("error");
       setFormatWarning(null);
       setMessage(fetchFailureMessage(err));
+      setRefused(err instanceof MoxfieldRefusedError);
     }
   };
 
@@ -202,7 +218,10 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <MoxfieldProfileImport onDeckSelected={handleProfileDeckSelected} />
+      <MoxfieldProfileImport
+        onDeckSelected={handleProfileDeckSelected}
+        onPasteInstead={onPasteInstead}
+      />
       <p className="text-sm text-[var(--text-secondary)]">
         {t("import.url.intro", { sources: SOURCES_LIST })}
       </p>
@@ -296,6 +315,8 @@ export function ImportFromUrlTab({ onSuccess }: ImportFromUrlTabProps) {
           <span>{message}</span>
         </div>
       )}
+
+      {refused && <PasteInsteadButton onPress={onPasteInstead} />}
 
       {/* Ignored cards list */}
       {ignored.length > 0 && (

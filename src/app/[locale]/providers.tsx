@@ -2,8 +2,8 @@
 /**
  * The client-side composition root of every localized page: the session,
  * TanStack Query, the theme painter, the sign-in bootstrap, the open deck
- * reopened after a page load, and the app-wide overlays (onboarding wizard,
- * guest-deck claim offer, toasts).
+ * reopened after a page load, the onboarding state, and the app-wide overlays
+ * (guest-deck claim offer, toasts).
  *
  * Wiring lives here, not in the providers it composes: the bootstrap payload
  * is handed to the collection store from this file, so `InitProvider` knows

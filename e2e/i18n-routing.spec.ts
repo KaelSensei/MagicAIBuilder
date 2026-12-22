@@ -50,7 +50,7 @@ test.describe("i18n Locale Routing", () => {
   });
 
   test("locale prefix is preserved after navigation", async ({ page }) => {
-    // A first-time visitor, on purpose: the onboarding dialog never opens by
+    // A first-time visitor, on purpose: no onboarding dialog opens by
     // itself on the landing page (I-39 requirement 1.1), so nothing covers the
     // link below.
     await page.goto("/fr");

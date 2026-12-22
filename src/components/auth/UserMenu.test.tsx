@@ -22,7 +22,11 @@ vi.mock(import("next-auth/react"), () => ({
   signOut: vi.fn(),
 }));
 vi.mock(import("@/components/onboarding/OnboardingProvider"), () => ({
-  useOnboardingContext: () => ({ resetOnboarding: vi.fn() }),
+  useOnboardingContext: () => ({
+    startPanelWanted: false,
+    dismissStartPanel: vi.fn(),
+    resetOnboarding: vi.fn(),
+  }),
 }));
 vi.mock(
   import("@/i18n/navigation"),

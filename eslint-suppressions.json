@@ -950,11 +950,6 @@
       "count": 1
     }
   },
-  "src/components/onboarding/OnboardingWizard.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/playtest/BattlefieldZone.tsx": {
     "max-lines-per-function": {
       "count": 1

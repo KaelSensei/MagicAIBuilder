@@ -128,6 +128,77 @@ describe("Importing a deck from a URL in the import dialog", () => {
     expect(urlBox()).toHaveValue(DECK_URL);
   });
 
+  // I-39 functional requirement 2.2: a refusal ends in one action, not in a dead end.
+  describe("when Moxfield refuses the request", () => {
+    const REFUSAL = {
+      error: "Moxfield refused MagicAIBuilder's request.",
+      code: "moxfield_refused",
+    };
+
+    it("switches to the Plain Text tab in one press, ready to paste, when a deck URL is refused", async () => {
+      server.use(
+        http.post("/api/import/url", () =>
+          HttpResponse.json(REFUSAL, { status: 422 })
+        )
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<DialogHost />);
+      await importFromUrl(user);
+
+      await user.click(
+        await screen.findByRole("button", { name: "Paste the list instead" })
+      );
+
+      expect(decklistBox()).toHaveFocus();
+      expect(
+        screen.getByRole("button", { name: "Plain Text" })
+      ).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("does the same when a profile's decks are refused", async () => {
+      server.use(
+        http.post("/api/import/moxfield-user", () =>
+          HttpResponse.json(REFUSAL, { status: 422 })
+        )
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<DialogHost />);
+      await user.click(screen.getByRole("button", { name: "From URL" }));
+      await user.type(screen.getByLabelText("Moxfield username"), "totoro");
+      await user.click(screen.getByRole("button", { name: "Load decks" }));
+
+      await user.click(
+        await screen.findByRole("button", { name: "Paste the list instead" })
+      );
+
+      expect(decklistBox()).toHaveFocus();
+    });
+
+    it("offers the paste tab for a refusal only, and drops the offer when the next try fails otherwise", async () => {
+      server.use(
+        http.post(
+          "/api/import/url",
+          () => HttpResponse.json(REFUSAL, { status: 422 }),
+          { once: true }
+        ),
+        http.post("/api/import/url", () =>
+          HttpResponse.json({ error: "Deck not found." }, { status: 404 })
+        )
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<DialogHost />);
+      await importFromUrl(user);
+      await screen.findByRole("button", { name: "Paste the list instead" });
+
+      await user.click(screen.getByRole("button", { name: "Import" }));
+
+      await screen.findByText("Deck not found.");
+      expect(
+        screen.queryByRole("button", { name: "Paste the list instead" })
+      ).not.toBeInTheDocument();
+    });
+  });
+
   // CR 100.2a: three Sol Ring leave room for one of the four the deck at that address holds.
   it("keeps the dialog open to say how many copies joined when fewer than the deck lists fit", async () => {
     useDeckStore.setState({

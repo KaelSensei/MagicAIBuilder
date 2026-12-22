@@ -1,24 +1,47 @@
 /**
- * Where a first-time visitor meets the onboarding dialog: never by itself on a
- * public page, and still in the guest builder, whose steps it describes
- * (I-39 functional requirement 1.1,
+ * How a first-time visitor starts: no dialog opens by itself anywhere, and the
+ * empty guest builder holds a start panel that leads to the search or to the
+ * import (I-39 functional requirements 1.1, 2.2, 2.4, 3.1 and 3.2,
  * docs/product/specs/i39-first-run-activation-and-measurement.md).
  *
  * No `suppressOnboarding` here: the visitor is new on purpose.
  */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-/** The dialog's accessible name: the title of its first step. */
-const ONBOARDING_DIALOG = { name: "Welcome to MagicAIBuilder" } as const;
+/** The start panel, by the title it is named after. */
+function startPanel(page: Page) {
+  return page.getByRole("region", { name: "Start this deck" });
+}
 
-test("a first-time visitor reads the landing page without the onboarding dialog and meets it in the guest builder", async ({
+/** Scryfall's answer to the import's card lookup, which the browser sends. */
+const COLLECTION = {
+  object: "list",
+  not_found: [],
+  data: [
+    {
+      id: "00000000-0000-4000-8000-000000000263",
+      name: "Sol Ring",
+      type_line: "Artifact",
+      cmc: 1,
+      color_identity: [],
+    },
+  ],
+};
+
+/** Opens the guest builder and waits for the panel, which shows once the session has answered. */
+async function openGuestBuilder(page: Page): Promise<void> {
+  await page.goto("/builder/guest");
+  await expect(startPanel(page)).toBeVisible();
+}
+
+test("a first-time visitor meets no dialog, on the landing page or in the guest builder", async ({
   page,
 }) => {
   await page.goto("/");
-  // The dialog would open from an effect once the page has hydrated, so wait
-  // for the page to settle before asserting that it did not.
+  // A dialog would open from an effect once the page has hydrated, so wait
+  // for the page to settle before asserting that none did.
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("dialog", ONBOARDING_DIALOG)).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // The click fails if a modal backdrop covers the page.
   await page
@@ -27,5 +50,121 @@ test("a first-time visitor reads the landing page without the onboarding dialog 
     .click();
 
   await expect(page).toHaveURL(/\/builder\/guest$/);
-  await expect(page.getByRole("dialog", ONBOARDING_DIALOG)).toBeVisible();
+  await expect(startPanel(page)).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("the start panel leads to the commander search from the keyboard, and stays away once dismissed", async ({
+  page,
+}) => {
+  await openGuestBuilder(page);
+  const search = page.getByRole("textbox", { name: "Search cards" });
+  await expect(search).not.toBeFocused();
+
+  await startPanel(page)
+    .getByRole("button", { name: "Choose a commander" })
+    .press("Enter");
+  await expect(search).toBeFocused();
+
+  await startPanel(page)
+    .getByRole("button", { name: "Dismiss the start panel" })
+    .press("Enter");
+  await expect(startPanel(page)).toHaveCount(0);
+
+  // The panel shows once the session has answered, so its absence means nothing before that.
+  const session = page.waitForResponse("**/api/auth/session");
+  await page.reload();
+  await (await session).finished();
+  await expect(page.getByRole("heading", { name: "Guest Deck" })).toBeVisible();
+  await expect(startPanel(page)).toHaveCount(0);
+});
+
+test("a guest imports a pasted list from the start panel, which then goes and moves nothing", async ({
+  page,
+}) => {
+  await page.route("https://api.scryfall.com/cards/collection", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify(COLLECTION),
+    })
+  );
+  await openGuestBuilder(page);
+  const sortByName = page.getByRole("button", { name: "Name" }).last();
+  const before = await sortByName.boundingBox();
+
+  await startPanel(page)
+    .getByRole("button", { name: "Paste or import a list" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Import Decklist" });
+  await dialog
+    .getByRole("textbox", { name: "Decklist to import" })
+    .fill("Deck\n1 Sol Ring");
+  await dialog.getByRole("button", { name: "Preview decklist" }).click();
+  await dialog.getByRole("button", { name: "Import this preview" }).click();
+  await expect(
+    dialog.getByText("Successfully imported 1 cards.")
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await expect(dialog).toBeHidden();
+  await expect(startPanel(page)).toHaveCount(0);
+  expect(await sortByName.boundingBox()).toEqual(before);
+});
+
+test("a Moxfield refusal leads to the paste tab in one press", async ({
+  page,
+}) => {
+  await page.route("**/api/import/url", (route) =>
+    route.fulfill({
+      status: 422,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Refused", code: "moxfield_refused" }),
+    })
+  );
+  await openGuestBuilder(page);
+  await startPanel(page)
+    .getByRole("button", { name: "Paste or import a list" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Import Decklist" });
+  await dialog.getByRole("button", { name: "From URL" }).click();
+  await dialog
+    .getByRole("textbox", { name: /moxfield publicId/ })
+    .fill("https://moxfield.com/decks/abc123");
+  await dialog.getByRole("button", { name: "Import", exact: true }).click();
+
+  await dialog.getByRole("button", { name: "Paste the list instead" }).click();
+
+  await expect(
+    dialog.getByRole("textbox", { name: "Decklist to import" })
+  ).toBeFocused();
+});
+
+test.describe("on a 360 px phone", () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
+
+  test("the panel fits the screen, and choosing a commander opens the Search tab", async ({
+    page,
+  }) => {
+    await openGuestBuilder(page);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    // `tap` scrolls the action into view and fails if the tab bar covers it.
+    await startPanel(page)
+      .getByRole("button", { name: "Paste or import a list" })
+      .tap();
+    await expect(
+      page.getByRole("dialog", { name: "Import Decklist" })
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await startPanel(page)
+      .getByRole("button", { name: "Choose a commander" })
+      .tap();
+
+    const search = page.getByRole("textbox", { name: "Search cards" });
+    await expect(search).toBeVisible();
+    await expect(search).toBeFocused();
+  });
 });
