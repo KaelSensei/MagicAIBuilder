@@ -24,6 +24,8 @@ import {
   averageManaValue,
 } from "@/lib/deck/average-mana-value";
 import { manaCurveOf } from "@/lib/deck/curve-breakdown";
+import type { PlayedDeckCounts } from "@/lib/deck/played-deck-counts";
+import { sharedDeckCounts } from "@/lib/deck/shared-deck-counts";
 import { sharedDeckCurveCards } from "@/lib/deck/shared-deck-curve-cards";
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
 import { bracketTagClass } from "./bracket-badge-styles";
@@ -37,23 +39,6 @@ import { ViewerExportButton } from "./ViewerExportButton";
 
 /** Takes a chart out of its box: on this page a hairline separates sections. */
 const FLAT_CHART_CLASS = "rounded-none border-0 bg-transparent p-0";
-
-function computeColorDistribution(
-  cards: readonly ApiCard[]
-): Record<string, number> {
-  const dist: Record<string, number> = {};
-  for (const card of cards) {
-    for (const color of card.colorIdentity) {
-      dist[color] = (dist[color] ?? 0) + 1;
-    }
-  }
-  return dist;
-}
-
-/** How many rows are filed under a category: rows, not copies (see B2-41). */
-function rowsIn(cards: readonly ApiCard[], category: string): number {
-  return cards.filter((card) => card.category === category).length;
-}
 
 /** The cards beside the list: commander, partner and companion, in that order. */
 function commandZoneOf(cards: readonly ApiCard[]): readonly ApiCard[] {
@@ -88,11 +73,11 @@ function ShareTopBar() {
 function ShareHeader({
   deck,
   commanders,
-  gameChangers,
+  counts,
 }: {
   readonly deck: ApiSharedDeck;
   readonly commanders: readonly ApiCard[];
-  readonly gameChangers: number;
+  readonly counts: PlayedDeckCounts;
 }) {
   const t = useTranslations("deck.share");
   const namesakes = commanders.map((card) => card.name).join(" + ");
@@ -115,11 +100,11 @@ function ShareHeader({
           {deck.format}
         </span>
         <span className="text-[var(--text-secondary)] tabular-nums">
-          {t("cardCountLabel", { count: deck.cards.length })}
+          {t("cardCountLabel", { count: counts.totalCards })}
         </span>
-        {gameChangers > 0 ? (
+        {counts.gameChangersCount > 0 ? (
           <span className="tabular-nums">
-            {t("gameChangerCount", { count: gameChangers })}
+            {t("gameChangerCount", { count: counts.gameChangersCount })}
           </span>
         ) : null}
       </div>
@@ -201,19 +186,19 @@ function StatRow({
   );
 }
 
-/** The deck in numbers. They count rows, as the pinned tests record (B2-41). */
+/** The deck in numbers: the builder's, copies of the played cards (B2-41). */
 function ShareStats({
   deck,
   averageValue,
-  gameChangers,
+  counts,
 }: {
   readonly deck: ApiSharedDeck;
   readonly averageValue: number;
-  readonly gameChangers: number;
+  readonly counts: PlayedDeckCounts;
 }) {
   const t = useTranslations("deck");
   const format = useFormatter();
-  const { cards, budget } = deck;
+  const { budget } = deck;
 
   return (
     <div className="text-[0.8125rem]">
@@ -224,24 +209,21 @@ function ShareStats({
         label={t("share.bracketLabel")}
         value={`${deck.targetBracket}`}
       />
-      <StatRow label={t("share.totalCards")} value={`${cards.length}`} />
+      <StatRow label={t("share.totalCards")} value={`${counts.totalCards}`} />
       <StatRow
         label={t("share.avgCmc")}
         value={format.number(averageValue, AVERAGE_MANA_VALUE_FORMAT)}
       />
-      <StatRow label={t("stats.lands")} value={`${rowsIn(cards, "land")}`} />
-      <StatRow
-        label={t("share.creatures")}
-        value={`${rowsIn(cards, "creature")}`}
-      />
-      <StatRow label={t("stats.ramp")} value={`${rowsIn(cards, "ramp")}`} />
-      <StatRow label={t("stats.cardDraw")} value={`${rowsIn(cards, "draw")}`} />
-      <StatRow
-        label={t("stats.removal")}
-        value={`${rowsIn(cards, "removal")}`}
-      />
-      {gameChangers > 0 ? (
-        <StatRow label={t("share.gameChangers")} value={`${gameChangers}`} />
+      <StatRow label={t("stats.lands")} value={`${counts.lands}`} />
+      <StatRow label={t("share.creatures")} value={`${counts.creatures}`} />
+      <StatRow label={t("stats.ramp")} value={`${counts.ramp}`} />
+      <StatRow label={t("stats.cardDraw")} value={`${counts.draw}`} />
+      <StatRow label={t("stats.removal")} value={`${counts.removal}`} />
+      {counts.gameChangersCount > 0 ? (
+        <StatRow
+          label={t("share.gameChangers")}
+          value={`${counts.gameChangersCount}`}
+        />
       ) : null}
       {budget === null ? null : (
         <StatRow
@@ -282,13 +264,10 @@ export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
     [deck.cards]
   );
   const manaCurve = useMemo(() => manaCurveOf(curveCards), [curveCards]);
-  const colorDist = useMemo(
-    () => computeColorDistribution(deck.cards),
-    [deck.cards]
-  );
+  // The page lists every zone; its numbers are the builder's, for the deck you play (B2-41).
+  const counts = useMemo(() => sharedDeckCounts(deck.cards), [deck.cards]);
   // The builder's rule on the builder's rows: the deck's own rows, the command zone set apart (I-37).
   const avgCmc = useMemo(() => averageManaValue(mainCards), [mainCards]);
-  const gameChangers = deck.cards.filter((card) => card.isGameChanger).length;
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)]">
@@ -298,11 +277,7 @@ export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
           commandZone={commandZone}
           cards={mainCards}
           header={
-            <ShareHeader
-              deck={deck}
-              commanders={commanders}
-              gameChangers={gameChangers}
-            />
+            <ShareHeader deck={deck} commanders={commanders} counts={counts} />
           }
           actions={
             <>
@@ -322,15 +297,11 @@ export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
               className={FLAT_CHART_CLASS}
             />
             <ColorDistribution
-              distribution={colorDist}
+              distribution={counts.colorDistribution}
               titleAs="h3"
               className={FLAT_CHART_CLASS}
             />
-            <ShareStats
-              deck={deck}
-              averageValue={avgCmc}
-              gameChangers={gameChangers}
-            />
+            <ShareStats deck={deck} averageValue={avgCmc} counts={counts} />
           </div>
         </DeckShowcase>
       </main>
