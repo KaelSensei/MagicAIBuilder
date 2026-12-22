@@ -250,7 +250,7 @@ Moxfield and Archidekt keep a deck's history. They do not anchor it to "the list
 
 ### Scope
 
-- [ ] Compare the current main deck and command zone with the snapshot of the latest recorded playtest session. Show added, cut and quantity changes. Considering and Sideboard stay out of the diff.
+- [x] Done in #2250, in the builder's History panel, for the owner only: compare the current main deck and command zone with the snapshot of the latest recorded playtest session. Show added, cut and quantity changes. Considering and Sideboard stay out of the diff.
 - [ ] When I-35 has a game for this deck, prefer that game's frozen list over the goldfish snapshot, and say which anchor was used.
 - [ ] Offer the diff to a pod only when the deck is already shared with that pod. No commentary, no model.
 
