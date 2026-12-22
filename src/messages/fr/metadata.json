@@ -15,6 +15,7 @@
   },
   "deck": {
     "title": "{name} par {author}",
+    "tableTitle": "{name}, vue de table",
     "description": "Commandant : {commander} · Bracket {bracket} · {format}",
     "socialTitle": "{name} par {author}",
     "socialDescription": {
@@ -50,6 +51,7 @@
   },
   "share": {
     "title": "{name}",
+    "tableTitle": "{name}, vue de table",
     "description": "Commandant : {commander} · {cardCount, plural, one {# carte} other {# cartes}} · Bracket {bracket} · {format}",
     "noCommander": "Aucun commandant",
     "notFound": "Deck introuvable"

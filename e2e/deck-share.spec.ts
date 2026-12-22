@@ -15,13 +15,14 @@
  *
  * @module e2e/deck-share
  */
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { THEME_STORAGE_KEY } from "@/lib/theme/preference";
 import { test, expect } from "./fixtures";
 import {
   fixtureCards,
   getThroughApi,
   openDeckInListView,
+  shareDeckThroughApi,
   suppressOnboarding,
   waitForBuilder,
   type DeckSeed,
@@ -37,30 +38,6 @@ const SHARE_DECK: DeckSeed = {
  * as the browser computes it.
  */
 const LIGHT_THEME_SECONDARY_TEXT = "rgb(86, 88, 94)";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-/**
- * Opens a share link for the deck through the API, as its owner.
- *
- * @returns the link's token
- */
-async function shareTokenFor(
-  request: APIRequestContext,
-  deckId: string
-): Promise<string> {
-  const created = await request.post(`/api/decks/${deckId}/share`);
-  expect(created.ok(), await created.text()).toBe(true);
-  const body: unknown = await created.json();
-  const token =
-    isRecord(body) && typeof body.shareToken === "string"
-      ? body.shareToken
-      : "";
-  expect(token).not.toBe("");
-  return token;
-}
 
 /**
  * Stores an explicit light-theme choice before the page loads, the way the
@@ -133,7 +110,7 @@ test.describe("Deck sharing with a signed-out visitor", () => {
   }) => {
     const deckId = await seededDeck.create(SHARE_DECK);
 
-    const token = await shareTokenFor(request, deckId);
+    const token = await shareDeckThroughApi(request, deckId);
 
     await suppressOnboarding(page);
     await page.goto(`/share/${token}`);
@@ -157,7 +134,7 @@ test.describe("Deck sharing with a signed-out visitor", () => {
     seededDeck,
   }) => {
     const deckId = await seededDeck.create(SHARE_DECK);
-    const token = await shareTokenFor(request, deckId);
+    const token = await shareDeckThroughApi(request, deckId);
 
     await suppressOnboarding(page);
     await chooseLightTheme(page);

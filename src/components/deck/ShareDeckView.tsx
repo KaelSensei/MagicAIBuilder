@@ -33,6 +33,7 @@ import { ColorDistribution } from "./ColorDistribution";
 import { DeckShowcase } from "./DeckShowcase";
 import { DECK_PAGE_CLASS } from "./deck-showcase-layout";
 import { ManaCurve } from "./ManaCurve";
+import { TableViewLink } from "./TableViewLink";
 
 /** Takes a chart out of its box: on this page a hairline separates sections. */
 const FLAT_CHART_CLASS = "rounded-none border-0 bg-transparent p-0";
@@ -272,14 +273,16 @@ function ShareStats({
 
 interface ShareDeckViewProps {
   readonly deck: ApiSharedDeck;
+  /** The link's table view, without its locale. */
+  readonly tableHref: string;
 }
 
 /**
  * The shared deck page.
  *
- * @param props - the deck as the share link serves it
+ * @param props - the deck as the share link serves it, and its table view
  */
-export function ShareDeckView({ deck }: ShareDeckViewProps) {
+export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
   const commandZone = useMemo(() => commandZoneOf(deck.cards), [deck.cards]);
   const commanders = commandZone.filter((card) => commandSlotOf(card) !== null);
   const mainCards = useMemo(
@@ -318,6 +321,7 @@ export function ShareDeckView({ deck }: ShareDeckViewProps) {
             <>
               <ForkButton deckId={deck.id} />
               <CopyLinkButton />
+              <TableViewLink href={tableHref} className="mt-2 w-full" />
             </>
           }
         >
