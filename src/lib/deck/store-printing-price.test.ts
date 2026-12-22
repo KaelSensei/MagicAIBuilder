@@ -106,7 +106,7 @@ describe("deck store — a printing swap carries the new printing's price (I-57 
     expect(savedRow()).toMatchObject({ scryfallId: "sol-ring-c21", price: 2.5 });
     expect(recordedToasts(toasts)).toContainEqual([
       "error",
-      "Could not save card printing — try again",
+      "Could not save card printing. Try again.",
     ]);
   });
 });

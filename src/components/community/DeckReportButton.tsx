@@ -93,7 +93,7 @@ export function DeckReportButton({ deckId, isSignedIn, isOwner }: DeckReportButt
         {t("action")}
       </button>
       {open && (
-          <dialog ref={dialogRef} onKeyDown={handleDialogKeyDown} onCancel={() => setOpen(false)} aria-labelledby="report-title" className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl backdrop:bg-black/70">
+          <dialog ref={dialogRef} onKeyDown={handleDialogKeyDown} onCancel={() => setOpen(false)} aria-labelledby="report-title" className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-2xl backdrop:bg-black/70">
             <div className="mb-4 flex items-center justify-between">
               <h2 id="report-title" className="font-semibold text-[var(--text-primary)]">{t("title")}</h2>
               <button type="button" onClick={() => setOpen(false)} aria-label={t("close")} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">

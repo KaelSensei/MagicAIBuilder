@@ -28,7 +28,7 @@ const ENDPOINT = "/api/user/api-keys";
 const FIXTURE_TOKEN = "mab_FIXTURE-not-a-real-key-0000000000000000";
 const FIXTURE_PREFIX = "mab_FIXTUR";
 
-const REVEAL_HEADING = "Copy this key now — it will not be shown again";
+const REVEAL_HEADING = "Copy this key now. It will not be shown again.";
 
 /** What the page posts; mirrors the route's own `createSchema` loosely. */
 const createBody = z.object({

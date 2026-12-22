@@ -251,14 +251,14 @@ const FAILED_REQUESTS: readonly FailedDeckRequest[] = [
     request: "the commander",
     fail: () => api.changeCommandZone.mockRejectedValueOnce(SERVER_ERROR),
     run: () => store().setCommander(KENRITH),
-    en: "Could not save commander — try again",
+    en: "Could not save commander. Try again.",
     fr: "Impossible d’enregistrer le commandant. Réessayez.",
   },
   {
     request: "the partner",
     fail: () => api.changeCommandZone.mockRejectedValueOnce(SERVER_ERROR),
     run: () => store().setPartner(TYMNA),
-    en: "Could not save partner — try again",
+    en: "Could not save partner. Try again.",
     fr: "Impossible d’enregistrer le partenaire. Réessayez.",
   },
   {
@@ -268,7 +268,7 @@ const FAILED_REQUESTS: readonly FailedDeckRequest[] = [
       holdOpenDeck({ commander: KENRITH_ROW });
       return store().setCompanion(JEGANTHA);
     },
-    en: "Could not save companion — try again",
+    en: "Could not save companion. Try again.",
     fr: "Impossible d’enregistrer le compagnon. Réessayez.",
   },
   {
@@ -278,7 +278,7 @@ const FAILED_REQUESTS: readonly FailedDeckRequest[] = [
       holdOpenDeck({ commander: KENRITH_ROW, companion: LURRUS_ROW });
       return store().setCompanion(null);
     },
-    en: "Could not remove companion — try again",
+    en: "Could not remove companion. Try again.",
     fr: "Impossible de retirer le compagnon. Réessayez.",
   },
   {
@@ -319,14 +319,14 @@ const FAILED_REQUESTS: readonly FailedDeckRequest[] = [
     request: "a card's quantity",
     fail: () => api.updateCardQuantity.mockRejectedValueOnce(SERVER_ERROR),
     run: () => store().updateCardQuantity(ISLANDS.id, 1),
-    en: "Could not save card quantity — previous quantity restored.",
+    en: "Could not save card quantity. The previous quantity is restored.",
     fr: "Impossible d’enregistrer la quantité de la carte. La quantité précédente est rétablie.",
   },
   {
     request: "a card's printing",
     fail: () => api.updateCardPrinting.mockRejectedValueOnce(SERVER_ERROR),
     run: () => store().swapCardPrinting(CARD_ID, SOL_RING_PRINTING),
-    en: "Could not save card printing — try again",
+    en: "Could not save card printing. Try again.",
     fr: "Impossible d’enregistrer l’édition de la carte. Réessayez.",
   },
   {

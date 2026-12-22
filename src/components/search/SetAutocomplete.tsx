@@ -132,7 +132,7 @@ export function SetAutocomplete({
 
   return (
     <div ref={ref} className="relative">
-      <div className={`flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] focus-within:border-[var(--focus-ring)] transition-colors ${focusWithinRingClassName}`}>
+      <div className={`flex items-center rounded-lg border border-[var(--line)] bg-[var(--surface)] focus-within:border-[var(--focus-ring)] transition-colors ${focusWithinRingClassName}`}>
         <span className="pl-3 text-[var(--text-secondary)]">
           <Search className="w-4 h-4" />
         </span>
@@ -160,7 +160,7 @@ export function SetAutocomplete({
         )}
       </div>
       {open && (
-        <div className="absolute top-full mt-1 left-0 right-0 bg-[var(--surface)] border border-[var(--border)] rounded-lg shadow-lg z-20 overflow-hidden">
+        <div className="absolute top-full mt-1 left-0 right-0 bg-[var(--surface)] border border-[var(--line)] rounded-lg shadow-lg z-20 overflow-hidden">
           {loading && (
             <div className="px-3 py-3 text-sm text-[var(--text-secondary)] flex items-center gap-2">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -207,7 +207,7 @@ export function SetAutocomplete({
                 </button>
               ))}
               {input.length === 0 && allSets.length > 12 && (
-                <div className="px-3 py-2 text-xs text-[var(--text-secondary)] border-t border-[var(--border)]">
+                <div className="px-3 py-2 text-xs text-[var(--text-secondary)] border-t border-[var(--line)]">
                   {t("setsAvailable", { count: allSets.length })}
                 </div>
               )}

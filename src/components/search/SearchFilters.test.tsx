@@ -179,7 +179,7 @@ describe("SearchFilters: colours", () => {
       names.map((name) => button(name))
     );
     expect(button("Colorless")).toHaveAccessibleDescription(
-      "Colorless (c:c) — artifacts, Eldrazi, etc."
+      "Colorless (c:c): artifacts, Eldrazi, etc."
     );
     expect(button("Land")).toHaveAccessibleDescription("Lands (t:land)");
   });

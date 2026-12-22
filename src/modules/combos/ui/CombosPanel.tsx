@@ -76,7 +76,7 @@ function PrerequisiteList({
 
   return (
     <div className="space-y-1">
-      <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
+      <p className="text-[0.6875rem] font-medium text-[var(--text-secondary)]">
         {t("combos.prerequisites")}
       </p>
       <ul className="list-disc space-y-0.5 pl-4 text-xs text-[var(--text-primary)] leading-relaxed">
@@ -98,7 +98,7 @@ function ComboCard({ combo }: { readonly combo: Combo }) {
   const t = useTranslations("deck");
 
   return (
-    <li className="rounded bg-[var(--surface-hover)] border border-[var(--border)] p-3 space-y-2">
+    <li className="rounded bg-[var(--surface-hover)] border border-[var(--line)] p-3 space-y-2">
       {/* Cards involved */}
       <div className="flex flex-wrap gap-1">
         {combo.cards.map((cardName) => (
@@ -120,10 +120,10 @@ function ComboCard({ combo }: { readonly combo: Combo }) {
               "px-1.5 py-0.5 text-xs rounded border font-medium",
               combo.isInfinite
                 ? "bg-red-500/15 text-red-300 border-red-500/30"
-                : "bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)]"
+                : "bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--line)]"
             )}
           >
-            {combo.isInfinite && "♾ "}
+            {combo.isInfinite && "∞ "}
             {effect}
           </span>
         ))}
@@ -140,7 +140,7 @@ function ComboCard({ combo }: { readonly combo: Combo }) {
 
       <OutboundLink
         href={`${SPELLBOOK_URL}combo/${encodeURIComponent(combo.id)}/`}
-        className="inline-block text-[10px] text-[var(--text-secondary)] underline underline-offset-2"
+        className="inline-block text-[0.6875rem] text-[var(--text-secondary)] underline underline-offset-2"
       >
         {t("combos.viewOnSpellbook")}
       </OutboundLink>
@@ -175,12 +175,12 @@ export function CombosPanel({
   return (
     <div
       className={cn(
-        "rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4 space-y-3",
+        "rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4 space-y-3",
         className
       )}
     >
       <div className="flex items-center justify-between">
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide">
+        <p className="text-xs text-[var(--text-secondary)]">
           {t("combos.title")}
         </p>
         {isLoading && (
@@ -200,7 +200,7 @@ export function CombosPanel({
       )}
 
       {isSettled && observedDate && (
-        <p className="text-[10px] text-[var(--text-secondary)]">
+        <p className="text-[0.6875rem] text-[var(--text-secondary)]">
           {t.rich("combos.credit", {
             link: spellbookCreditLink(
               t("combos.observedLabel", { date: observedDate })

@@ -183,7 +183,7 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
 
         {/* Search dropdown */}
         {results.length > 0 && (
-          <div className="border border-[var(--border)] rounded-lg overflow-hidden mb-4 max-h-48 overflow-y-auto">
+          <div className="border border-[var(--line)] rounded-lg overflow-hidden mb-4 max-h-48 overflow-y-auto">
             {results.map((card) => (
               <button
                 type="button"
@@ -218,7 +218,7 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="flex h-7 w-7 items-center justify-center rounded-[var(--lumen-radius-pill)] border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+                  className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] border border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:text-[var(--text-primary)]"
                 >
                   −
                 </button>
@@ -228,7 +228,7 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="flex h-7 w-7 items-center justify-center rounded-[var(--lumen-radius-pill)] border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+                  className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] border border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:text-[var(--text-primary)]"
                 >
                   +
                 </button>
@@ -247,10 +247,10 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
                     key={c}
                     onClick={() => setCondition(c)}
                     className={cn(
-                      "rounded-[var(--lumen-radius-pill)] border px-2 py-1 text-xs transition-colors",
+                      "rounded-[var(--radius-control)] border px-2 py-1 text-xs transition-colors",
                       condition === c
                         ? "border-[var(--accent)] text-[var(--accent-text)] bg-[var(--accent)]/10"
-                        : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50"
+                        : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"
                     )}
                   >
                     {c}
@@ -268,13 +268,13 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
                 type="button"
                 onClick={() => setFoil((f) => !f)}
                 className={cn(
-                  "rounded-[var(--lumen-radius-pill)] border px-3 py-1 text-xs transition-colors",
+                  "rounded-[var(--radius-control)] border px-3 py-1 text-xs transition-colors",
                   foil
                     ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
-                    : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
+                    : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"
                 )}
               >
-                ✨ {foil ? t("foil") : t("nonFoil")}
+                {foil ? t("foil") : t("nonFoil")}
               </button>
             </div>
           </div>
@@ -291,7 +291,6 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
             size="sm"
             onClick={handleAdd}
             disabled={!selected || isSyncing || added}
-            className={added ? "bg-green-600 hover:bg-green-600" : undefined}
           >
             {added && (
               <>

@@ -54,9 +54,9 @@ export function TokenLibraryPanel({ cards }: TokenLibraryPanelProps) {
   );
 
   return (
-    <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+    <section className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <p className="text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+        <p className="text-xs text-[var(--text-secondary)]">
           {t("stats.tokenLibrary")}
         </p>
         <div className="flex items-center gap-1">

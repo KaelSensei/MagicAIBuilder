@@ -77,7 +77,7 @@ export function DeckFolderActions({
         aria-label={t("rename")}
         disabled={busy || !folderId}
         onClick={() => void rename()}
-        className="rounded border border-[var(--border)] p-2 disabled:opacity-40"
+        className="rounded border border-[var(--line)] p-2 disabled:opacity-40"
       >
         <Pencil className="h-4 w-4" />
       </button>

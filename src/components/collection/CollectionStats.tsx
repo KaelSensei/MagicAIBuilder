@@ -1,6 +1,7 @@
 "use client";
 /**
- * The collection page's three figures: unique cards, total cards, total value.
+ * The collection page's three figures on one line under its title: unique
+ * cards, total cards, total value.
  *
  * Collection context. They cover every owned row, whatever the page's name
  * filter shows.
@@ -8,8 +9,6 @@
  * @module collection/CollectionStats
  */
 import { useFormatter, useTranslations } from "next-intl";
-import { cardSurfaceClassName } from "@/components/ui/Card";
-import { cn } from "@/components/ui/utils";
 import type { CollectionCard } from "@/lib/collection/types";
 import { groupPrice } from "@/lib/deck/price-breakdown";
 
@@ -18,7 +17,7 @@ interface CollectionStatsProps {
   readonly cards: readonly CollectionCard[];
 }
 
-/** The total value as the card shows it. */
+/** The total value as the line shows it. */
 interface TotalValueText {
   /** The known prices added up, or a dash when no owned copy has a price. */
   readonly shown: string;
@@ -62,48 +61,33 @@ export function CollectionStats({ cards }: CollectionStatsProps) {
   const totalValue = useTotalValue(cards);
 
   return (
-    <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <StatCard
-        label={t("stats.uniqueCards")}
-        value={cards.length.toString()}
-      />
-      <StatCard label={t("stats.totalCards")} value={totalCards.toString()} />
-      <StatCard
+    <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--text-secondary)] tabular-nums">
+      <Figure label={t("stats.uniqueCards")} value={cards.length.toString()} />
+      <Figure label={t("stats.totalCards")} value={totalCards.toString()} />
+      <Figure
         label={t("stats.totalValue")}
         value={totalValue.shown}
         note={totalValue.note}
-        highlight
       />
-    </div>
+    </dl>
   );
 }
 
-function StatCard({
+function Figure({
   label,
   value,
   note,
-  highlight,
 }: {
   readonly label: string;
   readonly value: string;
-  /** What the figure leaves out, shown under it; absent when it is complete. */
+  /** What the figure leaves out, shown after it; absent when it is complete. */
   readonly note?: string;
-  readonly highlight?: boolean;
 }) {
   return (
-    <div className={cn(cardSurfaceClassName, "p-4")}>
-      <p className="text-xs text-[var(--text-secondary)] mb-1">{label}</p>
-      <p
-        className={cn(
-          "text-2xl font-bold",
-          highlight ? "text-[var(--accent-text)]" : "text-[var(--text-primary)]"
-        )}
-      >
-        {value}
-      </p>
-      {note && (
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">{note}</p>
-      )}
+    <div className="flex flex-wrap items-baseline gap-x-1.5">
+      <dt>{label}</dt>
+      <dd className="font-medium text-[var(--text-primary)]">{value}</dd>
+      {note && <dd>{note}</dd>}
     </div>
   );
 }

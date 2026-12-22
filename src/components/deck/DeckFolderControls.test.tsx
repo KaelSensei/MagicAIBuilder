@@ -19,14 +19,25 @@ function renderWithFolder(folderName: string) {
   );
 }
 
+/** Opens the folder manager, the toolbar's "Organize" tool. */
+async function openOrganizer(): Promise<void> {
+  await userEvent.click(screen.getByRole("button", { name: "Organize" }));
+}
+
 describe("DeckFolderControls folder names", () => {
-  it("a folder named '{W}{U} Control' shows the white and blue mana symbols with their letters", async () => {
+  it("a folder named '{W}{U} Control' shows the white and blue mana symbols, and reads as 'W U Control'", async () => {
     renderWithFolder("{W}{U} Control");
 
-    const chip = await screen.findByRole("button", { name: "W U Control" });
-    expect(within(chip).getByText("W")).toBeInTheDocument();
-    expect(within(chip).getByText("U")).toBeInTheDocument();
-    expect(chip).not.toHaveTextContent("{");
+    const tab = await screen.findByRole("button", { name: "W U Control" });
+    expect(
+      within(tab)
+        .getAllByAltText(/./)
+        .map((symbol) => symbol.getAttribute("src"))
+    ).toEqual([
+      expect.stringMatching(/\/W\.svg$/),
+      expect.stringMatching(/\/U\.svg$/),
+    ]);
+    expect(tab).not.toHaveTextContent("{");
   });
 
   it("keeps a folder name with an unknown token as typed", async () => {
@@ -39,6 +50,7 @@ describe("DeckFolderControls folder names", () => {
 
   it("keeps the name as typed inside a native option, which cannot hold a symbol", async () => {
     renderWithFolder("{W}{U} Control");
+    await openOrganizer();
 
     const manage = await screen.findByRole("combobox", {
       name: /folder to manage/i,
@@ -50,6 +62,36 @@ describe("DeckFolderControls folder names", () => {
 });
 
 describe("DeckFolderControls", () => {
+  // The library is for finding a deck, so the folder forms wait behind one press.
+  it("keeps the folder forms out of reach until the player opens Organize", async () => {
+    renderWithFolder("Competitive");
+    const organize = screen.getByRole("button", {
+      name: "Organize",
+      expanded: false,
+    });
+    expect(
+      screen.queryByRole("textbox", { name: "New folder name" })
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(organize);
+
+    expect(organize).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("textbox", { name: "New folder name" })
+    ).toBeInTheDocument();
+  });
+
+  it("marks the chosen folder as the pressed one of the row", async () => {
+    renderWithFolder("Competitive");
+    await screen.findByRole("button", { name: "Competitive" });
+
+    expect(
+      screen
+        .getAllByRole("button", { pressed: true })
+        .map((tab) => tab.textContent)
+    ).toEqual(["All decks"]);
+  });
+
   it("moves selected decks into the selected private folder", async () => {
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
@@ -71,6 +113,7 @@ describe("DeckFolderControls", () => {
       />
     );
 
+    await openOrganizer();
     const deckSelect = await screen.findByLabelText(/deck to move/i);
     await userEvent.selectOptions(deckSelect, "deck-1");
     fireEvent.change(screen.getByLabelText(/destination folder/i), {

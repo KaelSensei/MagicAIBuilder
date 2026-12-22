@@ -71,10 +71,7 @@ export function DeckComparisonPanel({
   if (decks.length < 2) return null;
 
   return (
-    <section
-      className="mb-8 border-y border-[var(--border)] py-5"
-      aria-labelledby="deck-comparison-title"
-    >
+    <section aria-labelledby="deck-comparison-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
           <h2
@@ -120,7 +117,7 @@ export function DeckComparisonPanel({
           type="button"
           onClick={handleCompare}
           disabled={isLoading || leftId === rightId}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />

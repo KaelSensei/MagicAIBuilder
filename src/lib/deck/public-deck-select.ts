@@ -35,6 +35,7 @@ export const PUBLIC_DECK_CARD_SELECT = {
   id: true,
   scryfallId: true,
   name: true,
+  manaCost: true,
   cmc: true,
   colorIdentity: true,
   price: true,
@@ -89,7 +90,6 @@ export type PublicDeckRecord = Prisma.DeckGetPayload<{
  */
 const FORK_SOURCE_CARD_SELECT = {
   ...PUBLIC_DECK_CARD_SELECT,
-  manaCost: true,
   typeLine: true,
   oracleText: true,
   power: true,

@@ -1,7 +1,9 @@
 /**
  * The top of My Decks at desktop, tablet and phone widths: every control can be read and reached.
  * The search, the card filter, the format, the view, the sort and the two actions once shared one
- * row, so they covered each other and ran past the page's edge on a desktop.
+ * row, so they covered each other and ran past the page's edge on a desktop. They now take three
+ * rows: the title with the actions, the search with the view and the sort, then the folders with
+ * the tools that open on demand.
  *
  * @module e2e/decks-header
  */
@@ -17,15 +19,21 @@ interface Box {
   readonly bottom: number;
 }
 
-/** The boxes of the visible controls before the deck list, named for a readable failure. */
+/** The boxes of the visible controls before the first deck, named for a readable failure. */
 function controlBoxes(page: Page): Promise<readonly Box[]> {
   const controls: Locator = page
     .getByRole("main")
     .locator(":is(h1, label, legend, input, select, button):visible");
   return controls.evaluateAll((elements) => {
-    const filter = document.querySelector("main > div");
+    const firstDeck = document.querySelector('[data-testid="deck-card"]');
+    if (firstDeck === null) return [];
     return elements
-      .filter((element) => filter?.contains(element))
+      .filter(
+        (element) =>
+          (element.compareDocumentPosition(firstDeck) &
+            Node.DOCUMENT_POSITION_FOLLOWING) !==
+          0
+      )
       .map((element) => {
         const { left, right, top, bottom } = element.getBoundingClientRect();
         const name =
@@ -73,7 +81,10 @@ for (const { locale, width } of [
     await suppressOnboarding(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/${locale}/decks`);
-    await expect(page.getByText(name).first()).toBeVisible();
+    // A deck card: the closed tools of the page also name the deck, in their lists.
+    await expect(
+      page.getByTestId("deck-card").filter({ hasText: name }).first()
+    ).toBeVisible();
 
     const boxes = await controlBoxes(page);
     await testInfo.attach(`decks-${locale}-${width}`, {

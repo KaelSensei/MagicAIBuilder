@@ -26,14 +26,16 @@ export function CommanderAnnouncementView({
   const format = useFormatter();
 
   return (
-    <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 flex flex-col gap-4">
+    <main className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-4">
       <Link href="/rules/changes" className="text-sm underline w-fit">
         {t("everyAnnouncement")}
       </Link>
-      <h1 className="text-2xl font-bold">
+      <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
         {announcementDayText(format, announcement.date)}
       </h1>
-      <AnnouncementChanges announcement={announcement} />
+      <div className="max-w-3xl border-t border-[var(--line)] pt-6 flex flex-col gap-3">
+        <AnnouncementChanges announcement={announcement} />
+      </div>
     </main>
   );
 }

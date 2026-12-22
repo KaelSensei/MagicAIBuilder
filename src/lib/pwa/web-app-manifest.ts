@@ -10,8 +10,8 @@
  * The text comes from the locale's catalogue (`metadata.manifest`, ADR 0008);
  * this module owns the addresses, colours and icons.
  *
- * Colours are the Lumen tokens in `src/styles/globals.css`: accent `#7c3aed`
- * in both themes, and the dark background `#1b1628` behind the launch screen.
+ * Both colours are the dark `--background` of `src/styles/globals.css`,
+ * `#0e0f10`: the window bar and the launch screen continue the app.
  *
  * @module pwa/web-app-manifest
  */
@@ -58,8 +58,8 @@ export interface WebAppManifest {
   readonly display: "standalone";
   readonly start_url: string;
   readonly lang: SupportedLocale;
-  readonly theme_color: "#7c3aed";
-  readonly background_color: "#1b1628";
+  readonly theme_color: "#0e0f10";
+  readonly background_color: "#0e0f10";
   readonly icons: readonly InstallIcon[];
   readonly shortcuts: readonly InstallShortcut[];
 }
@@ -107,8 +107,8 @@ export function buildWebAppManifest(
     display: "standalone",
     start_url: localePath(locale, "/"),
     lang: locale,
-    theme_color: "#7c3aed",
-    background_color: "#1b1628",
+    theme_color: "#0e0f10",
+    background_color: "#0e0f10",
     icons: ICONS,
     shortcuts: [
       { name: copy.shortcuts.library, url: localePath(locale, "/decks") },

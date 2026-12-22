@@ -98,7 +98,7 @@ export function Modal({
             selector's max-w-5xl) stays clear of a notch in landscape (I-40 requirement 2.1). */}
         <Dialog.Overlay asChild>
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 safe-px-0 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 safe-px-0"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
@@ -119,7 +119,7 @@ export function Modal({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
               >
                 {(title || showClose) && (
-                  <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
+                  <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--line)]">
                     {title && (
                       <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">
                         {title}

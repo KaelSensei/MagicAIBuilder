@@ -59,7 +59,7 @@ const DEFAULT_MINIMUM: Readonly<Record<DrawOddsTarget["kind"], number>> = {
 
 /** A small explanatory line under the figure. */
 const NOTE_CLASS =
-  "mt-2 text-[10px] leading-snug text-[var(--text-secondary)] opacity-70";
+  "mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)] opacity-70";
 
 /**
  * Reads a count the player typed. A blank field is not a zero: it stays
@@ -213,7 +213,7 @@ function QuestionInputs({ question }: { readonly question: DrawOddsQuestion }) {
   ];
 
   return (
-    <dl className="divide-y divide-[var(--border)]">
+    <dl className="divide-y divide-[var(--line)]">
       {rows.map((row) => (
         <div key={row.label} className="flex items-center justify-between py-1">
           <dt className="text-xs text-[var(--text-secondary)]">{row.label}</dt>
@@ -270,11 +270,11 @@ export function DrawOddsPanel({ deck }: DrawOddsPanelProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4"
+      className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4"
     >
       <h3
         id={headingId}
-        className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2"
+        className="text-xs text-[var(--text-secondary)] mb-2"
       >
         {t("title")}
       </h3>

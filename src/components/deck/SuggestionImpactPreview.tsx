@@ -27,7 +27,7 @@ function Metric({
   readonly after: string | number;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-md bg-[var(--surface)] px-2 py-1.5 text-[11px]">
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-md bg-[var(--surface)] px-2 py-1.5 text-[0.6875rem]">
       <span className="text-[var(--text-secondary)]">{label}</span>
       <div className="ml-auto flex items-center gap-2">
         <span className="font-medium text-[var(--text-primary)]">{before}</span>
@@ -76,9 +76,9 @@ export function SuggestionImpactPreview({
   return (
     <section
       aria-label={t("title")}
-      className="space-y-1.5 rounded-md border border-[var(--border)] p-2"
+      className="space-y-1.5 rounded-md border border-[var(--line)] p-2"
     >
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+      <p className="text-[0.6875rem] font-medium text-[var(--text-secondary)]">
         {t("title")}
       </p>
       <Metric
@@ -103,7 +103,7 @@ export function SuggestionImpactPreview({
         after={priceText(impact.after.price)}
       />
       {warningCount > 0 && (
-        <div className="flex items-start gap-1.5 pt-1 text-[10px] text-amber-400">
+        <div className="flex items-start gap-1.5 pt-1 text-[0.6875rem] text-amber-400">
           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
           <span>{t("evidenceWarning", { count: warningCount })}</span>
         </div>

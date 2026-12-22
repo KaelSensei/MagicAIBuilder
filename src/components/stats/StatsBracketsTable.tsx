@@ -32,7 +32,7 @@ export function StatsBracketsTable({
         <caption className="mb-2 text-left text-lg font-semibold">
           {t("brackets.caption")}
         </caption>
-        <thead className="text-xs uppercase text-[var(--text-secondary)]">
+        <thead className="text-xs text-[var(--text-secondary)] [&_th]:font-medium">
           <tr>
             <th scope="col" className="px-2 py-1">
               {t("brackets.header")}

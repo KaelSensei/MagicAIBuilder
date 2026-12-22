@@ -17,7 +17,7 @@ import { cn } from "@/components/ui/utils";
 /** One colour per kind, so a reader tells the kinds apart before reading the label. */
 const PROVENANCE_STYLES: Record<MetaEvidenceKind, string> = {
   popular: "border-sky-400/30 bg-sky-400/10 text-sky-300",
-  synergy: "border-violet-400/30 bg-violet-400/10 text-violet-300",
+  synergy: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
   tournament: "border-amber-400/30 bg-amber-400/10 text-amber-300",
   ai: "border-fuchsia-400/30 bg-fuchsia-400/10 text-fuchsia-300",
 };
@@ -42,7 +42,7 @@ export function RecommendationProvenance({
     <span
       aria-label={t("meta.provenanceLabel", { kind: label })}
       className={cn(
-        "inline-flex rounded-full border px-1.5 py-0.5 text-[9px] font-semibold leading-none",
+        "inline-flex rounded border px-1.5 py-0.5 text-[0.6875rem] font-semibold leading-none",
         PROVENANCE_STYLES[kind]
       )}
     >

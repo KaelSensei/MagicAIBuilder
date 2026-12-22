@@ -408,7 +408,7 @@ const CONTROL_BRACKET_3: Answers = {
   budget: /^Budget/,
   colors: ["Blue"],
   strategy: /Control/,
-  bracket: /Bracket 3 — Clash/,
+  bracket: /Bracket 3: Clash/,
 };
 
 /** Answers the first four steps and stops on the commander step. */
@@ -437,7 +437,7 @@ async function answerOpenWizardUpToCommander(answers: Answers): Promise<void> {
 async function answerUpToPlan(answers?: Answers): Promise<void> {
   await answerUpToCommander(answers);
   fireEvent.click(
-    screen.getByRole("button", { name: "Skip — let the AI choose" })
+    screen.getByRole("button", { name: "Skip and let the AI choose" })
   );
   await screen.findByRole("heading", { name: HEADINGS.plan });
 }
@@ -467,7 +467,7 @@ async function generateDeckInFrench(): Promise<void> {
   await chooseInFrench(/Contrôle Contrer et contrôler/);
   await chooseInFrench(/Affrontement \(bracket 3\)/);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Passer — laisser l’IA choisir" })
+    await screen.findByRole("button", { name: "Passer et laisser l’IA choisir" })
   );
   await screen.findByRole("heading", { name: "Vérifiez le plan du deck" });
   fireEvent.click(screen.getByRole("button", { name: "Générer le deck" }));
@@ -710,7 +710,7 @@ describe("DeckWizard flow (characterization)", () => {
       await continueTo(HEADINGS.bracket);
       expect(continueButton()).toBeDisabled();
       fireEvent.click(
-        screen.getByRole("button", { name: /Bracket 5 — Unlimited/ })
+        screen.getByRole("button", { name: /Bracket 5: Unlimited/ })
       );
 
       await continueTo(HEADINGS.commander);
@@ -783,7 +783,7 @@ describe("DeckWizard flow (characterization)", () => {
         budget: /^Budget/,
         colors: ["Blue"],
         strategy: /Control/,
-        bracket: /Bracket 1 — Exhibition/,
+        bracket: /Bracket 1: Exhibition/,
       });
       fireEvent.change(screen.getByPlaceholderText("Search for a commander…"), {
         target: { value: "Talr" },
@@ -811,7 +811,7 @@ describe("DeckWizard flow (characterization)", () => {
         budget: /^No Limit/,
         colors: ["Blue", "White"],
         strategy: /Voltron/,
-        bracket: /Bracket 4 — High-Power/,
+        bracket: /Bracket 4: High-Power/,
       });
 
       await waitForDeckOpened();
@@ -851,12 +851,12 @@ describe("DeckWizard flow (characterization)", () => {
         budget: /^Budget/,
         colors: ["Blue"],
         strategy: /Control/,
-        bracket: /Bracket 1 — Exhibition/,
+        bracket: /Bracket 1: Exhibition/,
       });
 
       await waitForDeckOpened();
       expect(deckBodies).toEqual([
-        { name: "AI Deck — Control", isAIGenerated: true },
+        { name: "AI Deck (Control)", isAIGenerated: true },
       ]);
       const deck = useDeckStore.getState().decks[DECK_ID];
       expect(deck?.targetBracket).toBe(3);
@@ -1060,7 +1060,7 @@ describe("DeckWizard flow (characterization)", () => {
       await waitForDeckOpened();
       expect(
         screen.getByText(
-          "Demo deck — no AI provider is configured on this deployment, so this is a placeholder list."
+          "Demo deck: no AI provider is configured on this deployment, so this is a placeholder list."
         )
       ).toBeInTheDocument();
     });
@@ -1555,7 +1555,7 @@ describe("DeckWizard flow (characterization)", () => {
       ]);
       expect(buildBodies).toHaveLength(1);
       expect(deckBodies).toEqual([
-        { name: "AI Deck — Control", isAIGenerated: true },
+        { name: "AI Deck (Control)", isAIGenerated: true },
       ]);
       expect(useDeckStore.getState().decks[DECK_ID]?.commander?.name).toBe(
         TALRAND
@@ -1591,7 +1591,7 @@ describe("DeckWizard flow (characterization)", () => {
       await reopenWizard();
       await answerOpenWizardUpToCommander(CONTROL_BRACKET_3);
       fireEvent.click(
-        screen.getByRole("button", { name: "Skip — let the AI choose" })
+        screen.getByRole("button", { name: "Skip and let the AI choose" })
       );
       await screen.findByRole("heading", { name: HEADINGS.plan });
       generate();
@@ -1959,7 +1959,7 @@ describe("DeckWizard flow (characterization)", () => {
       const nextBuild = holdNext("post", BUILD_URL);
       await answerOpenWizardUpToCommander(CONTROL_BRACKET_3);
       fireEvent.click(
-        screen.getByRole("button", { name: "Skip — let the AI choose" })
+        screen.getByRole("button", { name: "Skip and let the AI choose" })
       );
       await screen.findByRole("heading", { name: HEADINGS.plan });
       generate();
@@ -2243,7 +2243,7 @@ describe("DeckWizard flow (characterization)", () => {
       function storeTheEarlierDeck(earlierCreate: HeldRequest): void {
         earlierCreate.answer(
           HttpResponse.json(
-            storedDeckRow(LATE_DECK_ID, { name: "AI Deck — Control" }),
+            storedDeckRow(LATE_DECK_ID, { name: "AI Deck (Control)" }),
             { status: 201 }
           )
         );

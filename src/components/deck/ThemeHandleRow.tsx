@@ -23,7 +23,7 @@ import {
 
 /** The class every control of the row shares. */
 const CONTROL_CLASS =
-  "rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm text-[var(--text-primary)]";
+  "rounded border border-[var(--line)] bg-[var(--surface)] px-2 py-1 text-sm text-[var(--text-primary)]";
 
 interface ThemeHandleRowProps {
   readonly handle: HandleDraft;

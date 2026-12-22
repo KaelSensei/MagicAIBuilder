@@ -29,6 +29,7 @@ const ATRAXA: PublicCard = {
   id: "card-1",
   scryfallId: "scryfall-atraxa",
   name: "Atraxa, Praetors' Voice",
+  manaCost: "{G}{W}{U}{B}",
   cmc: 4,
   colorIdentity: ["W", "U", "B", "G"],
   price: null,
@@ -80,7 +81,7 @@ it("does not label an unavailable public deck as missing in metadata", async () 
     params: Promise.resolve({ locale: "en", id: "deck-1" }),
   });
 
-  expect(metadata.title).toBe("Deck unavailable — MagicAIBuilder");
+  expect(metadata.title).toBe("Deck unavailable");
 });
 
 it("describes a public deck in English, canonical at its unprefixed URL", async () => {
@@ -90,7 +91,7 @@ it("describes a public deck in English, canonical at its unprefixed URL", async 
     params: Promise.resolve({ locale: "en", id: "deck-1" }),
   });
 
-  expect(metadata.title).toBe("Superfriends by kael — MagicAIBuilder");
+  expect(metadata.title).toBe("Superfriends by kael");
   expect(metadata.description).toBe(
     "Commander: Atraxa, Praetors' Voice · Bracket 3 · commander"
   );
@@ -113,7 +114,7 @@ it("describes a public deck in French under /fr, canonical at its own French URL
     params: Promise.resolve({ locale: "fr", id: "deck-1" }),
   });
 
-  expect(metadata.title).toBe("Superfriends par kael — MagicAIBuilder");
+  expect(metadata.title).toBe("Superfriends par kael");
   expect(metadata.description).toBe(
     "Commandant : Atraxa, Praetors' Voice · Bracket 3 · commander"
   );
@@ -140,7 +141,7 @@ it("names a missing author and commander in the page's language", async () => {
     params: Promise.resolve({ locale: "fr", id: "deck-1" }),
   });
 
-  expect(metadata.title).toBe("Superfriends par Inconnu — MagicAIBuilder");
+  expect(metadata.title).toBe("Superfriends par Inconnu");
   expect(metadata.description).toBe(
     "Commandant : Inconnu · Bracket 3 · commander"
   );
@@ -157,8 +158,8 @@ it("titles a missing or unavailable deck in French under /fr", async () => {
     params: Promise.resolve({ locale: "fr", id: "deck-1" }),
   });
 
-  expect(missing.title).toBe("Deck introuvable — MagicAIBuilder");
-  expect(unavailable.title).toBe("Deck indisponible — MagicAIBuilder");
+  expect(missing.title).toBe("Deck introuvable");
+  expect(unavailable.title).toBe("Deck indisponible");
 });
 
 it("passes a temporary deck failure to the retryable route error boundary", async () => {
@@ -476,7 +477,7 @@ it("cuts a long deck name in the preview title and keeps its author", async () =
 
   // 70 bytes, less " par Kael" (9) and "…" (3).
   expect(metadata.openGraph?.title).toBe(`${"a".repeat(58)}… par Kael`);
-  expect(metadata.title).toBe(`${"a".repeat(100)} par Kael — MagicAIBuilder`);
+  expect(metadata.title).toBe(`${"a".repeat(100)} par Kael`);
 });
 
 it("credits an author whose name is only spaces by their username, as the deck image does", async () => {
@@ -500,7 +501,7 @@ it("serves the site's own preview for a deck the viewer cannot see, as for an un
     params: Promise.resolve({ locale: "en", id: "private-deck" }),
   });
 
-  expect(metadata).toEqual({ title: "Deck not found — MagicAIBuilder" });
+  expect(metadata).toEqual({ title: "Deck not found" });
   expect(await linkPreviewTags(metadata)).toEqual(await linkPreviewTags({}));
 });
 

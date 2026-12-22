@@ -54,7 +54,7 @@ export function BuilderMobileTabBar({
 }: BuilderMobileTabBarProps) {
   const t = useTranslations("builder");
   return (
-    <div className="absolute right-0 bottom-0 left-0 z-30 flex border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md lg:hidden">
+    <div className="absolute right-0 bottom-0 left-0 z-30 flex border-t border-[var(--line)] bg-[var(--surface)]/95 lg:hidden">
       {MOBILE_TABS.map((tab) => {
         const active = activePanel === tab.id;
         return (

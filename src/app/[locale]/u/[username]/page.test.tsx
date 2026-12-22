@@ -282,7 +282,7 @@ it("keeps an unavailable profile from producing a not-found metadata title", asy
 
   const metadata = await generateMetadata(pageParams("kael"));
 
-  expect(metadata.title).toBe("Profile unavailable — MagicAIBuilder");
+  expect(metadata.title).toBe("Profile unavailable");
 });
 
 /**
@@ -294,14 +294,14 @@ it.each([
     locale: "en",
     url: "https://site.example/u/kael",
     description: "Kael Sensei's public Commander decks on MagicAIBuilder.",
-    alt: "MagicAIBuilder — Commander Deck Builder",
+    alt: "MagicAIBuilder: Commander Deck Builder",
   },
   {
     locale: "fr",
     url: "https://site.example/fr/u/kael",
     description:
       "Les decks Commander publics de Kael Sensei sur MagicAIBuilder.",
-    alt: "MagicAIBuilder — Créateur de decks Commander",
+    alt: "MagicAIBuilder : créateur de decks Commander",
   },
 ])(
   "serves a chat app every preview tag of a profile in $locale",
@@ -412,7 +412,7 @@ it("describes a profile in English, canonical at its unprefixed URL", async () =
   const metadata = await generateMetadata(pageParams("kael"));
 
   expect(metadata).toEqual({
-    title: "Kael Sensei — MagicAIBuilder",
+    title: "Kael Sensei",
     description: "Kael Sensei's public Commander decks on MagicAIBuilder.",
     alternates: {
       canonical: "/u/kael",
@@ -430,7 +430,7 @@ it("describes a profile in French under /fr, canonical at its own French URL", a
   const metadata = await generateMetadata(pageParams("kael", "fr"));
 
   expect(metadata).toEqual({
-    title: "Kael Sensei — MagicAIBuilder",
+    title: "Kael Sensei",
     description:
       "Les decks Commander publics de Kael Sensei sur MagicAIBuilder.",
     alternates: {
@@ -451,8 +451,8 @@ it("titles a missing or unavailable profile in French under /fr", async () => {
   mockUserFindFirst.mockRejectedValueOnce(new Error("DB connection lost"));
   const unavailable = await generateMetadata(pageParams("kael", "fr"));
 
-  expect(missing.title).toBe("Profil introuvable — MagicAIBuilder");
-  expect(unavailable.title).toBe("Profil indisponible — MagicAIBuilder");
+  expect(missing.title).toBe("Profil introuvable");
+  expect(unavailable.title).toBe("Profil indisponible");
 });
 
 it("previews a player whose name is only spaces under their username", async () => {

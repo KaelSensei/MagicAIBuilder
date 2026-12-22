@@ -5,7 +5,7 @@
     "signIn": "Connectez-vous pour suivre votre collection",
     "progress": "{owned} possédée · {proxy} proxy · {missing} manquante",
     "missingCost": "Coût des cartes manquantes",
-    "complete": "Deck complet — vous possédez toutes les cartes !",
+    "complete": "Deck complet : vous possédez toutes ses cartes !",
     "shoppingList": "Liste d’achats ({count, plural, one {# carte} other {# cartes}})",
     "markAllOwned": "Tout marquer comme possédé"
   },
@@ -40,8 +40,8 @@
     "toAcquire": "{count} à acquérir",
     "deferredTitle": "Reporté · {count, plural, one {# exemplaire} other {# exemplaires}}",
     "deferredHint": "Exemplaires que vous avez choisi de proxy ou d’acheter plus tard dans la liste d’achats d’un deck. Ils ne comptent ni dans le total ni dans le CSV.",
-    "proxyNowFor": "Proxy pour l’instant — <link>{deck}</link>",
-    "buyLaterFor": "Acheter plus tard — <link>{deck}</link>"
+    "proxyNowFor": "Proxy pour l’instant : <link>{deck}</link>",
+    "buyLaterFor": "Acheter plus tard : <link>{deck}</link>"
   },
   "loading": "Chargement de la collection…",
   "loadFailed": "Impossible d’actualiser votre collection. Vos cartes enregistrées sont inchangées.",

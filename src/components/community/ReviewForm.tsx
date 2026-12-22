@@ -27,7 +27,7 @@ export function ReviewForm({ initialRating, saving, onCancel, onSubmit }: Review
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[var(--lumen-shadow-sm)]"
+      className="flex flex-col gap-3 rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-3 shadow-[var(--lumen-shadow-sm)]"
       onSubmit={(event) => {
         event.preventDefault();
         if (canSubmit) onSubmit({ rating, title: title.trim(), body: body.trim() });

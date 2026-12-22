@@ -58,7 +58,7 @@ export function AnnouncementChanges({
   );
 }
 
-/** One labelled list of card names; nothing when the announcement named none. */
+/** One labelled list of card names in columns of text; nothing when the announcement named none. */
 function CardNames({
   label,
   names,
@@ -73,15 +73,10 @@ function CardNames({
       <h3 className="text-sm font-medium">{label}</h3>
       <ul
         aria-label={label}
-        className="mt-1 flex flex-wrap gap-1.5 text-sm text-[var(--text-secondary)]"
+        className="mt-1 gap-x-9 text-sm leading-7 text-[var(--text-secondary)] sm:columns-2"
       >
         {names.map((name) => (
-          <li
-            key={name}
-            className="rounded border border-[var(--border)] px-2 py-0.5"
-          >
-            {name}
-          </li>
+          <li key={name}>{name}</li>
         ))}
       </ul>
     </div>

@@ -28,11 +28,11 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
   return (
     <div
       className={cn(
-        "rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4",
+        "rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4",
         className
       )}
     >
-      <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2">
+      <p className="text-xs text-[var(--text-secondary)] mb-2">
         {t("stats.deckPrice")}
       </p>
 
@@ -70,7 +70,7 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
       {missingPriceCount > 0 && (
         <div className="flex items-center gap-1.5 mt-2">
           <AlertCircle className="w-3 h-3 text-amber-400 shrink-0" />
-          <span className="text-[11px] text-[var(--text-secondary)]">
+          <span className="text-[0.6875rem] text-[var(--text-secondary)]">
             {t("stats.missingPrices", { count: missingPriceCount })}
           </span>
         </div>

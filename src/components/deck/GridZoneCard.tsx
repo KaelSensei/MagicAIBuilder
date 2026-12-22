@@ -157,7 +157,7 @@ export function GridZoneCard({
             );
             if (category) onChangeCategory(card.id, category);
           }}
-          className="mt-1 h-8 w-full min-w-0 rounded border border-[var(--border)] bg-[var(--surface)] px-1 text-xs text-[var(--text-secondary)]"
+          className="h-7 w-full min-w-0 cursor-pointer rounded bg-transparent px-1 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
         >
           {EDITABLE_CATEGORIES.map((category) => (
             <option key={category} value={category}>

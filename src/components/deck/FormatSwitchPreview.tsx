@@ -69,7 +69,7 @@ export function FormatSwitchPreview({
   return (
     <section
       aria-labelledby={headingId}
-      className="space-y-2 rounded border border-[var(--border)] bg-[var(--background)] p-2 text-xs"
+      className="space-y-2 rounded border border-[var(--line)] bg-[var(--background)] p-2 text-xs"
     >
       <h3 id={headingId} className="font-semibold text-[var(--text-primary)]">
         {t("title", { format: formatName })}
@@ -96,14 +96,14 @@ export function FormatSwitchPreview({
         <button
           type="button"
           onClick={onConfirm}
-          className="rounded bg-[var(--accent)] px-2 py-1 font-medium text-white hover:bg-[var(--accent-hover)]"
+          className="rounded bg-[var(--accent)] px-2 py-1 font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
         >
           {t("confirm", { format: formatName })}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded border border-[var(--border)] px-2 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="rounded border border-[var(--line)] px-2 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           {t("cancel")}
         </button>

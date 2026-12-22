@@ -84,7 +84,7 @@ export function CollectionStatsPanel({
     return (
       <div
         className={cn(
-          "rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-xs text-[var(--text-secondary)]",
+          "rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-xs text-[var(--text-secondary)]",
           className
         )}
       >
@@ -107,7 +107,7 @@ export function CollectionStatsPanel({
 
       <div
         className={cn(
-          "rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden",
+          "rounded-lg border border-[var(--line)] bg-[var(--surface)] overflow-hidden",
           className
         )}
       >
@@ -186,7 +186,7 @@ export function CollectionStatsPanel({
                       </span>
                     </div>
                     {quantitySummary.unpricedQuantity > 0 && (
-                      <p className="text-[10px] text-amber-400">
+                      <p className="text-[0.6875rem] text-amber-400">
                         {deckT("buyList.withoutPrice", { count: quantitySummary.unpricedQuantity })}
                       </p>
                     )}
@@ -228,7 +228,7 @@ export function CollectionStatsPanel({
                   )}
                   <Link
                     href="/collection"
-                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--text-secondary)] text-xs font-medium hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-[var(--line)] text-[var(--text-secondary)] text-xs font-medium hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
                   >
                     {t("actions.manage")}
                   </Link>

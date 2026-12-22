@@ -107,7 +107,7 @@ describe("TokenLibraryPanel", () => {
 
     expect(screen.getByText("Game pieces")).toBeDefined();
     expect(
-      screen.getByText("The monarch — Palace Jailer, Queen Marchesa")
+      screen.getByText("The monarch: Palace Jailer, Queen Marchesa")
     ).toBeDefined();
   });
 
@@ -128,7 +128,7 @@ describe("TokenLibraryPanel", () => {
 
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-        "2x 1/1 white Soldier token\n\nGame pieces\nThe monarch — Palace Jailer"
+        "2x 1/1 white Soldier token\n\nGame pieces\nThe monarch: Palace Jailer"
       );
     });
   });
@@ -139,7 +139,7 @@ describe("TokenLibraryPanel", () => {
     });
 
     expect(screen.getByText("Pièces de jeu")).toBeDefined();
-    expect(screen.getByText("Le monarque — Palace Jailer")).toBeDefined();
+    expect(screen.getByText("Le monarque : Palace Jailer")).toBeDefined();
   });
 
   it("downloads the checklist as a text file", () => {

@@ -100,7 +100,7 @@ function CommentsLoadFailed({ onRetry }: { readonly onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="text-xs px-2 py-1 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors"
+        className="text-xs px-2 py-1 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border)] transition-colors"
       >
         {tCommon("error.retry")}
       </button>
@@ -132,9 +132,9 @@ export function DeckCommentPanel({
   }, [data, newestFirst]);
 
   return (
-    <section className="flex flex-col gap-4 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--lumen-shadow-sm)]">
+    <section className="flex flex-col gap-4 border-t border-[var(--line)] pt-6">
       <header className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">
           {t("title")}
         </h2>
         {data && (
@@ -179,7 +179,7 @@ export function DeckCommentPanel({
           {data.comments.length === 0 ? (
             <p className="text-sm text-[var(--text-secondary)]">{t("empty")}</p>
           ) : (
-            <ul className="flex flex-col gap-4 list-none p-0 m-0 border-t border-[var(--border)] pt-4">
+            <ul className="flex flex-col gap-4 list-none p-0 m-0 border-t border-[var(--line)] pt-4">
               {orderedComments.map((comment) => (
                 <CommentThreadItem
                   key={comment.id}

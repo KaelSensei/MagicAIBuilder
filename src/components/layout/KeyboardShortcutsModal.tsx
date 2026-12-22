@@ -1,5 +1,5 @@
 "use client";
-// Keyboard shortcuts help modal — triggered by "?" or ⌨️ button
+// Keyboard shortcuts help modal — triggered by "?" or by the ⌨ button
 import { useTranslations } from "next-intl";
 import { Keyboard } from "lucide-react";
 import { useUIStore } from "@/lib/ui/store";
@@ -38,7 +38,7 @@ interface KeybadgeProps {
 
 function Keybadge({ label }: KeybadgeProps) {
   return (
-    <kbd className="inline-flex items-center justify-center min-w-[1.75rem] h-6 px-1.5 rounded border border-[var(--border)] bg-[var(--background)] text-xs font-mono text-[var(--text-primary)] shadow-sm">
+    <kbd className="inline-flex items-center justify-center min-w-[1.75rem] h-6 px-1.5 rounded border border-[var(--line)] bg-[var(--background)] text-xs font-mono text-[var(--text-primary)] shadow-sm">
       {label}
     </kbd>
   );
@@ -80,7 +80,7 @@ export function KeyboardShortcutsModal() {
       showClose={false}
     >
       {/* Header with icon */}
-      <div className="flex items-center gap-2 px-5 py-4 border-b border-[var(--border)]">
+      <div className="flex items-center gap-2 px-5 py-4 border-b border-[var(--line)]">
         <Keyboard className="w-4 h-4 text-[var(--accent-text)]" />
         <ModalTitle className="text-sm font-semibold text-[var(--text-primary)] flex-1">
           {t("shortcuts.title")}
@@ -103,7 +103,7 @@ export function KeyboardShortcutsModal() {
         {SHORTCUTS.map((entry) => (
           <div
             key={entry.descriptionKey}
-            className="flex items-center justify-between py-2 border-b border-[var(--border)]/50 last:border-0"
+            className="flex items-center justify-between py-2 border-b border-[var(--line)]/50 last:border-0"
           >
             <span className="text-sm text-[var(--text-secondary)]">
               {t(`shortcuts.${entry.descriptionKey}`)}
@@ -138,7 +138,7 @@ export function KeyboardShortcutsModal() {
 }
 
 interface KeyboardShortcutsTriggerProps {
-  /** Classes merged over the footer-link look, such as a toolbar's pill style. */
+  /** Classes merged over the footer-link look, such as a toolbar button's. */
   readonly className?: string;
   /** Classes for the visible label, such as `hidden sm:inline` in a narrow toolbar. */
   readonly labelClassName?: string;

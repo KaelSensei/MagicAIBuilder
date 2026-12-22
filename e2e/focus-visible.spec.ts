@@ -18,8 +18,8 @@ import { suppressOnboarding, waitForBuilder } from "./helpers";
 
 /** `--focus-ring` of each theme, as the browser computes an outline colour. */
 const FOCUS_RING = {
-  dark: "rgb(196, 181, 253)",
-  light: "rgb(109, 40, 217)",
+  dark: "rgb(122, 162, 255)",
+  light: "rgb(31, 79, 209)",
 } as const;
 
 type Scheme = keyof typeof FOCUS_RING;
@@ -135,9 +135,11 @@ async function openGuestBuilder(page: Page): Promise<void> {
   await page.waitForLoadState("networkidle");
 }
 
-/** The view switch of My Decks: a plain button with no focus class of its own. */
+/** The editor's view switch: a plain button with no focus class of its own. */
 function gridViewButton(page: Page): Locator {
-  return page.getByRole("button", { name: "Grid", exact: true });
+  return page
+    .getByRole("toolbar", { name: "Deck view" })
+    .getByRole("button", { name: "Grid view" });
 }
 
 for (const scheme of SCHEMES) {
@@ -180,7 +182,7 @@ for (const scheme of SCHEMES) {
 test("draws no outline when a mouse click focuses a button", async ({
   page,
 }) => {
-  await openDecks(page);
+  await openGuestBuilder(page);
   const grid = gridViewButton(page);
 
   await grid.click();
@@ -209,7 +211,7 @@ test("keeps the outline on a keyboard-focused button in forced-colors mode", asy
   page,
 }) => {
   await page.emulateMedia({ forcedColors: "active" });
-  await openDecks(page);
+  await openGuestBuilder(page);
   const grid = gridViewButton(page);
 
   // Reach the button by keyboard, so that it matches :focus-visible.

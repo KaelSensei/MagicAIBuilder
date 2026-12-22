@@ -1,10 +1,19 @@
 "use client";
-// Color distribution visualization using CSS bars
+/**
+ * A deck's colours as one stacked bar, then a named bar per colour.
+ *
+ * Deck building (ui). The caller counts; this only draws, and draws nothing
+ * for a deck without colour.
+ *
+ * @module deck/ColorDistribution
+ */
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
 
 interface ColorDistributionProps {
   readonly distribution: Readonly<Record<string, number>>;
+  /** The title's element, a heading where the page's outline needs one, as `ManaCurve`'s. */
+  readonly titleAs?: "p" | "h3";
   readonly className?: string;
 }
 
@@ -23,7 +32,24 @@ const COLOR_CONFIG: Array<{
   { key: "C", cssVar: "--mana-colorless", fallback: "#ccc2c0" },
 ];
 
-export function ColorDistribution({ distribution, className }: ColorDistributionProps) {
+/**
+ * White melts into the light theme and black into the dark one, so both get
+ * the control boundary (3:1, WCAG 1.4.11) as an inner edge in either theme.
+ */
+function edgeOf(key: string): string | undefined {
+  return key === "W" || key === "B" ? "inset 0 0 0 1px var(--border)" : undefined;
+}
+
+/**
+ * The colour bars.
+ *
+ * @param props.distribution - a count per colour symbol, `W` to `C`
+ */
+export function ColorDistribution({
+  distribution,
+  titleAs: Title = "p",
+  className,
+}: ColorDistributionProps) {
   const t = useTranslations("deck");
   const total = Object.values(distribution).reduce((sum, v) => sum + v, 0);
 
@@ -37,10 +63,10 @@ export function ColorDistribution({ distribution, className }: ColorDistribution
   const maxCount = Math.max(...colorData.map((c) => c.count));
 
   return (
-    <div className={cn("rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4", className)}>
-      <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-3">
+    <div className={cn("rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4", className)}>
+      <Title className="mb-3 text-xs font-medium text-[var(--text-primary)]">
         {t("stats.colorDistribution")}
-      </p>
+      </Title>
 
       {/* Stacked color bar */}
       <div className="flex h-3 rounded-full overflow-hidden mb-3 gap-px">
@@ -51,8 +77,7 @@ export function ColorDistribution({ distribution, className }: ColorDistribution
             style={{
               flex: count,
               backgroundColor: `var(${cssVar}, ${fallback})`,
-              // White needs a border to show on dark bg
-              boxShadow: key === "W" ? "inset 0 0 0 1px rgba(0,0,0,0.15)" : undefined,
+              boxShadow: edgeOf(key),
             }}
           />
         ))}
@@ -66,7 +91,7 @@ export function ColorDistribution({ distribution, className }: ColorDistribution
               className="w-2.5 h-2.5 rounded-sm shrink-0"
               style={{
                 backgroundColor: `var(${cssVar}, ${fallback})`,
-                boxShadow: key === "W" ? "inset 0 0 0 1px rgba(0,0,0,0.15)" : undefined,
+                boxShadow: edgeOf(key),
               }}
             />
             <span className="text-xs text-[var(--text-secondary)] w-14 shrink-0">
@@ -78,6 +103,7 @@ export function ColorDistribution({ distribution, className }: ColorDistribution
                 style={{
                   width: `${(count / maxCount) * 100}%`,
                   backgroundColor: `var(${cssVar}, ${fallback})`,
+                  boxShadow: edgeOf(key),
                 }}
               />
             </div>

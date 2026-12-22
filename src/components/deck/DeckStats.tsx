@@ -184,11 +184,11 @@ function FormatStatsPanel({
   const asPercent = useAsPercent();
 
   return (
-    <div className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4">
-      <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2">
+    <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
+      <p className="text-xs text-[var(--text-secondary)] mb-2">
         {t("stats.formatChecks", { format: formatLabel })}
       </p>
-      <div className="divide-y divide-[var(--border)]">
+      <div className="divide-y divide-[var(--line)]">
         <StatRow
           label={t("stats.curve")}
           value={`${formatStats.avgCmcTarget[0]}–${formatStats.avgCmcTarget[1]}`}
@@ -205,7 +205,7 @@ function FormatStatsPanel({
           status={statusFromBenchmark(formatStats.interactionStatus)}
         />
       </div>
-      <p className="mt-2 text-[10px] leading-snug text-[var(--text-secondary)] opacity-70">
+      <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)] opacity-70">
         {t("stats.formatStatsHint")}
       </p>
     </div>
@@ -232,11 +232,11 @@ function ManaAlignmentPanel({
   const asPercent = useAsPercent();
 
   return (
-    <div className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4">
-      <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2">
+    <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
+      <p className="text-xs text-[var(--text-secondary)] mb-2">
         {t("stats.manaAlignment")}
       </p>
-      <div className="divide-y divide-[var(--border)]">
+      <div className="divide-y divide-[var(--line)]">
         {alignment.colors.map((entry) => (
           <StatRow
             key={entry.color}
@@ -256,7 +256,7 @@ function ManaAlignmentPanel({
           />
         )}
       </div>
-      <p className="mt-2 text-[10px] leading-snug text-[var(--text-secondary)] opacity-70">
+      <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)] opacity-70">
         {t("stats.manaAlignmentHint")}
       </p>
     </div>
@@ -303,11 +303,11 @@ function TurnOnePanel({
   const asPercent = useAsPercent();
 
   return (
-    <div className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4">
-      <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2">
+    <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
+      <p className="text-xs text-[var(--text-secondary)] mb-2">
         {t("stats.turnOne")}
       </p>
-      <div className="divide-y divide-[var(--border)]">
+      <div className="divide-y divide-[var(--line)]">
         <StatRow
           label={t("stats.turnOneAny")}
           value={asPercent(playability.anyPlay)}
@@ -324,7 +324,7 @@ function TurnOnePanel({
           />
         ))}
       </div>
-      <p className="mt-2 text-[10px] leading-snug text-[var(--text-secondary)] opacity-70">
+      <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)] opacity-70">
         {t("stats.turnOneHint", { oneDrops: playability.oneDrops })}
       </p>
     </div>
@@ -382,11 +382,11 @@ export function DeckStats({
       )}
 
       {/* Deck checks with bracket targets */}
-      <div className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4">
-        <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2">
+      <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
+        <p className="text-xs text-[var(--text-secondary)] mb-2">
           {t("stats.deckChecks")}
         </p>
-        <div className="divide-y divide-[var(--border)]">
+        <div className="divide-y divide-[var(--line)]">
           <StatRow
             label={t("stats.totalCards")}
             value={formatDeckCount(stats.totalCards, deckSize, "/")}
@@ -457,11 +457,11 @@ export function DeckStats({
 
       {/* Budget warning (over-budget cards, only when a budget is set) */}
       {stats.overBudgetCards.length > 0 && (
-        <div className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4">
-          <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wide mb-2">
+        <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
+          <p className="text-xs text-[var(--text-secondary)] mb-2">
             {t("stats.budget")}
           </p>
-          <div className="divide-y divide-[var(--border)]">
+          <div className="divide-y divide-[var(--line)]">
             <StatRow
               label={t("stats.overBudget")}
               value={stats.overBudgetCards.length}

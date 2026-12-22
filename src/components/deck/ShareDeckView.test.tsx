@@ -6,7 +6,6 @@ import { renderWithIntl } from "@/test/render-with-intl";
 import { renderWithProviders } from "@/test/render";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
-import { contrastRatio } from "@/lib/a11y/palette";
 import {
   divergenceCard,
   RULE_DIVERGENCE_DECK,
@@ -14,7 +13,7 @@ import {
 } from "@/lib/deck/fixtures/rule-divergence-deck";
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
 import { computeDeckStats } from "@/lib/deck/stats";
-import type { Deck } from "@/lib/deck/types";
+import type { Deck, DeckCard } from "@/lib/deck/types";
 import { ManaCurve } from "./ManaCurve";
 import { ShareDeckView } from "./ShareDeckView";
 
@@ -74,45 +73,72 @@ const deck: ApiSharedDeck = {
   ],
 };
 
-describe("ShareDeckView images", () => {
-  // Scryfall retires the art_crop JPEG on 2027-01-01.
-  it("draws stored JPEG art crops and card images from Scryfall's WebP versions", () => {
-    const { container } = renderWithIntl(<ShareDeckView deck={deck} />, {
-      locale: "en",
-    });
-    const html = container.innerHTML;
+/** Scryfall's WebP version of a stored card image: the whole card, at the size of a grid. */
+function wholeCardUrl(id: string): string {
+  return `https://cards.scryfall.io/grid/front/${id[0]}/${id[1]}/${id}.webp?1599707796`;
+}
 
-    expect(html).toContain(
-      `https://cards.scryfall.io/art/front/d/0/${ATRAXA}.webp?1599707796`
+/** Scryfall's two names for the art alone, cropped out of its card: the JPEG's and the WebP's. */
+const ART_CROP_URL = /cards\.scryfall\.io\/art(?:_crop)?\//;
+
+describe("ShareDeckView images", () => {
+  // The art crop drops the artist's name, so this page draws whole cards only.
+  // Scryfall retires its JPEGs, which older decks still store.
+  it("draws the commander whole from Scryfall's WebP version of its stored JPEG, and no art crop", () => {
+    const { container } = renderWithIntl(<ShareDeckView deck={deck} />);
+
+    expect(screen.getByRole("img", { name: "Atraxa" })).toHaveAttribute(
+      "src",
+      wholeCardUrl(ATRAXA)
     );
-    expect(html).toContain(
-      `https://cards.scryfall.io/art/front/f/c/${SOL_RING}.webp?1599707796`
+    expect(container.innerHTML).not.toMatch(ART_CROP_URL);
+    expect(container.innerHTML).not.toContain("cards.scryfall.io/normal/");
+  });
+
+  it("lists the other cards as text, and draws them whole in the card view", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithIntl(<ShareDeckView deck={deck} />);
+    expect(screen.getByText("Sol Ring")).toBeInTheDocument();
+    expect(container.innerHTML).not.toContain(SOL_RING);
+
+    await user.click(screen.getByRole("button", { name: "Card view" }));
+
+    expect(screen.getByRole("img", { name: "Sol Ring" })).toHaveAttribute(
+      "src",
+      wholeCardUrl(SOL_RING)
     );
-    expect(html).toContain(
-      `https://cards.scryfall.io/grid/front/f/c/${SOL_RING}.webp?1599707796`
-    );
-    expect(html).not.toMatch(/cards\.scryfall\.io\/(art_crop|normal)\//);
+    expect(container.innerHTML).not.toMatch(ART_CROP_URL);
+    expect(container.innerHTML).not.toContain("cards.scryfall.io/normal/");
   });
 });
 
-// ─── The header's colours, with and without commander art (I-13) ──────────────
+// ─── The header, with and without commander art (I-13) ───────────────────────
 
-/** An art crop URL in Scryfall's stored shape; the header draws it behind the deck's name. */
-const COMMANDER_ART = `https://cards.scryfall.io/art_crop/front/d/0/${ATRAXA}.jpg?1599707796`;
+const COMMANDER_PATH = `front/d/0/${ATRAXA}.jpg?1599707796`;
+
+/** A commander's two stored images: the whole card, and its art crop. */
+const COMMANDER_IMAGES = {
+  imageUri: `https://cards.scryfall.io/normal/${COMMANDER_PATH}`,
+  artCropUri: `https://cards.scryfall.io/art_crop/${COMMANDER_PATH}`,
+} as const;
+
+/** A commander saved without any image. */
+const NO_IMAGES = { imageUri: "", artCropUri: "" } as const;
 
 /**
  * A Commander deck led by Thrasios with Tymna as partner (both have Partner,
- * CR 702.124a). `commanderArt` "" is a commander saved without an art crop,
- * so the header falls back to the plain surface.
+ * CR 702.124a).
  */
-function partnerDeck(commanderArt: string): Deck {
+function partnerDeck(
+  commanderImages: Pick<DeckCard, "imageUri" | "artCropUri">
+): Deck {
   return aDeck({
     name: "Thrasios Tymna",
     commander: aDeckCard({
       id: "thrasios",
       name: "Thrasios, Triton Hero",
       category: "commander",
-      artCropUri: commanderArt,
+      ...commanderImages,
     }),
     partner: aDeckCard({
       id: "tymna",
@@ -123,155 +149,102 @@ function partnerDeck(commanderArt: string): Deck {
   });
 }
 
-/** WCAG 2.1 SC 1.4.3, text: https://www.w3.org/TR/WCAG21/#contrast-minimum (read 2026-11-26). */
-const MIN_TEXT_CONTRAST = 4.5;
+const COMMANDERS = [
+  { commander: "with art", images: COMMANDER_IMAGES },
+  { commander: "without art", images: NO_IMAGES },
+] as const;
 
 /**
- * The class lists of the elements in `header` that match `selector`, outside
- * the fork button: that violet pill keeps its white label, which
- * `src/styles/contrast.test.ts` holds to 4.5:1 on `--accent`.
+ * The colour classes of every text in `root`: `text-white`, `text-green-400`,
+ * `text-[var(--text-primary)]`. A size (`text-xs`, `text-[0.8125rem]`) or a
+ * wrapping (`text-balance`) is not a colour.
  */
-function classListsIn(
-  header: HTMLElement,
-  selector: string
-): readonly string[] {
-  return [...header.querySelectorAll(selector)]
-    .filter((element) => element.closest("button") === null)
-    .map((element) => element.getAttribute("class") ?? "");
-}
-
-/** The class lists in `header` that paint white text, a white fill or a white border. */
-function whiteChromeIn(header: HTMLElement): readonly string[] {
-  return classListsIn(
-    header,
-    '[class*="text-white"], [class*="bg-white/"], [class*="border-white/"]'
-  );
-}
-
-/** The white text classes in `header`, hover states aside: `text-white`, `text-white/90`. */
-function whiteTextClassesIn(header: HTMLElement): readonly string[] {
-  return classListsIn(header, '[class*="text-white"]')
-    .flatMap((classList) => classList.split(/\s+/))
-    .filter((name) => /^text-white(?:\/\d+)?$/.test(name));
-}
-
-/** The gradient stops among an element's classes, top to bottom: `from-black/75`, `to-black/60`. */
-function gradientStops(element: HTMLElement): readonly string[] {
-  return (element.getAttribute("class") ?? "")
-    .split(/\s+/)
-    .filter((name) => /^(?:from|via|to)-/.test(name));
-}
-
-/** The opacity a colour class sets: 0.6 for `to-black/60`, 1 for `text-white`. */
-function opacityOf(className: string): number {
-  const percent = /\/(\d+)$/.exec(className)?.[1];
-  return percent === undefined ? 1 : Number(percent) / 100;
-}
-
-/** `#rrggbb` grey at a channel level from 0 to 255. */
-function greyAt(level: number): string {
-  return `#${Math.round(level).toString(16).padStart(2, "0").repeat(3)}`;
+function textColoursIn(root: HTMLElement): readonly string[] {
+  return [root, ...root.querySelectorAll("[class]")]
+    .flatMap((element) => (element.getAttribute("class") ?? "").split(/\s+/))
+    .filter((name) =>
+      /^text-(?:\[(?:var|#|rgb)|white|black|[a-z]+-\d{2,3})/.test(name)
+    );
 }
 
 /**
- * WCAG contrast of white text at `textOpacity` over an all-white art under a
- * black scrim at `scrimOpacity`: the lightest backdrop the header can get.
+ * The text colours that `src/styles/contrast.test.ts` holds to 4.5:1 on every
+ * surface of both themes: the two text tokens, and the status hue of the
+ * bracket tag, which the theme maps onto a `--tone-*` token.
  */
-function contrastOverWhiteArt(
-  textOpacity: number,
-  scrimOpacity: number
-): number {
-  const backdrop = 255 * (1 - scrimOpacity);
-  const text = 255 * textOpacity + backdrop * (1 - textOpacity);
-  return contrastRatio(greyAt(text), greyAt(backdrop));
-}
+const READABLE_TEXT_COLOURS: ReadonlySet<string> = new Set([
+  "text-[var(--text-primary)]",
+  "text-[var(--text-secondary)]",
+  "text-amber-400",
+]);
 
 describe("ShareDeckView header", () => {
-  it("paints no white text, fill or border in the header of a deck without commander art, so the light theme's white surface does not swallow it", () => {
-    renderSharedPage(partnerDeck(""));
+  it.each(COMMANDERS)(
+    "writes the header of a deck whose commander is $commander in colours readable in both themes, never in white",
+    ({ images }) => {
+      renderSharedPage(partnerDeck(images));
 
-    expect(whiteChromeIn(screen.getByTestId("share-header"))).toEqual([]);
-  });
+      const colours = textColoursIn(screen.getByTestId("share-header"));
 
-  it("writes the header of a deck without commander art in the theme's text colours, with the read-only badge as a token chip and no fade", () => {
-    renderSharedPage(partnerDeck(""));
+      expect(colours).toContain("text-[var(--text-primary)]");
+      expect(
+        colours.filter((colour) => !READABLE_TEXT_COLOURS.has(colour))
+      ).toEqual([]);
+    }
+  );
+
+  it("names the deck, its commanders, its format and its size in the header, under the way home", () => {
+    renderSharedPage(partnerDeck(NO_IMAGES));
     const header = within(screen.getByTestId("share-header"));
 
     expect(
       header.getByRole("heading", { level: 1, name: "Thrasios Tymna" })
     ).toHaveClass("text-[var(--text-primary)]");
-    expect(header.getByText("Thrasios, Triton Hero")).toHaveClass(
-      "text-[var(--text-primary)]"
-    );
-    expect(header.getByText("Tymna the Weaver")).toHaveClass(
-      "text-[var(--text-primary)]"
-    );
+    expect(
+      header.getByText("Thrasios, Triton Hero + Tymna the Weaver")
+    ).toHaveClass("text-[var(--text-secondary)]");
     expect(header.getByText("commander", { exact: true })).toHaveClass(
       "text-[var(--text-secondary)]"
     );
     expect(header.getByText("3 cards")).toHaveClass(
       "text-[var(--text-secondary)]"
     );
-    expect(header.getByRole("link", { name: "MagicAIBuilder" })).toHaveClass(
+    expect(screen.getByRole("link", { name: "MagicAIBuilder" })).toHaveClass(
+      "text-[var(--text-primary)]"
+    );
+    expect(screen.getByText("Read-only")).toHaveClass(
       "text-[var(--text-secondary)]"
     );
-    expect(header.getByText("Read-only")).toHaveClass(
-      "border-[var(--border)]",
-      "text-[var(--text-secondary)]"
-    );
-    expect(screen.getByTestId("share-header-scrim")).toHaveClass(
-      "bg-[var(--surface)]"
-    );
-    expect(screen.queryByTestId("share-header-fade")).toBeNull();
   });
 
-  it("lays the header's text on a black scrim of at least 45 %, and fades the commander art into the page below the text, not under it", () => {
-    renderSharedPage(partnerDeck(COMMANDER_ART));
-    const scrim = screen.getByTestId("share-header-scrim");
+  it("shows the commander's card whole beside the header, with nothing written on it and no art behind the text", () => {
+    const { container } = renderSharedPage(partnerDeck(COMMANDER_IMAGES));
 
-    // Every stop is black, the lightest at 60 %, so no part of the text
-    // block sits on less than the 45 % the design audit requires.
-    expect(scrim).toHaveClass("absolute", "inset-0", "bg-gradient-to-b");
-    expect(gradientStops(scrim)).toEqual(["from-black/75", "to-black/60"]);
-    const fade = screen.getByTestId("share-header-fade");
-    expect(fade).toHaveClass("bg-gradient-to-b");
-    expect(gradientStops(fade)).toEqual([
-      "from-transparent",
-      "to-[var(--background)]",
-    ]);
-    expect(fade).toBeEmptyDOMElement();
-    // In the flow, not laid over the text: document order alone would let an
-    // absolutely placed fade overlap the text block.
-    expect(fade).not.toHaveClass("absolute");
-    expect(fade).not.toHaveClass("fixed");
-    // The fork button ends the text block; the fade comes after it.
-    expect(
-      screen
-        .getByRole("button", { name: "Fork this deck" })
-        .compareDocumentPosition(fade)
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const card = screen.getByRole("img", { name: "Thrasios, Triton Hero" });
+
+    expect(card).toHaveAttribute("src", wholeCardUrl(ATRAXA));
+    expect(card).not.toHaveClass("object-cover");
+    expect(screen.getByTestId("share-header")).not.toContainElement(card);
+    expect(container.querySelector('[style*="background-image"]')).toBeNull();
+    expect(container.innerHTML).not.toContain("gradient-to");
   });
+});
 
-  it("keeps every white text of the header at 4.5:1 over the scrim's lightest stop, even on an all-white commander art, with no white fill to lighten it", () => {
-    renderSharedPage(partnerDeck(COMMANDER_ART));
-    const header = screen.getByTestId("share-header");
-    // The test above pins every stop black.
-    const lightestScrim = Math.min(
-      ...gradientStops(screen.getByTestId("share-header-scrim")).map(opacityOf)
-    );
-    const whiteText = whiteTextClassesIn(header);
+describe("ShareDeckView command zone", () => {
+  // A companion starts the game outside the deck (CR 702.139a), so no category of the list holds it.
+  it("names a card of the command zone saved without an image, the companion included", () => {
+    renderSharedPage({
+      ...partnerDeck(NO_IMAGES),
+      companion: aDeckCard({
+        id: "lurrus",
+        name: "Lurrus of the Dream-Den",
+        category: "companion",
+      }),
+    });
 
-    const unreadable = whiteText
-      .map((name) => ({
-        name,
-        ratio: contrastOverWhiteArt(opacityOf(name), lightestScrim),
-      }))
-      .filter(({ ratio }) => ratio < MIN_TEXT_CONTRAST)
-      .map(({ name, ratio }) => `${name} at ${ratio.toFixed(2)}:1`);
-
-    expect(whiteText).toContain("text-white");
-    expect(unreadable).toEqual([]);
-    expect(classListsIn(header, '[class*="bg-white/"]')).toEqual([]);
+    expect(screen.getByText("Thrasios, Triton Hero")).toBeInTheDocument();
+    expect(screen.getByText("Tymna the Weaver")).toBeInTheDocument();
+    expect(screen.getByText("Lurrus of the Dream-Den")).toBeInTheDocument();
   });
 });
 
@@ -388,6 +361,14 @@ describe("ShareDeckView mana curve", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: "Stats" })
     ).toBeInTheDocument();
+  });
+
+  it("titles the colours as a heading too, once", () => {
+    renderSharedPage(TWO_DROP_DECK);
+
+    expect(screen.getAllByText("Color Distribution")).toEqual([
+      screen.getByRole("heading", { level: 3, name: "Color Distribution" }),
+    ]);
   });
 });
 

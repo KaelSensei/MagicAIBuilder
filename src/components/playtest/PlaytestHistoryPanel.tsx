@@ -39,7 +39,7 @@ function Figure({
   return (
     <div className="text-center">
       <p className="text-lg font-semibold text-[var(--text-primary)]">{value}</p>
-      <p className="text-[10px] uppercase tracking-wide text-[var(--text-secondary)]">
+      <p className="text-[0.6875rem] text-[var(--text-secondary)]">
         {label}
       </p>
     </div>
@@ -74,12 +74,12 @@ export function PlaytestHistoryPanel({ deckId }: PlaytestHistoryPanelProps) {
     isSessionDifficulty(value) ? t(`difficulty.${value}`) : value;
 
   return (
-    <div className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] p-4">
+    <div className="w-full max-w-md rounded-lg border border-[var(--line)] bg-[var(--surface-hover)] p-4">
       <div className="flex items-center justify-between mb-3">
-        <p className="text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+        <p className="text-xs text-[var(--text-secondary)]">
           {t("history.title")}
         </p>
-        <span className="flex items-center gap-1 text-[11px] text-[var(--text-secondary)]">
+        <span className="flex items-center gap-1 text-[0.6875rem] text-[var(--text-secondary)]">
           <TrendIcon direction={direction} />
           {t(`history.trend.${direction}`)}
         </span>
@@ -102,19 +102,19 @@ export function PlaytestHistoryPanel({ deckId }: PlaytestHistoryPanelProps) {
           }
         />
       </div>
-      <p className="mb-3 text-[10px] leading-relaxed text-[var(--text-secondary)]">
+      <p className="mb-3 text-[0.6875rem] leading-relaxed text-[var(--text-secondary)]">
         {t("history.methodology")}
       </p>
 
-      <div className="border-t border-[var(--border)] pt-2">
-        <p className="text-[10px] uppercase tracking-wide text-[var(--text-secondary)] mb-1">
+      <div className="border-t border-[var(--line)] pt-2">
+        <p className="text-[0.6875rem] text-[var(--text-secondary)] mb-1">
           {t("history.byMulligans")}
         </p>
         <ul className="space-y-0.5">
           {rows.map((row) => (
             <li
               key={row.mulligans}
-              className="flex justify-between text-[11px] text-[var(--text-secondary)]"
+              className="flex justify-between text-[0.6875rem] text-[var(--text-secondary)]"
             >
               <span>
                 {t("history.mulliganLabel", { count: row.mulligans })}
@@ -133,15 +133,15 @@ export function PlaytestHistoryPanel({ deckId }: PlaytestHistoryPanelProps) {
       {/* Only once a run has said who it was against; otherwise there is
           nothing here but an empty heading. */}
       {matchups.length > 0 && (
-        <div className="border-t border-[var(--border)] pt-2 mt-2">
-          <p className="text-[10px] uppercase tracking-wide text-[var(--text-secondary)] mb-1">
+        <div className="border-t border-[var(--line)] pt-2 mt-2">
+          <p className="text-[0.6875rem] text-[var(--text-secondary)] mb-1">
             {t("history.byOpponent")}
           </p>
           <ul className="space-y-0.5">
             {matchups.map((row) => (
               <li
                 key={row.difficulty}
-                className="flex justify-between text-[11px] text-[var(--text-secondary)]"
+                className="flex justify-between text-[0.6875rem] text-[var(--text-secondary)]"
               >
                 <span>{difficultyLabel(row.difficulty)}</span>
                 <span>
@@ -158,13 +158,13 @@ export function PlaytestHistoryPanel({ deckId }: PlaytestHistoryPanelProps) {
       )}
 
       {recentSessions.length > 0 && (
-        <div className="border-t border-[var(--border)] pt-2 mt-2">
-          <p className="text-[10px] uppercase tracking-wide text-[var(--text-secondary)] mb-1">
+        <div className="border-t border-[var(--line)] pt-2 mt-2">
+          <p className="text-[0.6875rem] text-[var(--text-secondary)] mb-1">
             {t("history.title")}
           </p>
           <ul className="space-y-1">
             {recentSessions.map((session) => (
-              <li key={session.id} className="text-[11px] text-[var(--text-secondary)]">
+              <li key={session.id} className="text-[0.6875rem] text-[var(--text-secondary)]">
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={{ win: "text-green-400", loss: "text-red-400", draw: "text-[var(--text-secondary)]" }[session.result] ?? "text-[var(--text-secondary)]"}
@@ -189,11 +189,11 @@ export function PlaytestHistoryPanel({ deckId }: PlaytestHistoryPanelProps) {
                   </p>
                 )}
                 {session.proposedChange && (
-                  <div className="mt-1 rounded border border-purple-400/20 bg-purple-400/10 px-2 py-1">
-                    <p className="text-[9px] uppercase tracking-wide text-purple-300/70">
+                  <div className="mt-1 rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-1">
+                    <p className="text-[0.6875rem] text-[var(--accent-text)]">
                       {t("history.proposedChange")}
                     </p>
-                    <p className="break-words text-purple-100/70">
+                    <p className="break-words text-[var(--accent-text)]">
                       {session.proposedChange}
                     </p>
                   </div>

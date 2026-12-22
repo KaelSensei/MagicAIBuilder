@@ -31,7 +31,7 @@ const WITHOUT_COMBOS_KEY = {
 >;
 
 const CHIP_CLASS =
-  "rounded-full border border-[var(--border)] px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-[var(--text-secondary)]";
+  "rounded border border-[var(--line)] px-2 py-0.5 text-[0.6875rem] font-medium text-[var(--text-secondary)]";
 
 interface BracketAuditSummaryProps {
   readonly assessment: BracketAssessment;

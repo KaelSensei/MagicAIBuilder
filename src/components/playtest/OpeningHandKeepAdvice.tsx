@@ -74,7 +74,7 @@ export function OpeningHandKeepAdvice({
       ) : (
         <AdviceLines advice={advice} />
       )}
-      <p className="text-[10px] text-[var(--text-secondary)]">{t("source")}</p>
+      <p className="text-[0.6875rem] text-[var(--text-secondary)]">{t("source")}</p>
     </>
   );
 }

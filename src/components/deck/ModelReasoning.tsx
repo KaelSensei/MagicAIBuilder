@@ -39,7 +39,7 @@ export function ModelReasoning({
 
   return (
     <p className={className}>
-      <span className="mr-1 inline-flex items-center gap-0.5 rounded border border-dashed border-[var(--border)] px-1 align-middle text-[9px] font-medium">
+      <span className="mr-1 inline-flex items-center gap-0.5 rounded border border-dashed border-[var(--border)] px-1 align-middle text-[0.6875rem] font-medium">
         <MessageSquareText aria-hidden="true" className="h-2.5 w-2.5 shrink-0" />
         {t("modelReasoning")}
       </span>

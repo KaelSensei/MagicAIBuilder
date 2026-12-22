@@ -41,7 +41,7 @@ function readCardNames(value: unknown): readonly string[] {
 async function openBulkEdit(page: Page): Promise<Locator> {
   await page.getByRole("button", { name: "Bulk Edit", exact: true }).click();
   const dialog = page.getByRole("dialog", {
-    name: /^Bulk Edit — Deck Bulk Edit$/,
+    name: /^Bulk Edit: Deck Bulk Edit$/,
   });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("textbox")).toHaveValue(
@@ -106,7 +106,7 @@ test.describe("Deck bulk edit", () => {
     await dialog.getByRole("button", { name: "Save", exact: true }).click();
 
     await expect(dialog.getByRole("alert")).toHaveText(
-      "Nothing was saved — no card found for: Zzyzx Card That Does Not Exist"
+      "Nothing was saved. No card found for: Zzyzx Card That Does Not Exist"
     );
     await expect(dialog).toBeVisible();
 
