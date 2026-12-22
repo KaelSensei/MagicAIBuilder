@@ -1068,6 +1068,26 @@
     "colorIdentityExplanation": "Ces cartes contiennent des symboles de mana hors de l’identité couleur de votre commandant.",
     "colorIdentityAction": "Remplacez chaque carte par une carte dans les couleurs du commandant."
   },
+  "cardLegality": {
+    "title": "Légalité des cartes",
+    "checking": "Vérification de la légalité des cartes…",
+    "rechecking": "Vérification de votre dernier changement…",
+    "allLegal": "Toutes les cartes sont légales en {format}.",
+    "illegal": "{count, plural, one {# carte n’est pas légale en {format}} other {# cartes ne sont pas légales en {format}}}",
+    "unverified": "{count, plural, one {# carte n’a pas pu être vérifiée} other {# cartes n’ont pas pu être vérifiées}}",
+    "source": "Liste {format} de Scryfall, données des cartes du {date}",
+    "notRun": "La vérification de légalité n’a pas eu lieu. Ce deck contient peut-être des cartes non légales en {format}.",
+    "retry": "Vérifier à nouveau",
+    "unsupported": "La légalité des cartes n’est pas vérifiée pour le format de ce deck.",
+    "reasons": {
+      "banned": "Bannie en {format}",
+      "not_legal": "Non légale en {format}",
+      "preview": "Carte en avant-première, non légale en {format} avant sa sortie le {date}",
+      "restricted_over_limit": "Restreinte en {format} : un seul exemplaire, deck principal et réserve compris",
+      "unverified": "Non vérifiée : Scryfall n’a aucune donnée pour cette impression"
+    },
+    "outsideIdentity": "Également hors de l’identité couleur de votre commandant"
+  },
   "visibility": {
     "public": "Public",
     "private": "Privé",

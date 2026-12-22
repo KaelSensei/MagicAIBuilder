@@ -70,7 +70,7 @@ import { BuilderToolbarOverflow } from "@/components/builder/BuilderToolbarOverf
 import { searchPanelStyle } from "@/components/builder/search-panel-style";
 import { SharePopover } from "@/components/deck/SharePopover";
 import { GameChangersBadge } from "@/components/deck/GameChangersBadge";
-import { DeckProblems } from "@/components/deck/DeckProblems";
+import { DeckProblemsSlot } from "@/components/deck/DeckProblemsSlot";
 import {
   buildSearchQuery,
   buildCommanderSearchQuery,
@@ -1298,7 +1298,14 @@ export default function BuilderPage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3, delay: 0.1 }}
           >
-            {stats && <DeckProblems stats={stats} />}
+            {stats && (
+              <DeckProblemsSlot
+                key={deckId}
+                deck={deck}
+                stats={stats}
+                isSaving={isSyncing}
+              />
+            )}
 
             <DeckEditor
               deck={deck}
