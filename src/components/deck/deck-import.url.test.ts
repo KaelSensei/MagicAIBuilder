@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { UrlImportCard } from "@/lib/import/url-import";
+import { indexPrintings } from "@/lib/deck/import-printings";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { planUrlImport } from "./deck-import";
 
@@ -68,6 +69,63 @@ describe("planUrlImport", () => {
       ["Negate", 2, "sideboard"],
     ]);
     expect(plan.commandZone).toEqual([]);
+  });
+
+  // I-62 requirement 6.3: `explicit`, so that an owned printing never replaces the source's.
+  it("takes the printing the site names, in the deck and in the command zone, and the name's card for the rest", () => {
+    const byName = found("Sol Ring", "Atraxa, Praetors' Voice", "Negate");
+    const inPrinting = [
+      aScryfallCard({ id: "ring-by-id", name: "Sol Ring" }),
+      aScryfallCard({
+        id: "atraxa-2x2",
+        name: "Atraxa, Praetors' Voice",
+        set: "2x2",
+        collector_number: "190",
+      }),
+    ];
+
+    const plan = planUrlImport(
+      [
+        listed("Atraxa, Praetors' Voice", {
+          isCommander: true,
+          printing: { setCode: "2x2", collectorNumber: "190" },
+        }),
+        listed("Sol Ring", { printing: { scryfallId: "ring-by-id" } }),
+        listed("Negate", { printing: { scryfallId: "unknown" } }),
+      ],
+      byName,
+      indexPrintings(inPrinting)
+    );
+
+    expect(plan.commandZone.map(({ card }) => card.id)).toEqual(["atraxa-2x2"]);
+    expect(plan.lines).toEqual([
+      {
+        card: inPrinting[0],
+        printing: "explicit",
+        quantity: 1,
+        zone: "main",
+      },
+      { card: byName[2], quantity: 1, zone: "main" },
+    ]);
+  });
+
+  // Scryfall may answer a name with a reversible printing too, which it names twice.
+  it("takes a card found by its name in a reversible printing under the card's own name", () => {
+    const side = { name: "Sol Ring", type_line: "Artifact", cmc: 1 };
+    const plan = planUrlImport(
+      [listed("Sol Ring")],
+      [
+        aScryfallCard({
+          name: "Sol Ring // Sol Ring",
+          layout: "reversible_card",
+          card_faces: [side, side],
+        }),
+      ]
+    );
+
+    expect(plan.lines).toMatchObject([
+      { card: { name: "Sol Ring", type_line: "Artifact", cmc: 1 } },
+    ]);
   });
 
   it("leaves out a card Scryfall did not find", () => {

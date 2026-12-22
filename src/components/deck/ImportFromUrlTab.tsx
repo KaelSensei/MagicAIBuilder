@@ -10,10 +10,9 @@ import {
   CheckCheck,
   AlertTriangle,
 } from "lucide-react";
-import { fetchInBatches } from "@/lib/deck/batch-fetch";
 import { CardLookupError } from "@/lib/deck/card-lookup-error";
+import { lookUpDecklist, type DecklistLookup } from "@/lib/deck/import-lookup";
 import { useDeckStore } from "@/lib/deck/store";
-import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { UrlImportResult } from "@/lib/import/url-import";
 import { detectSource } from "@/lib/import/url-import";
 import type { ImportPreview } from "@/lib/import/import-preview";
@@ -27,6 +26,7 @@ import {
   NO_SHORTFALL,
   planUrlImport,
 } from "@/components/deck/deck-import";
+import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import { MoxfieldProfileImport } from "@/components/deck/MoxfieldProfileImport";
@@ -91,7 +91,8 @@ export function ImportFromUrlTab({
   const [formatWarning, setFormatWarning] = useState<string | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [pendingResult, setPendingResult] = useState<UrlImportResult | null>(null);
-  const [pendingCards, setPendingCards] = useState<readonly ScryfallCard[]>([]);
+  // Kept once imported, since the lines that fell back stay listed under the result.
+  const [lookup, setLookup] = useState<DecklistLookup | null>(null);
 
   // Detect source from URL for live badge
   const detected = url.trim() ? detectSource(url.trim()) : null;
@@ -106,7 +107,7 @@ export function ImportFromUrlTab({
     setFormatWarning(null);
     setPreview(null);
     setPendingResult(null);
-    setPendingCards([]);
+    setLookup(null);
   };
 
   const importActions = useDeckImportActions();
@@ -140,6 +141,7 @@ export function ImportFromUrlTab({
     setRefused(false);
     setIgnored([]);
     setShortfall(NO_SHORTFALL);
+    setLookup(null);
 
     try {
       const res = await fetch("/api/import/url", {
@@ -160,15 +162,13 @@ export function ImportFromUrlTab({
 
       const result = (await res.json()) as UrlImportResult;
       setFormatWarning(result.formatWarning ?? null);
-      const cardNames = Array.from(
-        new Set(result.cards.map((c) => c.name))
-      ).map((name) => ({ name }));
+      const names = new Set(result.cards.map((card) => card.name));
 
-      setMessage(t("import.validating", { count: cardNames.length }));
-      const foundCards = await fetchInBatches(cardNames);
-      const nextPreview = buildImportPreview(result, foundCards);
+      setMessage(t("import.validating", { count: names.size }));
+      const found = await lookUpDecklist(result.cards);
+      const nextPreview = buildImportPreview(result, found.cards);
       setPendingResult(result);
-      setPendingCards(foundCards);
+      setLookup(found);
       setPreview(nextPreview);
       setIgnored(nextPreview.ignoredNames);
       setStatus("preview");
@@ -182,11 +182,11 @@ export function ImportFromUrlTab({
   };
 
   const confirmImport = async () => {
-    if (!pendingResult || status === "loading") return;
+    if (!pendingResult || !lookup || status === "loading") return;
     setStatus("loading");
     try {
       const outcome = await importIntoDeck(
-        planUrlImport(pendingResult.cards, pendingCards),
+        planUrlImport(pendingResult.cards, lookup.cards, lookup.printings),
         importActions
       );
       if (outcome.kind === "no-open-deck") {
@@ -205,10 +205,12 @@ export function ImportFromUrlTab({
       );
       setPreview(null);
       setPendingResult(null);
-      setPendingCards([]);
-      // The dialog stays open while there is a missing card or copy to read about.
+      // The dialog stays open while there is a missing card, copy or printing to read about.
       const missing =
-        ignored.length + outcome.shortened.length + outcome.refused.length;
+        ignored.length +
+        lookup.fallbacks.length +
+        outcome.shortened.length +
+        outcome.refused.length;
       if (missing === 0) onSuccess?.();
     } catch (err) {
       setStatus("error");
@@ -292,7 +294,7 @@ export function ImportFromUrlTab({
               : t("import.url.noDuplicates")}
           </p>
           <div className="flex justify-end gap-2 pt-1">
-            <Button type="button" variant="secondary" size="sm" onClick={() => { setPreview(null); setPendingResult(null); setPendingCards([]); setStatus("idle"); setMessage(""); }}>{t("import.url.cancelPreview")}</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => { setPreview(null); setPendingResult(null); setLookup(null); setStatus("idle"); setMessage(""); }}>{t("import.url.cancelPreview")}</Button>
             <Button type="button" variant="primary" size="sm" onClick={confirmImport}>{t("import.url.confirmImport")}</Button>
           </div>
         </div>
@@ -332,6 +334,7 @@ export function ImportFromUrlTab({
         </div>
       )}
 
+      <ImportPrintingFallbacks lines={lookup?.fallbacks ?? []} />
       <ImportShortenedCards shortened={shortfall.shortened} />
       <ImportRefusedCards refused={shortfall.refused} />
 

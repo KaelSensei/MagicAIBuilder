@@ -73,6 +73,61 @@ describe("parseTextDecklist: the printing a line names", () => {
     }
   );
 
+  // Moxfield, Archidekt and ManaBox write *F* for foil and *E* for etched; TappedOut writes *f*.
+  // Archidekt puts the mark before its category, two spaces apart. The deck stores no finish yet
+  // (I-37 slice 12), so the mark is dropped and nothing is said about it.
+  it.each([
+    "1 Sol Ring (C21) 263 *F*",
+    "1 Sol Ring (C21) 263 *f*",
+    "1 Sol Ring (C21) 263 *E*",
+    "1x Sol Ring (c21) 263 *F* [Ramp]",
+    "1x Sol Ring (c21) 263 *F*  [Ramp{top}]",
+    "1x Sol Ring (c21) 263 [Ramp] *F*",
+    "1x Sol Ring [Ramp] (c21) 263 *E*",
+  ])("reads the printing written before a finish mark: %s", (line) => {
+    expect(parseTextDecklist(line).cards).toEqual([
+      {
+        name: "Sol Ring",
+        quantity: 1,
+        printing: { setCode: "c21", collectorNumber: "263" },
+      },
+    ]);
+  });
+
+  it.each(["1 Sol Ring *F*", "1 Sol Ring (C21) *F*", "1x Sol Ring *E* [Ramp]"])(
+    "reads the name alone before a finish mark: %s",
+    (line) => {
+      expect(parseTextDecklist(line).cards).toEqual([
+        { name: "Sol Ring", quantity: 1 },
+      ]);
+    }
+  );
+
+  it.each(["1 Sol Ring *CMDR*", "1 Sol Ring *Foil*", "1 *F* Sol Ring"])(
+    "leaves in the name what is no finish mark at its end: %s",
+    (line) => {
+      expect(parseTextDecklist(line).cards).toEqual([
+        { name: line.slice(2), quantity: 1 },
+      ]);
+    }
+  );
+
+  // The CSV reader writes this form for a row that carries a Scryfall id (I-62 requirement 6.1).
+  it("reads the printing a line names by its Scryfall id, whatever the id's case", () => {
+    expect(
+      parseTextDecklist(
+        "2 Island [scryfall:A73297D2-580c-4174-a427-265f6916d09f]\n1 Sol Ring [scryfall:263]"
+      ).cards
+    ).toEqual([
+      {
+        name: "Island",
+        quantity: 2,
+        printing: { scryfallId: "a73297d2-580c-4174-a427-265f6916d09f" },
+      },
+      { name: "Sol Ring [scryfall:263]", quantity: 1 },
+    ]);
+  });
+
   it("keeps the same card in two printings as two lines", () => {
     expect(
       parseTextDecklist("5 Island (ONE) 270\n4 Island (NEO) 293").cards

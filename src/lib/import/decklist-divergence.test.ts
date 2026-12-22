@@ -5,7 +5,8 @@
  * (`lib/deck/import.ts`) serves the paste dialog and bulk edit;
  * `parsePlainTextDecklist` (`lib/import/decklist-parse.ts`) serves the URL
  * importers (TappedOut, MTGTop8, MTGDecks, AetherHub). They disagree on the
- * Commander section, on count-less lines and on which suffixes they strip.
+ * Commander section, on count-less lines and on comments. Both read a line's
+ * printing, finish mark and Archidekt category through `lib/deck/line-printing.ts`.
  *
  * Each case feeds one decklist from `fixtures/decklists/` to both parsers and
  * pins both outputs exactly, odd parts included. Nothing here says which
@@ -65,12 +66,12 @@ function pasted(
   return zone === "main" ? { name, quantity } : { name, quantity, zone };
 }
 
-/** A card row whose line names its printing, which the paste parser keeps as data (I-62 slice 1). */
-function inPrinting(
-  card: ImportResult["cards"][number],
+/** A card row whose line names its printing, which both parsers keep as data (I-62 slice 1). */
+function inPrinting<Card extends ImportResult["cards"][number] | UrlImportCard>(
+  card: Card,
   setCode: string,
   collectorNumber: string
-): ImportResult["cards"][number] {
+): Card {
   return { ...card, printing: { setCode, collectorNumber } };
 }
 
@@ -196,13 +197,21 @@ const CORPUS: readonly CorpusCase[] = [
       },
     },
     url: [
-      fetched("companion", 1, "Lurrus of the Dream-Den"),
-      fetched("commander", 1, "Thrasios, Triton Hero"),
-      fetched("main", 1, "Tymna the Weaver"),
-      fetched("main", 1, "Sol Ring"),
-      fetched("main", 1, "Arcane Signet"),
+      inPrinting(
+        fetched("companion", 1, "Lurrus of the Dream-Den"),
+        "iko",
+        "226"
+      ),
+      inPrinting(fetched("commander", 1, "Thrasios, Triton Hero"), "c16", "46"),
+      inPrinting(fetched("main", 1, "Tymna the Weaver"), "c16", "48"),
+      inPrinting(fetched("main", 1, "Sol Ring"), "c21", "263"),
+      inPrinting(fetched("main", 1, "Arcane Signet"), "eld", "331"),
       fetched("main", 8, "Island"),
-      fetched("sideboard", 1, "Lurrus of the Dream-Den"),
+      inPrinting(
+        fetched("sideboard", 1, "Lurrus of the Dream-Den"),
+        "iko",
+        "226"
+      ),
     ],
     od04: [
       {
@@ -232,21 +241,18 @@ const CORPUS: readonly CorpusCase[] = [
       ]
     ),
     url: [
-      fetched("commander", 1, "Thrasios, Triton Hero [Commander{top}]"),
-      fetched("partner", 1, "Tymna the Weaver [Commander{top}]"),
-      fetched("main", 1, "Sol Ring [Ramp]"),
-      fetched("main", 1, "Rhystic Study [Draw]"),
-      fetched("main", 1, "Arcane Signet (ELD) 331 [Ramp]"),
+      fetched("commander", 1, "Thrasios, Triton Hero"),
+      fetched("partner", 1, "Tymna the Weaver"),
+      fetched("main", 1, "Sol Ring"),
+      fetched("main", 1, "Rhystic Study"),
+      inPrinting(fetched("main", 1, "Arcane Signet"), "eld", "331"),
       fetched("main", 1, "Mystic Remora [Card Advantage]"),
-      fetched("sideboard", 2, "Negate [Other]"),
-      fetched("maybeboard", 1, "Ponder [Draw]"),
+      fetched("sideboard", 2, "Negate"),
+      fetched("maybeboard", 1, "Ponder"),
     ],
     od04: [
-      { flips: "url", rule: "Archidekt category tags are stripped" },
-      // The paste parser strips only the app's own category names.
+      // Both parsers strip only the app's own category names.
       { flips: "both", rule: "Archidekt category tags are stripped" },
-      // The URL parser strips no tag, so a tag after a printing keeps both in the name.
-      { flips: "url", rule: "set codes and collector numbers are stripped" },
     ],
   }),
   fixtureCase("moxfield-comment-headings.txt", {
@@ -254,9 +260,9 @@ const CORPUS: readonly CorpusCase[] = [
       "Moxfield-style `//` headings, as `exportMoxfield` writes them, with printings and `*F*` foil markers",
     paste: {
       ...pasteResult({ commander: "Atraxa, Praetors' Voice" }, [
-        pasted(1, "Sol Ring (C21) 263 *F*"),
+        inPrinting(pasted(1, "Sol Ring"), "c21", "263"),
         inPrinting(pasted(1, "Counterspell"), "mh2", "267"),
-        pasted(1, "Lightning Greaves *F*"),
+        pasted(1, "Lightning Greaves"),
         pasted(2, "Negate", "sideboard"),
         pasted(1, "Teferi's Protection", "maybeboard"),
       ]),
@@ -265,14 +271,18 @@ const CORPUS: readonly CorpusCase[] = [
       },
     },
     url: [
-      fetched("commander", 1, "Atraxa, Praetors' Voice"),
-      fetched("main", 1, "Sol Ring"),
-      fetched("main", 1, "Counterspell"),
+      inPrinting(
+        fetched("commander", 1, "Atraxa, Praetors' Voice"),
+        "2x2",
+        "190"
+      ),
+      inPrinting(fetched("main", 1, "Sol Ring"), "c21", "263"),
+      inPrinting(fetched("main", 1, "Counterspell"), "mh2", "267"),
       fetched("main", 1, "Lightning Greaves"),
       fetched("sideboard", 2, "Negate"),
       fetched("maybeboard", 1, "Teferi's Protection"),
     ],
-    od04: [{ flips: "paste", rule: "foil markers are stripped" }],
+    od04: [],
   }),
   fixtureCase("mtgo-commander-after-blank-line.txt", {
     source:
@@ -425,21 +435,21 @@ const CORPUS: readonly CorpusCase[] = [
       inPrinting(pasted(1, "Lightning Greaves"), "plst", "M19-235"),
     ]),
     url: [
-      fetched("main", 1, "Sol Ring"),
-      fetched("main", 1, "Arcane Signet"),
-      fetched("main", 1, "Wastes"),
-      fetched("main", 1, "Liliana, Dreadhorde General (WAR) 97★"),
+      inPrinting(fetched("main", 1, "Sol Ring"), "c21", "263"),
+      inPrinting(fetched("main", 1, "Arcane Signet"), "eld", "331"),
+      inPrinting(fetched("main", 1, "Wastes"), "ogw", "184a"),
+      inPrinting(
+        fetched("main", 1, "Liliana, Dreadhorde General"),
+        "war",
+        "97★"
+      ),
       fetched("main", 1, "Command Tower"),
       fetched("main", 1, "Exotic Orchard"),
-      fetched("main", 1, "Lightning Greaves (PLST) M19-235"),
+      inPrinting(fetched("main", 1, "Lightning Greaves"), "plst", "M19-235"),
     ],
     od04: [
-      // `97★`: the URL parser reads only letters after the number.
-      { flips: "url", rule: "set codes and collector numbers are stripped" },
       // `(cmr)` alone: the paste parser's set-only pattern is case-sensitive.
       { flips: "paste", rule: "set codes and collector numbers are stripped" },
-      // `M19-235`: the URL parser reads no hyphen in a collector number.
-      { flips: "url", rule: "set codes and collector numbers are stripped" },
     ],
   }),
   fixtureCase("type-group-headings.txt", {
@@ -548,7 +558,7 @@ describe("decklist parser divergence corpus", () => {
     }
   );
 
-  it("currently files different cards in different slots for 9 of the 13 inputs (pinned; OD-04 and B2-27 settle it)", () => {
+  it("currently files different cards in different slots for 7 of the 13 inputs (pinned; OD-04 and B2-27 settle it)", () => {
     const divergent = CORPUS.filter(({ input }) => !parsersAgree(input)).map(
       ({ fixture }) => fixture
     );
@@ -556,8 +566,6 @@ describe("decklist parser divergence corpus", () => {
     expect(divergent).toEqual([
       "plain-quantities.txt",
       "arena-companion-and-partners.txt",
-      "archidekt-categories.txt",
-      "moxfield-comment-headings.txt",
       "commander-heading-without-deck-heading.txt",
       "comments-and-notes.txt",
       "split-double-faced-and-adventure-names.txt",
