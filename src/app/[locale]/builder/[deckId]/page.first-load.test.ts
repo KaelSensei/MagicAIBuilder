@@ -55,6 +55,12 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "in the Stats panel, below its first screen",
   },
   {
+    file: "src/components/deck/PlaytestChanges.tsx",
+    loadedBy: "src/components/deck/PlaytestChangesSlot.tsx",
+    shown:
+      "after a press on Changes since the last playtest, in the History panel",
+  },
+  {
     file: "src/components/deck/DeckProblems.tsx",
     loadedBy: "src/components/deck/DeckProblemsSlot.tsx",
     shown: "above the card list, once the page is there",

@@ -1,8 +1,10 @@
 // @vitest-environment node
 /**
- * Characterization suite for `DELETE /api/decks/[id]/snapshots/[snapshotId]`:
- * the owner deleting one saved version of their deck. It had no test (audit
- * "server" §6 item 4, audit "tests-tooling" §6.1); this pins what it does
+ * `/api/decks/[id]/snapshots/[snapshotId]`: the owner reading the cards one
+ * saved version plays (GET, I-82), and deleting it (DELETE).
+ *
+ * The DELETE cases are a characterization suite: it had no test (audit
+ * "server" §6 item 4, audit "tests-tooling" §6.1); they pin what it does
  * today.
  *
  * The real `requireDeckOwner` runs against two boundary fakes: the Auth.js
@@ -38,12 +40,25 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   };
 });
 
-import { DELETE } from "./route";
+import { deckCard } from "@/test/playtest-db-fake";
+import { DELETE, GET } from "./route";
 
 const OWNER_ID = "owner-1";
 const STRANGER_ID = "stranger-1";
 const DECK_ID = "deck-1";
-const SNAPSHOT = { id: "snapshot-1", deckId: DECK_ID, name: "Before the cuts" };
+const SNAPSHOT = {
+  id: "snapshot-1",
+  deckId: DECK_ID,
+  name: "Before the cuts",
+  cardList: [
+    deckCard("Counterspell", {
+      quantity: 2,
+      colorIdentity: ["U"],
+      notes: "My secret plan",
+    }),
+    deckCard("Pyroblast", { zone: "sideboard", notes: "Only against blue" }),
+  ],
+};
 
 /** Signs this account in, as the session cookie and the user row agree. */
 function signInAs(userId: string): void {
@@ -67,6 +82,17 @@ function deleteSnapshot(
   );
 }
 
+/** @returns the route's answer to reading `snapshotId` of `deckId` */
+function readSnapshot(
+  snapshotId = SNAPSHOT.id,
+  deckId = DECK_ID
+): Promise<Response> {
+  return GET(
+    new Request(`http://localhost/api/decks/${deckId}/snapshots/${snapshotId}`),
+    { params: Promise.resolve({ id: deckId, snapshotId }) }
+  );
+}
+
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv("PLAYWRIGHT_TEST", "0");
@@ -78,6 +104,64 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+});
+
+describe("GET /api/decks/[id]/snapshots/[snapshotId]", () => {
+  it("answers the owner the played cards, without their private notes or the sideboard", async () => {
+    const response = await readSnapshot();
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      cards: [{ name: "Counterspell", quantity: 2, colorIdentity: ["U"] }],
+    });
+  });
+
+  it("looks the snapshot up within the deck in the path, and answers 404 when it is not there", async () => {
+    fake.deckSnapshot.findFirst.mockResolvedValue(null);
+
+    const response = await readSnapshot("snapshot-of-another-deck");
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "Snapshot not found" });
+    expect(fake.deckSnapshot.findFirst).toHaveBeenCalledWith({
+      where: { id: "snapshot-of-another-deck", deckId: DECK_ID },
+    });
+  });
+
+  it("refuses a caller with no session with 401, and reads no snapshot", async () => {
+    fake.auth.mockResolvedValue(null);
+
+    expect((await readSnapshot()).status).toBe(401);
+    expect(fake.deckSnapshot.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("refuses someone else's deck, public or not, with 403, and reads no snapshot", async () => {
+    fake.deck.findUnique.mockResolvedValue({
+      id: DECK_ID,
+      userId: OWNER_ID,
+      isPublic: true,
+      shareEnabled: true,
+    });
+    signInAs(STRANGER_ID);
+
+    const response = await readSnapshot();
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "Forbidden" });
+    expect(fake.deckSnapshot.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("answers 500 with a message, not the stored value, when the card list cannot be read", async () => {
+    fake.deckSnapshot.findFirst.mockResolvedValue({
+      ...SNAPSHOT,
+      cardList: "damaged",
+    });
+
+    const response = await readSnapshot();
+
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: "Failed to read snapshot" });
+  });
 });
 
 describe("DELETE /api/decks/[id]/snapshots/[snapshotId]", () => {
