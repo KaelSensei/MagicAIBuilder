@@ -77,15 +77,14 @@ function withoutTrailingSlash(pathname: string): string {
  * screen-reader announcement cannot disagree.
  *
  * The 2 px `--accent-text` underline is the mark that does not rely on colour
- * (WCAG 2.2 SC 1.4.1), and it survives forced-colours mode, which drops the
- * background. It sits inside the link's `--surface-hover` fill: 7.18:1 there
- * in the dark theme and 4.86:1 in the light one, and at least 8.39:1 and
- * 5.62:1 on the header bar itself, above the 3:1 of SC 1.4.11. The label's
- * `--text-primary` reads 12.10:1 and 14.96:1 on the fill. Measured with
- * `contrastRatio` in `src/styles/contrast.test.ts`.
+ * (WCAG 2.2 SC 1.4.1); as a text decoration it survives forced-colours mode.
+ * It reads above the 3:1 of SC 1.4.11 on the header bar in both themes, and
+ * the label moves from `--text-secondary` to `--text-primary` with it.
+ * Measured with `contrastRatio` in `src/styles/contrast.test.ts`. No fill: the
+ * bar stays text, and the underline alone says where the player is.
  */
 export const CURRENT_PAGE_LINK_CLASS =
-  "aria-[current=page]:bg-[var(--surface-hover)] aria-[current=page]:hover:bg-[var(--accent-soft)] aria-[current=page]:text-[var(--text-primary)] aria-[current=page]:underline aria-[current=page]:decoration-[var(--accent-text)] aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4";
+  "aria-[current=page]:text-[var(--text-primary)] aria-[current=page]:underline aria-[current=page]:decoration-[var(--accent-text)] aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8";
 
 /**
  * The `aria-current` value of one navigation link: `page` on the current

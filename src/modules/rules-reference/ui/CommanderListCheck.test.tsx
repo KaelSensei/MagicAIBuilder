@@ -31,7 +31,7 @@ describe("CommanderListCheck (I-48 slice 4)", () => {
     expect(result).toHaveTextContent("Banned: Mana Crypt");
     expect(result).toHaveTextContent("Game Changers (1): Farewell");
     expect(result).toHaveTextContent(
-      "February 9, 2026 — New Game Changers (1): Farewell"
+      "February 9, 2026. New Game Changers (1): Farewell"
     );
   });
 

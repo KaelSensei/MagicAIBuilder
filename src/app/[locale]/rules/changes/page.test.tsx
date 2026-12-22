@@ -29,8 +29,8 @@ function paramsFor(locale: string) {
 
 describe("the Commander changes page's metadata", () => {
   it.each([
-    ["en", "What changed in Commander — MagicAIBuilder"],
-    ["fr", "Ce qui a changé en Commander — MagicAIBuilder"],
+    ["en", "What changed in Commander"],
+    ["fr", "Ce qui a changé en Commander"],
   ])(
     "asks search engines not to index it, titled in %s",
     async (locale, title) => {

@@ -73,11 +73,11 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-lg border border-[var(--border)] bg-[var(--surface)]"
+      className="border-[var(--line)]"
     >
       <h2
         id={headingId}
-        className="border-b border-[var(--border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]"
+        className="px-3 pt-4 pb-1 text-sm font-medium text-[var(--text-primary)]"
       >
         {t("title")}
       </h2>

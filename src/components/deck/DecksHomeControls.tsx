@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * The My Decks toolbar: the grid/list view switch and the sort order (from the
- * `sm` breakpoint up), then the AI wizard and New Deck buttons.
+ * The grid/list view switch and the sort order of My Decks, beside its search
+ * field (from the `sm` breakpoint up).
  *
  * The view switch is the shared `SegmentedControl`, so it is a named group
  * whose chosen view is marked without colour alone, like the other segmented
@@ -11,8 +11,6 @@
  * @module components/deck/DecksHomeControls
  */
 import { useTranslations } from "next-intl";
-import { Plus, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 import { fieldShellClassName } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
@@ -29,10 +27,6 @@ export type DecksHomeControlsProps = {
   readonly sortDir: DecksSortDir;
   readonly onSetViewMode: (mode: DecksViewMode) => void;
   readonly onSetSort: (key: DecksSortKey, dir: DecksSortDir) => void;
-  readonly onOpenWizard: () => void;
-  readonly onNewDeck: () => void;
-  readonly disableNewDeck: boolean;
-  readonly isCreating: boolean;
 };
 
 /**
@@ -47,75 +41,53 @@ export function DecksHomeControls({
   sortDir,
   onSetViewMode,
   onSetSort,
-  onOpenWizard,
-  onNewDeck,
-  disableNewDeck,
-  isCreating,
 }: DecksHomeControlsProps) {
   const t = useTranslations("deck");
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="hidden items-center gap-2 sm:flex">
-        {/*
-         * `md`: 32 px options; with the track's border, a 38 px switch level
-         * with the row's sort select and wizard button. The border keeps the
-         * track visible: its fill is the page's own `--background`, as on the
-         * Collection and import switches.
-         */}
-        <SegmentedControl
-          aria-label={t("controls.viewMode")}
-          size="md"
-          className="border border-[var(--border)]"
-          options={[
-            { value: "grid", label: t("controls.grid") },
-            { value: "list", label: t("controls.list") },
-          ]}
-          value={viewMode}
-          onChange={onSetViewMode}
-        />
+    <div className="hidden items-center gap-2 sm:flex">
+      {/*
+       * `md`: 32 px options; `h-10` makes the track level with the search
+       * field and the sort select. A hairline shows how far the track
+       * reaches, since its fill is the page's own `--background`; the chosen
+       * option carries the 3:1 outline that identifies the control.
+       */}
+      <SegmentedControl
+        aria-label={t("controls.viewMode")}
+        size="md"
+        className="h-10 border border-[var(--line)]"
+        options={[
+          { value: "grid", label: t("controls.grid") },
+          { value: "list", label: t("controls.list") },
+        ]}
+        value={viewMode}
+        onChange={onSetViewMode}
+      />
 
-        <select
-          value={`${sortKey}:${sortDir}`}
-          onChange={(e) => {
-            const [k, d] = e.target.value.split(":");
-            if (k === "updatedAt" || k === "name" || k === "bracket") {
-              const nextKey: DecksSortKey = k;
-              if (d === "asc" || d === "desc") {
-                const nextDir: DecksSortDir = d;
-                onSetSort(nextKey, nextDir);
-              }
+      <select
+        value={`${sortKey}:${sortDir}`}
+        onChange={(e) => {
+          const [k, d] = e.target.value.split(":");
+          if (k === "updatedAt" || k === "name" || k === "bracket") {
+            const nextKey: DecksSortKey = k;
+            if (d === "asc" || d === "desc") {
+              const nextDir: DecksSortDir = d;
+              onSetSort(nextKey, nextDir);
             }
-          }}
-          className={cn(fieldShellClassName, "px-3 py-2")}
-          aria-label={t("controls.sortDecks")}
-        >
-          <option value="updatedAt:desc">
-            {t("controls.sortUpdatedNewest")}
-          </option>
-          <option value="updatedAt:asc">
-            {t("controls.sortUpdatedOldest")}
-          </option>
-          <option value="name:asc">{t("controls.sortNameAsc")}</option>
-          <option value="name:desc">{t("controls.sortNameDesc")}</option>
-          <option value="bracket:asc">{t("controls.sortBracketAsc")}</option>
-          <option value="bracket:desc">{t("controls.sortBracketDesc")}</option>
-        </select>
-      </div>
-
-      <Button type="button" variant="secondary" size="sm" onClick={onOpenWizard}>
-        <Sparkles className="h-4 w-4" />
-        {t("controls.buildWithAI")}
-      </Button>
-
-      <Button type="button" variant="primary" size="sm" onClick={onNewDeck} disabled={disableNewDeck}>
-        {isCreating ? (
-          <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-        ) : (
-          <Plus className="h-4 w-4" />
-        )}
-        {t("controls.newDeck")}
-      </Button>
+          }
+        }}
+        className={cn(fieldShellClassName, "h-10 px-3")}
+        aria-label={t("controls.sortDecks")}
+      >
+        <option value="updatedAt:desc">
+          {t("controls.sortUpdatedNewest")}
+        </option>
+        <option value="updatedAt:asc">{t("controls.sortUpdatedOldest")}</option>
+        <option value="name:asc">{t("controls.sortNameAsc")}</option>
+        <option value="name:desc">{t("controls.sortNameDesc")}</option>
+        <option value="bracket:asc">{t("controls.sortBracketAsc")}</option>
+        <option value="bracket:desc">{t("controls.sortBracketDesc")}</option>
+      </select>
     </div>
   );
 }

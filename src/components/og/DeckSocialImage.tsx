@@ -10,11 +10,11 @@ import type { DeckImage, ManaColor } from "@/lib/deck/social-image";
  * rather than weight.
  */
 
+/** The dark theme of `globals.css`: Satori reads no CSS variable, so the values are repeated. */
 const INK = {
-  background: "#0a0a0f",
-  text: "#e8e8ec",
-  muted: "#9a9ab0",
-  brand: "#818cf8",
+  background: "#0e0f10",
+  text: "#eceded",
+  muted: "#a1a4aa",
 } as const;
 
 type PipColor = ManaColor | "C";
@@ -67,7 +67,7 @@ export function DeckSocialImage({
 
   return (
     <Frame>
-      <div style={{ ...SINGLE_LINE, fontSize: 28, color: INK.brand }}>
+      <div style={{ ...SINGLE_LINE, fontSize: 28, color: INK.text }}>
         MagicAIBuilder
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -118,7 +118,7 @@ export function SiteSocialImage({ tagline }: { readonly tagline: string }) {
   );
 }
 
-/** Background, accent bar and padding shared by both images. */
+/** Background and padding shared by both images. */
 function Frame({ children }: { readonly children: ReactNode }) {
   return (
     <div
@@ -133,16 +133,6 @@ function Frame({ children }: { readonly children: ReactNode }) {
         fontFamily: "sans-serif",
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 8,
-          background: "linear-gradient(90deg, #6366f1, #818cf8)",
-        }}
-      />
       {children}
     </div>
   );

@@ -48,7 +48,7 @@ export function CommentThreadItem({
       <div className="flex flex-wrap items-center gap-2">
         <UserChip {...comment.author} />
         {comment.isDeckOwner && (
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full border border-[var(--accent)]/40 text-[var(--accent-text)] font-medium">
+          <span className="text-[0.6875rem] px-1.5 py-0.5 rounded border border-[var(--accent)]/40 text-[var(--accent-text)] font-medium">
             {t("ownerBadge")}
           </span>
         )}
@@ -119,7 +119,7 @@ export function CommentThreadItem({
       )}
 
       {comment.replies.length > 0 && (
-        <ul className="flex flex-col gap-3 list-none m-0 mt-1 pl-4 border-l border-[var(--border)]">
+        <ul className="flex flex-col gap-3 list-none m-0 mt-1 pl-4 border-l border-[var(--line)]">
           {comment.replies.map((reply) => (
             <CommentThreadItem
               key={reply.id}

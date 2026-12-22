@@ -1,6 +1,6 @@
 "use client";
 /**
- * The mana curve chart of the statistics column — Linear/Vercel dashboard aesthetic.
+ * The mana curve chart of the statistics column.
  *
  * Given the deck's cards, each bar stacks its permanents and spells, and activating a bar lists
  * its cards under the chart (I-37 10.2, 10.3). The builder and the shared deck view both pass
@@ -23,8 +23,8 @@ import { CurveBucketCards } from "./CurveBucketCards";
 import {
   bucketLabel,
   ManaCurveBar,
-  permanentFill,
-  spellFill,
+  PERMANENT_FILL,
+  SPELL_FILL,
   type CurveBarSelection,
 } from "./ManaCurveBar";
 
@@ -56,8 +56,6 @@ const BUCKETS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 // Ghost grid lines at 25%, 50%, 75%, 100% of chart height
 const GRID_LINES = [0.25, 0.5, 0.75, 1];
 
-/** The legend's neutral swatch colour: the bars change colour by bucket, the parts by fill. */
-const LEGEND_COLOR = "#94a3b8";
 
 /**
  * The deck's average mana value beside the chart's title, as its caller computed it: the bars
@@ -112,15 +110,15 @@ function CurveLegend() {
   const entries = [
     {
       key: "permanents",
-      fill: permanentFill(LEGEND_COLOR),
+      fill: PERMANENT_FILL,
       label: t("curve.permanents"),
     },
-    { key: "spells", fill: spellFill(LEGEND_COLOR), label: t("curve.spells") },
+    { key: "spells", fill: SPELL_FILL, label: t("curve.spells") },
   ];
   return (
     <ul
       aria-label={t("curve.legend")}
-      className="mt-2 flex gap-3 text-[10px] text-[var(--text-secondary)]"
+      className="mt-2 flex gap-3 text-[0.6875rem] text-[var(--text-secondary)]"
     >
       {entries.map(({ key, fill, label }) => (
         <li key={key} className="flex items-center gap-1">
@@ -186,13 +184,13 @@ export function ManaCurve({
   return (
     <div
       className={cn(
-        "rounded-lg bg-[var(--surface)] border border-[var(--border)] p-4",
+        "rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4",
         className
       )}
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <Title className="text-xs font-semibold text-[var(--text-primary)] uppercase tracking-widest">
+        <Title className="text-xs font-medium text-[var(--text-primary)]">
           {t("stats.manaCurve")}
         </Title>
         {averageManaValue !== undefined && (
@@ -207,7 +205,7 @@ export function ManaCurve({
         {GRID_LINES.map((frac) => (
           <div
             key={frac}
-            className="absolute left-0 right-0 border-t border-white/10"
+            className="absolute left-0 right-0 border-t border-[var(--line)]"
             style={{ bottom: `${frac * 100}%` }}
           />
         ))}
@@ -230,7 +228,7 @@ export function ManaCurve({
       <div className="flex gap-1.5 mt-1.5">
         {BUCKETS.map((bucket) => (
           <div key={bucket} className="flex-1 flex justify-center">
-            <span className="text-[10px] text-[var(--text-secondary)]">
+            <span className="text-[0.6875rem] text-[var(--text-secondary)]">
               {bucketLabel(bucket)}
             </span>
           </div>

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   BRACKET_DEFINITIONS,
@@ -8,6 +10,11 @@ import {
   PERMANENT_FAST_MANA,
 } from "@/lib/constants/brackets";
 import { GAME_CHANGER_CATEGORIES } from "@/modules/format-rules";
+
+const GLOBALS_CSS = readFileSync(
+  join(process.cwd(), "src", "styles", "globals.css"),
+  "utf8"
+);
 
 /**
  * The official Commander Brackets table: Wizards' bracket text of 2026-12-14.
@@ -101,9 +108,24 @@ describe("BRACKET_DEFINITIONS", () => {
     }
   );
 
-  it.each(BRACKET_LEVELS)("bracket %i has its own colour", (level) => {
-    const { color } = BRACKET_DEFINITIONS[level];
-    expect(color).toMatch(/^#[0-9a-f]{6}$/);
+  it.each(BRACKET_LEVELS)(
+    "bracket %i has its own colour, a theme token that reads in both themes",
+    (level) => {
+      expect(BRACKET_DEFINITIONS[level].color).toBe(`var(--bracket-${level})`);
+    }
+  );
+
+  // `src/styles/contrast.test.ts` holds each status tone to 4.5:1.
+  it("gives each bracket a status tone no other bracket has", () => {
+    const tones = BRACKET_LEVELS.map(
+      (level) =>
+        new RegExp(String.raw`--bracket-${level}: (var\(--tone-[a-z]+\));`).exec(
+          GLOBALS_CSS
+        )?.[1]
+    );
+
+    expect(tones).not.toContain(undefined);
+    expect(new Set(tones).size).toBe(BRACKET_LEVELS.length);
   });
 });
 

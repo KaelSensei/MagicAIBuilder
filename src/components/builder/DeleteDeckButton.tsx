@@ -10,7 +10,9 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { TITLE_ACTION_CLASS } from "@/components/builder/builder-classes";
 import { Modal } from "@/components/ui/Modal";
+import { cn } from "@/components/ui/utils";
 import { useToast } from "@/hooks/useToast";
 import { useRouter } from "@/i18n/navigation";
 import type { DeckDeletion } from "@/lib/deck/deck-deletion";
@@ -134,7 +136,7 @@ export function DeleteDeckButton({
         onClick={openDialog}
         aria-label={t("button")}
         title={t("button")}
-        className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-red-500/60 hover:text-red-400 md:px-3"
+        className={cn(TITLE_ACTION_CLASS, "hover:text-red-400")}
       >
         <Trash2 className="h-3 w-3" aria-hidden="true" />
         <span className="hidden sm:inline">{t("buttonLabel")}</span>
@@ -201,7 +203,7 @@ function DeleteDeckDialogBody({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--text-primary)] hover:bg-[var(--surface)]"
+          className="rounded-md border border-[var(--line)] px-3 py-1.5 text-sm text-[var(--text-primary)] hover:bg-[var(--surface)]"
         >
           {t("cancel")}
         </button>

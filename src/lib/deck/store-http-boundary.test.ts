@@ -40,8 +40,8 @@ const DUPLICATE_ROUTE = "/api/decks/:deckId/duplicate";
 const LISTING_ROUTE = "/api/decks";
 
 const QUANTITY_FAILURE_TOAST =
-  "Could not save card quantity — previous quantity restored.";
-const PRINTING_FAILURE_TOAST = "Could not save card printing — try again";
+  "Could not save card quantity. The previous quantity is restored.";
+const PRINTING_FAILURE_TOAST = "Could not save card printing. Try again.";
 
 // ---------------------------------------------------------------------------
 // The requests the store sends

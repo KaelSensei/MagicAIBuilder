@@ -8,7 +8,6 @@ import { formatAcquisitionCsv } from "@/lib/collection/acquisition-csv";
 import { summarizeAcquisitionPlan } from "@/lib/collection/acquisition-plan-summary";
 import { downloadTextFile } from "@/lib/download-text-file";
 import { formatUsdPrice } from "@/i18n/number-format";
-import { cardSurfaceClassName } from "@/components/ui/Card";
 import { fieldShellClassName } from "@/components/ui/Input";
 import { cn } from "@/components/ui/utils";
 import { DeckBuilderLink } from "./DeckBuilderLink";
@@ -116,19 +115,19 @@ export function AcquisitionPlanPanel() {
   };
 
   return (
-    <section className={cn(cardSurfaceClassName, "overflow-hidden")}>
+    <section className="border-t border-[var(--line)]">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="collection-acquisition-plan"
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-hover)] focus-visible:-outline-offset-2"
+        className="flex w-full items-center gap-2 py-3 text-left text-sm font-semibold text-[var(--text-primary)] underline-offset-4 hover:underline"
       >
         {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
         {t("title")}
       </button>
       {open && (
-        <div id="collection-acquisition-plan" className="border-t border-[var(--border)] px-4 pb-4 pt-3">
+        <div id="collection-acquisition-plan" className="pb-4">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
             <p className="max-w-2xl text-xs text-[var(--text-secondary)]">{t("description")}</p>
             <div className="flex shrink-0 items-center gap-4">
@@ -186,7 +185,7 @@ export function AcquisitionPlanPanel() {
               {unpricedCount > 0 && items.length > 1 && (
                 <p className="mb-3 text-xs text-[var(--text-secondary)]">{t("unpriced", { count: unpricedCount })}</p>
               )}
-              <ul className="max-h-80 divide-y divide-[var(--border)] overflow-y-auto">
+              <ul className="max-h-80 divide-y divide-[var(--line)] overflow-y-auto">
                 {items.map((item) => (
                   <li key={item.scryfallId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm">
                     <div className="min-w-0">

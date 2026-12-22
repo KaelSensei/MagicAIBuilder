@@ -36,8 +36,8 @@ export function DeckZoneTab({
       onClick={() => onSelect(zone)}
       aria-pressed={isActive}
       className={cn(
-        "relative flex min-h-9 items-center gap-1.5 rounded-[var(--lumen-radius-pill)] px-3 py-1.5 text-xs font-medium transition-colors",
-        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[var(--lumen-radius-pill)] after:outline after:outline-2 after:outline-offset-[-2px] after:transition-opacity",
+        "relative flex min-h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-[0.8125rem] font-medium transition-colors",
+        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[var(--radius-control)] after:outline after:outline-2 after:outline-offset-[-2px] after:transition-opacity",
         isOver
           ? "after:outline-[var(--accent)] after:opacity-100"
           : "after:opacity-0",
@@ -50,7 +50,7 @@ export function DeckZoneTab({
       {label}
       <span
         className={cn(
-          "text-[10px] tabular-nums",
+          "text-xs tabular-nums",
           isActive ? "text-[var(--accent-text)]" : "opacity-60"
         )}
       >

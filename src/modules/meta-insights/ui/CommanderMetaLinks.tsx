@@ -28,7 +28,7 @@ export function CommanderMetaLinks({ commanderName }: CommanderMetaLinksProps) {
     <>
       <Link
         href={`/commanders/${slug}/decks`}
-        className="flex items-center gap-1.5 text-[11px] text-[var(--accent-text)] hover:underline"
+        className="flex items-center gap-1.5 text-[0.6875rem] text-[var(--accent-text)] hover:underline"
       >
         <Users className="w-3 h-3" aria-hidden="true" />
         {t("meta.communityDecks")}
@@ -36,7 +36,7 @@ export function CommanderMetaLinks({ commanderName }: CommanderMetaLinksProps) {
 
       <OutboundLink
         href={`https://edhrec.com/commanders/${slug}`}
-        className="flex items-center gap-1.5 text-[11px] text-[var(--accent-text)] hover:underline"
+        className="flex items-center gap-1.5 text-[0.6875rem] text-[var(--accent-text)] hover:underline"
       >
         <ExternalLink className="w-3 h-3" aria-hidden="true" />
         {t("meta.viewOnEdhrec")}

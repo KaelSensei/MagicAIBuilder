@@ -68,7 +68,7 @@ export function DeferredPlanGroup({
   return (
     <section
       aria-labelledby="collection-acquisition-plan-deferred"
-      className="mt-4 border-t border-[var(--border)] pt-3"
+      className="mt-4 border-t border-[var(--line)] pt-3"
     >
       <h3
         id="collection-acquisition-plan-deferred"
@@ -79,7 +79,7 @@ export function DeferredPlanGroup({
       <p className="mb-2 text-xs text-[var(--text-secondary)]">
         {t("deferredHint")}
       </p>
-      <ul className="max-h-60 divide-y divide-[var(--border)] overflow-y-auto">
+      <ul className="max-h-60 divide-y divide-[var(--line)] overflow-y-auto">
         {items.map((item) => (
           <li key={item.scryfallId} className="py-2 text-sm">
             <p className="font-medium text-[var(--text-primary)]">

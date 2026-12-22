@@ -62,7 +62,7 @@ export function ActionLogComposer({
           type="button"
           onClick={addEntry}
           aria-label={t("add")}
-          className="rounded-md bg-purple-500/15 p-2 text-purple-200 hover:bg-purple-500/25"
+          className="rounded-md bg-[var(--accent-soft)] p-2 text-[var(--accent-text)] hover:bg-[var(--surface-hover)]"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -89,7 +89,7 @@ export function ActionLogComposer({
             type="button"
             disabled={!isRecordableMana(manaAmount)}
             onClick={() => onRecordMana(Number(manaAmount))}
-            className="rounded-md border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-secondary)] disabled:opacity-40"
+            className="rounded-md border border-[var(--line)] px-2 py-1 text-xs text-[var(--text-secondary)] disabled:opacity-40"
           >
             {t("recordMana")}
           </button>

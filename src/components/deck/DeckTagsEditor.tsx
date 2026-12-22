@@ -16,18 +16,6 @@ import { useDeckStore } from "@/lib/deck/store";
 
 const TAG_SUGGESTIONS = ["casual", "cEDH", "WIP", "budget", "tuned", "theme"];
 
-const TAG_COLORS: Record<string, string> = {
-  casual: "bg-green-500/20 text-green-400 border-green-500/30",
-  cEDH: "bg-red-500/20 text-red-400 border-red-500/30",
-  WIP: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  budget: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-  tuned: "bg-purple-500/20 text-purple-400 border-purple-500/30",
-  theme: "bg-pink-500/20 text-pink-400 border-pink-500/30",
-};
-
-const DEFAULT_TAG_COLOR =
-  "bg-[var(--border)] text-[var(--text-secondary)] border-[var(--border)]";
-
 interface DeckTagsEditorProps {
   readonly deckId: string;
   readonly tags: readonly string[];
@@ -86,15 +74,14 @@ export function DeckTagsEditor({ deckId, tags }: DeckTagsEditorProps) {
     setTimeout(() => inputRef.current?.focus(), 0);
   };
 
-  const tagColor = (tag: string) => TAG_COLORS[tag] ?? DEFAULT_TAG_COLOR;
 
   return (
-    <div className="px-3 py-2 border-b border-[var(--border)]">
+    <div className="px-3 py-2 border-b border-[var(--line)]">
       <div className="flex flex-wrap gap-1.5 items-center">
         {tags.map((tag) => (
           <span
             key={tag}
-            className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${tagColor(tag)}`}
+            className="inline-flex items-center gap-1 rounded bg-[var(--accent-soft)] px-2 py-0.5 text-xs text-[var(--text-primary)]"
           >
             {tag}
             <button
@@ -125,11 +112,11 @@ export function DeckTagsEditor({ deckId, tags }: DeckTagsEditorProps) {
               aria-label={t("tags.fieldLabel")}
               placeholder={t("tags.placeholder")}
               maxLength={50}
-              className="bg-[var(--surface)] border border-[var(--accent)] rounded-full px-2 py-0.5 text-[10px] text-[var(--text-primary)] w-24"
+              className="bg-[var(--surface)] border border-[var(--accent)] rounded px-2 py-0.5 text-xs text-[var(--text-primary)] w-24"
             />
             {/* Autocomplete suggestions */}
             {suggestions.length > 0 && inputValue.length > 0 && (
-              <div className="absolute top-full left-0 mt-1 z-20 bg-[var(--surface-elevated,var(--surface))] border border-[var(--border)] rounded-lg shadow-lg py-1 min-w-[120px]">
+              <div className="absolute top-full left-0 mt-1 z-20 bg-[var(--surface-elevated,var(--surface))] border border-[var(--line)] rounded-lg shadow-lg py-1 min-w-[120px]">
                 {suggestions.map((s) => (
                   <button
                     type="button"
@@ -150,7 +137,7 @@ export function DeckTagsEditor({ deckId, tags }: DeckTagsEditorProps) {
             // Once the deck has tags the button shows only its icon, so the
             // label carries its name for screen readers and voice control.
             aria-label={t("tags.add")}
-            className="inline-flex items-center gap-0.5 text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors px-1.5 py-0.5 rounded-full border border-dashed border-[var(--border)] hover:border-[var(--accent)]"
+            className="inline-flex items-center gap-0.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors px-1.5 py-0.5 rounded border border-dashed border-[var(--border)] hover:border-[var(--border)]"
           >
             <Plus className="w-2.5 h-2.5" />
             {tags.length === 0 ? t("tags.add") : ""}
@@ -165,7 +152,7 @@ export function DeckTagsEditor({ deckId, tags }: DeckTagsEditorProps) {
                 type="button"
                 key={s}
                 onClick={() => addTag(deckId, s)}
-                className={`text-[10px] px-2 py-0.5 rounded-full border opacity-40 hover:opacity-80 transition-opacity ${tagColor(s)}`}
+                className="rounded px-1.5 py-0.5 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
               >
                 {s}
               </button>

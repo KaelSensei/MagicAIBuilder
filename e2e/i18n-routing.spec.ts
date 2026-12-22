@@ -55,12 +55,12 @@ test.describe("i18n Locale Routing", () => {
     // link below.
     await page.goto("/fr");
 
-    // The capability atlas links to the deck list whatever the session state.
+    // The "See the whole deck" section links to the deck list whatever the session state.
     // Scoped to that region and matched exactly, so the locator names one
     // link; no visibility guard, so a missing link fails the test instead of
     // skipping its only assertion.
     await page
-      .getByRole("region", { name: "Votre guide de terrain Commander" })
+      .getByRole("region", { name: "Voyez le deck en entier." })
       .getByRole("link", { name: "Ouvrir mes decks", exact: true })
       .click();
 

@@ -43,7 +43,7 @@ export function PlaytestKeysDialog({ open, onClose }: PlaytestKeysDialogProps) {
       <div className="space-y-3 px-5 py-4">
         <p className="text-xs text-[var(--text-secondary)]">{t("intro")}</p>
         {!singleKeysEnabled && (
-          <p className="rounded-md border border-[var(--border)] px-3 py-2 text-xs text-[var(--text-primary)]">
+          <p className="rounded-md border border-[var(--line)] px-3 py-2 text-xs text-[var(--text-primary)]">
             {t("singleKeysOff")}
           </p>
         )}
@@ -51,13 +51,13 @@ export function PlaytestKeysDialog({ open, onClose }: PlaytestKeysDialogProps) {
           {PLAYTEST_HOTKEYS.map((hotkey) => (
             <div
               key={hotkey.id}
-              className="flex items-center gap-4 border-b border-[var(--border)]/50 py-2 last:border-0"
+              className="flex items-center gap-4 border-b border-[var(--line)]/50 py-2 last:border-0"
             >
               <dt className="flex w-28 shrink-0 items-center gap-1">
                 {hotkey.labels.map((label) => (
                   <kbd
                     key={label}
-                    className="inline-flex h-6 min-w-[1.75rem] items-center justify-center rounded border border-[var(--border)] bg-[var(--background)] px-1.5 font-mono text-xs text-[var(--text-primary)] shadow-sm"
+                    className="inline-flex h-6 min-w-[1.75rem] items-center justify-center rounded border border-[var(--line)] bg-[var(--background)] px-1.5 font-mono text-xs text-[var(--text-primary)] shadow-sm"
                   >
                     {label}
                   </kbd>

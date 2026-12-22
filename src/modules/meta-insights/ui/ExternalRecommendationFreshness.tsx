@@ -46,7 +46,7 @@ export function ExternalRecommendationFreshness({
   return (
     <div
       aria-label="Recommendation freshness"
-      className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-[9px] text-[var(--text-secondary)]"
+      className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-[0.6875rem] text-[var(--text-secondary)]"
     >
       <span className="inline-flex items-center gap-1">
         <Radio className="h-2.5 w-2.5" aria-hidden="true" />

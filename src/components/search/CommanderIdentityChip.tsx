@@ -11,7 +11,6 @@
  * @module components/search/CommanderIdentityChip
  */
 import { useTranslations } from "next-intl";
-import { Palette } from "lucide-react";
 import type { CommanderIdentityChipState } from "@/hooks/useCommanderIdentityScope";
 
 /** Props of {@link CommanderIdentityChip}. */
@@ -30,15 +29,14 @@ export function CommanderIdentityChip({
   if (state === "hidden") return null;
   const widened = state === "widened";
   return (
-    <div className="flex items-center gap-2 rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-secondary)]">
-      <Palette className="h-3 w-3 shrink-0" aria-hidden="true" />
+    <div className="flex items-baseline justify-between gap-3 text-xs leading-5 text-[var(--text-secondary)]">
       <output aria-live="polite" className="min-w-0 flex-1">
         {t(widened ? "widened" : "scoped")}
       </output>
       <button
         type="button"
         onClick={onToggle}
-        className="shrink-0 rounded px-1.5 py-0.5 font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)]"
+        className="min-h-6 shrink-0 rounded-sm text-[var(--text-primary)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:decoration-[var(--text-primary)]"
       >
         {t(widened ? "narrow" : "widen")}
       </button>

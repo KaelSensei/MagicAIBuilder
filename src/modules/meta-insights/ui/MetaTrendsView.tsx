@@ -81,7 +81,7 @@ export function MetaTrendsView({ commanderName }: { readonly commanderName: stri
   return (
     <section
       aria-labelledby="meta-trends-title"
-      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 space-y-2"
+      className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3 space-y-2"
     >
       <div className="flex items-center justify-between gap-2">
         <h2
@@ -91,17 +91,17 @@ export function MetaTrendsView({ commanderName }: { readonly commanderName: stri
           <TrendingUp className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
           {t("meta.shifts.title")}
         </h2>
-        <span className="shrink-0 rounded bg-[var(--surface-hover)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]">
+        <span className="shrink-0 rounded bg-[var(--surface-hover)] px-1.5 py-0.5 text-[0.6875rem] text-[var(--text-secondary)]">
           EDHREC top {view?.sourceLimit ?? 20}
         </span>
       </div>
 
-      <p className="text-[10px] leading-relaxed text-[var(--text-secondary)]">
+      <p className="text-[0.6875rem] leading-relaxed text-[var(--text-secondary)]">
         {t("meta.shifts.enteredHint")} {t("meta.shifts.leftHint")}
       </p>
 
       {captureWindow && (
-        <p className="text-[10px] tabular-nums text-[var(--text-secondary)]">
+        <p className="text-[0.6875rem] tabular-nums text-[var(--text-secondary)]">
           {captureWindow}
         </p>
       )}

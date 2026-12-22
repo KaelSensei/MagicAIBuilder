@@ -1,10 +1,17 @@
 "use client";
-// Public read-only deck page — accessible without auth for public decks
-import Image from "next/image";
+/**
+ * The public page of a deck (`/deck/[id]`), open to visitors without an
+ * account: the commander, the list, then the primer and the discussion.
+ *
+ * Community context (ui). The list comes before the discussion because it is
+ * what a visitor opens the page for.
+ *
+ * @module profile/PublicDeckView
+ */
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { User, ExternalLink, Link2, Check } from "lucide-react";
+import { Check, Link2, Pencil } from "lucide-react";
 import type { PublicDeck } from "@/lib/deck/public-deck";
 import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
@@ -15,17 +22,16 @@ import { PublicDeckActions } from "./PublicDeckActions";
 import { FocusedFeedbackPanel } from "@/components/community/FocusedFeedbackPanel";
 import { DeckReportButton } from "@/components/community/DeckReportButton";
 import { SavePublicDeckButton } from "@/components/community/SavePublicDeckButton";
-import { cardSurfaceClassName } from "@/components/ui/Card";
-import { cn } from "@/components/ui/utils";
-import { PublicDeckCards } from "./PublicDeckCards";
 import { DataAsOfLine } from "@/components/deck/DataAsOfLine";
 import { DeckDatesLine } from "@/components/deck/DeckDatesLine";
+import { DeckShowcase } from "@/components/deck/DeckShowcase";
+import { DECK_PAGE_CLASS } from "@/components/deck/deck-showcase-layout";
 import { currentDataAsOfFacts } from "@/lib/deck/data-as-of";
 import {
   commandSlotOf,
   isCommanderRow,
 } from "@/lib/deck/bulk-edit-command-zone";
-import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
+import { bracketTagClass } from "@/components/deck/bracket-badge-styles";
 
 interface PublicDeckViewProps {
   readonly deck: PublicDeck;
@@ -35,215 +41,185 @@ interface PublicDeckViewProps {
   readonly inspiredForks?: InspiredForks;
 }
 
-const BRACKET_COLORS: Record<number, string> = {
-  1: "text-green-400 border-green-400/30 bg-green-400/10",
-  2: "text-blue-400 border-blue-400/30 bg-blue-400/10",
-  3: "text-amber-400 border-amber-400/30 bg-amber-400/10",
-  4: "text-red-400 border-red-400/30 bg-red-400/10",
-  5: "text-fuchsia-400 border-fuchsia-400/30 bg-fuchsia-400/10",
-};
+const QUIET_ACTION_CLASS =
+  "flex items-center gap-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]";
 
+/** Who built the deck, linked to their profile when they have one. */
+function DeckAuthor({ user }: { readonly user: PublicDeck["user"] }) {
+  const t = useTranslations("deck");
+  const name = user?.name ?? user?.username ?? t("community.anonymous");
+
+  return (
+    <span className="flex items-center gap-2 text-[var(--text-primary)]">
+      {user?.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={user.image} alt="" className="h-5 w-5 rounded-full" />
+      ) : null}
+      {user?.username ? (
+        <Link
+          href={`/u/${user.username}`}
+          className="underline-offset-4 hover:underline"
+        >
+          {name}
+        </Link>
+      ) : (
+        <span>{name}</span>
+      )}
+    </span>
+  );
+}
+
+/** The deck's name, its commanders and its facts. */
+function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
+  const t = useTranslations("deck");
+  const commanders = deck.cards.filter(isCommanderRow);
+  const totalCards = publicDeckCardCount(deck.cards);
+  const commanderNames = commanders.map((card) => card.name).join(" + ");
+
+  return (
+    <header>
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance text-[var(--text-primary)] md:text-[2.25rem]">
+        {deck.name}
+      </h1>
+      {commanderNames && commanderNames !== deck.name ? (
+        <p className="mt-1.5 text-[var(--text-secondary)]">{commanderNames}</p>
+      ) : null}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem] text-[var(--text-secondary)]">
+        <DeckAuthor user={deck.user} />
+        <span
+          className={`rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${bracketTagClass(deck.targetBracket)}`}
+        >
+          {t("public.bracket", { bracket: deck.targetBracket })}
+        </span>
+        <span className="capitalize">{deck.format}</span>
+        <span className="tabular-nums">
+          {t("share.cardCountLabel", { count: totalCards })}
+        </span>
+        {deck.isAIGenerated ? <span>{t("public.aiGenerated")}</span> : null}
+        <DeckDatesLine
+          createdAt={deck.createdAt}
+          updatedAt={deck.updatedAt}
+          className="text-[0.8125rem]"
+        />
+      </div>
+    </header>
+  );
+}
+
+/** Copies the page's address, then says so for two seconds. */
+function CopyLinkButton() {
+  const t = useTranslations("deck.share");
+  const [copied, setCopied] = useState(false);
+
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={() => void copyLink()}
+      className={QUIET_ACTION_CLASS}
+    >
+      {copied ? (
+        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+      ) : (
+        <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+      )}
+      {copied ? t("copiedLink") : t("copyLink")}
+    </button>
+  );
+}
+
+/** The public deck page's content. */
 export function PublicDeckView({
   deck,
   isSignedIn,
   inspiredForks,
 }: PublicDeckViewProps) {
   const t = useTranslations("deck");
-  const [copied, setCopied] = useState(false);
-  const commander = deck.cards.find((c) => commandSlotOf(c) === "commander");
-
-  const handleCopyLink = async () => {
-    await navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-  const partner = deck.cards.find((c) => commandSlotOf(c) === "partner");
-  const nonCommanderCards = deck.cards.filter((c) => !isCommanderRow(c));
-  const authorName =
-    deck.user?.name ?? deck.user?.username ?? t("community.anonymous");
-  const authorUsername = deck.user?.username;
-  const totalCards = publicDeckCardCount(deck.cards);
+  const commandZone = (["commander", "partner"] as const).flatMap(
+    (slot) => deck.cards.find((card) => commandSlotOf(card) === slot) ?? []
+  );
+  const nonCommanderCards = deck.cards.filter((card) => !isCommanderRow(card));
+  const viewer = { isSignedIn, isOwner: deck.isOwner };
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
-      <div className={cn(cardSurfaceClassName, "flex flex-col gap-4 p-5 md:flex-row md:p-6")}>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2 flex-wrap">
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">
-              {deck.name}
-            </h1>
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => void handleCopyLink()}
-                className="flex items-center gap-1.5 text-xs text-[var(--accent-text)] hover:underline"
-              >
-                {copied ? (
-                  <Check
-                    className="w-3.5 h-3.5 text-green-400"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
-                )}
-                {copied ? t("share.copiedLink") : t("share.copyLink")}
-              </button>
-              {deck.isOwner && (
+    <main className={DECK_PAGE_CLASS}>
+      <DeckShowcase
+        commandZone={commandZone}
+        cards={nonCommanderCards}
+        header={<PublicDeckHeader deck={deck} />}
+        actions={
+          <>
+            <PublicDeckActions
+              deckId={deck.id}
+              deckName={deck.name}
+              isSignedIn={isSignedIn}
+              forkedFrom={
+                deck.forkedFromDeckId && deck.forkedFromDeckName
+                  ? {
+                      id: deck.forkedFromDeckId,
+                      name: deck.forkedFromDeckName,
+                      author: deck.forkedFromUserName ?? null,
+                    }
+                  : undefined
+              }
+              inspiredForks={inspiredForks}
+            />
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              {deck.isOwner ? (
                 <Link
                   href={`/builder/${deck.id}`}
-                  className="flex items-center gap-1.5 text-xs text-[var(--accent-text)] hover:underline"
+                  className={QUIET_ACTION_CLASS}
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   {t("share.editDeck")}
                 </Link>
-              )}
-              <DeckReportButton
-                deckId={deck.id}
-                isSignedIn={isSignedIn}
-                isOwner={deck.isOwner}
-              />
-              <SavePublicDeckButton
-                deckId={deck.id}
-                isSignedIn={isSignedIn}
-                isOwner={deck.isOwner}
-              />
+              ) : null}
+              <CopyLinkButton />
+              <SavePublicDeckButton deckId={deck.id} {...viewer} />
+              <DeckReportButton deckId={deck.id} {...viewer} />
             </div>
-          </div>
-
-          {/* Commander info */}
-          {commander && (
-            <p className="text-sm text-[var(--text-secondary)] mt-1">
-              {commander.name}
-              {partner && ` + ${partner.name}`}
-            </p>
-          )}
-
-          {/* Meta */}
-          <div className="flex items-center flex-wrap gap-2 mt-2">
-            <span
-              className={`text-xs px-1.5 py-0.5 rounded border font-medium ${BRACKET_COLORS[deck.targetBracket] ?? ""}`}
-            >
-              {t("public.bracket", { bracket: deck.targetBracket })}
-            </span>
-            <span className="text-xs text-[var(--text-secondary)] capitalize">
-              {deck.format}
-            </span>
-            <span className="text-xs text-[var(--text-secondary)]">
-              {t("share.cardCountLabel", { count: totalCards })}
-            </span>
-            {deck.isAIGenerated && (
-              <span className="text-xs text-purple-400">
-                <span aria-hidden="true">✦ </span>
-                {t("public.aiGenerated")}
-              </span>
-            )}
-            <DeckDatesLine
-              createdAt={deck.createdAt}
-              updatedAt={deck.updatedAt}
-            />
-          </div>
-
-          <DataAsOfLine facts={currentDataAsOfFacts()} />
-
-          {/* Author */}
-          <div className="flex items-center gap-2 mt-3">
-            {deck.user?.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={deck.user.image}
-                alt={authorName}
-                className="w-5 h-5 rounded-full border border-[var(--border)]"
-              />
-            ) : (
-              <User className="w-4 h-4 text-[var(--text-secondary)]" />
-            )}
-            {authorUsername ? (
-              <Link
-                href={`/u/${authorUsername}`}
-                className="text-xs text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors"
-              >
-                {authorName}
-              </Link>
-            ) : (
-              <span className="text-xs text-[var(--text-secondary)]">
-                {authorName}
-              </span>
-            )}
-          </div>
-        </div>
-        {commander?.imageUri ? (
-          <Image
-            src={normalizeScryfallImageUrl(commander.imageUri)}
-            alt={commander.name}
-            width={160}
-            height={223}
-            unoptimized
-            className="h-auto w-28 shrink-0 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] shadow-[var(--lumen-shadow-sm)] md:w-36"
-          />
-        ) : null}
-      </div>
-
-      {deck.description?.trim() && (
-        <PublicDeckPrimer
-          description={deck.description}
-          cards={deck.cards}
-          labels={{
-            contents: t("description.primerContents"),
-            copy: t("description.copyPrimer"),
-            copied: t("description.primerCopied"),
-            download: t("description.downloadPrimer"),
-          }}
-        />
-      )}
-
-      <PublicDeckActions
-        deckId={deck.id}
-        deckName={deck.name}
-        isSignedIn={isSignedIn}
-        forkedFrom={
-          deck.forkedFromDeckId && deck.forkedFromDeckName
-            ? {
-                id: deck.forkedFromDeckId,
-                name: deck.forkedFromDeckName,
-                author: deck.forkedFromUserName ?? null,
-              }
-            : undefined
+          </>
         }
-        inspiredForks={inspiredForks}
-      />
-
-      <FocusedFeedbackPanel
-        deckId={deck.id}
-        isOwner={deck.isOwner}
-        initialEnabled={deck.seekingFeedback ?? false}
-        initialQuestion={deck.feedbackQuestion ?? ""}
-        labels={{
-          title: t("feedback.title"),
-          ownerHint: t("feedback.ownerHint"),
-          enable: t("feedback.enable"),
-          questionLabel: t("feedback.questionLabel"),
-          placeholder: t("feedback.placeholder"),
-          save: t("feedback.save"),
-          saving: t("feedback.saving"),
-          error: t("feedback.error"),
-        }}
-      />
-
-      {/* Community rating */}
-      <DeckRatingPanel
-        deckId={deck.id}
-        isOwner={deck.isOwner}
-        isSignedIn={isSignedIn}
-      />
-
-      {/* Comment stream */}
-      <DeckCommentPanel
-        deckId={deck.id}
-        isOwner={deck.isOwner}
-        isSignedIn={isSignedIn}
-      />
-
-      <PublicDeckCards cards={nonCommanderCards} />
+      >
+        <div className="max-w-3xl space-y-10 pt-4">
+          {deck.description?.trim() ? (
+            <PublicDeckPrimer
+              description={deck.description}
+              cards={deck.cards}
+              labels={{
+                contents: t("description.primerContents"),
+                copy: t("description.copyPrimer"),
+                copied: t("description.primerCopied"),
+                download: t("description.downloadPrimer"),
+              }}
+            />
+          ) : null}
+          <FocusedFeedbackPanel
+            deckId={deck.id}
+            isOwner={deck.isOwner}
+            initialEnabled={deck.seekingFeedback ?? false}
+            initialQuestion={deck.feedbackQuestion ?? ""}
+            labels={{
+              title: t("feedback.title"),
+              ownerHint: t("feedback.ownerHint"),
+              enable: t("feedback.enable"),
+              questionLabel: t("feedback.questionLabel"),
+              placeholder: t("feedback.placeholder"),
+              save: t("feedback.save"),
+              saving: t("feedback.saving"),
+              error: t("feedback.error"),
+            }}
+          />
+          <DeckCommentPanel deckId={deck.id} {...viewer} />
+          <DeckRatingPanel deckId={deck.id} {...viewer} />
+          <DataAsOfLine facts={currentDataAsOfFacts()} />
+        </div>
+      </DeckShowcase>
     </main>
   );
 }

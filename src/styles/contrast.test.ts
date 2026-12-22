@@ -7,17 +7,15 @@ import { contrastRatio, relativeLuminance } from "@/lib/a11y/palette";
 /**
  * Colour contrast on the application tokens, for both themes.
  *
- * `--accent` cannot satisfy both of its jobs. Under white button text it has to
- * be dark enough; as text on a dark surface it has to be light enough. At
- * #6366f1 it was 4.46:1 and 4.42:1 — failing both by a hair, and no single
- * value fixes both, because the requirements point in opposite directions.
- * Hence a separate `--accent-text`, and hence this file: the split is only
- * correct while each token stays on its own side of the line.
+ * The chrome has no hue ("Ledger", docs/design/design-system.md): `--accent`,
+ * the primary fill, is near-white on dark and near-black on light. Its label is
+ * therefore `--on-accent`, which turns with it, and never white. The pair is
+ * checked at rest and on `--accent-hover`, and Lighthouse cannot help there: an
+ * audit measures the page as rendered, never a hover state. Emphasised copy has
+ * its own `--accent-text`, so that the fill can change without it.
  *
- * `--accent-hover` is asserted too, and Lighthouse cannot help there — an audit
- * measures the page as rendered, never a hover state. The dark theme's hover
- * was #818cf8, **2.98:1 under white text**, so hovering an accent button made
- * its label harder to read than leaving it alone.
+ * Colour is left to what means something: the `--tone-*` tokens carry status,
+ * so each has to read as text on every surface.
  *
  * Every text token is checked against every surface it can land on, and the
  * binding constraint is the surface closest to it in luminance — the dark
@@ -28,8 +26,9 @@ import { contrastRatio, relativeLuminance } from "@/lib/a11y/palette";
  * held to WCAG 2.1 SC 1.4.11 (non-text contrast, 3:1) on the same four
  * surfaces. The I-13 audit measured #443a5e at 1.51:1 on the dark surface and
  * #e4dcf2 at 1.33:1 on white (docs/product/specs/i13-visual-direction.md).
- * There is no lighter decorative divider token: every `--border` use is held
- * to 3:1.
+ * `--line` separates panels and rows and is decoration, below 3:1 on purpose:
+ * nothing may depend on seeing it, and it is held only to stay fainter than
+ * `--border`.
  *
  * `--focus-ring` draws the keyboard focus outline of every control, so it is
  * held to the same 3:1 on the same four surfaces (WCAG 2.2 SC 1.4.11 and
@@ -43,7 +42,8 @@ const GLOBALS_CSS = join(process.cwd(), "src", "styles", "globals.css");
 const MIN_RATIO = 4.5;
 /** WCAG 2.1 SC 1.4.11: https://www.w3.org/TR/WCAG21/#non-text-contrast (read 2026-11-20). */
 const MIN_BOUNDARY_RATIO = 3;
-const WHITE = "#ffffff";
+/** The largest gap between two sRGB channels of a neutral grey; a pure grey has 0. */
+const MAX_NEUTRAL_SPREAD = 12;
 
 /** Surfaces text is painted on, in both themes. */
 const SURFACE_TOKENS = [
@@ -84,23 +84,40 @@ function readBlock(selector: string): ReadonlyMap<string, string> {
   return tokens;
 }
 
-/** The header bar's `bg-[var(--surface)]/90` (`src/components/layout/Header.tsx`). */
-const HEADER_BAR_OPACITY = 0.9;
-
-/**
- * `top` painted at `opacity` over the opaque `bottom`, per sRGB channel, as a
- * browser composites a translucent background.
- */
-function paintedOver(top: string, opacity: number, bottom: string): string {
-  const channels = [1, 3, 5].map((start) => {
-    const upper = Number.parseInt(top.slice(start, start + 2), 16);
-    const lower = Number.parseInt(bottom.slice(start, start + 2), 16);
-    return Math.round(opacity * upper + (1 - opacity) * lower)
-      .toString(16)
-      .padStart(2, "0");
-  });
-  return `#${channels.join("")}`;
+/** How far a `#rrggbb` colour is from grey: its strongest channel less its weakest. */
+function channelSpread(colour: string): number {
+  const channels = [1, 3, 5].map((start) =>
+    Number.parseInt(colour.slice(start, start + 2), 16)
+  );
+  return Math.max(...channels) - Math.min(...channels);
 }
+
+/** The tokens of the chrome: everything that is neither status, mana nor focus. */
+const CHROME_TOKENS = [
+  ...SURFACE_TOKENS,
+  "--border",
+  "--line",
+  "--text-primary",
+  "--text-secondary",
+  "--accent",
+  "--accent-hover",
+  "--on-accent",
+  "--accent-text",
+  "--accent-soft",
+] as const;
+
+/** The status colours; a bracket borrows one of them. */
+const STATUS_ON_SURFACES = (
+  [
+    "--tone-success",
+    "--tone-info",
+    "--tone-warning",
+    "--tone-danger",
+    "--tone-special",
+  ] as const
+).flatMap((toneToken) =>
+  SURFACE_TOKENS.map((surfaceToken) => [toneToken, surfaceToken] as const)
+);
 
 const THEMES = [
   { name: "dark", selector: ":root" },
@@ -117,14 +134,15 @@ describe.each(THEMES)("$name theme tokens", ({ selector }) => {
   };
 
   it.each(["--accent", "--accent-hover"])(
-    "keeps white button text readable on %s",
+    "keeps a filled button's label readable on %s",
     (token) => {
+      const label = colour("--on-accent");
       const background = colour(token);
-      const ratio = contrastRatio(WHITE, background);
+      const ratio = contrastRatio(label, background);
 
       expect(
         ratio,
-        `white on ${token} (${background}) is ${ratio.toFixed(2)}:1`
+        `--on-accent (${label}) on ${token} (${background}) is ${ratio.toFixed(2)}:1`
       ).toBeGreaterThanOrEqual(MIN_RATIO);
     }
   );
@@ -140,10 +158,36 @@ describe.each(THEMES)("$name theme tokens", ({ selector }) => {
     ).toBeGreaterThanOrEqual(MIN_RATIO);
   });
 
-  it("paints buttons with the Lumen violet", () => {
-    expect(colour("--accent")).toBe("#7c3aed");
-    expect(colour("--accent-hover")).toBe("#6d28d9");
+  it.each(CHROME_TOKENS)("gives the chrome no hue of its own: %s", (token) => {
+    expect(channelSpread(colour(token))).toBeLessThanOrEqual(
+      MAX_NEUTRAL_SPREAD
+    );
   });
+
+  it.each(STATUS_ON_SURFACES)(
+    "keeps the status colour %s readable on %s",
+    (toneToken, surfaceToken) => {
+      const foreground = colour(toneToken);
+      const background = colour(surfaceToken);
+      const ratio = contrastRatio(foreground, background);
+
+      expect(
+        ratio,
+        `${toneToken} (${foreground}) on ${surfaceToken} (${background}) is ${ratio.toFixed(2)}:1`
+      ).toBeGreaterThanOrEqual(MIN_RATIO);
+    }
+  );
+
+  it.each(SURFACE_TOKENS)(
+    "keeps the separator fainter than a control's outline on %s",
+    (surfaceToken) => {
+      const background = colour(surfaceToken);
+
+      expect(contrastRatio(colour("--line"), background)).toBeLessThan(
+        contrastRatio(colour("--border"), background)
+      );
+    }
+  );
 
   it.each(TEXT_ON_SURFACES)(
     "keeps %s readable on %s",
@@ -190,27 +234,18 @@ describe.each(THEMES)("$name theme tokens", ({ selector }) => {
 
   /*
    * The header marks the current page with a 2 px `--accent-text` underline
-   * (design audit S9, `src/components/layout/primary-nav.ts`). Inside the
-   * current link's `--surface-hover` fill it is held by the `--accent-text`
-   * pairs above. The bar around the link is no token: `--surface` at 90 %
-   * over the canvas and the `--accent-soft` glow under the header. The mark
-   * is non-text, so 3:1 (WCAG 2.2 SC 1.4.11) on the bar over either colour.
+   * (design audit S9, `src/components/layout/primary-nav.ts`), on the plain
+   * `--background` of the bar. The mark is non-text, so 3:1 (WCAG 2.2 SC
+   * 1.4.11).
    */
-  it.each(["--background", "--accent-soft"])(
-    "draws the header's current-page marker at 3:1 on the bar over %s",
-    (canvasToken) => {
-      const marker = colour("--accent-text");
-      const bar = paintedOver(
-        colour("--surface"),
-        HEADER_BAR_OPACITY,
-        colour(canvasToken)
-      );
-      const ratio = contrastRatio(marker, bar);
+  it("draws the header's current-page marker at 3:1 on the bar", () => {
+    const marker = colour("--accent-text");
+    const bar = colour("--background");
+    const ratio = contrastRatio(marker, bar);
 
-      expect(
-        ratio,
-        `--accent-text (${marker}) on the header bar over ${canvasToken} (${bar}) is ${ratio.toFixed(2)}:1`
-      ).toBeGreaterThanOrEqual(MIN_BOUNDARY_RATIO);
-    }
-  );
+    expect(
+      ratio,
+      `--accent-text (${marker}) on the header bar (${bar}) is ${ratio.toFixed(2)}:1`
+    ).toBeGreaterThanOrEqual(MIN_BOUNDARY_RATIO);
+  });
 });

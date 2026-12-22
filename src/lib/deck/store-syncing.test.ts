@@ -623,6 +623,6 @@ describe("save failures the store does not surface", () => {
 
     expect(server.routes).toEqual([PATCH_COMMAND_ZONE]);
     expect(deck()?.companion?.name).toBe("Jegantha, the Wellspring");
-    expect(toastMessages()).toEqual(["Could not save companion — try again"]);
+    expect(toastMessages()).toEqual(["Could not save companion. Try again."]);
   });
 });

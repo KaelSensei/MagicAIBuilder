@@ -134,6 +134,10 @@ import {
 import { withDeckIdentityScope } from "@/lib/search/deck-identity-scope";
 import { useCommanderIdentityScope } from "@/hooks/useCommanderIdentityScope";
 import { CommanderIdentityChip } from "@/components/search/CommanderIdentityChip";
+import {
+  FLAT_PANELS_CLASS,
+  TITLE_ACTION_CLASS,
+} from "@/components/builder/builder-classes";
 import { BuilderColorSearchPicker } from "@/components/builder/BuilderColorSearchPicker";
 import {
   BuilderMobileTabBar,
@@ -939,7 +943,7 @@ export default function BuilderPage() {
         <button
           type="button"
           onClick={handleDuplicate}
-          className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
+          className={TITLE_ACTION_CLASS}
           title={t("actions.duplicate")}
         >
           <Copy className="w-3 h-3" />
@@ -953,7 +957,7 @@ export default function BuilderPage() {
       <BulkEditModal deck={deck}>
         <button
           type="button"
-          className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
+          className={TITLE_ACTION_CLASS}
           title={t("actions.bulkEdit")}
         >
           <FileText className="w-3 h-3" />
@@ -969,7 +973,7 @@ export default function BuilderPage() {
       />
       {/* Shortcut list — reachable without "?", which a player can turn off */}
       <KeyboardShortcutsTrigger
-        className="rounded-full border border-[var(--border)] px-2.5 py-1.5 transition-all hover:border-[var(--accent)] md:px-3"
+        className={TITLE_ACTION_CLASS}
         labelClassName="hidden sm:inline"
       />
       {/* Visibility toggle — public / private */}
@@ -998,7 +1002,7 @@ export default function BuilderPage() {
         {deckId === GUEST_DECK_ID && <GuestDeckNotice />}
 
         {/* Deck title bar */}
-        <div className="mx-3 mt-3 flex items-center gap-2 rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-[var(--lumen-shadow-sm)] md:mx-4 md:gap-3 md:px-4">
+        <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-2 md:gap-3 md:px-6">
           {/* Icon-only, so it needs its own accessible name: a screen reader
               announced this as "link" with no name at all. It also left the
               e2e suite unable to target it — `a[href$="/decks"]` matches the
@@ -1077,7 +1081,7 @@ export default function BuilderPage() {
                   and the accessible name (I-117 requirement 3.2). */}
               <h1
                 title={deck.name}
-                className="truncate text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors"
+                className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)]"
               >
                 {deck.name}
               </h1>
@@ -1092,8 +1096,7 @@ export default function BuilderPage() {
               transparent border keeps the chip's size and draws its edge in
               forced-colors mode, which drops the fill. */}
           {deck.isAIGenerated && (
-            <span className="text-xs px-1.5 py-0.5 rounded-full border border-transparent bg-[var(--accent-soft)] text-[var(--accent-text)]">
-              <span aria-hidden="true">✨ </span>
+            <span className="text-xs px-1.5 py-0.5 rounded border border-transparent bg-[var(--accent-soft)] text-[var(--accent-text)]">
               {t("badges.ai")}
             </span>
           )}
@@ -1101,16 +1104,16 @@ export default function BuilderPage() {
             cardCount={countDeckCards(deck)}
             rule={deckSizeRuleInFormat(deck)}
             separator=" / "
-            className="text-xs"
+            className="shrink-0 text-[0.8125rem] whitespace-nowrap tabular-nums"
           />
           <DeckSaveIndicator saving={isSyncing} label={t("saving")} />
-          <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-0.5">
             {/* Playtest deck — a primary action: 44 px on a coarse pointer
-                (owner decision 2026-12-21, I-117 requirement 3.2) */}
+                through TITLE_ACTION_CLASS (I-117 requirement 3.2) */}
             <button
               type="button"
               onClick={() => setShowPlaytest(true)}
-              className="flex items-center justify-center gap-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent-text)] md:px-3"
+              className={TITLE_ACTION_CLASS}
               title={t("actions.playtest")}
             >
               <Dices className="w-3 h-3" />
@@ -1122,7 +1125,7 @@ export default function BuilderPage() {
             <button
               type="button"
               onClick={() => setShowExport(true)}
-              className="flex items-center justify-center gap-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--text-primary)] md:px-3"
+              className={TITLE_ACTION_CLASS}
               title={t("actions.export")}
             >
               <Download className="w-3 h-3" />
@@ -1138,7 +1141,7 @@ export default function BuilderPage() {
                 labelClassName="hidden sm:inline"
               />
             )}
-            <div className="hidden items-center gap-1 sm:flex md:gap-2">
+            <div className="hidden items-center gap-0.5 sm:flex">
               {secondaryToolbarActions}
             </div>
             <BuilderToolbarOverflow>
@@ -1147,21 +1150,20 @@ export default function BuilderPage() {
           </div>
         </div>
 
-        <div className="mx-3 mt-1 md:mx-4">
+        <div className="border-b border-[var(--line)] px-2 py-1 md:px-5">
           <DataAsOfLine facts={currentDataAsOfFacts()} />
         </div>
 
         {/* 3-panel layout — desktop: side-by-side, mobile: tabbed */}
-        <div className="relative flex flex-1 gap-3 overflow-hidden p-3 max-lg:gap-0 max-lg:p-0">
+        <div className="relative flex flex-1 overflow-hidden">
           {/* Panel 1: Search (resizable on desktop, full-width on mobile) */}
           <motion.div
             // I-117 requirement 3.1: the player's width only from `lg` up; an
             // inline `width` beat `max-lg:w-full` and left a 300 px column on a phone.
             style={searchPanelStyle(searchPanelWidth)}
             className={cn(
-              "relative flex shrink-0 flex-col overflow-hidden bg-[var(--surface)]",
+              "relative flex shrink-0 flex-col overflow-hidden bg-[var(--background)]",
               "lg:w-[var(--search-w)] lg:min-w-[220px] lg:max-w-[520px]",
-              "lg:rounded-[var(--lumen-radius-xl)] lg:border lg:border-[var(--border)] lg:shadow-[var(--lumen-shadow-md)]",
               "max-lg:absolute max-lg:inset-0 max-lg:z-20 max-lg:w-full",
               mobilePanel !== "search" && "max-lg:hidden"
             )}
@@ -1171,7 +1173,7 @@ export default function BuilderPage() {
           >
             <div
               ref={searchControlsRef}
-              className="space-y-3 border-b border-[var(--border)] p-4"
+              className="space-y-3 border-b border-[var(--line)] p-4"
             >
               {/* Search mode tabs */}
               <SegmentedControl
@@ -1205,7 +1207,7 @@ export default function BuilderPage() {
                     <button
                       type="button"
                       onClick={() => setShowFilters((f) => !f)}
-                      className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      className="min-h-6 text-xs whitespace-nowrap text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                     >
                       {t(
                         showFilters
@@ -1289,21 +1291,20 @@ export default function BuilderPage() {
               button: jsx-a11y 6.10 (and Sonar S6845/S6847) count a focusable
               separator as non-interactive, so the WAI-ARIA window splitter
               cannot carry the drag and arrow-key listeners. The `before:` box
-              widens the 4px line into an 8px grab area. */}
+              widens the 1px line into a 9px grab area. */}
           <button
             type="button"
             aria-label={t("actions.resizePanel")}
             onMouseDown={handleSearchResize}
             onKeyDown={handleSearchResizeKeyDown}
-            className="hidden lg:block relative z-10 h-auto w-1 shrink-0 self-stretch overflow-visible border-0 p-0 cursor-col-resize transition-colors hover:bg-[var(--accent)]/40 active:bg-[var(--accent)]/60 before:absolute before:inset-y-0 before:-left-0.5 before:-right-0.5"
+            className="hidden lg:block relative z-10 h-auto w-px shrink-0 self-stretch overflow-visible border-0 bg-[var(--line)] p-0 cursor-col-resize transition-colors hover:bg-[var(--text-secondary)] active:bg-[var(--text-primary)] before:absolute before:inset-y-0 before:-left-1 before:-right-1"
             title={t("actions.resizeHint")}
           />
 
           {/* Panel 2: Deck Editor (flex-1) */}
           <motion.div
             className={cn(
-              "flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--surface)]",
-              "lg:rounded-[var(--lumen-radius-xl)] lg:border lg:border-[var(--border)] lg:shadow-[var(--lumen-shadow-md)]",
+              "flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--background)]",
               "max-lg:absolute max-lg:inset-0",
               mobilePanel !== "deck" && "max-lg:hidden"
             )}
@@ -1317,7 +1318,7 @@ export default function BuilderPage() {
               (stats.bannedCards.length > 0 ||
                 stats.colorIdentityViolations.length > 0 ||
                 stats.commanderRuleIssues.length > 0) && (
-                <div className="p-3 border-b border-[var(--border)]">
+                <div className="p-3 border-b border-[var(--line)]">
                   <BanlistAlert
                     bannedCards={stats.bannedCards}
                     colorViolations={stats.colorIdentityViolations}
@@ -1340,8 +1341,8 @@ export default function BuilderPage() {
           {/* Panel 3: Stats (280px on desktop, full-width on mobile) */}
           <motion.div
             className={cn(
-              "flex w-[280px] shrink-0 flex-col gap-4 overflow-y-auto bg-[var(--surface)] p-4",
-              "lg:rounded-[var(--lumen-radius-xl)] lg:border lg:border-[var(--border)] lg:shadow-[var(--lumen-shadow-md)]",
+              "flex w-[300px] shrink-0 flex-col overflow-y-auto border-[var(--line)] bg-[var(--background)] lg:border-l",
+              FLAT_PANELS_CLASS,
               "max-lg:absolute max-lg:inset-0 max-lg:w-full",
               mobilePanel !== "stats" && "max-lg:hidden"
             )}

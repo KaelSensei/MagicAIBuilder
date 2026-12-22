@@ -78,48 +78,48 @@ describe("DeckWizard bracket step", () => {
     await openBracketStep("en");
 
     expect(
-      screen.getByRole("button", { name: /Bracket 1 — Exhibition/ })
+      screen.getByRole("button", { name: /Bracket 1: Exhibition/ })
     ).toHaveTextContent("No Game Changers");
     expect(
-      screen.getByRole("button", { name: /Bracket 2 — Battlecruiser/ })
+      screen.getByRole("button", { name: /Bracket 2: Battlecruiser/ })
     ).toHaveTextContent("No Game Changers");
     expect(
-      screen.getByRole("button", { name: /Bracket 3 — Clash/ })
+      screen.getByRole("button", { name: /Bracket 3: Clash/ })
     ).toHaveTextContent("Up to 3 Game Changers");
     expect(
-      screen.getByRole("button", { name: /Bracket 4 — High-Power/ })
+      screen.getByRole("button", { name: /Bracket 4: High-Power/ })
     ).toHaveTextContent("Up to 6 Game Changers");
     expect(
-      screen.getByRole("button", { name: /Bracket 5 — Unlimited/ })
+      screen.getByRole("button", { name: /Bracket 5: Unlimited/ })
     ).toHaveTextContent("No restrictions");
   });
 
-  it("names each French bracket as « Catégorie N — Nom (bracket N) » with its limits", async () => {
+  it("names each French bracket as « Catégorie N : Nom (bracket N) » with its limits", async () => {
     await openBracketStep("fr");
 
     expect(
       screen.getByRole("button", {
-        name: /Catégorie 1 — Exhibition \(bracket 1\)/,
+        name: /Catégorie 1 : Exhibition \(bracket 1\)/,
       })
     ).toHaveTextContent("Ni Game Changers");
     expect(
       screen.getByRole("button", {
-        name: /Catégorie 2 — Croiseur de bataille \(bracket 2\)/,
+        name: /Catégorie 2 : Croiseur de bataille \(bracket 2\)/,
       })
     ).toHaveTextContent("Ni Game Changers");
     expect(
       screen.getByRole("button", {
-        name: /Catégorie 3 — Affrontement \(bracket 3\)/,
+        name: /Catégorie 3 : Affrontement \(bracket 3\)/,
       })
     ).toHaveTextContent("Jusqu’à 3 Game Changers");
     expect(
       screen.getByRole("button", {
-        name: /Catégorie 4 — Haute puissance \(bracket 4\)/,
+        name: /Catégorie 4 : Haute puissance \(bracket 4\)/,
       })
     ).toHaveTextContent("Jusqu’à 6 Game Changers");
     expect(
       screen.getByRole("button", {
-        name: /Catégorie 5 — Illimité \(bracket 5\)/,
+        name: /Catégorie 5 : Illimité \(bracket 5\)/,
       })
     ).toHaveTextContent("Aucune restriction");
   });

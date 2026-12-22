@@ -33,11 +33,11 @@ export function MetaShiftsSection({ shifts }: MetaShiftsSectionProps) {
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)] font-semibold">
+        <p className="text-[0.6875rem] text-[var(--text-secondary)] font-medium">
           {t("meta.shifts.title")}
         </p>
         {report && (
-          <span className="text-[10px] text-[var(--text-secondary)]/70 shrink-0">
+          <span className="text-[0.6875rem] text-[var(--text-secondary)]/70 shrink-0">
             {t("meta.shifts.since", {
               date: format.dateTime(new Date(report.baselineCapturedOn)),
             })}

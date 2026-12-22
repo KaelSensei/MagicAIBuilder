@@ -175,7 +175,7 @@ export function MoxfieldProfileImport({
   }, [loadDecks]);
 
   return (
-    <section className="flex flex-col gap-3 rounded border border-[var(--border)] p-3">
+    <section className="flex flex-col gap-3 rounded border border-[var(--line)] p-3">
       <div>
         <h3 className="text-sm font-medium text-[var(--text-primary)]">
           {tProfiles("title")}
@@ -199,7 +199,7 @@ export function MoxfieldProfileImport({
           type="button"
           onClick={saveProfile}
           disabled={!username.trim()}
-          className="rounded border border-[var(--border)] px-3 py-2 text-xs text-[var(--text-secondary)] disabled:opacity-50"
+          className="rounded border border-[var(--line)] px-3 py-2 text-xs text-[var(--text-secondary)] disabled:opacity-50"
         >
           {tProfiles("saveProfile")}
         </button>
@@ -207,7 +207,7 @@ export function MoxfieldProfileImport({
           type="button"
           onClick={() => loadFirstPage(username)}
           disabled={!username.trim() || status === "loading"}
-          className="rounded bg-[var(--accent)] px-3 py-2 text-xs text-white disabled:opacity-50"
+          className="rounded bg-[var(--accent)] px-3 py-2 text-xs text-[var(--on-accent)] disabled:opacity-50"
         >
           {status === "loading" ? tProfiles("loading") : tProfiles("loadDecks")}
         </button>

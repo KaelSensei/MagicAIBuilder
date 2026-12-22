@@ -44,7 +44,7 @@ export default function LocaleError({ error, reset }: ErrorBoundaryProps) {
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-sm font-medium transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             {t("retry")}
@@ -52,7 +52,7 @@ export default function LocaleError({ error, reset }: ErrorBoundaryProps) {
 
           <Link
             href="/decks"
-            className="px-4 py-2 rounded-lg border border-white/20 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            className="px-4 py-2 rounded-lg border border-[var(--line)] hover:border-[var(--border)] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           >
             {t("backToDecks")}
           </Link>

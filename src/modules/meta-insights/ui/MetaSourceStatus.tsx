@@ -53,7 +53,7 @@ export function MetaSourceStatus({
           <button
             type="button"
             onClick={onRetry}
-            className="shrink-0 text-[10px] font-medium text-[var(--accent-text)] hover:underline"
+            className="shrink-0 text-[0.6875rem] font-medium text-[var(--accent-text)] hover:underline"
           >
             {t("meta.refresh")}
           </button>

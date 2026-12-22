@@ -113,16 +113,17 @@ describe("ColorIdentityBanner", () => {
       expect(screen.getByRole("img", { name: "Colorless mana symbol" })).toBeDefined();
     });
 
-    it("keeps the identity's own order rather than sorting it", () => {
+    // WUBRG, the order a player reads a colour identity in, as on the deck's tile.
+    it("draws the pips in WUBRG order, whatever order the card row stores", () => {
       renderWithIntl(
         <ColorIdentityBanner name="Atraxa" colorIdentity={["G", "W", "U"]} onRemove={vi.fn()} />
       );
 
       const names = screen.getAllByRole("img").map((img) => img.getAttribute("alt"));
       expect(names).toEqual([
-        "Green mana symbol",
         "White mana symbol",
         "Blue mana symbol",
+        "Green mana symbol",
       ]);
     });
   });

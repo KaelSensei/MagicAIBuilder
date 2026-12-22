@@ -195,8 +195,8 @@ describe("AcquisitionPlanPanel", () => {
 
       const group = await screen.findByRole("region", { name: "Deferred · 3 copies" });
       // The deck's name is a link inside the label, so the label's own text stops before it.
-      expect(within(group).getByText(/^Proxy for now —/)).toHaveTextContent("Proxy for now — Artifacts");
-      expect(within(group).getByText(/^Buy later —/)).toHaveTextContent("Buy later — Spells");
+      expect(within(group).getByText(/^Proxy for now:/)).toHaveTextContent("Proxy for now: Artifacts");
+      expect(within(group).getByText(/^Buy later:/)).toHaveTextContent("Buy later: Spells");
       expect(within(group).getByText("Mana Vault")).toBeInTheDocument();
     });
 
@@ -212,8 +212,8 @@ describe("AcquisitionPlanPanel", () => {
       await openPlan("fr");
 
       const group = await screen.findByRole("region", { name: "Reporté · 3 exemplaires" });
-      expect(within(group).getByText(/^Proxy pour l’instant —/)).toHaveTextContent("Proxy pour l’instant — Artifacts");
-      expect(within(group).getByText(/^Acheter plus tard —/)).toHaveTextContent("Acheter plus tard — Spells");
+      expect(within(group).getByText(/^Proxy pour l’instant :/)).toHaveTextContent("Proxy pour l’instant : Artifacts");
+      expect(within(group).getByText(/^Acheter plus tard :/)).toHaveTextContent("Acheter plus tard : Spells");
     });
 
     it("keeps the buy-now summary and says nothing about an empty purchase when one copy is still to buy", async () => {

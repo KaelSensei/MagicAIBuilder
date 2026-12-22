@@ -30,10 +30,6 @@ function ControlsHost() {
         setViewMode(mode);
       }}
       onSetSort={() => undefined}
-      onOpenWizard={() => undefined}
-      onNewDeck={() => undefined}
-      disableNewDeck={false}
-      isCreating={false}
     />
   );
 }
@@ -58,14 +54,15 @@ describe("the My Decks view switch", () => {
     expect(pressedViews(group)).toEqual(["Grid"]);
   });
 
-  // The labels stay visible (32 px `md` options with side padding), the track
-  // keeps its outline against the page, and the switch stays hidden on phones.
-  it("draws labelled 32 px options on an outlined track, hidden below the sm breakpoint", () => {
+  // The labels stay visible (32 px `md` options with side padding), a hairline
+  // shows the track's extent, and the switch stays hidden on phones. The chosen
+  // option's own 3:1 outline is pinned in `SegmentedControl.test.tsx`.
+  it("draws labelled 32 px options on a hairline track, hidden below the sm breakpoint", () => {
     renderWithProviders(<ControlsHost />);
 
     const group = screen.getByRole("group", { name: "Deck view" });
 
-    expect(group).toHaveClass("border", "border-[var(--border)]");
+    expect(group).toHaveClass("border", "border-[var(--line)]");
     expect(group.parentElement).toHaveClass("hidden", "sm:flex");
     for (const option of within(group).getAllByRole("button")) {
       expect(option).toHaveClass("min-h-8", "px-3");

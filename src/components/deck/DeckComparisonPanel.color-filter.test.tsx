@@ -158,12 +158,12 @@ describe("DeckComparisonPanel, filtering by colour", () => {
         ])
     ).toEqual([
       ["Toutes les couleurs", "false"],
-      ["WBlanc", "false"],
-      ["UBleu", "true"],
-      ["BNoir", "false"],
-      ["RRouge", "false"],
-      ["GVert", "false"],
-      ["CIncolore", "false"],
+      ["Blanc", "false"],
+      ["Bleu", "true"],
+      ["Noir", "false"],
+      ["Rouge", "false"],
+      ["Vert", "false"],
+      ["Incolore", "false"],
     ]);
     expect(within(filter).getByRole("status").textContent).toBe(
       "1 carte masquée"

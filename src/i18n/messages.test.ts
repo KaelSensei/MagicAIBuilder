@@ -70,6 +70,20 @@ describe("message catalogs", () => {
     expect(offenders).toEqual([]);
   });
 
+  // The interface writes a full stop, a colon, a comma or parentheses instead
+  // (docs/design/design-system.md, "Copy"). A card's type line keeps its dash:
+  // it comes from the card data, not from these files.
+  it("contain no em dash", () => {
+    const offenders = listMessageFiles().flatMap((file) =>
+      readFileSync(file, "utf8")
+        .split("\n")
+        .flatMap((line, i) =>
+          line.includes("\u2014") ? [`${file}:${i + 1}`] : []
+        )
+    );
+    expect(offenders).toEqual([]);
+  });
+
   // A key present in `en` but missing elsewhere renders as the raw key path in
   // that locale. Catching it here keeps the translation pass honest: adding a
   // string means adding it everywhere, even if the value is still English.

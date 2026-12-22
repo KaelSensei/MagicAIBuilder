@@ -39,7 +39,7 @@ export function DeckComparisonResults({
       </div>
       {comparison.profile.roleDifferences.length > 0 && (
         <div>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+          <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
             {t("roleDifferences")}
           </h3>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -66,7 +66,7 @@ function ProfileMetric({
   readonly value: string;
 }) {
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
+    <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5">
       <p className="text-xs font-medium text-[var(--text-secondary)]">
         {label}
       </p>

@@ -127,11 +127,11 @@ export function DeckBudgetInput({ value, onCommit }: DeckBudgetInputProps) {
           />
         </div>
       </div>
-      <p id={hintId} className="text-[10px] text-[var(--text-secondary)]">
+      <p id={hintId} className="text-[0.6875rem] text-[var(--text-secondary)]">
         {t("budgetHint")}
       </p>
       {invalid && (
-        <p id={errorId} role="alert" className="text-[10px] text-red-400">
+        <p id={errorId} role="alert" className="text-[0.6875rem] text-red-400">
           {t("budgetInvalid")}
         </p>
       )}

@@ -60,7 +60,7 @@ export function LifeTracker({
           {lifeTotal}
         </div>
         {hasLost && (
-          <p className="text-red-400 font-bold mt-1 text-sm uppercase tracking-widest">
+          <p className="text-red-400 font-medium mt-1 text-sm">
             {t("gameOver")}
           </p>
         )}

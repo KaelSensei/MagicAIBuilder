@@ -1,5 +1,6 @@
 import React from "react";
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
 import type { PublicDeck } from "@/lib/deck/public-deck";
@@ -45,6 +46,7 @@ const deck: PublicDeck = {
       id: "card-1",
       scryfallId: "scry-sol-ring",
       name: "Sol Ring",
+      manaCost: "{1}",
       cmc: 1,
       colorIdentity: [],
       price: null,
@@ -103,7 +105,7 @@ describe("PublicDeckView card count", () => {
 
 describe("PublicDeckView images", () => {
   // Decks saved before Scryfall's 2026-10-14 WebP change store its JPEG URLs.
-  it("draws cards stored with Scryfall's JPEG from the WebP grid", () => {
+  it("draws cards stored with Scryfall's JPEG from the WebP grid", async () => {
     const stored = (id: string) =>
       `https://cards.scryfall.io/normal/front/${id[0]}/${id[1]}/${id}.jpg?1599707796`;
     const withCommander: PublicDeck = {
@@ -132,7 +134,10 @@ describe("PublicDeckView images", () => {
       "src",
       "https://cards.scryfall.io/grid/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.webp?1599707796"
     );
-    expect(container.innerHTML).toContain(
+    await userEvent.click(screen.getByRole("button", { name: "Card view" }));
+
+    expect(screen.getByRole("img", { name: "Sol Ring" })).toHaveAttribute(
+      "src",
       "https://cards.scryfall.io/grid/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.webp?1599707796"
     );
     expect(container.innerHTML).not.toContain("cards.scryfall.io/normal/");

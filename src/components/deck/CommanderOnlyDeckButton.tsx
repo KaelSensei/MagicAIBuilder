@@ -46,7 +46,7 @@ export function CommanderOnlyDeckButton({
         type="button"
         onClick={start}
         disabled={creating}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--line)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-60"
       >
         {creating && <Loader2 aria-hidden className="w-4 h-4 animate-spin" />}
         {t("start")}

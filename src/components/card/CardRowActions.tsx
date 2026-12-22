@@ -54,7 +54,7 @@ const STEP_BUTTON_DISABLED_CLASS = cn(
 /** "Set as commander": a dimmed row icon button that turns gold under the pointer. */
 const SET_AS_COMMANDER_CLASS = cn(
   DIMMED_ROW_ICON_BUTTON_CLASS,
-  "hover:text-yellow-400"
+  "hover:text-amber-400"
 );
 
 /**

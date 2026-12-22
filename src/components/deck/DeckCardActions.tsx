@@ -22,7 +22,7 @@ import type { Deck } from "@/lib/deck/types";
 export type DeckActionsPlacement = "card" | "row";
 
 const PLACEMENT_CLASS: Readonly<Record<DeckActionsPlacement, string>> = {
-  card: "absolute right-3 top-3 z-10 flex items-center gap-1",
+  card: "absolute top-2 right-2 z-10 flex items-center gap-1 [&>*]:bg-black/70 [&>*]:text-white",
   row: "inline-flex items-center gap-1",
 };
 
@@ -50,7 +50,7 @@ interface ActionButtonProps {
  * row, the caller's Tailwind `group`, is hovered or holds focus.
  */
 const ACTION_BUTTON_CLASS =
-  "inline-flex size-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center justify-center rounded-[var(--lumen-radius-pill)] text-[var(--text-secondary)] transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 disabled:opacity-60";
+  "inline-flex size-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center justify-center rounded-[var(--radius-control)] text-[var(--text-secondary)] transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 disabled:opacity-60";
 
 /** One icon button; a spinner replaces its icon while its action runs. */
 function ActionButton({
@@ -103,14 +103,14 @@ export function DeckCardActions({
         label={t("card.duplicate", { name: deck.name })}
         isBusy={isDuplicating}
         icon={<Copy className="h-3.5 w-3.5" />}
-        hoverTone="hover:bg-[var(--accent)]/20 hover:text-[var(--accent-text)]"
+        hoverTone="hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
         onClick={(e) => onDuplicate(e, deck.id)}
       />
       {deck.format === "commander" && (
         <Link
           href={`/decks/${deck.id}/complete`}
           aria-label={t("card.complete", { name: deck.name })}
-          className={`${ACTION_BUTTON_CLASS} hover:bg-[var(--accent)]/20 hover:text-[var(--accent-text)]`}
+          className={`${ACTION_BUTTON_CLASS} hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]`}
         >
           <PackagePlus className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
@@ -119,7 +119,7 @@ export function DeckCardActions({
         label={t("card.delete", { name: deck.name })}
         isBusy={isDeleting}
         icon={<Trash2 className="h-3.5 w-3.5" />}
-        hoverTone="hover:bg-red-500/20 hover:text-red-400"
+        hoverTone="hover:bg-[var(--surface-hover)] hover:text-red-400"
         onClick={(e) => onDelete(e, deck.id)}
       />
     </div>

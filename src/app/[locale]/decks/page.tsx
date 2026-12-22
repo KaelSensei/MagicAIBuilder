@@ -12,7 +12,15 @@ import { useInitContext } from "@/components/providers/InitProvider";
 import { useBoundedSession } from "@/hooks/useBoundedSession";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
-import { AlertTriangle, Loader2, Plus, RefreshCw, Search } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  ListFilter,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Search,
+} from "lucide-react";
 import { CommanderRulesNotice } from "@/components/deck/CommanderRulesNotice";
 import { DeckWizardSlot } from "@/components/deck/DeckWizardSlot";
 import { EmptyLibraryPanel } from "@/components/deck/EmptyLibraryPanel";
@@ -26,6 +34,7 @@ import { useDeckCreateFailureReport } from "@/hooks/useDeckFailureReport";
 import { useDeckDeletion } from "@/hooks/useDeckDeletion";
 import { useDeckDuplication } from "@/hooks/useDeckDuplication";
 import { DeckListTable } from "@/components/deck/DeckListTable";
+import { DecksHomeActions } from "@/components/deck/DecksHomeActions";
 import { DecksHomeControls } from "@/components/deck/DecksHomeControls";
 import { DeckCardFilterFields } from "@/components/deck/DeckCardFilterFields";
 import { DeckComparisonPanel } from "@/components/deck/DeckComparisonPanel";
@@ -36,10 +45,14 @@ import {
   NO_CARD_FILTER,
 } from "@/lib/deck/library-card-filter";
 import { DeckFolderControls } from "@/components/deck/DeckFolderControls";
+import { LibraryTool } from "@/components/deck/LibraryTool";
 import { DeckListRefreshNotice } from "@/components/deck/DeckListRefreshNotice";
 import { GuestDeckClaimOffer } from "@/components/deck/GuestDeckClaimOffer";
 import { NewDeckFormatSelect } from "@/components/deck/NewDeckFormatSelect";
-import { LibraryCardSkeleton } from "@/components/layout/RouteSkeleton";
+import {
+  LIBRARY_GRID_CLASS,
+  LibraryCardSkeleton,
+} from "@/components/layout/RouteSkeleton";
 import { Input } from "@/components/ui/Input";
 import { deriveLibraryView } from "@/lib/deck/deck-library-view";
 import type { DeckFormat } from "@/lib/deck/formats";
@@ -54,7 +67,7 @@ import {
   type DecksViewMode,
 } from "@/lib/deck/deck-listing";
 
-const SKELETON_KEYS = ["sk-1", "sk-2", "sk-3"] as const;
+const SKELETON_KEYS = ["sk-1", "sk-2", "sk-3", "sk-4"] as const;
 
 export default function DecksPage() {
   const t = useTranslations("deck");
@@ -199,18 +212,44 @@ export default function DecksPage() {
     setSortDir(dir);
   }, []);
 
-  // The folder filter and the comparison panel sit above every screen that
-  // has a library to show, the session timeout included, as they always did.
+  const hasDecksToSearch =
+    libraryView.kind === "searchEmpty" || libraryView.kind === "ready";
+
+  // The folder tabs sit above every screen that has a library to show, the
+  // session timeout included, as they always did; the tools beside them open
+  // under the row (`LibraryTool`). The key keeps the row, and the tool open in
+  // it, from one screen to the next: a card filter that no deck matches shows
+  // another screen, and must stay in reach to be taken back.
   const libraryControls = (
-    <>
+    <div
+      key="library-controls"
+      className="mb-6 flex flex-wrap items-center gap-x-1 gap-y-3 border-b border-[var(--line)] pb-3"
+    >
       <DeckFolderControls
         decks={deckList}
         filterId={folderFilter}
         onFilterChange={setFolderFilter}
         onMoved={loadDecks}
       />
-      <DeckComparisonPanel decks={sortedDeckList} />
-    </>
+      {hasDecksToSearch && (
+        <LibraryTool
+          label={t("home.cardFilter.toggle")}
+          icon={ListFilter}
+          activeCount={cardFilter.all.length + cardFilter.none.length}
+        >
+          <DeckCardFilterFields
+            filter={cardFilter}
+            onChange={setCardFilter}
+            search={cardSearch}
+          />
+        </LibraryTool>
+      )}
+      {sortedDeckList.length > 1 && (
+        <LibraryTool label={t("comparison.toggle")} icon={ArrowLeftRight}>
+          <DeckComparisonPanel decks={sortedDeckList} />
+        </LibraryTool>
+      )}
+    </div>
   );
 
   function librarySubtitle(): string {
@@ -238,7 +277,7 @@ export default function DecksPage() {
     switch (libraryView.kind) {
       case "loading":
         return (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={LIBRARY_GRID_CLASS}>
             {SKELETON_KEYS.map((key) => (
               <LibraryCardSkeleton key={key} />
             ))}
@@ -273,7 +312,7 @@ export default function DecksPage() {
               <DeckListRefreshNotice onRetry={handleRetryLoad} />
             )}
             {libraryControls}
-            <p className="rounded-[var(--lumen-radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center text-sm text-[var(--text-secondary)] shadow-[var(--lumen-shadow-sm)]">
+            <p className="py-16 text-center text-sm text-[var(--text-secondary)]">
               {hasCardFilter(cardFilter)
                 ? t("home.cardFilter.searchEmpty")
                 : t("home.searchEmpty")}
@@ -301,65 +340,42 @@ export default function DecksPage() {
   function renderDeckViews(visibleDecks: readonly Deck[]): ReactNode {
     if (viewMode === "list") {
       return (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <DeckListTable
-            decks={visibleDecks}
-            deletingId={deletingId}
-            duplicatingId={duplicatingId}
-            onDelete={handleDeleteDeck}
-            onDuplicate={handleDuplicateDeck}
-          />
-        </motion.div>
+        <DeckListTable
+          decks={visibleDecks}
+          deletingId={deletingId}
+          duplicatingId={duplicatingId}
+          onDelete={handleDeleteDeck}
+          onDuplicate={handleDuplicateDeck}
+        />
       );
     }
     return (
-      <motion.div
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-        initial="hidden"
-        animate="show"
-        variants={{
-          hidden: {},
-          show: { transition: { staggerChildren: 0.08 } },
-        }}
-      >
+      <div className={LIBRARY_GRID_CLASS}>
         {visibleDecks.map((deck) => (
-          <motion.div
+          <HomeDeckCard
             key={deck.id}
-            variants={{
-              hidden: { opacity: 0, y: 16 },
-              show: { opacity: 1, y: 0 },
-            }}
-          >
-            <HomeDeckCard
-              deck={deck}
-              onDelete={handleDeleteDeck}
-              onDuplicate={handleDuplicateDeck}
-              deletingId={deletingId}
-              duplicatingId={duplicatingId}
-            />
-          </motion.div>
+            deck={deck}
+            onDelete={handleDeleteDeck}
+            onDuplicate={handleDuplicateDeck}
+            deletingId={deletingId}
+            duplicatingId={duplicatingId}
+          />
         ))}
-
-        <motion.button
+        {/* The next deck's place in the grid, the size of a deck's art. */}
+        <button
+          type="button"
           onClick={handleNewDeck}
           disabled={isCreating}
-          className="flex h-40 flex-col items-center justify-center gap-2 rounded-[var(--lumen-radius-xl)] border border-dashed border-[var(--border)] bg-transparent p-5 text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:bg-[var(--surface)] hover:text-[var(--accent-text)] disabled:cursor-not-allowed disabled:opacity-60"
-          variants={{
-            hidden: { opacity: 0, y: 16 },
-            show: { opacity: 1, y: 0 },
-          }}
+          className="flex aspect-[11/8] items-center justify-center gap-2 rounded-[var(--lumen-radius-lg)] border border-dashed border-[var(--border)] text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--text-secondary)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isCreating ? (
-            <Loader2 className="h-6 w-6 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
-            <Plus className="h-6 w-6" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
           )}
-          <span className="text-sm font-medium">{t("home.newDeck")}</span>
-        </motion.button>
-      </motion.div>
+          {t("home.newDeck")}
+        </button>
+      </div>
     );
   }
 
@@ -372,14 +388,14 @@ export default function DecksPage() {
         }}
       />
 
-      <main className="mx-auto flex-1 w-full max-w-5xl px-6 py-10">
-        <div className="mb-8 flex flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-10 pb-20 sm:px-8">
+        <div className="mb-5 flex flex-col gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+            <div className="flex items-baseline gap-3">
+              <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
                 {t("home.title")}
               </h1>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              <p className="text-sm text-[var(--text-secondary)] tabular-nums">
                 {librarySubtitle()}
               </p>
             </div>
@@ -388,12 +404,7 @@ export default function DecksPage() {
                 value={newDeckFormat}
                 onChange={setNewDeckFormat}
               />
-              <DecksHomeControls
-                viewMode={viewMode}
-                sortKey={sortKey}
-                sortDir={sortDir}
-                onSetViewMode={handleSetViewMode}
-                onSetSort={handleSetSort}
+              <DecksHomeActions
                 onOpenWizard={openWizard}
                 onNewDeck={handleNewDeck}
                 disableNewDeck={isCreating || isSyncing}
@@ -401,11 +412,10 @@ export default function DecksPage() {
               />
             </div>
           </div>
-          {/* The search box belongs to the two screens that have decks to search. */}
-          {(libraryView.kind === "searchEmpty" ||
-            libraryView.kind === "ready") && (
-            <div className="flex w-full flex-col gap-3">
-              <div className="relative w-full">
+          {/* The search, the view and the sort belong to the two screens that have decks. */}
+          {hasDecksToSearch && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <Input
                   type="search"
@@ -413,13 +423,15 @@ export default function DecksPage() {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t("home.searchPlaceholder")}
                   aria-label={t("home.searchPlaceholder")}
-                  className="w-full pl-10"
+                  className="h-10 w-full py-0 pl-10"
                 />
               </div>
-              <DeckCardFilterFields
-                filter={cardFilter}
-                onChange={setCardFilter}
-                search={cardSearch}
+              <DecksHomeControls
+                viewMode={viewMode}
+                sortKey={sortKey}
+                sortDir={sortDir}
+                onSetViewMode={handleSetViewMode}
+                onSetSort={handleSetSort}
               />
             </div>
           )}
@@ -432,12 +444,12 @@ export default function DecksPage() {
 
         {libraryView.kind !== "sessionBlocked" &&
           initializationStatus === "error" && (
-            <div className="mb-4 flex items-center justify-between gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text-primary)]">
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text-primary)]">
               <p>{t("home.profileLoadFailed")}</p>
               <button
                 type="button"
                 onClick={retryInitialization}
-                className="shrink-0 rounded-[var(--lumen-radius-pill)] border border-[var(--border)] px-3 py-2"
+                className="shrink-0 rounded-[var(--radius-control)] border border-[var(--line)] px-3 py-2"
               >
                 {t("home.retry")}
               </button>
@@ -482,7 +494,7 @@ function SessionTimeoutPanel({ onRetry }: { readonly onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="flex items-center gap-2 rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+        className="flex items-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
       >
         <RefreshCw className="h-4 w-4" />
         {t("home.retry")}
@@ -517,7 +529,7 @@ function LoadFailedPanel({ onRetry }: { readonly onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="flex items-center gap-2 rounded-[var(--lumen-radius-pill)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)]"
+        className="flex items-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)]"
       >
         <RefreshCw className="h-4 w-4" />
         {t("home.retry")}

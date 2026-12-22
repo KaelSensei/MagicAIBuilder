@@ -509,23 +509,20 @@ describe("builder page: the title bar for keyboard and screen-reader players", (
   });
 
   describe("the badge of an AI-generated deck", () => {
-    it("is coloured with theme tokens, no raw palette hue, and hides its sparkle from screen readers", async () => {
+    it("is the two letters alone, coloured with theme tokens and no raw palette hue", async () => {
       api.seedDeck({
         ...emptyApiDeck(DECK_ID, DECK_NAME),
         isAIGenerated: true,
       });
       await openAtraxa();
 
-      const badge = screen.getByText(
-        (_, element) => element?.textContent === "✨ AI"
-      );
+      const badge = screen.getByText("AI");
 
       expect(badge.className).not.toMatch(RAW_PALETTE_HUE);
       expect(badge).toHaveClass(
         "bg-[var(--accent-soft)]",
         "text-[var(--accent-text)]"
       );
-      expect(screen.getByText("✨")).toHaveAttribute("aria-hidden", "true");
     });
   });
 });

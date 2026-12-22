@@ -332,12 +332,13 @@ describe("GET /api/deck/[id] — the owner's view", () => {
   });
 });
 
-/** The card fields the public deck page and the deck comparison read. */
+/** The card fields the public deck page and the deck comparison read; the deck list shows each mana cost. */
 function publicCard(card: CardRow) {
   return {
     id: card.id,
     scryfallId: card.scryfallId,
     name: card.name,
+    manaCost: card.manaCost,
     cmc: card.cmc,
     colorIdentity: card.colorIdentity,
     price: card.price,
