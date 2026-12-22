@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { DeckImage, ManaColor } from "@/lib/deck/social-image";
+import type { DeckSocialImageLabels } from "./deck-social-image-labels";
 
 /**
  * Markup for the 1200×630 deck image, rendered to PNG by `next/og`.
@@ -38,13 +39,15 @@ const SINGLE_LINE: CSSProperties = {
   textOverflow: "ellipsis",
 };
 
-/** Localised text the deck image prints around the stored data. */
-export interface DeckSocialImageLabels {
-  /** "by {author}", or null when the deck has no author. */
-  readonly byAuthor: string | null;
-  /** "{count} cards". */
-  readonly cardCount: string;
-}
+/**
+ * A muted line under the deck's name. A chat app shows the image at a third of
+ * its width, so 32 px is the smallest text that stays readable there.
+ */
+const DETAIL_LINE: CSSProperties = {
+  ...SINGLE_LINE,
+  fontSize: 32,
+  color: INK.muted,
+};
 
 /**
  * The image of one public deck.
@@ -61,9 +64,14 @@ export function DeckSocialImage({
 }) {
   const pips: readonly PipColor[] =
     deck.colorIdentity.length > 0 ? deck.colorIdentity : ["C"];
-  const footer = [labels.byAuthor, labels.cardCount]
-    .filter((part): part is string => part !== null)
-    .join("  ·  ");
+  // One line each, so a long name is cut on its own line and never pushes the
+  // card count, the bracket or another name out of the image.
+  const details = [
+    deck.commanders.join(" + "),
+    labels.byAuthor,
+    labels.facts.join(" · "),
+    labels.forkedFrom,
+  ].filter((line): line is string => Boolean(line));
 
   return (
     <Frame>
@@ -80,6 +88,8 @@ export function DeckSocialImage({
           style={{
             display: "block",
             lineClamp: 2,
+            // A name without a space would otherwise run out of the image.
+            wordBreak: "break-word",
             fontSize: 64,
             lineHeight: 1.15,
             color: INK.text,
@@ -87,13 +97,12 @@ export function DeckSocialImage({
         >
           {deck.name}
         </div>
-        {deck.commanders.length > 0 && (
-          <div style={{ ...SINGLE_LINE, fontSize: 32, color: INK.muted }}>
-            {deck.commanders.join(" + ")}
-          </div>
-        )}
-        <div style={{ ...SINGLE_LINE, fontSize: 28, color: INK.muted }}>
-          {footer}
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {details.map((line) => (
+            <div key={line} style={DETAIL_LINE}>
+              {line}
+            </div>
+          ))}
         </div>
       </div>
     </Frame>
