@@ -1,5 +1,5 @@
 // @vitest-environment node
-/** `GET /api/rules/commander` (I-48 slice 5), sociable: the real route and rules. */
+/** `GET /api/rules/commander` (I-48 slices 5 and 14), sociable: the real route and rules. */
 import { describe, expect, it } from "vitest";
 import { GET } from "./route";
 
@@ -19,6 +19,25 @@ describe("GET /api/rules/commander", () => {
           added: expect.arrayContaining(["Mana Drain"]),
         }),
       ]),
+      gameChangerCategories: expect.any(Array),
     });
+  });
+
+  it("sends the category Wizards gives each Game Changer, in Wizards' order", async () => {
+    const { gameChangerCategories } = await GET().json();
+
+    expect(gameChangerCategories).toEqual([
+      { id: "disruption", cards: expect.arrayContaining(["Cyclonic Rift"]) },
+      { id: "tutors", cards: expect.arrayContaining(["Demonic Tutor"]) },
+      {
+        id: "resourceAdvantage",
+        cards: expect.arrayContaining(["Rhystic Study"]),
+      },
+      {
+        id: "permanentFastMana",
+        cards: expect.arrayContaining(["Mana Vault"]),
+      },
+      { id: "comboPieces", cards: expect.arrayContaining(["Ad Nauseam"]) },
+    ]);
   });
 });
