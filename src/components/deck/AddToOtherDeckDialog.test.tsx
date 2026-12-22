@@ -35,6 +35,13 @@ function playerDeck(id: string, name: string, day: number): ApiDeck {
 
 const DECK_A = playerDeck("deck-a", "Deck A", 20);
 
+/** Saves `count` decks of the player beside deck A, "Deck 1" to "Deck <count>". */
+function seedNumberedDecks(count: number): void {
+  for (let number = 1; number <= count; number += 1) {
+    deckApi.seedDeck(playerDeck(`deck-${number}`, `Deck ${number}`, 1));
+  }
+}
+
 /** Opens the picker for Sol Ring from deck A; returns the close spy. */
 function renderPicker(locale: TestLocale = "en") {
   const onClose = vi.fn();
@@ -99,20 +106,49 @@ describe("AddToOtherDeckDialog", () => {
     ).toBeInTheDocument();
   });
 
-  it("says only the 50 latest decks are shown when the player has more", async () => {
-    deckApi.fetchDecks.mockResolvedValueOnce({
-      decks: [DECK_A, playerDeck("kaalia", "Kaalia", 3)],
-      total: 51,
-      page: 0,
-      limit: 50,
-    });
+  it("offers every deck of a player who has more than one page of them", async () => {
+    seedNumberedDecks(60);
     renderPicker();
 
-    expect(
-      await screen.findByText(
-        "Only your 50 most recently updated decks are shown."
-      )
-    ).toBeInTheDocument();
+    const listed = await listedDecks();
+    expect(listed).toHaveLength(60);
+    expect(new Set(listed).size).toBe(60);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("offers the decks it read when a page fails, says how many are missing, and reads them on a retry", async () => {
+    seedNumberedDecks(60);
+    const firstPage = await deckApi.fetchDecks(0, 50);
+    deckApi.fetchDecks
+      .mockResolvedValueOnce(firstPage)
+      .mockRejectedValueOnce(new DeckApiRefusal(500));
+    const user = userEvent.setup();
+    renderPicker();
+
+    // The first page holds the open deck and 49 others; 11 of the 61 are missing.
+    expect(await listedDecks()).toHaveLength(49);
+    const notice = screen.getByRole("status");
+    expect(notice).toHaveTextContent("11 of your decks could not be loaded.");
+    await user.click(within(notice).getByRole("button", { name: "Retry" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("status")).not.toBeInTheDocument()
+    );
+    expect(await listedDecks()).toHaveLength(60);
+  });
+
+  it("says in French that one deck is missing", async () => {
+    seedNumberedDecks(50);
+    const firstPage = await deckApi.fetchDecks(0, 50);
+    deckApi.fetchDecks
+      .mockResolvedValueOnce(firstPage)
+      .mockRejectedValueOnce(new DeckApiRefusal(500));
+    renderPicker("fr");
+
+    expect(await screen.findByRole("list")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Un de vos decks n’a pas pu être chargé."
+    );
   });
 
   it("offers a retry when the decks cannot be read", async () => {
