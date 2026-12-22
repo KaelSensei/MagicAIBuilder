@@ -203,16 +203,6 @@ describe("the deck editor's groups", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("offers no control for groups in the grid, which shows none", async () => {
-    openEditor(elvesDeck("deck-1"));
-
-    await userEvent.click(screen.getByRole("button", { name: "Grid view" }));
-
-    expect(
-      screen.queryByRole("button", { name: "Collapse all" })
-    ).not.toBeInTheDocument();
-  });
-
   it("offers no control for groups on an ungrouped deck without cards", () => {
     openEditor(aDeck({ id: "deck-1" }), { groupBy: "none" });
 
@@ -262,5 +252,69 @@ describe("the deck editor's groups", () => {
 
     expect(groupHeading(/^Lands/)).toHaveAttribute("aria-expanded", "false");
     expect(groupHeading(/^Lands/)).toHaveFocus();
+  });
+});
+
+describe("the deck editor's groups in the grid (I-37 requirement 2.3)", () => {
+  setupMsw(
+    http.get("/api/cache/search", () =>
+      HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
+    )
+  );
+
+  it("shows each group's heading with its number of cards", () => {
+    openEditor(elvesDeck("deck-1"));
+
+    expect(groupHeading(/^Lands ?8/)).toHaveAttribute("aria-expanded", "true");
+    expect(groupHeading(/^Creatures ?1/)).toBeInTheDocument();
+    expect(rowOf("Forest")).toBeInTheDocument();
+  });
+
+  it("folds and opens every group from the same control as the list", async () => {
+    openEditor(elvesDeck("deck-1"));
+
+    await userEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+
+    expect(rowOf("Forest")).not.toBeInTheDocument();
+    expect(rowOf("Llanowar Elves")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Expand all" }));
+
+    expect(rowOf("Forest")).toBeInTheDocument();
+    expect(rowOf("Llanowar Elves")).toBeInTheDocument();
+  });
+
+  it("keeps the commander's tile above the groups when they are all folded", async () => {
+    openEditor({
+      ...elvesDeck("deck-1"),
+      commander: aDeckCard({ id: "ezuri", name: "Ezuri, Renegade Leader" }),
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+
+    expect(
+      screen.getByRole("button", { name: "Remove commander" })
+    ).toBeInTheDocument();
+  });
+
+  it("opens the list with the groups folded in the grid", async () => {
+    openEditor(elvesDeck("deck-1"));
+    await userEvent.click(groupHeading(/^Lands/));
+
+    await userEvent.click(screen.getByRole("button", { name: "List view" }));
+
+    expect(groupHeading(/^Lands/)).toHaveAttribute("aria-expanded", "false");
+    expect(groupHeading(/^Creatures/)).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("makes each group of a deck grouped by type a drop target, folded or not", async () => {
+    openEditor(elvesDeck("deck-1"));
+    await userEvent.click(groupHeading(/^Lands/));
+
+    const dropTargets = screen.getByRole("button", { name: /^Drop targets/ });
+    await userEvent.click(dropTargets);
+
+    expect(dropTargets).toHaveTextContent("deck-category-land");
+    expect(dropTargets).toHaveTextContent("deck-category-creature");
   });
 });

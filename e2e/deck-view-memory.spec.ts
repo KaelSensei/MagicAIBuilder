@@ -1,8 +1,9 @@
 /**
  * The builder remembers how a player looks at a deck (I-37 slice 2): the list
  * or grid, the cards per row and the folded groups come back after a reload
- * (requirements 2.2 and 3.1), and a group's heading stays on screen while its
- * cards scroll, on a desktop and on a phone (requirement 3.2).
+ * (requirements 2.2 and 3.1). The grid shows the same group headings as the
+ * list (2.3), and a heading stays on screen while its cards scroll, on a
+ * desktop and on a phone (3.2).
  *
  * The heading's place is measured, because a class name does not prove that a
  * heading sticks: the scroll container's padding moves the point it sticks at.
@@ -133,57 +134,81 @@ test.describe("The builder remembers the deck's view", () => {
     await expect(deckCardRow(page, "Forest")).toBeVisible();
   });
 
-  test("drops a dragged card on a folded group", async ({
+  test("folds the grid's groups, under the headings the list shows", async ({
     page,
     seededDeck,
   }) => {
     const deckId = await seededDeck.create(LONG_DECK);
-    await openDeckInListView(page, deckId);
-    const lands = groupHeading(page, "Lands");
-    await lands.click();
-    await expect(lands).toHaveAttribute("aria-expanded", "false");
-    const saved = page.waitForResponse(
-      (response) =>
-        response.url().includes(`/api/decks/${deckId}/cards/`) &&
-        response.request().method() === "PATCH"
-    );
+    await suppressOnboarding(page);
+    await page.goto(`/builder/${deckId}`);
+    await waitForBuilder(page);
+    await expect(groupHeading(page, "Lands")).toContainText("8");
+    await expect(groupHeading(page, "Creatures")).toContainText("30");
 
-    await page
-      .getByRole("button", { name: "Drag Fixture Card 0 to reorder" })
-      .hover();
-    await page.mouse.down();
-    const target = await lands.boundingBox();
-    if (!target) throw new Error("the folded heading has no box");
-    await page.mouse.move(
-      target.x + target.width / 2,
-      target.y + target.height / 2,
-      { steps: 12 }
-    );
-    await page.mouse.up();
+    await groupHeading(page, "Lands").click();
 
-    expect((await saved).ok()).toBe(true);
-    await expect(lands).toContainText("9");
-    await expect(deckCardRow(page, "Fixture Card 0")).toHaveCount(0);
+    await expect(deckCardRow(page, "Forest")).toHaveCount(0);
+    await expect(deckCardRow(page, "Fixture Card 0")).toBeAttached();
   });
+
+  for (const { view, handle } of [
+    { view: "List view", handle: "Drag Fixture Card 0 to reorder" },
+    { view: "Grid view", handle: "Drag Fixture Card 0 to another zone" },
+  ]) {
+    test(`drops a dragged card on a folded group (${view})`, async ({
+      page,
+      seededDeck,
+    }) => {
+      const deckId = await seededDeck.create(LONG_DECK);
+      await openDeckInListView(page, deckId);
+      await deckToolbar(page).getByRole("button", { name: view }).click();
+      const lands = groupHeading(page, "Lands");
+      await lands.click();
+      await expect(lands).toHaveAttribute("aria-expanded", "false");
+      const saved = page.waitForResponse(
+        (response) =>
+          response.url().includes(`/api/decks/${deckId}/cards/`) &&
+          response.request().method() === "PATCH"
+      );
+
+      await page.getByRole("button", { name: handle }).hover();
+      await page.mouse.down();
+      const target = await lands.boundingBox();
+      if (!target) throw new Error("the folded heading has no box");
+      await page.mouse.move(
+        target.x + target.width / 2,
+        target.y + target.height / 2,
+        { steps: 12 }
+      );
+      await page.mouse.up();
+
+      expect((await saved).ok()).toBe(true);
+      await expect(lands).toContainText("9");
+      await expect(deckCardRow(page, "Fixture Card 0")).toHaveCount(0);
+    });
+  }
 
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
   ]) {
-    test(`keeps a group's heading in view while its cards scroll at ${viewport.width} px`, async ({
-      page,
-      seededDeck,
-    }) => {
-      await page.setViewportSize(viewport);
-      const deckId = await seededDeck.create(LONG_DECK);
-      await openDeckInListView(page, deckId);
-      const heading = groupHeading(page, "Creatures");
-      await expect(heading).toBeVisible();
+    for (const view of ["List view", "Grid view"] as const) {
+      test(`keeps a group's heading in view while its cards scroll at ${viewport.width} px (${view})`, async ({
+        page,
+        seededDeck,
+      }) => {
+        await page.setViewportSize(viewport);
+        const deckId = await seededDeck.create(LONG_DECK);
+        await openDeckInListView(page, deckId);
+        await deckToolbar(page).getByRole("button", { name: view }).click();
+        const heading = groupHeading(page, "Creatures");
+        await expect(heading).toBeVisible();
 
-      await deckCardRow(page, "Fixture Card 9").scrollIntoViewIfNeeded();
+        await deckCardRow(page, "Fixture Card 9").scrollIntoViewIfNeeded();
 
-      await expect(heading).toBeInViewport({ ratio: 1 });
-      expect(Math.abs(await distanceFromScrollTop(heading))).toBeLessThan(1);
-    });
+        await expect(heading).toBeInViewport({ ratio: 1 });
+        expect(Math.abs(await distanceFromScrollTop(heading))).toBeLessThan(1);
+      });
+    }
   }
 });

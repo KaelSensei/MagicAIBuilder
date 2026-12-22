@@ -88,15 +88,12 @@ export function DeckEditor({
   const sideboardCards = uniqueCards.filter((c) => c.zone === "sideboard");
   const maybeboardCards = uniqueCards.filter((c) => c.zone === "maybeboard");
 
-  // Sort then group main-zone cards for list view
+  // Sort then group main-zone cards, for both views
   const sortedMainCards = sortCards(mainCards, sortField, sortDirection);
   const cardGroups = groupCards(sortedMainCards, groupBy);
-  // The groups on screen: the grid shows none, and an ungrouped deck without
-  // cards still has one, empty.
+  // An ungrouped deck without cards still has one group, with nothing to fold.
   const foldableKeys =
-    viewMode === "list" && mainCards.length > 0
-      ? cardGroups.map((group) => group.key)
-      : [];
+    mainCards.length > 0 ? cardGroups.map((group) => group.key) : [];
 
   const violationCardIds = useMemo(() => {
     const ids = new Set<string>();

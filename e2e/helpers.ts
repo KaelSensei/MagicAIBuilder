@@ -131,8 +131,8 @@ export async function openDeckInListView(page: Page, deckId: string): Promise<vo
 }
 
 /**
- * Reloads the builder and returns to the list view, which the store does not
- * persist across loads. Used to check that a change survived the round trip.
+ * Reloads the builder and shows the list view. The builder remembers it, so the
+ * click only makes sure. Used to check that a change survived the round trip.
  */
 export async function reloadDeckIntoListView(page: Page): Promise<void> {
   await page.reload();
