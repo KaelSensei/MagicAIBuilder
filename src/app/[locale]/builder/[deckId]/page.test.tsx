@@ -42,6 +42,7 @@ import {
 import { exportModalCode } from "@/components/deck/ExportModalSlot";
 import { loadAuditDialog } from "@/components/deck/testing/bracket-audit";
 import { playtestModalCode } from "@/components/playtest/PlaytestModalSlot";
+import { LEGALITY_CHECK_DELAY_MS } from "@/hooks/useDeckLegality";
 import { useToastStore } from "@/hooks/useToast";
 import { aiCallDenialBody } from "@/lib/ai/usage/denial";
 import { useCollectionStore } from "@/lib/collection/store";
@@ -55,6 +56,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import { summarizeSessions } from "@/lib/playtest/session-input";
 import { EMPTY_SEARCH_RESPONSE, type ScryfallCard } from "@/lib/scryfall/types";
 import { useUIStore } from "@/lib/ui/store";
+import { aLegalityVerdict } from "@/test/builders/legality";
 import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
@@ -284,6 +286,12 @@ function renderBuilder(
   return { push };
 }
 
+/** How long a legality answer may take to show: the check's own delay, then a loaded CI runner. */
+const LEGALITY_WAIT_MS = 5_000;
+
+const pause = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
 /** Handlers that answer the deck's own request with `status` and the route's `error` text, and an empty listing. */
 function deckAnsweredWith(
   status: number,
@@ -365,6 +373,9 @@ afterEach(() => {
 
 describe("characterization: builder page shell", () => {
   const server = setupMsw(
+    http.get("/api/decks/:id/legality", () =>
+      HttpResponse.json(aLegalityVerdict())
+    ),
     http.get("/api/decks/:id", async ({ request }) => {
       await record(request);
       return HttpResponse.json(savedDeck());
@@ -401,6 +412,55 @@ describe("characterization: builder page shell", () => {
       HttpResponse.json({ report: null, snapshotCount: 0, windowDays: 90 })
     )
   );
+
+  describe("the server's legality verdict (I-42 slice 2)", () => {
+    it("is asked for the deck that opens, and again once a new format is saved", async () => {
+      const save = heldUntilReleased(() => HttpResponse.json(savedDeck()));
+      const asked: string[] = [];
+      server.use(
+        http.patch("/api/decks/:id", save.handler),
+        http.get<{ id: string }>("/api/decks/:id/legality", ({ params }) => {
+          asked.push(params.id);
+          return HttpResponse.json(
+            asked.length === 1
+              ? aLegalityVerdict({ name: "Sol Ring", reason: "not_legal" })
+              : { ...aLegalityVerdict(), format: "brawl" }
+          );
+        })
+      );
+      await openSavedDeck();
+      expect(
+        await screen.findByText(
+          "1 card is not legal in Commander",
+          {},
+          { timeout: LEGALITY_WAIT_MS }
+        )
+      ).toBeInTheDocument();
+      expect(asked).toEqual([DECK_ID]);
+
+      let saved: Promise<unknown> = Promise.resolve();
+      act(() => {
+        saved = useDeckStore.getState().setFormat("brawl");
+      });
+      // While the new format is on its way, the server would judge the old one.
+      expect(screen.getByText("Checking card legality…")).toBeInTheDocument();
+      await act(() => pause(LEGALITY_CHECK_DELAY_MS * 1.5));
+      expect(asked).toHaveLength(1);
+
+      await act(async () => {
+        save.release();
+        await saved;
+      });
+      expect(
+        await screen.findByText(
+          "Every card is legal in Brawl.",
+          {},
+          { timeout: LEGALITY_WAIT_MS }
+        )
+      ).toBeInTheDocument();
+      expect(asked).toEqual([DECK_ID, DECK_ID]);
+    }, 20_000);
+  });
 
   describe("opening a saved deck", () => {
     it("shows the loading state until the deck arrives, then the title bar and the three panels", async () => {

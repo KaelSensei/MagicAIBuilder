@@ -59,6 +59,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     loadedBy: "src/components/deck/ManaBaseCheckPanelSlot.tsx",
     shown: "in the Stats panel, below its first screen",
   },
+  {
+    file: "src/components/deck/DeckProblems.tsx",
+    loadedBy: "src/components/deck/DeckProblemsSlot.tsx",
+    shown: "above the card list, once the page is there",
+  },
 ];
 
 describe("the builder page's first load", () => {
