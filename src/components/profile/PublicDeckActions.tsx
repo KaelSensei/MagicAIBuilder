@@ -33,6 +33,8 @@ interface PublicDeckActionsProps {
   readonly forkedFrom?: ForkAttribution;
   /** The public decks forked from this one, listed beside the credit. */
   readonly inspiredForks?: InspiredForks;
+  /** The page's Export button, which holds the deck's rows; it follows the table view. */
+  readonly exportAction?: ReactNode;
 }
 
 interface ForkSourceLinkProps {
@@ -78,6 +80,7 @@ export function PublicDeckActions({
   isSignedIn,
   forkedFrom,
   inspiredForks,
+  exportAction,
 }: PublicDeckActionsProps) {
   const t = useTranslations("deck");
   const router = useRouter();
@@ -190,6 +193,7 @@ export function PublicDeckActions({
         </Button>
       </div>
       <TableViewLink href={`/deck/${deckId}/table`} />
+      {exportAction}
       {saveError ? (
         <p role="alert" className="text-xs text-[var(--tone-danger)]">
           {t("public.saveFailed")}
