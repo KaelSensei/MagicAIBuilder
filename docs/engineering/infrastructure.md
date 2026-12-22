@@ -250,62 +250,43 @@ The Zustand store performs **optimistic updates** for instant UI feedback, then 
 
 ---
 
-## Production Deployment (Vercel + Supabase)
+## Production Deployment (Vercel + Neon)
 
-### 1. Create a Supabase project
+The production database is on [Neon](https://neon.com/docs/guides/vercel-managed-integration), installed from the Vercel Marketplace. It replaced Supabase, as the [changelog](../project/changelog.md) records.
 
-1. Go to [supabase.com](https://supabase.com) → sign in with GitHub → **New project**
-2. Choose a strong password (letters and numbers only — avoid `/`, `*`, `@`, `#` to prevent URL encoding issues)
-3. Region: pick the closest to your users (e.g. Europe West)
-4. Uncheck **Enable Data API** and **Enable automatic RLS** — not needed when using Prisma directly
+### 1. Create the Neon database
 
-### 2. Get the connection string
+1. In Vercel, install the **Neon** integration from the Marketplace and create a database
+2. Region: pick the closest to your users and to the Vercel functions
+3. In **Storage** → your database, connect it to the `MagicAIBuilder` project
 
-1. In your Supabase project → click **Connect** (top center)
-2. Tab **Connection String** → Type: `URI` → Method: **Transaction pooler**
+### 2. Get the connection strings
 
-   > **Why Transaction pooler and not the others?**
-   >
-   > - **Direct connection** (`db.*` host, port 5432): IPv4-only — Vercel runs on IPv6, so this always fails with `Can't reach database server`
-   > - **Session pooler** (port 5432 via pooler host): limited concurrent connections — hits `MaxClientsInSessionMode` quickly on serverless because each Vercel function invocation opens a new connection
-   > - **Transaction pooler** (port 6543): designed for serverless — connections are released after each transaction, no limit issues
+The integration sets two variables on the Vercel project ([Neon](https://neon.com/docs/guides/vercel-managed-integration), read 2026-12-22):
 
-3. Copy the URL — it looks like:
-   ```
-   postgresql://postgres.[project-ref]:[PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:6543/postgres
-   ```
-4. Replace `[PASSWORD]` with your database password and append `?pgbouncer=true`:
-   ```
-   postgresql://postgres.[project-ref]:[PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true
-   ```
+- `DATABASE_URL`: the pooled connection, through PgBouncer. The app uses it, since each Vercel function invocation can open a connection.
+- `DATABASE_URL_UNPOOLED`: the direct connection. Migrations use it.
 
-> **Important:** never commit this URL. Set it as an environment variable only.
-> If your password contains special characters, percent-encode them: `/` → `%2F`, `@` → `%40`, `#` → `%23`, `*` → `%2A`
+> **Important:** never commit either URL, and never paste one in a chat, an issue or a pull request.
 
-### 3. Run migrations on Supabase
+### 3. Run migrations on Neon
 
 > **Two different URLs are needed** — one for migrations (run locally), one for the app (Vercel):
 >
-> | Usage                         | URL type           | Host                                  | Port | Extra             |
-> | ----------------------------- | ------------------ | ------------------------------------- | ---- | ----------------- |
-> | Migrations from local machine | Direct connection  | `db.[project-ref].supabase.co`        | 5432 | —                 |
-> | App on Vercel                 | Transaction pooler | `aws-0-eu-west-1.pooler.supabase.com` | 6543 | `?pgbouncer=true` |
+> | Usage                         | URL type | Vercel variable         | How to recognise it              |
+> | ----------------------------- | -------- | ----------------------- | -------------------------------- |
+> | Migrations from local machine | Direct   | `DATABASE_URL_UNPOOLED` | No `-pooler` in the host name    |
+> | App on Vercel                 | Pooled   | `DATABASE_URL`          | The host name contains `-pooler` |
 >
-> The migration engine does not support `pgbouncer=true` — always use the Direct connection URL for `prisma migrate deploy`.
-> The Direct connection works from your local machine (IPv4). Vercel is IPv6-only so it needs the pooler.
+> The pooler runs in transaction mode, which `prisma migrate deploy` cannot use ([Neon](https://neon.com/docs/guides/prisma), read 2026-12-22). `prisma/schema.prisma` reads `DATABASE_URL` only, so give the direct URL under that name for the time of the command.
 
-Run this once from your local machine:
+Vercel's build does not run migrations. On a new, empty database, run this once from your local machine, with the direct URL in `DATABASE_URL`:
 
 ```bash
-DATABASE_URL="postgresql://postgres:[PASSWORD]@db.[project-ref].supabase.co:5432/postgres" \
-  npx prisma migrate deploy
+DATABASE_URL="<direct-url>" npx prisma migrate deploy
 ```
 
-You should see `All migrations have been successfully applied.`
-
-> **Password tip:** use letters and numbers only — no special characters (`'`, `"`, `(`, `/`, `@`, `#`, `*`).
-> Special characters break the shell command and require percent-encoding.
-> If you already have a password with special characters, reset it in Supabase → Connect → **Reset your database password**.
+You should see `All migrations have been successfully applied.` Once the database holds data, use the guard in [Changing a production schema](#changing-a-production-schema) instead.
 
 > If you see `The table 'public.Deck' does not exist`, the migrations were not applied — run the command above.
 
@@ -313,10 +294,7 @@ You should see `All migrations have been successfully applied.`
 
 1. Go to [vercel.com](https://vercel.com) → **Add New Project** → import `MagicAIBuilder` from GitHub
 2. Before clicking Deploy, expand **Environment Variables** and add:
-   - `DATABASE_URL` = your Transaction Pooler URL:
-     ```
-     postgresql://postgres.[project-ref]:[PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true
-     ```
+   - `DATABASE_URL` = the pooled Neon URL. The integration sets it once the database is connected to the project
    - `ANTHROPIC_API_KEY` = your key (if using AI features)
 3. Click **Deploy**
 
@@ -368,11 +346,10 @@ The failure branch deliberately does **not** return the driver's error message �
 
 ## Applying Schema Changes to Production (without migration history)
 
-When a PR adds new columns or tables to `prisma/schema.prisma` and the production database **has no migration history** (common with Supabase), use `db push` instead of `migrate deploy`:
+Production on Neon **has a migration history**: `prisma migrate status` reported it up to date on 2026-12-21, so its changes go through `migrate deploy`. For a database that has no migration history, use `db push` instead, with the direct URL and through the guard described in [Changing a production schema](#changing-a-production-schema):
 
 ```bash
-DATABASE_URL="postgresql://postgres:[PASSWORD]@db.[project-ref].supabase.co:5432/postgres" \
-  npx prisma db push
+pnpm db:production-schema -- db push --export-file ./decks.dump
 ```
 
 This synchronises the Prisma schema with the live database:
@@ -410,7 +387,7 @@ Every PR that modifies `prisma/schema.prisma` **must** include:
 
 ## Changing a production schema
 
-Production on Supabase Free keeps no backups ([pricing](https://supabase.com/pricing), read 2026-11-10). A reset would drop every table with no way back, so this guide does not give one. Schema changes against a production host go through the guard in `scripts/production-schema.ts`:
+Neon offers a point-in-time restore, but its window on this project has not been verified ([production checklist](../security/production-checklist.md), item 20). A reset would drop every table, perhaps with no way back, so this guide does not give one. Schema changes against a production host go through the guard in `scripts/production-schema.ts`:
 
 ```bash
 pnpm db:production-schema -- migrate deploy --export-file ./decks.dump
