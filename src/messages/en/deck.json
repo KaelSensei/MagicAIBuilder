@@ -1012,6 +1012,13 @@
     "restoreFailed": "The deck was not restored. Please try again.",
     "signedOut": "Your session has ended. Sign in again to use the history."
   },
+  "tableView": {
+    "open": "Table view",
+    "back": "Back to the deck",
+    "search": "Search a card by name",
+    "found": "{count, plural, one {# card found} other {# cards found}}",
+    "noMatch": "No card in the main deck matches “{query}”."
+  },
   "share": {
     "title": "Share deck",
     "editDeck": "Edit",
