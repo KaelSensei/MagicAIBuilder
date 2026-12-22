@@ -29,9 +29,9 @@ import { deckCardIdSchema, pairingTypeSchema } from "@/lib/validation/deck";
 import { addCardSchema, type AddCardInput } from "@/lib/validation/card";
 import { readIdempotencyKey } from "@/lib/api/idempotency-key";
 import { createOnce } from "@/lib/db/create-once";
+import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
 import {
   DECK_LISTING_INCLUDE,
-  DECK_LISTING_MAX_PAGE_SIZE,
   toDeckListing,
 } from "@/lib/deck/deck-listing-read";
 
