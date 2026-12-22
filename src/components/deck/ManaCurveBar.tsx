@@ -141,15 +141,12 @@ export function ManaCurveBar({
         )}
       </AnimatePresence>
 
-      <motion.div
-        className="w-full relative"
-        style={{ opacity: hovered || selection?.pressed ? 1 : 0.85 }}
-        initial={{ height: 0 }}
-        animate={{ height: `${(count / maxCount) * 100}%` }}
-        transition={{
-          duration: 0.5,
-          delay: bucket * 0.06,
-          ease: [0.25, 0.46, 0.45, 0.94],
+      <div
+        className="relative w-full transition-[height] duration-500 ease-out motion-safe:animate-chart-rise"
+        style={{
+          height: `${(count / maxCount) * 100}%`,
+          opacity: hovered || selection?.pressed ? 1 : 0.85,
+          animationDelay: `${bucket * 60}ms`,
         }}
       >
         <BarParts count={count} parts={selection?.parts} />
@@ -168,7 +165,7 @@ export function ManaCurveBar({
             </motion.span>
           )}
         </AnimatePresence>
-      </motion.div>
+      </div>
     </button>
   );
 }

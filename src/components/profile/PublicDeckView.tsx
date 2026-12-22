@@ -121,7 +121,7 @@ export function PublicDeckView({
   const viewer = { isSignedIn, isOwner: deck.isOwner };
 
   return (
-    <main className={DECK_PAGE_CLASS}>
+    <main id="main-content" className={DECK_PAGE_CLASS}>
       <DeckShowcase
         commandZone={commandZone}
         cards={nonCommanderCards}

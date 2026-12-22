@@ -37,6 +37,10 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 /** Cards per page of the banlist; the Game Changers tab has a single page. */
 const PAGE_SIZE = 25;
 
+/** The page's column: the width of the other rules pages, its sections stacked. */
+const PAGE_CLASS =
+  "flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-6";
+
 const oracleName = (card: ScryfallCard) => card.name;
 
 /**
@@ -127,7 +131,7 @@ export function GameChangersPageClient({
   }, [zoomedCard]);
 
   return (
-    <main className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-6">
+    <main id="main-content" className={PAGE_CLASS}>
       {zoomedCard && (
         <CardZoomModal
           card={zoomedCard}

@@ -7,6 +7,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { ReadonlyURLSearchParams } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { preferReducedMotion } from "@/test/reduced-motion";
 import { usePagedFilteredList } from "./usePagedFilteredList";
 
 const { router, searchParams } = vi.hoisted(() => ({
@@ -108,6 +109,21 @@ describe("paging", () => {
     });
     expect(top.scrollIntoView).toHaveBeenCalledWith({
       behavior: "smooth",
+      block: "start",
+    });
+  });
+
+  it("jumps to the top without the slide for a player whose device asks for less motion", () => {
+    preferReducedMotion();
+    const { result } = renderList(cards(5));
+    const top = document.createElement("div");
+    top.scrollIntoView = vi.fn();
+    result.current.topRef.current = top;
+
+    act(() => result.current.goToPage(3));
+
+    expect(top.scrollIntoView).toHaveBeenCalledWith({
+      behavior: "auto",
       block: "start",
     });
   });

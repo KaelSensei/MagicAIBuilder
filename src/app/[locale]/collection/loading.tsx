@@ -7,7 +7,10 @@ export default function Loading() {
   const t = useTranslations("collection");
 
   return (
-    <main className="min-h-screen bg-[var(--background)] px-4 pt-10 pb-20 text-[var(--text-primary)] sm:px-8">
+    <main
+      id="main-content"
+      className="min-h-screen bg-[var(--background)] px-4 pt-10 pb-20 text-[var(--text-primary)] sm:px-8"
+    >
       <output aria-busy="true" className="sr-only">
         {t("loading")}
       </output>

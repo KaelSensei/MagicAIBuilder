@@ -413,7 +413,10 @@ export default function DecksPage() {
         }}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-10 pb-20 sm:px-8">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-7xl flex-1 px-4 pt-10 pb-20 sm:px-8"
+      >
         <div className="mb-5 flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
             <div className="flex items-baseline gap-3">

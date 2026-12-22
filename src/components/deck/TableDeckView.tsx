@@ -108,7 +108,7 @@ export function TableDeckView({ deck, deckHref }: TableDeckViewProps) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)]">
       <TableTopBar deckHref={deckHref} />
-      <main className={DECK_PAGE_CLASS}>
+      <main id="main-content" className={DECK_PAGE_CLASS}>
         <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance break-words text-[var(--text-primary)]">
           {name}
         </h1>

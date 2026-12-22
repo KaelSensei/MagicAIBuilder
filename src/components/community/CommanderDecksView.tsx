@@ -123,7 +123,10 @@ export function CommanderDecksView({
   );
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
+    <main
+      id="main-content"
+      className="mx-auto w-full max-w-4xl flex-1 px-4 py-8"
+    >
       <header className="mb-6">
         <h1 className="text-2xl font-semibold text-[var(--text-primary)]">
           {t("commanderDecksTitle", { commander: commanderName })}

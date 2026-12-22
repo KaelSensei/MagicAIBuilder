@@ -21,7 +21,10 @@ export default async function CompleteDeckPage({
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <Header />
-      <main className="mx-auto w-full max-w-3xl px-4 py-8 md:px-6">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-3xl px-4 py-8 md:px-6"
+      >
         <DeckCompletion deckId={deckId} />
       </main>
     </div>

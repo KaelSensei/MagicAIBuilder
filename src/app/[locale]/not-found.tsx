@@ -31,7 +31,10 @@ export default async function LocaleNotFound() {
       <div className="flex flex-col min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
         <Header />
 
-        <main className="flex-1 flex items-center justify-center px-6">
+        <main
+          id="main-content"
+          className="flex-1 flex items-center justify-center px-6"
+        >
           <div className="max-w-md w-full text-center">
             <p className="text-5xl font-bold opacity-20 mb-2">404</p>
 

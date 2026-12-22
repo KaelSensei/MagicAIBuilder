@@ -147,7 +147,7 @@ import {
   BuilderMobileTabBar,
   type BuilderMobilePanel,
 } from "@/components/builder/BuilderMobileTabBar";
-import { GuestDeckNotice } from "@/components/builder/GuestDeckNotice";
+import { BuilderFrame } from "@/components/builder/BuilderFrame";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
 import {
   explicitDropZone,
@@ -1016,10 +1016,7 @@ export default function BuilderPage() {
       onDragEnd={handleDragEnd}
       measuring={{ droppable: { strategy: MeasuringStrategy.BeforeDragging } }}
     >
-      <div className="flex h-dvh flex-col overflow-hidden">
-        <Header deckId={deckId} />
-        {deckId === GUEST_DECK_ID && <GuestDeckNotice />}
-
+      <BuilderFrame deckId={deckId}>
         {/* Deck title bar */}
         <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-2 md:gap-3 md:px-6">
           {/* Icon-only, so it needs its own accessible name: a screen reader
@@ -1467,7 +1464,7 @@ export default function BuilderPage() {
           assessment={bracketAssessment}
           comboData={comboData}
         />
-      </div>
+      </BuilderFrame>
 
       {/* Toast notifications */}
 

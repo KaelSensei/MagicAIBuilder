@@ -26,7 +26,10 @@ export function CommanderAnnouncementView({
   const format = useFormatter();
 
   return (
-    <main className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-4">
+    <main
+      id="main-content"
+      className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-4"
+    >
       <Link href="/rules/changes" className="text-sm underline w-fit">
         {t("everyAnnouncement")}
       </Link>

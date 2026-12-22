@@ -46,7 +46,10 @@ export default async function StatsPage({ params }: Params) {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <Header />
-      <main className="mx-auto w-full max-w-5xl px-4 py-10 md:px-6">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-5xl px-4 py-10 md:px-6"
+      >
         <PlayerStatsView
           initialReport={read?.kind === "found" ? read.report : null}
           initialYear={now.getUTCFullYear()}

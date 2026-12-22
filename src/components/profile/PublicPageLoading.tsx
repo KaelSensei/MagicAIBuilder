@@ -100,7 +100,7 @@ export function PublicPageLoading({ label, variant }: PublicPageLoadingProps) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--text-primary)]">
       <SkeletonHeaderBar />
-      <main className={PAGE_CLASS[variant]}>
+      <main id="main-content" className={PAGE_CLASS[variant]}>
         <output aria-busy="true" className="sr-only">
           {label}
         </output>
