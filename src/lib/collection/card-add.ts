@@ -2,12 +2,14 @@
  * Client half of the `POST /api/collection` contract: the body an add sends,
  * and where the row it answers with goes in the store's maps.
  *
- * Edits to a row already held go through `card-patch.ts`.
+ * The one place a single add and "Mark all owned" share, so both send the same
+ * defaults. Edits to a row already held go through `card-patch.ts`.
  *
  * @module collection/card-add
  */
 
 import type { CollectionMaps } from "./card-patch";
+import { parseCollectionCard } from "./parse";
 import type { AddToCollectionInput, CollectionCard } from "./types";
 
 /**
@@ -15,7 +17,8 @@ import type { AddToCollectionInput, CollectionCard } from "./types";
  *
  * @param input - the printing, its finish and how many copies; one non-foil copy by default
  * @returns the row as the server saved it, with the copies it already held
- * @throws when the request fails or the server refuses it
+ * @throws when the request fails, the server refuses it or its answer holds no
+ *   row; nothing is known to be saved then
  */
 export async function postCollectionCard(
   input: AddToCollectionInput
@@ -34,12 +37,9 @@ export async function postCollectionCard(
     }),
   });
   if (!res.ok) throw new Error(`Collection add failed (${res.status})`);
-  const card: CollectionCard = await res.json();
-  return {
-    ...card,
-    createdAt: new Date(card.createdAt),
-    acquiredAt: card.acquiredAt ? new Date(card.acquiredAt) : null,
-  };
+  const card = parseCollectionCard(await res.json());
+  if (!card) throw new Error("Invalid collection add response");
+  return card;
 }
 
 /**

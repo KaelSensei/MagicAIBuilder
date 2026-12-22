@@ -3,10 +3,11 @@
 import { useState, useCallback, useId, useRef } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Plus, Search, Loader2, Check } from "lucide-react";
+import { useCollectionCardSearch } from "@/hooks/useCollectionCardSearch";
+import { useToastStore } from "@/hooks/useToast";
 import { useCollectionStore } from "@/lib/collection/store";
 import { CARD_CONDITIONS, type CardCondition } from "@/lib/collection/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import { searchCards } from "@/lib/scryfall/client";
 import { getCardImageUri } from "@/lib/scryfall/images";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import { Button } from "@/components/ui/Button";
@@ -52,46 +53,71 @@ function useTriggerFocusFallback() {
 }
 
 /**
+ * Why the dialog lists no card: the search failed, with a way to send it
+ * again, or it found none. Nothing in every other phase.
+ */
+function CardSearchNotice({
+  phase,
+  resultCount,
+  onRetry,
+}: {
+  readonly phase: ReturnType<typeof useCollectionCardSearch>["phase"];
+  readonly resultCount: number;
+  readonly onRetry: () => void;
+}) {
+  const t = useTranslations("collection.dialog");
+  if (phase === "failed") {
+    return (
+      <div role="alert" className="mb-4 flex flex-wrap items-center gap-3">
+        <p className="text-sm text-[var(--tone-danger)]">{t("searchFailed")}</p>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={onRetry}
+          className="[@media(pointer:coarse)]:min-h-11"
+        >
+          {t("retrySearch")}
+        </Button>
+      </div>
+    );
+  }
+  if (phase === "found" && resultCount === 0) {
+    return (
+      <output className="mb-4 block text-sm text-[var(--text-secondary)]">
+        {t("noMatch")}
+      </output>
+    );
+  }
+  return null;
+}
+
+/**
  * "Add Card" and the dialog it opens: search a card, pick its quantity, foil
  * and condition, and add it to the collection. The dialog stays open after an
  * add, ready for the next card.
+ *
+ * An add the server did not save says so and keeps every choice, so the same
+ * button retries it; when the dialog has been closed meanwhile, a toast says so
+ * instead (I-06 AC-06-04 and AC-06-101).
  */
 export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
   const t = useTranslations("collection.dialog");
+  const tNotSaved = useTranslations("collection.notSaved");
   const format = useFormatter();
   const [open, setOpen] = useOpenState(props);
   const { triggerId, findTrigger } = useTriggerFocusFallback();
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<ScryfallCard[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
+  const search = useCollectionCardSearch();
   const [selected, setSelected] = useState<ScryfallCard | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [foil, setFoil] = useState(false);
   const [condition, setCondition] = useState<CardCondition>("NM");
   const [added, setAdded] = useState(false);
+  const [addFailed, setAddFailed] = useState(false);
+  /** Which opening of the dialog this is: an add answered after a close belongs to an earlier one. */
+  const opening = useRef(0);
 
   const { addToCollection, isSyncing } = useCollectionStore();
-  const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handleSearch = useCallback((q: string) => {
-    setQuery(q);
-    if (searchTimeout.current) clearTimeout(searchTimeout.current);
-    if (q.trim().length < 2) {
-      setResults([]);
-      return;
-    }
-    searchTimeout.current = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        const data = await searchCards(q);
-        setResults(data.data?.slice(0, 10) ?? []);
-      } catch {
-        setResults([]);
-      } finally {
-        setIsSearching(false);
-      }
-    }, 400);
-  }, []);
 
   /** The price column of a result row; empty when Scryfall has no usable price. */
   const listedPrice = (card: ScryfallCard): string => {
@@ -103,13 +129,31 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
 
   const handleSelect = (card: ScryfallCard) => {
     setSelected(card);
-    setResults([]);
-    setQuery(card.name);
+    setAddFailed(false);
+    search.settle(card.name);
   };
+
+  /** Back to an empty dialog, ready for the next card. */
+  const clearForm = () => {
+    setSelected(null);
+    search.settle("");
+    setQuantity(1);
+    setFoil(false);
+    setCondition("NM");
+    setAdded(false);
+    setAddFailed(false);
+  };
+
+  /** For a dialog the player has closed: its own message has nowhere to show. */
+  const reportNotAdded = (name: string) =>
+    useToastStore.getState().add("error", tNotSaved("added", { name }));
 
   const handleAdd = async () => {
     if (!selected) return;
-    await addToCollection({
+    const addedDuring = opening.current;
+    const isStillOpen = () => addedDuring === opening.current;
+    setAddFailed(false);
+    const outcome = await addToCollection({
       scryfallId: selected.id,
       name: selected.name,
       quantity,
@@ -118,26 +162,22 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
       price: priceUsdOf(selected),
       imageUri: getCardImageUri(selected, "grid"),
     });
+    if (outcome === "failed") {
+      if (isStillOpen()) setAddFailed(true);
+      else reportNotAdded(selected.name);
+      return;
+    }
+    if (!isStillOpen()) return;
     setAdded(true);
     setTimeout(() => {
-      setAdded(false);
-      setSelected(null);
-      setQuery("");
-      setQuantity(1);
-      setFoil(false);
-      setCondition("NM");
+      if (isStillOpen()) clearForm();
     }, 1200);
   };
 
   const handleClose = () => {
+    opening.current += 1;
     setOpen(false);
-    setSelected(null);
-    setQuery("");
-    setResults([]);
-    setQuantity(1);
-    setFoil(false);
-    setCondition("NM");
-    setAdded(false);
+    clearForm();
   };
 
   return (
@@ -172,19 +212,25 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
             type="text"
             placeholder={t("searchPlaceholder")}
             aria-label={t("searchPlaceholder")}
-            value={query}
-            onChange={(e) => handleSearch(e.target.value)}
+            value={search.query}
+            onChange={(e) => search.type(e.target.value)}
             className="w-full pl-10"
           />
-          {isSearching && (
+          {search.phase === "searching" && (
             <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-[var(--text-secondary)]" />
           )}
         </div>
 
+        <CardSearchNotice
+          phase={search.phase}
+          resultCount={search.results.length}
+          onRetry={search.retry}
+        />
+
         {/* Search dropdown */}
-        {results.length > 0 && (
+        {search.results.length > 0 && (
           <div className="border border-[var(--line)] rounded-lg overflow-hidden mb-4 max-h-48 overflow-y-auto">
-            {results.map((card) => (
+            {search.results.map((card) => (
               <button
                 type="button"
                 key={card.id}
@@ -280,6 +326,12 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
           </div>
         )}
 
+        {addFailed && selected && (
+          <p role="alert" className="mb-4 text-sm text-[var(--tone-danger)]">
+            {tNotSaved("added", { name: selected.name })}
+          </p>
+        )}
+
         {/* Actions */}
         <div className="flex items-center gap-2 justify-end">
           <Button type="button" variant="ghost" size="sm" onClick={handleClose}>
@@ -295,13 +347,13 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
             {added && (
               <>
                 <Check className="w-3.5 h-3.5" />
-                Added!
+                {t("added")}
               </>
             )}
             {!added && isSyncing && (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Adding…
+                {t("adding")}
               </>
             )}
             {!added && !isSyncing && (

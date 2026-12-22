@@ -2,7 +2,13 @@
 // Zustand collection store — tracks cards owned in the physical collection
 import { create } from "zustand";
 import { forEachSequential } from "@/lib/async/sequential";
-import type { CollectionCard, AddToCollectionInput, CardCondition } from "./types";
+import type {
+  AddToCollectionInput,
+  CardCondition,
+  CollectionCard,
+  CollectionQuantityOutcome,
+  CollectionWriteOutcome,
+} from "./types";
 import { logger } from "@/lib/logger";
 import { postCollectionCard, withCollectionCard } from "./card-add";
 import { indexCollectionCards } from "./parse";
@@ -40,6 +46,32 @@ function settleWrite(key: string): { readonly isSyncing: boolean } {
   return { isSyncing: writesInFlight.size > 0 };
 }
 
+/**
+ * Runs one write and keeps `isSyncing` true until it settles.
+ *
+ * @param setSyncing - hands the store its new `isSyncing`
+ * @param action - the action's name, for the log
+ * @param write - sends the write and applies its answer; it throws when nothing was saved
+ * @returns whether the write was saved; a failure is logged, never thrown
+ */
+async function runWrite(
+  setSyncing: (state: { readonly isSyncing: boolean }) => void,
+  action: string,
+  write: () => Promise<void>
+): Promise<CollectionWriteOutcome> {
+  const key = newWriteKey();
+  setSyncing(startWrite(key));
+  try {
+    await write();
+    return "saved";
+  } catch (err) {
+    logger.error("Unexpected error", action, err);
+    return "failed";
+  } finally {
+    setSyncing(settleWrite(key));
+  }
+}
+
 export interface CollectionStore {
   // State
   collectionCards: Record<string, CollectionCard>; // keyed by scryfallId (non-foil)
@@ -56,15 +88,19 @@ export interface CollectionStore {
   /** Hydrate from the sign-in bootstrap payload, which the app providers hand over so no page fetches the collection a second time. */
   hydrateCollection: (rawCards: readonly unknown[]) => void;
   loadCollection: () => Promise<void>;
-  addToCollection: (input: AddToCollectionInput) => Promise<void>;
-  bulkAddToCollection: (inputs: readonly AddToCollectionInput[]) => Promise<void>;
-  removeFromCollection: (id: string) => Promise<void>;
+  // Every write resolves with its outcome and never rejects. A failed one
+  // leaves the last confirmed state, and its caller tells the player.
+  addToCollection: (input: AddToCollectionInput) => Promise<CollectionWriteOutcome>;
+  /** Adds the cards one after the other. @returns those that were not saved, in their order; a failure does not stop the next ones */
+  bulkAddToCollection: (inputs: readonly AddToCollectionInput[]) => Promise<readonly AddToCollectionInput[]>;
+  /** Removes a row; one the server no longer holds counts as removed. */
+  removeFromCollection: (id: string) => Promise<CollectionWriteOutcome>;
   /** Shows the new quantity at once; a failed save rolls it back, and 0 removes the row. */
-  updateQuantity: (id: string, quantity: number) => Promise<void>;
+  updateQuantity: (id: string, quantity: number) => Promise<CollectionQuantityOutcome>;
   /** Saves a condition, then shows the row the server returns. */
-  updateCondition: (id: string, condition: CardCondition | null) => Promise<void>;
+  updateCondition: (id: string, condition: CardCondition | null) => Promise<CollectionWriteOutcome>;
   /** Moves a row to another printing; onto an owned printing, the two rows merge. */
-  swapPrinting: (id: string, next: { scryfallId: string; name: string; imageUri: string; price: number | null }) => Promise<void>;
+  swapPrinting: (id: string, next: { scryfallId: string; name: string; imageUri: string; price: number | null }) => Promise<CollectionWriteOutcome>;
 }
 
 export const useCollectionStore = create<CollectionStore>()((set, get) => ({
@@ -117,93 +153,40 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
     }
   },
 
-  addToCollection: async (input: AddToCollectionInput) => {
-    const write = newWriteKey();
-    set(startWrite(write));
-    try {
+  addToCollection: (input: AddToCollectionInput) =>
+    runWrite(set, "addToCollection", async () => {
       const card = await postCollectionCard(input);
       set((state) => withCollectionCard(state, card));
-    } catch (err) {
-      logger.error("Unexpected error", "addToCollection", err);
-    } finally {
-      set(settleWrite(write));
-    }
-  },
+    }),
 
   bulkAddToCollection: async (inputs: readonly AddToCollectionInput[]) => {
-    if (inputs.length === 0) return;
-    const write = newWriteKey();
-    set(startWrite(write));
-    try {
-      await forEachSequential(inputs, async (input) => {
-        const res = await fetch("/api/collection", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            scryfallId: input.scryfallId,
-            name: input.name,
-            quantity: input.quantity ?? 1,
-            foil: input.foil ?? false,
-            condition: input.condition ?? null,
-            price: input.price ?? null,
-            imageUri: input.imageUri ?? "",
-          }),
-        });
-        if (!res.ok) return;
-        const card: CollectionCard = await res.json();
-        const hydrated: CollectionCard = {
-          ...card,
-          createdAt: new Date(card.createdAt),
-          acquiredAt: card.acquiredAt ? new Date(card.acquiredAt) : null,
-        };
-
-        set((state) => {
-          if (hydrated.foil) {
-            return { collectionCardsFoil: { ...state.collectionCardsFoil, [hydrated.scryfallId]: hydrated } };
-          }
-          return { collectionCards: { ...state.collectionCards, [hydrated.scryfallId]: hydrated } };
-        });
-      });
-    } catch (err) {
-      logger.error("Unexpected error", "bulkAddToCollection", err);
-    } finally {
-      set(settleWrite(write));
-    }
+    const notSaved: AddToCollectionInput[] = [];
+    if (inputs.length === 0) return notSaved;
+    // One write for the whole run: `isSyncing` must not fall between two cards.
+    await runWrite(set, "bulkAddToCollection", () =>
+      forEachSequential(inputs, async (input) => {
+        const outcome = await get().addToCollection(input);
+        if (outcome === "failed") notSaved.push(input);
+      })
+    );
+    return notSaved;
   },
 
-  removeFromCollection: async (id: string) => {
-    const write = newWriteKey();
-    set(startWrite(write));
-    try {
+  removeFromCollection: (id: string) =>
+    runWrite(set, "removeFromCollection", async () => {
       const res = await fetch(`/api/collection/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to remove from collection");
+      // 404: the row is already gone, removed in another tab or by a request
+      // whose answer was lost. Refusing it would make every retry fail.
+      if (!res.ok && res.status !== 404)
+        throw new Error("Failed to remove from collection");
+      set((state) => applyCollectionPatchResult(state, id, { kind: "deleted" }));
+    }),
 
-      // Remove from both maps
-      set((state) => {
-        const collectionCards = { ...state.collectionCards };
-        const collectionCardsFoil = { ...state.collectionCardsFoil };
-
-        for (const [key, card] of Object.entries(collectionCards)) {
-          if (card.id === id) delete collectionCards[key];
-        }
-        for (const [key, card] of Object.entries(collectionCardsFoil)) {
-          if (card.id === id) delete collectionCardsFoil[key];
-        }
-
-        return { collectionCards, collectionCardsFoil };
-      });
-    } catch (err) {
-      logger.error("Unexpected error", "removeFromCollection", err);
-    } finally {
-      set(settleWrite(write));
-    }
-  },
-
-  updateQuantity: async (id: string, quantity: number) => {
+  updateQuantity: (id: string, quantity: number) => {
     // One key per row: `updateCollectionQuantity` chains a row's edits and
     // reports the chain settled once, after its last edit.
     const write = `quantity:${id}`;
-    await updateCollectionQuantity(id, quantity, {
+    return updateCollectionQuantity(id, quantity, {
       getState: get,
       setState: (update) => set((state) => update(state)),
       setSyncing: (isSyncing) =>
@@ -211,23 +194,14 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
     });
   },
 
-  updateCondition: async (id: string, condition: CardCondition | null) => {
-    const write = newWriteKey();
-    set(startWrite(write));
-    try {
+  updateCondition: (id: string, condition: CardCondition | null) =>
+    runWrite(set, "updateCondition", async () => {
       const result = await patchCollectionCard(id, { condition });
       set((state) => applyCollectionPatchResult(state, id, result));
-    } catch (err) {
-      logger.error("Unexpected error", "updateCondition", err);
-    } finally {
-      set(settleWrite(write));
-    }
-  },
+    }),
 
-  swapPrinting: async (id: string, next: { scryfallId: string; name: string; imageUri: string; price: number | null }) => {
-    const write = newWriteKey();
-    set(startWrite(write));
-    try {
+  swapPrinting: (id: string, next: { scryfallId: string; name: string; imageUri: string; price: number | null }) =>
+    runWrite(set, "swapPrinting", async () => {
       const result = await patchCollectionCard(id, {
         scryfallId: next.scryfallId,
         name: next.name,
@@ -237,12 +211,7 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
       // A swap onto a printing the user already owns merges the two rows; the
       // surviving row has another id, which the result carries.
       set((state) => applyCollectionPatchResult(state, id, result));
-    } catch (err) {
-      logger.error("Unexpected error", "swapPrinting", err);
-    } finally {
-      set(settleWrite(write));
-    }
-  },
+    }),
 }));
 
 // `isSyncing` false means no write is in flight. A store reset sets it false

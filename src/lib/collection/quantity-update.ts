@@ -3,7 +3,10 @@
  *
  * The new quantity shows at once; the PATCH requests for one row run one at a
  * time, in the order the user made them. Only the newest request's answer is
- * applied, and only a failed newest request rolls the row back.
+ * applied, and only a failed newest request rolls the row back: to the last
+ * quantity the server confirmed, not to an earlier edit it refused too, and
+ * without touching the row's other fields, which other writes may have saved
+ * meanwhile (I-06 AC-06-101).
  *
  * @module collection/quantity-update
  */
@@ -13,8 +16,9 @@ import {
   applyCollectionPatchResult,
   patchCollectionCard,
   type CollectionMaps,
+  type CollectionPatchResult,
 } from "./card-patch";
-import type { CollectionCard } from "./types";
+import type { CollectionCard, CollectionQuantityOutcome } from "./types";
 
 type CollectionQuantityPatch = Partial<{
   readonly collectionCards: Record<string, CollectionCard>;
@@ -31,11 +35,27 @@ interface CollectionQuantityContext {
 }
 
 type CollectionCardLocation =
-  | { readonly kind: "normal"; readonly scryfallId: string; readonly card: CollectionCard }
-  | { readonly kind: "foil"; readonly scryfallId: string; readonly card: CollectionCard }
+  | {
+      readonly kind: "normal";
+      readonly scryfallId: string;
+      readonly card: CollectionCard;
+    }
+  | {
+      readonly kind: "foil";
+      readonly scryfallId: string;
+      readonly card: CollectionCard;
+    }
   | null;
 
-const quantityUpdateQueues = new Map<string, Promise<void>>();
+/** The edits of one row still in flight. */
+interface QuantityChain {
+  /** Settles with the newest edit. */
+  newest: Promise<CollectionQuantityOutcome>;
+  /** The last quantity the server is known to hold; null when it holds no such row. */
+  confirmed: number | null;
+}
+
+const quantityChains = new Map<string, QuantityChain>();
 
 /**
  * Finds a collection card and the map that owns it.
@@ -55,18 +75,22 @@ function findCard(state: CollectionMaps, id: string): CollectionCardLocation {
 }
 
 /**
- * Applies a card value to its normal or foil state map.
+ * Shows a quantity on a row, wherever the row is now: a printing swap may have
+ * moved it since the edit was made.
  *
  * @param state - Current collection quantity state.
- * @param location - Map and Scryfall key that own the card.
- * @param card - Replacement card value.
- * @returns A minimal state patch for the owning map.
+ * @param id - Collection row identifier.
+ * @param quantity - Quantity to show; the row's other fields are kept.
+ * @returns A minimal state patch for the owning map, empty when the row is gone.
  */
-function cardPatch(
+function quantityPatch(
   state: CollectionMaps,
-  location: Exclude<CollectionCardLocation, null>,
-  card: CollectionCard
+  id: string,
+  quantity: number
 ): CollectionQuantityPatch {
+  const location = findCard(state, id);
+  if (!location) return {};
+  const card = { ...location.card, quantity };
   if (location.kind === "foil") {
     return {
       collectionCardsFoil: {
@@ -84,46 +108,71 @@ function cardPatch(
 }
 
 /**
+ * Shows the last quantity the server confirmed after a refused edit.
+ *
+ * @returns The state to show; without the row when the server has deleted it.
+ */
+function rolledBack(
+  state: CollectionMaps,
+  id: string,
+  confirmed: number | null
+): CollectionQuantityPatch {
+  return confirmed === null
+    ? applyCollectionPatchResult(state, id, { kind: "deleted" })
+    : quantityPatch(state, id, confirmed);
+}
+
+/** The quantity the server holds after an edit it answered with `result`; null once it deleted the row. */
+function savedQuantity(result: CollectionPatchResult): number | null {
+  return result.kind === "deleted" ? null : result.card.quantity;
+}
+
+/**
  * Optimistically updates a quantity and serializes persistence for that card.
  *
  * @param id - Collection row identifier.
  * @param quantity - Desired absolute quantity.
  * @param context - Store accessors used to read and update collection state.
- * @returns A promise that settles after this quantity has persisted or rolled back.
+ * @returns Whether this quantity was saved, once it has persisted or rolled
+ *   back; `replaced` when a newer edit, or the row's removal, took its place.
  */
 export async function updateCollectionQuantity(
   id: string,
   quantity: number,
   context: CollectionQuantityContext
-): Promise<void> {
-  const previousLocation = findCard(context.getState(), id);
+): Promise<CollectionQuantityOutcome> {
+  const chain: QuantityChain = quantityChains.get(id) ?? {
+    newest: Promise.resolve("saved"),
+    confirmed: findCard(context.getState(), id)?.card.quantity ?? null,
+  };
   context.setSyncing(true);
-  if (previousLocation) {
-    context.setState((state) =>
-      cardPatch(state, previousLocation, { ...previousLocation.card, quantity })
-    );
-  }
+  context.setState((state) => quantityPatch(state, id, quantity));
 
-  const previousUpdate = quantityUpdateQueues.get(id) ?? Promise.resolve();
-  const request = previousUpdate.then(async () => {
+  const send = async (): Promise<CollectionQuantityOutcome> => {
+    const isNewest = () => chain.newest === request;
     try {
       const result = await patchCollectionCard(id, { quantity });
-      if (quantityUpdateQueues.get(id) !== request) return;
+      chain.confirmed = savedQuantity(result);
+      if (!isNewest()) return "replaced";
       context.setState((state) =>
         applyCollectionPatchResult(state, id, result)
       );
+      return "saved";
     } catch (error) {
-      if (previousLocation && quantityUpdateQueues.get(id) === request) {
-        context.setState((state) => cardPatch(state, previousLocation, previousLocation.card));
-      }
       logger.error("Unexpected error", "updateQuantity", error);
+      if (!isNewest() || !findCard(context.getState(), id)) return "replaced";
+      context.setState((state) => rolledBack(state, id, chain.confirmed));
+      return "failed";
     }
-  });
+  };
+  const request = chain.newest.then(send);
+  chain.newest = request;
+  quantityChains.set(id, chain);
 
-  quantityUpdateQueues.set(id, request);
-  await request;
-  if (quantityUpdateQueues.get(id) === request) {
-    quantityUpdateQueues.delete(id);
+  const outcome = await request;
+  if (chain.newest === request) {
+    quantityChains.delete(id);
     context.setSyncing(false);
   }
+  return outcome;
 }

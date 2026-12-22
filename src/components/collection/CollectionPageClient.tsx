@@ -16,6 +16,7 @@ import {
   RefreshCw,
   Image as ImageIcon,
 } from "lucide-react";
+import { useCollectionRowWrites } from "@/hooks/useCollectionRowWrites";
 import { useCollectionStore } from "@/lib/collection/store";
 import { AddToCollectionDialog } from "./AddToCollectionDialog";
 import { EmptyCollection } from "./EmptyCollection";
@@ -31,8 +32,6 @@ import type { CollectionCard } from "@/lib/collection/types";
 import { CardImage } from "@/components/card/CardImage";
 import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import { getCardImageUri } from "@/lib/scryfall/images";
-import { priceUsdOf } from "@/lib/scryfall/price";
 import { CollectionCardTooltip } from "@/components/collection/CollectionCardTooltip";
 import { CollectionStats } from "@/components/collection/CollectionStats";
 import { CollectionQuantityControl } from "@/components/collection/CollectionQuantityControl";
@@ -61,10 +60,9 @@ export function CollectionPageClient() {
     isLoading,
     loadError,
     loadCollection,
-    removeFromCollection,
-    updateQuantity,
-    swapPrinting,
   } = useCollectionStore();
+  const { removeRow, changeQuantity, changePrinting, reportPrintingsLoadFailure } =
+    useCollectionRowWrites();
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
   const [searchQuery, setSearchQuery] = useState("");
   // Held here so the empty state's "Add cards" opens the toolbar's dialog.
@@ -121,23 +119,19 @@ export function CollectionPageClient() {
       setPrintingsTarget(card);
       setPrintingsCard(scryfallCard);
     } catch {
-      // If Scryfall lookup fails, do nothing (user can retry)
+      reportPrintingsLoadFailure(card);
     }
-  }, []);
+  }, [reportPrintingsLoadFailure]);
 
   const handleSelectPrinting = useCallback(
     async (printing: ScryfallCard) => {
       if (!printingsTarget) return;
-      await swapPrinting(printingsTarget.id, {
-        scryfallId: printing.id,
-        name: printing.name,
-        imageUri: getCardImageUri(printing, "grid"),
-        price: priceUsdOf(printing),
-      });
+      // Closed first, so a slow save never closes a selector opened meanwhile.
       setPrintingsCard(null);
       setPrintingsTarget(null);
+      await changePrinting(printingsTarget, printing);
     },
-    [printingsTarget, swapPrinting]
+    [printingsTarget, changePrinting]
   );
 
   if (isLoading) {
@@ -280,8 +274,8 @@ export function CollectionPageClient() {
               <CollectionGridCard
                 key={card.id}
                 card={card}
-                onRemove={removeFromCollection}
-                onQuantityChange={updateQuantity}
+                onRemove={removeRow}
+                onQuantityChange={changeQuantity}
                 onOpenPrintings={openPrintingsModal}
               />
             ))}
@@ -302,8 +296,8 @@ export function CollectionPageClient() {
                 <CollectionListRow
                   key={card.id}
                   card={card}
-                  onRemove={removeFromCollection}
-                  onQuantityChange={updateQuantity}
+                  onRemove={removeRow}
+                  onQuantityChange={changeQuantity}
                   onOpenPrintings={openPrintingsModal}
                 />
               ))}
@@ -327,14 +321,14 @@ function CollectionGridCard({
   onOpenPrintings,
 }: {
   readonly card: CollectionCard;
-  readonly onRemove: (id: string) => void;
-  readonly onQuantityChange: (id: string, qty: number) => void;
+  readonly onRemove: (card: CollectionCard) => void;
+  readonly onQuantityChange: (card: CollectionCard, qty: number) => void;
   readonly onOpenPrintings: (card: CollectionCard) => void;
 }) {
   const t = useTranslations("collection");
   const handleQuantityChange = useCallback(
-    (quantity: number) => onQuantityChange(card.id, quantity),
-    [card.id, onQuantityChange]
+    (quantity: number) => onQuantityChange(card, quantity),
+    [card, onQuantityChange]
   );
   return (
     <div>
@@ -390,7 +384,7 @@ function CollectionGridCard({
         />
         <button
           type="button"
-          onClick={() => onRemove(card.id)}
+          onClick={() => onRemove(card)}
           className="text-red-400 hover:text-red-300 text-xs"
           aria-label={t("actions.removeCardFromCollection", { name: card.name })}
         >
@@ -439,15 +433,15 @@ function CollectionListRow({
   onOpenPrintings,
 }: {
   readonly card: CollectionCard;
-  readonly onRemove: (id: string) => void;
-  readonly onQuantityChange: (id: string, qty: number) => void;
+  readonly onRemove: (card: CollectionCard) => void;
+  readonly onQuantityChange: (card: CollectionCard, qty: number) => void;
   readonly onOpenPrintings: (card: CollectionCard) => void;
 }) {
   const t = useTranslations("collection");
   const format = useFormatter();
   const handleQuantityChange = useCallback(
-    (quantity: number) => onQuantityChange(card.id, quantity),
-    [card.id, onQuantityChange]
+    (quantity: number) => onQuantityChange(card, quantity),
+    [card, onQuantityChange]
   );
   const value =
     card.price === null || card.price === undefined
@@ -501,7 +495,7 @@ function CollectionListRow({
       </span>
       <button
         type="button"
-        onClick={() => onRemove(card.id)}
+        onClick={() => onRemove(card)}
         className={LIST_ROW_REMOVE_CLASS}
         aria-label={t("actions.removeCardFromCollection", { name: card.name })}
       >

@@ -115,6 +115,85 @@ test.describe("Collection page (signed in)", () => {
     await expect(page.getByText("Your collection is empty.")).toBeVisible();
   });
 
+  // I-06, AC-06-04 and AC-06-101: the page used to jump back, or do nothing,
+  // without a word. The server is reached again for the retry.
+  test("says when a quantity or a removal was not saved, keeps the saved row, and saves on retry", async ({
+    page,
+    seededCollection,
+  }) => {
+    await seededCollection.add({
+      scryfallId: OWNED_PRINTING_ID,
+      name: "Grizzly Bears",
+    });
+    await page.goto("/collection");
+    const quantity = quantityOf(page, "Grizzly Bears");
+    await expect(quantity).toHaveValue("1");
+    await page.route("**/api/collection/*", (route) =>
+      route.fulfill({ status: 500, json: { error: "Failed" } })
+    );
+    const increase = page.getByRole("button", {
+      name: "Increase Grizzly Bears quantity",
+    });
+
+    await increase.click();
+    await expect(
+      page.getByText("The new quantity of Grizzly Bears was not saved.")
+    ).toBeVisible();
+    await expect(quantity).toHaveValue("1");
+
+    await page
+      .getByRole("button", { name: "Remove Grizzly Bears from collection" })
+      .click();
+    await expect(
+      page.getByText("Could not remove Grizzly Bears from your collection.")
+    ).toBeVisible();
+    await expect(quantity).toHaveValue("1");
+
+    await page.unroute("**/api/collection/*");
+    const saved = quantitySave(page);
+    await increase.click();
+    expect((await saved).ok()).toBe(true);
+    await page.reload();
+    await expect(quantityOf(page, "Grizzly Bears")).toHaveValue("2");
+  });
+
+  // I-06, AC-06-04: the dialog used to say "Added!" and clear its fields.
+  test("keeps the choices in the add dialog when the card was not saved, and adds it on retry", async ({
+    page,
+    seededCollection,
+  }) => {
+    // Booked before the add, so a failure midway still leaves a clean collection.
+    seededCollection.adoptName("Grizzly Bears");
+    await page.goto("/collection");
+    await page.getByRole("button", { name: "Add Card", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Add to Collection" });
+    await dialog
+      .getByRole("textbox", { name: "Search for a card…" })
+      .fill("Grizzly Bears");
+    await dialog
+      .getByRole("button", { name: /^Grizzly Bears/ })
+      .first()
+      .click();
+    await dialog.getByRole("button", { name: "LP" }).click();
+    await page.route("**/api/collection", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 500, json: { error: "Failed" } })
+        : route.fallback()
+    );
+
+    await dialog.getByRole("button", { name: "Add to Collection" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(
+      "Could not add Grizzly Bears to your collection. Try again."
+    );
+
+    await page.unroute("**/api/collection");
+    await dialog.getByRole("button", { name: "Add to Collection" }).click();
+    await expect(dialog.getByRole("button", { name: "Added!" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(quantityOf(page, "Grizzly Bears")).toHaveValue("1");
+    await expect(page.getByText("LP", { exact: true })).toBeVisible();
+  });
+
   // I-06, AC-06-05: the total used to read $0.00, as if the card were worth nothing.
   test("shows a dash for the total, and one copy without a price, when the only card owned has none", async ({
     page,
