@@ -43,7 +43,7 @@ describe("countPlayedCards", () => {
         id: "wilds",
         typeLine: "Land",
         category: "ramp",
-        quantity: 2,
+        quantity: 3,
       }),
       aDeckCard({ id: "ritual", typeLine: "Instant", category: "land" }),
       aDeckCard({
@@ -53,7 +53,7 @@ describe("countPlayedCards", () => {
       }),
     ]);
 
-    expect(lands).toBe(2);
+    expect(lands).toBe(3);
   });
 
   it("counts the copies of the Game Changers", () => {
