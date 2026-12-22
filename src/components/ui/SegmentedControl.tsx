@@ -62,8 +62,12 @@ export type SegmentedOption<T extends string> = {
   readonly label: string;
 } & OptionFace;
 
-/** The target size of every option: 28 px at `sm`, 32 px at `md`. */
-export type SegmentedControlSize = "sm" | "md";
+/**
+ * The target size of every option: 28 px at `sm`, 32 px at `md`; `touch` is
+ * `md` for a mouse and 44 px on a coarse pointer, for a primary control of a
+ * page used on a phone (I-117 requirement 6.1).
+ */
+export type SegmentedControlSize = "sm" | "md" | "touch";
 
 /** Props of {@link SegmentedControl}. */
 export interface SegmentedControlProps<T extends string> {
@@ -99,10 +103,12 @@ const TRACK_CLASS_NAME =
 const OPTION_CLASS_NAME =
   "inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] data-[state=on]:bg-[var(--surface)] data-[state=on]:text-[var(--text-primary)] data-[state=on]:shadow-[var(--lumen-shadow-sm)] data-[state=on]:ring-1 data-[state=on]:ring-inset data-[state=on]:ring-[var(--border)]";
 
-/** The minimum target of an option, by size: 28 px and 32 px. */
+/** The minimum target of an option, by size. */
 const TARGET_CLASS_NAME: Readonly<Record<SegmentedControlSize, string>> = {
   sm: "min-h-7 min-w-7",
   md: "min-h-8 min-w-8",
+  touch:
+    "min-h-8 min-w-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
 };
 
 /** The side padding of an option whose label shows, in a track sized to its content. */
@@ -110,6 +116,7 @@ const LABEL_PADDING_CLASS_NAME: Readonly<Record<SegmentedControlSize, string>> =
   {
     sm: "px-2",
     md: "px-3",
+    touch: "px-3",
   };
 
 /**
