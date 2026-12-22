@@ -1,7 +1,7 @@
 "use client";
 /**
  * The figures above the mana curve's bars: the deck's average beside the title, then its medians
- * and total mana value (I-37 10.3).
+ * and total mana value (I-37 10.3). They stay when the bars give way to the table.
  *
  * @module components/deck/CurveFigures
  */

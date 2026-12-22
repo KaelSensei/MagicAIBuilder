@@ -96,6 +96,13 @@ function renderCurve(cards: readonly DeckCard[]) {
   return { curve, user: userEvent.setup() };
 }
 
+/** A table's rows as the text of their cells, the header row first. */
+function rowsOf(table: HTMLElement): readonly (readonly (string | null)[])[] {
+  return within(table)
+    .getAllByRole("row")
+    .map((row) => [...row.children].map((cell) => cell.textContent));
+}
+
 describe("ManaCurve", () => {
   it("names the 3 bar of a deck with two creatures and one instant at 3 by both parts", () => {
     const cards = [
@@ -296,5 +303,75 @@ describe("ManaCurve", () => {
     expect(
       screen.queryByRole("list", { name: "Bar parts" })
     ).not.toBeInTheDocument();
+  });
+
+  it("draws only the parts of a bar that hold a card, which forced colours would outline", () => {
+    renderCurve([creature("Elf", 3), instant("Opt", 1)]);
+    const partsOf = (name: RegExp) =>
+      [
+        ...screen
+          .getByRole("button", { name })
+          .querySelectorAll<HTMLElement>("[data-part]"),
+      ].map((part) => part.dataset.part);
+
+    expect(partsOf(/^Mana value 3:/)).toEqual(["permanent"]);
+    expect(partsOf(/^Mana value 1:/)).toEqual(["spell"]);
+    expect(partsOf(/^Mana value 0:/)).toEqual([]);
+  });
+
+  it("shows each bar's permanents, spells and cards as a table, the empty bars included", async () => {
+    const { user } = renderCurve(threeDrops);
+
+    await user.click(
+      screen.getByRole("button", { name: "Show as table Mana Curve" })
+    );
+
+    expect(rowsOf(screen.getByRole("table", { name: "Mana Curve" }))).toEqual([
+      ["Mana value", "Permanents", "Spells", "Cards"],
+      ["0", "0", "0", "0"],
+      ["1", "0", "0", "0"],
+      ["2", "1", "0", "1"],
+      ["3", "4", "1", "5"],
+      ["4", "0", "0", "0"],
+      ["5", "0", "0", "0"],
+      ["6", "0", "0", "0"],
+      ["7+", "0", "0", "0"],
+    ]);
+    // The bars give way to the table; the deck's figures above them stay.
+    expect(
+      screen.queryByRole("button", { name: /^Mana value 3:/ })
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Total mana value 17")).toBeInTheDocument();
+  });
+
+  it("shows the bars again, with the list the player had opened, from the same button", async () => {
+    const { user } = renderCurve(threeDrops);
+    await user.click(screen.getByRole("button", { name: /^Mana value 3:/ }));
+
+    await user.click(
+      screen.getByRole("button", { name: "Show as table Mana Curve" })
+    );
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    await user.keyboard("{Enter}");
+
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: /^Mana value 3/ })
+    ).toBeInTheDocument();
+  });
+
+  it("counts cards alone in the table when it is given no cards, in the reader's language", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ManaCurve curve={{ 3: 2 }} />, { locale: "fr" });
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Afficher en tableau Courbe de mana",
+      })
+    );
+
+    const rows = rowsOf(screen.getByRole("table", { name: "Courbe de mana" }));
+    expect(rows[0]).toEqual(["Valeur de mana", "Cartes"]);
+    expect(rows[4]).toEqual(["3", "2"]);
   });
 });

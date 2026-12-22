@@ -3,12 +3,19 @@
  * A deck's colours as one stacked bar, then a named bar per colour.
  *
  * Deck building (ui). The caller counts; this only draws, and draws nothing
- * for a deck without colour.
+ * for a deck without colour. No colour is told by its hue alone (WCAG 1.4.1):
+ * each segment and each row carries the official mana symbol, and the rows
+ * name and count the segments in their order (I-49 requirements 2.2, 2.3).
+ * The player can swap the bars for a table of the same counts.
  *
  * @module deck/ColorDistribution
  */
+import { useId } from "react";
 import { useTranslations } from "next-intl";
+import { ManaSymbol } from "@/components/card/ManaSymbol";
 import { cn } from "@/components/ui/utils";
+import { CURVE_COLOURS, type CurveColour } from "@/lib/deck/curve-breakdown";
+import { ChartOrTable } from "./ChartOrTable";
 
 interface ColorDistributionProps {
   readonly distribution: Readonly<Record<string, number>>;
@@ -17,27 +24,30 @@ interface ColorDistributionProps {
   readonly className?: string;
 }
 
-// Colour names are not repeated here: `stats.color.*` already holds them for
-// the mana alignment panel, and a second copy would drift from the first.
-const COLOR_CONFIG: Array<{
-  key: string;
-  cssVar: string;
-  fallback: string;
-}> = [
-  { key: "W", cssVar: "--mana-white", fallback: "#f9faf4" },
-  { key: "U", cssVar: "--mana-blue", fallback: "#0e68ab" },
-  { key: "B", cssVar: "--mana-black", fallback: "#4a3728" },
-  { key: "R", cssVar: "--mana-red", fallback: "#d3202a" },
-  { key: "G", cssVar: "--mana-green", fallback: "#00733e" },
-  { key: "C", cssVar: "--mana-colorless", fallback: "#ccc2c0" },
-];
+/** A colour of the deck, its name in the reader's language and its count, never 0. */
+interface ColorShare {
+  readonly colour: CurveColour;
+  readonly name: string;
+  readonly count: number;
+}
+
+interface ColorSharesProps {
+  readonly shares: readonly ColorShare[];
+}
 
 /**
- * White melts into the light theme and black into the dark one, so both get
- * the control boundary (3:1, WCAG 1.4.11) as an inner edge in either theme.
+ * How a colour's marks are painted. White melts into the light theme and black
+ * into the dark one, so both get the chart outline (3:1, WCAG 1.4.11) as an
+ * inner edge in either theme.
  */
-function edgeOf(key: string): string | undefined {
-  return key === "W" || key === "B" ? "inset 0 0 0 1px var(--border)" : undefined;
+function markStyle(colour: CurveColour) {
+  return {
+    backgroundColor: `var(--chart-mana-${colour.toLowerCase()})`,
+    boxShadow:
+      colour === "W" || colour === "B"
+        ? "inset 0 0 0 1px var(--chart-outline)"
+        : undefined,
+  };
 }
 
 /**
@@ -51,68 +61,95 @@ export function ColorDistribution({
   className,
 }: ColorDistributionProps) {
   const t = useTranslations("deck");
-  const total = Object.values(distribution).reduce((sum, v) => sum + v, 0);
+  const titleId = useId();
+  const shares: readonly ColorShare[] = CURVE_COLOURS.map((colour) => ({
+    colour,
+    name: t(`stats.color.${colour}`),
+    count: distribution[colour] ?? 0,
+  })).filter(({ count }) => count > 0);
 
-  if (total === 0) return null;
-
-  const colorData = COLOR_CONFIG.map((cfg) => ({
-    ...cfg,
-    count: distribution[cfg.key] ?? 0,
-  })).filter((c) => c.count > 0);
-
-  const maxCount = Math.max(...colorData.map((c) => c.count));
+  if (shares.length === 0) return null;
 
   return (
-    <div className={cn("rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4", className)}>
-      <Title className="mb-3 text-xs font-medium text-[var(--text-primary)]">
+    <div
+      className={cn(
+        "rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4",
+        className
+      )}
+    >
+      <Title
+        id={titleId}
+        className="mb-3 text-xs font-medium text-[var(--text-primary)]"
+      >
         {t("stats.colorDistribution")}
       </Title>
 
-      {/* Stacked color bar */}
-      <div className="flex h-3 rounded-full overflow-hidden mb-3 gap-px">
-        {colorData.map(({ key, cssVar, fallback, count }) => (
-          <div
-            key={key}
-            title={`${key}: ${count}`}
-            style={{
-              flex: count,
-              backgroundColor: `var(${cssVar}, ${fallback})`,
-              boxShadow: edgeOf(key),
-            }}
-          />
-        ))}
-      </div>
+      <ChartOrTable
+        titleId={titleId}
+        columns={[t("chart.colour"), t("chart.count")]}
+        rows={shares.map(({ name, count }) => ({
+          heading: name,
+          figures: [count],
+        }))}
+      >
+        <ColorSegments shares={shares} />
+        <ColorRows shares={shares} />
+      </ChartOrTable>
+    </div>
+  );
+}
 
-      {/* Legend bars */}
-      <div className="space-y-1.5">
-        {colorData.map(({ key, cssVar, fallback, count }) => (
-          <div key={key} className="flex items-center gap-2">
+/** The stacked bar. The rows give the same names and counts, so only they are read out. */
+function ColorSegments({ shares }: ColorSharesProps) {
+  const t = useTranslations("deck");
+  return (
+    <div
+      aria-hidden="true"
+      className="mb-3 flex h-6 gap-0.5 overflow-hidden rounded"
+    >
+      {shares.map(({ colour, name, count }) => (
+        <div
+          key={colour}
+          title={t("curve.colourCount", { colour: name, count })}
+          className="chart-mark @container flex items-center justify-center"
+          style={{ flex: count, ...markStyle(colour) }}
+        >
+          {/* A segment narrower than its symbol leaves it to its row. */}
+          <ManaSymbol
+            token={{ kind: "color", color: colour }}
+            className="hidden @min-[1.125rem]:block"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A row per colour. Its columns are as wide as their longest text, so enlarged text still fits. */
+function ColorRows({ shares }: ColorSharesProps) {
+  const maxCount = Math.max(...shares.map(({ count }) => count));
+  return (
+    <div className="grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-2 gap-y-1.5">
+      {shares.map(({ colour, name, count }) => (
+        <div key={colour} className="contents">
+          <span aria-hidden="true">
+            <ManaSymbol token={{ kind: "color", color: colour }} />
+          </span>
+          <span className="text-xs text-[var(--text-secondary)]">{name}</span>
+          <div className="bg-[var(--background)] rounded-full h-1.5 overflow-hidden">
             <div
-              className="w-2.5 h-2.5 rounded-sm shrink-0"
+              className="chart-mark h-full rounded-full transition-all duration-500"
               style={{
-                backgroundColor: `var(${cssVar}, ${fallback})`,
-                boxShadow: edgeOf(key),
+                width: `${(count / maxCount) * 100}%`,
+                ...markStyle(colour),
               }}
             />
-            <span className="text-xs text-[var(--text-secondary)] w-14 shrink-0">
-              {t(`stats.color.${key}`)}
-            </span>
-            <div className="flex-1 bg-[var(--background)] rounded-full h-1.5 overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${(count / maxCount) * 100}%`,
-                  backgroundColor: `var(${cssVar}, ${fallback})`,
-                  boxShadow: edgeOf(key),
-                }}
-              />
-            </div>
-            <span className="text-xs text-[var(--text-secondary)] w-6 text-right shrink-0">
-              {count}
-            </span>
           </div>
-        ))}
-      </div>
+          <span className="text-xs text-right tabular-nums text-[var(--text-secondary)]">
+            {count}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

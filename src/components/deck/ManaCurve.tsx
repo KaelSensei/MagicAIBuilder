@@ -4,15 +4,21 @@
  *
  * Given the deck's cards, each bar stacks its permanents and spells, and activating a bar lists
  * its cards under the chart (I-37 10.2, 10.3). The builder and the shared deck view both pass
- * them; without cards it draws the plain curve. The card list is read-only.
+ * them; without cards it draws the plain curve. The card list is read-only. The player can swap
+ * the bars for a table of the same figures (I-49 requirement 2.3).
  *
  * @module components/deck/ManaCurve
  */
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
 import type { DeckCard } from "@/lib/deck/types";
-import { curvePartsByBucket, NO_PARTS } from "@/lib/deck/curve-breakdown";
+import {
+  curvePartsByBucket,
+  NO_PARTS,
+  type CurveParts,
+} from "@/lib/deck/curve-breakdown";
+import { ChartOrTable } from "./ChartOrTable";
 import { CurveBucketCards } from "./CurveBucketCards";
 import { CurveAverage, CurveFigures } from "./CurveFigures";
 import {
@@ -64,14 +70,13 @@ function CurveLegend() {
   return (
     <ul
       aria-label={t("curve.legend")}
-      className="mt-2 flex gap-3 text-[0.6875rem] text-[var(--text-secondary)]"
+      className="mt-2 flex flex-wrap gap-x-3 text-[0.6875rem] text-[var(--text-secondary)]"
     >
       {entries.map(({ key, fill, label }) => (
         <li key={key} className="flex items-center gap-1">
           <span
             aria-hidden="true"
-            className="inline-block h-2.5 w-2.5 rounded-sm"
-            style={{ background: fill }}
+            className={cn("inline-block h-2.5 w-2.5 rounded-sm", fill)}
           />
           {label}
         </li>
@@ -105,7 +110,26 @@ function useCurveSelection(cards: readonly DeckCard[] | undefined) {
           onClose,
         }
       : undefined;
-  return { hasParts: parts !== null, shownBucket, selectionOf };
+  return { parts, shownBucket, selectionOf };
+}
+
+/** The curve's table, a row per bar: its cards, split into both parts when the chart knows them. */
+function useCurveTable(
+  curve: Readonly<Record<number, number>>,
+  parts: ReadonlyMap<number, CurveParts> | null
+) {
+  const t = useTranslations("deck");
+  const split = parts ? [t("curve.permanents"), t("curve.spells")] : [];
+  return {
+    columns: [t("chart.manaValue"), ...split, t("chart.cards")],
+    rows: CURVE_BUCKETS.map((bucket) => {
+      const { permanents, spells } = parts?.get(bucket) ?? NO_PARTS;
+      return {
+        heading: bucketLabel(bucket),
+        figures: [...(parts ? [permanents, spells] : []), curve[bucket] ?? 0],
+      };
+    }),
+  };
 }
 
 /**
@@ -124,7 +148,9 @@ export function ManaCurve({
   className,
 }: ManaCurveProps) {
   const t = useTranslations("deck");
-  const { hasParts, shownBucket, selectionOf } = useCurveSelection(cards);
+  const titleId = useId();
+  const { parts, shownBucket, selectionOf } = useCurveSelection(cards);
+  const table = useCurveTable(curve, parts);
   const maxCount = Math.max(...CURVE_BUCKETS.map((b) => curve[b] ?? 0), 1);
 
   return (
@@ -135,8 +161,11 @@ export function ManaCurve({
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <Title className="text-xs font-medium text-[var(--text-primary)]">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <Title
+          id={titleId}
+          className="text-xs font-medium text-[var(--text-primary)]"
+        >
           {t("stats.manaCurve")}
         </Title>
         {averageManaValue !== undefined && (
@@ -145,46 +174,48 @@ export function ManaCurve({
       </div>
       {cards && <CurveFigures cards={cards} />}
 
-      {/* Chart area */}
-      <div className="relative" style={{ height: 140 }}>
-        {/* Ghost grid lines */}
-        {GRID_LINES.map((frac) => (
-          <div
-            key={frac}
-            className="absolute left-0 right-0 border-t border-[var(--line)]"
-            style={{ bottom: `${frac * 100}%` }}
-          />
-        ))}
-
-        {/* Bars */}
-        <div className="absolute inset-0 flex items-end gap-1.5">
-          {CURVE_BUCKETS.map((bucket) => (
-            <ManaCurveBar
-              key={bucket}
-              bucket={bucket}
-              count={curve[bucket] ?? 0}
-              maxCount={maxCount}
-              selection={selectionOf(bucket)}
+      <ChartOrTable titleId={titleId} {...table}>
+        {/* In rem, so the bars and their figures grow with the reader's text (WCAG 1.4.4). */}
+        <div className="relative h-35">
+          {/* Ghost grid lines */}
+          {GRID_LINES.map((frac) => (
+            <div
+              key={frac}
+              className="chart-grid absolute inset-x-0"
+              style={{ bottom: `${frac * 100}%` }}
             />
           ))}
-        </div>
-      </div>
 
-      {/* CMC labels below chart */}
-      <div className="flex gap-1.5 mt-1.5">
-        {CURVE_BUCKETS.map((bucket) => (
-          <div key={bucket} className="flex-1 flex justify-center">
-            <span className="text-[0.6875rem] text-[var(--text-secondary)]">
-              {bucketLabel(bucket)}
-            </span>
+          {/* Bars */}
+          <div className="absolute inset-0 flex items-end gap-1.5">
+            {CURVE_BUCKETS.map((bucket) => (
+              <ManaCurveBar
+                key={bucket}
+                bucket={bucket}
+                count={curve[bucket] ?? 0}
+                maxCount={maxCount}
+                selection={selectionOf(bucket)}
+              />
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
 
-      {hasParts && <CurveLegend />}
-      {cards && shownBucket !== null && (
-        <CurveBucketCards cards={cards} bucket={shownBucket} />
-      )}
+        {/* CMC labels below chart */}
+        <div className="flex gap-1.5 mt-1.5">
+          {CURVE_BUCKETS.map((bucket) => (
+            <div key={bucket} className="flex-1 flex justify-center">
+              <span className="text-[0.6875rem] text-[var(--text-secondary)]">
+                {bucketLabel(bucket)}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {parts && <CurveLegend />}
+        {cards && shownBucket !== null && (
+          <CurveBucketCards cards={cards} bucket={shownBucket} />
+        )}
+      </ChartOrTable>
     </div>
   );
 }

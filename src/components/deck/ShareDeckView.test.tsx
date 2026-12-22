@@ -410,7 +410,7 @@ function statValue(label: string): string | null {
 function colourSegments(container: HTMLElement): readonly string[] {
   return [...container.querySelectorAll("[title]")]
     .map((segment) => segment.getAttribute("title") ?? "")
-    .filter((title) => /^[WUBRGC]: /.test(title));
+    .filter((title) => /^(White|Blue|Black|Red|Green|Colorless): /.test(title));
 }
 
 describe("ShareDeckView against computeDeckStats", () => {
@@ -491,7 +491,7 @@ describe("ShareDeckView against computeDeckStats", () => {
 
     const { container } = renderSharedPage(DECK);
 
-    expect(colourSegments(container)).toEqual(["U: 4", "G: 5"]);
+    expect(colourSegments(container)).toEqual(["Blue: 4", "Green: 5"]);
     expect(stats.colorDistribution).toEqual({ G: 3, U: 2 });
   });
 
