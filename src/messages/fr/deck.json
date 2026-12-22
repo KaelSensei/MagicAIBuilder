@@ -209,7 +209,9 @@
     "over": "{count, plural, one {# carte en trop} other {# cartes en trop}}"
   },
   "export": {
+    "open": "Exporter",
     "title": "Options d’export",
+    "withheld": "Non proposés ici : {formats}. Ces fichiers ont besoin de l’édition de chaque carte, qu’un lien de partage ne contient pas.",
     "deckList": "Liste de deck ({count} cartes)",
     "copyFor": "Copier pour {format}",
     "copied": "Copié !",

@@ -26,6 +26,7 @@ import { DataAsOfLine } from "@/components/deck/DataAsOfLine";
 import { DeckDatesLine } from "@/components/deck/DeckDatesLine";
 import { DeckShowcase } from "@/components/deck/DeckShowcase";
 import { DECK_PAGE_CLASS } from "@/components/deck/deck-showcase-layout";
+import { ViewerExportButton } from "@/components/deck/ViewerExportButton";
 import { currentDataAsOfFacts } from "@/lib/deck/data-as-of";
 import {
   commandSlotOf,
@@ -168,6 +169,7 @@ export function PublicDeckView({
                   : undefined
               }
               inspiredForks={inspiredForks}
+              exportAction={<ViewerExportButton deck={deck} />}
             />
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
               {deck.isOwner ? (
