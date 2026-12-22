@@ -22,11 +22,20 @@ const VIEWS: readonly SegmentedOption<View>[] = [
 
 /** The minimum width and height classes of an option, by size: 28 px and 32 px. */
 const TARGETS: readonly {
-  readonly size: "sm" | "md";
+  readonly size: "sm" | "md" | "touch";
   readonly target: readonly string[];
 }[] = [
   { size: "sm", target: ["min-h-7", "min-w-7"] },
   { size: "md", target: ["min-h-8", "min-w-8"] },
+  {
+    size: "touch",
+    target: [
+      "min-h-8",
+      "min-w-8",
+      "[@media(pointer:coarse)]:min-h-11",
+      "[@media(pointer:coarse)]:min-w-11",
+    ],
+  },
 ];
 
 /** Renders the view control on `value`, with a spy for its presses. */

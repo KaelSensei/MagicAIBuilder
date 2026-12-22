@@ -33,11 +33,13 @@ import { useDeckStore } from "@/lib/deck/store";
 import { useDeckCreateFailureReport } from "@/hooks/useDeckFailureReport";
 import { useDeckDeletion } from "@/hooks/useDeckDeletion";
 import { useDeckDuplication } from "@/hooks/useDeckDuplication";
+import { useDecksListingPreferences } from "@/hooks/useDecksListingPreferences";
 import { DeckListTable } from "@/components/deck/DeckListTable";
 import { DecksHomeActions } from "@/components/deck/DecksHomeActions";
 import { DecksHomeControls } from "@/components/deck/DecksHomeControls";
 import { DeckCardFilterFields } from "@/components/deck/DeckCardFilterFields";
 import { DeckComparisonPanel } from "@/components/deck/DeckComparisonPanel";
+import { DeckTraitFilterFields } from "@/components/deck/DeckTraitFilterFields";
 import { useLibraryCardSearch } from "@/hooks/useLibraryCardSearch";
 import {
   hasCardFilter,
@@ -55,17 +57,14 @@ import {
 } from "@/components/layout/RouteSkeleton";
 import { Input } from "@/components/ui/Input";
 import { deriveLibraryView } from "@/lib/deck/deck-library-view";
+import {
+  filterDecksByTraits,
+  NO_TRAIT_FILTER,
+  traitConditionCount,
+} from "@/lib/deck/deck-trait-filter";
 import type { DeckFormat } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
-import {
-  filterDecksByQuery,
-  getStoredDecksViewMode,
-  sortDecks,
-  storeDecksViewMode,
-  type DecksSortDir,
-  type DecksSortKey,
-  type DecksViewMode,
-} from "@/lib/deck/deck-listing";
+import { filterDecksByQuery, sortDecks } from "@/lib/deck/deck-listing";
 
 const SKELETON_KEYS = ["sk-1", "sk-2", "sk-3", "sk-4"] as const;
 
@@ -92,12 +91,12 @@ export default function DecksPage() {
     headerDeckActions.isCreatingImportDeck,
     setHeaderDeckActions
   );
-  const [viewMode, setViewMode] = useState<DecksViewMode>("grid");
-  const [sortKey, setSortKey] = useState<DecksSortKey>("updatedAt");
-  const [sortDir, setSortDir] = useState<DecksSortDir>("desc");
+  const { viewMode, sort, chooseViewMode, chooseSort } =
+    useDecksListingPreferences();
   const [folderFilter, setFolderFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [cardFilter, setCardFilter] = useState(NO_CARD_FILTER);
+  const [traitFilter, setTraitFilter] = useState(NO_TRAIT_FILTER);
   const { search: cardSearch, refresh: refreshCardSearch } =
     useLibraryCardSearch(cardFilter);
   // A deck deleted elsewhere leaves the list and the card search's results, as after a delete here.
@@ -107,15 +106,22 @@ export default function DecksPage() {
   }, [loadDecks, refreshCardSearch]);
   const duplicateDeck = useDeckDuplication({ onMissing: refreshLibrary });
   const deckList = Object.values(decks);
-  // A found card search replaces the loaded page; folder, name and sort follow.
+  // A found card search replaces the loaded page; folder, traits, name and sort follow.
   const sourceDecks = librarySourceDecks(deckList, cardSearch);
   const sortedDeckList = useMemo(() => {
     const folderFiltered =
       folderFilter === "all"
         ? sourceDecks
         : sourceDecks.filter((deck) => (deck.folderId ?? "") === folderFilter);
-    return sortDecks(filterDecksByQuery(folderFiltered, query), sortKey, sortDir);
-  }, [sourceDecks, folderFilter, query, sortKey, sortDir]);
+    return sortDecks(
+      filterDecksByQuery(
+        filterDecksByTraits(folderFiltered, traitFilter),
+        query
+      ),
+      sort.key,
+      sort.dir
+    );
+  }, [sourceDecks, folderFilter, traitFilter, query, sort]);
   // The precedence between the six screens lives in `deriveLibraryView`.
   const libraryView = deriveLibraryView({
     sessionStatus,
@@ -130,11 +136,6 @@ export default function DecksPage() {
     if (sessionStatus !== "authenticated") return;
     void loadDecks().finally(() => setIsLoading(false));
   }, [loadDecks, sessionStatus]);
-
-  useEffect(() => {
-    const stored = getStoredDecksViewMode();
-    if (stored) setViewMode(stored);
-  }, []);
 
   const handleDeleteDeck = useCallback(
     async (e: React.MouseEvent, id: string) => {
@@ -202,16 +203,6 @@ export default function DecksPage() {
 
   const openWizard = useCallback(() => setWizardOpen(true), []);
 
-  const handleSetViewMode = useCallback((mode: DecksViewMode) => {
-    setViewMode(mode);
-    storeDecksViewMode(mode);
-  }, []);
-
-  const handleSetSort = useCallback((key: DecksSortKey, dir: DecksSortDir) => {
-    setSortKey(key);
-    setSortDir(dir);
-  }, []);
-
   const hasDecksToSearch =
     libraryView.kind === "searchEmpty" || libraryView.kind === "ready";
 
@@ -235,13 +226,23 @@ export default function DecksPage() {
         <LibraryTool
           label={t("home.cardFilter.toggle")}
           icon={ListFilter}
-          activeCount={cardFilter.all.length + cardFilter.none.length}
+          activeCount={
+            traitConditionCount(traitFilter) +
+            cardFilter.all.length +
+            cardFilter.none.length
+          }
         >
-          <DeckCardFilterFields
-            filter={cardFilter}
-            onChange={setCardFilter}
-            search={cardSearch}
-          />
+          <div className="flex flex-col gap-5">
+            <DeckTraitFilterFields
+              filter={traitFilter}
+              onChange={setTraitFilter}
+            />
+            <DeckCardFilterFields
+              filter={cardFilter}
+              onChange={setCardFilter}
+              search={cardSearch}
+            />
+          </div>
         </LibraryTool>
       )}
       {sortedDeckList.length > 1 && (
@@ -271,6 +272,14 @@ export default function DecksPage() {
         return unreachable;
       }
     }
+  }
+
+  /** Names what the player can change to see decks again. */
+  function searchEmptyMessage(): string {
+    if (traitConditionCount(traitFilter) > 0)
+      return t("home.traitFilter.searchEmpty");
+    if (hasCardFilter(cardFilter)) return t("home.cardFilter.searchEmpty");
+    return t("home.searchEmpty");
   }
 
   function renderLibraryBody(): ReactNode {
@@ -313,9 +322,7 @@ export default function DecksPage() {
             )}
             {libraryControls}
             <p className="py-16 text-center text-sm text-[var(--text-secondary)]">
-              {hasCardFilter(cardFilter)
-                ? t("home.cardFilter.searchEmpty")
-                : t("home.searchEmpty")}
+              {searchEmptyMessage()}
             </p>
           </>
         );
@@ -423,15 +430,14 @@ export default function DecksPage() {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t("home.searchPlaceholder")}
                   aria-label={t("home.searchPlaceholder")}
-                  className="h-10 w-full py-0 pl-10"
+                  className="h-10 w-full py-0 pl-10 [@media(pointer:coarse)]:h-11"
                 />
               </div>
               <DecksHomeControls
                 viewMode={viewMode}
-                sortKey={sortKey}
-                sortDir={sortDir}
-                onSetViewMode={handleSetViewMode}
-                onSetSort={handleSetSort}
+                sort={sort}
+                onSetViewMode={chooseViewMode}
+                onSetSort={chooseSort}
               />
             </div>
           )}

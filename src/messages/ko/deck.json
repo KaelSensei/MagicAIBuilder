@@ -107,7 +107,7 @@
     "sessionTimeoutDescription": "계정 확인이 끝나지 않았습니다. 저장된 덱은 그대로입니다. 다시 시도하세요.",
     "profileLoadFailed": "프로필을 새로고침하지 못했습니다. 저장된 덱은 계속 사용할 수 있습니다.",
     "cardFilter": {
-      "toggle": "Filter by card",
+      "toggle": "Filter",
       "includeLabel": "Has the card",
       "excludeLabel": "Leaves out",
       "placeholder": "Card name, e.g. Sol Ring",
@@ -119,6 +119,17 @@
       "retry": "Try again",
       "truncated": "Showing the {count} most recently edited decks that match. Name another card to narrow the search.",
       "searchEmpty": "No deck matches the card filter. Remove a card above, or clear the search, to see more decks."
+    },
+    "traitFilter": {
+      "colorIdentity": "Color identity",
+      "colorMatch": "How the colors match",
+      "matches": {
+        "exactly": "Exactly",
+        "within": "Within",
+        "including": "Including"
+      },
+      "bracket": "Bracket",
+      "searchEmpty": "No deck matches these filters. Change them above, or clear the search, to see more decks."
     },
     "folders": {
       "organize": "Organize",
