@@ -30,17 +30,19 @@ interface ManaCurveBarProps {
   readonly selection?: CurveBarSelection;
 }
 
+/** The chart's bars, in order: a mana value each, and `CURVE_TOP_BUCKET` for 7 and more. */
+export const CURVE_BUCKETS = [0, 1, 2, 3, 4, 5, 6, CURVE_TOP_BUCKET] as const;
+
 /** A bar's label: "7+" for the top bucket. */
 export function bucketLabel(bucket: number): string {
   return bucket === CURVE_TOP_BUCKET ? "7+" : String(bucket);
 }
 
 /** The solid fill of the permanents part. The height is the data, so every bar has one colour. */
-export const PERMANENT_FILL = "var(--text-secondary)";
+export const PERMANENT_FILL = "chart-mark chart-solid";
 
 /** The striped fill of the spells part, so the parts differ by more than colour. */
-export const SPELL_FILL =
-  "repeating-linear-gradient(135deg, var(--text-secondary), var(--text-secondary) 2px, transparent 2px, transparent 5px)";
+export const SPELL_FILL = "chart-mark chart-striped";
 
 /** The stacked parts of a bar, spells on top; one plain part without a selection. */
 function BarParts({
@@ -65,13 +67,18 @@ function BarParts({
       className="absolute inset-0 flex flex-col overflow-hidden rounded-t"
       aria-hidden="true"
     >
-      {stack.map(({ side, copies, fill }) => (
-        <div
-          key={side}
-          data-part={side}
-          style={{ flexGrow: copies, flexBasis: 0, background: fill }}
-        />
-      ))}
+      {/* A part without a copy is left out: its outline would still draw a line. */}
+      {stack.map(
+        ({ side, copies, fill }) =>
+          copies > 0 && (
+            <div
+              key={side}
+              data-part={side}
+              className={fill}
+              style={{ flexGrow: copies, flexBasis: 0 }}
+            />
+          )
+      )}
     </div>
   );
 }

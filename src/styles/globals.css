@@ -125,13 +125,22 @@
   /* Alias used by a few settings fields that predate the token set. */
   --bg: var(--background);
 
-  /* MTG mana colors */
-  --mana-white: #f9faf4;
-  --mana-blue: #0e68ab;
-  --mana-black: #150b00;
-  --mana-red: #d3202a;
-  --mana-green: #00733e;
-  --mana-colorless: #ccc2c0;
+  /*
+   * Charts (I-49 requirement 3.3). The mana colours keep the hue of the mana
+   * they name; each theme sets how light they are, so that any two stay apart
+   * under every colour-vision deficiency and each stands out at 3:1. Black on
+   * dark and white on light cannot: they carry the outline.
+   * `chart-tokens.test.ts` holds them to it.
+   */
+  --chart-mana-w: #f9faf4;
+  --chart-mana-u: #487fcc;
+  --chart-mana-b: #150b00;
+  --chart-mana-r: #cf2122;
+  --chart-mana-g: #14774a;
+  --chart-mana-c: #ccc2c0;
+  --chart-neutral: var(--text-secondary);
+  --chart-grid: var(--line);
+  --chart-outline: var(--border);
 
   /* Bracket colors */
   --bracket-1: var(--tone-success);
@@ -170,6 +179,13 @@
   --tone-warning: #8a5a00;
   --tone-danger: #b3302a;
   --tone-special: #8d3a92;
+
+  --chart-mana-w: #f9faf4;
+  --chart-mana-u: #0077b7;
+  --chart-mana-b: #150b00;
+  --chart-mana-r: #c6061e;
+  --chart-mana-g: #1e6c44;
+  --chart-mana-c: #998684;
 
   --lumen-shadow-sm: 0 0 0 0 transparent;
   --lumen-shadow-md: 0 8px 24px rgb(23 24 26 / 0.1);
@@ -301,6 +317,56 @@ select:not([multiple], [size]) {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-secondary);
+}
+
+/*
+ * Chart marks (I-49 requirements 2.3 and 6.2). A bar or a segment is told by
+ * its fill, which forced colours take away: the browser repaints
+ * `background-color`, drops gradients and removes `box-shadow`
+ * (https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors,
+ * read 2026-12-22). It leaves system colours alone, so there every mark is
+ * drawn in those:
+ *
+ * - `chart-mark` goes on every mark and gives it an outline.
+ * - `chart-solid` and `chart-striped` are the two neutral fills of one chart,
+ *   told apart by pattern: solid and striped, or solid and hollow. The marks
+ *   of a pressed bar take `Highlight`.
+ * - `chart-grid` is a guide behind the bars, whose figures are written on
+ *   them; without its faint tone it would cross them out, so it goes.
+ */
+@utility chart-mark {
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+
+    [aria-pressed="true"] & {
+      border-color: Highlight;
+    }
+  }
+}
+@utility chart-solid {
+  background-color: var(--chart-neutral);
+
+  @media (forced-colors: active) {
+    background-color: CanvasText;
+
+    [aria-pressed="true"] & {
+      background-color: Highlight;
+    }
+  }
+}
+@utility chart-striped {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--chart-neutral) 0 2px,
+    transparent 2px 5px
+  );
+}
+@utility chart-grid {
+  border-top: 1px solid var(--chart-grid);
+
+  @media (forced-colors: active) {
+    display: none;
+  }
 }
 
 /* 3D card flip */
