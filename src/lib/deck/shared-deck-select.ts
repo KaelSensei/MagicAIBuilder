@@ -18,8 +18,8 @@ import type { Prisma } from "@prisma/client";
  *
  * Compared with `PUBLIC_DECK_SELECT` (the public deck page), this list:
  * - adds deck `budget`: the stats panel shows the budget row when it is set;
- * - adds card `typeLine` and `zone`, which the mana curve and the card count
- *   read;
+ * - adds card `typeLine` and `zone`, which the mana curve, the card count and
+ *   the stats panel read;
  * - leaves out `user`, `description`, `isAIGenerated`, `seekingFeedback`,
  *   `feedbackQuestion`, the `forkedFrom*` attribution and card `scryfallId`
  *   and `price`, because the share page renders none of them. For a private
@@ -35,7 +35,9 @@ import type { Prisma } from "@prisma/client";
  * out. A zone belongs to the deck, not to its owner, as the fork's select
  * also holds. The mana curve reads `zone` too, and `typeLine` to split each
  * bar into permanents and spells and to print it in a bar's card list
- * (I-37); a type line is printed card text, as on the public deck page.
+ * (I-37); a type line is printed card text, as on the public deck page. The
+ * stats panel and the colour bar read both, to count the played cards and
+ * their lands as the builder does (`sharedDeckCounts`).
  */
 const SHARED_DECK_CARD_SELECT = {
   id: true,

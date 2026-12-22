@@ -33,6 +33,40 @@ const SHARE_DECK: DeckSeed = {
   cards: fixtureCards(1),
 };
 
+/** Twenty Islands in one row, a main-deck spell, and a spell in Considering. */
+const COUNTED_DECK: DeckSeed = {
+  name: "Deck Share Numbers",
+  cards: [
+    {
+      scryfallId: "00000000-0000-4000-8000-000000004101",
+      name: "Island",
+      typeLine: "Basic Land — Island",
+      colorIdentity: ["U"],
+      category: "land",
+      quantity: 20,
+    },
+    {
+      scryfallId: "00000000-0000-4000-8000-000000004102",
+      name: "Counterspell",
+      manaCost: "{U}{U}",
+      cmc: 2,
+      typeLine: "Instant",
+      colorIdentity: ["U"],
+      category: "removal",
+    },
+    {
+      scryfallId: "00000000-0000-4000-8000-000000004103",
+      name: "Negate",
+      manaCost: "{1}{U}",
+      cmc: 2,
+      typeLine: "Instant",
+      colorIdentity: ["U"],
+      category: "removal",
+      zone: "maybeboard",
+    },
+  ],
+};
+
 /**
  * The light theme's `--text-secondary` (#56585e in `src/styles/globals.css`),
  * as the browser computes it.
@@ -152,6 +186,40 @@ test.describe("Deck sharing with a signed-out visitor", () => {
     await expect(format).toHaveCSS("color", LIGHT_THEME_SECONDARY_TEXT);
     await expect(cardCount).toBeVisible();
     await expect(cardCount).toHaveCSS("color", LIGHT_THEME_SECONDARY_TEXT);
+  });
+
+  test("a share link counts the deck's copies as the builder does, and leaves Considering out of the numbers, on a phone in French (B2-41)", async ({
+    page,
+    request,
+    seededDeck,
+  }, testInfo) => {
+    const deckId = await seededDeck.create(COUNTED_DECK);
+    const token = await shareDeckThroughApi(request, deckId);
+
+    await suppressOnboarding(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/fr/share/${token}`);
+
+    await expect(
+      page
+        .getByTestId("share-header")
+        .filter({ visible: true })
+        .getByText("21 cartes", { exact: true })
+    ).toBeVisible();
+    const stats = page
+      .locator("div")
+      .filter({ has: page.getByRole("heading", { name: "Stats" }) })
+      .last();
+    await expect(stats).toContainText("Total cartes21");
+    await expect(stats).toContainText("Terrains20");
+    await expect(stats).toContainText("Retrait1");
+    // Considering stays listed: only the numbers leave it out.
+    await expect(page.getByText("Negate", { exact: true })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await testInfo.attach("shared numbers", {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: "image/png",
+    });
   });
 
   test("a token that was never issued is a not-found page", async ({

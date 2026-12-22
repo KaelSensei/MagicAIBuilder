@@ -381,21 +381,17 @@ describe("ShareDeckView mana curve", () => {
   });
 });
 
-// ─── Characterization: the shared page's numbers against the analysis ─────────
+// ─── The shared page's numbers against the builder's (B2-41) ──────────────────
 //
-// `ShareDeckView` computes its own stats panel and colour bar from the share
-// rows instead of calling `computeDeckStats`, so a player who shares a deck
-// sees other numbers than the builder showed. Those figures do not read the
-// rows' `zone`, so "Considering" rows count there as main-deck rows. These
-// tests render the page for the deck in
-// `lib/deck/fixtures/rule-divergence-deck.ts` and pin both answers side by
-// side; `lib/deck/rule-divergences.characterization.test.ts` pins the rest.
-// B2-41 makes the page use the analysis numbers and flips them. The mana curve
-// already draws the builder's chart from the builder's rows, and the Stats
-// panel's average mana value reads the builder's rule (I-37), so those tests
-// here assert the agreement. They live in this file because rendering the
-// page needs the `@/i18n/navigation` stub above, and a new file may not add a
-// mock of a repository module (ADR 0005, rule 5).
+// A player who shares a deck and the person who opens the link read the same
+// numbers. These tests render the page for the deck in
+// `lib/deck/fixtures/rule-divergence-deck.ts`, whose rows make a count of rows,
+// of every zone or of categories disagree with `computeDeckStats`, and assert
+// that the page agrees with it. One oddity stays pinned: the half mana value.
+// `lib/deck/rule-divergences.characterization.test.ts` pins what still
+// diverges elsewhere. They live in this file because rendering the page needs
+// the `@/i18n/navigation` stub above, and a new file may not add a mock of a
+// repository module (ADR 0005, rule 5).
 
 const DECK = RULE_DIVERGENCE_DECK;
 
@@ -414,16 +410,34 @@ function colourSegments(container: HTMLElement): readonly string[] {
 }
 
 describe("ShareDeckView against computeDeckStats", () => {
-  it("currently counts rows filed under Lands, not copies of land cards, for the card total and the land count: 9 and 2 where computeDeckStats counts 24 and 20, Evolving Wilds filed as ramp included (pinned; see B2-41)", () => {
+  it("counts copies for the card total and the land count, as the builder does: 24 and 20, Evolving Wilds filed as ramp included, the companion and Considering left out (B2-41)", () => {
     const stats = computeDeckStats(DECK);
 
     renderSharedPage(DECK);
 
-    expect(statValue("Total cards")).toBe("9");
-    expect(statValue("Lands")).toBe("2");
-    expect(screen.getByText("9 cards")).toBeInTheDocument();
+    expect(statValue("Total cards")).toBe("24");
+    expect(statValue("Lands")).toBe("20");
+    expect(screen.getByText("24 cards")).toBeInTheDocument();
     expect(stats.totalCards).toBe(24);
     expect(stats.lands).toBe(20);
+  });
+
+  it("counts the copies filed under creatures, ramp and removal, as the builder does (B2-41)", () => {
+    const sixtyCards = aDeck({
+      cards: [
+        aDeckCard({ id: "elves", category: "creature", quantity: 4 }),
+        aDeckCard({ id: "growth", category: "ramp", quantity: 3 }),
+        aDeckCard({ id: "bolt", category: "removal", quantity: 2 }),
+      ],
+    });
+    const stats = computeDeckStats(sixtyCards);
+
+    renderSharedPage(sixtyCards);
+
+    expect(statValue("Creatures")).toBe("4");
+    expect(statValue("Ramp")).toBe("3");
+    expect(statValue("Removal")).toBe("2");
+    expect([stats.creatures, stats.ramp, stats.removal]).toEqual([4, 3, 2]);
   });
 
   it("draws the builder's mana curve, without the companion or Considering, with the builder's medians and total (I-37)", () => {
@@ -512,28 +526,28 @@ describe("ShareDeckView against computeDeckStats", () => {
     expect(screen.getByText(/^Avg CMC: /).textContent).toBe("Avg CMC: —");
   });
 
-  it("currently draws the colour bar from colour identity, one per row with lands and the command zone, where computeDeckStats counts mana symbols per copy of each nonland card (pinned; see B2-41)", () => {
+  it("draws the colour bar from the mana symbols of each nonland card's copies, as the builder does (B2-41)", () => {
     const stats = computeDeckStats(DECK);
 
     const { container } = renderSharedPage(DECK);
 
-    expect(colourSegments(container)).toEqual(["Blue: 4", "Green: 5"]);
+    expect(colourSegments(container)).toEqual(["Blue: 2", "Green: 3"]);
     expect(stats.colorDistribution).toEqual({ G: 3, U: 2 });
   });
 
-  it("currently counts the Game Changer and the card-draw row in Considering: 2 each where computeDeckStats counts 1 (pinned; see B2-38, B2-41)", () => {
+  it("leaves the Game Changer and the card-draw row of Considering out, as the builder does: 1 each (B2-41)", () => {
     const stats = computeDeckStats(DECK);
 
     renderSharedPage(DECK);
 
-    expect(screen.getByText("2 Game Changers")).toBeInTheDocument();
-    expect(statValue("Game Changers")).toBe("2");
-    expect(statValue("Card draw")).toBe("2");
+    expect(screen.getByText("1 Game Changer")).toBeInTheDocument();
+    expect(statValue("Game Changers")).toBe("1");
+    expect(statValue("Card draw")).toBe("1");
     expect(stats.gameChangersCount).toBe(1);
     expect(stats.draw).toBe(1);
   });
 
-  it("draws no bar for a half mana value, as the builder's chart does not: computeDeckStats keeps a 0.5 key no bucket shows, though the median counts it (pinned; see B2-41)", () => {
+  it("draws no bar for a half mana value, as the builder's chart does not: computeDeckStats keeps a 0.5 key no bucket shows, though the median counts it (pinned)", () => {
     // An Un-set card: Scryfall gives Little Girl a mana value of 0.5.
     const halfManaDeck: Deck = {
       ...DECK,
