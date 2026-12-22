@@ -292,6 +292,8 @@ The card count is also measured against your format's real deck size (60 rather 
 
 Each bar of the **mana curve** stacks its permanents (solid) and its spells, meaning instants and sorceries (striped); a double-faced card counts by its front face. Above the chart, next to the average, you see the median mana value without and with lands (lands count as 0) and the deck's total mana value. Click a bar, or focus it and press Enter, to list its cards under the chart: each card with its quantity and type line, then the bar's permanents and spells and its cards by colour. The 7+ bar also shows each card's mana value. Click the bar again or press Escape to close the list. Someone who opens your deck through its share link sees the same chart, figures and card lists; the lists are read-only there.
 
+The **color distribution** marks each colour with its mana symbol, in the bar and beside its count, so you can read it without telling the hues apart. **Show as table**, under either chart, swaps the drawing for the same figures in a table, and **Show as chart** brings it back.
+
 ### Prices and Budgets
 
 **All prices are in US dollars.** They come from Scryfall, which quotes in USD, and nothing in the app converts them. Budget targets are USD too — a budget of 50 means $50.
