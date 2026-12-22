@@ -37,7 +37,7 @@ export function BulkSelectBar({
       <button
         type="button"
         onClick={allSelected ? onDeselectAll : onSelectAll}
-        className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors shrink-0"
+        className="flex min-h-6 items-center gap-1.5 [@media(pointer:coarse)]:min-h-11 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors shrink-0"
         aria-label={allSelected ? t("bulk.deselectAll") : t("bulk.selectAll")}
       >
         {allSelected ? (

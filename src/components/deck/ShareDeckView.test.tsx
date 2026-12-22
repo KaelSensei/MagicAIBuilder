@@ -479,6 +479,32 @@ describe("ShareDeckView against computeDeckStats", () => {
     );
   });
 
+  it("names every line of the Stats panel in French, the price per card included", () => {
+    const shared = { ...sharedDeckOf(DECK), budget: 5 };
+    renderWithProviders(
+      <ShareDeckView tableHref={TABLE_HREF} deck={shared} />,
+      { locale: "fr" }
+    );
+
+    const panel = screen.getByRole("heading", { name: "Stats" }).parentElement;
+    const labels = [...(panel?.children ?? [])]
+      .slice(1)
+      .map((row) => row.firstElementChild?.textContent);
+    expect(labels).toEqual([
+      "Bracket",
+      "Total cartes",
+      "CMC moy.",
+      "Terrains",
+      "Créatures",
+      "Rampe",
+      "Pioche",
+      "Retrait",
+      "Game Changers",
+      "Budget",
+    ]);
+    expect(statValue("Budget")).toMatch(/^5,00\s\$US\/carte$/);
+  });
+
   it("shows 0.00 in the Stats panel and a dash under the mana curve for an empty deck", () => {
     renderSharedPage(aDeck());
 

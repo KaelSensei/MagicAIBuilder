@@ -229,7 +229,7 @@
     "loading": "Loading your decks…",
     "noOtherDeck": "You have no other deck.",
     "noMatch": "No deck matches this name.",
-    "onlyLatest": "Only your {count} most recently updated decks are shown.",
+    "someMissing": "{count, plural, one {One of your decks} other {{count, number} of your decks}} could not be loaded.",
     "listFailed": "Could not load your decks.",
     "addFailed": "Could not add {name} to {deck}.",
     "retry": "Retry",
