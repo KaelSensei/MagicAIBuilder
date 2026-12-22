@@ -7,16 +7,17 @@ import { parsePlainTextDecklist } from "./decklist-parse";
  */
 
 describe("parsePlainTextDecklist", () => {
-  it.each(["c21", "C21", "mh3", "Mh3"])("accepts edition code %s without changing roles or zones", (setCode) => {
+  it.each(["c21", "C21", "mh3", "Mh3"])("keeps the printing edition code %s names, without changing roles or zones", (setCode) => {
+    const printing = (collectorNumber: string) => ({ setCode: setCode.toLowerCase(), collectorNumber });
     const cards = parsePlainTextDecklist([
       "Commander", `1 Atraxa, Praetors' Voice (${setCode}) 1`,
       "Sideboard", `2 Negate (${setCode}) 42`,
       "Considering", `3 Ponder (${setCode}) 7`,
     ].join("\n"));
     expect(cards).toEqual([
-      { name: "Atraxa, Praetors' Voice", quantity: 1, isCommander: true, isPartner: false, zone: "main" },
-      { name: "Negate", quantity: 2, isCommander: false, isPartner: false, zone: "sideboard" },
-      { name: "Ponder", quantity: 3, isCommander: false, isPartner: false, zone: "maybeboard" },
+      { name: "Atraxa, Praetors' Voice", quantity: 1, isCommander: true, isPartner: false, zone: "main", printing: printing("1") },
+      { name: "Negate", quantity: 2, isCommander: false, isPartner: false, zone: "sideboard", printing: printing("42") },
+      { name: "Ponder", quantity: 3, isCommander: false, isPartner: false, zone: "maybeboard", printing: printing("7") },
     ]);
   });
 
@@ -194,15 +195,26 @@ describe("parsePlainTextDecklist", () => {
     expect(cards.map((c) => c.name)).toEqual(["Sol Ring", "Counterspell"]);
   });
 
-  it("strips a ManaBox set suffix whose collector number has a letter variant", () => {
+  it("keeps the printing of a ManaBox set suffix whose collector number has a letter variant", () => {
     expect(parsePlainTextDecklist("1 Wastes (OGW) 184a")).toEqual([
-      { name: "Wastes", quantity: 1, isCommander: false, isPartner: false, zone: "main" },
+      { name: "Wastes", quantity: 1, isCommander: false, isPartner: false, zone: "main", printing: { setCode: "ogw", collectorNumber: "184a" } },
     ]);
   });
 
   it("accepts CardNexus foil markers without treating them as part of the card name", () => {
     expect(parsePlainTextDecklist("4x Lightning Bolt (M10) 146 *F*")).toEqual([
-      { name: "Lightning Bolt", quantity: 4, isCommander: false, isPartner: false, zone: "main" },
+      { name: "Lightning Bolt", quantity: 4, isCommander: false, isPartner: false, zone: "main", printing: { setCode: "m10", collectorNumber: "146" } },
+    ]);
+  });
+
+  it.each([
+    ["1 Fire // Ice (DMR) 215", "Fire // Ice", "dmr", "215"],
+    ["1 Etali, Primal Conqueror // Etali, Primal Sickness (MOM) 137 *F*", "Etali, Primal Conqueror", "mom", "137"],
+    ["1 Sol Ring (C21) 263 // turn one", "Sol Ring", "c21", "263"],
+    ["1 Sol Ring (C21) 263 | turn one", "Sol Ring", "c21", "263"],
+  ])("keeps the printing written after a two-part name or before a comment: %s", (line, name, setCode, collectorNumber) => {
+    expect(parsePlainTextDecklist(line)).toMatchObject([
+      { name, printing: { setCode, collectorNumber } },
     ]);
   });
 

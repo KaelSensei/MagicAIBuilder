@@ -559,10 +559,21 @@ Click **Import** in the deck builder header to paste a decklist in:
 - MTGO format
 - Arena format
 
-For downloaded plain-text lists imported from a supported URL, trailing edition
-codes are case-insensitive: `2 Negate (mh3) 42` and `2 Negate (MH3) 42` both
-resolve the card name as `Negate`. Commander roles, quantities and secondary
-zones remain intact. This does not select or restore an exact printing.
+An import keeps the printing its source names:
+
+- a line with a set code and a collector number, in either case:
+  `2 Negate (mh3) 42` or `2 Negate (MH3) 42`;
+- a `.csv` row with a `Scryfall ID` column, or with a set code column (`Set Code`,
+  `Edition Code`, `Set ID`, `Edition` or `Set`) and a `Collector Number` or
+  `Card Number` column. A set's full name, such as `Commander 2021`, is not a set
+  code: that row goes by its card name;
+- a deck fetched from a Moxfield or Archidekt address, or from a site whose text
+  list names the printing.
+
+A foil or etched mark at the end of a line (`*F*`, `*E*`) is read and dropped: a
+deck does not record a card's finish yet. A printing that is not found, or that
+belongs to another card, is listed in the preview, and the card is imported by
+its name.
 
 To import a downloaded decklist without opening it, click **Import from files…**
 under the text box and choose up to 10 files of at most 1 MB each: plain text
@@ -573,7 +584,7 @@ decklists replace the text box, in the order chosen, and the status line says ho
 each file was read and lists any line it could not read, with its file and line
 number. Nothing is set as the commander from a `.dek` file: set it after the
 import. The files are read in your browser and never uploaded; only the card
-names go to Scryfall when you preview.
+names and the printings go to Scryfall when you preview.
 
 An import adds to what the deck already holds: `10 Forest` in a deck with 5
 Forest makes 15, and `4 Negate` joins the Negate already there. When the format's

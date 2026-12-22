@@ -159,6 +159,76 @@ describe("readDecklistFile — CSV", () => {
     expect(read.ok && read.text).toBe('Commander\n1 Jeska, Thrice Reborn\nDeck\n1 Say "Hi"');
   });
 
+  // Header names as each site writes them (I-62, "What the market does"); ManaBox's as read in
+  // public sample files on 2026-12-22.
+  it.each([
+    [
+      "Moxfield",
+      "Count,Tradelist Count,Name,Edition,Condition,Language,Foil,Alter,Proxy,Purchase Price,Collector Number\n1,0,Sol Ring,c21,NM,English,foil,False,False,,263",
+      "1 Sol Ring (C21) 263",
+    ],
+    [
+      "Dragon Shield",
+      "Folder Name,Quantity,Card Name,Set Code,Set Name,Card Number\nMain,1,Sol Ring,C21,Commander 2021,263",
+      "1 Sol Ring (C21) 263",
+    ],
+    [
+      "ManaBox, whose Scryfall ID comes before its set and number",
+      "Name,Set code,Set name,Collector number,Foil,Quantity,ManaBox ID,Scryfall ID\nSol Ring,C21,Commander 2021,263,foil,1,1,A73297D2-580c-4174-a427-265f6916d09f",
+      "1 Sol Ring [scryfall:a73297d2-580c-4174-a427-265f6916d09f]",
+    ],
+    [
+      "a file with the set's name beside its code",
+      "count,name,set,set_code,collector_number,scryfall_id\n1,Sol Ring,Commander 2021,c21,263,",
+      "1 Sol Ring (C21) 263",
+    ],
+    [
+      "a file whose first column is the id, with spaces around its values",
+      "Scryfall ID,Count,Name\n a73297d2-580c-4174-a427-265f6916d09f ,1,Sol Ring",
+      "1 Sol Ring [scryfall:a73297d2-580c-4174-a427-265f6916d09f]",
+    ],
+    [
+      "a file with spaces around its set and number",
+      "Count,Collector Number,Edition,Name\n1, 263 , c21 ,Sol Ring",
+      "1 Sol Ring (C21) 263",
+    ],
+  ])("keeps the printing a row names: %s", (_site, csv, line) => {
+    const read = readDecklistFile("export.csv", csv);
+
+    expect(read.ok && read.text).toBe(`Deck\n${line}`);
+  });
+
+  it("hands the text import the printing it reads back, in its zone", () => {
+    const read = readDecklistFile(
+      "export.csv",
+      "Count,Name,Board,Edition,Collector Number,Scryfall ID\n2,Fire // Ice,Sideboard,dmr,215,\n1,Sol Ring,Main,,,a73297d2-580c-4174-a427-265f6916d09f"
+    );
+
+    expect(parseTextDecklist(read.ok ? read.text : "").cards).toEqual([
+      { name: "Sol Ring", quantity: 1, printing: { scryfallId: "a73297d2-580c-4174-a427-265f6916d09f" } },
+      { name: "Fire // Ice", quantity: 2, zone: "sideboard", printing: { setCode: "dmr", collectorNumber: "215" } },
+    ]);
+  });
+
+  it("takes no other column for a set the file does not carry", () => {
+    const read = readDecklistFile("export.csv", "Count,Name,Collector Number\n1,Opt,59");
+
+    expect(read.ok && read.text).toBe("Deck\n1 Opt");
+  });
+
+  it.each([
+    ["a set without a number", "c21,,"],
+    ["a number without a set", ",263,"],
+    ["a set's full name, which is no code", "Commander 2021,263,"],
+    ["a number that is none", "c21,foil,"],
+    ["text that would break out of the printing", "C21) 1 (ABC,5,"],
+    ["an id that is none", ",,263"],
+  ])("goes by the name when the row names no printing in full: %s", (_case, printing) => {
+    const read = readDecklistFile("export.csv", `Count,Name,Edition,Collector Number,Scryfall ID\n1,Sol Ring,${printing}`);
+
+    expect(read.ok && read.text).toBe("Deck\n1 Sol Ring");
+  });
+
   it("lists a row without a whole positive quantity or a name, by the line it starts on", () => {
     const read = readDecklistFile("rows.csv", 'Amount,Name\n1,"Two\nLines"\nfour,Brainstorm\n2,\n\n3,Ponder');
 

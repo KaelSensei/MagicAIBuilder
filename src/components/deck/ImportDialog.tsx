@@ -322,13 +322,14 @@ export function ImportDialog({
       setMessage(t("import.noCardsFound"));
       return;
     }
-    const names = new Set(decklistLines(parsed).map((line) => line.name));
+    const lines = decklistLines(parsed);
+    const names = new Set(lines.map((line) => line.name));
     setStatus("validating");
     setMessage(t("import.validating", { count: names.size }));
     setLookup(null);
     const requestId = ++previewRequest.current;
     try {
-      const found = await lookUpDecklist(parsed);
+      const found = await lookUpDecklist(lines);
       if (requestId !== previewRequest.current) return;
       setLookup(found);
       setPreview(parsed);

@@ -5,8 +5,10 @@
  * or surrounding spaces: a quantity column, a name column, and an optional zone
  * column whose `Commander`, `Sideboard`, `Maybeboard` or `Considering` values
  * map to the headings `parseTextDecklist` reads; any other zone value means the
- * main deck. Other columns (Moxfield's `Edition`, `Foil`, `Tags`…) are ignored:
- * set codes, foil marks and tags are not kept as data yet (I-62 slice 1).
+ * main deck. A row that names its printing, by a Scryfall id or by a set code
+ * and a collector number, keeps it on its line (I-62 requirement 6.1); a row
+ * with less goes by its name. Other columns (Moxfield's `Foil`, `Tags`…) are
+ * ignored: a deck row stores neither a finish nor tags yet (I-37).
  *
  * Fields follow RFC 4180 (https://www.rfc-editor.org/rfc/rfc4180, read
  * 2026-11-21): a quoted field may hold commas, line breaks and `""` for one
@@ -15,6 +17,11 @@
  *
  * @module import/decklist-file-csv
  */
+import {
+  printingText,
+  sourcePrinting,
+  type PrintingFacts,
+} from "@/lib/deck/line-printing";
 import {
   cardNameForLine,
   sectionLines,
@@ -29,6 +36,16 @@ export const CSV_COLUMNS = {
   quantity: ["count", "quantity", "qty", "amount"],
   name: ["name", "card name"],
   zone: ["board", "section"],
+} as const;
+
+/**
+ * The header names of the columns that name a printing, lower-cased, the surest first: a file may
+ * hold a `Set code` column and a `Set` column with the set's full name.
+ */
+const PRINTING_COLUMNS = {
+  scryfallId: ["scryfall id", "scryfall_id"],
+  setCode: ["set code", "set_code", "edition code", "set id", "edition", "set"],
+  collectorNumber: ["collector number", "collector_number", "card number"],
 } as const;
 
 const ZONE_HEADINGS: ReadonlyMap<string, DecklistHeading> = new Map([
@@ -51,6 +68,7 @@ interface ColumnIndexes {
   readonly quantity: number;
   readonly name: number;
   readonly zone: number;
+  readonly printing: Readonly<Record<keyof PrintingFacts, number>>;
 }
 
 /**
@@ -88,14 +106,35 @@ function columnIndexes(header: readonly string[]): ColumnIndexes | null {
   const quantity = indexOfAny(CSV_COLUMNS.quantity);
   const name = indexOfAny(CSV_COLUMNS.name);
   if (quantity < 0 || name < 0) return null;
-  return { quantity, name, zone: indexOfAny(CSV_COLUMNS.zone) };
+  const indexOfFirst = (accepted: readonly string[]) =>
+    accepted.map((column) => names.indexOf(column)).find((index) => index >= 0) ?? -1;
+  return {
+    quantity,
+    name,
+    zone: indexOfAny(CSV_COLUMNS.zone),
+    printing: {
+      scryfallId: indexOfFirst(PRINTING_COLUMNS.scryfallId),
+      setCode: indexOfFirst(PRINTING_COLUMNS.setCode),
+      collectorNumber: indexOfFirst(PRINTING_COLUMNS.collectorNumber),
+    },
+  };
+}
+
+/** The printing a row names, as its line writes it after the name, or nothing. */
+function printingSuffix({ fields }: CsvRecord, { printing: columns }: ColumnIndexes): string {
+  const printing = sourcePrinting({
+    scryfallId: fields[columns.scryfallId]?.trim(),
+    setCode: fields[columns.setCode]?.trim(),
+    collectorNumber: fields[columns.collectorNumber]?.trim(),
+  });
+  return printing ? ` ${printingText(printing)}` : "";
 }
 
 function cardLineOf(row: CsvRecord, columns: ColumnIndexes): string | null {
   const quantity = (row.fields[columns.quantity] ?? "").trim();
   const name = cardNameForLine(row.fields[columns.name] ?? "");
   if (!QUANTITY.test(quantity) || Number(quantity) === 0 || name === "") return null;
-  return `${Number(quantity)} ${name}`;
+  return `${Number(quantity)} ${name}${printingSuffix(row, columns)}`;
 }
 
 function zoneHeading(row: CsvRecord, columns: ColumnIndexes): DecklistHeading {
