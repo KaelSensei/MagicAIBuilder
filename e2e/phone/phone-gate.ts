@@ -14,12 +14,15 @@ import type {
   Page,
   TestInfo,
 } from "@playwright/test";
-import { expect, test } from "../fixtures";
+import { expect, test, type SeededDecks } from "../fixtures";
 import {
   addCollectionCardThroughApi,
   type CollectionCardSeed,
+  type DeckSeed,
   deleteCollectionCardsThroughApi,
+  publishDeckThroughApi,
   seedPublicDeck,
+  shareDeckThroughApi,
   suppressOnboarding,
 } from "../helpers";
 
@@ -28,15 +31,23 @@ const PROFILE_USERNAME = "phonegateowner";
 
 /**
  * The bar at the top of a page: the app's `Header` with its phone menu, the
- * landing page's own navigation, or none (the sign-in card).
+ * landing page's own navigation, or none (the sign-in card, a table view).
  */
 export type PhoneTopBar = "app-header" | "landing-nav" | "none";
+
+/** What a page whose address depends on its data seeds that data with. */
+export interface PhonePageSeeds {
+  readonly request: APIRequestContext;
+  /** Decks created here are deleted after the test. */
+  readonly seededDeck: SeededDecks;
+}
 
 /** A page the gate checks. */
 export interface PhonePage {
   /** Names the test. */
   readonly name: string;
-  readonly path: string;
+  /** The address, or a function that seeds the page's data and answers it. */
+  readonly path: string | ((seeds: PhonePageSeeds) => Promise<string>);
   /** Whether the page needs the signed-in project's session. */
   readonly signedIn: boolean;
   readonly topBar: PhoneTopBar;
@@ -85,6 +96,34 @@ async function seedCollectionRows(request: APIRequestContext): Promise<void> {
     COLLECTION_ROWS.map((row) => addCollectionCardThroughApi(request, row))
   );
 }
+
+/**
+ * The deck behind the table views: a long deck name, a card name that is one
+ * long word, and a count of two digits.
+ */
+const TABLE_VIEW_DECK: DeckSeed = {
+  name: "Phone Gate Table View of a Deck With a Long Name",
+  cards: [
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000621",
+      name: "Rograkh, Son of Rohgahh",
+      category: "commander",
+      isCommander: true,
+    },
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000622",
+      name: "Asmoranomardicadaistinaculdacar",
+      category: "creature",
+    },
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000623",
+      name: "Mountain",
+      typeLine: "Basic Land — Mountain",
+      category: "land",
+      quantity: 35,
+    },
+  ],
+};
 
 /** Every page the gate blocks on. Add a page here once it passes. */
 export const PHONE_PAGES: readonly PhonePage[] = [
@@ -138,6 +177,25 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     prepare: seedCollectionRows,
     cleanUp: removeCollectionRows,
   },
+  {
+    name: "table view of a public deck",
+    path: async ({ request, seededDeck }) => {
+      const deckId = await seededDeck.create(TABLE_VIEW_DECK);
+      await publishDeckThroughApi(request, deckId);
+      return `/deck/${deckId}/table`;
+    },
+    signedIn: false,
+    topBar: "none",
+  },
+  {
+    name: "table view of a shared deck in French",
+    path: async ({ request, seededDeck }) => {
+      const deckId = await seededDeck.create(TABLE_VIEW_DECK);
+      return `/fr/share/${await shareDeckThroughApi(request, deckId)}/table`;
+    },
+    signedIn: false,
+    topBar: "none",
+  },
 ];
 
 /**
@@ -153,12 +211,9 @@ const ONE_ROW_BAR_MAX_HEIGHT = 80;
 const PRIMARY_LINK_COUNT = 3;
 
 /** Opens a page with the onboarding dialog kept out of the way. */
-export async function openPhonePage(
-  page: Page,
-  phonePage: PhonePage
-): Promise<void> {
+export async function openPhonePage(page: Page, path: string): Promise<void> {
   await suppressOnboarding(page);
-  await page.goto(phonePage.path);
+  await page.goto(path);
   // The sign-in card has no `main`; every other listed page has one.
   await expect(page.locator("main, form").first()).toBeVisible();
 }
@@ -300,10 +355,16 @@ export function definePhoneGateTests({
     test(
       `${phonePage.name} fits a phone`,
       { tag: "@phone" },
-      async ({ page, request }, testInfo) => {
+      async ({ page, request, seededDeck }, testInfo) => {
         await phonePage.prepare?.(request);
         try {
-          await openPhonePage(page, phonePage);
+          const { path } = phonePage;
+          await openPhonePage(
+            page,
+            typeof path === "string"
+              ? path
+              : await path({ request, seededDeck })
+          );
           await expectNoHorizontalScroll(page);
           await expectTopBarFits(page, phonePage.topBar);
           await captureWidths(page, testInfo, phonePage);

@@ -48,6 +48,7 @@ const isCrawlable = (path: string): boolean =>
 /** Locale-free URLs of pages that show one user's decks or cards. */
 const PRIVATE_PAGES = [
   "/share/some-token",
+  "/share/some-token/table",
   "/builder/deck-1",
   "/collection",
   "/stats",
@@ -57,6 +58,8 @@ const PRIVATE_PAGES = [
 const PUBLIC_PAGES = [
   "/",
   "/deck/deck-1",
+  // Its canonical address is the deck page, which a crawler must fetch to read.
+  "/deck/deck-1/table",
   "/u/someone",
   "/commanders/atraxa/decks",
   "/rules/game-changers",

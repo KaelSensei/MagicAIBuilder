@@ -354,6 +354,52 @@ export async function addCardsThroughApi(
 }
 
 /**
+ * Makes a deck public, as the builder's visibility switch does.
+ *
+ * @throws Error when the API refuses the change.
+ */
+export async function publishDeckThroughApi(
+  request: APIRequestContext,
+  deckId: string
+): Promise<void> {
+  const published = await request.patch(`/api/decks/${deckId}`, {
+    data: { isPublic: true },
+  });
+  if (!published.ok()) {
+    throw new Error(
+      `publish failed: ${published.status()} ${await published.text()}`
+    );
+  }
+}
+
+/**
+ * Opens a share link for a deck, as its owner.
+ *
+ * @returns the link's token
+ * @throws Error when the API refuses the link or answers without a token.
+ */
+export async function shareDeckThroughApi(
+  request: APIRequestContext,
+  deckId: string
+): Promise<string> {
+  const created = await request.post(`/api/decks/${deckId}/share`);
+  if (!created.ok()) {
+    throw new Error(
+      `share failed: ${created.status()} ${await created.text()}`
+    );
+  }
+  const body: unknown = await created.json();
+  if (
+    !isRecord(body) ||
+    typeof body.shareToken !== "string" ||
+    body.shareToken === ""
+  ) {
+    throw new Error("share response did not include a token");
+  }
+  return body.shareToken;
+}
+
+/**
  * Deletes a deck after its test, resending once or twice if the connection
  * resets (see {@link IDEMPOTENT_MAX_RETRIES}).
  *
@@ -488,12 +534,7 @@ export async function seedPublicDeck(
   }
   const deck = (await created.json()) as { id: string };
 
-  const published = await request.patch(`/api/decks/${deck.id}`, {
-    data: { isPublic: true },
-  });
-  if (!published.ok()) {
-    throw new Error(`publish failed: ${published.status()} ${await published.text()}`);
-  }
+  await publishDeckThroughApi(request, deck.id);
 
   return { deckId: deck.id, username: username.toLowerCase(), deckName };
 }
