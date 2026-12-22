@@ -15,6 +15,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { MIN_TARGET_SIZE, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import type { PlaytestActionLogEntry } from "@/lib/playtest/engine";
 import { useLogMessageText } from "@/hooks/useLogMessageText";
 
@@ -65,7 +67,11 @@ export function ActionLogEntryRow({
         type="button"
         onClick={onStartEdit}
         aria-label={t("edit")}
-        className="p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        className={cn(
+          MIN_TARGET_SIZE,
+          TOUCH_MIN_WIDTH,
+          "p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        )}
       >
         <Pencil className="h-3 w-3" aria-hidden="true" />
       </button>
@@ -73,7 +79,11 @@ export function ActionLogEntryRow({
         type="button"
         onClick={onRemove}
         aria-label={t("remove")}
-        className="p-1 text-[var(--text-secondary)] hover:text-red-300"
+        className={cn(
+          MIN_TARGET_SIZE,
+          TOUCH_MIN_WIDTH,
+          "p-1 text-[var(--text-secondary)] hover:text-red-300"
+        )}
       >
         <Trash2 className="h-3 w-3" aria-hidden="true" />
       </button>

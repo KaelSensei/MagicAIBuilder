@@ -15,6 +15,7 @@ import { DICE_GUARDS } from "./guards/dice-guards";
 import { HISTORY_GUARDS } from "./guards/history-guards";
 import { LIFE_GUARDS } from "./guards/life-guards";
 import { MULLIGAN_GUARDS } from "./guards/mulligan-guards";
+import { PERMANENT_GROUP_GUARDS } from "./guards/permanent-group-guards";
 import { PUT_FROM_LIBRARY_GUARDS } from "./guards/put-from-library-guards";
 import { SHUFFLE_LIBRARY_GUARDS } from "./guards/shuffle-library-guards";
 import { TURN_GUARDS } from "./guards/turn-guards";
@@ -29,6 +30,7 @@ const CONCERN_TABLES: readonly object[] = [
   HISTORY_GUARDS,
   LIFE_GUARDS,
   MULLIGAN_GUARDS,
+  PERMANENT_GROUP_GUARDS,
   PUT_FROM_LIBRARY_GUARDS,
   SHUFFLE_LIBRARY_GUARDS,
   TURN_GUARDS,

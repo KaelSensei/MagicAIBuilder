@@ -1,7 +1,8 @@
 /**
  * The put-from-library command through the reducer: the player searches their library, as a tutor
- * tells them to (CR 701.23a), and puts the cards they found onto the battlefield, as one undo
- * step with one log line. The library is shuffled only when the player asks (I-07, US-07-14-01).
+ * tells them to (CR 701.23a), and puts the cards they found onto the battlefield or into their
+ * hand, as one undo step with one log line. The library is shuffled only when the player asks
+ * (I-07, US-07-14-01).
  *
  * The game is dealt in deck order (a random source that never swaps) so every zone is known;
  * the shuffle itself then reads a seeded source, so the new order is fixed by the seed.
@@ -56,7 +57,19 @@ function put(
 ): PlaytestEngine {
   return reducePlaytest(
     state,
-    { type: "putFromLibrary", cardIds, shuffle },
+    { type: "putFromLibrary", cardIds, to: "battlefield", shuffle },
+    depsWith(seededRandom(7))
+  );
+}
+
+function takeIntoHand(
+  state: PlaytestEngine,
+  cardIds: readonly string[],
+  shuffle = false
+): PlaytestEngine {
+  return reducePlaytest(
+    state,
+    { type: "putFromLibrary", cardIds, to: "hand", shuffle },
     depsWith(seededRandom(7))
   );
 }
@@ -116,7 +129,7 @@ describe("putting cards from the library onto the battlefield (CR 701.23a)", () 
       expect(after.actionLog).toHaveLength(before.actionLog.length + 1);
       expect(after.actionLog.at(-1)?.message).toEqual({
         key,
-        params: { cards: ["Card 12", "Card 8"] },
+        params: { cards: ["Card 12", "Card 8"], to: "battlefield" },
       });
       expect(after.history).toHaveLength(before.history.length + 1);
       expect(reducePlaytest(after, { type: "undo" })).toBe(before);
@@ -147,5 +160,58 @@ describe("putting cards from the library onto the battlefield (CR 701.23a)", () 
 
     expect(top).toBeDefined();
     expect(put(choosing, top === undefined ? [] : [top])).toBe(choosing);
+  });
+});
+
+describe("putting cards from the library into the hand (CR 701.23a)", () => {
+  it("adds the chosen cards after the hand, in the order chosen, and keeps the library's order", () => {
+    const before = dealtGame();
+
+    const after = takeIntoHand(before, ["c15", "c10"]);
+
+    expect(ids(after.hand)).toEqual([...ids(before.hand), "c15", "c10"]);
+    expect(ids(after.library)).toEqual(
+      without(ids(before.library), ["c15", "c10"])
+    );
+    expect(after.battlefield).toEqual(before.battlefield);
+  });
+
+  it("shuffles only what is left of the library when the player asks (CR 701.24a)", () => {
+    const before = dealtGame();
+
+    const after = takeIntoHand(before, ["c12"], true);
+
+    const left = without(ids(before.library), ["c12"]);
+    expect(ids(after.library)).not.toEqual(left);
+    expect([...ids(after.library)].sort()).toEqual([...left].sort());
+    expect(ids(after.hand).at(-1)).toBe("c12");
+  });
+
+  it.each([
+    { shuffle: false, key: "putFromLibrary" },
+    { shuffle: true, key: "putFromLibraryAndShuffled" },
+  ])(
+    "is one undo step with one line naming the cards and the hand ($key)",
+    ({ shuffle, key }) => {
+      const before = dealtGame();
+
+      const after = takeIntoHand(before, ["c12", "c8"], shuffle);
+
+      expect(after.actionLog).toHaveLength(before.actionLog.length + 1);
+      expect(after.actionLog.at(-1)?.message).toEqual({
+        key,
+        params: { cards: ["Card 12", "Card 8"], to: "hand" },
+      });
+      expect(reducePlaytest(after, { type: "undo" })).toBe(before);
+    }
+  );
+
+  // CR 121.5: cards an effect puts into the hand without the word "draw" are not drawn.
+  it("counts the cards as seen, not as drawn", () => {
+    const after = takeIntoHand(dealtGame(), ["c12", "c8"]);
+
+    expect(summarizeActionLog(after.actionLog)).toEqual([
+      expect.objectContaining({ cardsSeen: 2, draws: 0 }),
+    ]);
   });
 });
