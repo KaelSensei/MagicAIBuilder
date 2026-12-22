@@ -287,6 +287,24 @@ async function printingToAdd(
   return unknownChoice;
 }
 
+/**
+ * The row of `deck` that takes one more copy when `card` is added to `zone`, if there is one. A
+ * printing the player or their decklist names raises only its own row, so the deck keeps both
+ * printings (I-57 requirement 2.1); any other add raises the card's row whatever its printing.
+ */
+function rowTakingCopy(
+  deck: Deck,
+  card: ScryfallCard,
+  { zone, printing }: Required<Pick<CardAddition, "zone" | "printing">>
+): DeckCard | undefined {
+  return uniqueDeckCards(deck).find(
+    (row) =>
+      row.name === card.name &&
+      row.zone === zone &&
+      (printing !== "explicit" || (row.scryfallId ?? row.id) === card.id)
+  );
+}
+
 function syncDeckCards(deck: Deck, cards: readonly DeckCard[]): Deck {
   return deckFromZoneCards(deck, cards);
 }
@@ -616,7 +634,8 @@ export interface CardAddition {
   readonly zone?: DeckZone;
   /**
    * Whether the player chose this printing; `owned-first` when omitted. The printing selector
-   * passes `explicit`, so the printing picked there is never replaced (I-57 defect 1).
+   * passes `explicit`, and so does an import for a printing its decklist names, so that printing
+   * is never replaced (I-57 defect 1) and has a row of its own beside the card's other printings.
    */
   readonly printing?: PrintingChoice;
 }
@@ -2089,9 +2108,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     );
     // At the limit across every row and zone the limit counts → skip, and say so
     if (room < 1) return { kind: "at-copy-limit", format: deck.format };
-    const exists = uniqueDeckCards(deck).find(
-      (c) => c.name === card.name && c.zone === zone
-    );
+    const exists = rowTakingCopy(deck, card, { zone, printing });
     if (exists) {
       // Basic land already present — skip (caller should pass quantity on first add)
       if (isBasic) return { kind: "basic-land-held" };
