@@ -322,7 +322,10 @@
   },
   "groups": {
     "collapseAll": "Collapse all",
-    "expandAll": "Expand all"
+    "expandAll": "Expand all",
+    "allCards": "All Cards",
+    "manaValue": "{value} CMC",
+    "multicolor": "Multicolor"
   },
   "collectionToggle": {
     "label": "Collection",
