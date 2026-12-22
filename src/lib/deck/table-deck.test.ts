@@ -7,7 +7,12 @@
  */
 import { describe, expect, it } from "vitest";
 import { tableDeckOf, type TableDeckRow } from "./table-deck";
-import { searchTableGroups, type TableGroup } from "./table-deck-groups";
+import {
+  cardsInReadingOrder,
+  placeInReadingOrder,
+  searchTableGroups,
+  type TableGroup,
+} from "./table-deck-groups";
 
 /** One stored row: a main-deck artifact with one copy unless told otherwise. */
 function aRow(
@@ -172,4 +177,51 @@ describe("searchTableGroups", () => {
   it("finds nothing when one of the words is missing from the name", () => {
     expect(searchTableGroups(groups, "sol vault")).toEqual([]);
   });
+});
+
+describe("cardsInReadingOrder", () => {
+  it("reads the command zone first, then each group from top to bottom", () => {
+    const { commandZone, groups } = tableDeckOf({
+      name: "Reading",
+      cards: [
+        aRow("Island", { category: "land", quantity: 30 }),
+        aRow("Sol Ring"),
+        aRow("Arcane Signet"),
+        LURRUS,
+        TYMNA,
+        THRASIOS,
+      ],
+    });
+
+    expect(
+      cardsInReadingOrder(commandZone, groups).map((card) => card.name)
+    ).toEqual([
+      "Thrasios, Triton Hero",
+      "Tymna the Weaver",
+      "Lurrus of the Dream-Den",
+      "Arcane Signet",
+      "Sol Ring",
+      "Island",
+    ]);
+  });
+});
+
+describe("placeInReadingOrder", () => {
+  const cards = [THRASIOS, aRow("Sol Ring"), aRow("Island")];
+
+  it.each([
+    ["Thrasios, Triton Hero", 1, undefined, "Sol Ring"],
+    ["Sol Ring", 2, "Thrasios, Triton Hero", "Island"],
+    ["Island", 3, "Sol Ring", undefined],
+  ])(
+    "gives %s its position and the cards on each side, none past an end",
+    (name, current, previous, next) => {
+      const place = placeInReadingOrder(cards, `row-${name}`);
+
+      expect(place.current).toBe(current);
+      expect(place.total).toBe(3);
+      expect(place.previous?.name).toBe(previous);
+      expect(place.next?.name).toBe(next);
+    }
+  );
 });
