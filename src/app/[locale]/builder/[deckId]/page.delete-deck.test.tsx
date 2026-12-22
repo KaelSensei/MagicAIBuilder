@@ -23,6 +23,7 @@ import {
   DeckApiRefusal,
   emptyApiDeck,
 } from "@/test/in-memory-deck-api";
+import { aLegalityVerdict } from "@/test/builders/legality";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
 import { recordToasts } from "@/test/toast-recorder";
@@ -42,6 +43,9 @@ const toasts = recordToasts();
 
 setupMsw(
   ...deckApiHandlers(api),
+  http.get("/api/decks/:id/legality", () =>
+    HttpResponse.json(aLegalityVerdict())
+  ),
   // Game Changers, banlist and the search panel read the shared Scryfall cache; empty lists will do.
   http.get("/api/cache/search", () =>
     HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })

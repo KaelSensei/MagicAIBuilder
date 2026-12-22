@@ -24,6 +24,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import { EMPTY_SEARCH_RESPONSE, type ScryfallCard } from "@/lib/scryfall/types";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
+import { aLegalityVerdict } from "@/test/builders/legality";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
 import BuilderPage from "./page";
@@ -161,6 +162,9 @@ async function clickSearchRow(
 
 describe("characterization: choosing the command zone from the builder", () => {
   setupMsw(
+    http.get("/api/decks/:id/legality", () =>
+      HttpResponse.json(aLegalityVerdict())
+    ),
     http.get("/api/cache/search", ({ request }) => {
       const query = new URL(request.url).searchParams.get("query") ?? "";
       const data = query.includes(THRASIOS.name)
