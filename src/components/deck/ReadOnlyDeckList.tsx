@@ -22,6 +22,7 @@ import {
   groupCards,
   ImageGroup,
   TextGroup,
+  useCategoryName,
   type ReadOnlyCard,
 } from "./ReadOnlyCardGroups";
 import { LIST_COLUMNS_CLASS, LIST_FILTER_CLASS } from "./deck-showcase-layout";
@@ -78,6 +79,7 @@ interface ReadOnlyDeckListProps {
  */
 export function ReadOnlyDeckList({ cards, onPreview }: ReadOnlyDeckListProps) {
   const t = useTranslations("deck.share");
+  const categoryName = useCategoryName();
   const [category, setCategory] = useState<string>(ALL);
   const [view, setView] = useState<ListView>("list");
   const groups = useMemo(() => groupCards(cards), [cards]);
@@ -116,7 +118,7 @@ export function ReadOnlyDeckList({ cards, onPreview }: ReadOnlyDeckListProps) {
           {groups.map((group) => (
             <CategoryButton
               key={group.id}
-              label={group.label}
+              label={categoryName(group.id)}
               count={group.count}
               pressed={category === group.id}
               onPress={() => setCategory(group.id)}
