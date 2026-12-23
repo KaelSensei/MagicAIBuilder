@@ -12,9 +12,11 @@ import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, Copy, KeyRound, Loader2, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import { useApiKeys, type ApiKeySummary } from "@/hooks/useApiKeys";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 // From `scopes`, never `keys`: the latter imports node:crypto, and pulling it
 // into a client component would ship the minting code to the browser.
 import { API_SCOPES } from "@/lib/api/scopes";
+import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { cn } from "@/components/ui/utils";
 
 /** Expiry choices offered; `0` means "until revoked". */
@@ -28,19 +30,9 @@ function FreshTokenPanel({
   readonly onDismiss: () => void;
 }) {
   const t = useTranslations("settings");
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(token);
-      setCopied(true);
-    } catch {
-      // Clipboard access can be refused (insecure context, denied permission).
-      // The token is on screen and selectable, so this is a lost convenience,
-      // not a lost key — saying "copied" when nothing was would be worse.
-      setCopied(false);
-    }
-  }
+  // The key is never shown again, so a refused copy must be read before the
+  // panel is dismissed. It is on screen: one click selects the whole of it.
+  const [copied, copy, refused] = useCopyToClipboard();
 
   return (
     <section
@@ -58,12 +50,12 @@ function FreshTokenPanel({
         {t("apiKeys.tokenOnce.body")}
       </p>
       <div className="flex items-center gap-2">
-        <code className="flex-1 min-w-0 break-all rounded bg-[var(--surface-hover)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]">
+        <code className="flex-1 min-w-0 select-all break-all rounded bg-[var(--surface-hover)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]">
           {token}
         </code>
         <button
           type="button"
-          onClick={() => void copy()}
+          onClick={() => void copy(token)}
           className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--line)] px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
         >
           {copied ? (
@@ -74,6 +66,7 @@ function FreshTokenPanel({
           {copied ? t("apiKeys.tokenOnce.copied") : t("apiKeys.tokenOnce.copy")}
         </button>
       </div>
+      {refused && <CopyRefusedNotice instead="select" />}
       <button
         type="button"
         onClick={onDismiss}

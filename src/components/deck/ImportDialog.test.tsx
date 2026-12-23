@@ -19,6 +19,7 @@ vi.mock(import("@/lib/deck/batch-fetch"), () => ({ fetchInBatches }));
 vi.mock("@/lib/deck/store", () => ({
   useDeckStore: (select: (state: object) => unknown) => select({
     activeDeckId: "deck-1",
+    decks: {},
     addCard,
     setCommander: vi.fn(),
     setPartner: vi.fn(),

@@ -4,7 +4,7 @@
  */
 import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { X, Copy, Download, Check } from "lucide-react";
+import { X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   DIALOG_CLOSE_TARGET,
@@ -13,18 +13,13 @@ import {
 } from "@/components/ui/dialog-layout";
 import { cn } from "@/components/ui/utils";
 import type { Deck } from "@/lib/deck/types";
-import {
-  buildShoppingList,
-  formatShoppingListText,
-} from "@/lib/collection/shopping-list";
-import { formatAcquisitionCsv } from "@/lib/collection/acquisition-csv";
+import { buildShoppingList } from "@/lib/collection/shopping-list";
 import { useAcquisitionIntent } from "@/hooks/useAcquisitionIntent";
-import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
-import { downloadTextFile } from "@/lib/download-text-file";
-import { underscoreFileStem } from "@/lib/text/slug";
+import { ShoppingListActions } from "./ShoppingListActions";
 import { ShoppingListRow } from "./ShoppingListRow";
 
-interface ShoppingListModalProps {
+/** The deck to buy for, what the player owns, and who hears the list close. */
+export interface ShoppingListModalProps {
   readonly deck: Deck;
   readonly ownedQuantities: Readonly<Record<string, number>>;
   readonly ownerId: string;
@@ -40,7 +35,6 @@ export function ShoppingListModal({
   const t = useTranslations("deck");
   const tCommon = useTranslations("common");
   const format = useFormatter();
-  const [copied, copy] = useCopyToClipboard();
   const { intentById, setIntent } = useAcquisitionIntent(deck.id);
 
   // USD, like every other price surface (technical.md, "Money").
@@ -84,17 +78,6 @@ export function ShoppingListModal({
   } else if (pricedQuantity === 0 && unpricedQuantity > 0) {
     totalLabel = t("buyList.priceUnavailable");
   }
-
-  const handleCopy = () => {
-    const text = formatShoppingListText(buyNowItems);
-    void copy(text);
-  };
-
-  const handleExportCsv = () => {
-    const csv = formatAcquisitionCsv(buyNowItems);
-    const deckSlug = underscoreFileStem(deck.name);
-    downloadTextFile(csv, `${deckSlug}-buy-now.csv`, "text/csv");
-  };
 
   return (
     <Dialog.Root
@@ -185,30 +168,7 @@ export function ShoppingListModal({
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCopy}
-                disabled={buyNowItems.length === 0}
-                className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border border-[var(--line)] hover:border-[var(--border)] text-sm text-[var(--text-primary)] transition-colors disabled:opacity-40"
-              >
-                {copied ? (
-                  <Check className="w-3.5 h-3.5 text-green-400" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                {copied ? t("buyList.copied") : t("buyList.copyBuyNow")}
-              </button>
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                disabled={buyNowItems.length === 0}
-                className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-sm font-medium transition-colors disabled:opacity-40"
-              >
-                <Download className="w-3.5 h-3.5" />
-                {t("buyList.exportBuyNowCsv")}
-              </button>
-            </div>
+            <ShoppingListActions items={buyNowItems} deckName={deck.name} />
           </div>
         </Dialog.Content>
       </Dialog.Portal>

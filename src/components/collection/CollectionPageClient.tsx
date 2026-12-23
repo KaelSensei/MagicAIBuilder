@@ -17,6 +17,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { useCollectionRowWrites } from "@/hooks/useCollectionRowWrites";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { useCollectionStore } from "@/lib/collection/store";
 import { AddToCollectionDialog } from "./AddToCollectionDialog";
 import { EmptyCollection } from "./EmptyCollection";
@@ -25,6 +26,7 @@ import { formatCollectionPrintingCsv } from "@/lib/collection/printing-csv";
 import { downloadTextFile } from "@/lib/download-text-file";
 import { Button } from "@/components/ui/Button";
 import { cardSurfaceClassName } from "@/components/ui/Card";
+import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { Input } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
@@ -81,7 +83,7 @@ export function CollectionPageClient() {
     c.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const [copied, setCopied] = useState(false);
+  const [copied, copy, refused] = useCopyToClipboard();
   const [printingsTarget, setPrintingsTarget] = useState<CollectionCard | null>(
     null
   );
@@ -100,12 +102,7 @@ export function CollectionPageClient() {
     [allCards]
   );
 
-  const handleCopyText = useCallback(async () => {
-    const text = formatCollectionText(exportCards);
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1200);
-  }, [exportCards]);
+  const handleCopyText = () => void copy(formatCollectionText(exportCards));
 
   const handleExportCsv = useCallback(() => {
     const csv = formatCollectionPrintingCsv(exportCards);
@@ -218,6 +215,12 @@ export function CollectionPageClient() {
               onOpenChange={setAddDialogOpen}
             />
           </div>
+          {refused && (
+            <CopyRefusedNotice
+              instead="download"
+              className="basis-full sm:text-right"
+            />
+          )}
         </div>
 
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">

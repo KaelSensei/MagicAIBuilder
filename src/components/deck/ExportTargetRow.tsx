@@ -6,8 +6,8 @@
  * not be read, with Try again (AC-50-04).
  *
  * Deck interchange, UI, inside `ExportModal`, which builds each target's
- * result, reads the printings and owns the ticked choices and the "copied"
- * state. Not responsible for building the result (`exportDeckWithOptions`).
+ * result, reads the printings and owns the ticked choices and the copy's
+ * outcome. Not responsible for building the result (`exportDeckWithOptions`).
  *
  * @module deck/ExportTargetRow
  */
@@ -17,6 +17,7 @@ import { ExportPicturesUnread } from "./ExportPicturesUnread";
 import { ExportTargetButtons } from "./ExportTargetButtons";
 import { ExportTargetOptions } from "./ExportTargetOptions";
 import type { ExportContextState } from "@/hooks/useExportContext";
+import type { ExportCopyOutcome } from "@/hooks/useExportCopy";
 import type {
   ExportNotice,
   ExportOptions,
@@ -57,8 +58,8 @@ interface ExportTargetRowProps {
   /** The choices ticked under this row. */
   readonly options: ExportOptions;
   readonly onOptionsChange: (options: ExportOptions) => void;
-  /** True for a moment after this target's text was copied. */
-  readonly copied: boolean;
+  /** What became of the latest copy of this target's text; null when there is nothing to say. */
+  readonly copyOutcome: ExportCopyOutcome | null;
   readonly onCopy: () => void;
 }
 
@@ -71,7 +72,7 @@ export function ExportTargetRow({
   state,
   options,
   onOptionsChange,
-  copied,
+  copyOutcome,
   onCopy,
 }: ExportTargetRowProps) {
   const ready = state.status === "ready";
@@ -82,7 +83,7 @@ export function ExportTargetRow({
         label={label}
         result={result}
         ready={ready}
-        copied={copied}
+        copyOutcome={copyOutcome}
         onCopy={onCopy}
       />
       {format === "arena" ? (
