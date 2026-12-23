@@ -74,6 +74,16 @@ function saved(zone: DeckZone): readonly string[] {
     .toSorted((a, b) => a.localeCompare(b));
 }
 
+/** The category of each of the deck's rows, in the deck's order, on screen. */
+function shownCategories(): readonly string[] {
+  return (store().decks[DECK_ID]?.cards ?? []).map((card) => card.category);
+}
+
+/** The category of each of the deck's rows, in the deck's order, on the server. */
+function savedCategories(): readonly string[] {
+  return (api.savedDeck(DECK_ID)?.cards ?? []).map((card) => card.category);
+}
+
 const refusal = new DeckApiRefusal(500);
 
 beforeEach(async () => {
@@ -243,10 +253,190 @@ describe("undoing a move of several cards", () => {
   });
 });
 
+describe("undoing a change of category", () => {
+  it("files every card back where it was, at once", async () => {
+    await openDeck(
+      row("Bolt"),
+      { ...row("Ring"), category: "ramp" },
+      row("Signet")
+    );
+    await store().bulkSetCategory(["Bolt", "Ring"], "removal");
+    expect(savedCategories()).toEqual(["removal", "removal", "artifact"]);
+
+    await store().undo();
+
+    expect(savedCategories()).toEqual(["artifact", "ramp", "artifact"]);
+    expect(shownCategories()).toEqual(["artifact", "ramp", "artifact"]);
+    expect(store().undoStack).toEqual([]);
+    expect(recordedToasts(toasts)).toEqual([["info", "↩ Undo applied"]]);
+  });
+
+  it("files a single card back too", async () => {
+    await store().updateCardCategory("Ring", "ramp");
+    expect(savedCategories()).toEqual([
+      "artifact",
+      "ramp",
+      "artifact",
+      "artifact",
+    ]);
+
+    await store().undo();
+
+    expect(savedCategories()).toEqual(Array(4).fill("artifact"));
+    expect(store().undoStack).toEqual([]);
+  });
+
+  it("leaves out the cards the server refused, and says so once", async () => {
+    api.updateCardCategory
+      .mockRejectedValueOnce(refusal)
+      .mockRejectedValueOnce(refusal);
+
+    await store().bulkSetCategory(["Bolt", "Ring", "Signet"], "ramp");
+
+    expect(shownCategories()).toEqual([
+      "artifact",
+      "artifact",
+      "ramp",
+      "artifact",
+    ]);
+    expect(recordedToasts(toasts)).toEqual([
+      ["error", "Could not save card category. Please retry."],
+    ]);
+    expect(store().undoStack).toEqual([
+      expect.objectContaining({
+        changes: [expect.objectContaining({ cardId: "Signet" })],
+      }),
+    ]);
+  });
+
+  it("records nothing for cards already filed there", async () => {
+    await store().bulkSetCategory(["Bolt", "Ring"], "artifact");
+
+    expect(store().undoStack).toEqual([]);
+    expect(api.updateCardCategory).not.toHaveBeenCalled();
+  });
+
+  it("keeps the later choice of a card filed elsewhere since", async () => {
+    await store().bulkSetCategory(["Bolt", "Ring"], "ramp");
+    // Another change the undo stack does not hold, such as a reload's.
+    useDeckStore.setState(({ decks }) => ({
+      decks: {
+        ...decks,
+        [DECK_ID]: {
+          ...decks[DECK_ID],
+          cards: decks[DECK_ID].cards.map((card) =>
+            card.id === "Ring" ? { ...card, category: "draw" } : card
+          ),
+        },
+      },
+    }));
+
+    await store().undo();
+
+    expect(shownCategories()).toEqual([
+      "artifact",
+      "draw",
+      "artifact",
+      "artifact",
+    ]);
+    expect(api.updateCardCategory).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps what could not be filed back for another try, and says so once", async () => {
+    await store().bulkSetCategory(["Bolt", "Ring", "Signet"], "ramp");
+    api.updateCardCategory
+      .mockRejectedValueOnce(refusal)
+      .mockRejectedValueOnce(refusal);
+
+    await store().undo();
+
+    expect(shownCategories()).toEqual(["ramp", "ramp", "artifact", "artifact"]);
+    expect(recordedToasts(toasts)).toEqual([
+      ["error", "Could not save card category. Please retry."],
+    ]);
+
+    await store().undo();
+    expect(savedCategories()).toEqual(Array(4).fill("artifact"));
+    expect(store().undoStack).toEqual([]);
+  });
+
+  it("is possible while the change is still being saved", async () => {
+    const change = store().bulkSetCategory(["Bolt", "Ring"], "ramp");
+
+    await store().undo();
+    await change;
+
+    expect(savedCategories()).toEqual(Array(4).fill("artifact"));
+    expect(shownCategories()).toEqual(Array(4).fill("artifact"));
+    expect(store().undoStack).toEqual([]);
+  });
+
+  it("reaches the deck the cards are in, once another one is open", async () => {
+    await store().bulkSetCategory(["Bolt", "Ring"], "ramp");
+    useDeckStore.setState(({ decks }) => ({
+      decks: { ...decks, "deck-2": { ...decks[DECK_ID], id: "deck-2" } },
+      activeDeckId: "deck-2",
+    }));
+
+    await store().undo();
+
+    expect(savedCategories()).toEqual(Array(4).fill("artifact"));
+    expect(store().decks["deck-2"].cards[0].category).toBe("ramp");
+  });
+
+  it("forgets a choice the server refused behind a later one", async () => {
+    api.updateCardCategory.mockRejectedValueOnce(refusal);
+
+    await Promise.all([
+      store().updateCardCategory("Ring", "ramp"),
+      store().updateCardCategory("Ring", "draw"),
+    ]);
+
+    expect(savedCategories()[1]).toBe("draw");
+    expect(recordedToasts(toasts)).toEqual([]);
+    expect(store().undoStack).toEqual([
+      expect.objectContaining({
+        changes: [expect.objectContaining({ to: "draw" })],
+      }),
+    ]);
+  });
+
+  it("drops an undo the server refused once the player filed the card again", async () => {
+    await store().updateCardCategory("Ring", "ramp");
+    api.updateCardCategory.mockRejectedValueOnce(refusal);
+
+    const undo = store().undo();
+    const later = store().updateCardCategory("Ring", "draw");
+    await Promise.all([undo, later]);
+
+    expect(savedCategories()[1]).toBe("draw");
+    expect(store().undoStack).toEqual([
+      expect.objectContaining({
+        changes: [expect.objectContaining({ to: "draw" })],
+      }),
+    ]);
+  });
+
+  it("goes back one choice at a time", async () => {
+    await store().updateCardCategory("Ring", "ramp");
+    await store().updateCardCategory("Ring", "draw");
+
+    await store().undo();
+    expect(savedCategories()[1]).toBe("ramp");
+
+    await store().undo();
+    expect(savedCategories()[1]).toBe("artifact");
+  });
+});
+
 describe("a change of several cards refused because the deck changed elsewhere", () => {
   it.each([
     ["a move", () => store().bulkMoveToZone(["Bolt", "Ring"], "maybeboard")],
     ["a removal", () => store().bulkRemoveCards(["Bolt", "Ring"])],
+    [
+      "a change of category",
+      () => store().bulkSetCategory(["Bolt", "Ring"], "ramp"),
+    ],
   ])(
     "reloads the deck once after %s, and leaves nothing to undo",
     async (_change, act) => {
@@ -351,6 +541,16 @@ describe("undoing further back than a removal", () => {
 
     expect(saved("main")).toEqual(["Bolt", "Ring", "Signet", "Tutor"]);
     expect(shown("sideboard")).toEqual([]);
+    expect(store().undoStack).toEqual([]);
+  });
+
+  it("takes back the category chosen before the card was removed", async () => {
+    await store().updateCardCategory("Bolt", "ramp");
+    await store().removeCard("Bolt");
+
+    await undoTimes(2);
+
+    expect(savedCategories()).toEqual(Array(4).fill("artifact"));
     expect(store().undoStack).toEqual([]);
   });
 
