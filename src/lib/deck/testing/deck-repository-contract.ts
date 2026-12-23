@@ -91,6 +91,24 @@ export function newDeckCard(
   };
 }
 
+/** The columns of another printing of a card. */
+const OTHER_PRINTING = {
+  scryfallId: "scryfall-other-printing",
+  imageUri: "https://img.test/other.webp",
+  artCropUri: "https://img.test/other-art.webp",
+  price: 4.5,
+} as const;
+
+/** A bulk edit that changes nothing. */
+const EMPTY_EDIT = {
+  removeCardIds: [],
+  clearSlots: [],
+  quantityChanges: [],
+  printingChanges: [],
+  addCards: [],
+  fields: {},
+} as const;
+
 /**
  * Card names in code-unit order: adapters need not keep insertion order, and
  * the comparison must not depend on the machine's locale.
@@ -511,6 +529,7 @@ export function describeDeckRepositoryContract(
         {
           removeCardIds: [signetId],
           quantityChanges: [{ cardId: forestId, quantity: 12 }],
+          printingChanges: [],
           clearSlots: ["commander"],
           addCards: [SOL_RING, KENRITH_COMMANDER],
           fields: KENRITH_FIELDS,
@@ -537,6 +556,61 @@ export function describeDeckRepositoryContract(
       expect(after.updatedAt.getTime()).toBeGreaterThan(SEEDED_AT.getTime());
     });
 
+    it("reprints a row in place: its id, note, category, zone and copies stay", async () => {
+      const deck = await harness.seedDeck([
+        { ...FOREST, zone: "sideboard", notes: "from the first deck" },
+        SIGNET,
+      ]);
+      const [forestId] = deck.cardIds;
+      const before = await stored(deck.deckId);
+      const forest = before.cards.find((card) => card.id === forestId);
+
+      const result = await harness.repository.applyBulkEdit(
+        { deckId: deck.deckId, expectedVersion: deck.version },
+        {
+          ...EMPTY_EDIT,
+          printingChanges: [{ cardId: forestId, ...OTHER_PRINTING }],
+        }
+      );
+
+      expect(result).toMatchObject({
+        kind: "saved",
+        version: deck.version + 1,
+      });
+      const after = await stored(deck.deckId);
+      expect(after.cards.find((card) => card.id === forestId)).toEqual({
+        ...forest,
+        ...OTHER_PRINTING,
+      });
+      expect(after.cards).toHaveLength(2);
+      expect(after.commanderId).toBeNull();
+    });
+
+    it("records the new printing of a command-zone row on the deck, over the fields written", async () => {
+      const deck = await harness.seedDeck([ATRAXA_COMMANDER, SIGNET]);
+      const [atraxaId] = deck.cardIds;
+
+      const result = await harness.repository.applyBulkEdit(
+        { deckId: deck.deckId },
+        {
+          ...EMPTY_EDIT,
+          printingChanges: [{ cardId: atraxaId, ...OTHER_PRINTING }],
+          fields: {
+            commanderId: ATRAXA_COMMANDER.scryfallId,
+            commanderName: ATRAXA_COMMANDER.name,
+          },
+        }
+      );
+
+      expect(result.kind).toBe("saved");
+      expect(await stored(deck.deckId)).toMatchObject({
+        commanderId: OTHER_PRINTING.scryfallId,
+        commanderName: ATRAXA_COMMANDER.name,
+        partnerId: null,
+        companionId: null,
+      });
+    });
+
     it("stores nothing and answers stale when the expected version is outdated", async () => {
       const deck = await harness.seedDeck([SIGNET, FOREST]);
       const [signetId, forestId] = deck.cardIds;
@@ -546,6 +620,7 @@ export function describeDeckRepositoryContract(
         {
           removeCardIds: [signetId],
           quantityChanges: [{ cardId: forestId, quantity: 12 }],
+          printingChanges: [],
           clearSlots: [],
           addCards: [SOL_RING],
           fields: {},
@@ -563,13 +638,14 @@ export function describeDeckRepositoryContract(
     });
 
     it.each([
-      ["removes", { removeCardIds: ["no-such-row"], quantityChanges: [] }],
+      ["removes", { removeCardIds: ["no-such-row"] }],
       [
         "resizes",
-        {
-          removeCardIds: [],
-          quantityChanges: [{ cardId: "no-such-row", quantity: 2 }],
-        },
+        { quantityChanges: [{ cardId: "no-such-row", quantity: 2 }] },
+      ],
+      [
+        "reprints",
+        { printingChanges: [{ cardId: "no-such-row", ...OTHER_PRINTING }] },
       ],
     ])(
       "answers stale and stores nothing when the edit %s a row the deck does not hold",
@@ -581,6 +657,9 @@ export function describeDeckRepositoryContract(
         const result = await harness.repository.applyBulkEdit(
           { deckId: deck.deckId },
           {
+            removeCardIds: [],
+            quantityChanges: [],
+            printingChanges: [],
             ...rows,
             clearSlots: ["commander"],
             addCards: [KENRITH_COMMANDER],

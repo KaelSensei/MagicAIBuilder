@@ -351,6 +351,7 @@ describe("deck store — a write the server refuses as stale", () => {
       store().applyBulkEdit({
         removedCardIds: [SOL_RING.id],
         quantityChanges: [],
+        printingChanges: [],
         additions: [],
         commandZone: null,
       })

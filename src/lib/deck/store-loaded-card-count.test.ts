@@ -246,6 +246,7 @@ describe("deck store — cardRowCount follows the loaded rows", () => {
     await useDeckStore.getState().applyBulkEdit({
       removedCardIds: [MANA_CRYPT.id],
       quantityChanges: [],
+      printingChanges: [],
       additions: [],
       commandZone: null,
     });

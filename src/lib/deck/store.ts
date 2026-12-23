@@ -73,7 +73,6 @@ import {
   addCardPayload,
   restoredCardPayload,
   apiDeckToStoreDeck,
-  commandCardPayload,
   createEmptyDeck,
   isDeckStub,
   makeDeckCard,
@@ -99,6 +98,7 @@ import {
   type ChangeBatch,
   type DeckAction,
   type DeckChange,
+  type PrintingBatch,
 } from "./change-batch";
 import { oneAtATime } from "./one-at-a-time";
 import {
@@ -1827,8 +1827,68 @@ async function undoBatch(
   return undone.includes(true) ? true : undefined;
 }
 
+/**
+ * Saves a set of row changes in one request and shows the deck it answers.
+ *
+ * @returns whether the store still holds the deck
+ * @throws whatever refused or failed the write
+ */
+async function saveCardChanges(
+  { set, get }: StoreAccess,
+  deckId: string,
+  changes: deckApi.DeckCardChanges
+): Promise<boolean> {
+  const saved = await deckWrites.send(deckId, ({ expectedVersion }) =>
+    deckApi.applyCardChanges(deckId, { ...changes, expectedVersion })
+  );
+  if (!get().decks[deckId]) return false;
+  set((state) => ({
+    decks: { ...state.decks, [deckId]: apiDeckToStoreDeck(saved) },
+  }));
+  return true;
+}
+
+/**
+ * Gives the rows of a Bulk Edit the printings they had, in one request. A row
+ * removed since, or changed to yet another printing, is left as it is.
+ */
+async function undoPrintings(
+  store: StoreAccess,
+  last: PrintingBatch
+): Promise<true | undefined> {
+  const { deckId } = last;
+  const settleWrite = beginWrite(store.set);
+  try {
+    const { printingsUndoRequest } = await import("./bulk-edit-request");
+    const request = printingsUndoRequest(
+      store.get().decks[deckId],
+      last.changes
+    );
+    if (!request) return;
+    await saveCardChanges(store, deckId, request);
+    return true;
+  } catch (err) {
+    logger.error("Unexpected error", "undo:SET_PRINTINGS", err);
+    if (!store.get().decks[deckId]) return;
+    store.set((state) => ({ undoStack: [...state.undoStack, last] }));
+    await settleFailedWrite(deckId, err, DECK_FAILURE_TOASTS.cardPrinting);
+  } finally {
+    settleWrite();
+  }
+}
+
 /** Undo pressed again waits for the undo before it: {@link undoLastChange} says why. */
 const undosInTurn = oneAtATime();
+
+/** Takes one entry of the undo stack back, whatever it holds. */
+function undoEntry(
+  store: StoreAccess,
+  entry: DeckAction
+): Promise<true | undefined> {
+  if (entry.type === "BATCH") return undoBatch(store, entry);
+  if (entry.type === "SET_PRINTINGS") return undoPrintings(store, entry);
+  return undoChange({ ...store, settleFailure: settleFailedWrite }, entry);
+}
 
 /**
  * Takes back the last entry of the undo stack, for {@link DeckStore.undo}.
@@ -1848,13 +1908,7 @@ async function undoLastChange({ set, get }: StoreAccess): Promise<void> {
   // Pop the action
   set((s) => ({ undoStack: s.undoStack.slice(0, -1) }));
 
-  const applied =
-    last.type === "BATCH"
-      ? await undoBatch({ set, get }, last)
-      : await undoChange(
-          { set, get, settleFailure: settleFailedWrite },
-          last
-        );
+  const applied = await undoEntry({ set, get }, last);
   if (!applied) return;
   if (!get().decks[last.deckId]) return;
   useToastStore.getState().add("info", DECK_NOTICE_TOASTS.undoApplied);
@@ -2031,40 +2085,23 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     if (!activeDeckId) return;
     const flagged = (card: ScryfallCard): DeckCard =>
       withListedStatus(makeDeckCard(card), lists);
-    const commandCards = edit.commandZone?.cards ?? [];
     const settleWrite = beginWrite(set);
     try {
-      // New lines take an owned printing when there is one, as a hand-added card does.
-      const additions = await Promise.all(
-        edit.additions.map(async (addition) => ({
-          ...addition,
-          card: (await getOwnedPrinting(addition.card)) ?? addition.card,
-        }))
-      );
-      const apiDeck = await deckWrites.send(activeDeckId, ({ expectedVersion }) =>
-        deckApi.applyCardChanges(activeDeckId, {
-          expectedVersion,
-          removeCardIds: edit.removedCardIds,
-          quantityChanges: edit.quantityChanges,
-          addCards: [
-            ...commandCards.map(({ card, slot }) =>
-              commandCardPayload(flagged(card), slot)
-            ),
-            ...additions.map(({ card, quantity, zone }) =>
-              addCardPayload({ ...flagged(card), quantity, zone })
-            ),
-          ],
-          clearCommandSlots: edit.commandZone?.clearedSlots ?? [],
-          commandZone: edit.commandZone?.patch,
-        })
-      );
-      if (!get().decks[activeDeckId]) return;
+      const { bulkEditRequest } = await import("./bulk-edit-request");
+      const request = await bulkEditRequest(edit, {
+        printingToAdd,
+        toRow: flagged,
+      });
+      if (!(await saveCardChanges({ set, get }, activeDeckId, request))) return;
+      const { printingChanges: changes } = edit;
       set((state) => ({
-        decks: { ...state.decks, [activeDeckId]: apiDeckToStoreDeck(apiDeck) },
         // Earlier entries name rows the edit may have removed or re-added.
-        undoStack: state.undoStack.filter(
-          (action) => action.deckId !== activeDeckId
-        ),
+        undoStack: [
+          ...state.undoStack.filter((action) => action.deckId !== activeDeckId),
+          ...(changes.length > 0
+            ? [{ type: "SET_PRINTINGS" as const, deckId: activeDeckId, changes }]
+            : []),
+        ],
       }));
     } catch (err) {
       // The bulk edit is not optimistic, so there is nothing to roll back; the

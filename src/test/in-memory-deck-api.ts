@@ -61,7 +61,10 @@ import type {
   updateCardZone,
   updateDeck,
 } from "@/lib/db/deck-api";
-import { rowFillsCommandSlot } from "@/lib/deck/bulk-edit-command-zone";
+import {
+  commandSlotIdsOf,
+  rowFillsCommandSlot,
+} from "@/lib/deck/bulk-edit-command-zone";
 import { countStoredCardCopies } from "@/lib/deck/stored-card-count";
 import { CARD_CATEGORIES, type CardCategory } from "@/lib/deck/types";
 import { prismaQuery } from "@/test/prisma-query";
@@ -463,11 +466,28 @@ export function createInMemoryDeckApi(): InMemoryDeckApi {
           );
           return change ? { ...row, quantity: change.quantity } : row;
         });
+        const printings = new Map(
+          changes.printingChanges?.map(({ cardId, ...printing }) => [
+            cardId,
+            printing,
+          ])
+        );
+        const reprinted = rows.map((row) => ({
+          ...row,
+          ...printings.get(row.id),
+        }));
         const added = changes.addCards.map((payload) =>
           rowFromPayload(deckId, nextId("row"), payload)
         );
         const saved: ApiDeck = withVersion(
-          { ...deck, ...changes.commandZone, cards: [...rows, ...added] },
+          {
+            ...deck,
+            ...changes.commandZone,
+            ...commandSlotIdsOf(
+              reprinted.filter((row) => printings.has(row.id))
+            ),
+            cards: [...reprinted, ...added],
+          },
           version
         );
         if (held(deckId)) decks.set(deckId, saved);

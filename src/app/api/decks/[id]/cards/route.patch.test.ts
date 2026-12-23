@@ -159,6 +159,74 @@ describe("PATCH /api/decks/[id]/cards — bulk change set", () => {
     }
   );
 
+  it("reprints rows in place, the commander's on the deck too, and takes a row without an image or a price", async () => {
+    const commander = deckCard("Breya, Etherium Shaper", {
+      id: "breya-row",
+      scryfallId: BREYA,
+      category: "commander",
+      isCommander: true,
+      notes: "the first printing",
+    });
+    deckCardsDb.reset([...SAVED_CARDS, commander], {
+      ...CARDS_DECK,
+      commanderId: BREYA,
+      commanderName: "Breya, Etherium Shaper",
+    });
+    const reprint = {
+      scryfallId: BREYA_REPRINT,
+      imageUri: "https://img.test/breya.webp",
+      artCropUri: "https://img.test/breya-art.webp",
+      price: 3.5,
+    };
+    const bare = {
+      scryfallId: SOL_RING,
+      imageUri: "",
+      artCropUri: "",
+      price: null,
+    };
+
+    const response = await patch({
+      removeCardIds: [],
+      quantityChanges: [],
+      addCards: [],
+      printingChanges: [
+        { cardId: "breya-row", ...reprint },
+        { cardId: "signet-row", ...bare },
+      ],
+    });
+
+    expect(response.status).toBe(200);
+    expect(deckCardsDb.cards()).toEqual([
+      FOREST_ROW,
+      { ...SIGNET_ROW, ...bare },
+      { ...commander, ...reprint },
+    ]);
+    expect(deckCardsDb.deck()).toMatchObject({
+      commanderId: BREYA_REPRINT,
+      commanderName: "Breya, Etherium Shaper",
+    });
+  });
+
+  it("refuses a printing whose id is no Scryfall id, and stores nothing", async () => {
+    const response = await patch({
+      removeCardIds: [],
+      quantityChanges: [{ cardId: "forest-row", quantity: 9 }],
+      addCards: [],
+      printingChanges: [
+        {
+          cardId: "signet-row",
+          scryfallId: "not-an-id",
+          imageUri: "",
+          artCropUri: "",
+          price: null,
+        },
+      ],
+    });
+
+    expect(response.status).toBe(400);
+    expect(deckCardsDb.cards()).toEqual(SAVED_CARDS);
+  });
+
   it("records the new command zone with the rows it adds", async () => {
     const response = await patch({
       removeCardIds: [],

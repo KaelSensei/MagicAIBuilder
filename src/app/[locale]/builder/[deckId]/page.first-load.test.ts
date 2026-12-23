@@ -111,6 +111,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Bulk Edit, in the title bar",
   },
   {
+    file: "src/lib/deck/bulk-edit-request.ts",
+    loadedBy: "src/lib/deck/store.ts",
+    shown: "after a save in the Bulk Edit dialog, and an undo of it",
+  },
+  {
     file: "src/components/layout/KeyboardShortcutsModal.tsx",
     loadedBy: "src/components/layout/KeyboardShortcutsModalSlot.tsx",
     shown: "after a press on the shortcuts button of the title bar, or on ?",
