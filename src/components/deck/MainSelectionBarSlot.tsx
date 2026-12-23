@@ -48,11 +48,8 @@ export function useSelectionBar(
   const selectAllRef = useRef<HTMLButtonElement>(null);
   // A bar that comes after the press takes the focus from the button that waited for it.
   useLayoutEffect(() => {
-    const waiting = [toggleRef.current, phoneButtonRef.current];
-    if (
-      isShown &&
-      waiting.some((button) => button === document.activeElement)
-    ) {
+    const waiting: readonly (Element | null)[] = [toggleRef.current, phoneButtonRef.current];
+    if (isShown && waiting.includes(document.activeElement)) {
       selectAllRef.current?.focus();
     }
   }, [isShown, phoneButtonRef]);
