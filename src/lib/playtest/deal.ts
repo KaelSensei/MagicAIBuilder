@@ -262,7 +262,8 @@ function sameCards(
 /** The names of the cards as one text, the same for every order. */
 function sortedNames(cards: readonly DeckCard[]): string {
   const names = cards.map((card) => card.name);
-  return JSON.stringify(names.sort((a, b) => a.localeCompare(b)));
+  names.sort((a, b) => a.localeCompare(b));
+  return JSON.stringify(names);
 }
 
 /**

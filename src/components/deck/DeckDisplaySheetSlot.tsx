@@ -72,7 +72,9 @@ function OwnSortAndGrouping() {
     groupBy === DEFAULT_SORT_PREFERENCE.groupBy;
   if (isDefault) return null;
   const direction = t(sortDirection === "asc" ? "ascending" : "descending");
-  return `${t(`fields.${sortField}`)} ${direction} · ${t(`groups.${groupBy}`)}`;
+  const field = t(`fields.${sortField}`);
+  const group = t(`groups.${groupBy}`);
+  return `${field} ${direction} · ${group}`;
 }
 
 interface DeckDisplaySheetSlotProps extends DeckDisplaySheetProps {

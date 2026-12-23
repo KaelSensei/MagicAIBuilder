@@ -348,7 +348,17 @@ test.describe("Collection page (signed in)", () => {
     await seededDeck.create({ name: "Plan Second Deck" });
 
     await page.goto("/collection");
-    await page.getByRole("button", { name: "Acquisition plan" }).click();
+    // The server's HTML holds the button before React listens to it: a press that lands in between
+    // opens nothing (GitHub, #2293, 2026-12-23), so press until the panel is open.
+    const plan = page.getByRole("button", { name: "Acquisition plan" });
+    await expect(async () => {
+      if ((await plan.getAttribute("aria-expanded")) !== "true") {
+        await plan.click();
+      }
+      await expect(plan).toHaveAttribute("aria-expanded", "true", {
+        timeout: 1_000,
+      });
+    }).toPass();
     // By id: the account keeps decks of other runs, which may share a name.
     await page
       .getByLabel("Deck for acquisition plan")
