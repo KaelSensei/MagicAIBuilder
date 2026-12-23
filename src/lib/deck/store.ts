@@ -65,6 +65,7 @@ import {
 } from "@/lib/deck/companion";
 import {
   addCardPayload,
+  restoredCardPayload,
   apiDeckToStoreDeck,
   commandCardPayload,
   createEmptyDeck,
@@ -1499,7 +1500,7 @@ async function undoRemoval(
   const settleWrite = beginWrite(set);
   try {
     const saved = await deckWrites.send(activeDeckId, (target) =>
-      deckApi.addCard(target, addCardPayload(last.card))
+      deckApi.addCard(target, restoredCardPayload(last.card))
     );
     set((state) => {
       const currentDeck = state.decks[activeDeckId];

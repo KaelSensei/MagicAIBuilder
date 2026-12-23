@@ -224,6 +224,8 @@ export function deckCardCount(deck: Deck): number {
 
 /**
  * The API payload that saves a deck card as a new row outside the command zone.
+ * It leaves the private note out: a card added anew has none, and one that
+ * comes back goes through {@link restoredCardPayload}.
  *
  * @param card - the card as the store would hold it
  * @returns the row to create
@@ -250,6 +252,17 @@ export function addCardPayload(card: DeckCard): deckApi.AddCardPayload {
     isPartner: false,
     zone: card.zone,
   };
+}
+
+/**
+ * The API payload that puts a removed card back as it was, its private note
+ * included.
+ *
+ * @param card - the card as the store held it before it was removed
+ * @returns the row to create
+ */
+export function restoredCardPayload(card: DeckCard): deckApi.AddCardPayload {
+  return { ...addCardPayload(card), notes: card.notes ?? null };
 }
 
 /**

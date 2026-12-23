@@ -227,7 +227,7 @@ function rowFromPayload(
     artCropUri: payload.artCropUri ?? "",
     category: toCategory(payload.category),
     quantity: payload.quantity ?? 1,
-    notes: null,
+    notes: payload.notes ?? null,
     isCommander: payload.isCommander ?? false,
     isPartner: payload.isPartner ?? false,
     zone: payload.zone ?? "main",
