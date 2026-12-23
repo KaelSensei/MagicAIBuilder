@@ -10,6 +10,7 @@ import {
   removalOf,
   withLeftOversTogether,
   withoutRefusedChanges,
+  withRowRenamed,
   type ChangeBatch,
   type DeckChange,
 } from "./change-batch";
@@ -81,6 +82,49 @@ describe("the entry of a bulk action", () => {
         },
       ],
     });
+  });
+});
+
+describe("a row that has another id", () => {
+  it("is named by its new id in every kind of change", () => {
+    const raised = (cardId: string): DeckChange => ({
+      type: "RAISE_QUANTITY",
+      deckId: "deck-1",
+      cardId,
+      previousQuantity: 2,
+    });
+    const added = (id: string): DeckChange => ({
+      type: "ADD_CARD",
+      deckId: "deck-1",
+      card: aDeckCard({ id }),
+    });
+
+    expect(
+      withRowRenamed(
+        [added("old"), raised("old"), moved("old"), removed("old")],
+        "old",
+        "new"
+      )
+    ).toEqual([added("new"), raised("new"), moved("new"), removed("new")]);
+  });
+
+  it("is followed inside a batch, beside the other rows", () => {
+    expect(
+      withRowRenamed(
+        [batchOf(moved("a"), moved("old"), removed("b"))],
+        "old",
+        "new"
+      )
+    ).toEqual([batchOf(moved("a"), moved("new"), removed("b"))]);
+  });
+
+  it("leaves the entries about other rows as the same objects", () => {
+    const batch = batchOf(moved("a"), moved("b"));
+
+    const stack = withRowRenamed([EARLIER, batch, moved("old")], "old", "new");
+
+    expect(stack[0]).toBe(EARLIER);
+    expect(stack[1]).toBe(batch);
   });
 });
 

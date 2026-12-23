@@ -6,7 +6,7 @@ import {
   detectCompanionCondition,
   detectCompanionConditionFromDeckCard,
   getCompanionDeckWarnings,
-  isBannedCompanionInCommander,
+  isRefusedCompanion,
   isScryfallCompanionCard,
   validateCompanionCondition,
   type CompanionCheck,
@@ -534,12 +534,26 @@ describe("getCompanionDeckWarnings", () => {
   });
 });
 
-describe("isBannedCompanionInCommander", () => {
-  it("is true for Lutri", () => {
-    expect(isBannedCompanionInCommander({ name: LUTRI_SPELLCHASER_NAME })).toBe(true);
+describe("isRefusedCompanion", () => {
+  it.each([
+    ["commander", true],
+    ["brawl", true],
+    ["oathbreaker", true],
+    ["standard", false],
+    ["pioneer", false],
+    ["modern", false],
+    ["legacy", false],
+    ["vintage", false],
+    ["pauper", false],
+  ] as const)("says of Lutri in %s: %s", (format, refused) => {
+    expect(isRefusedCompanion({ name: LUTRI_SPELLCHASER_NAME }, format)).toBe(
+      refused
+    );
   });
 
-  it("is false for Lurrus", () => {
-    expect(isBannedCompanionInCommander({ name: "Lurrus of the Dream-Den" })).toBe(false);
+  it("is false for Lurrus in Commander", () => {
+    expect(
+      isRefusedCompanion({ name: "Lurrus of the Dream-Den" }, "commander")
+    ).toBe(false);
   });
 });
