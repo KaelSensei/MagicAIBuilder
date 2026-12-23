@@ -82,6 +82,11 @@
     "undo": "Undo last action",
     "history": "History"
   },
+  "undo": {
+    "action": "Undo",
+    "undone": "Undone: {step}",
+    "logChange": "Undone: a change to the action log"
+  },
   "hand": {
     "count": "Hand: {count} cards",
     "deckCount": "Deck: {count}",
@@ -281,6 +286,7 @@
       "ringTempted": "The Ring tempted you ({total} in total)"
     }
   },
+  "openRecord": "Record the result",
   "recordResult": "How did it go?",
   "recording": "Saving…",
   "recordFailed": "Could not save",
