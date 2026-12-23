@@ -257,6 +257,44 @@ it("describes a shared deck in French under /fr", async () => {
   });
 });
 
+// CR 903.3 gives a commander to the Commander variants only, and brackets are a Commander scale.
+it.each([
+  ["en", "modern", "Modern · 60 cards"],
+  ["fr", "pauper", "Pauper · 60 cartes"],
+])(
+  "describes in %s a shared %s deck by its format and card count",
+  async (locale, format, description) => {
+    mockDeckFindUnique.mockResolvedValue({
+      ...PARTNERS_DECK,
+      format,
+      cards: [card({ id: "forest", name: "Forest", quantity: 60 })],
+    });
+
+    const metadata = await generateMetadata(pageParams(TOKEN, locale));
+
+    expect(metadata.description).toBe(description);
+    expect(metadata.openGraph?.description).toBe(description);
+    expect(metadata.twitter?.description).toBe(description);
+  }
+);
+
+it.each(["brawl", "oathbreaker"])(
+  "still says that a shared %s deck has no commander",
+  async (format) => {
+    mockDeckFindUnique.mockResolvedValue({
+      ...PARTNERS_DECK,
+      format,
+      cards: [],
+    });
+
+    const metadata = await generateMetadata(pageParams(TOKEN));
+
+    expect(metadata.description).toBe(
+      `Commander: No commander · 0 cards · Bracket 2 · ${format}`
+    );
+  }
+);
+
 it("says in French when a shared deck has no commander or cannot be found", async () => {
   mockDeckFindUnique.mockResolvedValueOnce({ ...PARTNERS_DECK, cards: [] });
   const empty = await generateMetadata(pageParams("private-token", "fr"));

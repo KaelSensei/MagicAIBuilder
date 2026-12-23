@@ -13,6 +13,7 @@ const SAVED_DECK = {
   deck: {
     id: "deck-1",
     name: "Bant Value",
+    format: "commander",
     commanderName: "Atraxa",
     user: { username: "kael", name: null },
   },
@@ -66,6 +67,31 @@ describe("SavedDeckLibrary", () => {
       await screen.findByRole("heading", { name: "Ideas" })
     ).toBeInTheDocument();
   });
+});
+
+// CR 903.3 gives a commander to the Commander variants only.
+describe("SavedDeckLibrary commander line", () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it.each([
+    ["modern", "Modern · kael"],
+    ["pauper", "Pauper · kael"],
+    ["commander", "No commander · kael"],
+    ["brawl", "No commander · kael"],
+    ["oathbreaker", "No commander · kael"],
+  ])(
+    "under a saved %s deck without a commander, says %s",
+    async (format, line) => {
+      const deck = { ...SAVED_DECK.deck, format, commanderName: null };
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        Response.json({ folders: [], unfiled: [{ ...SAVED_DECK, deck }] })
+      );
+
+      renderWithIntl(<SavedDeckLibrary />);
+
+      expect(await screen.findByText(line)).toBeInTheDocument();
+    }
+  );
 });
 
 // WCAG 2.2 SC 1.3.1 and 4.1.2 (I-04 accessibility bundle 4): the player names

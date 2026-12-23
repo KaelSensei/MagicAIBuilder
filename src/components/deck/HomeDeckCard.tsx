@@ -17,6 +17,7 @@ import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Layers } from "lucide-react";
 import { deckSizeRuleInFormat, formatDeckCount } from "@/lib/deck/deck-size";
+import { getFormatConfig } from "@/lib/deck/formats";
 import { deckCardCount } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
@@ -142,7 +143,10 @@ export function HomeDeckCard({
           </span>
         </div>
         <p className="mt-0.5 truncate text-sm text-[var(--text-secondary)]">
-          {deck.commander?.name ?? t("card.noCommander")}
+          {/* CR 903.3: a format without a commander says its name instead. */}
+          {getFormatConfig(deck.format).hasCommander
+            ? (deck.commander?.name ?? t("card.noCommander"))
+            : t(`format.name.${deck.format}`)}
         </p>
       </div>
 

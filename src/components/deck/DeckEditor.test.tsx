@@ -182,6 +182,47 @@ beforeEach(() => {
   );
 });
 
+// CR 903.3 gives a commander to the Commander variants only. A deck switched to another format keeps
+// the one it had until the player removes it.
+describe("DeckEditor on a deck with a commander in a format without one", () => {
+  const partnerTalrand = { ...TALRAND, oracleText: "Partner" };
+
+  it("keeps the commander's banner and remove button, and asks for no partner or companion", () => {
+    renderEditor(
+      talrandDeck({
+        format: "modern",
+        commander: partnerTalrand,
+        pairingType: "partner",
+      })
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Remove Talrand, Sky Summoner" })
+    ).toBeVisible();
+    expect(screen.queryByText(/Search for a/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/in search, then click/)).not.toBeInTheDocument();
+  });
+
+  it("leaves no empty command zone once that commander is removed", () => {
+    renderEditor(talrandDeck({ format: "modern", commander: null }));
+
+    expect(screen.queryByText(/commander/i)).not.toBeInTheDocument();
+  });
+
+  it("still asks an Oathbreaker deck for the partner and the companion it can have", () => {
+    renderEditor(
+      talrandDeck({
+        format: "oathbreaker",
+        commander: partnerTalrand,
+        pairingType: "partner",
+      })
+    );
+
+    expect(screen.getByText(/Search for a/)).toBeVisible();
+    expect(screen.getByText(/in search, then click/)).toBeVisible();
+  });
+});
+
 describe("characterization: DeckEditor commands", () => {
   setupMsw(
     http.patch("/api/decks/:id/command-zone", async ({ request }) => {

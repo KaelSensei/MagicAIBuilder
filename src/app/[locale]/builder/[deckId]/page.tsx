@@ -483,6 +483,12 @@ export default function BuilderPage() {
   const [filters, setFilters] = useState<Filters>(NO_SEARCH_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
   const [searchPick, setSearchPick] = useState<SearchPick | null>(null);
+  // CR 903.3: only the Commander variants have a commander. A pick left on when the deck changes
+  // to another format would go on searching for one, with no button left to end it.
+  const leadsWithCommander = getFormatConfig(
+    deck?.format ?? "commander"
+  ).hasCommander;
+  if (searchPick !== null && !leadsWithCommander) setSearchPick(null);
   const commanderMode = searchPick === "commander";
   const partnerMode = searchPick === "partner";
   const companionMode = searchPick === "companion";
@@ -985,7 +991,6 @@ export default function BuilderPage() {
     </>
   );
 
-  const leadsWithCommander = getFormatConfig(deck.format).hasCommander;
   const startPanel = startPanelWanted && !deckHoldsACard(deck) && (
     <StartPanel
       leadsWithCommander={leadsWithCommander}
@@ -1381,33 +1386,38 @@ export default function BuilderPage() {
               onApplied={handlePackageApplied}
             />
 
-            <AISuggestionsPanel
-              result={aiResult}
-              isLoading={aiLoading}
-              error={aiError}
-              denial={aiDenial}
-              onAnalyze={handleAIAnalyze}
-              onAddCard={handleAIAddCard}
-              onRemoveCard={(cardName) => {
-                const card = deck?.cards.find((c) => c.name === cardName);
-                if (card) void removeCard(card.id);
-              }}
-              disabled={!deck?.commander}
-              detectedArchetype={detectedArchetype}
-              archetypeOverride={aiArchetypeOverride}
-              onArchetypeChange={setAIArchetypeOverride}
-              budgetPerCard={aiBudgetPerCard}
-              onBudgetPerCardChange={setAIBudgetPerCard}
-              currentCardNames={deck.cards.map((card) => card.name)}
-              currentCards={deck.cards}
-              brief={aiBrief}
-              onBriefChange={setAIBrief}
-              onAskQuestion={handleAIQuestion}
-              analysedAt={analysedAt}
-              ignoredSuggestions={ignoredSuggestions}
-              onIgnoreSuggestion={ignoreSuggestion}
-              onClearIgnored={clearIgnored}
-            />
+            {/* The suggestions are written for a Commander deck and wait for its
+                commander (`/api/ai/suggest`), so another format, which could
+                never have them, is not told to add one. */}
+            {leadsWithCommander && (
+              <AISuggestionsPanel
+                result={aiResult}
+                isLoading={aiLoading}
+                error={aiError}
+                denial={aiDenial}
+                onAnalyze={handleAIAnalyze}
+                onAddCard={handleAIAddCard}
+                onRemoveCard={(cardName) => {
+                  const card = deck?.cards.find((c) => c.name === cardName);
+                  if (card) void removeCard(card.id);
+                }}
+                disabled={!deck?.commander}
+                detectedArchetype={detectedArchetype}
+                archetypeOverride={aiArchetypeOverride}
+                onArchetypeChange={setAIArchetypeOverride}
+                budgetPerCard={aiBudgetPerCard}
+                onBudgetPerCardChange={setAIBudgetPerCard}
+                currentCardNames={deck.cards.map((card) => card.name)}
+                currentCards={deck.cards}
+                brief={aiBrief}
+                onBriefChange={setAIBrief}
+                onAskQuestion={handleAIQuestion}
+                analysedAt={analysedAt}
+                ignoredSuggestions={ignoredSuggestions}
+                onIgnoreSuggestion={ignoreSuggestion}
+                onClearIgnored={clearIgnored}
+              />
+            )}
 
             <CombosPanel
               combos={combos}
@@ -1419,13 +1429,19 @@ export default function BuilderPage() {
               }
             />
 
-            <MetaPanel
-              commanderName={deck.commander?.name ?? null}
-              deckCardNames={new Set(deck.cards.map((c) => c.name))}
-              onAddCard={handleAIAddCard}
-            />
+            {/* What other players put beside this commander: nothing to read
+                in a format that has none. */}
+            {leadsWithCommander && (
+              <>
+                <MetaPanel
+                  commanderName={deck.commander?.name ?? null}
+                  deckCardNames={new Set(deck.cards.map((c) => c.name))}
+                  onAddCard={handleAIAddCard}
+                />
 
-            <MetaTrendsView commanderName={deck.commander?.name ?? null} />
+                <MetaTrendsView commanderName={deck.commander?.name ?? null} />
+              </>
+            )}
 
             <CollectionStatsPanel deck={deck} />
 

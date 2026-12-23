@@ -127,7 +127,7 @@ function outsideColorIdentity(
   target: DeckFormat
 ): readonly string[] {
   if (!getFormatConfig(target).hasColorIdentity) return [];
-  const names = getColorIdentityViolations(deck).map(
+  const names = getColorIdentityViolations({ ...deck, format: target }).map(
     ({ cardName }) => cardName
   );
   return [...new Set(names)];

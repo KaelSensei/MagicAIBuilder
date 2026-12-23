@@ -15,10 +15,15 @@ import {
   fetchForkSource,
 } from "@/lib/deck/deck-for-request";
 import type { DeckForViewer } from "@/lib/deck/deck-for-viewer";
+import { getFormatConfig } from "@/lib/deck/formats";
+import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
 import { displayNameOf } from "@/lib/social/display-name";
 import { alternatesFor, localePath, servedLocaleFor } from "./alternates";
 import { deckImagePath, deckImageVersion, DECK_IMAGE_SIZE } from "./deck-image";
-import { deckPreviewDescription } from "./deck-preview-description";
+import {
+  deckPreviewDescription,
+  type DeckPreviewTranslate,
+} from "./deck-preview-description";
 import { discordEmbedIcons } from "./discord-embed-response";
 import { oembedLink } from "./oembed";
 import { metadataTranslations } from "./page-metadata";
@@ -38,6 +43,34 @@ export interface PublicDeckParams {
 function oembedAlternate(deck: DeckForViewer, url: string) {
   const isPrivate = "isPublic" in deck && !deck.isPublic;
   return isPrivate ? {} : { types: oembedLink(url) };
+}
+
+/**
+ * What the page and its link preview say of the deck: its commander and its
+ * bracket, or, in a format that has neither (CR 903.3), its format and its
+ * card count.
+ */
+function deckDescriptions(
+  deck: DeckForViewer,
+  t: DeckPreviewTranslate
+): { readonly page: string; readonly preview: string } {
+  const format = getFormatConfig(deck.format);
+  if (!format.hasCommander) {
+    const description = t("constructedDescription", {
+      format: format.label,
+      cardCount: publicDeckCardCount(deck.cards),
+    });
+    return { page: description, preview: description };
+  }
+  const commander = deck.cards.find((c) => commandSlotOf(c) === "commander");
+  return {
+    page: t("description", {
+      commander: commander?.name ?? t("unknownCommander"),
+      bracket: deck.targetBracket,
+      format: deck.format,
+    }),
+    preview: deckPreviewDescription(deck, t),
+  };
 }
 
 /**
@@ -61,14 +94,10 @@ export async function publicDeckMetadata({
 
   if (!deck) return { title: t("notFound") };
 
-  const commander = deck.cards?.find((c) => commandSlotOf(c) === "commander");
+  const descriptions = deckDescriptions(deck, t);
   const byline = {
     name: deck.name,
     author: displayNameOf(deck.user) ?? t("unknownAuthor"),
-  };
-  const summary = {
-    commander: commander?.name ?? t("unknownCommander"),
-    bracket: deck.targetBracket,
   };
   const path = `/deck/${id}`;
   const [imageText, forkedFrom] = await Promise.all([
@@ -92,13 +121,13 @@ export async function publicDeckMetadata({
     },
     icons: discordEmbedIcons(deck, id, servedLocaleFor(locale)),
     title: t("title", byline),
-    description: t("description", { ...summary, format: deck.format }),
+    description: descriptions.page,
     ...socialPreview({
       title: {
         ...byline,
         phrase: (name, author) => t("socialTitle", { name, author }),
       },
-      description: deckPreviewDescription(deck, t),
+      description: descriptions.preview,
       url,
       image,
     }),
