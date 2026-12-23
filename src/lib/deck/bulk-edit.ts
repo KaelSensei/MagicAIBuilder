@@ -1,17 +1,21 @@
 /**
  * Bulk Edit as a change set.
  *
- * The edited decklist is compared with the deck the player already has, line
- * by line on card name and zone, so a save touches only what the text changed.
- * Rows the player left alone keep their printing, category and notes. The
- * command zone is planned in `bulk-edit-command-zone`.
+ * The edited decklist is compared with the deck the player already has, card
+ * by card and zone by zone, so a save touches only what the text changed. Rows
+ * the player left alone keep their printing, category and notes; a line that
+ * names another printing changes its row in place. The rows of one card are
+ * settled in `bulk-edit-rows`, the command zone in `bulk-edit-command-zone`.
  *
  * @module deck/bulk-edit
  */
 import { decklistAsItsFormatReadsIt } from "./decklist-command-zone";
 import { getFormatConfig, type DeckFormat } from "./formats";
-import { MAX_QUANTITY, type ImportResult } from "./import";
-import type { Deck, DeckCard, DeckZone } from "./types";
+import type { ImportResult } from "./import";
+import { printingOfLine, type NamedPrintings } from "./import-printings";
+import { leftoverCommandersOf } from "./leftover-commander";
+import { printingColumns, type PrintingColumns } from "./store-card-faces";
+import type { Deck, DeckCard, DeckZone, PrintingChoice } from "./types";
 import { cardsFromZoneSource } from "./zone-source";
 import {
   COMMAND_SLOTS,
@@ -20,9 +24,17 @@ import {
   slotName,
   type BulkEditRejection,
   type CommandSlot,
+  type CommandSlotPrintings,
   type CommandZoneChange,
   type CommandZoneEdit,
 } from "./bulk-edit-command-zone";
+import {
+  printingIdOf,
+  settleLines,
+  type HeldRow,
+  type SettledRow,
+  type WantedCopies,
+} from "./bulk-edit-rows";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { normalizeImportedName } from "@/lib/scryfall/name-index";
 
@@ -34,17 +46,27 @@ export interface CardQuantityChange {
   readonly quantity: number;
 }
 
-/** A decklist line: copies of one card in one zone. */
+/** One existing row that changes printing, with the columns it had, which an undo puts back. */
+export interface CardPrintingChange {
+  readonly cardId: string;
+  readonly from: PrintingColumns;
+  readonly to: PrintingColumns;
+}
+
+/** Copies of one card to add in one zone. */
 export interface BulkEditLine {
   readonly name: string;
   readonly quantity: number;
   readonly zone: DeckZone;
+  /** The card in the printing the line names; absent when it names none. */
+  readonly printing?: ScryfallCard;
 }
 
 /** What a bulk edit changes in the deck: existing rows, and lines to add by name. */
 export interface BulkEditPlan {
   readonly removedCardIds: readonly string[];
   readonly quantityChanges: readonly CardQuantityChange[];
+  readonly printingChanges: readonly CardPrintingChange[];
   readonly additions: readonly BulkEditLine[];
   /** The edited command zone, or null when the text leaves every slot as it is. */
   readonly commandZone: CommandZoneEdit | null;
@@ -55,12 +77,15 @@ export interface CardAddition {
   readonly card: ScryfallCard;
   readonly quantity: number;
   readonly zone: DeckZone;
+  /** `explicit` when the line names its printing: an owned one never takes its place. */
+  readonly printing?: PrintingChoice;
 }
 
 /** A plan whose new lines all resolved to cards, ready to save. */
 export interface BulkEdit {
   readonly removedCardIds: readonly string[];
   readonly quantityChanges: readonly CardQuantityChange[];
+  readonly printingChanges: readonly CardPrintingChange[];
   readonly additions: readonly CardAddition[];
   readonly commandZone: CommandZoneChange | null;
 }
@@ -82,132 +107,166 @@ export function lineKey(name: string, zone: DeckZone): string {
   return `${zone}\u0000${normalizeImportedName(name)}`;
 }
 
+/** The lines of one card in one zone, in the text's order. */
+interface RequestedCard {
+  readonly name: string;
+  readonly zone: DeckZone;
+  readonly lines: readonly WantedCopies[];
+}
+
+/** Groups items by key, keeping the order of the keys and of the items. */
+function groupBy<Item>(
+  items: readonly Item[],
+  keyOf: (item: Item) => string
+): ReadonlyMap<string, readonly Item[]> {
+  const groups = new Map<string, Item[]>();
+  for (const item of items) {
+    const group = groups.get(keyOf(item));
+    if (group) group.push(item);
+    else groups.set(keyOf(item), [item]);
+  }
+  return groups;
+}
+
 /**
- * Merges the edited text's lines per card and zone. Repeated lines add up, to
- * the most a single line may ask for.
+ * The edited text's lines, by card and zone.
  *
  * @param cards - parsed non-command lines
- * @returns the requested line by key, in text order
+ * @param printings - the printings found among those the lines name
+ * @returns the requested cards by key, in text order
  */
-function requestedLines(
-  cards: ImportResult["cards"]
-): ReadonlyMap<string, BulkEditLine> {
-  const requested = new Map<string, BulkEditLine>();
-  for (const { name, quantity, zone = "main" } of cards) {
-    const key = lineKey(name, zone);
-    const earlier = requested.get(key);
+function requestedCards(
+  cards: ImportResult["cards"],
+  printings: NamedPrintings
+): ReadonlyMap<string, RequestedCard> {
+  const zoneOf = ({ zone = "main" }: ImportResult["cards"][number]) => zone;
+  const byLine = groupBy(cards, (line) => lineKey(line.name, zoneOf(line)));
+  const requested = new Map<string, RequestedCard>();
+  for (const [key, lines] of byLine) {
+    const [first] = lines;
+    if (!first) continue;
     requested.set(key, {
-      name: earlier?.name ?? name,
-      quantity: Math.min(MAX_QUANTITY, (earlier?.quantity ?? 0) + quantity),
-      zone,
+      name: first.name,
+      zone: zoneOf(first),
+      lines: lines.map((line) => ({
+        quantity: line.quantity,
+        printing: printingOfLine(line, printings) ?? null,
+      })),
     });
   }
   return requested;
 }
 
 /**
- * Groups the deck's rows by card and zone, keeping deck order.
+ * The rows the text's lines stand for. A commander the deck kept from another
+ * format is one of them (CR 903.3): it holds one copy, listed first.
  *
- * @param cards - every non-command row of the deck
- * @returns rows by line key
+ * @param deck - the deck the text was exported from
+ * @returns every row the text lists outside the command zone, in its order
  */
-function rowsByLine(
-  cards: readonly DeckCard[]
-): ReadonlyMap<string, readonly DeckCard[]> {
-  const rows = new Map<string, DeckCard[]>();
-  for (const card of cards) {
-    const key = lineKey(card.name, card.zone);
-    const group = rows.get(key);
-    if (group) group.push(card);
-    else rows.set(key, [card]);
-  }
-  return rows;
+function heldRows(
+  deck: Pick<Deck, "format" | "cards" | "maybeboard" | CommandSlot>
+): readonly HeldRow[] {
+  return [
+    ...leftoverCommandersOf(deck).map((card) => ({
+      card: { ...card, zone: "main" as const },
+      quantity: 1,
+      isFull: true,
+    })),
+    ...cardsFromZoneSource(deck).map((card) => ({
+      card,
+      quantity: card.quantity,
+      isFull: false,
+    })),
+  ];
 }
 
-/**
- * Brings one line's rows to the wanted number of copies. Extra copies go on
- * the first row; fewer copies come off the last rows, so the printing listed
- * first is the one that stays.
- *
- * @param rows - the line's rows, in deck order
- * @param wanted - copies the edited text asks for
- * @returns the rows to remove and the rows to resize
- */
-function lineChanges(
-  rows: readonly DeckCard[],
-  wanted: number
-): {
-  readonly removed: readonly string[];
-  readonly resized: readonly CardQuantityChange[];
-} {
-  const current = rows.reduce((total, row) => total + row.quantity, 0);
-  const [first] = rows;
-  if (!first || wanted === current) return { removed: [], resized: [] };
-  if (wanted > current) {
-    return {
-      removed: [],
-      resized: [
-        { cardId: first.id, quantity: first.quantity + wanted - current },
-      ],
-    };
-  }
-  const removed: string[] = [];
-  const resized: CardQuantityChange[] = [];
-  let surplus = current - wanted;
-  for (const row of [...rows].reverse()) {
-    if (surplus === 0) break;
-    if (row.quantity <= surplus) {
-      removed.push(row.id);
-      surplus -= row.quantity;
-    } else {
-      resized.push({ cardId: row.id, quantity: row.quantity - surplus });
-      surplus = 0;
-    }
-  }
-  return { removed, resized };
-}
-
-/** What an edited text asks for: the deck's lines, and a card for each command-zone slot. */
-interface BulkEditRequest {
-  readonly requested: ReadonlyMap<string, BulkEditLine>;
-  readonly zone: Pick<ImportResult, CommandSlot>;
-}
-
-/**
- * Reads the text for a format without a commander (CR 903.3).
- *
- * Every line is a card of the deck, one under a Commander or Partner heading
- * too. A commander the deck kept from another format holds one copy of its
- * line, so its slot stays filled while the text asks for the card; the other
- * copies are the deck's rows.
- *
- * @param deck - the deck's format, and the two slots as it holds them
- * @param parsed - the edited decklist
- * @returns the lines left for the deck's rows, and the slots that stay
- */
-function requestWithoutCommander(
-  deck: Pick<Deck, "format" | "commander" | "partner">,
-  parsed: Pick<ImportResult, "cards" | CommandSlot>
-): BulkEditRequest {
-  const { cards } = decklistAsItsFormatReadsIt(parsed, deck.format);
-  const requested = new Map(requestedLines(cards));
-  const nameHeldFor = (held: DeckCard | null): string | null => {
-    if (!held) return null;
-    const key = lineKey(held.name, "main");
-    const line = requested.get(key);
-    if (!line) return null;
-    if (line.quantity > 1) {
-      requested.set(key, { ...line, quantity: line.quantity - 1 });
-    } else {
-      requested.delete(key);
-    }
-    return held.name;
-  };
-  const commander = nameHeldFor(deck.commander);
-  const partner = nameHeldFor(deck.partner);
+/** The change of one row's printing. */
+function printingChange(
+  row: DeckCard,
+  printing: ScryfallCard
+): CardPrintingChange {
   return {
-    requested,
-    zone: { commander, partner, companion: parsed.companion },
+    cardId: row.id,
+    from: {
+      scryfallId: printingIdOf(row),
+      imageUri: row.imageUri,
+      artCropUri: row.artCropUri,
+      price: row.price,
+    },
+    to: printingColumns(printing),
+  };
+}
+
+/** The printings the command-zone lines name, among those found. */
+function commandSlotPrintings(
+  {
+    commandZonePrintings: named,
+    ...parsed
+  }: Pick<ImportResult, CommandSlot | "commandZonePrintings">,
+  printings: NamedPrintings
+): CommandSlotPrintings {
+  return Object.fromEntries(
+    COMMAND_SLOTS.flatMap((slot) => {
+      const name = parsed[slot];
+      const card =
+        name && printingOfLine({ name, printing: named?.[slot] }, printings);
+      return card ? [[slot, card]] : [];
+    })
+  );
+}
+
+/**
+ * The printing changes of the cards the command zone keeps.
+ *
+ * @param deck - the deck the text was exported from
+ * @param zone - the names the text gives the slots
+ * @param printings - the printings it names for them
+ */
+function keptSlotPrintings(
+  deck: Pick<Deck, CommandSlot>,
+  zone: Pick<ImportResult, CommandSlot>,
+  printings: CommandSlotPrintings
+): readonly CardPrintingChange[] {
+  return COMMAND_SLOTS.flatMap((slot) => {
+    const card = deck[slot];
+    const name = zone[slot];
+    const printing = printings[slot];
+    if (!card || !name || !printing) return [];
+    const isKept =
+      normalizeImportedName(card.name) === normalizeImportedName(name);
+    return isKept && printingIdOf(card) !== printing.id
+      ? [printingChange(card, printing)]
+      : [];
+  });
+}
+
+/**
+ * The names the text gives the command zone. In a format without a commander
+ * (CR 903.3), a commander the deck kept stays in its slot while a line of the
+ * deck asks for it.
+ *
+ * @param deck - the deck the text was exported from
+ * @param parsed - the edited decklist, as the deck's format reads it
+ * @param rows - the deck's rows, once settled
+ */
+function requestedZone(
+  deck: Pick<Deck, "format" | CommandSlot>,
+  parsed: Pick<ImportResult, CommandSlot>,
+  rows: readonly SettledRow[]
+): Pick<ImportResult, CommandSlot> {
+  if (getFormatConfig(deck.format).hasCommander) return parsed;
+  const nameIfKept = (card: DeckCard | null): string | null => {
+    const isKept = rows.some(
+      ({ row, quantity }) =>
+        row.isFull && quantity > 0 && row.card.id === card?.id
+    );
+    return isKept && card ? card.name : null;
+  };
+  return {
+    commander: nameIfKept(deck.commander),
+    partner: nameIfKept(deck.partner),
+    companion: parsed.companion,
   };
 }
 
@@ -215,43 +274,62 @@ function requestWithoutCommander(
  * Compares the edited decklist with the deck and lists the changes.
  *
  * @param deck - the deck the text was exported from
- * @param parsed - the edited decklist
+ * @param list - the edited decklist
+ * @param printings - the printings found among those its lines name; a line
+ *   whose printing is not in it reads as one that names none, so the caller
+ *   refuses such a list first (`bulk-edit-lookup`)
  * @returns the changes a save must apply
  */
 export function planBulkEdit(
   deck: Pick<Deck, "format" | "cards" | "maybeboard" | CommandSlot>,
-  parsed: Pick<ImportResult, "cards" | CommandSlot>
+  list: Pick<ImportResult, "cards" | CommandSlot | "commandZonePrintings">,
+  printings: NamedPrintings = new Map()
 ): BulkEditPlan {
-  const { requested, zone }: BulkEditRequest = getFormatConfig(deck.format)
-    .hasCommander
-    ? { requested: requestedLines(parsed.cards), zone: parsed }
-    : requestWithoutCommander(deck, parsed);
-  const existing = rowsByLine(cardsFromZoneSource(deck));
-  const removedCardIds: string[] = [];
-  const quantityChanges: CardQuantityChange[] = [];
-
-  for (const [key, rows] of existing) {
-    const { removed, resized } = lineChanges(
-      rows,
-      requested.get(key)?.quantity ?? 0
-    );
-    removedCardIds.push(...removed);
-    quantityChanges.push(...resized);
-  }
+  const parsed = decklistAsItsFormatReadsIt(list, deck.format);
+  const requested = requestedCards(parsed.cards, printings);
+  const existing = groupBy(heldRows(deck), ({ card }) =>
+    lineKey(card.name, card.zone)
+  );
+  const settled = new Map(
+    [...new Set([...existing.keys(), ...requested.keys()])].map((key) => [
+      key,
+      settleLines(existing.get(key) ?? [], requested.get(key)?.lines ?? []),
+    ])
+  );
+  const rows = [...settled.values()].flatMap((card) => card.rows);
+  const deckRows = rows.filter(({ row }) => !row.isFull);
+  const zone = requestedZone(deck, parsed, rows);
+  const slotPrintings = commandSlotPrintings(parsed, printings);
 
   return {
-    removedCardIds,
-    quantityChanges,
-    additions: [...requested].flatMap(([key, line]) =>
-      existing.has(key) ? [] : [line]
+    removedCardIds: deckRows
+      .filter(({ quantity }) => quantity === 0)
+      .map(({ row }) => row.card.id),
+    quantityChanges: deckRows
+      .filter(({ row, quantity }) => quantity > 0 && quantity !== row.quantity)
+      .map(({ row, quantity }) => ({ cardId: row.card.id, quantity })),
+    printingChanges: [
+      ...keptSlotPrintings(deck, zone, slotPrintings),
+      ...rows.flatMap(({ row, printing }) =>
+        printing ? [printingChange(row.card, printing)] : []
+      ),
+    ],
+    additions: [...requested].flatMap(([key, { name, zone: inZone }]) =>
+      (settled.get(key)?.added ?? []).map(({ quantity, printing }) => ({
+        name,
+        quantity,
+        zone: inZone,
+        ...(printing && { printing }),
+      }))
     ),
-    commandZone: planCommandZone(deck, zone),
+    commandZone: planCommandZone(deck, zone, slotPrintings),
   };
 }
 
 /**
  * The names a save has to look up: lines the deck does not hold yet, and the
- * command zone when it changes, since its pairing is read from the cards.
+ * command zone when it changes, since its pairing is read from the cards. A
+ * card found by its printing is not looked up again.
  *
  * @param plan - the planned changes
  * @returns distinct names, in text order
@@ -260,12 +338,19 @@ export function namesToLookUp(plan: BulkEditPlan): readonly string[] {
   const zone = plan.commandZone;
   const commandNames = zone
     ? COMMAND_SLOTS.flatMap((slot) => {
-        const name = slotName(zone[slot]);
-        return name === null ? [] : [name];
+        const edit = zone[slot];
+        const name = slotName(edit);
+        const isFound = edit.kind === "replace" && edit.printing !== undefined;
+        return name === null || isFound ? [] : [name];
       })
     : [];
   return [
-    ...new Set([...commandNames, ...plan.additions.map((line) => line.name)]),
+    ...new Set([
+      ...commandNames,
+      ...plan.additions
+        .filter((line) => line.printing === undefined)
+        .map((line) => line.name),
+    ]),
   ];
 }
 
@@ -290,10 +375,12 @@ export function resolveBulkEdit(
   const unknown = new Set<string>(
     commandZone?.status === "unknownCards" ? commandZone.names : []
   );
-  for (const { name, quantity, zone } of plan.additions) {
-    const card = cardsByName.get(normalizeImportedName(name));
-    if (card) additions.push({ card, quantity, zone });
-    else unknown.add(name);
+  for (const { name, quantity, zone, printing } of plan.additions) {
+    const card = printing ?? cardsByName.get(normalizeImportedName(name));
+    if (!card) unknown.add(name);
+    else if (printing)
+      additions.push({ card, quantity, zone, printing: "explicit" });
+    else additions.push({ card, quantity, zone });
   }
   if (unknown.size > 0) return { status: "unknownCards", names: [...unknown] };
   if (commandZone && commandZone.status !== "ready") return commandZone;
@@ -302,6 +389,7 @@ export function resolveBulkEdit(
     edit: {
       removedCardIds: plan.removedCardIds,
       quantityChanges: plan.quantityChanges,
+      printingChanges: plan.printingChanges,
       additions,
       commandZone: commandZone
         ? {
@@ -324,6 +412,7 @@ export function isEmptyBulkEdit(plan: BulkEditPlan): boolean {
   return (
     plan.removedCardIds.length === 0 &&
     plan.quantityChanges.length === 0 &&
+    plan.printingChanges.length === 0 &&
     plan.additions.length === 0 &&
     plan.commandZone === null
   );

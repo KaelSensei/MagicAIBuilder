@@ -149,6 +149,17 @@ const cardChangesSchema = z.object({
   quantityChanges: z.array(
     z.object({ cardId: z.string(), quantity: z.number() })
   ),
+  printingChanges: z
+    .array(
+      z.object({
+        cardId: z.string(),
+        scryfallId: z.string(),
+        imageUri: z.string(),
+        artCropUri: z.string(),
+        price: z.number().nullable(),
+      })
+    )
+    .optional(),
   addCards: z.array(addCardPayloadSchema),
   clearCommandSlots: z
     .array(z.enum(["commander", "partner", "companion"]))

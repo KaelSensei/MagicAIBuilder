@@ -19,19 +19,12 @@ import { getFormatConfig } from "@/lib/deck/formats";
 import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
 import type { TaggedLine } from "@/lib/deck/line-marks";
 import { exportToText, parseTextDecklist, type ImportResult } from "@/lib/deck/import";
-import {
-  isEmptyBulkEdit,
-  namesToLookUp,
-  planBulkEdit,
-  resolveBulkEdit,
-  type BulkEditRejection,
-} from "@/lib/deck/bulk-edit";
-import { fetchInBatches } from "@/lib/deck/batch-fetch";
+import type { BulkEditRejection } from "@/lib/deck/bulk-edit";
+import { resolveEditedList } from "@/lib/deck/bulk-edit-lookup";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck } from "@/lib/deck/types";
 import { cardsFromZoneSource } from "@/lib/deck/zone-source";
 import { logger } from "@/lib/logger";
-import { buildScryfallNameIndex } from "@/lib/scryfall/name-index";
 import { bulkEditFailureMessageKey, isDeckConflict } from "./bulk-edit-failure";
 
 /** The deck to edit, whether its dialog is open, and who hears that it should close. */
@@ -142,6 +135,10 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
     switch (rejection.status) {
       case "unknownCards":
         return t("bulkEdit.unknownCards", { names: rejection.names.join(", ") });
+      case "unknownPrintings":
+        return t("bulkEdit.unknownPrintings", {
+          lines: rejection.lines.join(", "),
+        });
       case "invalidPartner":
         return t("bulkEdit.invalidPartner", { name: rejection.name });
       case "invalidCompanion":
@@ -157,22 +154,17 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
   }
 
   /**
-   * Saves only what the edited list changes, as one atomic request. New names
-   * are looked up first; the deck is untouched when the list is refused.
+   * Saves only what the edited list changes, as one atomic request. Printings
+   * and new names are looked up first; the deck is untouched when the list is
+   * refused.
    *
    * @returns why the list was refused, or null once it is saved
    */
   async function saveChanges(parsed: ImportResult): Promise<BulkEditRejection | null> {
-    const plan = planBulkEdit(deck, parsed);
-    if (isEmptyBulkEdit(plan)) return null;
-    const names = namesToLookUp(plan);
-    if (names.length > 0) setMessage(t("import.validating", { count: names.length }));
-    const found = names.length > 0 ? await fetchInBatches(names.map((name) => ({ name }))) : [];
-    const resolution = resolveBulkEdit(
-      plan,
-      buildScryfallNameIndex(found),
-      deck.format
+    const resolution = await resolveEditedList(deck, parsed, (count) =>
+      setMessage(t("import.validating", { count }))
     );
+    if (resolution.status === "unchanged") return null;
     if (resolution.status !== "ready") return resolution;
     setMessage(t("bulkEdit.saving"));
     await applyBulkEdit(resolution.edit);

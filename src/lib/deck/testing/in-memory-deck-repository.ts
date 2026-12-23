@@ -10,7 +10,10 @@
  *
  * @module deck/testing/in-memory-deck-repository
  */
-import { rowFillsCommandSlot } from "@/lib/deck/bulk-edit-command-zone";
+import {
+  commandSlotIdsOf,
+  rowFillsCommandSlot,
+} from "@/lib/deck/bulk-edit-command-zone";
 import type {
   BulkEditWrite,
   CommandZoneWrite,
@@ -74,9 +77,10 @@ function cardOf(
 
 /**
  * The rows a bulk edit leaves: the named and the cleared rows gone, the
- * resized rows at their new count, the new rows last.
+ * resized rows at their new count, the reprinted rows in their new printing,
+ * the new rows last.
  *
- * @throws MissingRowError for a removed or resized row the deck does not hold
+ * @throws MissingRowError for a removed, resized or reprinted row the deck does not hold
  */
 function bulkEditedRows(
   cards: readonly StoredDeckCard[],
@@ -90,20 +94,27 @@ function bulkEditedRows(
       quantity,
     ])
   );
+  const printings = new Map(
+    edit.printingChanges.map(({ cardId, ...printing }) => [
+      cardOf(cards, cardId),
+      printing,
+    ])
+  );
   const kept = cards.filter(
     (card) =>
       !leaving.has(card) &&
       !edit.clearSlots.some((slot) => rowFillsCommandSlot(card, slot))
   );
-  // A resized row that a cleared slot took away is a stale copy too.
-  for (const resized of copies.keys()) {
-    if (!kept.includes(resized)) throw new MissingRowError(resized.id);
+  // A changed row that a cleared slot took away is a stale copy too.
+  for (const changed of [...copies.keys(), ...printings.keys()]) {
+    if (!kept.includes(changed)) throw new MissingRowError(changed.id);
   }
   return [
-    ...kept.map((card) => {
-      const quantity = copies.get(card);
-      return quantity === undefined ? card : { ...card, quantity };
-    }),
+    ...kept.map((card) => ({
+      ...card,
+      ...printings.get(card),
+      quantity: copies.get(card) ?? card.quantity,
+    })),
     ...added,
   ];
 }
@@ -213,7 +224,17 @@ export function inMemoryDeckRepository(): InMemoryDeckRepository {
             storeCard(target.deckId, card)
           );
           const rows = bulkEditedRows(cards, edit, added);
-          return { cards: rows, fields: edit.fields, value: rows };
+          const reprinted = new Set(
+            edit.printingChanges.map(({ cardId }) => cardId)
+          );
+          const slotIds = commandSlotIdsOf(
+            rows.filter((row) => reprinted.has(row.id))
+          );
+          return {
+            cards: rows,
+            fields: { ...edit.fields, ...slotIds },
+            value: rows,
+          };
         });
       } catch (error) {
         // The change ran before anything was stored, so the deck is as it was.

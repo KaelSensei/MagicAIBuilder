@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   COMMAND_SLOTS,
+  commandSlotIdsOf,
   commandSlotOf,
   commandZoneRowsOf,
   isCommanderRow,
@@ -137,6 +138,28 @@ describe("commandZoneRowsOf", () => {
 
   it("is empty for a deck without a command zone", () => {
     expect(commandZoneRowsOf([creature])).toEqual([]);
+  });
+});
+
+describe("commandSlotIdsOf", () => {
+  it("records the printing of each slot's row, and nothing for the other rows and slots", () => {
+    const row = (scryfallId: string, category: string, isPartner = false) => ({
+      scryfallId,
+      category,
+      isCommander: category === "commander",
+      isPartner,
+    });
+
+    expect(
+      commandSlotIdsOf([
+        row("tymna", "commander", true),
+        row("lurrus", "companion"),
+        row("bear", "creature"),
+      ])
+    ).toEqual({ partnerId: "tymna", companionId: "lurrus" });
+    expect(commandSlotIdsOf([row("thrasios", "commander")])).toEqual({
+      commanderId: "thrasios",
+    });
   });
 });
 
