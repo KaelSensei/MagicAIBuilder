@@ -52,19 +52,34 @@ const RULES: readonly (readonly [name: string, en: string, fr: string])[] = [
     "Le deck de départ n’a que des valeurs de mana impaires sur ses cartes non-terrain",
   ],
   [
+    "Kaheera, the Orphanguard",
+    "Each creature card is a Cat, Elemental, Nightmare, Dinosaur or Beast",
+    "Chaque carte de créature est un Chat, un Élémental, un Cauchemar, un Dinosaure ou une Bête",
+  ],
+  [
+    "Keruga, the Macrosage",
+    "Each nonland card's mana value is 3 or greater",
+    "Valeur de mana de 3 ou plus sur chaque carte non-terrain",
+  ],
+  [
+    "Lutri, the Spellchaser",
+    "Each nonland card has a different name",
+    "Chaque carte non-terrain a un nom différent",
+  ],
+  [
     "Umori, the Collector",
-    "Deck must share a single card type among nonland permanents",
-    "Les permanents non-terrain du deck partagent un même type de carte",
+    "All nonland cards share a card type",
+    "Toutes les cartes non-terrain partagent un même type de carte",
   ],
   [
     "Yorion, Sky Nomad",
-    "Deck must contain at least 61 cards for Commander",
-    "Le deck doit contenir au moins 61 cartes en Commander",
+    "At least 20 cards more than the minimum deck size",
+    "Au moins 20 cartes de plus que la taille de deck minimale",
   ],
   [
     "Zirda, the Dawnwaker",
-    "Deck must satisfy Zirda's Companion deck-building rule (see Oracle text)",
-    "Le deck doit respecter la règle de construction de Zirda (voir son texte Oracle)",
+    "Each permanent card has an activated ability (check each card's text)",
+    "Chaque carte de permanent a une capacité activée (à vérifier sur le texte de chaque carte)",
   ],
   [
     "A Later Companion",
@@ -108,6 +123,14 @@ describe("CompanionZone: the player's language", () => {
       "L’identité couleur du compagnon (B) sort de celle du commandant",
       "Le compagnon demande une valeur de mana de 2 ou moins sur chaque carte de permanent. À vérifier : Sun Titan",
     ]);
+  });
+
+  it("says in French that Yorion can never accompany a Commander deck", () => {
+    renderZone(aDeckCard({ name: "Yorion, Sky Nomad" }), "fr");
+
+    expect(screen.getByRole("listitem")).toHaveTextContent(
+      "Ce compagnon n’est jamais utilisable ici : il demande 20 cartes de plus que la taille de deck minimale, et ce deck doit en compter exactement 100"
+    );
   });
 
   it("names the search button by its French name when there is no companion", () => {

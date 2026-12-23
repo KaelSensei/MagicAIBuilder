@@ -3,6 +3,7 @@ import type { DeckWarning } from "./deck-warning";
 import { groupDeckWarnings, type DeckWarningGroups } from "./warning-groups";
 
 const ADVISED = { min: 8, max: 12 };
+const NAMED = { names: ["Opt"], hasMore: false } as const;
 
 /**
  * Every kind of warning with the group the player finds it in. The groups read the kind, not the
@@ -26,7 +27,14 @@ const GROUP_CASES: readonly (readonly [
       hasMore: false,
     },
   ],
-  ["legality", { kind: "companionOddManaValue", count: 2 }],
+  ["legality", { kind: "companionOddManaValue", ...NAMED }],
+  ["legality", { kind: "companionEvenManaValue", ...NAMED }],
+  ["legality", { kind: "companionLowManaValue", min: 3, ...NAMED }],
+  ["legality", { kind: "companionRepeatedSymbol", ...NAMED }],
+  ["legality", { kind: "companionCreatureType", ...NAMED }],
+  ["legality", { kind: "companionNoSharedType" }],
+  ["legality", { kind: "companionFixedDeckSize", extra: 20, deckSize: 100 }],
+  ["legality", { kind: "companionTooFewCards", needed: 120, count: 100 }],
   ["legality", { kind: "companionMulticolor", count: 1 }],
   ["legality", { kind: "companionNonlandLimit", max: 1, count: 2 }],
   ["strategy", { kind: "twoCardCombos", count: 1, bracket: 4 }],
@@ -54,9 +62,9 @@ describe("groupDeckWarnings", () => {
     );
 
     expect(grouped).toEqual({
-      legality: GROUP_CASES.slice(0, 9).map(([, warning]) => warning),
-      strategy: GROUP_CASES.slice(9, 15).map(([, warning]) => warning),
-      advice: GROUP_CASES.slice(15).map(([, warning]) => warning),
+      legality: GROUP_CASES.slice(0, 16).map(([, warning]) => warning),
+      strategy: GROUP_CASES.slice(16, 22).map(([, warning]) => warning),
+      advice: GROUP_CASES.slice(22).map(([, warning]) => warning),
     });
   });
 

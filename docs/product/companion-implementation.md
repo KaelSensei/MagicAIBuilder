@@ -2,6 +2,25 @@
 
 _Product doc (this file): `docs/product/companion-implementation.md`. Tracked as **US-M** in [`us-detail.md`](./us-detail.md); summarized in [`project-spec.md`](./project-spec.md) and [`roadmap.md`](./roadmap.md) (Deck Editor)._
 
+## Rules as built (2026-12-23)
+
+`src/lib/deck/companion.ts` holds the rules. This table replaces every rule stated in the proposal below, whose code was a first draft and names or states several of them wrongly.
+
+Each rule is the card's Oracle text on Scryfall (`https://api.scryfall.com/cards/named?exact=<name>`, read 2026-12-23). The "starting deck" is the main deck with the commander and the partner, without the sideboard (CR 702.139b). A broken rule is a warning and never blocks the player.
+
+| Companion                | Rule                                                                 | What the app does                                                                               |
+| ------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Gyruda, Doom of Depths   | Only cards with even mana values                                     | Checks, names the cards                                                                         |
+| Jegantha, the Wellspring | No card has the same mana symbol twice in its mana cost              | Checks, names the cards                                                                         |
+| Kaheera, the Orphanguard | Each creature card is a Cat, Elemental, Nightmare, Dinosaur or Beast | Checks, names the cards                                                                         |
+| Keruga, the Macrosage    | Only cards with mana value 3 or greater, and lands                   | Checks, names the cards                                                                         |
+| Lurrus of the Dream-Den  | Each permanent card has mana value 2 or less                         | Checks, names the cards                                                                         |
+| Lutri, the Spellchaser   | Each nonland card has a different name                               | States the rule and that Lutri is banned as a companion in Commander                            |
+| Obosh, the Preypiercer   | Only cards with odd mana values, and lands                           | Checks, names the cards                                                                         |
+| Umori, the Collector     | One card type that every nonland card has                            | Checks, names no card: the excess ones depend on the type the player picks                      |
+| Yorion, Sky Nomad        | At least 20 cards more than the minimum deck size                    | Says it can never be met at exactly 100 cards (CR 903.5a); asks for 120 beside Whtz (CR 903.5e) |
+| Zirda, the Dawnwaker     | Each permanent card has an activated ability                         | States the rule; the player checks                                                              |
+
 ## Overview
 
 **Companions** are a mechanic introduced in _Ikoria_ (2020) that allows a player to cast a spell from outside the game. Unlike Partners or Backgrounds, a Companion is not a commander — it's an _optional mechanic_ that adds strategic flexibility to the Commander format.
@@ -108,7 +127,7 @@ export function detectCompanionCondition(
   }
 
   // Kaheera: creatures only
-  if (card.name === "Kaheera, the Orphanage") {
+  if (card.name === "Kaheera, the Orphanguard") {
     return {
       type: "custom",
       description: "Your deck contains only creatures and lands",

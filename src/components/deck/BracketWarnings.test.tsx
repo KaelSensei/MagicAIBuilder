@@ -107,14 +107,65 @@ const WORDINGS: readonly WordingCase[] = [
     fr: "Le compagnon demande une valeur de mana de 2 ou moins sur chaque carte de permanent. À vérifier : A, B, C, …",
   },
   {
-    warning: { kind: "companionOddManaValue", count: 1 },
-    en: "The companion needs even mana values on nonland cards: 1 card has an odd one",
-    fr: "Le compagnon demande des valeurs de mana paires sur les cartes non-terrain : 1 carte en a une impaire",
+    warning: {
+      kind: "companionOddManaValue",
+      names: ["Opt", "Sol Ring"],
+      hasMore: false,
+    },
+    en: "The companion needs an even mana value on each nonland card. Check: Opt, Sol Ring",
+    fr: "Le compagnon demande une valeur de mana paire sur chaque carte non-terrain. À vérifier : Opt, Sol Ring",
   },
   {
-    warning: { kind: "companionOddManaValue", count: 3 },
-    en: "The companion needs even mana values on nonland cards: 3 cards have an odd one",
-    fr: "Le compagnon demande des valeurs de mana paires sur les cartes non-terrain : 3 cartes en ont une impaire",
+    warning: {
+      kind: "companionEvenManaValue",
+      names: ["Opt", "Sol Ring"],
+      hasMore: false,
+    },
+    en: "The companion needs an odd mana value on each nonland card. Check: Opt, Sol Ring",
+    fr: "Le compagnon demande une valeur de mana impaire sur chaque carte non-terrain. À vérifier : Opt, Sol Ring",
+  },
+  {
+    warning: {
+      kind: "companionLowManaValue",
+      min: 3,
+      names: ["Opt", "Sol Ring"],
+      hasMore: false,
+    },
+    en: "The companion needs mana value 3 or more on each nonland card. Check: Opt, Sol Ring",
+    fr: "Le compagnon demande une valeur de mana de 3 ou plus sur chaque carte non-terrain. À vérifier : Opt, Sol Ring",
+  },
+  {
+    warning: {
+      kind: "companionRepeatedSymbol",
+      names: ["Opt", "Sol Ring"],
+      hasMore: false,
+    },
+    en: "The companion needs mana costs that never repeat a mana symbol. Check: Opt, Sol Ring",
+    fr: "Le compagnon demande des coûts de mana sans symbole répété. À vérifier : Opt, Sol Ring",
+  },
+  {
+    warning: {
+      kind: "companionCreatureType",
+      names: ["Opt", "Sol Ring"],
+      hasMore: false,
+    },
+    en: "The companion needs each creature card to be a Cat, Elemental, Nightmare, Dinosaur or Beast. Check: Opt, Sol Ring",
+    fr: "Le compagnon demande que chaque carte de créature soit un Chat, un Élémental, un Cauchemar, un Dinosaure ou une Bête. À vérifier : Opt, Sol Ring",
+  },
+  {
+    warning: { kind: "companionNoSharedType" },
+    en: "The companion needs a card type that every nonland card shares: this deck has none",
+    fr: "Le compagnon demande un type de carte commun à toutes les cartes non-terrain : ce deck n’en a pas",
+  },
+  {
+    warning: { kind: "companionFixedDeckSize", extra: 20, deckSize: 100 },
+    en: "This companion can never be used here: it needs 20 cards more than the minimum deck size, and this deck must hold exactly 100",
+    fr: "Ce compagnon n’est jamais utilisable ici : il demande 20 cartes de plus que la taille de deck minimale, et ce deck doit en compter exactement 100",
+  },
+  {
+    warning: { kind: "companionTooFewCards", needed: 120, count: 101 },
+    en: "The companion needs at least 120 cards in the deck: it has 101",
+    fr: "Le compagnon demande au moins 120 cartes dans le deck : il en a 101",
   },
   {
     warning: { kind: "companionMulticolor", count: 2 },
