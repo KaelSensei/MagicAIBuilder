@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { addCardSchema, MAX_CARD_NOTES_LENGTH, patchCardSchema } from "./card";
+import {
+  addCardRequestSchema,
+  addCardSchema,
+  MAX_CARD_NOTES_LENGTH,
+  patchCardSchema,
+} from "./card";
 
 describe("addCardSchema", () => {
   const validCard = {
@@ -170,4 +175,42 @@ describe("patchCardSchema", () => {
     });
     expect(result.success).toBe(false);
   });
+});
+
+describe("addCardRequestSchema", () => {
+  const card = {
+    scryfallId: "550e8400-e29b-41d4-a716-446655440000",
+    name: "Lightning Bolt",
+  };
+
+  it("keeps a note as long as the note editor allows", () => {
+    const notes = "x".repeat(MAX_CARD_NOTES_LENGTH);
+    expect(addCardRequestSchema.parse({ ...card, notes }).notes).toBe(notes);
+  });
+
+  it("accepts a card without a note", () => {
+    expect(
+      addCardRequestSchema.parse({ ...card, notes: null }).notes
+    ).toBeNull();
+    expect(addCardRequestSchema.parse(card).notes).toBeUndefined();
+  });
+
+  it("rejects a note one character over the bound", () => {
+    const notes = "x".repeat(MAX_CARD_NOTES_LENGTH + 1);
+    expect(addCardRequestSchema.safeParse({ ...card, notes }).success).toBe(
+      false
+    );
+  });
+
+  it.each(["imageUri", "artCropUri"])(
+    "accepts an empty %s, as a card saved without a picture holds",
+    (field) => {
+      expect(
+        addCardRequestSchema.safeParse({ ...card, [field]: "" }).success
+      ).toBe(true);
+      expect(
+        addCardRequestSchema.safeParse({ ...card, [field]: "ring.jpg" }).success
+      ).toBe(false);
+    }
+  );
 });

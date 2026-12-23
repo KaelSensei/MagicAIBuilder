@@ -73,3 +73,38 @@ test.describe("Select several cards of the main deck", () => {
     await expect(box(page, "Fixture Card 0")).toHaveCount(0);
   });
 });
+
+test.describe("Take back a removal", () => {
+  test("a card comes back with its note, on screen and after a reload", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create({
+      name: "Undo Keeps The Note",
+      cards: fixtureCards(2),
+    });
+    await openDeckInListView(page, deckId);
+    const addNote = page.getByRole("button", {
+      name: "Add a note to Fixture Card 0",
+    });
+    const noted = page.getByRole("button", {
+      name: "Edit the note on Fixture Card 0",
+    });
+
+    await addNote.click();
+    await page
+      .getByRole("textbox", { name: /Fixture Card 0/ })
+      .fill("Borrowed from Ana");
+    await page.keyboard.press("ControlOrMeta+Enter");
+    await expect(noted).toHaveAttribute("title", "Borrowed from Ana");
+
+    await deckCardRow(page, "Fixture Card 0").click();
+    await expect(noted).toHaveCount(0);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(page.getByText("Undo applied")).toBeVisible();
+    await expect(noted).toHaveAttribute("title", "Borrowed from Ana");
+
+    await reloadDeckIntoListView(page);
+    await expect(noted).toHaveAttribute("title", "Borrowed from Ana");
+  });
+});
