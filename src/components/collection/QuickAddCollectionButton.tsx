@@ -3,7 +3,7 @@
  * QuickAddCollectionButton — one-click add to collection from search results.
  * Shows "Own" when the card is not owned, and a check with the owned count when it is.
  */
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, Check } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -17,6 +17,31 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 interface QuickAddCollectionButtonProps {
   readonly card: ScryfallCard;
   readonly className?: string;
+}
+
+/**
+ * Hands the keyboard from the "Own" button to the badge that takes its place,
+ * instead of dropping it on the page's top (WCAG 2.2 SC 2.4.3,
+ * https://www.w3.org/TR/WCAG22/#focus-order, read 2026-12-23). A player who
+ * went elsewhere while the card was being saved stays there, and a press of the
+ * mouse, which shows no focus, moves none.
+ *
+ * @returns the refs of the button and of the badge
+ */
+function useFocusHandOver() {
+  const hadFocus = useRef(false);
+  const buttonRef = useCallback((button: HTMLButtonElement) => {
+    // React runs this before it takes the button off the page, and the badge's
+    // ref after the badge is on it.
+    return () => {
+      hadFocus.current = button.matches(":focus-visible");
+    };
+  }, []);
+  const badgeRef = useCallback((badge: HTMLSpanElement | null) => {
+    if (badge && hadFocus.current) badge.focus();
+    hadFocus.current = false;
+  }, []);
+  return { buttonRef, badgeRef };
 }
 
 /**
@@ -54,6 +79,7 @@ export function QuickAddCollectionButton({
   const getTotalOwned = useCollectionStore((s) => s.getTotalOwned);
   const addToCollection = useCollectionStore((s) => s.addToCollection);
   const [justAdded, setJustAdded] = useState(false);
+  const { buttonRef, badgeRef } = useFocusHandOver();
 
   const owned = getTotalOwned(card.id);
 
@@ -84,6 +110,8 @@ export function QuickAddCollectionButton({
   if (owned > 0 || justAdded) {
     return (
       <span
+        ref={badgeRef}
+        tabIndex={-1}
         className={cn(
           "inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-green-400 bg-green-400/15 border border-green-400/30 rounded px-1.5 py-0.5",
           className
@@ -105,6 +133,7 @@ export function QuickAddCollectionButton({
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={handleClick}
       className={cn(

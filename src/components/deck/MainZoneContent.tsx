@@ -14,6 +14,7 @@ import { GripVertical, Layers } from "lucide-react";
 import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { CardListItem } from "@/components/card/CardListItem";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
 import type { CardPicking } from "@/components/deck/card-picking";
 import { CardCategorySelect } from "@/components/deck/CardCategorySelect";
@@ -62,6 +63,7 @@ function DraggableDeckCard({
   readonly picking: CardPicking;
 }) {
   const t = useTranslations("builder");
+  const name = useLocalizedDeckName(card.name);
   const {
     attributes,
     listeners,
@@ -71,7 +73,14 @@ function DraggableDeckCard({
     isDragging,
   } = useSortable({
     id: `deck-card-${card.id}`,
-    data: { cardId: card.id, sourceCategory: card.category },
+    data: {
+      cardId: card.id,
+      sourceCategory: card.category,
+      name,
+      // A row takes a dropped card into its own category.
+      place: t(`categories.${card.category}`),
+    },
+    attributes: { roleDescription: t("drag.role") },
   });
 
   const style = {
@@ -85,6 +94,7 @@ function DraggableDeckCard({
   return (
     <div
       ref={setNodeRef}
+      data-deck-card={card.id}
       style={style}
       {...gestures}
       className={cn(

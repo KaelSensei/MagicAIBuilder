@@ -207,9 +207,9 @@ function FormatStatsPanel({
 
   return (
     <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
-      <p className="text-xs text-[var(--text-secondary)] mb-2">
+      <h3 className="text-xs text-[var(--text-secondary)] mb-2">
         {t("stats.formatChecks", { format: formatLabel })}
-      </p>
+      </h3>
       <div className="divide-y divide-[var(--line)]">
         <StatRow
           label={t("stats.curve")}
@@ -255,9 +255,9 @@ function ManaAlignmentPanel({
 
   return (
     <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
-      <p className="text-xs text-[var(--text-secondary)] mb-2">
+      <h3 className="text-xs text-[var(--text-secondary)] mb-2">
         {t("stats.manaAlignment")}
-      </p>
+      </h3>
       <div className="divide-y divide-[var(--line)]">
         {alignment.colors.map((entry) => (
           <StatRow
@@ -326,9 +326,9 @@ function TurnOnePanel({
 
   return (
     <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
-      <p className="text-xs text-[var(--text-secondary)] mb-2">
+      <h3 className="text-xs text-[var(--text-secondary)] mb-2">
         {t("stats.turnOne")}
-      </p>
+      </h3>
       <div className="divide-y divide-[var(--line)]">
         <StatRow
           label={t("stats.turnOneAny")}
@@ -385,9 +385,13 @@ export function DeckStats({
     CARD_COUNT_STATUS[deckSizeStatus(stats.totalCards, deckSize)];
 
   return (
-    <div className={cn("space-y-3", className)}>
+    // `relative` keeps the hidden title, which is absolute, inside the panel's own scroll.
+    <div className={cn("relative space-y-3", className)}>
+      {/* The mobile tab and the figures say it to the eye. */}
+      <h2 className="sr-only">{t("share.statsTitle")}</h2>
       {/* Mana Curve */}
       <ManaCurve
+        titleAs="h3"
         curve={stats.manaCurve}
         averageManaValue={stats.avgCmc}
         cards={cards}
@@ -395,7 +399,10 @@ export function DeckStats({
 
       {/* Color Distribution */}
       {Object.keys(stats.colorDistribution).length > 0 && (
-        <ColorDistribution distribution={stats.colorDistribution} />
+        <ColorDistribution
+          distribution={stats.colorDistribution}
+          titleAs="h3"
+        />
       )}
 
       {/* Archetypes */}
@@ -405,9 +412,9 @@ export function DeckStats({
 
       {/* Deck checks with bracket targets */}
       <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
-        <p className="text-xs text-[var(--text-secondary)] mb-2">
+        <h3 className="text-xs text-[var(--text-secondary)] mb-2">
           {t("stats.deckChecks")}
-        </p>
+        </h3>
         <div className="divide-y divide-[var(--line)]">
           <StatRow
             label={t("stats.totalCards")}
@@ -484,9 +491,9 @@ export function DeckStats({
       {/* Budget warning (over-budget cards, only when a budget is set) */}
       {stats.overBudgetCards.length > 0 && (
         <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
-          <p className="text-xs text-[var(--text-secondary)] mb-2">
+          <h3 className="text-xs text-[var(--text-secondary)] mb-2">
             {t("stats.budget")}
-          </p>
+          </h3>
           <div className="divide-y divide-[var(--line)]">
             <StatRow
               label={t("stats.overBudget")}

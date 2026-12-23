@@ -193,7 +193,7 @@ async function dragArcaneSignetOntoMain(
   handle.focus();
   await user.keyboard("[Space]");
   expect(
-    await screen.findByText(/was moved over droppable area deck-zone-tab-main/)
+    await screen.findByText("Arcane Signet is over: Main.")
   ).toBeInTheDocument();
   await user.keyboard("[Space]");
 }

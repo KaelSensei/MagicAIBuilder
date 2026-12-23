@@ -269,6 +269,15 @@
     "title": "Deck introuvable",
     "back": "Retour à mes decks"
   },
+  "drag": {
+    "role": "déplaçable",
+    "instructions": "Pour saisir la carte, appuyez sur Espace ou Entrée. Dans la vue en liste, les flèches la mènent ensuite vers une zone ou un groupe. Appuyez de nouveau sur Espace ou Entrée pour la déposer, ou sur Échap pour la laisser à sa place.",
+    "pickedUp": "{name} : carte saisie.",
+    "over": "{name} est au-dessus de : {place}.",
+    "overNothing": "{name} n’est au-dessus d’aucun emplacement.",
+    "dropped": "{name} : carte déposée dans {place}.",
+    "putBack": "{name} retourne à sa place."
+  },
   "externalDrop": {
     "dropHint": "Déposez pour ajouter à « {zone} »",
     "added": "Ajoutée à « {zone} » : {name}",

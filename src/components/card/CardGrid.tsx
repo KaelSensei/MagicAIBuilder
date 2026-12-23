@@ -79,34 +79,26 @@ export function CardGrid({
     >
       {cards.map((card) => {
         const dfcFaces = buildCardFaces(card);
+        const image = (
+          <CardImage
+            imageUri={getCardImageUri(card, "grid")}
+            largeUri={getCardImageUri(card, "display")}
+            name={card.name}
+            manaCost={card.mana_cost}
+            cmc={card.cmc}
+            showOverlay={!dfcFaces}
+            onClick={() => onCardClick?.(card)}
+            actionName={(name) => t("addNamedToDeck", { name })}
+            cardFaces={dfcFaces}
+            isFlexibleLand={isMdfcWithLandBack(card)}
+          />
+        );
         return (
           <motion.div key={card.id} variants={itemVariants} className="relative group/gridcard">
             {draggable ? (
-              <DraggableCard card={card}>
-                <CardImage
-                  imageUri={getCardImageUri(card, "grid")}
-                  largeUri={getCardImageUri(card, "display")}
-                  name={card.name}
-                  manaCost={card.mana_cost}
-                  cmc={card.cmc}
-                  showOverlay={!dfcFaces}
-                  onClick={() => onCardClick?.(card)}
-                  cardFaces={dfcFaces}
-                  isFlexibleLand={isMdfcWithLandBack(card)}
-                />
-              </DraggableCard>
+              <DraggableCard card={card}>{image}</DraggableCard>
             ) : (
-              <CardImage
-                imageUri={getCardImageUri(card, "grid")}
-                largeUri={getCardImageUri(card, "display")}
-                name={card.name}
-                manaCost={card.mana_cost}
-                cmc={card.cmc}
-                showOverlay={!dfcFaces}
-                onClick={() => onCardClick?.(card)}
-                cardFaces={dfcFaces}
-                isFlexibleLand={isMdfcWithLandBack(card)}
-              />
+              image
             )}
             <CollectionBadge
               scryfallId={card.id}
