@@ -366,6 +366,10 @@
     "noMatch": "Aucune carte du deck principal ne correspond aux filtres.",
     "hiddenAdditions": "{count, plural, one {{cards} est maintenant dans le deck, mais les filtres la masquent.} other {{cards} sont maintenant dans le deck, mais les filtres les masquent.}}"
   },
+  "showInDeck": {
+    "figure": "Afficher dans le deck :",
+    "list": "Afficher dans le deck"
+  },
   "selection": {
     "toggle": "Sélectionner",
     "label": "Cartes sélectionnées",

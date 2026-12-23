@@ -121,6 +121,7 @@ import { DeckSaveIndicator } from "@/components/deck/DeckSaveIndicator";
 import { DeckUnavailableState } from "@/components/deck/DeckUnavailableState";
 import { DeleteDeckButton } from "@/components/builder/DeleteDeckButton";
 import { DeckDepartureGate } from "@/components/builder/DeckDepartureGate";
+import { useBuilderPanels } from "@/components/builder/useBuilderPanels";
 import { useDeckDeparture } from "@/components/builder/useDeckDeparture";
 import { useSession } from "next-auth/react";
 import { SnapshotsPanel } from "@/components/deck/SnapshotsPanel";
@@ -142,10 +143,7 @@ import {
   TITLE_ACTION_CLASS,
 } from "@/components/builder/builder-classes";
 import { BuilderColorSearchPicker } from "@/components/builder/BuilderColorSearchPicker";
-import {
-  BuilderMobileTabBar,
-  type BuilderMobilePanel,
-} from "@/components/builder/BuilderMobileTabBar";
+import { BuilderMobileTabBar } from "@/components/builder/BuilderMobileTabBar";
 import { BuilderFrame } from "@/components/builder/BuilderFrame";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
 import {
@@ -462,11 +460,14 @@ export default function BuilderPage() {
     clearIgnored,
   } = useAISuggestions();
 
-  // Active zone state — lifted from DeckEditor so card adds target the right zone
-  const [activeZone, setActiveZone] = useState<DeckZone>("main");
-
-  // Mobile panel state — which panel is visible on small screens
-  const [mobilePanel, setMobilePanel] = useState<BuilderMobilePanel>("deck");
+  const {
+    activeZone,
+    setActiveZone,
+    mobilePanel,
+    setMobilePanel,
+    filterState,
+    showInDeck,
+  } = useBuilderPanels(deck);
 
   // Search state
   const [searchText, setSearchText] = useState("");
@@ -1011,7 +1012,7 @@ export default function BuilderPage() {
       onDragEnd={handleDragEnd}
       measuring={{ droppable: { strategy: MeasuringStrategy.BeforeDragging } }}
     >
-      <BuilderFrame deckId={deckId}>
+      <BuilderFrame deckId={deckId} showInDeck={showInDeck}>
         {/* Deck title bar */}
         <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-2 md:gap-3 md:px-6">
           {/* Icon-only, so it needs its own accessible name: a screen reader
@@ -1340,6 +1341,7 @@ export default function BuilderPage() {
               className="flex-1 overflow-hidden"
               activeZone={activeZone}
               onActiveZoneChange={setActiveZone}
+              filterState={filterState}
               startPanel={startPanel}
             />
           </motion.div>
