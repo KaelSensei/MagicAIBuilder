@@ -115,7 +115,12 @@ export function inMemoryDeckRepository(): InMemoryDeckRepository {
 
   const storeCard = (deckId: string, card: NewDeckCard): StoredDeckCard => {
     rowCount += 1;
-    return { ...card, id: `row-${rowCount}`, deckId, notes: null };
+    return {
+      ...card,
+      id: `row-${rowCount}`,
+      deckId,
+      notes: card.notes ?? null,
+    };
   };
 
   const versionedWrite = <Value>(

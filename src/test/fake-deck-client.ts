@@ -76,6 +76,7 @@ const addCardPayloadSchema = z.looseObject({
   isCommander: z.boolean().optional(),
   isPartner: z.boolean().optional(),
   zone: z.enum(VALID_ZONES).optional(),
+  notes: z.string().nullable().optional(),
 });
 
 /** The deck version a row write carries beside its own fields, as the routes read it. */
