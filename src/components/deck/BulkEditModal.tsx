@@ -1,5 +1,6 @@
 "use client";
-// Bulk Edit modal — edit the entire deck as plain text, Moxfield-style
+// Bulk Edit modal — edit the entire deck as plain text, Moxfield-style.
+// `BulkEditButton` opens it through `BulkEditModalSlot`, which loads this module on demand.
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui/dialog-layout";
 import { cn } from "@/components/ui/utils";
 import { useDialogClosing } from "@/hooks/useDialogClosing";
+import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { exportToText, parseTextDecklist, type ImportResult } from "@/lib/deck/import";
 import {
   isEmptyBulkEdit,
@@ -27,9 +29,12 @@ import { logger } from "@/lib/logger";
 import { buildScryfallNameIndex } from "@/lib/scryfall/name-index";
 import { bulkEditFailureMessageKey, isDeckConflict } from "./bulk-edit-failure";
 
-interface BulkEditModalProps {
+/** The deck to edit, whether its dialog is open, and who hears that it should close. */
+export interface BulkEditModalProps {
   readonly deck: Deck;
-  readonly children: React.ReactNode;
+  readonly open: boolean;
+  /** Must keep its identity across renders, as a state setter does. */
+  readonly onOpenChange: (open: boolean) => void;
 }
 
 type SaveStatus = "idle" | "saving" | "done" | "error";
@@ -93,9 +98,9 @@ function SaveStatusMessage({ status, message }: SaveStatusMessageProps) {
   );
 }
 
-export function BulkEditModal({ deck, children }: BulkEditModalProps) {
+/** The deck as text, saved as one change; controlled by its host. */
+export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) {
   const t = useTranslations("deck");
-  const [open, setOpen] = useState(false);
   // What the player typed, or null while they have typed nothing since the
   // dialog opened. The store replaces the deck object whenever a save answers
   // with a new version or a queued row write settles; typed text must outlive
@@ -103,11 +108,15 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
   const [typedText, setTypedText] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [message, setMessage] = useState("");
-  const resetStatus = useCallback(() => {
+  // Runs once the dialog has closed, or as it reopens before that, so it
+  // always opens on the deck as it is, without the text typed before a close.
+  const resetContent = useCallback(() => {
+    setTypedText(null);
     setStatus("idle");
     setMessage("");
   }, []);
-  const closing = useDialogClosing(open, setOpen, resetStatus);
+  const closing = useDialogClosing(open, onOpenChange, resetContent);
+  const focusReturn = useDialogFocusReturn();
 
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
   const applyBulkEdit = useDeckStore((s) => s.applyBulkEdit);
@@ -117,12 +126,6 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
     [open, deck]
   );
   const text = typedText ?? deckText;
-
-  /** Opens the dialog on the deck as it is now, dropping text typed before a close. */
-  const handleOpen = () => {
-    setTypedText(null);
-    setOpen(true);
-  };
 
   /** Explains why the edited list cannot be saved as written. */
   function rejectionMessage(rejection: BulkEditRejection): string {
@@ -209,13 +212,12 @@ export function BulkEditModal({ deck, children }: BulkEditModalProps) {
   return (
     <Dialog.Root
       open={open}
-      onOpenChange={(v) => (v ? handleOpen() : closing.close())}
+      onOpenChange={(next) => (next ? onOpenChange(true) : closing.close())}
     >
-      <Dialog.Trigger asChild>{children}</Dialog.Trigger>
-
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/60 z-40" />
         <Dialog.Content
+          {...focusReturn}
           className={cn(
             DIALOG_POSITION,
             "sm:w-[580px] sm:max-w-[95vw] sm:max-h-[90vh] bg-[var(--surface)] border border-[var(--line)] rounded-t-lg sm:rounded-lg shadow-2xl p-6 flex flex-col gap-4"

@@ -31,7 +31,7 @@ import {
 import { STALE_DECK_MESSAGE } from "@/test/in-memory-deck-api";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { recordToasts } from "@/test/toast-recorder";
-import { BulkEditModal } from "./BulkEditModal";
+import { BulkEditOpener } from "./testing/bulk-edit-opener";
 
 const api = installFakeDeckClient();
 const toastAdd = recordToasts();
@@ -75,9 +75,7 @@ function BulkEditOpenDeck() {
   const deck = useDeckStore((state) => state.decks["deck-1"]);
   if (!deck) return null;
   return (
-    <BulkEditModal deck={deck}>
-      <button type="button">Open bulk edit</button>
-    </BulkEditModal>
+    <BulkEditOpener deck={deck} />
   );
 }
 

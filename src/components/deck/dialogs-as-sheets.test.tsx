@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { renderWithProviders } from "@/test/render";
-import { BulkEditModal } from "./BulkEditModal";
+import { BulkEditOpener } from "./testing/bulk-edit-opener";
 import { ImportDialog } from "./ImportDialog";
 import { ProxyExportModal } from "./ProxyExportModal";
 import { ShoppingListModal } from "./ShoppingListModal";
@@ -56,9 +56,7 @@ const CASES: readonly DialogCase[] = [
     name: "bulk edit",
     desktopWidth: "sm:w-[580px]",
     render: () => (
-      <BulkEditModal deck={DECK}>
-        <button type="button">Open bulk edit</button>
-      </BulkEditModal>
+      <BulkEditOpener deck={DECK} />
     ),
     open: () =>
       fireEvent.click(screen.getByRole("button", { name: "Open bulk edit" })),

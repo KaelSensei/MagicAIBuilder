@@ -14,7 +14,7 @@ import type { DeckCard } from "@/lib/deck/types";
 const fetchInBatches = vi.hoisted(() => vi.fn());
 vi.mock(import("@/lib/deck/batch-fetch"), () => ({ fetchInBatches }));
 
-import { BulkEditModal } from "./BulkEditModal";
+import { BulkEditOpener } from "./testing/bulk-edit-opener";
 import { useDeckStore } from "@/lib/deck/store";
 import {
   createGuestDeck,
@@ -83,9 +83,7 @@ it("applies a bulk edit to the guest deck in this browser", async () => {
   const deck = useDeckStore.getState().decks[GUEST_DECK_ID];
   if (!deck) throw new Error("guest deck missing");
   renderWithIntl(
-    <BulkEditModal deck={deck}>
-      <button type="button">Open bulk edit</button>
-    </BulkEditModal>
+    <BulkEditOpener deck={deck} />
   );
   fireEvent.click(screen.getByRole("button", { name: "Open bulk edit" }));
   const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
@@ -130,9 +128,7 @@ it("swaps the guest deck's commander without touching its other cards", async ()
   };
   useDeckStore.setState({ decks: { [GUEST_DECK_ID]: deck } });
   renderWithIntl(
-    <BulkEditModal deck={deck}>
-      <button type="button">Open bulk edit</button>
-    </BulkEditModal>
+    <BulkEditOpener deck={deck} />
   );
   fireEvent.click(screen.getByRole("button", { name: "Open bulk edit" }));
   const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");

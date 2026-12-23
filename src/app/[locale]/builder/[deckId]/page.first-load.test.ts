@@ -75,6 +75,21 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     loadedBy: "src/components/deck/MainZoneToolbar.tsx",
     shown: "after a press on Find a card, in the deck's toolbar",
   },
+  {
+    file: "src/components/deck/BulkEditModal.tsx",
+    loadedBy: "src/components/deck/BulkEditModalSlot.tsx",
+    shown: "after a press on Bulk Edit, in the title bar",
+  },
+  {
+    file: "src/components/deck/DeckPrimerEditorDialog.tsx",
+    loadedBy: "src/components/deck/DeckPrimerEditorDialogSlot.tsx",
+    shown: "after a press on the deck's description, in Deck details",
+  },
+  {
+    file: "src/components/card/PrintingSelectorModal.tsx",
+    loadedBy: "src/components/card/PrintingSelectorModalSlot.tsx",
+    shown: "after a press on a search result or on a card of the deck",
+  },
 ];
 
 describe("the builder page's first load", () => {

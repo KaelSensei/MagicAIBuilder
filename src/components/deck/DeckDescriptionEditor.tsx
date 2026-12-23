@@ -5,21 +5,22 @@
  *
  * Context: deck building (ui). It owns the draft and saves through the deck
  * store's `updateDeckDescription`, which sends `PATCH /api/decks/[id]` and
- * restores the previous text on a failed save. `DeckPrimerEditorDialog` draws
- * the editing surface, with the server's 2,000-character cap. It reads the deck's cards from the
- * store, so the preview links `[[Card Name]]` mentions as the public page will.
+ * restores the previous text on a failed save. `DeckPrimerEditorDialog`, loaded
+ * on demand, draws the editing surface, with the server's 2,000-character cap.
+ * It reads the deck's cards from the store, so the preview links
+ * `[[Card Name]]` mentions as the public page will.
  *
  * @module deck/DeckDescriptionEditor
  */
 import { useTranslations } from "next-intl";
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { ChevronDown, ChevronRight, Edit3 } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
-import { DeckPrimerEditorDialog } from "./DeckPrimerEditorDialog";
+import { DeckPrimerEditorDialogSlot } from "./DeckPrimerEditorDialogSlot";
 
 /**
  * The Edit button at the end of the description's header row: a dimmed row
@@ -51,7 +52,6 @@ export function DeckDescriptionEditor({
   const [expanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(description ?? "");
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   // The action only: subscribing to the whole store re-rendered the editor on
   // every store change, such as each save's isSyncing toggle.
   const { updateDeckDescription } = useDeckStore(
@@ -76,7 +76,6 @@ export function DeckDescriptionEditor({
   const startEditing = () => {
     setExpanded(true);
     setEditing(true);
-    setTimeout(() => textareaRef.current?.focus(), 0);
   };
 
   const handleEdit = (e: React.MouseEvent) => {
@@ -153,11 +152,10 @@ export function DeckDescriptionEditor({
         </div>
       )}
 
-      <DeckPrimerEditorDialog
+      <DeckPrimerEditorDialogSlot
         open={editing}
         draft={draft}
         cards={cards}
-        textareaRef={textareaRef}
         onDraftChange={setDraft}
         onSave={() => void handleSave()}
         onCancel={cancelEditing}
