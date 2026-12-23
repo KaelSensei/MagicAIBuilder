@@ -14,6 +14,7 @@ import { describe, expect, it } from "vitest";
 import {
   COMMAND_SLOTS,
   commandSlotOf,
+  commandZoneRowsOf,
   isCommanderRow,
   rowFillsCommandSlot,
 } from "./bulk-edit-command-zone";
@@ -98,6 +99,44 @@ describe("commandSlotOf", () => {
       expect(filled.length).toBeLessThanOrEqual(1);
       expect(commandSlotOf(row)).toBe(filled[0] ?? null);
     }
+  });
+});
+
+describe("commandZoneRowsOf", () => {
+  const commander = {
+    isCommander: true,
+    isPartner: false,
+    category: "commander",
+  };
+  const partner = { isCommander: true, isPartner: true, category: "commander" };
+  const companion = {
+    isCommander: false,
+    isPartner: false,
+    category: "companion",
+  };
+  const creature = {
+    isCommander: false,
+    isPartner: false,
+    category: "creature",
+  };
+
+  it("lists the commander, the partner and the companion in that order, whatever the rows' order", () => {
+    expect(
+      commandZoneRowsOf([companion, creature, partner, commander])
+    ).toEqual([commander, partner, companion]);
+  });
+
+  it("lists a partner filed under the companion category once", () => {
+    const filedAsCompanion = { ...partner, category: "companion" };
+
+    expect(commandZoneRowsOf([commander, filedAsCompanion])).toEqual([
+      commander,
+      filedAsCompanion,
+    ]);
+  });
+
+  it("is empty for a deck without a command zone", () => {
+    expect(commandZoneRowsOf([creature])).toEqual([]);
   });
 });
 

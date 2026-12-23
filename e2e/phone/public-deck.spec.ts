@@ -13,7 +13,11 @@ for (const prefix of LOCALE_PREFIXES) {
     { tag: "@phone" },
     async ({ page, request, seededDeck }, testInfo) => {
       const deckId = await seedPublishedDeck({ request, seededDeck });
-      await expectActionsFitAPhone(page, deckId, prefix, testInfo);
+      await expectActionsFitAPhone(
+        page,
+        { deckId, prefix, reader: "visitor" },
+        testInfo
+      );
     }
   );
 }

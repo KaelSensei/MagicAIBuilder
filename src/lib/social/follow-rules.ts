@@ -27,6 +27,24 @@ export type FollowDecision =
 const ALLOWED: FollowDecision = { allowed: true };
 const SELF_FOLLOW: FollowDecision = { allowed: false, reason: "self-follow" };
 
+/** Who looks at a profile: nobody signed in, its own player, or another one. */
+export type FollowViewer = "visitor" | "owner" | "player";
+
+/**
+ * Tells who looks at a profile, so the page can ask a visitor to sign in,
+ * offer another player to follow, and ask its owner nothing.
+ *
+ * @param viewerId - the signed-in user, or null
+ * @param profileId - the user the profile shows
+ */
+export function followViewerOf(
+  viewerId: string | null,
+  profileId: string
+): FollowViewer {
+  if (viewerId === null) return "visitor";
+  return canFollowUser(viewerId, profileId).allowed ? "player" : "owner";
+}
+
 /**
  * Decides whether `followerId` may follow `targetId`.
  *

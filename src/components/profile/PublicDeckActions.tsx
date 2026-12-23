@@ -24,19 +24,18 @@ import {
 import { TableViewLink } from "@/components/deck/TableViewLink";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/utils";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { useDeckFork } from "@/hooks/useDeckFork";
+import type { ForkCredit } from "@/lib/deck/fork-credit";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
 import { shareLinkOrCopy } from "@/lib/share-or-copy";
 import { InspiredForksLine } from "./InspiredForksLine";
-
-/** At least 44 px high under a finger (I-117 requirement 6.1). */
-const TOUCH_HEIGHT = "[@media(pointer:coarse)]:min-h-11";
 
 /**
  * A button around one icon: at least 44 px each way under a finger. On a phone
  * the two of them share a line.
  */
-const ICON_ACTION_CLASS = `flex-1 sm:flex-none ${TOUCH_HEIGHT} [@media(pointer:coarse)]:min-w-11`;
+const ICON_ACTION_CLASS = `flex-1 sm:flex-none ${TOUCH_MIN_HEIGHT} ${TOUCH_MIN_WIDTH}`;
 
 /** Where the bookmark stands. `signed-out`: it needs an account first. */
 type SaveStatus = "idle" | "saving" | "saved" | "signed-out" | "failed";
@@ -50,17 +49,12 @@ function saveStatusOf(response: Response): SaveStatus {
   return response.status === 401 ? "signed-out" : "failed";
 }
 
-interface ForkAttribution {
-  readonly id: string;
-  readonly name: string;
-  readonly author: string | null;
-}
-
 interface PublicDeckActionsProps {
   readonly deckId: string;
   readonly deckName: string;
   readonly isSignedIn: boolean;
-  readonly forkedFrom?: ForkAttribution;
+  /** The deck this one was copied from; absent or null shows no credit. */
+  readonly forkCredit?: ForkCredit | null;
   /** The public decks forked from this one, listed beside the credit. */
   readonly inspiredForks?: InspiredForks;
   /** The page's Export button, which holds the deck's rows; it follows the table view. */
@@ -92,15 +86,32 @@ function ForkSourceLink({ sourceDeckId, children }: ForkSourceLinkProps) {
 
 /**
  * The `<link>` tag handler of `deck.public.forkedFrom`. It is built out here,
- * so `PublicDeckActions` declares no component while it renders (Sonar S6478),
- * and the source deck reaches the link as a prop.
+ * so no component is declared while one renders (Sonar S6478), and the source
+ * deck reaches the link as a prop. Without a deck to link, the names stay text.
  */
-function forkSourceLinkTag(sourceDeckId: string) {
-  return function renderForkSourceLink(chunks: ReactNode) {
-    return (
+function forkSourceLinkTag(sourceDeckId: string | null) {
+  return function renderForkSource(chunks: ReactNode) {
+    return sourceDeckId === null ? (
+      chunks
+    ) : (
       <ForkSourceLink sourceDeckId={sourceDeckId}>{chunks}</ForkSourceLink>
     );
   };
+}
+
+/** The "Forked from" line, linked while the source deck is public (I-36 requirement 6.3). */
+function ForkCreditLine({ credit }: { readonly credit: ForkCredit }) {
+  const t = useTranslations("deck.public");
+  const { name, author, linkedDeckId } = credit;
+
+  return (
+    <p className="pb-1 text-xs text-[var(--text-secondary)]">
+      {t.rich("forkedFrom", {
+        source: author ? t("forkSource", { name, author }) : name,
+        link: forkSourceLinkTag(linkedDeckId),
+      })}
+    </p>
+  );
 }
 
 /** Actions that preserve ownership boundaries on a public deck page. */
@@ -108,7 +119,7 @@ export function PublicDeckActions({
   deckId,
   deckName,
   isSignedIn,
-  forkedFrom,
+  forkCredit,
   inspiredForks,
   exportAction,
 }: PublicDeckActionsProps) {
@@ -166,24 +177,12 @@ export function PublicDeckActions({
 
   return (
     <div className="flex flex-col gap-2">
-      {forkedFrom ? (
-        <p className="pb-1 text-xs text-[var(--text-secondary)]">
-          {t.rich("public.forkedFrom", {
-            source: forkedFrom.author
-              ? t("public.forkSource", {
-                  name: forkedFrom.name,
-                  author: forkedFrom.author,
-                })
-              : forkedFrom.name,
-            link: forkSourceLinkTag(forkedFrom.id),
-          })}
-        </p>
-      ) : null}
+      {forkCredit ? <ForkCreditLine credit={forkCredit} /> : null}
       <Button
         onClick={() => void fork()}
         disabled={forking}
         aria-label={forking ? t("public.forkingDeck") : t("public.forkDeck")}
-        className={TOUCH_HEIGHT}
+        className={TOUCH_MIN_HEIGHT}
       >
         <CopyPlus className="h-4 w-4" aria-hidden="true" />
         {forking ? t("public.forking") : t("public.fork")}
@@ -198,7 +197,7 @@ export function PublicDeckActions({
           onClick={() => void handleSave()}
           disabled={saving || saved}
           aria-label={saveAccessibleLabel}
-          className={cn("basis-full sm:flex-1", TOUCH_HEIGHT)}
+          className={cn("basis-full sm:flex-1", TOUCH_MIN_HEIGHT)}
         >
           <Bookmark
             className="h-4 w-4"
