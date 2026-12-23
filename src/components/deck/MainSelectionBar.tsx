@@ -1,22 +1,24 @@
 "use client";
 /**
  * The selection bar of the main deck: moves the ticked cards to the Sideboard
- * or to Considering, or removes them, each as one change to undo (I-37
- * requirement 5.2).
+ * or to Considering, files them under a category, or removes them, each as one
+ * change to undo (I-37 requirement 5.2).
  *
- * Deck building (ui). `MainZoneToolbar` shows it while the player selects.
+ * Deck building (ui). `MainZoneToolbar` shows it while the player selects, and
+ * loads it in a chunk of its own (I-71 slice 7).
  *
  * @module deck/MainSelectionBar
  */
 import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
+import { BulkCategoryButton } from "@/components/deck/BulkCategoryButton";
 import { BulkSelectBar } from "@/components/deck/BulkSelectBar";
 import type { MainDeckSelection } from "@/hooks/useMainDeckSelection";
 import { copiesOf } from "@/lib/deck/counted-copies";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
 
-interface MainSelectionBarProps {
+export interface MainSelectionBarProps {
   readonly selection: MainDeckSelection;
   /** The main deck's rows the player can tick: the ones the filter keeps. */
   readonly cards: readonly DeckCard[];
@@ -24,7 +26,7 @@ interface MainSelectionBarProps {
   readonly selectAllRef: RefObject<HTMLButtonElement | null>;
 }
 
-/** The bar. The selection goes on after a move or a removal, with no card ticked. */
+/** The bar. The selection goes on after an action, with no card ticked. */
 export function MainSelectionBar({
   selection,
   cards,
@@ -33,6 +35,7 @@ export function MainSelectionBar({
 }: MainSelectionBarProps) {
   const t = useTranslations("builder.zones");
   const bulkMoveToZone = useDeckStore((state) => state.bulkMoveToZone);
+  const bulkSetCategory = useDeckStore((state) => state.bulkSetCategory);
   const bulkRemoveCards = useDeckStore((state) => state.bulkRemoveCards);
   /** Hands the ticked cards over, and unticks them. */
   const take = (): readonly string[] => {
@@ -40,9 +43,13 @@ export function MainSelectionBar({
     return [...selection.ids];
   };
 
+  const selectedCount = copiesOf(
+    cards.filter(({ id }) => selection.ids.has(id))
+  );
+
   return (
     <BulkSelectBar
-      selectedCount={copiesOf(cards.filter(({ id }) => selection.ids.has(id)))}
+      selectedCount={selectedCount}
       totalCount={copiesOf(cards)}
       moveTargets={[
         { zone: "sideboard", label: `→ ${t("sideboard")}` },
@@ -54,6 +61,15 @@ export function MainSelectionBar({
       onBulkDelete={() => void bulkRemoveCards(take())}
       onDone={onDone}
       selectAllRef={selectAllRef}
-    />
+    >
+      <BulkCategoryButton
+        disabled={selectedCount === 0}
+        onChoose={(category) => {
+          void bulkSetCategory(take(), category);
+          // With no card ticked, the button can no longer hold the focus.
+          selectAllRef.current?.focus();
+        }}
+      />
+    </BulkSelectBar>
   );
 }

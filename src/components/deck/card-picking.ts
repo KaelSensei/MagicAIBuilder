@@ -5,7 +5,8 @@
  *
  * Deck building (ui). A row and a tile put {@link pickOnModifiedClick} on their
  * outer box, in the capture phase: the press must not also open the card or
- * press the button under the pointer. The keyboard has the card's own box.
+ * press the button under the pointer. The keyboard has the card's own box, and
+ * a finger the long press of `use-card-pick-gestures`.
  *
  * @module deck/card-picking
  */
@@ -22,6 +23,21 @@ const FIELD = "input, textarea, select";
 const KEEPS_ITS_CLICK = `a, ${FIELD}`;
 
 /**
+ * The element pressed, when the press is the card's to read: neither on a link
+ * or a field, nor in a menu or dialog the row opened elsewhere on the page,
+ * whose events React also passes on.
+ */
+export function pressedPartOfCard({
+  target,
+  currentTarget,
+}: Pick<MouseEvent<HTMLElement>, "target" | "currentTarget">): Element | null {
+  if (!(target instanceof Element) || !currentTarget.contains(target)) {
+    return null;
+  }
+  return target.closest(KEEPS_ITS_CLICK) === null ? target : null;
+}
+
+/**
  * The capture-phase click handler of a card's row or tile.
  *
  * @param picking - the main deck's selection
@@ -29,12 +45,9 @@ const KEEPS_ITS_CLICK = `a, ${FIELD}`;
  */
 export function pickOnModifiedClick(picking: CardPicking, cardId: string) {
   return (event: MouseEvent<HTMLElement>): void => {
-    const { target, currentTarget, ctrlKey, metaKey, shiftKey } = event;
+    const { ctrlKey, metaKey, shiftKey } = event;
     if (!ctrlKey && !metaKey && !(shiftKey && picking.isOn)) return;
-    // React also passes on the presses in a menu or dialog the row opened
-    // elsewhere on the page.
-    if (!(target instanceof Element) || !currentTarget.contains(target)) return;
-    if (target.closest(KEEPS_ITS_CLICK) !== null) return;
+    if (pressedPartOfCard(event) === null) return;
     event.preventDefault();
     event.stopPropagation();
     picking.toggle(cardId, shiftKey);
