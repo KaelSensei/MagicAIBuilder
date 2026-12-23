@@ -12,6 +12,7 @@
  * @module deck/deck-warning
  */
 import type { BracketLevel } from "@/lib/constants/brackets";
+import type { DeckFormat } from "./formats";
 import type { PipColor } from "./mana-alignment";
 
 /** How many cards of one role a warning advises, both ends included. */
@@ -48,8 +49,8 @@ export interface NamedOffenders {
 
 /** What breaks a companion's place or its deck-building rule (CR 702.139a). */
 export type CompanionWarning =
-  /** Lutri: "banned as a companion" in Commander, though the deck may run it. */
-  | { readonly kind: "companionBanned" }
+  /** Lutri, which the deck's format refuses as a companion (`isRefusedCompanion`). */
+  | { readonly kind: "companionBanned"; readonly format: DeckFormat }
   /** The companion's colours outside the commander's identity, in WUBRG order. */
   | { readonly kind: "companionColors"; readonly colors: readonly PipColor[] }
   /** Cards that break the companion's rule, by name. */

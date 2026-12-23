@@ -424,17 +424,29 @@ describe("Yorion: at least twenty cards more than the minimum deck size", () => 
 });
 
 describe("a rule the player checks", () => {
-  // Zirda asks for activated abilities, which the saved text does not tell for certain. Lutri is
-  // banned as a companion in Commander, so its rule never decides.
+  // Zirda asks for activated abilities, which the saved text does not tell for certain.
   it("Zirda never says a deck breaks its rule", () => {
     expect(namedBeside("Zirda, the Dawnwaker", COSTLY)).toEqual([]);
   });
+});
 
-  it("Lutri only says it is banned", () => {
+describe("Lutri, refused as a companion by the format", () => {
+  // Its own rule never decides there: the format refuses it whatever the deck holds.
+  it.each(["commander", "brawl", "oathbreaker"] as const)(
+    "only says so in a %s deck, with the format",
+    (format) => {
+      expect(
+        warningsBeside("Lutri, the Spellchaser", {
+          format,
+          cards: [aDeckCard({ typeLine: "Creature — Rat", quantity: 2 })],
+        })
+      ).toEqual([{ kind: "companionBanned", format }]);
+    }
+  );
+
+  it("is not said of a deck switched to a format that allows it", () => {
     expect(
-      warningsBeside("Lutri, the Spellchaser", {
-        cards: [aDeckCard({ typeLine: "Creature — Rat", quantity: 2 })],
-      })
-    ).toEqual([{ kind: "companionBanned" }]);
+      warningsBeside("Lutri, the Spellchaser", { format: "modern" })
+    ).toEqual([]);
   });
 });

@@ -1168,7 +1168,7 @@
     "lowDraw": "Low card draw ({count}): {min}–{max} recommended",
     "lowLands": "Low land count ({count}): {min}–{max} recommended",
     "incompleteDeck": "Deck has only {count}/{deckSize} cards",
-    "companionBanned": "Lutri is banned as a companion in Commander.",
+    "companionBanned": "Lutri cannot be a companion in {format}.",
     "companionColors": "The companion's color identity ({colors}) is outside the commander's",
     "companionManaValue": "The companion needs mana value {max} or less on each permanent card. Check: {cards}",
     "companionOddManaValue": "The companion needs an even mana value on each nonland card. Check: {cards}",
@@ -1549,7 +1549,7 @@
   "commandZoneRefusal": {
     "companionNeedsCommander": "Choose a commander before setting a companion.",
     "notCompanion": "That card does not have Companion.",
-    "bannedCompanion": "Lutri cannot be your companion in Commander.",
+    "bannedCompanion": "Lutri cannot be your companion in {format}.",
     "unpairable": "{partner} cannot share the command zone with {commander}."
   },
   "format": {

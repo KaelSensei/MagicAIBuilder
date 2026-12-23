@@ -13,6 +13,7 @@
  * @module deck/notice-toasts
  */
 import { BRACKET_DEFINITIONS } from "@/lib/constants/brackets";
+import { getFormatConfig, type DeckFormat } from "@/lib/deck/formats";
 
 /** The catalogue key of each notice the deck store raises. */
 export type DeckNoticeToastKey =
@@ -47,7 +48,6 @@ export const DECK_NOTICE_TOASTS = {
     key: "deck.commandZoneRefusal.companionNeedsCommander",
   },
   notCompanion: { key: "deck.commandZoneRefusal.notCompanion" },
-  bannedCompanion: { key: "deck.commandZoneRefusal.bannedCompanion" },
 } satisfies Readonly<Record<string, DeckNoticeToast>>;
 
 /**
@@ -109,6 +109,19 @@ export function partlyMovedToast(
   total: number
 ): DeckNoticeToast {
   return { key: "builder.selection.partlyMoved", values: { moved, total } };
+}
+
+/**
+ * The refusal of Lutri as a companion, by a format that does not take it (`isRefusedCompanion`).
+ *
+ * @param format - the deck's format
+ * @returns the warning toast, with the format's name as a value
+ */
+export function refusedCompanionToast(format: DeckFormat): DeckNoticeToast {
+  return {
+    key: "deck.commandZoneRefusal.bannedCompanion",
+    values: { format: getFormatConfig(format).label },
+  };
 }
 
 /**
