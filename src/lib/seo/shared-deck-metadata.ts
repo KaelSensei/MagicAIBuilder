@@ -10,6 +10,7 @@
 import "server-only";
 import type { Metadata } from "next";
 import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
+import { getFormatConfig } from "@/lib/deck/formats";
 import { fetchSharedDeck } from "@/lib/deck/shared-deck-for-request";
 import { countStoredCardCopies } from "@/lib/deck/stored-card-count";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
@@ -55,12 +56,16 @@ export async function sharedDeckMetadata({
     commanderLabel = commander.name;
   }
 
-  const description = t("description", {
-    commander: commanderLabel,
-    cardCount,
-    bracket: deck.targetBracket,
-    format: deck.format,
-  });
+  // CR 903.3: a format without a commander is described by its name instead.
+  const format = getFormatConfig(deck.format);
+  const description = format.hasCommander
+    ? t("description", {
+        commander: commanderLabel,
+        cardCount,
+        bracket: deck.targetBracket,
+        format: deck.format,
+      })
+    : t("constructedDescription", { format: format.label, cardCount });
 
   return {
     title: t("title", { name: deck.name }),

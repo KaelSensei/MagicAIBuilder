@@ -62,6 +62,11 @@ describe("formatSwitchReport", () => {
     expect(
       formatSwitchReport(deck, "legacy", NO_BANS).outsideColorIdentity
     ).toEqual([]);
+    // The rule is the target's: the format the deck leaves does not matter.
+    expect(
+      formatSwitchReport({ ...deck, format: "legacy" }, "commander", NO_BANS)
+        .outsideColorIdentity
+    ).toEqual(["Counterspell"]);
   });
 
   it("names a banned card once, from the command zone or the main deck", () => {

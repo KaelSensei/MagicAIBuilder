@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Deck, DeckCard } from "./types";
 import { getColorIdentityViolations, isCompanionOutsideColorIdentity } from "./color-identity";
+import type { DeckFormat } from "./formats";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 
@@ -16,6 +17,36 @@ function makeDeck(overrides: Partial<Deck> = {}): Deck {
     ...overrides,
   });
 }
+
+// CR 903.5c is a Commander deck construction rule. Brawl (CR 903.12) and Oathbreaker keep it; the
+// constructed formats have no such rule, whatever commander a deck switched there still holds.
+describe("the colour identity rule by format", () => {
+  const redCard = makeDeckCard({ id: "bolt", name: "Lightning Bolt", colorIdentity: ["R"] });
+  const deckIn = (format: DeckFormat) =>
+    makeDeck({
+      format,
+      cards: [redCard],
+      companion: makeDeckCard({ id: "comp", name: "Lurrus", colorIdentity: ["W", "B"] }),
+    });
+
+  it.each<DeckFormat>(["standard", "pioneer", "modern", "legacy", "vintage", "pauper"])(
+    "finds nothing outside the commander's colours in %s",
+    (format) => {
+      expect(getColorIdentityViolations(deckIn(format))).toEqual([]);
+      expect(isCompanionOutsideColorIdentity(deckIn(format))).toBe(false);
+    }
+  );
+
+  it.each<DeckFormat>(["commander", "brawl", "oathbreaker"])(
+    "still finds the cards and the companion outside them in %s",
+    (format) => {
+      expect(getColorIdentityViolations(deckIn(format))).toEqual([
+        { cardId: "bolt", cardName: "Lightning Bolt" },
+      ]);
+      expect(isCompanionOutsideColorIdentity(deckIn(format))).toBe(true);
+    }
+  );
+});
 
 describe("getColorIdentityViolations", () => {
   it("returns empty when commander is not set", () => {

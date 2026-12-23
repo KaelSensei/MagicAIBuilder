@@ -72,6 +72,7 @@ describe("/api/community/deck-folders", () => {
               select: {
                 id: true,
                 name: true,
+                format: true,
                 commanderName: true,
                 user: { select: { username: true, name: true } },
               },
@@ -89,6 +90,7 @@ describe("/api/community/deck-folders", () => {
           select: {
             id: true,
             name: true,
+            format: true,
             commanderName: true,
             user: { select: { username: true, name: true } },
           },

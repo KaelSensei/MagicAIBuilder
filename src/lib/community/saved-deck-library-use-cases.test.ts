@@ -43,6 +43,7 @@ function bookmark(
     deck: {
       id: deckId,
       name: `Deck ${deckId}`,
+      format: "commander",
       commanderName: "Atraxa, Praetors' Voice",
       user: { username: "author", name: null },
     },
