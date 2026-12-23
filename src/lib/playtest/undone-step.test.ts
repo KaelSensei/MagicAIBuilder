@@ -122,6 +122,8 @@ describe("the step an undo took back", () => {
 
   it("is forgotten at the next move, and kept by a press that changes nothing", () => {
     const store = aGame();
+    // An earlier step stays in the history: the next move must not name it either.
+    store.getState().drawCard();
     playForest(store);
     store.getState().undo();
 
