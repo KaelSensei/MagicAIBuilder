@@ -1,0 +1,98 @@
+/**
+ * The requests that save a Bulk Edit and undo the printings it changed.
+ *
+ * Deck building. It builds the one set of row changes the server applies in a single transaction;
+ * the store (`store.ts`) sends it, and loads this module on demand, since the builder's first load
+ * has no room for what only follows a Bulk Edit.
+ *
+ * @module deck/bulk-edit-request
+ */
+import type { DeckCardChanges } from "@/lib/db/deck-api";
+import type { ScryfallCard } from "@/lib/scryfall/types";
+import type { BulkEdit, CardPrintingChange } from "./bulk-edit";
+import { addCardPayload, commandCardPayload } from "./store-factories";
+import type { Deck, DeckCard, PrintingChoice } from "./types";
+import { cardsFromZoneSource } from "./zone-source";
+
+/** What the store knows and an edit does not. */
+export interface CardAdditionRules {
+  /** The printing a card enters the deck in. */
+  readonly printingToAdd: (
+    card: ScryfallCard,
+    choice: PrintingChoice
+  ) => Promise<ScryfallCard>;
+  /** The deck row of a card, flagged from the lists the store holds. */
+  readonly toRow: (card: ScryfallCard) => DeckCard;
+}
+
+/**
+ * The changes that save an edit.
+ *
+ * @param edit - the edit, resolved
+ * @param rules - how the store turns a card into a row
+ * @returns the changes; a new card takes an owned printing when there is one, as a card added by
+ *   hand does, unless its line names a printing
+ */
+export async function bulkEditRequest(
+  edit: BulkEdit,
+  { printingToAdd, toRow }: CardAdditionRules
+): Promise<DeckCardChanges> {
+  const zone = edit.commandZone;
+  const additions = await Promise.all(
+    edit.additions.map(async (addition) => ({
+      ...toRow(
+        await printingToAdd(addition.card, addition.printing ?? "owned-first")
+      ),
+      quantity: addition.quantity,
+      zone: addition.zone,
+    }))
+  );
+  return {
+    removeCardIds: edit.removedCardIds,
+    quantityChanges: edit.quantityChanges,
+    printingChanges: edit.printingChanges.map(({ cardId, to }) => ({
+      cardId,
+      ...to,
+    })),
+    addCards: [
+      ...(zone?.cards ?? []).map(({ card, slot }) =>
+        commandCardPayload(toRow(card), slot)
+      ),
+      ...additions.map(addCardPayload),
+    ],
+    clearCommandSlots: zone?.clearedSlots ?? [],
+    commandZone: zone?.patch,
+  };
+}
+
+/**
+ * The changes that give the rows of an edit the printings they had.
+ *
+ * @param deck - the deck as it is now
+ * @param changes - the printings the edit changed
+ * @returns the changes, or null when nothing is left to undo: a row removed since, or changed to
+ *   yet another printing, stays as the player left it
+ */
+export function printingsUndoRequest(
+  deck: Deck,
+  changes: readonly CardPrintingChange[]
+): DeckCardChanges | null {
+  const rows = [
+    deck.commander,
+    deck.partner,
+    deck.companion,
+    ...cardsFromZoneSource(deck),
+  ];
+  const printingChanges = changes.flatMap(({ cardId, from, to }) =>
+    rows.some((row) => row?.id === cardId && row.scryfallId === to.scryfallId)
+      ? [{ cardId, ...from }]
+      : []
+  );
+  if (printingChanges.length === 0) return null;
+  return {
+    removeCardIds: [],
+    quantityChanges: [],
+    printingChanges,
+    addCards: [],
+  };
+}

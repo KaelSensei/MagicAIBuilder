@@ -12,7 +12,11 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 
 const fetchInBatches = vi.hoisted(() => vi.fn());
-vi.mock(import("@/lib/deck/batch-fetch"), () => ({ fetchInBatches }));
+const fetchPrintingsInBatches = vi.hoisted(() => vi.fn());
+vi.mock(import("@/lib/deck/batch-fetch"), () => ({
+  fetchInBatches,
+  fetchPrintingsInBatches,
+}));
 
 import { BulkEditOpener } from "./testing/bulk-edit-opener";
 import { useDeckStore } from "@/lib/deck/store";
@@ -82,9 +86,7 @@ afterEach(() => {
 it("applies a bulk edit to the guest deck in this browser", async () => {
   const deck = useDeckStore.getState().decks[GUEST_DECK_ID];
   if (!deck) throw new Error("guest deck missing");
-  renderWithIntl(
-    <BulkEditOpener deck={deck} />
-  );
+  renderWithIntl(<BulkEditOpener deck={deck} />);
   fireEvent.click(screen.getByRole("button", { name: "Open bulk edit" }));
   const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
   const text = textarea.value;
@@ -117,6 +119,35 @@ it("applies a bulk edit to the guest deck in this browser", async () => {
   ]);
 });
 
+it("changes a guest card's printing in place, and one undo brings it back", async () => {
+  fetchPrintingsInBatches.mockResolvedValue([
+    { ...scryfallCard("Sol Ring"), set: "c21", collector_number: "263" },
+  ]);
+  const textarea = openBulkEdit({
+    cards: [guestCard("sol-ring", "Sol Ring", { notes: "always first" })],
+  });
+
+  saveText(textarea, "Deck\n1 Sol Ring (C21) 263");
+
+  expect(
+    await screen.findByText("Saved 1 card successfully.")
+  ).toBeInTheDocument();
+  const saved = { id: "sol-ring", notes: "always first" };
+  expect(loadGuestDeck()?.cards).toEqual([
+    expect.objectContaining({
+      ...saved,
+      scryfallId: "sol-ring-default-printing",
+    }),
+  ]);
+
+  await useDeckStore.getState().undo();
+
+  expect(loadGuestDeck()?.cards).toEqual([
+    expect.objectContaining({ ...saved, scryfallId: "sol-ring-printing" }),
+  ]);
+  expect(network).not.toHaveBeenCalled();
+});
+
 it("swaps the guest deck's commander without touching its other cards", async () => {
   const start = useDeckStore.getState().decks[GUEST_DECK_ID];
   if (!start) throw new Error("guest deck missing");
@@ -127,9 +158,7 @@ it("swaps the guest deck's commander without touching its other cards", async ()
     }),
   };
   useDeckStore.setState({ decks: { [GUEST_DECK_ID]: deck } });
-  renderWithIntl(
-    <BulkEditOpener deck={deck} />
-  );
+  renderWithIntl(<BulkEditOpener deck={deck} />);
   fireEvent.click(screen.getByRole("button", { name: "Open bulk edit" }));
   const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
 

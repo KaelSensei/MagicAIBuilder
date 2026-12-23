@@ -14,6 +14,7 @@ import {
   withRowRenamed,
   type ChangeBatch,
   type DeckChange,
+  type PrintingBatch,
 } from "./change-batch";
 
 const moved = (cardId: string): DeckChange => ({
@@ -145,6 +146,28 @@ describe("a row that has another id", () => {
         "new"
       )
     ).toEqual([batchOf(moved("a"), moved("new"), removed("b"))]);
+  });
+
+  it("is followed among the rows whose printing one edit changed", () => {
+    const printing = (scryfallId: string) => ({
+      scryfallId,
+      imageUri: "",
+      artCropUri: "",
+      price: null,
+    });
+    const reprinted = (...cardIds: readonly string[]): PrintingBatch => ({
+      type: "SET_PRINTINGS",
+      deckId: "deck-1",
+      changes: cardIds.map((cardId) => ({
+        cardId,
+        from: printing("a"),
+        to: printing("b"),
+      })),
+    });
+
+    expect(withRowRenamed([reprinted("a", "old")], "old", "new")).toEqual([
+      reprinted("a", "new"),
+    ]);
   });
 
   it("leaves the entries about other rows as the same objects", () => {
