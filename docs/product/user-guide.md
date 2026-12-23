@@ -268,7 +268,9 @@ This is **not** the same as the Partner / Background slot — it is the optional
 3. Click a card to set it as your companion. It appears under **Companion (sideboard)** above the zone tabs — **not** inside the Sideboard list. In **grid (image) view**, the companion’s **card image** is also shown in the main deck grid **right after** your commander (and partner, if any), with a **COMP** badge; hover the tile and use **×** to clear, or use **Clear** in the companion block.
 4. Use **Clear** in that block to remove the companion.
 
-The editor shows a **short rule summary** where the app encodes it (for example Lurrus → each permanent card’s mana value ≤ 2) and **warnings** if commander color identity or that mechanical check fails. For companions we only describe as **custom**, verify the printed **Companion —** rule yourself; **Lutri** is blocked as a companion in Commander in-app.
+The editor shows a **short rule summary** where the app encodes it (for example Lurrus → each permanent card’s mana value ≤ 2) and **warnings** if commander color identity or that mechanical check fails. For companions we only describe as **custom**, verify the printed **Companion —** rule yourself; **Lutri** is refused as a companion in Commander and Brawl.
+
+**Oathbreaker** has no companions: its rule 906.13 stops every ability that refers to cards outside the game. The builder refuses a new one and says why, and a deck that already holds one keeps it with a warning. You can still play such a card in the deck itself.
 
 ### Deck Details
 

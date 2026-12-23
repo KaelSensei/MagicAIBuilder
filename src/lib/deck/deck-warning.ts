@@ -47,10 +47,19 @@ export interface NamedOffenders {
   readonly hasMore: boolean;
 }
 
+/** Why a format refuses a card as a companion, whatever the deck holds (`companionRefusalIn`). */
+export interface CompanionRefusal {
+  /**
+   * `companionBanned`: Lutri, which the format bans as a companion. `companionNotInFormat`: any
+   * companion, in a format where none works.
+   */
+  readonly kind: "companionBanned" | "companionNotInFormat";
+  readonly format: DeckFormat;
+}
+
 /** What breaks a companion's place or its deck-building rule (CR 702.139a). */
 export type CompanionWarning =
-  /** Lutri, which the deck's format refuses as a companion (`isRefusedCompanion`). */
-  | { readonly kind: "companionBanned"; readonly format: DeckFormat }
+  | CompanionRefusal
   /** The companion's colours outside the commander's identity, in WUBRG order. */
   | { readonly kind: "companionColors"; readonly colors: readonly PipColor[] }
   /** Cards that break the companion's rule, by name. */

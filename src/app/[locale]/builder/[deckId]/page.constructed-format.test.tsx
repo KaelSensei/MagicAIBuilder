@@ -209,3 +209,40 @@ describe("a deck switched to a format without a commander", () => {
     }
   );
 });
+
+// Rule 906.13 (https://oathbreakermtg.org/rules/, read 2026-12-23): no companion works there.
+describe("the Companion pick of an Oathbreaker deck", () => {
+  const LINE = /^No companion works in Oathbreaker: .+\(rule 906\.13\)/;
+
+  it(
+    "says that no companion works there as soon as it is on",
+    { timeout: PAGE_TEST_TIMEOUT_MS },
+    async () => {
+      await openBuilder("oathbreaker", {
+        commander: aDeckCard({ id: "row-karn", name: "Karn Liberated" }),
+      });
+      expect(screen.queryByText(LINE)).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Companion" }));
+
+      expect(screen.getByText(LINE)).toBeVisible();
+    }
+  );
+
+  it(
+    "still says how to choose one in Brawl",
+    { timeout: PAGE_TEST_TIMEOUT_MS },
+    async () => {
+      await openBuilder("brawl", {
+        commander: aDeckCard({ id: "row-karn", name: "Karn Liberated" }),
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: "Companion" }));
+
+      expect(
+        screen.getByText(/^Press a Companion card to choose it/)
+      ).toBeInTheDocument();
+      expect(screen.queryByText(LINE)).not.toBeInTheDocument();
+    }
+  );
+});

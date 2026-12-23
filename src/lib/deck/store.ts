@@ -66,7 +66,7 @@ import {
   type SearchViewMode,
 } from "@/lib/search/search-view-preference";
 import {
-  isRefusedCompanion,
+  companionRefusalIn,
   isScryfallCompanionCard,
 } from "@/lib/deck/companion";
 import {
@@ -2409,11 +2409,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       return;
     }
 
-    // Lutri: the formats that refuse it, and their sources, are in `companion.ts`.
-    if (isRefusedCompanion(card, deck.format)) {
-      useToastStore
-        .getState()
-        .add("warning", refusedCompanionToast(deck.format));
+    // The formats that refuse it, and their sources, are in `companion.ts`.
+    const refusal = companionRefusalIn(deck.format, card);
+    if (refusal) {
+      useToastStore.getState().add("warning", refusedCompanionToast(refusal));
       return;
     }
 

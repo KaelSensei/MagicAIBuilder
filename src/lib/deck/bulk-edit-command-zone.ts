@@ -11,7 +11,8 @@ import type { DeckFormat } from "./formats";
 import type { ImportResult } from "./import";
 import type { CommanderPairingType, Deck, DeckCard } from "./types";
 import { detectPairingType, pairCommanders, pairingCardOf } from "./pairing";
-import { isRefusedCompanion, isScryfallCompanionCard } from "./companion";
+import { companionRefusalIn, isScryfallCompanionCard } from "./companion";
+import type { CompanionRefusal } from "./deck-warning";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { normalizeImportedName } from "@/lib/scryfall/name-index";
 
@@ -151,11 +152,22 @@ export interface CommandZoneChange {
   readonly patch: CommandZonePatch;
 }
 
+/**
+ * Why a companion line is refused: the format does not take the card, the card has no Companion
+ * ability (CR 702.139a), or the list names no commander, whose card its rule reads (CR 702.139b).
+ */
+export type InvalidCompanionReason =
+  CompanionRefusal["kind"] | "notCompanion" | "noCommander";
+
 /** Why an edited list cannot be saved as written. */
 export type BulkEditRejection =
   | { readonly status: "unknownCards"; readonly names: readonly string[] }
   | { readonly status: "invalidPartner"; readonly name: string }
-  | { readonly status: "invalidCompanion"; readonly name: string };
+  | {
+      readonly status: "invalidCompanion";
+      readonly name: string;
+      readonly reason: InvalidCompanionReason;
+    };
 
 /**
  * Compares one command-zone slot with the name the edited text gives it.
@@ -224,15 +236,19 @@ export function slotName(edit: CommandSlotEdit): string | null {
 }
 
 /**
- * Whether a card may fill the companion slot, by the rules the editor applies
- * when a companion is picked directly.
+ * Why a card may not newly fill the companion slot, by the rules the editor
+ * applies when a companion is picked directly.
  *
  * @param card - the looked-up companion
  * @param format - the deck's format
- * @returns true for a card with Companion that the format does not refuse there
+ * @returns the reason, or null for a card the slot takes
  */
-function isAllowedCompanion(card: ScryfallCard, format: DeckFormat): boolean {
-  return isScryfallCompanionCard(card) && !isRefusedCompanion(card, format);
+function newCompanionRefusal(
+  card: ScryfallCard,
+  format: DeckFormat
+): InvalidCompanionReason | null {
+  if (!isScryfallCompanionCard(card)) return "notCompanion";
+  return companionRefusalIn(format, card)?.kind ?? null;
 }
 
 /** The looked-up card for every filled command-zone slot. */
@@ -260,14 +276,13 @@ function commandZoneRejection(
   ) {
     return { status: "invalidPartner", name: partner.name };
   }
-  if (companion) {
-    const refusedNewCompanion =
-      zone.companion.kind === "replace" &&
-      !isAllowedCompanion(companion, format);
-    if (!commander || refusedNewCompanion)
-      return { status: "invalidCompanion", name: companion.name };
-  }
-  return null;
+  if (!companion) return null;
+  // A companion the deck already holds is warned about, never refused.
+  const reason =
+    (zone.companion.kind === "replace"
+      ? newCompanionRefusal(companion, format)
+      : null) ?? (commander ? null : "noCommander");
+  return reason && { status: "invalidCompanion", name: companion.name, reason };
 }
 
 /**

@@ -22,6 +22,7 @@ import {
   type FormatSwitchSize,
 } from "@/lib/deck/format-switch";
 import type { Deck } from "@/lib/deck/types";
+import { deckWarningText } from "./deck-warning-text";
 import { useDeckSizeStateLabel } from "./DeckCardCount";
 
 interface FormatSwitchPreviewProps {
@@ -35,7 +36,7 @@ interface FormatSwitchPreviewProps {
 
 /** One line of the list of what breaks, with a stable key. */
 interface Problem {
-  readonly key: "size" | "copies" | "colorIdentity" | "banned";
+  readonly key: "size" | "copies" | "colorIdentity" | "companion" | "banned";
   readonly text: string;
 }
 
@@ -139,6 +140,7 @@ function useProblems(
   format: string
 ): readonly Problem[] {
   const t = useTranslations("builder.details.formatSwitch");
+  const tWarning = useTranslations("deck.deckWarning");
   const formatter = useFormatter();
   const cards = (names: readonly string[]) =>
     formatter.list(names, { type: "conjunction" });
@@ -159,6 +161,12 @@ function useProblems(
     problems.push({
       key: "colorIdentity",
       text: t("colorIdentity", { cards: cards(report.outsideColorIdentity) }),
+    });
+  }
+  if (report.companion) {
+    problems.push({
+      key: "companion",
+      text: deckWarningText(tWarning, report.companion),
     });
   }
   if (report.banned.length > 0) {

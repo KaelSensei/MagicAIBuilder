@@ -416,7 +416,12 @@
     "conflictReloaded": "Rien n’a été enregistré : ce deck a été modifié ailleurs et a été rechargé. Vérifiez la liste, puis refaites vos modifications.",
     "unknownCards": "Rien n’a été enregistré. Aucune carte trouvée pour : {names}",
     "invalidPartner": "Rien n’a été enregistré : {name} ne peut pas être associé à ce commandant.",
-    "invalidCompanion": "Rien n’a été enregistré : {name} ne peut pas être le compagnon de ce deck.",
+    "invalidCompanion": {
+      "companionBanned": "Rien n’a été enregistré : {name} ne peut pas être un compagnon en {format}.",
+      "companionNotInFormat": "Rien n’a été enregistré : {name} ne peut pas être le compagnon, car aucun compagnon ne fonctionne en {format} (règle 906.13). Vous pouvez la mettre sous Deck.",
+      "notCompanion": "Rien n’a été enregistré : {name} ne peut pas être le compagnon, car cette carte n’a pas la capacité Compagnon.",
+      "noCommander": "Rien n’a été enregistré : {name} ne peut pas être le compagnon d’une liste sans commandant."
+    },
     "fieldLabel": "Liste de deck",
     "lineCount": "{count, plural, one {# ligne} other {# lignes}}",
     "save": "Enregistrer",
@@ -890,6 +895,7 @@
     "lowLands": "Peu de terrains ({count}) : {min} à {max} recommandés",
     "incompleteDeck": "Le deck ne compte que {count, plural, one {# carte} other {# cartes}} sur {deckSize}",
     "companionBanned": "Lutri ne peut pas être un compagnon en {format}.",
+    "companionNotInFormat": "Aucun compagnon ne fonctionne en {format} : les capacités qui désignent des cartes hors de la partie n’y ont pas d’effet (règle 906.13). La carte peut toujours être jouée dans le deck.",
     "companionColors": "L’identité couleur du compagnon ({colors}) sort de celle du commandant",
     "companionManaValue": "Le compagnon demande une valeur de mana de {max} ou moins sur chaque carte de permanent. À vérifier : {cards}",
     "companionOddManaValue": "Le compagnon demande une valeur de mana paire sur chaque carte non-terrain. À vérifier : {cards}",

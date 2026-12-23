@@ -13,7 +13,8 @@
  * @module deck/notice-toasts
  */
 import { BRACKET_DEFINITIONS } from "@/lib/constants/brackets";
-import { getFormatConfig, type DeckFormat } from "@/lib/deck/formats";
+import type { CompanionRefusal } from "@/lib/deck/deck-warning";
+import { getFormatConfig } from "@/lib/deck/formats";
 
 /** The catalogue key of each notice the deck store raises. */
 export type DeckNoticeToastKey =
@@ -23,6 +24,7 @@ export type DeckNoticeToastKey =
   | "deck.commandZoneRefusal.companionNeedsCommander"
   | "deck.commandZoneRefusal.notCompanion"
   | "deck.commandZoneRefusal.bannedCompanion"
+  | "deck.deckWarning.companionNotInFormat"
   | "deck.commandZoneRefusal.unpairable"
   | "deck.gameChangerAdded.first"
   | "deck.gameChangerAdded.withinBracket3"
@@ -111,15 +113,26 @@ export function partlyMovedToast(
   return { key: "builder.selection.partlyMoved", values: { moved, total } };
 }
 
+/** The message of each refusal; the one that names a rule is the warning's own sentence. */
+const COMPANION_REFUSAL_KEYS = {
+  companionBanned: "deck.commandZoneRefusal.bannedCompanion",
+  companionNotInFormat: "deck.deckWarning.companionNotInFormat",
+} as const satisfies Readonly<
+  Record<CompanionRefusal["kind"], DeckNoticeToastKey>
+>;
+
 /**
- * The refusal of Lutri as a companion, by a format that does not take it (`isRefusedCompanion`).
+ * The refusal of a card as a companion, by a format that does not take it.
  *
- * @param format - the deck's format
+ * @param refusal - why, from `companionRefusalIn`
  * @returns the warning toast, with the format's name as a value
  */
-export function refusedCompanionToast(format: DeckFormat): DeckNoticeToast {
+export function refusedCompanionToast({
+  kind,
+  format,
+}: CompanionRefusal): DeckNoticeToast {
   return {
-    key: "deck.commandZoneRefusal.bannedCompanion",
+    key: COMPANION_REFUSAL_KEYS[kind],
     values: { format: getFormatConfig(format).label },
   };
 }

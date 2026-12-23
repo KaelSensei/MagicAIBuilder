@@ -432,7 +432,7 @@ describe("a rule the player checks", () => {
 
 describe("Lutri, refused as a companion by the format", () => {
   // Its own rule never decides there: the format refuses it whatever the deck holds.
-  it.each(["commander", "brawl", "oathbreaker"] as const)(
+  it.each(["commander", "brawl"] as const)(
     "only says so in a %s deck, with the format",
     (format) => {
       expect(
@@ -449,4 +449,26 @@ describe("Lutri, refused as a companion by the format", () => {
       warningsBeside("Lutri, the Spellchaser", { format: "modern" })
     ).toEqual([]);
   });
+});
+
+// Rule 906.13: "Abilities that refer to cards owned 'outside the game' do not function in
+// Oathbreaker" (https://oathbreakermtg.org/rules/). The FAQ adds that the companion's own
+// restrictions do not apply there (https://oathbreakermtg.org/faq/, both read 2026-12-23).
+describe("a companion left on an Oathbreaker deck", () => {
+  it.each([
+    "Lurrus of the Dream-Den",
+    "Yorion, Sky Nomad",
+    "Lutri, the Spellchaser",
+  ])(
+    "%s is only told that no companion works there, whatever the deck holds",
+    (name) => {
+      expect(
+        warningsBeside(name, {
+          format: "oathbreaker",
+          commander: aDeckCard({ name: "Karn Liberated", cmc: 7 }),
+          cards: [aDeckCard(COSTLY)],
+        })
+      ).toEqual([{ kind: "companionNotInFormat", format: "oathbreaker" }]);
+    }
+  );
 });

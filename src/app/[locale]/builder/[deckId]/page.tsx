@@ -141,6 +141,7 @@ import {
   TITLE_ACTION_CLASS,
 } from "@/components/builder/builder-classes";
 import { BuilderColorSearchPicker } from "@/components/builder/BuilderColorSearchPicker";
+import { CompanionPickHint } from "@/components/builder/CompanionPickHint";
 import { BuilderMobileTabBar } from "@/components/builder/BuilderMobileTabBar";
 import { BuilderFrame } from "@/components/builder/BuilderFrame";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
@@ -1249,11 +1250,7 @@ export default function BuilderPage() {
                   {showFilters && (
                     <SearchFilters filters={filters} onChange={setFilters} />
                   )}
-                  {companionMode && (
-                    <p className="text-xs text-[var(--text-secondary)] sm:hidden">
-                      {t("searchToggles.companionHint")}
-                    </p>
-                  )}
+                  {companionMode && <CompanionPickHint format={deck.format} />}
                   <CommanderIdentityChip
                     state={identityScope.chip}
                     onToggle={identityScope.toggle}
