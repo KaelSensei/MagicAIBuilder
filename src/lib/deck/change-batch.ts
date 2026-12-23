@@ -80,6 +80,46 @@ export function changedCardId(change: DeckChange): string {
   return "card" in change ? change.card.id : change.cardId;
 }
 
+/** A change about another row; the change itself when it is not about `previousId`. */
+function changeOfRow(
+  change: DeckChange,
+  previousId: string,
+  savedId: string
+): DeckChange {
+  if (changedCardId(change) !== previousId) return change;
+  return "card" in change
+    ? { ...change, card: { ...change.card, id: savedId } }
+    : { ...change, cardId: savedId };
+}
+
+/**
+ * The undo stack once a row has another id. A removed card put back is a new
+ * row for the server, so the changes made to it before its removal have to
+ * name that row, or undoing them finds no card.
+ *
+ * @param stack - the undo stack now
+ * @param previousId - the id the row had
+ * @param savedId - the id it has now
+ * @returns the stack; an entry about other rows only stays the same object,
+ *   since the store finds an entry being saved by its identity
+ */
+export function withRowRenamed(
+  stack: readonly DeckAction[],
+  previousId: string,
+  savedId: string
+): DeckAction[] {
+  return stack.map((action) => {
+    if (action.type !== "BATCH")
+      return changeOfRow(action, previousId, savedId);
+    if (!action.changes.some((c) => changedCardId(c) === previousId))
+      return action;
+    return {
+      ...action,
+      changes: action.changes.map((c) => changeOfRow(c, previousId, savedId)),
+    };
+  });
+}
+
 /**
  * The undo stack once a batch is saved, without the cards that were refused.
  *

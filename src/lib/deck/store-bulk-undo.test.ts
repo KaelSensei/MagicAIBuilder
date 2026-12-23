@@ -1,7 +1,7 @@
 /**
  * Moving or removing several cards together is one change for the player: one
  * undo takes it all back, one message reports what was not saved (I-37
- * requirement 5.2).
+ * requirement 5.2). A card put back has a new row, and older changes follow it.
  *
  * Sociable: the real store, write queue and deck client run; the fake deck API
  * holds the saved deck.
@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckZone } from "@/lib/deck/types";
 import type { ApiDeckCard } from "@/lib/db/deck-api";
+import { aScryfallCard } from "@/test/builders/scryfall";
 import {
   DeckApiRefusal,
   emptyApiDeck,
@@ -326,5 +327,99 @@ describe("a move of several cards that the copy limit refuses in part", () => {
       ],
     ]);
     expect(store().undoStack).toHaveLength(1);
+  });
+});
+
+/*
+ * The server gives a card put back a new row, so a new id: the changes made
+ * to the card before its removal have to follow it, or their undo finds no
+ * card and does nothing.
+ */
+describe("undoing further back than a removal", () => {
+  /** Undoes this many times, each once the last one is saved. */
+  async function undoTimes(times: number): Promise<void> {
+    if (times === 0) return;
+    await store().undo();
+    await undoTimes(times - 1);
+  }
+
+  it("takes back the move made before the card was removed", async () => {
+    await store().moveCardToZone("Bolt", "sideboard");
+    await store().removeCard("Bolt");
+
+    await undoTimes(2);
+
+    expect(saved("main")).toEqual(["Bolt", "Ring", "Signet", "Tutor"]);
+    expect(shown("sideboard")).toEqual([]);
+    expect(store().undoStack).toEqual([]);
+  });
+
+  it("takes back the copies added before the card was removed", async () => {
+    await openDeck({ ...row("Forest"), typeLine: "Basic Land — Forest" });
+    const forest = aScryfallCard({
+      name: "Forest",
+      type_line: "Basic Land — Forest",
+    });
+    await store().addCard(forest, { quantity: 3 });
+    await store().removeCard("Forest");
+
+    await undoTimes(2);
+
+    expect(api.savedDeck(DECK_ID)?.cards).toMatchObject([
+      { name: "Forest", quantity: 1 },
+    ]);
+  });
+
+  it("takes back a move of several cards made before some of them were removed", async () => {
+    await store().bulkMoveToZone(["Bolt", "Ring", "Signet"], "maybeboard");
+    await store().bulkRemoveCards(["Bolt", "Ring"]);
+
+    await undoTimes(2);
+
+    expect(saved("main")).toEqual(["Bolt", "Ring", "Signet", "Tutor"]);
+    expect(shown("maybeboard")).toEqual([]);
+    expect(store().undoStack).toEqual([]);
+  });
+
+  it("follows a card removed and put back more than once", async () => {
+    await store().moveCardToZone("Bolt", "sideboard");
+    await store().removeCard("Bolt");
+    await undoTimes(1);
+    const [bolt] = store().decks[DECK_ID].cards.filter(
+      (card) => card.name === "Bolt"
+    );
+    await store().removeCard(bolt.id);
+
+    await undoTimes(2);
+
+    expect(saved("main")).toEqual(["Bolt", "Ring", "Signet", "Tutor"]);
+  });
+
+  it("finds the card again when the undo of its move was refused once", async () => {
+    await store().moveCardToZone("Bolt", "sideboard");
+    await store().removeCard("Bolt");
+    await undoTimes(1);
+    api.updateCardZone.mockRejectedValueOnce(refusal);
+    await undoTimes(1);
+    expect(shown("sideboard")).toEqual(["Bolt"]);
+
+    await undoTimes(1);
+
+    expect(saved("main")).toEqual(["Bolt", "Ring", "Signet", "Tutor"]);
+    expect(store().undoStack).toEqual([]);
+  });
+
+  it("takes both changes back when Undo is pressed twice in a row", async () => {
+    await store().moveCardToZone("Bolt", "sideboard");
+    await store().removeCard("Bolt");
+
+    await Promise.all([store().undo(), store().undo()]);
+
+    expect(saved("main")).toEqual(["Bolt", "Ring", "Signet", "Tutor"]);
+    expect(store().undoStack).toEqual([]);
+    expect(recordedToasts(toasts)).toEqual([
+      ["info", "↩ Undo applied"],
+      ["info", "↩ Undo applied"],
+    ]);
   });
 });

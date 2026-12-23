@@ -88,10 +88,12 @@ import {
   removalOf,
   withLeftOversTogether,
   withoutRefusedChanges,
+  withRowRenamed,
   type ChangeBatch,
   type DeckAction,
   type DeckChange,
 } from "./change-batch";
+import { oneAtATime } from "./one-at-a-time";
 import {
   createDeckDetailSaves,
   type DeckDetailField,
@@ -1512,6 +1514,7 @@ async function undoRemoval(
             replaceUndoCardId(cards, last.card.id, saved.id)
           ),
         },
+        undoStack: withRowRenamed(state.undoStack, last.card.id, saved.id),
       };
     });
   } catch (err) {
@@ -1654,6 +1657,39 @@ async function undoBatch(
   return undone.includes(true) ? true : undefined;
 }
 
+/** Undo pressed again waits for the undo before it: {@link undoLastChange} says why. */
+const undosInTurn = oneAtATime();
+
+/**
+ * Takes back the last entry of the undo stack, for {@link DeckStore.undo}.
+ *
+ * Runs one at a time: an undone removal comes back as a new row, and the entry
+ * under it can only name that row once the server has answered its id.
+ */
+async function undoLastChange({ set, get }: StoreAccess): Promise<void> {
+  const { undoStack } = get();
+  if (undoStack.length === 0) return;
+  const last = undoStack.at(-1);
+  if (!last) return;
+  if (!get().decks[last.deckId]) {
+    useToastStore.getState().add("error", UNDO_NEEDS_ITS_DECK_TOAST);
+    return;
+  }
+  // Pop the action
+  set((s) => ({ undoStack: s.undoStack.slice(0, -1) }));
+
+  const applied =
+    last.type === "BATCH"
+      ? await undoBatch({ set, get }, last)
+      : await undoChange(
+          { set, get, settleFailure: settleFailedWrite },
+          last
+        );
+  if (!applied) return;
+  if (!get().decks[last.deckId]) return;
+  useToastStore.getState().add("info", DECK_NOTICE_TOASTS.undoApplied);
+}
+
 /** Runs {@link DeckStore.bulkMoveToZone}. */
 async function moveCardsTogether(
   { set, get }: StoreAccess,
@@ -1763,29 +1799,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     saveSortPreference(pref);
   },
 
-  undo: async () => {
-    const { undoStack } = get();
-    if (undoStack.length === 0) return;
-    const last = undoStack.at(-1);
-    if (!last) return;
-    if (!get().decks[last.deckId]) {
-      useToastStore.getState().add("error", UNDO_NEEDS_ITS_DECK_TOAST);
-      return;
-    }
-    // Pop the action
-    set((s) => ({ undoStack: s.undoStack.slice(0, -1) }));
-
-    const applied =
-      last.type === "BATCH"
-        ? await undoBatch({ set, get }, last)
-        : await undoChange(
-            { set, get, settleFailure: settleFailedWrite },
-            last
-          );
-    if (!applied) return;
-    if (!get().decks[last.deckId]) return;
-    useToastStore.getState().add("info", DECK_NOTICE_TOASTS.undoApplied);
-  },
+  undo: () => undosInTurn(() => undoLastChange({ set, get })),
 
   forceSave: async () => {
     const { activeDeckId } = get();
