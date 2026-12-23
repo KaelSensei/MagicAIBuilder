@@ -55,7 +55,7 @@ test("a deck switched to Modern is not asked for a commander, and is again back 
   const format = page.getByRole("combobox", { name: "Format", exact: true });
   // Brackets and the Rule 0 talk are Commander's
   // (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
-  const bracketBadge = page.getByText("No bracket data yet", { exact: true });
+  const bracketBadge = page.getByText("Estimated bracket", { exact: true });
   const ruleZeroSheet = page.getByRole("button", {
     name: "Rule 0 sheet",
     exact: true,
