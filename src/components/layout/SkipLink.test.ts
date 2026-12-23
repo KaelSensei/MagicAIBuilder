@@ -13,13 +13,21 @@ import { shippedSourcesMatching } from "@/test/shipped-sources";
 /** A `<main>` element that does not start with the skip link's target. A comment names one in backticks. */
 const MAIN_WITHOUT_TARGET = /(?<!`)<main(?=[\s>])(?!\s+id="main-content")/;
 
-/** The 404 of an address outside every locale: it has no layout above it, hence no skip link. */
-const OUTSIDE_THE_LOCALE_LAYOUT = "src/app/not-found.tsx";
+/**
+ * What has no locale layout above it, hence no skip link: the 404 of an address
+ * outside every locale, and the page a player downloads to listen to a deck,
+ * a file with nothing to skip, beside the fixture of its expected text.
+ */
+const OUTSIDE_THE_LOCALE_LAYOUT: ReadonlySet<string> = new Set([
+  "src/app/not-found.tsx",
+  "src/lib/deck/exports/spoken-text.ts",
+  "src/lib/deck/exports/fixtures/spoken-text-v1.ts",
+]);
 
 describe("the target of the skip link", () => {
   it("is on every main element of the app", () => {
     const withoutTarget = shippedSourcesMatching(MAIN_WITHOUT_TARGET).filter(
-      (path) => path !== OUTSIDE_THE_LOCALE_LAYOUT
+      (path) => !OUTSIDE_THE_LOCALE_LAYOUT.has(path)
     );
 
     expect(withoutTarget).toEqual([]);

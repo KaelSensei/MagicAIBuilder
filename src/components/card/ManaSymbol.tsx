@@ -13,7 +13,7 @@ import { cn } from "@/components/ui/utils";
 import { parseManaCost, type ManaToken } from "@/lib/mana/parse";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
 
-/** What a token is called between braces on a card: `W`, `2`, `W/U`. */
+/** What a token is called between braces on a card: `W`, `2`, `W/U`, `G/U/P`. */
 function symbolOf(token: ManaToken): string {
   switch (token.kind) {
     case "generic":
@@ -21,7 +21,7 @@ function symbolOf(token: ManaToken): string {
     case "color":
       return token.color;
     case "hybrid":
-      return `${token.left}/${token.right}`;
+      return `${token.left}/${token.right}${token.orLife ? "/P" : ""}`;
     case "unknown":
       return token.raw;
     default: {

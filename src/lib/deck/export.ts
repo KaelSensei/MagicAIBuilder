@@ -8,9 +8,9 @@
  * Targets: plain text, Moxfield, MTG Arena, MTGO, Cockatrice, XMage, Forge,
  * Tabletop Simulator, table text, TappedOut, Archidekt, MTGGoldfish and EDHREC. The `exportX` functions
  * return the text alone, for callers that need no file name or notices. The
- * printable registration sheet (`registrationSheetExport`) follows the same
- * contract but also takes locale labels, so it is not one of
- * `EXPORT_TARGETS`.
+ * printable registration sheet (`registrationSheetExport`) and the page for a
+ * screen reader (`spokenTextExport`) follow the same contract but also take
+ * locale labels, so they are not among `EXPORT_TARGETS`.
  *
  * @module deck/export
  */
@@ -78,6 +78,7 @@ export {
   registrationSheetExport,
   type RegistrationSheetLabels,
 } from "./exports/registration-sheet";
+export { spokenTextExport, type SpokenTextLabels } from "./exports/spoken-text";
 
 const EXPORTERS: Readonly<Record<ExportTarget, Exporter>> = {
   moxfield: moxfieldExport,
