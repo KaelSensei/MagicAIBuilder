@@ -74,6 +74,17 @@ describe("KeyboardShortcutsModal", () => {
     expect(row).toHaveTextContent(/⌘K\s*\/\s*Ctrl\+K/);
   });
 
+  it.each([
+    ["en", "Select every card of the main deck (focus in the deck)"],
+    ["fr", "Sélectionner toutes les cartes du deck principal (focus dans le deck)"],
+  ] as const)("lists ⌘A and Ctrl+A for the deck's cards (%s)", (locale, label) => {
+    renderWithIntl(<KeyboardShortcutsModal />, { locale });
+    act(() => useUIStore.getState().setShowKeyboardModal(true));
+
+    const row = screen.getByText(label).parentElement;
+    expect(row).toHaveTextContent(/⌘A\s*\/\s*Ctrl\+A/);
+  });
+
   it("explains in French what the switch turns off", async () => {
     renderWithIntl(<KeyboardShortcutsModal />, { locale: "fr" });
     act(() => useUIStore.getState().setShowKeyboardModal(true));
