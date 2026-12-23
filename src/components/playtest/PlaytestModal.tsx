@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { X, RotateCcw, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { Deck, DeckCard } from "@/lib/deck/types";
-import type { DeckFormat } from "@/lib/deck/formats";
+import type { Deck } from "@/lib/deck/types";
 import type {
   BattlefieldCard,
   CardZone,
@@ -20,6 +19,7 @@ import {
   isMultiplayerByDefault,
   offersMultiplayerChoice,
 } from "@/lib/playtest/free-mulligan";
+import { Button } from "@/components/ui/Button";
 import { ModalTitle } from "@/components/ui/Modal";
 import { MIN_TARGET_SIZE, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
@@ -30,6 +30,7 @@ import { CommanderDamageTally } from "@/components/playtest/CommanderDamageTally
 import { DesignationsPanel } from "@/components/playtest/DesignationsPanel";
 import { HandZone } from "@/components/playtest/HandZone";
 import { LibraryPicker } from "@/components/playtest/LibraryPicker";
+import { KeepDrill } from "@/components/playtest/KeepDrill";
 import { BattlefieldZone } from "@/components/playtest/BattlefieldZone";
 import { GraveyardZone } from "@/components/playtest/GraveyardZone";
 import { CommandZone } from "@/components/playtest/CommandZone";
@@ -68,19 +69,21 @@ const BOARD_GROUP_CLASS = "m-0 min-w-0 space-y-4 border-0 p-0";
 const NO_PERMANENTS: readonly BattlefieldCard[] = [];
 
 function PlaytestStartScreen({
-  deckId,
-  format,
-  cards,
+  deck,
   savedVersion,
+  drilling,
+  onDrill,
   onStart,
 }: {
-  readonly deckId: string;
-  readonly format: DeckFormat;
-  readonly cards: readonly DeckCard[];
+  readonly deck: Deck;
   readonly savedVersion: PlayedVersion | undefined;
+  /** While the keep drill takes the place of the choices, which stay as they were. */
+  readonly drilling: boolean;
+  readonly onDrill: (drilling: boolean) => void;
   readonly onStart: (options: PlaytestOptions) => void;
 }) {
   const t = useTranslations("playtest");
+  const { format } = deck;
   // Commander, Brawl and Oathbreaker are usually multiplayer. A one-on-one game
   // skips the turn-1 draw (CR 103.8a), gets no free first mulligan outside
   // Brawl (CR 103.5c) and starts Brawl at 25 life (CR 903.12f). The answer
@@ -90,6 +93,8 @@ function PlaytestStartScreen({
   );
   // A new-card trial: main-deck copies to start in the opening hand.
   const [trialCardIds, setTrialCardIds] = useState<readonly string[]>([]);
+
+  if (drilling) return <KeepDrill deck={deck} onLeave={() => onDrill(false)} />;
 
   return (
     // Centred by its margins, not by its parent: taller than the screen, it then starts at the
@@ -116,7 +121,7 @@ function PlaytestStartScreen({
         </label>
       )}
       <TrialCardsPicker
-        cards={cards}
+        cards={deck.cards}
         selected={trialCardIds}
         onChange={setTrialCardIds}
       />
@@ -127,8 +132,18 @@ function PlaytestStartScreen({
       >
         {t("start.action")}
       </button>
+      {hasComputedKeepRules(format) && (
+        <div className="flex flex-col items-center gap-1 text-center">
+          <Button variant="secondary" onClick={() => onDrill(true)}>
+            {t("keepDrill.open")}
+          </Button>
+          <p className="text-xs text-[var(--text-secondary)]">
+            {t("keepDrill.openHint")}
+          </p>
+        </div>
+      )}
       {/* Past runs, so the deck's record is in front of you before the next one */}
-      <PlaytestHistoryPanel deckId={deckId} />
+      <PlaytestHistoryPanel deckId={deck.id} />
     </div>
   );
 }
@@ -171,10 +186,13 @@ export function PlaytestModal({
     dispatch
   );
   const { isSelecting, stop: stopSelecting } = selection;
-  const leaveSelection = useCallback((): boolean => {
+  const [drilling, setDrilling] = useState(false);
+  // Escape leaves the selection or the keep drill before it closes the playtest.
+  const leaveInnerStep = useCallback((): boolean => {
     if (isSelecting) stopSelecting();
-    return isSelecting;
-  }, [isSelecting, stopSelecting]);
+    setDrilling(false);
+    return isSelecting || drilling;
+  }, [isSelecting, stopSelecting, drilling]);
   const handleRestart = useCallback(() => {
     stopSelecting();
     resetPlaytest();
@@ -287,7 +305,7 @@ export function PlaytestModal({
 
   return (
     <LocalizedDeckTextProvider names={cardNames}>
-      <PlaytestDialog onClose={handleClose} onEscape={leaveSelection}>
+      <PlaytestDialog onClose={handleClose} onEscape={leaveInnerStep}>
         {/* Header */}
         <div
           data-testid="playtest-header"
@@ -354,10 +372,10 @@ export function PlaytestModal({
         {engine === null ? (
           <div className="flex flex-1 overflow-y-auto p-6">
             <PlaytestStartScreen
-              deckId={deck.id}
-              format={deck.format}
-              cards={deck.cards}
+              deck={deck}
               savedVersion={savedVersion}
+              drilling={drilling}
+              onDrill={setDrilling}
               onStart={handleStart}
             />
           </div>
