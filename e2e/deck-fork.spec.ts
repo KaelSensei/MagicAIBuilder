@@ -23,6 +23,7 @@ import {
   publishDeckThroughApi,
   shareDeckThroughApi,
   suppressOnboarding,
+  visibleText,
 } from "./helpers";
 
 /** The iPhone's width, and the smallest common Android one. */
@@ -172,9 +173,7 @@ test.describe("The page of a copied deck", () => {
     await page.goto(`/fr/deck/${copyId}`);
     const link = page.getByRole("link", { name: /^Credited Original/ });
     await expect(link).toHaveAttribute("href", `/fr/deck/${originalId}`);
-    await expect(
-      page.getByText("Lurrus of the Dream-Den", { exact: true })
-    ).toBeVisible();
+    await expect(visibleText(page, /^Lurrus of the Dream-Den$/)).toBeVisible();
     await expectAnswerFits(page, testInfo, "copy-of-a-public-deck");
 
     const hidden = await request.patch(`/api/decks/${originalId}`, {
@@ -182,7 +181,9 @@ test.describe("The page of a copied deck", () => {
     });
     expect(hidden.ok()).toBe(true);
     await page.reload();
-    await expect(page.getByText(/^Copie de Credited Original/)).toBeVisible();
+    await expect(
+      visibleText(page, /^Copie de Credited Original/)
+    ).toBeVisible();
     await expect(link).toHaveCount(0);
     await expectAnswerFits(page, testInfo, "copy-of-a-private-deck");
   });
