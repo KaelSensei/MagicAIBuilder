@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { renderWithIntl } from "@/test/render-with-intl";
 import { PublicDeckPrimer } from "./PublicDeckPrimer";
 
 describe("PublicDeckPrimer", () => {
@@ -113,5 +114,24 @@ describe("PublicDeckPrimer", () => {
     expect(download.getAttribute("href")).toContain(
       "data:text/markdown;charset=utf-8,"
     );
+  });
+
+  it("says the primer was not copied, and to take the file, when the browser refuses", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: vi
+          .fn()
+          .mockRejectedValue(new DOMException("denied", "NotAllowedError")),
+      },
+    });
+    renderWithIntl(<PublicDeckPrimer description={"Build resources."} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy primer" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not copy. Download the file instead."
+    );
+    expect(screen.getByRole("button", { name: "Copy primer" })).toBeVisible();
   });
 });

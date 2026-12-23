@@ -156,4 +156,19 @@ describe("TokenLibraryPanel", () => {
     expect(URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:tokens");
   });
+
+  it("says the checklist was not copied, and to take the file, when the browser refuses", async () => {
+    vi.mocked(navigator.clipboard.writeText).mockRejectedValueOnce(
+      new DOMException("denied", "NotAllowedError")
+    );
+    renderWithIntl(<TokenLibraryPanel cards={[PALACE_JAILER]} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Copy token checklist" })
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not copy. Download the file instead."
+    );
+  });
 });

@@ -14,6 +14,8 @@ import { cn } from "@/components/ui/utils";
 import { useDialogClosing } from "@/hooks/useDialogClosing";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
+import { decklistExample } from "@/lib/deck/decklist-example";
+import { getFormatConfig } from "@/lib/deck/formats";
 import type { TaggedLine } from "@/lib/deck/line-marks";
 import { exportToText, parseTextDecklist, type ImportResult } from "@/lib/deck/import";
 import {
@@ -260,18 +262,20 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
           </div>
 
           <Dialog.Description className="text-sm text-[var(--text-secondary)] shrink-0">
-            {t.rich("bulkEdit.description", DESCRIPTION_RICH_TAGS)}
+            {t.rich(
+              getFormatConfig(deck.format).hasCommander
+                ? "bulkEdit.description"
+                : "bulkEdit.descriptionNoCommander",
+              DESCRIPTION_RICH_TAGS
+            )}
           </Dialog.Description>
 
-          {/* Textarea. The placeholder stays English on purpose:
-              parsePlainTextDecklist matches the English section headers, so a
-              localised example would show input the parser rejects. */}
           <div className="flex flex-col gap-1 flex-1 min-h-0">
             <textarea
               className="w-full flex-1 min-h-[55vh] bg-[var(--background)] border border-[var(--border)] rounded px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] resize-none font-mono leading-relaxed"
               // The sample list is no name (WCAG 2.2 SC 1.3.1, 4.1.2).
               aria-label={t("bulkEdit.fieldLabel")}
-              placeholder={`Commander\n1 Atraxa, Praetors' Voice\n\nDeck\n1 Sol Ring\n1 Arcane Signet\n4 Forest\n...`}
+              placeholder={decklistExample(deck.format)}
               value={text}
               onChange={(e) => setTypedText(e.target.value)}
               disabled={status === "saving"}

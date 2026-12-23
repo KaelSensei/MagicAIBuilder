@@ -132,4 +132,37 @@ describe("useCopyToClipboard", () => {
 
     expect(answers).toEqual([false, true]);
   });
+
+  it("stays refused from a refused copy until the next one that works", async () => {
+    vi.mocked(navigator.clipboard.writeText)
+      .mockRejectedValueOnce(new Error("Not allowed"))
+      .mockResolvedValueOnce(undefined);
+    const { result } = renderHook(() => useCopyToClipboard());
+    expect(result.current[2]).toBe(false);
+
+    await act(async () => {
+      await result.current[1]("refused");
+    });
+    expect(result.current[2]).toBe(true);
+
+    await act(async () => {
+      await result.current[1]("copied");
+    });
+    expect(result.current[2]).toBe(false);
+  });
+
+  it("no longer says copied once a later copy is refused", async () => {
+    vi.mocked(navigator.clipboard.writeText)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("Not allowed"));
+    const { result } = renderHook(() => useCopyToClipboard());
+
+    await act(async () => {
+      await result.current[1]("copied");
+      await result.current[1]("refused");
+    });
+
+    expect(result.current[0]).toBe(false);
+    expect(result.current[2]).toBe(true);
+  });
 });

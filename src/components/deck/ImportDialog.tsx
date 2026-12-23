@@ -6,6 +6,8 @@ import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { decklistExample } from "@/lib/deck/decklist-example";
+import { getFormatConfig } from "@/lib/deck/formats";
 import { parseTextDecklist } from "@/lib/deck/import";
 import { lookUpDecklist, type DecklistLookup } from "@/lib/deck/import-lookup";
 import { decklistLines } from "@/lib/deck/import-printings";
@@ -273,6 +275,10 @@ export function ImportDialog({
 
   const importActions = useDeckImportActions();
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
+  // The dialog can open before any deck does: a new deck is a Commander deck.
+  const format = useDeckStore(
+    (s) => (activeDeckId ? s.decks[activeDeckId]?.format : null) ?? "commander"
+  );
   const duplicateNames = getTextImportDuplicateNames(preview, lookup);
 
   const handleImport = async () => {
@@ -452,12 +458,14 @@ export function ImportDialog({
           {activeTab === "text" && (
             <>
               <Dialog.Description className="text-sm text-[var(--text-secondary)]">
-                {t.rich("import.description", DESCRIPTION_RICH_TAGS)}
+                {t.rich(
+                  getFormatConfig(format).hasCommander
+                    ? "import.description"
+                    : "import.descriptionNoCommander",
+                  DESCRIPTION_RICH_TAGS
+                )}
               </Dialog.Description>
 
-              {/* Textarea. The placeholder stays English on purpose:
-                  parsePlainTextDecklist matches the English section headers,
-                  so a localised example would show input the parser rejects. */}
               <textarea
                 ref={decklistRef}
                 className={cn(
@@ -466,7 +474,7 @@ export function ImportDialog({
                 )}
                 // The sample list is no name (WCAG 2.2 SC 1.3.1, 4.1.2).
                 aria-label={t("import.fieldLabel")}
-                placeholder={`Commander\n1 Atraxa, Praetors' Voice\n\nDeck\n1 Sol Ring\n1 Arcane Signet\n...`}
+                placeholder={decklistExample(format)}
                 value={text}
                 onChange={(e) => {
                   clearPreview();

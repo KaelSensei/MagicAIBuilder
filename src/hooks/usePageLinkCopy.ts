@@ -6,7 +6,6 @@
  *
  * @module hooks/usePageLinkCopy
  */
-import { useState } from "react";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 /** What became of the last press, and the button's action. */
@@ -15,17 +14,16 @@ export interface PageLinkCopy {
   readonly copied: boolean;
   /** True from a refused copy until the next one that works. */
   readonly refused: boolean;
-  /** Copies the address, or records the refusal. Never rejects. */
+  /** Copies the address. Never rejects: `refused` says when it could not. */
   readonly copyLink: () => Promise<void>;
 }
 
 /** Copies the address of the page the reader is on. */
 export function usePageLinkCopy(): PageLinkCopy {
-  const [copied, copy] = useCopyToClipboard();
-  const [refused, setRefused] = useState(false);
+  const [copied, copy, refused] = useCopyToClipboard();
 
   const copyLink = async (): Promise<void> => {
-    setRefused(!(await copy(globalThis.location.href)));
+    await copy(globalThis.location.href);
   };
 
   return { copied, refused, copyLink };

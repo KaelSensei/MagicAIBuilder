@@ -81,6 +81,11 @@
     "close": "Close",
     "dismiss": "Dismiss"
   },
+  "clipboard": {
+    "refusedDownload": "Could not copy. Download the file instead.",
+    "refusedSelect": "Could not copy. Select the text and copy it yourself.",
+    "textToCopy": "Text to copy"
+  },
   "pagination": {
     "label": "Pagination",
     "previous": "Previous page",

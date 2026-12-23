@@ -3,7 +3,8 @@
  * Moxfield, MTG Arena and as plain text, downloads the MTGO `.dek` file, reads
  * that MTGO is not yet tested, and copies the Cockatrice `.cod` file with the
  * description and the Considering cards ticked in, and the TableCommander
- * text with the sideboard ticked in.
+ * text with the sideboard ticked in. When the browser refuses the clipboard,
+ * the dialog says so and points to the file.
  * The clipboard and the downloaded file are read back and
  * compared with the seeded deck.
  *
@@ -110,6 +111,32 @@ test.describe("Deck export", () => {
     expect(await copyFor(page, dialog, "Plain Text")).toBe(
       "Commander\n1 Export Commander\n\nDeck\n1 Fixture Card 0\n1 Fixture Card 1"
     );
+  });
+
+  test("says the text was not copied, and to take the file, when the browser refuses the clipboard", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(EXPORT_DECK);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: () =>
+            Promise.reject(new DOMException("denied", "NotAllowedError")),
+        },
+      });
+    });
+    await openDeckInListView(page, deckId);
+    const dialog = await openExport(page);
+    const copy = dialog.getByRole("button", { name: "Copy for Moxfield" });
+
+    await copy.click();
+
+    await expect(
+      dialog.getByText("Could not copy. Download the file instead.")
+    ).toBeVisible();
+    await expect(copy).toBeVisible();
   });
 
   test("downloads the MTGO .dek file named after the deck, with one Cards row per card", async ({
