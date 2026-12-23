@@ -15,6 +15,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useDeckLegality } from "@/hooks/useDeckLegality";
+import type { DeckFormat } from "@/lib/deck/formats";
 import {
   reportDeckProblems,
   type LocalDeckProblems,
@@ -57,16 +58,18 @@ export function DeckProblems({ deck, stats, isSaving }: DeckProblemsProps) {
           />
         </section>
       )}
-      <DeckAlert found={stats} shown={alert} />
+      <DeckAlert format={deck.format} found={stats} shown={alert} />
     </>
   );
 }
 
 /** The alert, until the player dismisses it or `found`, everything the browser found, changes. */
 function DeckAlert({
+  format,
   found,
   shown,
 }: {
+  readonly format: DeckFormat;
   readonly found: LocalDeckProblems;
   /** The part of `found` that the verdict does not name. */
   readonly shown: LocalDeckProblems;
@@ -91,6 +94,7 @@ function DeckAlert({
   return (
     <div className="p-3 border-b border-[var(--line)]">
       <BanlistAlert
+        format={format}
         bannedCards={shown.bannedCards}
         colorViolations={shown.colorIdentityViolations}
         rulesIssues={shown.commanderRuleIssues}

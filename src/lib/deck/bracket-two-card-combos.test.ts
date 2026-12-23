@@ -23,6 +23,7 @@
 import { describe, expect, it } from "vitest";
 import { FIND_MY_COMBOS_RECORDED } from "@/modules/combos/infrastructure/fixtures/find-my-combos-v1";
 import { parseFindMyCombos } from "@/modules/combos/infrastructure/find-my-combos";
+import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
 import { scoreBracket } from "@/lib/deck/bracket";
 import type { Deck } from "@/lib/deck/types";
 import type { DeckStats } from "@/lib/deck/analysis-types";
@@ -127,7 +128,7 @@ const EXHIBITION_STATS: DeckStats = {
 function scoreWith(combos?: ReturnType<typeof parsed>) {
   const score = scoreBracket(commanderDeck(), EXHIBITION_STATS, combos);
   if (!score) throw new Error("a Commander deck always gets a bracket score");
-  return score;
+  return { ...score, warnings: score.warnings.map(englishDeckWarning) };
 }
 
 describe("scoreBracket: the two-card combo floor, fed from the recorded Spellbook lookup", () => {

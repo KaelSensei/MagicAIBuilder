@@ -16,6 +16,7 @@
 import type { BracketLevel } from "@/lib/constants/brackets";
 
 import type { CommanderRuleIssue } from "./commander-rules-check";
+import type { DeckWarning } from "./deck-warning";
 import type { FormatStats } from "./format-stats";
 import type { ManaAlignment } from "./mana-alignment";
 import type { DetectedTheme } from "./themes";
@@ -81,5 +82,6 @@ export interface BracketScore {
   };
   gameChangers: number;
   twoCardInfiniteCombos: number;
-  warnings: string[];
+  /** What the list breaks or lacks, legality first; the screen words each one. */
+  warnings: readonly DeckWarning[];
 }

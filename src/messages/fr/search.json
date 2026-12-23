@@ -103,12 +103,12 @@
   },
   "interaction": {
     "none": "Aucun",
-    "removal": "Removal",
+    "removal": "Retrait",
     "counterspell": "Contresort",
-    "wipe": "Board wipe",
+    "wipe": "Destruction de masse",
     "tutor": "Tuteur",
     "draw": "Pioche",
-    "ramp": "Ramp"
+    "ramp": "Rampe"
   },
   "executedQuery": "Requête : {query}",
   "clearFilters": "Effacer les filtres",
