@@ -85,10 +85,7 @@ describe("DeleteDeckButton", () => {
     renderWithProviders(<DeleteDeckButton deckId={ATRAXA_ID} />);
 
     const dialog = await openDialog(user);
-    // Presence, not visibility: the dialog fades in, and jsdom reads its opacity mid-animation.
-    expect(
-      within(dialog).getByText("This cannot be undone.")
-    ).toBeInTheDocument();
+    expect(within(dialog).getByText("This cannot be undone.")).toBeVisible();
     await user.click(
       within(dialog).getByRole("button", { name: "Delete deck" })
     );

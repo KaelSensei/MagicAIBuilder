@@ -4,9 +4,7 @@
  * Online lists carries that printing's Magic Online catalogue id as its
  * `CatID`; a printing Magic Online does not list keeps `CatID="0"`, and the
  * row lists it. Where MTGO wants the commanders is open question 1, so they
- * stay in the main deck here. Lines are checked for presence, not
- * visibility: the dialog fades in (`Modal`'s motion), so its opacity depends
- * on how fast the read answered.
+ * stay in the main deck here.
  *
  * MSW serves `GET /api/cards/platform` with the route's own answer
  * (`platformRouteStandIn`) over real printings, read on Scryfall's API on

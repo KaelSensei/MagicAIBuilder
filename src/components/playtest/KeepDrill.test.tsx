@@ -7,7 +7,7 @@
  * makes and fails a test that sends anything else, so a drill that recorded a session would fail.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { usePlaytestStore } from "@/lib/playtest/store";
@@ -82,13 +82,13 @@ function openPlaytest(deck: Deck, locale: "en" | "fr" = "en") {
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 
-/** Waits until the playtest, which fades in from transparent, can be seen, then opens its drill. */
+/** Opens the playtest's drill from its button, once the button is on screen. */
 async function pressDrill(
   user: ReturnType<typeof userEvent.setup>,
   name: string
 ) {
   const drill = button(name);
-  await waitFor(() => expect(drill).toBeVisible());
+  expect(drill).toBeVisible();
   await user.click(drill);
 }
 
