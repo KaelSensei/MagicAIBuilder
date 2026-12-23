@@ -126,6 +126,14 @@ function focusLastShown(
   for (const button of buttons) button.current?.focus();
 }
 
+/** Whether the view has a selection, and the deck a card to start it with. */
+function isSelectingOffered(
+  { isOffered, isOn }: MainDeckSelection,
+  cards: readonly DeckCard[]
+): boolean {
+  return isOffered && (cards.length > 0 || isOn);
+}
+
 /** The filter bar: its code, whether its fields are open, and its buttons. */
 function useFilterBar(
   code: OnDemandPart<typeof DeckFilterBar>,
@@ -174,7 +182,7 @@ export function MainZoneToolbar({
     display.buttonRef
   );
   const canFind = bar.cards.length > 0 || isShown;
-  const canSelect = bar.cards.length > 0 || selection.isOn;
+  const canSelect = isSelectingOffered(selection, bar.cards);
   const close = () => {
     toggle();
     focusLastShown([display.buttonRef, toggleRef]);
