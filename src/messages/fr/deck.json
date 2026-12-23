@@ -329,6 +329,20 @@
     "importFailed": "Échec de l’import des cartes.",
     "nothingAdded": "Aucune carte n’a été ajoutée au deck.",
     "printingNotFound": "Édition introuvable pour ces cartes, reprises par leur nom ({count}) :",
+    "offers": {
+      "title": "Vouliez-vous dire l’une de ces cartes ? Appuyez sur une carte pour l’importer, une seconde fois pour la laisser de côté.",
+      "take": "{card}, à la place de « {typed} », {quantity, plural, one {# exemplaire} other {# exemplaires}}, {place}",
+      "arrived": "Une carte est proposée pour {count, plural, one {# ligne introuvable} other {# lignes introuvables}}.",
+      "printingUsed": "{card} n’a pas cette édition : {printing} est utilisée{leads, select, yes {} other {, sauf si vous en possédez une autre ou si le deck contient déjà la carte}}.",
+      "place": {
+        "commander": "Commandant",
+        "partner": "Partenaire",
+        "companion": "Compagnon",
+        "main": "Principal",
+        "sideboard": "Réserve",
+        "maybeboard": "À considérer"
+      }
+    },
     "leftOutTags": "Étiquettes laissées de côté, un deck ne les garde pas ({count, plural, one {# carte} other {# cartes}}) : {tags}",
     "shortened": {
       "title": "Cartes ajoutées en moins d’exemplaires que demandé ({count}) :",

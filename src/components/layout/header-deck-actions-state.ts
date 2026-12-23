@@ -12,6 +12,7 @@
  */
 
 import type { Dispatch, SetStateAction } from "react";
+import type { DeckFormat } from "@/lib/deck/formats";
 
 /** What the deck actions are doing right now; one value per header. */
 export interface HeaderDeckActionsUiState {
@@ -21,6 +22,11 @@ export interface HeaderDeckActionsUiState {
   readonly isCreatingDeck: boolean;
   /** "Import" is creating the deck that will receive the list. */
   readonly isCreatingImportDeck: boolean;
+  /**
+   * The format of the deck "Import" creates, on a page where the player chooses one; Commander
+   * when left out.
+   */
+  readonly importFormat?: DeckFormat;
 }
 
 /**

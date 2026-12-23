@@ -8,6 +8,7 @@
  *
  * @module deck/bulk-edit
  */
+import { decklistAsItsFormatReadsIt } from "./decklist-command-zone";
 import { getFormatConfig, type DeckFormat } from "./formats";
 import { MAX_QUANTITY, type ImportResult } from "./import";
 import type { Deck, DeckCard, DeckZone } from "./types";
@@ -180,18 +181,16 @@ interface BulkEditRequest {
  * line, so its slot stays filled while the text asks for the card; the other
  * copies are the deck's rows.
  *
- * @param deck - the two slots as the deck holds them
+ * @param deck - the deck's format, and the two slots as it holds them
  * @param parsed - the edited decklist
  * @returns the lines left for the deck's rows, and the slots that stay
  */
 function requestWithoutCommander(
-  deck: Pick<Deck, "commander" | "partner">,
+  deck: Pick<Deck, "format" | "commander" | "partner">,
   parsed: Pick<ImportResult, "cards" | CommandSlot>
 ): BulkEditRequest {
-  const headed = [parsed.commander, parsed.partner].flatMap((name) =>
-    name === null ? [] : [{ name, quantity: 1 }]
-  );
-  const requested = new Map(requestedLines([...headed, ...parsed.cards]));
+  const { cards } = decklistAsItsFormatReadsIt(parsed, deck.format);
+  const requested = new Map(requestedLines(cards));
   const nameHeldFor = (held: DeckCard | null): string | null => {
     if (!held) return null;
     const key = lineKey(held.name, "main");

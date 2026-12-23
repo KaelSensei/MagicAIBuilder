@@ -74,7 +74,7 @@ describe("ImportFromUrlTab — when the card lookup cannot answer", () => {
   it("says the card lookup did not answer, instead of the browser's own words", async () => {
     server.use(scryfallTimesOut());
     const user = userEvent.setup();
-    renderWithProviders(<ImportFromUrlTab />);
+    renderWithProviders(<ImportFromUrlTab format="commander" />);
 
     await user.type(
       screen.getByRole("textbox", { name: /moxfield publicId/ }),

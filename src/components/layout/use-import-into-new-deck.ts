@@ -25,12 +25,15 @@ import { useDeckStore } from "@/lib/deck/store";
  * player gets a toast, the dialog stays closed, and the action can be pressed
  * again.
  *
- * @param pending - an import deck is being created already
+ * @param uiState - whether an import deck is being created already, and the format to create it in
  * @param onUiStateChange - the setter of the header's shared deck-action state
  * @returns the action to run on a press
  */
 export function useImportIntoNewDeck(
-  pending: boolean,
+  {
+    isCreatingImportDeck: pending,
+    importFormat,
+  }: Pick<HeaderDeckActionsUiState, "isCreatingImportDeck" | "importFormat">,
   onUiStateChange: Dispatch<SetStateAction<HeaderDeckActionsUiState>>
 ) {
   const t = useTranslations("common");
@@ -44,7 +47,8 @@ export function useImportIntoNewDeck(
     onUiStateChange((s) => ({ ...s, isCreatingImportDeck: true }));
     try {
       const id = await createDeck(
-        t("nav.importedDeck", { date: format.dateTime(new Date()) })
+        t("nav.importedDeck", { date: format.dateTime(new Date()) }),
+        { format: importFormat }
       );
       await setActiveDeck(id);
       onUiStateChange((s) => ({ ...s, importOpen: true }));
@@ -56,6 +60,7 @@ export function useImportIntoNewDeck(
   }, [
     createDeck,
     format,
+    importFormat,
     onUiStateChange,
     pending,
     reportFailure,

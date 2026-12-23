@@ -6,13 +6,16 @@ import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { decklistAsItsFormatReadsIt } from "@/lib/deck/decklist-command-zone";
 import { decklistExample } from "@/lib/deck/decklist-example";
 import { getFormatConfig } from "@/lib/deck/formats";
 import { parseTextDecklist } from "@/lib/deck/import";
+import { foundCopiesByZone } from "@/lib/deck/import-corrections";
 import { lookUpDecklist, type DecklistLookup } from "@/lib/deck/import-lookup";
 import { decklistLines } from "@/lib/deck/import-printings";
 import { useDeckStore } from "@/lib/deck/store";
 import { logger } from "@/lib/logger";
+import { ImportCardOffers } from "@/components/deck/ImportCardOffers";
 import { ImportFromUrlTab } from "@/components/deck/ImportFromUrlTab";
 import { ImportFileButton } from "@/components/deck/ImportFileButton";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
@@ -27,6 +30,10 @@ import {
   type ImportShortfall,
 } from "@/components/deck/deck-import";
 import { useDeckImportActions } from "@/components/deck/use-deck-import-actions";
+import {
+  useImportCorrections,
+  type ImportPreviewState,
+} from "@/components/deck/use-import-corrections";
 import { Button } from "@/components/ui/Button";
 import { textAreaShellClassName } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -71,16 +78,6 @@ function getStatusTextClass(status: ImportStatus): string {
   return "text-[var(--text-secondary)]";
 }
 
-function countPreviewZones(
-  cards: ReturnType<typeof parseTextDecklist>["cards"]
-) {
-  const counts = { main: 0, sideboard: 0, maybeboard: 0 };
-  for (const card of cards) {
-    counts[card.zone ?? "main"] += card.quantity;
-  }
-  return counts;
-}
-
 type ParsedImport = ReturnType<typeof parseTextDecklist>;
 
 /**
@@ -100,26 +97,17 @@ function importedStatus(
   return complete ? "done" : "warning";
 }
 
-function getTextImportDuplicateNames(
-  preview: ParsedImport | null,
-  lookup: DecklistLookup | null
-): string[] {
-  if (!preview || !lookup) return [];
-
-  return getDuplicateImportedNames(
+/** The list as the import will add it: a card taken for a misspelt line stands in its line. */
+function TextImportPreview({
+  preview: { list: preview, lookup },
+}: {
+  readonly preview: ImportPreviewState<ParsedImport>;
+}) {
+  const t = useTranslations("deck");
+  const duplicateNames = getDuplicateImportedNames(
     decklistLines(preview),
     buildScryfallNameIndex(lookup.cards)
   );
-}
-
-function TextImportPreview({
-  preview,
-  duplicateNames,
-}: {
-  readonly preview: ParsedImport;
-  readonly duplicateNames: readonly string[];
-}) {
-  const t = useTranslations("deck");
   return (
     <div className="rounded-lg border border-[var(--line)] bg-[var(--background)] p-3 text-sm text-[var(--text-primary)]">
       <p className="font-semibold">{t("import.url.previewReady")}</p>
@@ -132,7 +120,7 @@ function TextImportPreview({
           })}
         </p>
       )}
-      <p>{t("import.url.zones", countPreviewZones(preview.cards))}</p>
+      <p>{t("import.url.zones", foundCopiesByZone(preview, lookup))}</p>
       {duplicateNames.length > 0 && (
         <p className="text-amber-300">
           {t("import.url.duplicates", { names: duplicateNames.join(", ") })}
@@ -207,7 +195,7 @@ function TextImportFeedback({
 function TextImportActions({
   status,
   text,
-  preview,
+  previewed,
   lookup,
   onClose,
   onPreview,
@@ -215,7 +203,7 @@ function TextImportActions({
 }: {
   readonly status: ImportStatus;
   readonly text: string;
-  readonly preview: ParsedImport | null;
+  readonly previewed: boolean;
   readonly lookup: DecklistLookup | null;
   readonly onClose: () => void;
   readonly onPreview: () => void;
@@ -234,17 +222,17 @@ function TextImportActions({
           type="button"
           variant="primary"
           size="sm"
-          onClick={preview ? onImport : onPreview}
+          onClick={previewed ? onImport : onPreview}
           disabled={
             !text.trim() ||
             status === "validating" ||
-            (preview !== null && lookup?.cards.length === 0)
+            (previewed && lookup?.cards.length === 0)
           }
         >
           {status === "validating" && (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           )}
-          {preview
+          {previewed
             ? t("import.url.confirmImport")
             : t("import.previewDecklist")}
         </Button>
@@ -266,10 +254,8 @@ export function ImportDialog({
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [message, setMessage] = useState("");
   const [shortfall, setShortfall] = useState(NO_SHORTFALL);
-  const [preview, setPreview] = useState<ReturnType<
-    typeof parseTextDecklist
-  > | null>(null);
-  const [lookup, setLookup] = useState<DecklistLookup | null>(null);
+  const [preview, setPreview] =
+    useState<ImportPreviewState<ParsedImport> | null>(null);
   const previewRequest = useRef(0);
   const decklistRef = useRef<HTMLTextAreaElement>(null);
 
@@ -279,10 +265,16 @@ export function ImportDialog({
   const format = useDeckStore(
     (s) => (activeDeckId ? s.decks[activeDeckId]?.format : null) ?? "commander"
   );
-  const duplicateNames = getTextImportDuplicateNames(preview, lookup);
+  const imported = status === "done" || status === "warning";
+  const { offers, answered, corrected, toggle } = useImportCorrections(
+    preview,
+    open && !imported && status !== "validating"
+  );
+  const lookup = corrected?.lookup ?? null;
 
   const handleImport = async () => {
-    if (!preview || !lookup?.cards.length) return;
+    if (!corrected?.lookup.cards.length) return;
+    const { list, lookup: matched } = corrected;
     if (!activeDeckId) {
       setStatus("error");
       setMessage(t("import.noDeckSelected"));
@@ -293,7 +285,7 @@ export function ImportDialog({
     setMessage(t("import.parsing"));
     try {
       const outcome = await importIntoDeck(
-        planTextImport(preview, lookup.cards, lookup.printings),
+        planTextImport(list, matched.cards, matched.printings),
         importActions
       );
       if (outcome.kind === "no-open-deck") {
@@ -302,7 +294,7 @@ export function ImportDialog({
         return;
       }
       setShortfall(outcome);
-      setStatus(importedStatus(outcome, lookup));
+      setStatus(importedStatus(outcome, matched));
       setMessage(
         outcome.added > 0
           ? t("import.importSuccess", { count: outcome.added })
@@ -319,7 +311,7 @@ export function ImportDialog({
   };
 
   const handlePreview = async () => {
-    const parsed = parseTextDecklist(text);
+    const parsed = decklistAsItsFormatReadsIt(parseTextDecklist(text), format);
     if (
       !parsed.commander &&
       !parsed.partner &&
@@ -334,13 +326,11 @@ export function ImportDialog({
     const names = new Set(lines.map((line) => line.name));
     setStatus("validating");
     setMessage(t("import.validating", { count: names.size }));
-    setLookup(null);
     const requestId = ++previewRequest.current;
     try {
       const found = await lookUpDecklist(lines);
       if (requestId !== previewRequest.current) return;
-      setLookup(found);
-      setPreview(parsed);
+      setPreview({ list: parsed, lookup: found });
       setStatus("idle");
       setMessage("");
     } catch (err) {
@@ -359,7 +349,6 @@ export function ImportDialog({
   const clearPreview = () => {
     previewRequest.current++;
     setPreview(null);
-    setLookup(null);
     setShortfall(NO_SHORTFALL);
   };
 
@@ -369,7 +358,6 @@ export function ImportDialog({
     setMessage("");
     setShortfall(NO_SHORTFALL);
     setPreview(null);
-    setLookup(null);
     setActiveTab("text");
   }, []);
   const scheduleFormReset = useResetAfterClose(open, resetForm);
@@ -438,6 +426,7 @@ export function ImportDialog({
               {/* A successful import closes like any other close, so the
                   next opening starts on the Plain Text tab with empty fields. */}
               <ImportFromUrlTab
+                format={format}
                 onSuccess={handleClose}
                 onPasteInstead={pasteInstead}
               />
@@ -470,7 +459,8 @@ export function ImportDialog({
                 ref={decklistRef}
                 className={cn(
                   textAreaShellClassName,
-                  "h-48 resize-none font-mono"
+                  // It gives way to a long preview, but keeps a few lines in sight.
+                  "h-48 min-h-24 resize-none font-mono"
                 )}
                 // The sample list is no name (WCAG 2.2 SC 1.3.1, 4.1.2).
                 aria-label={t("import.fieldLabel")}
@@ -497,22 +487,23 @@ export function ImportDialog({
                 }}
               />
 
-              {preview && (
-                <TextImportPreview
-                  preview={preview}
-                  duplicateNames={duplicateNames}
-                />
-              )}
+              {corrected && <TextImportPreview preview={corrected} />}
               <TextImportFeedback
                 status={status}
                 message={message}
                 lookup={lookup}
                 shortfall={shortfall}
               />
+              <ImportCardOffers
+                offers={imported ? [] : offers}
+                answered={answered}
+                disabled={status === "validating"}
+                onToggle={toggle}
+              />
               <TextImportActions
                 status={status}
                 text={text}
-                preview={preview}
+                previewed={corrected !== null}
                 lookup={lookup}
                 onClose={handleClose}
                 onPreview={() => void handlePreview()}
