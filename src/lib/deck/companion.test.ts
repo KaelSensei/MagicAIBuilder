@@ -287,7 +287,9 @@ describe("validateCompanionCondition", () => {
       null
     );
     expect(bad.valid).toBe(false);
-    expect(bad.reason).toContain("multicolor");
+    expect(bad.reason).toBe(
+      "Companion needs mono-color identity on each card; 1 multicolor card(s)"
+    );
 
     const ok = validateCompanionCondition(
       { type: "mono_color", color: "W" },
@@ -304,8 +306,11 @@ describe("validateCompanionCondition", () => {
       dcard({ id: "2", name: "B", typeLine: "Creature", cmc: 1 }),
     ];
     expect(
-      validateCompanionCondition({ type: "nonland_maximum", value: 1 }, cards, null, null).valid
-    ).toBe(false);
+      validateCompanionCondition({ type: "nonland_maximum", value: 1 }, cards, null, null)
+    ).toEqual({
+      valid: false,
+      reason: "Companion allows at most 1 nonlands; you have 2",
+    });
     expect(
       validateCompanionCondition({ type: "nonland_maximum", value: 2 }, cards, null, null).valid
     ).toBe(true);
