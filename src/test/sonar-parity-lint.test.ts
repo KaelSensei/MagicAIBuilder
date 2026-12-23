@@ -7,6 +7,7 @@
  *
  * - `jsx-a11y/prefer-tag-over-role` (Sonar S6819): a `role` that a native
  *   element already carries, such as `<div role="dialog">`;
+ * - `no-alert` (Sonar S1442): the browser's `alert`, `confirm` and `prompt`;
  * - `react/no-unstable-nested-components` (Sonar S6478): a component declared
  *   inside another component's body, which React remounts on every render.
  *
@@ -70,6 +71,26 @@ describe("native elements over ARIA roles (Sonar S6819)", () => {
   it("accepts a role with no native element, such as a switch", async () => {
     const source =
       'export function Example() {\n  return <button type="button" role="switch" aria-checked="false" />;\n}\n';
+
+    expect(await rulesReportedFor(source)).toEqual([]);
+  });
+});
+
+describe("the app's own dialogs (Sonar S1442)", () => {
+  it.each([
+    'window.confirm("Delete?")',
+    'confirm("Delete?")',
+    'globalThis.prompt("Name")',
+    'alert("Done")',
+  ])("rejects the browser's %s", async (call) => {
+    const source = `export function ask() {\n  return ${call};\n}\n`;
+
+    expect(await rulesReportedFor(source)).toEqual(["no-alert"]);
+  });
+
+  it("accepts a local function of the same name", async () => {
+    const source =
+      "export function ask(confirm: () => void) {\n  confirm();\n}\n";
 
     expect(await rulesReportedFor(source)).toEqual([]);
   });

@@ -158,8 +158,9 @@ function serveStream(threads: readonly DeckCommentThread[]) {
         return HttpResponse.json(comment, { status: 201 });
       }
     ),
-    http.delete(COMMENT_ROUTE, async ({ request }) => {
+    http.delete(COMMENT_ROUTE, async ({ request, params }) => {
       await record(request);
+      stream = stream.filter((comment) => comment.id !== params.commentId);
       return HttpResponse.json({ deleted: true });
     })
   );
@@ -396,10 +397,17 @@ describe("DeckCommentPanel", () => {
 
   it("deletes after confirmation", async () => {
     serveStream([thread({ isAuthor: true })]);
-    vi.stubGlobal("confirm", vi.fn().mockReturnValue(true));
     renderPanel({ isSignedIn: true });
 
     fireEvent.click(await screen.findByRole("button", { name: /delete/i }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Delete this comment?",
+    });
+    expect(dialog).toHaveTextContent("Why no Cyclonic Rift?");
+    expect(dialog).toHaveTextContent("This cannot be undone.");
+    expect(dialog).not.toHaveTextContent("replies");
+    expect(sentWrites()).toEqual([]);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
 
     await waitFor(() =>
       expect(sentWrites()).toEqual([
@@ -410,6 +418,34 @@ describe("DeckCommentPanel", () => {
         },
       ])
     );
+    // The comment left with its button: focus goes to the panel's title.
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Comments" })).toHaveFocus()
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("says in French that the replies go too, and Cancel keeps the comment", async () => {
+    serveStream([
+      thread({
+        isAuthor: true,
+        replies: [thread({ id: "c2", parentId: "c1", body: "Budget." })],
+      }),
+    ]);
+    renderPanel({ isSignedIn: true, locale: "fr" });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Supprimer" }));
+    const dialog = screen.getByRole("dialog", {
+      name: "Supprimer ce commentaire ?",
+    });
+    expect(dialog).toHaveTextContent(
+      "Ses réponses sont supprimées avec lui. Cette action est irréversible."
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: "Annuler" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText("Why no Cyclonic Rift?")).toBeInTheDocument();
+    expect(sentWrites()).toEqual([]);
   });
 
   /** I-38 requirement 5.3: the comment routes refuse a player who writes too fast. */
@@ -475,18 +511,23 @@ describe("DeckCommentPanel", () => {
       expect(screen.getAllByRole("alert")).toHaveLength(1);
     });
 
-    it("keeps the wording of any other failure, beside the comment it could not delete", async () => {
-      refuseWrites([thread({ isAuthor: true })], 500);
-      vi.stubGlobal("confirm", vi.fn().mockReturnValue(true));
-      renderPanel({ isSignedIn: true });
+    it.each([
+      [500, "Something went wrong. Try again."],
+      [429, TOO_FAST],
+    ])(
+      "says why a comment was not deleted (%i), in the dialog that asked",
+      async (status, text) => {
+        refuseWrites([thread({ isAuthor: true })], status);
+        renderPanel({ isSignedIn: true });
 
-      fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+        fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+        const dialog = within(await screen.findByRole("dialog"));
+        fireEvent.click(dialog.getByRole("button", { name: "Delete" }));
 
-      const item = within(screen.getByRole("listitem"));
-      expect(await item.findByRole("alert")).toHaveTextContent(
-        "Something went wrong. Try again."
-      );
-    });
+        expect(await dialog.findByRole("alert")).toHaveTextContent(text);
+        expect(screen.getAllByRole("alert", { hidden: true })).toHaveLength(1);
+      }
+    );
 
     it("empties the box once the comment is posted", async () => {
       serveStream([]);

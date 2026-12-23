@@ -11,10 +11,11 @@
  * @module components/deck/DeckActionRefusal
  */
 import type { ReactNode } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
-import { getPathname, Link, usePathname } from "@/i18n/navigation";
-import { authPageHref, sanitizeCallbackUrl } from "@/lib/auth/callback-url";
+import { useCallbackToThisPage } from "@/hooks/useCallbackToThisPage";
+import { Link } from "@/i18n/navigation";
+import { authPageHref } from "@/lib/auth/callback-url";
 import type { DeckRequestFailure } from "@/lib/deck/deck-request-failure";
 
 interface DeckActionFailureProps {
@@ -50,10 +51,7 @@ interface AccountRequiredProps {
 /** Says an action needs an account, with the way to create one and to sign in. */
 export function AccountRequired({ message, className }: AccountRequiredProps) {
   const t = useTranslations("deck.fork");
-  // The auth forms open the callback as a raw address, so it carries the
-  // locale's prefix, which `usePathname` leaves out.
-  const page = getPathname({ href: usePathname(), locale: useLocale() });
-  const callbackUrl = sanitizeCallbackUrl(page);
+  const callbackUrl = useCallbackToThisPage();
 
   return (
     <div
