@@ -1,18 +1,21 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { openBuilder, seedPublicDeck } from "./helpers";
+
+/** The button that starts a rename, inside the page's title. */
+function deckNameButton(page: Page): Locator {
+  return page.getByRole("heading", { level: 1 }).getByRole("button");
+}
 
 test("rename keeps keyboard focus and persists the deck title", async ({ page }) => {
   await openBuilder(page);
-  await page.getByRole("heading", { level: 1 }).locator("..").click();
+  await deckNameButton(page).click();
   const name = page.getByRole("textbox", { name: "Click to rename", exact: true });
   await expect(name).toBeFocused();
   await name.fill("Keyboard renamed deck");
   await name.press("Enter");
   await expect(page.getByRole("heading", { name: "Keyboard renamed deck" })).toBeVisible();
   // The field unmounts; focus goes back to the deck-name button, not to the page's top (I-37).
-  await expect(
-    page.getByRole("heading", { level: 1 }).locator("..")
-  ).toBeFocused();
+  await expect(deckNameButton(page)).toBeFocused();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Keyboard renamed deck" })).toBeVisible();
 });
@@ -25,7 +28,7 @@ test("Escape out of a rename keeps the name, returns focus to it and turns the s
   await openBuilder(page);
   const heading = page.getByRole("heading", { level: 1 });
   const savedName = (await heading.textContent()) ?? "";
-  await heading.locator("..").click();
+  await deckNameButton(page).click();
   const name = page.getByRole("textbox", {
     name: "Click to rename",
     exact: true,
@@ -33,7 +36,7 @@ test("Escape out of a rename keeps the name, returns focus to it and turns the s
   await name.fill("Discarded deck name");
   await name.press("Escape");
   await expect(heading).toHaveText(savedName);
-  await expect(heading.locator("..")).toBeFocused();
+  await expect(deckNameButton(page)).toBeFocused();
   await page.keyboard.press("?");
   await expect(
     page.getByRole("dialog", { name: "Keyboard Shortcuts" })

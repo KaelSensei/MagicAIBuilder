@@ -1,16 +1,32 @@
 import { fireEvent, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { describe, expect, it } from "vitest";
 import { BuilderToolbarOverflow } from "@/components/builder/BuilderToolbarOverflow";
 import { renderWithIntl } from "@/test/render-with-intl";
 
-function renderOverflow() {
+function renderOverflow(more?: ReactNode) {
   renderWithIntl(
-    <BuilderToolbarOverflow>
-      <button type="button">Duplicate</button>
-      <button type="button">Bulk Edit</button>
-    </BuilderToolbarOverflow>
+    <>
+      <BuilderToolbarOverflow>
+        <button type="button">Duplicate</button>
+        <button type="button">Bulk Edit</button>
+        {more}
+      </BuilderToolbarOverflow>
+      <button type="button">Elsewhere on the page</button>
+      <dialog open aria-label="Shortcuts">
+        <button type="button">Close the shortcuts</button>
+      </dialog>
+    </>
   );
   return screen.getByRole("button", { name: "More actions" });
+}
+
+/** A press as the browser sends it: the pointer first, then the click. */
+function press(name: string) {
+  const target = screen.getByRole("button", { name });
+  fireEvent.pointerDown(target);
+  fireEvent.click(target);
 }
 
 // I-117 requirement 3.2: below `sm` the secondary toolbar actions move into
@@ -55,6 +71,56 @@ describe("BuilderToolbarOverflow", () => {
     fireEvent.click(trigger);
 
     expect(screen.queryByRole("region", { name: "More actions" })).toBeNull();
+  });
+
+  it("closes on a press anywhere else on the page", () => {
+    const trigger = renderOverflow();
+    press("More actions");
+
+    press("Elsewhere on the page");
+
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", { name: "More actions" })).toBeNull();
+  });
+
+  it("opens again after such a press", () => {
+    const trigger = renderOverflow();
+    press("More actions");
+    press("Elsewhere on the page");
+
+    press("More actions");
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("stays open on a press on one of its actions", () => {
+    const trigger = renderOverflow();
+    press("More actions");
+
+    press("Duplicate");
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
+  // Closing would unmount the action, and the dialog it opened with it.
+  it("stays open on a press in a dialog one of its actions opened", () => {
+    const trigger = renderOverflow(
+      createPortal(<button type="button">Confirm</button>, document.body)
+    );
+    press("More actions");
+
+    press("Confirm");
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("stays open under a dialog of the page, which gives the focus back to it", () => {
+    const trigger = renderOverflow();
+    press("More actions");
+
+    press("Close the shortcuts");
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 
   // Owner decision 2026-12-21: 44 px for primary actions on touch.

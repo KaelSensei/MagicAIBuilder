@@ -13,6 +13,8 @@ interface CardFlipProps {
   readonly isFlexibleLand?: boolean;
   readonly className?: string;
   readonly onClick?: () => void;
+  /** Names what `onClick` does, from the name of the face on show. */
+  readonly actionName?: (shownFace: string) => string;
 }
 
 function FaceImage({ face, side }: { readonly face: CardFace; readonly side: "front" | "back" }) {
@@ -64,21 +66,21 @@ function FlipContainer({
 /** Interactive wrapper — renders a `<button>` when clickable, plain `<div>` otherwise. */
 function InteractiveFlipContainer({
   isFlipped,
-  activeName,
+  label,
   onClick,
   children,
 }: {
   readonly isFlipped: boolean;
-  readonly activeName: string;
+  /** The button's name: what a press does. */
+  readonly label?: string;
   readonly onClick?: () => void;
   readonly children: React.ReactNode;
 }) {
-  const t = useTranslations("card");
   if (onClick) {
     return (
       <button
         type="button"
-        aria-label={t("addNamedToDeck", { name: activeName })}
+        aria-label={label}
         onClick={onClick}
         className={cn(
           flipContainerBase,
@@ -107,7 +109,7 @@ function InteractiveFlipContainer({
  * without hover (WCAG 2.2 SC 2.4.7, I-04 accessibility bundle 5). Its name,
  * in the player's language, is the face it turns to.
  *
- * @param props - The two faces, the flexible-land badge, and the card's own click action
+ * @param props - The two faces, the flexible-land badge, and the card's own click action with its name
  * @returns The flipping card with its turn-over button and double-faced badge
  */
 export function CardFlip({
@@ -116,6 +118,7 @@ export function CardFlip({
   isFlexibleLand = false,
   className,
   onClick,
+  actionName,
 }: CardFlipProps) {
   const t = useTranslations("card");
   const [isFlipped, setIsFlipped] = useState(false);
@@ -132,7 +135,7 @@ export function CardFlip({
     <div className={cn("relative group", className)} style={{ perspective: "1000px" }}>
       <InteractiveFlipContainer
         isFlipped={isFlipped}
-        activeName={active.name}
+        label={actionName?.(active.name)}
         onClick={onClick}
       >
         <div className="w-full" style={{ paddingTop: "139.46%" }} />

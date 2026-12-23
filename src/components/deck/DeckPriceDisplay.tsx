@@ -32,9 +32,9 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
         className
       )}
     >
-      <p className="text-xs text-[var(--text-secondary)] mb-2">
+      <h3 className="text-xs text-[var(--text-secondary)] mb-2">
         {t("stats.deckPrice")}
-      </p>
+      </h3>
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">

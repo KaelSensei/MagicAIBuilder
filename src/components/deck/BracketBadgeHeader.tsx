@@ -35,9 +35,9 @@ export function BracketBadgeHeader({
   return (
     <div className="flex items-start justify-between">
       <div>
-        <p className="text-xs text-[var(--text-secondary)] mb-1">
+        <h2 className="text-xs text-[var(--text-secondary)] mb-1">
           {isOverridden ? t("bracket.setByYou") : t("bracketAudit.estimated")}
-        </p>
+        </h2>
         <AnimatePresence mode="wait">
           <motion.div
             key={displayBracket}
