@@ -3,7 +3,7 @@
  * Moxfield, MTG Arena and as plain text, downloads the MTGO `.dek` file, reads
  * that MTGO is not yet tested, and copies the Cockatrice `.cod` file with the
  * description and the Considering cards ticked in, and the TableCommander
- * text with the sideboard ticked in. When the browser refuses the clipboard,
+ * text with the sideboard ticked in, and downloads the screen reader list. When the browser refuses the clipboard,
  * the dialog says so and points to the file.
  * The clipboard and the downloaded file are read back and
  * compared with the seeded deck.
@@ -65,6 +65,13 @@ const SIDEBOARD_CARD: DeckCardSeed = {
   scryfallId: "00000000-0000-4000-8000-000000000503",
   name: "Sideboard Card",
   zone: "sideboard",
+};
+
+/** A card with a symbol in its rules text, which the screen reader list says in words. */
+const SPOKEN_CARD: DeckCardSeed = {
+  scryfallId: "00000000-0000-4000-8000-000000000504",
+  name: "Spoken Card",
+  oracleText: "{T}: Add {C}.",
 };
 
 /** Opens the Export dialog from the builder's title bar. */
@@ -196,6 +203,35 @@ test.describe("Deck export", () => {
         },
       ],
     });
+  });
+
+  // AC-24-100: headings by zone, costs in words, the whole rules text.
+  test("downloads the screen reader list with a heading per zone, its costs and symbols in words", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create({
+      ...EXPORT_DECK,
+      cards: [...(EXPORT_DECK.cards ?? []), SPOKEN_CARD],
+    });
+    await openDeckInListView(page, deckId);
+    const dialog = await openExport(page);
+
+    const download = page.waitForEvent("download");
+    await dialog
+      .getByRole("button", { name: "Download the screen reader list" })
+      .click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("deck_export_spoken.html");
+
+    await page.setContent(await readFile(await file.path(), "utf8"));
+    const headings = page.getByRole("heading", { level: 2 });
+    await expect(headings).toHaveText([
+      "Commander, 1 card",
+      "Main deck, 3 cards",
+    ]);
+    await expect(page.getByText("Mana cost: 2, Green")).toBeVisible();
+    await expect(page.getByText("Tap: Add Colorless.")).toBeVisible();
   });
 
   // I-50 requirement 5.5: no person has imported the MTGO fixture into Magic

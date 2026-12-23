@@ -87,6 +87,11 @@ describe("viewerExportOffer", () => {
     }
   );
 
+  it("never offers the screen reader list, whose rules text no visitor's page holds", () => {
+    expect(viewerExportOffer(EXPORT_LAYOUT_DECK_V1).spokenText).toBe(false);
+    expect(viewerExportOffer(WITHOUT_PRINTINGS).spokenText).toBe(false);
+  });
+
   it("never offers the proxy sheets, which need the rules text no visitor's page holds", () => {
     expect(viewerExportOffer(EXPORT_LAYOUT_DECK_V1).proxySheets).toBe(false);
     expect(viewerExportOffer(WITHOUT_PRINTINGS).proxySheets).toBe(false);
@@ -98,6 +103,7 @@ it("offers the owner of a Commander deck everything", () => {
     targets: [...EXPORT_TARGETS],
     withheld: [],
     proxySheets: true,
+    spokenText: true,
   });
 });
 
