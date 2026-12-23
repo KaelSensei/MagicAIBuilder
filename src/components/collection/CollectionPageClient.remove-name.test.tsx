@@ -46,6 +46,8 @@ function serveGrizzlyBears(): void {
 }
 
 beforeEach(() => {
+  // The page remembers the layout an earlier test chose.
+  localStorage.clear();
   useCollectionStore.setState(useCollectionStore.getInitialState(), true);
   serveGrizzlyBears();
 });

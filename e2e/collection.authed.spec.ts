@@ -263,6 +263,58 @@ test.describe("Collection page (signed in)", () => {
     ).toBeVisible();
   });
 
+  // The page listed the cards by name only, and forgot the layout on a reload.
+  test("puts the most valuable cards first, keeps that order after a reload, and shows the foils alone", async ({
+    page,
+    seededCollection,
+  }) => {
+    await seededCollection.add({
+      scryfallId: OWNED_PRINTING_ID,
+      name: "Grizzly Bears",
+      quantity: 4,
+      price: 0.25,
+    });
+    await seededCollection.add({
+      scryfallId: "00000000-0000-4000-8000-000000000603",
+      name: "Sol Ring",
+      foil: true,
+      price: 2,
+    });
+    await seededCollection.add({
+      scryfallId: "00000000-0000-4000-8000-000000000604",
+      name: "Counterspell",
+    });
+    const quantities = page.getByRole("spinbutton", {
+      name: /^Quantity owned for/,
+    });
+    const listed = () =>
+      quantities.evaluateAll((fields) =>
+        fields.map((field) =>
+          field.getAttribute("aria-label")?.replace("Quantity owned for ", "")
+        )
+      );
+
+    await page.goto("/collection");
+    await expect(quantities).toHaveCount(3);
+    expect(await listed()).toEqual([
+      "Counterspell",
+      "Grizzly Bears",
+      "Sol Ring",
+    ]);
+
+    const byValue = ["Sol Ring", "Grizzly Bears", "Counterspell"];
+    await page
+      .getByLabel("Sort by")
+      .selectOption("Value of all copies, highest first");
+    await expect.poll(listed).toEqual(byValue);
+    await page.reload();
+    await expect.poll(listed).toEqual(byValue);
+
+    await page.getByLabel("Show", { exact: true }).selectOption("Foil");
+    await expect.poll(listed).toEqual(["Sol Ring"]);
+    await expect(page.getByText("1 card", { exact: true })).toBeVisible();
+  });
+
   // I-06, AC-06-05: the total used to read $0.00, as if the card were worth nothing.
   test("shows a dash for the total, and one copy without a price, when the only card owned has none", async ({
     page,
@@ -303,7 +355,7 @@ test.describe("Collection page (signed in)", () => {
       .selectOption(neverPriced);
 
     await expect(
-      page.getByText("2 to acquire across 1 decks · Known-price subtotal: —", {
+      page.getByText("2 to acquire across 1 deck · Known-price subtotal: —", {
         exact: true,
       })
     ).toBeVisible();

@@ -160,6 +160,8 @@ function readText(blob: Blob): Promise<string> {
 }
 
 beforeEach(() => {
+  // The page remembers the layout an earlier test chose.
+  localStorage.clear();
   // Back to the real store, actions included, so a stubbed action never leaks into the next test.
   useCollectionStore.setState(useCollectionStore.getInitialState(), true);
   useToastStore.setState({ toasts: [] });
