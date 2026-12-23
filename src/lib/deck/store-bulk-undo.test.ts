@@ -166,6 +166,20 @@ describe("undoing a move of several cards", () => {
     expect(recordedToasts(toasts)).toEqual([["info", "↩ Undo applied"]]);
   });
 
+  it("reaches the deck the cards moved in, once another one is open", async () => {
+    await store().bulkMoveToZone(["Bolt", "Ring"], "maybeboard");
+    useDeckStore.setState(({ decks }) => ({
+      decks: { ...decks, "deck-2": { ...decks[DECK_ID], id: "deck-2" } },
+      activeDeckId: "deck-2",
+    }));
+
+    await store().undo();
+
+    expect(saved("main")).toEqual(["Bolt", "Ring", "Signet", "Tutor"]);
+    expect(shown("maybeboard")).toEqual([]);
+    expect(store().activeDeckId).toBe("deck-2");
+  });
+
   it("is possible while the move is still being saved", async () => {
     const move = store().bulkMoveToZone(["Bolt", "Ring"], "maybeboard");
 
