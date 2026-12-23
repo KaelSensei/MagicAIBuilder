@@ -81,7 +81,7 @@ All keys live in the `deck` namespace, under `combos`, in `src/messages/<locale>
 | Combo details      | "Prerequisites", "Also needs: {piece}", "Mana needed: {mana}", "Steps on Commander Spellbook" | `deck.combos.prerequisites`, `.otherPiece`, `.manaNeeded`, `.viewOnSpellbook` |
 | Lookup unavailable | "Commander Spellbook could not be reached, so combos were not checked. Try again later."      | `deck.combos.unavailable`                                                     |
 | Credit             | "Combo data from Commander Spellbook", the link labelled with the observation date            | `deck.combos.credit`, `deck.combos.observedLabel`                             |
-| Bracket warning    | "N infinite 2-card combo(s) detected — Bracket 4 minimum: Brackets 1–3 allow none"            | Not localised: built in `src/lib/deck/bracket.ts`                             |
+| Bracket warning    | "{count} infinite 2-card combos detected: Bracket 4 minimum, Brackets 1–3 allow none"         | `deck.deckWarning.twoCardCombos`                                              |
 
 ## Who can do what
 

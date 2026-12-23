@@ -74,7 +74,7 @@ describe("the badge's target warning (I-77 11.3)", () => {
     renderBadge({ deck });
 
     expect(strategyWarnings("Strategic suggestions")).toEqual([
-      "Low land count (12) — recommend 33–38",
+      "Low land count (12): 33–38 recommended",
     ]);
   });
 
@@ -87,9 +87,9 @@ describe("the badge's target warning (I-77 11.3)", () => {
     renderBadge({ deck });
 
     expect(strategyWarnings("Strategic suggestions")).toEqual([
-      "Low ramp count (0) — recommend 8–12",
-      "Low card draw (0) — recommend 8–12",
-      "Low land count (14) — recommend 33–38",
+      "Low ramp count (0): 8–12 recommended",
+      "Low card draw (0): 8–12 recommended",
+      "Low land count (14): 33–38 recommended",
       "The estimated bracket (3) is above the target bracket (2).",
     ]);
   });

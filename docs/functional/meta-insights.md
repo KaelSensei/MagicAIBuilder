@@ -46,7 +46,7 @@ that explains why an entry or an exit is a bound.
 
 **The AI suggestions panel** (ai-copilot context) reuses two pieces: the evidence badge, which marks
 its own suggestions "AI suggestions", and the freshness line ("Source: <provider> · Observed: <time>
-· Deck snapshot: <n> cards").
+· Deck snapshot: <n> cards"), in the reader's language and time zone.
 
 ## Rules applied
 
