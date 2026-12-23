@@ -325,7 +325,46 @@
     "expandAll": "Expand all",
     "allCards": "All Cards",
     "manaValue": "{value} CMC",
-    "multicolor": "Multicolor"
+    "multicolor": "Multicolor",
+    "matching": "{shown, number} of {total, number}"
+  },
+  "deckFilter": {
+    "toggle": "Find a card",
+    "label": "Filter the main deck",
+    "text": "Name, type or rules text",
+    "more": "More filters",
+    "close": "Close the filters",
+    "facets": {
+      "category": "Category",
+      "type": "Type",
+      "manaValue": "Mana value",
+      "colour": "Color"
+    },
+    "any": {
+      "category": "Any category",
+      "type": "Any type",
+      "manaValue": "Any mana value",
+      "colour": "Any color"
+    },
+    "types": {
+      "creature": "Creature",
+      "land": "Land",
+      "instant": "Instant",
+      "sorcery": "Sorcery",
+      "artifact": "Artifact",
+      "enchantment": "Enchantment",
+      "planeswalker": "Planeswalker",
+      "battle": "Battle",
+      "other": "Other type"
+    },
+    "gameChangers": "Game Changers only",
+    "showing": "Showing {shown, number} of {total, number}",
+    "chip": "{facet}: {value}",
+    "textChip": "“{text}”",
+    "remove": "Remove the filter {filter}",
+    "clear": "Clear all",
+    "noMatch": "No card in the main deck matches the filters.",
+    "hiddenAdditions": "{count, plural, one {{cards} is now in the deck, but the filters hide it.} other {{cards} are now in the deck, but the filters hide them.}}"
   },
   "collectionToggle": {
     "label": "Collection",

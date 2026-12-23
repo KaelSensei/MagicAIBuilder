@@ -8,14 +8,15 @@ import { ColorIdentityBanner } from "@/components/deck/ColorIdentityBanner";
 import { CompanionZone } from "@/components/deck/CompanionZone";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
-import { FoldAllGroupsButton } from "@/components/deck/FoldAllGroupsButton";
 import { MainZoneContent } from "@/components/deck/MainZoneContent";
+import { MainZoneToolbar } from "@/components/deck/MainZoneToolbar";
 import { SecondaryZoneContent } from "@/components/deck/SecondaryZoneContent";
 import { DeckZoneTab } from "@/components/deck/DeckZoneTab";
-import { SortGroupToolbar } from "@/components/deck/SortGroupToolbar";
 import { cn } from "@/components/ui/utils";
+import { useDeckViewFilter } from "@/hooks/useDeckViewFilter";
 import { getColorIdentityViolations } from "@/lib/deck/color-identity";
 import { deckSizeRuleInFormat } from "@/lib/deck/deck-size";
+import { filterCardGroups } from "@/lib/deck/deck-view-filter";
 import { ACTIVE_SURFACE_ID } from "@/lib/deck/drop-targets";
 import { cardsFromZoneSource } from "@/lib/deck/zone-source";
 import { supportsPartner, partnerSlotLabel } from "@/lib/deck/pairing";
@@ -43,19 +44,40 @@ interface DeckEditorProps {
   readonly startPanel?: ReactNode;
 }
 
+/**
+ * The open deck: its command zone, its three zones, and the sort, group and
+ * filter of the main one.
+ */
+export function DeckEditor(props: DeckEditorProps) {
+  const { deck } = props;
+  // Deduplicate cards by id (guard against import bugs creating duplicate rows)
+  const uniqueCards = useMemo(() => cardsFromZoneSource(deck), [deck]);
+  // Every row this editor renders, across zones — one batch for the whole deck
+  const cardNames = useMemo(() => uniqueCards.map((c) => c.name), [uniqueCards]);
 
-// ─── Sideboard / Maybeboard sub-component ─────────────────────────────────────
+  return (
+    <LocalizedDeckTextProvider names={cardNames}>
+      <DeckEditorPanel {...props} uniqueCards={uniqueCards} />
+    </LocalizedDeckTextProvider>
+  );
+}
 
+interface DeckEditorPanelProps extends DeckEditorProps {
+  /** The deck's rows, each once and in its stored zone. */
+  readonly uniqueCards: readonly DeckCard[];
+}
 
-export function DeckEditor({
+/** The editor itself, under the provider of the names its rows show. */
+function DeckEditorPanel({
   deck,
+  uniqueCards,
   onRemoveCard,
   onCardClick,
   className,
   activeZone: activeZoneProp,
   onActiveZoneChange,
   startPanel,
-}: DeckEditorProps) {
+}: DeckEditorPanelProps) {
   const t = useTranslations("builder");
   const viewMode = useDeckViewPreferencesStore((s) => s.viewMode);
   const gridCols = useDeckViewPreferencesStore((s) => s.gridCols);
@@ -80,9 +102,6 @@ export function DeckEditor({
     onActiveZoneChange?.(zone);
   };
 
-  // Deduplicate cards by id (guard against import bugs creating duplicate rows)
-  const uniqueCards = useMemo(() => cardsFromZoneSource(deck), [deck]);
-
   // Cards split by zone
   const mainCards = uniqueCards.filter((c) => c.zone === "main");
   const sideboardCards = uniqueCards.filter((c) => c.zone === "sideboard");
@@ -90,10 +109,14 @@ export function DeckEditor({
 
   // Sort then group main-zone cards, for both views
   const sortedMainCards = sortCards(mainCards, sortField, sortDirection);
-  const cardGroups = groupCards(sortedMainCards, groupBy);
-  // An ungrouped deck without cards still has one group, with nothing to fold.
+  const allGroups = groupCards(sortedMainCards, groupBy);
+  const { filter, isOn, matches, hiddenAdditions, setFilter } =
+    useDeckViewFilter(deck.id, mainCards);
+  const cardGroups = isOn ? filterCardGroups(allGroups, matches) : allGroups;
+  // An ungrouped deck without cards still has one group, with nothing to fold,
+  // and the filter holds every group open.
   const foldableKeys =
-    mainCards.length > 0 ? cardGroups.map((group) => group.key) : [];
+    mainCards.length > 0 && !isOn ? cardGroups.map((group) => group.key) : [];
 
   const violationCardIds = useMemo(() => {
     const ids = new Set<string>();
@@ -107,6 +130,15 @@ export function DeckEditor({
     (deck.commander ? 1 : 0) +
     (deck.partner ? 1 : 0);
 
+  // The filter's own count, over the same cards. The command zone stays on
+  // screen above the list and counts when it matches, as in the curve's bars.
+  const commandZoneRows = [deck.commander, deck.partner].filter(
+    (card) => card !== null
+  );
+  const shownCopies =
+    commandZoneRows.filter(matches).length +
+    mainCards.filter(matches).reduce((sum, c) => sum + c.quantity, 0);
+
   // Whether we have a partner to show alongside the commander
   const hasPartner =
     supportsPartner(deck.pairingType) &&
@@ -119,11 +151,7 @@ export function DeckEditor({
     data: { zone: activeZone },
   });
 
-  // Every row this editor renders, across zones — one batch for the whole deck
-  const cardNames = useMemo(() => uniqueCards.map((c) => c.name), [uniqueCards]);
-
   return (
-    <LocalizedDeckTextProvider names={cardNames}>
     <div className={cn("flex flex-col h-full", className)}>
       {/* Commander zone */}
       <div className="border-b border-[var(--line)]">
@@ -228,12 +256,16 @@ export function DeckEditor({
 
       {/* Sort & group toolbar — only for main zone */}
       {activeZone === "main" && (
-        <SortGroupToolbar>
-          <FoldAllGroupsButton
-            deckId={deck.id}
-            groupKeys={foldableKeys}
-          />
-        </SortGroupToolbar>
+        <MainZoneToolbar
+          deckId={deck.id}
+          groupKeys={foldableKeys}
+          cards={mainCards}
+          filter={filter}
+          onFilterChange={setFilter}
+          shownCopies={shownCopies}
+          totalCopies={totalCards}
+          hiddenAdditions={hiddenAdditions}
+        />
       )}
 
       {/* Zone content — uses parent DndContext from BuilderPage (main zone only).
@@ -263,6 +295,11 @@ export function DeckEditor({
             onChangeCategory={(id, category) => void updateCardCategory(id, category)}
           />
         )}
+        {activeZone === "main" && !startPanel && isOn && cardGroups.length === 0 && (
+          <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
+            {t("deckFilter.noMatch")}
+          </p>
+        )}
         {activeZone === "sideboard" && (
           <SecondaryZoneContent
             zone="sideboard"
@@ -287,6 +324,5 @@ export function DeckEditor({
         )}
       </div>
     </div>
-    </LocalizedDeckTextProvider>
   );
 }
