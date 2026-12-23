@@ -37,6 +37,7 @@ const MANA_VAULT = aRow("Mana Vault", { imageUri: "" });
 function renderShowcase(commandZone: readonly ReadOnlyCard[]) {
   renderWithIntl(
     <DeckShowcase
+      format="commander"
       commandZone={commandZone}
       cards={[SOL_RING, MANA_VAULT]}
       header={<h1>Thrasios Tymna</h1>}

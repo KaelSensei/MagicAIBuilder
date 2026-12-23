@@ -10,6 +10,7 @@
 import { useTranslations } from "next-intl";
 import { ManaCostDisplay } from "@/components/card/ManaSymbol";
 import { CATEGORY_ORDER } from "@/lib/deck/categories";
+import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
 import { CARD_CATEGORIES, type CardCategory } from "@/lib/deck/types";
 import { WholeCard } from "./WholeCard";
 
@@ -94,11 +95,16 @@ function GroupHeading({ group }: { readonly group: CardGroup }) {
 
 interface GroupProps {
   readonly group: CardGroup;
+  /** The deck's stored format. */
+  readonly format: string;
   readonly onPreview: (card: ReadOnlyCard | null) => void;
 }
 
-/** A category as lines of text: copies, name, Game Changer mark, cost. */
-export function TextGroup({ group, onPreview }: GroupProps) {
+/**
+ * A category as lines of text: copies, name, cost, and the Game Changer mark in
+ * a deck whose format has brackets.
+ */
+export function TextGroup({ group, format, onPreview }: GroupProps) {
   const t = useTranslations("deck");
 
   return (
@@ -119,7 +125,7 @@ export function TextGroup({ group, onPreview }: GroupProps) {
             <span className="truncate text-[var(--text-primary)]">
               {card.name}
             </span>
-            {card.isGameChanger ? (
+            {isGameChangerInFormat(card, format) ? (
               <abbr
                 title={t("card.gameChanger")}
                 className="shrink-0 rounded-[0.1875rem] border border-[var(--border)] px-1 text-[0.6875rem] leading-4 text-[var(--text-secondary)] no-underline"

@@ -344,3 +344,20 @@ describe("PublicDeckView bracket tag", () => {
     expect(screen.queryAllByText(/^Bracket 2$/)).toHaveLength(times);
   });
 });
+
+// The Game Changers list belongs to the brackets, so its mark follows them.
+describe("PublicDeckView Game Changer mark", () => {
+  it.each([
+    ["commander", 1],
+    ["modern", 0],
+    ["brawl", 0],
+    ["oathbreaker", 0],
+  ])("is on the card of a %s deck %i time(s)", (format, times) => {
+    const cards = deck.cards.map((card) => ({ ...card, isGameChanger: true }));
+    renderWithIntl(
+      <PublicDeckView deck={{ ...deck, format, cards }} isSignedIn={false} />
+    );
+
+    expect(screen.queryAllByTitle("Game Changer")).toHaveLength(times);
+  });
+});
