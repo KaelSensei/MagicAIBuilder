@@ -68,17 +68,17 @@ export function BanlistAlert({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
         >
-          <div className="flex items-center gap-2 p-2.5">
+          <div className="flex items-center gap-2 p-2.5 max-sm:py-0 max-sm:pr-0 max-sm:pl-3">
             <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
 
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="min-w-0 flex-1 flex items-center gap-2 text-left"
+              className="min-w-0 flex-1 flex items-center gap-2 text-left max-sm:min-h-11 max-sm:outline-offset-[-2px]"
               aria-expanded={expanded}
               aria-label={t("banlist.toggleWarnings")}
             >
-              <span className="text-xs font-medium text-red-300">
+              <span className="text-xs font-medium text-red-300 max-sm:shrink-0">
                 {t("banlist.deckWarnings")}
               </span>
               <span className="text-[0.6875rem] text-[var(--text-secondary)] truncate">
@@ -98,7 +98,7 @@ export function BanlistAlert({
                 type="button"
                 onClick={onDismiss}
                 aria-label={t("banlist.dismissWarnings")}
-                className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors"
+                className="flex items-center justify-center rounded-md p-1 max-sm:min-h-11 max-sm:min-w-11 max-sm:outline-offset-[-2px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

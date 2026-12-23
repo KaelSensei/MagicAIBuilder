@@ -12,13 +12,22 @@
  * jsdom loads no stylesheet and computes no layout, so sizes and focus styles are read from the
  * Tailwind classes; `e2e/focus-visible.spec.ts` measures the outline in a browser.
  */
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import type { Session } from "next-auth";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import {
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
+import { keyboardShortcutsModalCode } from "@/components/layout/KeyboardShortcutsModalSlot";
 import { focusRingClassName } from "@/components/ui/focus";
 import { useDeckStore } from "@/lib/deck/store";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
@@ -91,6 +100,9 @@ async function openAtraxa(locale: "en" | "fr" = "en"): Promise<HTMLElement> {
   );
   return screen.findByRole("heading", { level: 1, name: DECK_NAME });
 }
+
+// As an idle page does: the list then opens at once, not after its loading state.
+beforeAll(() => keyboardShortcutsModalCode.load());
 
 beforeEach(() => {
   api.reset();
@@ -544,5 +556,33 @@ describe("builder page: the main landmark", () => {
       screen.getByRole("textbox", { name: /search/i })
     );
     expect(main).not.toContainElement(screen.getByRole("banner"));
+  });
+});
+
+/*
+ * I-117: on a phone the bars above the deck left room for one card. jsdom applies no style, so
+ * these read the classes; `e2e/phone/builder-list.authed.spec.ts` counts the cards on screen.
+ */
+describe("builder page: what a phone moves away from the deck's cards", () => {
+  it("counts the deck in the summary bar alone, not in the title bar too", async () => {
+    await openAtraxa();
+
+    expect(screen.getByText("0 / 100")).toHaveClass("max-sm:hidden");
+    expect(
+      within(screen.getByRole("region", { name: "Deck summary" })).getByText(
+        "0/100"
+      )
+    ).not.toHaveClass("max-sm:hidden");
+  });
+
+  it("says how old the data is at the top of the Stats, not above every panel", async () => {
+    await openAtraxa();
+
+    const [aboveThePanels, inTheStats] = screen.getAllByRole("note", {
+      name: "Data as of",
+    });
+
+    expect(aboveThePanels.parentElement).toHaveClass("max-sm:hidden");
+    expect(inTheStats.parentElement).toHaveClass("sm:hidden");
   });
 });
