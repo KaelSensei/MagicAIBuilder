@@ -121,6 +121,7 @@
       "retry": "Réessayer",
       "searchEmpty": "Aucun deck ne correspond au filtre de cartes. Retirez une carte ci-dessus, ou videz la recherche, pour voir plus de decks."
     },
+    "showEveryDeck": "Afficher tous mes decks",
     "traitFilter": {
       "colorIdentity": "Identité de couleur",
       "colorMatch": "Comparaison des couleurs",
@@ -129,6 +130,18 @@
         "within": "Parmi",
         "including": "Incluant"
       },
+      "commander": "Commandant",
+      "noCommander": "Aucun commandant",
+      "findCommander": "Trouver un commandant",
+      "commanderChoice": "{name}, {count, plural, one {# deck} other {# decks}}",
+      "commanderNotFound": "Aucun de vos commandants ne porte ce nom.",
+      "edited": "Dernière modification",
+      "editedRanges": {
+        "last7Days": "7 derniers jours",
+        "last30Days": "30 derniers jours",
+        "over6Months": "Plus de 6 mois"
+      },
+      "clear": "Effacer les filtres",
       "bracket": "Bracket",
       "searchEmpty": "Aucun deck ne correspond à ces filtres. Modifiez-les ci-dessus, ou videz la recherche, pour voir plus de decks."
     },

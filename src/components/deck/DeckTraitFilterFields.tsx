@@ -1,7 +1,8 @@
 "use client";
 /**
- * The trait filter of the deck library page: the colours of a deck's identity,
- * how they are compared, and the deck's bracket (I-01, the library filter line of
+ * The trait filter of the deck library page: a deck's commander, the colours of
+ * its identity and how they are compared, its bracket, and when it was last
+ * edited (I-01, the library filter line of
  * `docs/product/specs/i01-deck-editor-workflow.md`).
  *
  * Deck-building context, UI. Controlled: the page owns the filter and applies
@@ -12,39 +13,49 @@
  * @module components/deck/DeckTraitFilterFields
  */
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import { ManaSymbol } from "@/components/card/ManaSymbol";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { COLOR_MATCHES } from "@/lib/community/deck-search-query";
 import { BRACKET_LEVELS } from "@/lib/constants/brackets";
+import { EDITED_RANGES } from "@/lib/deck/deck-edited-range";
 import {
   withBracketToggled,
   withColorlessToggled,
   withColorToggled,
   type DeckTraitFilter,
 } from "@/lib/deck/deck-trait-filter";
+import type { Deck } from "@/lib/deck/types";
 import { FIVE_COLORS, type COLOR_SYMBOLS } from "@/lib/mana/colors";
-import { FilterToggle } from "./FilterToggle";
+import { CommanderFilterField } from "./CommanderFilterField";
+import { FilterToggle, FilterToggleGroup } from "./FilterToggle";
 
 /** What the page hands the fields. */
 export interface DeckTraitFilterFieldsProps {
+  /** The player's whole library, whose commanders are offered. */
+  readonly decks: readonly Deck[];
   readonly filter: DeckTraitFilter;
   /** Called with the whole new filter on every choice. */
   readonly onChange: (filter: DeckTraitFilter) => void;
 }
 
 /**
- * The colour toggles, with the way they are compared once one is chosen, then
- * the bracket toggles.
+ * The commanders of the library, the colour toggles, with the way they are
+ * compared once one is chosen, the bracket toggles, then the last edit.
  *
- * @param props - the filter and its change handler
+ * @param props - the library, the filter and its change handler
  */
 export function DeckTraitFilterFields({
+  decks,
   filter,
   onChange,
 }: DeckTraitFilterFieldsProps) {
   return (
     <div className="flex flex-col gap-5">
+      <CommanderFilterField
+        decks={decks}
+        value={filter.commanders}
+        onChange={(commanders) => onChange({ ...filter, commanders })}
+      />
       <ColorIdentityField
         value={filter.colorIdentity}
         onChange={(colorIdentity) => onChange({ ...filter, colorIdentity })}
@@ -52,6 +63,10 @@ export function DeckTraitFilterFields({
       <BracketField
         value={filter.brackets}
         onChange={(brackets) => onChange({ ...filter, brackets })}
+      />
+      <EditedField
+        value={filter.edited}
+        onChange={(edited) => onChange({ ...filter, edited })}
       />
     </div>
   );
@@ -73,7 +88,7 @@ function ColorIdentityField({ value, onChange }: ColorIdentityFieldProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <ToggleGroup label={t("colorIdentity")}>
+      <FilterToggleGroup label={t("colorIdentity")}>
         {FIVE_COLORS.map((color) => (
           <FilterToggle
             key={color}
@@ -89,7 +104,7 @@ function ColorIdentityField({ value, onChange }: ColorIdentityFieldProps) {
         >
           <ColorName color="C" />
         </FilterToggle>
-      </ToggleGroup>
+      </FilterToggleGroup>
       {value !== null && colors.length > 0 && (
         <SegmentedControl
           aria-label={t("colorMatch")}
@@ -116,7 +131,7 @@ interface BracketFieldProps {
 function BracketField({ value, onChange }: BracketFieldProps) {
   const t = useTranslations("deck");
   return (
-    <ToggleGroup label={t("home.traitFilter.bracket")}>
+    <FilterToggleGroup label={t("home.traitFilter.bracket")}>
       {BRACKET_LEVELS.map((level) => (
         <FilterToggle
           key={level}
@@ -126,7 +141,30 @@ function BracketField({ value, onChange }: BracketFieldProps) {
           {level} {t(`bracket.name.${level}`)}
         </FilterToggle>
       ))}
-    </ToggleGroup>
+    </FilterToggleGroup>
+  );
+}
+
+interface EditedFieldProps {
+  readonly value: DeckTraitFilter["edited"];
+  readonly onChange: (value: DeckTraitFilter["edited"]) => void;
+}
+
+/** The ranges of last edits, one at a time; a second press lifts the range. */
+function EditedField({ value, onChange }: EditedFieldProps) {
+  const t = useTranslations("deck.home.traitFilter");
+  return (
+    <FilterToggleGroup label={t("edited")}>
+      {EDITED_RANGES.map((range) => (
+        <FilterToggle
+          key={range}
+          pressed={value === range}
+          onPress={() => onChange(value === range ? null : range)}
+        >
+          {t(`editedRanges.${range}`)}
+        </FilterToggle>
+      ))}
+    </FilterToggleGroup>
   );
 }
 
@@ -144,23 +182,5 @@ function ColorName({
       </span>
       {colorNames(color)}
     </>
-  );
-}
-
-/** A named group of toggles, in the style of the card filter's fields. */
-function ToggleGroup({
-  label,
-  children,
-}: {
-  readonly label: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <fieldset className="min-w-0">
-      <legend className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
-        {label}
-      </legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </fieldset>
   );
 }
