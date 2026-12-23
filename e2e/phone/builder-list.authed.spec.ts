@@ -586,6 +586,41 @@ for (const prefix of LOCALE_PREFIXES) {
 }
 
 test(
+  "a phone player holds a card to select it, and files it under a category",
+  { tag: "@phone" },
+  async ({ page, seededDeck }, testInfo) => {
+    const deckId = await seededDeck.create(LONG_DECK);
+    await page.setViewportSize({ width: 360, height: 780 });
+    await openDeckInListView(page, deckId);
+
+    // Playwright has no long press for both engines: the finger is a pair of
+    // pointer events, half a second apart.
+    const name = page.getByText("Last Row main 0", { exact: true });
+    const finger = { pointerType: "touch", isPrimary: true, pointerId: 1 };
+    await name.dispatchEvent("pointerdown", finger);
+    const box = page.getByRole("button", { name: "Select Last Row main 0" });
+    await expect(box).toHaveAttribute("aria-pressed", "true");
+    await name.dispatchEvent("pointerup", finger);
+    await expect(page.getByText("1 card selected")).toBeVisible();
+
+    await page.getByRole("button", { name: "Category", exact: true }).tap();
+    const choices = page.getByRole("group", { name: "Category", exact: true });
+    await expect(choices).toBeInViewport({ ratio: 1 });
+    await expectTouchTargets(choices);
+    await expectNoHorizontalScroll(page);
+    await page.screenshot({
+      path: testInfo.outputPath("builder-bulk-category.png"),
+    });
+    await choices.getByRole("button", { name: "Ramp", exact: true }).tap();
+
+    await expect(page.getByRole("button", { name: /^Ramp\b/ })).toContainText(
+      "1"
+    );
+    await expect(box).toHaveAttribute("aria-pressed", "false");
+  }
+);
+
+test(
   "a phone player ticks a card of the grid from its image",
   { tag: "@phone" },
   async ({ page, seededDeck }, testInfo) => {

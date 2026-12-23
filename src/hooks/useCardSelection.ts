@@ -42,23 +42,23 @@ export function useCardSelection(
   cardIds: readonly string[],
   order: readonly string[] = cardIds
 ): CardSelectionControl {
-  const [stored, setSelection] = useState(NO_CARD_SELECTED);
+  const [stored, setStored] = useState(NO_CARD_SELECTED);
   const selection = withinCards(stored, cardIds);
   // Dropped for good, not only from view: a card that comes back is not ticked.
   // https://react.dev/reference/react/useState#storing-information-from-previous-renders
   // (read 2026-12-23)
-  if (selection !== stored) setSelection(selection);
+  if (selection !== stored) setStored(selection);
 
   return {
     ids: selection.ids,
     toggle: (cardId, extend) =>
-      setSelection((current) =>
+      setStored((current) =>
         extend
           ? withRangeTo(current, cardId, order)
           : withCardToggled(current, cardId)
       ),
     selectAll: () =>
-      setSelection({ ids: new Set(cardIds), lastPressed: null }),
-    clear: () => setSelection(NO_CARD_SELECTED),
+      setStored({ ids: new Set(cardIds), lastPressed: null }),
+    clear: () => setStored(NO_CARD_SELECTED),
   };
 }

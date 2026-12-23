@@ -1,8 +1,9 @@
 /**
  * Selecting several cards of the main deck (I-37 slice 9): a player ticks
  * cards with the mouse, removes them together, moves others and takes that back
- * with one Ctrl+Z, and finds each result saved after a reload. Ctrl+A ticks
- * every card once the focus is in the deck.
+ * with one Ctrl+Z, files others under a category and takes that back too, and
+ * finds each result saved after a reload. Ctrl+A ticks every card once the
+ * focus is in the deck.
  *
  * @module e2e/deck-selection
  */
@@ -72,6 +73,52 @@ test.describe("Select several cards of the main deck", () => {
     await reloadDeckIntoListView(page);
     await expect(mainTab(page, 8)).toBeVisible();
     await expect(box(page, "Fixture Card 0")).toHaveCount(0);
+  });
+});
+
+test.describe("File several cards under a category", () => {
+  test("files a range under Ramp in one go, and one Ctrl+Z files it back, saved both times", async ({
+    page,
+    seededDeck,
+  }, testInfo) => {
+    const deckId = await seededDeck.create(DECK);
+    await openDeckInListView(page, deckId);
+    const ramp = page.getByRole("button", { name: /^Ramp\b/, expanded: true });
+    const saves: number[] = [];
+    page.on("response", (response) => {
+      if (response.request().method() !== "PATCH") return;
+      if (response.url().includes(`/api/decks/${deckId}/cards/`)) {
+        saves.push(response.status());
+      }
+    });
+
+    await page.getByRole("button", { name: "Select several" }).click();
+    const boxes = page.getByRole("button", { name: /^Select Fixture Card/ });
+    await boxes.nth(1).click();
+    await boxes.nth(3).click({ modifiers: ["Shift"] });
+    await page.getByRole("button", { name: "Category", exact: true }).click();
+    const choices = page.getByRole("group", { name: "Category", exact: true });
+    await expect(choices).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("bulk-category.png") });
+    await choices.getByRole("button", { name: "Ramp", exact: true }).click();
+
+    await expect(ramp).toContainText("3");
+    await expect(tickedBoxes(page)).toHaveCount(0);
+    await expect.poll(() => saves).toEqual([200, 200, 200]);
+    await reloadDeckIntoListView(page);
+    await expect(ramp).toContainText("3");
+
+    // The undo stack does not outlive a reload, so the undo is of a new change.
+    await page.getByRole("button", { name: "Select several" }).click();
+    await page.getByRole("button", { name: "Select all", exact: true }).click();
+    await page.getByRole("button", { name: "Category", exact: true }).click();
+    await choices.getByRole("button", { name: "Protection" }).click();
+    await expect(ramp).toHaveCount(0);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(page.getByText("Undo applied")).toBeVisible();
+    await expect(ramp).toContainText("3");
+    await reloadDeckIntoListView(page);
+    await expect(ramp).toContainText("3");
   });
 });
 
