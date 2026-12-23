@@ -33,7 +33,7 @@ describe("ImportFromUrlTab when Moxfield refuses", () => {
   it("points the player to the Plain Text tab to paste the list", async () => {
     const user = userEvent.setup();
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(refusedResponse());
-    renderWithIntl(<ImportFromUrlTab />);
+    renderWithIntl(<ImportFromUrlTab format="commander" />);
 
     await user.type(
       screen.getByRole("textbox", { name: /moxfield publicId/ }),
@@ -51,7 +51,7 @@ describe("ImportFromUrlTab when Moxfield refuses", () => {
   it("gives the same way out in French, naming the French tab", async () => {
     const user = userEvent.setup();
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(refusedResponse());
-    renderWithIntl(<ImportFromUrlTab />, { locale: "fr" });
+    renderWithIntl(<ImportFromUrlTab format="commander" />, { locale: "fr" });
 
     await user.type(
       screen.getByRole("textbox", { name: /publicId moxfield/ }),
@@ -118,7 +118,7 @@ describe("ImportFromUrlTab when the deck cannot be imported", () => {
       vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
         Response.json({ error: "The route's English text", code }, { status })
       );
-      renderWithIntl(<ImportFromUrlTab />, { locale: "fr" });
+      renderWithIntl(<ImportFromUrlTab format="commander" />, { locale: "fr" });
 
       await user.type(
         screen.getByRole("textbox", { name: /publicId moxfield/ }),
@@ -141,7 +141,7 @@ describe("ImportFromUrlTab when the deck cannot be imported", () => {
         { status: 422 }
       )
     );
-    renderWithIntl(<ImportFromUrlTab />, { locale: "fr" });
+    renderWithIntl(<ImportFromUrlTab format="commander" />, { locale: "fr" });
 
     await user.type(
       screen.getByRole("textbox", { name: /publicId moxfield/ }),
@@ -161,7 +161,7 @@ describe("ImportFromUrlTab when the deck cannot be imported", () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(
       new TypeError("Failed to fetch")
     );
-    renderWithIntl(<ImportFromUrlTab />, { locale: "fr" });
+    renderWithIntl(<ImportFromUrlTab format="commander" />, { locale: "fr" });
 
     await user.type(
       screen.getByRole("textbox", { name: /publicId moxfield/ }),
