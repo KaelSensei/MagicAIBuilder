@@ -18,7 +18,10 @@ import { Button } from "@/components/ui/Button";
 import { useDeckFork, type DeckForkState } from "@/hooks/useDeckFork";
 import { usePageLinkCopy } from "@/hooks/usePageLinkCopy";
 import { Link } from "@/i18n/navigation";
-import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
+import {
+  commandSlotOf,
+  commandZoneRowsOf,
+} from "@/lib/deck/bulk-edit-command-zone";
 import {
   AVERAGE_MANA_VALUE_FORMAT,
   averageManaValue,
@@ -39,16 +42,6 @@ import { ViewerExportButton } from "./ViewerExportButton";
 
 /** Takes a chart out of its box: on this page a hairline separates sections. */
 const FLAT_CHART_CLASS = "rounded-none border-0 bg-transparent p-0";
-
-/** The cards beside the list: commander, partner and companion, in that order. */
-function commandZoneOf(cards: readonly ApiCard[]): readonly ApiCard[] {
-  const inSlot = (slot: "commander" | "partner") =>
-    cards.find((card) => commandSlotOf(card) === slot) ?? [];
-  const companion =
-    cards.find((card) => card.category === "companion" && !card.isCommander) ??
-    [];
-  return [inSlot("commander"), inSlot("partner"), companion].flat();
-}
 
 /** The way home and the page's status, above the deck. */
 function ShareTopBar() {
@@ -252,7 +245,10 @@ interface ShareDeckViewProps {
  * @param props - the deck as the share link serves it, and its table view
  */
 export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
-  const commandZone = useMemo(() => commandZoneOf(deck.cards), [deck.cards]);
+  const commandZone = useMemo(
+    () => commandZoneRowsOf(deck.cards),
+    [deck.cards]
+  );
   const commanders = commandZone.filter((card) => commandSlotOf(card) !== null);
   const mainCards = useMemo(
     () => deck.cards.filter((card) => commandSlotOf(card) === null),

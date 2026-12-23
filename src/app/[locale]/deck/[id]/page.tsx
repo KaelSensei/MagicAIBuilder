@@ -9,7 +9,11 @@ import { JsonLd } from "@/components/JsonLd";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { PublicDeckView } from "@/components/profile/PublicDeckView";
-import { fetchDeckForViewer } from "@/lib/deck/deck-for-request";
+import {
+  fetchDeckForViewer,
+  fetchForkSource,
+} from "@/lib/deck/deck-for-request";
+import { forkCreditOf } from "@/lib/deck/fork-credit";
 import { findInspiredForks } from "@/lib/deck/public-fork-store";
 import { auth } from "@/lib/auth/config";
 
@@ -27,8 +31,11 @@ export default async function PublicDeckPage({ params }: Params) {
 
   if (!deck) notFound();
   // Read once the deck is found, not beside it: `forkedFromDeckId` has no
-  // index, so a missing or hidden deck must not cost the scan. Never rejects.
-  const inspiredForks = await findInspiredForks(deck.id);
+  // index, so a missing or hidden deck must not cost the scan. Neither rejects.
+  const [inspiredForks, forkSource] = await Promise.all([
+    findInspiredForks(deck.id),
+    fetchForkSource(deck.forkedFromDeckId),
+  ]);
   const path = localePath(servedLocaleFor(locale), `/deck/${id}`);
   const structuredData = publicDeckStructuredData(deck, `${siteUrl()}${path}`);
 
@@ -39,6 +46,7 @@ export default async function PublicDeckPage({ params }: Params) {
       <PublicDeckView
         deck={deck}
         isSignedIn={session?.user != null}
+        forkCredit={forkCreditOf(deck, forkSource)}
         inspiredForks={inspiredForks}
       />
     </div>

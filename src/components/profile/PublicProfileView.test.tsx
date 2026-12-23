@@ -28,7 +28,7 @@ function makeProfile() {
 describe("PublicProfileView — member-since date", () => {
   it("renders the month in English under the en locale", () => {
     renderWithIntl(
-      <PublicProfileView profile={makeProfile()} canFollow={false} />,
+      <PublicProfileView profile={makeProfile()} viewer="visitor" />,
       {
         locale: "en",
       }
@@ -41,7 +41,7 @@ describe("PublicProfileView — member-since date", () => {
   // French visitor read "August 2026" on an otherwise French page.
   it("renders the month in French under the fr locale", () => {
     renderWithIntl(
-      <PublicProfileView profile={makeProfile()} canFollow={false} />,
+      <PublicProfileView profile={makeProfile()} viewer="visitor" />,
       {
         locale: "fr",
       }
@@ -59,7 +59,7 @@ describe("PublicProfileView avatar", () => {
           ...makeProfile(),
           image: "https://example.test/broken-avatar.png",
         }}
-        canFollow={false}
+        viewer="visitor"
       />,
       { locale: "en" }
     );
@@ -102,7 +102,7 @@ describe("PublicProfileView deck art", () => {
     renderWithIntl(
       <PublicProfileView
         profile={{ ...makeProfile(), decks: [deck] }}
-        canFollow={false}
+        viewer="visitor"
       />,
       { locale: "en" }
     );
@@ -132,7 +132,7 @@ describe("PublicProfileView AI badge", () => {
     renderWithIntl(
       <PublicProfileView
         profile={{ ...makeProfile(), decks: [aiDeck] }}
-        canFollow={false}
+        viewer="visitor"
       />,
       { locale: "fr" }
     );

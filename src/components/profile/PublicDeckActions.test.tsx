@@ -47,13 +47,41 @@ describe("PublicDeckActions", () => {
         deckId="fork"
         deckName="Fork"
         isSignedIn
-        forkedFrom={{ id: "source", name: "Original", author: "Kael" }}
+        forkCredit={{
+          name: "Original",
+          author: "Kael",
+          linkedDeckId: "source",
+        }}
       />
     );
     expect(
       screen.getByRole("link", { name: "Original by Kael" })
     ).toHaveAttribute("href", "/deck/source");
   });
+
+  // I-36 requirement 6.3: a link to a private or deleted deck is a missing page.
+  it.each([
+    ["en", "Forked from Original by Kael"],
+    ["fr", "Copie de Original par Kael"],
+  ] as const)(
+    "credits a source deck that is no longer public by its names alone in %s, without a link",
+    (locale, credit) => {
+      renderWithIntl(
+        <PublicDeckActions
+          deckId="fork"
+          deckName="Fork"
+          isSignedIn
+          forkCredit={{ name: "Original", author: "Kael", linkedDeckId: null }}
+        />,
+        { locale }
+      );
+
+      expect(screen.getByText(credit)).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /Original/ })
+      ).not.toBeInTheDocument();
+    }
+  );
 
   it("forks into a private owned deck and opens the builder", async () => {
     forkPublicDeck.mockResolvedValue({ id: "new-deck" });
@@ -165,7 +193,11 @@ describe("PublicDeckActions", () => {
           deckId="fork"
           deckName="Fork"
           isSignedIn
-          forkedFrom={{ id: "source", name: "Original", author: "Kael" }}
+          forkCredit={{
+            name: "Original",
+            author: "Kael",
+            linkedDeckId: "source",
+          }}
         />,
         { locale: "fr" }
       );
@@ -183,7 +215,11 @@ describe("PublicDeckActions", () => {
           deckId="fork"
           deckName="Fork"
           isSignedIn
-          forkedFrom={{ id: "source", name: "Original", author: null }}
+          forkCredit={{
+            name: "Original",
+            author: null,
+            linkedDeckId: "source",
+          }}
         />,
         { locale: "fr" }
       );
@@ -321,7 +357,11 @@ describe("PublicDeckActions", () => {
           deckId="fork"
           deckName="Fork"
           isSignedIn={false}
-          forkedFrom={{ id: "source", name: "Original", author: "Kael" }}
+          forkCredit={{
+            name: "Original",
+            author: "Kael",
+            linkedDeckId: "source",
+          }}
           inspiredForks={{ forks: [forkNumber(1)], total: 1 }}
         />
       );

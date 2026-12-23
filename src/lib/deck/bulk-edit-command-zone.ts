@@ -84,6 +84,24 @@ export function commandSlotOf(row: CommandSlotFlags): CommandSlot | null {
 }
 
 /**
+ * The rows a reader sees beside the list: the commander, its partner and the
+ * companion, in that order, whatever the order of the rows.
+ *
+ * CR 702.139a: a companion starts the game outside the deck, so no category of
+ * the list holds it and the page has to show it here.
+ *
+ * @param rows - the stored rows of a deck
+ * @returns the first row of each filled slot
+ */
+export function commandZoneRowsOf<Row extends CommandSlotFlags>(
+  rows: readonly Row[]
+): readonly Row[] {
+  return COMMAND_SLOTS.flatMap(
+    (slot) => rows.find((row) => rowFillsCommandSlot(row, slot)) ?? []
+  );
+}
+
+/**
  * Whether a stored row is one of the deck's commanders: the commander or its
  * partner. The same rows as `commandSlotOf` puts in those two slots; neither
  * slot reads the category, so the flags alone decide.
