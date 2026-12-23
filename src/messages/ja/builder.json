@@ -363,7 +363,7 @@
   },
   "deckFilter": {
     "toggle": "Find a card",
-    "label": "Filter the main deck",
+    "label": "Filter the cards",
     "text": "Name, type or rules text",
     "more": "More filters",
     "close": "Close the filters",
@@ -396,8 +396,10 @@
     "textChip": "“{text}”",
     "remove": "Remove the filter {filter}",
     "clear": "Clear all",
-    "noMatch": "No card in the main deck matches the filters.",
-    "hiddenAdditions": "{count, plural, one {{cards} is now in the deck, but the filters hide it.} other {{cards} are now in the deck, but the filters hide them.}}"
+    "tab": "{tab} ({total}), {found, plural, =0 {no card found} one {# card found} other {# cards found}}",
+    "noMatch": "No card in {zone, select, main {the main deck} sideboard {the Sideboard} other {Considering}} matches the filters.",
+    "showInZone": "Show {count, plural, one {# card} other {# cards}} in {zone, select, main {the main deck} sideboard {the Sideboard} other {Considering}}",
+    "hiddenAdditions": "{count, plural, one {{cards} is} other {{cards} are}} now in {zone, select, main {the deck} sideboard {the Sideboard} other {Considering}}, but the filters hide {count, plural, one {it} other {them}}."
   },
   "showInDeck": {
     "figure": "Show in the deck:",

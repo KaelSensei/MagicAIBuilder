@@ -15,6 +15,7 @@ import {
   copiesByName,
   deckFilterMatcher,
   filterCardGroups,
+  filterReadIn,
   hiddenAdditions,
   isDeckFilterOn,
   NO_DECK_FILTER,
@@ -62,6 +63,29 @@ function kept(
     .filter(deckFilterMatcher({ ...NO_DECK_FILTER, ...filter }))
     .map((card) => card.name);
 }
+
+describe("the filter a format reads", () => {
+  const filter: DeckViewFilter = {
+    ...NO_DECK_FILTER,
+    text: "draw",
+    gameChangersOnly: true,
+  };
+
+  // https://magic.wizards.com/en/formats/commander (read 2026-12-23)
+  it("drops the Game Changers, and nothing else, in a format without brackets", () => {
+    expect(filterReadIn("modern", filter)).toEqual({
+      ...NO_DECK_FILTER,
+      text: "draw",
+    });
+  });
+
+  it("is the filter itself where there is nothing to drop", () => {
+    const words = { ...NO_DECK_FILTER, text: "draw" };
+
+    expect(filterReadIn("commander", filter)).toBe(filter);
+    expect(filterReadIn("modern", words)).toBe(words);
+  });
+});
 
 describe("the text of the deck filter", () => {
   it("finds a card by a part of its name", () => {

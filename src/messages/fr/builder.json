@@ -363,7 +363,7 @@
   },
   "deckFilter": {
     "toggle": "Trouver une carte",
-    "label": "Filtrer le deck principal",
+    "label": "Filtrer les cartes",
     "text": "Nom, type ou texte de règles",
     "more": "Plus de filtres",
     "close": "Fermer les filtres",
@@ -396,8 +396,10 @@
     "textChip": "« {text} »",
     "remove": "Retirer le filtre {filter}",
     "clear": "Tout effacer",
-    "noMatch": "Aucune carte du deck principal ne correspond aux filtres.",
-    "hiddenAdditions": "{count, plural, one {{cards} est maintenant dans le deck, mais les filtres la masquent.} other {{cards} sont maintenant dans le deck, mais les filtres les masquent.}}"
+    "tab": "{tab} ({total}), {found, plural, =0 {aucune carte trouvée} one {# carte trouvée} other {# cartes trouvées}}",
+    "noMatch": "Aucune carte {zone, select, main {du deck principal} sideboard {de la réserve} other {de « À considérer »}} ne correspond aux filtres.",
+    "showInZone": "Voir {count, plural, one {# carte} other {# cartes}} dans {zone, select, main {le deck principal} sideboard {la réserve} other {« À considérer »}}",
+    "hiddenAdditions": "{count, plural, one {{cards} est} other {{cards} sont}} maintenant dans {zone, select, main {le deck} sideboard {la réserve} other {« À considérer »}}, mais les filtres {count, plural, one {la masquent} other {les masquent}}."
   },
   "showInDeck": {
     "figure": "Afficher dans le deck :",
