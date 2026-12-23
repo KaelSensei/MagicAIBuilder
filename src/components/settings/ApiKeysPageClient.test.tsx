@@ -335,6 +335,11 @@ describe("ApiKeysPageClient — the one-time reveal", () => {
     expect(
       within(revealPanel()).queryByRole("button", { name: "Copied" })
     ).not.toBeInTheDocument();
+    // The key is never shown again: the player must learn it is still theirs to take.
+    expect(within(revealPanel()).getByRole("alert")).toHaveTextContent(
+      "Could not copy. Select the text and copy it yourself."
+    );
+    expect(within(revealPanel()).getByText(FIXTURE_TOKEN)).toBeInTheDocument();
   });
 
   it("drops the secret for good when the player dismisses the panel", async () => {

@@ -7,7 +7,7 @@
  * "Not yet tested with <client>" (I-50 requirement 5.5, `isUntested`).
  *
  * Deck export (ui), inside `ExportModal`, which builds each target's result
- * and owns the "copied" state. Renders the result it is given; it exports
+ * and owns the copy's outcome. Renders the result it is given; it exports
  * nothing itself.
  *
  * @module deck/ExportTargetButtons
@@ -15,6 +15,8 @@
 import { useTranslations } from "next-intl";
 import { Check, Copy, Download } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
+import type { ExportCopyOutcome } from "@/hooks/useExportCopy";
 import { downloadTextFile } from "@/lib/download-text-file";
 import {
   isUntested,
@@ -47,8 +49,11 @@ interface ExportTargetButtonsProps {
   readonly result: ExportResult;
   /** False until the export context is read: no output is offered before (I-50 2.1). */
   readonly ready: boolean;
-  /** True for a moment after this target's text was copied. */
-  readonly copied: boolean;
+  /**
+   * What became of the latest copy of this target's text: "copied" for a
+   * moment, "refused" when the browser refused, null when nothing is to say.
+   */
+  readonly copyOutcome: ExportCopyOutcome | null;
   /** Copies this target's text. */
   readonly onCopy: () => void;
 }
@@ -64,10 +69,11 @@ export function ExportTargetButtons({
   label,
   result,
   ready,
-  copied,
+  copyOutcome,
   onCopy,
 }: ExportTargetButtonsProps) {
   const t = useTranslations("deck");
+  const copied = copyOutcome === "copied";
   const fileOnly = FILE_ONLY_TARGETS.has(format);
   const download = t("export.downloadFormat", { format: label });
   const extension = extensionOf(result.fileName);
@@ -110,6 +116,9 @@ export function ExportTargetButtons({
           {fileOnly ? `${download} (${extension})` : extension}
         </Button>
       </div>
+      {copyOutcome === "refused" ? (
+        <CopyRefusedNotice instead="download" className="mt-1" />
+      ) : null}
       {/* A play-online file nobody has imported into its client yet makes no
           promise that the client opens it (I-50 requirement 5.5) */}
       {isUntested(format) ? (

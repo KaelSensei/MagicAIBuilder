@@ -211,4 +211,23 @@ describe("ShoppingListModal", () => {
     renderWithIntl(<ShoppingListModal deck={deck} ownedQuantities={{}} ownerId="other-owner" onClose={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Buy later: Sol Ring" })).toBeInTheDocument();
   });
+
+  it("says the list was not copied, and to take the file, when the browser refuses", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: vi
+          .fn()
+          .mockRejectedValue(new DOMException("denied", "NotAllowedError")),
+      },
+    });
+    renderWithIntl(<ShoppingListModal deck={deck} ownedQuantities={{}} ownerId="owner" onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy buy-now list" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not copy. Download the file instead."
+    );
+    expect(screen.getByRole("button", { name: "Copy buy-now list" })).toBeInTheDocument();
+  });
 });

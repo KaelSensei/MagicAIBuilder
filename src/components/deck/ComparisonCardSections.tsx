@@ -69,7 +69,7 @@ export function ComparisonCardSections({ cards }: ComparisonCardSectionsProps) {
           cards={shown.quantityChanges}
           showQuantities
         />
-        <div className="flex items-center gap-1 text-sm text-[var(--text-secondary)] md:col-span-3">
+        <div className="flex flex-wrap items-center gap-1 text-sm text-[var(--text-secondary)] md:col-span-3">
           <p>{t("shared", { count: shown.shared.length })}</p>
           <ComparisonCopyButton label={t("copyShared")} rows={sharedCopies} />
         </div>
@@ -99,8 +99,8 @@ function ComparisonList({
 }) {
   return (
     <div>
-      <div className="mb-2 flex min-h-7 items-center justify-between gap-3">
-        <h3 className="text-xs font-medium text-[var(--text-secondary)]">
+      <div className="mb-2 flex min-h-7 flex-wrap items-center justify-between gap-x-3">
+        <h3 className="min-w-0 flex-1 text-xs font-medium text-[var(--text-secondary)]">
           {title}
         </h3>
         {copyAction}
