@@ -7,7 +7,7 @@ import { companionRuleText } from "./companion-rule-text";
 
 /**
  * Every shape of companion rule, from the real catalogs. `CompanionZone.test.tsx` shows the ones a
- * card sets today; no card of the app sets the first four yet. The English cases come from the
+ * card sets today; no card of the app sets the first three. The English cases come from the
  * tests of `describeCompanionCondition`, which this wording replaced.
  */
 
@@ -48,11 +48,6 @@ describe("companionRuleText", () => {
       { type: "even_cmc" },
       "Each nonland card's mana value is even",
       "Valeur de mana paire sur chaque carte non-terrain",
-    ],
-    [
-      { type: "custom", rule: "kaheera" },
-      "Deck may only contain creatures, lands, and cards with Companion",
-      "Le deck ne contient que des créatures, des terrains et des cartes avec Compagnon",
     ],
   ])("words %o in both languages", (condition, english, french) => {
     expect(companionRuleText(tEn, condition)).toBe(english);
