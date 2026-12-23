@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { setupMsw } from "@/test/msw";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { aTextFile } from "@/test/builders/text-file";
@@ -30,6 +32,12 @@ vi.mock(import("@/components/deck/ImportFromUrlTab"), () => ({
   ImportFromUrlTab: () => <></>,
 }));
 
+// Scryfall knows no name close to one not found: `ImportDialog.did-you-mean.test.tsx` covers the offers.
+setupMsw(
+  http.get("*/cards/named", () => HttpResponse.json({ object: "error", status: 404 }, { status: 404 })),
+  http.get("*/cards/autocomplete", () => HttpResponse.json({ object: "catalog", total_values: 0, data: [] }))
+);
+
 beforeEach(() => {
   addCard.mockClear();
   fetchInBatches.mockReset();
@@ -40,7 +48,9 @@ afterEach(() => {
 });
 
 it("previews a pasted list before adding cards", async () => {
-  fetchInBatches.mockResolvedValueOnce([]);
+  fetchInBatches.mockResolvedValueOnce(
+    ["Atraxa, Praetors' Voice", "Sol Ring", "Negate"].map((name) => aScryfallCard({ name }))
+  );
   renderWithIntl(<ImportDialog open onOpenChange={vi.fn()} />);
 
   fireEvent.change(screen.getByPlaceholderText(/Atraxa, Praetors' Voice/), {

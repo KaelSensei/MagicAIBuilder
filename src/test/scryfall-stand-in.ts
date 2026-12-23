@@ -311,9 +311,20 @@ const namedNotFound = (name: string): ScryfallError => ({
   details: `No cards found matching “${name}”`,
 });
 
+/** Whether two names differ by one letter: added, left out or typed for another. */
+function isOneLetterApart(left: string, right: string): boolean {
+  const [short, long] =
+    left.length <= right.length ? [left, right] : [right, left];
+  if (long.length - short.length > 1) return false;
+  let same = 0;
+  while (same < short.length && short[same] === long[same]) same += 1;
+  const shortRest = same + (short.length === long.length ? 1 : 0);
+  return short.slice(shortRest) === long.slice(same + 1);
+}
+
 /**
  * The cards a `named` lookup may answer with: the card bearing `asked` as a whole name, else,
- * for a fuzzy lookup only, every card whose name contains it.
+ * for a fuzzy lookup only, every card whose name contains it or is one letter away from it.
  */
 function namedCandidates(
   asked: string,
@@ -324,11 +335,14 @@ function namedCandidates(
   if (!fuzzy) return [];
   const wanted = asked.toLowerCase();
   return uniqueByCard(
-    STAND_IN_CARDS.filter((card) => card.name.toLowerCase().includes(wanted))
+    STAND_IN_CARDS.filter((card) => {
+      const name = card.name.toLowerCase();
+      return name.includes(wanted) || isOneLetterApart(name, wanted);
+    })
   );
 }
 
-/** `exact` is a whole name; `fuzzy` is satisfied by the one card whose name contains it. */
+/** `exact` is a whole name; `fuzzy` is satisfied by the one card {@link namedCandidates} finds. */
 function namedResponse(params: URLSearchParams): Response {
   const exact = params.get("exact");
   const asked = exact ?? params.get("fuzzy") ?? "";

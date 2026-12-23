@@ -193,6 +193,28 @@ describe("Import a decklist", () => {
     expect(useDeckStore.getState().activeDeckId).toBe(NEW_DECK_ID);
   });
 
+  // The format select sits above both buttons: the deck an import creates is in the format chosen.
+  it.each([
+    ["the empty library's button", "Import a decklist"],
+    ["the header's button", "Import"],
+  ])("creates the deck in the format chosen, from %s", async (_, name) => {
+    const user = userEvent.setup();
+    openEmptyLibrary();
+    await emptyLibrary();
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "New deck format" }),
+      "modern"
+    );
+    await user.click(screen.getByRole("button", { name }));
+
+    expect(
+      await screen.findByRole("dialog", { name: "Import Decklist" })
+    ).toBeInTheDocument();
+    expect(creations).toEqual([expect.objectContaining({ format: "modern" })]);
+    expect(useDeckStore.getState().getActiveDeck()?.format).toBe("modern");
+  });
+
   // The panel leaves once the library holds the new deck, so focus goes back
   // to the header's "Import", the dialog's own trigger (I-13 AC-13-08). jsdom
   // applies no CSS, so this holds from `md` up only: below it that button is

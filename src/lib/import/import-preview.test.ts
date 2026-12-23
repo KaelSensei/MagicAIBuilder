@@ -52,8 +52,20 @@ describe("buildImportPreview", () => {
     };
     const preview = buildImportPreview(imported, []);
     expect(preview.ignoredNames).toEqual(["Unknown Spell", "Mage's Secret", "Other Spell"]);
+  });
+
+  it("counts the copies the import adds: a card not found adds none", () => {
+    const imported: UrlImportResult = {
+      ...result,
+      cards: [
+        ...result.cards,
+        { ...result.cards[1], name: "Unknown Spell", quantity: 4 },
+        { ...result.cards[1], name: "Other Spell", zone: "maybeboard" },
+      ],
+    };
+    const preview = buildImportPreview(imported, foundCards);
+    expect(preview.zoneCounts).toEqual({ main: 3, sideboard: 1, maybeboard: 0 });
     expect(preview.totalQuantity).toBe(4);
-    expect(preview.zoneCounts).toEqual({ main: 1, sideboard: 1, maybeboard: 2 });
   });
 
   it("summarizes commanders, zones, quantities and duplicate decisions", () => {
