@@ -22,7 +22,7 @@ import type { Deck } from "@/lib/deck/types";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
-import { BulkEditModal } from "./BulkEditModal";
+import { BulkEditOpener } from "./testing/bulk-edit-opener";
 
 const COLLECTION_URL = `${SCRYFALL_API}/cards/collection`;
 const CARDS_URL = "/api/decks/deck-1/cards";
@@ -165,9 +165,7 @@ function openAndAddLine(): {
   readonly edited: string;
 } {
   renderWithProviders(
-    <BulkEditModal deck={openStoreDeck()}>
-      <button type="button">Open bulk edit</button>
-    </BulkEditModal>
+    <BulkEditOpener deck={openStoreDeck()} />
   );
   fireEvent.click(screen.getByRole("button", { name: "Open bulk edit" }));
   const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");

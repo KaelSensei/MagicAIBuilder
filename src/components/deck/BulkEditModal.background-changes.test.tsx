@@ -13,7 +13,7 @@ import type { Deck } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { renderWithProviders } from "@/test/render";
-import { BulkEditModal } from "./BulkEditModal";
+import { BulkEditOpener } from "./testing/bulk-edit-opener";
 
 /** What the player typed over the deck's list. */
 const TYPED = "1 Sol Ring\n4 Forest";
@@ -78,9 +78,7 @@ function BulkEditOpenDeck() {
   const deck = useDeckStore((state) => state.decks["deck-1"]);
   if (!deck) return null;
   return (
-    <BulkEditModal deck={deck}>
-      <button type="button">Open bulk edit</button>
-    </BulkEditModal>
+    <BulkEditOpener deck={deck} />
   );
 }
 
