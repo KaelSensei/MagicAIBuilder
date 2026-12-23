@@ -8,6 +8,7 @@
  *  - Hybrid bicolor: {W/U}, {B/R}, …
  *  - Hybrid generic/color: {2/W}, {2/U}, …
  *  - Phyrexian: {W/P}, {U/P}, … (rendered, not used for identity)
+ *  - Hybrid Phyrexian: {G/U/P}, … (its two colours, and `orLife`)
  *  - Snow: {S}
  */
 
@@ -16,7 +17,8 @@ export type ManaColor = "W" | "U" | "B" | "R" | "G" | "C" | "S";
 export type ManaToken =
   | { kind: "generic"; value: string }   // {X}, {0}, {1}, …, {20}
   | { kind: "color"; color: ManaColor }  // {W}, {U}, …
-  | { kind: "hybrid"; left: string; right: string }  // {W/U}, {2/W}, {W/P}
+  // {W/U}, {2/W}, {W/P}; `orLife` on a hybrid Phyrexian {G/U/P}, which 2 life also pays (CR 107.4f)
+  | { kind: "hybrid"; left: string; right: string; orLife?: true }
   | { kind: "unknown"; raw: string };    // fallback
 
 const COLORS = new Set<string>(["W", "U", "B", "R", "G", "C", "S"]);
@@ -25,8 +27,9 @@ const COLORS = new Set<string>(["W", "U", "B", "R", "G", "C", "S"]);
 export function parseSingleSymbol(sym: string): ManaToken {
   // Hybrid: contains "/"
   if (sym.includes("/")) {
-    const [left, right] = sym.split("/");
-    return { kind: "hybrid", left, right };
+    const [left, right, third] = sym.split("/");
+    const token: ManaToken = { kind: "hybrid", left, right };
+    return third === "P" ? { ...token, orLife: true } : token;
   }
 
   // Simple color

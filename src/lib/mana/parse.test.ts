@@ -26,6 +26,15 @@ describe("parseSingleSymbol", () => {
   it("parses phyrexian {W/P}", () => {
     expect(parseSingleSymbol("W/P")).toEqual({ kind: "hybrid", left: "W", right: "P" });
   });
+
+  it("keeps the life a hybrid Phyrexian {G/U/P} can be paid with", () => {
+    expect(parseSingleSymbol("G/U/P")).toEqual({
+      kind: "hybrid",
+      left: "G",
+      right: "U",
+      orLife: true,
+    });
+  });
 });
 
 // ─── parseManaCost ────────────────────────────────────────────────────────────

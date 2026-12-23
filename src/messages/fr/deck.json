@@ -259,6 +259,22 @@
       "sideboard": "Réserve",
       "total": "Total : {count}"
     },
+    "spokenText": {
+      "row": "Liste pour lecteur d’écran",
+      "download": "Télécharger la liste pour lecteur d’écran",
+      "description": "Une page .html à écouter : un titre par zone et par carte, les coûts en toutes lettres, le texte de règles en anglais.",
+      "title": "liste pour lecteur d’écran",
+      "format": "Format : {name}",
+      "languages": "Les noms, les types et le texte de règles des cartes sont en anglais. Les coûts et les symboles sont dits en français.",
+      "empty": "Ce deck ne contient encore aucune carte.",
+      "zone": "{name}, {count, plural, one {# carte} other {# cartes}}",
+      "copies": "{count, plural, one {# exemplaire} other {# exemplaires}}",
+      "cost": "Coût de mana : {words}",
+      "stats": "Force {power}, endurance {toughness}",
+      "missingText": "Ce deck ne contient pas de texte de règles ici. La carte en a peut-être un.",
+      "missingCost": "Ce deck ne contient pas de coût de mana pour cette partie de la carte.",
+      "missingStats": "Ce deck ne contient ni force ni endurance ici."
+    },
     "arena": {
       "coverage": "{onArena, plural, one {# carte sur {total} disponible} other {# cartes sur {total} disponibles}} dans {format} avec les éditions de ce deck{unchecked, plural, =0 {} one { ; # carte non vérifiée} other { ; # cartes non vérifiées}}"
     },

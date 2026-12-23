@@ -8,6 +8,7 @@ import { ExportNameCheck } from "./ExportNameCheck";
 import { ExportTargetRow } from "./ExportTargetRow";
 import { ExportWithheldTargets } from "./ExportWithheldTargets";
 import { RegistrationSheetRow } from "./RegistrationSheetRow";
+import { SpokenTextRow } from "./SpokenTextRow";
 import { useExportContext } from "@/hooks/useExportContext";
 import { useExportCopy } from "@/hooks/useExportCopy";
 import { ownerExportOffer, type ExportOffer } from "@/lib/deck/export-offer";
@@ -171,6 +172,7 @@ export function ExportModal({
               />
             ))}
             <RegistrationSheetRow deck={deck} />
+            {offer.spokenText ? <SpokenTextRow deck={deck} /> : null}
             <ExportWithheldTargets labels={offer.withheld.map(formatLabel)} />
             {offer.proxySheets ? (
               <div className="pt-2 border-t border-[var(--line)]">
