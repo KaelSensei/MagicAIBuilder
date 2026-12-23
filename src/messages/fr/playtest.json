@@ -84,6 +84,7 @@
     "End": "Fin"
   },
   "phaseTracker": {
+    "previousPhase": "Phase précédente",
     "nextPhase": "Phase suivante",
     "nextTurn": "Tour suivant"
   },
@@ -92,13 +93,13 @@
     "customPlaceholder": "+/- montant",
     "customLabel": "Points de vie à gagner ou à perdre",
     "apply": "Appliquer",
-    "undo": "Annuler la dernière action",
     "history": "Historique"
   },
   "undo": {
     "action": "Annuler",
     "undone": "Annulé : « {step} »",
-    "logChange": "Annulé : une modification du journal des actions"
+    "redo": "Rétablir",
+    "redone": "Rétabli : « {step} »"
   },
   "hand": {
     "count": "Main : {count} cartes",
@@ -114,7 +115,8 @@
       "prompt": "{count, plural, one {Choisissez # carte à mettre au-dessous de votre bibliothèque.} other {Choisissez # cartes à mettre au-dessous de votre bibliothèque, dans l’ordre où elles y vont.}}",
       "progress": "{chosen, plural, one {# carte choisie} other {# cartes choisies}} sur {count}",
       "order": "Ordre au-dessous de la bibliothèque : {cards}",
-      "confirm": "{count, plural, one {Mettre # carte au-dessous} other {Mettre # cartes au-dessous}}"
+      "confirm": "{count, plural, one {Mettre # carte au-dessous} other {Mettre # cartes au-dessous}}",
+      "undo": "Annuler la dernière action"
     }
   },
   "librarySearch": {
@@ -181,17 +183,19 @@
   },
   "commanderDamage": {
     "title": "Blessures de commandant",
-    "hint": "Notez les blessures de combat que chacun de vos commandants inflige à chaque adversaire imaginaire. 21 blessures d’un même commandant lui font perdre la partie.",
+    "hint": "Notez les blessures de combat que chacun de vos commandants inflige à chaque adversaire imaginaire. 21 blessures d’un même commandant lui font perdre la partie. Le bouton Retirer enlève un montant noté par erreur.",
     "amount": "Blessures de combat",
     "opponent": "Adversaire {number}",
     "fromCommander": "{damage} de {commander}",
     "record": "Enregistrer",
     "recordFrom": "Enregistrer les blessures de {commander} infligées à l’adversaire {number}",
+    "correct": "Retirer",
+    "correctFrom": "Retirer des blessures de {commander} à l’adversaire {number}",
     "lost": "A perdu par blessures de commandant (CR 903.10a, CR 704.6c)"
   },
   "designations": {
     "title": "Marqueurs et désignations",
-    "hint": "Indiquez ce que vos cartes vous donnent. Chaque changement est une étape que l’annulation défait.",
+    "hint": "Indiquez ce que vos cartes vous donnent. L’annulation n’y touche pas : pour corriger une erreur, utilisez −1, Corriger ou le bouton inverse.",
     "counter": "{counter, select, poison {Poison} energy {Énergie} other {Expérience}} : {count}",
     "add": "Ajouter un marqueur {counter, select, poison {poison} energy {énergie} other {expérience}}",
     "remove": "Retirer un marqueur {counter, select, poison {poison} energy {énergie} other {expérience}}",
@@ -204,18 +208,22 @@
     "loseInitiative": "Un adversaire prend l’initiative",
     "ring": "{count, plural, =0 {L’Anneau ne vous a pas tenté} one {L’Anneau vous a tenté une fois} other {L’Anneau vous a tenté # fois}}",
     "ringTempts": "L’Anneau vous tente",
+    "removeTemptation": "Retirer une tentation de l’Anneau",
     "dayNight": "{state, select, day {Il fait jour} night {Il fait nuit} other {Ni jour ni nuit}}",
     "becomeDay": "Il devient jour",
     "becomeNight": "Il devient nuit",
+    "clearDayNight": "Corriger : ni jour ni nuit",
     "blessing": "{has, select, yes {Vous avez la bénédiction de la cité} other {Vous n’avez pas la bénédiction de la cité}}",
-    "getBlessing": "Obtenir la bénédiction de la cité"
+    "getBlessing": "Obtenir la bénédiction de la cité",
+    "removeBlessing": "Corriger : retirer la bénédiction de la cité",
+    "correct": "Corriger"
   },
   "hotkeys": {
     "open": "Touches",
     "openHint": "Touches du test de jeu (?)",
     "title": "Touches du test de jeu",
     "intro": "Appuyez sur une touche quand le focus n’est pas dans un champ de texte. Les touches de déplacement agissent sur la carte qui a le focus dans votre main ou sur le champ de bataille. Échap ferme cette liste.",
-    "singleKeysOff": "Les raccourcis à une touche sont désactivés : seuls Ctrl+Z et ⌘Z fonctionnent. Réactivez-les avec l’interrupteur ci-dessous.",
+    "singleKeysOff": "Les raccourcis à une touche sont désactivés : seuls Ctrl+Z et Ctrl+Maj+Z (⌘Z et ⇧⌘Z sur Mac) fonctionnent. Réactivez-les avec l’interrupteur ci-dessous.",
     "selection": "Quand des permanents sont sélectionnés, G, E et H agissent sur tous à la fois.",
     "actions": {
       "draw": "Piocher une carte",
@@ -227,7 +235,8 @@
       "toBattlefield": "Mettre la carte qui a le focus sur le champ de bataille",
       "toHand": "Renvoyer la carte qui a le focus dans votre main",
       "showKeys": "Afficher cette liste",
-      "undo": "Annuler la dernière étape de la partie"
+      "undo": "Annuler le dernier mouvement de cartes",
+      "redo": "Rétablir ce qui vient d’être annulé"
     }
   },
   "dice": {
@@ -265,6 +274,7 @@
       "startedTurn": "Début du tour {turn}",
       "startedTurnAndDrew": "Début du tour {turn} : vous avez pioché une carte",
       "advancedToPhase": "Étape suivante : {phase, select, Untap {Dégagement} Upkeep {Entretien} Draw {Pioche} Main1 {Principale 1} Combat {Combat} Main2 {Principale 2} End {Fin} other {{phase}}}",
+      "steppedBackToPhase": "Correction : retour à l’étape {phase, select, Untap {Dégagement} Upkeep {Entretien} Draw {Pioche} Main1 {Principale 1} Combat {Combat} Main2 {Principale 2} End {Fin} other {{phase}}}",
       "tapped": "Vous avez engagé {card}",
       "untapped": "Vous avez dégagé {card}",
       "untappedAll": "Vous avez dégagé tous vos permanents",
@@ -288,16 +298,20 @@
       "gainedLife": "Vous avez gagné {amount, plural, one {# point de vie} other {# points de vie}}",
       "producedMana": "Vous avez produit {amount} mana",
       "commanderDamage": "L’adversaire {opponent} a subi {amount, plural, one {# blessure de combat} other {# blessures de combat}} de {card} ({total} au total)",
+      "commanderDamageCorrected": "Correction : {amount, plural, one {# blessure de combat retirée} other {# blessures de combat retirées}} à l’adversaire {opponent}, de {card} ({total} au total)",
       "playerCountersGained": "Vous avez reçu {count, plural, one {# marqueur} other {# marqueurs}} {counter, select, poison {poison} energy {d’énergie} experience {d’expérience} other {{counter}}} ({total} au total)",
       "playerCountersLost": "Vous avez perdu {count, plural, one {# marqueur} other {# marqueurs}} {counter, select, poison {poison} energy {d’énergie} experience {d’expérience} other {{counter}}} ({total} au total)",
       "gotCitysBlessing": "Vous avez obtenu la bénédiction de la cité",
+      "citysBlessingRemoved": "Correction : bénédiction de la cité retirée",
       "dayNightBegan": "{to, select, day {Il fait désormais jour} other {Il fait désormais nuit}}",
       "dayNightSwapped": "{to, select, night {Le jour devient la nuit} other {La nuit devient le jour}}",
+      "dayNightCleared": "Correction : ni jour ni nuit",
       "becameMonarch": "Vous devenez le monarque",
       "opponentBecameMonarch": "Un adversaire devient le monarque",
       "tookInitiative": "Vous prenez l’initiative",
       "opponentTookInitiative": "Un adversaire prend l’initiative",
-      "ringTempted": "L’Anneau vous a tenté ({total} au total)"
+      "ringTempted": "L’Anneau vous a tenté ({total} au total)",
+      "ringTemptationRemoved": "Correction : une tentation de l’Anneau retirée ({total} au total)"
     }
   },
   "openRecord": "Enregistrer le résultat",

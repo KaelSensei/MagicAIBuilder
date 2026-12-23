@@ -94,6 +94,8 @@ export const savedLogMessageSchema = z.discriminatedUnion("key", [
       "untappedAll",
       "libraryShuffled",
       "gotCitysBlessing",
+      "citysBlessingRemoved",
+      "dayNightCleared",
       "becameMonarch",
       "opponentBecameMonarch",
       "tookInitiative",
@@ -128,7 +130,7 @@ export const savedLogMessageSchema = z.discriminatedUnion("key", [
     params: z.object({ turn: z.number() }),
   }),
   z.object({
-    key: z.literal("advancedToPhase"),
+    key: z.literal(["advancedToPhase", "steppedBackToPhase"]),
     params: z.object({ phase }),
   }),
   z.object({
@@ -162,7 +164,7 @@ export const savedLogMessageSchema = z.discriminatedUnion("key", [
     params: amountParams.extend({ cause: z.string() }),
   }),
   z.object({
-    key: z.literal("commanderDamage"),
+    key: z.literal(["commanderDamage", "commanderDamageCorrected"]),
     params: z.object({
       ...cardParams.shape,
       ...amountParams.shape,
@@ -183,7 +185,7 @@ export const savedLogMessageSchema = z.discriminatedUnion("key", [
     params: z.object({ to: z.enum(["day", "night"]) }),
   }),
   z.object({
-    key: z.literal("ringTempted"),
+    key: z.literal(["ringTempted", "ringTemptationRemoved"]),
     params: z.object({ total: z.number() }),
   }),
 ]);
@@ -227,6 +229,8 @@ const engineSchema = z
     turn: z.number(),
     phase,
     multiplayer: z.boolean(),
+    // Missing from the games saved before a step could be taken back.
+    tookFirstTurnDraw: z.boolean().optional(),
     mulliganCount: z.number(),
     firstMulliganFree: z.boolean(),
     cardsToBottom: z.number(),
@@ -262,7 +266,15 @@ const engineSchema = z
   })
   // CR 103.5: the cards to bottom are chosen from the hand. A choice the hand cannot settle would
   // hold the whole board, since every other move waits for it.
-  .refine((engine) => engine.cardsToBottom <= engine.hand.length);
+  .refine((engine) => engine.cardsToBottom <= engine.hand.length)
+  // CR 103.8c: a game past the Draw step has taken the turn-1 draw. An older one does not say so,
+  // and would owe it again after going back to that step.
+  .transform((engine) => ({
+    ...engine,
+    tookFirstTurnDraw:
+      engine.tookFirstTurnDraw ??
+      PHASES.indexOf(engine.phase) > PHASES.indexOf("Draw"),
+  }));
 
 const savedGameSchema = z.object({
   version: z.literal(FORM_VERSION),

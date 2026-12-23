@@ -213,7 +213,20 @@ describe("the playtest's keys", () => {
 
     await user.keyboard("{Control>}z{/Control}");
 
-    expect(game()).toBe(before);
+    expect(game().hand).toEqual(before.hand);
+    expect(game().library).toEqual(before.library);
+  });
+
+  it("Ctrl+Shift+Z restores what Ctrl+Z took back, as the Redo button does", async () => {
+    const user = await startGame();
+    await user.keyboard("d");
+    const drawn = game();
+
+    await user.keyboard("{Control>}z{/Control}");
+    await user.keyboard("{Control>}{Shift>}Z{/Shift}{/Control}");
+
+    expect(game().hand).toEqual(drawn.hand);
+    expect(game().library).toEqual(drawn.library);
   });
 });
 
@@ -256,7 +269,7 @@ describe("when the keys stay quiet", () => {
 
     await user.click(screen.getByRole("button", { name: "Draw card" }));
     await user.keyboard("{Control>}z{/Control}");
-    expect(game()).toBe(before);
+    expect(game().hand).toEqual(before.hand);
   });
 });
 

@@ -3,9 +3,9 @@
  * the port it is kept behind.
  *
  * Context: playtest, pure. Saving is the player's own act: closing the playtest without it still
- * ends the game. One game is kept per deck and per account, in one browser. The undo history is
- * left out, because each of its entries holds the whole earlier state with a history of its own
- * (`engine/history.ts`); undo starts again from the resumed state.
+ * ends the game. One game is kept per deck and per account, in one browser. The moves to undo and
+ * to redo are left out, because each holds every zone twice (`engine/history.ts`); undo starts
+ * again from the resumed state.
  * Not responsible for: how a game is written down and checked (`saved-game-text.ts`), where
  * (`browser-saved-game-store.ts`), or the running game (`store.ts`).
  *
@@ -34,8 +34,8 @@ export interface PlayedDeck {
   readonly version: PlayedVersion | null;
 }
 
-/** The state of a game without its undo history. */
-export type SavedEngine = Omit<PlaytestEngine, "history">;
+/** The state of a game without the moves to undo and to redo. */
+export type SavedEngine = Omit<PlaytestEngine, "history" | "undoneMoves">;
 
 /** A game as it is kept. */
 export interface SavedGame extends PlayedDeck {
@@ -93,7 +93,11 @@ export function gameToSave(
   played: PlayedDeck,
   savedAt: number
 ): SavedGame {
-  const { history: _history, ...engine } = running.engine;
+  const {
+    history: _history,
+    undoneMoves: _undoneMoves,
+    ...engine
+  } = running.engine;
   return {
     savedAt,
     format: played.format,
@@ -103,7 +107,7 @@ export function gameToSave(
   };
 }
 
-/** The state a saved game resumes from: as it was saved, with nothing to undo yet. */
+/** The state a saved game resumes from: as it was saved, with nothing to undo or redo yet. */
 export function resumedEngine(game: SavedGame): PlaytestEngine {
-  return { ...game.engine, history: [] };
+  return { ...game.engine, history: [], undoneMoves: [] };
 }

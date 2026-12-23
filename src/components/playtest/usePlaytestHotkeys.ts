@@ -1,7 +1,7 @@
 "use client";
 /**
- * The playtest's keyboard: D, N, S, U, the move keys, `?` and Ctrl/⌘+Z, while the playtest is
- * open.
+ * The playtest's keyboard: D, N, S, U, the move keys, `?`, Ctrl/⌘+Z and Ctrl/⌘+Shift+Z, while
+ * the playtest is open.
  *
  * Context: playtest, the UI. `PlaytestKeys` mounts it for as long as the playtest is open. It
  * reads each key press on the document, after the playtest's own controls have seen it, asks
@@ -27,7 +27,7 @@ import {
 
 /** What the playtest's keys act through. */
 export interface PlaytestHotkeyHandlers {
-  /** The store's `dispatch`: one command, one log line, one undo step. */
+  /** The store's `dispatch`: one command, as a button sends it. */
   readonly onDispatch: (command: PlaytestCommand) => void;
   /** Opens the cheat sheet. */
   readonly onShowKeys: () => void;
@@ -54,7 +54,7 @@ function belongsElsewhere(event: KeyboardEvent): boolean {
 /**
  * Listens to the keyboard while the playtest is open and turns the playtest's keys into
  * commands. A single key is off while the player has single-key shortcuts off (WCAG 2.2
- * SC 2.1.4); Ctrl/⌘+Z keeps working. The switch is read at each press, so a change applies from
+ * SC 2.1.4); undo and redo keep working. The switch is read at each press, so a change applies from
  * the next key.
  */
 export function usePlaytestHotkeys({

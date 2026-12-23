@@ -5,13 +5,14 @@
  * the store, the components and the tests use, and nothing else. The code lives in `engine/`,
  * one module per concern: `ports` (randomness and time), `types`, `shuffle`, `initial-state`
  * (the deal), `mulligan`, `turn`, `shuffle-library` (the player's own shuffle), `life`, `commander-damage`, `designations` (player counters,
- * the monarch, the initiative, the Ring, day and night, the city's blessing), `battlefield`,
- * `permanent-group` (several permanents at once), `zones`, `put-from-library` (a library search), `dice`, `action-log` and `history` (undo). Each `apply*` transition is a pure function from one readonly
+ * the monarch, the initiative, the Ring, day and night, the city's blessing), `corrections` (a
+ * note made by mistake), `battlefield`,
+ * `permanent-group` (several permanents at once), `zones`, `put-from-library` (a library search), `dice`, `action-log` and `history` (undo and redo). Each `apply*` transition is a pure function from one readonly
  * `PlaytestEngine` to the next, and returns the same state when the move does not apply.
  * `commands` names every move as a `PlaytestCommand` and reduces it to its transition
  * (`reducePlaytest`); `store.ts` dispatches those commands and holds the current state for the
  * playtest modal (`components/playtest/`).
- * Undo works by snapshot: a transition stores the state it replaced in `history`.
+ * Undo takes back the last move of cards and leaves what the player noted since (`history`).
  *
  * Randomness and time come in through two ports, `RandomSource` and `Clock`, bundled as
  * `PlaytestDeps`. The transitions that shuffle or stamp a time take them as their optional
@@ -65,7 +66,6 @@ export type {
   PlaytestLogMessage,
   PlaytestTokenSpec,
   ToggledDesignation,
-  UndoHistoryEntry,
 } from "./engine/types";
 
 export { createPlaytestState } from "./engine/initial-state";
@@ -81,7 +81,13 @@ export {
 } from "./engine/mulligan";
 export type { MulliganTally } from "./engine/mulligan";
 
-export { applyDrawCard, applyNextPhase, applyNextTurn } from "./engine/turn";
+export {
+  applyDrawCard,
+  applyNextPhase,
+  applyNextTurn,
+  applyPreviousPhase,
+  isFirstPhase,
+} from "./engine/turn";
 
 export { applyShuffleLibrary } from "./engine/shuffle-library";
 
@@ -92,9 +98,11 @@ export { applyDamage, applyHeal, hasLostOnLife } from "./engine/life";
 
 export {
   applyCommanderDamage,
+  applyCorrectCommanderDamage,
   COMMANDER_DAMAGE_TO_LOSE,
   commanderDamageByOpponent,
   isCommanderDamageAmount,
+  isDamageCorrection,
   MAX_IMAGINED_OPPONENTS,
 } from "./engine/commander-damage";
 export type {
@@ -104,6 +112,12 @@ export type {
 } from "./engine/commander-damage";
 
 export {
+  applyClearDayNight,
+  applyRemoveCitysBlessing,
+  applyRemoveRingTemptation,
+} from "./engine/corrections";
+
+export {
   applyGainCitysBlessing,
   applyPlayerCounter,
   applyRingTempts,
@@ -111,7 +125,9 @@ export {
   applyToggleDesignation,
   hasCitysBlessing,
   hasLostOnPoison,
+  hasNoRingTemptation,
   isAlreadyDayNight,
+  isNeitherDayNorNight,
   NO_DESIGNATIONS,
   POISON_TO_LOSE,
   refusesCounterChange,
@@ -140,5 +156,5 @@ export {
   noteMessage,
 } from "./engine/action-log";
 
-export { applyUndo, lastStep } from "./engine/history";
-export type { UndoneStep } from "./engine/history";
+export { applyRedo, applyUndo, historyNotice } from "./engine/history";
+export type { HistoryNotice } from "./engine/history";

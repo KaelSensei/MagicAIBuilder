@@ -73,24 +73,14 @@ function dealt(
   return createPlaytestState(cards, overrides);
 }
 
-/** Every distinct state still reachable from `state` through undo snapshots. */
-function reachableStates(state: PlaytestEngine): ReadonlySet<PlaytestEngine> {
-  const seen = new Set<PlaytestEngine>();
-  const pending = [state];
-  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
-    if (seen.has(next)) continue;
-    seen.add(next);
-    for (const entry of next.history) pending.push(entry.state);
-  }
-  return seen;
-}
-
+// I-07 flipped the three pins that lived here (B2-44 among them): undo now goes through a flat
+// list of moves, so nothing but the moves themselves is kept, and a log id is never given twice.
 describe("undo", () => {
-  it("currently keeps undoing past the ten-entry stack: 15 draws then 15 undos return to the deal (pinned; see B2-44)", () => {
+  it("goes back through every move: 15 draws then 15 undos return to the deal", () => {
     const deal = dealt();
     let state = deal;
     for (let i = 0; i < 15; i++) state = applyDrawCard(state);
-    expect(state.history).toHaveLength(10);
+    expect(state.history).toHaveLength(15);
 
     for (let i = 0; i < 15; i++) state = applyUndo(state);
 
@@ -100,21 +90,23 @@ describe("undo", () => {
     expect(state.history).toEqual([]);
   });
 
-  it("currently keeps every earlier state alive through the snapshots' own stacks (pinned; see B2-44)", () => {
+  it("keeps no earlier state alive: a move holds its zones, not a game with moves of its own", () => {
     let state = dealt();
     for (let i = 0; i < 15; i++) state = applyDrawCard(state);
 
-    // The deal plus one state per draw: nothing was ever released.
-    expect(reachableStates(state).size).toBe(16);
+    for (const move of state.history) {
+      expect(move.before).not.toHaveProperty("history");
+      expect(move.after).not.toHaveProperty("history");
+    }
   });
 
-  it("gives the next action the log id of the action it undid", () => {
+  it("never gives a log id twice: a redo would find its line's id taken", () => {
     const twoDraws = applyDrawCard(applyDrawCard(dealt()));
 
     const redrawn = applyDrawCard(applyUndo(twoDraws));
 
-    expect(redrawn.actionLog.map((entry) => entry.id)).toEqual([1, 2]);
-    expect(redrawn.nextActionId).toBe(3);
+    expect(redrawn.actionLog.map((entry) => entry.id)).toEqual([1, 3]);
+    expect(redrawn.nextActionId).toBe(4);
   });
 });
 
@@ -140,13 +132,14 @@ describe("losing on life", () => {
     expect(hasLostOnLife(hit)).toBe(false);
   });
 
-  it("returns to the loss when undo takes back the heal", () => {
-    const healed = applyHeal(applyDamage(dealt(), 40), 5);
+  it("stays over when undo takes back a draw: the heal is the player's own note", () => {
+    const healed = applyHeal(applyDamage(applyDrawCard(dealt()), 40), 5);
 
     const undone = applyUndo(healed);
 
-    expect(undone.lifeTotal).toBe(0);
-    expect(hasLostOnLife(undone)).toBe(true);
+    expect(undone.hand).toHaveLength(7);
+    expect(undone.lifeTotal).toBe(5);
+    expect(hasLostOnLife(undone)).toBe(false);
   });
 });
 
@@ -659,7 +652,7 @@ describe("action log lines", () => {
       },
     ]);
     expect(edited.nextActionId).toBe(2);
-    expect(applyUndo(edited)).toBe(mana);
+    expect(edited.history).toBe(mana.history);
   });
 
   it("removes a line without logging the removal", () => {

@@ -18,6 +18,7 @@ import {
   type PlaytestEngine,
   type RandomSource,
 } from "@/lib/playtest/engine";
+import { gameWithoutMoves } from "@/lib/playtest/testing/game-without-moves";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────
 const GAME_START = Date.UTC(2026, 10, 20, 20, 0, 0);
@@ -82,7 +83,7 @@ describe("shuffling the library (CR 701.24a)", () => {
     expect(shuffled.commandZone).toEqual(before.commandZone);
 
     const undone = reducePlaytest(shuffled, { type: "undo" });
-    expect(undone).toBe(before);
+    expect(gameWithoutMoves(undone)).toEqual(gameWithoutMoves(before));
   });
 
   it("writes one line, Library shuffled, as one undo step", () => {
