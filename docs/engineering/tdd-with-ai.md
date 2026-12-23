@@ -128,6 +128,10 @@ adapter (Prisma, provider client) comes last, with its contract test.
   context's `testing/` folder when that context moves.
 - `setupMsw` (`src/test/msw.ts`) replaces HTTP, and the in-memory fakes (`src/test/*-fake.ts`)
   replace owned ports.
+- Nothing fades in under test: `vitest.setup.ts` draws every framer-motion element where its entry
+  ends (`src/test/settled-motion.ts`), so `toBeVisible()` right after a dialog opens needs no wait.
+  A test about an entry itself takes the real package back with
+  `vi.unmock(import("framer-motion"))`.
 
 ## Network in tests
 
