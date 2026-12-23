@@ -144,9 +144,16 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
     setAddFailed(false);
   };
 
+  /** An ended session cannot save a second try, so its sentence asks to sign in. */
+  const notAdded = (name: string): string =>
+    tNotSaved(
+      useCollectionStore.getState().sessionEnded ? "signedOut" : "added",
+      { name }
+    );
+
   /** For a dialog the player has closed: its own message has nowhere to show. */
   const reportNotAdded = (name: string) =>
-    useToastStore.getState().add("error", tNotSaved("added", { name }));
+    useToastStore.getState().add("error", notAdded(name));
 
   const handleAdd = async () => {
     if (!selected) return;
@@ -328,7 +335,7 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
 
         {addFailed && selected && (
           <p role="alert" className="mb-4 text-sm text-[var(--tone-danger)]">
-            {tNotSaved("added", { name: selected.name })}
+            {notAdded(selected.name)}
           </p>
         )}
 

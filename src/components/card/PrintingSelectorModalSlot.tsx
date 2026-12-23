@@ -5,7 +5,7 @@
  * Card display (ui). The builder renders this slot instead of
  * `PrintingSelectorModal`, so the printings, the rulings and the prices arrive
  * in a chunk of their own instead of its first load (`perf-budgets.json`). The
- * collection and Game Changers pages import the selector as is.
+ * collection page renders it too; the Game Changers page imports the selector as is.
  *
  * @module card/PrintingSelectorModalSlot
  */
