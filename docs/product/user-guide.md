@@ -771,14 +771,18 @@ format with no commander, a commander the deck kept from another format goes
 in the `Deck` section. Paste the copied text into TableCommander's deck import.
 Other tables' paste boxes, such as Untap.in's, have not been tested with it.
 
-**MTG Arena** copies a Brawl list: `Companion`, `Commander` and `Deck`
-sections, and no sideboard, because Brawl decks have none. Each card line ends
+**MTG Arena** copies a Brawl list for a Commander, Brawl or Oathbreaker deck:
+`Companion`, `Commander` and `Deck` sections, and no sideboard, because Brawl
+decks have none. For a Standard, Pioneer, Modern, Legacy, Vintage or Pauper
+deck, a `Sideboard` section follows the `Deck` section; a companion is listed
+there too, as Arena does, and still counts as one copy. Each card line ends
 with its Arena set code and collector number, such as
 `1 Teferi, Hero of Dominaria (DAR) 207`, when Arena has the printing you chose
 and its set's Arena code could be read; otherwise the line holds the card's
 name only. Before you copy, the MTG Arena
 row says how many of your cards Arena has in their printings, and lists the
-cards in a printing Arena does not have and the cards not legal in Brawl.
+cards in a printing Arena does not have and, for a Brawl list, the cards not
+legal in Brawl.
 Those cards stay in the list.
 
 **MTGO** copies or downloads a `.dek` file. Your commanders are in its main
