@@ -32,8 +32,8 @@ interface PlaytestDialogProps {
  *
  * Focus moves to the first control on open, stays inside the playtest, and
  * goes back to the builder's Playtest button on close. Escape closes it unless
- * the focus is in a text field or `onEscape` takes the key: closing discards
- * the whole game, so anything smaller that Escape can leave comes first.
+ * the focus is in a text field or `onEscape` takes the key: closing ends a
+ * game that was not saved, so anything smaller that Escape can leave comes first.
  *
  * It covers the whole screen, so the frame pads by every safe-area inset: the
  * header stays clear of the notch and the hand above the home indicator (I-40

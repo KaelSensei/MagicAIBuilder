@@ -7,6 +7,7 @@ import { describe, it, expect } from "vitest";
 import {
   buildSetup,
   dealFrom,
+  isDealtFrom,
   isRandomDeal,
   trialCardChoices,
   type PlaytestOptions,
@@ -329,6 +330,52 @@ describe("a new-card trial", () => {
     expect(
       isRandomDeal(buildSetup(makeNewCardsDeck(), { trialCardIds: ["ring"] }))
     ).toBe(false);
+  });
+});
+
+describe("telling whether a deck still holds the cards a game was dealt from", () => {
+  const deck = makeForestDeck();
+  const [forests, first, ...others] = deck.cards;
+
+  it.each<[string, Deck]>([
+    ["left as it was", deck],
+    [
+      "that only moved its cards around and changed a printing",
+      {
+        ...deck,
+        cards: [...others, { ...first, id: "x", scryfallId: "y" }, forests],
+      },
+    ],
+    [
+      "with another sideboard, which is not dealt",
+      {
+        ...deck,
+        cards: [...deck.cards, { ...makeCard("s"), zone: "sideboard" }],
+      },
+    ],
+  ])("does for a deck %s", (_case, now) => {
+    expect(isDealtFrom(buildSetup(deck, {}), now)).toBe(true);
+  });
+
+  it.each<[string, Deck]>([
+    [
+      "with one card swapped",
+      { ...deck, cards: [forests, makeCard("new"), ...others] },
+    ],
+    [
+      "with one copy fewer",
+      { ...deck, cards: [{ ...forests, quantity: 14 }, first, ...others] },
+    ],
+    ["with another commander", { ...deck, commander: makeCard("other") }],
+    ["in a format that deals no command zone", { ...deck, format: "modern" }],
+  ])("does not for a deck %s", (_case, now) => {
+    expect(isDealtFrom(buildSetup(deck, {}), now)).toBe(false);
+  });
+
+  it("counts the cards a trial started in the hand", () => {
+    expect(
+      isDealtFrom(buildSetup(deck, { trialCardIds: ["c1", "c2"] }), deck)
+    ).toBe(true);
   });
 });
 
