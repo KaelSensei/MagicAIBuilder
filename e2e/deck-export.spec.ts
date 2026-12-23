@@ -224,14 +224,16 @@ test.describe("Deck export", () => {
     const file = await download;
     expect(file.suggestedFilename()).toBe("deck_export_spoken.html");
 
-    await page.setContent(await readFile(await file.path(), "utf8"));
-    const headings = page.getByRole("heading", { level: 2 });
+    // A tab of its own, as the player opens the file: the builder still runs in this one.
+    const list = await page.context().newPage();
+    await list.setContent(await readFile(await file.path(), "utf8"));
+    const headings = list.getByRole("heading", { level: 2 });
     await expect(headings).toHaveText([
       "Commander, 1 card",
       "Main deck, 3 cards",
     ]);
-    await expect(page.getByText("Mana cost: 2, Green")).toBeVisible();
-    await expect(page.getByText("Tap: Add Colorless.")).toBeVisible();
+    await expect(list.getByText("Mana cost: 2, Green")).toBeVisible();
+    await expect(list.getByText("Tap: Add Colorless.")).toBeVisible();
   });
 
   // I-50 requirement 5.5: no person has imported the MTGO fixture into Magic
