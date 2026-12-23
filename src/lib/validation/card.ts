@@ -17,6 +17,12 @@ export const VALID_ZONES = ["main", "sideboard", "maybeboard"] as const;
  */
 const cardPriceSchema = z.number().min(0).max(100000).nullable();
 
+/**
+ * An added card's picture. Empty is a value a stored row holds (the column's
+ * default), so a row read back can be added again, as an undo does.
+ */
+const addedCardImageSchema = z.url().max(500).or(z.literal(""));
+
 // Schema for POST /api/decks/[id]/cards
 export const addCardSchema = z.object({
   scryfallId: scryfallIdSchema,
@@ -48,8 +54,8 @@ export const addCardSchema = z.object({
   isGameChanger: z.boolean().optional().default(false),
   isBanned: z.boolean().optional().default(false),
   price: cardPriceSchema.optional().default(null),
-  imageUri: z.url().max(500).optional().default(""),
-  artCropUri: z.url().max(500).optional().default(""),
+  imageUri: addedCardImageSchema.optional().default(""),
+  artCropUri: addedCardImageSchema.optional().default(""),
   category: z.enum(CARD_CATEGORIES).optional().default("other"),
   quantity: z.number().int().min(1).max(99).optional().default(1),
   isCommander: z.boolean().optional().default(false),
@@ -78,8 +84,23 @@ const expectedVersionField = { expectedVersion: deckVersionSchema.optional() };
  */
 const fromCompletionField = { fromCompletion: z.boolean().optional() };
 
-/** Body of POST /api/decks/[id]/cards: one card, the version the writer read, and where it comes from. */
+/**
+ * Longest private note a player may keep on one deck card, in UTF-16 code
+ * units. It matches the `maxLength` of the note editor's textarea
+ * (`CardNoteInline`), so the server never rejects what the editor let through.
+ */
+export const MAX_CARD_NOTES_LENGTH = 1000;
+
+/** The private note on one deck card; `null` for none. */
+const cardNotesSchema = z.string().max(MAX_CARD_NOTES_LENGTH).nullable();
+
+/**
+ * Body of POST /api/decks/[id]/cards: one card, the version the writer read,
+ * and where it comes from. `notes` is the note of a removed card that an undo
+ * puts back; a card added anew has none.
+ */
 export const addCardRequestSchema = addCardSchema.extend({
+  notes: cardNotesSchema.optional(),
   ...expectedVersionField,
   ...fromCompletionField,
 });
@@ -103,13 +124,6 @@ export const cardDeleteQuerySchema = z.object({
 });
 
 /**
- * Longest private note a player may keep on one deck card, in UTF-16 code
- * units. It matches the `maxLength` of the note editor's textarea
- * (`CardNoteInline`), so the server never rejects what the editor let through.
- */
-export const MAX_CARD_NOTES_LENGTH = 1000;
-
-/**
  * Body of PATCH /api/decks/[id]/cards/[cardId]. Each key is optional and the
  * route writes exactly the keys present. Zod drops unlisted keys without an
  * error, so a field the client sends must be listed here or it is silently
@@ -125,7 +139,7 @@ export const patchCardSchema = z.object({
   imageUri: z.url().max(500).optional(),
   artCropUri: z.url().max(500).optional(),
   price: cardPriceSchema.optional(),
-  notes: z.string().max(MAX_CARD_NOTES_LENGTH).nullable().optional(),
+  notes: cardNotesSchema.optional(),
 });
 
 export type PatchCardInput = z.infer<typeof patchCardSchema>;

@@ -202,6 +202,20 @@ export function describeDeckRepositoryContract(
       expect(after.updatedAt.getTime()).toBeGreaterThan(SEEDED_AT.getTime());
     });
 
+    it("stores the note a card comes back with", async () => {
+      const deck = await harness.seedDeck([]);
+
+      await harness.repository.addCard(
+        { deckId: deck.deckId },
+        { ...SOL_RING, notes: "Borrowed from Ana" }
+      );
+
+      const after = await stored(deck.deckId);
+      expect(after.cards.map((card) => card.notes)).toEqual([
+        "Borrowed from Ana",
+      ]);
+    });
+
     it("stores the card when the expected version is the stored one", async () => {
       const deck = await harness.seedDeck([SIGNET]);
 
