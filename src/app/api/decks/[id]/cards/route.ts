@@ -161,6 +161,7 @@ export async function PATCH(request: Request, { params }: Params) {
       commandZone,
       removeCardIds,
       quantityChanges,
+      printingChanges,
       addCards,
       clearCommandSlots,
     } = parsed.data;
@@ -198,6 +199,7 @@ export async function PATCH(request: Request, { params }: Params) {
           ownership.rows,
           ownership.copyRule
         ),
+        printingChanges,
         fields: commandZone ?? {},
       }
     );

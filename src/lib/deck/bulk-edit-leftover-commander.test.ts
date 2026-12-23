@@ -103,6 +103,7 @@ describe("the text of a deck that kept a commander its format does not have", ()
     ).toEqual({
       removedCardIds: [],
       quantityChanges: [],
+      printingChanges: [],
       additions: [{ name: "Tymna the Weaver", quantity: 2, zone: "main" }],
       commandZone: null,
     });

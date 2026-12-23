@@ -119,6 +119,7 @@ export const GRIZZLY_BEARS_PRINTINGS_RECORDED: readonly ScryfallCard[] = [
       brawl: "legal",
     },
     set: "slz",
+    collector_number: "319",
     set_name: "The Zeta Set",
     rarity: "common",
     artist: "MSCHF",
@@ -169,6 +170,7 @@ export const GRIZZLY_BEARS_PRINTINGS_RECORDED: readonly ScryfallCard[] = [
       brawl: "legal",
     },
     set: "10e",
+    collector_number: "268",
     set_name: "Tenth Edition",
     rarity: "common",
     flavor_text:

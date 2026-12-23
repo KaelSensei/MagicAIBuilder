@@ -83,6 +83,24 @@ export function commandSlotOf(row: CommandSlotFlags): CommandSlot | null {
 }
 
 /**
+ * The deck's record of the printing in each command-zone slot: `Deck.commanderId`, `partnerId` and
+ * `companionId` hold what the slot's row holds, so a row that changes printing changes them too.
+ *
+ * @param rows - stored rows
+ * @returns the field of each slot one of the rows fills; no key for any other slot
+ */
+export function commandSlotIdsOf(
+  rows: readonly (CommandSlotFlags & { readonly scryfallId: string })[]
+): Partial<Record<`${CommandSlot}Id`, string>> {
+  return Object.fromEntries(
+    rows.flatMap((row) => {
+      const slot = commandSlotOf(row);
+      return slot ? [[`${slot}Id`, row.scryfallId]] : [];
+    })
+  );
+}
+
+/**
  * The rows a reader sees beside the list: the commander, its partner and the
  * companion, in that order, whatever the order of the rows.
  *
@@ -121,7 +139,17 @@ export function isCommanderRow(
 export type CommandSlotEdit =
   | { readonly kind: "keep"; readonly card: DeckCard }
   | { readonly kind: "empty" }
-  | { readonly kind: "replace"; readonly name: string };
+  | {
+      readonly kind: "replace";
+      readonly name: string;
+      /** The card in the printing the text names; absent when it names none. */
+      readonly printing?: ScryfallCard;
+    };
+
+/** The card in the printing the text names for each slot, where it names one. */
+export type CommandSlotPrintings = Readonly<
+  Partial<Record<CommandSlot, ScryfallCard>>
+>;
 
 /** The edited command zone, slot by slot. */
 export type CommandZoneEdit = Readonly<Record<CommandSlot, CommandSlotEdit>>;
@@ -163,6 +191,8 @@ export type InvalidCompanionReason =
 /** Why an edited list cannot be saved as written. */
 export type BulkEditRejection =
   | { readonly status: "unknownCards"; readonly names: readonly string[] }
+  /** Lines as the player wrote them, `Sol Ring (C21) 999`: their card exists, not their printing. */
+  | { readonly status: "unknownPrintings"; readonly lines: readonly string[] }
   | { readonly status: "invalidPartner"; readonly name: string }
   | {
       readonly status: "invalidCompanion";
@@ -175,11 +205,13 @@ export type BulkEditRejection =
  *
  * @param current - the card the slot holds now
  * @param wanted - the name the text puts there, if any
+ * @param printing - the card in the printing the text names, if any
  * @returns the slot's edit
  */
 function planCommandSlot(
   current: DeckCard | null,
-  wanted: string | null
+  wanted: string | null,
+  printing: ScryfallCard | undefined
 ): CommandSlotEdit {
   if (wanted === null) return { kind: "empty" };
   if (
@@ -188,24 +220,29 @@ function planCommandSlot(
   ) {
     return { kind: "keep", card: current };
   }
-  return { kind: "replace", name: wanted };
+  return { kind: "replace", name: wanted, ...(printing && { printing }) };
 }
 
 /**
- * Plans the command zone slot by slot.
+ * Plans the command zone slot by slot. A kept card that changes printing is no change of the zone:
+ * its row changes in place, as any other row does.
  *
  * @param deck - the deck the text was exported from
  * @param parsed - the edited decklist
+ * @param printings - the printings its command-zone lines name
  * @returns the zone edit, or null when no slot changes
  */
 export function planCommandZone(
   deck: Pick<Deck, CommandSlot>,
-  parsed: Pick<ImportResult, CommandSlot>
+  parsed: Pick<ImportResult, CommandSlot>,
+  printings: CommandSlotPrintings = {}
 ): CommandZoneEdit | null {
+  const planned = (slot: CommandSlot) =>
+    planCommandSlot(deck[slot], parsed[slot], printings[slot]);
   const edit: CommandZoneEdit = {
-    commander: planCommandSlot(deck.commander, parsed.commander),
-    partner: planCommandSlot(deck.partner, parsed.partner),
-    companion: planCommandSlot(deck.companion, parsed.companion),
+    commander: planned("commander"),
+    partner: planned("partner"),
+    companion: planned("companion"),
   };
   const changed = COMMAND_SLOTS.some((slot) =>
     edit[slot].kind === "empty"
@@ -347,7 +384,9 @@ export function resolveCommandZone(
 ): ({ readonly status: "ready" } & CommandZoneChange) | BulkEditRejection {
   const unknown: string[] = [];
   const lookUp = (slot: CommandSlot): ScryfallCard | undefined => {
-    const name = slotName(zone[slot]);
+    const edit = zone[slot];
+    if (edit.kind === "replace" && edit.printing) return edit.printing;
+    const name = slotName(edit);
     if (name === null) return undefined;
     const card = cardsByName.get(normalizeImportedName(name));
     if (!card) unknown.push(name);
