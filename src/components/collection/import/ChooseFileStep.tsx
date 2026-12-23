@@ -54,7 +54,12 @@ export function ChooseFileStep({
         aria-label={t("inputLabel")}
         onChange={handleChange}
       />
-      <div className="flex flex-wrap items-center gap-3 max-sm:safe-pb-4">
+      {problem && (
+        <p role="alert" className="text-[var(--tone-danger)]">
+          {t(`problem.${problem}`, PROBLEM_VALUES)}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3 max-sm:safe-pb-4 sm:pb-6">
         <Button
           className={TOUCH_TARGET}
           disabled={reading}
@@ -67,11 +72,6 @@ export function ChooseFileStep({
           {t("nothingSaved")}
         </span>
       </div>
-      {problem && (
-        <p role="alert" className="text-[var(--tone-danger)]">
-          {t(`problem.${problem}`, PROBLEM_VALUES)}
-        </p>
-      )}
     </>
   );
 }

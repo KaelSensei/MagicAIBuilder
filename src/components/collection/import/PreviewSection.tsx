@@ -41,7 +41,7 @@ export function PreviewSection<Item>({
   const next = Math.min(ROWS_SHOWN, items.length - shown);
   return (
     <details open={!folded} className="border-t border-[var(--line)] pt-3">
-      <summary className={cn(TOUCH_TARGET, "cursor-pointer font-medium")}>
+      <summary className="cursor-pointer font-medium [@media(pointer:coarse)]:py-3">
         {title}
       </summary>
       {children}

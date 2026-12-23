@@ -1,5 +1,6 @@
 /**
- * The action row of an import step, stuck to the bottom of the sheet on a phone.
+ * The action row of an import step, stuck to the bottom of the dialog at every
+ * width, since a preview is longer than a screen.
  *
  * Collection context, page UI.
  *
@@ -18,7 +19,7 @@ export function StepFooter({ children }: { readonly children: ReactNode }) {
     <div
       className={cn(
         DIALOG_FOOTER,
-        "flex flex-wrap items-center justify-end gap-2 pt-2"
+        "flex flex-wrap items-center justify-end gap-2 pt-2 sm:sticky sm:pb-5"
       )}
     >
       {children}

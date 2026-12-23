@@ -16,7 +16,7 @@ export const maxDuration = 60;
 const IMPORTS_PER_MINUTE = 10;
 const MINUTE_MS = 60_000;
 
-export const POST = collectionImportHandler({
+const importCollection = collectionImportHandler({
   requireAuth,
   store: collectionImportStore,
   admit: (userId) =>
@@ -26,3 +26,7 @@ export const POST = collectionImportHandler({
       MINUTE_MS
     ),
 });
+
+export async function POST(request: Request): Promise<Response> {
+  return importCollection(request);
+}

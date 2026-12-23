@@ -50,7 +50,7 @@ export function CollectionImportDialog({
           {...focusReturn}
           className={cn(
             DIALOG_POSITION,
-            "flex flex-col gap-4 rounded-t-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-5 text-sm text-[var(--text-primary)] shadow-[var(--lumen-shadow-lg)] sm:max-h-[85dvh] sm:w-[600px] sm:max-w-[90vw] sm:overflow-y-auto sm:rounded-[var(--lumen-radius-xl)] sm:p-6"
+            "flex flex-col gap-4 rounded-t-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-5 pb-0 text-sm text-[var(--text-primary)] shadow-[var(--lumen-shadow-lg)] sm:max-h-[85dvh] sm:w-[600px] sm:max-w-[90vw] sm:overflow-y-auto sm:rounded-[var(--lumen-radius-xl)] sm:p-6 sm:pb-0"
           )}
         >
           <div className="flex items-center justify-between">
