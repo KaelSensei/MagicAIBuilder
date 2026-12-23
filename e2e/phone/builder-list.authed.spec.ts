@@ -272,11 +272,14 @@ for (const prefix of LOCALE_PREFIXES) {
   );
 }
 
+/** The rows {@link LONG_DECK} holds in each zone. */
+const ROWS_PER_ZONE = 8;
+
 /** Enough cards in each zone to fill more than a phone's screen. */
 const LONG_DECK: DeckSeed = {
   name: "Phone Last Row",
   cards: (["main", "sideboard", "maybeboard"] as const).flatMap((zone, group) =>
-    Array.from({ length: 8 }, (_, index) => ({
+    Array.from({ length: ROWS_PER_ZONE }, (_, index) => ({
       scryfallId: `00000000-0000-4000-8000-0000000008${group + 1}${index}`,
       name: `Last Row ${zone} ${index}`,
       zone,
@@ -522,7 +525,7 @@ for (const prefix of LOCALE_PREFIXES) {
       for (const width of PHONE_WIDTHS) {
         await page.setViewportSize({ width, height: 780 });
         await start.tap();
-        await expect(boxes).toHaveCount(LONG_DECK.cards.length / 3);
+        await expect(boxes).toHaveCount(ROWS_PER_ZONE);
         await expectTouchTargets(bar);
 
         // The bar does not grow at the first tick: the cards stay in place.
