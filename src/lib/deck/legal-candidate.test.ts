@@ -306,5 +306,68 @@ describe("candidateRefusal (I-76 slice 3)", () => {
         candidateRefusal(aCandidate({ cmc: 2 }), alreadyBroken, 3)
       ).toBeNull();
     });
+
+    it("reads the mana cost for Jegantha, from the front of a double-faced card too", () => {
+      const besideJegantha = aTalrandDeck({
+        companion: aDeckCard({ name: "Jegantha, the Wellspring" }),
+      });
+      const repeated = aCandidate({
+        name: "Sea Gate Restoration // Sea Gate, Reborn",
+        layout: "modal_dfc",
+        type_line: "Sorcery // Land",
+        card_faces: [
+          {
+            name: "Sea Gate Restoration",
+            mana_cost: "{4}{U}{U}{U}",
+            type_line: "Sorcery",
+          },
+          { name: "Sea Gate, Reborn", mana_cost: "", type_line: "Land" },
+        ],
+      });
+
+      expect(candidateRefusal(repeated, besideJegantha, 3)).toEqual({
+        rule: "companion",
+      });
+      expect(
+        candidateRefusal(aCandidate({ mana_cost: "{2}" }), besideJegantha, 3)
+      ).toBeNull();
+    });
+
+    // CR 702.73a: a changeling is a Cat, an Elemental, a Nightmare, a Dinosaur and a Beast.
+    it("reads the Oracle text for Kaheera", () => {
+      const besideKaheera = aTalrandDeck({
+        companion: aDeckCard({ name: "Kaheera, the Orphanguard" }),
+      });
+      const shapeshifter = { type_line: "Creature — Shapeshifter" };
+
+      expect(
+        candidateRefusal(
+          aCandidate({ ...shapeshifter, oracle_text: "Changeling" }),
+          besideKaheera,
+          3
+        )
+      ).toBeNull();
+      expect(
+        candidateRefusal(
+          aCandidate({ ...shapeshifter, oracle_text: "Flying" }),
+          besideKaheera,
+          3
+        )
+      ).toEqual({ rule: "companion" });
+    });
+
+    // Their rules are about the whole deck, so no single card breaks them.
+    it.each(["Yorion, Sky Nomad", "Umori, the Collector"])(
+      "refuses no card for %s",
+      (name) => {
+        expect(
+          candidateRefusal(
+            aCandidate(),
+            aTalrandDeck({ companion: aDeckCard({ name }) }),
+            3
+          )
+        ).toBeNull();
+      }
+    );
   });
 });
