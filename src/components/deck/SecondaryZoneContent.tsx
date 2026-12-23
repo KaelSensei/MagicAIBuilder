@@ -11,35 +11,20 @@
 
 import { useDroppable } from "@dnd-kit/core";
 import { zoneBodyId } from "@/lib/deck/drop-targets";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { CardImage } from "@/components/card/CardImage";
 import { CardListItem } from "@/components/card/CardListItem";
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { BulkSelectBar } from "@/components/deck/BulkSelectBar";
+import { CardSelectBox } from "@/components/deck/CardSelectBox";
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { gridColsClass } from "@/components/deck/grid-cols";
 import { cn } from "@/components/ui/utils";
+import { useCardSelection } from "@/hooks/useCardSelection";
+import { copiesOf } from "@/lib/deck/counted-copies";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckCard, DeckZone } from "@/lib/deck/types";
-
-/**
- * The box that picks a card for the zone's bulk actions, in a grid tile and in
- * a list row: 24 px, and 32 px on a touch screen, as the zone's remove buttons
- * (WCAG 2.2 SC 2.5.8, https://www.w3.org/TR/WCAG22/#target-size-minimum,
- * read 2026-12-04).
- */
-const SELECT_BOX_CLASS =
-  "flex h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 items-center justify-center rounded border-2 transition-all";
-
-/**
- * An unpressed box is hidden at rest and shows on keyboard focus and on
- * screens without hover, where a box revealed by hover alone never appears
- * (WCAG 2.2 SC 2.4.7, https://www.w3.org/TR/WCAG22/#focus-visible, read
- * 2026-12-04). The caller adds how the card's hover reveals it.
- */
-const UNPRESSED_SELECT_BOX_CLASS =
-  "opacity-0 focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
 
 function DroppableZone({
   zone,
@@ -141,71 +126,19 @@ export function SecondaryZoneContent({
   const bulkMoveToZone = useDeckStore((s) => s.bulkMoveToZone);
   const bulkRemoveCards = useDeckStore((s) => s.bulkRemoveCards);
 
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [lastSelected, setLastSelected] = useState<string | null>(null);
+  const selection = useCardSelection(cards.map((card) => card.id));
 
-  const toggleSelect = useCallback(
-    (id: string, shiftKey = false) => {
-      setSelected((prev) => {
-        const next = new Set(prev);
-        if (shiftKey && lastSelected) {
-          // Range select: toggle all cards between lastSelected and id
-          const ids = cards.map((c) => c.id);
-          const a = ids.indexOf(lastSelected);
-          const b = ids.indexOf(id);
-          const [from, to] = a <= b ? [a, b] : [b, a];
-          for (let i = from; i <= to; i++) {
-            if (next.has(ids[i])) next.delete(ids[i]);
-            else next.add(ids[i]);
-          }
-        } else if (next.has(id)) {
-          next.delete(id);
-        } else {
-          next.add(id);
-        }
-        return next;
-      });
-      setLastSelected(id);
-    },
-    [cards, lastSelected]
-  );
+  const handleBulkMove = async (targetZone: DeckZone) => {
+    const ids = [...selection.ids];
+    selection.clear();
+    await bulkMoveToZone(ids, targetZone);
+  };
 
-  const handleSelectAll = useCallback(() => {
-    setSelected(new Set(cards.map((c) => c.id)));
-  }, [cards]);
-
-  const handleDeselectAll = useCallback(() => {
-    setSelected(new Set());
-  }, []);
-
-  const handleBulkMove = useCallback(
-    async (targetZone: DeckZone) => {
-      const ids = [...selected];
-      setSelected(new Set());
-      setLastSelected(null);
-      await bulkMoveToZone(ids, targetZone);
-    },
-    [selected, bulkMoveToZone]
-  );
-
-  const handleBulkDelete = useCallback(async () => {
-    const ids = [...selected];
-    setSelected(new Set());
-    setLastSelected(null);
+  const handleBulkDelete = async () => {
+    const ids = [...selection.ids];
+    selection.clear();
     await bulkRemoveCards(ids);
-  }, [selected, bulkRemoveCards]);
-
-  const handleSingleRemove = useCallback(
-    (id: string) => {
-      setSelected((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      onRemoveCard(id);
-    },
-    [onRemoveCard]
-  );
+  };
 
   const bulkMoveTargets = moveTargets.map(({ zone: z, label }) => ({
     zone: z,
@@ -224,35 +157,16 @@ export function SecondaryZoneContent({
     content = (
       <div className={gridColsClass(gridCols)}>
         {cards.map((card) => {
-          const isSelected = selected.has(card.id);
+          const isSelected = selection.ids.has(card.id);
           return (
             <div key={card.id} className="relative group/card">
-              {/* Selection box: one name, its state in aria-pressed (WAI-ARIA APG button pattern). */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleSelect(card.id, e.shiftKey);
-                }}
-                className={cn(
-                  SELECT_BOX_CLASS,
-                  "absolute top-1 right-1 z-20",
-                  isSelected
-                    ? "border-[var(--accent)] bg-[var(--accent)] opacity-100"
-                    : [
-                        UNPRESSED_SELECT_BOX_CLASS,
-                        "border-white/60 bg-black/40 group-hover/card:opacity-100",
-                      ]
-                )}
-                aria-label={t("actions.selectCard", { name: card.name })}
-                aria-pressed={isSelected}
-              >
-                {isSelected && (
-                  <span className="text-[var(--on-accent)] text-xs font-bold leading-none">
-                    ✓
-                  </span>
-                )}
-              </button>
+              <CardSelectBox
+                cardName={card.name}
+                isSelected={isSelected}
+                onToggle={(extend) => selection.toggle(card.id, extend)}
+                className="absolute top-1 right-1 z-20"
+                unpressedClassName="border-white/60 bg-black/40 group-hover/card:opacity-100"
+              />
               {/* Highlight ring when selected */}
               {isSelected && (
                 <div className="absolute inset-0 rounded ring-2 ring-[var(--accent)] z-10 pointer-events-none" />
@@ -278,7 +192,7 @@ export function SecondaryZoneContent({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleSingleRemove(card.id);
+                  onRemoveCard(card.id);
                 }}
                 className="absolute top-1 left-1 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg z-10"
                 aria-label={t("actions.removeCard", { name: card.name })}
@@ -308,7 +222,7 @@ export function SecondaryZoneContent({
     content = (
       <>
         {cards.map((card) => {
-          const isSelected = selected.has(card.id);
+          const isSelected = selection.ids.has(card.id);
           return (
             <div
               key={card.id}
@@ -317,35 +231,18 @@ export function SecondaryZoneContent({
                 isSelected && "bg-[var(--accent)]/8"
               )}
             >
-              {/* Selection box, as the grid tile's. */}
-              <button
-                type="button"
-                onClick={(e) => toggleSelect(card.id, e.shiftKey)}
-                className={cn(
-                  SELECT_BOX_CLASS,
-                  "shrink-0 ml-1",
-                  // The box keeps its size; the area around it takes the tap.
-                  "max-sm:[@media(pointer:coarse)]:relative max-sm:[@media(pointer:coarse)]:after:absolute max-sm:[@media(pointer:coarse)]:after:-inset-2",
-                  isSelected
-                    ? "border-[var(--accent)] bg-[var(--accent)]"
-                    : [
-                        UNPRESSED_SELECT_BOX_CLASS,
-                        "border-[var(--border)] group-hover/zone:opacity-100",
-                      ]
-                )}
-                aria-label={t("actions.selectCard", { name: card.name })}
-                aria-pressed={isSelected}
-              >
-                {isSelected && (
-                  <span className="text-[var(--on-accent)] text-xs font-bold leading-none">
-                    ✓
-                  </span>
-                )}
-              </button>
+              <CardSelectBox
+                cardName={card.name}
+                isSelected={isSelected}
+                onToggle={(extend) => selection.toggle(card.id, extend)}
+                // The box keeps its size; the area around it takes the tap.
+                className="shrink-0 ml-1 max-sm:[@media(pointer:coarse)]:relative max-sm:[@media(pointer:coarse)]:after:absolute max-sm:[@media(pointer:coarse)]:after:-inset-2"
+                unpressedClassName="border-[var(--border)] group-hover/zone:opacity-100"
+              />
 
               {/* On a phone the moves go under the row, so the name keeps its width. */}
               <div className="flex-1 min-w-0 max-sm:basis-[calc(100%-4rem)]">
-                <CardListItem card={card} onRemove={handleSingleRemove} />
+                <CardListItem card={card} onRemove={onRemoveCard} />
               </div>
               <div
                 className={cn(
@@ -377,11 +274,13 @@ export function SecondaryZoneContent({
   return (
     <div className="flex flex-col h-full">
       <BulkSelectBar
-        selectedCount={selected.size}
-        totalCount={cards.length}
+        selectedCount={copiesOf(
+          cards.filter((card) => selection.ids.has(card.id))
+        )}
+        totalCount={copiesOf(cards)}
         moveTargets={bulkMoveTargets}
-        onSelectAll={handleSelectAll}
-        onDeselectAll={handleDeselectAll}
+        onSelectAll={selection.selectAll}
+        onDeselectAll={selection.clear}
         onBulkMove={handleBulkMove}
         onBulkDelete={handleBulkDelete}
       />
