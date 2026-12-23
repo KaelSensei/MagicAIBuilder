@@ -1,12 +1,15 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { ChevronRight, SkipForward } from "lucide-react";
+import { ChevronLeft, ChevronRight, SkipForward } from "lucide-react";
+import { TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
-import { PHASES, type Phase } from "@/lib/playtest/engine";
+import { isFirstPhase, PHASES, type Phase } from "@/lib/playtest/engine";
 
 interface PhaseTrackerProps {
   readonly turn: number;
   readonly phase: Phase;
+  /** Corrects a mistaken "next phase": the marker goes back one step, inside the turn. */
+  readonly onPreviousPhase: () => void;
   readonly onNextPhase: () => void;
   readonly onNextTurn: () => void;
 }
@@ -14,6 +17,7 @@ interface PhaseTrackerProps {
 export function PhaseTracker({
   turn,
   phase,
+  onPreviousPhase,
   onNextPhase,
   onNextTurn,
 }: PhaseTrackerProps) {
@@ -53,6 +57,18 @@ export function PhaseTracker({
 
       {/* Action buttons */}
       <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={onPreviousPhase}
+          disabled={isFirstPhase({ phase })}
+          aria-label={t("phaseTracker.previousPhase")}
+          className={cn(
+            TOUCH_MIN_WIDTH,
+            "flex shrink-0 items-center justify-center px-2.5 py-2 bg-[var(--accent-soft)] hover:bg-[var(--surface-hover)] text-[var(--accent-text)] rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+          )}
+        >
+          <ChevronLeft size={16} aria-hidden="true" />
+        </button>
         <button
           type="button"
           onClick={onNextPhase}

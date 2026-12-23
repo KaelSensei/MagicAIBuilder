@@ -75,7 +75,7 @@ describe("CommanderDamageTally", () => {
     expect(screen.getByText("40")).toBeVisible();
   });
 
-  it("records from the keyboard alone, and undo restores the previous tally", async () => {
+  it("records from the keyboard alone, and undo leaves the tally", async () => {
     const user = await startPlaytest(makeDeck());
     const record = screen.getByRole("button", {
       name: "Record damage from Kenrith to Opponent 3",
@@ -87,9 +87,12 @@ describe("CommanderDamageTally", () => {
     await user.keyboard(" ");
     expect(opponent(3).getByText("10 from Kenrith")).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: /undo last action/i }));
+    // The tally is the player's own note: with no move of cards there is nothing to undo.
+    expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Draw card" }));
+    await user.click(screen.getByRole("button", { name: "Undo" }));
 
-    expect(opponent(3).getByText("5 from Kenrith")).toBeVisible();
+    expect(opponent(3).getByText("10 from Kenrith")).toBeVisible();
   });
 
   it.each(["0", "-3", "2.5"])(
@@ -120,6 +123,53 @@ describe("CommanderDamageTally", () => {
     ).toBeNull();
   });
 
+  it("takes a wrong amount off again, and the loss mark goes with it", async () => {
+    const user = await startPlaytest(makeDeck());
+    const amount = screen.getByLabelText("Combat damage");
+    const takeOff = opponent(1).getByRole("button", {
+      name: "Take off damage from Kenrith to Opponent 1",
+    });
+    await user.type(amount, "21");
+    expect(takeOff).toBeDisabled();
+    await user.click(
+      screen.getByRole("button", {
+        name: "Record damage from Kenrith to Opponent 1",
+      })
+    );
+    expect(opponent(1).getByText(/Lost to commander damage/)).toBeVisible();
+
+    await user.click(takeOff);
+
+    expect(opponent(1).getByText("0 from Kenrith")).toBeVisible();
+    expect(opponent(1).queryByText(/Lost to commander damage/)).toBeNull();
+    expect(takeOff).toBeDisabled();
+    expect(
+      screen.getByText(
+        "Correction: 21 combat damage from Kenrith to opponent 1 taken off (0 in total)"
+      )
+    ).toBeVisible();
+  });
+
+  it("offers no correction above the total, nor without an amount", async () => {
+    const user = await startPlaytest(makeDeck());
+    const amount = screen.getByLabelText("Combat damage");
+    const takeOff = opponent(1).getByRole("button", {
+      name: "Take off damage from Kenrith to Opponent 1",
+    });
+    await user.type(amount, "7");
+    await user.click(
+      screen.getByRole("button", {
+        name: "Record damage from Kenrith to Opponent 1",
+      })
+    );
+    expect(takeOff).toBeEnabled();
+
+    await user.clear(amount);
+    expect(takeOff).toBeDisabled();
+    await user.type(amount, "8");
+    expect(takeOff).toBeDisabled();
+  });
+
   it("speaks French", async () => {
     await startPlaytest(makeDeck(), "fr");
 
@@ -131,5 +181,10 @@ describe("CommanderDamageTally", () => {
         name: "Enregistrer les blessures de Kenrith infligées à l’adversaire 1",
       })
     ).toBeVisible();
+    expect(
+      screen.getByRole("button", {
+        name: "Retirer des blessures de Kenrith à l’adversaire 1",
+      })
+    ).toHaveTextContent("Retirer");
   });
 });

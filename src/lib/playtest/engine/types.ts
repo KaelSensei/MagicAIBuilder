@@ -108,7 +108,10 @@ export type ToggledDesignation = "monarch" | "initiative";
 /** The game's day/night designation; it starts as neither (CR 732.1). */
 export type DayNight = "neither" | "day" | "night";
 
-/** What the game can become once play starts: day or night, never back to neither (CR 732.1). */
+/**
+ * What the game can become once play starts: day or night, never back to neither (CR 732.1). Only
+ * the player's correction of a mistake goes back (`applyClearDayNight`).
+ */
 export type DayOrNight = Exclude<DayNight, "neither">;
 
 /**
@@ -178,6 +181,8 @@ export type PlaytestLogMessage =
         | "untappedAll"
         | "libraryShuffled"
         | "gotCitysBlessing"
+        | "citysBlessingRemoved"
+        | "dayNightCleared"
         | "becameMonarch"
         | "opponentBecameMonarch"
         | "tookInitiative"
@@ -188,7 +193,7 @@ export type PlaytestLogMessage =
       readonly params: { readonly turn: number };
     }
   | {
-      readonly key: "advancedToPhase";
+      readonly key: "advancedToPhase" | "steppedBackToPhase";
       readonly params: { readonly phase: Phase };
     }
   | {
@@ -224,7 +229,7 @@ export type PlaytestLogMessage =
       readonly params: AmountLogParams & { readonly cause: string };
     }
   | {
-      readonly key: "commanderDamage";
+      readonly key: "commanderDamage" | "commanderDamageCorrected";
       readonly params: CardLogParams &
         AmountLogParams & { readonly opponent: number; readonly total: number };
     }
@@ -241,7 +246,7 @@ export type PlaytestLogMessage =
       readonly params: { readonly to: DayOrNight };
     }
   | {
-      readonly key: "ringTempted";
+      readonly key: "ringTempted" | "ringTemptationRemoved";
       readonly params: { readonly total: number };
     };
 
@@ -265,11 +270,35 @@ export interface PlaytestActionLogEntry {
 }
 
 /**
- * An action for undo/redo.
+ * The part of a game a move of cards changes, and so the part an undo puts back: the zones, and
+ * the turn, its first draw and the mulligans, which move with them. All the rest is what the
+ * player notes by hand.
  */
-export interface UndoHistoryEntry {
+export type GameTable = Pick<
+  PlaytestEngine,
+  | "turn"
+  | "phase"
+  | "tookFirstTurnDraw"
+  | "mulliganCount"
+  | "cardsToBottom"
+  | "hand"
+  | "library"
+  | "battlefield"
+  | "graveyard"
+  | "exile"
+  | "commandZone"
+>;
+
+/** One move of cards, as `history.ts` keeps it to take it back and to restore it. */
+export interface CardMove {
+  /** When the move was made; it tells apart two moves that say the same thing. */
   readonly timestamp: number;
-  readonly state: PlaytestEngine;
+  /** What the move's own log line says. */
+  readonly message: PlaytestLogMessage;
+  readonly before: GameTable;
+  readonly after: GameTable;
+  /** The log lines the move wrote. */
+  readonly lines: readonly PlaytestActionLogEntry[];
 }
 
 /**
@@ -284,6 +313,11 @@ export interface PlaytestEngine {
    * draws on turn 1 (CR 103.8c); in a two-player game they skip that draw (CR 103.8a).
    */
   readonly multiplayer: boolean;
+  /**
+   * True once a multiplayer game has taken its turn-1 draw (CR 103.8c), so that going back to the
+   * Draw step of turn 1 does not owe it again.
+   */
+  readonly tookFirstTurnDraw: boolean;
 
   /** Mulligans taken for the opening hand. */
   readonly mulliganCount: number;
@@ -319,8 +353,10 @@ export interface PlaytestEngine {
   readonly actionLog: readonly PlaytestActionLogEntry[];
   readonly nextActionId: number;
 
-  // Undo
-  readonly history: readonly UndoHistoryEntry[];
+  /** The moves of cards an undo can take back, the last one first. */
+  readonly history: readonly CardMove[];
+  /** The moves of cards undone since the last one, which a redo restores, the last undone first. */
+  readonly undoneMoves: readonly CardMove[];
 }
 
 /**

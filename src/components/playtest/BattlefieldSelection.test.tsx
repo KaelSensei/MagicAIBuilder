@@ -204,7 +204,7 @@ describe("selecting several permanents", () => {
 
 // ─── Acting on the selection ──────────────────────────────────────────────
 describe("acting on the selected permanents together", () => {
-  it("taps them in one step and keeps them selected for the next action", async () => {
+  it("taps them together and keeps them selected for the next action", async () => {
     const { user } = renderGame();
     const before = game();
     await user.click(selectToggle());
@@ -221,7 +221,7 @@ describe("acting on the selected permanents together", () => {
     expect(
       screen.getByText("Tapped Llanowar Elves and Grizzly Bears")
     ).toBeVisible();
-    expect(game().history).toHaveLength(before.history.length + 1);
+    expect(game().actionLog).toHaveLength(before.actionLog.length + 1);
     expect(action("Tap")).toBeDisabled();
 
     await user.click(action("Untap"));
@@ -256,10 +256,9 @@ describe("acting on the selected permanents together", () => {
       expect(selectToggle()).toHaveAttribute("aria-pressed", "false");
       expect(selectToggle()).toHaveFocus();
 
-      await user.click(
-        screen.getByRole("button", { name: /undo last action/i })
-      );
-      expect(game()).toBe(before);
+      await user.click(screen.getByRole("button", { name: "Undo" }));
+      expect(game().battlefield).toEqual(before.battlefield);
+      expect(game()[zone]).toEqual(before[zone]);
     }
   );
 
@@ -269,10 +268,8 @@ describe("acting on the selected permanents together", () => {
     await user.click(box("Select Llanowar Elves"));
     await user.click(box("Select Grizzly Bears"));
 
-    // Undo the Ring's tap, then the Bears' arrival.
-    const undo = screen.getByRole("button", { name: /undo last action/i });
-    await user.click(undo);
-    await user.click(undo);
+    // Undo the Bears' arrival.
+    await user.click(screen.getByRole("button", { name: "Undo" }));
 
     expect(groupActions().getByRole("status")).toHaveTextContent(
       "1 permanent selected"

@@ -21,15 +21,15 @@ import type { TokenLibraryEntry } from "@/lib/deck/token-library";
 import {
   defaultNewId,
   defaultPlaytestCommandDeps,
-  lastStep,
+  historyNotice,
   reducePlaytest,
   type CardZone,
+  type HistoryNotice,
   type PlaytestCommand,
   type PlaytestCommandDeps,
   type PlaytestDeps,
   type PlaytestEngine,
   type PlaytestTokenSpec,
-  type UndoneStep,
 } from "./engine";
 import {
   buildSetup,
@@ -66,8 +66,8 @@ interface PlaytestStore extends SavedGameState, SavedGameActions {
   isActive: boolean;
   /** Retained so resetPlaytest can deal the original deck again. */
   setup: PlaytestSetup | null;
-  /** The step the last undo took back, until the next move; null when there is none to say. */
-  undone: UndoneStep | null;
+  /** What the last undo or redo did, until the next move; null when there is none to say. */
+  historyNotice: HistoryNotice | null;
 
   // Lifecycle
   /** Deals a new session; the options hold only for this session. */
@@ -83,6 +83,8 @@ interface PlaytestStore extends SavedGameState, SavedGameActions {
   /** Settles a pending mulligan by bottoming these hand cards, in order. */
   bottomCards: (cardIds: readonly string[]) => void;
   nextPhase: () => void;
+  /** Corrects a mistaken `nextPhase`: goes back one step inside the turn. */
+  previousPhase: () => void;
   nextTurn: () => void;
   damage: (amount: number, description?: string) => void;
   heal: (amount: number) => void;
@@ -100,15 +102,25 @@ interface PlaytestStore extends SavedGameState, SavedGameActions {
   recordMana: (amount: number) => void;
   editLogEntry: (entryId: number, description: string) => void;
   removeLogEntry: (entryId: number) => void;
+  /** Takes back the last move of cards; what the player noted since stays. */
   undo: () => void;
+  /** Restores the move of cards the last undo took back. */
+  redo: () => void;
 }
+
+/** What a command that changed `engine` says of the undo or the redo it is; null for a move. */
+const noticeOf = (
+  engine: PlaytestEngine,
+  { type }: PlaytestCommand
+): HistoryNotice | null =>
+  type === "undo" || type === "redo" ? historyNotice(engine, type) : null;
 
 /** The state between two games. */
 const NO_GAME = {
   engine: null,
   isActive: false,
   setup: null,
-  undone: null,
+  historyNotice: null,
   ...NO_SAVED_GAME,
 } as const;
 
@@ -167,11 +179,14 @@ export const createPlaytestStore = (
       set((state) => {
         if (!state.engine) return state;
         const engine = reducePlaytest(state.engine, command, commandDeps);
-        // A move that does not apply returns the same game: what was undone still stands.
+        // A move that does not apply returns the same game: what was said still stands.
         if (engine === state.engine) return state;
 
-        const undone = command.type === "undo" ? lastStep(state.engine) : null;
-        return { engine, undone, saveNotice: noticeAfterMove(state) };
+        return {
+          engine,
+          historyNotice: noticeOf(state.engine, command),
+          saveNotice: noticeAfterMove(state),
+        };
       });
     },
 
@@ -179,6 +194,7 @@ export const createPlaytestStore = (
     mulligan: () => get().dispatch({ type: "mulligan" }),
     bottomCards: (cardIds) => get().dispatch({ type: "bottomCards", cardIds }),
     nextPhase: () => get().dispatch({ type: "nextPhase" }),
+    previousPhase: () => get().dispatch({ type: "previousPhase" }),
     nextTurn: () => get().dispatch({ type: "nextTurn" }),
     damage: (amount, description) =>
       get().dispatch({ type: "damage", amount, description }),
@@ -201,6 +217,7 @@ export const createPlaytestStore = (
     removeLogEntry: (entryId) =>
       get().dispatch({ type: "removeLogEntry", entryId }),
     undo: () => get().dispatch({ type: "undo" }),
+    redo: () => get().dispatch({ type: "redo" }),
   }));
 };
 
