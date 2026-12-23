@@ -6,13 +6,14 @@
  *
  * @module components/collection/CollectionListRow
  */
-import { useCallback } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { memo, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { Image as ImageIcon, Trash2 } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import { CollectionCardTooltip } from "./CollectionCardTooltip";
 import { CollectionQuantityControl } from "./CollectionQuantityControl";
 import { PrintingDeckUsage } from "./PrintingDeckUsage";
+import { useRowPrices } from "./useRowPrices";
 import type { CollectionRowProps } from "./collection-row-props";
 
 /**
@@ -44,26 +45,24 @@ const LIST_ROW_REMOVE_CLASS = cn(
 const LIST_ROW_FIGURE_CLASS =
   "text-sm text-[var(--text-secondary)] max-sm:before:content-[attr(data-label)] max-sm:before:mr-2 max-sm:before:text-xs max-sm:before:uppercase";
 
-/** One owned row in the list: name, copies, foil, condition and what the copies are worth. */
-export function CollectionListRow({
+/**
+ * One owned row in the list: name, copies, foil, condition and what the copies
+ * are worth. Ordered by the price of one copy, a row of several says that price
+ * too, or the order would look wrong. Not drawn again while its row is the same.
+ */
+export const CollectionListRow = memo(function CollectionListRow({
   card,
+  orderedBy,
   onRemove,
   onQuantityChange,
   onOpenPrintings,
 }: CollectionRowProps) {
   const t = useTranslations("collection");
-  const format = useFormatter();
+  const { allCopies, oneCopy } = useRowPrices(card);
   const handleQuantityChange = useCallback(
     (quantity: number) => onQuantityChange(card, quantity),
     [card, onQuantityChange]
   );
-  const value =
-    card.price === null || card.price === undefined
-      ? "—"
-      : format.number(card.price * card.quantity, {
-          style: "currency",
-          currency: "USD",
-        });
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 px-3 py-2 rounded hover:bg-[var(--surface-hover)] items-center group">
@@ -92,7 +91,10 @@ export function CollectionListRow({
         quantity={card.quantity}
         onQuantityChange={handleQuantityChange}
       />
-      <span data-label={t("listHeaders.foil")} className={LIST_ROW_FIGURE_CLASS}>
+      <span
+        data-label={t("listHeaders.foil")}
+        className={LIST_ROW_FIGURE_CLASS}
+      >
         {card.foil ? (
           <span className="text-[var(--accent-text)] text-xs font-medium">
             {t("foilBadge")}
@@ -101,11 +103,20 @@ export function CollectionListRow({
           "—"
         )}
       </span>
-      <span data-label={t("listHeaders.condition")} className={LIST_ROW_FIGURE_CLASS}>
+      <span
+        data-label={t("listHeaders.condition")}
+        className={LIST_ROW_FIGURE_CLASS}
+      >
         {card.condition ?? "—"}
       </span>
-      <span data-label={t("listHeaders.value")} className={LIST_ROW_FIGURE_CLASS}>
-        {value}
+      <span
+        data-label={t("listHeaders.value")}
+        className={LIST_ROW_FIGURE_CLASS}
+      >
+        {allCopies}
+        {orderedBy === "price" && oneCopy !== null && card.quantity > 1 && (
+          <span className="block text-xs">{oneCopy}</span>
+        )}
       </span>
       <button
         type="button"
@@ -117,4 +128,4 @@ export function CollectionListRow({
       </button>
     </div>
   );
-}
+});

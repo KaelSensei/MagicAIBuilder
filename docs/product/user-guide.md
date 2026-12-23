@@ -543,9 +543,13 @@ The `/collection` page shows:
 - **Total Cards** — total physical copies across all entries
 - **Total Value** — each entry's quantity times its saved price, added up, in US dollars. The saved price is the Scryfall USD market price the app had for that printing when you first added it, or when you last changed its printing. It is not a purchase price, and it does not follow the market afterwards. It is the regular (non-foil) price, even for a foil copy. When some copies have no price, the total covers the others, and a line under it says how many copies have none. When no copy has a price, a dash replaces the total.
 
-Switch between **Grid view** (card art) and **List view** (table with quantity controls) using the icons in the top right.
+Switch between **Grid view** (card art) and **List view** (table with quantity controls) using the icons beside the search bar.
 
-Use the **search bar** to filter your collection by card name.
+Use the **search bar** to filter your collection by card name. The **Show** list narrows it to the foils, the non-foils, or the cards **without a price**. The three figures, **Copy** and **CSV** always cover your whole collection.
+
+**Sort by** orders the cards by name, by the value of all the copies of a card, by the price of one copy, or by the number of copies. Cards without a price come last in both price orders. A card you edit keeps its place until you choose another view, so it does not move away under the pointer.
+
+A large collection is shown 120 cards at a time, with the pages above and below the cards. This browser remembers the layout and the order for your next visit; the search and the **Show** list start afresh.
 
 ### Seeing Card Art + Changing Printings
 
@@ -561,7 +565,7 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 **In Grid view:** Hover over a card to see quantity controls and a Remove button.
 
-**When a change is not saved:** a message names the card, and the page goes back to the last saved quantity or printing; use the same control again to retry. The **Add Card** dialog keeps the card, quantity, condition and finish you chose, and tells a search that failed from one that found no card. In a deck, **Mark all owned** says how many cards were not added; pressing it again sends only those.
+**When a change is not saved:** a message names the card, and the page goes back to the last saved quantity or printing; use the same control again to retry. When your session has ended, the page says so and offers **Sign in** instead. The **Add Card** dialog keeps the card, quantity, condition and finish you chose, and tells a search that failed from one that found no card. In a deck, **Mark all owned** says how many cards were not added; pressing it again sends only those.
 
 ### Seeing Your Collection in the Deck Builder
 

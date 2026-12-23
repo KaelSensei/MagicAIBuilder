@@ -432,6 +432,8 @@ export interface CollectionCardSeed {
   readonly name: string;
   readonly quantity?: number;
   readonly foil?: boolean;
+  /** One copy's price in US dollars; no known price when omitted. */
+  readonly price?: number;
 }
 
 /**
