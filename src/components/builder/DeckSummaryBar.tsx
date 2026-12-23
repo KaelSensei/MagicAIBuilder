@@ -14,6 +14,10 @@ import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
+import {
+  DeckFigure,
+  PRESSABLE_WORDS_CLASS,
+} from "@/components/deck/ShowInDeck";
 import { cn } from "@/components/ui/utils";
 import { useDeckPrice } from "@/hooks/useDeckPrice";
 import { formatUsdPrice } from "@/i18n/number-format";
@@ -204,7 +208,14 @@ function TypeCounts({ deck }: { readonly deck: Deck }) {
         )}
       >
         {typeCounts.map(({ type, count }) => (
-          <li key={type}>{t(`types.${type}`, { count })}</li>
+          <li key={type}>
+            {/* The margin takes the target's extra height back, so the line keeps its own. */}
+            <DeckFigure count={count} filter={{ type }} className="-my-1">
+              <span className={PRESSABLE_WORDS_CLASS}>
+                {t(`types.${type}`, { count })}
+              </span>
+            </DeckFigure>
+          </li>
         ))}
       </ul>
     </>

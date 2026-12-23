@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { countDeckCardTypes, primaryCardType } from "./deck-type-counts";
+import { landShapeOf } from "./land-shape";
 
 describe("primaryCardType", () => {
   it.each([
@@ -61,6 +62,13 @@ describe("primaryCardType", () => {
     });
 
     expect(primaryCardType(emeria)).toBe("sorcery");
+  });
+
+  it("counts a card saved without its type line as a land when it is filed as one, as the statistics do", () => {
+    const savedLand = aDeckCard({ typeLine: "", category: "land" });
+
+    expect(landShapeOf(savedLand).kind).toBe("land");
+    expect(primaryCardType(savedLand)).toBe("land");
   });
 });
 

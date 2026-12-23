@@ -9,7 +9,7 @@
  * @module deck/DeckFilterBar
  */
 import { useFormatter, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   isDeckFilterOn,
   type DeckViewFilter,
@@ -32,6 +32,11 @@ export interface DeckFilterBarProps {
   readonly onFilterChange: (filter: DeckViewFilter) => void;
   /** Called when a chip or "Clear all" is pressed and leaves the page. */
   readonly onControlGone: () => void;
+  /**
+   * Whether the first chip is to take the focus now, asked at each change of
+   * the filter: a figure pressed in the statistics leaves the player there.
+   */
+  readonly takeFocusRequest: () => boolean;
   /** Copies the filter keeps, command zone included. */
   readonly shownCopies: number;
   /** The deck's copies, as the Main tab counts them. */
@@ -48,6 +53,7 @@ export function DeckFilterBar({
   filter,
   onFilterChange,
   onControlGone,
+  takeFocusRequest,
   shownCopies,
   totalCopies,
   hiddenAdditions,
@@ -56,6 +62,10 @@ export function DeckFilterBar({
   const format = useFormatter();
   const translationOf = useLocalizedDeckLookup();
   const isOn = isDeckFilterOn(filter);
+  const firstChipRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (takeFocusRequest()) firstChipRef.current?.focus();
+  }, [filter, takeFocusRequest]);
   return (
     <section
       aria-label={t("label")}
@@ -83,6 +93,7 @@ export function DeckFilterBar({
             filter={filter}
             onFilterChange={onFilterChange}
             onControlGone={onControlGone}
+            firstChipRef={firstChipRef}
           />
         )}
       </div>
