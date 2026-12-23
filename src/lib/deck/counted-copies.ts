@@ -64,15 +64,22 @@ export function copiesCountedFor(
   return copiesInZones(deck, name, DECK_ZONES) + commandZoneCopies(deck, name);
 }
 
+/** The copies on a list of rows: eight Forests on one row are eight cards. */
+export function copiesOf(
+  rows: readonly Pick<CountedRow, "quantity">[]
+): number {
+  return rows.reduce((copies, row) => copies + row.quantity, 0);
+}
+
 /** The copies of `name` on the rows of `zones`. */
 function copiesInZones(
   deck: CountedCopiesDeck,
   name: string,
   zones: ReadonlySet<DeckZone>
 ): number {
-  return deck.cards
-    .filter((row) => row.name === name && zones.has(row.zone))
-    .reduce((copies, row) => copies + row.quantity, 0);
+  return copiesOf(
+    deck.cards.filter((row) => row.name === name && zones.has(row.zone))
+  );
 }
 
 /**

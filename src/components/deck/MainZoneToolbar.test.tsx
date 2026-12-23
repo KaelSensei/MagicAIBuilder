@@ -5,7 +5,9 @@
  */
 import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useMainDeckSelection } from "@/hooks/useMainDeckSelection";
 import { onDemandPart } from "@/lib/async/on-demand-part";
 import {
   aChunkLoadError,
@@ -18,21 +20,35 @@ import { renderWithProviders } from "@/test/render";
 import { DeckFilterBar } from "./DeckFilterBar";
 import { MainZoneToolbar } from "./MainZoneToolbar";
 
-/** Renders the toolbar of a one-card deck, with code that waits for the test. */
-function renderToolbar() {
-  const code = controlledImport<typeof DeckFilterBar>();
-  renderWithProviders(
+const CARDS = [aDeckCard()];
+
+/** The toolbar of a one-card deck, with the filter's code the test passes. */
+function Toolbar({ code }: Pick<ComponentProps<typeof MainZoneToolbar>, "code">) {
+  const selection = useMainDeckSelection("deck-1", [
+    { key: "all", cards: CARDS },
+  ]);
+  return (
     <MainZoneToolbar
       deckId="deck-1"
       groupKeys={[]}
-      cards={[aDeckCard()]}
+      cards={CARDS}
       filter={NO_DECK_FILTER}
       onFilterChange={vi.fn()}
+      shownCards={CARDS}
       shownCopies={1}
       totalCopies={1}
       hiddenAdditions={[]}
-      code={onDemandPart("DeckFilterBar", code.importCode)}
+      selection={selection}
+      code={code}
     />
+  );
+}
+
+/** Renders the toolbar with code that waits for the test. */
+function renderToolbar() {
+  const code = controlledImport<typeof DeckFilterBar>();
+  renderWithProviders(
+    <Toolbar code={onDemandPart("DeckFilterBar", code.importCode)} />
   );
   return code.calls;
 }
