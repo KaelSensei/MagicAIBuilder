@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { CardTooltip } from "@/components/card/CardTooltip";
+import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
 import {
   describeCompanionCondition,
   detectCompanionConditionFromDeckCard,
@@ -92,8 +93,8 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
       )}
       {warnings.length > 0 && (
         <ul className={`mt-2 space-y-1 text-[0.6875rem] leading-snug list-disc pl-3.5 ${hasColorViolation ? "text-red-400" : "text-amber-400/95"}`}>
-          {warnings.map((w, i) => (
-            <li key={`${i}-${w.slice(0, 24)}`}>{w}</li>
+          {warnings.map((warning) => (
+            <li key={warning.kind}>{englishDeckWarning(warning)}</li>
           ))}
         </ul>
       )}

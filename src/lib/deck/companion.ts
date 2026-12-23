@@ -1,8 +1,10 @@
 // Ikoria-style Companion: detection, human-readable rules, and deck checks
 import type { Deck, DeckCard } from "./types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import type { CompanionWarning } from "./deck-warning";
 import { PIP_COLORS } from "./mana-alignment";
 import { isPermanentCard } from "./permanent-card";
+import { sortedUniqueNames } from "./sorted-unique-names";
 
 /** Banned specifically as companion in Commander (deck may still run the card). */
 export const LUTRI_SPELLCHASER_NAME = "Lutri, the Spellchaser";
@@ -129,6 +131,14 @@ function isLandTypeLine(typeLine: string): boolean {
   return typeLine.toLowerCase().includes("land");
 }
 
+/** How many offending names a companion warning gives before it says there are more. */
+const NAMED_OFFENDERS = 3;
+
+/** Whether a deck meets a companion's rule and, when it does not, what breaks it. */
+export type CompanionCheck =
+  | { readonly valid: true; readonly reason?: undefined }
+  | { readonly valid: false; readonly reason: CompanionWarning };
+
 /**
  * Validates deck + commander + partner against a known Companion rule.
  * Unknown / custom rules return valid (manual check).
@@ -138,7 +148,7 @@ export function validateCompanionCondition(
   deckCards: readonly CompanionCheckCard[],
   commander: CompanionCheckCard | null,
   partner: CompanionCheckCard | null
-): { valid: boolean; reason?: string } {
+): CompanionCheck {
   const pool = deckCardsForCompanionCheck(deckCards);
   const allCards = [...(commander ? [commander] : []), ...(partner ? [partner] : []), ...pool];
 
@@ -152,15 +162,15 @@ export function validateCompanionCondition(
       );
       if (violators.length > 0) {
         // Unique, alphabetical names keep the sample independent of deck row order.
-        const names = [...new Set(violators.map((c) => c.name))].toSorted(
-          (left, right) =>
-            left.localeCompare(right, "en", { sensitivity: "base" }) || left.localeCompare(right)
-        );
-        const sample = names.slice(0, 3).join(", ");
-        const suffix = names.length > 3 ? ", …" : "";
+        const names = sortedUniqueNames(violators.map((c) => c.name));
         return {
           valid: false,
-          reason: `Companion needs mana value ≤ ${companion.value} on each permanent card; check: ${sample}${suffix}`,
+          reason: {
+            kind: "companionManaValue",
+            max: companion.value,
+            names: names.slice(0, NAMED_OFFENDERS),
+            hasMore: names.length > NAMED_OFFENDERS,
+          },
         };
       }
       return { valid: true };
@@ -174,7 +184,7 @@ export function validateCompanionCondition(
         const violatingCopies = violators.reduce((total, card) => total + card.quantity, 0);
         return {
           valid: false,
-          reason: `Companion needs even mana values on nonland cards; ${violatingCopies} card(s) have odd mana value`,
+          reason: { kind: "companionOddManaValue", count: violatingCopies },
         };
       }
       return { valid: true };
@@ -188,7 +198,7 @@ export function validateCompanionCondition(
       if (violators.length > 0) {
         return {
           valid: false,
-          reason: `Companion needs mono-color identity on each card; ${violators.length} multicolor card(s)`,
+          reason: { kind: "companionMulticolor", count: violators.length },
         };
       }
       return { valid: true };
@@ -199,7 +209,11 @@ export function validateCompanionCondition(
       if (nonlands.length > companion.value) {
         return {
           valid: false,
-          reason: `Companion allows at most ${companion.value} nonlands; you have ${nonlands.length}`,
+          reason: {
+            kind: "companionNonlandLimit",
+            max: companion.value,
+            count: nonlands.length,
+          },
         };
       }
       return { valid: true };
@@ -241,14 +255,20 @@ export function describeCompanionCondition(condition: CompanionCondition): strin
   }
 }
 
-/** Warnings for stats and bracket scoring (not hard errors). */
-export function getCompanionDeckWarnings(deck: Deck): readonly string[] {
-  const out: string[] = [];
+/**
+ * What is wrong with the deck's companion, for the companion's row and the bracket panel.
+ * None of it stops the player.
+ *
+ * @param deck - the deck on screen
+ * @returns the warnings, none for a deck without a companion
+ */
+export function getCompanionDeckWarnings(deck: Deck): readonly CompanionWarning[] {
+  const out: CompanionWarning[] = [];
   const comp = deck.companion;
   if (!comp) return out;
 
   if (comp.name === LUTRI_SPELLCHASER_NAME) {
-    out.push("Lutri is banned as a companion in Commander.");
+    out.push({ kind: "companionBanned" });
   }
 
   if (deck.commander) {
@@ -259,9 +279,7 @@ export function getCompanionDeckWarnings(deck: Deck): readonly string[] {
     // Canonical WUBRG order, deduplicated, so the warning does not depend on card data order.
     const bad = PIP_COLORS.filter((c) => comp.colorIdentity.includes(c) && !allowed.has(c));
     if (bad.length > 0) {
-      out.push(
-        `Companion color identity (${bad.join(", ")}) is outside commander identity`
-      );
+      out.push({ kind: "companionColors", colors: bad });
     }
   }
 
@@ -273,7 +291,7 @@ export function getCompanionDeckWarnings(deck: Deck): readonly string[] {
       deck.commander,
       deck.partner
     );
-    if (!result.valid && result.reason) {
+    if (!result.valid) {
       out.push(result.reason);
     }
   }

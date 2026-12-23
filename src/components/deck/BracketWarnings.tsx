@@ -15,12 +15,13 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, X } from "lucide-react";
+import type { DeckWarning } from "@/lib/deck/deck-warning";
 import type { TargetMismatch } from "@/lib/deck/target-mismatch";
 import { GroupedDeckWarnings } from "./GroupedDeckWarnings";
 
 interface BracketWarningsProps {
-  /** The English warnings of `BracketScore.warnings`. */
-  readonly warnings: readonly string[];
+  /** The warnings of `BracketScore.warnings`. */
+  readonly warnings: readonly DeckWarning[];
   /** The estimate above the target, from `targetMismatch`; null adds no warning. */
   readonly mismatch: TargetMismatch | null;
 }
@@ -40,8 +41,8 @@ export function BracketWarnings({ warnings, mismatch }: BracketWarningsProps) {
         }),
       ]
     : [];
-  const shown = [...warnings, ...strategyNotes];
-  const warningKey = shown.join("\u0000");
+  const shownCount = warnings.length + strategyNotes.length;
+  const warningKey = JSON.stringify([warnings, mismatch]);
 
   // Bring new or changed warnings back into view without changing the
   // deterministic score calculation itself.
@@ -49,7 +50,7 @@ export function BracketWarnings({ warnings, mismatch }: BracketWarningsProps) {
     setDismissed(false);
   }, [warningKey]);
 
-  if (shown.length === 0) return null;
+  if (shownCount === 0) return null;
   if (dismissed) {
     return (
       <div className="border-t border-[var(--line)] pt-3">
@@ -61,7 +62,7 @@ export function BracketWarnings({ warnings, mismatch }: BracketWarningsProps) {
         >
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span>{t("bracket.warnings")}</span>
-          <span className="ml-auto">{shown.length}</span>
+          <span className="ml-auto">{shownCount}</span>
         </button>
       </div>
     );

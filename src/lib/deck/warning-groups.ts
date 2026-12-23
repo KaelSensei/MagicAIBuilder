@@ -1,52 +1,55 @@
+/**
+ * Sorts the deck's warnings by the action they ask for: fix the list, tune the strategy, or read
+ * an optional advice.
+ *
+ * Deck analysis, pure. The group follows from a warning's kind, never from its words, so it is the
+ * same in every language.
+ *
+ * @module deck/warning-groups
+ */
+import type { DeckWarning } from "./deck-warning";
+
+/** The deck's warnings, each in one group, in the order they came. */
 export interface DeckWarningGroups {
-  readonly legality: readonly string[];
-  readonly strategy: readonly string[];
-  readonly advice: readonly string[];
+  readonly legality: readonly DeckWarning[];
+  readonly strategy: readonly DeckWarning[];
+  readonly advice: readonly DeckWarning[];
 }
 
-const LEGALITY_MARKERS = [
-  "banned",
-  "color identity",
-  "deck has only",
-  "cards — needs",
-  "not legal",
-  "cannot be",
-  "companion requirement",
-  "companion needs",
-];
-
-const STRATEGY_MARKERS = [
-  "low ramp",
-  "low card draw",
-  "low land",
-  "combo",
-  "bracket mismatch",
-  "bracket 4 minimum",
-];
+/** The group of every kind of warning. */
+const GROUP_OF_KIND = {
+  bannedCards: "legality",
+  colorIdentity: "legality",
+  incompleteDeck: "legality",
+  companionBanned: "legality",
+  companionColors: "legality",
+  companionManaValue: "legality",
+  companionOddManaValue: "legality",
+  companionMulticolor: "legality",
+  companionNonlandLimit: "legality",
+  twoCardCombos: "strategy",
+  gameChangerFloor: "strategy",
+  lowRamp: "strategy",
+  lowDraw: "strategy",
+  lowLands: "strategy",
+  gameChangers: "advice",
+} as const satisfies Record<DeckWarning["kind"], keyof DeckWarningGroups>;
 
 /**
- * Group deterministic deck warnings by the action they require.
+ * Groups the deck's warnings by the action they require.
  *
- * @param warnings - warning messages produced by deck analysis
- * @returns warnings partitioned without dropping unknown messages
+ * @param warnings - the warnings of `BracketScore.warnings`
+ * @returns every warning in its group
  */
 export function groupDeckWarnings(
-  warnings: readonly string[]
+  warnings: readonly DeckWarning[]
 ): DeckWarningGroups {
-  const legality: string[] = [];
-  const strategy: string[] = [];
-  const advice: string[] = [];
-
+  const legality: DeckWarning[] = [];
+  const strategy: DeckWarning[] = [];
+  const advice: DeckWarning[] = [];
+  const groups = { legality, strategy, advice };
   for (const warning of warnings) {
-    const normalized = warning.toLowerCase();
-    if (LEGALITY_MARKERS.some((marker) => normalized.includes(marker))) {
-      legality.push(warning);
-    } else if (STRATEGY_MARKERS.some((marker) => normalized.includes(marker))) {
-      strategy.push(warning);
-    } else {
-      advice.push(warning);
-    }
+    groups[GROUP_OF_KIND[warning.kind]].push(warning);
   }
-
-  return { legality, strategy, advice };
+  return groups;
 }

@@ -13,11 +13,13 @@
  */
 import { AlertCircle, AlertTriangle, Lightbulb } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
+import type { DeckWarning } from "@/lib/deck/deck-warning";
 import { groupDeckWarnings } from "@/lib/deck/warning-groups";
 
 interface GroupedDeckWarningsProps {
-  /** The English warnings of `BracketScore.warnings`, grouped by wording. */
-  readonly warnings: readonly string[];
+  /** The warnings of `BracketScore.warnings`, grouped by their kind. */
+  readonly warnings: readonly DeckWarning[];
   /** Strategy suggestions already in the player's language, listed after the grouped ones. */
   readonly strategyNotes?: readonly string[];
 }
@@ -62,13 +64,13 @@ export function GroupedDeckWarnings({
 }: GroupedDeckWarningsProps) {
   const t = useTranslations("deck");
   const groups = groupDeckWarnings(warnings);
-  const strategy = [...groups.strategy, ...strategyNotes];
+  const strategy = [...groups.strategy.map(englishDeckWarning), ...strategyNotes];
 
   return (
     <div className="space-y-2.5">
       <WarningSection
         title={t("bracket.warningGroups.legality")}
-        warnings={groups.legality}
+        warnings={groups.legality.map(englishDeckWarning)}
         tone="red"
         blocking
       />
@@ -78,7 +80,7 @@ export function GroupedDeckWarnings({
             {t("bracket.warningGroups.optional")}
           </p>
           <WarningSection title={t("bracket.warningGroups.strategy")} warnings={strategy} tone="amber" />
-          <WarningSection title={t("bracket.warningGroups.advice")} warnings={groups.advice} tone="blue" />
+          <WarningSection title={t("bracket.warningGroups.advice")} warnings={groups.advice.map(englishDeckWarning)} tone="blue" />
         </section>
       )}
     </div>
