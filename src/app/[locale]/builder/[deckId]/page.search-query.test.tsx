@@ -875,6 +875,19 @@ describe("the builder's commander, partner and companion picks", () => {
     await lastSearchIs("name:/Sole/ legal:commander id<=U");
   });
 
+  // I-117: on a phone the deck's own hint is hidden, and the search says it where it is read.
+  it("tells a phone player what to press for a companion, only while one is looked for", async () => {
+    const { user } = await openBuilder();
+    const hint = /^Press a Companion card/;
+    expect(screen.queryByText(hint)).not.toBeInTheDocument();
+
+    await user.click(button("Companion"));
+    expect(screen.getByText(hint)).toHaveClass("sm:hidden");
+
+    await user.click(button("Companion"));
+    expect(screen.queryByText(hint)).not.toBeInTheDocument();
+  });
+
   /*
    * The picks are toggled only from the Name tab, yet a pick left on kept replacing By Set's and
    * By Color's query, and nothing on those tabs said a pick was still on. A tab switch now ends

@@ -145,15 +145,16 @@ test.describe("Deck legality in the builder", () => {
       await openDeckInListView(page, deckId);
       const panel = legalityPanel(page);
       await expect(panel.getByText("Checking card legality…")).toBeVisible();
-      const toolbar = page.getByRole("toolbar", { name: "Deck view" });
-      const before = await toolbar.boundingBox();
+      const mainTab = page.getByRole("button", { name: /^Main \(/ });
+      const before = await mainTab.boundingBox();
+      expect(before).not.toBeNull();
 
       letThrough();
       await expect(
         panel.getByRole("button", { name: /not legal in Commander/ })
       ).toBeVisible();
 
-      expect(await toolbar.boundingBox()).toEqual(before);
+      expect(await mainTab.boundingBox()).toEqual(before);
     });
   }
 });

@@ -1,5 +1,10 @@
 "use client";
-// Toolbar for sorting and grouping cards in the DeckEditor
+/**
+ * The sort and group buttons of the main deck, and the bar that holds them from
+ * `sm` up. A phone shows the same buttons in `DeckDisplaySheet`.
+ *
+ * @module deck/SortGroupToolbar
+ */
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDownAZ, ArrowUpAZ, Layers } from "lucide-react";
@@ -40,18 +45,18 @@ interface SortGroupToolbarProps {
   readonly children?: ReactNode;
 }
 
+const ROW_CLASS = "flex items-center gap-0.5 max-sm:flex-wrap";
+
 /**
- * The Main zone's sort and group buttons, plus the Collection switch shared by
- * the List and Grid views. Reads and writes the deck store's sort and grouping.
+ * One button per field to sort the deck by; the chosen one pressed again turns
+ * the order round. Reads and writes the deck store's sort.
  */
-export function SortGroupToolbar({ children }: SortGroupToolbarProps) {
+export function SortButtons() {
   const t = useTranslations("builder");
   const sortField = useDeckStore((s) => s.sortField);
   const sortDirection = useDeckStore((s) => s.sortDirection);
-  const groupBy = useDeckStore((s) => s.groupBy);
   const setSortField = useDeckStore((s) => s.setSortField);
   const setSortDirection = useDeckStore((s) => s.setSortDirection);
-  const setGroupBy = useDeckStore((s) => s.setGroupBy);
 
   function handleSortFieldClick(field: SortField) {
     if (field === sortField) {
@@ -62,64 +67,86 @@ export function SortGroupToolbar({ children }: SortGroupToolbarProps) {
   }
 
   return (
-    <div className="flex items-center gap-2 max-sm:gap-x-1 px-3 py-1.5 border-b border-[var(--line)] flex-wrap">
-      {/* Sort buttons */}
-      <div className="flex items-center gap-0.5">
-        {SORT_OPTIONS.map(({ field, labelKey }) => {
-          const label = t(`sort.fields.${labelKey}`);
-          const isActive = sortField === field;
-          let activeSortHint = "";
-          if (isActive) {
-            activeSortHint =
-              sortDirection === "asc" ? t("sort.ascending") : t("sort.descending");
-          }
-          return (
-            <button
-              type="button"
-              key={field}
-              onClick={() => handleSortFieldClick(field)}
-              className={cn(
-                "flex items-center gap-0.5 rounded px-2 py-1 text-xs transition-colors",
-                isActive
-                  ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
-              )}
-              title={t("actions.sortByField", { label, hint: activeSortHint }).trim()}
-            >
-              {label}
-              {isActive && sortDirection === "asc" && (
-                <ArrowUpAZ className="w-3 h-3" />
-              )}
-              {isActive && sortDirection === "desc" && (
-                <ArrowDownAZ className="w-3 h-3" />
-              )}
-            </button>
-          );
-        })}
-      </div>
+    <div className={ROW_CLASS}>
+      {SORT_OPTIONS.map(({ field, labelKey }) => {
+        const label = t(`sort.fields.${labelKey}`);
+        const isActive = sortField === field;
+        let activeSortHint = "";
+        if (isActive) {
+          activeSortHint =
+            sortDirection === "asc" ? t("sort.ascending") : t("sort.descending");
+        }
+        return (
+          <button
+            type="button"
+            key={field}
+            aria-pressed={isActive}
+            onClick={() => handleSortFieldClick(field)}
+            className={cn(
+              "flex items-center gap-0.5 rounded px-2 py-1 text-xs transition-colors",
+              isActive
+                ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+            )}
+            title={t("actions.sortByField", { label, hint: activeSortHint }).trim()}
+          >
+            {label}
+            {isActive && sortDirection === "asc" && (
+              <ArrowUpAZ className="w-3 h-3" />
+            )}
+            {isActive && sortDirection === "desc" && (
+              <ArrowDownAZ className="w-3 h-3" />
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** One button per grouping. Reads and writes the deck store's grouping. */
+export function GroupButtons() {
+  const t = useTranslations("builder");
+  const groupBy = useDeckStore((s) => s.groupBy);
+  const setGroupBy = useDeckStore((s) => s.setGroupBy);
+  return (
+    <div className={ROW_CLASS}>
+      {GROUP_OPTIONS.map(({ value, labelKey }) => (
+        <button
+          type="button"
+          key={value}
+          aria-pressed={groupBy === value}
+          onClick={() => setGroupBy(value)}
+          className={cn(
+            "rounded px-2 py-1 text-xs transition-colors",
+            groupBy === value
+              ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
+              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+          )}
+          title={t("actions.groupByField", { label: t(`sort.groups.${labelKey}`) })}
+        >
+          {t(`sort.groups.${labelKey}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The Main zone's sort and group buttons, plus the Collection switch shared by
+ * the List and Grid views.
+ */
+export function SortGroupToolbar({ children }: SortGroupToolbarProps) {
+  return (
+    <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--line)] flex-wrap">
+      <SortButtons />
 
       {/* Divider */}
       <div className="mx-1 h-4 w-px bg-[var(--line)]" />
 
-      {/* Group by selector */}
       <div className="flex items-center gap-0.5">
         <Layers className="w-3 h-3 text-[var(--text-secondary)]" />
-        {GROUP_OPTIONS.map(({ value, labelKey }) => (
-          <button
-            type="button"
-            key={value}
-            onClick={() => setGroupBy(value)}
-            className={cn(
-              "rounded px-2 py-1 text-xs transition-colors",
-              groupBy === value
-                ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
-            )}
-            title={t("actions.groupByField", { label: t(`sort.groups.${labelKey}`) })}
-          >
-            {t(`sort.groups.${labelKey}`)}
-          </button>
-        ))}
+        <GroupButtons />
       </div>
       {children}
 
