@@ -85,6 +85,14 @@ describe("the view and the card size of the deck editor (I-37 requirement 2.2)",
     expect(useDeckViewPreferencesStore.getState().viewMode).toBe("list");
   });
 
+  it("keeps the text view after a reload", async () => {
+    useDeckViewPreferencesStore.getState().setViewMode("text");
+
+    await reload();
+
+    expect(useDeckViewPreferencesStore.getState().viewMode).toBe("text");
+  });
+
   it("keeps the number of cards per row after a reload", async () => {
     useDeckViewPreferencesStore.getState().setGridCols(3);
 
@@ -173,7 +181,7 @@ describe("the stacks (I-37 requirements 2.4 and 2.7)", () => {
     expect(shownOn("narrow")).toBe("list");
   });
 
-  it.each(["list", "grid"] as const)(
+  it.each(["list", "grid", "text"] as const)(
     "leave the %s as it is on a narrow screen",
     (view) => {
       choose(view);

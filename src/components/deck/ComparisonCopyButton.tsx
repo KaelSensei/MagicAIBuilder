@@ -2,9 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
-import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
-import { textAreaShellClassName } from "@/components/ui/Input";
-import { cn } from "@/components/ui/utils";
+import { CopyByHand } from "@/components/ui/CopyByHand";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import {
   comparisonSectionText,
@@ -30,7 +28,6 @@ export function ComparisonCopyButton({
   rows,
 }: ComparisonCopyButtonProps) {
   const t = useTranslations("deck.comparison");
-  const tClipboard = useTranslations("common.clipboard");
   const [copied, copy, refused] = useCopyToClipboard();
   if (rows.length === 0) return null;
 
@@ -52,21 +49,7 @@ export function ComparisonCopyButton({
           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
         )}
       </button>
-      {refused && (
-        <div className="basis-full space-y-2">
-          <CopyRefusedNotice instead="select" />
-          <textarea
-            readOnly
-            value={text}
-            aria-label={tClipboard("textToCopy")}
-            onFocus={(event) => event.currentTarget.select()}
-            className={cn(
-              textAreaShellClassName,
-              "h-24 resize-none font-mono text-xs"
-            )}
-          />
-        </div>
-      )}
+      {refused && <CopyByHand text={text} />}
     </>
   );
 }

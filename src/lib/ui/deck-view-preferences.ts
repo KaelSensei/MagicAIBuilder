@@ -4,7 +4,7 @@
  * row preferences beside it (`deck-row-preferences.ts`): no account setting,
  * no migration.
  *
- * It holds the list, grid or stacks and the cards per row, shared by every deck
+ * It holds the list, grid, stacks or text and the cards per row, shared by every deck
  * (I-37 requirement 2.2), and the folded groups of each deck (requirement 3.1).
  *
  * The persist middleware reads localStorage when the module loads in the
@@ -26,7 +26,7 @@ export const GRID_DENSITIES = [2, 3, 4, 6, 8] as const;
 /** Cards per row in the editor's grid. */
 export type GridDensity = (typeof GRID_DENSITIES)[number];
 
-const DECK_VIEW_MODES = ["grid", "list", "stacks"] as const;
+const DECK_VIEW_MODES = ["grid", "list", "stacks", "text"] as const;
 
 /** How the editor lays the main deck's cards out. */
 export type DeckViewMode = (typeof DECK_VIEW_MODES)[number];
@@ -54,7 +54,7 @@ export interface DeckViewPreferences {
 
 /** The preferences and the actions that change them. */
 export interface DeckViewPreferencesStore extends DeckViewPreferences {
-  /** Shows decks as a list, a grid or stacks and remembers the choice. */
+  /** Shows decks as a list, a grid, stacks or text and remembers the choice. */
   readonly setViewMode: (mode: DeckViewMode) => void;
   /** Sets the grid's cards per row and remembers the choice. */
   readonly setGridCols: (cols: GridDensity) => void;

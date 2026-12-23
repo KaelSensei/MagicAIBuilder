@@ -464,3 +464,82 @@ select:not([multiple], [size]) {
 @utility safe-right-* {
   right: calc(--spacing(--value(number)) + var(--safe-area-right));
 }
+
+/*
+ * The printed page of a deck's Text view (I-37 requirement 2.6,
+ * `DeckTextPrint`). While the document holds one, the printer gets it alone:
+ * the app beside it is not printed, whichever way the player prints. Black on
+ * white in both themes, from literal colours, because the tokens are the
+ * screen's. A browser without `:has()` prints the app as before.
+ */
+@page deck-text {
+  margin: 14mm;
+}
+
+@media print {
+  html:has(> body > [data-deck-print]) {
+    color-scheme: light;
+    background: #fff;
+  }
+
+  body:has(> [data-deck-print]) {
+    min-height: 0;
+    padding: 0 !important;
+    background: #fff;
+    color: #000;
+    /* The body fades from one theme to the other: the printer would get the start. */
+    transition: none;
+  }
+
+  body:has(> [data-deck-print]) > :not([data-deck-print]) {
+    display: none !important;
+  }
+
+  body > [data-deck-print] {
+    page: deck-text;
+    display: block !important;
+    font-size: 9.5pt;
+    line-height: 1.35;
+
+    h1 {
+      font-size: 15pt;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 1mm 0 5mm;
+    }
+
+    div {
+      columns: 3;
+      column-gap: 8mm;
+    }
+
+    section {
+      margin-bottom: 4mm;
+    }
+
+    /* A heading never ends a column or a page without its first cards. */
+    h2 {
+      margin-bottom: 1mm;
+      border-bottom: 0.25mm solid #000;
+      font-weight: 600;
+      break-after: avoid;
+    }
+
+    li {
+      padding-left: 4mm;
+      text-indent: -4mm;
+      break-inside: avoid;
+    }
+
+    li:first-child {
+      break-after: avoid;
+    }
+
+    li > span {
+      white-space: nowrap;
+    }
+  }
+}
