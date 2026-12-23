@@ -89,7 +89,7 @@ export function useCardPickGestures(picking: CardPicking, cardId: string) {
       release();
       if (event.pointerType === "mouse" || !event.isPrimary) return;
       const pressed = pressedPartOfCard(event);
-      if (pressed === null || pressed.closest(DRAG_GRIP) !== null) return;
+      if (pressed?.closest(DRAG_GRIP) !== null) return;
       held.current = {
         x: event.clientX,
         y: event.clientY,

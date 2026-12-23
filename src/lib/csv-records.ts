@@ -118,13 +118,15 @@ const SEPARATORS: readonly CsvSeparator[] = [",", ";", "\t"];
  * @returns a comma when no separator splits the heading
  */
 export function csvSeparatorOf(text: string): CsvSeparator {
-  const widths = SEPARATORS.map((separator) => ({
-    separator,
-    columns: headingOf(text, separator).length,
-  }));
-  return widths.reduce((widest, next) =>
-    next.columns > widest.columns ? next : widest
-  ).separator;
+  let widest: { separator: CsvSeparator; columns: number } = {
+    separator: ",",
+    columns: 1,
+  };
+  for (const separator of SEPARATORS) {
+    const columns = headingOf(text, separator).length;
+    if (columns > widest.columns) widest = { separator, columns };
+  }
+  return widest.separator;
 }
 
 /** The fields of the first record. Only the start of the file is read: a heading is short. */
