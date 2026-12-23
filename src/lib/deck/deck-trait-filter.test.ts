@@ -9,6 +9,7 @@ import { aDeck } from "@/test/builders/deck";
 import {
   filterDecksByTraits,
   NO_TRAIT_FILTER,
+  traitConditionCount,
   withColorlessToggled,
   withColorToggled,
 } from "./deck-trait-filter";
@@ -169,5 +170,45 @@ describe("choosing the colours of the library's filter", () => {
 
   it("lifts the filter on a second press on colourless", () => {
     expect(withColorlessToggled({ match: "exactly", colors: [] })).toBeNull();
+  });
+});
+
+describe("the commander and last-edit filters of the library", () => {
+  const NOW = new Date("2026-12-23T22:00:00.000Z");
+  const led = (name: string, commander: string, updatedAt: string) =>
+    aDeck({
+      name,
+      commander: aDeckCard({ name: commander }),
+      updatedAt: new Date(updatedAt),
+    });
+  const DECKS = [
+    led("goblins", "Krenko, Mob Boss", "2026-12-22T00:00:00.000Z"),
+    led("old goblins", "Krenko, Mob Boss", "2026-01-01T00:00:00.000Z"),
+    led("blink", "Brago, King Eternal", "2026-12-21T00:00:00.000Z"),
+  ];
+
+  it("keeps the decks that pass both", () => {
+    const kept = filterDecksByTraits(
+      DECKS,
+      {
+        ...NO_TRAIT_FILTER,
+        commanders: ["Krenko, Mob Boss"],
+        edited: "last7Days",
+      },
+      NOW
+    );
+
+    expect(kept.map((deck) => deck.name)).toEqual(["goblins"]);
+  });
+
+  it("counts the commanders as one condition and the last edit as another", () => {
+    expect(traitConditionCount(NO_TRAIT_FILTER)).toBe(0);
+    expect(
+      traitConditionCount({
+        ...NO_TRAIT_FILTER,
+        commanders: ["Krenko, Mob Boss", null],
+        edited: "over6Months",
+      })
+    ).toBe(2);
   });
 });

@@ -147,3 +147,37 @@ test(
     await expect(blue).toBeVisible();
   }
 );
+
+test(
+  "a phone player filters My Decks by commander and last edit, then takes the filters off, in French",
+  { tag: "@phone" },
+  async ({ page, seededDeck }) => {
+    await seedDecks(seededDeck);
+    await openPhonePage(page, "/fr/decks");
+    const filter = page.getByRole("button", { name: /^Filtrer/ });
+    await filter.click();
+    const commanders = page.getByRole("group", { name: "Commandant" });
+    // The account may hold few enough commanders to list them without a field.
+    const krenko = commanders.getByRole("button", {
+      name: /^Krenko, Mob Boss/,
+    });
+    const lastWeek = page.getByRole("button", { name: "7 derniers jours" });
+    await krenko.click();
+    await expect(seededNames(page)).toHaveText(["Zzfilter Beta"]);
+    await lastWeek.click();
+    await expect(seededNames(page)).toHaveText(["Zzfilter Beta"]);
+    await expect(filter).toHaveText("Filtrer2");
+    const clear = page.getByRole("button", { name: "Effacer les filtres" });
+    await expectTouchTargets(page, [krenko, lastWeek, clear]);
+    await expectNoHorizontalScroll(page);
+
+    await clear.click();
+    await expect(seededNames(page)).toHaveCount(DECKS.length);
+
+    await krenko.click();
+    await page.getByRole("button", { name: "Plus de 6 mois" }).click();
+    await expect(seededNames(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Afficher tous mes decks" }).click();
+    await expect(seededNames(page)).toHaveCount(DECKS.length);
+  }
+);

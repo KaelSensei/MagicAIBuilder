@@ -55,7 +55,9 @@ import {
   LIBRARY_GRID_CLASS,
   LibraryCardSkeleton,
 } from "@/components/layout/RouteSkeleton";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { useRouter } from "@/i18n/navigation";
 import { deriveLibraryView } from "@/lib/deck/deck-library-view";
 import {
@@ -232,7 +234,11 @@ export default function DecksPage() {
         onMoved={loadDecks}
       />
       {hasDecksToSearch && (
-        <LibraryFilterTool filters={filters} cardSearch={cardSearch} />
+        <LibraryFilterTool
+          decks={deckList}
+          filters={filters}
+          cardSearch={cardSearch}
+        />
       )}
       {sortedDeckList.length > 1 && (
         <LibraryTool label={t("comparison.toggle")} icon={ArrowLeftRight}>
@@ -261,6 +267,12 @@ export default function DecksPage() {
         return unreachable;
       }
     }
+  }
+
+  /** Lifts everything; the button goes, so the page's title takes focus. */
+  function handleShowEveryDeck(): void {
+    filters.showEveryDeck();
+    pageTitle.current?.focus();
   }
 
   /** Names what the player can change to see decks again. */
@@ -313,9 +325,16 @@ export default function DecksPage() {
               />
             )}
             {libraryControls}
-            <p className="py-16 text-center text-sm text-[var(--text-secondary)]">
-              {searchEmptyMessage()}
-            </p>
+            <div className="flex flex-col items-center gap-4 py-16 text-center text-sm text-[var(--text-secondary)]">
+              <p>{searchEmptyMessage()}</p>
+              <Button
+                variant="secondary"
+                onClick={handleShowEveryDeck}
+                className={TOUCH_MIN_HEIGHT}
+              >
+                {t("home.showEveryDeck")}
+              </Button>
+            </div>
           </>
         );
       case "ready":

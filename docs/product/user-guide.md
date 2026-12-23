@@ -30,6 +30,8 @@ On **My Decks**, each deck shows a bracket tag, in the grid and in the list. **B
 
 **My Decks** lists every deck you own, and the search, the folders, **Filter** and the sort read all of them. If some decks could not be loaded, a notice says how many are missing from the list; press **Retry** to load them.
 
+**Filter**, on My Decks, narrows the list by commander, color identity, bracket, last edit, and the cards a deck runs or leaves out. **Commander** lists the commanders of your own decks, each with its number of decks. A partner counts as a commander, so a deck with two is under both. **No commander** finds your constructed decks and the Commander decks that have none yet. With more than eight choices, type a part of a name in **Find a commander**; accents and capitals do not matter. Press several commanders to see the decks of any of them. **Last edited** reads the same date as the **Updated** sort: the last 7 days, the last 30 days, or over 6 months ago. **Clear filters** takes every filter off and keeps the folder and the search. When no deck matches, **Show all my decks** also clears those two. Filters are not saved: they last until you leave the page.
+
 To delete the deck you are editing, press **Delete** in the builder's title bar and confirm in the dialog. If a change is still saving, the dialog waits for it first. The deck is deleted for good, and you land back on your deck list. A deck kept in this browser without an account has no Delete button.
 
 ### Format Rules
