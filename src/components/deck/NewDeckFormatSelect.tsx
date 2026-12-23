@@ -5,7 +5,8 @@
  * options are `FormatOptions`, grouped and named from the catalogues.
  *
  * Context: deck building (ui), on the deck library page. It only holds the
- * choice; the page passes it to `createDeck`.
+ * choice; the page passes it to `createDeck`, and to the import that creates
+ * its deck.
  *
  * Not responsible for: the header's quick "New deck" and the AI wizard, which
  * still create Commander decks.

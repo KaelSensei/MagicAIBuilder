@@ -95,8 +95,10 @@ export default function DecksPage() {
   const [headerDeckActions, setHeaderDeckActions] = useState(
     IDLE_HEADER_DECK_ACTIONS
   );
+  // Both imports create their deck in the format chosen beside the buttons.
+  const importActions = { ...headerDeckActions, importFormat: newDeckFormat };
   const importIntoNewDeck = useImportIntoNewDeck(
-    headerDeckActions.isCreatingImportDeck,
+    importActions,
     setHeaderDeckActions
   );
   const { viewMode, sort, chooseViewMode, chooseSort } =
@@ -408,7 +410,7 @@ export default function DecksPage() {
     <div className="flex min-h-screen flex-col">
       <Header
         deckActions={{
-          state: headerDeckActions,
+          state: importActions,
           onChange: setHeaderDeckActions,
         }}
       />

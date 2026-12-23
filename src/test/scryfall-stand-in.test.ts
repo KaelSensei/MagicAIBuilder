@@ -201,6 +201,31 @@ describe("the stand-in's single-card endpoints", () => {
     );
   });
 
+  it.each(["Lightnig Bolt", "Lightning Boolt", "lightning belt"])(
+    "answers a fuzzy name one letter away from a card's, %s, with that card",
+    async (typed) => {
+      const response = await ask(
+        `/cards/named?${new URLSearchParams({ fuzzy: typed })}`
+      );
+      expect(await response.json()).toMatchObject({ name: "Lightning Bolt" });
+    }
+  );
+
+  it.each(["Lightng Bolt", "Lightnig Bold", "Lightning"])(
+    "answers 404 for %s asked as an exact name",
+    async (typed) => {
+      const response = await ask(
+        `/cards/named?${new URLSearchParams({ exact: typed })}`
+      );
+      expect(response.status).toBe(404);
+    }
+  );
+
+  it("answers 404 for a fuzzy name two letters away from every card's", async () => {
+    const response = await ask("/cards/named?fuzzy=Lightnig%20Bolk");
+    expect(response.status).toBe(404);
+  });
+
   it("autocompletes a prefix with the recorded names, as a catalog", async () => {
     const response = await ask("/cards/autocomplete?q=sol");
     expect(await response.json()).toEqual({
