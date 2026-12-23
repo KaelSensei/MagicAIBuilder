@@ -39,6 +39,7 @@ describe("deckPreviewDescription", () => {
     const description = deckPreviewDescription(
       {
         cards: [aCommander(ATRAXA), aMainCard("Forest", 30)],
+        format: "commander",
         targetBracket: 3,
       },
       deckMessages("en")
@@ -58,6 +59,7 @@ describe("deckPreviewDescription", () => {
           { ...aMainCard("Island", 5), zone: "maybeboard" },
           { ...aMainCard("Swamp", 3), zone: "sideboard" },
         ],
+        format: "commander",
         targetBracket: 3,
       },
       deckMessages("en")
@@ -75,6 +77,7 @@ describe("deckPreviewDescription", () => {
           aPartner("Thrasios, Triton Hero"),
           aCommander("Tymna the Weaver"),
         ],
+        format: "commander",
         targetBracket: 4,
       },
       deckMessages("en")
@@ -93,6 +96,7 @@ describe("deckPreviewDescription", () => {
           aPartner("Thrasios, Triton Hero"),
           aMainCard("Forêt", 98),
         ],
+        format: "commander",
         targetBracket: 4,
       },
       deckMessages("fr")
@@ -105,7 +109,7 @@ describe("deckPreviewDescription", () => {
 
   it("says a deck with no commander has none, and counts one card in the singular", () => {
     const description = deckPreviewDescription(
-      { cards: [aMainCard("Sol Ring")], targetBracket: 2 },
+      { cards: [aMainCard("Sol Ring")], format: "commander", targetBracket: 2 },
       deckMessages("en")
     );
 
@@ -114,7 +118,11 @@ describe("deckPreviewDescription", () => {
 
   it("names a partner stored without a commander as the deck's commander", () => {
     const description = deckPreviewDescription(
-      { cards: [aPartner("Thrasios, Triton Hero")], targetBracket: 3 },
+      {
+        cards: [aPartner("Thrasios, Triton Hero")],
+        format: "commander",
+        targetBracket: 3,
+      },
       deckMessages("en")
     );
 
@@ -128,7 +136,11 @@ describe("deckPreviewDescription", () => {
     const second = "è".repeat(100);
 
     const description = deckPreviewDescription(
-      { cards: [aCommander(first), aPartner(second)], targetBracket: 3 },
+      {
+        cards: [aCommander(first), aPartner(second)],
+        format: "commander",
+        targetBracket: 3,
+      },
       deckMessages("en")
     );
 

@@ -16,14 +16,14 @@
   "deck": {
     "title": "{name} par {author}",
     "tableTitle": "{name}, vue de table",
-    "description": "Commandant : {commander} · Bracket {bracket} · {format}",
+    "description": "Commandant : {commander}{bracket, select, none {} other { · Bracket {bracket}}} · {format}",
     "constructedDescription": "{format} · {cardCount, plural, one {# carte} other {# cartes}}",
     "socialTitle": "{name} par {author}",
     "socialDescription": {
       "commander": "Commandant : {name}",
       "partners": "Commandants : {first} et {second}",
       "noCommander": "Aucun commandant",
-      "summary": "{commanders} · {cardCount, plural, one {# carte} other {# cartes}} · Bracket cible {bracket}"
+      "summary": "{commanders} · {cardCount, plural, one {# carte} other {# cartes}}{bracket, select, none {} other { · Bracket cible {bracket}}}"
     },
     "componentEmbed": {
       "byline": "par {author}",
@@ -53,7 +53,7 @@
   "share": {
     "title": "{name}",
     "tableTitle": "{name}, vue de table",
-    "description": "Commandant : {commander} · {cardCount, plural, one {# carte} other {# cartes}} · Bracket {bracket} · {format}",
+    "description": "Commandant : {commander} · {cardCount, plural, one {# carte} other {# cartes}}{bracket, select, none {} other { · Bracket {bracket}}} · {format}",
     "constructedDescription": "{format} · {cardCount, plural, one {# carte} other {# cartes}}",
     "noCommander": "Aucun commandant",
     "notFound": "Deck introuvable"
