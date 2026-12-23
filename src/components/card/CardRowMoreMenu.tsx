@@ -17,7 +17,10 @@ import { MoreHorizontal, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
-import { AddToOtherDeckDialog } from "@/components/deck/AddToOtherDeckDialog";
+import {
+  addToOtherDeckDialogCode,
+  AddToOtherDeckDialogSlot,
+} from "@/components/deck/AddToOtherDeckDialogSlot";
 import { cn } from "@/components/ui/utils";
 import { useAddRowToCollection } from "@/hooks/useAddRowToCollection";
 import { useIsSignedIn } from "@/hooks/useIsSignedIn";
@@ -52,7 +55,11 @@ export function CardRowMoreMenu({ card }: { readonly card: DeckCard }) {
   }
   return (
     <>
-      <DropdownMenu.Root>
+      <DropdownMenu.Root
+        onOpenChange={(isOpen) => {
+          if (isOpen) void addToOtherDeckDialogCode.load();
+        }}
+      >
         <DropdownMenu.Trigger asChild>
           <button
             type="button"
@@ -95,7 +102,7 @@ export function CardRowMoreMenu({ card }: { readonly card: DeckCard }) {
         </button>
       )}
       {isPickerOpen && (
-        <AddToOtherDeckDialog
+        <AddToOtherDeckDialogSlot
           card={card}
           openDeckId={openDeckId}
           onClose={() => setIsPickerOpen(false)}

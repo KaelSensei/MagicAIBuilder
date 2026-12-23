@@ -1,7 +1,8 @@
 "use client";
 /**
- * The main deck zone: the 99 as a sortable list, or as a grid under the
- * command zone's tiles, grouped by category or by whatever the toolbar selected.
+ * The main deck zone: the 99 as a sortable list, as a grid under the command
+ * zone's tiles, or as stacks (`StacksView`, loaded on demand), grouped by
+ * category or by whatever the toolbar selected.
  * Each group's heading, fold and drop target are `DeckCardGroup`'s.
  *
  * @module deck/MainZoneContent
@@ -15,6 +16,7 @@ import { useTranslations } from "next-intl";
 import { CardListItem } from "@/components/card/CardListItem";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
 import type { CardPicking } from "@/components/deck/card-picking";
+import { CardCategorySelect } from "@/components/deck/CardCategorySelect";
 import { CardPickButton } from "@/components/deck/CardSelectBox";
 import {
   categoryOfGroup,
@@ -24,6 +26,7 @@ import { GridCommandZone } from "@/components/deck/GridCommandZone";
 import { GridZoneCard } from "@/components/deck/GridZoneCard";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
 import { gridColsClass } from "@/components/deck/grid-cols";
+import { StacksViewSlot } from "@/components/deck/StacksViewSlot";
 import {
   HOLDABLE_CARD_CLASS,
   useCardPickGestures,
@@ -31,9 +34,9 @@ import {
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
 import { rulebreakerAdmissions } from "@/lib/deck/color-identity";
-import { EDITABLE_CATEGORIES } from "@/lib/deck/editable-categories";
 import type { CardGroup } from "@/lib/deck/sort";
 import type { Deck, DeckCard, CardCategory } from "@/lib/deck/types";
+import type { DeckViewMode } from "@/lib/ui/deck-view-preferences";
 import type { RulebreakerAdmission } from "@/modules/format-rules";
 
 // Draggable card list item (for intra-deck category drag)
@@ -117,26 +120,11 @@ function DraggableDeckCard({
             <Layers className="h-3.5 w-3.5" />
           </summary>
           <div className="absolute right-0 top-full z-30 mt-1 min-w-40 max-sm:left-0 max-sm:right-auto rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
-            <label className="sr-only" htmlFor={`category-${card.id}`}>
-              {t("actions.changeCategoryFor", { name: card.name })}
-            </label>
-            <select
-              id={`category-${card.id}`}
-              value={card.category}
-              onChange={(event) => {
-                const category = EDITABLE_CATEGORIES.find(
-                  (candidate) => candidate === event.currentTarget.value
-                );
-                if (category) onChangeCategory(card.id, category);
-              }}
+            <CardCategorySelect
+              card={card}
+              onChangeCategory={onChangeCategory}
               className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text-primary)]"
-            >
-              {EDITABLE_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {t(`categories.${category}`)}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         </details>
       )}
@@ -175,7 +163,7 @@ function DraggableDeckCard({
 export interface MainZoneContentProps {
   readonly deck: Deck;
   readonly mainCards: Deck["cards"];
-  readonly viewMode: "grid" | "list";
+  readonly viewMode: DeckViewMode;
   readonly gridCols: number;
   readonly cardGroups: CardGroup[];
   readonly violationCardIds: ReadonlySet<string>;
@@ -210,6 +198,22 @@ export function MainZoneContent({
 }: MainZoneContentProps) {
   const t = useTranslations("builder");
   const admissions = useMemo(() => rulebreakerAdmissions(deck), [deck]);
+  if (viewMode === "stacks" && mainCards.length > 0) {
+    return (
+      <StacksViewSlot
+        deckId={deck.id}
+        cardGroups={cardGroups}
+        violationCardIds={violationCardIds}
+        admissions={admissions}
+        onRemoveCard={onRemoveCard}
+        onCardClick={onCardClick}
+        onMoveToMaybeboard={onMoveToMaybeboard}
+        onMoveToSideboard={onMoveToSideboard}
+        onChangeCategory={onChangeCategory}
+        picking={picking}
+      />
+    );
+  }
   if (viewMode === "grid") {
     return (
       <>

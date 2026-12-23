@@ -4,8 +4,8 @@
  * row preferences beside it (`deck-row-preferences.ts`): no account setting,
  * no migration.
  *
- * It holds the list or grid and the cards per row, shared by every deck (I-37
- * requirement 2.2), and the folded groups of each deck (requirement 3.1).
+ * It holds the list, grid or stacks and the cards per row, shared by every deck
+ * (I-37 requirement 2.2), and the folded groups of each deck (requirement 3.1).
  *
  * The persist middleware reads localStorage when the module loads in the
  * browser, and React's hydration render still sees the initial state, so a
@@ -15,6 +15,7 @@
  */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { isNarrowScreen } from "@/lib/ui/narrow-screen";
 
 /** localStorage key shared with the Zustand persist middleware. */
 export const DECK_VIEW_PREFERENCES_STORAGE_KEY = "magic-ai-builder-deck-view";
@@ -25,8 +26,10 @@ export const GRID_DENSITIES = [2, 3, 4, 6, 8] as const;
 /** Cards per row in the editor's grid. */
 export type GridDensity = (typeof GRID_DENSITIES)[number];
 
-/** How the editor lays a zone's cards out. */
-export type DeckViewMode = "grid" | "list";
+const DECK_VIEW_MODES = ["grid", "list", "stacks"] as const;
+
+/** How the editor lays the main deck's cards out. */
+export type DeckViewMode = (typeof DECK_VIEW_MODES)[number];
 
 /**
  * How many decks keep their folded groups. Past it, the deck folded longest
@@ -38,6 +41,8 @@ export const REMEMBERED_FOLD_DECKS = 100;
 export interface DeckViewPreferences {
   readonly viewMode: DeckViewMode;
   readonly gridCols: GridDensity;
+  /** Whether the stacks were chosen on a narrow screen, which shows them only then. */
+  readonly stacksOnNarrow: boolean;
   /**
    * The keys of each deck's folded groups, by deck id, the last changed deck
    * at the end. A deck whose groups are all open is absent. Keys are those of
@@ -49,7 +54,7 @@ export interface DeckViewPreferences {
 
 /** The preferences and the actions that change them. */
 export interface DeckViewPreferencesStore extends DeckViewPreferences {
-  /** Shows decks as a list or a grid and remembers the choice. */
+  /** Shows decks as a list, a grid or stacks and remembers the choice. */
   readonly setViewMode: (mode: DeckViewMode) => void;
   /** Sets the grid's cards per row and remembers the choice. */
   readonly setGridCols: (cols: GridDensity) => void;
@@ -65,6 +70,7 @@ export interface DeckViewPreferencesStore extends DeckViewPreferences {
 const DEFAULT_PREFERENCES: DeckViewPreferences = {
   viewMode: "grid",
   gridCols: 6,
+  stacksOnNarrow: false,
   foldedGroups: {},
 };
 
@@ -94,14 +100,33 @@ export function readDeckViewPreferences(
   persisted: unknown
 ): DeckViewPreferences {
   if (!isRecord(persisted)) return DEFAULT_PREFERENCES;
-  const { viewMode, gridCols, foldedGroups } = persisted;
+  const { viewMode, gridCols, stacksOnNarrow, foldedGroups } = persisted;
   return {
-    viewMode: viewMode === "list" ? "list" : DEFAULT_PREFERENCES.viewMode,
+    viewMode:
+      DECK_VIEW_MODES.find((mode) => mode === viewMode) ??
+      DEFAULT_PREFERENCES.viewMode,
     gridCols:
       GRID_DENSITIES.find((density) => density === gridCols) ??
       DEFAULT_PREFERENCES.gridCols,
+    stacksOnNarrow: stacksOnNarrow === true,
     foldedGroups: readFoldedGroups(foldedGroups),
   };
+}
+
+/**
+ * The view a screen shows: the one the player chose, but the list in place of
+ * stacks that were chosen on a wider screen (I-37 requirement 2.7).
+ *
+ * @param preferences - what this browser remembers
+ * @param isNarrow - whether the screen is narrower than 768 px
+ */
+export function shownDeckView(
+  { viewMode, stacksOnNarrow }: DeckViewPreferences,
+  isNarrow: boolean
+): DeckViewMode {
+  return viewMode === "stacks" && isNarrow && !stacksOnNarrow
+    ? "list"
+    : viewMode;
 }
 
 /** A deck's folded groups once `groupKeys` are folded, or opened. */
@@ -143,7 +168,12 @@ export const useDeckViewPreferencesStore = create<DeckViewPreferencesStore>()(
   persist(
     (set) => ({
       ...DEFAULT_PREFERENCES,
-      setViewMode: (viewMode) => set({ viewMode }),
+      setViewMode: (viewMode) =>
+        set((state) => ({
+          viewMode,
+          stacksOnNarrow:
+            viewMode === "stacks" && (state.stacksOnNarrow || isNarrowScreen()),
+        })),
       setGridCols: (gridCols) => set({ gridCols }),
       setGroupsFolded: (deckId, groupKeys, folded) =>
         set((state) => ({
@@ -156,9 +186,10 @@ export const useDeckViewPreferencesStore = create<DeckViewPreferencesStore>()(
     }),
     {
       name: DECK_VIEW_PREFERENCES_STORAGE_KEY,
-      partialize: ({ viewMode, gridCols, foldedGroups }) => ({
+      partialize: ({ viewMode, gridCols, stacksOnNarrow, foldedGroups }) => ({
         viewMode,
         gridCols,
+        stacksOnNarrow,
         foldedGroups,
       }),
       merge: (persisted, current) => ({
