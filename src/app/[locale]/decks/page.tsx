@@ -13,7 +13,6 @@ import { useBoundedSession } from "@/hooks/useBoundedSession";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeftRight,
-  ListFilter,
   Loader2,
   Plus,
   Search,
@@ -32,23 +31,22 @@ import { useDeckCreateFailureReport } from "@/hooks/useDeckFailureReport";
 import { useDeckDeletion } from "@/hooks/useDeckDeletion";
 import { useDeckDuplication } from "@/hooks/useDeckDuplication";
 import { useDecksListingPreferences } from "@/hooks/useDecksListingPreferences";
+import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { DeckListTable } from "@/components/deck/DeckListTable";
 import { DecksHomeActions } from "@/components/deck/DecksHomeActions";
 import { DecksHomeControls } from "@/components/deck/DecksHomeControls";
-import { DeckCardFilterFields } from "@/components/deck/DeckCardFilterFields";
 import { DeckComparisonPanel } from "@/components/deck/DeckComparisonPanel";
-import { DeckTraitFilterFields } from "@/components/deck/DeckTraitFilterFields";
 import { useLibraryCardSearch } from "@/hooks/useLibraryCardSearch";
 import {
   hasCardFilter,
   librarySourceDecks,
-  NO_CARD_FILTER,
 } from "@/lib/deck/library-card-filter";
 import { DeckFolderControls } from "@/components/deck/DeckFolderControls";
 import {
   LoadFailedPanel,
   SessionTimeoutPanel,
 } from "@/components/deck/LibraryFailurePanels";
+import { LibraryFilterTool } from "@/components/deck/LibraryFilterTool";
 import { LibraryTool } from "@/components/deck/LibraryTool";
 import { DeckListRefreshNotice } from "@/components/deck/DeckListRefreshNotice";
 import { GuestDeckClaimOffer } from "@/components/deck/GuestDeckClaimOffer";
@@ -62,7 +60,6 @@ import { useRouter } from "@/i18n/navigation";
 import { deriveLibraryView } from "@/lib/deck/deck-library-view";
 import {
   filterDecksByTraits,
-  NO_TRAIT_FILTER,
   traitConditionCount,
 } from "@/lib/deck/deck-trait-filter";
 import type { DeckFormat } from "@/lib/deck/formats";
@@ -103,10 +100,8 @@ export default function DecksPage() {
   );
   const { viewMode, sort, chooseViewMode, chooseSort } =
     useDecksListingPreferences();
-  const [folderFilter, setFolderFilter] = useState("all");
-  const [query, setQuery] = useState("");
-  const [cardFilter, setCardFilter] = useState(NO_CARD_FILTER);
-  const [traitFilter, setTraitFilter] = useState(NO_TRAIT_FILTER);
+  const filters = useLibraryFilters();
+  const { folderFilter, query, cardFilter, traitFilter } = filters;
   const { search: cardSearch, refresh: refreshCardSearch } =
     useLibraryCardSearch(cardFilter);
   const deletion = useDeckDeletion(refreshCardSearch);
@@ -233,31 +228,11 @@ export default function DecksPage() {
       <DeckFolderControls
         decks={deckList}
         filterId={folderFilter}
-        onFilterChange={setFolderFilter}
+        onFilterChange={filters.setFolderFilter}
         onMoved={loadDecks}
       />
       {hasDecksToSearch && (
-        <LibraryTool
-          label={t("home.cardFilter.toggle")}
-          icon={ListFilter}
-          activeCount={
-            traitConditionCount(traitFilter) +
-            cardFilter.all.length +
-            cardFilter.none.length
-          }
-        >
-          <div className="flex flex-col gap-5">
-            <DeckTraitFilterFields
-              filter={traitFilter}
-              onChange={setTraitFilter}
-            />
-            <DeckCardFilterFields
-              filter={cardFilter}
-              onChange={setCardFilter}
-              search={cardSearch}
-            />
-          </div>
-        </LibraryTool>
+        <LibraryFilterTool filters={filters} cardSearch={cardSearch} />
       )}
       {sortedDeckList.length > 1 && (
         <LibraryTool label={t("comparison.toggle")} icon={ArrowLeftRight}>
@@ -454,7 +429,7 @@ export default function DecksPage() {
                 <Input
                   type="search"
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(event) => filters.setQuery(event.target.value)}
                   placeholder={t("home.searchPlaceholder")}
                   aria-label={t("home.searchPlaceholder")}
                   className="h-10 w-full py-0 pl-10 [@media(pointer:coarse)]:h-11"

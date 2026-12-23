@@ -36,3 +36,22 @@ export function FilterToggle({
     </button>
   );
 }
+
+/** A named group of toggles, in the style of the library filter's fields. */
+export function FilterToggleGroup({
+  label,
+  children,
+}: {
+  /** The group's visible, translated name. */
+  readonly label: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
+        {label}
+      </legend>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </fieldset>
+  );
+}

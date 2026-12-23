@@ -12,7 +12,6 @@
  * @module components/deck/DeckTraitFilterFields
  */
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import { ManaSymbol } from "@/components/card/ManaSymbol";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { COLOR_MATCHES } from "@/lib/community/deck-search-query";
@@ -24,7 +23,7 @@ import {
   type DeckTraitFilter,
 } from "@/lib/deck/deck-trait-filter";
 import { FIVE_COLORS, type COLOR_SYMBOLS } from "@/lib/mana/colors";
-import { FilterToggle } from "./FilterToggle";
+import { FilterToggle, FilterToggleGroup } from "./FilterToggle";
 
 /** What the page hands the fields. */
 export interface DeckTraitFilterFieldsProps {
@@ -73,7 +72,7 @@ function ColorIdentityField({ value, onChange }: ColorIdentityFieldProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <ToggleGroup label={t("colorIdentity")}>
+      <FilterToggleGroup label={t("colorIdentity")}>
         {FIVE_COLORS.map((color) => (
           <FilterToggle
             key={color}
@@ -89,7 +88,7 @@ function ColorIdentityField({ value, onChange }: ColorIdentityFieldProps) {
         >
           <ColorName color="C" />
         </FilterToggle>
-      </ToggleGroup>
+      </FilterToggleGroup>
       {value !== null && colors.length > 0 && (
         <SegmentedControl
           aria-label={t("colorMatch")}
@@ -116,7 +115,7 @@ interface BracketFieldProps {
 function BracketField({ value, onChange }: BracketFieldProps) {
   const t = useTranslations("deck");
   return (
-    <ToggleGroup label={t("home.traitFilter.bracket")}>
+    <FilterToggleGroup label={t("home.traitFilter.bracket")}>
       {BRACKET_LEVELS.map((level) => (
         <FilterToggle
           key={level}
@@ -126,7 +125,7 @@ function BracketField({ value, onChange }: BracketFieldProps) {
           {level} {t(`bracket.name.${level}`)}
         </FilterToggle>
       ))}
-    </ToggleGroup>
+    </FilterToggleGroup>
   );
 }
 
@@ -144,23 +143,5 @@ function ColorName({
       </span>
       {colorNames(color)}
     </>
-  );
-}
-
-/** A named group of toggles, in the style of the card filter's fields. */
-function ToggleGroup({
-  label,
-  children,
-}: {
-  readonly label: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <fieldset className="min-w-0">
-      <legend className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
-        {label}
-      </legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </fieldset>
   );
 }
