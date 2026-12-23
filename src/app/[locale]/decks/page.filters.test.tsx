@@ -276,6 +276,48 @@ describe("the filters of My Decks together", () => {
     expect(shownDecks()).toEqual(["Brago"]);
   });
 
+  it("lists the decks of a deleted folder under Unfiled at once", async () => {
+    let folders = [{ id: "folder-1", name: "League" }];
+    server.use(
+      http.get("/api/deck-folders", () => HttpResponse.json({ folders })),
+      http.delete("/api/deck-folders/folder-1", () => {
+        folders = [];
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.get("/api/decks", () =>
+        HttpResponse.json({
+          decks: [
+            TALRAND,
+            { ...BRAGO, folderId: folders[0]?.id ?? null },
+            KRENKO,
+          ],
+          total: 3,
+          page: 0,
+          limit: 20,
+        })
+      )
+    );
+    vi.spyOn(window, "confirm").mockReturnValueOnce(true);
+    await openLibrary();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "League" })
+    );
+    expect(shownDecks()).toEqual(["Brago"]);
+    await userEvent.click(screen.getByRole("button", { name: "Organize" }));
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Folder to manage" }),
+      "folder-1"
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete folder" })
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Unfiled" }));
+
+    await waitFor(() =>
+      expect(shownDecks()).toEqual(["Talrand", "Brago", "Krenko"])
+    );
+  });
+
   it("reads in French", async () => {
     await openLibrary("fr");
     await openFilter(/^Filtrer/);

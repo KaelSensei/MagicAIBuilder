@@ -3,25 +3,29 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import {
+  deleteDeckFolder,
+  renameDeckFolder,
+  type DeckFolderOption,
+} from "@/lib/deck/deck-folder-client";
+import type { FolderFailure } from "./FolderFailureLine";
 
-export interface DeckFolderOption {
-  readonly id: string;
-  readonly name: string;
-}
 interface Props {
   readonly folders: readonly DeckFolderOption[];
   readonly busy: boolean;
-  readonly setBusy: (busy: boolean) => void;
-  readonly onChanged: () => Promise<void>;
-  readonly onDeleted: (folderId: string) => void;
+  /** Runs a change while the buttons wait, then tells the failure it answers. */
+  readonly run: (change: () => Promise<FolderFailure | null>) => Promise<void>;
+  readonly onRenamed: () => Promise<void>;
+  /** The folder is gone and its decks are unfiled. */
+  readonly onDeleted: (folderId: string) => Promise<void>;
 }
 
 /** Provides explicit rename and safe-delete actions for private deck folders. */
 export function DeckFolderActions({
   folders,
   busy,
-  setBusy,
-  onChanged,
+  run,
+  onRenamed,
   onDeleted,
 }: Props) {
   const t = useTranslations("deck.home.folders");
@@ -32,28 +36,25 @@ export function DeckFolderActions({
     if (!folder) return;
     const name = window.prompt(t("renamePrompt"), folder.name)?.trim();
     if (!name || name === folder.name) return;
-    setBusy(true);
-    const response = await fetch(`/api/deck-folders/${folder.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
+    await run(async () => {
+      const refusal = await renameDeckFolder(folder.id, name);
+      if (refusal !== null) return { change: "rename", refusal };
+      await onRenamed();
+      return null;
     });
-    if (response.ok) await onChanged();
-    setBusy(false);
   };
 
   const remove = async () => {
     if (!folderId || !window.confirm(t("deleteConfirm"))) return;
-    setBusy(true);
-    const response = await fetch(`/api/deck-folders/${folderId}`, {
-      method: "DELETE",
-    });
-    if (response.ok) {
-      onDeleted(folderId);
+    await run(async () => {
+      const refusal = await deleteDeckFolder(folderId);
+      // A folder already deleted in another tab is what the player asked for.
+      if (refusal !== null && refusal !== "missing")
+        return { change: "delete", refusal };
       setFolderId("");
-      await onChanged();
-    }
-    setBusy(false);
+      await onDeleted(folderId);
+      return null;
+    });
   };
 
   if (folders.length === 0) return null;
