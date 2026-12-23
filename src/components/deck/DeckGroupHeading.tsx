@@ -19,6 +19,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { GroupPriceSubtotal } from "@/components/deck/GroupPriceSubtotal";
 import { cn } from "@/components/ui/utils";
+import { copiesOf } from "@/lib/deck/counted-copies";
 import type { DeckCard } from "@/lib/deck/types";
 
 interface DeckGroupHeadingProps {
@@ -33,26 +34,36 @@ interface DeckGroupHeadingProps {
   readonly isDropTarget?: boolean;
 }
 
-/** Copies over a group's rows. */
-function copiesOf(cards: readonly DeckCard[]): number {
-  return cards.reduce((sum, card) => sum + card.quantity, 0);
+/**
+ * Says how many cards a group has or, under the in-deck filter, how many of them
+ * match: "12", "3 of 12".
+ */
+export function useGroupCount(): (
+  group: Pick<DeckGroupHeadingProps, "cards" | "matches">
+) => string {
+  const t = useTranslations("builder.groups");
+  return ({ cards, matches }) => {
+    const total = copiesOf(cards);
+    return matches
+      ? t("matching", { shown: copiesOf(matches), total })
+      : String(total);
+  };
 }
 
-/** The group's label, its count (its matches out of it under a filter) and its price. */
+/** The group's label, its count and its price. */
 function HeadingText({
   label,
   cards,
   matches,
 }: Pick<DeckGroupHeadingProps, "label" | "cards" | "matches">) {
-  const t = useTranslations("builder.groups");
-  const total = copiesOf(cards);
+  const countOf = useGroupCount();
   return (
     <>
       <span className="text-xs font-medium text-[var(--text-secondary)] in-data-stacks:col-span-2 in-data-stacks:col-start-2 in-data-stacks:truncate in-data-stacks:text-left">
         {label}
       </span>
       <span className="ml-auto text-xs text-[var(--text-secondary)] in-data-stacks:col-span-2">
-        {matches ? t("matching", { shown: copiesOf(matches), total }) : total}
+        {countOf({ cards, matches })}
       </span>
       <GroupPriceSubtotal cards={cards} />
     </>

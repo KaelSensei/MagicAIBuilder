@@ -101,8 +101,8 @@ function DeckEditorPanel({
 }: DeckEditorPanelProps) {
   const t = useTranslations("builder");
   const viewMode = useShownDeckView();
-  // Only the main deck has stacks: beside them, the other zones are lists.
-  const sideViewMode = viewMode === "stacks" ? "list" : viewMode;
+  // Only the main deck has stacks and text: beside them, the other zones are lists.
+  const sideViewMode = viewMode === "grid" ? "grid" : "list";
   const gridCols = useDeckViewPreferencesStore((s) => s.gridCols);
   const clearCommander = useDeckStore((s) => s.clearCommander);
   const setPartner = useDeckStore((s) => s.setPartner);
@@ -143,9 +143,14 @@ function DeckEditorPanel({
     useDeckViewFilter(deck.id, mainCards, filterState);
   const cardGroups = isOn ? filterCardGroups(allGroups, matches) : allGroups;
   const shownCards = cardGroups.flatMap((group) => group.cards);
-  const selection = useMainDeckSelection(deck.id, cardGroups);
+  const selection = useMainDeckSelection(
+    deck.id,
+    cardGroups,
+    viewMode !== "text"
+  );
   // Without a card on screen to tick, Ctrl+A keeps the browser's meaning.
-  const hasCardsToTick = activeZone === "main" && shownCards.length > 0;
+  const hasCardsToTick =
+    activeZone === "main" && selection.isOffered && shownCards.length > 0;
   // An ungrouped deck without cards still has one group, with nothing to fold,
   // and the filter holds every group open.
   const foldableKeys =
@@ -349,6 +354,7 @@ function DeckEditorPanel({
             viewMode={viewMode}
             gridCols={gridCols}
             cardGroups={cardGroups}
+            matches={isOn ? matches : undefined}
             violationCardIds={violationCardIds}
             onRemoveCard={onRemoveCard}
             onCardClick={onCardClick}

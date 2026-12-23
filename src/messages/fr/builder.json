@@ -102,6 +102,7 @@
     "listView": "Vue liste",
     "gridView": "Vue grille",
     "stacksView": "Vue en piles",
+    "textView": "Vue texte",
     "cardsPerRow": "{count} cartes par ligne",
     "toolbar": "Affichage du deck",
     "layout": "Disposition",
@@ -154,6 +155,22 @@
     "cmd": "CMD",
     "comp": "COMP",
     "ai": "IA"
+  },
+  "textView": {
+    "showManaCosts": "Afficher les coûts de mana",
+    "showPrices": "Afficher les prix",
+    "copy": "Copier la liste",
+    "copied": "Copié",
+    "print": "Imprimer",
+    "count": "{total, plural, one {# carte} other {# cartes}}",
+    "filteredCount": "{shown, number} sur {total, plural, one {# carte} other {# cartes}}",
+    "filtered": "Le filtre s’applique aussi à la copie et à l’impression.",
+    "folded": "Les groupes repliés sont aussi copiés et imprimés.",
+    "englishNames": "La copie contient les noms anglais, que l’import sait lire."
+  },
+  "manaWords": {
+    "life": "2 points de vie",
+    "snow": "Neige"
   },
   "manaColors": {
     "W": "Blanc",
