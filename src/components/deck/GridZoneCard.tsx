@@ -12,6 +12,8 @@ import { useDraggable } from "@dnd-kit/core";
 import { Bookmark, GripVertical, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CardImage } from "@/components/card/CardImage";
+import { pickOnModifiedClick, type CardPicking } from "@/components/deck/card-picking";
+import { CardPickButton } from "@/components/deck/CardSelectBox";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
@@ -34,6 +36,8 @@ interface GridZoneCardProps {
   readonly onMoveToMaybeboard?: (id: string) => void;
   readonly onMoveToSideboard?: (id: string) => void;
   readonly onChangeCategory?: (id: string, category: CardCategory) => void;
+  /** The main deck's selection; while the player selects, the image ticks the card. */
+  readonly picking: CardPicking;
 }
 
 /**
@@ -54,6 +58,7 @@ export function GridZoneCard({
   onMoveToMaybeboard,
   onMoveToSideboard,
   onChangeCategory,
+  picking,
 }: GridZoneCardProps) {
   const t = useTranslations("builder");
   const tCard = useTranslations("card");
@@ -62,8 +67,18 @@ export function GridZoneCard({
     data: { cardId: card.id, sourceCategory: card.category },
   });
 
+  const isPicked = picking.ids.has(card.id);
+
   return (
-    <div ref={setNodeRef} className={cn("relative group/card", isDragging && "opacity-40")}>
+    <div
+      ref={setNodeRef}
+      onClickCapture={pickOnModifiedClick(picking, card.id)}
+      className={cn(
+        "relative group/card",
+        isDragging && "opacity-40",
+        picking.isOn && "select-none"
+      )}
+    >
       <button
         type="button"
         className="absolute top-1 right-1 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 text-white opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
@@ -92,6 +107,19 @@ export function GridZoneCard({
           isFlexibleLand={card.isFlexibleLand}
         />
         <GridCardOwnershipBadge card={card} />
+        {/* Over the image and under the tile's other controls, which still work. */}
+        {picking.isOn && (
+          <CardPickButton
+            cardName={card.name}
+            isSelected={isPicked}
+            onToggle={() => picking.toggle(card.id, false)}
+            className={cn(
+              "absolute inset-0 z-[5] flex justify-center rounded-[var(--radius-control)] pt-1",
+              isPicked && "ring-2 ring-[var(--accent)]"
+            )}
+            unpressedClassName="border-white bg-black/60"
+          />
+        )}
       </div>
       <button
         type="button"

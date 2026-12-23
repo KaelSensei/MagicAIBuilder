@@ -1,7 +1,9 @@
 "use client";
 /**
- * The box that picks a card for a zone's bulk actions, in a grid tile and in a
- * list row of the deck editor.
+ * The boxes that pick a card for a zone's bulk actions, in a grid tile and in a
+ * list row of the deck editor: one a hover reveals beside the card's other
+ * controls (Sideboard and Considering), and one always shown, whose target is
+ * as large as its place (the main deck, while the player selects).
  *
  * One name, its state in `aria-pressed` (WAI-ARIA APG, button pattern,
  * https://www.w3.org/WAI/ARIA/apg/patterns/button/, read 2026-12-04).
@@ -26,6 +28,17 @@ const SELECT_BOX_CLASS =
  */
 const UNPRESSED_SELECT_BOX_CLASS =
   "opacity-0 focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
+
+/** The colours of a box whose card is ticked. */
+const PRESSED_SELECT_BOX_CLASS = "border-[var(--accent)] bg-[var(--accent)]";
+
+function CheckMark() {
+  return (
+    <span className="text-[var(--on-accent)] text-xs font-bold leading-none">
+      ✓
+    </span>
+  );
+}
 
 interface CardSelectBoxProps {
   readonly cardName: string;
@@ -58,17 +71,52 @@ export function CardSelectBox({
         SELECT_BOX_CLASS,
         className,
         isSelected
-          ? "border-[var(--accent)] bg-[var(--accent)] opacity-100"
+          ? [PRESSED_SELECT_BOX_CLASS, "opacity-100"]
           : [UNPRESSED_SELECT_BOX_CLASS, unpressedClassName]
       )}
       aria-label={t("actions.selectCard", { name: cardName })}
       aria-pressed={isSelected}
     >
-      {isSelected && (
-        <span className="text-[var(--on-accent)] text-xs font-bold leading-none">
-          ✓
-        </span>
-      )}
+      {isSelected && <CheckMark />}
+    </button>
+  );
+}
+
+interface CardPickButtonProps {
+  readonly cardName: string;
+  readonly isSelected: boolean;
+  readonly onToggle: () => void;
+  /** Where the button sits and how large it is; its box stays 24 px. */
+  readonly className: string;
+  /** The colours of an unpressed box. */
+  readonly unpressedClassName: string;
+}
+
+/** The always shown toggle button, named after its card in the player's language. */
+export function CardPickButton({
+  cardName,
+  isSelected,
+  onToggle,
+  className,
+  unpressedClassName,
+}: CardPickButtonProps) {
+  const t = useTranslations("builder");
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className={className}
+      aria-label={t("actions.selectCard", { name: cardName })}
+      aria-pressed={isSelected}
+    >
+      <span
+        className={cn(
+          "flex h-6 w-6 items-center justify-center rounded border-2",
+          isSelected ? PRESSED_SELECT_BOX_CLASS : unpressedClassName
+        )}
+      >
+        {isSelected && <CheckMark />}
+      </span>
     </button>
   );
 }
