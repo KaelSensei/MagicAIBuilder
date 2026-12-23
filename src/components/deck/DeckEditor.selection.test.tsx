@@ -16,7 +16,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard, DeckZone } from "@/lib/deck/types";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
@@ -28,6 +28,7 @@ import { createInMemoryDeckApi } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckEditor } from "./DeckEditor";
+import { mainSelectionBarCode } from "./MainSelectionBarSlot";
 
 setupMsw(
   ...deckApiHandlers(createInMemoryDeckApi()),
@@ -106,6 +107,17 @@ function inZone(zone: DeckZone): readonly string[] {
     .map((card) => card.name);
 }
 
+/** The names of the cards the store files under a category. */
+function inCategory(category: DeckCard["category"]): readonly string[] {
+  return (useDeckStore.getState().decks["deck-1"]?.cards ?? [])
+    .filter((card) => card.category === category)
+    .map((card) => card.name);
+}
+
+// The bar's chunk is there, as once the page is idle; `MainZoneToolbar.test`
+// covers the wait for it.
+beforeAll(() => mainSelectionBarCode.load());
+
 beforeEach(() => {
   onCardClick.mockClear();
   useDeckViewPreferencesStore.setState(
@@ -155,6 +167,42 @@ describe("selecting several cards of the main deck", () => {
 
     await act(() => useDeckStore.getState().undo());
     expect(inZone("main")).toHaveLength(6);
+  });
+
+  it("files the ticked cards under a category, and files them back in one undo", async () => {
+    openEditor();
+    await press("Select several");
+    await press("Select Elvish Mystic");
+    await press("Select Sol Ring");
+
+    await press("Category");
+    await userEvent.click(await screen.findByRole("button", { name: "Ramp" }));
+
+    await waitFor(() =>
+      expect(inCategory("ramp")).toEqual(["Sol Ring", "Elvish Mystic"])
+    );
+    expect(ticked()).toEqual([]);
+    expect(button("Select all")).toHaveFocus();
+    expect(button("Category")).toBeDisabled();
+
+    await act(() => useDeckStore.getState().undo());
+    expect(inCategory("ramp")).toEqual([]);
+    expect(inCategory("artifact")).toEqual(["Arcane Signet", "Sol Ring"]);
+  });
+
+  it("offers no category in the Sideboard, whose cards show none", async () => {
+    const [ring, ...others] = CARDS;
+    useDeckStore.setState({
+      decks: {
+        "deck-1": aDeck({ cards: [{ ...ring, zone: "sideboard" }, ...others] }),
+      },
+    });
+    openEditor();
+    await press(/^Sideboard/);
+    await press("Select Arcane Signet");
+
+    expect(button("Delete")).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Category" })).toBeNull();
   });
 
   it("shows no box until the player selects, and none once done", async () => {
@@ -243,7 +291,7 @@ describe("selecting several cards of the main deck", () => {
     expect(
       screen.getByRole("region", { name: "Cartes sélectionnées" })
     ).toHaveTextContent(
-      "Tout sélectionner1 carte sélectionnéeTerminer→ Réserve→ À considérerSupprimer"
+      "Tout sélectionner1 carte sélectionnéeTerminer→ Réserve→ À considérerCatégorieSupprimer"
     );
   });
 });

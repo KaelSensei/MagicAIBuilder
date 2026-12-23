@@ -1,17 +1,22 @@
 "use client";
 /**
  * The bar that acts on the ticked cards of a zone of the deck editor: select
- * all, move, delete, and leave the selection where it can be left.
+ * all, move, delete, what the zone adds, and leave the selection where it can be
+ * left.
  *
- * Deck building (ui), over the Sideboard, Considering and the main deck. Its
- * controls are 24 px high for a mouse and 44 px on a coarse pointer (I-117
- * requirement 6.1).
+ * Deck building (ui), over the Sideboard, Considering and the main deck.
  *
  * @module deck/BulkSelectBar
  */
-import { useRef, type ComponentProps, type RefObject } from "react";
+import {
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useTranslations } from "next-intl";
 import { Trash2, CheckSquare, Square } from "lucide-react";
+import { ACTION_CLASS, CONTROL_CLASS } from "@/components/deck/bulk-bar-control";
 import { cn } from "@/components/ui/utils";
 import type { DeckZone } from "@/lib/deck/types";
 
@@ -21,10 +26,6 @@ export interface MoveTarget {
   /** Holds the button's arrow: "→ Sideboard". */
   readonly label: string;
 }
-
-/** The height every control of the bar shares. */
-const CONTROL_CLASS =
-  "flex min-h-6 shrink-0 items-center text-xs transition-colors disabled:pointer-events-none disabled:opacity-50 [@media(pointer:coarse)]:min-h-11";
 
 const DONE_CLASS = cn(
   CONTROL_CLASS,
@@ -45,6 +46,8 @@ interface BulkSelectBarProps {
   readonly onDone?: () => void;
   /** The "Select all" button, for a caller that moves the focus to the bar. */
   readonly selectAllRef?: RefObject<HTMLButtonElement | null>;
+  /** An action of this zone's own, between the moves and Delete. */
+  readonly children?: ReactNode;
 }
 
 interface SelectAllButtonProps
@@ -90,6 +93,7 @@ export function BulkSelectBar({
   onBulkDelete,
   onDone,
   selectAllRef,
+  children,
 }: BulkSelectBarProps) {
   const t = useTranslations("deck");
   const tSelection = useTranslations("builder.selection");
@@ -108,7 +112,7 @@ export function BulkSelectBar({
   return (
     <section
       aria-label={tSelection("label")}
-      className="flex items-center gap-x-2 gap-y-1 px-3 py-2 bg-[var(--surface)] border-b border-[var(--line)] flex-wrap"
+      className="relative flex items-center gap-x-2 gap-y-1 px-3 py-2 bg-[var(--surface)] border-b border-[var(--line)] flex-wrap"
     >
       <SelectAllButton
         ref={firstControlRef}
@@ -127,7 +131,11 @@ export function BulkSelectBar({
 
       {showsActions && (
         <div
-          className={cn("flex flex-wrap gap-x-2 gap-y-1", onDone && "basis-full")}
+          // The narrower gap keeps the French buttons on one row at 390 px.
+          className={cn(
+            "flex flex-wrap gap-x-2 gap-y-1 max-sm:gap-x-1",
+            onDone && "basis-full"
+          )}
         >
           {moveTargets.map(({ zone, label }) => (
             <button
@@ -135,14 +143,13 @@ export function BulkSelectBar({
               key={zone}
               disabled={selectedCount === 0}
               onClick={act(() => onBulkMove(zone))}
-              className={cn(
-                CONTROL_CLASS,
-                "gap-1 rounded border border-[var(--accent)]/50 px-2 py-1 text-[var(--accent-text)] hover:bg-[var(--accent)]/10"
-              )}
+              className={ACTION_CLASS}
             >
               {label}
             </button>
           ))}
+
+          {children}
 
           <button
             type="button"

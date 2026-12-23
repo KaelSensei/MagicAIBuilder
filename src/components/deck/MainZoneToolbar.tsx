@@ -4,9 +4,10 @@
  * opens the in-deck filter (I-37 slice 6), and the one that starts selecting
  * several cards (slice 9).
  *
- * Deck building (ui). The filter's fields arrive in a chunk of their own, once
- * the page is idle or at the first press, so the builder's first load holds
- * the button only (`perf-budgets.json`, I-71 slice 7).
+ * Deck building (ui). The filter's fields and the selection bar each arrive in a
+ * chunk of their own, once the page is idle or at the first press, so the
+ * builder's first load holds the buttons only (`perf-budgets.json`, I-71 slice
+ * 7).
  *
  * On a phone the open fields, or the selection bar, take the place of the sort
  * and group buttons: the page's own bars leave the cards little height there.
@@ -15,26 +16,28 @@
  *
  * @module deck/MainZoneToolbar
  */
-import { CheckSquare, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type ComponentProps } from "react";
 import { flushSync } from "react-dom";
 import { FoldAllGroupsButton } from "@/components/deck/FoldAllGroupsButton";
-import { MainSelectionBar } from "@/components/deck/MainSelectionBar";
+import {
+  mainSelectionBarCode,
+  MainSelectionBarSlot,
+  SelectSeveralButton,
+  useSelectionBar,
+} from "@/components/deck/MainSelectionBarSlot";
+import { OnDemandBar } from "@/components/deck/OnDemandBar";
 import { SortGroupToolbar } from "@/components/deck/SortGroupToolbar";
 import { ToolbarToggle } from "@/components/deck/ToolbarToggle";
-import { OnDemandFailure } from "@/components/ui/OnDemandFailure";
 import { cn } from "@/components/ui/utils";
 import type { MainDeckSelection } from "@/hooks/useMainDeckSelection";
 import { useOnDemandPart, useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
-import {
-  onDemandPart,
-  type OnDemandPart,
-  type OnDemandState,
-} from "@/lib/async/on-demand-part";
+import { onDemandPart, type OnDemandPart } from "@/lib/async/on-demand-part";
 import { isDeckFilterOn } from "@/lib/deck/deck-view-filter";
 import type { DeckCard } from "@/lib/deck/types";
 import type { DeckFilterBar, DeckFilterBarProps } from "./DeckFilterBar";
+import type { MainSelectionBar } from "./MainSelectionBar";
 
 /** The filter bar's code, in a chunk of its own. */
 const deckFilterBarCode = onDemandPart("DeckFilterBar", () =>
@@ -54,6 +57,8 @@ interface MainZoneToolbarProps extends Omit<
   readonly shownCards: readonly DeckCard[];
   /** The filter bar's code: its own chunk, unless a test passes code it controls. */
   readonly code?: OnDemandPart<typeof DeckFilterBar>;
+  /** The selection bar's code, in the same way. */
+  readonly selectionCode?: OnDemandPart<typeof MainSelectionBar>;
 }
 
 /** Closes the filter's fields on a phone, where they hide the toolbar. */
@@ -74,47 +79,10 @@ function CloseFilterButton(
   );
 }
 
-interface FilterBarPlaceProps extends DeckFilterBarProps {
-  readonly code: OnDemandState<typeof DeckFilterBar>;
-  readonly onRetry: () => void;
-}
-
-/** The filter bar once its code is here, or the way to ask for it again. */
-function FilterBarPlace({ code, onRetry, ...bar }: FilterBarPlaceProps) {
-  if (code.status === "ready") return <code.value {...bar} />;
-  if (code.status !== "failed") return null;
-  return (
-    <div className="border-b border-[var(--line)] px-3 py-2">
-      <OnDemandFailure onRetry={onRetry} />
-    </div>
-  );
-}
-
 /**
- * Moves the focus with the selection: to the bar's first control on the way
- * in, back to the toolbar's button on the way out. Each of the two may be
- * hidden while the other shows.
- */
-function useSelectionFocus(selection: MainDeckSelection) {
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const selectAllRef = useRef<HTMLButtonElement>(null);
-  return {
-    toggleRef,
-    selectAllRef,
-    start: () => {
-      flushSync(selection.start);
-      selectAllRef.current?.focus();
-    },
-    stop: () => {
-      flushSync(selection.stop);
-      toggleRef.current?.focus();
-    },
-  };
-}
-
-/**
- * The main zone's toolbar and, once opened or while a filter is on, its filter
- * bar. When the bar's code fails to load, its place says so, with Try again.
+ * The main zone's toolbar with, once opened or while a filter is on, its filter
+ * bar and, while the player selects, the selection bar. When a bar's code fails
+ * to load, its place says so, with Try again.
  */
 export function MainZoneToolbar({
   deckId,
@@ -122,15 +90,15 @@ export function MainZoneToolbar({
   selection,
   shownCards,
   code = deckFilterBarCode,
+  selectionCode = mainSelectionBarCode,
   ...bar
 }: MainZoneToolbarProps) {
   const t = useTranslations("builder.deckFilter");
-  const tSelection = useTranslations("builder.selection");
   const [isOpen, setIsOpen] = useState(false);
   const barId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const selecting = useSelectionFocus(selection);
+  const selecting = useSelectionBar(selection, selectionCode);
   // Closed, the bar still says that a filter hides cards, and removes it.
   const isShown = isOpen || isDeckFilterOn(bar.filter);
   const filterBar = useOnDemandPart(code, isShown);
@@ -151,7 +119,9 @@ export function MainZoneToolbar({
 
   return (
     <>
-      <div className={cn((hasFieldsOpen || selection.isOn) && "max-sm:hidden")}>
+      <div
+        className={cn((hasFieldsOpen || selecting.isShown) && "max-sm:hidden")}
+      >
         <SortGroupToolbar>
           {(bar.cards.length > 0 || isShown) && (
             <ToolbarToggle
@@ -165,38 +135,26 @@ export function MainZoneToolbar({
             />
           )}
           {(bar.cards.length > 0 || selection.isOn) && (
-            <ToolbarToggle
-              ref={selecting.toggleRef}
-              icon={CheckSquare}
-              label={tSelection("toggle")}
-              isOn={selection.isOn}
-              aria-pressed={selection.isOn}
-              onClick={selection.isOn ? selecting.stop : selecting.start}
-            />
+            <SelectSeveralButton selecting={selecting} />
           )}
           <FoldAllGroupsButton deckId={deckId} groupKeys={groupKeys} />
         </SortGroupToolbar>
       </div>
       <div id={barId}>
         {isShown && (
-          <FilterBarPlace
-            {...bar}
+          <OnDemandBar
             code={filterBar}
             onRetry={() => void code.load()}
-            isOpen={isOpen}
-            closeButton={<CloseFilterButton ref={closeRef} onClick={close} />}
-            onControlGone={focusVisibleButton}
+            bar={{
+              ...bar,
+              isOpen,
+              closeButton: <CloseFilterButton ref={closeRef} onClick={close} />,
+              onControlGone: focusVisibleButton,
+            }}
           />
         )}
       </div>
-      {selection.isOn && (
-        <MainSelectionBar
-          selection={selection}
-          cards={shownCards}
-          onDone={selecting.stop}
-          selectAllRef={selecting.selectAllRef}
-        />
-      )}
+      <MainSelectionBarSlot selecting={selecting} cards={shownCards} />
     </>
   );
 }

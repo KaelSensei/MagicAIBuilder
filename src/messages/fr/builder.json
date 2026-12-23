@@ -369,6 +369,7 @@
   "selection": {
     "toggle": "Sélectionner",
     "label": "Cartes sélectionnées",
+    "category": "Catégorie",
     "done": "Terminer",
     "partlyMoved": "{moved, plural, =0 {Aucune carte déplacée : le format n’autorise pas plus d’exemplaires.} one {# carte déplacée sur {total, number}. Le format n’autorise pas plus d’exemplaires des autres.} other {# cartes déplacées sur {total, number}. Le format n’autorise pas plus d’exemplaires des autres.}}"
   },
