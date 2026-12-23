@@ -8,9 +8,8 @@
  * @module playtest/engine/dice
  */
 
-import { pushHistory } from "./history";
+import { logNote } from "./history";
 import { isChoosingBottom } from "./mulligan";
-import { defaultPlaytestDeps, type PlaytestDeps } from "./ports";
 import type { PlaytestEngine } from "./types";
 
 // ─── Dice ────────────────────────────────────────────────────────────────
@@ -19,20 +18,17 @@ import type { PlaytestEngine } from "./types";
  *
  * Returns the same state while a bottom choice is pending, when `sides` is not an integer of
  * at least 2, or when `result` is not an integer in `[1, sides]`.
- *
- * @param deps - only `clock` is read, to stamp the undo entry
  */
 export function applyRollDie(
   state: PlaytestEngine,
   sides: number,
-  result: number,
-  deps: PlaytestDeps = defaultPlaytestDeps
+  result: number
 ): PlaytestEngine {
   if (isChoosingBottom(state)) return state;
   if (!Number.isInteger(sides) || sides < 2) return state;
   if (!Number.isInteger(result) || result < 1 || result > sides) return state;
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: { diceRolls: [...state.diceRolls, { sides, result }].slice(-10) },
     message: { key: "rolledDie", params: { sides, result } },
   });

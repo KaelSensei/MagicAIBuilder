@@ -50,7 +50,8 @@ describe("saving a playtest", () => {
     held.store.getState().saveGame(SLOT, { format: "commander", version });
 
     const { engine, setup, saveNotice } = held.store.getState();
-    const { history: _history, ...kept } = engine ?? { history: [] };
+    if (engine === null) throw new Error("the test expected a game");
+    const { history: _history, undoneMoves: _undoneMoves, ...kept } = engine;
     expect(keptGame(held)).toEqual({
       savedAt: SAVED_AT,
       format: "commander",
@@ -105,29 +106,47 @@ describe("saving a playtest", () => {
   it("takes the place of what the last undo said", () => {
     const { store } = aStoreInGame();
     store.getState().undo();
-    expect(store.getState().undone).not.toBeNull();
+    expect(store.getState().historyNotice).not.toBeNull();
 
     store.getState().saveGame(SLOT, CURRENT_DECK);
 
-    expect(store.getState().undone).toBeNull();
+    expect(store.getState().historyNotice).toBeNull();
   });
 });
 
 describe("resuming a saved playtest", () => {
-  it("brings the game back with nothing to undo", () => {
+  it("brings the game back with nothing to undo or redo", () => {
     const { store } = aStore();
     const game = aSavedGame({ format: "brawl" });
 
     store.getState().resumeGame(game);
 
     const { engine, setup, isActive, resumed, saveNotice } = store.getState();
-    expect(engine).toEqual({ ...game.engine, history: [] });
+    expect(engine).toEqual({
+      ...game.engine,
+      history: [],
+      undoneMoves: [],
+    });
     expect(setup).toEqual(game.setup);
     expect(isActive).toBe(true);
     expect(resumed).toEqual({ format: "brawl", version: null });
     expect(saveNotice).toBe("resumed");
     store.getState().undo();
+    store.getState().redo();
     expect(store.getState().engine).toBe(engine);
+  });
+
+  it("keeps no trace of a move undone before the save", () => {
+    const held = aStoreInGame();
+    held.store.getState().undo();
+
+    held.store.getState().saveGame(SLOT, CURRENT_DECK);
+
+    expect(keptGame(held).engine).not.toHaveProperty("undoneMoves");
+    held.store.getState().resumeGame(keptGame(held));
+    const resumed = held.store.getState().engine;
+    held.store.getState().redo();
+    expect(held.store.getState().engine).toBe(resumed);
   });
 
   it("undoes the moves made since", () => {
@@ -135,11 +154,12 @@ describe("resuming a saved playtest", () => {
     store.getState().resumeGame(aSavedGame());
     const resumedAt = store.getState().engine;
 
-    store.getState().damage(5);
-    expect(store.getState().engine?.lifeTotal).toBe(32);
+    store.getState().drawCard();
+    expect(store.getState().engine?.hand).not.toEqual(resumedAt?.hand);
     store.getState().undo();
 
-    expect(store.getState().engine).toBe(resumedAt);
+    expect(store.getState().engine?.hand).toEqual(resumedAt?.hand);
+    expect(store.getState().engine?.library).toEqual(resumedAt?.library);
   });
 
   it("deals the same cards again on a restart, still as the deck it was dealt from", () => {

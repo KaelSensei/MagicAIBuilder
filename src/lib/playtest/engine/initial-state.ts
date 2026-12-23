@@ -66,6 +66,7 @@ export function createPlaytestState(
     // Commander defaults, like STARTING_LIFE: a multiplayer table, so a free first mulligan.
     // The store passes the session's own values (`free-mulligan.ts`, FORMAT_CONFIG).
     multiplayer: true,
+    tookFirstTurnDraw: false,
     mulliganCount: 0,
     firstMulliganFree: true,
     cardsToBottom: 0,
@@ -87,6 +88,7 @@ export function createPlaytestState(
     actionLog,
     nextActionId: actionLog.length + 1,
     history: [],
+    undoneMoves: [],
     ...engineOverrides,
   };
 }

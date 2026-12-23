@@ -4,14 +4,14 @@
  * Context: playtest, the engine. `LifeTracker.tsx` calls both transitions through the store
  * and reads `lifeHistory`; each change is also a `kind: "life"` log line.
  * Rules: life loss and gain adjust the total (CR 119.3); at zero or less the player has lost
- * (CR 704.5a). The loss is read from the total by `hasLostOnLife`, never stored, so a heal,
- * a later loss and an undo all agree with it.
+ * (CR 704.5a). The loss is read from the total by `hasLostOnLife`, never stored, so a heal
+ * and a later loss agree with it. Undo leaves life as the player set it (`history.ts`).
  * Not responsible for: the starting total (`initial-state.ts`, `lib/deck/game-constants.ts`).
  *
  * @module playtest/engine/life
  */
 
-import { pushHistory } from "./history";
+import { logNote } from "./history";
 import { isChoosingBottom } from "./mulligan";
 import { type Clock, defaultPlaytestDeps, type PlaytestDeps } from "./ports";
 import type { LifeHistoryEntry, PlaytestEngine } from "./types";
@@ -81,7 +81,7 @@ export function isNegativeAmount(amount: number): boolean {
  * @param amount - the life lost; below 0 changes nothing
  * @param description - what caused the loss, kept in the history. The default cause logs a line
  * the player's locale words ("damage"); any other cause is the caller's words, shown as given.
- * @param deps - `clock` stamps the history entry and the undo entry
+ * @param deps - `clock` stamps the history entry
  */
 export function applyDamage(
   state: PlaytestEngine,
@@ -94,7 +94,7 @@ export function applyDamage(
   const newLife = state.lifeTotal - amount;
   const entry = lifeEntry(state, deps.clock, { delta: -amount, description });
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: {
       lifeTotal: newLife,
       lifeHistory: [...state.lifeHistory, entry],
@@ -116,7 +116,7 @@ export function applyDamage(
  * `applyDamage`. A heal of 0 is still recorded, as damage of 0 is.
  *
  * @param amount - the life gained; below 0 changes nothing
- * @param deps - `clock` stamps the history entry and the undo entry
+ * @param deps - `clock` stamps the history entry
  */
 export function applyHeal(
   state: PlaytestEngine,
@@ -130,7 +130,7 @@ export function applyHeal(
     description: "heal",
   });
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: {
       lifeTotal: state.lifeTotal + amount,
       lifeHistory: [...state.lifeHistory, entry],

@@ -82,7 +82,7 @@ describe("DesignationsPanel", () => {
     ).toBeVisible();
   });
 
-  it("counts energy up and down from the keyboard, never below zero, and undo restores it", async () => {
+  it("counts energy up and down from the keyboard, never below zero, and undo leaves it", async () => {
     const user = await startPlaytest();
     const remove = panel().getByRole("button", {
       name: "Remove one energy counter",
@@ -98,8 +98,9 @@ describe("DesignationsPanel", () => {
     await user.keyboard("{Enter}");
     expect(panel().getByText("Energy: 1")).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: /undo last action/i }));
-    expect(panel().getByText("Energy: 2")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Draw card" }));
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(panel().getByText("Energy: 1")).toBeVisible();
   });
 
   it("writes each designation as words as the player sets it", async () => {
@@ -145,6 +146,32 @@ describe("DesignationsPanel", () => {
     expect(panel().getByText("It is night")).toBeVisible();
   });
 
+  it("corrects the Ring, day and night and the blessing, each only when there is something to correct", async () => {
+    const user = await startPlaytest();
+    const correction = (name: string) => panel().getByRole("button", { name });
+    const names = [
+      "Remove one of the Ring's temptations",
+      "Correct: neither day nor night",
+      "Correct: take the city's blessing off",
+    ] as const;
+    for (const name of names) expect(correction(name)).toBeDisabled();
+
+    await user.click(correction("The Ring tempts you"));
+    await user.click(correction("It becomes night"));
+    await user.click(correction("Get the city's blessing"));
+    for (const name of names) await user.click(correction(name));
+
+    expect(panel().getByText("The Ring has not tempted you")).toBeVisible();
+    expect(panel().getByText("Neither day nor night")).toBeVisible();
+    expect(
+      panel().getByText("You do not have the city's blessing")
+    ).toBeVisible();
+    for (const name of names) expect(correction(name)).toBeDisabled();
+    expect(
+      screen.getByText("Correction: the city's blessing taken off")
+    ).toBeVisible();
+  });
+
   it("speaks French", async () => {
     const user = await startPlaytest("fr");
     const frenchPanel = within(
@@ -160,5 +187,11 @@ describe("DesignationsPanel", () => {
     expect(
       frenchPanel.getByRole("button", { name: "Devenir le monarque" })
     ).toBeVisible();
+    for (const name of [
+      "Retirer une tentation de l’Anneau",
+      "Corriger : ni jour ni nuit",
+      "Corriger : retirer la bénédiction de la cité",
+    ])
+      expect(frenchPanel.getByRole("button", { name })).toBeDisabled();
   });
 });

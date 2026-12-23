@@ -84,6 +84,7 @@
     "End": "End"
   },
   "phaseTracker": {
+    "previousPhase": "Previous phase",
     "nextPhase": "Next phase",
     "nextTurn": "Next turn"
   },
@@ -92,13 +93,13 @@
     "customPlaceholder": "+/- amount",
     "customLabel": "Life to gain or lose",
     "apply": "Apply",
-    "undo": "Undo last action",
     "history": "History"
   },
   "undo": {
     "action": "Undo",
     "undone": "Undone: {step}",
-    "logChange": "Undone: a change to the action log"
+    "redo": "Redo",
+    "redone": "Restored: {step}"
   },
   "hand": {
     "count": "Hand: {count} cards",
@@ -114,7 +115,8 @@
       "prompt": "{count, plural, one {Choose # card to put on the bottom of your library.} other {Choose # cards to put on the bottom of your library, in the order they go.}}",
       "progress": "{chosen} of {count} chosen",
       "order": "Bottom order: {cards}",
-      "confirm": "{count, plural, one {Put # card on the bottom} other {Put # cards on the bottom}}"
+      "confirm": "{count, plural, one {Put # card on the bottom} other {Put # cards on the bottom}}",
+      "undo": "Undo last action"
     }
   },
   "librarySearch": {
@@ -181,17 +183,19 @@
   },
   "commanderDamage": {
     "title": "Commander damage",
-    "hint": "Record the combat damage each of your commanders deals to each imagined opponent. 21 from one commander loses them the game.",
+    "hint": "Record the combat damage each of your commanders deals to each imagined opponent. 21 from one commander loses them the game. Take off removes an amount recorded by mistake.",
     "amount": "Combat damage",
     "opponent": "Opponent {number}",
     "fromCommander": "{damage} from {commander}",
     "record": "Record",
     "recordFrom": "Record damage from {commander} to Opponent {number}",
+    "correct": "Take off",
+    "correctFrom": "Take off damage from {commander} to Opponent {number}",
     "lost": "Lost to commander damage (CR 903.10a, CR 704.6c)"
   },
   "designations": {
     "title": "Player counters and designations",
-    "hint": "Set what your cards give you. Each change is one step that undo reverses.",
+    "hint": "Set what your cards give you. Undo leaves these: to fix a mistake, use −1, Correct, or the opposite button.",
     "counter": "{counter, select, poison {Poison} energy {Energy} other {Experience}}: {count}",
     "add": "Add one {counter, select, poison {poison} energy {energy} other {experience}} counter",
     "remove": "Remove one {counter, select, poison {poison} energy {energy} other {experience}} counter",
@@ -204,18 +208,22 @@
     "loseInitiative": "An opponent takes the initiative",
     "ring": "{count, plural, =0 {The Ring has not tempted you} one {The Ring has tempted you once} other {The Ring has tempted you # times}}",
     "ringTempts": "The Ring tempts you",
+    "removeTemptation": "Remove one of the Ring's temptations",
     "dayNight": "{state, select, day {It is day} night {It is night} other {Neither day nor night}}",
     "becomeDay": "It becomes day",
     "becomeNight": "It becomes night",
+    "clearDayNight": "Correct: neither day nor night",
     "blessing": "{has, select, yes {You have the city's blessing} other {You do not have the city's blessing}}",
-    "getBlessing": "Get the city's blessing"
+    "getBlessing": "Get the city's blessing",
+    "removeBlessing": "Correct: take the city's blessing off",
+    "correct": "Correct"
   },
   "hotkeys": {
     "open": "Keys",
     "openHint": "Playtest keys (?)",
     "title": "Playtest keys",
     "intro": "Press a key while the focus is not in a text field. Move keys act on the card that has the focus in your hand or on the battlefield. Escape closes this list.",
-    "singleKeysOff": "Single-key shortcuts are off, so only Ctrl+Z and ⌘Z work. Turn them back on with the switch below.",
+    "singleKeysOff": "Single-key shortcuts are off, so only Ctrl+Z and Ctrl+Shift+Z (⌘Z and ⇧⌘Z on a Mac) work. Turn them back on with the switch below.",
     "selection": "While permanents are selected, G, E and H act on all of them.",
     "actions": {
       "draw": "Draw a card",
@@ -227,7 +235,8 @@
       "toBattlefield": "Put the focused card onto the battlefield",
       "toHand": "Return the focused card to your hand",
       "showKeys": "Show this list",
-      "undo": "Undo the last step of the game"
+      "undo": "Undo the last move of cards",
+      "redo": "Restore what was just undone"
     }
   },
   "dice": {
@@ -265,6 +274,7 @@
       "startedTurn": "Started turn {turn}",
       "startedTurnAndDrew": "Started turn {turn} and drew a card",
       "advancedToPhase": "Advanced to {phase, select, Untap {Untap} Upkeep {Upkeep} Draw {Draw} Main1 {Main1} Combat {Combat} Main2 {Main2} End {End} other {{phase}}}",
+      "steppedBackToPhase": "Correction: back to {phase, select, Untap {Untap} Upkeep {Upkeep} Draw {Draw} Main1 {Main1} Combat {Combat} Main2 {Main2} End {End} other {{phase}}}",
       "tapped": "Tapped {card}",
       "untapped": "Untapped {card}",
       "untappedAll": "Untapped all permanents",
@@ -288,16 +298,20 @@
       "gainedLife": "Gained {amount} life",
       "producedMana": "Produced {amount} mana",
       "commanderDamage": "Opponent {opponent} took {amount} combat damage from {card} ({total} in total)",
+      "commanderDamageCorrected": "Correction: {amount} combat damage from {card} to opponent {opponent} taken off ({total} in total)",
       "playerCountersGained": "Gained {count} {counter, select, poison {poison} energy {energy} experience {experience} other {{counter}}} {count, plural, =1 {counter} other {counters}} ({total} in total)",
       "playerCountersLost": "Lost {count} {counter, select, poison {poison} energy {energy} experience {experience} other {{counter}}} {count, plural, =1 {counter} other {counters}} ({total} in total)",
       "gotCitysBlessing": "Got the city's blessing",
+      "citysBlessingRemoved": "Correction: the city's blessing taken off",
       "dayNightBegan": "It became {to, select, day {day} other {night}}",
       "dayNightSwapped": "{to, select, night {Day became night} other {Night became day}}",
+      "dayNightCleared": "Correction: neither day nor night",
       "becameMonarch": "Became the monarch",
       "opponentBecameMonarch": "An opponent became the monarch",
       "tookInitiative": "Took the initiative",
       "opponentTookInitiative": "An opponent took the initiative",
-      "ringTempted": "The Ring tempted you ({total} in total)"
+      "ringTempted": "The Ring tempted you ({total} in total)",
+      "ringTemptationRemoved": "Correction: one of the Ring's temptations removed ({total} in total)"
     }
   },
   "openRecord": "Record the result",

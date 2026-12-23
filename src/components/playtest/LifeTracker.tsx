@@ -11,7 +11,6 @@ interface LifeTrackerProps {
   readonly lifeHistory: readonly LifeHistoryEntry[];
   readonly onDamage: (amount: number) => void;
   readonly onHeal: (amount: number) => void;
-  readonly onUndo?: () => void;
 }
 
 const QUICK_BUTTONS = [
@@ -26,7 +25,6 @@ export function LifeTracker({
   lifeHistory,
   onDamage,
   onHeal,
-  onUndo,
 }: LifeTrackerProps) {
   const t = useTranslations("playtest");
   // Phase names come from the catalog, shared with PhaseTracker, which used to
@@ -113,17 +111,6 @@ export function LifeTracker({
           {t("life.apply")}
         </button>
       </div>
-
-      {/* Undo: below `lg` the strip under the board has it (`UndoBar`) */}
-      {onUndo && (
-        <button
-          type="button"
-          onClick={onUndo}
-          className="max-lg:hidden w-full py-1.5 rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
-        >
-          ↩ {t("life.undo")}
-        </button>
-      )}
 
       {/* Life history */}
       {lifeHistory.length > 0 && (

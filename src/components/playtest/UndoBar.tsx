@@ -1,28 +1,28 @@
 "use client";
 /**
- * The undo beside the board, and what it took back: a strip under the game with the "Undo"
- * button on a phone or a tablet, where the life panel is a scroll away, and a polite status that
- * names the step at every width (I-07, "Mobile controls").
+ * The undo and the redo under the board, and what they did: a strip below the game that never
+ * scrolls away, with the two buttons and a polite status that names the move taken back or
+ * restored (I-07, "Undo the last zone change").
  *
  * Context: playtest, the UI. `PlaytestModal` mounts it below the board, outside what scrolls. It
- * reads the store itself, so an undo is named whichever way it came: this button, the life
- * panel's, a pending mulligan's or Ctrl+Z. The button that saves the game stands beside the undo,
- * and the same status says that the game was saved or resumed (`SaveGame.tsx`): only the last of
- * the two is worth saying.
- * Not responsible for: the undo (`engine/history.ts`) or the step's words, which are the action
- * log's own (`useLogMessageText`).
+ * reads the store itself, so a move is named whichever way it was undone: this button, a pending
+ * mulligan's or Ctrl+Z. The button that saves the game stands beside them, and the same status
+ * says that the game was saved or resumed (`SaveGame.tsx`): only the last of the two is worth
+ * saying.
+ * Not responsible for: the undo and the redo (`engine/history.ts`) or the move's words, which are
+ * the action log's own (`useLogMessageText`).
  *
  * @module components/playtest/UndoBar
  */
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Undo2 } from "lucide-react";
+import { Redo2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/utils";
 import { useLogMessageText } from "@/hooks/useLogMessageText";
-import type { UndoneStep } from "@/lib/playtest/engine";
+import type { HistoryNotice } from "@/lib/playtest/engine";
 import { usePlaytestStore } from "@/lib/playtest/store";
-import { SaveFailedAlert } from "./SaveGame";
+import { SaveFailedAlert, UNDO_BAR_ICON } from "./SaveGame";
 
 interface UndoBarProps {
   /** The button that saves the game; null for a visitor, who has no saved game. */
@@ -36,43 +36,64 @@ export function UndoBar({ saveButton }: UndoBarProps) {
   const canUndo = usePlaytestStore(
     (state) => state.engine !== null && state.engine.history.length > 0
   );
-  const undone = usePlaytestStore((state) => state.undone);
+  const canRedo = usePlaytestStore(
+    (state) => state.engine !== null && state.engine.undoneMoves.length > 0
+  );
+  const notice = usePlaytestStore((state) => state.historyNotice);
   const undo = usePlaytestStore((state) => state.undo);
+  const redo = usePlaytestStore((state) => state.redo);
   const canSave = saveButton !== null;
+
+  // A button disabled under the focus would leave the keyboard nowhere: the other one takes it.
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const redoButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const focused = document.activeElement;
+    if (!canUndo && focused === undoButton.current) redoButton.current?.focus();
+    if (!canRedo && focused === redoButton.current) undoButton.current?.focus();
+  }, [canUndo, canRedo]);
+
   if (!inGame) return null;
 
   return (
     <div
       data-testid="playtest-undo-bar"
-      className={cn(
-        "flex shrink-0 flex-wrap items-center gap-x-3 border-t border-[var(--line)] px-4 py-1.5 sm:px-6 lg:justify-center",
-        // With no button to hold and nothing to say, the strip takes no room.
-        undone === null && !canSave && "lg:border-t-0 lg:py-0"
-      )}
+      className="flex shrink-0 flex-wrap items-center gap-x-2 border-t border-[var(--line)] px-4 py-1.5 sm:gap-x-3 sm:px-6 lg:justify-center"
     >
       <Button
         variant="secondary"
-        className="shrink-0 px-3 py-1.5 text-xs lg:hidden"
+        className="shrink-0 px-3 py-1.5 text-xs"
+        ref={undoButton}
         disabled={!canUndo}
         onClick={undo}
       >
-        <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+        <Undo2 className={UNDO_BAR_ICON} aria-hidden="true" />
         {t("action")}
+      </Button>
+      <Button
+        variant="secondary"
+        className="shrink-0 px-3 py-1.5 text-xs"
+        ref={redoButton}
+        disabled={!canRedo}
+        onClick={redo}
+      >
+        <Redo2 className={UNDO_BAR_ICON} aria-hidden="true" />
+        {t("redo")}
       </Button>
       {saveButton}
       {/* Always in the page: a live region added with its words in it may not be read. */}
       <output
         className={cn(
           "min-w-0 flex-1 text-xs text-[var(--text-primary)] lg:flex-none",
-          // Beside two buttons a phone has no room for a sentence: it takes a row of its own.
+          // Beside three buttons a phone has no room for a sentence: it takes a row of its own.
           canSave && "max-sm:basis-full max-sm:not-empty:pt-1.5"
         )}
       >
-        {undone === null ? (
+        {notice === null ? (
           <SavedGameText />
         ) : (
-          // A new element per undo, so the same move undone twice is said twice.
-          <UndoneText key={undone.timestamp} step={undone} />
+          // A new element per move, so two moves that say the same are both said.
+          <HistoryNoticeText key={notice.timestamp} notice={notice} />
         )}
       </output>
       <SaveFailedAlert />
@@ -87,15 +108,13 @@ function SavedGameText() {
   return notice === "saved" || notice === "resumed" ? t(notice) : null;
 }
 
-/** What the undo took back, cut after three lines so a long list of cards leaves the board room. */
-function UndoneText({ step }: { readonly step: UndoneStep }) {
+/** What was undone or restored, cut after three lines so a long list leaves the board room. */
+function HistoryNoticeText({ notice }: { readonly notice: HistoryNotice }) {
   const t = useTranslations("playtest.undo");
   const lineText = useLogMessageText();
   return (
     <span className="line-clamp-3">
-      {step.message === null
-        ? t("logChange")
-        : t("undone", { step: lineText(step.message) })}
+      {t(notice.kind, { step: lineText(notice.message) })}
     </span>
   );
 }

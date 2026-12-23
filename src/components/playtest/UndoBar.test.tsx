@@ -1,7 +1,7 @@
 /**
- * The undo that says what it took back (I-07, "Mobile controls"), driven through the real
- * playtest: the button beside the board on a phone, the same words after Ctrl+Z, in English and
- * in French.
+ * The undo and the redo that say what they did (I-07, "Undo the last zone change"), driven
+ * through the real playtest: the buttons under the board, the same words after the keys, in
+ * English and in French.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
@@ -111,19 +111,17 @@ describe("undoing the last step of the playtest", () => {
     expect(bar().getByRole("status")).toHaveTextContent("Undone: Drew a card");
   });
 
-  it("says a change to the log was undone, which has no log line of its own", async () => {
+  it("takes back the last move of cards, not the life lost since", async () => {
     const user = await renderAfter([
-      { type: "addLogEntry", description: "Two mana left" },
-      { type: "removeLogEntry", entryId: 1 },
+      PLAY_SOL_RING,
+      { type: "damage", amount: 3 },
     ]);
-    expect(screen.queryByText("Two mana left")).toBeNull();
 
     await user.click(bar().getByRole("button", { name: "Undo" }));
 
-    expect(screen.getByText("Two mana left")).toBeInTheDocument();
-    expect(bar().getByRole("status")).toHaveTextContent(
-      "Undone: a change to the action log"
-    );
+    expect(screen.getByText("Battlefield (0)")).toBeInTheDocument();
+    expect(screen.getByText("37")).toBeInTheDocument();
+    expect(bar().getByRole("button", { name: "Undo" })).toBeDisabled();
   });
 
   it("says it again when the same move is undone twice in a row", async () => {
@@ -147,10 +145,11 @@ describe("undoing the last step of the playtest", () => {
     expect(bar().getByRole("status")).toBeEmptyDOMElement();
   });
 
-  it("offers no undo before the first step", async () => {
-    await renderAfter([]);
+  it("offers no undo before the first move of cards", async () => {
+    await renderAfter([{ type: "damage", amount: 3 }]);
 
     expect(bar().getByRole("button", { name: "Undo" })).toBeDisabled();
+    expect(bar().getByRole("button", { name: "Redo" })).toBeDisabled();
   });
 
   it("is not shown before the hand is dealt", async () => {
@@ -158,5 +157,52 @@ describe("undoing the last step of the playtest", () => {
     await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
 
     expect(screen.queryByTestId("playtest-undo-bar")).toBeNull();
+  });
+});
+
+describe("redoing what was undone", () => {
+  it("restores the move and names it, politely", async () => {
+    const user = await renderAfter([PLAY_SOL_RING]);
+    await user.click(bar().getByRole("button", { name: "Undo" }));
+
+    await user.click(bar().getByRole("button", { name: "Redo" }));
+
+    expect(screen.getByText("Battlefield (1)")).toBeInTheDocument();
+    expect(bar().getByRole("status")).toHaveTextContent(
+      "Restored: Moved Sol Ring from hand to battlefield"
+    );
+    expect(bar().getByRole("button", { name: "Redo" })).toBeDisabled();
+  });
+
+  it("names it in French", async () => {
+    const user = await renderAfter([PLAY_SOL_RING], "fr");
+    await user.click(bar().getByRole("button", { name: "Annuler" }));
+
+    await user.click(bar().getByRole("button", { name: "Rétablir" }));
+
+    expect(bar().getByRole("status")).toHaveTextContent(
+      "Rétabli : « Vous avez déplacé Sol Ring de votre main vers le champ de bataille »"
+    );
+  });
+
+  it("is no longer offered after a new move of cards", async () => {
+    const user = await renderAfter([PLAY_SOL_RING]);
+    await user.click(bar().getByRole("button", { name: "Undo" }));
+    expect(bar().getByRole("button", { name: "Redo" })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: "Draw card" }));
+
+    expect(bar().getByRole("button", { name: "Redo" })).toBeDisabled();
+  });
+
+  it("takes the focus from an undo with nothing left to undo, and gives it back", async () => {
+    const user = await renderAfter([PLAY_SOL_RING]);
+
+    await user.click(bar().getByRole("button", { name: "Undo" }));
+    expect(bar().getByRole("button", { name: "Redo" })).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    expect(screen.getByText("Battlefield (1)")).toBeInTheDocument();
+    expect(bar().getByRole("button", { name: "Undo" })).toHaveFocus();
   });
 });

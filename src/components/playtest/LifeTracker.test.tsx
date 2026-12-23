@@ -10,7 +10,6 @@ describe("LifeTracker", () => {
     lifeHistory: [],
     onDamage: vi.fn(),
     onHeal: vi.fn(),
-    onUndo: vi.fn(),
   };
 
   // Design audit S1: the field hid its outline and kept its border on focus,
