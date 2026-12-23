@@ -1,7 +1,7 @@
 /**
  * Selecting several cards of the main deck (I-37 slice 9): a player ticks
- * cards with the mouse, moves or removes them together, takes it back with one
- * Ctrl+Z, and finds the result saved after a reload.
+ * cards with the mouse, removes them together, moves others and takes that back
+ * with one Ctrl+Z, and finds each result saved after a reload.
  *
  * @module e2e/deck-selection
  */
@@ -26,7 +26,7 @@ const mainTab = (page: Page, count: number) =>
   page.getByRole("button", { name: new RegExp(`^Main \\(${count}\\)`) });
 
 test.describe("Select several cards of the main deck", () => {
-  test("removes a range in one go, brings it back with one Ctrl+Z, and saves both", async ({
+  test("removes a range in one go, takes back a move with one Ctrl+Z, and saves both", async ({
     page,
     seededDeck,
   }, testInfo) => {
@@ -40,8 +40,18 @@ test.describe("Select several cards of the main deck", () => {
     await expect(page.getByText("4 cards selected")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("deck-selection.png") });
 
+    // The cards leave the screen before their removal is saved, and a reload
+    // would drop the requests still waiting.
+    const removals: number[] = [];
+    page.on("response", (response) => {
+      if (response.request().method() !== "DELETE") return;
+      if (response.url().includes(`/api/decks/${deckId}/cards/`)) {
+        removals.push(response.status());
+      }
+    });
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(mainTab(page, 8)).toBeVisible();
+    await expect.poll(() => removals).toEqual([200, 200, 200, 200]);
     await reloadDeckIntoListView(page);
     await expect(mainTab(page, 8)).toBeVisible();
 
