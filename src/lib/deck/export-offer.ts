@@ -23,6 +23,8 @@ export interface ExportOffer {
   readonly withheld: readonly ExportTarget[];
   /** Whether the printable proxy sheets are offered. */
   readonly proxySheets: boolean;
+  /** Whether the page for a screen reader is offered: it needs the cards' rules text. */
+  readonly spokenText: boolean;
 }
 
 /**
@@ -38,13 +40,18 @@ function targetsOf(deck: Pick<Deck, "format">): readonly ExportTarget[] {
 }
 
 /**
- * The owner's offer for a deck: every target of its format, and the proxy
- * sheets.
+ * The owner's offer for a deck: every target of its format, the proxy
+ * sheets and the page for a screen reader.
  *
  * @param deck - only its format is read
  */
 export function ownerExportOffer(deck: Pick<Deck, "format">): ExportOffer {
-  return { targets: targetsOf(deck), withheld: [], proxySheets: true };
+  return {
+    targets: targetsOf(deck),
+    withheld: [],
+    proxySheets: true,
+    spokenText: true,
+  };
 }
 
 /**
@@ -68,8 +75,8 @@ const READS_PRINTINGS: ReadonlySet<ExportTarget> = new Set([
  * A visitor's offer for a deck: every target of its format when each card's
  * printing is known, and otherwise only those that write the same file without it.
  *
- * The proxy sheets are never offered: their text version prints the rules
- * text, which neither page's allowlist holds.
+ * The proxy sheets and the page for a screen reader are never offered: both
+ * write the rules text, which neither page's allowlist holds.
  *
  * @param deck - the deck as `viewerExportDeck` builds it from its page's rows
  */
@@ -89,5 +96,6 @@ export function viewerExportOffer(
     targets: offered.filter((target) => !isWithheld(target)),
     withheld: offered.filter(isWithheld),
     proxySheets: false,
+    spokenText: false,
   };
 }

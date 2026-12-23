@@ -259,6 +259,22 @@
       "sideboard": "Sideboard",
       "total": "Total: {count}"
     },
+    "spokenText": {
+      "row": "Screen reader list",
+      "download": "Download the screen reader list",
+      "description": "An .html page to hear: a heading for each zone and card, costs in words, rules text in English.",
+      "title": "screen reader list",
+      "format": "Format: {name}",
+      "languages": "Card names, types and rules text are in English. Costs and symbols are in words.",
+      "empty": "This deck has no cards yet.",
+      "zone": "{name}, {count, plural, one {# card} other {# cards}}",
+      "copies": "{count, plural, one {# copy} other {# copies}}",
+      "cost": "Mana cost: {words}",
+      "stats": "Power {power}, toughness {toughness}",
+      "missingText": "This deck holds no rules text here. If the card has some, read it on the card itself.",
+      "missingCost": "This deck holds no mana cost for this part of the card.",
+      "missingStats": "This deck holds no power and toughness here."
+    },
     "arena": {
       "coverage": "{onArena} of {total, plural, one {# card} other {# cards}} on {format} in the printings this deck uses{unchecked, plural, =0 {} one {; # card not checked} other {; # cards not checked}}"
     },
