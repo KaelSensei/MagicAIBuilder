@@ -5,8 +5,8 @@
  * blessing, each written as a word or a number with the buttons that change it.
  *
  * Context: playtest, the UI. The engine owns the rules (`designations.ts`); this component reads
- * `engine.designations` and dispatches one command per tap, so undo and the action log come with
- * it. Its buttons are disabled where the engine would refuse the change, with the engine's own
+ * `engine.designations` and dispatches one command per tap, which writes its line in the action
+ * log; undo leaves what the player set. Its buttons are disabled where the engine would refuse the change, with the engine's own
  * policies. Offered in every format.
  * Rules: ten poison counters lose the game (CR 104.3d, 704.5c); one monarch and one initiative at
  * a time (CR 726.3, 727.3); the game starts with neither day nor night (CR 732.1); the city's

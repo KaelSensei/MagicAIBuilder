@@ -16,6 +16,9 @@ import type { SavedGameSlot } from "@/lib/playtest/saved-game";
 import { usePlaytestStore } from "@/lib/playtest/store";
 import type { PlayedGame } from "./usePlayedGame";
 
+/** The icon of a button of the strip: a phone has room for the three names side by side, no more. */
+export const UNDO_BAR_ICON = "h-3.5 w-3.5 max-sm:hidden";
+
 interface SaveGameButtonProps {
   /** Where the game is kept. */
   readonly slot: SavedGameSlot;
@@ -35,7 +38,7 @@ export function SaveGameButton({ slot, played }: SaveGameButtonProps) {
       className="shrink-0 px-3 py-1.5 text-xs"
       onClick={() => saveGame(slot, { format, version: savedVersion ?? null })}
     >
-      <Save className="h-3.5 w-3.5" aria-hidden="true" />
+      <Save className={UNDO_BAR_ICON} aria-hidden="true" />
       {t("save")}
     </Button>
   );

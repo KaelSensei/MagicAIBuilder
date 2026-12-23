@@ -5,8 +5,8 @@
  * per commander and the loss at 21 (CR 903.10a, 704.6c).
  *
  * Context: playtest, the UI. The engine owns the rule and the view (`commanderDamageByOpponent`);
- * this component renders that view and dispatches one `commanderDamage` command per tap, so undo
- * and the action log come with it. It renders nothing when the game offers no tally: Brawl
+ * this component renders that view and dispatches one `commanderDamage` command per tap, which
+ * writes its line in the action log; undo leaves the tally. It renders nothing when the game offers no tally: Brawl
  * (CR 903.12h), Oathbreaker, the constructed formats, or a deck without a commander.
  * Not responsible for: opponents' life totals or damage the player takes.
  */

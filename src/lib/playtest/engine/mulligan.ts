@@ -24,7 +24,7 @@ import type { PlaytestEngine, PlaytestLogMessage } from "./types";
 /**
  * True while a mulligan waits for the player to choose the cards to bottom.
  * Taking the mulligan is not finished until then (CR 103.5), so every other
- * game action waits; only that choice and undo apply.
+ * game action waits; only that choice, undo and redo apply.
  *
  * @param state - current engine state
  * @returns whether a bottom choice is pending

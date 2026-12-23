@@ -82,7 +82,7 @@ describe("DesignationsPanel", () => {
     ).toBeVisible();
   });
 
-  it("counts energy up and down from the keyboard, never below zero, and undo restores it", async () => {
+  it("counts energy up and down from the keyboard, never below zero, and undo leaves it", async () => {
     const user = await startPlaytest();
     const remove = panel().getByRole("button", {
       name: "Remove one energy counter",
@@ -98,8 +98,9 @@ describe("DesignationsPanel", () => {
     await user.keyboard("{Enter}");
     expect(panel().getByText("Energy: 1")).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: /undo last action/i }));
-    expect(panel().getByText("Energy: 2")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Draw card" }));
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(panel().getByText("Energy: 1")).toBeVisible();
   });
 
   it("writes each designation as words as the player sets it", async () => {

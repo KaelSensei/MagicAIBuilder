@@ -82,21 +82,19 @@ describe("poison counters", () => {
 
 // ─── The city's blessing ──────────────────────────────────────────────────
 describe("the city's blessing", () => {
-  it("the city's blessing stays until undo (CR 702.131c)", () => {
+  it("the city's blessing stays, and undo leaves it (CR 702.131c)", () => {
     const dealt = deal();
     const blessed = play(dealt, { type: "gainCitysBlessing" });
 
     expect(blessed.designations.citysBlessing).toBe(true);
     expect(play(blessed, { type: "gainCitysBlessing" })).toBe(blessed);
-    expect(play(blessed, { type: "undo" }).designations.citysBlessing).toBe(
-      false
-    );
+    expect(play(blessed, { type: "undo" })).toBe(blessed);
   });
 });
 
 // ─── Day and night ────────────────────────────────────────────────────────
 describe("day and night", () => {
-  it("day and night never return to neither without undo (CR 732.1)", () => {
+  it("day and night never return to neither, even by undo (CR 732.1)", () => {
     const dealt = deal();
     expect(dealt.designations.dayNight).toBe("neither");
 
@@ -110,7 +108,7 @@ describe("day and night", () => {
     expect(play(dayAgain, { type: "setDayNight", dayNight: "day" })).toBe(
       dayAgain
     );
-    expect(play(day, { type: "undo" }).designations.dayNight).toBe("neither");
+    expect(play(day, { type: "undo" })).toBe(day);
   });
 
   it("logs the change as the rules word it (CR 732.1a)", () => {
@@ -191,11 +189,13 @@ describe("energy and experience counters", () => {
 
 // ─── Undo, the log and the life total ─────────────────────────────────────
 describe("every change is one step", () => {
-  it("undo restores the previous counter", () => {
-    const three = play(deal(), poison(3));
-    const five = play(three, poison(2));
+  it("undo leaves the counters and takes back the move of cards before them", () => {
+    const three = play(deal(), { type: "draw" }, poison(3));
 
-    expect(play(five, { type: "undo" })).toEqual(three);
+    const undone = play(three, { type: "undo" });
+
+    expect(undone.hand).toHaveLength(three.hand.length - 1);
+    expect(undone.designations.poison).toBe(3);
   });
 
   it("writes one action-log line per change", () => {

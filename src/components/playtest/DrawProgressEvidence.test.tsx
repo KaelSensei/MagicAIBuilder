@@ -51,6 +51,7 @@ function engine(overrides: Partial<PlaytestEngine>): PlaytestEngine {
     actionLog: [],
     nextActionId: 1,
     history: [],
+    undoneMoves: [],
     ...overrides,
   };
 }

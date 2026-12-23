@@ -434,7 +434,6 @@ export function PlaytestModal({
                     lifeHistory={engine.lifeHistory}
                     onDamage={damage}
                     onHeal={heal}
-                    onUndo={undo}
                   />
                   <CommanderDamageTally engine={engine} onDispatch={dispatch} />
                   <DesignationsPanel engine={engine} onDispatch={dispatch} />

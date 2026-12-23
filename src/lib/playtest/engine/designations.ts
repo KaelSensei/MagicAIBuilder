@@ -4,8 +4,9 @@
  * and the city's blessing.
  *
  * Context: playtest, the engine. `DesignationsPanel.tsx` reads `designations` and sends one
- * command per tap through the store's `dispatch`; each change is one undo step and one log line.
- * The player sets every value; the engine never infers one from Oracle text.
+ * command per tap through the store's `dispatch`; each change is one log line, and undo
+ * leaves it (`history.ts`). The player sets every value; the engine never infers one from Oracle
+ * text.
  * Rules (MagicCompRules-20261106.txt): a counter is a marker placed on a player (CR 122.1); ten
  * or more poison counters lose the game (CR 104.3d, 122.1f), a state-based action (CR 704.5c);
  * one energy counter is the {E} symbol (CR 107.14). The loss is read from the count, never
@@ -17,9 +18,8 @@
  * @module playtest/engine/designations
  */
 
-import { pushHistory } from "./history";
+import { logNote } from "./history";
 import { isChoosingBottom } from "./mulligan";
-import { defaultPlaytestDeps, type PlaytestDeps } from "./ports";
 import type {
   DayNight,
   DayOrNight,
@@ -92,7 +92,7 @@ export function isAlreadyDayNight(
 
 /**
  * True when the player has lost on poison: ten or more counters (CR 104.3d, 122.1f, 704.5c).
- * Derived from the count alone, so an undo restores the mark with the count.
+ * Derived from the count alone, so taking a counter off lifts the mark.
  */
 export function hasLostOnPoison(
   state: Pick<PlaytestEngine, "designations">
@@ -102,24 +102,22 @@ export function hasLostOnPoison(
 
 // ─── Transitions ──────────────────────────────────────────────────────────
 /**
- * Puts counters on the player or takes them off, as one undo step with one log line.
+ * Puts counters on the player or takes them off, with one log line.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5) and for a change
  * `refusesCounterChange` names: zero, a fraction, or a count that would go below zero.
  *
  * @param change - which counter and how many; negative removes
- * @param deps - `clock` stamps the undo entry
  */
 export function applyPlayerCounter(
   state: PlaytestEngine,
-  change: PlayerCounterChange,
-  deps: PlaytestDeps = defaultPlaytestDeps
+  change: PlayerCounterChange
 ): PlaytestEngine {
   if (isChoosingBottom(state)) return state;
   if (refusesCounterChange(state, change)) return state;
   const total = state.designations[change.counter] + change.amount;
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: {
       designations: { ...state.designations, [change.counter]: total },
     },
@@ -128,83 +126,74 @@ export function applyPlayerCounter(
 }
 
 /**
- * Gives the player the city's blessing, as one undo step with one log line. Once the player has
- * it, it stays for the rest of the game (CR 702.131a, 702.131b: "for the rest of the game"), so
- * only undo takes it away.
+ * Gives the player the city's blessing, with one log line. Once the player has it, it stays for
+ * the rest of the game (CR 702.131a, 702.131b: "for the rest of the game"), and nothing takes it
+ * away.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5) and when the player
  * already has it.
  */
-export function applyGainCitysBlessing(
-  state: PlaytestEngine,
-  deps: PlaytestDeps = defaultPlaytestDeps
-): PlaytestEngine {
+export function applyGainCitysBlessing(state: PlaytestEngine): PlaytestEngine {
   if (isChoosingBottom(state) || hasCitysBlessing(state)) return state;
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: { designations: { ...state.designations, citysBlessing: true } },
     message: { key: "gotCitysBlessing" },
   });
 }
 
 /**
- * Makes it day or night, as one undo step with one log line. The game starts with neither and
- * can become day or night (CR 732.1); "day becomes night" and "night becomes day" swap them
- * (CR 732.1a). Nothing makes it neither again, so only undo goes back there.
+ * Makes it day or night, with one log line. The game starts with neither and can become day or
+ * night (CR 732.1); "day becomes night" and "night becomes day" swap them (CR 732.1a). Nothing
+ * makes it neither again.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5) and when it already is
  * `dayNight`.
  */
 export function applySetDayNight(
   state: PlaytestEngine,
-  dayNight: DayOrNight,
-  deps: PlaytestDeps = defaultPlaytestDeps
+  dayNight: DayOrNight
 ): PlaytestEngine {
   if (isChoosingBottom(state) || isAlreadyDayNight(state, { dayNight })) {
     return state;
   }
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: { designations: { ...state.designations, dayNight } },
     message: dayNightMessage(state.designations.dayNight, dayNight),
   });
 }
 
 /**
- * Gives the player the monarch or the initiative, or takes it away, as one undo step with one
- * log line. Only one player has either at a time (CR 726.3, 727.3), so an imagined opponent
- * becoming the monarch or taking the initiative is the player switching it off.
+ * Gives the player the monarch or the initiative, or takes it away, with one log line. Only one
+ * player has either at a time (CR 726.3, 727.3), so an imagined opponent becoming the monarch or
+ * taking the initiative is the player switching it off.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5).
  */
 export function applyToggleDesignation(
   state: PlaytestEngine,
-  designation: ToggledDesignation,
-  deps: PlaytestDeps = defaultPlaytestDeps
+  designation: ToggledDesignation
 ): PlaytestEngine {
   if (isChoosingBottom(state)) return state;
   const has = !state.designations[designation];
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: { designations: { ...state.designations, [designation]: has } },
     message: { key: TOGGLE_KEYS[designation][has ? "taken" : "lost"] },
   });
 }
 
 /**
- * Records that the Ring tempted the player once more (CR 701.54a), as one undo step with one log
- * line. The count only grows; undo takes a temptation back. Choosing a Ring-bearer is out of
- * scope.
+ * Records that the Ring tempted the player once more (CR 701.54a), with one log line. The count
+ * only grows. Choosing a Ring-bearer is out of scope.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5).
  */
-export function applyRingTempts(
-  state: PlaytestEngine,
-  deps: PlaytestDeps = defaultPlaytestDeps
-): PlaytestEngine {
+export function applyRingTempts(state: PlaytestEngine): PlaytestEngine {
   if (isChoosingBottom(state)) return state;
   const ringTemptations = state.designations.ringTemptations + 1;
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: { designations: { ...state.designations, ringTemptations } },
     message: { key: "ringTempted", params: { total: ringTemptations } },
   });

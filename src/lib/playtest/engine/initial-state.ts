@@ -87,6 +87,7 @@ export function createPlaytestState(
     actionLog,
     nextActionId: actionLog.length + 1,
     history: [],
+    undoneMoves: [],
     ...engineOverrides,
   };
 }

@@ -13,7 +13,7 @@
  */
 
 import { untapAll } from "./battlefield";
-import { pushHistory } from "./history";
+import { logNote, pushHistory } from "./history";
 import { isChoosingBottom } from "./mulligan";
 import { defaultPlaytestDeps, type PlaytestDeps } from "./ports";
 import { PHASES, type PlaytestEngine } from "./types";
@@ -119,8 +119,9 @@ function takeFirstTurnDraw(state: PlaytestEngine): AfterFirstTurnDraw {
  * Starting a turn this way untaps every permanent (CR 502.3) but draws nothing: the new turn
  * begins in its Untap step, and this engine draws when a turn starts in its Draw step
  * (`applyNextTurn`), not when the Draw step is reached. Leaving the Draw step of turn 1 takes
- * the turn-1 draw a multiplayer game owes (CR 103.8c). Returns the same state while a bottom
- * choice is pending.
+ * the turn-1 draw a multiplayer game owes (CR 103.8c). A step that neither draws nor starts a
+ * turn moves no card, so undo passes over it. Returns the same state while a bottom choice is
+ * pending.
  *
  * @param deps - only `clock` is read, to stamp the undo entry
  */
@@ -147,11 +148,18 @@ export function applyNextPhase(
 
   const nextPhase = PHASES[currentIndex + 1];
   if (nextPhase === undefined) return state;
+  const message = {
+    key: "advancedToPhase",
+    params: { phase: nextPhase },
+  } as const;
   // Leaving the Draw step of turn 1 takes the draw a multiplayer game owes (CR 103.8c).
-  const firstTurnDraw = state.phase === "Draw" ? takeFirstTurnDraw(state) : {};
+  const draw: AfterFirstTurnDraw =
+    state.phase === "Draw" ? takeFirstTurnDraw(state) : state;
+  if (draw.hand === state.hand)
+    return logNote(state, { patch: { phase: nextPhase }, message });
   return pushHistory(state, deps.clock, {
-    patch: { ...firstTurnDraw, phase: nextPhase },
-    message: { key: "advancedToPhase", params: { phase: nextPhase } },
+    patch: { ...draw, phase: nextPhase },
+    message,
   });
 }
 

@@ -5,7 +5,7 @@
  * Context: playtest, client state. `PlaytestModal` holds it, because three places read it: the
  * battlefield (`BattlefieldZone`), the move keys (`PlaytestKeys`) and Escape, which leaves the
  * selection before it closes the game. The selection belongs to the screen, not to the game: it
- * is no undo step and no log line; the group commands it leads to are.
+ * is no move and writes no log line; the group commands it leads to do.
  * Not responsible for: what a group command does (`lib/playtest/engine/permanent-group.ts`).
  *
  * @module components/playtest/useBattlefieldSelection

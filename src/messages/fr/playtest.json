@@ -92,13 +92,13 @@
     "customPlaceholder": "+/- montant",
     "customLabel": "Points de vie à gagner ou à perdre",
     "apply": "Appliquer",
-    "undo": "Annuler la dernière action",
     "history": "Historique"
   },
   "undo": {
     "action": "Annuler",
     "undone": "Annulé : « {step} »",
-    "logChange": "Annulé : une modification du journal des actions"
+    "redo": "Rétablir",
+    "redone": "Rétabli : « {step} »"
   },
   "hand": {
     "count": "Main : {count} cartes",
@@ -114,7 +114,8 @@
       "prompt": "{count, plural, one {Choisissez # carte à mettre au-dessous de votre bibliothèque.} other {Choisissez # cartes à mettre au-dessous de votre bibliothèque, dans l’ordre où elles y vont.}}",
       "progress": "{chosen, plural, one {# carte choisie} other {# cartes choisies}} sur {count}",
       "order": "Ordre au-dessous de la bibliothèque : {cards}",
-      "confirm": "{count, plural, one {Mettre # carte au-dessous} other {Mettre # cartes au-dessous}}"
+      "confirm": "{count, plural, one {Mettre # carte au-dessous} other {Mettre # cartes au-dessous}}",
+      "undo": "Annuler la dernière action"
     }
   },
   "librarySearch": {
@@ -191,7 +192,7 @@
   },
   "designations": {
     "title": "Marqueurs et désignations",
-    "hint": "Indiquez ce que vos cartes vous donnent. Chaque changement est une étape que l’annulation défait.",
+    "hint": "Indiquez ce que vos cartes vous donnent. L’annulation n’y touche pas.",
     "counter": "{counter, select, poison {Poison} energy {Énergie} other {Expérience}} : {count}",
     "add": "Ajouter un marqueur {counter, select, poison {poison} energy {énergie} other {expérience}}",
     "remove": "Retirer un marqueur {counter, select, poison {poison} energy {énergie} other {expérience}}",
@@ -215,7 +216,7 @@
     "openHint": "Touches du test de jeu (?)",
     "title": "Touches du test de jeu",
     "intro": "Appuyez sur une touche quand le focus n’est pas dans un champ de texte. Les touches de déplacement agissent sur la carte qui a le focus dans votre main ou sur le champ de bataille. Échap ferme cette liste.",
-    "singleKeysOff": "Les raccourcis à une touche sont désactivés : seuls Ctrl+Z et ⌘Z fonctionnent. Réactivez-les avec l’interrupteur ci-dessous.",
+    "singleKeysOff": "Les raccourcis à une touche sont désactivés : seuls Ctrl+Z et Ctrl+Maj+Z (⌘Z et ⇧⌘Z sur Mac) fonctionnent. Réactivez-les avec l’interrupteur ci-dessous.",
     "selection": "Quand des permanents sont sélectionnés, G, E et H agissent sur tous à la fois.",
     "actions": {
       "draw": "Piocher une carte",
@@ -227,7 +228,8 @@
       "toBattlefield": "Mettre la carte qui a le focus sur le champ de bataille",
       "toHand": "Renvoyer la carte qui a le focus dans votre main",
       "showKeys": "Afficher cette liste",
-      "undo": "Annuler la dernière étape de la partie"
+      "undo": "Annuler le dernier mouvement de cartes",
+      "redo": "Rétablir ce qui vient d’être annulé"
     }
   },
   "dice": {

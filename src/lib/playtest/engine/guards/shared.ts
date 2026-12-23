@@ -51,7 +51,8 @@ export type PlaytestGuardReason =
   | "blank-note"
   | "mana-out-of-range"
   | "unknown-log-entry"
-  | "nothing-to-undo";
+  | "nothing-to-undo"
+  | "nothing-to-redo";
 
 /** One condition under which a command is a no-op, written as the transition checks it today. */
 export interface PlaytestCommandGuard {
@@ -101,7 +102,7 @@ export function guard<T extends PlaytestCommandType>(
 }
 
 /**
- * Every move but the bottom choice and undo waits while a mulligan waits for its bottom cards:
+ * Every move but the bottom choice, undo and redo waits while a mulligan waits for its bottom cards:
  * taking the mulligan is not finished until then (CR 103.5).
  */
 export const whileChoosingBottom: PlaytestCommandGuard = {

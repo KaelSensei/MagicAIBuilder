@@ -4,7 +4,7 @@
  * have killed someone.
  *
  * Context: playtest, the engine. `CommanderDamageTally.tsx` reads `commanderDamageByOpponent` and
- * records a hit through the store's `dispatch`; each hit is one undo step and one log line.
+ * records a hit through the store's `dispatch`; each hit is one log line, and undo leaves it.
  * Rules (MagicCompRules-20261106.txt): a player dealt 21 or more combat damage by the same
  * commander over the game loses it (CR 903.10a, 104.3j); it is a state-based action
  * (CR 704.6c). Each commander counts on its own, so partners never add up. Brawl does not use
@@ -16,9 +16,8 @@
  * @module playtest/engine/commander-damage
  */
 
-import { pushHistory } from "./history";
+import { logNote } from "./history";
 import { isChoosingBottom } from "./mulligan";
-import { defaultPlaytestDeps, type PlaytestDeps } from "./ports";
 import type { CommanderDamageTally, PlaytestEngine } from "./types";
 
 // ─── Constants ────────────────────────────────────────────────────────────
@@ -90,8 +89,7 @@ export function isTallySeat(
  * The tally the playtest shows: every seat the game offers, each with one entry per commander,
  * including the commanders that have dealt nothing yet. Empty when the game offers no tally.
  *
- * Pure and derived, so an undo, which restores the previous `commanderDamage`, restores the
- * loss mark with it.
+ * Pure and derived from `commanderDamage`: the loss mark is never stored.
  */
 export function commanderDamageByOpponent(
   state: PlaytestEngine
@@ -117,7 +115,7 @@ export function commanderDamageByOpponent(
 
 // ─── Recording a hit ──────────────────────────────────────────────────────
 /**
- * Adds one hit to the tally, as one undo step with one log line. The player's life total and
+ * Adds one hit to the tally, with one log line. The player's life total and
  * life history do not change.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5), when the game offers no
@@ -126,18 +124,16 @@ export function commanderDamageByOpponent(
  * a whole number above zero.
  *
  * @param hit - the seat, the commander and the combat damage dealt
- * @param deps - `clock` stamps the undo entry
  */
 export function applyCommanderDamage(
   state: PlaytestEngine,
-  hit: CommanderDamageHit,
-  deps: PlaytestDeps = defaultPlaytestDeps
+  hit: CommanderDamageHit
 ): PlaytestEngine {
   if (!canRecord(state, hit)) return state;
   const total = damageDealt(state.commanderDamage, hit) + hit.amount;
   const name = commanderName(state, hit.commanderId);
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: {
       commanderDamage: withTotal(state.commanderDamage, { ...hit, total }),
     },

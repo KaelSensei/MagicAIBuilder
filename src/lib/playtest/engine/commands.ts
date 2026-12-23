@@ -44,7 +44,7 @@ import {
   type PlayerCounterChange,
 } from "./designations";
 import { applyRollDie } from "./dice";
-import { applyUndo } from "./history";
+import { applyRedo, applyUndo } from "./history";
 import { applyDamage, applyHeal } from "./life";
 import { applyBottomCards, applyMulligan } from "./mulligan";
 import {
@@ -160,8 +160,10 @@ export type PlaytestCommand =
     }
   /** Remove one log line. */
   | { readonly type: "removeLogEntry"; readonly entryId: number }
-  /** Restore the state before the last move. */
-  | { readonly type: "undo" };
+  /** Take back the last move of cards; what the player noted since stays. */
+  | { readonly type: "undo" }
+  /** Restore the move of cards the last undo took back. */
+  | { readonly type: "redo" };
 
 /** The name of a command variant. */
 export type PlaytestCommandType = PlaytestCommand["type"];
@@ -224,23 +226,23 @@ export function reducePlaytest(
     case "heal":
       return applyHeal(state, command.amount, deps);
     case "commanderDamage":
-      return applyCommanderDamage(state, command, deps);
+      return applyCommanderDamage(state, command);
     case "playerCounter":
-      return applyPlayerCounter(state, command, deps);
+      return applyPlayerCounter(state, command);
     case "gainCitysBlessing":
-      return applyGainCitysBlessing(state, deps);
+      return applyGainCitysBlessing(state);
     case "setDayNight":
-      return applySetDayNight(state, command.dayNight, deps);
+      return applySetDayNight(state, command.dayNight);
     case "toggleDesignation":
-      return applyToggleDesignation(state, command.designation, deps);
+      return applyToggleDesignation(state, command.designation);
     case "ringTempts":
-      return applyRingTempts(state, deps);
+      return applyRingTempts(state);
     case "tap":
-      return applyTap(state, command.cardId, deps);
+      return applyTap(state, command.cardId);
     case "untapAll":
-      return applyUntapAll(state, deps);
+      return applyUntapAll(state);
     case "setTapped":
-      return applySetTapped(state, command, deps);
+      return applySetTapped(state, command);
     case "movePermanents":
       return applyMovePermanents(state, command, deps);
     case "moveToZone":
@@ -248,7 +250,7 @@ export function reducePlaytest(
     case "putFromLibrary":
       return applyPutFromLibrary(state, command, deps);
     case "addCounter":
-      return applyAddCounter(state, command.cardId, command.amount, deps);
+      return applyAddCounter(state, command.cardId, command.amount);
     case "createCardCopy":
       return applyCreateCardCopy(state, command.cardId, nextCopyId(deps), deps);
     case "createToken":
@@ -256,20 +258,21 @@ export function reducePlaytest(
     case "rollDie":
       return rollDie(state, command.sides, deps);
     case "addLogEntry":
-      return applyAddActionLogEntry(state, command.description, deps);
+      return applyAddActionLogEntry(state, command.description);
     case "recordMana":
-      return applyRecordMana(state, command.amount, deps);
+      return applyRecordMana(state, command.amount);
     case "editLogEntry":
       return applyEditActionLogEntry(
         state,
         command.entryId,
-        command.description,
-        deps
+        command.description
       );
     case "removeLogEntry":
-      return applyRemoveActionLogEntry(state, command.entryId, deps);
+      return applyRemoveActionLogEntry(state, command.entryId);
     case "undo":
       return applyUndo(state);
+    case "redo":
+      return applyRedo(state);
     default: {
       const exhaustive: never = command;
       return exhaustive;
@@ -296,5 +299,5 @@ function rollDie(
   sides: number,
   deps: PlaytestCommandDeps
 ): PlaytestEngine {
-  return applyRollDie(state, sides, deps.random.intBelow(sides) + 1, deps);
+  return applyRollDie(state, sides, deps.random.intBelow(sides) + 1);
 }

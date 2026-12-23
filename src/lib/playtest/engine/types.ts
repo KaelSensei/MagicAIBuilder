@@ -265,11 +265,33 @@ export interface PlaytestActionLogEntry {
 }
 
 /**
- * An action for undo/redo.
+ * The part of a game a move of cards changes, and so the part an undo puts back: the zones, and
+ * the turn and the mulligans, which move with them. All the rest is what the player notes by hand.
  */
-export interface UndoHistoryEntry {
+export type GameTable = Pick<
+  PlaytestEngine,
+  | "turn"
+  | "phase"
+  | "mulliganCount"
+  | "cardsToBottom"
+  | "hand"
+  | "library"
+  | "battlefield"
+  | "graveyard"
+  | "exile"
+  | "commandZone"
+>;
+
+/** One move of cards, as `history.ts` keeps it to take it back and to restore it. */
+export interface CardMove {
+  /** When the move was made; it tells apart two moves that say the same thing. */
   readonly timestamp: number;
-  readonly state: PlaytestEngine;
+  /** What the move's own log line says. */
+  readonly message: PlaytestLogMessage;
+  readonly before: GameTable;
+  readonly after: GameTable;
+  /** The log lines the move wrote. */
+  readonly lines: readonly PlaytestActionLogEntry[];
 }
 
 /**
@@ -319,8 +341,10 @@ export interface PlaytestEngine {
   readonly actionLog: readonly PlaytestActionLogEntry[];
   readonly nextActionId: number;
 
-  // Undo
-  readonly history: readonly UndoHistoryEntry[];
+  /** The moves of cards an undo can take back, the last one first. */
+  readonly history: readonly CardMove[];
+  /** The moves of cards undone since the last one, which a redo restores, the last undone first. */
+  readonly undoneMoves: readonly CardMove[];
 }
 
 /**

@@ -122,17 +122,16 @@ describe("the commander-damage tally", () => {
     expect(commanderDamageByOpponent(after)[0]?.hasLost).toBe(true);
   });
 
-  it("undo restores the previous tally and lifts the loss mark", () => {
-    const fourteen = play(
+  it("undo leaves the tally and takes back the move of cards before it", () => {
+    const hurt = play(
       deal({ commander: KENRITH }),
-      hit("kenrith", 1, 7),
-      hit("kenrith", 1, 7)
+      { type: "draw" },
+      hit("kenrith", 1, 14)
     );
-    const lost = play(fourteen, hit("kenrith", 1, 7));
 
-    const undone = play(lost, { type: "undo" });
+    const undone = play(hurt, { type: "undo" });
 
-    expect(undone).toEqual(fourteen);
+    expect(undone.hand).toHaveLength(hurt.hand.length - 1);
     expect(commanderDamageByOpponent(undone)[0]).toMatchObject({
       hasLost: false,
       fromCommanders: [{ damage: 14 }],

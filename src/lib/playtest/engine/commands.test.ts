@@ -38,6 +38,7 @@ import {
   applyShuffleLibrary,
   applyTap,
   applyToggleDesignation,
+  applyRedo,
   applyUndo,
   applyUntapAll,
   createPlaytestState,
@@ -124,7 +125,7 @@ function baseState(): PlaytestEngine {
     "battlefield",
     deps
   );
-  return applyRecordMana(withPermanent, 2, deps);
+  return applyRecordMana(withPermanent, 2);
 }
 
 /** The base game at a multiplayer Commander table, which offers the commander-damage tally. */
@@ -231,50 +232,49 @@ const ROWS: readonly ReducerRow[] = [
     type: "commanderDamage",
     from: tallyState,
     command: () => KENRITH_HITS_OPPONENT_ONE,
-    expected: (s) => applyCommanderDamage(s, KENRITH_HITS_OPPONENT_ONE, deps),
+    expected: (s) => applyCommanderDamage(s, KENRITH_HITS_OPPONENT_ONE),
   },
   {
     label: "playerCounter puts counters on the player",
     type: "playerCounter",
     command: () => ({ type: "playerCounter", counter: "poison", amount: 2 }),
-    expected: (s) =>
-      applyPlayerCounter(s, { counter: "poison", amount: 2 }, deps),
+    expected: (s) => applyPlayerCounter(s, { counter: "poison", amount: 2 }),
   },
   {
     label: "gainCitysBlessing gives the player the city's blessing",
     type: "gainCitysBlessing",
     command: () => ({ type: "gainCitysBlessing" }),
-    expected: (s) => applyGainCitysBlessing(s, deps),
+    expected: (s) => applyGainCitysBlessing(s),
   },
   {
     label: "setDayNight makes it day",
     type: "setDayNight",
     command: () => ({ type: "setDayNight", dayNight: "day" }),
-    expected: (s) => applySetDayNight(s, "day", deps),
+    expected: (s) => applySetDayNight(s, "day"),
   },
   {
     label: "toggleDesignation makes the player the monarch",
     type: "toggleDesignation",
     command: () => ({ type: "toggleDesignation", designation: "monarch" }),
-    expected: (s) => applyToggleDesignation(s, "monarch", deps),
+    expected: (s) => applyToggleDesignation(s, "monarch"),
   },
   {
     label: "ringTempts counts one more temptation",
     type: "ringTempts",
     command: () => ({ type: "ringTempts" }),
-    expected: (s) => applyRingTempts(s, deps),
+    expected: (s) => applyRingTempts(s),
   },
   {
     label: "tap toggles a permanent",
     type: "tap",
     command: (s) => ({ type: "tap", cardId: permanentId(s) }),
-    expected: (s) => applyTap(s, permanentId(s), deps),
+    expected: (s) => applyTap(s, permanentId(s)),
   },
   {
     label: "untapAll untaps every permanent",
     type: "untapAll",
     command: () => ({ type: "untapAll" }),
-    expected: (s) => applyUntapAll(s, deps),
+    expected: (s) => applyUntapAll(s),
   },
   {
     label: "moveToZone moves a card between zones",
@@ -312,7 +312,7 @@ const ROWS: readonly ReducerRow[] = [
       tapped: true,
     }),
     expected: (s) =>
-      applySetTapped(s, { cardIds: [permanentId(s)], tapped: true }, deps),
+      applySetTapped(s, { cardIds: [permanentId(s)], tapped: true }),
   },
   {
     label: "movePermanents sends the chosen permanents away together",
@@ -329,7 +329,7 @@ const ROWS: readonly ReducerRow[] = [
     label: "addCounter puts a counter on a permanent",
     type: "addCounter",
     command: (s) => ({ type: "addCounter", cardId: permanentId(s), amount: 1 }),
-    expected: (s) => applyAddCounter(s, permanentId(s), 1, deps),
+    expected: (s) => applyAddCounter(s, permanentId(s), 1),
   },
   {
     label: "createCardCopy copies a permanent under a playtest-copy id",
@@ -348,19 +348,19 @@ const ROWS: readonly ReducerRow[] = [
     label: "rollDie rolls what the random port dictates",
     type: "rollDie",
     command: () => ({ type: "rollDie", sides: 20 }),
-    expected: (s) => applyRollDie(s, 20, 20, deps),
+    expected: (s) => applyRollDie(s, 20, 20),
   },
   {
     label: "addLogEntry adds a trimmed note",
     type: "addLogEntry",
     command: () => ({ type: "addLogEntry", description: " Opponent at 12 " }),
-    expected: (s) => applyAddActionLogEntry(s, " Opponent at 12 ", deps),
+    expected: (s) => applyAddActionLogEntry(s, " Opponent at 12 "),
   },
   {
     label: "recordMana logs the mana produced",
     type: "recordMana",
     command: () => ({ type: "recordMana", amount: 3 }),
-    expected: (s) => applyRecordMana(s, 3, deps),
+    expected: (s) => applyRecordMana(s, 3),
   },
   {
     label: "editLogEntry rewrites a log line",
@@ -371,19 +371,26 @@ const ROWS: readonly ReducerRow[] = [
       description: "Produced two mana",
     }),
     expected: (s) =>
-      applyEditActionLogEntry(s, lastLogId(s), "Produced two mana", deps),
+      applyEditActionLogEntry(s, lastLogId(s), "Produced two mana"),
   },
   {
     label: "removeLogEntry removes a log line",
     type: "removeLogEntry",
     command: (s) => ({ type: "removeLogEntry", entryId: lastLogId(s) }),
-    expected: (s) => applyRemoveActionLogEntry(s, lastLogId(s), deps),
+    expected: (s) => applyRemoveActionLogEntry(s, lastLogId(s)),
   },
   {
-    label: "undo restores the state before the last move",
+    label: "undo takes back the last move of cards",
     type: "undo",
     command: () => ({ type: "undo" }),
     expected: (s) => applyUndo(s),
+  },
+  {
+    label: "redo restores the move the last undo took back",
+    type: "redo",
+    from: () => applyUndo(baseState()),
+    command: () => ({ type: "redo" }),
+    expected: (s) => applyRedo(s),
   },
 ];
 
@@ -567,12 +574,12 @@ function blockedScenario(
       };
     case "has-citys-blessing":
       return {
-        state: applyGainCitysBlessing(base, deps),
+        state: applyGainCitysBlessing(base),
         command: { type: "gainCitysBlessing" },
       };
     case "same-day-night":
       return {
-        state: applySetDayNight(base, "night", deps),
+        state: applySetDayNight(base, "night"),
         command: { type: "setDayNight", dayNight: "night" },
       };
     case "same-zone":
@@ -607,7 +614,7 @@ function blockedScenario(
     }
     case "already-turned":
       return {
-        state: applyTap(base, permanentId(base), deps),
+        state: applyTap(base, permanentId(base)),
         command: chosenCardsCommand(type, [permanentId(base)]),
       };
     case "bad-die":
@@ -636,6 +643,8 @@ function blockedScenario(
       };
     case "nothing-to-undo":
       return { state: dealtState(), command: { type: "undo" } };
+    case "nothing-to-redo":
+      return { state: baseState(), command: { type: "redo" } };
     default: {
       const exhaustive: never = reason;
       return exhaustive;
@@ -704,7 +713,7 @@ describe("the guard table", () => {
     }
   );
 
-  it("stops every command but the bottom choice and undo while a mulligan waits", () => {
+  it("stops every command but the bottom choice, undo and redo while a mulligan waits", () => {
     const waiting = Object.entries(PLAYTEST_COMMAND_GUARDS)
       .filter(([, guards]) =>
         guards.some((guard) => guard.reason === "choosing-bottom")
@@ -712,7 +721,7 @@ describe("the guard table", () => {
       .map(([type]) => type)
       .sort();
     const all = Object.keys(PLAYTEST_COMMAND_GUARDS)
-      .filter((type) => type !== "bottomCards" && type !== "undo")
+      .filter((type) => !["bottomCards", "undo", "redo"].includes(type))
       .sort();
 
     expect(waiting).toEqual(all);
@@ -822,6 +831,7 @@ const PINNED_REASONS: Readonly<
   editLogEntry: ["choosing-bottom", "unknown-log-entry", "blank-note"],
   removeLogEntry: ["choosing-bottom", "unknown-log-entry"],
   undo: ["nothing-to-undo"],
+  redo: ["nothing-to-redo"],
 };
 
 describe("each command's refusal reasons (pinned before the split, #1857)", () => {
@@ -1060,6 +1070,12 @@ const STORE_ROWS: readonly StoreRow[] = [
     label: "undo",
     call: (s) => s.getState().undo(),
     command: () => ({ type: "undo" }),
+  },
+  {
+    label: "redo",
+    from: () => applyUndo(baseState()),
+    call: (s) => s.getState().redo(),
+    command: () => ({ type: "redo" }),
   },
 ];
 

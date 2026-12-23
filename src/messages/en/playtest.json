@@ -92,13 +92,13 @@
     "customPlaceholder": "+/- amount",
     "customLabel": "Life to gain or lose",
     "apply": "Apply",
-    "undo": "Undo last action",
     "history": "History"
   },
   "undo": {
     "action": "Undo",
     "undone": "Undone: {step}",
-    "logChange": "Undone: a change to the action log"
+    "redo": "Redo",
+    "redone": "Restored: {step}"
   },
   "hand": {
     "count": "Hand: {count} cards",
@@ -114,7 +114,8 @@
       "prompt": "{count, plural, one {Choose # card to put on the bottom of your library.} other {Choose # cards to put on the bottom of your library, in the order they go.}}",
       "progress": "{chosen} of {count} chosen",
       "order": "Bottom order: {cards}",
-      "confirm": "{count, plural, one {Put # card on the bottom} other {Put # cards on the bottom}}"
+      "confirm": "{count, plural, one {Put # card on the bottom} other {Put # cards on the bottom}}",
+      "undo": "Undo last action"
     }
   },
   "librarySearch": {
@@ -191,7 +192,7 @@
   },
   "designations": {
     "title": "Player counters and designations",
-    "hint": "Set what your cards give you. Each change is one step that undo reverses.",
+    "hint": "Set what your cards give you. Undo leaves these as you set them.",
     "counter": "{counter, select, poison {Poison} energy {Energy} other {Experience}}: {count}",
     "add": "Add one {counter, select, poison {poison} energy {energy} other {experience}} counter",
     "remove": "Remove one {counter, select, poison {poison} energy {energy} other {experience}} counter",
@@ -215,7 +216,7 @@
     "openHint": "Playtest keys (?)",
     "title": "Playtest keys",
     "intro": "Press a key while the focus is not in a text field. Move keys act on the card that has the focus in your hand or on the battlefield. Escape closes this list.",
-    "singleKeysOff": "Single-key shortcuts are off, so only Ctrl+Z and ⌘Z work. Turn them back on with the switch below.",
+    "singleKeysOff": "Single-key shortcuts are off, so only Ctrl+Z and Ctrl+Shift+Z (⌘Z and ⇧⌘Z on a Mac) work. Turn them back on with the switch below.",
     "selection": "While permanents are selected, G, E and H act on all of them.",
     "actions": {
       "draw": "Draw a card",
@@ -227,7 +228,8 @@
       "toBattlefield": "Put the focused card onto the battlefield",
       "toHand": "Return the focused card to your hand",
       "showKeys": "Show this list",
-      "undo": "Undo the last step of the game"
+      "undo": "Undo the last move of cards",
+      "redo": "Restore what was just undone"
     }
   },
   "dice": {

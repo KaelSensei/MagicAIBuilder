@@ -75,7 +75,7 @@ describe("CommanderDamageTally", () => {
     expect(screen.getByText("40")).toBeVisible();
   });
 
-  it("records from the keyboard alone, and undo restores the previous tally", async () => {
+  it("records from the keyboard alone, and undo leaves the tally", async () => {
     const user = await startPlaytest(makeDeck());
     const record = screen.getByRole("button", {
       name: "Record damage from Kenrith to Opponent 3",
@@ -87,9 +87,12 @@ describe("CommanderDamageTally", () => {
     await user.keyboard(" ");
     expect(opponent(3).getByText("10 from Kenrith")).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: /undo last action/i }));
+    // The tally is the player's own note: with no move of cards there is nothing to undo.
+    expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Draw card" }));
+    await user.click(screen.getByRole("button", { name: "Undo" }));
 
-    expect(opponent(3).getByText("5 from Kenrith")).toBeVisible();
+    expect(opponent(3).getByText("10 from Kenrith")).toBeVisible();
   });
 
   it.each(["0", "-3", "2.5"])(

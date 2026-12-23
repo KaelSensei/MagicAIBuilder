@@ -20,6 +20,7 @@ import {
   type RandomSource,
 } from "@/lib/playtest/engine";
 import { summarizeActionLog } from "@/lib/playtest/action-log-export";
+import { gameWithoutMoves } from "@/lib/playtest/testing/game-without-moves";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────
 const GAME_START = Date.UTC(2026, 11, 22, 10, 0, 0);
@@ -132,7 +133,9 @@ describe("putting cards from the library onto the battlefield (CR 701.23a)", () 
         params: { cards: ["Card 12", "Card 8"], to: "battlefield" },
       });
       expect(after.history).toHaveLength(before.history.length + 1);
-      expect(reducePlaytest(after, { type: "undo" })).toBe(before);
+      expect(gameWithoutMoves(reducePlaytest(after, { type: "undo" }))).toEqual(
+        gameWithoutMoves(before)
+      );
     }
   );
 
@@ -202,7 +205,9 @@ describe("putting cards from the library into the hand (CR 701.23a)", () => {
         key,
         params: { cards: ["Card 12", "Card 8"], to: "hand" },
       });
-      expect(reducePlaytest(after, { type: "undo" })).toBe(before);
+      expect(gameWithoutMoves(reducePlaytest(after, { type: "undo" }))).toEqual(
+        gameWithoutMoves(before)
+      );
     }
   );
 

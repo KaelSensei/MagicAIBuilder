@@ -169,11 +169,11 @@ const STEPS: readonly Step[] = [
   },
   {
     label: (s) => `tap ${first(s.battlefield).name}`,
-    act: (s, deps) => applyTap(s, first(s.battlefield).id, deps),
+    act: (s) => applyTap(s, first(s.battlefield).id),
   },
   {
     label: () => "record 1 mana",
-    act: (s, deps) => applyRecordMana(s, 1, deps),
+    act: (s) => applyRecordMana(s, 1),
     checkpoint: true,
   },
   { label: () => "next turn", act: (s, deps) => applyNextTurn(s, deps) },
@@ -193,17 +193,11 @@ const STEPS: readonly Step[] = [
   },
   {
     label: () => "two counters on the token",
-    act: (s, deps) =>
-      applyAddCounter(
-        applyAddCounter(s, "token-1", 1, deps),
-        "token-1",
-        1,
-        deps
-      ),
+    act: (s) => applyAddCounter(applyAddCounter(s, "token-1", 1), "token-1", 1),
   },
   {
     label: () => "roll a d20 (14)",
-    act: (s, deps) => applyRollDie(s, 20, 14, deps),
+    act: (s) => applyRollDie(s, 20, 14),
   },
   {
     label: () => "take 7 combat damage",
@@ -247,7 +241,7 @@ const STEPS: readonly Step[] = [
   },
   {
     label: () => "note",
-    act: (s, deps) => applyAddActionLogEntry(s, "Opponent at 12", deps),
+    act: (s) => applyAddActionLogEntry(s, "Opponent at 12"),
   },
   {
     label: () => "draw, then undo it",
@@ -255,8 +249,8 @@ const STEPS: readonly Step[] = [
   },
   {
     label: () => "edit the note",
-    act: (s, deps) =>
-      applyEditActionLogEntry(s, s.nextActionId - 1, "Opponent at 11", deps),
+    act: (s) =>
+      applyEditActionLogEntry(s, s.actionLog.at(-1)?.id ?? 0, "Opponent at 11"),
   },
   {
     label: () => "next phase ×4",
