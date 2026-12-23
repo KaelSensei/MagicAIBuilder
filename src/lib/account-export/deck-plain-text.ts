@@ -14,6 +14,7 @@ import {
   commandSlotOf,
   type CommandSlot,
 } from "@/lib/deck/bulk-edit-command-zone";
+import { getFormatConfig } from "@/lib/deck/formats";
 
 /** The columns of a stored deck card the plain text reads. */
 export interface PlainTextCardRow {
@@ -46,19 +47,32 @@ const ZONE_HEADINGS: readonly (readonly [string, string])[] = [
  * Each command-zone slot holds the first row that fills it, read by the same
  * flags as the deck loader (`commandSlotOf`), written as one copy. A partner
  * whose name matches the commander is dropped, as the loader drops it. Card
- * notes follow their card as `// Note:` lines.
+ * notes follow their card as `// Note:` lines. In a format without a
+ * commander (CR 903.3), one the deck kept from another format is listed first
+ * in the deck, as the export lists it.
  *
  * @param cards - The deck's stored card rows, in stored order.
+ * @param format - The deck's stored format.
  * @returns The deck's plain text, lines joined by `\n`.
  */
-export function deckPlainText(cards: readonly PlainTextCardRow[]): string {
+export function deckPlainText(
+  cards: readonly PlainTextCardRow[],
+  format: string
+): string {
   const slots = commandZone(cards);
+  const { hasCommander } = getFormatConfig(format);
   const lines: string[] = [];
+  const leftovers: string[] = [];
   for (const [slot, heading] of SLOT_HEADINGS) {
     const card = slots.get(slot);
-    if (card) lines.push(heading, `1 ${card.name}`, "");
+    if (!card) continue;
+    if (hasCommander || slot === "companion") {
+      lines.push(heading, `1 ${card.name}`, "");
+    } else {
+      leftovers.push(...cardLines({ ...card, quantity: 1 }));
+    }
   }
-  lines.push("Deck");
+  lines.push("Deck", ...leftovers);
   const deckRows = cards.filter((card) => commandSlotOf(card) === null);
   for (const [zone, heading] of ZONE_HEADINGS) {
     const zoneRows = deckRows.filter((card) => card.zone === zone);

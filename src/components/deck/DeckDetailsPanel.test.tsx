@@ -735,6 +735,32 @@ describe("DeckDetailsPanel", () => {
       ).toBeInTheDocument();
     });
 
+    // Rule 906.13 (https://oathbreakermtg.org/rules/, read 2026-12-23).
+    it("says that the companion does not work before a Brawl deck switches to Oathbreaker", async () => {
+      const user = userEvent.setup();
+      openDeck({
+        format: "brawl",
+        companion: aDeckCard({ id: "lurrus", name: "Lurrus of the Dream-Den" }),
+      });
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+
+      await user.selectOptions(
+        within(details).getByRole("combobox", { name: "Format" }),
+        "Oathbreaker"
+      );
+
+      expect(
+        listedProblems(
+          within(details).getByRole("region", {
+            name: "Switch to Oathbreaker?",
+          })
+        )
+      ).toContain(
+        "No companion works in Oathbreaker: abilities that refer to cards outside the game do nothing there (rule 906.13). The card can still be played in the deck."
+      );
+    });
+
     it("says nothing breaks when the deck already follows the new format", async () => {
       const user = userEvent.setup();
       openDeck({
@@ -944,7 +970,7 @@ describe("DeckDetailsPanel", () => {
     });
 
     it("shows no calculated column and no estimate link for a format without brackets", async () => {
-      openDeck({ format: "modern", cards: tenCards });
+      openDeck({ format: "brawl", cards: tenCards });
       renderPanel();
       const details = screen.getByRole("region", { name: "Deck details" });
 
@@ -959,6 +985,15 @@ describe("DeckDetailsPanel", () => {
         within(details).queryByRole("link", {
           name: "How this estimate was reached",
         })
+      ).toBeNull();
+    });
+
+    it("leaves the sheet out of a format without a commander", () => {
+      openDeck({ format: "modern", cards: tenCards });
+      renderPanel();
+
+      expect(
+        screen.queryByRole("button", { name: "Rule 0 sheet" })
       ).toBeNull();
     });
 

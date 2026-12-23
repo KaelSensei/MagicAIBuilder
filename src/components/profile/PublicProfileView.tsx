@@ -14,6 +14,7 @@ import { FollowButton } from "@/components/community/FollowButton";
 import { PlayerBadges } from "@/components/community/PlayerBadges";
 import { bracketTagClass } from "@/components/deck/bracket-badge-styles";
 import { LIBRARY_GRID_CLASS } from "@/components/layout/RouteSkeleton";
+import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
 import type { FollowViewer } from "@/lib/social/follow-rules";
 import type { PublicProfile } from "@/lib/social/public-profile";
@@ -103,6 +104,7 @@ export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
           <div className={LIBRARY_GRID_CLASS}>
             {profile.decks.map((deck) => {
               const commander = deck.cards[0];
+              const bracket = printedTargetBracket(deck);
               return (
                 <Link
                   key={deck.id}
@@ -133,11 +135,13 @@ export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
                       </p>
                     )}
                     <div className="flex items-center gap-2 mt-2">
-                      <span
-                        className={`rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${bracketTagClass(deck.targetBracket)}`}
-                      >
-                        B{deck.targetBracket}
-                      </span>
+                      {bracket === null ? null : (
+                        <span
+                          className={`rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${bracketTagClass(bracket)}`}
+                        >
+                          B{bracket}
+                        </span>
+                      )}
                       <span className="text-xs text-[var(--text-secondary)] capitalize">
                         {deck.format}
                       </span>

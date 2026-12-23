@@ -23,7 +23,7 @@ import type { Deck } from "@/lib/deck/types";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
-import { BRACKET_TAG } from "./bracket-badge-styles";
+import { LibraryBracketTag } from "./LibraryBracketTag";
 import { DeckCardActions } from "./DeckCardActions";
 
 interface HomeDeckCardProps {
@@ -77,8 +77,6 @@ export function HomeDeckCard({
   duplicatingId,
 }: HomeDeckCardProps) {
   const artUri = deck.commander?.artCropUri;
-  const bracket = deck.manualBracket ?? deck.targetBracket;
-  const isManual = Boolean(deck.manualBracket);
   const manaColors = useMemo(() => getDeckPresentationManaColors(deck), [deck]);
   const t = useTranslations("deck");
   const tBuilder = useTranslations("builder");
@@ -134,13 +132,7 @@ export function HomeDeckCard({
               {t("card.aiBadge")}
             </span>
           )}
-          <span
-            className={`shrink-0 rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${BRACKET_TAG[bracket]}`}
-            title={isManual ? t("card.manualBracket") : t("bracket.target")}
-          >
-            B{bracket}
-            {isManual ? " ⚙" : ""}
-          </span>
+          <LibraryBracketTag deck={deck} />
         </div>
         <p className="mt-0.5 truncate text-sm text-[var(--text-secondary)]">
           {/* CR 903.3: a format without a commander says its name instead. */}

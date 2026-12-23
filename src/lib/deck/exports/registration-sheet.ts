@@ -17,11 +17,12 @@
  */
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { getFormatConfig } from "@/lib/deck/formats";
+import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
 import { compareCodeUnits } from "@/lib/text/code-unit-order";
 import { escapeHtml } from "@/lib/text/escape-html";
 import { underscoreFileStem } from "@/lib/text/slug";
 import type { ExportResult } from "./contract";
-import { droppedZone } from "./notices";
+import { droppedZone, leftoverCommandersMoved } from "./notices";
 
 /** The sheet's visible text, in the player's locale. Card names are not translated. */
 export interface RegistrationSheetLabels {
@@ -166,9 +167,10 @@ function sectionHtml(
 
 /** The card lists the sheet prints, in order; a list with no card is left out. */
 function cardSections(
-  deck: Deck,
+  stored: Deck,
   labels: RegistrationSheetLabels
 ): CardSection[] {
+  const deck = deckAsItsFormatReadsIt(stored);
   const sideboard = allowsSideboard(deck) ? zoneLines(deck, "sideboard") : [];
   const sections: CardSection[] = [
     {
@@ -223,7 +225,8 @@ export function registrationSheetHtml(
  * The registration sheet as an {@link ExportResult}: an `.html` file named
  * `<deck_stem>_registration.html`. Considering cards never print, and
  * sideboard cards print only when the format has a sideboard; each card left
- * out gets a `cardDropped` notice (requirement 1.2). Pure: the same deck and
+ * out gets a `cardDropped` notice (requirement 1.2), and a commander the
+ * format has not prints in the main deck with a `cardMoved` one. Pure: the same deck and
  * labels give the same result, byte for byte (1.5).
  *
  * @param deck - the deck to print; it is not changed
@@ -238,6 +241,7 @@ export function registrationSheetExport(
     fileName: `${underscoreFileStem(deck.name)}_registration.html`,
     mimeType: "text/html",
     notices: [
+      ...leftoverCommandersMoved(deck),
       ...(allowsSideboard(deck) ? [] : droppedZone(deck, "sideboard")),
       ...droppedZone(deck, "maybeboard"),
     ],

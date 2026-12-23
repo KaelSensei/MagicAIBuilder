@@ -22,6 +22,7 @@ import {
   commandSlotOf,
   type CommandSlotFlags,
 } from "@/lib/deck/bulk-edit-command-zone";
+import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
 import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
 import type { DeckPreviewTranslate } from "./deck-preview-description";
 import { cutToBytes } from "./social-preview";
@@ -55,6 +56,8 @@ export interface ComponentEmbedDeck {
   readonly author: string;
   /** Present on the owner's view only; false for a private deck. */
   readonly isPublic?: boolean;
+  /** The stored format, which decides whether the embed has a bracket line. */
+  readonly format: string;
   /**
    * The deck's target bracket. Stored with a default of 3 (prisma/schema.prisma),
    * so it is not proof the owner declared one: the copy says "Target".
@@ -128,8 +131,9 @@ function payloadFor(
       author: plainMarkdown(byline.author),
     })}`,
   };
+  const bracket = printedTargetBracket(deck);
   const lines = [
-    t("componentEmbed.bracket", { bracket: deck.targetBracket }),
+    ...(bracket === null ? [] : [t("componentEmbed.bracket", { bracket })]),
     t("componentEmbed.cardCount", {
       cardCount: publicDeckCardCount(deck.cards),
     }),

@@ -4,6 +4,7 @@ import { useMemo, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { CardTooltip } from "@/components/card/CardTooltip";
 import {
+  companionsWorkIn,
   detectCompanionConditionFromDeckCard,
   getCompanionDeckWarnings,
 } from "@/lib/deck/companion";
@@ -42,7 +43,7 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
   const tWarning = useTranslations("deck.deckWarning");
   const setCompanion = useDeckStore((s) => s.setCompanion);
   const companion = deck.companion;
-  const commander = deck.commander;
+  const works = companionsWorkIn(deck.format);
 
   const condition = useMemo(
     () => (companion ? detectCompanionConditionFromDeckCard(companion) : null),
@@ -52,15 +53,15 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
   const warnings = useMemo(() => getCompanionDeckWarnings(deck), [deck]);
   const hasColorViolation = useMemo(() => isCompanionOutsideColorIdentity(deck), [deck]);
 
-  if (!commander) {
-    return null;
-  }
-
   if (!companion) {
-    // The hint names the search's Companion button, which a format without a
-    // commander does not have (`BuilderNameSearchModeBar`). A phone gives the
-    // line to the cards: its search says it, once Companion is on.
-    if (!getFormatConfig(deck.format).hasCommander) return null;
+    // The hint names the search's Companion button, which waits for a commander
+    // and which a format without one does not have (`BuilderNameSearchModeBar`).
+    // A phone gives the line to the cards: its search says it, once Companion is on.
+    const canChoose =
+      deck.commander !== null &&
+      getFormatConfig(deck.format).hasCommander &&
+      works;
+    if (!canChoose) return null;
     return (
       <p className="border-b border-[var(--line)] px-4 py-2 text-xs leading-5 text-[var(--text-secondary)] max-sm:hidden">
         {t.rich("companion.emptyHint", RICH_TAGS)}
@@ -90,7 +91,7 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
           </span>
         </CardTooltip>
       )}
-      {condition && (
+      {works && condition && (
         <p className="text-[0.6875rem] text-[var(--text-secondary)] mt-1.5 leading-snug">{companionRuleText(tRule, condition)}</p>
       )}
       {warnings.length > 0 && (

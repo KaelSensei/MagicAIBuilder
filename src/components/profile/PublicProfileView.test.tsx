@@ -140,3 +140,32 @@ describe("PublicProfileView AI badge", () => {
     expect(screen.getByText("IA")).toBeInTheDocument();
   });
 });
+
+// Brackets are Commander's (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
+describe("PublicProfileView bracket tag", () => {
+  it("stands on the Commander deck only", () => {
+    const decks = ["commander", "modern"].map((format) => ({
+      id: format,
+      name: `A ${format} deck`,
+      description: null,
+      format,
+      targetBracket: 3,
+      commanderId: null,
+      isAIGenerated: false,
+      createdAt: "2026-08-23T12:00:00Z",
+      updatedAt: "2026-08-23T12:00:00Z",
+      cards: [],
+    }));
+    renderWithIntl(
+      <PublicProfileView
+        profile={{ ...makeProfile(), decks }}
+        viewer="visitor"
+      />
+    );
+
+    expect(screen.getAllByText("B3")).toHaveLength(1);
+    expect(
+      screen.getByRole("link", { name: /A commander deck/ })
+    ).toHaveTextContent("B3");
+  });
+});

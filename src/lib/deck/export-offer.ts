@@ -12,6 +12,7 @@
  * @module deck/export-offer
  */
 import { EXPORT_TARGETS, type ExportTarget } from "./export";
+import { getFormatConfig } from "./formats";
 import type { Deck } from "./types";
 
 /** What one export dialog offers. */
@@ -24,12 +25,27 @@ export interface ExportOffer {
   readonly proxySheets: boolean;
 }
 
-/** The owner's offer: every target, and the proxy sheets. */
-export const OWNER_EXPORT_OFFER: ExportOffer = {
-  targets: EXPORT_TARGETS,
-  withheld: [],
-  proxySheets: true,
-};
+/**
+ * The targets that make sense for a deck's format. EDHREC is "a deck analysis
+ * tool for the Commander format" (https://edhrec.com/faq, read 2026-12-23) and
+ * its file is a commander with the deck around it, so a format without a
+ * commander is not offered it.
+ */
+function targetsOf(deck: Pick<Deck, "format">): readonly ExportTarget[] {
+  return getFormatConfig(deck.format).hasCommander
+    ? EXPORT_TARGETS
+    : EXPORT_TARGETS.filter((target) => target !== "edhrec");
+}
+
+/**
+ * The owner's offer for a deck: every target of its format, and the proxy
+ * sheets.
+ *
+ * @param deck - only its format is read
+ */
+export function ownerExportOffer(deck: Pick<Deck, "format">): ExportOffer {
+  return { targets: targetsOf(deck), withheld: [], proxySheets: true };
+}
 
 /**
  * The targets whose file depends on the printings: it writes a set and a
@@ -49,8 +65,8 @@ const READS_PRINTINGS: ReadonlySet<ExportTarget> = new Set([
 ]);
 
 /**
- * A visitor's offer for a deck: every target when each card's printing is
- * known, and otherwise only those that write the same file without it.
+ * A visitor's offer for a deck: every target of its format when each card's
+ * printing is known, and otherwise only those that write the same file without it.
  *
  * The proxy sheets are never offered: their text version prints the rules
  * text, which neither page's allowlist holds.
@@ -58,7 +74,7 @@ const READS_PRINTINGS: ReadonlySet<ExportTarget> = new Set([
  * @param deck - the deck as `viewerExportDeck` builds it from its page's rows
  */
 export function viewerExportOffer(
-  deck: Pick<Deck, "commander" | "partner" | "companion" | "cards">
+  deck: Pick<Deck, "format" | "commander" | "partner" | "companion" | "cards">
 ): ExportOffer {
   const printingsKnown = [
     deck.commander,
@@ -68,9 +84,10 @@ export function viewerExportOffer(
   ].every((card) => card === null || card.scryfallId !== undefined);
   const isWithheld = (target: ExportTarget) =>
     !printingsKnown && READS_PRINTINGS.has(target);
+  const offered = targetsOf(deck);
   return {
-    targets: EXPORT_TARGETS.filter((target) => !isWithheld(target)),
-    withheld: EXPORT_TARGETS.filter(isWithheld),
+    targets: offered.filter((target) => !isWithheld(target)),
+    withheld: offered.filter(isWithheld),
     proxySheets: false,
   };
 }

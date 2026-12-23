@@ -213,7 +213,21 @@ describe("DeckEditor on a deck with a commander in a format without one", () => 
     expect(screen.queryByText(/commander/i)).not.toBeInTheDocument();
   });
 
-  it("still asks an Oathbreaker deck for the partner and the companion it can have", () => {
+  it("still asks a Brawl deck for the partner and the companion it can have", () => {
+    renderEditor(
+      talrandDeck({
+        format: "brawl",
+        commander: partnerTalrand,
+        pairingType: "partner",
+      })
+    );
+
+    expect(screen.getByText(/Search for a/)).toBeVisible();
+    expect(screen.getByText(/in search, then click/)).toBeVisible();
+  });
+
+  // Rule 906.13 (https://oathbreakermtg.org/rules/, read 2026-12-23): no companion works there.
+  it("still asks an Oathbreaker deck for a partner, and for no companion", () => {
     renderEditor(
       talrandDeck({
         format: "oathbreaker",
@@ -223,7 +237,7 @@ describe("DeckEditor on a deck with a commander in a format without one", () => 
     );
 
     expect(screen.getByText(/Search for a/)).toBeVisible();
-    expect(screen.getByText(/in search, then click/)).toBeVisible();
+    expect(screen.queryByText(/in search, then click/)).not.toBeInTheDocument();
   });
 });
 

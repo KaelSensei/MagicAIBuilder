@@ -330,3 +330,17 @@ describe("PublicDeckView dates", () => {
     expect(updated.parentElement).toHaveTextContent("Updated 2 days ago");
   });
 });
+
+// Brackets are Commander's (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
+describe("PublicDeckView bracket tag", () => {
+  it.each([
+    ["commander", 1],
+    ["modern", 0],
+  ])("is shown on a %s deck %i time(s)", (format, times) => {
+    renderWithIntl(
+      <PublicDeckView deck={{ ...deck, format }} isSignedIn={false} />
+    );
+
+    expect(screen.queryAllByText(/^Bracket 2$/)).toHaveLength(times);
+  });
+});
