@@ -35,13 +35,13 @@ interface CategoryGroupProps extends DeckCardGroupProps {
  * The group's fold on screen. While the in-deck filter is on the group is open,
  * so that no match is hidden, and the stored fold is left as it was.
  */
-function useShownFold(deckId: string, group: CardGroup) {
+export function useShownFold(deckId: string, group: CardGroup) {
   const { folded, toggle } = useGroupFold(deckId, group.key);
   return { folded: folded && group.allCards === undefined, toggle };
 }
 
 /** What the heading counts: the whole group, and the matches while the filter is on. */
-function headedCards({ cards, allCards }: CardGroup) {
+export function headedCards({ cards, allCards }: CardGroup) {
   return allCards ? { cards: allCards, matches: cards } : { cards };
 }
 
@@ -57,17 +57,22 @@ const COLOR_OF_GROUP: ReadonlyMap<string, "W" | "U" | "B" | "R" | "G" | "C"> =
   ]);
 
 /**
- * Names, in the reader's language, a group that stands for no category: every
- * card, a colour, several colours, or a mana value.
+ * Names groups in the reader's language: a category, every card, a colour,
+ * several colours, or a mana value.
  */
-function usePlainGroupName(key: string): string {
+export function useGroupName(): (group: CardGroup) => string {
   const t = useTranslations("builder");
-  if (key === "all") return t("groups.allCards");
-  if (key === "Multicolor") return t("groups.multicolor");
-  const color = COLOR_OF_GROUP.get(key);
-  if (color) return t(`manaColors.${color}`);
-  const isTop = key === String(TOP_MANA_VALUE_GROUP);
-  return t("groups.manaValue", { value: isTop ? `${key}+` : key });
+  return (group) => {
+    const { key } = group;
+    const category = categoryOfGroup(group);
+    if (category) return t(`categories.${category}`);
+    if (key === "all") return t("groups.allCards");
+    if (key === "Multicolor") return t("groups.multicolor");
+    const color = COLOR_OF_GROUP.get(key);
+    if (color) return t(`manaColors.${color}`);
+    const isTop = key === String(TOP_MANA_VALUE_GROUP);
+    return t("groups.manaValue", { value: isTop ? `${key}+` : key });
+  };
 }
 
 /**
@@ -85,7 +90,7 @@ function CategoryGroup({
   category,
   children,
 }: CategoryGroupProps) {
-  const t = useTranslations("builder");
+  const nameOf = useGroupName();
   const { folded, toggle } = useShownFold(deckId, group);
   const { setNodeRef, isOver } = useDroppable({
     id: `deck-category-${category}`,
@@ -95,7 +100,7 @@ function CategoryGroup({
   return (
     <div ref={setNodeRef} className="mb-2">
       <DeckGroupHeading
-        label={t(`categories.${category}`)}
+        label={nameOf(group)}
         {...headedCards(group)}
         folded={folded}
         onToggle={toggle}
@@ -119,11 +124,11 @@ function CategoryGroup({
 
 function PlainGroup({ deckId, group, children }: DeckCardGroupProps) {
   const { folded, toggle } = useShownFold(deckId, group);
-  const name = usePlainGroupName(group.key);
+  const nameOf = useGroupName();
   return (
     <div className="mb-2">
       <DeckGroupHeading
-        label={name}
+        label={nameOf(group)}
         {...headedCards(group)}
         folded={folded}
         onToggle={toggle}
