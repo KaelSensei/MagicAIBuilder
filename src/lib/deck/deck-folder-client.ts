@@ -54,10 +54,19 @@ async function send(
   }
 }
 
+/**
+ * Reads why a folder route refused a change; the folders of saved public decks
+ * answer the same statuses.
+ *
+ * @param status - the HTTP status of the refusal; 0 when no answer came
+ */
+export function folderRefusalOfStatus(status: number): FolderRefusal {
+  return REFUSAL_BY_STATUS.get(status) ?? "failed";
+}
+
 /** Reads the answer to a change: null when it was made. */
 function refusalOf(response: Response | null): FolderRefusal | null {
-  if (response?.ok) return null;
-  return REFUSAL_BY_STATUS.get(response?.status ?? 0) ?? "failed";
+  return response?.ok ? null : folderRefusalOfStatus(response?.status ?? 0);
 }
 
 function isFolder(value: unknown): value is DeckFolderOption {

@@ -23,11 +23,11 @@ export interface DialogFocusReturnProps {
  * The opener can leave while the dialog is open: the collection's empty state,
  * whose "Add cards" opens the add dialog, unmounts once a first card is added.
  * `fallback` then names where focus goes instead of `<body>`. It also applies
- * when nothing had focus as the dialog opened: the header's Import is disabled
+ * when the opener is still there but disabled, and when nothing had focus as the dialog opened: the header's Import is disabled
  * while it creates a deck, and a disabled button loses focus to `<body>`.
  *
  * @param fallback - the element to focus when there was no opener, or it has
- *   left the page; read on close, and stable across renders (a `useCallback`)
+ *   left the page or is disabled; read on close, and stable across renders (a `useCallback`)
  * @returns props to spread onto `Dialog.Content`
  */
 export function useDialogFocusReturn(
@@ -48,10 +48,9 @@ export function useDialogFocusReturn(
         event.preventDefault();
         const target = returnTarget.current;
         returnTarget.current = null;
-        if (target?.isConnected) {
-          target.focus();
-          return;
-        }
+        // A disabled button, such as the Delete of a folder just deleted, refuses focus.
+        target?.focus();
+        if (target !== null && document.activeElement === target) return;
         fallback?.()?.focus();
       },
     }),

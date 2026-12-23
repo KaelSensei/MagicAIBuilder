@@ -1,0 +1,18 @@
+{
+  "cancel": "Annuler",
+  "delete": "Supprimer",
+  "deleting": "Suppression…",
+  "save": "Enregistrer",
+  "saving": "Enregistrement…",
+  "deleteNamed": "Supprimer {name} ?",
+  "renameNamed": "Renommer {name}",
+  "irreversible": "Cette action est irréversible.",
+  "folder": {
+    "nameLabel": "Nom du dossier",
+    "decksKept": "Ses decks ne sont pas supprimés : ils passent dans « Sans dossier »."
+  },
+  "comment": {
+    "title": "Supprimer ce commentaire ?",
+    "withReplies": "Ses réponses sont supprimées avec lui. Cette action est irréversible."
+  }
+}

@@ -16,8 +16,9 @@
 import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAiDenialMessage } from "@/hooks/useAiDenialMessage";
-import { Link, usePathname } from "@/i18n/navigation";
-import { authPageHref, sanitizeCallbackUrl } from "@/lib/auth/callback-url";
+import { useCallbackToThisPage } from "@/hooks/useCallbackToThisPage";
+import { Link } from "@/i18n/navigation";
+import { authPageHref } from "@/lib/auth/callback-url";
 import type { AiCallDenial } from "@/lib/ai/usage/denial";
 import type { AiCallRefusal } from "@/lib/ai/usage/refusal";
 
@@ -58,7 +59,7 @@ function DenialMessage({ denial }: { readonly denial: AiCallDenial }) {
 /** "Suggestions need an account", with the way to make one and to sign in. */
 function AccountRequired() {
   const t = useTranslations("deck.ai.account");
-  const callbackUrl = sanitizeCallbackUrl(usePathname());
+  const callbackUrl = useCallbackToThisPage();
 
   return (
     <span>

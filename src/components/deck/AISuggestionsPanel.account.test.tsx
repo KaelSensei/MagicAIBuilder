@@ -60,4 +60,16 @@ describe("AISuggestionsPanel for a signed-out player", () => {
       "/auth/signin?callbackUrl=%2Fbuilder%2Fguest"
     );
   });
+
+  // The auth forms open the callback as a raw address, which knows no locale.
+  it("brings a French player back to the French page", () => {
+    renderSignedOutPanel("fr");
+
+    expect(
+      screen.getAllByRole("link").map((link) => link.getAttribute("href"))
+    ).toEqual([
+      "/fr/auth/signup?callbackUrl=%2Ffr%2Fbuilder%2Fguest",
+      "/fr/auth/signin?callbackUrl=%2Ffr%2Fbuilder%2Fguest",
+    ]);
+  });
 });

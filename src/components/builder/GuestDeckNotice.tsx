@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { UserPlus, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
+import { authPageHref } from "@/lib/auth/callback-url";
 
 const CHANNEL_NAME = "magic-ai-builder:guest-deck";
 
@@ -15,6 +16,11 @@ const CHANNEL_NAME = "magic-ai-builder:guest-deck";
  */
 export function GuestDeckNotice() {
   const t = useTranslations("builder.guest");
+  // The sign-up form opens the callback as a raw address, so it names the locale.
+  const guestBuilder = getPathname({
+    href: "/builder/guest",
+    locale: useLocale(),
+  });
   const { status } = useSession();
   const [anotherTabOpen, setAnotherTabOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -56,7 +62,7 @@ export function GuestDeckNotice() {
         {anotherTabOpen ? t("anotherTabDescription") : t("description")}
       </p>
       <Link
-        href="/auth/signup?callbackUrl=/builder/guest"
+        href={authPageHref("/auth/signup", guestBuilder)}
         className="shrink-0 rounded-md bg-[var(--accent)] px-3 py-1.5 font-semibold text-[var(--on-accent)] transition-opacity hover:opacity-90"
       >
         {t("createAccount")}
