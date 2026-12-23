@@ -39,12 +39,20 @@ export interface ResolvedRows {
   readonly leftOut: readonly LeftOutRow[];
 }
 
+/** The answers so far, by question; null when the catalog does not know the card. */
+export type PrintingAnswers = Map<string, CatalogPrinting | null>;
+
 /** What {@link resolvePrintings} works from. */
 export interface ResolvePrintingsInput {
   readonly rows: readonly ImportRow[];
   /** The printings of the player's collection. */
   readonly owned: readonly StoredPrinting[];
   readonly catalog: PrintingCatalog;
+  /**
+   * The answers of an earlier attempt, added to as new ones come: the attempt
+   * after a failure asks only for what is still missing.
+   */
+  readonly answers?: PrintingAnswers;
   /** Called after each question with how many rows are settled, found or not. */
   readonly onProgress?: (settledRows: number) => void;
   /** Stops before the next question; the promise then rejects. */
@@ -57,8 +65,10 @@ interface Question {
   readonly ask: PrintingAsk;
 }
 
-/** The answers so far, by question; null when the catalog does not know the card. */
-type Answers = Map<string, CatalogPrinting | null>;
+/** A question, with every row that waits for its answer. */
+interface OpenQuestion extends Question {
+  readonly rows: readonly ImportRow[];
+}
 
 type Decision =
   | { readonly kind: "found"; readonly printing: StoredPrinting }
@@ -75,29 +85,39 @@ export async function resolvePrintings({
   rows,
   owned,
   catalog,
+  answers = new Map(),
   onProgress,
   signal,
 }: ResolvePrintingsInput): Promise<ResolvedRows> {
   const known = new Map(owned.map((printing) => [printing.scryfallId, printing]));
-  const answers: Answers = new Map();
   const decide = (row: ImportRow) => decideRow(row, known, answers);
-  let open = rows;
+  let settled = 0;
 
-  const askBatch = async (questions: readonly Question[]): Promise<void> => {
+  /** @returns the batch's rows that still have a question */
+  const askBatch = async (
+    batch: readonly OpenQuestion[]
+  ): Promise<readonly ImportRow[]> => {
     signal?.throwIfAborted();
-    const printings = await catalog.find(questions.map(({ ask }) => ask));
-    recordAnswers(answers, questions, printings);
-    open = open.filter((row) => decide(row).kind === "open");
-    onProgress?.(rows.length - open.length);
+    const printings = await catalog.find(batch.map(({ ask }) => ask));
+    recordAnswers(answers, batch, printings);
+    const asked = batch.flatMap((question) => question.rows);
+    const open = asked.filter((row) => decide(row).kind === "open");
+    settled += asked.length - open.length;
+    onProgress?.(settled);
+    return open;
   };
   /** Each pass asks every open row's next question; a row has four at most. */
-  const askUntilSettled = async (): Promise<void> => {
-    const questions = openQuestions(open.map(decide));
+  const askUntilSettled = async (open: readonly ImportRow[]): Promise<void> => {
+    const questions = openQuestions(open, decide);
+    settled += open.length - questions.flatMap((question) => question.rows).length;
     if (questions.length === 0) return;
-    await forEachSequential(batchesOf(questions), askBatch);
-    await askUntilSettled();
+    const stillOpen: ImportRow[] = [];
+    await forEachSequential(batchesOf(questions), async (batch) => {
+      stillOpen.push(...(await askBatch(batch)));
+    });
+    await askUntilSettled(stillOpen);
   };
-  await askUntilSettled();
+  await askUntilSettled(rows);
   signal?.throwIfAborted();
   return outcomeOf(rows, decide);
 }
@@ -106,7 +126,7 @@ export async function resolvePrintings({
 function decideRow(
   row: ImportRow,
   known: ReadonlyMap<string, StoredPrinting>,
-  answers: Answers
+  answers: PrintingAnswers
 ): Decision {
   const owned = row.scryfallId === null ? undefined : known.get(row.scryfallId);
   if (owned) return { kind: "found", printing: owned };
@@ -155,7 +175,7 @@ function askKey(ask: PrintingAsk): string {
 
 /** Files each question's printing, or that there is none. */
 function recordAnswers(
-  answers: Answers,
+  answers: PrintingAnswers,
   questions: readonly Question[],
   printings: readonly CatalogPrinting[]
 ): void {
@@ -171,19 +191,25 @@ function recordAnswers(
   for (const { key } of questions) answers.set(key, byKey.get(key) ?? null);
 }
 
-function openQuestions(decisions: readonly Decision[]): readonly Question[] {
-  const questions = new Map<string, Question>();
-  for (const decision of decisions) {
-    if (decision.kind === "open") {
-      questions.set(decision.question.key, decision.question);
-    }
+function openQuestions(
+  rows: readonly ImportRow[],
+  decide: (row: ImportRow) => Decision
+): readonly OpenQuestion[] {
+  const questions = new Map<string, Question & { rows: ImportRow[] }>();
+  for (const row of rows) {
+    const decision = decide(row);
+    if (decision.kind !== "open") continue;
+    const { question } = decision;
+    const asked = questions.get(question.key);
+    if (asked) asked.rows.push(row);
+    else questions.set(question.key, { ...question, rows: [row] });
   }
   return [...questions.values()];
 }
 
 function batchesOf(
-  questions: readonly Question[]
-): readonly (readonly Question[])[] {
+  questions: readonly OpenQuestion[]
+): readonly (readonly OpenQuestion[])[] {
   return Array.from(
     { length: Math.ceil(questions.length / CATALOG_BATCH_SIZE) },
     (_, index) =>

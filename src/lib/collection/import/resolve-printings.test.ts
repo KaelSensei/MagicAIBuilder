@@ -111,6 +111,18 @@ describe("resolvePrintings", () => {
     await expect(resolvePrintings({ rows: [aRow()], owned: [], catalog })).rejects.toThrow("did not answer");
   });
 
+  it("asks only for what is missing when it is tried again with the answers of the failed attempt", async () => {
+    const catalog = inMemoryPrintingCatalog([SOL_RING]);
+    const rows = Array.from({ length: 80 }, (_, index) => aRow({ setCode: "c21", collectorNumber: String(index), name: "" }));
+    const answers = new Map();
+    const failing = resolvePrintings({ rows, owned: [], catalog, answers, onProgress: catalog.failNext });
+
+    await expect(failing).rejects.toThrow("did not answer");
+    await resolvePrintings({ rows, owned: [], catalog, answers });
+
+    expect(catalog.asked.map((asks) => asks.length)).toEqual([75, 5, 5]);
+  });
+
   it("stops asking once it is cancelled", async () => {
     const rows = Array.from({ length: 80 }, (_, index) => aRow({ setCode: "c21", collectorNumber: String(index) }));
     const cancel = new AbortController();
