@@ -12,19 +12,19 @@ import { useDraggable } from "@dnd-kit/core";
 import { Bookmark, GripVertical, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CardImage } from "@/components/card/CardImage";
-import { pickOnModifiedClick, type CardPicking } from "@/components/deck/card-picking";
+import type { CardPicking } from "@/components/deck/card-picking";
 import { CardPickButton } from "@/components/deck/CardSelectBox";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
+import {
+  HOLDABLE_CARD_CLASS,
+  useCardPickGestures,
+} from "@/components/deck/use-card-pick-gestures";
 import { cn } from "@/components/ui/utils";
+import { EDITABLE_CATEGORIES } from "@/lib/deck/editable-categories";
 import type { CardCategory, DeckCard } from "@/lib/deck/types";
 import type { RulebreakerAdmission } from "@/modules/format-rules";
-
-const EDITABLE_CATEGORIES: readonly CardCategory[] = [
-  "creature", "instant", "sorcery", "artifact", "enchantment", "planeswalker",
-  "land", "ramp", "draw", "removal", "boardWipe", "winCondition", "protection", "other",
-];
 
 interface GridZoneCardProps {
   readonly card: DeckCard;
@@ -67,14 +67,16 @@ export function GridZoneCard({
     data: { cardId: card.id, sourceCategory: card.category },
   });
 
+  const gestures = useCardPickGestures(picking, card.id);
   const isPicked = picking.ids.has(card.id);
 
   return (
     <div
       ref={setNodeRef}
-      onClickCapture={pickOnModifiedClick(picking, card.id)}
+      {...gestures}
       className={cn(
         "relative group/card",
+        HOLDABLE_CARD_CLASS,
         isDragging && "opacity-40",
         picking.isOn && "select-none"
       )}

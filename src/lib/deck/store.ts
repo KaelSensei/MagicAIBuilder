@@ -91,6 +91,7 @@ import type { BulkEdit } from "./bulk-edit";
 import {
   changedCardId,
   moveOf,
+  recategorizationOf,
   removalOf,
   withLeftOversTogether,
   withoutRefusedChanges,
@@ -385,7 +386,7 @@ const pendingNotesWrites = new Map<string, PendingNotesWrite>();
 
 interface PendingCategoryWrite {
   confirmedCategory: CardCategory;
-  tail: Promise<void>;
+  tail: Promise<unknown>;
 }
 
 const pendingCategoryWrites = new Map<string, PendingCategoryWrite>();
@@ -923,6 +924,14 @@ export interface DeckStore {
    * moves that failed, and one for the cards the copy limit kept in place.
    */
   bulkMoveToZone: (cardIds: readonly string[], zone: DeckZone) => Promise<void>;
+  /**
+   * Files cards of the open deck under a category together: one undo entry, one
+   * message for the failures. A card already filed there is left out.
+   */
+  bulkSetCategory: (
+    cardIds: readonly string[],
+    category: CardCategory
+  ) => Promise<void>;
   /** Removes cards of the open deck together: one undo entry, one message for the failures. */
   bulkRemoveCards: (cardIds: readonly string[]) => Promise<void>;
 
@@ -1600,6 +1609,149 @@ async function undoRaise(
   return true;
 }
 
+/** One card to file under a category, and who hears of a failed save. */
+interface CategorySave {
+  readonly deckId: string;
+  readonly cardId: string;
+  readonly category: CardCategory;
+  /** Told of the failed save, once rolled back. */
+  readonly settleFailure: typeof settleFailedWrite;
+}
+
+/**
+ * Files one card under a category, on screen at once and on the server after
+ * the changes of its category still being saved. Only the last of them rolls
+ * back and tells its failure: the player has moved on from the others.
+ *
+ * @returns whether the server took this category
+ */
+async function saveCardCategory(
+  { set, get }: StoreAccess,
+  { deckId, cardId, category, settleFailure }: CategorySave
+): Promise<boolean> {
+  const deck = get().decks[deckId];
+  const previousCard =
+    deck && uniqueDeckCards(deck).find((card) => card.id === cardId);
+  if (!previousCard) return false;
+  const key = `${deckId}:${cardId}`;
+  const pending = pendingCategoryWrites.get(key) ?? {
+    confirmedCategory: previousCard.category,
+    tail: Promise.resolve(),
+  };
+  pendingCategoryWrites.set(key, pending);
+
+  set((state) => ({
+    isSyncing: true,
+    decks: {
+      ...state.decks,
+      [deckId]: updateDeckCards(state.decks[deckId], (cards) =>
+        cards.map((c) => (c.id === cardId ? { ...c, category } : c))
+      ),
+    },
+  }));
+
+  const write = pending.tail.then(async () => {
+    try {
+      await deckWrites.send(deckId, (target) =>
+        deckApi.updateCardCategory(target, cardId, category)
+      );
+      pending.confirmedCategory = category;
+      return true;
+    } catch (err) {
+      logger.error("Unexpected error", "updateCardCategory", err);
+      if (pending.tail !== write) return false;
+      set((state) => {
+        const currentDeck = state.decks[deckId];
+        if (!currentDeck) return state;
+        return {
+          decks: {
+            ...state.decks,
+            [deckId]: updateDeckCards(currentDeck, (cards) =>
+              restoreCardCategory(
+                cards,
+                cardId,
+                category,
+                pending.confirmedCategory
+              )
+            ),
+          },
+        };
+      });
+      await settleFailure(deckId, err, DECK_FAILURE_TOASTS.cardCategory);
+      return false;
+    } finally {
+      if (pending.tail === write) {
+        pendingCategoryWrites.delete(key);
+        set({ isSyncing: hasPendingSaves() });
+      }
+    }
+  });
+  pending.tail = write;
+  return write;
+}
+
+/** Runs {@link DeckStore.bulkSetCategory}. */
+async function setCategoryTogether(
+  store: StoreAccess,
+  cardIds: readonly string[],
+  category: CardCategory
+): Promise<void> {
+  const { activeDeckId: deckId, decks } = store.get();
+  if (!deckId || !decks[deckId]) return;
+  const asked = new Set(cardIds);
+  const changed = uniqueDeckCards(decks[deckId]).filter(
+    (card) => asked.has(card.id) && card.category !== category
+  );
+  if (changed.length === 0) return;
+  const batch = recategorizationOf(deckId, changed, category);
+  store.set((state) => ({ undoStack: [...state.undoStack, batch] }));
+
+  const failures = groupFailures(deckId);
+  const { settleFailure } = failures;
+  const refusedIds = new Set<string>();
+  await Promise.all(
+    changed.map(async ({ id: cardId }) => {
+      const save = { deckId, cardId, category, settleFailure };
+      if (!(await saveCardCategory(store, save))) refusedIds.add(cardId);
+    })
+  );
+  store.set((state) => ({
+    undoStack: withoutRefusedChanges(state.undoStack, batch, refusedIds),
+  }));
+  await failures.report();
+}
+
+/**
+ * Files a card back under the category it had, unless the player filed it
+ * elsewhere or removed it since: that later choice stays.
+ */
+async function undoCategoryChange(
+  store: UndoRun,
+  last: ChangeOf<"SET_CATEGORY">
+): Promise<true | undefined> {
+  const { deckId, cardId, from, to } = last;
+  const isStillFiledThere = () => {
+    const deck = store.get().decks[deckId];
+    return (
+      deck !== undefined &&
+      uniqueDeckCards(deck).some(
+        (card) => card.id === cardId && card.category === to
+      )
+    );
+  };
+  if (!isStillFiledThere()) return;
+  const saved = await saveCardCategory(store, {
+    deckId,
+    cardId,
+    category: from,
+    settleFailure: store.settleFailure,
+  });
+  if (saved) return true;
+  if (isStillFiledThere()) {
+    store.set((state) => ({ undoStack: [...state.undoStack, last] }));
+  }
+}
+
 /**
  * Takes one change back, on screen and on the server. A change the server
  * refuses goes back on the undo stack, and the player is told.
@@ -1620,6 +1772,8 @@ function undoChange(
       return undoZoneMove(store, change);
     case "RAISE_QUANTITY":
       return undoRaise(store, change);
+    case "SET_CATEGORY":
+      return undoCategoryChange(store, change);
   }
   const _exhaustive: never = change;
   return _exhaustive;
@@ -2571,71 +2725,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }
   },
 
-  updateCardCategory: async (cardId: string, category: CardCategory) => {
-    const { activeDeckId, decks } = get();
-    if (!activeDeckId) return;
-    const deck = decks[activeDeckId];
-    if (!deck) return;
-    const previousCard = uniqueDeckCards(deck).find(
-      (card) => card.id === cardId
-    );
-    if (!previousCard) return;
-    const key = `${activeDeckId}:${cardId}`;
-    const pending = pendingCategoryWrites.get(key) ?? {
-      confirmedCategory: previousCard.category,
-      tail: Promise.resolve(),
-    };
-    pendingCategoryWrites.set(key, pending);
-
-    // Optimistic update
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: updateDeckCards(state.decks[activeDeckId], (cards) =>
-          cards.map((c) => (c.id === cardId ? { ...c, category } : c))
-        ),
-      },
-    }));
-
-    set({ isSyncing: true });
-    const write = pending.tail.then(async () => {
-      try {
-        await deckWrites.send(activeDeckId, (target) =>
-          deckApi.updateCardCategory(target, cardId, category)
-        );
-        pending.confirmedCategory = category;
-      } catch (err) {
-        logger.error("Unexpected error", "updateCardCategory", err);
-        if (pending.tail === write) {
-          set((state) => {
-            const currentDeck = state.decks[activeDeckId];
-            if (!currentDeck) return state;
-            return {
-              decks: {
-                ...state.decks,
-                [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
-                  restoreCardCategory(
-                    cards,
-                    cardId,
-                    category,
-                    pending.confirmedCategory
-                  )
-                ),
-              },
-            };
-          });
-          await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardCategory);
-        }
-      } finally {
-        if (pending.tail === write) {
-          pendingCategoryWrites.delete(key);
-          set({ isSyncing: hasPendingSaves() });
-        }
-      }
-    });
-    pending.tail = write;
-    await write;
-  },
+  updateCardCategory: (cardId, category) =>
+    setCategoryTogether({ set, get }, [cardId], category),
 
   updateCardQuantity: async (cardId, delta) => {
     const { activeDeckId, decks } = get();
@@ -2944,6 +3035,9 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
 
   bulkMoveToZone: (cardIds, zone) =>
     moveCardsTogether({ set, get }, cardIds, zone),
+
+  bulkSetCategory: (cardIds, category) =>
+    setCategoryTogether({ set, get }, cardIds, category),
 
   bulkRemoveCards: async (cardIds) => {
     const { activeDeckId } = get();

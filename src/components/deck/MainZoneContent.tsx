@@ -14,7 +14,7 @@ import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { CardListItem } from "@/components/card/CardListItem";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
-import { pickOnModifiedClick, type CardPicking } from "@/components/deck/card-picking";
+import type { CardPicking } from "@/components/deck/card-picking";
 import { CardPickButton } from "@/components/deck/CardSelectBox";
 import {
   categoryOfGroup,
@@ -24,17 +24,17 @@ import { GridCommandZone } from "@/components/deck/GridCommandZone";
 import { GridZoneCard } from "@/components/deck/GridZoneCard";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
 import { gridColsClass } from "@/components/deck/grid-cols";
+import {
+  HOLDABLE_CARD_CLASS,
+  useCardPickGestures,
+} from "@/components/deck/use-card-pick-gestures";
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
 import { rulebreakerAdmissions } from "@/lib/deck/color-identity";
+import { EDITABLE_CATEGORIES } from "@/lib/deck/editable-categories";
 import type { CardGroup } from "@/lib/deck/sort";
 import type { Deck, DeckCard, CardCategory } from "@/lib/deck/types";
 import type { RulebreakerAdmission } from "@/modules/format-rules";
-
-const CARD_CATEGORIES: readonly CardCategory[] = [
-  "creature", "instant", "sorcery", "artifact", "enchantment", "planeswalker",
-  "land", "ramp", "draw", "removal", "boardWipe", "winCondition", "protection", "other",
-];
 
 // Draggable card list item (for intra-deck category drag)
 function DraggableDeckCard({
@@ -74,15 +74,17 @@ function DraggableDeckCard({
     transition,
     opacity: isDragging ? 0.4 : 1,
   };
+  const gestures = useCardPickGestures(picking, card.id);
   const isPicked = picking.ids.has(card.id);
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      onClickCapture={pickOnModifiedClick(picking, card.id)}
+      {...gestures}
       className={cn(
         "flex items-center group/drag max-sm:flex-wrap",
+        HOLDABLE_CARD_CLASS,
         PHONE_ROW_TARGETS_CLASS,
         picking.isOn && "select-none",
         isPicked && "rounded bg-[var(--accent)]/8"
@@ -122,14 +124,14 @@ function DraggableDeckCard({
               id={`category-${card.id}`}
               value={card.category}
               onChange={(event) => {
-                const category = CARD_CATEGORIES.find(
+                const category = EDITABLE_CATEGORIES.find(
                   (candidate) => candidate === event.currentTarget.value
                 );
                 if (category) onChangeCategory(card.id, category);
               }}
               className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text-primary)]"
             >
-              {CARD_CATEGORIES.map((category) => (
+              {EDITABLE_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
                   {t(`categories.${category}`)}
                 </option>

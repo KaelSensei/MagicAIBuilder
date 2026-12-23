@@ -1,7 +1,7 @@
 /**
- * The main zone's toolbar while the in-deck filter's code is on its way, or
- * when it fails to load (I-71 slice 7). The code is a dynamic `import()` the
- * test settles by hand (`controlledImport`).
+ * The main zone's toolbar while the code of the in-deck filter or of the
+ * selection bar is on its way, or when it fails to load (I-71 slice 7). The
+ * code is a dynamic `import()` the test settles by hand (`controlledImport`).
  */
 import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -18,12 +18,15 @@ import { logger } from "@/lib/logger";
 import { aDeckCard } from "@/test/builders/card";
 import { renderWithProviders } from "@/test/render";
 import { DeckFilterBar } from "./DeckFilterBar";
+import { MainSelectionBar } from "./MainSelectionBar";
 import { MainZoneToolbar } from "./MainZoneToolbar";
 
 const CARDS = [aDeckCard()];
 
-/** The toolbar of a one-card deck, with the filter's code the test passes. */
-function Toolbar({ code }: Pick<ComponentProps<typeof MainZoneToolbar>, "code">) {
+/** The toolbar of a one-card deck, with the code the test passes. */
+function Toolbar(
+  code: Pick<ComponentProps<typeof MainZoneToolbar>, "code" | "selectionCode">
+) {
   const selection = useMainDeckSelection("deck-1", [
     { key: "all", cards: CARDS },
   ]);
@@ -39,7 +42,7 @@ function Toolbar({ code }: Pick<ComponentProps<typeof MainZoneToolbar>, "code">)
       totalCopies={1}
       hiddenAdditions={[]}
       selection={selection}
-      code={code}
+      {...code}
     />
   );
 }
@@ -70,5 +73,42 @@ describe("MainZoneToolbar", () => {
     await act(async () => calls[1].resolve(DeckFilterBar));
     expect(screen.getByRole("searchbox")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("keeps its buttons on a phone until the selection bar is there, then gives it the focus", async () => {
+    const code = controlledImport<typeof MainSelectionBar>();
+    renderWithProviders(
+      <Toolbar
+        selectionCode={onDemandPart("MainSelectionBar", code.importCode)}
+      />
+    );
+    const toggle = screen.getByRole("button", { name: "Select several" });
+
+    await userEvent.click(toggle);
+    expect(toggle.closest(".max-sm\\:hidden")).toBeNull();
+
+    await act(async () => code.calls[0].resolve(MainSelectionBar));
+    expect(toggle.closest(".max-sm\\:hidden")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Select all" })).toHaveFocus();
+  });
+
+  it("says that the selection bar could not load, and Try again loads it", async () => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    const code = controlledImport<typeof MainSelectionBar>();
+    renderWithProviders(
+      <Toolbar
+        selectionCode={onDemandPart("MainSelectionBar", code.importCode)}
+      />
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Select several" }));
+
+    await act(async () => code.calls[0].reject(aChunkLoadError()));
+    expect(screen.getByRole("alert")).toHaveTextContent(/^This could not load/);
+
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await act(async () => code.calls[1].resolve(MainSelectionBar));
+    expect(
+      screen.getByRole("region", { name: "Selected cards" })
+    ).toBeInTheDocument();
   });
 });
