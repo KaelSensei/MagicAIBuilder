@@ -45,6 +45,17 @@
       "hand": "Draw a hand",
       "signIn": "Sign in",
       "myDecks": "Save it in My Decks"
+    },
+    "next": {
+      "label": "Next",
+      "commander": "a commander to choose",
+      "problems": "the deck has a warning",
+      "checking": "legality being checked",
+      "unchecked": "legality not checked",
+      "hand": "an opening hand to draw",
+      "saved": "the deck to save to an account",
+      "saving": "the deck is being saved",
+      "allDone": "Everything is done"
     }
   }
 }

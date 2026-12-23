@@ -13,6 +13,7 @@ import { aDeck } from "@/test/builders/deck";
 import {
   deckLegalityState,
   firstBuildItems,
+  nextToDo,
   type FirstBuildFacts,
 } from "./first-build";
 
@@ -118,6 +119,45 @@ describe("firstBuildItems", () => {
     { save: "browser", done: false },
   ] as const)("reads a deck kept in $save as saved: $done", (row) => {
     expect(doneIds({ save: row.save }).includes("saved")).toBe(row.done);
+  });
+});
+
+describe("nextToDo", () => {
+  /** A deck with nothing left to do, but for `facts`. */
+  function nextOf(facts: Partial<FirstBuildFacts>) {
+    return nextToDo(
+      itemsOf({
+        deck: deckOf("commander", 99, true),
+        handDrawn: true,
+        save: "account",
+        ...facts,
+      })
+    );
+  }
+
+  it("is the first line not done", () => {
+    expect(nextOf({ deck: deckOf("commander", 1), handDrawn: false })?.id).toBe(
+      "commander"
+    );
+    expect(nextOf({ legality: "problems", handDrawn: false })?.id).toBe(
+      "legality"
+    );
+  });
+
+  it("passes over what the app is doing by itself", () => {
+    expect(nextOf({ legality: "checking", handDrawn: false })?.id).toBe("hand");
+    expect(nextOf({ legality: "unchecked", save: "saving" })?.id).toBe(
+      "legality"
+    );
+  });
+
+  it("names it when nothing is left to the player", () => {
+    expect(nextOf({ legality: "checking" })?.id).toBe("legality");
+    expect(nextOf({ save: "saving" })?.id).toBe("saved");
+  });
+
+  it("is nothing once everything is done", () => {
+    expect(nextOf({})).toBeNull();
   });
 });
 

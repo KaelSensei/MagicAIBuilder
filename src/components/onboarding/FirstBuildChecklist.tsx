@@ -7,12 +7,13 @@
  * It gathers the facts and words them; `lib/onboarding/first-build` decides what is done. A press
  * on a line opens a tool and ticks nothing.
  *
- * It folds to its title, which keeps the count; on a phone it starts folded, as the cards need the
- * room. Hidden, it never comes back in this browser.
+ * It starts folded, as the player came for the cards: its title keeps the count and says what comes
+ * next. Opened, it scrolls inside a height that leaves a row of cards above it. Hidden, it never
+ * comes back in this browser.
  *
  * @module onboarding/FirstBuildChecklist
  */
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -39,8 +40,18 @@ import {
   subscribeToFirstBuildMemory,
   wasHandDealt,
 } from "@/lib/onboarding/first-build-memory";
-import { isNarrowScreen } from "@/lib/ui/narrow-screen";
+import { FirstBuildNext } from "./FirstBuildNext";
 import { FirstBuildRow, type FirstBuildTools } from "./FirstBuildRow";
+
+/**
+ * How high the open list may be before it scrolls. The builder's bars take a fixed height, so on a
+ * low screen the list gives way first: the length taken from the screen's height is those bars,
+ * with the guest's banner and a warning, and one whole row of cards (measured on 2026-12-23 at
+ * 1440 x 900 and 390 x 844). With its title, the checklist stays under a third of the screen.
+ * Every state of the list holds a button or a link, so the keyboard reaches it and scrolls it.
+ */
+const LIST_MAX_HEIGHT =
+  "max-h-[clamp(5rem,calc(100dvh-50.5rem),28dvh)] max-sm:max-h-[clamp(5rem,calc(100dvh-45.5rem),28dvh)]";
 
 /** What the builder tells the checklist of its open deck, and the tools it lends it. */
 export interface FirstBuildChecklistProps {
@@ -59,13 +70,12 @@ export function FirstBuildChecklist({
   onHidden,
   ...facts
 }: FirstBuildChecklistProps) {
-  const [isFoldedAtFirst] = useState(isNarrowScreen);
   const view =
     useSyncExternalStore(
       subscribeToFirstBuildMemory,
       rememberedChecklistView,
       () => "hidden" as const
-    ) ?? (isFoldedAtFirst ? "folded" : "open");
+    ) ?? "folded";
   if (view === "hidden") return null;
   return (
     <ChecklistPanel
@@ -100,38 +110,13 @@ function ChecklistPanel({
   const id = useId();
   const items = useFirstBuildItems(facts);
   const { status } = useSession();
-  const Chevron = isOpen ? ChevronDown : ChevronUp;
-  const done = items.filter((item) => item.done).length;
   return (
     <section
       aria-labelledby={`${id}-title`}
       className="shrink-0 border-t border-[var(--line)] px-3 py-1 md:px-4"
     >
       <div className="flex items-center gap-2">
-        <h2 id={`${id}-title`} className="min-w-0 flex-1">
-          <button
-            type="button"
-            aria-expanded={isOpen}
-            aria-controls={`${id}-list`}
-            onClick={() => onFold(!isOpen)}
-            className={cn(
-              "flex min-h-8 w-full items-center gap-2 text-left",
-              TOUCH_MIN_HEIGHT,
-              focusRingClassName
-            )}
-          >
-            <Chevron
-              aria-hidden="true"
-              className="h-4 w-4 shrink-0 text-[var(--text-secondary)]"
-            />
-            <span className="text-[0.8125rem] font-semibold text-[var(--text-primary)]">
-              {t("title")}
-            </span>{" "}
-            <span className="text-xs text-[var(--text-secondary)] tabular-nums">
-              {t("progress", { done, total: items.length })}
-            </span>
-          </button>
-        </h2>
+        <ChecklistTitle id={id} items={items} isOpen={isOpen} onFold={onFold} />
         <button
           type="button"
           onClick={onHide}
@@ -147,7 +132,7 @@ function ChecklistPanel({
       <ul
         id={`${id}-list`}
         hidden={!isOpen}
-        className="max-h-[40dvh] overflow-y-auto pb-1"
+        className={cn(LIST_MAX_HEIGHT, "overflow-y-auto pb-1")}
       >
         {items.map((item) => (
           <FirstBuildRow
@@ -159,6 +144,58 @@ function ChecklistPanel({
         ))}
       </ul>
     </section>
+  );
+}
+
+/** The title, which folds the list: its count, and while folded what comes next. */
+function ChecklistTitle({
+  id,
+  items,
+  isOpen,
+  onFold,
+}: Pick<ChecklistPanelProps, "isOpen" | "onFold"> & {
+  /** Prefix of the ids the title and its list go by. */
+  readonly id: string;
+  readonly items: readonly FirstBuildItem[];
+}) {
+  const t = useTranslations("onboarding.firstBuild");
+  const Chevron = isOpen ? ChevronDown : ChevronUp;
+  const done = items.filter((item) => item.done).length;
+  return (
+    <h2 id={`${id}-title`} className="min-w-0 flex-1">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={`${id}-list`}
+        onClick={() => onFold(!isOpen)}
+        className={cn(
+          "flex min-h-8 w-full min-w-0 items-center gap-2 text-left",
+          TOUCH_MIN_HEIGHT,
+          focusRingClassName
+        )}
+      >
+        <Chevron
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 text-[var(--text-secondary)]"
+        />
+        {/* One line, and two at most on a phone, where the next step has its own. */}
+        <span className="flex min-w-0 items-baseline gap-x-2 max-sm:flex-1 max-sm:flex-col">
+          <span className="flex max-w-full min-w-0 shrink-0 items-baseline gap-x-2">
+            <span className="truncate text-[0.8125rem] font-semibold text-[var(--text-primary)]">
+              {t("title")}
+            </span>{" "}
+            <span className="shrink-0 text-xs text-[var(--text-secondary)] tabular-nums">
+              {t("progress", { done, total: items.length })}
+            </span>
+          </span>{" "}
+          {!isOpen && (
+            <span className="max-w-full min-w-0 truncate text-xs text-[var(--text-primary)]">
+              <FirstBuildNext items={items} />
+            </span>
+          )}
+        </span>
+      </button>
+    </h2>
   );
 }
 

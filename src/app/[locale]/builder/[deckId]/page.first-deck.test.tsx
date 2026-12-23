@@ -32,7 +32,10 @@ import {
 } from "@/lib/deck/guest-deck";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck } from "@/lib/deck/types";
-import { rememberChecklistView } from "@/lib/onboarding/first-build-memory";
+import {
+  rememberChecklistView,
+  rememberHandDealt,
+} from "@/lib/onboarding/first-build-memory";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
 import { useUIStore } from "@/lib/ui/store";
 import {
@@ -140,6 +143,11 @@ function openBuilder(
   );
 }
 
+/** Leaves the checklist open, as a player who opened it on an earlier visit did. */
+function leaveChecklistOpen(): void {
+  rememberChecklistView("open");
+}
+
 /** Opens the guest builder on `saved`, kept in this browser. */
 async function openGuestBuilder(
   saved: Partial<Deck>,
@@ -165,6 +173,8 @@ function lines(): readonly (string | null)[] {
 }
 
 describe("a guest's deck", () => {
+  beforeEach(leaveChecklistOpen);
+
   it("lists what a Commander deck still needs, each line with its state in words and its tool", async () => {
     await openGuestBuilder({ cards: islands(1) });
 
@@ -315,16 +325,21 @@ describe("a guest's deck", () => {
 });
 
 describe("the checklist's room", () => {
-  it("folds to its title, which keeps the count, and stays folded on the next visit", async () => {
+  it("starts folded, and stays as the player left it on the next visit", async () => {
     const user = await openGuestBuilder({ cards: islands(1) });
     const title = within(checklist()).getByRole("button", CHECKLIST);
-    expect(title).toHaveAttribute("aria-expanded", "true");
-
-    await user.click(title);
-
     expect(title).toHaveAttribute("aria-expanded", "false");
     expect(within(checklist()).queryByRole("list")).not.toBeInTheDocument();
-    expect(title).toHaveTextContent("1 of 5 done");
+
+    await user.click(title);
+    expect(title).toHaveAttribute("aria-expanded", "true");
+    expect(lines()).toHaveLength(5);
+
+    cleanup();
+    openBuilder(GUEST_DECK_ID);
+    await user.click(
+      await screen.findByRole("button", { ...CHECKLIST, expanded: true })
+    );
 
     cleanup();
     openBuilder(GUEST_DECK_ID);
@@ -333,20 +348,63 @@ describe("the checklist's room", () => {
     ).toBeInTheDocument();
   });
 
-  it("starts folded on a phone", async () => {
-    vi.stubGlobal("matchMedia", (media: string) => ({
-      media,
-      matches: media.includes("max-width"),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
+  it.each([
+    {
+      deck: { cards: islands(1) },
+      locale: "en",
+      title: "Your first deck 1 of 5 done Next: a commander to choose",
+    },
+    {
+      deck: { cards: islands(33), commander: TALRAND },
+      locale: "fr",
+      title: "Votre premier deck 2 sur 5 faits Ensuite : 66 cartes manquantes",
+    },
+    {
+      deck: { cards: islands(101), commander: TALRAND },
+      locale: "en",
+      title: "Your first deck 2 of 5 done Next: 2 cards over",
+    },
+    {
+      deck: {
+        format: "modern",
+        cards: [
+          aDeckCard({ name: "Black Lotus", isBanned: true, quantity: 60 }),
+        ],
+      },
+      locale: "en",
+      title: "Your first deck 1 of 4 done Next: the deck has a warning",
+    },
+    {
+      deck: { cards: islands(99), commander: TALRAND },
+      locale: "fr",
+      title:
+        "Votre premier deck 3 sur 5 faits Ensuite : une main de départ à piocher",
+    },
+  ] satisfies readonly {
+    readonly deck: Partial<Deck>;
+    readonly locale: TestLocale;
+    readonly title: string;
+  }[])("names what comes next while folded: $title", async (row) => {
+    await openGuestBuilder(row.deck, { locale: row.locale });
 
-    await openGuestBuilder({ cards: islands(1) });
+    expect(screen.getByRole("button", { name: row.title })).toBeInTheDocument();
+  });
 
-    expect(
-      within(checklist()).getByRole("button", { ...CHECKLIST, expanded: false })
-    ).toBeInTheDocument();
-    vi.unstubAllGlobals();
+  it("names the account once only the save is left, and no next step while open", async () => {
+    const guest = createGuestDeck();
+    rememberHandDealt(guest);
+    const user = await openGuestBuilder({
+      createdAt: guest.createdAt,
+      cards: islands(99),
+      commander: TALRAND,
+    });
+    const title = within(checklist()).getByRole("button", {
+      name: "Your first deck 4 of 5 done Next: the deck to save to an account",
+    });
+
+    await user.click(title);
+
+    expect(title).toHaveAccessibleName("Your first deck 4 of 5 done");
   });
 
   it("goes for good on one press, and gives the focus to the deck's name", async () => {
@@ -388,6 +446,8 @@ describe("the checklist's room", () => {
 });
 
 describe("an account's deck", () => {
+  beforeEach(leaveChecklistOpen);
+
   const FIRST = aDeck({
     id: "first",
     name: "First",
@@ -425,6 +485,26 @@ describe("an account's deck", () => {
     await waitFor(() => expect(lines()[2]).toBe("No legality problem Done"), {
       timeout: 5_000,
     });
+  });
+
+  it("says so while folded once everything is done", async () => {
+    rememberChecklistView("folded");
+    const complete = {
+      ...FIRST,
+      cards: islands(99),
+      commander: TALRAND,
+    };
+    rememberHandDealt(complete);
+
+    await openAccountBuilder({ decks: [complete], isLibraryWhole: true });
+
+    expect(
+      await screen.findByRole(
+        "button",
+        { name: "Your first deck 5 of 5 done Everything is done" },
+        { timeout: 5_000 }
+      )
+    ).toBeInTheDocument();
   });
 
   it("has no checklist when the player has a second deck", async () => {

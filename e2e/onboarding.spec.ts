@@ -209,11 +209,28 @@ function checklist(page: Page) {
   return page.getByRole("region", { name: /^Your first deck/ });
 }
 
+/** Opens the checklist, which starts folded, and checks that it leaves two thirds of the screen. */
+async function openChecklist(page: Page): Promise<void> {
+  const title = checklist(page).getByRole("button", {
+    name: /^Your first deck/,
+  });
+  await expect(title).toHaveAttribute("aria-expanded", "false");
+
+  await title.click();
+
+  await expect(title).toHaveAttribute("aria-expanded", "true");
+  const screenHeight = await page.evaluate(() => window.innerHeight);
+  const box = await checklist(page).boundingBox();
+  expect(box?.height).toBeLessThanOrEqual(screenHeight / 3);
+}
+
 test("a first deck's checklist leads to its tools, ticks a hand really drawn, and goes for good", async ({
   page,
 }) => {
   await keepGuestDeckWithOneCard(page);
   await expect(checklist(page)).toContainText("1 of 5 done");
+  await expect(checklist(page)).toContainText("Next: a commander to choose");
+  await openChecklist(page);
 
   await checklist(page)
     .getByRole("button", { name: "Choose a commander" })
@@ -238,17 +255,13 @@ test("a first deck's checklist leads to its tools, ticks a hand really drawn, an
   await expect(checklist(page)).toHaveCount(0);
 });
 
-test("the checklist starts folded on a phone and never scrolls the page sideways", async ({
+test("the checklist opens on a phone in a third of the screen and never scrolls the page sideways", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await keepGuestDeckWithOneCard(page);
-  const title = checklist(page).getByRole("button", {
-    name: /^Your first deck/,
-  });
-  await expect(title).toHaveAttribute("aria-expanded", "false");
 
-  await title.click();
+  await openChecklist(page);
 
   await expect(checklist(page).getByRole("listitem")).toHaveCount(5);
   expect(

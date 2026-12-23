@@ -87,6 +87,38 @@ export function firstBuildItems(
   ];
 }
 
+/** Whether the app is settling the item by itself: the player can only wait. */
+function isUnderWay(item: FirstBuildItem): boolean {
+  switch (item.id) {
+    case "legality":
+      return item.state === "checking";
+    case "saved":
+      return item.state === "saving";
+    case "commander":
+    case "cards":
+    case "hand":
+      return false;
+    default: {
+      const unreachable: never = item;
+      return unreachable;
+    }
+  }
+}
+
+/**
+ * What the player can do next.
+ *
+ * @param items - the checklist, in its order
+ * @returns the first item left to the player, else the first the app is settling, or `null` once
+ *   everything is done
+ */
+export function nextToDo(
+  items: readonly FirstBuildItem[]
+): FirstBuildItem | null {
+  const left = items.filter((item) => !item.done);
+  return left.find((item) => !isUnderWay(item)) ?? left[0] ?? null;
+}
+
 /** What the builder knows of the deck's legality, as it shows it above the card list. */
 export interface KnownLegality {
   /** Where the server's check stands; `off` for a guest deck, judged by the browser. */

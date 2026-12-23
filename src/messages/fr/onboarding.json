@@ -45,6 +45,17 @@
       "hand": "Piocher une main",
       "signIn": "Se connecter",
       "myDecks": "L’enregistrer dans Mes Decks"
+    },
+    "next": {
+      "label": "Ensuite",
+      "commander": "un commandant à choisir",
+      "problems": "le deck a un avertissement",
+      "checking": "légalité en cours de vérification",
+      "unchecked": "légalité non vérifiée",
+      "hand": "une main de départ à piocher",
+      "saved": "le deck à enregistrer sur un compte",
+      "saving": "le deck s’enregistre",
+      "allDone": "Tout est fait"
     }
   }
 }
