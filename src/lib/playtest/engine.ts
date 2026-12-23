@@ -140,4 +140,5 @@ export {
   noteMessage,
 } from "./engine/action-log";
 
-export { applyUndo } from "./engine/history";
+export { applyUndo, lastStep } from "./engine/history";
+export type { UndoneStep } from "./engine/history";

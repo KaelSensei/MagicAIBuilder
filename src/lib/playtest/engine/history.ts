@@ -3,7 +3,8 @@
  * its line and stores the state it replaced; `applyUndo` restores that state.
  *
  * Context: playtest, the engine. Every other `engine/` module calls `pushHistory`; the undo
- * button in `components/playtest/` calls `applyUndo` through the store.
+ * button in `components/playtest/` calls `applyUndo` through the store, which reads `lastStep`
+ * first to say what the undo took back.
  * Not responsible for: the content of the log lines (each transition writes its own) or the
  * bottom-choice guard, which `applyUndo` deliberately skips: undo is one of the two moves
  * allowed while a mulligan waits for its bottom cards (CR 103.5; see `isChoosingBottom`).
@@ -36,6 +37,30 @@ export function applyUndo(state: PlaytestEngine): PlaytestEngine {
 
   const [previous] = state.history;
   return previous.state;
+}
+
+/** The step an undo takes back, for the player to read (`lastStep`). */
+export interface UndoneStep {
+  /** When the step was made; it tells apart two steps that say the same thing. */
+  readonly timestamp: number;
+  /** The step's own log line, or null for an edit of the log, which writes none. */
+  readonly message: PlaytestLogMessage | null;
+}
+
+/**
+ * The step `applyUndo` would take back, or null when nothing has happened yet.
+ *
+ * A move that logged several lines (the turn-1 draw it took on the way) is named by the last
+ * one, its own. A line was written when the next line id went up: the log's length does not tell,
+ * since the player can remove lines.
+ */
+export function lastStep(state: PlaytestEngine): UndoneStep | null {
+  const step = state.history.at(0);
+  if (step === undefined) return null;
+
+  const wroteLine = state.nextActionId > step.state.nextActionId;
+  const line = wroteLine ? state.actionLog.at(-1) : undefined;
+  return { timestamp: step.timestamp, message: line?.message ?? null };
 }
 
 // ─── Transitions ──────────────────────────────────────────────────────────

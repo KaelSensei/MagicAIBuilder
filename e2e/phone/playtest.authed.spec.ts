@@ -1,7 +1,8 @@
 /**
  * Playing a test game with a thumb (I-07, US-07-115; I-117 requirement 6.1): at 360 px every
  * control of the playtest is at least 44 px on a touch screen, nothing scrolls sideways, and the
- * player acts on several permanents at once. A saved version of the deck is played from its row
+ * player acts on several permanents at once. The form that records the result stays folded until
+ * it is asked for, and the undo beside the board says what it took back. A saved version of the deck is played from its row
  * in the History panel (US-07-14-02). The keep drill deals hands to judge (US-07-119, US-07-120).
  *
  * In French, whose labels are the longer ones; `playtest.spec.ts` plays in English.
@@ -94,8 +95,10 @@ test(
       .first()
       .check();
     await expect(actions.getByText("1 sélectionné")).toBeVisible();
-    // The form that records the result makes room for the board.
-    await expect(playtest.getByTestId("playtest-result-bar")).toBeHidden();
+    // Recording the result makes room for the board, down to its button.
+    await expect(
+      playtest.getByRole("button", { name: "Enregistrer le résultat" })
+    ).toBeHidden();
 
     await actions.getByRole("button", { name: "Tout sélectionner" }).click();
     await actions.getByRole("button", { name: "Engager", exact: true }).click();
@@ -109,12 +112,85 @@ test(
     await actions.getByRole("button", { name: "Au cimetière" }).click();
     await expect(playtest.getByText("Champ de bataille (0)")).toBeVisible();
     await expect(playtest.getByText("Cimetière: 2 cartes")).toBeVisible();
-    await expect(playtest.getByTestId("playtest-result-bar")).toBeVisible();
+    await expect(
+      playtest.getByRole("button", { name: "Enregistrer le résultat" })
+    ).toBeVisible();
 
     await playtest
-      .getByRole("button", { name: /Annuler la dernière action/ })
+      .getByRole("button", { name: "Annuler", exact: true })
       .click();
     await expect(playtest.getByText("Champ de bataille (2)")).toBeVisible();
+  }
+);
+
+test(
+  "a phone player keeps the screen for the game, and reads what an undo took back",
+  { tag: "@phone" },
+  async ({ page, seededDeck }) => {
+    const deckId = await seededDeck.create({
+      name: "Phone Playtest Screen Deck",
+      cards: fixtureCards(20),
+    });
+    await openPlaytest(page, deckId);
+    const playtest = page.getByRole("dialog");
+    await playtest
+      .getByRole("button", { name: "Piocher la main de départ" })
+      .click();
+
+    // Folded, the form leaves at least three quarters of the screen to the game.
+    const form = playtest.getByTestId("playtest-result-bar");
+    const header = playtest.getByTestId("playtest-header");
+    await expect(form).toBeHidden();
+    const screenHeight = page.viewportSize()?.height ?? 0;
+    expect((await header.boundingBox())?.height).toBeLessThan(screenHeight / 4);
+
+    // The undo stays on screen wherever the board is scrolled, and names the step.
+    await playACard(page);
+    await expect(playtest.getByText("Champ de bataille (1)")).toBeVisible();
+    const undo = playtest.getByRole("button", { name: "Annuler", exact: true });
+    await expect(undo).toBeInViewport({ ratio: 1 });
+    await undo.click();
+    await expect(playtest.getByText("Champ de bataille (0)")).toBeVisible();
+    await expect(
+      playtest.getByText(
+        /^Annulé : « Vous avez déplacé Fixture Card \d+ de votre main vers le champ de bataille »$/
+      )
+    ).toBeInViewport({ ratio: 1 });
+    expect(await badControls(playtest)).toEqual([]);
+    await expectNoHorizontalScroll(page);
+
+    // Opened, folded and opened again, the form still holds what was typed.
+    const record = playtest.getByRole("button", {
+      name: "Enregistrer le résultat",
+    });
+    await record.click();
+    const note = playtest.getByRole("textbox", { name: "Note du test de jeu" });
+    await note.fill("Main lente");
+    expect(await badControls(playtest)).toEqual([]);
+    await expectNoHorizontalScroll(page);
+    await record.click();
+    await expect(form).toBeHidden();
+
+    // A save refused after the form was folded still says so.
+    let refuse = (): void => undefined;
+    const folded = new Promise<void>((resolve) => {
+      refuse = resolve;
+    });
+    await page.route("**/playtest-sessions", async (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      await folded;
+      return route.fulfill({ status: 500, json: {} });
+    });
+    await record.click();
+    await expect(note).toHaveValue("Main lente");
+    await form.getByRole("button", { name: "Victoire" }).click();
+    await record.click();
+    refuse();
+    await expect(playtest.getByRole("alert")).toHaveText(
+      "Enregistrement impossible"
+    );
+    await expect(playtest.getByRole("alert")).toBeInViewport({ ratio: 1 });
+    await expect(form).toBeHidden();
   }
 );
 
