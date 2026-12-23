@@ -7,13 +7,11 @@
  *
  * @module deck/bulk-edit-command-zone
  */
+import type { DeckFormat } from "./formats";
 import type { ImportResult } from "./import";
 import type { CommanderPairingType, Deck, DeckCard } from "./types";
 import { detectPairingType, pairCommanders, pairingCardOf } from "./pairing";
-import {
-  isBannedCompanionInCommander,
-  isScryfallCompanionCard,
-} from "./companion";
+import { isRefusedCompanion, isScryfallCompanionCard } from "./companion";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { normalizeImportedName } from "@/lib/scryfall/name-index";
 
@@ -230,10 +228,11 @@ export function slotName(edit: CommandSlotEdit): string | null {
  * when a companion is picked directly.
  *
  * @param card - the looked-up companion
- * @returns true for a card with Companion that Commander does not ban there
+ * @param format - the deck's format
+ * @returns true for a card with Companion that the format does not refuse there
  */
-function isAllowedCompanion(card: ScryfallCard): boolean {
-  return isScryfallCompanionCard(card) && !isBannedCompanionInCommander(card);
+function isAllowedCompanion(card: ScryfallCard, format: DeckFormat): boolean {
+  return isScryfallCompanionCard(card) && !isRefusedCompanion(card, format);
 }
 
 /** The looked-up card for every filled command-zone slot. */
@@ -244,11 +243,13 @@ type CommandZoneCards = Readonly<Record<CommandSlot, ScryfallCard | undefined>>;
  *
  * @param zone - the edited command zone
  * @param cards - the looked-up card of each filled slot
+ * @param format - the deck's format
  * @returns why the zone is refused, or null when it is valid
  */
 function commandZoneRejection(
   zone: CommandZoneEdit,
-  cards: CommandZoneCards
+  cards: CommandZoneCards,
+  format: DeckFormat
 ): BulkEditRejection | null {
   const { commander, partner, companion } = cards;
   // CR 702.124: the partner joins only through a partner ability both allow.
@@ -261,7 +262,8 @@ function commandZoneRejection(
   }
   if (companion) {
     const refusedNewCompanion =
-      zone.companion.kind === "replace" && !isAllowedCompanion(companion);
+      zone.companion.kind === "replace" &&
+      !isAllowedCompanion(companion, format);
     if (!commander || refusedNewCompanion)
       return { status: "invalidCompanion", name: companion.name };
   }
@@ -315,11 +317,13 @@ function commandZonePatch(
  *
  * @param zone - the edited command zone
  * @param cardsByName - looked-up cards keyed by normalized name
+ * @param format - the deck's format
  * @returns the zone change, or why it cannot be saved
  */
 export function resolveCommandZone(
   zone: CommandZoneEdit,
-  cardsByName: ReadonlyMap<string, ScryfallCard>
+  cardsByName: ReadonlyMap<string, ScryfallCard>,
+  format: DeckFormat
 ): ({ readonly status: "ready" } & CommandZoneChange) | BulkEditRejection {
   const unknown: string[] = [];
   const lookUp = (slot: CommandSlot): ScryfallCard | undefined => {
@@ -336,7 +340,7 @@ export function resolveCommandZone(
   };
   if (unknown.length > 0) return { status: "unknownCards", names: unknown };
 
-  const rejection = commandZoneRejection(zone, cards);
+  const rejection = commandZoneRejection(zone, cards, format);
   if (rejection) return rejection;
   return {
     status: "ready",

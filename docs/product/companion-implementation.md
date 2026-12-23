@@ -15,7 +15,7 @@ Each rule is the card's Oracle text on Scryfall (`https://api.scryfall.com/cards
 | Kaheera, the Orphanguard | Each creature card is a Cat, Elemental, Nightmare, Dinosaur or Beast | Checks, names the cards                                                                         |
 | Keruga, the Macrosage    | Only cards with mana value 3 or greater, and lands                   | Checks, names the cards                                                                         |
 | Lurrus of the Dream-Den  | Each permanent card has mana value 2 or less                         | Checks, names the cards                                                                         |
-| Lutri, the Spellchaser   | Each nonland card has a different name                               | States the rule and that Lutri is banned as a companion in Commander                            |
+| Lutri, the Spellchaser   | Each nonland card has a different name                               | States the rule; refuses the card in Commander, Brawl and Oathbreaker, and names the format     |
 | Obosh, the Preypiercer   | Only cards with odd mana values, and lands                           | Checks, names the cards                                                                         |
 | Umori, the Collector     | One card type that every nonland card has                            | Checks, names no card: the excess ones depend on the type the player picks                      |
 | Yorion, Sky Nomad        | At least 20 cards more than the minimum deck size                    | Says it can never be met at exactly 100 cards (CR 903.5a); asks for 120 beside Whtz (CR 903.5e) |

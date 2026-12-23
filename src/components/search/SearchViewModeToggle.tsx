@@ -4,7 +4,8 @@
  *
  * Card catalog context, search panel. `SearchResults` shows it at the end of the header row above
  * a listed result; the choice lives in the deck store (`searchViewMode`), which `SearchResults`
- * reads to lay the cards out, so it survives a new search.
+ * reads to lay the cards out, so it survives a new search. This browser remembers it after a
+ * reload (`lib/search/search-view-preference.ts`).
  *
  * A `SegmentedControl` with two icon-only options (design audit S3, I-04): the control owns the
  * 28 px targets, the pressed state, the chosen option's marker and the tooltip that names each
@@ -18,9 +19,8 @@ import {
   SegmentedControl,
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
-import { useDeckStore, type DeckStore } from "@/lib/deck/store";
-
-type SearchViewMode = DeckStore["searchViewMode"];
+import { useDeckStore } from "@/lib/deck/store";
+import type { SearchViewMode } from "@/lib/search/search-view-preference";
 
 /**
  * Switches the search results between card images and compact rows: a group named "Result view"

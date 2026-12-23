@@ -257,6 +257,16 @@ const NOTICES: readonly Notice[] = [
     fr: "Lutri ne peut pas être votre compagnon en Commander.",
   },
   {
+    notice: "Lutri as a companion in a Brawl deck",
+    run: () => {
+      holdOpenDeck({ commander: KENRITH_ROW, format: "brawl" });
+      return store().setCompanion(LUTRI);
+    },
+    type: "warning",
+    en: "Lutri cannot be your companion in Brawl.",
+    fr: "Lutri ne peut pas être votre compagnon en Brawl.",
+  },
+  {
     notice: "a partner that cannot pair with the commander",
     run: () => {
       holdOpenDeck({ commander: KENRITH_ROW });

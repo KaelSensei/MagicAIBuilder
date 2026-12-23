@@ -4,8 +4,8 @@
  *
  * Deck-building context. `setCompanion` checks three things, in this order,
  * before it saves anything: the deck has a commander, the card has Companion
- * (CR 702.139a), and the card is not Lutri, the Spellchaser, which the
- * Commander banned list bans as a companion only. Each refusal raises one
+ * (CR 702.139a), and the card is not Lutri, the Spellchaser in a format that
+ * refuses it as a companion: Commander, Brawl or Oathbreaker. Each refusal raises one
  * warning toast, sends no request and leaves the companion slot as it was.
  * The browser keeps these checks as player feedback (decisions D3 amendment);
  * the server does not repeat them yet (B2-31).
@@ -68,10 +68,12 @@ const LUTRI = aScryfallCard({
   color_identity: ["U", "R"],
 });
 
-/** Opens a Commander deck with this command zone as the active deck. */
-function openDeck(commandZone: Pick<Deck, "commander" | "companion">): void {
+/** Opens a deck with this command zone as the active deck, a Commander deck by default. */
+function openDeck(
+  deck: Pick<Deck, "commander" | "companion"> & Partial<Pick<Deck, "format">>
+): void {
   useDeckStore.setState({
-    decks: { [DECK_ID]: aDeck({ id: DECK_ID, ...commandZone }) },
+    decks: { [DECK_ID]: aDeck({ id: DECK_ID, ...deck }) },
     activeDeckId: DECK_ID,
     isSyncing: false,
     gameChangerNames: new Set(),
@@ -115,18 +117,26 @@ describe("setCompanion — the companions the store refuses today", () => {
     ]);
   });
 
-  // The Commander banned list bans Lutri as a companion; the CR has no such rule.
-  it("refuses Lutri, the Spellchaser, banned as a Commander companion", async () => {
-    openDeck({ commander: KENRITH, companion: null });
+  // Commander bans Lutri as a companion, Brawl bans the card, and no companion works in
+  // Oathbreaker; the CR has no such rule.
+  it.each([
+    ["commander", "Commander"],
+    ["brawl", "Brawl"],
+    ["oathbreaker", "Oathbreaker"],
+  ] as const)(
+    "refuses Lutri, the Spellchaser in a %s deck, and names that format",
+    async (format, label) => {
+      openDeck({ format, commander: KENRITH, companion: null });
 
-    await useDeckStore.getState().setCompanion(LUTRI);
+      await useDeckStore.getState().setCompanion(LUTRI);
 
-    expect(companionName()).toBeUndefined();
-    expect(deckApi.changeCommandZone).not.toHaveBeenCalled();
-    expect(recordedToasts(toastAdd)).toEqual([
-      ["warning", "Lutri cannot be your companion in Commander."],
-    ]);
-  });
+      expect(companionName()).toBeUndefined();
+      expect(deckApi.changeCommandZone).not.toHaveBeenCalled();
+      expect(recordedToasts(toastAdd)).toEqual([
+        ["warning", `Lutri cannot be your companion in ${label}.`],
+      ]);
+    }
+  );
 
   it("checks the commander first: Lutri without a commander asks for a commander", async () => {
     openDeck({ commander: null, companion: null });
