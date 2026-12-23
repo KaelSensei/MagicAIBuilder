@@ -20,12 +20,14 @@ import type { TokenLibraryEntry } from "@/lib/deck/token-library";
 import {
   defaultNewId,
   defaultPlaytestCommandDeps,
+  lastStep,
   reducePlaytest,
   type CardZone,
   type PlaytestCommand,
   type PlaytestCommandDeps,
   type PlaytestDeps,
   type PlaytestEngine,
+  type UndoneStep,
 } from "./engine";
 import {
   buildSetup,
@@ -50,6 +52,8 @@ interface PlaytestStore {
   isActive: boolean;
   /** Retained so resetPlaytest can deal the original deck again. */
   setup: PlaytestSetup | null;
+  /** The step the last undo took back, until the next move; null when there is none to say. */
+  undone: UndoneStep | null;
 
   // Lifecycle
   /** Deals a new session; the options hold only for this session. */
@@ -102,14 +106,20 @@ export const createPlaytestStore = (
     engine: null,
     isActive: false,
     setup: null,
+    undone: null,
 
     startPlaytest: (deck: Deck, options: PlaytestOptions = {}) => {
       const setup = buildSetup(deck, options);
-      set({ engine: dealFrom(setup, deps), isActive: true, setup });
+      set({
+        engine: dealFrom(setup, deps),
+        isActive: true,
+        setup,
+        undone: null,
+      });
     },
 
     stopPlaytest: () => {
-      set({ engine: null, isActive: false, setup: null });
+      set({ engine: null, isActive: false, setup: null, undone: null });
     },
 
     resetPlaytest: () => {
@@ -122,16 +132,20 @@ export const createPlaytestStore = (
         // resurrect it from the retained setup.
         if (!state.setup || !state.engine) return state;
 
-        return { engine: dealFrom(state.setup, deps) };
+        return { engine: dealFrom(state.setup, deps), undone: null };
       });
     },
 
     dispatch: (command) => {
-      set((state) =>
-        state.engine
-          ? { engine: reducePlaytest(state.engine, command, commandDeps) }
-          : state
-      );
+      set((state) => {
+        if (!state.engine) return state;
+        const engine = reducePlaytest(state.engine, command, commandDeps);
+        // A move that does not apply returns the same game: what was undone still stands.
+        if (engine === state.engine) return state;
+
+        const undone = command.type === "undo" ? lastStep(state.engine) : null;
+        return { engine, undone };
+      });
     },
 
     drawCard: () => get().dispatch({ type: "draw" }),

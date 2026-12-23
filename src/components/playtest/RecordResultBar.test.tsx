@@ -18,6 +18,9 @@ function renderBar(onRecorded = vi.fn()) {
       cardsSeen={14}
       additionalCardsSeen={1}
       onRecorded={onRecorded}
+      open
+      onToggle={vi.fn()}
+      away={false}
     />
   ));
   return onRecorded;

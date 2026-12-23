@@ -114,12 +114,12 @@ export function LifeTracker({
         </button>
       </div>
 
-      {/* Undo */}
+      {/* Undo: below `lg` the strip under the board has it (`UndoBar`) */}
       {onUndo && (
         <button
           type="button"
           onClick={onUndo}
-          className="w-full py-1.5 rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          className="max-lg:hidden w-full py-1.5 rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
         >
           ↩ {t("life.undo")}
         </button>
