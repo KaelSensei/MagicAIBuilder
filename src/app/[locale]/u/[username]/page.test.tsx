@@ -63,11 +63,11 @@ vi.mock(import("@/components/layout/Header"), () => ({ Header: () => <></> }));
 // The view's own rendering is pinned by its component tests; here it echoes
 // the viewer-relative values the page hands it.
 vi.mock(import("@/components/profile/PublicProfileView"), () => ({
-  PublicProfileView: ({ profile, canFollow }) => (
+  PublicProfileView: ({ profile, viewer }) => (
     <p
       data-testid="profile"
       data-is-following={String(profile.isFollowing)}
-      data-can-follow={String(canFollow)}
+      data-viewer={viewer}
     >
       {profile.username}
     </p>
@@ -163,7 +163,7 @@ it("tells a signed-out visitor nothing about following, and does not offer to fo
   const profile = await renderProfile("kael");
 
   expect(profile).toHaveAttribute("data-is-following", "false");
-  expect(profile).toHaveAttribute("data-can-follow", "false");
+  expect(profile).toHaveAttribute("data-viewer", "visitor");
   expect(mockFollowFindUnique).not.toHaveBeenCalled();
 });
 
@@ -175,7 +175,7 @@ it("tells a signed-in viewer that they follow the profile, and lets them follow"
   const profile = await renderProfile("kael");
 
   expect(profile).toHaveAttribute("data-is-following", "true");
-  expect(profile).toHaveAttribute("data-can-follow", "true");
+  expect(profile).toHaveAttribute("data-viewer", "player");
   expect(mockFollowFindUnique).toHaveBeenCalledWith(
     expect.objectContaining({
       where: {
@@ -188,14 +188,14 @@ it("tells a signed-in viewer that they follow the profile, and lets them follow"
   );
 });
 
-it("never offers the owner to follow themselves", async () => {
+it("knows the owner on their own profile, and never offers them to follow themselves", async () => {
   mockAuth.mockResolvedValue({ user: { id: "user-1" } });
   mockUserFindFirst.mockResolvedValue(KAEL_RECORD);
 
   const profile = await renderProfile("kael");
 
   expect(profile).toHaveAttribute("data-is-following", "false");
-  expect(profile).toHaveAttribute("data-can-follow", "false");
+  expect(profile).toHaveAttribute("data-viewer", "owner");
   expect(mockFollowFindUnique).not.toHaveBeenCalled();
 });
 

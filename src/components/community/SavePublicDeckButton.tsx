@@ -19,6 +19,7 @@ import {
   savePublicDeck,
 } from "@/lib/community/community-client";
 import type { SavedDeckFolder } from "@/lib/community/deck-folders";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 
 interface Props {
   readonly deckId: string;
@@ -73,13 +74,13 @@ export function SavePublicDeckButton({ deckId, isSignedIn, isOwner }: Props) {
       <button
         type="button"
         onClick={() => void show()}
-        className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-text)]"
+        className={`flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-text)] ${TOUCH_MIN_HEIGHT}`}
       >
         <Bookmark className="h-3.5 w-3.5" />
         {t("saveDeck")}
       </button>
       {open && (
-        <div className="absolute right-0 top-7 z-40 w-72 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4 shadow-xl">
+        <div className="absolute right-0 top-full z-40 mt-3 w-72 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4 shadow-xl">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold">{t("chooseFolder")}</p>
             <button

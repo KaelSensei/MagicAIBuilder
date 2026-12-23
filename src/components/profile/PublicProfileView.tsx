@@ -15,12 +15,13 @@ import { PlayerBadges } from "@/components/community/PlayerBadges";
 import { bracketTagClass } from "@/components/deck/bracket-badge-styles";
 import { LIBRARY_GRID_CLASS } from "@/components/layout/RouteSkeleton";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
+import type { FollowViewer } from "@/lib/social/follow-rules";
 import type { PublicProfile } from "@/lib/social/public-profile";
 
 interface PublicProfileViewProps {
   readonly profile: PublicProfile;
-  /** True when the viewer is signed in and is not the profile owner. */
-  readonly canFollow: boolean;
+  /** Who looks: only another player is offered to follow. */
+  readonly viewer: FollowViewer;
 }
 
 /**
@@ -34,10 +35,7 @@ const AVATAR_PLACEHOLDER_SRC = "/images/avatar-placeholder.svg";
 const PROFILE_PAGE_CLASS =
   "mx-auto w-full max-w-7xl flex-1 px-4 pt-10 pb-20 sm:px-8";
 
-export function PublicProfileView({
-  profile,
-  canFollow,
-}: PublicProfileViewProps) {
+export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const t = useTranslations("profile");
   const tDeck = useTranslations("deck");
@@ -84,7 +82,7 @@ export function PublicProfileView({
             username={profile.username}
             initialFollowing={profile.isFollowing}
             initialFollowerCount={profile.followerCount}
-            canFollow={canFollow}
+            viewer={viewer}
           />
         </div>
       </div>

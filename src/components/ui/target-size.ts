@@ -15,6 +15,9 @@
  */
 export const TOUCH_MIN_WIDTH = "[@media(pointer:coarse)]:min-w-11";
 
+/** Tailwind class that makes a control at least 44 px high on a touch screen (I-117 requirement 6.1). */
+export const TOUCH_MIN_HEIGHT = "[@media(pointer:coarse)]:min-h-11";
+
 /** Tailwind classes that give an icon button at least a 24 × 24 px target, its icon centred. */
 export const MIN_TARGET_SIZE =
   "inline-flex min-h-6 min-w-6 items-center justify-center";

@@ -1031,11 +1031,6 @@
       "count": 6
     }
   },
-  "src/components/profile/PublicDeckView.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/profile/PublicProfileView.test.tsx": {
     "no-restricted-syntax": {
       "count": 1
