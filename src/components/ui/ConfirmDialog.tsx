@@ -11,7 +11,7 @@
  *
  * @module ui/ConfirmDialog
  */
-import type { FormEvent, ReactNode } from "react";
+import type { ReactNode, SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "./Button";
 import { MODAL_PHONE_SHEET } from "./dialog-layout";
@@ -70,7 +70,7 @@ export function ConfirmDialog({
   const close = () => {
     if (!busy) onClose();
   };
-  const submit = (event: FormEvent) => {
+  const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     // React bubbles the event through the portal, to a form the dialog was opened from.
     event.stopPropagation();

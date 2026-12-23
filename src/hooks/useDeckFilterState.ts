@@ -36,7 +36,7 @@ export interface DeckFilterState {
 
 /** The state of the filter, off until the player sets one. */
 export function useDeckFilterState(): DeckFilterState {
-  const [session, setStored] = useState<FilterSession | null>(null);
+  const [stored, setStored] = useState<FilterSession | null>(null);
   const isFocusWanted = useRef(false);
   const setSession = useCallback((next: FilterSession) => {
     isFocusWanted.current = false;
@@ -51,5 +51,5 @@ export function useDeckFilterState(): DeckFilterState {
     isFocusWanted.current = false;
     return isWanted;
   }, []);
-  return { session, setSession, openSession, takeFocusRequest };
+  return { session: stored, setSession, openSession, takeFocusRequest };
 }
