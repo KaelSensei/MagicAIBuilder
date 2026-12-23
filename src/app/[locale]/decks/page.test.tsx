@@ -1,15 +1,12 @@
 import {
   act,
   fireEvent,
-  render as renderUnwrapped,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
-import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createEmptyDeck } from "@/lib/deck/store-factories";
 import type { ApiDeck } from "@/lib/db/deck-api";
@@ -17,18 +14,8 @@ import type { Deck } from "@/lib/deck/types";
 import { aDeck } from "@/test/builders/deck";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
-import { aTestQueryClient } from "@/test/render";
-
-/** The page reads the card search through TanStack Query, as the app's providers serve it. */
-function render(ui: ReactElement) {
-  const client = aTestQueryClient();
-  function QueryProvider({ children }: { readonly children: ReactNode }) {
-    return (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    );
-  }
-  return renderUnwrapped(ui, { wrapper: QueryProvider });
-}
+// The page reads the card search through TanStack Query, as the app's providers serve it.
+import { renderWithProviders as render } from "@/test/render";
 
 type SessionStatus = "loading" | "authenticated" | "unauthenticated";
 
@@ -69,7 +56,9 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
     prefetch: vi.fn(),
   }),
 }));
-vi.mock("next-intl", () => ({
+vi.mock("next-intl", async (importOriginal) => ({
+  // The provider stays real: the localized router reads the locale from it.
+  ...(await importOriginal<typeof import("next-intl")>()),
   useTranslations: () => (key: string) => key,
   // The empty library's import names its deck after the date.
   useFormatter: () => ({ dateTime: () => "date" }),
@@ -373,7 +362,7 @@ describe("DecksPage states (characterization)", () => {
     ).toHaveValue("Edgar");
   });
 
-  it("currently opens a new deck through next/navigation's router, so the path carries no locale (pinned; see B2-18)", async () => {
+  it("creates a new deck in the format picked and opens it", async () => {
     signedInWith([ATRAXA]);
     render(<DecksPage />);
 

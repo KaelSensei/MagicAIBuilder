@@ -7,12 +7,9 @@
  * Sociable: the page, every panel it mounts, the deck store and the UI store are the real ones.
  * MSW stands in for the network (the deck API, the shared Scryfall cache, meta history, the AI
  * routes), and Next's own app-router contexts carry the route params and the router, so nothing
- * in `next/navigation` or `next-auth/react` is mocked.
- *
- * One seam is left, `@/i18n/navigation`, replaced by the shared typed stub. next-intl's ESM build
- * imports `next/navigation` without a file extension, which Node's loader cannot resolve unless
- * Vitest inlines next-intl; `vitest.config.ts` inlines only next-auth. Inlining next-intl renders
- * the real module (checked while writing this file), so that config change removes the seam.
+ * in `next/navigation` or `next-auth/react` is mocked. `@/i18n/navigation` is the real module too:
+ * `vitest.config.ts` inlines next-intl's navigation files, so the test reads localized paths. The
+ * sibling page tests that still stub it do so from before that change, and can drop their stub.
  *
  * Tests named "currently … (pinned)" record odd behaviour on purpose. A `fix/` pull request that
  * changes it flips the test with its own Red.
@@ -61,12 +58,6 @@ import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import BuilderPage from "./page";
-
-// eslint-disable-next-line no-restricted-syntax -- the one seam left; the header says why and what removes it
-vi.mock(
-  import("@/i18n/navigation"),
-  () => import("@/test/i18n-navigation-stub")
-);
 
 const DECK_ID = "deck-1";
 const SCRYFALL_NAMED = "https://api.scryfall.com/cards/named";
@@ -587,7 +578,7 @@ describe("characterization: builder page shell", () => {
       ).not.toMatch(HIDES_FOCUS_OUTLINE);
     });
 
-    it("duplicates the deck and opens the copy; currently through next/navigation's router, without the locale prefix (pinned)", async () => {
+    it("duplicates the deck and opens the copy", async () => {
       server.use(
         http.post("/api/decks/:id/duplicate", async ({ request }) => {
           await record(request);
@@ -619,7 +610,10 @@ describe("characterization: builder page shell", () => {
 
       await userEvent.click(screen.getByRole("button", { name: "Dupliquer" }));
 
-      await waitFor(() => expect(push).toHaveBeenCalledWith("/builder/deck-2"));
+      // The French address at once, not `/builder/…` and the middleware's redirect.
+      await waitFor(() =>
+        expect(push).toHaveBeenCalledWith("/fr/builder/deck-2")
+      );
       expect(toastTexts()).toEqual([
         "Deck dupliqué : « Talrand Spells (Copy) »",
       ]);
@@ -641,7 +635,9 @@ describe("characterization: builder page shell", () => {
 
       await userEvent.click(screen.getByRole("button", { name: "Dupliquer" }));
 
-      await waitFor(() => expect(push).toHaveBeenCalledWith("/builder/deck-2"));
+      await waitFor(() =>
+        expect(push).toHaveBeenCalledWith("/fr/builder/deck-2")
+      );
       expect(
         sent.filter(
           (request) => request.line === `POST /api/decks/${DECK_ID}/duplicate`
@@ -1004,7 +1000,7 @@ describe("characterization: builder page shell", () => {
       expect(await screen.findByText("Deck introuvable")).toBeInTheDocument();
       expect(
         screen.getByRole("link", { name: "Retour à mes decks" })
-      ).toHaveAttribute("href", "/decks");
+      ).toHaveAttribute("href", "/fr/decks");
     });
 
     it("keeps 'Something went wrong' and its retry when the server fails to answer the deck (I-01)", async () => {
@@ -1056,7 +1052,7 @@ describe("characterization: builder page shell", () => {
       expect(screen.getByText("Guest deck.")).toBeInTheDocument();
       expect(
         screen.getByRole("link", { name: "Create account" })
-      ).toHaveAttribute("href", "/auth/signup?callbackUrl=/builder/guest");
+      ).toHaveAttribute("href", "/auth/signup?callbackUrl=%2Fbuilder%2Fguest");
       expect(screen.getByText("0 / 100")).toBeInTheDocument();
       // The deck editor, the deck checks and the deck summary bar.
       expect(screen.getAllByText("0/100")).toHaveLength(3);

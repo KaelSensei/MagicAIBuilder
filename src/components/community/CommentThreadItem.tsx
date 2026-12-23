@@ -5,8 +5,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { DeckCommentThread } from "@/lib/community/comments";
 import type { WriteFailure } from "@/lib/community/write-failure";
 import { CommentForm } from "./CommentForm";
+import { DeleteCommentButton } from "./DeleteCommentButton";
 import { UserChip } from "./UserChip";
-import { WriteFailureLine } from "./WriteFailureLine";
 
 /** The writes of a thread item; each resolves to why it failed, null once it stuck. */
 export interface CommentActions {
@@ -27,6 +27,8 @@ interface CommentThreadItemProps {
   /** True when the viewer owns the deck — they may delete any comment */
   readonly viewerOwnsDeck: boolean;
   readonly actions: CommentActions;
+  /** Where focus goes once a deleted comment has taken its buttons with it. */
+  readonly focusAfterDelete: () => HTMLElement | null;
 }
 
 export function CommentThreadItem({
@@ -34,12 +36,12 @@ export function CommentThreadItem({
   isSignedIn,
   viewerOwnsDeck,
   actions,
+  focusAfterDelete,
 }: CommentThreadItemProps) {
   const t = useTranslations("deck.comments");
   const format = useFormatter();
   const [mode, setMode] = useState<"read" | "reply" | "edit">("read");
   const [saving, setSaving] = useState(false);
-  const [deleteFailure, setDeleteFailure] = useState<WriteFailure | null>(null);
 
   const canDelete = comment.isAuthor || viewerOwnsDeck;
   const wasEdited = comment.updatedAt !== comment.createdAt;
@@ -56,11 +58,6 @@ export function CommentThreadItem({
     } finally {
       setSaving(false);
     }
-  }
-
-  async function remove() {
-    setDeleteFailure(null);
-    setDeleteFailure(await run(() => actions.onDelete(comment.id)));
   }
 
   return (
@@ -93,7 +90,7 @@ export function CommentThreadItem({
       )}
 
       {mode === "read" && (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {isSignedIn && (
             <button
               type="button"
@@ -113,21 +110,15 @@ export function CommentThreadItem({
             </button>
           )}
           {canDelete && (
-            <button
-              type="button"
+            <DeleteCommentButton
+              comment={comment}
               disabled={saving}
-              onClick={() => {
-                if (window.confirm(t("deleteConfirm"))) void remove();
-              }}
-              className="text-xs text-[var(--text-secondary)] hover:text-red-400 disabled:opacity-50"
-            >
-              {t("delete")}
-            </button>
+              onDelete={() => actions.onDelete(comment.id)}
+              returnFocusFallback={focusAfterDelete}
+            />
           )}
         </div>
       )}
-
-      <WriteFailureLine failure={deleteFailure} failedText={t("failed")} />
 
       {mode === "reply" && (
         <CommentForm
@@ -147,6 +138,7 @@ export function CommentThreadItem({
               isSignedIn={isSignedIn}
               viewerOwnsDeck={viewerOwnsDeck}
               actions={actions}
+              focusAfterDelete={focusAfterDelete}
             />
           ))}
         </ul>
