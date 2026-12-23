@@ -366,6 +366,12 @@
     "noMatch": "Aucune carte du deck principal ne correspond aux filtres.",
     "hiddenAdditions": "{count, plural, one {{cards} est maintenant dans le deck, mais les filtres la masquent.} other {{cards} sont maintenant dans le deck, mais les filtres les masquent.}}"
   },
+  "selection": {
+    "toggle": "Sélectionner plusieurs",
+    "label": "Cartes sélectionnées",
+    "done": "Terminer",
+    "partlyMoved": "{moved, plural, =0 {Aucune carte déplacée : le format n’autorise pas plus d’exemplaires.} one {# carte déplacée sur {total, number}. Le format n’autorise pas plus d’exemplaires des autres.} other {# cartes déplacées sur {total, number}. Le format n’autorise pas plus d’exemplaires des autres.}}"
+  },
   "collectionToggle": {
     "label": "Collection",
     "hide": "Masquer les badges Possédée et Acheter sur les lignes du deck",
