@@ -6,12 +6,13 @@
  * for a deck without colour. No colour is told by its hue alone (WCAG 1.4.1):
  * each segment and each row carries the official mana symbol, and the rows
  * name and count the segments in their order (I-49 requirements 2.2, 2.3).
- * The player can swap the bars for a table of the same counts.
+ * The player can swap the bars for a table of the same counts. A count is of mana symbols, not of
+ * cards, so no filter of the deck keeps as many cards and none can be pressed (I-37 10.3).
  *
  * @module deck/ColorDistribution
  */
 import { useId } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { ManaSymbol } from "@/components/card/ManaSymbol";
 import { cn } from "@/components/ui/utils";
 import { CURVE_COLOURS, type CurveColour } from "@/lib/deck/curve-breakdown";
@@ -28,6 +29,7 @@ interface ColorDistributionProps {
 interface ColorShare {
   readonly colour: CurveColour;
   readonly name: string;
+  /** Its mana symbols: a two-colour hybrid symbol is half of one for each colour. */
   readonly count: number;
 }
 
@@ -102,6 +104,7 @@ export function ColorDistribution({
 /** The stacked bar. The rows give the same names and counts, so only they are read out. */
 function ColorSegments({ shares }: ColorSharesProps) {
   const t = useTranslations("deck");
+  const format = useFormatter();
   return (
     <div
       aria-hidden="true"
@@ -110,7 +113,10 @@ function ColorSegments({ shares }: ColorSharesProps) {
       {shares.map(({ colour, name, count }) => (
         <div
           key={colour}
-          title={t("curve.colourCount", { colour: name, count })}
+          title={t("curve.colourCount", {
+            colour: name,
+            count: format.number(count),
+          })}
           className="chart-mark @container flex items-center justify-center"
           style={{ flex: count, ...markStyle(colour) }}
         >
@@ -127,6 +133,7 @@ function ColorSegments({ shares }: ColorSharesProps) {
 
 /** A row per colour. Its columns are as wide as their longest text, so enlarged text still fits. */
 function ColorRows({ shares }: ColorSharesProps) {
+  const format = useFormatter();
   const maxCount = Math.max(...shares.map(({ count }) => count));
   return (
     <div className="grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-2 gap-y-1.5">
@@ -146,7 +153,7 @@ function ColorRows({ shares }: ColorSharesProps) {
             />
           </div>
           <span className="text-xs text-right tabular-nums text-[var(--text-secondary)]">
-            {count}
+            {format.number(count)}
           </span>
         </div>
       ))}

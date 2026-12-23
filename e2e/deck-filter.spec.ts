@@ -1,7 +1,8 @@
 /**
  * The in-deck filter (I-37 slice 6): a player types a word or picks a value,
  * sees only those cards of the open deck, and finds the whole deck again after
- * a reload. Typing in the field sets off no single-key shortcut.
+ * a reload. A figure pressed in the statistics shows its cards the same way.
+ * Typing in the field sets off no single-key shortcut.
  *
  * @module e2e/deck-filter
  */
@@ -85,6 +86,36 @@ test.describe("Find a card inside the open deck", () => {
     await expect(
       page.getByRole("button", { name: /^Lands ?8/ })
     ).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("shows in the deck the cards of a figure pressed in the statistics", async ({
+    page,
+    seededDeck,
+  }, testInfo) => {
+    const deckId = await seededDeck.create(DECK);
+    await openDeckInListView(page, deckId);
+
+    await page
+      .getByRole("button", { name: "Show in the deck: 8 lands" })
+      .click();
+
+    await expect(page.getByText("Showing 8 of 21")).toBeVisible();
+    await expect(deckCardRow(page, "Forest")).toBeVisible();
+    await expect(deckCardRow(page, "Sol Ring")).toHaveCount(0);
+    const chip = page.getByRole("button", {
+      name: "Remove the filter Type: Land",
+    });
+    await expect(chip).toBeFocused();
+    await page.screenshot({ path: testInfo.outputPath("deck-figure.png") });
+
+    await page
+      .getByRole("button", { name: /^Show in the deck: Ramp\b/ })
+      .click();
+    await expect(page.getByText("Showing 1 of 21")).toBeVisible();
+    await expect(deckCardRow(page, "Sol Ring")).toBeVisible();
+
+    await page.getByRole("button", { name: "Clear all" }).click();
+    await expect(deckCardRow(page, "Forest")).toBeVisible();
   });
 
   test("types every letter in the field, and opens nothing else", async ({

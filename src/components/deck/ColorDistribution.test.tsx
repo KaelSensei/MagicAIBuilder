@@ -102,6 +102,21 @@ describe("ColorDistribution", () => {
     expect(segment(container, "Green: 31")).toBeInTheDocument();
   });
 
+  it("writes the half symbols of a hybrid cost as the reader does", async () => {
+    const { container } = renderWithIntl(
+      <ColorDistribution distribution={{ W: 1.5, U: 2 }} />,
+      { locale: "fr" }
+    );
+
+    expect(segment(container, "Blanc : 1,5")).toBeInTheDocument();
+    expect(screen.getByText("1,5")).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /^Afficher en tableau/ })
+    );
+    expect(rowsOf(screen.getByRole("table"))).toContainEqual(["Blanc", "1,5"]);
+  });
+
   it("draws nothing for a deck without colour", () => {
     const { container } = renderWithIntl(
       <ColorDistribution distribution={{}} />,

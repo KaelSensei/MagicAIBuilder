@@ -11,7 +11,7 @@
  * @module deck/ChartOrTable
  */
 import { useId, useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 /** One row of a chart's table. */
 export interface ChartTableRow {
@@ -63,6 +63,7 @@ export function ChartOrTable({ children, ...table }: ChartOrTableProps) {
 
 /** The figures, a row each. Enlarged text can outgrow a phone: the table then scrolls by itself. */
 function ChartTable({ titleId, columns, rows }: ChartTableProps) {
+  const format = useFormatter();
   const [headingColumn, ...figureColumns] = columns;
   return (
     <div className="overflow-x-auto">
@@ -97,7 +98,7 @@ function ChartTable({ titleId, columns, rows }: ChartTableProps) {
                   key={column}
                   className="py-1 pl-2 text-right font-medium tabular-nums text-[var(--text-primary)]"
                 >
-                  {figures[index]}
+                  {format.number(figures[index])}
                 </td>
               ))}
             </tr>

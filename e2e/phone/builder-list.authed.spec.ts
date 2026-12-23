@@ -8,7 +8,8 @@
  * letter still counts as visible.
  *
  * It also checks that a player can filter the deck, or select several cards of
- * it, with the sort and group buttons out of the way.
+ * it, with the sort and group buttons out of the way, and that a figure pressed
+ * in the Stats opens the Deck on its cards.
  *
  * It also checks the end of the three zones, as a list and as a grid: the last
  * card stops above the Search / Deck / Stats bar.
@@ -584,6 +585,37 @@ for (const prefix of LOCALE_PREFIXES) {
     }
   );
 }
+
+test(
+  "a phone player presses a figure of the Stats and finds its cards in the Deck",
+  { tag: "@phone" },
+  async ({ page, seededDeck }, testInfo) => {
+    const deckId = await seededDeck.create(DECK);
+    await page.setViewportSize({ width: 360, height: 780 });
+    await openDeckInListView(page, deckId);
+    await page.getByRole("button", { name: "Stats", exact: true }).tap();
+
+    const removal = page.getByRole("button", {
+      name: /^Show in the deck: Removal\b/,
+    });
+    await removal.scrollIntoViewIfNeeded();
+    expect((await removal.boundingBox())?.height).toBeGreaterThanOrEqual(
+      TOUCH_TARGET
+    );
+    await expectNoHorizontalScroll(page);
+    await page.screenshot({ path: testInfo.outputPath("stats-figure.png") });
+    await removal.tap();
+
+    await expect(
+      page.getByRole("button", { name: "Remove the filter Category: Removal" })
+    ).toBeFocused();
+    await expect(page.getByText(/^Showing 1 of /)).toBeInViewport();
+    await expect(
+      page.getByText("Swords to Plowshares", { exact: true })
+    ).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("deck-figure.png") });
+  }
+);
 
 test(
   "a phone player holds a card to select it, and files it under a category",
