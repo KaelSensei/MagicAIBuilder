@@ -42,9 +42,18 @@ export interface UrlImportResult {
   readonly source: ImportSource;
   readonly cards: readonly UrlImportCard[];
   readonly ignored: readonly string[];
-  /** Warning shown to user when deck is not Commander format */
-  readonly formatWarning?: string;
+  /** What the player should know of the deck's format; absent for a Commander deck. */
+  readonly formatNotice?: FormatNotice;
 }
+
+/** What a source says of its deck's format, worded by the import dialog. */
+export type FormatNotice =
+  /** The source names a format other than Commander, in its own word. */
+  | { readonly kind: "other-format"; readonly format: string }
+  /** The source does not mark the deck as a Commander deck. */
+  | { readonly kind: "not-commander" }
+  /** The deck is the average EDHREC computes, not a player's. */
+  | { readonly kind: "average-deck" };
 
 // ─── URL detection ─────────────────────────────────────────────────────────────
 
@@ -112,6 +121,7 @@ import { HttpStatusError, httpGet, parseJson } from "@/lib/http";
 import { normalizeImportedName } from "@/lib/scryfall/name-index";
 import { parsePlainTextDecklist } from "./decklist-parse";
 import { fetchMoxfieldJson } from "./moxfield-client";
+import { UrlImportError } from "./url-import-failure";
 import {
   isMtgTop8CommandZone,
   mtgTop8FormatCode,
@@ -228,16 +238,16 @@ function appendMoxfieldCards(
 }
 
 /**
- * Warning shown when a Moxfield deck is not a Commander-like format.
+ * What to say of a Moxfield deck that is not of a Commander-like format.
  *
  * @param format - format string from Moxfield, if any
- * @returns the warning, or undefined when the format is acceptable or absent
+ * @returns the notice, or undefined when the format is acceptable or absent
  */
-function moxfieldFormatWarning(format: string | undefined): string | undefined {
+function moxfieldFormatNotice(format: string | undefined): FormatNotice | undefined {
   if (!format) return undefined;
   const normalized = format.toLowerCase();
   if (normalized === "commander" || normalized === "edh" || normalized === "duel") return undefined;
-  return `This deck uses format "${format}" — it may not follow Commander rules.`;
+  return { kind: "other-format", format };
 }
 
 async function importMoxfield(id: string): Promise<UrlImportResult> {
@@ -258,7 +268,7 @@ async function importMoxfield(id: string): Promise<UrlImportResult> {
     source: "moxfield",
     cards,
     ignored: [],
-    formatWarning: moxfieldFormatWarning(data.format),
+    formatNotice: moxfieldFormatNotice(data.format),
   };
 }
 
@@ -350,12 +360,12 @@ async function importArchidekt(id: string): Promise<UrlImportResult> {
     });
   }
 
-  const formatWarning =
+  const formatNotice: FormatNotice | undefined =
     data.deckFormat !== undefined && data.deckFormat !== 3
-      ? "This deck may not be in Commander format."
+      ? { kind: "not-commander" }
       : undefined;
 
-  return { name: data.name, source: "archidekt", cards, ignored: [], formatWarning };
+  return { name: data.name, source: "archidekt", cards, ignored: [], formatNotice };
 }
 
 // ─── TappedOut ────────────────────────────────────────────────────────────────
@@ -368,10 +378,10 @@ async function importTappedOut(slug: string): Promise<UrlImportResult> {
   );
   const text = await res.text();
 
-  if (!text.trim()) throw new Error("Deck is empty or not accessible.");
+  if (!text.trim()) throw new UrlImportError("no_cards", "Deck is empty or not accessible.");
 
   const cards = parsePlainTextDecklist(text);
-  if (cards.length === 0) throw new Error("No cards found in this deck.");
+  if (cards.length === 0) throw new UrlImportError("no_cards", "No cards found in this deck.");
 
   const nameMatch = /^#\s*(\S.*)$/m.exec(text);
   const name = nameMatch ? nameMatch[1].trim() : `TappedOut deck (${slug})`;
@@ -461,7 +471,7 @@ async function importMtgDecks(deckPath: string, slug: string): Promise<UrlImport
   const text = await res.text();
   const cards = parsePlainTextDecklist(text);
 
-  if (cards.length === 0) throw new Error("No cards found in this deck.");
+  if (cards.length === 0) throw new UrlImportError("no_cards", "No cards found in this deck.");
 
   return { name: `MTGDecks: ${slug}`, source: "mtgdecks", cards, ignored: [] };
 }
@@ -485,8 +495,8 @@ function aetherHubCommandZone(text: string): UrlImportCard[] {
  * `m` is the main deck; `sb` is the command zone when `t=cmd`, and the sideboard otherwise.
  *
  * @param url - a detected `aetherhub.com/Deck/Builder` URL
- * @returns the deck's cards, with a format warning when it is not marked as Commander
- * @throws Error "AetherHub URL does not contain any cards" when `m` and `sb` list no card
+ * @returns the deck's cards, with a format notice when it is not marked as Commander
+ * @throws UrlImportError `no_cards` "AetherHub URL does not contain any cards" when `m` and `sb` list no card
  */
 function importAetherHub(url: string): UrlImportResult {
   const params = new URL(url).searchParams;
@@ -498,7 +508,7 @@ function importAetherHub(url: string): UrlImportResult {
     : parsePlainTextDecklist(`Sideboard\n${sideboardText}`);
 
   if (main.length === 0 && sideboard.length === 0) {
-    throw new Error("AetherHub URL does not contain any cards");
+    throw new UrlImportError("no_cards", "AetherHub URL does not contain any cards");
   }
 
   return {
@@ -506,7 +516,7 @@ function importAetherHub(url: string): UrlImportResult {
     source: "aetherhub",
     cards: [...main, ...sideboard],
     ignored: [],
-    ...(isCommander ? {} : { formatWarning: "This AetherHub deck is not marked as Commander." }),
+    ...(isCommander ? {} : { formatNotice: { kind: "not-commander" } }),
   };
 }
 
@@ -559,16 +569,25 @@ async function importEdhrec(commanderSlug: string): Promise<UrlImportResult> {
     source: "edhrec",
     cards,
     ignored: [],
-    formatWarning: "This is an EDHRec average deck, not a specific player's deck.",
+    formatNotice: { kind: "average-deck" },
   };
 }
 
 // ─── Public entry point ────────────────────────────────────────────────────────
 
+/**
+ * Fetches a deck from its address on a supported site.
+ *
+ * @param url - the deck's address, with or without its scheme, or a Moxfield public id
+ * @returns the deck's cards, as its source lists them
+ * @throws UrlImportError when the address is no supported one or lists no card; also the HTTP
+ *   client's and Moxfield's own errors. `urlImportFailureCode` reads them all
+ */
 export async function importFromUrl(url: string): Promise<UrlImportResult> {
   const detected = detectSource(url.trim());
   if (!detected) {
-    throw new Error(
+    throw new UrlImportError(
+      "source_not_recognised",
       "URL not recognised. Supported sources: Moxfield, Archidekt, TappedOut, MTGTop8, MTGDecks, AetherHub, EDHRec."
     );
   }

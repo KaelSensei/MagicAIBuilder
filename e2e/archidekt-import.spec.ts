@@ -41,14 +41,14 @@ test.describe("Archidekt import", () => {
     const json = JSON.parse(lastText) as {
       name?: string;
       source?: string;
-      formatWarning?: string;
+      formatNotice?: { kind: string };
       cards?: ImportCard[];
     };
 
     expect(json.source).toBe("archidekt");
     expect(typeof json.name).toBe("string");
     // deckFormat 3 (Commander) must not trip the format warning.
-    expect(json.formatWarning).toBeUndefined();
+    expect(json.formatNotice).toBeUndefined();
 
     const cards = json.cards ?? [];
     // A Commander deck: a real list, not a truncated or empty response.

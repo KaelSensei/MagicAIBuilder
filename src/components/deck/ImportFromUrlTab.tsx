@@ -13,14 +13,15 @@ import {
 import { CardLookupError } from "@/lib/deck/card-lookup-error";
 import { lookUpDecklist, type DecklistLookup } from "@/lib/deck/import-lookup";
 import { useDeckStore } from "@/lib/deck/store";
-import type { UrlImportResult } from "@/lib/import/url-import";
+import type { FormatNotice, UrlImportResult } from "@/lib/import/url-import";
 import { detectSource } from "@/lib/import/url-import";
 import type { ImportPreview } from "@/lib/import/import-preview";
 import { buildImportPreview } from "@/lib/import/import-preview";
 import {
-  isMoxfieldRefusal,
-  MoxfieldRefusedError,
-} from "@/lib/import/moxfield-refusal";
+  readUrlImportFailure,
+  type UrlImportFailure,
+} from "@/lib/import/url-import-failure";
+import { logger } from "@/lib/logger";
 import {
   importIntoDeck,
   NO_SHORTFALL,
@@ -32,6 +33,10 @@ import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import { MoxfieldProfileImport } from "@/components/deck/MoxfieldProfileImport";
 import { PasteInsteadButton } from "@/components/deck/PasteInsteadButton";
+import {
+  formatNoticeMessage,
+  urlImportFailureMessage,
+} from "@/components/deck/url-import-message";
 import { useDeckImportActions } from "@/components/deck/use-deck-import-actions";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -83,13 +88,14 @@ export function ImportFromUrlTab({
   onPasteInstead,
 }: ImportFromUrlTabProps) {
   const t = useTranslations("deck");
+  const tImport = useTranslations("deck.import");
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [message, setMessage] = useState("");
   const [refused, setRefused] = useState(false);
   const [ignored, setIgnored] = useState<readonly string[]>([]);
   const [shortfall, setShortfall] = useState(NO_SHORTFALL);
-  const [formatWarning, setFormatWarning] = useState<string | null>(null);
+  const [formatNotice, setFormatNotice] = useState<FormatNotice | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [pendingResult, setPendingResult] = useState<UrlImportResult | null>(null);
   // Kept once imported, since the lines that fell back stay listed under the result.
@@ -105,7 +111,7 @@ export function ImportFromUrlTab({
     setRefused(false);
     setIgnored([]);
     setShortfall(NO_SHORTFALL);
-    setFormatWarning(null);
+    setFormatNotice(null);
     setPreview(null);
     setPendingResult(null);
     setLookup(null);
@@ -114,20 +120,13 @@ export function ImportFromUrlTab({
   const importActions = useDeckImportActions();
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
 
-  /**
-   * Explains a fetch that threw: the card lookup's failure in the player's
-   * words, any other error (the route's refusal, a Moxfield refusal) as it
-   * reports itself.
-   */
-  function fetchFailureMessage(error: unknown): string {
-    if (error instanceof CardLookupError) return t("import.lookupFailed");
-    if (error instanceof MoxfieldRefusedError) {
-      return t("import.moxfieldRefused", { tab: t("import.tabText") });
-    }
-    return error instanceof Error
-      ? error.message
-      : t("import.url.importFailed");
-  }
+  /** Explains why the deck could not be fetched; only a Moxfield refusal offers the paste tab. */
+  const showFailure = (failure: UrlImportFailure) => {
+    setStatus("error");
+    setFormatNotice(null);
+    setMessage(urlImportFailureMessage(tImport, failure, SOURCES_LIST));
+    setRefused(failure === "moxfield_refused");
+  };
 
   const handleImport = async () => {
     if (!url.trim()) return;
@@ -152,17 +151,13 @@ export function ImportFromUrlTab({
       });
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        if (isMoxfieldRefusal(data)) {
-          throw new MoxfieldRefusedError(res.status);
-        }
-        throw new Error(
-          (data as { error?: string }).error ?? `HTTP ${res.status}`
-        );
+        const body: unknown = await res.json().catch(() => undefined);
+        showFailure(readUrlImportFailure(res.status, body));
+        return;
       }
 
       const result = (await res.json()) as UrlImportResult;
-      setFormatWarning(result.formatWarning ?? null);
+      setFormatNotice(result.formatNotice ?? null);
       const names = new Set(result.cards.map((card) => card.name));
 
       setMessage(t("import.validating", { count: names.size }));
@@ -175,10 +170,10 @@ export function ImportFromUrlTab({
       setStatus("preview");
       setMessage(t("import.url.previewReady"));
     } catch (err) {
-      setStatus("error");
-      setFormatWarning(null);
-      setMessage(fetchFailureMessage(err));
-      setRefused(err instanceof MoxfieldRefusedError);
+      // The thrown text is diagnostic: it goes to the log, never on screen (I-01).
+      logger.error("Unexpected error", "ImportFromUrlTab.preview", err);
+      showFailure("no_answer");
+      if (err instanceof CardLookupError) setMessage(t("import.lookupFailed"));
     }
   };
 
@@ -214,8 +209,9 @@ export function ImportFromUrlTab({
         outcome.refused.length;
       if (missing === 0) onSuccess?.();
     } catch (err) {
+      logger.error("Unexpected error", "ImportFromUrlTab.import", err);
       setStatus("error");
-      setMessage(err instanceof Error ? err.message : t("import.url.importFailed"));
+      setMessage(t("import.url.importFailed"));
     }
   };
 
@@ -276,11 +272,11 @@ export function ImportFromUrlTab({
         </p>
       )}
 
-      {/* Format warning */}
-      {formatWarning && (
+      {/* What the source says of the deck's format */}
+      {formatNotice && (
         <div className="flex items-start gap-2 text-xs text-amber-300 rounded border border-amber-500/30 bg-amber-500/10 p-2">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-          <span>{formatWarning}</span>
+          <span>{formatNoticeMessage(tImport, formatNotice)}</span>
         </div>
       )}
 

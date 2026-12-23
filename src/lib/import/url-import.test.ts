@@ -138,7 +138,7 @@ describe("importFromUrl", () => {
       "https://aetherhub.com/Deck/Builder?m=1%20Sol%20Ring&sb=2%20Negate"
     );
 
-    expect(result.formatWarning).toContain("not marked as Commander");
+    expect(result.formatNotice).toEqual({ kind: "not-commander" });
     expect(result.cards).toContainEqual(
       expect.objectContaining({ name: "Negate", quantity: 2, zone: "sideboard" })
     );
@@ -177,7 +177,7 @@ describe("importFromUrl", () => {
     expect(result.name).toBe("Mox Test");
     expect(result.cards.some((c) => c.isCommander && c.name === "Kenrith")).toBe(true);
     expect(result.cards.find((c) => c.name === "Kenrith")?.zone).toBe("main");
-    expect(result.formatWarning).toBeUndefined();
+    expect(result.formatNotice).toBeUndefined();
   });
 
   it("Moxfield: imports boards main + sideboard + maybeboard", async () => {
@@ -267,7 +267,7 @@ describe("importFromUrl", () => {
     ]);
   });
 
-  it("sets formatWarning for non-commander Moxfield format", async () => {
+  it("names the format of a non-commander Moxfield format", async () => {
     vi.spyOn(http, "httpGet").mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -281,7 +281,7 @@ describe("importFromUrl", () => {
     );
 
     const result = await importFromUrl("https://www.moxfield.com/decks/z99");
-    expect(result.formatWarning).toContain("Standard");
+    expect(result.formatNotice).toEqual({ kind: "other-format", format: "Standard" });
   });
 
   it("imports Archidekt deck", async () => {
@@ -453,7 +453,7 @@ describe("importFromUrl", () => {
     ]);
   });
 
-  it("Archidekt: formatWarning when deck is not Commander format", async () => {
+  it("Archidekt: says so when deck is not Commander format", async () => {
     vi.spyOn(http, "httpGet").mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -472,7 +472,7 @@ describe("importFromUrl", () => {
     );
 
     const result = await importFromUrl("https://archidekt.com/decks/777");
-    expect(result.formatWarning).toContain("Commander");
+    expect(result.formatNotice).toEqual({ kind: "not-commander" });
   });
 
   it("TappedOut: throws when export is empty", async () => {
@@ -603,7 +603,7 @@ describe("importFromUrl", () => {
 
     const result = await importFromUrl("https://edhrec.com/commanders/wilhelt-the-rotcleaver");
     expect(result.source).toBe("edhrec");
-    expect(result.formatWarning).toContain("average deck");
+    expect(result.formatNotice).toEqual({ kind: "average-deck" });
     expect(result.cards[0].isCommander).toBe(true);
     expect(result.cards.some((c) => c.name === "Undead Augur")).toBe(true);
   });

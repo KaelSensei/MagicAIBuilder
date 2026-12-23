@@ -628,6 +628,10 @@ number. Nothing is set as the commander from a `.dek` file: set it after the
 import. The files are read in your browser and never uploaded; only the card
 names and the printings go to Scryfall when you preview.
 
+When a deck cannot be fetched from its address, the dialog says why: no deck there,
+a private deck, an empty one, a site that blocks automated access or does not
+answer, or too many imports in a minute. Pasting the list always works.
+
 An import adds to what the deck already holds: `10 Forest` in a deck with 5
 Forest makes 15, and `4 Negate` joins the Negate already there. When the format's
 copy limit leaves room for fewer copies than the list asks for, the copies that

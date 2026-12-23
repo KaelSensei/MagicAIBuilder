@@ -14,9 +14,10 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { useState } from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useDeckStore } from "@/lib/deck/store";
-import type { UrlImportResult } from "@/lib/import/url-import";
+import type { FormatNotice, UrlImportResult } from "@/lib/import/url-import";
+import { logger } from "@/lib/logger";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { deckApiHandlers } from "@/test/fake-deck-client";
@@ -43,6 +44,14 @@ const FETCHED_DECK: UrlImportResult = {
   ],
   ignored: [],
 };
+
+/** The route's answer for an address with no deck behind it, and the dialog's words for it. */
+const DECK_NOT_FOUND = {
+  error: "Deck not found or is private.",
+  code: "deck_not_found",
+};
+const DECK_NOT_FOUND_TEXT =
+  "No deck at this address. Check the address, and that the deck is public.";
 
 const deckApi = createInMemoryDeckApi();
 const server = setupMsw(
@@ -94,6 +103,8 @@ beforeEach(() => {
   });
 });
 
+afterEach(() => vi.restoreAllMocks());
+
 describe("Importing a deck from a URL in the import dialog", () => {
   it("opens the dialog afresh after a successful import: the Plain Text tab and empty fields", async () => {
     const user = userEvent.setup();
@@ -115,7 +126,7 @@ describe("Importing a deck from a URL in the import dialog", () => {
   it("keeps the dialog open with the URL when the import fails", async () => {
     server.use(
       http.post("/api/import/url", () =>
-        HttpResponse.json({ error: "Deck not found." }, { status: 404 })
+        HttpResponse.json(DECK_NOT_FOUND, { status: 422 })
       )
     );
     const user = userEvent.setup();
@@ -123,9 +134,58 @@ describe("Importing a deck from a URL in the import dialog", () => {
 
     await importFromUrl(user);
 
-    expect(await screen.findByText("Deck not found.")).toBeInTheDocument();
+    expect(await screen.findByText(DECK_NOT_FOUND_TEXT)).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(urlBox()).toHaveValue(DECK_URL);
+  });
+
+  it.each([
+    [
+      { kind: "other-format", format: "Modern" },
+      "Le format de ce deck est Modern : il ne suit peut-être pas les règles de Commander.",
+    ],
+    [
+      { kind: "not-commander" },
+      "Ce deck n’est peut-être pas au format Commander.",
+    ],
+    [
+      { kind: "average-deck" },
+      "C’est un deck moyen d’EDHREC, pas celui d’un joueur.",
+    ],
+  ] satisfies readonly (readonly [FormatNotice, string])[])(
+    "says in French what the source says of the format: %j",
+    async (formatNotice, text) => {
+      server.use(
+        http.post("/api/import/url", () =>
+          HttpResponse.json({ ...FETCHED_DECK, formatNotice })
+        )
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<DialogHost />, { locale: "fr" });
+      await user.click(screen.getByRole("button", { name: "Depuis une URL" }));
+      await user.type(
+        screen.getByRole("textbox", { name: /publicId moxfield/ }),
+        DECK_URL
+      );
+      await user.click(screen.getByRole("button", { name: "Importer" }));
+
+      expect(await screen.findByText(text)).toBeInTheDocument();
+    }
+  );
+
+  it("says the import failed, without the thrown text, when adding the cards throws", async () => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    useDeckStore.setState({
+      addCard: () => Promise.reject(new Error("[addCard] HTTP 500")),
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<DialogHost />);
+
+    await importFromUrl(user);
+    await confirmPreview(user);
+
+    expect(await screen.findByText("Import failed.")).toBeInTheDocument();
+    expect(screen.queryByText(/HTTP 500/)).not.toBeInTheDocument();
   });
 
   // I-39 functional requirement 2.2: a refusal ends in one action, not in a dead end.
@@ -182,7 +242,7 @@ describe("Importing a deck from a URL in the import dialog", () => {
           { once: true }
         ),
         http.post("/api/import/url", () =>
-          HttpResponse.json({ error: "Deck not found." }, { status: 404 })
+          HttpResponse.json(DECK_NOT_FOUND, { status: 422 })
         )
       );
       const user = userEvent.setup();
@@ -192,7 +252,7 @@ describe("Importing a deck from a URL in the import dialog", () => {
 
       await user.click(screen.getByRole("button", { name: "Import" }));
 
-      await screen.findByText("Deck not found.");
+      await screen.findByText(DECK_NOT_FOUND_TEXT);
       expect(
         screen.queryByRole("button", { name: "Paste the list instead" })
       ).not.toBeInTheDocument();

@@ -100,9 +100,17 @@ export class HttpStatusError extends Error {
   }
 }
 
+/** A source answered 403 with a bot challenge: it refuses the app, not this deck's reader. */
+export class BotChallengeError extends HttpStatusError {
+  constructor() {
+    super(403, BOT_CHALLENGE_MESSAGE);
+  }
+}
+
 /**
  * Fetch with a default 10-second timeout and MagicAIBuilder User-Agent.
- * Throws a user-friendly HttpStatusError for any non-success status.
+ * Throws a user-friendly HttpStatusError for any non-success status, a BotChallengeError when it
+ * is a challenge page.
  */
 export async function httpGet(
   url: string,
@@ -119,7 +127,7 @@ export async function httpGet(
   });
 
   if (res.status === 403) {
-    if (await isBotChallenge(res)) throw new HttpStatusError(403, BOT_CHALLENGE_MESSAGE);
+    if (await isBotChallenge(res)) throw new BotChallengeError();
     throw new HttpStatusError(403, "Deck is private or access denied.");
   }
   if (res.status === 404) throw new HttpStatusError(404, "Deck not found or is private.");

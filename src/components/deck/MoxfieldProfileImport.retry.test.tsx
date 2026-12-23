@@ -59,7 +59,9 @@ describe("MoxfieldProfileImport retry", () => {
     expect(await screen.findByText("1–1 of 21 decks")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Next page" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("offline");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not load Moxfield decks."
+    );
     await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Najeela")).toBeInTheDocument();
