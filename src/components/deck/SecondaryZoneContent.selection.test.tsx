@@ -6,7 +6,7 @@
  * API answers the saves.
  */
 import { DndContext } from "@dnd-kit/core";
-import { screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useDeckStore } from "@/lib/deck/store";
@@ -126,5 +126,44 @@ describe("selecting cards of the Sideboard", () => {
       ])
     );
     expect(screen.queryByText(/selected/)).not.toBeInTheDocument();
+  });
+
+  it("ticks a range with Shift, the first card included", async () => {
+    renderWithProviders(<Sideboard />);
+    await userEvent.click(box("Brainstorm"));
+
+    fireEvent.click(box("Duress"), { shiftKey: true });
+
+    expect(ticked()).toEqual(["Brainstorm", "Counterspell", "Duress"]);
+  });
+
+  it("no longer counts a ticked card that left the zone, nor ticks it when it returns", async () => {
+    renderWithProviders(<Sideboard />);
+    await userEvent.click(box("Brainstorm"));
+    await userEvent.click(box("Duress"));
+    const { moveCardToZone } = useDeckStore.getState();
+
+    await act(() => moveCardToZone("Duress", "main"));
+    expect(screen.getByText("1 card selected")).toBeInTheDocument();
+
+    await act(() => moveCardToZone("Duress", "sideboard"));
+    expect(ticked()).toEqual(["Brainstorm"]);
+  });
+
+  it("counts copies, as the zone's tab does", async () => {
+    act(() =>
+      useDeckStore.setState({
+        decks: {
+          "deck-1": aDeck({
+            cards: SIDEBOARD.map((card) => ({ ...card, quantity: 3 })),
+          }),
+        },
+      })
+    );
+    renderWithProviders(<Sideboard />);
+
+    await userEvent.click(box("Duress"));
+
+    expect(screen.getByText("3 cards selected")).toBeInTheDocument();
   });
 });

@@ -22,6 +22,7 @@ import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge
 import { gridColsClass } from "@/components/deck/grid-cols";
 import { cn } from "@/components/ui/utils";
 import { useCardSelection } from "@/hooks/useCardSelection";
+import { copiesOf } from "@/lib/deck/counted-copies";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckCard, DeckZone } from "@/lib/deck/types";
 
@@ -139,11 +140,6 @@ export function SecondaryZoneContent({
     await bulkRemoveCards(ids);
   };
 
-  const handleSingleRemove = (id: string) => {
-    if (selection.ids.has(id)) selection.toggle(id, false);
-    onRemoveCard(id);
-  };
-
   const bulkMoveTargets = moveTargets.map(({ zone: z, label }) => ({
     zone: z,
     label,
@@ -196,7 +192,7 @@ export function SecondaryZoneContent({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleSingleRemove(card.id);
+                  onRemoveCard(card.id);
                 }}
                 className="absolute top-1 left-1 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg z-10"
                 aria-label={t("actions.removeCard", { name: card.name })}
@@ -246,7 +242,7 @@ export function SecondaryZoneContent({
 
               {/* On a phone the moves go under the row, so the name keeps its width. */}
               <div className="flex-1 min-w-0 max-sm:basis-[calc(100%-4rem)]">
-                <CardListItem card={card} onRemove={handleSingleRemove} />
+                <CardListItem card={card} onRemove={onRemoveCard} />
               </div>
               <div
                 className={cn(
@@ -278,8 +274,10 @@ export function SecondaryZoneContent({
   return (
     <div className="flex flex-col h-full">
       <BulkSelectBar
-        selectedCount={selection.ids.size}
-        totalCount={cards.length}
+        selectedCount={copiesOf(
+          cards.filter((card) => selection.ids.has(card.id))
+        )}
+        totalCount={copiesOf(cards)}
         moveTargets={bulkMoveTargets}
         onSelectAll={selection.selectAll}
         onDeselectAll={selection.clear}
