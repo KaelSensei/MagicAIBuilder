@@ -216,9 +216,13 @@ export interface CurveBucketCards {
 /**
  * The colours a card counts in, by the colour distribution panel's rule (`lib/deck/stats.ts`):
  * the coloured symbols of its mana cost (CR 105.2, 202.2), or its colour identity when it has no
- * mana cost. A card with neither counts as colourless.
+ * mana cost. A card with neither counts as colourless. The in-deck filter picks a colour's cards by
+ * the same rule (I-37 10.3).
+ *
+ * @param card - a deck card
+ * @returns its colours in WUBRG order, or colourless alone
  */
-function coloursOf(card: DeckCard): readonly CurveColour[] {
+export function coloursOf(card: DeckCard): readonly CurveColour[] {
   const named = card.manaCost
     ? Object.keys(extractColorPips(card.manaCost))
     : card.colorIdentity;

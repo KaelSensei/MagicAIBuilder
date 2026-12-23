@@ -47,7 +47,7 @@ const PRECEDENCE: readonly (readonly [CardTypeGroup, string])[] = [
 ];
 
 /** The order the counts are shown in: the spells a player cuts most first, "other" last. */
-const DISPLAY_ORDER: readonly CardTypeGroup[] = [
+export const CARD_TYPE_GROUPS: readonly CardTypeGroup[] = [
   "creature",
   "land",
   "instant",
@@ -94,7 +94,7 @@ export function countDeckCardTypes(
   for (const card of deck.cards) {
     if (card.zone === "main") tally(card, card.quantity);
   }
-  return DISPLAY_ORDER.flatMap((type) => {
+  return CARD_TYPE_GROUPS.flatMap((type) => {
     const count = counts.get(type) ?? 0;
     return count > 0 ? [{ type, count }] : [];
   });
