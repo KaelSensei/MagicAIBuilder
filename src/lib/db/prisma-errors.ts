@@ -1,8 +1,9 @@
 /**
  * Recognising the Prisma errors that a caller handles instead of failing on.
  *
- * Shared kernel, next to the Prisma client (`lib/db/prisma.ts`). Today it
- * answers one question: did a write lose a race to a concurrent insert? The
+ * Shared kernel, next to the Prisma client (`lib/db/prisma.ts`). It answers two
+ * questions. Did a transaction lose to another writer (the collection import)?
+ * And did a write lose a race to a concurrent insert? For that one, the
  * idempotent create (`lib/db/create-once.ts`), the collection add route and
  * the Playwright user provisioning (`lib/auth/helpers.ts`) each read the
  * winner's row when it did.
@@ -29,10 +30,27 @@ const UNIQUE_VIOLATION = "P2002";
  * @returns false for anything that is not an object with code P2002
  */
 export function isUniqueViolation(error: unknown): boolean {
+  return hasCode(error, UNIQUE_VIOLATION);
+}
+
+/** P2034, "Transaction failed due to a write conflict or a deadlock". */
+const WRITE_CONFLICT = "P2034";
+
+/**
+ * Whether a transaction failed because another one wrote a row it had read or
+ * was writing. Nothing it wrote is stored.
+ *
+ * @param error - the reason a Prisma promise rejected with; any value
+ */
+export function isWriteConflict(error: unknown): boolean {
+  return hasCode(error, WRITE_CONFLICT);
+}
+
+function hasCode(error: unknown, code: string): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
-    error.code === UNIQUE_VIOLATION
+    error.code === code
   );
 }

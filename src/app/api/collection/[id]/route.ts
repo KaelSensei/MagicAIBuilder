@@ -5,12 +5,12 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
+import { totalCollectionCopies } from "@/lib/collection/row-limits";
 import {
   COLLECTION_TOTAL_TOO_LARGE,
   collectionCardNameSchema,
   collectionImageUriSchema,
   collectionQuantitySchema,
-  totalCollectionCopies,
 } from "@/lib/validation/collection";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
