@@ -6,7 +6,8 @@
  * The store has no locale of its own, so it raises each message by its key and the toast
  * container translates it in the player's locale (I-04). Card names and counts travel as values,
  * never inside English words. The English catalogue keeps the words the store used to hard-code.
- * Every key lives in each locale's `deck.json`; the toast store accepts them through its
+ * Every key lives in each locale's `deck.json`, or in `builder.json` for the deck editor's own
+ * controls; the toast store accepts them through its
  * `LocalizedToastKey` (`hooks/useToast.ts`). The failures are in `failure-toasts.ts`.
  *
  * @module deck/notice-toasts
@@ -25,7 +26,8 @@ export type DeckNoticeToastKey =
   | "deck.gameChangerAdded.first"
   | "deck.gameChangerAdded.withinBracket3"
   | "deck.gameChangerAdded.beyondBracket3"
-  | "deck.gameChangerAdded.commander";
+  | "deck.gameChangerAdded.commander"
+  | "builder.selection.partlyMoved";
 
 /** The values a notice's message is formatted with: card names and counts. */
 export type DeckNoticeValues = Readonly<Record<string, string | number>>;
@@ -92,6 +94,21 @@ export function gameChangerAddedToast(
  */
 export function commanderGameChangerToast(card: string): DeckNoticeToast {
   return { key: "deck.gameChangerAdded.commander", values: { card } };
+}
+
+/**
+ * The notice that only a part of several cards changed zone: the deck already holds every copy its
+ * format allows of the others (CR 100.2a, CR 903.5b).
+ *
+ * @param moved - the copies that moved, 0 when none did
+ * @param total - the copies the player asked to move
+ * @returns the warning toast, with both counts as values
+ */
+export function partlyMovedToast(
+  moved: number,
+  total: number
+): DeckNoticeToast {
+  return { key: "builder.selection.partlyMoved", values: { moved, total } };
 }
 
 /**

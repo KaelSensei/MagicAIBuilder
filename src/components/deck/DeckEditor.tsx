@@ -14,6 +14,7 @@ import { SecondaryZoneContent } from "@/components/deck/SecondaryZoneContent";
 import { DeckZoneTab } from "@/components/deck/DeckZoneTab";
 import { cn } from "@/components/ui/utils";
 import { useDeckViewFilter } from "@/hooks/useDeckViewFilter";
+import { useMainDeckSelection } from "@/hooks/useMainDeckSelection";
 import { getColorIdentityViolations } from "@/lib/deck/color-identity";
 import { deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { filterCardGroups } from "@/lib/deck/deck-view-filter";
@@ -113,6 +114,7 @@ function DeckEditorPanel({
   const { filter, isOn, matches, hiddenAdditions, setFilter } =
     useDeckViewFilter(deck.id, mainCards);
   const cardGroups = isOn ? filterCardGroups(allGroups, matches) : allGroups;
+  const selection = useMainDeckSelection(deck.id, cardGroups);
   // An ungrouped deck without cards still has one group, with nothing to fold,
   // and the filter holds every group open.
   const foldableKeys =
@@ -262,9 +264,11 @@ function DeckEditorPanel({
           cards={mainCards}
           filter={filter}
           onFilterChange={setFilter}
+          shownCards={cardGroups.flatMap((group) => group.cards)}
           shownCopies={shownCopies}
           totalCopies={totalCards}
           hiddenAdditions={hiddenAdditions}
+          selection={selection}
         />
       )}
 
@@ -293,6 +297,7 @@ function DeckEditorPanel({
             onMoveToMaybeboard={moveToMaybeboard}
             onMoveToSideboard={(id) => void moveCardToZone(id, "sideboard")}
             onChangeCategory={(id, category) => void updateCardCategory(id, category)}
+            picking={selection}
           />
         )}
         {activeZone === "main" && !startPanel && isOn && cardGroups.length === 0 && (

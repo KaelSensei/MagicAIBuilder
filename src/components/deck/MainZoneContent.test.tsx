@@ -65,6 +65,7 @@ const baseProps = {
   clearCommander: vi.fn(),
   setPartner: vi.fn(),
   clearCompanion: vi.fn(),
+  picking: { isOn: false, ids: new Set<string>(), toggle: vi.fn() },
 };
 
 describe("MainZoneContent", () => {

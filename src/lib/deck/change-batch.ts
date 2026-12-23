@@ -1,0 +1,133 @@
+/**
+ * What the deck store can undo: one change to one card, or the changes one
+ * action made to several cards, taken back together (I-37 requirement 5.2).
+ *
+ * Deck building, pure. The store applies and saves; this module only says what
+ * an entry of the undo stack holds, and what is left of it once some of its
+ * cards were refused.
+ *
+ * @module deck/change-batch
+ */
+import type { DeckCard, DeckZone } from "./types";
+
+/** One change to one card. */
+export type DeckChange =
+  | { type: "ADD_CARD"; deckId: string; card: DeckCard }
+  | { type: "REMOVE_CARD"; deckId: string; card: DeckCard }
+  // An add that raised a row already held, from `previousQuantity` copies.
+  | {
+      type: "RAISE_QUANTITY";
+      deckId: string;
+      cardId: string;
+      previousQuantity: number;
+    }
+  | {
+      type: "MOVE_ZONE";
+      deckId: string;
+      cardId: string;
+      from: DeckZone;
+      to: DeckZone;
+    };
+
+/** The changes of one action on several cards: one entry of the undo stack. */
+export interface ChangeBatch {
+  readonly type: "BATCH";
+  readonly deckId: string;
+  readonly changes: readonly DeckChange[];
+}
+
+/** One entry of the undo stack. */
+export type DeckAction = DeckChange | ChangeBatch;
+
+/** The entry that takes back the removal of these rows, as they were. */
+export function removalOf(
+  deckId: string,
+  cards: readonly DeckCard[]
+): ChangeBatch {
+  return {
+    type: "BATCH",
+    deckId,
+    changes: cards.map((card) => ({ type: "REMOVE_CARD", deckId, card })),
+  };
+}
+
+/**
+ * The entry that sends rows back to the zones they came from.
+ *
+ * @param cards - the rows as they were before the move
+ * @param to - the zone they all went to
+ */
+export function moveOf(
+  deckId: string,
+  cards: readonly DeckCard[],
+  to: DeckZone
+): ChangeBatch {
+  return {
+    type: "BATCH",
+    deckId,
+    changes: cards.map(({ id: cardId, zone: from }) => ({
+      type: "MOVE_ZONE",
+      deckId,
+      cardId,
+      from,
+      to,
+    })),
+  };
+}
+
+/** The id of the row a change is about. */
+export function changedCardId(change: DeckChange): string {
+  return "card" in change ? change.card.id : change.cardId;
+}
+
+/**
+ * The undo stack once a batch is saved, without the cards that were refused.
+ *
+ * @param stack - the undo stack now; the batch may have left it already, when
+ *   the player undid it before it was saved
+ * @param batch - the entry, as it was recorded
+ * @param refusedIds - the ids of the rows the server refused to change
+ * @returns the stack, without the entry when nothing of it was saved
+ */
+export function withoutRefusedChanges(
+  stack: readonly DeckAction[],
+  batch: ChangeBatch,
+  refusedIds: ReadonlySet<string>
+): DeckAction[] {
+  if (refusedIds.size === 0) return [...stack];
+  const changes = batch.changes.filter(
+    (change) => !refusedIds.has(changedCardId(change))
+  );
+  return stack.flatMap((action) => {
+    if (action !== batch) return [action];
+    return changes.length > 0 ? [{ ...batch, changes }] : [];
+  });
+}
+
+/** What an undone batch leaves behind. */
+export interface UndoneBatch {
+  readonly stack: DeckAction[];
+  /** Its changes that could not be taken back. */
+  readonly changes: readonly DeckChange[];
+}
+
+/**
+ * The undo stack once every change of a batch was tried. A change that could
+ * not be taken back is on the stack again by then, alone; the ones of this
+ * batch become one entry, so that the next undo tries them together.
+ */
+export function withLeftOversTogether(
+  stack: readonly DeckAction[],
+  batch: ChangeBatch
+): UndoneBatch {
+  const changes = batch.changes.filter((change) => stack.includes(change));
+  if (changes.length === 0) return { stack: [...stack], changes };
+  const tried = new Set<DeckAction>(changes);
+  return {
+    stack: [
+      ...stack.filter((action) => !tried.has(action)),
+      { ...batch, changes },
+    ],
+    changes,
+  };
+}

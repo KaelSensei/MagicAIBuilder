@@ -14,6 +14,8 @@ import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { CardListItem } from "@/components/card/CardListItem";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
+import { pickOnModifiedClick, type CardPicking } from "@/components/deck/card-picking";
+import { CardPickButton } from "@/components/deck/CardSelectBox";
 import {
   categoryOfGroup,
   DeckCardGroup,
@@ -43,6 +45,7 @@ function DraggableDeckCard({
   onChangeCategory,
   isColorIdentityViolation = false,
   admission,
+  picking,
 }: {
   readonly card: DeckCard;
   readonly onRemove: (id: string) => void;
@@ -51,6 +54,7 @@ function DraggableDeckCard({
   readonly onChangeCategory?: (id: string, category: CardCategory) => void;
   readonly isColorIdentityViolation?: boolean;
   readonly admission?: RulebreakerAdmission;
+  readonly picking: CardPicking;
 }) {
   const t = useTranslations("builder");
   const {
@@ -70,16 +74,29 @@ function DraggableDeckCard({
     transition,
     opacity: isDragging ? 0.4 : 1,
   };
+  const isPicked = picking.ids.has(card.id);
 
   return (
     <div
       ref={setNodeRef}
       style={style}
+      onClickCapture={pickOnModifiedClick(picking, card.id)}
       className={cn(
         "flex items-center group/drag max-sm:flex-wrap",
-        PHONE_ROW_TARGETS_CLASS
+        PHONE_ROW_TARGETS_CLASS,
+        picking.isOn && "select-none",
+        isPicked && "rounded bg-[var(--accent)]/8"
       )}
     >
+      {picking.isOn && (
+        <CardPickButton
+          cardName={card.name}
+          isSelected={isPicked}
+          onToggle={() => picking.toggle(card.id, false)}
+          className="flex h-8 w-8 shrink-0 items-center justify-center"
+          unpressedClassName="border-[var(--border)]"
+        />
+      )}
       <button
         type="button"
         {...attributes}
@@ -122,7 +139,14 @@ function DraggableDeckCard({
         </details>
       )}
       {/* On a phone the row's notes below wrap under it, instead of taking its width. */}
-      <div className="flex-1 min-w-0 max-sm:basis-[calc(100%-4rem)]">
+      <div
+        className={cn(
+          "flex-1 min-w-0",
+          picking.isOn
+            ? "max-sm:basis-[calc(100%-6rem)]"
+            : "max-sm:basis-[calc(100%-4rem)]"
+        )}
+      >
         <CardListItem
           card={card}
           onRemove={onRemove}
@@ -161,6 +185,8 @@ export interface MainZoneContentProps {
   readonly onMoveToMaybeboard?: (id: string) => void;
   readonly onMoveToSideboard?: (id: string) => void;
   readonly onChangeCategory?: (id: string, category: CardCategory) => void;
+  /** The cards the player ticked, and the way to tick more. */
+  readonly picking: CardPicking;
 }
 
 export function MainZoneContent({
@@ -178,6 +204,7 @@ export function MainZoneContent({
   onMoveToMaybeboard,
   onMoveToSideboard,
   onChangeCategory,
+  picking,
 }: MainZoneContentProps) {
   const t = useTranslations("builder");
   const admissions = useMemo(() => rulebreakerAdmissions(deck), [deck]);
@@ -207,6 +234,7 @@ export function MainZoneContent({
                     onMoveToMaybeboard={onMoveToMaybeboard}
                     onMoveToSideboard={onMoveToSideboard}
                     onChangeCategory={onChangeCategory}
+                    picking={picking}
                   />
                 ))}
               </div>
@@ -234,6 +262,7 @@ export function MainZoneContent({
             onChangeCategory={onChangeCategory}
             isColorIdentityViolation={violationCardIds.has(card.id)}
             admission={admissions.get(card.id)}
+            picking={picking}
           />
         ));
         return (
