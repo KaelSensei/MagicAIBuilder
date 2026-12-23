@@ -32,6 +32,8 @@ interface CollectionQuantityContext {
     update: (state: CollectionMaps) => CollectionQuantityPatch
   ) => void;
   readonly setSyncing: (isSyncing: boolean) => void;
+  /** Hears of each request's answer: what it threw, or `null` once saved. */
+  readonly onAnswered: (error: unknown) => void;
 }
 
 type CollectionCardLocation =
@@ -153,6 +155,7 @@ export async function updateCollectionQuantity(
     try {
       const result = await patchCollectionCard(id, { quantity });
       chain.confirmed = savedQuantity(result);
+      context.onAnswered(null);
       if (!isNewest()) return "replaced";
       context.setState((state) =>
         applyCollectionPatchResult(state, id, result)
@@ -160,6 +163,7 @@ export async function updateCollectionQuantity(
       return "saved";
     } catch (error) {
       logger.error("Unexpected error", "updateQuantity", error);
+      context.onAnswered(error);
       if (!isNewest() || !findCard(context.getState(), id)) return "replaced";
       context.setState((state) => rolledBack(state, id, chain.confirmed));
       return "failed";

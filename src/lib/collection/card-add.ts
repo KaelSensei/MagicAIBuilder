@@ -10,6 +10,7 @@
 
 import type { CollectionMaps } from "./card-patch";
 import { parseCollectionCard } from "./parse";
+import { CollectionRefusal } from "./request-refusal";
 import type { AddToCollectionInput, CollectionCard } from "./types";
 
 /**
@@ -36,7 +37,7 @@ export async function postCollectionCard(
       imageUri: input.imageUri ?? "",
     }),
   });
-  if (!res.ok) throw new Error(`Collection add failed (${res.status})`);
+  if (!res.ok) throw new CollectionRefusal("Collection add", res.status);
   const card = parseCollectionCard(await res.json());
   if (!card) throw new Error("Invalid collection add response");
   return card;
