@@ -2,9 +2,10 @@
  * Playing a test game with a thumb (I-07, US-07-115; I-117 requirement 6.1): at 360 px every
  * control of the playtest is at least 44 px on a touch screen, nothing scrolls sideways, and the
  * player acts on several permanents at once. The form that records the result stays folded until
- * it is asked for, and the undo beside the board says what it took back. A saved version of the deck is played from its row
- * in the History panel (US-07-14-02). The keep drill deals hands to judge (US-07-119, US-07-120).
- * A saved game is resumed after a reload, and forgotten once its result is recorded (AC-07-148).
+ * it is asked for, and the undo and the redo under the board say what they did. A saved version of
+ * the deck is played from its row in the History panel (US-07-14-02). The keep drill deals hands
+ * to judge (US-07-119, US-07-120). A saved game is resumed after a reload, and forgotten once its
+ * result is recorded (AC-07-148).
  *
  * In French, whose labels are the longer ones; `playtest.spec.ts` plays in English.
  *
@@ -122,7 +123,7 @@ test(
 );
 
 test(
-  "a phone player keeps the screen for the game, and reads what an undo took back",
+  "a phone player keeps the screen for the game, and reads what an undo and a redo did",
   { tag: "@phone" },
   async ({ page, seededDeck }) => {
     const deckId = await seededDeck.create({
@@ -156,6 +157,16 @@ test(
     ).toBeInViewport({ ratio: 1 });
     expect(await badControls(playtest)).toEqual([]);
     await expectNoHorizontalScroll(page);
+
+    const bar = playtest.getByTestId("playtest-undo-bar");
+    const redo = bar.getByRole("button", { name: "Rétablir", exact: true });
+    await expect(redo).toBeInViewport({ ratio: 1 });
+    await redo.click();
+    await expect(playtest.getByText("Champ de bataille (1)")).toBeVisible();
+    await expect(bar.getByRole("status")).toHaveText(
+      /^Rétabli : « Vous avez déplacé Fixture Card \d+ de votre main vers le champ de bataille »$/
+    );
+    await expect(redo).toBeDisabled();
 
     // Opened, folded and opened again, the form still holds what was typed.
     const record = playtest.getByRole("button", {

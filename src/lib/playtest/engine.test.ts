@@ -25,6 +25,7 @@ import {
   maxMulligans,
 } from "./engine";
 import type { PlaytestEngine } from "./engine";
+import { gameWithoutMoves } from "@/lib/playtest/testing/game-without-moves";
 import { STARTING_LIFE } from "@/lib/deck/game-constants";
 import type { DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
@@ -243,7 +244,7 @@ describe("first-turn draw", () => {
       },
     ]);
     // One move, one undo: back to the deal, with the turn-1 draw still owed.
-    expect(applyUndo(turnTwo)).toBe(deal);
+    expect(gameWithoutMoves(applyUndo(turnTwo))).toEqual(gameWithoutMoves(deal));
   });
 
   it("takes the turn-1 draw once: a game already past that step draws one card on its next turn", () => {
@@ -296,7 +297,7 @@ describe("applyDamage / applyHeal", () => {
     const next = applyDamage(state, 0);
     expect(next.lifeTotal).toBe(state.lifeTotal);
     expect(next.lifeHistory).toHaveLength(state.lifeHistory.length + 1);
-    expect(next.history).toHaveLength(state.history.length + 1);
+    expect(next.actionLog).toHaveLength(state.actionLog.length + 1);
   });
 
   it("increases life by amount", () => {
@@ -320,7 +321,7 @@ describe("applyDamage / applyHeal", () => {
     const next = applyHeal(state, 0);
     expect(next.lifeTotal).toBe(state.lifeTotal);
     expect(next.lifeHistory).toHaveLength(state.lifeHistory.length + 1);
-    expect(next.history).toHaveLength(state.history.length + 1);
+    expect(next.actionLog).toHaveLength(state.actionLog.length + 1);
   });
 
   it("leaves the player lost once damage takes life to zero or less (CR 704.5a)", () => {
@@ -559,12 +560,12 @@ describe("applyCreateToken", () => {
 });
 
 describe("applyRollDie", () => {
-  it("records a valid die result and is undoable", () => {
+  it("records a valid die result, which undo leaves", () => {
     const state = makeState();
     const next = applyRollDie(state, 20, 17);
 
     expect(next.diceRolls).toEqual([{ sides: 20, result: 17 }]);
-    expect(applyUndo(next).diceRolls).toEqual([]);
+    expect(applyUndo(next)).toBe(next);
   });
 
   it("rejects invalid sides and results", () => {
@@ -652,10 +653,14 @@ describe("applyUndo", () => {
     expect(undone.hand).toHaveLength(state.hand.length);
   });
 
-  it("limits history to 10 entries", () => {
-    let state = makeState();
+  it("goes back as far as the deal, however many moves were made", () => {
+    const dealt = makeState();
+    let state = dealt;
     for (let i = 0; i < 15; i++) state = applyDrawCard(state);
-    expect(state.history.length).toBeLessThanOrEqual(10);
+    for (let i = 0; i < 15; i++) state = applyUndo(state);
+    expect(state.hand).toEqual(dealt.hand);
+    expect(state.library).toEqual(dealt.library);
+    expect(state.history).toEqual([]);
   });
 });
 

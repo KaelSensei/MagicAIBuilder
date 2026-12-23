@@ -5,9 +5,10 @@
  * per commander and the loss at 21 (CR 903.10a, 704.6c).
  *
  * Context: playtest, the UI. The engine owns the rule and the view (`commanderDamageByOpponent`);
- * this component renders that view and dispatches one `commanderDamage` command per tap, so undo
- * and the action log come with it. It renders nothing when the game offers no tally: Brawl
- * (CR 903.12h), Oathbreaker, the constructed formats, or a deck without a commander.
+ * this component renders that view and dispatches one command per tap, which writes its line in the
+ * action log. Undo leaves the tally, so a second button takes a wrong amount off. It renders
+ * nothing when the game offers no tally: Brawl (CR 903.12h), Oathbreaker, the constructed formats,
+ * or a deck without a commander.
  * Not responsible for: opponents' life totals or damage the player takes.
  */
 import { useId, useMemo, useState } from "react";
@@ -16,6 +17,7 @@ import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext
 import {
   commanderDamageByOpponent,
   isCommanderDamageAmount,
+  isDamageCorrection,
   type CommanderDamageFromCommander,
   type OpponentCommanderDamage,
   type PlaytestCommand,
@@ -25,7 +27,7 @@ import {
 interface CommanderDamageTallyProps {
   /** The current game; the tally is read from it. */
   readonly engine: PlaytestEngine;
-  /** The store's `dispatch`: each tap sends one `commanderDamage` command. */
+  /** The store's `dispatch`: each tap sends one hit, or the correction of one. */
   readonly onDispatch: (command: PlaytestCommand) => void;
 }
 
@@ -39,8 +41,9 @@ function parseAmount(text: string): number | null {
 /**
  * Shows the commander-damage tally of a Commander playtest and records the player's taps.
  *
- * The record buttons stay disabled until the amount is a whole number above zero, the same
- * check the engine makes, so a refused amount never looks recorded.
+ * The buttons stay disabled for an amount the engine would refuse, by the same checks, so a
+ * refused amount never looks recorded: a hit takes a whole number above zero, and a correction no
+ * more than the total.
  *
  * @param props - the game and the store's dispatch
  * @returns the tally panel, or nothing when the game offers no tally
@@ -56,9 +59,9 @@ export function CommanderDamageTally({
   if (seats.length === 0) return null;
 
   const amount = parseAmount(amountText);
-  const record = (opponent: number, commanderId: string) => {
+  const changeTally: ChangeTally = (type, opponent, commanderId) => {
     if (amount === null) return;
-    onDispatch({ type: "commanderDamage", opponent, commanderId, amount });
+    onDispatch({ type, opponent, commanderId, amount });
   };
 
   return (
@@ -89,22 +92,30 @@ export function CommanderDamageTally({
         <OpponentTally
           key={seat.opponent}
           seat={seat}
-          canRecord={amount !== null}
-          onRecord={record}
+          amount={amount}
+          onChange={changeTally}
         />
       ))}
     </section>
   );
 }
 
+/** Records the typed amount from a commander to an opponent, or takes it off. */
+type ChangeTally = (
+  type: "commanderDamage" | "correctCommanderDamage",
+  opponent: number,
+  commanderId: string
+) => void;
+
 interface OpponentTallyProps {
   readonly seat: OpponentCommanderDamage;
-  readonly canRecord: boolean;
-  readonly onRecord: (opponent: number, commanderId: string) => void;
+  /** The amount typed, or null when the engine would refuse it. */
+  readonly amount: number | null;
+  readonly onChange: ChangeTally;
 }
 
-/** One imagined opponent: a total and a record button per commander, and the loss mark. */
-function OpponentTally({ seat, canRecord, onRecord }: OpponentTallyProps) {
+/** One imagined opponent: a total and its two buttons per commander, and the loss mark. */
+function OpponentTally({ seat, amount, onChange }: OpponentTallyProps) {
   const t = useTranslations("playtest.commanderDamage");
 
   return (
@@ -121,8 +132,8 @@ function OpponentTally({ seat, canRecord, onRecord }: OpponentTallyProps) {
             key={tally.commanderId}
             opponent={seat.opponent}
             tally={tally}
-            canRecord={canRecord}
-            onRecord={onRecord}
+            amount={amount}
+            onChange={onChange}
           />
         ))}
       </ul>
@@ -133,16 +144,17 @@ function OpponentTally({ seat, canRecord, onRecord }: OpponentTallyProps) {
 interface CommanderRowProps {
   readonly opponent: number;
   readonly tally: CommanderDamageFromCommander;
-  readonly canRecord: boolean;
-  readonly onRecord: (opponent: number, commanderId: string) => void;
+  /** The amount typed, or null when the engine would refuse it. */
+  readonly amount: number | null;
+  readonly onChange: ChangeTally;
 }
 
-/** One commander's total against one opponent, with its record button. */
+/** One commander's total against one opponent, with the buttons that add to it and correct it. */
 function CommanderRow({
   opponent,
   tally,
-  canRecord,
-  onRecord,
+  amount,
+  onChange,
 }: CommanderRowProps) {
   const t = useTranslations("playtest.commanderDamage");
   const commander = useLocalizedDeckName(tally.commanderName);
@@ -152,15 +164,32 @@ function CommanderRow({
       <span className="min-w-0 truncate text-[var(--text-primary)] tabular-nums">
         {t("fromCommander", { damage: tally.damage, commander })}
       </span>
-      <button
-        type="button"
-        disabled={!canRecord}
-        onClick={() => onRecord(opponent, tally.commanderId)}
-        aria-label={t("recordFrom", { commander, number: opponent })}
-        className="shrink-0 rounded px-2 py-1 bg-red-600/20 text-red-300 transition-colors hover:bg-red-600/40 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {t("record")}
-      </button>
+      <span className="flex shrink-0 gap-2">
+        <button
+          type="button"
+          disabled={
+            amount === null || !isDamageCorrection(tally.damage, amount)
+          }
+          onClick={() =>
+            onChange("correctCommanderDamage", opponent, tally.commanderId)
+          }
+          aria-label={t("correctFrom", { commander, number: opponent })}
+          className="rounded px-2 py-1 bg-[var(--surface)] text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {t("correct")}
+        </button>
+        <button
+          type="button"
+          disabled={amount === null}
+          onClick={() =>
+            onChange("commanderDamage", opponent, tally.commanderId)
+          }
+          aria-label={t("recordFrom", { commander, number: opponent })}
+          className="rounded px-2 py-1 bg-red-600/20 text-red-300 transition-colors hover:bg-red-600/40 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {t("record")}
+        </button>
+      </span>
     </li>
   );
 }

@@ -4,7 +4,7 @@
  *
  * Context: playtest, the engine. The battlefield's group bar
  * (`components/playtest/BattlefieldGroupActions.tsx`) and the move keys (`hotkeys.ts`) send the
- * `setTapped` and `movePermanents` commands, which land here. Each is one undo step and one log
+ * `setTapped` and `movePermanents` commands, which land here. Each writes one log
  * line, whatever the number of permanents.
  * Rules (MagicCompRules-20261106.txt): only an untapped permanent can be tapped (CR 701.26a) and
  * only a tapped one untapped (CR 701.26b); a token that leaves the battlefield ceases to exist
@@ -16,7 +16,7 @@
  */
 
 import { takeChosen, type ChosenCards } from "./chosen-cards";
-import { pushHistory } from "./history";
+import { logNote, pushHistory } from "./history";
 import { isChoosingBottom } from "./mulligan";
 import { defaultPlaytestDeps, type PlaytestDeps } from "./ports";
 import type {
@@ -41,13 +41,10 @@ export interface PermanentDeparture extends ChosenCards {
  *
  * Returns the same state when no permanent is named, one is named twice or is not on the
  * battlefield, when none would turn, and while a bottom choice is pending (CR 103.5).
- *
- * @param deps - only `clock` is read, to stamp the undo entry
  */
 export function applySetTapped(
   state: PlaytestEngine,
-  turn: PermanentTurn,
-  deps: PlaytestDeps = defaultPlaytestDeps
+  turn: PermanentTurn
 ): PlaytestEngine {
   if (isChoosingBottom(state)) return state;
   const { tapped } = turn;
@@ -57,7 +54,7 @@ export function applySetTapped(
   if (turned === undefined || turned.length === 0) return state;
 
   const turnedIds = new Set(turned.map((card) => card.id));
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: {
       battlefield: state.battlefield.map((card) =>
         turnedIds.has(card.id) ? { ...card, tapped } : card

@@ -37,7 +37,7 @@ const HAND_CARD_FOCUSED: PlaytestKeyContext = {
 describe("the key table", () => {
   it("gives every key one action and one cheat-sheet line", () => {
     const keys = PLAYTEST_HOTKEYS.map(
-      (hotkey) => `${hotkey.chord}:${hotkey.key}`
+      (hotkey) => `${hotkey.chord}:${hotkey.shift ?? false}:${hotkey.key}`
     );
     const ids = PLAYTEST_HOTKEYS.map((hotkey) => hotkey.id);
 
@@ -158,10 +158,16 @@ describe("resolvePlaytestHotkey", () => {
     expect(resolvePlaytestHotkey(press("d"), keysOff)).toBeNull();
   });
 
-  it("leaves Ctrl+Shift+Z, Alt chords, other chords and unknown keys alone", () => {
-    const redo = press("Z", { chordModifier: true, shiftKey: true });
+  it("reads Ctrl or ⌘ + Shift + Z as redo, even with single keys off", () => {
+    expect(
+      resolvePlaytestHotkey(
+        press("Z", { chordModifier: true, shiftKey: true }),
+        { ...NOTHING_FOCUSED, singleKeysEnabled: false }
+      )
+    ).toEqual({ kind: "dispatch", command: { type: "redo" } });
+  });
 
-    expect(resolvePlaytestHotkey(redo, NOTHING_FOCUSED)).toBeNull();
+  it("leaves Alt chords, other chords and unknown keys alone", () => {
     expect(
       resolvePlaytestHotkey(press("d", { altKey: true }), NOTHING_FOCUSED)
     ).toBeNull();

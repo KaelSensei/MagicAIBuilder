@@ -1,7 +1,7 @@
 /**
- * What an undo took back (I-07, "Mobile controls"): after each undo the store holds the step's
- * own log line, so the playtest can say it. Driven through the store, as the button and Ctrl+Z
- * are.
+ * What an undo took back and a redo restored (I-07, "Undo the last zone change"): after each of
+ * them the store holds the move's own log line, so the playtest can say it. Driven through the
+ * store, as the buttons and the keys are.
  */
 import { describe, expect, it } from "vitest";
 import type { Deck } from "@/lib/deck/types";
@@ -60,7 +60,7 @@ describe("the step an undo took back", () => {
 
     store.getState().undo();
 
-    expect(store.getState().undone?.message).toEqual(FOREST_PLAYED);
+    expect(store.getState().historyNotice?.message).toEqual(FOREST_PLAYED);
   });
 
   it("is the move itself when the move drew the turn-1 card on the way (CR 103.8c)", () => {
@@ -70,31 +70,56 @@ describe("the step an undo took back", () => {
 
     store.getState().undo();
 
-    expect(store.getState().undone?.message).toEqual({
+    expect(store.getState().historyNotice?.message).toEqual({
       key: "advancedToPhase",
       params: { phase: "Main1" },
     });
   });
 
-  it("has no line of its own when it was an edit of the log", () => {
+  it("is the move the player rewrote the line of, in the move's own words", () => {
     const store = aGame();
     playForest(store);
     store.getState().editLogEntry(lastLineId(store), "Forest, tapped for mana");
 
     store.getState().undo();
 
-    expect(store.getState().undone).toMatchObject({ message: null });
+    expect(store.getState().historyNotice?.message).toEqual(FOREST_PLAYED);
   });
 
-  it("has no line of its own when it was the removal of a line", () => {
+  it("is the move the player removed the line of", () => {
     const store = aGame();
     playForest(store);
-    store.getState().drawCard();
     store.getState().removeLogEntry(lastLineId(store));
 
     store.getState().undo();
 
-    expect(store.getState().undone).toMatchObject({ message: null });
+    expect(store.getState().historyNotice?.message).toEqual(FOREST_PLAYED);
+  });
+
+  it("is the last move of cards, not the life the player noted since", () => {
+    const store = aGame();
+    playForest(store);
+    store.getState().damage(3);
+
+    store.getState().undo();
+
+    expect(store.getState().historyNotice?.message).toEqual(FOREST_PLAYED);
+    expect(store.getState().engine?.lifeTotal).toBe(37);
+  });
+
+  it("is said as restored after a redo", () => {
+    const store = aGame();
+    playForest(store);
+    store.getState().undo();
+    expect(store.getState().historyNotice?.kind).toBe("undone");
+
+    store.getState().redo();
+
+    expect(store.getState().historyNotice).toMatchObject({
+      kind: "redone",
+      message: FOREST_PLAYED,
+    });
+    expect(store.getState().engine?.battlefield).toHaveLength(1);
   });
 
   it("is told apart from the same move undone just before", () => {
@@ -103,9 +128,9 @@ describe("the step an undo took back", () => {
     store.getState().drawCard();
 
     store.getState().undo();
-    const first = store.getState().undone;
+    const first = store.getState().historyNotice;
     store.getState().undo();
-    const second = store.getState().undone;
+    const second = store.getState().historyNotice;
 
     expect(second?.message).toEqual(first?.message);
     expect(second?.timestamp).not.toBe(first?.timestamp);
@@ -113,11 +138,11 @@ describe("the step an undo took back", () => {
 
   it("is nothing before the first undo, nor when there is no step to take back", () => {
     const store = aGame();
-    expect(store.getState().undone).toBeNull();
+    expect(store.getState().historyNotice).toBeNull();
 
     store.getState().undo();
 
-    expect(store.getState().undone).toBeNull();
+    expect(store.getState().historyNotice).toBeNull();
   });
 
   it("is forgotten at the next move, and kept by a press that changes nothing", () => {
@@ -128,10 +153,10 @@ describe("the step an undo took back", () => {
     store.getState().undo();
 
     store.getState().tap("not in play");
-    expect(store.getState().undone?.message).toEqual(FOREST_PLAYED);
+    expect(store.getState().historyNotice?.message).toEqual(FOREST_PLAYED);
 
     store.getState().drawCard();
-    expect(store.getState().undone).toBeNull();
+    expect(store.getState().historyNotice).toBeNull();
   });
 
   it.each([
@@ -148,10 +173,10 @@ describe("the step an undo took back", () => {
     const store = aGame();
     playForest(store);
     store.getState().undo();
-    expect(store.getState().undone).not.toBeNull();
+    expect(store.getState().historyNotice).not.toBeNull();
 
     act(store);
 
-    expect(store.getState().undone).toBeNull();
+    expect(store.getState().historyNotice).toBeNull();
   });
 });
