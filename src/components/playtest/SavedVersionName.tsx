@@ -10,14 +10,9 @@
  * @module components/playtest/SavedVersionName
  */
 import { useTranslations } from "next-intl";
+import type { PlayedVersion } from "@/lib/playtest/saved-game";
 
-/** The saved version a playtest plays instead of the current deck. */
-export interface PlayedVersion {
-  /** The snapshot a recorded run is filed under. */
-  readonly snapshotId: string;
-  /** The name the player gave the snapshot. */
-  readonly name: string;
-}
+export type { PlayedVersion } from "@/lib/playtest/saved-game";
 
 interface PlayedVersionProps {
   /** Left out while the current deck is played. */

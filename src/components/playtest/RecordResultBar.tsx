@@ -28,8 +28,10 @@ interface RecordResultBarProps {
   readonly additionalCardsSeen: number;
   /** The saved version played, which the run is filed under; left out for the current deck. */
   readonly savedVersion?: PlayedVersion;
-  /** Called once the session is stored, or immediately if the player skips */
+  /** Called once the session is stored. */
   readonly onRecorded: () => void;
+  /** Called when the player skips the record; `onRecorded` when left out. */
+  readonly onSkip?: () => void;
   /**
    * Why no result can be recorded yet, shown beside the disabled result
    * buttons. Omitted while the run's counts are settled and recordable.
@@ -65,6 +67,7 @@ export function RecordResultBar({
   additionalCardsSeen,
   savedVersion,
   onRecorded,
+  onSkip = onRecorded,
   blockedReason,
   open,
   onToggle,
@@ -197,7 +200,7 @@ export function RecordResultBar({
           )}
           <button
             type="button"
-            onClick={onRecorded}
+            onClick={onSkip}
             className="px-2.5 py-1 rounded text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           >
             {t("skipRecording")}

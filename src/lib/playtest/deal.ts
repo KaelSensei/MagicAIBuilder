@@ -236,6 +236,36 @@ export function buildSetup(
 }
 
 /**
+ * Whether a deck still holds the cards a game was dealt from: a saved game may be resumed after
+ * the deck changed. Only what is dealt counts, by name: another printing plays the same, and the
+ * sideboard is not dealt.
+ *
+ * @param setup - the retained setup of the game
+ * @param deck - the deck as it is now
+ */
+export function isDealtFrom(setup: PlaytestSetup, deck: Deck): boolean {
+  const now = buildSetup(deck, { multiplayer: setup.multiplayer });
+  return (
+    sameCards([...setup.cards, ...setup.trialCards], now.cards) &&
+    sameCards(setup.commandZone, now.commandZone)
+  );
+}
+
+/** Whether two zones hold the same cards, as many copies of each, in any order. */
+function sameCards(
+  left: readonly DeckCard[],
+  right: readonly DeckCard[]
+): boolean {
+  return sortedNames(left) === sortedNames(right);
+}
+
+/** The names of the cards as one text, the same for every order. */
+function sortedNames(cards: readonly DeckCard[]): string {
+  const names = cards.map((card) => card.name);
+  return JSON.stringify(names.sort((a, b) => a.localeCompare(b)));
+}
+
+/**
  * Deals a fresh game from the retained setup: shuffles the library and draws the opening
  * hand of seven (CR 103.5; CR 903.7 in Commander), with the commanders in the command zone.
  * A new-card trial's chosen cards start the hand and the shuffle fills the rest of the seven.

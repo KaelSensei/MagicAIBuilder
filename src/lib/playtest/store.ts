@@ -9,7 +9,8 @@
  * `dispatch` is the one way a move reaches the engine; the named methods (`drawCard`, `tap`, …)
  * are thin wrappers around it, kept so the components do not change yet. `createPlaytestStore`
  * builds a store whose shuffles, die rolls, timestamps and copy or token ids come from the ports
- * it is given; the app uses `usePlaytestStore`, built with the production ports.
+ * it is given; the app uses `usePlaytestStore`, built with the production ports. Saving a game and
+ * resuming it later is the part `store-saved-game.ts` adds.
  *
  * @module playtest/store
  */
@@ -27,6 +28,7 @@ import {
   type PlaytestCommandDeps,
   type PlaytestDeps,
   type PlaytestEngine,
+  type PlaytestTokenSpec,
   type UndoneStep,
 } from "./engine";
 import {
@@ -35,6 +37,15 @@ import {
   type PlaytestOptions,
   type PlaytestSetup,
 } from "./deal";
+import {
+  NO_SAVED_GAME,
+  noticeAfterMove,
+  savedGameActions,
+  type SavedGameActions,
+  type SavedGameState,
+} from "./store-saved-game";
+import { createBrowserSavedGameStore } from "./browser-saved-game-store";
+import type { SavedGameStore } from "./saved-game";
 
 /** The modal's start screen types its choices with this; the type lives with the deal. */
 export type { PlaytestOptions } from "./deal";
@@ -42,11 +53,14 @@ export type { PlaytestOptions } from "./deal";
 /**
  * The ports a store is built with. `newId` may be left out by a test that seeds only the shuffle
  * and the clock; the store then names its copies and tokens from Web Crypto, as production does.
+ * Without `savedGames`, saved games are kept in this browser, as production keeps them.
  */
 export type PlaytestStoreDeps = PlaytestDeps &
-  Partial<Pick<PlaytestCommandDeps, "newId">>;
+  Partial<Pick<PlaytestCommandDeps, "newId">> & {
+    readonly savedGames?: SavedGameStore;
+  };
 
-interface PlaytestStore {
+interface PlaytestStore extends SavedGameState, SavedGameActions {
   // State
   engine: PlaytestEngine | null;
   isActive: boolean;
@@ -77,7 +91,10 @@ interface PlaytestStore {
   moveToZone: (cardId: string, from: CardZone, to: CardZone) => void;
   addCounter: (cardId: string, amount: number) => void;
   createCardCopy: (cardId: string) => void;
-  createToken: (token: TokenLibraryEntry) => void;
+  /** Creates one of the deck's tokens, called by its `label` when it has one. */
+  createToken: (
+    token: TokenLibraryEntry & Pick<PlaytestTokenSpec, "label">
+  ) => void;
   rollDie: (sides: number) => void;
   addLogEntry: (description: string) => void;
   recordMana: (amount: number) => void;
@@ -85,6 +102,15 @@ interface PlaytestStore {
   removeLogEntry: (entryId: number) => void;
   undo: () => void;
 }
+
+/** The state between two games. */
+const NO_GAME = {
+  engine: null,
+  isActive: false,
+  setup: null,
+  undone: null,
+  ...NO_SAVED_GAME,
+} as const;
 
 /**
  * Creates a playtest store whose games take their randomness, time and ids from `deps`: the
@@ -102,25 +128,19 @@ export const createPlaytestStore = (
     newId: deps.newId ?? defaultNewId,
   };
 
+  const savedGames = deps.savedGames ?? createBrowserSavedGameStore();
+
   return create<PlaytestStore>((set, get) => ({
-    engine: null,
-    isActive: false,
-    setup: null,
-    undone: null,
+    ...NO_GAME,
+    ...savedGameActions({ set, get, clock: deps.clock, savedGames }),
 
     startPlaytest: (deck: Deck, options: PlaytestOptions = {}) => {
       const setup = buildSetup(deck, options);
-      set({
-        engine: dealFrom(setup, deps),
-        isActive: true,
-        setup,
-        undone: null,
-      });
+      const engine = dealFrom(setup, deps);
+      set({ ...NO_GAME, engine, isActive: true, setup });
     },
 
-    stopPlaytest: () => {
-      set({ engine: null, isActive: false, setup: null, undone: null });
-    },
+    stopPlaytest: () => set(NO_GAME),
 
     resetPlaytest: () => {
       set((state) => {
@@ -132,7 +152,14 @@ export const createPlaytestStore = (
         // resurrect it from the retained setup.
         if (!state.setup || !state.engine) return state;
 
-        return { engine: dealFrom(state.setup, deps), undone: null };
+        // The new deal is of the same deck (`resumed`), but it is not the game that was saved.
+        return {
+          ...NO_GAME,
+          engine: dealFrom(state.setup, deps),
+          isActive: true,
+          setup: state.setup,
+          resumed: state.resumed,
+        };
       });
     },
 
@@ -144,7 +171,7 @@ export const createPlaytestStore = (
         if (engine === state.engine) return state;
 
         const undone = command.type === "undo" ? lastStep(state.engine) : null;
-        return { engine, undone };
+        return { engine, undone, saveNotice: noticeAfterMove(state) };
       });
     },
 

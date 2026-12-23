@@ -68,6 +68,7 @@ function VersionGame({ deck, snapshotId, version, onClose }: VersionGameProps) {
   return (
     <PlaytestModal
       deck={played}
+      currentDeck={deck}
       savedVersion={{ snapshotId, name: version.name }}
       onClose={onClose}
     />
