@@ -8,6 +8,7 @@
  *
  * @module deck/bulk-edit
  */
+import type { DeckFormat } from "./formats";
 import { MAX_QUANTITY, type ImportResult } from "./import";
 import type { Deck, DeckCard, DeckZone } from "./types";
 import { cardsFromZoneSource } from "./zone-source";
@@ -226,14 +227,16 @@ export function namesToLookUp(plan: BulkEditPlan): readonly string[] {
  *
  * @param plan - the planned changes
  * @param cardsByName - looked-up cards keyed by normalized name
+ * @param format - the deck's format, which may refuse a companion
  * @returns the edit to save, or why it cannot be saved
  */
 export function resolveBulkEdit(
   plan: BulkEditPlan,
-  cardsByName: ReadonlyMap<string, ScryfallCard>
+  cardsByName: ReadonlyMap<string, ScryfallCard>,
+  format: DeckFormat
 ): BulkEditResolution {
   const commandZone = plan.commandZone
-    ? resolveCommandZone(plan.commandZone, cardsByName)
+    ? resolveCommandZone(plan.commandZone, cardsByName, format)
     : null;
   const additions: CardAddition[] = [];
   const unknown = new Set<string>(

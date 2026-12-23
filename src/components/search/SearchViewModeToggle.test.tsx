@@ -8,6 +8,10 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useDeckStore } from "@/lib/deck/store";
+import {
+  hydrateWithIntl,
+  renderToStringWithIntl,
+} from "@/test/hydrate-with-intl";
 import { renderWithProviders } from "@/test/render";
 import { SearchViewModeToggle } from "./SearchViewModeToggle";
 
@@ -36,6 +40,20 @@ describe("SearchViewModeToggle", () => {
     expect(screen.getAllByRole("button", { pressed: true })).toEqual([
       screen.getByRole("button", { name: "List view" }),
     ]);
+  });
+
+  // The server knows no stored choice, so it draws the grid; the store then holds the list.
+  it("hydrates over the server's grid without a mismatch, then shows the list this browser stored", async () => {
+    const html = renderToStringWithIntl(<SearchViewModeToggle />);
+    useDeckStore.setState({ searchViewMode: "list" });
+
+    const hydrated = await hydrateWithIntl(html, <SearchViewModeToggle />);
+
+    expect(hydrated.mismatches).toEqual([]);
+    expect(
+      within(hydrated.container).getByRole("button", { name: "List view" })
+    ).toHaveAttribute("aria-pressed", "true");
+    hydrated.unmount();
   });
 
   // The 28 px squares come from SegmentedControl's icon-only options at `sm`: a label shown as
