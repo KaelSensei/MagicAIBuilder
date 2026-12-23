@@ -55,12 +55,13 @@ import {
   commanderGameChangerToast,
   gameChangerAddedToast,
   partlyMovedToast,
+  refusedCompanionToast,
   unpairableToast,
 } from "@/lib/deck/notice-toasts";
 import { useToastStore, type ToastMessage } from "@/hooks/useToast";
 import { logger } from "@/lib/logger";
 import {
-  isBannedCompanionInCommander,
+  isRefusedCompanion,
   isScryfallCompanionCard,
 } from "@/lib/deck/companion";
 import {
@@ -2245,15 +2246,11 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       return;
     }
 
-    // Lutri's condition ("Each nonland card in your starting deck has a
-    // different name") always holds in a singleton deck (CR 903.5b,
-    // MagicCompRules-20261106.txt:6958), so the Commander banned list bans it
-    // as a companion only (https://magic.wizards.com/en/banned-restricted-list,
-    // checked 2026-11-10 in docs/references/banlists.md). No CR rule bans it.
-    if (isBannedCompanionInCommander(card)) {
+    // Lutri: the formats that refuse it, and their sources, are in `companion.ts`.
+    if (isRefusedCompanion(card, deck.format)) {
       useToastStore
         .getState()
-        .add("warning", DECK_NOTICE_TOASTS.bannedCompanion);
+        .add("warning", refusedCompanionToast(deck.format));
       return;
     }
 

@@ -160,7 +160,11 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
     const names = namesToLookUp(plan);
     if (names.length > 0) setMessage(t("import.validating", { count: names.length }));
     const found = names.length > 0 ? await fetchInBatches(names.map((name) => ({ name }))) : [];
-    const resolution = resolveBulkEdit(plan, buildScryfallNameIndex(found));
+    const resolution = resolveBulkEdit(
+      plan,
+      buildScryfallNameIndex(found),
+      deck.format
+    );
     if (resolution.status !== "ready") return resolution;
     setMessage(t("bulkEdit.saving"));
     await applyBulkEdit(resolution.edit);

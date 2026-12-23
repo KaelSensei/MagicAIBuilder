@@ -11,6 +11,7 @@
  */
 import type { useTranslations } from "next-intl";
 import type { CompanionWarning, DeckWarning } from "@/lib/deck/deck-warning";
+import { getFormatConfig } from "@/lib/deck/formats";
 
 /** Translator scoped to `deck.deckWarning`. */
 type DeckWarningMessages = ReturnType<
@@ -72,7 +73,9 @@ function companionWarningText(
 ): string {
   switch (warning.kind) {
     case "companionBanned":
-      return t("companionBanned");
+      return t("companionBanned", {
+        format: getFormatConfig(warning.format).label,
+      });
     case "companionColors":
       return t("companionColors", { colors: warning.colors.join(", ") });
     case "companionManaValue":

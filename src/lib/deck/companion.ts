@@ -16,6 +16,7 @@
 import type { Deck, DeckCard } from "./types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { BrokenCardRule, CompanionWarning } from "./deck-warning";
+import type { DeckFormat } from "./formats";
 import {
   cardTypesOf,
   isNonlandCard,
@@ -28,8 +29,25 @@ import { PIP_COLORS } from "./mana-alignment";
 import { isPermanentCard } from "./permanent-card";
 import { sortedUniqueNames } from "./sorted-unique-names";
 
-/** Banned specifically as companion in Commander (deck may still run the card). */
+/** The one companion refused by name: its rule asks nothing of a singleton deck (CR 903.5b). */
 export const LUTRI_SPELLCHASER_NAME = "Lutri, the Spellchaser";
+
+/**
+ * The formats that refuse Lutri as a companion. No CR rule does; each format says so itself:
+ *
+ * - Commander: "only banned as a companion"; the deck may run the card
+ *   (https://magic.wizards.com/en/banned-restricted-list, read 2026-12-23).
+ * - Brawl: the same page bans the card outright.
+ * - Oathbreaker: no banned list names Lutri, because no companion works there. "Abilities that refer
+ *   to cards owned 'outside the game' do not function" (906.13, https://oathbreakermtg.org/rules/),
+ *   and "How does Companion work in Oathbreaker? It doesn't" (https://oathbreakermtg.org/faq/, both
+ *   read 2026-12-23). The other companions are not refused there yet.
+ */
+const FORMATS_REFUSING_LUTRI: ReadonlySet<DeckFormat> = new Set<DeckFormat>([
+  "commander",
+  "brawl",
+  "oathbreaker",
+]);
 
 /**
  * A companion whose rule the player checks by hand: Zirda, whose activated abilities (CR 602.1) the
@@ -145,10 +163,20 @@ export function isScryfallCompanionCard(card: ScryfallCard): boolean {
   return oracleIncludesCompanionKeyword(card.oracle_text ?? "");
 }
 
-export function isBannedCompanionInCommander(
-  card: Pick<ScryfallCard, "name">
+/**
+ * Whether the deck's format refuses this card as a companion, whatever the deck holds.
+ *
+ * @param card - a card with Companion
+ * @param format - the deck's format
+ * @returns true for Lutri in Commander, Brawl and Oathbreaker
+ */
+export function isRefusedCompanion(
+  card: Pick<ScryfallCard, "name">,
+  format: DeckFormat
 ): boolean {
-  return card.name === LUTRI_SPELLCHASER_NAME;
+  return (
+    card.name === LUTRI_SPELLCHASER_NAME && FORMATS_REFUSING_LUTRI.has(format)
+  );
 }
 
 /** How many offending names a companion warning gives before it says there are more. */
@@ -245,7 +273,7 @@ function checkSharedCardType(
  * @param partner - the second commander, likewise
  * @returns valid, or what breaks the rule. Valid too for a rule no single card breaks
  *   (`larger_deck`, see {@link getCompanionDeckWarnings}), a rule the player checks (`custom`), and
- *   `singleton`: its one companion, Lutri, is banned as such, so its rule never decides.
+ *   `singleton`: the formats with a command zone refuse Lutri, so its rule never decides there.
  */
 export function validateCompanionCondition(
   companion: CompanionCondition,
@@ -345,8 +373,8 @@ export function getCompanionDeckWarnings(
   const comp = deck.companion;
   if (!comp) return out;
 
-  if (comp.name === LUTRI_SPELLCHASER_NAME) {
-    out.push({ kind: "companionBanned" });
+  if (isRefusedCompanion(comp, deck.format)) {
+    out.push({ kind: "companionBanned", format: deck.format });
   }
 
   // CR 903.5c: the commander's colours bind the Commander variants only.
