@@ -25,8 +25,9 @@ Decided 2026-11-22: the owner lifted the scanning non-goal ([D-34](../owner-deci
 
 - `src/lib/collection/parse.ts`, `printing-csv.ts`, `acquisition-csv.ts` — CSV handling exists, oriented to **export**.
 - Deck import has a mature preview discipline (I-10): unresolved names disclosed before confirmation, duplicates surfaced, zones labelled, and confirmation disabled when nothing resolves. That discipline is the model to copy here.
-- Collection ownership is tracked, with the printing-level model still open in I-06.
-- **Missing:** any collection import, from any source.
+- `src/lib/collection/import/` and the collection page's Import dialog (2026-12-23): a signed-in player imports a CSV from ManaBox, Moxfield, Archidekt, Deckbox or any table with a header. The dialog names the source and the column of each field, lets the player change them, previews every change, and commits all of it or nothing. The owner chose a first version without a database migration.
+- **What a collection row cannot hold is named on the preview, not stored:** one condition per printing and finish, etched kept as foil, and no language, signed, altered, misprint or purchase price.
+- **Missing:** provenance (requirement 5), the stored source row, and picking a printing for an ambiguous row inside the dialog: those rows are left out, to copy or download.
 
 ## Functional requirements
 
@@ -59,6 +60,8 @@ Decided 2026-11-22: the owner lifted the scanning non-goal ([D-34](../owner-deci
 
 ## Delivery slices
 
+Slices 1, 2, 4 and 5, and slice 3 without provenance, were built on 2026-12-23.
+
 | #   | Slice                                                       | Depends on |
 | --- | ----------------------------------------------------------- | ---------- |
 | 0   | **I-06 printing-level ownership** — blocking                | —          |
@@ -79,8 +82,6 @@ Slice 4 is where this initiative earns its keep: a ManaBox preset turns "export,
 ## Feature contract (Full, 2026-11-11)
 
 The roadmap entry is a link. This section is the player contract. The engineering slices above, if this file already had them, stay the build plan.
-
-
 
 ### Summary and problem
 
@@ -312,22 +313,22 @@ Then the unresolved name is shown first and nothing is written until they accept
 
 The player-visible outcome is: a player can bring a collection out of the app that already holds it, at printing level, without retyping it.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -368,4 +369,3 @@ Collections already live in ManaBox, Moxfield, Deckbox and in spreadsheets, and 
 A collection exported from another app lands at printing level with its unmatched rows disclosed, and a second import reconciles instead of duplicating.
 
 ---
-

@@ -21,6 +21,7 @@ import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { useCollectionStore } from "@/lib/collection/store";
 import { AddToCollectionDialog } from "./AddToCollectionDialog";
 import { EmptyCollection } from "./EmptyCollection";
+import { CollectionImportButton } from "./import/CollectionImportButton";
 import { formatCollectionText } from "@/lib/collection/shopping-list";
 import { formatCollectionPrintingCsv } from "@/lib/collection/printing-csv";
 import { downloadTextFile } from "@/lib/download-text-file";
@@ -69,6 +70,7 @@ export function CollectionPageClient() {
   const [searchQuery, setSearchQuery] = useState("");
   // Held here so the empty state's "Add cards" opens the toolbar's dialog.
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
     void loadCollection();
@@ -181,7 +183,7 @@ export function CollectionPageClient() {
             </h1>
             <CollectionStats cards={allCards} />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {allCards.length > 0 && (
               <>
                 <Button
@@ -210,6 +212,10 @@ export function CollectionPageClient() {
                 </Button>
               </>
             )}
+            <CollectionImportButton
+              open={importOpen}
+              onOpenChange={setImportOpen}
+            />
             <AddToCollectionDialog
               open={addDialogOpen}
               onOpenChange={setAddDialogOpen}
@@ -263,7 +269,10 @@ export function CollectionPageClient() {
 
         {/* Cards */}
         {allCards.length === 0 && (
-          <EmptyCollection onAddCards={() => setAddDialogOpen(true)} />
+          <EmptyCollection
+            onAddCards={() => setAddDialogOpen(true)}
+            onImportFile={() => setImportOpen(true)}
+          />
         )}
         {allCards.length > 0 && filtered.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-[var(--text-secondary)] gap-3">

@@ -9,6 +9,7 @@
  *
  * @module import/decklist-files
  */
+import { normalizeFileText } from "@/lib/csv-records";
 import { readDecklistCsv } from "./decklist-file-csv";
 import { readMtgoDek } from "./decklist-file-dek";
 import { unreadableLine, type DecklistLines, type UnreadableLine } from "./decklist-file-lines";
@@ -101,7 +102,7 @@ export function checkDecklistFileChoice(
 export function readDecklistFile(name: string, text: string): DecklistFileRead {
   const format = formatOf(name);
   if (format === null) return { ok: false, refusal: { kind: "unsupported-extension", file: name } };
-  const decklist = readAs(format, normalizeText(text));
+  const decklist = readAs(format, normalizeFileText(text));
   if (decklist === null) {
     const kind = format === "dek" ? "not-a-dek-deck" : "csv-unknown-columns";
     return { ok: false, refusal: { kind, file: name } };
@@ -163,11 +164,6 @@ function readAs(format: DecklistFileFormat, text: string): DecklistLines | null 
       return unknown;
     }
   }
-}
-
-/** Drops a byte-order mark, makes every line ending `\n` and trims trailing blank lines. */
-function normalizeText(text: string): string {
-  return text.replace(/^﻿/, "").replaceAll(/\r\n?/g, "\n").trimEnd();
 }
 
 /**

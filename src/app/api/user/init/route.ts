@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
+import { streamedJson } from "@/lib/api/json-stream";
 import { withRequestLog } from "@/lib/api/route-kit";
 
 /**
@@ -45,7 +46,7 @@ async function loadUserInit(): Promise<NextResponse> {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    return NextResponse.json({
+    return streamedJson({
       onboardingDone: user.onboardingDone,
       collection,
     });
