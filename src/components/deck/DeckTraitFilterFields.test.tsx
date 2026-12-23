@@ -8,13 +8,20 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { NO_TRAIT_FILTER } from "@/lib/deck/deck-trait-filter";
+import { aDeck } from "@/test/builders/deck";
 import { renderWithIntl } from "@/test/render";
 import { DeckTraitFilterFields } from "./DeckTraitFilterFields";
 
 /** The fields with their filter held in state, as the page holds it. */
 function Harness() {
   const [filter, setFilter] = useState(NO_TRAIT_FILTER);
-  return <DeckTraitFilterFields filter={filter} onChange={setFilter} />;
+  return (
+    <DeckTraitFilterFields
+      decks={[aDeck({ commander: null })]}
+      filter={filter}
+      onChange={setFilter}
+    />
+  );
 }
 
 /** Presses a toggle by its name. */
@@ -52,7 +59,7 @@ describe("DeckTraitFilterFields", () => {
 
     const choices = screen.getAllByRole("button");
 
-    expect(choices).toHaveLength(6 + 3 + 5);
+    expect(choices).toHaveLength(1 + 6 + 3 + 5 + 3);
     for (const choice of choices) {
       expect(choice).toHaveClass("[@media(pointer:coarse)]:min-h-11");
     }

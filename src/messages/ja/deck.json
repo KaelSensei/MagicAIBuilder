@@ -121,6 +121,7 @@
       "retry": "Try again",
       "searchEmpty": "No deck matches the card filter. Remove a card above, or clear the search, to see more decks."
     },
+    "showEveryDeck": "Show all my decks",
     "traitFilter": {
       "colorIdentity": "Color identity",
       "colorMatch": "How the colors match",
@@ -129,6 +130,18 @@
         "within": "Within",
         "including": "Including"
       },
+      "commander": "Commander",
+      "noCommander": "No commander",
+      "findCommander": "Find a commander",
+      "commanderChoice": "{name}, {count, plural, one {# deck} other {# decks}}",
+      "commanderNotFound": "None of your commanders has this name.",
+      "edited": "Last edited",
+      "editedRanges": {
+        "last7Days": "Last 7 days",
+        "last30Days": "Last 30 days",
+        "over6Months": "Over 6 months ago"
+      },
+      "clear": "Clear filters",
       "bracket": "Bracket",
       "searchEmpty": "No deck matches these filters. Change them above, or clear the search, to see more decks."
     },
