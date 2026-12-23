@@ -7,6 +7,35 @@
     "multiplayer": "Multiplayer game (more than two players)",
     "action": "Draw opening hand"
   },
+  "keepDrill": {
+    "open": "Keep or mulligan drill",
+    "openHint": "Judge opening hands from this deck, then see the guide's verdict.",
+    "tooFewCards": "The drill deals hands of seven cards. Add more cards to the main deck first.",
+    "heading": "Hand {number}: {stage, select, freeSeven {free seven} other {first seven}}",
+    "question": "{stage, select, freeSeven {Keep it, or mulligan down to six cards?} other {Keep it, or take the free mulligan?}}",
+    "cards": "Cards in hand",
+    "keep": "Keep",
+    "mulligan": "Mulligan",
+    "outcome": {
+      "matched": "{call, select, keep {You keep, and so does the guide.} other {You mulligan, and so does the guide.}}",
+      "missed": "{call, select, keep {You keep, but the guide takes a mulligan.} other {You mulligan, but the guide keeps.}}",
+      "judgment": "Both answers hold up, so this hand is not scored.",
+      "noRule": "The guide has no rule for this hand, so it is not scored."
+    },
+    "next": "Next hand",
+    "takeFreeSeven": "Draw the free seven",
+    "finish": "End the drill",
+    "leave": "Back",
+    "score": {
+      "title": "Drill result",
+      "share": "{matched} of {scored, plural, one {# scored call} other {# scored calls}} matched the guide: {share}.",
+      "none": "The guide had no clear verdict on these hands, so there is no score.",
+      "judgment": "Judgment calls (margin within 2%), not scored: {count}",
+      "noRule": "Hands without a rule, not scored: {count}",
+      "notRecorded": "Drill hands are not saved as playtest sessions.",
+      "again": "Start a new drill"
+    }
+  },
   "savedVersion": {
     "name": "Saved version: {name}",
     "notice": "You are playing the saved version “{name}”. Your current deck does not change."
