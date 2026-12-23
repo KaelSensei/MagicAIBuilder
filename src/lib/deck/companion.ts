@@ -1,4 +1,13 @@
-// Ikoria-style Companion: detection, human-readable rules, and deck checks
+/**
+ * Ikoria's companions: which cards are one, the deck-building rule each sets and what a deck
+ * breaks, all as values.
+ *
+ * Deck building, pure. Not responsible for: the words, which the companion's row and the bracket
+ * panel give in the player's language (`components/deck/companion-rule-text.ts` and
+ * `deck-warning-text.ts`).
+ *
+ * @module deck/companion
+ */
 import type { Deck, DeckCard } from "./types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { CompanionWarning } from "./deck-warning";
@@ -10,6 +19,19 @@ import { sortedUniqueNames } from "./sorted-unique-names";
 export const LUTRI_SPELLCHASER_NAME = "Lutri, the Spellchaser";
 
 /**
+ * A companion whose rule the player checks by hand: the companions the row states a rule for, and
+ * `oracleText` for any other card, whose own text holds it.
+ */
+export type ManualCompanionRule =
+  | "jegantha"
+  | "kaheera"
+  | "obosh"
+  | "umori"
+  | "yorion"
+  | "zirda"
+  | "oracleText";
+
+/**
  * Companion deck-building rule shape. Several companions use `custom` because
  * full validation would require deeper rules parsing. `max_cmc` reads permanent cards only: "Each
  * permanent card in your starting deck has mana value 2 or less", Lurrus of the Dream-Den
@@ -18,11 +40,11 @@ export const LUTRI_SPELLCHASER_NAME = "Lutri, the Spellchaser";
 export type CompanionCondition =
   | { type: "none" }
   | { type: "max_cmc"; value: number }
-  | { type: "singleton"; comment: string }
+  | { type: "singleton" }
   | { type: "mono_color"; color: string }
   | { type: "even_cmc" }
   | { type: "nonland_maximum"; value: number }
-  | { type: "custom"; description: string };
+  | { type: "custom"; rule: ManualCompanionRule };
 
 /** What a companion rule reads of a card: a deck row, or a card judged before it joins the deck. */
 export type CompanionCheckCard = Pick<
@@ -41,41 +63,23 @@ export function deckCardsForCompanionCheck<Card extends Pick<DeckCard, "zone">>(
 function companionConditionByName(name: string): CompanionCondition | null {
   if (name === "Gyruda, Doom of Depths") return { type: "even_cmc" };
   if (name === "Jegantha, the Wellspring") {
-    return {
-      type: "custom",
-      description: "Each mana cost must contain no more than one of each mana symbol",
-    };
+    return { type: "custom", rule: "jegantha" };
   }
   if (name === "Kaheera, the Orphanage") {
-    return {
-      type: "custom",
-      description: "Deck may only contain creatures, lands, and cards with Companion",
-    };
+    return { type: "custom", rule: "kaheera" };
   }
   if (name === "Lurrus of the Dream-Den") return { type: "max_cmc", value: 2 };
   if (name === "Obosh, the Preypiercer") {
-    return {
-      type: "custom",
-      description: "Starting deck must have only odd mana values among nonland cards",
-    };
+    return { type: "custom", rule: "obosh" };
   }
   if (name === "Umori, the Collector") {
-    return {
-      type: "custom",
-      description: "Deck must share a single card type among nonland permanents",
-    };
+    return { type: "custom", rule: "umori" };
   }
   if (name === "Yorion, Sky Nomad") {
-    return {
-      type: "custom",
-      description: "Deck must contain at least 61 cards for Commander",
-    };
+    return { type: "custom", rule: "yorion" };
   }
   if (name === "Zirda, the Dawnwaker") {
-    return {
-      type: "custom",
-      description: "Deck must satisfy Zirda's Companion deck-building rule (see Oracle text)",
-    };
+    return { type: "custom", rule: "zirda" };
   }
   return null;
 }
@@ -88,10 +92,7 @@ export function detectCompanionCondition(card: ScryfallCard): CompanionCondition
   if (!isScryfallCompanionCard(card)) return null;
   const named = companionConditionByName(card.name);
   if (named) return named;
-  return {
-    type: "custom",
-    description: "Verify your deck matches this card's Companion rule (Oracle text)",
-  };
+  return { type: "custom", rule: "oracleText" };
 }
 
 /**
@@ -104,10 +105,7 @@ export function detectCompanionConditionFromDeckCard(
   const named = companionConditionByName(card.name);
   if (named) return named;
   if (!oracleIncludesCompanionKeyword(card.oracleText ?? "")) return null;
-  return {
-    type: "custom",
-    description: "Verify your deck matches this card's Companion rule (Oracle text)",
-  };
+  return { type: "custom", rule: "oracleText" };
 }
 
 function oracleIncludesCompanionKeyword(oracle: string): boolean {
@@ -224,32 +222,6 @@ export function validateCompanionCondition(
 
     default: {
       const _exhaustive: never = companion;
-      return _exhaustive;
-    }
-  }
-}
-
-/**
- * @returns Human-readable summary of the Companion rule
- */
-export function describeCompanionCondition(condition: CompanionCondition): string {
-  switch (condition.type) {
-    case "none":
-      return "No deck-building restriction";
-    case "max_cmc":
-      return `Each permanent card's mana value ≤ ${condition.value}`;
-    case "even_cmc":
-      return "Each nonland card's mana value is even";
-    case "mono_color":
-      return "Each card is exactly one color";
-    case "nonland_maximum":
-      return `At most ${condition.value} nonland cards`;
-    case "singleton":
-      return condition.comment;
-    case "custom":
-      return condition.description;
-    default: {
-      const _exhaustive: never = condition;
       return _exhaustive;
     }
   }

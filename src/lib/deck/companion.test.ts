@@ -3,7 +3,6 @@ import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
 import {
   LUTRI_SPELLCHASER_NAME,
   deckCardsForCompanionCheck,
-  describeCompanionCondition,
   detectCompanionCondition,
   detectCompanionConditionFromDeckCard,
   getCompanionDeckWarnings,
@@ -116,19 +115,16 @@ describe("detectCompanionCondition", () => {
   });
 
   it.each([
-    ["Jegantha, the Wellspring", "Each mana cost must contain no more than one of each mana symbol"],
-    ["Kaheera, the Orphanage", "creatures, lands, and cards with Companion"],
-    ["Obosh, the Preypiercer", "odd mana values among nonland"],
-    ["Umori, the Collector", "single card type"],
-    ["Yorion, Sky Nomad", "at least 61 cards"],
-    ["Zirda, the Dawnwaker", "Zirda"],
-  ] as const)("detects %s as custom rule", (name, fragment) => {
+    ["Jegantha, the Wellspring", "jegantha"],
+    ["Kaheera, the Orphanage", "kaheera"],
+    ["Obosh, the Preypiercer", "obosh"],
+    ["Umori, the Collector", "umori"],
+    ["Yorion, Sky Nomad", "yorion"],
+    ["Zirda, the Dawnwaker", "zirda"],
+  ] as const)("detects %s as custom rule", (name, rule) => {
     const c = scryfall({ name, keywords: ["Companion"] });
     const cond = detectCompanionCondition(c);
-    expect(cond?.type).toBe("custom");
-    if (cond?.type === "custom") {
-      expect(cond.description).toContain(fragment);
-    }
+    expect(cond).toEqual({ type: "custom", rule });
   });
 
   it("falls back to generic custom for unknown Companion card", () => {
@@ -138,10 +134,7 @@ describe("detectCompanionCondition", () => {
       oracle_text: "Companion — Something new.",
     });
     const cond = detectCompanionCondition(c);
-    expect(cond?.type).toBe("custom");
-    if (cond?.type === "custom") {
-      expect(cond.description).toContain("Oracle text");
-    }
+    expect(cond).toEqual({ type: "custom", rule: "oracleText" });
   });
 });
 
@@ -272,7 +265,7 @@ describe("validateCompanionCondition", () => {
     expect(validateCompanionCondition({ type: "none" }, [], null, null).valid).toBe(true);
     expect(
       validateCompanionCondition(
-        { type: "custom", description: "Check oracle" },
+        { type: "custom", rule: "oracleText" },
         [dcard({ cmc: 99 })],
         null,
         null
@@ -283,7 +276,7 @@ describe("validateCompanionCondition", () => {
   it("returns valid for singleton type", () => {
     expect(
       validateCompanionCondition(
-        { type: "singleton", comment: "Test" },
+        { type: "singleton" },
         [dcard({ name: "A" }), dcard({ name: "B" })],
         null,
         null
@@ -374,26 +367,6 @@ describe("validateCompanionCondition", () => {
     );
     const result = validateCompanionCondition({ type: "max_cmc", value: 2 }, deckCards, null, null);
     expect(reasonOf(result)).toMatch(/check: Craterhoof Behemoth$/);
-  });
-});
-
-describe("describeCompanionCondition", () => {
-  it("describes max CMC", () => {
-    expect(describeCompanionCondition({ type: "max_cmc", value: 2 })).toBe("Each permanent card's mana value ≤ 2");
-  });
-
-  it("describes custom", () => {
-    expect(
-      describeCompanionCondition({ type: "custom", description: "Custom rule" })
-    ).toBe("Custom rule");
-  });
-
-  it("covers all condition kinds", () => {
-    expect(describeCompanionCondition({ type: "none" })).toContain("restriction");
-    expect(describeCompanionCondition({ type: "even_cmc" })).toContain("even");
-    expect(describeCompanionCondition({ type: "mono_color", color: "R" })).toContain("one color");
-    expect(describeCompanionCondition({ type: "nonland_maximum", value: 5 })).toContain("5");
-    expect(describeCompanionCondition({ type: "singleton", comment: "Only one" })).toBe("Only one");
   });
 });
 

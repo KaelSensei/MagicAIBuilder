@@ -7,8 +7,8 @@
  * Deck building (ui), inside `BracketIndicator`. A changed list of warnings
  * comes back into view even after the player folded the last one away; the
  * score itself never depends on it. The target mismatch is worded here, in
- * the player's language, from the two numbers it names (I-77 11.3); the other
- * warnings are still `scoreBracket`'s English text.
+ * the player's language, from the two numbers it names (I-77 11.3);
+ * `GroupedDeckWarnings` words the others (I-04 AC-04-07).
  *
  * @module deck/BracketWarnings
  */

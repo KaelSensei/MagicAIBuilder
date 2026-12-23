@@ -3,15 +3,15 @@
 import { useMemo, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { CardTooltip } from "@/components/card/CardTooltip";
-import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
 import {
-  describeCompanionCondition,
   detectCompanionConditionFromDeckCard,
   getCompanionDeckWarnings,
 } from "@/lib/deck/companion";
 import { isCompanionOutsideColorIdentity } from "@/lib/deck/color-identity";
 import type { Deck } from "@/lib/deck/types";
 import { useDeckStore } from "@/lib/deck/store";
+import { companionRuleText } from "./companion-rule-text";
+import { deckWarningText } from "./deck-warning-text";
 
 /**
  * Tag renderers for `t.rich`.
@@ -37,6 +37,8 @@ interface CompanionZoneProps {
  */
 export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
   const t = useTranslations("deck");
+  const tRule = useTranslations("deck.companion.rule");
+  const tWarning = useTranslations("deck.deckWarning");
   const setCompanion = useDeckStore((s) => s.setCompanion);
   const companion = deck.companion;
   const commander = deck.commander;
@@ -44,11 +46,6 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
   const condition = useMemo(
     () => (companion ? detectCompanionConditionFromDeckCard(companion) : null),
     [companion]
-  );
-
-  const ruleSummary = useMemo(
-    () => (condition ? describeCompanionCondition(condition) : null),
-    [condition]
   );
 
   const warnings = useMemo(() => getCompanionDeckWarnings(deck), [deck]);
@@ -88,13 +85,13 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
           </span>
         </CardTooltip>
       )}
-      {ruleSummary && (
-        <p className="text-[0.6875rem] text-[var(--text-secondary)] mt-1.5 leading-snug">{ruleSummary}</p>
+      {condition && (
+        <p className="text-[0.6875rem] text-[var(--text-secondary)] mt-1.5 leading-snug">{companionRuleText(tRule, condition)}</p>
       )}
       {warnings.length > 0 && (
         <ul className={`mt-2 space-y-1 text-[0.6875rem] leading-snug list-disc pl-3.5 ${hasColorViolation ? "text-red-400" : "text-amber-400/95"}`}>
           {warnings.map((warning) => (
-            <li key={warning.kind}>{englishDeckWarning(warning)}</li>
+            <li key={warning.kind}>{deckWarningText(tWarning, warning)}</li>
           ))}
         </ul>
       )}

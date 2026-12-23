@@ -831,10 +831,42 @@
     }
   },
   "companion": {
-    "title": "Companion",
+    "title": "Compagnon",
     "zoneHint": "(réserve)",
-    "emptyHint": "Activez <strong>Companion</strong> dans la recherche, puis cliquez une carte Companion. Elle reste séparée de l'onglet Réserve.",
-    "clear": "Retirer"
+    "emptyHint": "Activez <strong>Compagnon</strong> dans la recherche, puis cliquez une carte Compagnon. Elle reste séparée de l'onglet Réserve.",
+    "clear": "Retirer",
+    "rule": {
+      "none": "Aucune contrainte de construction",
+      "maxManaValue": "Valeur de mana de {max} ou moins sur chaque carte de permanent",
+      "evenManaValues": "Valeur de mana paire sur chaque carte non-terrain",
+      "oneColor": "Chaque carte est d’une seule couleur",
+      "maxNonlands": "Au plus {max} cartes non-terrain",
+      "singleton": "Chaque carte non-terrain a un nom différent",
+      "jegantha": "Chaque coût de mana contient au plus un exemplaire de chaque symbole de mana",
+      "kaheera": "Le deck ne contient que des créatures, des terrains et des cartes avec Compagnon",
+      "obosh": "Le deck de départ n’a que des valeurs de mana impaires sur ses cartes non-terrain",
+      "umori": "Les permanents non-terrain du deck partagent un même type de carte",
+      "yorion": "Le deck doit contenir au moins 61 cartes en Commander",
+      "zirda": "Le deck doit respecter la règle de construction de Zirda (voir son texte Oracle)",
+      "oracleText": "Vérifiez que votre deck respecte la règle de compagnon de cette carte (texte Oracle)"
+    }
+  },
+  "deckWarning": {
+    "bannedCards": "Cartes bannies dans le deck : {cards}",
+    "colorIdentity": "Hors de l’identité couleur du commandant : {cards}",
+    "twoCardCombos": "{count, plural, one {# combo infini à 2 cartes détecté} other {# combos infinis à 2 cartes détectés}} : Bracket {bracket} minimum, les brackets 1–3 n’en autorisent aucun",
+    "gameChangerFloor": "{count, plural, one {# Game Changer détecté} other {# Game Changers détectés}} : le deck est au minimum en Bracket {bracket}",
+    "gameChangers": "{count, plural, one {# Game Changer} other {# Game Changers}} : {cards}",
+    "lowRamp": "Peu de cartes de rampe ({count}) : {min} à {max} recommandées",
+    "lowDraw": "Peu de cartes de pioche ({count}) : {min} à {max} recommandées",
+    "lowLands": "Peu de terrains ({count}) : {min} à {max} recommandés",
+    "incompleteDeck": "Le deck ne compte que {count, plural, one {# carte} other {# cartes}} sur {deckSize}",
+    "companionBanned": "Lutri est bannie comme compagnon en Commander.",
+    "companionColors": "L’identité couleur du compagnon ({colors}) sort de celle du commandant",
+    "companionManaValue": "Le compagnon demande une valeur de mana de {max} ou moins sur chaque carte de permanent. À vérifier : {cards}",
+    "companionOddManaValue": "Le compagnon demande des valeurs de mana paires sur les cartes non-terrain : {count, plural, one {# carte en a} other {# cartes en ont}} une impaire",
+    "companionMulticolor": "Le compagnon demande une seule couleur au plus par carte : {count, plural, one {# carte en a} other {# cartes en ont}} plusieurs",
+    "companionNonlandLimit": "Le compagnon autorise au plus {max} cartes non-terrain : le deck en a {count}"
   },
   "community": {
     "upvoteDeck": "Voter pour {name}",
