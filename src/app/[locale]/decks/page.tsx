@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
 import { useInitContext } from "@/components/providers/InitProvider";
 import { useBoundedSession } from "@/hooks/useBoundedSession";
 import { useTranslations } from "next-intl";
@@ -59,6 +58,7 @@ import {
   LibraryCardSkeleton,
 } from "@/components/layout/RouteSkeleton";
 import { Input } from "@/components/ui/Input";
+import { useRouter } from "@/i18n/navigation";
 import { deriveLibraryView } from "@/lib/deck/deck-library-view";
 import {
   filterDecksByTraits,
