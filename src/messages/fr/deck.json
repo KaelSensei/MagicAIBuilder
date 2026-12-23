@@ -271,7 +271,7 @@
       "copies": "{count, plural, one {# exemplaire} other {# exemplaires}}",
       "cost": "Coût de mana : {words}",
       "stats": "Force {power}, endurance {toughness}",
-      "missingText": "Ce deck ne contient pas de texte de règles ici. Si la carte en a un, il se lit sur la carte elle-même.",
+      "missingText": "Ce deck ne contient pas de texte de règles ici. La carte en a peut-être un.",
       "missingCost": "Ce deck ne contient pas de coût de mana pour cette partie de la carte.",
       "missingStats": "Ce deck ne contient ni force ni endurance ici."
     },

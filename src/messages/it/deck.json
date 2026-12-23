@@ -271,7 +271,7 @@
       "copies": "{count, plural, one {# copy} other {# copies}}",
       "cost": "Mana cost: {words}",
       "stats": "Power {power}, toughness {toughness}",
-      "missingText": "This deck holds no rules text here. If the card has some, read it on the card itself.",
+      "missingText": "This deck holds no rules text here. The card may have some.",
       "missingCost": "This deck holds no mana cost for this part of the card.",
       "missingStats": "This deck holds no power and toughness here."
     },
