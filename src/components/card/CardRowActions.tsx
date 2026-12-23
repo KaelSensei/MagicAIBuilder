@@ -19,7 +19,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { CardNoteInline } from "@/components/card/CardNoteInline";
 import { CardRowMoreMenu } from "@/components/card/CardRowMoreMenu";
-import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
+import { PrintingSelectorModalSlot } from "@/components/card/PrintingSelectorModalSlot";
 import {
   DIMMED_ROW_ICON_BUTTON_CLASS,
   ROW_ICON_BUTTON_CLASS,
@@ -221,8 +221,10 @@ function ChangePrintingButton({ card }: { readonly card: DeckCard }) {
       >
         <ImageIcon className="w-3 h-3" aria-hidden="true" />
       </button>
+      {/* Mounted only while open: a deck has a hundred rows, and the builder
+          page's own slots already load the code once the page is idle. */}
       {isOpen && (
-        <PrintingSelectorModal
+        <PrintingSelectorModalSlot
           card={asCatalogCard(card)}
           onSelect={(printing) => void swapCardPrinting(card.id, printing)}
           onClose={() => setIsOpen(false)}
