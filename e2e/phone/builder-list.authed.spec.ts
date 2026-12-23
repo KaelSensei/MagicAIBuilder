@@ -560,6 +560,8 @@ for (const prefix of LOCALE_PREFIXES) {
       await start.tap();
       await expect(boxes).toHaveCount(1);
       await boxes.tap();
+      // The row slides beside its box: the capture waits for it.
+      await waitUntilAtRest(boxes.locator("xpath=..").getByText(/^Last Row/));
       await page.screenshot({
         path: testInfo.outputPath("builder-select-filtered.png"),
       });
