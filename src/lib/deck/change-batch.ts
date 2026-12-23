@@ -8,7 +8,7 @@
  *
  * @module deck/change-batch
  */
-import type { DeckCard, DeckZone } from "./types";
+import type { CardCategory, DeckCard, DeckZone } from "./types";
 
 /** One change to one card. */
 export type DeckChange =
@@ -27,6 +27,13 @@ export type DeckChange =
       cardId: string;
       from: DeckZone;
       to: DeckZone;
+    }
+  | {
+      type: "SET_CATEGORY";
+      deckId: string;
+      cardId: string;
+      from: CardCategory;
+      to: CardCategory;
     };
 
 /** The changes of one action on several cards: one entry of the undo stack. */
@@ -67,6 +74,30 @@ export function moveOf(
     deckId,
     changes: cards.map(({ id: cardId, zone: from }) => ({
       type: "MOVE_ZONE",
+      deckId,
+      cardId,
+      from,
+      to,
+    })),
+  };
+}
+
+/**
+ * The entry that files rows back under the categories they had.
+ *
+ * @param cards - the rows as they were before the change
+ * @param to - the category they were all filed under
+ */
+export function recategorizationOf(
+  deckId: string,
+  cards: readonly DeckCard[],
+  to: CardCategory
+): ChangeBatch {
+  return {
+    type: "BATCH",
+    deckId,
+    changes: cards.map(({ id: cardId, category: from }) => ({
+      type: "SET_CATEGORY",
       deckId,
       cardId,
       from,

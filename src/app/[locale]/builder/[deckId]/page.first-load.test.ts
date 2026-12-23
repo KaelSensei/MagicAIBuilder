@@ -76,6 +76,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Find a card, in the deck's toolbar",
   },
   {
+    file: "src/components/deck/MainSelectionBar.tsx",
+    loadedBy: "src/components/deck/MainSelectionBarSlot.tsx",
+    shown: "once the player selects several cards of the main deck",
+  },
+  {
     file: "src/components/deck/BulkEditModal.tsx",
     loadedBy: "src/components/deck/BulkEditModalSlot.tsx",
     shown: "after a press on Bulk Edit, in the title bar",
