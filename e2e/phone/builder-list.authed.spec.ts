@@ -611,8 +611,8 @@ test(
     ).toBeFocused();
     await expect(page.getByText(/^Showing 1 of /)).toBeInViewport();
     await expect(
-      page.getByText("Swords to Plowshares", { exact: true })
-    ).toBeVisible();
+      rowOf(page, "", "Swords to Plowshares").getByText("Swords to Plowshares")
+    ).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath("deck-figure.png") });
   }
 );
@@ -627,7 +627,9 @@ test(
 
     // Playwright has no long press for both engines: the finger is a pair of
     // pointer events, half a second apart.
-    const name = page.getByText("Last Row main 0", { exact: true });
+    const name = rowOf(page, "", "Last Row main 0").getByText(
+      "Last Row main 0"
+    );
     const finger = { pointerType: "touch", isPrimary: true, pointerId: 1 };
     await name.dispatchEvent("pointerdown", finger);
     const box = page.getByRole("button", { name: "Select Last Row main 0" });
