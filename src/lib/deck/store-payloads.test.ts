@@ -430,11 +430,18 @@ describe("the add-card request each action sends", () => {
     ]);
   });
 
-  it("undo of a removal sends the removed row back with its zone and quantity", async () => {
+  it("undo of a removal sends the removed row back with its zone, quantity and note", async () => {
     useDeckStore.setState({
       decks: {
         [DECK_ID]: openDeck({
-          cards: [{ ...SOL_RING, zone: "sideboard", quantity: 1 }],
+          cards: [
+            {
+              ...SOL_RING,
+              zone: "sideboard",
+              quantity: 1,
+              notes: "Borrowed from Ana",
+            },
+          ],
         }),
       },
     });
@@ -463,6 +470,7 @@ describe("the add-card request each action sends", () => {
         isCommander: false,
         isPartner: false,
         zone: "sideboard",
+        notes: "Borrowed from Ana",
       },
     ]);
   });
