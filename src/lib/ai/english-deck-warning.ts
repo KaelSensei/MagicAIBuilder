@@ -44,6 +44,14 @@ export function englishDeckWarning(warning: DeckWarning): string {
   }
 }
 
+/** The cards that break a companion's rule, as the end of its sentence. */
+function cardsToCheck({
+  names,
+  hasMore,
+}: Extract<CompanionWarning, { hasMore: boolean }>): string {
+  return `check: ${names.join(", ")}${hasMore ? ", …" : ""}`;
+}
+
 /** The sentence of a warning about the companion. */
 function englishCompanionWarning(warning: CompanionWarning): string {
   switch (warning.kind) {
@@ -51,12 +59,24 @@ function englishCompanionWarning(warning: CompanionWarning): string {
       return "Lutri is banned as a companion in Commander.";
     case "companionColors":
       return `Companion color identity (${warning.colors.join(", ")}) is outside commander identity`;
-    case "companionManaValue": {
-      const more = warning.hasMore ? ", …" : "";
-      return `Companion needs mana value ≤ ${warning.max} on each permanent card; check: ${warning.names.join(", ")}${more}`;
-    }
+    case "companionManaValue":
+      return `Companion needs mana value ≤ ${warning.max} on each permanent card; ${cardsToCheck(warning)}`;
+    case "companionLowManaValue":
+      return `Companion needs mana value ≥ ${warning.min} on each nonland card; ${cardsToCheck(warning)}`;
     case "companionOddManaValue":
-      return `Companion needs even mana values on nonland cards; ${warning.count} card(s) have odd mana value`;
+      return `Companion needs an even mana value on each nonland card; ${cardsToCheck(warning)}`;
+    case "companionEvenManaValue":
+      return `Companion needs an odd mana value on each nonland card; ${cardsToCheck(warning)}`;
+    case "companionRepeatedSymbol":
+      return `Companion needs mana costs that never repeat a mana symbol; ${cardsToCheck(warning)}`;
+    case "companionCreatureType":
+      return `Companion needs each creature card to be a Cat, Elemental, Nightmare, Dinosaur or Beast; ${cardsToCheck(warning)}`;
+    case "companionNoSharedType":
+      return "Companion needs a card type that every nonland card shares; the deck has none";
+    case "companionFixedDeckSize":
+      return `Companion can never be used here: it needs ${warning.extra} cards more than the minimum deck size, and this deck must hold exactly ${warning.deckSize}`;
+    case "companionTooFewCards":
+      return `Companion needs at least ${warning.needed} cards in the deck; it has ${warning.count}`;
     case "companionMulticolor":
       return `Companion needs mono-color identity on each card; ${warning.count} multicolor card(s)`;
     case "companionNonlandLimit":

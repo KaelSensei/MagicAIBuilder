@@ -2,6 +2,11 @@
  * Ikoria's companions: which cards are one, the deck-building rule each sets and what a deck
  * breaks, all as values.
  *
+ * Each rule is the card's Oracle text, read on 2026-12-23 at
+ * https://api.scryfall.com/cards/named?exact=<name>. All of them speak of the "starting deck": the
+ * deck without its sideboard, before the commander is set aside (CR 702.139b). The companion itself
+ * is outside the game (CR 702.139a), so no rule reads it.
+ *
  * Deck building, pure. Not responsible for: the words, which the companion's row and the bracket
  * panel give in the player's language (`components/deck/companion-rule-text.ts` and
  * `deck-warning-text.ts`).
@@ -10,7 +15,14 @@
  */
 import type { Deck, DeckCard } from "./types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import type { CompanionWarning } from "./deck-warning";
+import type { BrokenCardRule, CompanionWarning } from "./deck-warning";
+import {
+  cardTypesOf,
+  isNonlandCard,
+  isOutsideKaheeraTypes,
+  repeatsManaSymbol,
+} from "./companion-card";
+import { countDeckCards, deckSizeRuleInFormat } from "./deck-size";
 import { PIP_COLORS } from "./mana-alignment";
 import { isPermanentCard } from "./permanent-card";
 import { sortedUniqueNames } from "./sorted-unique-names";
@@ -19,78 +31,89 @@ import { sortedUniqueNames } from "./sorted-unique-names";
 export const LUTRI_SPELLCHASER_NAME = "Lutri, the Spellchaser";
 
 /**
- * A companion whose rule the player checks by hand: the companions the row states a rule for, and
- * `oracleText` for any other card, whose own text holds it.
+ * A companion whose rule the player checks by hand: Zirda, whose activated abilities (CR 602.1) the
+ * stored text does not tell for certain, and `oracleText` for a card that is none of the ten.
  */
-export type ManualCompanionRule =
-  | "jegantha"
-  | "kaheera"
-  | "obosh"
-  | "umori"
-  | "yorion"
-  | "zirda"
-  | "oracleText";
+export type ManualCompanionRule = "zirda" | "oracleText";
 
 /**
- * Companion deck-building rule shape. Several companions use `custom` because
- * full validation would require deeper rules parsing. `max_cmc` reads permanent cards only: "Each
- * permanent card in your starting deck has mana value 2 or less", Lurrus of the Dream-Den
- * (https://api.scryfall.com/cards/named?exact=Lurrus+of+the+Dream-Den, read 2026-12-20).
+ * A companion's deck-building rule. No card sets `none`, `mono_color` or `nonland_maximum` today.
  */
 export type CompanionCondition =
   | { type: "none" }
+  /** Permanent cards of this mana value or less; instants and sorceries are free (Lurrus). */
   | { type: "max_cmc"; value: number }
-  | { type: "singleton" }
-  | { type: "mono_color"; color: string }
+  /** Nonland cards of this mana value or more (Keruga). */
+  | { type: "min_cmc"; value: number }
+  /** Even mana values only; 0 is even, so lands pass (Gyruda). */
   | { type: "even_cmc" }
+  /** Odd mana values only, lands aside (Obosh). */
+  | { type: "odd_cmc" }
+  /** Nonland cards with different names (Lutri). */
+  | { type: "singleton" }
+  /** No mana symbol twice in one mana cost (Jegantha). */
+  | { type: "distinct_mana_symbols" }
+  /** Creature cards that are Cats, Elementals, Nightmares, Dinosaurs or Beasts (Kaheera). */
+  | { type: "creature_types" }
+  /** One card type that every nonland card has (Umori). */
+  | { type: "shared_card_type" }
+  /** This many cards more than the minimum deck size (Yorion). */
+  | { type: "larger_deck"; extra: number }
+  | { type: "mono_color"; color: string }
   | { type: "nonland_maximum"; value: number }
   | { type: "custom"; rule: ManualCompanionRule };
 
 /** What a companion rule reads of a card: a deck row, or a card judged before it joins the deck. */
 export type CompanionCheckCard = Pick<
   DeckCard,
-  "name" | "cmc" | "typeLine" | "quantity" | "colorIdentity" | "zone"
+  | "name"
+  | "manaCost"
+  | "cmc"
+  | "typeLine"
+  | "oracleText"
+  | "colorIdentity"
+  | "zone"
 >;
 
-/** Cards that count toward Companion restrictions (main + sideboard; not commander/partner/companion row). */
+/**
+ * The deck's rows a companion's rule reads. CR 702.139b: the starting deck is the deck "after you've
+ * set aside any sideboard cards"; Considering is the builder's shortlist, not a part of the deck.
+ *
+ * @param cards - the deck's rows; the commander and the partner, which count too, are apart
+ * @returns the main deck's rows
+ */
 export function deckCardsForCompanionCheck<Card extends Pick<DeckCard, "zone">>(
   cards: readonly Card[]
 ): readonly Card[] {
-  return cards.filter((c) => c.zone !== "maybeboard");
+  return cards.filter((card) => card.zone === "main");
 }
 
-/** Ikoria companions we encode with explicit or custom rules */
-function companionConditionByName(name: string): CompanionCondition | null {
-  if (name === "Gyruda, Doom of Depths") return { type: "even_cmc" };
-  if (name === "Jegantha, the Wellspring") {
-    return { type: "custom", rule: "jegantha" };
-  }
-  if (name === "Kaheera, the Orphanage") {
-    return { type: "custom", rule: "kaheera" };
-  }
-  if (name === "Lurrus of the Dream-Den") return { type: "max_cmc", value: 2 };
-  if (name === "Obosh, the Preypiercer") {
-    return { type: "custom", rule: "obosh" };
-  }
-  if (name === "Umori, the Collector") {
-    return { type: "custom", rule: "umori" };
-  }
-  if (name === "Yorion, Sky Nomad") {
-    return { type: "custom", rule: "yorion" };
-  }
-  if (name === "Zirda, the Dawnwaker") {
-    return { type: "custom", rule: "zirda" };
-  }
-  return null;
-}
+/** The ten companions of Ikoria, by the name on the card, with the rule each sets. */
+const CONDITION_BY_NAME: ReadonlyMap<string, CompanionCondition> = new Map<
+  string,
+  CompanionCondition
+>([
+  ["Gyruda, Doom of Depths", { type: "even_cmc" }],
+  ["Jegantha, the Wellspring", { type: "distinct_mana_symbols" }],
+  ["Kaheera, the Orphanguard", { type: "creature_types" }],
+  ["Keruga, the Macrosage", { type: "min_cmc", value: 3 }],
+  ["Lurrus of the Dream-Den", { type: "max_cmc", value: 2 }],
+  [LUTRI_SPELLCHASER_NAME, { type: "singleton" }],
+  ["Obosh, the Preypiercer", { type: "odd_cmc" }],
+  ["Umori, the Collector", { type: "shared_card_type" }],
+  ["Yorion, Sky Nomad", { type: "larger_deck", extra: 20 }],
+  ["Zirda, the Dawnwaker", { type: "custom", rule: "zirda" }],
+]);
 
 /**
  * @param card - Scryfall card (oracle + keywords)
  * @returns Rule object, or null if the card does not appear to be a Companion
  */
-export function detectCompanionCondition(card: ScryfallCard): CompanionCondition | null {
+export function detectCompanionCondition(
+  card: ScryfallCard
+): CompanionCondition | null {
   if (!isScryfallCompanionCard(card)) return null;
-  const named = companionConditionByName(card.name);
+  const named = CONDITION_BY_NAME.get(card.name);
   if (named) return named;
   return { type: "custom", rule: "oracleText" };
 }
@@ -102,7 +125,7 @@ export function detectCompanionCondition(card: ScryfallCard): CompanionCondition
 export function detectCompanionConditionFromDeckCard(
   card: Pick<DeckCard, "name" | "oracleText">
 ): CompanionCondition | null {
-  const named = companionConditionByName(card.name);
+  const named = CONDITION_BY_NAME.get(card.name);
   if (named) return named;
   if (!oracleIncludesCompanionKeyword(card.oracleText ?? "")) return null;
   return { type: "custom", rule: "oracleText" };
@@ -121,12 +144,10 @@ export function isScryfallCompanionCard(card: ScryfallCard): boolean {
   return oracleIncludesCompanionKeyword(card.oracle_text ?? "");
 }
 
-export function isBannedCompanionInCommander(card: Pick<ScryfallCard, "name">): boolean {
+export function isBannedCompanionInCommander(
+  card: Pick<ScryfallCard, "name">
+): boolean {
   return card.name === LUTRI_SPELLCHASER_NAME;
-}
-
-function isLandTypeLine(typeLine: string): boolean {
-  return typeLine.toLowerCase().includes("land");
 }
 
 /** How many offending names a companion warning gives before it says there are more. */
@@ -137,9 +158,93 @@ export type CompanionCheck =
   | { readonly valid: true; readonly reason?: undefined }
   | { readonly valid: false; readonly reason: CompanionWarning };
 
+/** The answer for a rule the deck meets or not, with what to say when it does not. */
+function checkOf(isMet: boolean, reason: CompanionWarning): CompanionCheck {
+  return isMet ? { valid: true } : { valid: false, reason };
+}
+
+/** The answer for a rule each card keeps or breaks by itself. */
+function checkEachCard(
+  offending: readonly CompanionCheckCard[],
+  rule: BrokenCardRule
+): CompanionCheck {
+  // Unique, alphabetical names keep the sample independent of deck row order.
+  const names = sortedUniqueNames(offending.map((card) => card.name));
+  return checkOf(names.length === 0, {
+    ...rule,
+    names: names.slice(0, NAMED_OFFENDERS),
+    hasMore: names.length > NAMED_OFFENDERS,
+  });
+}
+
+/** A rule about mana values (CR 202.3). Lands are exempt, by the card's words or at 0 (CR 202.3a). */
+type ManaValueRule = Extract<
+  CompanionCondition,
+  { type: "max_cmc" | "min_cmc" | "even_cmc" | "odd_cmc" }
+>;
+
+/** Checks the mana values; {X} counts as 0 in the deck (CR 202.3e), as in Scryfall's figure. */
+function checkManaValues(
+  rule: ManaValueRule,
+  cards: readonly CompanionCheckCard[]
+): CompanionCheck {
+  const nonlandCards = cards.filter(isNonlandCard);
+  switch (rule.type) {
+    case "max_cmc":
+      return checkEachCard(
+        cards.filter((c) => isPermanentCard(c) && c.cmc > rule.value),
+        { kind: "companionManaValue", max: rule.value }
+      );
+
+    case "min_cmc":
+      return checkEachCard(
+        nonlandCards.filter((c) => c.cmc < rule.value),
+        { kind: "companionLowManaValue", min: rule.value }
+      );
+
+    case "even_cmc":
+      return checkEachCard(
+        nonlandCards.filter((c) => c.cmc % 2 !== 0),
+        { kind: "companionOddManaValue" }
+      );
+
+    case "odd_cmc":
+      return checkEachCard(
+        nonlandCards.filter((c) => c.cmc % 2 !== 1),
+        { kind: "companionEvenManaValue" }
+      );
+
+    default: {
+      const _exhaustive: never = rule;
+      return _exhaustive;
+    }
+  }
+}
+
 /**
- * Validates deck + commander + partner against a known Companion rule.
- * Unknown / custom rules return valid (manual check).
+ * Umori: "there must be one card type that each nonland card in your starting deck has" (ruling of
+ * 2020-04-17). No card is named: which ones are too many depends on the type the player picks.
+ */
+function checkSharedCardType(
+  nonlandCards: readonly CompanionCheckCard[]
+): CompanionCheck {
+  const [first, ...others] = nonlandCards.map(cardTypesOf);
+  const isShared =
+    first === undefined ||
+    first.some((type) => others.every((types) => types.includes(type)));
+  return checkOf(isShared, { kind: "companionNoSharedType" });
+}
+
+/**
+ * Checks the cards of the starting deck against a companion's rule (CR 702.139b).
+ *
+ * @param companion - the companion's rule
+ * @param deckCards - the deck's rows; only the main deck is read
+ * @param commander - the commander, which is a card of the starting deck
+ * @param partner - the second commander, likewise
+ * @returns valid, or what breaks the rule. Valid too for a rule no single card breaks
+ *   (`larger_deck`, see {@link getCompanionDeckWarnings}), a rule the player checks (`custom`), and
+ *   `singleton`: its one companion, Lutri, is banned as such, so its rule never decides.
  */
 export function validateCompanionCondition(
   companion: CompanionCondition,
@@ -147,78 +252,53 @@ export function validateCompanionCondition(
   commander: CompanionCheckCard | null,
   partner: CompanionCheckCard | null
 ): CompanionCheck {
-  const pool = deckCardsForCompanionCheck(deckCards);
-  const allCards = [...(commander ? [commander] : []), ...(partner ? [partner] : []), ...pool];
+  const cards = [
+    commander,
+    partner,
+    ...deckCardsForCompanionCheck(deckCards),
+  ].filter((card) => card !== null);
+  const nonlandCards = cards.filter(isNonlandCard);
 
   switch (companion.type) {
     case "none":
-      return { valid: true };
-
-    case "max_cmc": {
-      const violators = allCards.filter(
-        (c) => isPermanentCard(c) && c.cmc > companion.value
-      );
-      if (violators.length > 0) {
-        // Unique, alphabetical names keep the sample independent of deck row order.
-        const names = sortedUniqueNames(violators.map((c) => c.name));
-        return {
-          valid: false,
-          reason: {
-            kind: "companionManaValue",
-            max: companion.value,
-            names: names.slice(0, NAMED_OFFENDERS),
-            hasMore: names.length > NAMED_OFFENDERS,
-          },
-        };
-      }
-      return { valid: true };
-    }
-
-    case "even_cmc": {
-      const violators = allCards.filter(
-        (c) => !isLandTypeLine(c.typeLine) && c.cmc > 0 && c.cmc % 2 !== 0
-      );
-      if (violators.length > 0) {
-        const violatingCopies = violators.reduce((total, card) => total + card.quantity, 0);
-        return {
-          valid: false,
-          reason: { kind: "companionOddManaValue", count: violatingCopies },
-        };
-      }
-      return { valid: true };
-    }
-
     case "singleton":
-      return { valid: true };
-
-    case "mono_color": {
-      const violators = allCards.filter((c) => c.colorIdentity.length > 1);
-      if (violators.length > 0) {
-        return {
-          valid: false,
-          reason: { kind: "companionMulticolor", count: violators.length },
-        };
-      }
-      return { valid: true };
-    }
-
-    case "nonland_maximum": {
-      const nonlands = allCards.filter((c) => !isLandTypeLine(c.typeLine));
-      if (nonlands.length > companion.value) {
-        return {
-          valid: false,
-          reason: {
-            kind: "companionNonlandLimit",
-            max: companion.value,
-            count: nonlands.length,
-          },
-        };
-      }
-      return { valid: true };
-    }
-
+    case "larger_deck":
     case "custom":
       return { valid: true };
+
+    case "max_cmc":
+    case "min_cmc":
+    case "even_cmc":
+    case "odd_cmc":
+      return checkManaValues(companion, cards);
+
+    case "distinct_mana_symbols":
+      return checkEachCard(cards.filter(repeatsManaSymbol), {
+        kind: "companionRepeatedSymbol",
+      });
+
+    case "creature_types":
+      return checkEachCard(cards.filter(isOutsideKaheeraTypes), {
+        kind: "companionCreatureType",
+      });
+
+    case "shared_card_type":
+      return checkSharedCardType(nonlandCards);
+
+    case "mono_color": {
+      const violators = cards.filter((c) => c.colorIdentity.length > 1);
+      return checkOf(violators.length === 0, {
+        kind: "companionMulticolor",
+        count: violators.length,
+      });
+    }
+
+    case "nonland_maximum":
+      return checkOf(nonlandCards.length <= companion.value, {
+        kind: "companionNonlandLimit",
+        max: companion.value,
+        count: nonlandCards.length,
+      });
 
     default: {
       const _exhaustive: never = companion;
@@ -228,13 +308,38 @@ export function validateCompanionCondition(
 }
 
 /**
+ * Yorion: "at least twenty cards more than the minimum deck size". A Commander deck holds exactly
+ * 100 cards (CR 903.5a), so "Yorion can never be your chosen companion in a Commander game" (ruling
+ * of 2020-04-17), unless the commander lifts the maximum, as Whtz does (CR 903.5e).
+ */
+function checkLargerDeck(deck: Deck, extra: number): CompanionCheck {
+  const { minimum, maximum } = deckSizeRuleInFormat(deck);
+  if (maximum !== null) {
+    return checkOf(false, {
+      kind: "companionFixedDeckSize",
+      extra,
+      deckSize: maximum,
+    });
+  }
+  const needed = minimum + extra;
+  const count = countDeckCards(deck);
+  return checkOf(count >= needed, {
+    kind: "companionTooFewCards",
+    needed,
+    count,
+  });
+}
+
+/**
  * What is wrong with the deck's companion, for the companion's row and the bracket panel.
  * None of it stops the player.
  *
  * @param deck - the deck on screen
  * @returns the warnings, none for a deck without a companion
  */
-export function getCompanionDeckWarnings(deck: Deck): readonly CompanionWarning[] {
+export function getCompanionDeckWarnings(
+  deck: Deck
+): readonly CompanionWarning[] {
   const out: CompanionWarning[] = [];
   const comp = deck.companion;
   if (!comp) return out;
@@ -249,7 +354,9 @@ export function getCompanionDeckWarnings(deck: Deck): readonly CompanionWarning[
       ...(deck.partner?.colorIdentity ?? []),
     ]);
     // Canonical WUBRG order, deduplicated, so the warning does not depend on card data order.
-    const bad = PIP_COLORS.filter((c) => comp.colorIdentity.includes(c) && !allowed.has(c));
+    const bad = PIP_COLORS.filter(
+      (c) => comp.colorIdentity.includes(c) && !allowed.has(c)
+    );
     if (bad.length > 0) {
       out.push({ kind: "companionColors", colors: bad });
     }
@@ -257,12 +364,15 @@ export function getCompanionDeckWarnings(deck: Deck): readonly CompanionWarning[
 
   const condition = detectCompanionConditionFromDeckCard(comp);
   if (condition) {
-    const result = validateCompanionCondition(
-      condition,
-      deck.cards,
-      deck.commander,
-      deck.partner
-    );
+    const result =
+      condition.type === "larger_deck"
+        ? checkLargerDeck(deck, condition.extra)
+        : validateCompanionCondition(
+            condition,
+            deck.cards,
+            deck.commander,
+            deck.partner
+          );
     if (!result.valid) {
       out.push(result.reason);
     }
