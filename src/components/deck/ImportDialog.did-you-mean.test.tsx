@@ -65,9 +65,17 @@ const FRENCH_SOL_RING = aPrinting("Sol Ring", "trc", "499", {
   printed_name: "Anneau solaire",
 });
 
-/** The card a misspelt name is close to; any other name is unknown or ambiguous. */
+const OATHSWORN_GIANT = aPrinting("Oathsworn Giant", "ori", "29", {
+  lang: "pt",
+  printed_name: "Soldado Jurado",
+});
+
+/** The card Scryfall's fuzzy match gives a misspelt name; any other name is unknown or ambiguous. */
 const CLOSE_NAMES = new Map<string, ScryfallCard | undefined>([
   ["Sol Rinng", CATALOG[0]],
+  // The live answer to "Sol Rng" on 2026-12-23, a card nobody could mean; the next is made up.
+  ["Sol Rng", OATHSWORN_GIANT],
+  ["Arcne Sgnt", OATHSWORN_GIANT],
   ["Soll Ring", CATALOG[0]],
   ["Aneau solaire", FRENCH_SOL_RING],
   ["Arcane Signnet", CATALOG[2]],
@@ -110,6 +118,17 @@ const api = createInMemoryDeckApi();
 const server = setupMsw(
   ...deckApiHandlers(api),
   http.get("*/cards/named", ({ request }) => namedAnswer(request.url)),
+  http.get("*/cards/autocomplete", ({ request }) => {
+    const start = new URL(request.url).searchParams.get("q") ?? "";
+    const data = [...new Set(CATALOG.map(({ name }) => name))].filter((name) =>
+      name.startsWith(start)
+    );
+    return HttpResponse.json({
+      object: "catalog",
+      total_values: data.length,
+      data,
+    });
+  }),
   http.post("*/cards/collection", async ({ request }) => {
     const { identifiers } = COLLECTION_REQUEST.parse(await request.json());
     const data = identifiers.flatMap(
@@ -397,6 +416,18 @@ describe("ImportDialog: asking Scryfall for close names", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Cards not found in Scryfall (1):Bolt"
     );
+  });
+
+  // "Sol Rng" answers Oathsworn Giant, by its Portuguese name.
+  it("offers no card far from the text typed, but the one it is close to when there is one", async () => {
+    await preview("1 Sol Rng\n1 Arcne Sgnt");
+
+    expect(await offer("Sol Ring")).toBeInTheDocument();
+    await waitFor(() => expect(asked).toEqual(["Sol Rng", "Arcne Sgnt"]));
+    await settle();
+    expect(
+      screen.getAllByRole("button", { name: /, in place of / })
+    ).toHaveLength(1);
   });
 
   it("asks for the first dozen lines only", async () => {

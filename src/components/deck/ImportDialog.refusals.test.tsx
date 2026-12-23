@@ -63,6 +63,9 @@ setupMsw(
   http.get(`${SCRYFALL_API}/cards/named`, () =>
     HttpResponse.json({ object: "error", status: 404 }, { status: 404 })
   ),
+  http.get(`${SCRYFALL_API}/cards/autocomplete`, () =>
+    HttpResponse.json({ object: "catalog", total_values: 0, data: [] })
+  ),
   http.post(COLLECTION_URL, async ({ request }) => {
     const { identifiers } = CollectionBody.parse(await request.json());
     const known = identifiers.filter(({ name }) => name !== UNKNOWN_NAME);

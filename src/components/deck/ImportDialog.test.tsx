@@ -34,7 +34,8 @@ vi.mock(import("@/components/deck/ImportFromUrlTab"), () => ({
 
 // Scryfall knows no name close to one not found: `ImportDialog.did-you-mean.test.tsx` covers the offers.
 setupMsw(
-  http.get("*/cards/named", () => HttpResponse.json({ object: "error", status: 404 }, { status: 404 }))
+  http.get("*/cards/named", () => HttpResponse.json({ object: "error", status: 404 }, { status: 404 })),
+  http.get("*/cards/autocomplete", () => HttpResponse.json({ object: "catalog", total_values: 0, data: [] }))
 );
 
 beforeEach(() => {

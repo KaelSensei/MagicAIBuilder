@@ -30,8 +30,8 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 
 /**
  * How many lines get an offer at most. Scryfall takes two name lookups a second
- * (`ENDPOINT_SPACING_MS`), so a dozen is about six seconds; a list with more misspelt lines than
- * that is better corrected in the text.
+ * (`ENDPOINT_SPACING_MS`) and a line needs one or two, so a dozen is about six to twelve seconds;
+ * a list with more misspelt lines than that is better corrected in the text.
  */
 const MAX_LINES_ASKED = 12;
 
