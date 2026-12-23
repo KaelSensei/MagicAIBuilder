@@ -154,6 +154,17 @@ describe("admittedByRulebreaker", () => {
 });
 
 describe("rulebreakerAdmissions", () => {
+  // CR 903.5e excepts cards from CR 903.5c, which binds the Commander variants only.
+  it("has nothing to admit in a Modern deck that still holds its rulebreaker", () => {
+    const deck = aDeck({
+      format: "modern",
+      commander: asCommander(seluma),
+      cards: [FALLEN_ANGEL, SWAMP],
+    });
+
+    expect([...rulebreakerAdmissions(deck)]).toEqual([]);
+  });
+
   it("maps each admitted main-deck card's row id to its admission, and nothing else", () => {
     const sideboardAngel = {
       ...FALLEN_ANGEL,

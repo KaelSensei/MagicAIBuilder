@@ -5,7 +5,9 @@
  * Format-rules context (still under `lib/deck`, see architecture.md); read by
  * the deck stats, the deck editor, the companion zone and the AI deck check.
  * Rules: CR 903.5c, every colour of a card's identity must be in the
- * commander's (with two commanders, both identities, CR 702.124c). CR 903.5e:
+ * commander's (with two commanders, both identities, CR 702.124c). The rule
+ * belongs to the Commander variants (`hasColorIdentity`): a deck switched to a
+ * constructed format breaks nothing, even while it still holds a commander. CR 903.5e:
  * a rulebreaker commander's exceptions (`modules/format-rules`, the
  * rulebreaker table) admit some cards whatever their identity. CR 113.6n: those
  * exceptions never change a card's legality or banned status, which this file
@@ -22,6 +24,7 @@ import {
   type RulebreakerException,
 } from "@/modules/format-rules";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { getFormatConfig } from "./formats";
 import type { Deck } from "./types";
 
 export interface ColorIdentityViolation {
@@ -124,6 +127,11 @@ function constructionCardOf(card: IdentityCard): ConstructionCard {
   return { typeLine: card.typeLine, manaValue: card.cmc, oracleText: card.oracleText };
 }
 
+/** Whether the deck has a commander whose colours bind it (CR 903.5c), which its format decides. */
+function hasIdentityRule(deck: Pick<Deck, "commander" | "format">): boolean {
+  return deck.commander !== null && getFormatConfig(deck.format).hasColorIdentity;
+}
+
 /** The identity rule of a stored deck's commander and partner. */
 function deckIdentityRule(deck: Deck): DeckIdentityRule {
   return { colors: buildCommanderIdentitySet(deck), exceptions: commandZoneExceptions(deck) };
@@ -134,10 +142,10 @@ function deckIdentityRule(deck: Deck): DeckIdentityRule {
  * less those a rulebreaker commander admits (CR 903.5e), by name then id.
  *
  * @param deck - The deck; only its main zone is checked
- * @returns The violations, empty when the deck has no commander
+ * @returns The violations, empty when the deck has no commander or its format no such rule
  */
 export function getColorIdentityViolations(deck: Deck): readonly ColorIdentityViolation[] {
-  if (!deck.commander) return [];
+  if (!hasIdentityRule(deck)) return [];
   const rule = deckIdentityRule(deck);
   const mainCards = deck.cards.filter((c) => c.zone === "main");
 
@@ -179,10 +187,12 @@ export function admittedByRulebreaker(
  * {@link getColorIdentityViolations} leaves out only because of an exception.
  *
  * @param deck - The deck; only its main zone is read
- * @returns The admissions, empty when the commander is no rulebreaker
+ * @returns The admissions, empty when the commander is no rulebreaker or the format has no
+ *   identity rule to except a card from
  */
 export function rulebreakerAdmissions(deck: Deck): ReadonlyMap<string, RulebreakerAdmission> {
   const admissions = new Map<string, RulebreakerAdmission>();
+  if (!hasIdentityRule(deck)) return admissions;
   for (const card of deck.cards) {
     const admission = card.zone === "main" ? admittedByRulebreaker(deck, card) : undefined;
     if (admission) admissions.set(card.id, admission);
@@ -209,10 +219,11 @@ export function isCardOutsideColorIdentity(
  * Whether the companion's identity leaves the command zone's (CR 903.5c), and
  * no rulebreaker exception of the commander admits it (CR 903.5e).
  *
- * @param deck - The deck; false when it has no commander or no companion
+ * @param deck - The deck; false when it has no commander, no companion, or a format without
+ *   the identity rule
  * @returns True when the companion is outside the deck's colour identity
  */
 export function isCompanionOutsideColorIdentity(deck: Deck): boolean {
-  if (!deck.commander || !deck.companion) return false;
+  if (!deck.companion || !hasIdentityRule(deck)) return false;
   return isOutsideDeckIdentity(deckIdentityRule(deck), deck.companion);
 }

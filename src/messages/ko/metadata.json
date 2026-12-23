@@ -17,6 +17,7 @@
     "title": "{name} by {author}",
     "tableTitle": "{name}, table view",
     "description": "Commander: {commander} · Bracket {bracket} · {format}",
+    "constructedDescription": "{format} · {cardCount, plural, one {# card} other {# cards}}",
     "socialTitle": "{name} by {author}",
     "socialDescription": {
       "commander": "Commander: {name}",
@@ -53,6 +54,7 @@
     "title": "{name}",
     "tableTitle": "{name}, table view",
     "description": "Commander: {commander} · {cardCount, plural, one {# card} other {# cards}} · Bracket {bracket} · {format}",
+    "constructedDescription": "{format} · {cardCount, plural, one {# card} other {# cards}}",
     "noCommander": "No commander",
     "notFound": "Deck not found"
   },
