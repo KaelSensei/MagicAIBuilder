@@ -144,7 +144,7 @@ vi.mock("@/lib/db/deck-api", () => ({
   }),
 }));
 
-import { BulkEditModal } from "./BulkEditModal";
+import { BulkEditOpener } from "./testing/bulk-edit-opener";
 import { useDeckStore } from "@/lib/deck/store";
 import { apiDeckToStoreDeck } from "@/lib/deck/store-factories";
 
@@ -207,9 +207,7 @@ function openStoreDeck(): Deck {
 
 function renderModal(deck: Deck): void {
   renderWithIntl(
-    <BulkEditModal deck={deck}>
-      <button type="button">Open bulk edit</button>
-    </BulkEditModal>
+    <BulkEditOpener deck={deck} />
   );
   fireEvent.click(screen.getByRole("button", { name: "Open bulk edit" }));
 }
@@ -396,13 +394,8 @@ describe("BulkEditModal — saving an edited decklist", () => {
 
   it("names the decklist text box in French", () => {
     const deck = openStoreDeck();
-    renderWithIntl(
-      <BulkEditModal deck={deck}>
-        <button type="button">Ouvrir</button>
-      </BulkEditModal>,
-      { locale: "fr" }
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir" }));
+    renderWithIntl(<BulkEditOpener deck={deck} />, { locale: "fr" });
+    fireEvent.click(screen.getByRole("button", { name: "Open bulk edit" }));
 
     expect(
       screen.getByRole("textbox", { name: "Liste de deck" })

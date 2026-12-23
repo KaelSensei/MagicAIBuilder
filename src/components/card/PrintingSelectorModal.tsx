@@ -16,7 +16,8 @@ import { useCollectionStore } from "@/lib/collection/store";
 import type { CollectionCard } from "@/lib/collection/types";
 
 
-interface PrintingSelectorModalProps {
+/** The card whose printings to show, and what the player does with them. */
+export interface PrintingSelectorModalProps {
   readonly card: ScryfallCard;
   readonly onSelect: (card: ScryfallCard) => void;
   readonly onClose: () => void;
