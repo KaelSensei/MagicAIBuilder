@@ -11,6 +11,11 @@ export default defineConfig({
     // Only include unit tests — E2E tests are run via Playwright separately
     include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/**/*.test.ts"],
     exclude: ["e2e/**", "node_modules/**", ".next/**"],
+    // Vitest's own limit is 5 s. A page test that opens a deck and presses a few
+    // buttons takes 1 to 4 s here, and passed 5 s on a loaded GitHub runner
+    // (PR #2282, 2026-12-23) while its assertions held. Fifteen seconds still
+    // stops a test that hangs; no assertion waits any longer.
+    testTimeout: 15_000,
     // next-auth imports "next/server" without an extension, which Node's ESM
     // loader cannot resolve outside a bundler. Inlining lets Vite resolve it,
     // so a test can drive the real Auth.js route handlers. next-intl's
