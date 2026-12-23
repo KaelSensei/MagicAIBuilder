@@ -7,8 +7,9 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import type { Session } from "next-auth";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CardListItem } from "@/components/card/CardListItem";
+import { addToOtherDeckDialogCode } from "@/components/deck/AddToOtherDeckDialogSlot";
 import type { ApiDeck } from "@/lib/db/deck-api";
 import { useCollectionStore } from "@/lib/collection/store";
 import type { CollectionCard } from "@/lib/collection/types";
@@ -95,6 +96,9 @@ function openDeck(deckId: string): void {
     decks: { [DECK_A.id]: apiDeckToStoreDeck(DECK_A) },
   });
 }
+
+// The deck picker's chunk is there, as soon after its menu opens.
+beforeAll(() => addToOtherDeckDialogCode.load());
 
 beforeEach(() => {
   deckApi.reset();

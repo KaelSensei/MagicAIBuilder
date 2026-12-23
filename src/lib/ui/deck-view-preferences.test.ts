@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { setScreenWidth } from "@/test/screen-width";
 import {
   DECK_VIEW_PREFERENCES_STORAGE_KEY,
   GRID_DENSITIES,
   isGroupFolded,
   readDeckViewPreferences,
+  shownDeckView,
   useDeckViewPreferencesStore,
 } from "./deck-view-preferences";
 
@@ -92,7 +94,7 @@ describe("the view and the card size of the deck editor (I-37 requirement 2.2)",
   });
 
   it("opens the grid when the browser holds a view the editor does not offer", async () => {
-    storeBlob({ viewMode: "stacks" });
+    storeBlob({ viewMode: "table" });
 
     await useDeckViewPreferencesStore.persist.rehydrate();
 
@@ -108,6 +110,84 @@ describe("the view and the card size of the deck editor (I-37 requirement 2.2)",
       viewMode: "list",
       gridCols: 6,
     });
+  });
+});
+
+/** The view the editor shows on a screen narrower than 768 px, or on a wider one. */
+function shownOn(screen: "narrow" | "wide"): string {
+  return shownDeckView(
+    useDeckViewPreferencesStore.getState(),
+    screen === "narrow"
+  );
+}
+
+describe("the stacks (I-37 requirements 2.4 and 2.7)", () => {
+  const choose = useDeckViewPreferencesStore.getState().setViewMode;
+
+  it("come back after a reload", async () => {
+    choose("stacks");
+
+    await reload();
+
+    expect(shownOn("wide")).toBe("stacks");
+  });
+
+  it("give way to the list on a narrow screen when they were chosen on a wide one", async () => {
+    setScreenWidth(768);
+    choose("stacks");
+
+    await reload();
+
+    expect(shownOn("narrow")).toBe("list");
+    expect(shownOn("wide")).toBe("stacks");
+  });
+
+  it("stay on a narrow screen when they were chosen there, reloads included", async () => {
+    setScreenWidth(767);
+    choose("stacks");
+
+    await reload();
+
+    expect(shownOn("narrow")).toBe("stacks");
+    expect(shownOn("wide")).toBe("stacks");
+  });
+
+  it("stay chosen for a narrow screen when they are pressed again on a wide one", () => {
+    setScreenWidth(390);
+    choose("stacks");
+
+    setScreenWidth(1440);
+    choose("stacks");
+
+    expect(shownOn("narrow")).toBe("stacks");
+  });
+
+  it("are no longer chosen for a narrow screen once the player leaves them", () => {
+    setScreenWidth(390);
+    choose("stacks");
+    choose("grid");
+
+    setScreenWidth(1440);
+    choose("stacks");
+
+    expect(shownOn("narrow")).toBe("list");
+  });
+
+  it.each(["list", "grid"] as const)(
+    "leave the %s as it is on a narrow screen",
+    (view) => {
+      choose(view);
+
+      expect(shownOn("narrow")).toBe(view);
+    }
+  );
+
+  it("give way to the list on a narrow screen when the browser holds something else than a yes", async () => {
+    storeBlob({ viewMode: "stacks", stacksOnNarrow: "yes" });
+
+    await useDeckViewPreferencesStore.persist.rehydrate();
+
+    expect(shownOn("narrow")).toBe("list");
   });
 });
 
@@ -209,6 +289,7 @@ describe("readDeckViewPreferences", () => {
       expect(readDeckViewPreferences(persisted)).toEqual({
         viewMode: "grid",
         gridCols: 6,
+        stacksOnNarrow: false,
         foldedGroups: {},
       });
     }

@@ -1,7 +1,7 @@
 "use client";
 /**
- * The deck editor's layout controls: list or grid, and, in the grid, how many
- * cards per row. Both are segmented controls, so each option is a 28 px
+ * The deck editor's layout controls: list, grid or stacks, and, in the grid, how
+ * many cards per row. Both are segmented controls, so each option is a 28 px
  * target, the chosen one is marked without colour alone and pressed for a
  * screen reader (design audit S3). They were 20 px buttons, and the density
  * buttons exposed no state.
@@ -19,6 +19,7 @@ import {
   SegmentedControl,
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
+import { useShownDeckView } from "@/hooks/useShownDeckView";
 import {
   GRID_DENSITIES,
   useDeckViewPreferencesStore,
@@ -35,12 +36,12 @@ function densityOf(value: string): GridDensity | undefined {
 }
 
 /**
- * List and grid toggles, then, in the grid, the density toggles: each shows
- * its icon or number and is named for screen readers ("4 cards per row").
+ * List, grid and stacks toggles, then, in the grid, the density toggles: each
+ * shows its icon or number and is named for screen readers ("4 cards per row").
  */
 export function DeckLayoutControls() {
   const t = useTranslations("builder");
-  const viewMode = useDeckViewPreferencesStore((s) => s.viewMode);
+  const viewMode = useShownDeckView();
   const setViewMode = useDeckViewPreferencesStore((s) => s.setViewMode);
   const gridCols = useDeckViewPreferencesStore((s) => s.gridCols);
   const setGridCols = useDeckViewPreferencesStore((s) => s.setGridCols);
@@ -64,6 +65,13 @@ export function DeckLayoutControls() {
       value: "grid",
       label: t("viewMode.gridView"),
       icon: <LayoutGrid className="h-3 w-3" />,
+      hideLabel: true,
+    },
+    {
+      value: "stacks",
+      label: t("viewMode.stacksView"),
+      // Three rows on their side are three columns.
+      icon: <Rows3 className="h-3 w-3 rotate-90" />,
       hideLabel: true,
     },
   ];

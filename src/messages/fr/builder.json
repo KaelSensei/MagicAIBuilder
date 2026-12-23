@@ -101,6 +101,7 @@
   "viewMode": {
     "listView": "Vue liste",
     "gridView": "Vue grille",
+    "stacksView": "Vue en piles",
     "cardsPerRow": "{count} cartes par ligne",
     "toolbar": "Affichage du deck",
     "layout": "Disposition",

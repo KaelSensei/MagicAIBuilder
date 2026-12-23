@@ -48,10 +48,10 @@ function HeadingText({
   const total = copiesOf(cards);
   return (
     <>
-      <span className="text-xs font-medium text-[var(--text-secondary)]">
+      <span className="text-xs font-medium text-[var(--text-secondary)] in-data-stacks:col-span-2 in-data-stacks:col-start-2 in-data-stacks:truncate in-data-stacks:text-left">
         {label}
       </span>
-      <span className="ml-auto text-xs text-[var(--text-secondary)]">
+      <span className="ml-auto text-xs text-[var(--text-secondary)] in-data-stacks:col-span-2">
         {matches ? t("matching", { shown: copiesOf(matches), total }) : total}
       </span>
       <GroupPriceSubtotal cards={cards} />
@@ -59,8 +59,9 @@ function HeadingText({
   );
 }
 
+/** One line; in a column of the Stacks view, the figures go under the label. */
 const LINE_CLASS =
-  "flex w-full items-center gap-2 rounded px-2 py-1 [@media(pointer:coarse)]:min-h-11";
+  "flex w-full items-center gap-2 rounded px-2 py-1 [@media(pointer:coarse)]:min-h-11 in-data-stacks:grid in-data-stacks:grid-cols-[auto_1fr_auto] in-data-stacks:gap-y-0";
 const DROP_TARGET_CLASS =
   "bg-[var(--accent)]/10 ring-2 ring-inset ring-[var(--accent)]";
 

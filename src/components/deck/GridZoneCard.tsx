@@ -13,6 +13,7 @@ import { Bookmark, GripVertical, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CardImage } from "@/components/card/CardImage";
 import type { CardPicking } from "@/components/deck/card-picking";
+import { CardCategorySelect } from "@/components/deck/CardCategorySelect";
 import { CardPickButton } from "@/components/deck/CardSelectBox";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
@@ -22,7 +23,6 @@ import {
   useCardPickGestures,
 } from "@/components/deck/use-card-pick-gestures";
 import { cn } from "@/components/ui/utils";
-import { EDITABLE_CATEGORIES } from "@/lib/deck/editable-categories";
 import type { CardCategory, DeckCard } from "@/lib/deck/types";
 import type { RulebreakerAdmission } from "@/modules/format-rules";
 
@@ -178,23 +178,11 @@ export function GridZoneCard({
         layout="tile"
       />
       {onChangeCategory && (
-        <select
-          aria-label={t("actions.changeCategoryFor", { name: card.name })}
-          value={card.category}
-          onChange={(event) => {
-            const category = EDITABLE_CATEGORIES.find(
-              (candidate) => candidate === event.currentTarget.value
-            );
-            if (category) onChangeCategory(card.id, category);
-          }}
+        <CardCategorySelect
+          card={card}
+          onChangeCategory={onChangeCategory}
           className="h-7 w-full min-w-0 cursor-pointer rounded bg-transparent px-1 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
-        >
-          {EDITABLE_CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {t(`categories.${category}`)}
-            </option>
-          ))}
-        </select>
+        />
       )}
     </div>
   );
