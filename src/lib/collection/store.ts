@@ -14,6 +14,7 @@ import { postCollectionCard, withCollectionCard } from "./card-add";
 import { indexCollectionCards } from "./parse";
 import { applyCollectionPatchResult, patchCollectionCard } from "./card-patch";
 import { updateCollectionQuantity } from "./quantity-update";
+import { CollectionRefusal, isSessionEnded } from "./request-refusal";
 
 /** Newest `loadCollection` call. An older response must not replace it. */
 let collectionLoadVersion = 0;
@@ -49,26 +50,30 @@ function settleWrite(key: string): { readonly isSyncing: boolean } {
 /**
  * Runs one write and keeps `isSyncing` true until it settles.
  *
- * @param setSyncing - hands the store its new `isSyncing`
+ * @param setState - hands the store its new `isSyncing`, and `sessionEnded` once the write is answered
  * @param action - the action's name, for the log
  * @param write - sends the write and applies its answer; it throws when nothing was saved
  * @returns whether the write was saved; a failure is logged, never thrown
  */
 async function runWrite(
-  setSyncing: (state: { readonly isSyncing: boolean }) => void,
+  setState: (
+    state: Partial<Pick<CollectionStore, "isSyncing" | "sessionEnded">>
+  ) => void,
   action: string,
   write: () => Promise<void>
 ): Promise<CollectionWriteOutcome> {
   const key = newWriteKey();
-  setSyncing(startWrite(key));
+  setState(startWrite(key));
   try {
     await write();
+    setState({ sessionEnded: false });
     return "saved";
   } catch (err) {
     logger.error("Unexpected error", action, err);
+    setState({ sessionEnded: isSessionEnded(err) });
     return "failed";
   } finally {
-    setSyncing(settleWrite(key));
+    setState(settleWrite(key));
   }
 }
 
@@ -78,6 +83,8 @@ export interface CollectionStore {
   collectionCardsFoil: Record<string, CollectionCard>; // keyed by scryfallId (foil)
   isLoading: boolean;
   loadError: boolean;
+  /** Whether the server's last answer was that the session has ended: signing in helps, trying again does not. */
+  sessionEnded: boolean;
   isSyncing: boolean;
 
   // Helpers
@@ -108,6 +115,7 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
   collectionCardsFoil: {},
   isLoading: false,
   loadError: false,
+  sessionEnded: false,
   isSyncing: false,
 
   getByScryfall: (scryfallId: string) => {
@@ -126,18 +134,18 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
   },
 
   hydrateCollection: (rawCards: readonly unknown[]) => {
-    set({ ...indexCollectionCards(rawCards), isLoading: false, loadError: false });
+    set({ ...indexCollectionCards(rawCards), isLoading: false, loadError: false, sessionEnded: false });
   },
 
   loadCollection: async () => {
     const version = ++collectionLoadVersion;
-    set({ isLoading: true, loadError: false });
+    set({ isLoading: true, loadError: false, sessionEnded: false });
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15_000);
     try {
       const res = await fetch("/api/collection", { signal: controller.signal });
       if (version !== collectionLoadVersion) return;
-      if (!res.ok) throw new Error("Failed to load collection");
+      if (!res.ok) throw new CollectionRefusal("Collection load", res.status);
       const payload: unknown = await res.json();
       if (!Array.isArray(payload)) throw new Error("Invalid collection payload");
 
@@ -146,7 +154,7 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
     } catch (err) {
       if (version !== collectionLoadVersion) return;
       logger.error("Unexpected error", "loadCollection", err);
-      set({ loadError: true });
+      set({ loadError: true, sessionEnded: isSessionEnded(err) });
     } finally {
       clearTimeout(timeoutId);
       if (version === collectionLoadVersion) set({ isLoading: false });
@@ -178,7 +186,7 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
       // 404: the row is already gone, removed in another tab or by a request
       // whose answer was lost. Refusing it would make every retry fail.
       if (!res.ok && res.status !== 404)
-        throw new Error("Failed to remove from collection");
+        throw new CollectionRefusal("Collection removal", res.status);
       set((state) => applyCollectionPatchResult(state, id, { kind: "deleted" }));
     }),
 
@@ -191,6 +199,7 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
       setState: (update) => set((state) => update(state)),
       setSyncing: (isSyncing) =>
         set(isSyncing ? startWrite(write) : settleWrite(write)),
+      onAnswered: (error) => set({ sessionEnded: isSessionEnded(error) }),
     });
   },
 

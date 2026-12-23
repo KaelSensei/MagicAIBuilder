@@ -101,7 +101,7 @@ describe("the acquisition plan's subtotal, when a price is unknown", () => {
     theDeckMisses(TWO_UNPRICED_ISLANDS, ONE_UNPRICED_FOREST);
 
     expect(await planSummary()).toBe(
-      "3 to acquire across 1 decks · Known-price subtotal: —"
+      "3 to acquire across 1 deck · Known-price subtotal: —"
     );
     expect(
       screen.getByText("Price unavailable for 3 copies")
@@ -112,7 +112,7 @@ describe("the acquisition plan's subtotal, when a price is unknown", () => {
     theDeckMisses(TWO_SOL_RINGS, ONE_UNPRICED_FOREST);
 
     expect(await planSummary()).toBe(
-      "3 to acquire across 1 decks · Known-price subtotal: USD 5.00"
+      "3 to acquire across 1 deck · Known-price subtotal: USD 5.00"
     );
     // Once under the summary, once on the Forest's own line.
     expect(screen.getAllByText("Price unavailable for 1 copy")).toHaveLength(2);
@@ -122,7 +122,7 @@ describe("the acquisition plan's subtotal, when a price is unknown", () => {
     theDeckMisses(TWO_UNPRICED_ISLANDS, A_DEFERRED_MANA_VAULT);
 
     expect(await planSummary()).toBe(
-      "2 to acquire across 1 decks · Known-price subtotal: —"
+      "2 to acquire across 1 deck · Known-price subtotal: —"
     );
   });
 
@@ -130,7 +130,7 @@ describe("the acquisition plan's subtotal, when a price is unknown", () => {
     theDeckMisses(ONE_UNPRICED_FOREST);
 
     expect(await planSummary("fr")).toBe(
-      "1 à acquérir pour 1 decks · Sous-total des prix connus : —"
+      "1 à acquérir pour 1 deck · Sous-total des prix connus : —"
     );
     expect(
       screen.getByText("Prix indisponible pour 1 exemplaire")

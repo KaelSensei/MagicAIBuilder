@@ -34,7 +34,7 @@
     "noDecks": "Create a deck to start a purchase plan.",
     "complete": "All cards needed for these decks are in your collection.",
     "nothingToBuyNow": "Nothing to buy now: every missing copy is deferred.",
-    "summary": "{count} to acquire across {decks} decks · Known-price subtotal: {cost}",
+    "summary": "{count} to acquire across {decks, plural, one {# deck} other {# decks}} · Known-price subtotal: {cost}",
     "unpriced": "Price unavailable for {count, plural, one {# copy} other {# copies}}",
     "requiredAcrossDecks": "{count, plural, one {# copy} other {# copies}} required across {decks, plural, one {# deck} other {# decks}}",
     "toAcquire": "{count} to acquire",
@@ -46,6 +46,8 @@
   "loading": "Loading collection…",
   "loadFailed": "Could not refresh your collection. Your saved cards are unchanged.",
   "retry": "Try again",
+  "sessionEnded": "Your session has ended. Sign in again to see and change your collection.",
+  "signIn": "Sign in",
   "stats": {
     "uniqueCards": "Unique Cards",
     "totalCards": "Total Cards",
@@ -70,11 +72,47 @@
     "listView": "List view",
     "layout": "Layout"
   },
+  "filter": {
+    "label": "Show",
+    "all": "All cards",
+    "foil": "Foil",
+    "nonfoil": "Non-foil",
+    "unpriced": "Without a price"
+  },
+  "sort": {
+    "label": "Sort by",
+    "name": {
+      "asc": "Name, A to Z",
+      "desc": "Name, Z to A"
+    },
+    "value": {
+      "desc": "Value of all copies, highest first",
+      "asc": "Value of all copies, lowest first"
+    },
+    "price": {
+      "desc": "Price of one copy, highest first",
+      "asc": "Price of one copy, lowest first"
+    },
+    "quantity": {
+      "desc": "Copies owned, most first",
+      "asc": "Copies owned, fewest first"
+    }
+  },
+  "pages": {
+    "label": "Pages of your collection",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page",
+    "of": "of {count, number}",
+    "total": "{count, plural, one {# card} other {# cards}}",
+    "range": "Cards {first, number} to {last, number} of {total, number}"
+  },
   "empty": {
     "title": "Your collection is empty.",
     "purpose": "Add the cards you own, and your decks will show which ones you have and which you still need to buy.",
     "addCards": "Add cards",
-    "noMatch": "No cards match your search.",
+    "noMatch": "No cards match your search and filter.",
+    "showAll": "Show all cards",
     "importFile": "Import a file"
   },
   "listHeaders": {
@@ -85,6 +123,7 @@
     "value": "Value"
   },
   "foilBadge": "Foil",
+  "priceEach": "{price} each",
   "quantityControl": {
     "input": "Quantity owned for {name}",
     "decrease": "Decrease {name} quantity",
@@ -104,7 +143,8 @@
     "removed": "Could not remove {name} from your collection. Try again.",
     "quantity": "The new quantity of {name} was not saved. Try again.",
     "printing": "The printing of {name} was not changed. Try again.",
-    "printingsLoad": "Could not load the printings of {name}. Try again."
+    "printingsLoad": "Could not load the printings of {name}. Try again.",
+    "signedOut": "The change to {name} was not saved: your session has ended. Sign in again."
   },
   "ownership": {
     "owned": "Owned",
