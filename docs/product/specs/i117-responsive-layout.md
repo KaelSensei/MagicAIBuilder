@@ -141,8 +141,8 @@ Slices 1 to 5 are done and 6 and 7 partly done (2026-12-22). The rest of 6, 7 an
 
 Requirement 6.1 also reached, since slice 7 started:
 
-- the public deck page's Edit, Copy link, Save deck and Report deck links, and the Follow button, 44 px on touch (#TODO-i36-public-deck-page);
-- the folder tabs of My Decks and the fields and buttons of their panel, 44 px on touch (#TODO-i01-folder-changes-answer).
+- the public deck page's Edit, Copy link, Save deck and Report deck links, and the Follow button, 44 px on touch (#2272);
+- the folder tabs of My Decks and the fields and buttons of their panel, 44 px on touch (#2273).
 
 ## Decisions
 

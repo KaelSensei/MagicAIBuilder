@@ -722,7 +722,7 @@ Nothing in the roadmap entry was dropped. The section below is the initiative te
   - [x] Serialize card-note saves and restore the last confirmed note after a failed latest edit (#872).
   - [x] Recover individual failed bulk zone moves without rolling back successfully saved cards (#871). Broader mutation recovery remains open.
   - [x] Take back a bulk move or removal in one undo, in the three zones; cards whose save was refused leave the entry, and one message reports them (#2268).
-  - [x] Undo the removal of a card with its private note, on the server as on screen, and of a card saved without a picture (#TODO-undo-keeps-card-note).
+  - [x] Undo the removal of a card with its private note, on the server as on screen, and of a card saved without a picture (#2271).
   - [ ] An older undo of a zone move finds its card again after a removal of that card was undone. Today the restored row has a new id, so `undoZoneMove` (`src/lib/deck/store.ts`) does nothing and says nothing.
 - [ ] Add Docker-backed E2E coverage for add, move, reload and recovery flows.
   - [x] Verify a rejected searched-card addition disappears, remains absent after reload, and can be retried successfully in Docker-backed Playwright (#1090). Other recovery variants remain open.
@@ -745,7 +745,7 @@ Nothing in the roadmap entry was dropped. The section below is the initiative te
   - [x] Keep the existing compact indicator active across concurrent zone writes and overlapping card-note saves (#870, #874). Activity tracking for other mutation types remains open.
   - [x] Preserve pending quantity, note and zone save activity regardless of which write finishes first (#877, #878). Other mutation types remain outside this coverage.
 - [x] Organize decks into user-defined folders, with move, filter and bulk-move actions.
-  - [x] Say when a folder change was refused or lost, keep the buttons usable, answer 409 for a name already used, and show a deleted folder's decks under "Unfiled" at once (#TODO-i01-folder-changes-answer).
+  - [x] Say when a folder change was refused or lost, keep the buttons usable, answer 409 for a name already used, and show a deleted folder's decks under "Unfiled" at once (#2273).
 - [x] Save reusable card packages such as mana bases, interaction suites or tribal cores and preview their legal additions before applying them.
 - [x] Honor existing named capped-copy exceptions in singleton card packages, counting existing copies and quantities across printings (#850).
 - [x] Apply existing format copy limits to non-singleton card packages, combining deck and package quantities across printings (#852).
