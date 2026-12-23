@@ -16,7 +16,7 @@ const GROUP_CASES: readonly (readonly [
   ["legality", { kind: "bannedCards", names: ["Griselbrand"] }],
   ["legality", { kind: "colorIdentity", names: ["Lightning Bolt"] }],
   ["legality", { kind: "incompleteDeck", count: 90, deckSize: 100 }],
-  ["legality", { kind: "companionBanned" }],
+  ["legality", { kind: "companionBanned", format: "brawl" }],
   ["legality", { kind: "companionColors", colors: ["U", "R"] }],
   [
     "legality",

@@ -55,12 +55,18 @@ import {
   commanderGameChangerToast,
   gameChangerAddedToast,
   partlyMovedToast,
+  refusedCompanionToast,
   unpairableToast,
 } from "@/lib/deck/notice-toasts";
 import { useToastStore, type ToastMessage } from "@/hooks/useToast";
 import { logger } from "@/lib/logger";
 import {
-  isBannedCompanionInCommander,
+  storedSearchViewMode,
+  storeSearchViewMode,
+  type SearchViewMode,
+} from "@/lib/search/search-view-preference";
+import {
+  isRefusedCompanion,
   isScryfallCompanionCard,
 } from "@/lib/deck/companion";
 import {
@@ -88,10 +94,12 @@ import {
   removalOf,
   withLeftOversTogether,
   withoutRefusedChanges,
+  withRowRenamed,
   type ChangeBatch,
   type DeckAction,
   type DeckChange,
 } from "./change-batch";
+import { oneAtATime } from "./one-at-a-time";
 import {
   createDeckDetailSaves,
   type DeckDetailField,
@@ -755,8 +763,9 @@ export interface DeckStore {
   setBannedNames: (names: Set<string>) => void;
 
   // View preferences
-  searchViewMode: "grid" | "list";
-  setSearchViewMode: (mode: "grid" | "list") => void;
+  searchViewMode: SearchViewMode;
+  /** Lays the search results out and remembers the choice in this browser. */
+  setSearchViewMode: (mode: SearchViewMode) => void;
 
   // Sort & group preferences
   sortField: SortField;
@@ -1512,6 +1521,7 @@ async function undoRemoval(
             replaceUndoCardId(cards, last.card.id, saved.id)
           ),
         },
+        undoStack: withRowRenamed(state.undoStack, last.card.id, saved.id),
       };
     });
   } catch (err) {
@@ -1654,6 +1664,39 @@ async function undoBatch(
   return undone.includes(true) ? true : undefined;
 }
 
+/** Undo pressed again waits for the undo before it: {@link undoLastChange} says why. */
+const undosInTurn = oneAtATime();
+
+/**
+ * Takes back the last entry of the undo stack, for {@link DeckStore.undo}.
+ *
+ * Runs one at a time: an undone removal comes back as a new row, and the entry
+ * under it can only name that row once the server has answered its id.
+ */
+async function undoLastChange({ set, get }: StoreAccess): Promise<void> {
+  const { undoStack } = get();
+  if (undoStack.length === 0) return;
+  const last = undoStack.at(-1);
+  if (!last) return;
+  if (!get().decks[last.deckId]) {
+    useToastStore.getState().add("error", UNDO_NEEDS_ITS_DECK_TOAST);
+    return;
+  }
+  // Pop the action
+  set((s) => ({ undoStack: s.undoStack.slice(0, -1) }));
+
+  const applied =
+    last.type === "BATCH"
+      ? await undoBatch({ set, get }, last)
+      : await undoChange(
+          { set, get, settleFailure: settleFailedWrite },
+          last
+        );
+  if (!applied) return;
+  if (!get().decks[last.deckId]) return;
+  useToastStore.getState().add("info", DECK_NOTICE_TOASTS.undoApplied);
+}
+
 /** Runs {@link DeckStore.bulkMoveToZone}. */
 async function moveCardsTogether(
   { set, get }: StoreAccess,
@@ -1737,7 +1780,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         ? state
         : { bannedNames: names }
     ),
-  setSearchViewMode: (mode) => set({ searchViewMode: mode }),
+  setSearchViewMode: (mode) => {
+    set({ searchViewMode: mode });
+    storeSearchViewMode(mode);
+  },
 
   setSortField: (field) => {
     set({ sortField: field });
@@ -1763,29 +1809,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     saveSortPreference(pref);
   },
 
-  undo: async () => {
-    const { undoStack } = get();
-    if (undoStack.length === 0) return;
-    const last = undoStack.at(-1);
-    if (!last) return;
-    if (!get().decks[last.deckId]) {
-      useToastStore.getState().add("error", UNDO_NEEDS_ITS_DECK_TOAST);
-      return;
-    }
-    // Pop the action
-    set((s) => ({ undoStack: s.undoStack.slice(0, -1) }));
-
-    const applied =
-      last.type === "BATCH"
-        ? await undoBatch({ set, get }, last)
-        : await undoChange(
-            { set, get, settleFailure: settleFailedWrite },
-            last
-          );
-    if (!applied) return;
-    if (!get().decks[last.deckId]) return;
-    useToastStore.getState().add("info", DECK_NOTICE_TOASTS.undoApplied);
-  },
+  undo: () => undosInTurn(() => undoLastChange({ set, get })),
 
   forceSave: async () => {
     const { activeDeckId } = get();
@@ -2231,15 +2255,11 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       return;
     }
 
-    // Lutri's condition ("Each nonland card in your starting deck has a
-    // different name") always holds in a singleton deck (CR 903.5b,
-    // MagicCompRules-20261106.txt:6958), so the Commander banned list bans it
-    // as a companion only (https://magic.wizards.com/en/banned-restricted-list,
-    // checked 2026-11-10 in docs/references/banlists.md). No CR rule bans it.
-    if (isBannedCompanionInCommander(card)) {
+    // Lutri: the formats that refuse it, and their sources, are in `companion.ts`.
+    if (isRefusedCompanion(card, deck.format)) {
       useToastStore
         .getState()
-        .add("warning", DECK_NOTICE_TOASTS.bannedCompanion);
+        .add("warning", refusedCompanionToast(deck.format));
       return;
     }
 
@@ -3227,6 +3247,11 @@ export async function asOneDeckWrite<T>(work: () => Promise<T>): Promise<T> {
 }
 
 if (typeof window !== "undefined") {
+  // Set beside the initial state, never in it: hydration renders the initial
+  // state, as the server did, and the stored layout applies right after.
+  const searchViewMode = storedSearchViewMode();
+  if (searchViewMode) useDeckStore.setState({ searchViewMode });
+
   useDeckStore.subscribe((state) => {
     const guestDeck = state.decks[GUEST_DECK_ID];
     if (guestDeck) saveGuestDeck(guestDeck);

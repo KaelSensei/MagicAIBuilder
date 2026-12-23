@@ -77,9 +77,14 @@ const WORDINGS: readonly WordingCase[] = [
     fr: "Le deck ne compte que 60 cartes sur 100",
   },
   {
-    warning: { kind: "companionBanned" },
-    en: "Lutri is banned as a companion in Commander.",
-    fr: "Lutri est bannie comme compagnon en Commander.",
+    warning: { kind: "companionBanned", format: "commander" },
+    en: "Lutri cannot be a companion in Commander.",
+    fr: "Lutri ne peut pas être un compagnon en Commander.",
+  },
+  {
+    warning: { kind: "companionBanned", format: "brawl" },
+    en: "Lutri cannot be a companion in Brawl.",
+    fr: "Lutri ne peut pas être un compagnon en Brawl.",
   },
   {
     warning: { kind: "companionColors", colors: ["U", "R"] },

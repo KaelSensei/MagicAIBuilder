@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { planBulkEdit, resolveBulkEdit } from "./bulk-edit";
 import { parseTextDecklist } from "./import";
+import type { DeckFormat } from "./formats";
 import type { DeckCard } from "./types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { buildScryfallNameIndex } from "@/lib/scryfall/name-index";
@@ -147,7 +148,8 @@ describe("resolveBulkEdit — command zone", () => {
           keywords: ["Partner"],
           oracle_text: PARTNER_LINE,
         }),
-      ])
+      ]),
+      "commander"
     );
 
     expect(plan.removedCardIds).toEqual([]);
@@ -175,9 +177,13 @@ describe("resolveBulkEdit — command zone", () => {
   });
 
   /** Resolves an edited list against an empty deck, every name found. */
-  function resolveText(text: string, cards: readonly ScryfallCard[]) {
+  function resolveText(
+    text: string,
+    cards: readonly ScryfallCard[],
+    format: DeckFormat = "commander"
+  ) {
     const plan = planBulkEdit(deckOf([]), parseTextDecklist(text));
-    return resolveBulkEdit(plan, buildScryfallNameIndex(cards));
+    return resolveBulkEdit(plan, buildScryfallNameIndex(cards), format);
   }
 
   it("refuses a partner a Father & son commander cannot pair with", () => {
@@ -248,20 +254,31 @@ describe("resolveBulkEdit — command zone", () => {
     expect(result).toEqual({ status: "invalidCompanion", name: "Sol Ring" });
   });
 
-  it("refuses Lutri, banned as a Commander companion", () => {
-    const result = resolveText(
-      "Commander\n1 Atraxa, Praetors' Voice\nCompanion\n1 Lutri, the Spellchaser",
-      [
-        scryfall("Atraxa, Praetors' Voice"),
-        scryfall("Lutri, the Spellchaser", {
-          keywords: ["Companion", "Flash"],
-        }),
-      ]
+  describe("Lutri as the companion", () => {
+    const resolveLutri = (format: DeckFormat) =>
+      resolveText(
+        "Commander\n1 Atraxa, Praetors' Voice\nCompanion\n1 Lutri, the Spellchaser",
+        [
+          scryfall("Atraxa, Praetors' Voice"),
+          scryfall("Lutri, the Spellchaser", {
+            keywords: ["Companion", "Flash"],
+          }),
+        ],
+        format
+      );
+
+    it.each(["commander", "brawl", "oathbreaker"] as const)(
+      "is refused in a %s deck",
+      (format) => {
+        expect(resolveLutri(format)).toEqual({
+          status: "invalidCompanion",
+          name: "Lutri, the Spellchaser",
+        });
+      }
     );
 
-    expect(result).toEqual({
-      status: "invalidCompanion",
-      name: "Lutri, the Spellchaser",
+    it("is accepted in a deck switched to a format that allows it", () => {
+      expect(resolveLutri("modern")).toMatchObject({ status: "ready" });
     });
   });
 
