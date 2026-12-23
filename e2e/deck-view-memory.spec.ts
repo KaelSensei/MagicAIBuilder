@@ -3,7 +3,8 @@
  * or grid, the cards per row and the folded groups come back after a reload
  * (requirements 2.2 and 3.1). The grid shows the same group headings as the
  * list (2.3), and a heading stays on screen while its cards scroll, on a
- * desktop and on a phone (3.2).
+ * desktop and on a phone (3.2). The search results' own list or grid comes
+ * back too.
  *
  * The heading's place is measured, because a class name does not prove that a
  * heading sticks: the scroll container's padding moves the point it sticks at.
@@ -105,6 +106,28 @@ test.describe("The builder remembers the deck's view", () => {
     await reloadBuilder(page);
 
     await expect(threePerRow).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("lists the search results as rows again after a reload", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(LONG_DECK);
+    await suppressOnboarding(page);
+    await page.goto(`/builder/${deckId}`);
+    await waitForBuilder(page);
+    const listView = page
+      .getByRole("group", { name: "Result view" })
+      .getByRole("button", { name: "List view" });
+    await page.getByTestId("search-input").fill("lightning bolt");
+    await listView.click();
+
+    await reloadBuilder(page);
+    await page.getByTestId("search-input").fill("lightning bolt");
+
+    await expect(listView).toHaveAttribute("aria-pressed", "true", {
+      timeout: 15000,
+    });
   });
 
   test("keeps a folded group folded after a reload, then folds and opens them all", async ({

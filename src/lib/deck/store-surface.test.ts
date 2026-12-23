@@ -7,8 +7,9 @@
  * plan P1-06, DB-09..DB-35), so that a slice which drops an action, stops
  * saving a preference or stops writing the guest deck back fails here first.
  * Every test loads a fresh store module, because the store reads the saved
- * sort preference once, when the module is evaluated. No internal module is
- * mocked: preferences and the guest deck go through jsdom's `localStorage`.
+ * sort preference and search layout once, when the module is evaluated. No
+ * internal module is mocked: preferences and the guest deck go through jsdom's
+ * `localStorage`.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as StoreModule from "@/lib/deck/store";
@@ -221,13 +222,61 @@ describe("deck store view preference", () => {
     expect(useDeckStore.getState().searchViewMode).toBe("grid");
   });
 
-  it("currently keeps the search results' view in memory only, so a reload resets it (pinned; see DB-35)", async () => {
-    const useDeckStore = await freshStore();
-    useDeckStore.getState().setSearchViewMode("list");
+  it.each(["list", "grid"] as const)(
+    "shows the search results as a %s again after a reload, once chosen",
+    async (mode) => {
+      const useDeckStore = await freshStore();
+      useDeckStore.getState().setSearchViewMode("list");
+      useDeckStore.getState().setSearchViewMode(mode);
 
-    expect(localStorage).toHaveLength(0);
-    const reloaded = (await freshStore()).getState();
-    expect(reloaded.searchViewMode).toBe("grid");
+      const reloaded = await freshStore();
+
+      expect(reloaded.getState().searchViewMode).toBe(mode);
+    }
+  );
+
+  // The server has no stored view: React's hydration reads the initial state, as the server did.
+  it("keeps the grid as its initial state, whatever this browser stored", async () => {
+    (await freshStore()).getState().setSearchViewMode("list");
+
+    const reloaded = await freshStore();
+
+    expect(reloaded.getInitialState().searchViewMode).toBe("grid");
+  });
+
+  it("starts in the grid when this browser stored a view the results do not have", async () => {
+    localStorage.setItem("mab-search-view-mode", "stacks");
+
+    const useDeckStore = await freshStore();
+
+    expect(useDeckStore.getState().searchViewMode).toBe("grid");
+  });
+
+  it("still changes the view when this browser refuses to store it", async () => {
+    const useDeckStore = await freshStore();
+    const setItem = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError");
+      });
+
+    useDeckStore.getState().setSearchViewMode("list");
+    setItem.mockRestore();
+
+    expect(useDeckStore.getState().searchViewMode).toBe("list");
+  });
+
+  it("starts in the grid when this browser blocks its storage", async () => {
+    const getItem = vi
+      .spyOn(Storage.prototype, "getItem")
+      .mockImplementation(() => {
+        throw new DOMException("blocked", "SecurityError");
+      });
+
+    const useDeckStore = await freshStore();
+    getItem.mockRestore();
+
+    expect(useDeckStore.getState().searchViewMode).toBe("grid");
   });
 });
 

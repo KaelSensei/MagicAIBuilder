@@ -61,6 +61,11 @@ import {
 import { useToastStore, type ToastMessage } from "@/hooks/useToast";
 import { logger } from "@/lib/logger";
 import {
+  storedSearchViewMode,
+  storeSearchViewMode,
+  type SearchViewMode,
+} from "@/lib/search/search-view-preference";
+import {
   isRefusedCompanion,
   isScryfallCompanionCard,
 } from "@/lib/deck/companion";
@@ -758,8 +763,9 @@ export interface DeckStore {
   setBannedNames: (names: Set<string>) => void;
 
   // View preferences
-  searchViewMode: "grid" | "list";
-  setSearchViewMode: (mode: "grid" | "list") => void;
+  searchViewMode: SearchViewMode;
+  /** Lays the search results out and remembers the choice in this browser. */
+  setSearchViewMode: (mode: SearchViewMode) => void;
 
   // Sort & group preferences
   sortField: SortField;
@@ -1774,7 +1780,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         ? state
         : { bannedNames: names }
     ),
-  setSearchViewMode: (mode) => set({ searchViewMode: mode }),
+  setSearchViewMode: (mode) => {
+    set({ searchViewMode: mode });
+    storeSearchViewMode(mode);
+  },
 
   setSortField: (field) => {
     set({ sortField: field });
@@ -3238,6 +3247,11 @@ export async function asOneDeckWrite<T>(work: () => Promise<T>): Promise<T> {
 }
 
 if (typeof window !== "undefined") {
+  // Set beside the initial state, never in it: hydration renders the initial
+  // state, as the server did, and the stored layout applies right after.
+  const searchViewMode = storedSearchViewMode();
+  if (searchViewMode) useDeckStore.setState({ searchViewMode });
+
   useDeckStore.subscribe((state) => {
     const guestDeck = state.decks[GUEST_DECK_ID];
     if (guestDeck) saveGuestDeck(guestDeck);
