@@ -637,6 +637,7 @@ describe("ShareDeckView of a deck without brackets", () => {
     const header = screen.getByTestId("share-header");
     expect(header).toHaveTextContent(/Bracket \d/);
     expect(header).toHaveTextContent(/Game Changer/);
+    expect(screen.getAllByTitle("Game Changer")).not.toHaveLength(0);
   });
 
   it.each(["modern", "oathbreaker"])(
@@ -648,6 +649,7 @@ describe("ShareDeckView of a deck without brackets", () => {
 
       expect(screen.queryByText(/bracket/i)).toBeNull();
       expect(screen.queryByText(/game changers?$/i)).toBeNull();
+      expect(screen.queryAllByTitle("Game Changer")).toEqual([]);
     }
   );
 });

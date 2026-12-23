@@ -49,6 +49,7 @@ function renderList(
   const previews: (string | null)[] = [];
   const { container } = renderWithIntl(
     <ReadOnlyDeckList
+      format="commander"
       cards={cards}
       onPreview={(card) => previews.push(card?.name ?? null)}
     />,

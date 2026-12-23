@@ -16,14 +16,14 @@
   "deck": {
     "title": "{name} by {author}",
     "tableTitle": "{name}, table view",
-    "description": "Commander: {commander} · Bracket {bracket} · {format}",
+    "description": "Commander: {commander}{bracket, select, none {} other { · Bracket {bracket}}} · {format}",
     "constructedDescription": "{format} · {cardCount, plural, one {# card} other {# cards}}",
     "socialTitle": "{name} by {author}",
     "socialDescription": {
       "commander": "Commander: {name}",
       "partners": "Commanders: {first} and {second}",
       "noCommander": "No commander",
-      "summary": "{commanders} · {cardCount, plural, one {# card} other {# cards}} · Target bracket {bracket}"
+      "summary": "{commanders} · {cardCount, plural, one {# card} other {# cards}}{bracket, select, none {} other { · Target bracket {bracket}}}"
     },
     "componentEmbed": {
       "byline": "by {author}",
@@ -53,7 +53,7 @@
   "share": {
     "title": "{name}",
     "tableTitle": "{name}, table view",
-    "description": "Commander: {commander} · {cardCount, plural, one {# card} other {# cards}} · Bracket {bracket} · {format}",
+    "description": "Commander: {commander} · {cardCount, plural, one {# card} other {# cards}}{bracket, select, none {} other { · Bracket {bracket}}} · {format}",
     "constructedDescription": "{format} · {cardCount, plural, one {# card} other {# cards}}",
     "noCommander": "No commander",
     "notFound": "Deck not found"
