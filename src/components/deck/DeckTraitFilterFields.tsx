@@ -123,7 +123,7 @@ function BracketField({ value, onChange }: BracketFieldProps) {
           pressed={value.includes(level)}
           onPress={() => onChange(withBracketToggled(value, level))}
         >
-          {`${level} ${t(`bracket.name.${level}`)}`}
+          {level} {t(`bracket.name.${level}`)}
         </FilterToggle>
       ))}
     </ToggleGroup>
