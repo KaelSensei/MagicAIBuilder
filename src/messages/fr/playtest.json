@@ -7,6 +7,35 @@
     "multiplayer": "Partie multijoueur (plus de deux joueurs)",
     "action": "Piocher la main de départ"
   },
+  "keepDrill": {
+    "open": "Exercice : garder ou mulligan",
+    "openHint": "Jugez des mains de départ de ce deck, puis voyez l’avis du guide.",
+    "tooFewCards": "L’exercice distribue des mains de sept cartes. Ajoutez d’abord des cartes au deck principal.",
+    "heading": "Main {number} : {stage, select, freeSeven {main de sept gratuite} other {première main de sept}}",
+    "question": "{stage, select, freeSeven {La garder, ou faire un mulligan à six cartes ?} other {La garder, ou faire le mulligan gratuit ?}}",
+    "cards": "Cartes en main",
+    "keep": "Garder",
+    "mulligan": "Mulligan",
+    "outcome": {
+      "matched": "{call, select, keep {Vous gardez, comme le guide.} other {Vous faites un mulligan, comme le guide.}}",
+      "missed": "{call, select, keep {Vous gardez, mais le guide fait un mulligan.} other {Vous faites un mulligan, mais le guide garde.}}",
+      "judgment": "Les deux réponses se défendent : cette main ne compte pas.",
+      "noRule": "Le guide n’a pas de règle pour cette main : elle ne compte pas."
+    },
+    "next": "Main suivante",
+    "takeFreeSeven": "Piocher la main gratuite",
+    "finish": "Terminer l’exercice",
+    "leave": "Retour",
+    "score": {
+      "title": "Résultat de l’exercice",
+      "share": "{matched} sur {scored, plural, one {# réponse} other {# réponses}} comme le guide : {share}.",
+      "none": "Le guide n’a donné aucun avis net sur ces mains : il n’y a pas de score.",
+      "judgment": "Décisions serrées (écart de moins de 2 %), non comptées : {count}",
+      "noRule": "Mains sans règle, non comptées : {count}",
+      "notRecorded": "Les mains de l’exercice ne sont pas enregistrées comme sessions de test.",
+      "again": "Recommencer un exercice"
+    }
+  },
   "savedVersion": {
     "name": "Version sauvegardée : {name}",
     "notice": "Vous jouez la version sauvegardée « {name} ». Votre deck actuel ne change pas."
