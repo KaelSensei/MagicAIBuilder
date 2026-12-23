@@ -17,6 +17,7 @@
  *
  * @module deck/exports/arena
  */
+import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { arenaPrintingOf } from "./arena-printing";
 import { cardLineWriter, type CardLineWriter } from "./card-line";
@@ -27,7 +28,7 @@ import {
   type ExportNotice,
   type ExportResult,
 } from "./contract";
-import { droppedZone } from "./notices";
+import { droppedZone, leftoverCommandersMoved } from "./notices";
 
 /** Arena's section headings, in the order the export writes them. */
 const SECTIONS = ["Companion", "Commander", "Deck"] as const;
@@ -68,7 +69,8 @@ function oneCopy(section: ArenaSection, card: DeckCard | null): ArenaEntry[] {
  * The cards the export writes, in the order it writes them: the companion,
  * the commander and partner, then the main deck.
  */
-function writtenEntries(deck: Deck): readonly ArenaEntry[] {
+function writtenEntries(stored: Deck): readonly ArenaEntry[] {
+  const deck = deckAsItsFormatReadsIt(stored);
   const mainDeck = deck.cards
     .filter((card) => card.zone === "main")
     .map((card): ArenaEntry => ({
@@ -192,6 +194,7 @@ export function arenaExport(deck: Deck, context: ExportContext): ExportResult {
     content: exportArena(deck, context),
     ...textDownload(deck, "arena"),
     notices: [
+      ...leftoverCommandersMoved(deck),
       ...writtenEntries(deck).flatMap((entry) => cardNotices(entry, context)),
       ...droppedSideboard(deck),
       ...droppedZone(deck, "maybeboard"),

@@ -1,3 +1,4 @@
+import { libraryBracket } from "@/lib/deck/library-bracket";
 import type { Deck } from "@/lib/deck/types";
 
 export type DecksViewMode = "grid" | "list";
@@ -143,8 +144,9 @@ export function sortDecks(
     }
 
     if (key === "bracket") {
-      const ab = (a.manualBracket ?? a.targetBracket) ?? 0;
-      const bb = (b.manualBracket ?? b.targetBracket) ?? 0;
+      // 0, below every bracket, for a deck whose format has none.
+      const ab = libraryBracket(a)?.level ?? 0;
+      const bb = libraryBracket(b)?.level ?? 0;
       return (ab - bb) * dirMul;
     }
 

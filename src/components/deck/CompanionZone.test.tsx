@@ -124,6 +124,63 @@ describe("CompanionZone: a deck switched to a format without a commander", () =>
   });
 });
 
+// Rule 906.13 (https://oathbreakermtg.org/rules/, read 2026-12-23): no companion works there.
+describe("CompanionZone: an Oathbreaker deck", () => {
+  const karn = aDeckCard({ name: "Karn Liberated", colorIdentity: [] });
+  const lurrus = aDeckCard({
+    name: "Lurrus of the Dream-Den",
+    oracleText: "Companion — A deck-building rule.",
+    category: "companion",
+  });
+
+  it("does not invite the player to choose a companion", () => {
+    const { container } = renderWithIntl(
+      <CompanionZone deck={aDeck({ format: "oathbreaker", commander: karn })} />
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("keeps the companion it holds, says that it does not work there, and gives no rule to follow", () => {
+    renderWithIntl(
+      <CompanionZone
+        deck={aDeck({
+          format: "oathbreaker",
+          commander: karn,
+          companion: lurrus,
+        })}
+      />
+    );
+
+    expect(screen.getByText("Lurrus of the Dream-Den")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Clear" })).toBeVisible();
+    expect(
+      screen.getAllByRole("listitem").map((item) => item.textContent)
+    ).toEqual([
+      "No companion works in Oathbreaker: abilities that refer to cards outside the game do nothing there (rule 906.13). The card can still be played in the deck.",
+    ]);
+    expect(
+      screen.queryByText("Each permanent card's mana value ≤ 2")
+    ).not.toBeInTheDocument();
+  });
+
+  it("says so too once the deck has lost its Oathbreaker", () => {
+    renderWithIntl(
+      <CompanionZone
+        deck={aDeck({
+          format: "oathbreaker",
+          commander: null,
+          companion: lurrus,
+        })}
+      />
+    );
+
+    expect(screen.getByRole("listitem")).toHaveTextContent(
+      /^No companion works in Oathbreaker/
+    );
+  });
+});
+
 describe("CompanionZone: the player's language", () => {
   it.each(RULES)(
     "gives the rule of %s in English and in French",

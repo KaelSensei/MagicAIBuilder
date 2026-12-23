@@ -7,6 +7,7 @@
  *
  * @module deck/exports/archidekt
  */
+import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import {
   textDownload,
@@ -14,17 +15,22 @@ import {
   type ExportResult,
 } from "./contract";
 import { exportName } from "./name-rules";
-import { droppedCompanion } from "./notices";
+import { droppedCompanion, leftoverCommandersMoved } from "./notices";
 
-/** @returns the app category as an Archidekt bracket tag, e.g. `[Ramp]` */
+/**
+ * @returns the app category as an Archidekt bracket tag, e.g. ` [Ramp]`, or
+ *   nothing for "commander": Archidekt keeps that tag for the command zone,
+ *   and this line is of a card outside it
+ */
 function archidektCategoryTag(category: string): string {
-  return `[${category.charAt(0).toUpperCase()}${category.slice(1)}]`;
+  if (category === "commander") return "";
+  return ` [${category.charAt(0).toUpperCase()}${category.slice(1)}]`;
 }
 
 /** @returns `"<qty>x <name> [Category]"`, the name in Archidekt's rule */
 function archidektCardLine(card: DeckCard, context: ExportContext): string {
   const name = exportName("archidekt", card, context);
-  return `${card.quantity}x ${name} ${archidektCategoryTag(card.category)}`;
+  return `${card.quantity}x ${name}${archidektCategoryTag(card.category)}`;
 }
 
 /** A counted Archidekt section: its heading, and the cards it holds. */
@@ -57,7 +63,8 @@ function appendArchidektSection(
  * round trip. `{top}` pins the commander's category as premier, which is what
  * makes Archidekt display the card in the command zone.
  */
-export function exportArchidekt(deck: Deck, context: ExportContext): string {
+export function exportArchidekt(stored: Deck, context: ExportContext): string {
+  const deck = deckAsItsFormatReadsIt(stored);
   const lines: string[] = [];
   if (deck.commander || deck.partner) {
     const cmdCount = (deck.commander ? 1 : 0) + (deck.partner ? 1 : 0);
@@ -104,6 +111,6 @@ export function archidektExport(
   return {
     content: exportArchidekt(deck, context),
     ...textDownload(deck, "archidekt"),
-    notices: droppedCompanion(deck),
+    notices: [...leftoverCommandersMoved(deck), ...droppedCompanion(deck)],
   };
 }

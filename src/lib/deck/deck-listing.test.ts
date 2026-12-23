@@ -146,5 +146,19 @@ describe("sortDecks", () => {
     const result = sortDecks([a, b, c], "bracket", "asc");
     expect(result.map((d) => d.id)).toEqual(["c", "b", "a"]);
   });
+
+  // Brackets are Commander's (https://magic.wizards.com/en/formats/commander, read 2026-12-23):
+  // the target every deck is stored with places no other format's deck.
+  it("puts a deck without brackets below every bracket", () => {
+    const modern = aDeck({ id: "modern", format: "modern", targetBracket: 5 });
+    const low = aDeck({ id: "low", targetBracket: 1 });
+    const high = aDeck({ id: "high", targetBracket: 4 });
+
+    const inOrder = (dir: "asc" | "desc") =>
+      sortDecks([high, modern, low], "bracket", dir).map((deck) => deck.id);
+
+    expect(inOrder("asc")).toEqual(["modern", "low", "high"]);
+    expect(inOrder("desc")).toEqual(["high", "low", "modern"]);
+  });
 });
 

@@ -89,8 +89,18 @@ describe("a stored deck's plain text", () => {
       "a maybeboard with no sideboard",
       aDeck({ commander: thrasios, cards: [islands, maybe] }),
     ],
+    [
+      "a Modern deck that kept its commanders, a two-line note on one",
+      aDeck({
+        format: "modern",
+        commander: { ...thrasios, notes: "Keep\nalways" },
+        partner: tymna,
+        companion: lurrus,
+        cards: [solRing, islands, sideboard],
+      }),
+    ],
   ])("matches the builder's plain-text export for %s", (_label, deck) => {
-    expect(deckPlainText(storedRowsOf(deck))).toBe(
+    expect(deckPlainText(storedRowsOf(deck), deck.format)).toBe(
       exportPlainText(deck, NO_EXPORT_CONTEXT)
     );
   });
@@ -100,7 +110,7 @@ describe("a stored deck's plain text", () => {
       aDeck({ commander: thrasios, partner: thrasios, cards: [islands] })
     );
 
-    expect(deckPlainText(rows)).toBe(
+    expect(deckPlainText(rows, "commander")).toBe(
       exportPlainText(
         aDeck({ commander: thrasios, cards: [islands] }),
         NO_EXPORT_CONTEXT
@@ -116,9 +126,10 @@ describe("a stored deck's plain text", () => {
     });
 
     expect(
-      deckPlainText([
-        storedRow(annotated, { isCommander: true, isPartner: false }),
-      ])
+      deckPlainText(
+        [storedRow(annotated, { isCommander: true, isPartner: false })],
+        "commander"
+      )
     ).toBe(["Commander", "1 Thrasios, Triton Hero", "", "Deck"].join("\n"));
   });
 });

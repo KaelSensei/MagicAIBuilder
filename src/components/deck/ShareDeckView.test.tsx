@@ -617,3 +617,37 @@ describe("ShareDeckView table view (I-50 requirement 6.1)", () => {
     );
   });
 });
+
+// Brackets and the Game Changers list are Commander's
+// (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
+describe("ShareDeckView of a deck without brackets", () => {
+  function sharedIn(format: string): ApiSharedDeck {
+    return {
+      ...deck,
+      format,
+      cards: deck.cards.map((card) => ({ ...card, isGameChanger: true })),
+    };
+  }
+
+  it("gives the target and the Game Changers of a Commander deck", () => {
+    renderWithIntl(
+      <ShareDeckView tableHref={TABLE_HREF} deck={sharedIn("commander")} />
+    );
+
+    const header = screen.getByTestId("share-header");
+    expect(header).toHaveTextContent(/Bracket \d/);
+    expect(header).toHaveTextContent(/Game Changer/);
+  });
+
+  it.each(["modern", "oathbreaker"])(
+    "says nothing of either on a %s deck",
+    (format) => {
+      renderWithIntl(
+        <ShareDeckView tableHref={TABLE_HREF} deck={sharedIn(format)} />
+      );
+
+      expect(screen.queryByText(/bracket/i)).toBeNull();
+      expect(screen.queryByText(/game changers?$/i)).toBeNull();
+    }
+  );
+});

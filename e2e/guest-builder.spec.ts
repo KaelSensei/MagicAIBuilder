@@ -53,7 +53,16 @@ test("a deck switched to Modern is not asked for a commander, and is again back 
     exact: true,
   });
   const format = page.getByRole("combobox", { name: "Format", exact: true });
+  // Brackets and the Rule 0 talk are Commander's
+  // (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
+  const bracketBadge = page.getByText("No bracket data yet", { exact: true });
+  const ruleZeroSheet = page.getByRole("button", {
+    name: "Rule 0 sheet",
+    exact: true,
+  });
   await expect(emptyCommandZone).toBeVisible();
+  await expect(bracketBadge).toBeVisible();
+  await expect(ruleZeroSheet).toBeVisible();
   await commanderToggle.click();
 
   await format.selectOption("modern");
@@ -62,6 +71,8 @@ test("a deck switched to Modern is not asked for a commander, and is again back 
   await expect(emptyCommandZone).toHaveCount(0);
   await expect(commanderToggle).toHaveCount(0);
   await expect(companionToggle).toHaveCount(0);
+  await expect(bracketBadge).toHaveCount(0);
+  await expect(ruleZeroSheet).toHaveCount(0);
 
   await format.selectOption("commander");
   await page.getByRole("button", { name: "Switch to Commander" }).click();
@@ -69,4 +80,5 @@ test("a deck switched to Modern is not asked for a commander, and is again back 
   await expect(emptyCommandZone).toBeVisible();
   await expect(commanderToggle).toBeVisible();
   await expect(companionToggle).toBeVisible();
+  await expect(bracketBadge).toBeVisible();
 });

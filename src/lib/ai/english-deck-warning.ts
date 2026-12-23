@@ -57,6 +57,8 @@ function englishCompanionWarning(warning: CompanionWarning): string {
   switch (warning.kind) {
     case "companionBanned":
       return "Lutri is banned as a companion in Commander.";
+    case "companionNotInFormat":
+      return "No companion works in Oathbreaker (rule 906.13)";
     case "companionColors":
       return `Companion color identity (${warning.colors.join(", ")}) is outside commander identity`;
     case "companionManaValue":
