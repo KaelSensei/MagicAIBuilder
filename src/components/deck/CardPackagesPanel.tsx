@@ -21,12 +21,14 @@ export function CardPackagesPanel({ deckId, cards, onApplied }: CardPackagesPane
 
   return (
     <section className="rounded-lg border border-[var(--line)] bg-[var(--surface)]">
-      <button type="button" onClick={() => setExpanded((value) => !value)} className="flex w-full items-center justify-between gap-3 p-4 text-left" aria-expanded={expanded}>
-        <span className="flex items-center gap-2 text-xs font-medium">
-          <PackageOpen className="h-4 w-4 text-[var(--accent-text)]" /> {t("title")}
-        </span>
-        {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-      </button>
+      <h2>
+        <button type="button" onClick={() => setExpanded((value) => !value)} className="flex w-full items-center justify-between gap-3 p-4 text-left" aria-expanded={expanded}>
+          <span className="flex items-center gap-2 text-xs font-medium">
+            <PackageOpen className="h-4 w-4 text-[var(--accent-text)]" /> {t("title")}
+          </span>
+          {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+        </button>
+      </h2>
       {expanded && (
         <div className="border-t border-[var(--line)] p-4 pt-3">
           <div className="mb-3 grid grid-cols-3 rounded-md bg-[var(--background)] p-1">

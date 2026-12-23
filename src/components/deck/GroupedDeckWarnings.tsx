@@ -42,10 +42,10 @@ function WarningSection({ title, warnings, tone, blocking = false }: WarningSect
       aria-label={title}
       role={blocking ? "alert" : undefined}
     >
-      <h4 className={`flex items-center gap-1.5 text-xs font-medium ${color}`}>
+      <h3 className={`flex items-center gap-1.5 text-xs font-medium ${color}`}>
         <Icon className="w-3.5 h-3.5 shrink-0" />
         {title} ({warnings.length})
-      </h4>
+      </h3>
       <ul className="space-y-1 pl-5">
         {warnings.map((warning) => (
           <li key={warning} className="text-xs text-[var(--text-secondary)]">

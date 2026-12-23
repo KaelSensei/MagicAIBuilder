@@ -180,9 +180,9 @@ export function CombosPanel({
       )}
     >
       <div className="flex items-center justify-between">
-        <p className="text-xs text-[var(--text-secondary)]">
+        <h2 className="text-xs text-[var(--text-secondary)]">
           {t("combos.title")}
-        </p>
+        </h2>
         {isLoading && (
           <Loader2 className="w-3.5 h-3.5 text-[var(--text-secondary)] animate-spin" />
         )}

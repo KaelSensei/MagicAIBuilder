@@ -1081,25 +1081,29 @@ export default function BuilderPage() {
               </Button>
             </div>
           ) : (
-            <button
-              ref={nameButtonRef}
-              type="button"
-              onClick={handleStartEditName}
-              className="group flex min-w-0 items-center gap-1.5"
-              title={t("actions.rename")}
-            >
-              {/* Truncates on a phone; the full name stays in its tooltip
-                  and the accessible name (I-117 requirement 3.2). */}
-              <h1
-                title={deck.name}
-                className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)]"
+            // The page's title holds the button, not the other way round: a
+            // button's content is one label, with no heading in it to jump to.
+            <h1 className="flex min-w-0">
+              <button
+                ref={nameButtonRef}
+                type="button"
+                onClick={handleStartEditName}
+                className="group flex min-w-0 items-center gap-1.5"
+                title={t("actions.rename")}
               >
-                {deck.name}
-              </h1>
-              {/* Shown on keyboard focus too: on hover alone, a keyboard
-                  player never saw the cue (design audit S10). */}
-              <Pencil className="w-3 h-3 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" />
-            </button>
+                {/* Truncates on a phone; the full name stays in its tooltip
+                    and the accessible name (I-117 requirement 3.2). */}
+                <span
+                  title={deck.name}
+                  className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)]"
+                >
+                  {deck.name}
+                </span>
+                {/* Shown on keyboard focus too: on hover alone, a keyboard
+                    player never saw the cue (design audit S10). */}
+                <Pencil className="w-3 h-3 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" />
+              </button>
+            </h1>
           )}
           {/* The status chip of the theme, `--accent-text` on `--accent-soft`
               (at least 4.5:1 in both themes, held by `src/components/landing/contrast.test.ts`),
