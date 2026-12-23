@@ -25,6 +25,9 @@ import { useDeckStore } from "@/lib/deck/store";
 import { OPEN_DECK_STORAGE_KEY } from "@/lib/deck/open-deck-memory";
 import { Providers } from "./providers";
 
+// The reduced-motion test below watches an entry, which `vitest.setup.ts` settles for every other file.
+vi.unmock(import("framer-motion"));
+
 // eslint-disable-next-line no-restricted-syntax -- the one seam left; the header says why and what removes it
 vi.mock(
   import("@/i18n/navigation"),
