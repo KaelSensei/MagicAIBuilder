@@ -586,10 +586,17 @@ export function updateCardPrinting(
   return patchCard(target, cardId, { ...printing });
 }
 
+/** One row's new printing, with every column its printing decides. */
+export interface CardPrintingWrite extends Required<CardPrinting> {
+  readonly cardId: string;
+}
+
 /** Row changes the server applies to a deck in one transaction. */
 export interface DeckCardChanges {
   readonly removeCardIds: readonly string[];
   readonly quantityChanges: readonly { readonly cardId: string; readonly quantity: number }[];
+  /** Rows that change printing in place, a command-zone row included; absent for none. */
+  readonly printingChanges?: readonly CardPrintingWrite[];
   readonly addCards: readonly AddCardPayload[];
   /** Command-zone slots whose rows are removed, whichever rows hold them. */
   readonly clearCommandSlots?: readonly CommandSlot[];
@@ -608,7 +615,7 @@ export interface DeckCardChanges {
  * database to hand them out, and one printing can sit in two zones.
  *
  * @param deckId - the guest deck id
- * @param changes - rows to remove, resize and add
+ * @param changes - rows to remove, resize, reprint and add
  * @returns the guest deck with the changes applied
  */
 function applyGuestCardChanges(deckId: string, changes: DeckCardChanges): ApiDeck {
@@ -616,12 +623,13 @@ function applyGuestCardChanges(deckId: string, changes: DeckCardChanges): ApiDec
   const removed = new Set(changes.removeCardIds);
   const clearedSlots = changes.clearCommandSlots ?? [];
   const quantities = new Map(changes.quantityChanges.map((change) => [change.cardId, change.quantity]));
+  const printings = new Map(changes.printingChanges?.map(({ cardId, ...printing }) => [cardId, printing]));
   const kept = deck.cards
     .filter((card) => !removed.has(card.id))
     .filter(
       (card) => !clearedSlots.some((slot) => rowFillsCommandSlot(card, slot))
     )
-    .map((card) => ({ ...card, quantity: quantities.get(card.id) ?? card.quantity }));
+    .map((card) => ({ ...card, ...printings.get(card.id), quantity: quantities.get(card.id) ?? card.quantity }));
   const added = changes.addCards.map((payload) =>
     guestRowFromPayload(deckId, guestRowId(payload), payload)
   );
@@ -647,8 +655,8 @@ function guestRowId(payload: AddCardPayload): string {
  * none.
  *
  * @param deckId - deck to change
- * @param changes - rows to remove, resize and add, the command zone, and the
- *   deck version the client read
+ * @param changes - rows to remove, resize, reprint and add, the command zone,
+ *   and the deck version the client read
  * @returns the deck with all its cards and its new `version`, as saved
  * @throws When the server refused the change set (400, 409 for a stale copy,
  *   500); the deck is then unchanged

@@ -171,6 +171,23 @@ export const deckCardChangesSchema = z.object({
       })
     )
     .max(MAX_BULK_CARD_CHANGES),
+  /**
+   * Rows that change printing in place. An image may be empty, as on an added
+   * card: an undo sends back what the row held.
+   */
+  printingChanges: z
+    .array(
+      z.object({
+        cardId: deckCardRowIdSchema,
+        scryfallId: scryfallIdSchema,
+        imageUri: addedCardImageSchema,
+        artCropUri: addedCardImageSchema,
+        price: cardPriceSchema,
+      })
+    )
+    .max(MAX_BULK_CARD_CHANGES)
+    .optional()
+    .default([]),
   addCards: z.array(addCardSchema).max(MAX_BULK_CARD_CHANGES),
   /** Command-zone slots whose rows are removed, whichever rows hold them. */
   clearCommandSlots: z.array(commandSlotSchema).max(3).optional().default([]),

@@ -664,6 +664,12 @@ A list copied from another deck site also comes in with that site's marks:
   how many cards lose theirs and names each tag. **Bulk Edit** reads the same
   lines, and stays open after the save to name them.
 
+**Bulk Edit** also reads the printing a line names. Change `1 Sol Ring` to `1 Sol Ring (C21) 263` and
+save: the card changes to that printing in place, with its note, category and zone kept, and one undo
+brings the old printing back. It works for the commander, the partner and the companion too. The text
+does not show the printings your deck has, and a line without one never changes a card's printing. A
+printing that is not found is named and nothing is saved: your text stays, ready to correct.
+
 To import a downloaded decklist without opening it, click **Import from files…**
 under the text box and choose up to 10 files of at most 1 MB each: plain text
 (`.txt`), MTGO decks (`.dek`) or `.csv` files with a header row naming a

@@ -420,8 +420,8 @@
   "bulkEdit": {
     "title": "Bulk Edit: {name}",
     "close": "Close",
-    "description": "Edit your decklist directly. One card per line: <code>1 Card Name</code>. Add a <code>Commander</code> section header to set your commander.",
-    "descriptionNoCommander": "Edit your decklist directly. One card per line: <code>1 Card Name</code>. Add a <code>Sideboard</code> section header for your sideboard.",
+    "description": "Edit your decklist directly. One card per line: <code>1 Card Name</code>, or <code>1 Card Name (SET) 123</code> to choose its printing. Add a <code>Commander</code> section header to set your commander.",
+    "descriptionNoCommander": "Edit your decklist directly. One card per line: <code>1 Card Name</code>, or <code>1 Card Name (SET) 123</code> to choose its printing. Add a <code>Sideboard</code> section header for your sideboard.",
     "saving": "Saving...",
     "saved": "{count, plural, one {Saved # card successfully.} other {Saved # cards successfully.}}",
     "saveFailed": "Failed to save changes.",
@@ -429,6 +429,7 @@
     "signedOut": "Nothing was saved: your session has ended. Sign in again to save your changes.",
     "conflictReloaded": "Nothing was saved: this deck was changed elsewhere and has been reloaded. Check the list, then make your changes again.",
     "unknownCards": "Nothing was saved. No card found for: {names}",
+    "unknownPrintings": "Nothing was saved. Printing not found for: {lines}",
     "invalidPartner": "Nothing was saved: {name} cannot be paired with this commander.",
     "invalidCompanion": {
       "companionBanned": "Nothing was saved: {name} cannot be a companion in {format}.",

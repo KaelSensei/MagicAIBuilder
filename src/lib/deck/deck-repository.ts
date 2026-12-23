@@ -32,11 +32,15 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 import { forEachSequential } from "@/lib/async/sequential";
 import { prisma } from "@/lib/db/prisma";
-import { COMMAND_SLOT_ROWS } from "@/lib/deck/bulk-edit-command-zone";
+import {
+  COMMAND_SLOT_ROWS,
+  commandSlotIdsOf,
+} from "@/lib/deck/bulk-edit-command-zone";
 import type { CommandSlot } from "@/lib/deck/bulk-edit-command-zone";
 import type {
   BulkEditWrite,
   CommandZoneWrite,
+  DeckCardReprint,
   DeckCardResize,
   DeckRepository,
   DeckWriteResult,
@@ -188,6 +192,21 @@ function resizeRows(
   });
 }
 
+/** Gives each row its new printing. @throws MissingRowError when a row is not in this deck */
+function reprintRows(
+  tx: Transaction,
+  deckId: string,
+  changes: readonly DeckCardReprint[]
+): Promise<void> {
+  return forEachSequential(changes, async ({ cardId, ...printing }) => {
+    const reprinted = await tx.deckCard.updateMany({
+      where: { id: cardId, deckId },
+      data: printing,
+    });
+    if (reprinted.count !== 1) throw new MissingRowError("reprint");
+  });
+}
+
 /** Adds the rows one by one, so the stored rows come back in the order given. */
 async function addRows(
   tx: Transaction,
@@ -222,13 +241,15 @@ async function writeCommandZone(
 
 /**
  * Applies a bulk edit inside the transaction that claimed the version: the
- * command-zone part as `writeCommandZone` stores it, then the resized rows.
- * Resizing after the slots are cleared keeps a resized row that a cleared
- * slot took away a stale copy, as the bulk edit always treated it.
+ * command-zone part as `writeCommandZone` stores it, then the resized and the
+ * reprinted rows. Changing rows after the slots are cleared keeps a row that a
+ * cleared slot took away a stale copy, as the bulk edit always treated it. The
+ * deck's ids for the command zone follow its reprinted rows last, since the
+ * edit's own fields hold the printings from before.
  *
  * @returns every row the deck holds after the edit
  * @throws MissingRowError when the deck holds no row for one of
- *   `removeCardIds` or `quantityChanges`
+ *   `removeCardIds`, `quantityChanges` or `printingChanges`
  */
 async function applyBulkEdit(
   tx: Transaction,
@@ -237,7 +258,14 @@ async function applyBulkEdit(
 ): Promise<readonly StoredDeckCard[]> {
   await writeCommandZone(tx, deckId, edit);
   await resizeRows(tx, deckId, edit.quantityChanges);
-  return tx.deckCard.findMany({ where: { deckId } });
+  await reprintRows(tx, deckId, edit.printingChanges);
+  const rows = await tx.deckCard.findMany({ where: { deckId } });
+  const reprinted = new Set(edit.printingChanges.map(({ cardId }) => cardId));
+  const slotIds = commandSlotIdsOf(rows.filter((row) => reprinted.has(row.id)));
+  if (Object.keys(slotIds).length > 0) {
+    await tx.deck.update({ where: { id: deckId }, data: slotIds });
+  }
+  return rows;
 }
 
 /**

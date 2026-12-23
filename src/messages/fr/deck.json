@@ -420,8 +420,8 @@
   "bulkEdit": {
     "title": "Édition en bloc : {name}",
     "close": "Fermer",
-    "description": "Modifiez votre liste directement. Une carte par ligne : <code>1 Nom de carte</code>. Ajoutez un en-tête <code>Commander</code> pour définir votre commandant.",
-    "descriptionNoCommander": "Modifiez votre liste directement. Une carte par ligne : <code>1 Nom de carte</code>. Ajoutez un en-tête <code>Sideboard</code> pour votre réserve.",
+    "description": "Modifiez votre liste directement. Une carte par ligne : <code>1 Nom de carte</code>, ou <code>1 Nom de carte (SET) 123</code> pour choisir son édition. Ajoutez un en-tête <code>Commander</code> pour définir votre commandant.",
+    "descriptionNoCommander": "Modifiez votre liste directement. Une carte par ligne : <code>1 Nom de carte</code>, ou <code>1 Nom de carte (SET) 123</code> pour choisir son édition. Ajoutez un en-tête <code>Sideboard</code> pour votre réserve.",
     "saving": "Enregistrement...",
     "saved": "{count, plural, one {# carte enregistrée avec succès.} other {# cartes enregistrées avec succès.}}",
     "saveFailed": "Échec de l’enregistrement des modifications.",
@@ -429,6 +429,7 @@
     "signedOut": "Rien n’a été enregistré : votre session a expiré. Reconnectez-vous pour enregistrer vos modifications.",
     "conflictReloaded": "Rien n’a été enregistré : ce deck a été modifié ailleurs et a été rechargé. Vérifiez la liste, puis refaites vos modifications.",
     "unknownCards": "Rien n’a été enregistré. Aucune carte trouvée pour : {names}",
+    "unknownPrintings": "Rien n’a été enregistré. Édition introuvable pour : {lines}",
     "invalidPartner": "Rien n’a été enregistré : {name} ne peut pas être associé à ce commandant.",
     "invalidCompanion": {
       "companionBanned": "Rien n’a été enregistré : {name} ne peut pas être un compagnon en {format}.",
