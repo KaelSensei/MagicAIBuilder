@@ -125,14 +125,24 @@ export interface DeckCardResize {
   readonly quantity: number;
 }
 
+/** One row's new printing: every column its printing decides, written together. */
+export interface DeckCardReprint extends Pick<
+  StoredDeckCard,
+  "scryfallId" | "imageUri" | "artCropUri" | "price"
+> {
+  readonly cardId: string;
+}
+
 /**
  * One bulk edit: the player rewrote the deck as text, and the editor turned
- * the text into rows that leave, rows whose copies change, rows that enter
- * and the command zone the text names. Stored together or not at all.
- * `fields` is empty when the text leaves the command zone as it was.
+ * the text into rows that leave, rows whose copies or printing change, rows
+ * that enter and the command zone the text names. Stored together or not at
+ * all. `fields` is empty when the text leaves the command zone as it was; the
+ * new printing of a command-zone row is recorded on the deck without it.
  */
 export interface BulkEditWrite extends CommandZoneWrite {
   readonly quantityChanges: readonly DeckCardResize[];
+  readonly printingChanges: readonly DeckCardReprint[];
 }
 
 /** A write that was stored: what it produced, and the deck's version after it. */
@@ -206,12 +216,14 @@ export interface DeckRepository {
   ) => Promise<DeckWriteResult<readonly StoredDeckCard[]>>;
   /**
    * Applies a bulk edit: removes `removeCardIds` and the rows of
-   * `clearSlots`, resizes `quantityChanges`, adds `addCards` and writes
-   * `fields`, all in one unit of work. `value` is every row the deck holds
-   * afterwards.
+   * `clearSlots`, resizes `quantityChanges`, reprints `printingChanges`, adds
+   * `addCards` and writes `fields`, all in one unit of work. A reprinted row
+   * keeps its id and every other column; when it fills a command-zone slot,
+   * the deck's id for that slot follows it. `value` is every row the deck
+   * holds afterwards.
    *
-   * Answers `stale`, and stores nothing, when the deck holds no row for one
-   * of `removeCardIds` or `quantityChanges`: the edit was planned on a copy
+   * Answers `stale`, and stores nothing, when the deck holds no row for one of
+   * `removeCardIds`, `quantityChanges` or `printingChanges`: the edit was planned on a copy
    * of the deck that another write has moved away from, which is what
    * `expectedVersion` guards against too. This is why it does not reject as
    * the single-row methods do.

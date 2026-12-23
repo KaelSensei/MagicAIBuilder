@@ -144,6 +144,7 @@ describe("deck store — cards a bulk edit adds", () => {
     await useDeckStore.getState().applyBulkEdit({
       removedCardIds: [],
       quantityChanges: [],
+      printingChanges: [],
       additions: [
         { card: scryfallCard("Sol Ring"), quantity: 1, zone: "main" },
       ],
@@ -167,6 +168,7 @@ describe("deck store — cards a bulk edit adds", () => {
     await useDeckStore.getState().applyBulkEdit({
       removedCardIds: [],
       quantityChanges: [],
+      printingChanges: [],
       additions: [
         { card: scryfallCard("Mana Vault"), quantity: 1, zone: "main" },
       ],
@@ -202,6 +204,7 @@ describe("deck store — cards a bulk edit adds", () => {
       useDeckStore.getState().applyBulkEdit({
         removedCardIds: ["x"],
         quantityChanges: [],
+        printingChanges: [],
         additions: [],
         commandZone: null,
       })
@@ -232,6 +235,7 @@ describe("deck store — the deck version a bulk edit carries", () => {
     await useDeckStore.getState().applyBulkEdit({
       removedCardIds: [],
       quantityChanges: [],
+      printingChanges: [],
       additions: [
         { card: scryfallCard("Sol Ring"), quantity: 1, zone: "main" },
       ],
@@ -259,6 +263,7 @@ describe("deck store — the deck version a bulk edit carries", () => {
     await useDeckStore.getState().applyBulkEdit({
       removedCardIds: ["sol-ring-row"],
       quantityChanges: [],
+      printingChanges: [],
       additions: [],
       commandZone: null,
     });
@@ -302,6 +307,7 @@ describe("deck store — undo after a bulk edit", () => {
     await useDeckStore.getState().applyBulkEdit({
       removedCardIds: [],
       quantityChanges: [],
+      printingChanges: [],
       additions: [
         { card: scryfallCard("Sol Ring"), quantity: 1, zone: "main" },
       ],
@@ -327,6 +333,7 @@ describe("deck store — undo after a bulk edit", () => {
     await useDeckStore.getState().applyBulkEdit({
       removedCardIds: [],
       quantityChanges: [{ cardId: "signet-row", quantity: 1 }],
+      printingChanges: [],
       additions: [],
       commandZone: null,
     });

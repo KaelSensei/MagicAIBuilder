@@ -395,7 +395,11 @@ function findByIdentifier(
     const name = identifier.name;
     return STAND_IN_CARDS.find((card) => hasName(card, name));
   }
-  return undefined;
+  const { set, collector_number: number } = identifier;
+  if (set === undefined || number === undefined) return undefined;
+  return STAND_IN_CARDS.find(
+    (card) => card.set === set && card.collector_number === number
+  );
 }
 
 /** Found cards in request order; an identifier nothing matches is echoed in `not_found`. */

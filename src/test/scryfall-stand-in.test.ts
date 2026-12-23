@@ -164,6 +164,18 @@ describe("the stand-in's collection endpoint", () => {
     ]);
   });
 
+  it("finds a printing by its set and collector number, and reports another number as not found", async () => {
+    const response = await postCollection([
+      { set: "10e", collector_number: "268" },
+      { set: "10e", collector_number: "999" },
+    ]);
+
+    expect(await response.json()).toMatchObject({
+      data: [{ name: "Grizzly Bears", set: "10e" }],
+      not_found: [{ set: "10e", collector_number: "999" }],
+    });
+  });
+
   it("reports an unknown printing id as not found, as live Scryfall does for a spec's stub ids", async () => {
     const response = await postCollection([
       { id: "00000000-0000-4000-8000-000000000602" },

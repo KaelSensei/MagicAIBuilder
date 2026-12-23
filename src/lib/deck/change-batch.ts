@@ -8,6 +8,7 @@
  *
  * @module deck/change-batch
  */
+import type { CardPrintingChange } from "./bulk-edit";
 import type { CardCategory, DeckCard, DeckZone } from "./types";
 
 /** One change to one card. */
@@ -43,8 +44,15 @@ export interface ChangeBatch {
   readonly changes: readonly DeckChange[];
 }
 
+/** The rows one Bulk Edit changed to another printing, taken back in one request. */
+export interface PrintingBatch {
+  readonly type: "SET_PRINTINGS";
+  readonly deckId: string;
+  readonly changes: readonly CardPrintingChange[];
+}
+
 /** One entry of the undo stack. */
-export type DeckAction = DeckChange | ChangeBatch;
+export type DeckAction = DeckChange | ChangeBatch | PrintingBatch;
 
 /** The entry that takes back the removal of these rows, as they were. */
 export function removalOf(
@@ -131,8 +139,8 @@ function changeOfRow(
  * @param stack - the undo stack now
  * @param previousId - the id the row had
  * @param savedId - the id it has now
- * @returns the stack; an entry about other rows only stays the same object,
- *   since the store finds an entry being saved by its identity
+ * @returns the stack; a batch about other rows only stays the same object,
+ *   since the store finds a batch being saved by its identity
  */
 export function withRowRenamed(
   stack: readonly DeckAction[],
@@ -140,6 +148,14 @@ export function withRowRenamed(
   savedId: string
 ): DeckAction[] {
   return stack.map((action) => {
+    if (action.type === "SET_PRINTINGS") {
+      return {
+        ...action,
+        changes: action.changes.map((change) =>
+          change.cardId === previousId ? { ...change, cardId: savedId } : change
+        ),
+      };
+    }
     if (action.type !== "BATCH")
       return changeOfRow(action, previousId, savedId);
     if (!action.changes.some((c) => changedCardId(c) === previousId))

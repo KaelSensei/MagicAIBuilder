@@ -381,6 +381,7 @@ const UNDO_REMOVAL = undoOf({
 const BULK_EDIT_REMOVING_SOL_RING = {
   removedCardIds: [SOL_RING.id],
   quantityChanges: [],
+  printingChanges: [],
   additions: [],
   commandZone: null,
 };
