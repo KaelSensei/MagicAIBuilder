@@ -14,7 +14,7 @@ import { suggestSchema } from "@/lib/validation/ai";
 import type { Combo } from "@/modules/combos";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
-import { buildSuggestPayload } from "./suggest-payload";
+import { buildSuggestPayload, hashDeckState } from "./suggest-payload";
 
 const TALRAND = aDeckCard({
   id: "talrand",
@@ -60,6 +60,21 @@ describe("buildSuggestPayload", () => {
     });
 
     expect(suggestSchema.safeParse(postedBody(deck)).error).toBeUndefined();
+  });
+
+  it("tells the route the deck's format, which decides on the Game Changers list", () => {
+    const parsed = suggestSchema.safeParse(
+      postedBody(aDeck({ commander: TALRAND, format: "brawl" }))
+    );
+
+    expect(parsed.data?.format).toBe("brawl");
+  });
+
+  it("asks again once the format changed, for the same cards", () => {
+    const keyIn = (format: Deck["format"]) =>
+      hashDeckState(aDeck({ commander: TALRAND, format }), aDeckStats(), 2);
+
+    expect(keyIn("brawl")).not.toBe(keyIn("commander"));
   });
 
   it("writes a body the suggest route accepts when every card breaks the commander's colour identity", () => {
