@@ -23,6 +23,7 @@ import {
   repeatsManaSymbol,
 } from "./companion-card";
 import { countDeckCards, deckSizeRuleInFormat } from "./deck-size";
+import { getFormatConfig } from "./formats";
 import { PIP_COLORS } from "./mana-alignment";
 import { isPermanentCard } from "./permanent-card";
 import { sortedUniqueNames } from "./sorted-unique-names";
@@ -348,7 +349,8 @@ export function getCompanionDeckWarnings(
     out.push({ kind: "companionBanned" });
   }
 
-  if (deck.commander) {
+  // CR 903.5c: the commander's colours bind the Commander variants only.
+  if (deck.commander && getFormatConfig(deck.format).hasColorIdentity) {
     const allowed = new Set([
       ...deck.commander.colorIdentity,
       ...(deck.partner?.colorIdentity ?? []),

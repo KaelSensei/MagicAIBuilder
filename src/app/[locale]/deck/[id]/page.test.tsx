@@ -147,6 +147,44 @@ it("names a missing author and commander in the page's language", async () => {
   );
 });
 
+// CR 903.3 gives a commander to the Commander variants only, and brackets are a Commander scale.
+it.each([
+  ["en", "modern", "Modern · 60 cards"],
+  ["fr", "pauper", "Pauper · 60 cartes"],
+])(
+  "describes in %s a public %s deck by its format and card count, on the page and in its previews",
+  async (locale, format, description) => {
+    findDeckForViewer.mockResolvedValue({
+      ...PUBLIC_DECK,
+      format,
+      cards: [{ ...ATRAXA, isCommander: false, quantity: 60 }],
+    });
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale, id: "deck-1" }),
+    });
+
+    expect(metadata.description).toBe(description);
+    expect(metadata.openGraph?.description).toBe(description);
+    expect(metadata.twitter?.description).toBe(description);
+  }
+);
+
+it.each(["brawl", "oathbreaker"])(
+  "still says that a public %s deck has no commander",
+  async (format) => {
+    findDeckForViewer.mockResolvedValue({ ...PUBLIC_DECK, format, cards: [] });
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: "en", id: "deck-1" }),
+    });
+
+    expect(metadata.openGraph?.description).toBe(
+      "No commander · 0 cards · Target bracket 3"
+    );
+  }
+);
+
 it("titles a missing or unavailable deck in French under /fr", async () => {
   findDeckForViewer.mockResolvedValueOnce(null);
   const missing = await generateMetadata({

@@ -18,6 +18,7 @@ import {
   cardsPerPage,
   DEFAULT_PROXY_CONFIG,
 } from "@/lib/deck/proxy";
+import { getFormatConfig } from "@/lib/deck/formats";
 import type { ProxyConfig, ProxySlot } from "@/lib/deck/proxy";
 import { useLocalizedDeckIndex } from "@/hooks/useLocalizedDeckIndex";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
@@ -111,6 +112,16 @@ const PROXY_RICH_TAGS = {
   ),
 };
 
+/** The dialog's yes-or-no choices: the proxy setting each one flips, and its label. */
+const INCLUDE_BASICS = {
+  key: "includeLands",
+  labelKey: "proxy.includeBasics",
+} as const;
+const INCLUDE_COMMANDER = {
+  key: "includeCommander",
+  labelKey: "proxy.includeCommander",
+} as const;
+
 export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
   const t = useTranslations("deck");
   const tCommon = useTranslations("common");
@@ -137,6 +148,12 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
     buildProxySlots(deck.cards, deck.commander, deck.partner, config),
     localizedIndex
   );
+  // CR 903.3: only the Commander variants have a commander. A deck switched to
+  // another format keeps the choice while it still holds one, which prints.
+  const toggles =
+    getFormatConfig(deck.format).hasCommander || deck.commander !== null
+      ? [INCLUDE_BASICS, INCLUDE_COMMANDER]
+      : [INCLUDE_BASICS];
   const pageCount = estimatePages(slots.length, config.layout);
   const deckName = deck.name.replaceAll(/[^a-z0-9]/gi, "_").toLowerCase();
 
@@ -373,12 +390,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
 
             {/* Toggles */}
             <div className="flex items-center gap-6">
-              {(
-                [
-                  { key: "includeLands", labelKey: "proxy.includeBasics" },
-                  { key: "includeCommander", labelKey: "proxy.includeCommander" },
-                ] as const
-              ).map(({ key, labelKey }) => (
+              {toggles.map(({ key, labelKey }) => (
                 <label
                   key={key}
                   className="flex items-center gap-2 cursor-pointer"

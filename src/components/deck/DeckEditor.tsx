@@ -20,6 +20,7 @@ import { getColorIdentityViolations } from "@/lib/deck/color-identity";
 import { deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { filterCardGroups } from "@/lib/deck/deck-view-filter";
 import { ACTIVE_SURFACE_ID } from "@/lib/deck/drop-targets";
+import { getFormatConfig } from "@/lib/deck/formats";
 import { cardsFromZoneSource } from "@/lib/deck/zone-source";
 import { supportsPartner, partnerSlotLabel } from "@/lib/deck/pairing";
 import { sortCards, groupCards } from "@/lib/deck/sort";
@@ -145,6 +146,10 @@ function DeckEditorPanel({
     commandZoneRows.filter(matches).length +
     mainCards.filter(matches).reduce((sum, c) => sum + c.quantity, 0);
 
+  // CR 903.3: only the Commander variants have a commander. A deck switched to
+  // another format keeps the one it had, with its banner and its remove button,
+  // but nothing here asks that deck for a commander or a partner.
+  const formatHasCommander = getFormatConfig(deck.format).hasCommander;
   // Whether we have a partner to show alongside the commander
   const hasPartner =
     supportsPartner(deck.pairingType) &&
@@ -165,45 +170,49 @@ function DeckEditorPanel({
       }
     >
       {/* Commander zone */}
-      <div className="border-b border-[var(--line)]">
-        {deck.commander ? (
-          <div className="flex divide-x divide-[var(--line)]">
-            <ColorIdentityBanner
-              name={deck.commander.name}
-              colorIdentity={deck.commander.colorIdentity}
-              artUri={deck.commander.artCropUri}
-              onRemove={clearCommander}
-              label="CMD"
-            />
-            {/* Partner banner (side by side, 50/50) */}
-            {hasPartner && deck.partner && (
+      {(deck.commander || formatHasCommander) && (
+        <div className="border-b border-[var(--line)]">
+          {deck.commander ? (
+            <div className="flex divide-x divide-[var(--line)]">
               <ColorIdentityBanner
-                name={deck.partner.name}
-                colorIdentity={deck.partner.colorIdentity}
-                artUri={deck.partner.artCropUri}
-                onRemove={() => setPartner(null)}
-                label={partnerSlotLabel(deck.pairingType)}
+                name={deck.commander.name}
+                colorIdentity={deck.commander.colorIdentity}
+                artUri={deck.commander.artCropUri}
+                onRemove={clearCommander}
+                label="CMD"
               />
-            )}
-            {/* Partner placeholder when slot is open but not filled */}
-            {!hasPartner && supportsPartner(deck.pairingType) && (
-              <div className="flex h-[82px] flex-1 items-center px-4">
-                <span className="text-[0.8125rem] text-[var(--text-secondary)]">
-                  {t("searchPartner", {
-                    partnerLabel: partnerSlotLabel(deck.pairingType),
-                  })}
-                </span>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex h-[82px] items-center px-4">
-            <p className="text-[0.9375rem] text-[var(--text-secondary)]">
-              {t("searchCommander")}
-            </p>
-          </div>
-        )}
-      </div>
+              {/* Partner banner (side by side, 50/50) */}
+              {hasPartner && deck.partner && (
+                <ColorIdentityBanner
+                  name={deck.partner.name}
+                  colorIdentity={deck.partner.colorIdentity}
+                  artUri={deck.partner.artCropUri}
+                  onRemove={() => setPartner(null)}
+                  label={partnerSlotLabel(deck.pairingType)}
+                />
+              )}
+              {/* Partner placeholder when slot is open but not filled */}
+              {formatHasCommander &&
+                !hasPartner &&
+                supportsPartner(deck.pairingType) && (
+                  <div className="flex h-[82px] flex-1 items-center px-4">
+                    <span className="text-[0.8125rem] text-[var(--text-secondary)]">
+                      {t("searchPartner", {
+                        partnerLabel: partnerSlotLabel(deck.pairingType),
+                      })}
+                    </span>
+                  </div>
+                )}
+            </div>
+          ) : (
+            <div className="flex h-[82px] items-center px-4">
+              <p className="text-[0.9375rem] text-[var(--text-secondary)]">
+                {t("searchCommander")}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       <CompanionZone deck={deck} deckViewMode={viewMode} />
 

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { getFormatConfig } from "@/lib/deck/formats";
 import type {
   SavedDeckFoldersResponse,
   SavedDeckSummary,
@@ -22,6 +23,7 @@ export function SavedDeckCard({
   moveDeck,
 }: SavedDeckCardProps) {
   const t = useTranslations("deck.savedFolders");
+  const format = getFormatConfig(saved.deck.format);
   return (
     <article className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4">
       <Link
@@ -31,8 +33,11 @@ export function SavedDeckCard({
         {saved.deck.name}
       </Link>
       <p className="mt-1 text-xs text-[var(--text-secondary)]">
-        {saved.deck.commanderName ?? t("noCommander")} ·{" "}
-        {saved.deck.user.name ?? saved.deck.user.username ?? t("unknown")}
+        {/* CR 903.3: a format without a commander says its name instead. */}
+        {format.hasCommander
+          ? (saved.deck.commanderName ?? t("noCommander"))
+          : format.label}{" "}
+        · {saved.deck.user.name ?? saved.deck.user.username ?? t("unknown")}
       </p>
       <label className="mt-3 block text-xs text-[var(--text-secondary)]">
         {t("moveTo")}
