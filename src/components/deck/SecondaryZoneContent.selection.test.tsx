@@ -31,6 +31,7 @@ function Sideboard() {
     <DndContext>
       <SecondaryZoneContent
         zone="sideboard"
+        format="commander"
         cards={cards.filter((card) => card.zone === "sideboard")}
         viewMode="list"
         gridCols={4}

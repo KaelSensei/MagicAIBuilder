@@ -1,10 +1,11 @@
 /**
  * The zones of the MTG Arena export. Until I-50 slice 3 these tests pinned a
- * `Sideboard` section that also repeated the companion; Arena's export is now
- * a Brawl list, and Brawl decks have no sideboard
+ * `Sideboard` section that also repeated the companion; the export of
+ * these Commander decks is now a Brawl list, and Brawl decks have no sideboard
  * (https://magic.wizards.com/en/formats/brawl, read 2026-12-04), so the
  * companion is written once, under `Companion`, and sideboard cards are left
- * out (`export-arena-brawl.test.ts` checks their notices).
+ * out (`export-arena-brawl.test.ts` checks their notices). A constructed deck's
+ * sideboard is written: `export-arena-sideboard.test.ts`.
  */
 import { describe, expect, it } from "vitest";
 import { createEmptyDeck } from "./store-factories";

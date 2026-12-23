@@ -21,6 +21,8 @@ import {
 } from "./deck-showcase-layout";
 
 interface DeckShowcaseProps {
+  /** The deck's stored format. */
+  readonly format: string;
   /** The commander, then its partner and its companion when the deck has them. */
   readonly commandZone: readonly ReadOnlyCard[];
   /** Every other card of the deck. */
@@ -42,6 +44,7 @@ interface DeckShowcaseProps {
  * list away.
  */
 export function DeckShowcase({
+  format,
   commandZone,
   cards,
   header,
@@ -77,7 +80,11 @@ export function DeckShowcase({
         </div>
       </aside>
       <div className="min-w-0 lg:col-start-2">
-        <ReadOnlyDeckList cards={cards} onPreview={setPreview} />
+        <ReadOnlyDeckList
+          format={format}
+          cards={cards}
+          onPreview={setPreview}
+        />
         {children}
       </div>
     </div>

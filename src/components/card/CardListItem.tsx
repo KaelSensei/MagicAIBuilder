@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "@/components/ui/utils";
+import type { DeckFormat } from "@/lib/deck/formats";
+import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
 import type { DeckCard } from "@/lib/deck/types";
 import { CardTooltip } from "@/components/card/CardTooltip";
 import { DeckCardOwnershipBadge } from "@/components/collection/DeckCardOwnershipBadge";
@@ -43,6 +45,8 @@ import {
 } from "@/components/card/row-icon-button";
 interface CardListItemProps {
   readonly card: DeckCard;
+  /** The deck's format: without it, the row carries no Game Changer mark. */
+  readonly format?: DeckFormat;
   readonly onRemove?: (id: string) => void;
   readonly onMoveToMaybeboard?: (id: string) => void;
   readonly onMoveToSideboard?: (id: string) => void;
@@ -221,6 +225,7 @@ function PhoneActionsButton({
  */
 export function CardListItem({
   card,
+  format,
   onRemove,
   onMoveToMaybeboard,
   onMoveToSideboard,
@@ -280,7 +285,7 @@ export function CardListItem({
             </span>
           )}
           <DeckCardOwnershipBadge card={card} />
-          {card.isGameChanger && (
+          {format && isGameChangerInFormat(card, format) && (
             <span title={t("gameChanger")}>
               <Zap className="w-3 h-3 text-amber-400" />
             </span>

@@ -94,6 +94,9 @@ const MODERN_FILES: readonly (readonly [ExportTarget, readonly string[]])[] = [
       "1 Tymna the Weaver",
       "1 Thrasios, Triton Hero",
       "4 Lightning Bolt",
+      "",
+      "Sideboard",
+      "2 Negate",
     ],
   ],
   // Archidekt reads "[Commander]" as the command zone: the card goes without a category.
@@ -195,7 +198,7 @@ describe("the export of a deck that kept a commander its format does not have", 
   );
 
   it("counts it among the copies of the Arena export", () => {
-    expect(arenaCoverage(deckIn("modern"), NO_EXPORT_CONTEXT).total).toBe(6);
+    expect(arenaCoverage(deckIn("modern"), NO_EXPORT_CONTEXT).total).toBe(8);
   });
 
   it("prints it in the main deck of the registration sheet, in its total, with a notice", () => {

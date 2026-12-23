@@ -378,6 +378,7 @@ function DeckEditorPanel({
         )}
         <SecondaryZoneContentSlot
           zone={activeZone}
+          format={deck.format}
           cards={activeZone === "sideboard" ? sideboardCards : maybeboardCards}
           viewMode={sideViewMode}
           gridCols={gridCols}

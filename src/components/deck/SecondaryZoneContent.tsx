@@ -67,6 +67,7 @@ type NamedMoveKey =
 
 export interface SecondaryZoneContentProps {
   readonly zone: "sideboard" | "maybeboard";
+  readonly format: Deck["format"];
   readonly cards: Deck["cards"];
   readonly viewMode: "grid" | "list";
   readonly gridCols: number;
@@ -77,6 +78,7 @@ export interface SecondaryZoneContentProps {
 
 export function SecondaryZoneContent({
   zone,
+  format,
   cards,
   viewMode,
   gridCols,
@@ -240,7 +242,7 @@ export function SecondaryZoneContent({
 
               {/* On a phone the moves go under the row, so the name keeps its width. */}
               <div className="flex-1 min-w-0 max-sm:basis-[calc(100%-4rem)]">
-                <CardListItem card={card} onRemove={onRemoveCard} />
+                <CardListItem card={card} format={format} onRemove={onRemoveCard} />
               </div>
               <div
                 className={cn(
