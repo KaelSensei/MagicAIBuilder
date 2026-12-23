@@ -63,6 +63,8 @@ export interface PlaytestTokenSpec {
   readonly power: string | null;
   readonly colors: readonly string[];
   readonly kind: "token" | "emblem";
+  /** What the permanent is called, in the player's language; in English when left out. */
+  readonly label?: string;
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────
