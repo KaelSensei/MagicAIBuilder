@@ -158,6 +158,7 @@
     "copyCard": "Copier {name}",
     "tokenChoice": "Jeton à ajouter",
     "addToken": "Ajouter le jeton",
+    "tokenName": "{power, select, none {Jeton {name}} other {Jeton {name} {power}}}",
     "remove": "Retirer",
     "removeCard": "Retirer {name}"
   },

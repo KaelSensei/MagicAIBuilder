@@ -28,6 +28,7 @@ import {
   type PlaytestCommandDeps,
   type PlaytestDeps,
   type PlaytestEngine,
+  type PlaytestTokenSpec,
   type UndoneStep,
 } from "./engine";
 import {
@@ -90,7 +91,10 @@ interface PlaytestStore extends SavedGameState, SavedGameActions {
   moveToZone: (cardId: string, from: CardZone, to: CardZone) => void;
   addCounter: (cardId: string, amount: number) => void;
   createCardCopy: (cardId: string) => void;
-  createToken: (token: TokenLibraryEntry) => void;
+  /** Creates one of the deck's tokens, called by its `label` when it has one. */
+  createToken: (
+    token: TokenLibraryEntry & Pick<PlaytestTokenSpec, "label">
+  ) => void;
   rollDie: (sides: number) => void;
   addLogEntry: (description: string) => void;
   recordMana: (amount: number) => void;

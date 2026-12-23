@@ -134,9 +134,17 @@ const TOKEN_COLOR_IDENTITIES: Readonly<Record<string, string>> = {
   green: "G",
 };
 
+/** "1/1 Soldier token"; an emblem is called by its own name. */
+function englishTokenName({ power, name, kind }: PlaytestTokenSpec): string {
+  return [power, name, kind === "token" ? "token" : null]
+    .filter(Boolean)
+    .join(" ");
+}
+
 /**
  * Creates a token (CR 111.1) or an emblem (CR 114.1) on the battlefield as a playtest-only
- * `BattlefieldCard`, named from the spec ("1/1 Soldier token").
+ * `BattlefieldCard`, named by the spec's label, else in English from the spec ("1/1 Soldier
+ * token").
  *
  * Product simplification: an emblem belongs in the command zone (CR 114.1), but the engine
  * puts it on the battlefield, where the player can see it next to the permanents it affects.
@@ -156,13 +164,7 @@ export function applyCreateToken(
   if (isChoosingBottom(state)) return state;
   if (state.battlefield.some((card) => card.id === tokenId)) return state;
 
-  const name = [
-    token.power,
-    token.name,
-    token.kind === "token" ? "token" : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const name = token.label ?? englishTokenName(token);
   const battlefieldToken: BattlefieldCard = {
     id: tokenId,
     scryfallId: tokenId,

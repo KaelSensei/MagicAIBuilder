@@ -158,6 +158,7 @@
     "copyCard": "Copy {name}",
     "tokenChoice": "Token to add",
     "addToken": "Add token",
+    "tokenName": "{power, select, none {{name} token} other {{power} {name} token}}",
     "remove": "Remove",
     "removeCard": "Remove {name}"
   },

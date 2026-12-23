@@ -54,6 +54,7 @@ import {
   usePlayedGame,
   useSavedGameSlot,
 } from "@/components/playtest/usePlayedGame";
+import { useCreateToken } from "@/components/playtest/useCreateToken";
 import { useRecordBlockedReason } from "@/components/playtest/useRecordBlockedReason";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { analyzeEngineDrawProgress } from "@/lib/playtest/draw-progress-evidence";
@@ -192,7 +193,7 @@ export function PlaytestModal({
   const moveToZone = usePlaytestStore((s) => s.moveToZone);
   const addCounter = usePlaytestStore((s) => s.addCounter);
   const createCardCopy = usePlaytestStore((s) => s.createCardCopy);
-  const createToken = usePlaytestStore((s) => s.createToken);
+  const createToken = useCreateToken();
   const rollDie = usePlaytestStore((s) => s.rollDie);
   const addLogEntry = usePlaytestStore((s) => s.addLogEntry);
   const recordMana = usePlaytestStore((s) => s.recordMana);
