@@ -123,6 +123,21 @@ describe("CollectionStatsPanel", () => {
     expect(updateQuantity).not.toHaveBeenCalled();
   });
 
+  it("opens the shopping list, and opens it again after a close", async () => {
+    useCollectionStore.setState({ collectionCards: {}, collectionCardsFoil: {} });
+    renderWithIntl(<CollectionStatsPanel deck={deck} />);
+    fireEvent.click(screen.getByRole("button", { name: /collection/i }));
+    const open = screen.getByRole("button", { name: "Shopping list (1 card)" });
+
+    fireEvent.click(open);
+    expect(await screen.findByRole("button", { name: "Copy buy-now list" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    fireEvent.click(open);
+    expect(await screen.findByRole("button", { name: "Copy buy-now list" })).toBeInTheDocument();
+  });
+
   it("does not present missing prices as a zero-dollar estimate", () => {
     useCollectionStore.setState({ collectionCards: {}, collectionCardsFoil: {} });
     renderWithIntl(<CollectionStatsPanel deck={{ ...deck, cards: [{ ...card, price: null }] }} />);

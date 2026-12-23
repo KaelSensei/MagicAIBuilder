@@ -18,7 +18,8 @@ import { useAcquisitionIntent } from "@/hooks/useAcquisitionIntent";
 import { ShoppingListActions } from "./ShoppingListActions";
 import { ShoppingListRow } from "./ShoppingListRow";
 
-interface ShoppingListModalProps {
+/** The deck to buy for, what the player owns, and who hears the list close. */
+export interface ShoppingListModalProps {
   readonly deck: Deck;
   readonly ownedQuantities: Readonly<Record<string, number>>;
   readonly ownerId: string;
