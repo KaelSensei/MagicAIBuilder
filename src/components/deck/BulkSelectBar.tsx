@@ -11,13 +11,14 @@
  */
 import { useRef, type ComponentProps, type RefObject } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Trash2, CheckSquare, Square } from "lucide-react";
+import { Trash2, CheckSquare, Square } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import type { DeckZone } from "@/lib/deck/types";
 
 /** A zone the ticked cards can go to, and the words of its button. */
 export interface MoveTarget {
   readonly zone: DeckZone;
+  /** Holds the button's arrow: "→ Sideboard". */
   readonly label: string;
 }
 
@@ -136,7 +137,6 @@ export function BulkSelectBar({
                 "gap-1 rounded border border-[var(--accent)]/50 px-2 py-1 text-[var(--accent-text)] hover:bg-[var(--accent)]/10"
               )}
             >
-              <ArrowRight className="w-3 h-3" />
               {label}
             </button>
           ))}
