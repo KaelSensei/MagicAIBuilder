@@ -1014,7 +1014,7 @@ export default function BuilderPage() {
     >
       <BuilderFrame deckId={deckId} showInDeck={showInDeck}>
         {/* Deck title bar */}
-        <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-2 md:gap-3 md:px-6">
+        <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-1 sm:py-2 md:gap-3 md:px-6">
           {/* Icon-only, so it needs its own accessible name: a screen reader
               announced this as "link" with no name at all. It also left the
               e2e suite unable to target it — `a[href$="/decks"]` matches the
@@ -1116,7 +1116,8 @@ export default function BuilderPage() {
             cardCount={countDeckCards(deck)}
             rule={deckSizeRuleInFormat(deck)}
             separator=" / "
-            className="shrink-0 text-[0.8125rem] whitespace-nowrap tabular-nums"
+            // The summary bar says it on a phone, under every panel.
+            className="shrink-0 text-[0.8125rem] whitespace-nowrap tabular-nums max-sm:hidden"
           />
           <DeckSaveIndicator saving={isSyncing} label={t("saving")} />
           <div className="ml-auto flex shrink-0 items-center gap-0.5">
@@ -1162,7 +1163,8 @@ export default function BuilderPage() {
           </div>
         </div>
 
-        <div className="border-b border-[var(--line)] px-2 py-1 md:px-5">
+        {/* A phone reads it at the top of the Stats: it took two lines from the cards (I-117). */}
+        <div className="border-b border-[var(--line)] px-2 py-1 max-sm:hidden md:px-5">
           <DataAsOfLine facts={currentDataAsOfFacts()} />
         </div>
 
@@ -1248,6 +1250,11 @@ export default function BuilderPage() {
                   </div>
                   {showFilters && (
                     <SearchFilters filters={filters} onChange={setFilters} />
+                  )}
+                  {companionMode && (
+                    <p className="text-xs text-[var(--text-secondary)] sm:hidden">
+                      {t("searchToggles.companionHint")}
+                    </p>
                   )}
                   <CommanderIdentityChip
                     state={identityScope.chip}
@@ -1359,6 +1366,9 @@ export default function BuilderPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, delay: 0.15 }}
           >
+            <div className="px-2 py-2 sm:hidden">
+              <DataAsOfLine facts={currentDataAsOfFacts()} />
+            </div>
             <DeckDetailsPanel deck={deck} />
 
             <BracketIndicator

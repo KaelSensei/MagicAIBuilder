@@ -76,6 +76,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Find a card, in the deck's toolbar",
   },
   {
+    file: "src/components/deck/DeckDisplaySheet.tsx",
+    loadedBy: "src/components/deck/DeckDisplaySheetSlot.tsx",
+    shown: "after a press on Deck view beside the zone tabs, on a phone",
+  },
+  {
     file: "src/components/deck/MainSelectionBar.tsx",
     loadedBy: "src/components/deck/MainSelectionBarSlot.tsx",
     shown: "once the player selects several cards of the main deck",

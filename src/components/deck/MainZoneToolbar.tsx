@@ -9,8 +9,8 @@
  * builder's first load holds the buttons only (`perf-budgets.json`, I-71 slice
  * 7).
  *
- * On a phone the open fields, or the selection bar, take the place of the sort
- * and group buttons: the page's own bars leave the cards little height there.
+ * On a phone the bar itself never shows: its controls are in the sheet that the
+ * button beside the zone tabs opens (I-117), so that the cards keep the height.
  * The filter's chips stay beside the selection bar, so a player can filter the
  * deck, close the fields, then select among the cards left.
  *
@@ -18,8 +18,15 @@
  */
 import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState, type ComponentProps } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type RefObject,
+} from "react";
 import { flushSync } from "react-dom";
+import { DeckDisplaySheetSlot } from "@/components/deck/DeckDisplaySheetSlot";
 import { FoldAllGroupsButton } from "@/components/deck/FoldAllGroupsButton";
 import {
   mainSelectionBarCode,
@@ -30,25 +37,33 @@ import {
 import { OnDemandBar } from "@/components/deck/OnDemandBar";
 import { SortGroupToolbar } from "@/components/deck/SortGroupToolbar";
 import { ToolbarToggle } from "@/components/deck/ToolbarToggle";
-import { cn } from "@/components/ui/utils";
 import type { MainDeckSelection } from "@/hooks/useMainDeckSelection";
 import { useOnDemandPart, useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
 import { onDemandPart, type OnDemandPart } from "@/lib/async/on-demand-part";
 import { isDeckFilterOn } from "@/lib/deck/deck-view-filter";
 import type { DeckCard } from "@/lib/deck/types";
+import type { DeckDisplaySheetProps, SheetToggle } from "./DeckDisplaySheet";
 import type { DeckFilterBar, DeckFilterBarProps } from "./DeckFilterBar";
 import type { MainSelectionBar } from "./MainSelectionBar";
 
 /** The filter bar's code, in a chunk of its own. */
-const deckFilterBarCode = onDemandPart("DeckFilterBar", () =>
+export const deckFilterBarCode = onDemandPart("DeckFilterBar", () =>
   import("./DeckFilterBar").then((module) => module.DeckFilterBar)
 );
+
+/** The phone's sheet of the toolbar's controls, and the button that opens it. */
+interface DisplaySheetState {
+  readonly isOpen: boolean;
+  readonly onClose: () => void;
+  readonly buttonRef: RefObject<HTMLButtonElement | null>;
+}
 
 interface MainZoneToolbarProps extends Omit<
   DeckFilterBarProps,
   "isOpen" | "closeButton" | "onControlGone"
 > {
   readonly deckId: string;
+  readonly display: DisplaySheetState;
   /** The keys of the groups the player can fold. */
   readonly groupKeys: readonly string[];
   /** The main deck's selection of several cards. */
@@ -79,6 +94,61 @@ function CloseFilterButton(
   );
 }
 
+interface ToolbarSheetProps extends DeckDisplaySheetProps {
+  readonly isOpen: boolean;
+}
+
+/** The phone's sheet, which closes before "Find a card" or "Select several" acts. */
+function ToolbarSheet({ isOpen, find, select, ...sheet }: ToolbarSheetProps) {
+  /** The sheet's focus trap would hold the focus that the opened bar takes. */
+  const closingFirst = (toggle: SheetToggle | undefined) =>
+    toggle && {
+      isOn: toggle.isOn,
+      onPress: () => {
+        flushSync(sheet.onClose);
+        toggle.onPress();
+      },
+    };
+  return (
+    <DeckDisplaySheetSlot
+      {...sheet}
+      open={isOpen}
+      find={closingFirst(find)}
+      select={closingFirst(select)}
+    />
+  );
+}
+
+/** Focuses the last of the buttons that shows: a hidden button takes no focus. */
+function focusLastShown(
+  buttons: readonly RefObject<HTMLButtonElement | null>[]
+): void {
+  for (const button of buttons) button.current?.focus();
+}
+
+/** The filter bar: its code, whether its fields are open, and its buttons. */
+function useFilterBar(
+  code: OnDemandPart<typeof DeckFilterBar>,
+  isFilterOn: boolean
+) {
+  const [isOpen, setIsOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // Closed, the bar still says that a filter hides cards, and removes it.
+  const isShown = isOpen || isFilterOn;
+  const state = useOnDemandPart(code, isShown);
+  useWarmUpWhenIdle(code);
+  return {
+    isOpen,
+    isShown,
+    state,
+    toggleRef,
+    closeRef,
+    // At once: iOS opens the keyboard only from the press itself.
+    toggle: () => flushSync(() => setIsOpen(!isOpen)),
+  };
+}
+
 /**
  * The main zone's toolbar with, once opened or while a filter is on, its filter
  * bar and, while the player selects, the selection bar. When a bar's code fails
@@ -86,6 +156,7 @@ function CloseFilterButton(
  */
 export function MainZoneToolbar({
   deckId,
+  display,
   groupKeys,
   selection,
   shownCards,
@@ -94,36 +165,26 @@ export function MainZoneToolbar({
   ...bar
 }: MainZoneToolbarProps) {
   const t = useTranslations("builder.deckFilter");
-  const [isOpen, setIsOpen] = useState(false);
   const barId = useId();
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const selecting = useSelectionBar(selection, selectionCode);
-  // Closed, the bar still says that a filter hides cards, and removes it.
-  const isShown = isOpen || isDeckFilterOn(bar.filter);
-  const filterBar = useOnDemandPart(code, isShown);
-  useWarmUpWhenIdle(code);
-  const hasFieldsOpen = isOpen && filterBar.status === "ready";
-
-  // Only one of them shows on a phone, and a hidden button takes no focus.
-  const focusVisibleButton = () => {
-    selecting.selectAllRef.current?.focus();
-    closeRef.current?.focus();
-    toggleRef.current?.focus();
-  };
+  const filtering = useFilterBar(code, isDeckFilterOn(bar.filter));
+  const { isOpen, isShown, toggle, toggleRef, closeRef } = filtering;
+  const selecting = useSelectionBar(
+    selection,
+    selectionCode,
+    display.buttonRef
+  );
+  const canFind = bar.cards.length > 0 || isShown;
+  const canSelect = bar.cards.length > 0 || selection.isOn;
   const close = () => {
-    // The toolbar must be back on the page to take the focus.
-    flushSync(() => setIsOpen(false));
-    toggleRef.current?.focus();
+    toggle();
+    focusLastShown([display.buttonRef, toggleRef]);
   };
 
   return (
     <>
-      <div
-        className={cn((hasFieldsOpen || selecting.isShown) && "max-sm:hidden")}
-      >
+      <div className="max-sm:hidden">
         <SortGroupToolbar>
-          {(bar.cards.length > 0 || isShown) && (
+          {canFind && (
             <ToolbarToggle
               ref={toggleRef}
               icon={Search}
@@ -131,25 +192,41 @@ export function MainZoneToolbar({
               isOn={isOpen}
               aria-expanded={isOpen}
               aria-controls={barId}
-              onClick={() => setIsOpen((open) => !open)}
+              onClick={toggle}
             />
           )}
-          {(bar.cards.length > 0 || selection.isOn) && (
-            <SelectSeveralButton selecting={selecting} />
-          )}
+          {canSelect && <SelectSeveralButton selecting={selecting} />}
           <FoldAllGroupsButton deckId={deckId} groupKeys={groupKeys} />
         </SortGroupToolbar>
       </div>
+      <ToolbarSheet
+        isOpen={display.isOpen}
+        onClose={display.onClose}
+        deckId={deckId}
+        groupKeys={groupKeys}
+        find={canFind ? { isOn: isOpen, onPress: toggle } : undefined}
+        select={
+          canSelect
+            ? { isOn: selection.isOn, onPress: selecting.toggle }
+            : undefined
+        }
+      />
       <div id={barId}>
         {isShown && (
           <OnDemandBar
-            code={filterBar}
+            code={filtering.state}
             onRetry={() => void code.load()}
             bar={{
               ...bar,
               isOpen,
               closeButton: <CloseFilterButton ref={closeRef} onClick={close} />,
-              onControlGone: focusVisibleButton,
+              onControlGone: () =>
+                focusLastShown([
+                  display.buttonRef,
+                  selecting.selectAllRef,
+                  closeRef,
+                  toggleRef,
+                ]),
             }}
           />
         )}

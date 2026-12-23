@@ -11,7 +11,12 @@
  */
 import { CheckSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useLayoutEffect, useRef, type ComponentProps } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type ComponentProps,
+  type RefObject,
+} from "react";
 import { flushSync } from "react-dom";
 import { OnDemandBar } from "@/components/deck/OnDemandBar";
 import { ToolbarToggle } from "@/components/deck/ToolbarToggle";
@@ -28,24 +33,38 @@ export const mainSelectionBarCode = onDemandPart("MainSelectionBar", () =>
 /**
  * The selection bar's code, wanted while the player selects, and the focus,
  * which moves with the selection: to the bar's first control on the way in,
- * back to the toolbar's button on the way out. Each of the two may be hidden
- * while the other shows.
+ * back to the toolbar's button on the way out. On a phone the toolbar is hidden,
+ * and `phoneButtonRef`, the button of its sheet, stands for it.
  */
 export function useSelectionBar(
   selection: MainDeckSelection,
-  part: OnDemandPart<typeof MainSelectionBar>
+  part: OnDemandPart<typeof MainSelectionBar>,
+  phoneButtonRef: RefObject<HTMLButtonElement | null>
 ) {
   const code = useOnDemandPart(part, selection.isOn);
   useWarmUpWhenIdle(part);
   const isShown = selection.isOn && code.status === "ready";
   const toggleRef = useRef<HTMLButtonElement>(null);
   const selectAllRef = useRef<HTMLButtonElement>(null);
-  // A bar that comes after the press hides the button that waited for it.
+  // A bar that comes after the press takes the focus from the button that waited for it.
   useLayoutEffect(() => {
-    if (isShown && document.activeElement === toggleRef.current) {
+    const waiting = [toggleRef.current, phoneButtonRef.current];
+    if (
+      isShown &&
+      waiting.some((button) => button === document.activeElement)
+    ) {
       selectAllRef.current?.focus();
     }
-  }, [isShown]);
+  }, [isShown, phoneButtonRef]);
+  const start = () => {
+    flushSync(selection.start);
+    selectAllRef.current?.focus();
+  };
+  const stop = () => {
+    flushSync(selection.stop);
+    phoneButtonRef.current?.focus();
+    toggleRef.current?.focus();
+  };
   return {
     selection,
     code,
@@ -53,14 +72,8 @@ export function useSelectionBar(
     toggleRef,
     selectAllRef,
     retry: () => void part.load(),
-    start: () => {
-      flushSync(selection.start);
-      selectAllRef.current?.focus();
-    },
-    stop: () => {
-      flushSync(selection.stop);
-      toggleRef.current?.focus();
-    },
+    stop,
+    toggle: selection.isOn ? stop : start,
   };
 }
 
@@ -70,7 +83,7 @@ interface SelectingProps {
 
 /** Starts selecting several cards, and stops. */
 export function SelectSeveralButton({
-  selecting: { selection, toggleRef, start, stop },
+  selecting: { selection, toggleRef, toggle },
 }: SelectingProps) {
   const t = useTranslations("builder.selection");
   return (
@@ -80,7 +93,7 @@ export function SelectSeveralButton({
       label={t("toggle")}
       isOn={selection.isOn}
       aria-pressed={selection.isOn}
-      onClick={selection.isOn ? stop : start}
+      onClick={toggle}
     />
   );
 }

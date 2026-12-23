@@ -7,9 +7,10 @@
  * "More actions" menu included. The boxes are measured: a name cut to one
  * letter still counts as visible.
  *
- * It also checks that a player can filter the deck, or select several cards of
- * it, with the sort and group buttons out of the way, and that a figure pressed
- * in the Stats opens the Deck on its cards.
+ * It counts the cards a player sees on opening the deck, and checks the sheet
+ * that holds the deck's display controls: a player filters the deck, or selects
+ * several cards of it, from there. A figure pressed in the Stats opens the Deck
+ * on its cards.
  *
  * It also checks the end of the three zones, as a list and as a grid: the last
  * card stops above the Search / Deck / Stats bar.
@@ -19,7 +20,9 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import {
+  openDeckDisplaySheet,
   openDeckInListView,
+  showDeckAs,
   type DeckCardSeed,
   type DeckSeed,
 } from "../helpers";
@@ -324,24 +327,21 @@ async function hiddenAtTheEnd(lastCard: Locator): Promise<readonly string[]> {
  * From 640 px a row keeps its actions on its line, without "Actions for".
  */
 const TAB_BAR_SCREENS = [
-  { width: 390, height: 844, view: "List view", hasRowActions: true },
-  { width: 390, height: 844, view: "Grid view", hasRowActions: false },
-  { width: 768, height: 700, view: "List view", hasRowActions: false },
-  { width: 768, height: 700, view: "Grid view", hasRowActions: false },
+  { width: 390, height: 844, view: "list", hasRowActions: true },
+  { width: 390, height: 844, view: "grid", hasRowActions: false },
+  { width: 768, height: 700, view: "list", hasRowActions: false },
+  { width: 768, height: 700, view: "grid", hasRowActions: false },
 ] as const;
 
 for (const { width, height, view, hasRowActions } of TAB_BAR_SCREENS) {
   test(
-    `the last card of each zone stops above the tab bar at ${width} px, ${view.toLowerCase()}`,
+    `the last card of each zone stops above the tab bar at ${width} px, ${view} view`,
     { tag: "@phone" },
     async ({ page, seededDeck }, testInfo) => {
       const deckId = await seededDeck.create(LONG_DECK);
       await page.setViewportSize({ width, height });
       await openDeckInListView(page, deckId);
-      await page
-        .getByRole("toolbar", { name: "Deck view" })
-        .getByRole("button", { name: view })
-        .click();
+      await showDeckAs(page, view);
 
       for (const zone of [/^Main \(/, /^Sideboard \(/, /^Considering \(/]) {
         await page.getByRole("button", { name: zone }).click();
@@ -390,6 +390,7 @@ test(
 /** The filter's words, by the prefix of the locale's addresses. */
 const FILTER_WORDS = {
   "": {
+    display: "Deck view",
     toggle: "Find a card",
     text: "Name, type or rules text",
     more: "More filters",
@@ -400,6 +401,7 @@ const FILTER_WORDS = {
     remove: "Remove the filter Category: Lands",
   },
   "/fr": {
+    display: "Affichage du deck",
     toggle: "Trouver une carte",
     text: "Nom, type ou texte de règles",
     more: "Plus de filtres",
@@ -423,11 +425,16 @@ for (const prefix of LOCALE_PREFIXES) {
       const cradle = rowOf(page, prefix, "Gaea's Cradle");
       const mountain = rowOf(page, prefix, "Snow-Covered Mountain");
       await expect(mountain).toBeAttached();
-      const toggle = page.getByRole("button", { name: words.toggle });
+      const locale = prefix === "" ? "en" : "fr";
+      const displayButton = page.getByRole("button", {
+        name: words.display,
+        exact: true,
+      });
 
       for (const width of PHONE_WIDTHS) {
         await page.setViewportSize({ width, height: 780 });
-        await toggle.tap();
+        const sheet = await openDeckDisplaySheet(page, locale);
+        await sheet.getByRole("button", { name: words.toggle }).tap();
         const text = page.getByRole("searchbox", { name: words.text });
         await expect(text).toBeFocused();
         await text.fill("cradle");
@@ -467,7 +474,7 @@ for (const prefix of LOCALE_PREFIXES) {
         // Closed, the fields give their height back; the chips stay.
         await page.getByRole("button", { name: words.close }).tap();
         await expect(text).toHaveCount(0);
-        await expect(toggle).toBeFocused();
+        await expect(displayButton).toBeFocused();
         await page.screenshot({
           path: testInfo.outputPath(`builder-filter-closed-${width}.png`),
         });
@@ -487,7 +494,6 @@ for (const prefix of LOCALE_PREFIXES) {
 const SELECTION_WORDS = {
   "": {
     start: "Select several",
-    foldAll: "Collapse all",
     bar: "Selected cards",
     select: (name: string) => `Select ${name}`,
     toConsidering: "→ Considering",
@@ -498,7 +504,6 @@ const SELECTION_WORDS = {
   },
   "/fr": {
     start: "Sélectionner",
-    foldAll: "Tout replier",
     bar: "Cartes sélectionnées",
     select: (name: string) => `Sélectionner ${name}`,
     toConsidering: "→ À considérer",
@@ -518,10 +523,13 @@ for (const prefix of LOCALE_PREFIXES) {
       const deckId = await seededDeck.create(LONG_DECK);
       await openDeckInListView(page, deckId);
       await page.goto(`${prefix}/builder/${deckId}`);
-      const start = page.getByRole("button", {
-        name: words.start,
-        exact: true,
-      });
+      const locale = prefix === "" ? "en" : "fr";
+      /** Presses one of the sheet's buttons that close it. */
+      const pressInSheet = async (name: string) => {
+        const sheet = await openDeckDisplaySheet(page, locale);
+        await sheet.getByRole("button", { name, exact: true }).tap();
+        await expect(sheet).toHaveCount(0);
+      };
       const done = page.getByRole("button", { name: words.done, exact: true });
       const bar = page.getByRole("region", { name: words.bar });
       const boxes = page.getByRole("button", {
@@ -530,12 +538,7 @@ for (const prefix of LOCALE_PREFIXES) {
 
       for (const width of PHONE_WIDTHS) {
         await page.setViewportSize({ width, height: 780 });
-        // A button on a line of its own would take 50 px from the cards.
-        const foldAll = page.getByRole("button", { name: words.foldAll });
-        expect((await foldAll.boundingBox())?.y).toBe(
-          (await start.boundingBox())?.y
-        );
-        await start.tap();
+        await pressInSheet(words.start);
         await expect(boxes).toHaveCount(ROWS_PER_ZONE);
         await expectTouchTargets(bar);
 
@@ -565,10 +568,10 @@ for (const prefix of LOCALE_PREFIXES) {
       }
 
       // Filter, close the fields, then select among the cards left.
-      await page.getByRole("button", { name: words.filter }).tap();
+      await pressInSheet(words.filter);
       await page.getByRole("searchbox", { name: words.text }).fill("main 7");
       await page.getByRole("button", { name: words.closeFilter }).tap();
-      await start.tap();
+      await pressInSheet(words.start);
       await expect(boxes).toHaveCount(1);
       await boxes.tap();
       // The row slides beside its box: the capture waits for it.
@@ -661,11 +664,9 @@ test(
     const deckId = await seededDeck.create(LONG_DECK);
     await page.setViewportSize({ width: 360, height: 780 });
     await openDeckInListView(page, deckId);
-    await page
-      .getByRole("toolbar", { name: "Deck view" })
-      .getByRole("button", { name: "Grid view" })
-      .click();
-    await page.getByRole("button", { name: "Select several" }).tap();
+    await showDeckAs(page, "grid");
+    const sheet = await openDeckDisplaySheet(page);
+    await sheet.getByRole("button", { name: "Select several" }).tap();
 
     const tile = page.getByRole("button", { name: "Select Last Row main 0" });
     await tile.tap();
@@ -676,5 +677,98 @@ test(
     await page.screenshot({
       path: testInfo.outputPath("builder-select-grid.png"),
     });
+  }
+);
+
+/** The least a player sees of the deck on opening it, a warning included (I-117). */
+const ROWS_ON_OPENING = [
+  { width: 390, height: 844, rows: 5 },
+  { width: 360, height: 740, rows: 4 },
+] as const;
+
+/** A commander deck of 41 cards, which the stack's card data does not hold: a warning. */
+const WARNED_DECK: DeckSeed = {
+  name: "Phone Deck Of Forty",
+  cards: [
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000850",
+      name: "Ezuri, Renegade Leader",
+      typeLine: "Legendary Creature — Elf Warrior",
+      colorIdentity: ["G"],
+      category: "commander",
+      isCommander: true,
+      price: 1.5,
+    },
+    ...Array.from({ length: 40 }, (_, index) => ({
+      scryfallId: `00000000-0000-4000-8000-0000000009${String(index).padStart(2, "0")}`,
+      name: `Green Card ${index}`,
+      colorIdentity: ["G"],
+      price: 1.5,
+    })),
+  ],
+};
+
+for (const { width, height, rows } of ROWS_ON_OPENING) {
+  test(
+    `a phone player sees ${rows} cards on opening a deck at ${width} × ${height}`,
+    { tag: "@phone" },
+    async ({ page, seededDeck }, testInfo) => {
+      const deckId = await seededDeck.create(WARNED_DECK);
+      await page.setViewportSize({ width, height });
+      await openDeckInListView(page, deckId);
+      await expect(
+        page
+          .getByRole("region", { name: "Card legality" })
+          .getByRole("button", { name: "41 cards could not be checked" })
+      ).toBeVisible();
+
+      const lines = page
+        .getByRole("button", { name: /^Remove Green Card/ })
+        .locator("xpath=../../..");
+      await waitUntilAtRest(lines.first());
+      const seen = await lines.evaluateAll(
+        (all, tabBarTop) =>
+          all.filter((line) => line.getBoundingClientRect().bottom <= tabBarTop)
+            .length,
+        (
+          await page
+            .getByRole("button", { name: "Deck", exact: true })
+            .boundingBox()
+        )?.y ?? 0
+      );
+      expect(seen).toBeGreaterThanOrEqual(rows);
+      await expectNoHorizontalScroll(page);
+      await page.screenshot({
+        path: testInfo.outputPath(`builder-opening-${width}.png`),
+      });
+    }
+  );
+}
+
+test(
+  "a phone player sorts the deck from the sheet, and reads the sort once it is closed",
+  { tag: "@phone" },
+  async ({ page, seededDeck }, testInfo) => {
+    const deckId = await seededDeck.create(DECK);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openDeckInListView(page, deckId);
+    await expectTouchTargets(
+      page.getByRole("button", { name: /^Main \(/ }).locator("xpath=../..")
+    );
+
+    const sheet = await openDeckDisplaySheet(page);
+    await expectTouchTargets(sheet);
+    await expect(sheet).toBeInViewport({ ratio: 1 });
+    await sheet.getByRole("button", { name: "Price", exact: true }).tap();
+    await sheet.getByRole("button", { name: "Ungrouped" }).tap();
+    await expectNoHorizontalScroll(page);
+    await page.screenshot({ path: testInfo.outputPath("display-sheet.png") });
+    await sheet.getByRole("button", { name: "Close" }).tap();
+
+    await expect(sheet).toHaveCount(0);
+    await expect(page.getByText("Price (ascending) · Ungrouped")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Deck view", exact: true })
+    ).toBeFocused();
   }
 );

@@ -12,7 +12,7 @@
  */
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { fixtureCards, type DeckCardSeed } from "../helpers";
+import { fixtureCards, showDeckAs, type DeckCardSeed } from "../helpers";
 import { expectNoHorizontalScroll, openPhonePage } from "./phone-gate";
 
 const TOUCH_TARGET = 44;
@@ -20,10 +20,7 @@ const TOUCH_TARGET = 44;
 /** Opens the playtest of a deck whose cards have arrived; a game dealt earlier would be short. */
 async function openPlaytest(page: Page, deckId: string): Promise<void> {
   await openPhonePage(page, `/fr/builder/${deckId}`);
-  await page
-    .getByRole("toolbar", { name: "Affichage du deck" })
-    .getByRole("button", { name: "Vue liste" })
-    .click();
+  await showDeckAs(page, "list", "fr");
   await expect(
     page.getByRole("button", {
       name: "Actions pour Fixture Card 0",

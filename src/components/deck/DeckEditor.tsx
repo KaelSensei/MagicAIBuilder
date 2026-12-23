@@ -1,13 +1,20 @@
 "use client";
 // Main deck editor with drag & drop zones, category drag, and grid/list toggle
 import { useDroppable } from "@dnd-kit/core";
-import React, { useCallback, useMemo, useState, type ReactNode } from "react";
+import React, {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useTranslations } from "next-intl";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { ColorIdentityBanner } from "@/components/deck/ColorIdentityBanner";
 import { selectAllOnShortcut } from "@/components/deck/card-picking";
 import { CompanionZone } from "@/components/deck/CompanionZone";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
+import { DeckDisplayButton } from "@/components/deck/DeckDisplaySheetSlot";
 import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
 import { MainZoneContent } from "@/components/deck/MainZoneContent";
 import { MainZoneToolbar } from "@/components/deck/MainZoneToolbar";
@@ -115,6 +122,10 @@ function DeckEditorPanel({
     onActiveZoneChange?.(zone);
   };
 
+  // The phone's sheet of the main zone's controls (I-117)
+  const [isDisplayOpen, setIsDisplayOpen] = useState(false);
+  const displayButtonRef = useRef<HTMLButtonElement>(null);
+
   // Cards split by zone
   const mainCards = uniqueCards.filter((c) => c.zone === "main");
   const sideboardCards = uniqueCards.filter((c) => c.zone === "sideboard");
@@ -185,7 +196,7 @@ function DeckEditorPanel({
       {(deck.commander || formatHasCommander) && (
         <div className="border-b border-[var(--line)]">
           {deck.commander ? (
-            <div className="flex divide-x divide-[var(--line)]">
+            <div className="flex divide-x divide-[var(--line)] max-sm:flex-col max-sm:divide-x-0 max-sm:divide-y">
               <ColorIdentityBanner
                 name={deck.commander.name}
                 colorIdentity={deck.commander.colorIdentity}
@@ -207,7 +218,7 @@ function DeckEditorPanel({
               {formatHasCommander &&
                 !hasPartner &&
                 supportsPartner(deck.pairingType) && (
-                  <div className="flex h-[82px] flex-1 items-center px-4">
+                  <div className="flex h-[82px] flex-1 items-center px-4 max-sm:h-11 max-sm:flex-none">
                     <span className="text-[0.8125rem] text-[var(--text-secondary)]">
                       {t("searchPartner", {
                         partnerLabel: partnerSlotLabel(deck.pairingType),
@@ -217,7 +228,7 @@ function DeckEditorPanel({
                 )}
             </div>
           ) : (
-            <div className="flex h-[82px] items-center px-4">
+            <div className="flex h-[82px] items-center px-4 max-sm:h-11">
               <p className="text-[0.9375rem] text-[var(--text-secondary)]">
                 {t("searchCommander")}
               </p>
@@ -230,9 +241,11 @@ function DeckEditorPanel({
 
       {/* Zone tabs: Main / Sideboard / Considering. `relative` keeps the layout
           buttons' `sr-only` labels, which are absolute, inside this bar's own
-          scroll: outside it, they made the whole panel scroll sideways on a phone. */}
-      <div className="relative flex min-h-12 items-center justify-between gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 md:px-4">
-        <div className="flex items-center gap-0">
+          scroll: outside it, they made the whole panel scroll sideways on a phone.
+          There the tabs have a scroll of their own, so that the button at the end
+          of the line stays in view. */}
+      <div className="relative flex min-h-12 items-center justify-between gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 max-sm:min-h-0 max-sm:flex-wrap max-sm:gap-0 max-sm:px-1 max-sm:py-0 md:px-4">
+        <div className="flex items-center gap-0 max-sm:min-w-0 max-sm:flex-1 max-sm:overflow-x-auto">
           {(
             [
               {
@@ -273,7 +286,7 @@ function DeckEditorPanel({
           <div
             role="toolbar"
             aria-label={t("viewMode.toolbar")}
-            className="flex items-center gap-0.5 ml-auto"
+            className="flex items-center gap-0.5 ml-auto max-sm:hidden"
           >
             <DeckCardCount
               cardCount={totalCards}
@@ -284,12 +297,23 @@ function DeckEditorPanel({
             <DeckLayoutControls />
           </div>
         )}
+        {activeZone === "main" && (
+          <DeckDisplayButton
+            ref={displayButtonRef}
+            onClick={() => setIsDisplayOpen(true)}
+          />
+        )}
       </div>
 
       {/* Sort & group toolbar — only for main zone */}
       {activeZone === "main" && (
         <MainZoneToolbar
           deckId={deck.id}
+          display={{
+            isOpen: isDisplayOpen,
+            onClose: () => setIsDisplayOpen(false),
+            buttonRef: displayButtonRef,
+          }}
           groupKeys={foldableKeys}
           cards={mainCards}
           filter={filter}
