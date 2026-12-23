@@ -432,6 +432,26 @@ describe("SearchFilters: price, type, keyword and role", () => {
     expect(panel.last()?.interactionType).toBeNull();
   });
 
+  it("lists the seven roles in French", () => {
+    renderWithIntl(<SearchFilters filters={FILTERS} onChange={vi.fn()} />, {
+      locale: "fr",
+    });
+
+    expect(
+      within(screen.getByRole("combobox"))
+        .getAllByRole("option")
+        .map((option) => option.textContent)
+    ).toEqual([
+      "Aucun",
+      "Retrait",
+      "Contresort",
+      "Destruction de masse",
+      "Tuteur",
+      "Pioche",
+      "Rampe",
+    ]);
+  });
+
   it("names every field a screen reader can land on: number, text, list and slider, creature bounds and presets included", () => {
     localStorage.setItem(
       PRESETS_KEY,
