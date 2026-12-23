@@ -8,8 +8,8 @@ const defaultProps = {
   username: "kael",
   initialFollowing: false,
   initialFollowerCount: 4,
-  canFollow: true,
-};
+  viewer: "player",
+} as const;
 
 function mockFetch(response: unknown, ok = true) {
   const fetchMock = vi.fn().mockResolvedValue({
@@ -31,11 +31,20 @@ afterEach(() => {
 
 describe("FollowButton", () => {
   it("shows a sign-in prompt instead of the button for anonymous viewers", () => {
-    renderWithIntl(<FollowButton {...defaultProps} canFollow={false} />);
+    renderWithIntl(<FollowButton {...defaultProps} viewer="visitor" />);
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByText(/sign in to follow/i)).toBeInTheDocument();
     expect(screen.getByText(/4 followers/i)).toBeInTheDocument();
+  });
+
+  // A player's own profile told them to sign in, though they were.
+  it("shows the owner of the profile their followers alone, with neither a button nor a sign-in prompt", () => {
+    renderWithIntl(<FollowButton {...defaultProps} viewer="owner" />);
+
+    expect(screen.getByText("4 followers")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByText(/sign in/i)).not.toBeInTheDocument();
   });
 
   it("renders the follow action with the current follower count", () => {
@@ -119,7 +128,7 @@ describe("FollowButton in French", () => {
   }
 
   it("prompts an anonymous viewer to sign in", () => {
-    renderFrench(<FollowButton {...defaultProps} canFollow={false} />);
+    renderFrench(<FollowButton {...defaultProps} viewer="visitor" />);
 
     expect(
       screen.getByText("4 abonnés · Connectez-vous pour suivre")

@@ -104,6 +104,64 @@ describe("PublicDeckView card count", () => {
   });
 });
 
+// CR 702.139a: a companion starts the game outside the deck, so no category of
+// the list holds it: beside the commander is the one place to read it.
+describe("PublicDeckView companion", () => {
+  it("shows the companion once, beside the commander", () => {
+    const [solRing] = deck.cards;
+    renderWithIntl(
+      <PublicDeckView
+        deck={{
+          ...deck,
+          cards: [
+            {
+              ...solRing,
+              id: "companion",
+              name: "Lurrus of the Dream-Den",
+              category: "companion",
+              imageUri: "https://cards.example/lurrus.jpg",
+            },
+            solRing,
+            {
+              ...solRing,
+              id: "commander",
+              name: "Tymna the Weaver",
+              isCommander: true,
+              imageUri: "https://cards.example/tymna.jpg",
+            },
+          ],
+        }}
+        isSignedIn={false}
+      />
+    );
+
+    expect(
+      screen
+        .getAllByRole("img", { name: /Tymna|Lurrus/ })
+        .map((image) => image.getAttribute("alt"))
+    ).toEqual(["Tymna the Weaver", "Lurrus of the Dream-Den"]);
+  });
+});
+
+// I-117 requirement 6.1: 44 px under a finger.
+describe("PublicDeckView quiet links", () => {
+  it("are at least 44 px high under a finger", () => {
+    renderWithIntl(
+      <PublicDeckView deck={{ ...deck, isOwner: true }} isSignedIn />
+    );
+
+    for (const link of [
+      screen.getByRole("link", { name: "Edit" }),
+      screen.getByRole("button", { name: "Copy link" }),
+    ])
+      expect(link).toHaveClass("[@media(pointer:coarse)]:min-h-11");
+    // Its label alone is narrower than 44 px.
+    expect(screen.getByRole("link", { name: "Edit" })).toHaveClass(
+      "[@media(pointer:coarse)]:min-w-11"
+    );
+  });
+});
+
 describe("PublicDeckView images", () => {
   // Decks saved before Scryfall's 2026-10-14 WebP change store its JPEG URLs.
   it("draws cards stored with Scryfall's JPEG from the WebP grid", async () => {

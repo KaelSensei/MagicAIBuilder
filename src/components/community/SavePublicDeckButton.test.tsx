@@ -44,6 +44,17 @@ describe("SavePublicDeckButton", () => {
     );
   });
 
+  // I-117 requirement 6.1.
+  it("is at least 44 px high under a finger", () => {
+    renderWithIntl(
+      <SavePublicDeckButton deckId="deck-1" isSignedIn isOwner={false} />
+    );
+
+    expect(screen.getByRole("button", { name: /save deck/i })).toHaveClass(
+      "[@media(pointer:coarse)]:min-h-11"
+    );
+  });
+
   it("stays hidden for anonymous viewers and deck owners", () => {
     const anonymous = renderWithIntl(
       <SavePublicDeckButton

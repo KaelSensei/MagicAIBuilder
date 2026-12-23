@@ -1,6 +1,8 @@
 "use client";
 /**
  * Follow / unfollow toggle with optimistic state, shown on public profiles.
+ * A visitor reads that following needs an account; the profile's own player
+ * reads their count of followers alone.
  *
  * Community context (UI). The toggle flips at once, sends the write through
  * the community client, then adopts the state and the follower count the
@@ -16,21 +18,23 @@ import {
   writeFailureOf,
   type WriteFailure,
 } from "@/lib/community/write-failure";
+import type { FollowViewer } from "@/lib/social/follow-rules";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { WriteFailureLine } from "./WriteFailureLine";
 
 interface FollowButtonProps {
   readonly username: string;
   readonly initialFollowing: boolean;
   readonly initialFollowerCount: number;
-  /** False for anonymous viewers — the button becomes a sign-in prompt. */
-  readonly canFollow: boolean;
+  /** Only another player gets the button. */
+  readonly viewer: FollowViewer;
 }
 
 export function FollowButton({
   username,
   initialFollowing,
   initialFollowerCount,
-  canFollow,
+  viewer,
 }: FollowButtonProps) {
   const t = useTranslations("profile");
   const [following, setFollowing] = useState(initialFollowing);
@@ -59,10 +63,13 @@ export function FollowButton({
     }
   }
 
-  if (!canFollow) {
+  if (viewer !== "player") {
+    const followers = t("followers", { count: followerCount });
     return (
       <p className="text-sm text-[var(--text-secondary)]">
-        {t("followers", { count: followerCount })} · {t("signInToFollow")}
+        {viewer === "visitor"
+          ? `${followers} · ${t("signInToFollow")}`
+          : followers}
       </p>
     );
   }
@@ -75,7 +82,7 @@ export function FollowButton({
           onClick={() => startTransition(toggle)}
           disabled={isPending}
           aria-pressed={following}
-          className={`flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border font-medium transition-colors disabled:opacity-60 ${
+          className={`flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border font-medium transition-colors disabled:opacity-60 ${TOUCH_MIN_HEIGHT} ${
             following
               ? "border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-red-400/50"
               : "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent-text)] hover:bg-[var(--accent)]/20"
