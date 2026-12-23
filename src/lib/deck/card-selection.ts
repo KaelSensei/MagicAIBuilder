@@ -47,10 +47,10 @@ export function withRangeTo(
   order: readonly string[]
 ): CardSelection {
   const { ids, lastPressed } = selection;
-  const start = lastPressed === null ? -1 : order.indexOf(lastPressed);
-  if (lastPressed === null || start < 0) {
+  if (lastPressed === null || !order.includes(lastPressed)) {
     return withCardToggled(selection, cardId);
   }
+  const start = order.indexOf(lastPressed);
   const end = order.indexOf(cardId);
   const range = order.slice(Math.min(start, end), Math.max(start, end) + 1);
   const next = new Set(ids);

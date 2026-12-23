@@ -22,6 +22,11 @@ const idsOf = (selection: CardSelection): readonly string[] =>
   [...selection.ids].toSorted((a, b) => a.localeCompare(b));
 
 describe("a press on a card", () => {
+  it("is the first of a selection that opens with no card", () => {
+    expect(idsOf(NO_CARD_SELECTED)).toEqual([]);
+    expect(NO_CARD_SELECTED.lastPressed).toBeNull();
+  });
+
   it("ticks it, and unticks it the next time", () => {
     expect(idsOf(pressed("a", "c"))).toEqual(["a", "c"]);
     expect(idsOf(pressed("a", "c", "a"))).toEqual(["c"]);
@@ -76,8 +81,9 @@ describe("a Shift press on a card", () => {
 });
 
 describe("a card that leaves the list", () => {
-  it("leaves the selection", () => {
+  it("leaves the selection, the last one pressed or not", () => {
     expect(idsOf(withinCards(pressed("a", "c"), ["a", "b"]))).toEqual(["a"]);
+    expect(idsOf(withinCards(pressed("a", "c"), ["b", "c"]))).toEqual(["c"]);
   });
 
   it("is no longer where a range starts", () => {
@@ -91,8 +97,12 @@ describe("a card that leaves the list", () => {
 
   it("changes nothing when every ticked card is still there", () => {
     const selection = pressed("a", "c");
+    // "Select all" leaves no last card. A new object each time would make the
+    // hook, which prunes while it renders, render without end.
+    const all: CardSelection = { ids: new Set(ORDER), lastPressed: null };
 
     expect(withinCards(selection, ORDER)).toBe(selection);
+    expect(withinCards(all, ORDER)).toBe(all);
   });
 
   it("forgets the start of a range that is no longer listed, ticked or not", () => {
