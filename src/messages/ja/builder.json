@@ -280,6 +280,7 @@
     "companion": "Companion",
     "commanderTitle": "Filter for legendary creatures (commanders)",
     "companionTitle": "Search Companion cards (Ikoria): one per deck, outside the 99",
+    "companionHint": "Press a Companion card to choose it. It stays separate from the Sideboard tab.",
     "setCommanderFirst": "Set a commander first",
     "partnerTitle": "Search for a {label}"
   },
@@ -304,6 +305,8 @@
     }
   },
   "sort": {
+    "sortBy": "Sort by",
+    "groupBy": "Group by",
     "fields": {
       "cmc": "CMC",
       "name": "Name",
