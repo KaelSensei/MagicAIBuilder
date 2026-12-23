@@ -1,8 +1,8 @@
 /**
  * The trait filter of the deck library page (`/decks`): which decks stay
- * listed for a colour identity and for brackets, read from the decks
- * themselves rather than from the cards they hold (I-01, the library filter
- * line of `docs/product/specs/i01-deck-editor-workflow.md`).
+ * listed for a commander, a colour identity, brackets and a last edit, read
+ * from the decks themselves rather than from the cards they hold (I-01, the
+ * library filter line of `docs/product/specs/i01-deck-editor-workflow.md`).
  *
  * Deck-building context, pure and browser-safe. The colour identity filter is
  * I-75's (`lib/community/deck-search-query.ts`), so "exactly", "within" and
@@ -17,35 +17,54 @@ import type {
   DeckSearchColor,
 } from "@/lib/community/deck-search-query";
 import type { BracketLevel } from "@/lib/constants/brackets";
+import { isEditedWithin, type EditedRange } from "@/lib/deck/deck-edited-range";
 import { libraryBracket } from "@/lib/deck/library-bracket";
+import {
+  isLedByAny,
+  type CommanderChoice,
+} from "@/lib/deck/library-commanders";
 import type { Deck } from "@/lib/deck/types";
 import { FIVE_COLORS } from "@/lib/mana/colors";
 
 /** The traits the library is narrowed to; every trait that is set must hold. */
 export interface DeckTraitFilter {
+  /** A deck passes with any of these commanders; empty lists every deck. */
+  readonly commanders: readonly CommanderChoice[];
   /** `null` lists every colour identity. */
   readonly colorIdentity: ColorIdentityFilter | null;
   /** A deck passes in any of these brackets; empty lists every bracket. */
   readonly brackets: readonly BracketLevel[];
+  /** `null` lists a deck whenever it was last edited. */
+  readonly edited: EditedRange | null;
 }
 
 /** The filter of a library narrowed to no trait. */
 export const NO_TRAIT_FILTER: DeckTraitFilter = {
+  commanders: [],
   colorIdentity: null,
   brackets: [],
+  edited: null,
 };
 
 /**
  * How many conditions the filter sets, for the count on the Filter button: the
- * colours chosen are one condition together, and so are the brackets.
+ * colours chosen are one condition together, and so are the brackets and the
+ * commanders.
  *
  * @param filter - the library's trait filter
  */
 export function traitConditionCount({
+  commanders,
   colorIdentity,
   brackets,
+  edited,
 }: DeckTraitFilter): number {
-  return Number(colorIdentity !== null) + Number(brackets.length > 0);
+  return [
+    commanders.length > 0,
+    colorIdentity !== null,
+    brackets.length > 0,
+    edited !== null,
+  ].filter(Boolean).length;
 }
 
 /**
@@ -53,16 +72,21 @@ export function traitConditionCount({
  *
  * @param decks - the decks the library lists
  * @param filter - the traits the player chose
+ * @param now - the instant a last edit is dated from
  * @returns the decks that pass, in the same order
  */
 export function filterDecksByTraits(
   decks: readonly Deck[],
-  filter: DeckTraitFilter
+  filter: DeckTraitFilter,
+  now: Date = new Date()
 ): readonly Deck[] {
   return decks.filter(
     (deck) =>
+      isLedByAny(deck, filter.commanders) &&
       hasIdentity(deck, filter.colorIdentity) &&
-      isInBrackets(deck, filter.brackets)
+      isInBrackets(deck, filter.brackets) &&
+      (filter.edited === null ||
+        isEditedWithin(deck.updatedAt, filter.edited, now))
   );
 }
 
