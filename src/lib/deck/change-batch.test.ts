@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import { aDeckCard } from "@/test/builders/card";
 import {
   changedCardId,
+  moveOf,
+  removalOf,
   withLeftOversTogether,
   withoutRefusedChanges,
   type ChangeBatch,
@@ -37,6 +39,48 @@ describe("the row a change is about", () => {
   it("is named by the change, or by the card it holds", () => {
     expect(changedCardId(moved("a"))).toBe("a");
     expect(changedCardId(removed("b"))).toBe("b");
+  });
+});
+
+describe("the entry of a bulk action", () => {
+  it("holds each card removed, as it was", () => {
+    const bolt = aDeckCard({ id: "bolt", quantity: 3 });
+    const ring = aDeckCard({ id: "ring", zone: "sideboard" });
+
+    expect(removalOf("deck-1", [bolt, ring])).toEqual({
+      type: "BATCH",
+      deckId: "deck-1",
+      changes: [
+        { type: "REMOVE_CARD", deckId: "deck-1", card: bolt },
+        { type: "REMOVE_CARD", deckId: "deck-1", card: ring },
+      ],
+    });
+  });
+
+  it("holds the zone each moved card came from", () => {
+    const bolt = aDeckCard({ id: "bolt", zone: "main" });
+    const ring = aDeckCard({ id: "ring", zone: "sideboard" });
+
+    expect(moveOf("deck-1", [bolt, ring], "maybeboard")).toEqual({
+      type: "BATCH",
+      deckId: "deck-1",
+      changes: [
+        {
+          type: "MOVE_ZONE",
+          deckId: "deck-1",
+          cardId: "bolt",
+          from: "main",
+          to: "maybeboard",
+        },
+        {
+          type: "MOVE_ZONE",
+          deckId: "deck-1",
+          cardId: "ring",
+          from: "sideboard",
+          to: "maybeboard",
+        },
+      ],
+    });
   });
 });
 
