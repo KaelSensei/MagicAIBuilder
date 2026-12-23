@@ -13,11 +13,11 @@ import { useDroppable } from "@dnd-kit/core";
 import { zoneBodyId } from "@/lib/deck/drop-targets";
 import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { CardImage } from "@/components/card/CardImage";
 import { CardListItem } from "@/components/card/CardListItem";
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { BulkSelectBar } from "@/components/deck/BulkSelectBar";
 import { CardSelectBox } from "@/components/deck/CardSelectBox";
+import { DeckCardImage } from "@/components/deck/DeckCardImage";
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { gridColsClass } from "@/components/deck/grid-cols";
 import { cn } from "@/components/ui/utils";
@@ -171,19 +171,7 @@ export function SecondaryZoneContent({
               {isSelected && (
                 <div className="absolute inset-0 rounded ring-2 ring-[var(--accent)] z-10 pointer-events-none" />
               )}
-              <CardImage
-                imageUri={card.imageUri}
-                largeUri={card.imageUri}
-                name={card.name}
-                manaCost={card.manaCost}
-                cmc={card.cmc}
-                showOverlay={!card.cardFaces}
-                zoomOnHover={false}
-                className="w-full cursor-pointer"
-                onClick={() => onCardClick?.(card)}
-                cardFaces={card.cardFaces}
-                isFlexibleLand={card.isFlexibleLand}
-              />
+              <DeckCardImage card={card} onCardClick={onCardClick} />
               {/* The tile holds nothing under the image, so it positions the badge itself. */}
               <GridCardOwnershipBadge card={card} />
               {/* Shown on hover, on keyboard focus and on screens without hover;

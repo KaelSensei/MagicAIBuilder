@@ -788,7 +788,7 @@ describe("characterization: builder page shell", () => {
       );
     });
 
-    it("currently labels a card of the deck grid 'Add <name> to deck' although clicking it looks the card up for the printing picker (pinned)", async () => {
+    it("looks a card of the deck grid up for the printing picker when its image, which says so, is pressed", async () => {
       server.use(
         http.get(SCRYFALL_NAMED, async ({ request }) => {
           await record(request);
@@ -801,7 +801,9 @@ describe("characterization: builder page shell", () => {
       await openSavedDeck();
 
       await userEvent.click(
-        screen.getByRole("button", { name: "Add Counterspell to deck" })
+        screen.getByRole("button", {
+          name: "Change the printing of Counterspell",
+        })
       );
 
       await waitFor(() =>

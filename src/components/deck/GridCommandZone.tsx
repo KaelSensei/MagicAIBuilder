@@ -8,8 +8,8 @@
  */
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { CardImage } from "@/components/card/CardImage";
 import { CommandZoneRemoveButton } from "@/components/deck/CommandZoneRemoveButton";
+import { DeckCardImage } from "@/components/deck/DeckCardImage";
 import { gridColsClass } from "@/components/deck/grid-cols";
 import { cn } from "@/components/ui/utils";
 import { isCompanionOutsideColorIdentity } from "@/lib/deck/color-identity";
@@ -35,18 +35,10 @@ function CommandZoneTile({
 }: CommandZoneTileProps) {
   return (
     <div className="group/card relative">
-      <CardImage
-        imageUri={card.imageUri}
-        largeUri={card.imageUri}
-        name={card.name}
-        manaCost={card.manaCost}
-        cmc={card.cmc}
-        showOverlay={!card.cardFaces}
-        zoomOnHover={false}
-        className={cn("w-full cursor-pointer", imageClassName)}
-        onClick={() => onCardClick?.(card)}
-        cardFaces={card.cardFaces}
-        isFlexibleLand={card.isFlexibleLand}
+      <DeckCardImage
+        card={card}
+        onCardClick={onCardClick}
+        className={imageClassName}
       />
       {badge}
       <CommandZoneRemoveButton label={removeLabel} onRemove={onRemove} />

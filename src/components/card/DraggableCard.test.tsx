@@ -20,6 +20,7 @@ describe("DraggableCard", () => {
             imageUri="https://cards.scryfall.io/grid/front/b/r/brainstorm.webp"
             showOverlay
             onClick={() => {}}
+            actionName={(name) => `Add ${name} to deck`}
           />
         </DraggableCard>
       </DndContext>

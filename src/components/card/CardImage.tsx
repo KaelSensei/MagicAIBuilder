@@ -24,7 +24,6 @@ interface CardImageProps {
   /** Show name/mana overlay on hover */
   readonly showOverlay?: boolean;
   readonly className?: string;
-  readonly onClick?: () => void;
   /**
    * Both faces of a DFC/MDFC card.
    * When provided, renders a 3D flip card instead of a static image.
@@ -32,6 +31,19 @@ interface CardImageProps {
   readonly cardFaces?: [CardFace, CardFace];
   readonly isFlexibleLand?: boolean;
 }
+
+/**
+ * What a press on the image does. The image is a button only with both: a
+ * screen reader hears the action in place of the image's own text (WCAG 2.2 SC
+ * 2.4.6, I-04 AC-04-08), so the caller, who knows the action, has to name it.
+ */
+type CardImageAction =
+  | {
+      readonly onClick: () => void;
+      /** The action's name, in the player's language, from the name of the face on show. */
+      readonly actionName: (shownFace: string) => string;
+    }
+  | { readonly onClick?: undefined; readonly actionName?: undefined };
 
 /** The card's clipped, rounded box; `.card-image-wrapper` is what the hover styles target. */
 const SURFACE_CLASS_NAME =
@@ -62,9 +74,10 @@ export function CardImage({
   showOverlay = false,
   className,
   onClick,
+  actionName,
   cardFaces,
   isFlexibleLand = false,
-}: CardImageProps) {
+}: CardImageProps & CardImageAction) {
   // Hooks must be called unconditionally — before any early returns
   const [isHovered, setIsHovered] = useState(false);
   const [showZoom, setShowZoom] = useState(false);
@@ -101,7 +114,14 @@ export function CardImage({
 
   if (cardFaces) {
     return (
-      <CardFlip frontFace={cardFaces[0]} backFace={cardFaces[1]} isFlexibleLand={isFlexibleLand} className={className} onClick={onClick} />
+      <CardFlip
+        frontFace={cardFaces[0]}
+        backFace={cardFaces[1]}
+        isFlexibleLand={isFlexibleLand}
+        className={className}
+        onClick={onClick}
+        actionName={actionName}
+      />
     );
   }
 
@@ -177,7 +197,7 @@ export function CardImage({
           className={cn(SURFACE_CLASS_NAME, "block text-left")}
           transition={{ duration: 0.15 }}
           onClick={onClick}
-          aria-label={`Add ${name} to deck`}
+          aria-label={actionName?.(name)}
         >
           {surface}
         </motion.button>

@@ -11,11 +11,11 @@
 import { useDraggable } from "@dnd-kit/core";
 import { Bookmark, GripVertical, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { CardImage } from "@/components/card/CardImage";
 import type { CardPicking } from "@/components/deck/card-picking";
 import { CardCategorySelect } from "@/components/deck/CardCategorySelect";
 import { CardPickButton } from "@/components/deck/CardSelectBox";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
+import { DeckCardImage } from "@/components/deck/DeckCardImage";
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
 import {
@@ -92,21 +92,13 @@ export function GridZoneCard({
       </button>
       {/* Wraps the image alone, so the badge lands on the art whatever shows under it. */}
       <div className="relative">
-        <CardImage
-          imageUri={card.imageUri}
-          largeUri={card.imageUri}
-          name={card.name}
-          manaCost={card.manaCost}
-          cmc={card.cmc}
-          showOverlay={!card.cardFaces}
-          zoomOnHover={false}
+        <DeckCardImage
+          card={card}
+          onCardClick={onCardClick}
           className={cn(
-            "w-full cursor-pointer transition-opacity",
+            "transition-opacity",
             isViolation && "ring-2 ring-red-500/70 opacity-70 hover:opacity-100"
           )}
-          onClick={() => onCardClick?.(card)}
-          cardFaces={card.cardFaces}
-          isFlexibleLand={card.isFlexibleLand}
         />
         <GridCardOwnershipBadge card={card} />
         {/* Over the image and under the tile's other controls, which still work. */}
