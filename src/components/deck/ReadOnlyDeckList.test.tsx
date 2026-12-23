@@ -84,6 +84,12 @@ describe("ReadOnlyDeckList, the text view", () => {
     expect(headings()).toEqual(["Éphémères1", "Artefacts2", "Terrains9"]);
   });
 
+  it("heads the mana accelerators in French with the word the statistics use", () => {
+    renderList([aRow("Cultivate", { category: "ramp" })], "fr");
+
+    expect(headings()).toEqual(["Rampe1"]);
+  });
+
   it("lists a category the app does not know last, under the name it was typed with", () => {
     const typed = aRow("Krenko, Mob Boss", { category: "Goblins & amis" });
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
 import { scoreBracket } from "@/lib/deck/bracket";
 import type { Combo } from "@/modules/combos";
 import type { Deck, DeckCard } from "@/lib/deck/types";
@@ -84,10 +85,11 @@ const EXHIBITION_STATS: Partial<DeckStats> = {
   avgCmc: 4.5,
 };
 
-/** Assert non-null and return typed result (all test decks use format: "commander") */
+/** The score (all test decks are Commander decks), its warnings in the prompt's English. */
 function assertBracket(result: ReturnType<typeof scoreBracket>) {
   expect(result).not.toBeNull();
-  return result!; // eslint-disable-line @typescript-eslint/no-non-null-assertion -- test assertion guards this
+  if (result === null) throw new Error("a Commander deck always gets a score");
+  return { ...result, warnings: result.warnings.map(englishDeckWarning) };
 }
 
 describe("scoreBracket", () => {

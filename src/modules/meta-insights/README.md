@@ -202,7 +202,6 @@ each source 30 s and the history 15 s.
   guard like `meta-api-response.ts`'s would replace it.
 - `MetaCard.imageUri` and the `synergy` evidence kind are declared but nothing produces them;
   `TournamentDeck.source` and the disclosure label admit `mtgdecks`, which no adapter yields.
-- `ui/ExternalRecommendationFreshness.tsx` prints fixed English, outside next-intl.
 - The route test still mocks five internal modules (the `MetaProvider` composition, the snapshot
   store, Prisma, Auth.js, the rate limiter and the logger); its ESLint suppression entry counts 4.
 - The mutation-testing baseline of `domain/` was not recorded by the closing slice: Stryker was not

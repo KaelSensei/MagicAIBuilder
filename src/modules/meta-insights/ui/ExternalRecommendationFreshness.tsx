@@ -6,17 +6,21 @@
  * Meta-insights context, `ui/`. Presentational. Its one importer today is the
  * AI suggestions panel (ai-copilot context), which prints the model provider,
  * the analysis time and the deck's card count; the meta panel states its own
- * freshness through `MetaSourceDisclosure`. The line is fixed English and
- * US-formatted on purpose: it reads as a technical data stamp, like the
- * `_meta` envelope it reflects, not as translated copy.
+ * freshness through `MetaSourceDisclosure`. The line follows the reader's
+ * language, its date and time included (I-04 AC-04-07); the provider's name
+ * stays as the caller gives it.
  *
  * @module meta-insights/ui/ExternalRecommendationFreshness
  */
 import { Clock, Database, Radio } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
-/** "Nov 13, 2026, 9:05 AM": the exact instant, to the minute, in the reader's zone. */
-function formatObservedAt(observedAt: Date): string {
-  return new Intl.DateTimeFormat("en-US", {
+/**
+ * "Nov 13, 2026, 9:05 AM": the exact instant, to the minute, in the reader's zone. next-intl's
+ * formatter would use the server's zone, the one the provider hands to the browser.
+ */
+function formatObservedAt(observedAt: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -27,7 +31,7 @@ function formatObservedAt(observedAt: Date): string {
 
 /**
  * Three stamps on one line, labelled "Recommendation freshness" for assistive
- * technology: `Source: <source>`, `Observed: <date and time>` and
+ * technology, in the reader's language: `Source: <source>`, `Observed: <date and time>` and
  * `Deck snapshot: <n> cards`.
  *
  * @param source - the provider's display name, as the caller labels it
@@ -43,22 +47,24 @@ export function ExternalRecommendationFreshness({
   readonly observedAt: Date;
   readonly sampleSize: number;
 }) {
+  const t = useTranslations("deck.meta.freshness");
+  const locale = useLocale();
   return (
     <div
-      aria-label="Recommendation freshness"
+      aria-label={t("label")}
       className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-[0.6875rem] text-[var(--text-secondary)]"
     >
       <span className="inline-flex items-center gap-1">
         <Radio className="h-2.5 w-2.5" aria-hidden="true" />
-        Source: {source}
+        {t("source", { source })}
       </span>
       <span className="inline-flex items-center gap-1">
         <Clock className="h-2.5 w-2.5" aria-hidden="true" />
-        Observed: {formatObservedAt(observedAt)}
+        {t("observed", { date: formatObservedAt(observedAt, locale) })}
       </span>
       <span className="inline-flex items-center gap-1">
         <Database className="h-2.5 w-2.5" aria-hidden="true" />
-        Deck snapshot: {sampleSize} cards
+        {t("deckSnapshot", { count: sampleSize })}
       </span>
     </div>
   );
