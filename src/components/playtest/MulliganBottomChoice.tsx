@@ -23,8 +23,8 @@ export interface BottomChoiceRequest {
   readonly count: number;
   /** Receives the chosen card ids, in the order they go to the bottom. */
   readonly onConfirm: (cardIds: readonly string[]) => void;
-  /** Takes the mulligan back. */
-  readonly onUndo: () => void;
+  /** Takes the mulligan back; left out when it cannot be, in a game resumed at this choice. */
+  readonly onUndo?: () => void;
 }
 
 interface MulliganBottomChoiceProps extends BottomChoiceRequest {
@@ -151,13 +151,15 @@ export function MulliganBottomChoice({
         >
           {t("hand.bottom.confirm", { count })}
         </button>
-        <button
-          type="button"
-          onClick={onUndo}
-          className="rounded-lg px-3 py-2 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
-        >
-          ↩ {t("life.undo")}
-        </button>
+        {onUndo && (
+          <button
+            type="button"
+            onClick={onUndo}
+            className="rounded-lg px-3 py-2 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+          >
+            ↩ {t("life.undo")}
+          </button>
+        )}
       </div>
     </fieldset>
   );

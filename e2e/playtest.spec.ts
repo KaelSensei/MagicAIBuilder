@@ -209,6 +209,8 @@ test.describe("Playtest mode", () => {
     await expect(page.getByText("Deck: 12")).toBeVisible();
   });
 
+  // The default, for a game the player did not save (AC-07-148 covers one they did,
+  // in `phone/playtest.authed.spec.ts`).
   test("closing discards the session instead of resuming it", async ({
     page,
   }) => {
