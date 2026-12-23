@@ -8,6 +8,7 @@ import {
   getCompanionDeckWarnings,
 } from "@/lib/deck/companion";
 import { isCompanionOutsideColorIdentity } from "@/lib/deck/color-identity";
+import { getFormatConfig } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
 import { useDeckStore } from "@/lib/deck/store";
 import { companionRuleText } from "./companion-rule-text";
@@ -56,6 +57,9 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
   }
 
   if (!companion) {
+    // The hint names the search's Companion button, which a format without a
+    // commander does not have (`BuilderNameSearchModeBar`).
+    if (!getFormatConfig(deck.format).hasCommander) return null;
     return (
       <p className="border-b border-[var(--line)] px-4 py-2 text-xs leading-5 text-[var(--text-secondary)]">
         {t.rich("companion.emptyHint", RICH_TAGS)}

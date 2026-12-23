@@ -36,3 +36,37 @@ test("guest builder reuses its local deck without an API creation request or ren
     pageErrors.some((error) => error.message.includes("Maximum update depth exceeded"))
   ).toBe(false);
 });
+
+// CR 903.3 gives a commander to the Commander variants only.
+test("a deck switched to Modern is not asked for a commander, and is again back in Commander", async ({
+  page,
+}) => {
+  await suppressOnboarding(page);
+  await page.goto("/builder/guest");
+  const emptyCommandZone = page.getByText("Search for a commander above");
+  const commanderToggle = page.getByRole("button", {
+    name: "Commander",
+    exact: true,
+  });
+  const companionToggle = page.getByRole("button", {
+    name: "Companion",
+    exact: true,
+  });
+  const format = page.getByRole("combobox", { name: "Format", exact: true });
+  await expect(emptyCommandZone).toBeVisible();
+  await commanderToggle.click();
+
+  await format.selectOption("modern");
+  await page.getByRole("button", { name: "Switch to Modern" }).click();
+
+  await expect(emptyCommandZone).toHaveCount(0);
+  await expect(commanderToggle).toHaveCount(0);
+  await expect(companionToggle).toHaveCount(0);
+
+  await format.selectOption("commander");
+  await page.getByRole("button", { name: "Switch to Commander" }).click();
+
+  await expect(emptyCommandZone).toBeVisible();
+  await expect(commanderToggle).toBeVisible();
+  await expect(companionToggle).toBeVisible();
+});

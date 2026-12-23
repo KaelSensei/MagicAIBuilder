@@ -8,6 +8,7 @@ describe("readSavedDeckFolders", () => {
       deck: {
         id: "deck-1",
         name: "Bant Value",
+        format: "commander",
         commanderName: "Atraxa",
         user: { username: "kael", name: null },
       },
@@ -22,6 +23,18 @@ describe("readSavedDeckFolders", () => {
       folders: [{ id: "folder-1", name: "Ideas", savedDecks: [savedDeck] }],
       unfiled: [savedDeck],
     });
+  });
+
+  // The library reads the format to say whether the deck can have a commander.
+  it("discards a saved deck without its format", () => {
+    const deck = { id: "deck-1", name: "Burn", user: null };
+
+    expect(
+      readSavedDeckFolders({
+        folders: [],
+        unfiled: [{ createdAt: "2026-09-24T10:00:00.000Z", deck }],
+      })
+    ).toEqual({ folders: [], unfiled: [] });
   });
 
   it("discards malformed API entries", () => {

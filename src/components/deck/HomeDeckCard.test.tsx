@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
+import type { DeckFormat } from "@/lib/deck/formats";
 import { apiDeckToStoreDeck } from "@/lib/deck/store-factories";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
@@ -155,6 +156,30 @@ describe("HomeDeckCard", () => {
     );
   });
 
+  // CR 903.3 gives a commander to the Commander variants only.
+  it.each<[DeckFormat, string]>([
+    ["modern", "Modern"],
+    ["pauper", "Pauper"],
+    ["commander", "No commander yet"],
+    ["brawl", "No commander yet"],
+    ["oathbreaker", "No commander yet"],
+  ])(
+    "under the name of a %s deck without a commander, says %s",
+    (format, line) => {
+      renderWithIntl(
+        <HomeDeckCard
+          deck={aDeck({ format })}
+          onDelete={vi.fn()}
+          onDuplicate={vi.fn()}
+          deletingId={null}
+          duplicatingId={null}
+        />
+      );
+
+      expect(screen.getByTestId("deck-identity")).toHaveTextContent(line);
+    }
+  );
+
   it("uses French accessible labels for its mana symbols", () => {
     const deck = makeDeck({ commander: makeCard("cmd", "Atraxa", ["G"]) });
 
@@ -280,7 +305,9 @@ describe("HomeDeckCard actions beside its link", () => {
     const deck = makeDeck();
     const { onDelete } = renderDeckCard(deck);
     const linkClick = vi.fn();
-    screen.getByRole("link", { name: "Test Deck" }).addEventListener("click", linkClick);
+    screen
+      .getByRole("link", { name: "Test Deck" })
+      .addEventListener("click", linkClick);
 
     fireEvent.click(screen.getByRole("button", { name: "Delete Test Deck" }));
 
@@ -292,7 +319,9 @@ describe("HomeDeckCard actions beside its link", () => {
     const deck = makeDeck();
     const { onDuplicate } = renderDeckCard(deck);
     const linkClick = vi.fn();
-    screen.getByRole("link", { name: "Test Deck" }).addEventListener("click", linkClick);
+    screen
+      .getByRole("link", { name: "Test Deck" })
+      .addEventListener("click", linkClick);
 
     fireEvent.click(
       screen.getByRole("button", { name: "Duplicate Test Deck" })

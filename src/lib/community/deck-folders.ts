@@ -3,6 +3,8 @@ export interface SavedDeckSummary {
   readonly deck: {
     readonly id: string;
     readonly name: string;
+    /** The stored format string; `getFormatConfig` reads it. */
+    readonly format: string;
     readonly commanderName: string | null;
     readonly user: {
       readonly username: string | null;
@@ -35,6 +37,8 @@ function isSavedDeck(value: unknown): value is SavedDeckSummary {
     typeof value.deck.id === "string" &&
     "name" in value.deck &&
     typeof value.deck.name === "string" &&
+    "format" in value.deck &&
+    typeof value.deck.format === "string" &&
     "user" in value.deck
   );
 }

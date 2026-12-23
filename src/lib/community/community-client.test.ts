@@ -139,6 +139,7 @@ const SAVED_DECK = {
   deck: {
     id: "deck-9",
     name: "Goblins",
+    format: "commander",
     commanderName: "Krenko",
     user: { username: "ana", name: "Ana" },
   },

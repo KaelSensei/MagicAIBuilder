@@ -2,6 +2,7 @@ import React from "react";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { DeckFormat } from "@/lib/deck/formats";
 import { apiDeckToStoreDeck } from "@/lib/deck/store-factories";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
@@ -142,6 +143,29 @@ describe("DeckListTable bracket tag", () => {
       "B4 ⚙"
     );
     expect(screen.queryByTitle("Target")).toBeNull();
+  });
+});
+
+describe("DeckListTable commander line", () => {
+  // CR 903.3 gives a commander to the Commander variants only.
+  it.each<[DeckFormat, string]>([
+    ["modern", "Test Deck Modern"],
+    ["pauper", "Test Deck Pauper"],
+    ["commander", "Test Deck No commander yet"],
+    ["brawl", "Test Deck No commander yet"],
+    ["oathbreaker", "Test Deck No commander yet"],
+  ])("names a %s deck without a commander %s", (format, name) => {
+    renderWithProviders(
+      <DeckListTable
+        decks={[{ ...makeDeck([]), format, commander: null }]}
+        deletingId={null}
+        duplicatingId={null}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole("link", { name })).toBeInTheDocument();
   });
 });
 
