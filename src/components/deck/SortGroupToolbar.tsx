@@ -62,7 +62,7 @@ export function SortGroupToolbar({ children }: SortGroupToolbarProps) {
   }
 
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--line)] flex-wrap">
+    <div className="flex items-center gap-2 max-sm:gap-x-1 px-3 py-1.5 border-b border-[var(--line)] flex-wrap">
       {/* Sort buttons */}
       <div className="flex items-center gap-0.5">
         {SORT_OPTIONS.map(({ field, labelKey }) => {

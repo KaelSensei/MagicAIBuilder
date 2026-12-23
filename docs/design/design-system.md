@@ -112,6 +112,7 @@ One indicator: a 2 px solid outline in `--focus-ring`, 2 px outside the control.
 | `deck/LibraryTool`                                  | A tool that opens under the library's toolbar when it is asked for                  |
 | `deck/FilterToggle`                                 | One choice of a filter that takes several, such as a colour or a bracket            |
 | `deck/DeckFilterBar`                                | A filter over a list on screen: its fields, its count, and a chip per active filter |
+| `deck/BulkSelectBar`                                | What acts on the ticked cards of a zone: select all, move, delete, done             |
 | `deck/DeckGroupHeading`                             | A group that folds: label, count, price, stuck above its cards while they scroll    |
 | `deck/DeckShowcase`, `deck/ReadOnlyDeckList`        | A deck someone else reads: the commander whole, the list in columns                 |
 | `layout/BrandMark`                                  | The product's mark: an untapped card beside a tapped one                            |
