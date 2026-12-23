@@ -328,6 +328,7 @@
     "importFailed": "Échec de l’import des cartes.",
     "nothingAdded": "Aucune carte n’a été ajoutée au deck.",
     "printingNotFound": "Édition introuvable pour ces cartes, reprises par leur nom ({count}) :",
+    "leftOutTags": "Étiquettes laissées de côté, un deck ne les garde pas ({count, plural, one {# carte} other {# cartes}}) : {tags}",
     "shortened": {
       "title": "Cartes ajoutées en moins d’exemplaires que demandé ({count}) :",
       "line": "{name} : {copies} sur {requested}, la limite d’exemplaires en {format} est atteinte"

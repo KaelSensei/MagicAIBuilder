@@ -33,6 +33,8 @@ export interface UrlImportCard {
   readonly zone: "main" | "sideboard" | "maybeboard";
   /** The printing the source names; absent when it names none (I-57 requirement 3.2). */
   readonly printing?: SourcePrinting;
+  /** The tags its line carries, left out of the deck; absent when it has none (I-62 slice 1). */
+  readonly tags?: readonly string[];
 }
 
 export interface UrlImportResult {

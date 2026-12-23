@@ -608,6 +608,15 @@ deck does not record a card's finish yet. A printing that is not found, or that
 belongs to another card, is listed in the preview, and the card is imported by
 its name.
 
+A list copied from another deck site also comes in with that site's marks:
+
+- a line ending in `*CMDR*`, as TappedOut and the app's own TappedOut export write
+  it, sets the commander, and a second one the partner;
+- Moxfield tags (`#Ramp`, `#!Staple`) and an Archidekt label (`^To buy^`) at the
+  end of a line are left out, because a deck does not keep them. The preview says
+  how many cards lose theirs and names each tag. **Bulk Edit** reads the same
+  lines, and stays open after the save to name them.
+
 To import a downloaded decklist without opening it, click **Import from files…**
 under the text box and choose up to 10 files of at most 1 MB each: plain text
 (`.txt`), MTGO decks (`.dek`) or `.csv` files with a header row naming a

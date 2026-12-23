@@ -26,6 +26,7 @@ import {
   NO_SHORTFALL,
   planUrlImport,
 } from "@/components/deck/deck-import";
+import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
@@ -293,6 +294,7 @@ export function ImportFromUrlTab({
               ? t("import.url.duplicates", { names: preview.duplicateNames.join(", ") })
               : t("import.url.noDuplicates")}
           </p>
+          <ImportLeftOutTags lines={preview.taggedLines} />
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="secondary" size="sm" onClick={() => { setPreview(null); setPendingResult(null); setLookup(null); setStatus("idle"); setMessage(""); }}>{t("import.url.cancelPreview")}</Button>
             <Button type="button" variant="primary" size="sm" onClick={confirmImport}>{t("import.url.confirmImport")}</Button>

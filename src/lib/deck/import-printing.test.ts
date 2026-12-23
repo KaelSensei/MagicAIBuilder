@@ -103,7 +103,7 @@ describe("parseTextDecklist: the printing a line names", () => {
     }
   );
 
-  it.each(["1 Sol Ring *CMDR*", "1 Sol Ring *Foil*", "1 *F* Sol Ring"])(
+  it.each(["1 Sol Ring *Foil*", "1 *F* Sol Ring"])(
     "leaves in the name what is no finish mark at its end: %s",
     (line) => {
       expect(parseTextDecklist(line).cards).toEqual([
