@@ -427,6 +427,10 @@ const eslintConfig = [
       // `<button>` and `<hr>` (a separator) replace the role; roles with no
       // element, such as `switch` or `tooltip`, stay allowed.
       "jsx-a11y/prefer-tag-over-role": "error",
+      // S1442: the browser's `alert`, `confirm` and `prompt` do not look like
+      // the app, cannot say why a change failed, and some installed apps never
+      // show them. Ask in `ConfirmDialog` (`src/components/ui`).
+      "no-alert": "error",
       // S6478: a component declared inside another component's body gets a
       // new identity on every render, so React unmounts and remounts its
       // subtree and loses its state. Declare it at module level and pass what

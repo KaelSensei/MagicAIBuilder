@@ -11,7 +11,7 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { TITLE_ACTION_CLASS } from "@/components/builder/builder-classes";
-import { Modal } from "@/components/ui/Modal";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { cn } from "@/components/ui/utils";
 import { useToast } from "@/hooks/useToast";
 import { useRouter } from "@/i18n/navigation";
@@ -94,8 +94,9 @@ export function DeleteDeckButton({
     setOpen(true);
   };
 
+  const label = confirmLabel(status, isSaving);
+
   const close = () => {
-    if (status === "deleting") return;
     setOpen(false);
     setStatus("idle");
   };
@@ -141,82 +142,36 @@ export function DeleteDeckButton({
         <Trash2 className="h-3 w-3" aria-hidden="true" />
         <span className="hidden sm:inline">{t("buttonLabel")}</span>
       </button>
-      <Modal
+      <ConfirmDialog
         open={open}
-        onClose={close}
         title={t("title", { name: deckName })}
-        maxWidth="max-w-md"
-        showClose={false}
+        confirmLabel={
+          <>
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            {t(label)}
+          </>
+        }
+        busy={status === "deleting"}
+        confirmDisabled={label !== "confirm"}
+        failure={<DeleteFailureLine status={status} />}
+        onConfirm={() => void confirm()}
+        onClose={close}
       >
-        <DeleteDeckDialogBody
-          failure={failureOf(status)}
-          label={confirmLabel(status, isSaving)}
-          onCancel={close}
-          onConfirm={() => void confirm()}
-        />
-      </Modal>
+        <p>{t("description")}</p>
+      </ConfirmDialog>
     </>
   );
 }
 
-/** Why the last delete was refused or failed, as the dialog tells it. */
-type DeleteFailure = "signedOut" | "failed";
-
-/** The failure the dialog shows for a status, or `null` when the last delete has not failed. */
-function failureOf(status: DeleteStatus): DeleteFailure | null {
-  return status === "signedOut" || status === "failed" ? status : null;
-}
-
-/** Props of {@link DeleteDeckDialogBody}. */
-interface DeleteDeckDialogBodyProps {
-  /** Why the last delete was refused or failed, or `null` when it has not. */
-  readonly failure: DeleteFailure | null;
-  /** What the confirm button says; anything but "confirm" holds it back. */
-  readonly label: ConfirmLabel;
-  readonly onCancel: () => void;
-  readonly onConfirm: () => void;
-}
-
-/** The dialog's warning, its failure message, and Cancel before Delete. */
-function DeleteDeckDialogBody({
-  failure,
-  label,
-  onCancel,
-  onConfirm,
-}: DeleteDeckDialogBodyProps) {
+/** Why the last delete was refused or failed, or nothing when it has not. */
+function DeleteFailureLine({ status }: { readonly status: DeleteStatus }) {
   const t = useTranslations("builder.deleteDeck");
   const tCommon = useTranslations("common");
-  // A 401 reads as the decks page's toast does: signing in again helps.
-  const failureMessage =
-    failure === "signedOut" ? tCommon("deckDelete.signedOut") : t("failed");
-
+  if (status !== "signedOut" && status !== "failed") return null;
   return (
-    <div className="space-y-4 px-5 py-4">
-      <p className="text-sm text-[var(--text-secondary)]">{t("description")}</p>
-      {failure !== null && (
-        <p role="alert" className="text-sm text-red-400">
-          {failureMessage}
-        </p>
-      )}
-      {/* Cancel comes first, so the dialog opens on it: the delete cannot be undone. */}
-      <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-md border border-[var(--line)] px-3 py-1.5 text-sm text-[var(--text-primary)] hover:bg-[var(--surface)]"
-        >
-          {t("cancel")}
-        </button>
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={label !== "confirm"}
-          className="flex items-center gap-1.5 rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          {t(label)}
-        </button>
-      </div>
-    </div>
+    <p role="alert" className="text-sm text-[var(--tone-danger)]">
+      {/* A 401 reads as on the decks page: signing in again helps. */}
+      {status === "signedOut" ? tCommon("deckDelete.signedOut") : t("failed")}
+    </p>
   );
 }

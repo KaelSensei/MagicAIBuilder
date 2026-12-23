@@ -16,6 +16,14 @@ export const DIALOG_POSITION =
   "fixed inset-x-0 bottom-0 z-50 w-full max-h-dvh max-sm:overflow-y-auto sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2";
 
 /**
+ * Makes a dialog drawn by `Modal`, which centres its panel, the same sheet from
+ * the bottom edge on a phone, above the home indicator. Pass it as the modal's
+ * `className`.
+ */
+export const MODAL_PHONE_SHEET =
+  "max-sm:mx-0 max-sm:max-w-none max-sm:self-end max-sm:rounded-b-none max-sm:safe-pb-0";
+
+/**
  * Holds a dialog's action buttons: stuck to the bottom of the sheet while its
  * body scrolls, above the home indicator, and back in the flow from `sm` up.
  */

@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { CommanderRulesNotice } from "@/components/deck/CommanderRulesNotice";
 import { DeckWizardSlot } from "@/components/deck/DeckWizardSlot";
+import { DeleteLibraryDeckDialog } from "@/components/deck/DeleteLibraryDeckDialog";
 import { EmptyLibraryPanel } from "@/components/deck/EmptyLibraryPanel";
 import { HomeDeckCard } from "@/components/deck/HomeDeckCard";
 import { Footer } from "@/components/layout/Footer";
@@ -82,10 +84,8 @@ export default function DecksPage() {
     isSyncing,
     loadError,
   } = useDeckStore();
-  const deleteDeck = useDeckDeletion();
   const reportCreateFailure = useDeckCreateFailureReport();
   const [isLoading, setIsLoading] = useState(true);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [newDeckFormat, setNewDeckFormat] = useState<DeckFormat>("commander");
@@ -107,6 +107,12 @@ export default function DecksPage() {
   const [traitFilter, setTraitFilter] = useState(NO_TRAIT_FILTER);
   const { search: cardSearch, refresh: refreshCardSearch } =
     useLibraryCardSearch(cardFilter);
+  const deletion = useDeckDeletion(refreshCardSearch);
+  const { ask: askToDelete } = deletion;
+  const deletingId = deletion.busy ? (deletion.asked?.id ?? null) : null;
+  // The page's title takes focus once a deleted deck has taken its buttons with it.
+  const pageTitle = useRef<HTMLHeadingElement>(null);
+  const pageTitleElement = useCallback(() => pageTitle.current, []);
   // A deck deleted elsewhere leaves the list and the card search's results, as after a delete here.
   const refreshLibrary = useCallback(async () => {
     refreshCardSearch();
@@ -147,19 +153,13 @@ export default function DecksPage() {
   }, [loadDecks, sessionStatus]);
 
   const handleDeleteDeck = useCallback(
-    async (e: React.MouseEvent, id: string) => {
+    (e: React.MouseEvent, id: string) => {
       e.preventDefault();
       e.stopPropagation();
-      if (!confirm(t("home.deleteConfirm"))) {
-        return;
-      }
-
-      setDeletingId(id);
-      // A failed delete is told in a toast; the deck stays listed.
-      if (await deleteDeck(id)) refreshCardSearch();
-      setDeletingId(null);
+      const shown = sortedDeckList.find((deck) => deck.id === id);
+      if (shown) askToDelete(shown);
     },
-    [deleteDeck, refreshCardSearch, t]
+    [askToDelete, sortedDeckList]
   );
 
   const handleDuplicateDeck = useCallback(
@@ -420,7 +420,11 @@ export default function DecksPage() {
         <div className="mb-5 flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
             <div className="flex items-baseline gap-3">
-              <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
+              <h1
+                ref={pageTitle}
+                tabIndex={-1}
+                className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]"
+              >
                 {t("home.title")}
               </h1>
               <p className="text-sm text-[var(--text-secondary)] tabular-nums">
@@ -488,6 +492,10 @@ export default function DecksPage() {
 
       <Footer />
 
+      <DeleteLibraryDeckDialog
+        question={deletion}
+        returnFocusFallback={pageTitleElement}
+      />
       <DeckWizardSlot
         open={wizardOpen}
         onClose={() => setWizardOpen(false)}
