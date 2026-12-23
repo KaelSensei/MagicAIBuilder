@@ -74,7 +74,8 @@
     "title": "Votre collection est vide.",
     "purpose": "Ajoutez les cartes que vous possédez : vos decks indiqueront celles que vous avez et celles qu’il vous reste à acheter.",
     "addCards": "Ajouter des cartes",
-    "noMatch": "Aucune carte ne correspond à votre recherche."
+    "noMatch": "Aucune carte ne correspond à votre recherche.",
+    "importFile": "Importer un fichier"
   },
   "listHeaders": {
     "card": "Carte",
@@ -130,5 +131,117 @@
     "noMatch": "Aucune carte ne correspond à cette recherche.",
     "searchFailed": "La recherche de cartes a échoué.",
     "retrySearch": "Relancer la recherche"
+  },
+  "import": {
+    "trigger": "Importer",
+    "title": "Importer une collection",
+    "close": "Fermer",
+    "file": "{name}, {rows, plural, one {# ligne} other {# lignes}}",
+    "choose": {
+      "intro": "Choisissez le fichier CSV exporté par votre application. Les exports de ManaBox, Moxfield, Archidekt et Deckbox sont reconnus, et tout autre tableau convient dès que vous indiquez ce que contiennent ses colonnes.",
+      "nothingSaved": "Rien n’est enregistré avant votre confirmation.",
+      "button": "Choisir un fichier CSV",
+      "inputLabel": "Fichier de collection",
+      "reading": "Lecture du fichier…",
+      "problem": {
+        "empty": "Ce fichier est vide.",
+        "too-many-rows": "Ce fichier a plus de {max, number} lignes. Divisez-le et importez chaque partie.",
+        "too-large": "Ce fichier dépasse {megabytes} Mo. Divisez-le et importez chaque partie.",
+        "not-text": "Ce n’est pas un fichier CSV. Dans votre tableur, enregistrez d’abord le tableau en CSV.",
+        "unreadable": "Le navigateur n’a pas pu lire ce fichier. Choisissez-le de nouveau."
+      }
+    },
+    "columns": {
+      "source": {
+        "manabox": "Lu comme un export ManaBox.",
+        "moxfield": "Lu comme un export Moxfield.",
+        "archidekt": "Lu comme un export Archidekt.",
+        "deckbox": "Lu comme un export Deckbox.",
+        "table": "Lu comme un simple tableau : nous ne reconnaissons pas l’application qui l’a écrit."
+      },
+      "check": "Vérifiez ce que contient chaque colonne avant de continuer.",
+      "deckbox": "Deckbox numérote les éditions à sa façon. Ajoutez la colonne Scryfall ID dans Deckbox avant l’export, pour que chaque carte arrive avec son édition exacte.",
+      "field": {
+        "scryfallId": "Identifiant Scryfall",
+        "setCode": "Code de l’extension",
+        "collectorNumber": "Numéro de collection",
+        "name": "Nom de la carte",
+        "quantity": "Exemplaires",
+        "finish": "Foil ou finition",
+        "condition": "État",
+        "binderType": "Type de classeur"
+      },
+      "notRead": "Non lu",
+      "example": "Première ligne : {value}",
+      "emptyExample": "Première ligne : vide",
+      "noFinish": "Aucune colonne n’indique la finition : toutes les cartes sont lues comme non foil.",
+      "problem": {
+        "no-quantity": "Choisissez la colonne qui compte les exemplaires.",
+        "no-printing": "Choisissez la colonne de l’identifiant Scryfall, ou le code de l’extension et le numéro de collection. Un nom seul ne dit pas quelle édition vous possédez."
+      },
+      "back": "Choisir un autre fichier",
+      "next": "Aperçu"
+    },
+    "lookup": {
+      "progress": "{settled, number} lignes vérifiées sur {total, number}",
+      "hint": "Un grand fichier peut prendre quelques minutes. Gardez cette fenêtre ouverte.",
+      "cancel": "Annuler",
+      "failed": "Les cartes n’ont pas pu être recherchées. Rien n’a été importé.",
+      "retry": "Réessayer"
+    },
+    "preview": {
+      "mode": {
+        "legend": "Que faire des quantités du fichier",
+        "replace": "Prendre les quantités du fichier",
+        "replaceHint": "Chaque carte du fichier prend la quantité du fichier. Vos autres cartes restent telles quelles.",
+        "add": "Ajouter à ce que j’ai",
+        "addHint": "Les exemplaires du fichier s’ajoutent aux vôtres. Importer de nouveau le même fichier les ajoute encore."
+      },
+      "created": "{count, plural, =0 {Aucune nouvelle carte} one {# nouvelle carte} other {# nouvelles cartes}}",
+      "changed": "{count, plural, =0 {Aucune quantité ne change} one {# carte change de quantité} other {# cartes changent de quantité}}",
+      "unchanged": "{count, plural, one {# carte a déjà cette quantité} other {# cartes ont déjà cette quantité}}",
+      "leftOut": "{count, plural, one {# ligne laissée de côté} other {# lignes laissées de côté}}",
+      "tooMany": "{count, plural, one {# carte reste telle quelle : une carte ne peut pas compter autant d’exemplaires} other {# cartes restent telles quelles : une carte ne peut pas compter autant d’exemplaires}}",
+      "merged": "{count, plural, one {# carte occupe plusieurs lignes, qui ont été additionnées} other {# cartes occupent plusieurs lignes, qui ont été additionnées}}",
+      "mergedRows": "{rows, plural, one {# ligne} other {# lignes}}, {copies, plural, one {# exemplaire} other {# exemplaires}}",
+      "conditionsDiffer": "Les états diffèrent, aucun n’est donc gardé.",
+      "copies": "{count, plural, one {# exemplaire} other {# exemplaires}}",
+      "countChange": "{from, number} → {to, number}",
+      "foil": "Foil",
+      "line": "Ligne {line}",
+      "noName": "sans nom",
+      "more": "{count, plural, one {En afficher # de plus} other {En afficher # de plus}}",
+      "reason": {
+        "unreadable-count": "Le nombre d’exemplaires n’est pas un nombre entier de 1 à 99 999",
+        "unknown-finish": "Nous ne connaissons pas cette finition",
+        "not-owned": "Dans une liste ManaBox, qui contient des cartes que vous ne possédez pas",
+        "ambiguous-printing": "La ligne nomme une carte, mais pas son édition",
+        "other-card": "L’extension et le numéro sont ceux d’une autre carte",
+        "not-found": "Introuvable sur Scryfall"
+      },
+      "copyRows": "Copier ces lignes",
+      "rowsCopied": "Copié !",
+      "downloadRows": "Télécharger ces lignes",
+      "notes": "Ce qui n’est pas gardé tel que le fichier l’écrit",
+      "conditionRead": "{rows, plural, one {# ligne} other {# lignes}} : état « {written} » lu comme {readAs}",
+      "conditionUnknown": "{rows, plural, one {# ligne} other {# lignes}} : état « {written} » inconnu, aucun n’est donc gardé",
+      "etched": "{count, plural, one {# exemplaire gravé (etched) est gardé comme foil} other {# exemplaires gravés (etched) sont gardés comme foil}}",
+      "conditionsKept": "{count, plural, one {# carte que vous possédez garde son état, bien que le fichier en indique un autre} other {# cartes que vous possédez gardent leur état, bien que le fichier en indique un autre}}",
+      "columnNotKept": "{heading} n’est pas gardé ({rows, plural, one {# ligne} other {# lignes}})",
+      "nothing": "Il n’y a rien à importer : votre collection a déjà ces cartes et ces quantités.",
+      "nothingFound": "Il n’y a rien à importer : aucune ligne de ce fichier n’a pu être lue comme une carte.",
+      "back": "Changer les colonnes",
+      "confirm": "{count, plural, one {Importer # changement} other {Importer # changements}}",
+      "saving": "Importation…",
+      "notice": {
+        "collection-changed": "Votre collection a changé depuis cet aperçu : rien n’a été importé. L’aperçu est de nouveau à jour ; vérifiez-le, puis importez.",
+        "collection-full": "Une collection contient au plus {max, number} cartes différentes. Rien n’a été importé.",
+        "too-large": "C’est trop pour un seul import. Rien n’a été importé : divisez le fichier et importez chaque partie.",
+        "failed": "L’import a échoué. Votre collection est restée telle quelle.",
+        "unknown": "L’import n’a pas été confirmé et votre collection n’a pas pu être lue. Réessayez : rien n’est ajouté deux fois."
+      }
+    },
+    "done": "Import terminé : {created, plural, =0 {aucune nouvelle carte} one {# nouvelle carte} other {# nouvelles cartes}}, {changed, plural, =0 {aucune quantité changée} one {# quantité changée} other {# quantités changées}}.",
+    "notDone": "L’import de la collection n’est pas allé au bout. Ouvrez-le de nouveau pour vérifier l’aperçu."
   }
 }

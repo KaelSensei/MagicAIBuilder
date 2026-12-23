@@ -20,15 +20,18 @@ import { z } from "zod";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
+import { streamedJson } from "@/lib/api/json-stream";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
+import {
+  MAX_COLLECTION_ROWS,
+  totalCollectionCopies,
+} from "@/lib/collection/row-limits";
 import {
   COLLECTION_FULL,
   COLLECTION_TOTAL_TOO_LARGE,
-  MAX_COLLECTION_ROWS,
   collectionCardNameSchema,
   collectionImageUriSchema,
   collectionQuantitySchema,
-  totalCollectionCopies,
 } from "@/lib/validation/collection";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
@@ -53,7 +56,7 @@ export async function GET() {
       where: { userId: result.session.user.id },
       orderBy: { createdAt: "desc" },
     });
-    return NextResponse.json(cards);
+    return streamedJson(cards);
   } catch (error) {
     logger.error(
       error instanceof Error ? error.message : "unknown",

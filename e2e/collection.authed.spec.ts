@@ -194,6 +194,75 @@ test.describe("Collection page (signed in)", () => {
     await expect(page.getByText("LP", { exact: true })).toBeVisible();
   });
 
+  // I-26: the preview announces the changes, the confirmation stores them, and
+  // the same file imported again finds nothing to do.
+  test("imports a collection file after a preview, and finds nothing to import the second time", async ({
+    page,
+    seededCollection,
+  }) => {
+    await seededCollection.add({
+      scryfallId: OWNED_PRINTING_ID,
+      name: "Grizzly Bears",
+    });
+    // Booked before the import, so a failure midway still leaves a clean collection.
+    seededCollection.adoptName("Opt");
+    await page.route("https://api.scryfall.com/cards/collection", (route) =>
+      route.fulfill({
+        json: {
+          object: "list",
+          not_found: [],
+          data: [
+            {
+              id: "00000000-0000-4000-8000-000000000602",
+              name: "Opt",
+              set: "xln",
+              collector_number: "65",
+            },
+          ],
+        },
+      })
+    );
+    const file = {
+      name: "my-cards.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        [
+          "Name,Quantity,Set code,Collector number,Scryfall ID",
+          `Grizzly Bears,3,,,${OWNED_PRINTING_ID}`,
+          "Opt,2,xln,65,",
+          "Ghost Card,1,zzz,1,",
+        ].join("\n")
+      ),
+    };
+    const dialog = page.getByRole("dialog", { name: "Import a collection" });
+    const openPreview = async () => {
+      await page.getByRole("button", { name: "Import a collection" }).click();
+      await dialog.getByLabel("Collection file").setInputFiles(file);
+      await expect(dialog.getByText(/^Read as a plain table/)).toBeVisible();
+      await dialog.getByRole("button", { name: "Preview" }).click();
+    };
+
+    await page.goto("/collection");
+    await expect(quantityOf(page, "Grizzly Bears")).toHaveValue("1");
+    await openPreview();
+    await expect(dialog.getByText("1 new card")).toBeVisible();
+    await expect(dialog.getByText("1 → 3")).toBeVisible();
+    await expect(dialog.getByText("1 row left out")).toBeVisible();
+    await dialog.getByRole("button", { name: "Import 2 changes" }).click();
+
+    await expect(
+      page.getByText("Import finished: 1 new card, 1 count changed.")
+    ).toBeVisible();
+    await page.reload();
+    await expect(quantityOf(page, "Grizzly Bears")).toHaveValue("3");
+    await expect(quantityOf(page, "Opt")).toHaveValue("2");
+
+    await openPreview();
+    await expect(
+      dialog.getByText("There is nothing to import", { exact: false })
+    ).toBeVisible();
+  });
+
   // I-06, AC-06-05: the total used to read $0.00, as if the card were worth nothing.
   test("shows a dash for the total, and one copy without a price, when the only card owned has none", async ({
     page,

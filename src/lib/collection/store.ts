@@ -214,6 +214,25 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
     }),
 }));
 
+/**
+ * Runs a collection write this store does not send itself, such as a file
+ * import, and keeps `isSyncing` true until it settles.
+ *
+ * @param write - sends the write and hands the stored rows to the store
+ * @returns what `write` resolves to, or its rejection
+ */
+export async function whileCollectionSyncs<Result>(
+  write: () => Promise<Result>
+): Promise<Result> {
+  const key = newWriteKey();
+  useCollectionStore.setState(startWrite(key));
+  try {
+    return await write();
+  } finally {
+    useCollectionStore.setState(settleWrite(key));
+  }
+}
+
 // `isSyncing` false means no write is in flight. A store reset sets it false
 // (`getInitialState()`, a test's setup), so the writes the set still held are
 // forgotten with it: a write that never settled cannot keep the flag up.

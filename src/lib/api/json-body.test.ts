@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { readJsonBody, readOptionalJsonBody, readRecord } from "./json-body";
+import {
+  readJsonBody,
+  readJsonBodyWithin,
+  readOptionalJsonBody,
+  readRecord,
+} from "./json-body";
 
 /**
  * The distinction this helper exists to preserve: a body the server could not
@@ -89,6 +94,73 @@ describe("readOptionalJsonBody", () => {
 
     expect(result.ok === false && result.response.status).toBe(400);
     expect(payload).toEqual({ error: "Malformed request body" });
+  });
+});
+
+describe("readJsonBodyWithin", () => {
+  /** A body sent in pieces, which counts the pieces the server took. */
+  function inPieces(pieces: readonly Uint8Array[]) {
+    let taken = 0;
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          const piece = pieces[taken];
+          if (!piece) return controller.close();
+          taken += 1;
+          controller.enqueue(piece);
+        },
+      },
+      { highWaterMark: 0 }
+    );
+    const request = new Request("http://localhost/api/test", { method: "POST" });
+    Object.defineProperty(request, "body", { value: body });
+    return { request, taken: () => taken };
+  }
+
+  it("reads a body exactly at the limit, counted in bytes", async () => {
+    // {"n":"é"} is 9 characters and 10 bytes.
+    expect(await readJsonBodyWithin(bodyOf('{"n":"é"}'), 10)).toEqual({
+      ok: true,
+      value: { n: "é" },
+    });
+    const over = await readJsonBodyWithin(bodyOf('{"n":"é"}'), 9);
+    expect(over.ok === false && over.response.status).toBe(413);
+  });
+
+  it("keeps a character whose bytes arrive in two pieces", async () => {
+    const bytes = new TextEncoder().encode('{"n":"é"}');
+    const { request } = inPieces([bytes.slice(0, 7), bytes.slice(7)]);
+
+    expect(await readJsonBodyWithin(request, 100)).toEqual({
+      ok: true,
+      value: { n: "é" },
+    });
+  });
+
+  it("stops reading once the body passes the limit", async () => {
+    const { request, taken } = inPieces(
+      Array.from({ length: 10 }, () => new Uint8Array(8))
+    );
+
+    const result = await readJsonBodyWithin(request, 10);
+
+    expect(result.ok === false && result.response.status).toBe(413);
+    expect(taken()).toBe(2);
+  });
+
+  it("answers 400 for a missing, empty or malformed body", async () => {
+    const requests = [
+      new Request("http://localhost/api/test", { method: "POST" }),
+      bodyOf(""),
+      bodyOf('{"name":"Atra'),
+    ];
+    const results = await Promise.all(
+      requests.map((request) => readJsonBodyWithin(request, 100))
+    );
+
+    expect(results.map((r) => r.ok === false && r.response.status)).toEqual([
+      400, 400, 400,
+    ]);
   });
 });
 
