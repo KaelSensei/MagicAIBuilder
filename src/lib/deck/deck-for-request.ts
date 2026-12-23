@@ -3,8 +3,9 @@
  *
  * Deck-building context, server only. The public deck page (`/deck/[id]`), its
  * table view and their `generateMetadata` all need the deck; React's `cache()`
- * gives one request one read. Who may see what stays with
- * `findDeckForViewer`.
+ * gives one request one read. So does the original a copied deck credits,
+ * which the page and its link preview both name. Who may see what stays with
+ * `findDeckForViewer` and `findPublicForkSource`.
  *
  * @module deck/deck-for-request
  */
@@ -15,6 +16,7 @@ import {
   findDeckForViewer,
   type DeckForViewer,
 } from "@/lib/deck/deck-for-viewer";
+import { findPublicForkSource } from "@/lib/deck/public-fork-source";
 
 /**
  * The deck as this request's viewer may see it.
@@ -30,3 +32,9 @@ export const fetchDeckForViewer = cache(
     return findDeckForViewer(id, session?.user?.id ?? null);
   }
 );
+
+/**
+ * The public original of a copied deck; see {@link findPublicForkSource},
+ * which never rejects.
+ */
+export const fetchForkSource = cache(findPublicForkSource);

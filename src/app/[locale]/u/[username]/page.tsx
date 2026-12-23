@@ -18,6 +18,7 @@ import {
 } from "@/lib/seo/page-metadata";
 import { socialPreview } from "@/lib/seo/social-preview";
 import { displayNameOf } from "@/lib/social/display-name";
+import { followViewerOf } from "@/lib/social/follow-rules";
 import { isUsername, type PublicProfile } from "@/lib/social/public-profile";
 import { findPublicProfileForViewer } from "@/lib/social/public-profile-lookup";
 
@@ -124,7 +125,7 @@ export default async function UserProfilePage({ params }: Params) {
       <Header />
       <PublicProfileView
         profile={profile}
-        canFollow={viewerId !== null && viewerId !== profile.id}
+        viewer={followViewerOf(viewerId, profile.id)}
       />
     </div>
   );

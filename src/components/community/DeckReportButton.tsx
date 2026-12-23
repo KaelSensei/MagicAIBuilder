@@ -25,6 +25,7 @@ import {
   writeFailureOf,
   type WriteFailure,
 } from "@/lib/community/write-failure";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { WriteFailureLine } from "./WriteFailureLine";
 
 interface DeckReportButtonProps {
@@ -101,7 +102,7 @@ export function DeckReportButton({
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-red-300"
+        className={`flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-red-300 ${TOUCH_MIN_HEIGHT}`}
       >
         <Flag className="h-3.5 w-3.5" aria-hidden="true" />
         {t("action")}
