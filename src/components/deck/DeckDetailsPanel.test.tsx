@@ -11,7 +11,15 @@
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { DeckFormat } from "@/lib/deck/formats";
 import {
   createGuestDeck,
@@ -25,6 +33,7 @@ import { aDeckCard } from "@/test/builders/card";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { renderWithProviders } from "@/test/render";
 import { DeckDetailsPanel } from "./DeckDetailsPanel";
+import { deckPrimerEditorDialogCode } from "./DeckPrimerEditorDialogSlot";
 
 const DECK_ID = "deck-1";
 
@@ -244,6 +253,9 @@ describe("DeckDetailsPanel", () => {
   });
 
   describe("description", () => {
+    // The editor loads on demand; here its code has arrived.
+    beforeAll(() => deckPrimerEditorDialogCode.load());
+
     it("saves the description the player writes", async () => {
       const user = userEvent.setup();
       openDeck();

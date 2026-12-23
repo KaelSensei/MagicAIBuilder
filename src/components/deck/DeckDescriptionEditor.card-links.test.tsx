@@ -8,13 +8,14 @@
  */
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { useDeckStore } from "@/lib/deck/store";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
 import type { TestLocale } from "@/test/intl-catalogs";
 import { renderWithProviders } from "@/test/render";
 import { DeckDescriptionEditor } from "./DeckDescriptionEditor";
+import { deckPrimerEditorDialogCode } from "./DeckPrimerEditorDialogSlot";
 
 const DECK_ID = "deck-1";
 const editLabel: Readonly<Record<TestLocale, string>> = {
@@ -22,6 +23,9 @@ const editLabel: Readonly<Record<TestLocale, string>> = {
   fr: "Modifier la description",
 };
 const SOL_RING_ID = "fc817e07-c1f3-469f-9cf7-0945dea7400f";
+
+// The editor's code loads on demand; here it has arrived, so a press opens it at once.
+beforeAll(() => deckPrimerEditorDialogCode.load());
 
 beforeEach(() => {
   useDeckStore.setState({

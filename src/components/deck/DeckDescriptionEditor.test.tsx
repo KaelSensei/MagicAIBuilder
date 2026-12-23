@@ -1,9 +1,10 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { DeckDescriptionEditor } from "./DeckDescriptionEditor";
+import { deckPrimerEditorDialogCode } from "./DeckPrimerEditorDialogSlot";
 
 const updateDeckDescription = vi.fn();
 
@@ -17,6 +18,9 @@ vi.mock("@/lib/deck/store", () => ({
   useDeckStore: <T,>(select: (state: EditorStoreSlice) => T): T =>
     select({ updateDeckDescription, decks: {} }),
 }));
+
+// The editor's code loads on demand; here it has arrived, so a press opens it at once.
+beforeAll(() => deckPrimerEditorDialogCode.load());
 
 describe("DeckDescriptionEditor", () => {
   beforeEach(() => {
