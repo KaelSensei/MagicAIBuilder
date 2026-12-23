@@ -66,6 +66,9 @@ function renderBar({ withHistory = false } = {}) {
         cardsSeen={14}
         additionalCardsSeen={0}
         onRecorded={onRecorded}
+        open
+        onToggle={vi.fn()}
+        away={false}
       />
       {withHistory && <PlaytestHistoryPanel deckId={FAKE_DECK.id} />}
     </>

@@ -423,7 +423,7 @@ When you open the printing selector, the app looks for printings of that card in
 
 ### Recording How a Playtest Went
 
-The playtest is a goldfish — there is no opponent, so the app cannot tell whether a run went well. When you finish one, the header asks: **Win**, **Loss**, **Draw**, or **Skip**.
+The playtest is a goldfish — there is no opponent, so the app cannot tell whether a run went well. When you finish one, the header asks: **Win**, **Loss**, **Draw**, or **Skip**. On a phone or a tablet, press **Record the result** to open the same form; it stays folded until then, so the game keeps the screen, and folding it again keeps what you typed.
 
 - **Turns and mulligans are filled in for you** from the run itself. You only say the outcome.
 - **You can also say who you were up against** — Budget, Mid-range or cEDH — using the dropdown beside the buttons. Leave it on _Not saying_ if you would rather not; nothing is recorded for it and the run still counts everywhere else.
@@ -464,6 +464,8 @@ Click **Playtest** in the builder toolbar to goldfish your deck — play it solo
 **Turn structure.** The phase tracker walks the turn: Untap → Upkeep → Draw → Main 1 → Combat → Main 2 → End. _Next phase_ steps one at a time and rolls into the next turn after End, untapping everything. _Next turn_ skips straight ahead and draws a card.
 
 **Life total.** Starts at the total for your deck's format — 40 in Commander, 30 in Brawl, 20 in Standard, Modern, Pioneer, Legacy, Vintage, Pauper and Oathbreaker. Use the ±1 / ±5 buttons or type any amount. Every change is logged with its turn and phase, and _Undo last action_ steps back through the last ten actions.
+
+**Undoing a step.** _Undo last action_ is in the life panel, and Ctrl+Z or ⌘Z does the same. On a phone or a tablet the button is _Undo_, at the bottom of the screen, so you reach it from anywhere on the board. Each undo says which step it took back, in the words of the action log: _Undone: Moved Sol Ring from hand to battlefield_.
 
 **Zones.** Click a card in hand to send it to the **battlefield** or the **graveyard**. On the battlefield you can tap and untap it, add or remove counters, or move it to the graveyard. Graveyard and exile are collapsible lists, and any card in them can be returned to another zone.
 
