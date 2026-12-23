@@ -2,6 +2,7 @@
 
 import { Check, Copy, Download } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { downloadTextFile } from "@/lib/download-text-file";
 import {
@@ -41,7 +42,7 @@ function checklistText(
  */
 export function TokenLibraryPanel({ cards }: TokenLibraryPanelProps) {
   const t = useTranslations("deck");
-  const [copied, copy] = useCopyToClipboard();
+  const [copied, copy, refused] = useCopyToClipboard();
   const entries = buildTokenLibrary(cards);
   const pieceLines = useGamePieceLines(cards);
   if (entries.length === 0 && pieceLines.length === 0) return null;
@@ -98,6 +99,7 @@ export function TokenLibraryPanel({ cards }: TokenLibraryPanelProps) {
           </button>
         </div>
       </div>
+      {refused && <CopyRefusedNotice instead="download" className="mb-2" />}
       <div className="space-y-1">
         {entries.map((entry) => (
           <div

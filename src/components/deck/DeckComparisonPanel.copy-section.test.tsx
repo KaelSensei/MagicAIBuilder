@@ -186,4 +186,47 @@ describe("DeckComparisonPanel, copying a section", () => {
       "Copier les cartes communes aux deux decks",
     ]);
   });
+
+  // The shared cards show as a count, so there is no list on screen to select.
+  it("offers the text to copy by hand, in French, when the browser refuses the shared cards", async () => {
+    writeText.mockRejectedValue(new DOMException("denied", "NotAllowedError"));
+    await compareDecks(
+      [NINE_ISLANDS, COUNTERSPELL],
+      [NINE_ISLANDS, COUNTERSPELL],
+      "fr"
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Copier les cartes communes aux deux decks",
+      })
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Impossible de copier. Sélectionnez le texte et copiez-le vous-même."
+    );
+    expect(screen.getByRole("textbox", { name: "Texte à copier" })).toHaveValue(
+      "1 Counterspell\n9 Island"
+    );
+  });
+
+  it("takes the refusal and its text away once a later copy works", async () => {
+    writeText.mockRejectedValueOnce(
+      new DOMException("denied", "NotAllowedError")
+    );
+    await compareDecks([COUNTERSPELL], []);
+    const copy = screen.getByRole("button", {
+      name: "Copy the cards only in the first deck",
+    });
+    fireEvent.click(copy);
+    await screen.findByRole("alert");
+
+    fireEvent.click(copy);
+
+    expect(
+      await screen.findByRole("button", { name: "Copied!" })
+    ).toBeDefined();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Text to copy" })).toBeNull();
+  });
 });

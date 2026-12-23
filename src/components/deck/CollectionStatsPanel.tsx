@@ -20,7 +20,7 @@ import {
   getMissingCollectionCards,
   summarizeDeckCollection,
 } from "@/lib/collection/shopping-list";
-import { ShoppingListModal } from "./ShoppingListModal";
+import { ShoppingListModalSlot } from "./ShoppingListModalSlot";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { Link } from "@/i18n/navigation";
 
@@ -104,14 +104,16 @@ export function CollectionStatsPanel({
 
   return (
     <>
-      {showShoppingList && (
-        <ShoppingListModal
-          deck={deck}
-          ownedQuantities={collectionQuantities}
-          ownerId={session.user.id}
-          onClose={() => setShowShoppingList(false)}
-        />
-      )}
+      <ShoppingListModalSlot
+        open={showShoppingList}
+        loadingTitle={t("deckPanel.shoppingList", {
+          count: quantitySummary.missingQuantity,
+        })}
+        deck={deck}
+        ownedQuantities={collectionQuantities}
+        ownerId={session.user.id}
+        onClose={() => setShowShoppingList(false)}
+      />
 
       <div
         className={cn(

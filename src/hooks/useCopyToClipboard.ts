@@ -1,24 +1,34 @@
 "use client";
-// Shared clipboard hook — copied state resets after 2 s
+/**
+ * The clipboard behind every Copy button: writes the text, and answers whether
+ * it was copied or the browser refused, so that the button can say either.
+ *
+ * @module hooks/useCopyToClipboard
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** How long the "copied" flag stays on after a successful write. */
 const COPY_RESET_MS = 2000;
 
 /**
- * Copies text and reports whether the latest copy is still fresh.
+ * Copies text and reports what became of the latest copy.
  *
- * A second copy replaces the first timer. The flag stays true until two
- * seconds after the latest success, and a failed write leaves it unchanged.
+ * `copied` stays true until two seconds after the latest success; a second
+ * copy replaces the first timer. `refused` is true from a copy the browser
+ * refused (permission denied, or no clipboard API) until the next one that
+ * works, and the caller must show it: see `CopyRefusedNotice`. The two are
+ * never true together.
  *
- * @returns a tuple of the copied flag and the copy function, which answers
- *   whether the text reached the clipboard and never rejects
+ * @returns the copied flag, the copy function, which answers whether the text
+ *   reached the clipboard and never rejects, and the refused flag
  */
 export function useCopyToClipboard(): [
-  boolean,
-  (text: string) => Promise<boolean>,
+  copied: boolean,
+  copy: (text: string) => Promise<boolean>,
+  refused: boolean,
 ] {
   const [copied, setCopied] = useState(false);
+  const [refused, setRefused] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearResetTimer = useCallback(() => {
@@ -34,6 +44,7 @@ export function useCopyToClipboard(): [
       try {
         await navigator.clipboard.writeText(text);
         setCopied(true);
+        setRefused(false);
         clearResetTimer();
         resetTimer.current = setTimeout(() => {
           resetTimer.current = null;
@@ -41,12 +52,14 @@ export function useCopyToClipboard(): [
         }, COPY_RESET_MS);
         return true;
       } catch {
-        // Permission refused, or no clipboard API: the caller decides what to say.
+        clearResetTimer();
+        setCopied(false);
+        setRefused(true);
         return false;
       }
     },
     [clearResetTimer]
   );
 
-  return [copied, copy];
+  return [copied, copy, refused];
 }
