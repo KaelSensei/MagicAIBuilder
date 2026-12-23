@@ -22,6 +22,7 @@ const GROUP_OF_KIND = {
   colorIdentity: "legality",
   incompleteDeck: "legality",
   companionBanned: "legality",
+  companionNotInFormat: "legality",
   companionColors: "legality",
   companionManaValue: "legality",
   companionLowManaValue: "legality",

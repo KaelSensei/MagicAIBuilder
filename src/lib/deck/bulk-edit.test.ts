@@ -79,8 +79,9 @@ function row(
 }
 
 /** A deck holding these rows and an empty command zone. */
-function deckOf(cards: DeckCard[]) {
+function deckOf(cards: DeckCard[], format: DeckFormat = "commander") {
   return {
+    format,
     cards,
     maybeboard: [],
     commander: null,
@@ -182,7 +183,7 @@ describe("resolveBulkEdit — command zone", () => {
     cards: readonly ScryfallCard[],
     format: DeckFormat = "commander"
   ) {
-    const plan = planBulkEdit(deckOf([]), parseTextDecklist(text));
+    const plan = planBulkEdit(deckOf([], format), parseTextDecklist(text));
     return resolveBulkEdit(plan, buildScryfallNameIndex(cards), format);
   }
 
@@ -251,7 +252,11 @@ describe("resolveBulkEdit — command zone", () => {
       [scryfall("Atraxa, Praetors' Voice"), scryfall("Sol Ring")]
     );
 
-    expect(result).toEqual({ status: "invalidCompanion", name: "Sol Ring" });
+    expect(result).toEqual({
+      status: "invalidCompanion",
+      name: "Sol Ring",
+      reason: "notCompanion",
+    });
   });
 
   describe("Lutri as the companion", () => {
@@ -267,18 +272,68 @@ describe("resolveBulkEdit — command zone", () => {
         format
       );
 
-    it.each(["commander", "brawl", "oathbreaker"] as const)(
-      "is refused in a %s deck",
-      (format) => {
+    it.each([
+      ["commander", "companionBanned"],
+      ["brawl", "companionBanned"],
+      ["oathbreaker", "companionNotInFormat"],
+    ] as const)(
+      "is refused in a %s deck, with the reason %s",
+      (format, reason) => {
         expect(resolveLutri(format)).toEqual({
           status: "invalidCompanion",
           name: "Lutri, the Spellchaser",
+          reason,
         });
       }
     );
 
     it("is accepted in a deck switched to a format that allows it", () => {
       expect(resolveLutri("modern")).toMatchObject({ status: "ready" });
+    });
+  });
+
+  describe("a companion in an Oathbreaker deck (rule 906.13)", () => {
+    const LURRUS = scryfall("Lurrus of the Dream-Den", {
+      keywords: ["Companion"],
+    });
+
+    it("is refused when the text adds it", () => {
+      expect(
+        resolveText(
+          "Commander\n1 Karn Liberated\nCompanion\n1 Lurrus of the Dream-Den",
+          [scryfall("Karn Liberated"), LURRUS],
+          "oathbreaker"
+        )
+      ).toEqual({
+        status: "invalidCompanion",
+        name: "Lurrus of the Dream-Den",
+        reason: "companionNotInFormat",
+      });
+    });
+
+    it("stays when the deck already holds it and the text changes the Oathbreaker", () => {
+      const deck = {
+        ...deckOf([], "oathbreaker"),
+        commander: row("karn-row", "Karn Liberated"),
+        companion: row("lurrus-row", "Lurrus of the Dream-Den"),
+      };
+      const plan = planBulkEdit(
+        deck,
+        parseTextDecklist(
+          "Commander\n1 Ugin, the Ineffable\nCompanion\n1 Lurrus of the Dream-Den"
+        )
+      );
+
+      expect(
+        resolveBulkEdit(
+          plan,
+          buildScryfallNameIndex([scryfall("Ugin, the Ineffable"), LURRUS]),
+          "oathbreaker"
+        )
+      ).toMatchObject({
+        status: "ready",
+        edit: { commandZone: { clearedSlots: ["commander", "partner"] } },
+      });
     });
   });
 
@@ -290,6 +345,7 @@ describe("resolveBulkEdit — command zone", () => {
     expect(result).toEqual({
       status: "invalidCompanion",
       name: "Jegantha, the Wellspring",
+      reason: "noCommander",
     });
   });
 });

@@ -15,7 +15,11 @@
  */
 import type { Deck, DeckCard } from "./types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import type { BrokenCardRule, CompanionWarning } from "./deck-warning";
+import type {
+  BrokenCardRule,
+  CompanionRefusal,
+  CompanionWarning,
+} from "./deck-warning";
 import type { DeckFormat } from "./formats";
 import {
   cardTypesOf,
@@ -38,16 +42,22 @@ export const LUTRI_SPELLCHASER_NAME = "Lutri, the Spellchaser";
  * - Commander: "only banned as a companion"; the deck may run the card
  *   (https://magic.wizards.com/en/banned-restricted-list, read 2026-12-23).
  * - Brawl: the same page bans the card outright.
- * - Oathbreaker: no banned list names Lutri, because no companion works there. "Abilities that refer
- *   to cards owned 'outside the game' do not function" (906.13, https://oathbreakermtg.org/rules/),
- *   and "How does Companion work in Oathbreaker? It doesn't" (https://oathbreakermtg.org/faq/, both
- *   read 2026-12-23). The other companions are not refused there yet.
  */
 const FORMATS_REFUSING_LUTRI: ReadonlySet<DeckFormat> = new Set<DeckFormat>([
   "commander",
   "brawl",
-  "oathbreaker",
 ]);
+
+/**
+ * The formats where no companion works. Oathbreaker, by its own rules: "Abilities that refer to
+ * cards owned 'outside the game' do not function in Oathbreaker" (906.13,
+ * https://oathbreakermtg.org/rules/), and a companion is such a card (CR 702.139a). Its FAQ says so
+ * by name, and that the card may still be played in the deck, "where the deck building
+ * restrictions don't apply" (https://oathbreakermtg.org/faq/, both read 2026-12-23).
+ */
+const FORMATS_WITHOUT_COMPANIONS: ReadonlySet<DeckFormat> = new Set<DeckFormat>(
+  ["oathbreaker"]
+);
 
 /**
  * A companion whose rule the player checks by hand: Zirda, whose activated abilities (CR 602.1) the
@@ -164,19 +174,33 @@ export function isScryfallCompanionCard(card: ScryfallCard): boolean {
 }
 
 /**
- * Whether the deck's format refuses this card as a companion, whatever the deck holds.
+ * Whether a companion can do anything in a format, whichever card it is.
  *
- * @param card - a card with Companion
  * @param format - the deck's format
- * @returns true for Lutri in Commander, Brawl and Oathbreaker
+ * @returns false for Oathbreaker only
  */
-export function isRefusedCompanion(
-  card: Pick<ScryfallCard, "name">,
-  format: DeckFormat
-): boolean {
-  return (
-    card.name === LUTRI_SPELLCHASER_NAME && FORMATS_REFUSING_LUTRI.has(format)
-  );
+export function companionsWorkIn(format: DeckFormat): boolean {
+  return !FORMATS_WITHOUT_COMPANIONS.has(format);
+}
+
+/**
+ * Why a format refuses a card as a companion, whatever the deck holds. Every way in asks it: the
+ * search's Companion pick, both imports, Bulk Edit and the preview of a format switch.
+ *
+ * @param format - the deck's format, or the one it would switch to
+ * @param card - a card with Companion
+ * @returns the reason, worded like any warning of the deck, or null when the format takes the card
+ */
+export function companionRefusalIn(
+  format: DeckFormat,
+  card: Pick<ScryfallCard, "name">
+): CompanionRefusal | null {
+  if (!companionsWorkIn(format))
+    return { kind: "companionNotInFormat", format };
+  return card.name === LUTRI_SPELLCHASER_NAME &&
+    FORMATS_REFUSING_LUTRI.has(format)
+    ? { kind: "companionBanned", format }
+    : null;
 }
 
 /** How many offending names a companion warning gives before it says there are more. */
@@ -373,9 +397,10 @@ export function getCompanionDeckWarnings(
   const comp = deck.companion;
   if (!comp) return out;
 
-  if (isRefusedCompanion(comp, deck.format)) {
-    out.push({ kind: "companionBanned", format: deck.format });
-  }
+  const refusal = companionRefusalIn(deck.format, comp);
+  // Where no companion works, its colours and its rule ask nothing of the deck.
+  if (refusal?.kind === "companionNotInFormat") return [refusal];
+  if (refusal) out.push(refusal);
 
   // CR 903.5c: the commander's colours bind the Commander variants only.
   if (deck.commander && getFormatConfig(deck.format).hasColorIdentity) {

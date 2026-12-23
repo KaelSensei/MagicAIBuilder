@@ -87,6 +87,11 @@ const WORDINGS: readonly WordingCase[] = [
     fr: "Lutri ne peut pas être un compagnon en Brawl.",
   },
   {
+    warning: { kind: "companionNotInFormat", format: "oathbreaker" },
+    en: "No companion works in Oathbreaker: abilities that refer to cards outside the game do nothing there (rule 906.13). The card can still be played in the deck.",
+    fr: "Aucun compagnon ne fonctionne en Oathbreaker : les capacités qui désignent des cartes hors de la partie n’y ont pas d’effet (règle 906.13). La carte peut toujours être jouée dans le deck.",
+  },
+  {
     warning: { kind: "companionColors", colors: ["U", "R"] },
     en: "The companion's color identity (U, R) is outside the commander's",
     fr: "L’identité couleur du compagnon (U, R) sort de celle du commandant",

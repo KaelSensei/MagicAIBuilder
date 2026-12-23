@@ -106,10 +106,14 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
         value={deck.budget}
         onCommit={(budget) => void setBudget(budget)}
       />
-      <RuleZeroSheetSection
-        deckId={deck.id}
-        calculated={calculatedBracketColumn(assessment)}
-      />
+      {/* The talk before a game of a commander format. A sheet filled in before a
+          change of format stays saved. */}
+      {getFormatConfig(deck.format).hasCommander && (
+        <RuleZeroSheetSection
+          deckId={deck.id}
+          calculated={calculatedBracketColumn(assessment)}
+        />
+      )}
       <ThemePanel deck={deck} />
     </section>
   );

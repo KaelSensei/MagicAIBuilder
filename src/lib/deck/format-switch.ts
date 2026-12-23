@@ -7,7 +7,8 @@
  * the deck settings' format picker. Each check is the one the editor already
  * runs on the deck's own format, run on the target format instead: the size
  * rule (`deck-size.ts`), the copy limit (`multiples.ts`), the colour identity
- * (`color-identity.ts`) and the ban list the builder loads for a format. It
+ * (`color-identity.ts`), the companions the format takes (`companion.ts`) and
+ * the ban list the builder loads for a format. It
  * reports and never refuses (ADR 0009).
  *
  * Not responsible for: card-pool legality (a card never printed in a format's
@@ -24,8 +25,10 @@ import {
   commandZoneExceptions,
   getColorIdentityViolations,
 } from "./color-identity";
+import { companionRefusalIn } from "./companion";
 import { countDeckCards, deckSizeRuleOf, formatDeckSize } from "./deck-size";
 import { getFormatConfig, type DeckFormat } from "./formats";
+import type { CompanionRefusal } from "./deck-warning";
 import { deckCopyLimit } from "./multiples";
 import type { Deck, DeckCard } from "./types";
 
@@ -52,6 +55,8 @@ export interface FormatSwitchReport {
   readonly overCopyLimit: readonly CopyLimitBreach[];
   /** Main-deck cards outside the commander's identity; empty where identity does not apply */
   readonly outsideColorIdentity: readonly string[];
+  /** Why the target format does not take the deck's companion; null when it does, or without one */
+  readonly companion: CompanionRefusal | null;
   /** Command-zone and main-deck cards on the target format's ban list */
   readonly banned: readonly string[];
 }
@@ -74,6 +79,7 @@ export function formatSwitchReport(
     size: sizeUnder(deck, target),
     overCopyLimit: copyLimitBreaches(deck, target),
     outsideColorIdentity: outsideColorIdentity(deck, target),
+    companion: deck.companion && companionRefusalIn(target, deck.companion),
     banned: bannedCards(deck, bannedNames),
   };
 }

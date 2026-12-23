@@ -42,6 +42,7 @@ function aPublicDeck(
   return {
     name: "Superfriends",
     author: "Kael",
+    format: "commander",
     targetBracket: 3,
     updatedAt: "2026-12-01T10:00:00.000Z",
     cards: [
@@ -204,5 +205,22 @@ describe("deckComponentEmbed", () => {
     expect(
       parsed(payload).component.components[0].components[0].content
     ).toMatch(/^## <+…\nby é+…$/);
+  });
+});
+
+// Brackets are Commander's (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
+describe("deckComponentEmbed of a deck without brackets", () => {
+  it("leaves the bracket line out", () => {
+    const payload = parsed(
+      deckComponentEmbed({
+        deck: aPublicDeck({ format: "modern" }),
+        url: URL,
+        t: deckMessages("en"),
+      })
+    );
+
+    expect(payload.component.components[1].content).toBe(
+      "100 cards\nUpdated <t:1796119200:D>"
+    );
   });
 });

@@ -73,7 +73,8 @@ function companionWarningText(
 ): string {
   switch (warning.kind) {
     case "companionBanned":
-      return t("companionBanned", {
+    case "companionNotInFormat":
+      return t(warning.kind, {
         format: getFormatConfig(warning.format).label,
       });
     case "companionColors":

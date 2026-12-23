@@ -122,6 +122,15 @@ describe("the bracket filter of the library", () => {
     expect(keptIn(4)).toEqual([overridden]);
     expect(keptIn(2)).toEqual([]);
   });
+
+  it("keeps no deck whose format has no brackets, whatever target it is stored with", () => {
+    const modern = aDeck({ format: "modern", targetBracket: 3 });
+
+    expect(
+      filterDecksByTraits([modern], { ...NO_TRAIT_FILTER, brackets: [3] })
+    ).toEqual([]);
+    expect(filterDecksByTraits([modern], NO_TRAIT_FILTER)).toEqual([modern]);
+  });
 });
 
 describe("choosing the colours of the library's filter", () => {

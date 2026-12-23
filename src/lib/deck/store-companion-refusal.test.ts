@@ -4,9 +4,10 @@
  *
  * Deck-building context. `setCompanion` checks three things, in this order,
  * before it saves anything: the deck has a commander, the card has Companion
- * (CR 702.139a), and the card is not Lutri, the Spellchaser in a format that
- * refuses it as a companion: Commander, Brawl or Oathbreaker. Each refusal raises one
- * warning toast, sends no request and leaves the companion slot as it was.
+ * (CR 702.139a), and the deck's format takes it as a companion: Commander and
+ * Brawl refuse Lutri, the Spellchaser, and no companion works in Oathbreaker
+ * (its rule 906.13). Each refusal raises one warning toast, sends no request and
+ * leaves the companion slot as it was.
  * The browser keeps these checks as player feedback (decisions D3 amendment);
  * the server does not repeat them yet (B2-31).
  *
@@ -117,12 +118,10 @@ describe("setCompanion — the companions the store refuses today", () => {
     ]);
   });
 
-  // Commander bans Lutri as a companion, Brawl bans the card, and no companion works in
-  // Oathbreaker; the CR has no such rule.
+  // Commander bans Lutri as a companion and Brawl bans the card; the CR has no such rule.
   it.each([
     ["commander", "Commander"],
     ["brawl", "Brawl"],
-    ["oathbreaker", "Oathbreaker"],
   ] as const)(
     "refuses Lutri, the Spellchaser in a %s deck, and names that format",
     async (format, label) => {
@@ -137,6 +136,47 @@ describe("setCompanion — the companions the store refuses today", () => {
       ]);
     }
   );
+
+  // Rule 906.13: "Abilities that refer to cards owned 'outside the game' do not function in
+  // Oathbreaker" (https://oathbreakermtg.org/rules/, read 2026-12-23).
+  it.each([JEGANTHA, LUTRI])(
+    "refuses $name in an oathbreaker deck, and names the rule",
+    async (card) => {
+      openDeck({ format: "oathbreaker", commander: KENRITH, companion: null });
+
+      await useDeckStore.getState().setCompanion(card);
+
+      expect(companionName()).toBeUndefined();
+      expect(deckApi.changeCommandZone).not.toHaveBeenCalled();
+      expect(recordedToasts(toastAdd)).toEqual([
+        [
+          "warning",
+          "No companion works in Oathbreaker: abilities that refer to cards outside the game do nothing there (rule 906.13). The card can still be played in the deck.",
+        ],
+      ]);
+    }
+  );
+
+  it("keeps the companion an oathbreaker deck already holds when it refuses another", async () => {
+    openDeck({
+      format: "oathbreaker",
+      commander: KENRITH,
+      companion: LURRUS_ROW,
+    });
+
+    await useDeckStore.getState().setCompanion(JEGANTHA);
+
+    expect(companionName()).toBe("Lurrus of the Dream-Den");
+    expect(deckApi.changeCommandZone).not.toHaveBeenCalled();
+  });
+
+  it("still takes a companion in a brawl deck", async () => {
+    openDeck({ format: "brawl", commander: KENRITH, companion: null });
+
+    await useDeckStore.getState().setCompanion(JEGANTHA);
+
+    expect(companionName()).toBe("Jegantha, the Wellspring");
+  });
 
   it("checks the commander first: Lutri without a commander asks for a commander", async () => {
     openDeck({ commander: null, companion: null });
