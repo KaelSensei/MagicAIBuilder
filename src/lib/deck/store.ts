@@ -23,7 +23,11 @@ import {
   deckCopyLimit,
   type CopyLimitCard,
 } from "@/lib/deck/multiples";
-import { copiesCountedFor, isCountedZone } from "@/lib/deck/counted-copies";
+import {
+  copiesCountedFor,
+  copiesOf,
+  isCountedZone,
+} from "@/lib/deck/counted-copies";
 import { deleteOnServer, type DeckDeletion } from "@/lib/deck/deck-deletion";
 import {
   libraryAfterReading,
@@ -50,6 +54,7 @@ import {
   DECK_NOTICE_TOASTS,
   commanderGameChangerToast,
   gameChangerAddedToast,
+  partlyMovedToast,
   unpairableToast,
 } from "@/lib/deck/notice-toasts";
 import { useToastStore, type ToastMessage } from "@/hooks/useToast";
@@ -76,6 +81,16 @@ import {
   DroppedDeckWriteError,
 } from "./deck-write-queue";
 import type { BulkEdit } from "./bulk-edit";
+import {
+  changedCardId,
+  moveOf,
+  removalOf,
+  withLeftOversTogether,
+  withoutRefusedChanges,
+  type ChangeBatch,
+  type DeckAction,
+  type DeckChange,
+} from "./change-batch";
 import {
   createDeckDetailSaves,
   type DeckDetailField,
@@ -111,15 +126,7 @@ import {
   withReopenedDeck,
 } from "./open-deck-memory";
 
-// ---------------------------------------------------------------------------
-// Undo stack types
-// ---------------------------------------------------------------------------
-export type DeckAction =
-  | { type: "ADD_CARD"; deckId: string; card: DeckCard }
-  | { type: "REMOVE_CARD"; deckId: string; card: DeckCard }
-  // An add that raised a row already held, from `previousQuantity` copies.
-  | { type: "RAISE_QUANTITY"; deckId: string; cardId: string; previousQuantity: number }
-  | { type: "MOVE_ZONE"; deckId: string; cardId: string; from: DeckZone; to: DeckZone };
+export type { DeckAction } from "./change-batch";
 
 function withoutCard(cards: DeckCard[], cardId: string): DeckCard[] {
   return cards.filter((card) => card.id !== cardId);
@@ -517,6 +524,38 @@ function reportFailure(message: ToastMessage | undefined): void {
   if (message !== undefined) useToastStore.getState().add("error", message);
 }
 
+/** The failures of writes made together, told to the player once. */
+interface FailureGroup {
+  /** Takes the place of {@link settleFailedWrite} for one write of the group. */
+  readonly settleFailure: typeof settleFailedWrite;
+  /**
+   * Settles the group once its writes have: the stale refusal when there was
+   * one (the writes behind it were dropped, not refused), else the first
+   * failure that was not a drop. A deck the store no longer holds says nothing.
+   *
+   * @returns whether any write failed
+   */
+  readonly report: () => Promise<boolean>;
+}
+
+function groupFailures(deckId: string): FailureGroup {
+  const failures: { error: unknown; message?: ToastMessage }[] = [];
+  return {
+    settleFailure: async (_deckId, error, message) => {
+      failures.push({ error, message });
+    },
+    report: async () => {
+      const told =
+        failures.find(({ error }) => isStaleDeckRefusal(error)) ??
+        failures.find(({ error }) => !(error instanceof DroppedDeckWriteError));
+      if (told && useDeckStore.getState().decks[deckId]) {
+        await settleFailedWrite(deckId, told.error, told.message);
+      }
+      return failures.length > 0;
+    },
+  };
+}
+
 /** A new deck card row the server did not save, and how the add that sent it reports that. */
 interface RefusedCardRow {
   readonly deckId: string;
@@ -672,6 +711,16 @@ export interface DeckCardAddOptions {
    * card. A write refused as stale still reloads the deck and says so.
    */
   readonly quiet?: boolean;
+}
+
+/** How {@link DeckStore.moveCardToZone} moves a card when it is part of a larger change. */
+export interface ZoneMoveOptions {
+  /** The deck that holds the card; the open one when omitted. */
+  readonly deckId?: string;
+  /** False when the caller keeps the undo history itself. */
+  readonly recordUndo?: boolean;
+  /** Told of a failed save, once rolled back, in place of the usual toast. */
+  readonly settleFailure?: typeof settleFailedWrite;
 }
 
 /** The copy {@link DeckStore.duplicateDeck} made: the deck to open, and the name to announce. */
@@ -857,9 +906,14 @@ export interface DeckStore {
   moveCardToZone: (
     cardId: string,
     zone: DeckZone,
-    options?: { readonly recordUndo?: boolean }
+    options?: ZoneMoveOptions
   ) => Promise<void>;
+  /**
+   * Moves cards of the open deck together: one undo entry, one message for the
+   * moves that failed, and one for the cards the copy limit kept in place.
+   */
   bulkMoveToZone: (cardIds: readonly string[], zone: DeckZone) => Promise<void>;
+  /** Removes cards of the open deck together: one undo entry, one message for the failures. */
   bulkRemoveCards: (cardIds: readonly string[]) => Promise<void>;
 
   // Force save (sync) — triggers a full DB refresh for the active deck
@@ -1344,6 +1398,310 @@ async function saveDeckTags(
   }
 }
 
+type ChangeOf<Type extends DeckChange["type"]> = Extract<
+  DeckChange,
+  { type: Type }
+>;
+
+/** The store, and how a change that could not be taken back is told. */
+interface UndoRun extends StoreAccess {
+  readonly settleFailure: typeof settleFailedWrite;
+}
+
+/** Takes an added card back out of its deck. */
+async function undoAddition(
+  { set, get, settleFailure }: UndoRun,
+  last: ChangeOf<"ADD_CARD">
+): Promise<true | undefined> {
+  // Undo add → remove card (skip recording in undo stack)
+  const activeDeckId = last.deckId;
+  if (!activeDeckId) return;
+  const deck = get().decks[activeDeckId];
+  const cards = deck ? uniqueDeckCards(deck) : [];
+  const exactCard = cards.find(
+    (candidate) => candidate.id === last.card.id
+  );
+  const nameMatches = exactCard
+    ? []
+    : cards.filter((candidate) => candidate.name === last.card.name);
+  if (!exactCard && nameMatches.length > 1) {
+    set((state) => ({ undoStack: [...state.undoStack, last] }));
+    useToastStore
+      .getState()
+      .add("error", DECK_NOTICE_TOASTS.undoAmbiguousPrinting);
+    return;
+  }
+  const card = exactCard ?? nameMatches[0];
+  if (!card) return;
+  set((state) => ({
+    decks: {
+      ...state.decks,
+      [activeDeckId]: updateDeckCards(state.decks[activeDeckId], (cards) =>
+        withoutCard(cards, card.id)
+      ),
+    },
+  }));
+  // Counted, so the commitment index reads again once the undo is saved.
+  const settleWrite = beginWrite(set);
+  try {
+    await deckWrites.send(activeDeckId, (target) =>
+      deckApi.removeCard(target, card.id)
+    );
+  } catch (err) {
+    logger.error("Unexpected error", "undo:ADD_CARD", err);
+    if (!get().decks[activeDeckId]) return;
+    set((state) => {
+      const currentDeck = state.decks[activeDeckId];
+      return {
+        decks: currentDeck
+          ? {
+              ...state.decks,
+              [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
+                restoreUndoCard(cards, card)
+              ),
+            }
+          : state.decks,
+        undoStack: [...state.undoStack, last],
+      };
+    });
+    await settleFailure(activeDeckId, err, DECK_FAILURE_TOASTS.undoAddition);
+    return;
+  } finally {
+    settleWrite();
+  }
+  return true;
+}
+
+/** Puts a removed card back into its deck. */
+async function undoRemoval(
+  { set, get, settleFailure }: UndoRun,
+  last: ChangeOf<"REMOVE_CARD">
+): Promise<true | undefined> {
+  // Undo remove → re-add card
+  const activeDeckId = last.deckId;
+  if (!activeDeckId) return;
+  const deck = get().decks[activeDeckId];
+  if (
+    !deck ||
+    uniqueDeckCards(deck).some((card) => card.id === last.card.id)
+  )
+    return;
+  set((state) => ({
+    decks: {
+      ...state.decks,
+      [activeDeckId]: updateDeckCards(
+        state.decks[activeDeckId],
+        (cards) => [...cards, last.card]
+      ),
+    },
+  }));
+  // Counted, so the commitment index reads again once the undo is saved.
+  const settleWrite = beginWrite(set);
+  try {
+    const saved = await deckWrites.send(activeDeckId, (target) =>
+      deckApi.addCard(target, addCardPayload(last.card))
+    );
+    set((state) => {
+      const currentDeck = state.decks[activeDeckId];
+      if (!currentDeck) return state;
+      return {
+        decks: {
+          ...state.decks,
+          [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
+            replaceUndoCardId(cards, last.card.id, saved.id)
+          ),
+        },
+      };
+    });
+  } catch (err) {
+    logger.error("Unexpected error", "undo:REMOVE_CARD", err);
+    if (!get().decks[activeDeckId]) return;
+    set((state) => {
+      const currentDeck = state.decks[activeDeckId];
+      return {
+        decks: currentDeck
+          ? {
+              ...state.decks,
+              [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
+                withoutCard(cards, last.card.id)
+              ),
+            }
+          : state.decks,
+        undoStack: [...state.undoStack, last],
+      };
+    });
+    await settleFailure(activeDeckId, err, DECK_FAILURE_TOASTS.undoRemoval);
+    return;
+  } finally {
+    settleWrite();
+  }
+  return true;
+}
+
+/** Sends a moved card back to the zone it came from. */
+async function undoZoneMove(
+  { set, get, settleFailure }: UndoRun,
+  last: ChangeOf<"MOVE_ZONE">
+): Promise<true | undefined> {
+  const activeDeckId = last.deckId;
+  const deck = get().decks[activeDeckId];
+  if (!deck) return;
+  const card = uniqueDeckCards(deck).find(
+    (candidate) => candidate.id === last.cardId
+  );
+  if (!card) return;
+  if (card.zone === last.from) return true;
+  await get().moveCardToZone(last.cardId, last.from, {
+    deckId: activeDeckId,
+    recordUndo: false,
+    settleFailure,
+  });
+  const updated = get().decks[activeDeckId];
+  if (!updated) return;
+  const restored = uniqueDeckCards(updated).find(
+    (candidate) => candidate.id === last.cardId
+  );
+  if (restored?.zone !== last.from) {
+    set((state) => ({ undoStack: [...state.undoStack, last] }));
+    return;
+  }
+  return true;
+}
+
+/** Lowers a raised row back to the copies it had. */
+async function undoRaise(
+  { set, get }: StoreAccess,
+  last: ChangeOf<"RAISE_QUANTITY">
+): Promise<true | undefined> {
+  const row = uniqueDeckCards(get().decks[last.deckId]).find(
+    (candidate) => candidate.id === last.cardId
+  );
+  // Removed or lowered since: nothing of the add is left to take back.
+  if (!row || row.quantity <= last.previousQuantity) return;
+  const saved = await get().updateCardQuantity(
+    last.cardId,
+    last.previousQuantity - row.quantity
+  );
+  if (!saved) {
+    set((state) => ({ undoStack: [...state.undoStack, last] }));
+    return;
+  }
+  return true;
+}
+
+/**
+ * Takes one change back, on screen and on the server. A change the server
+ * refuses goes back on the undo stack, and the player is told.
+ *
+ * @returns true once it is taken back; undefined when it was refused, or when
+ *   nothing of it was left to take back
+ */
+function undoChange(
+  store: UndoRun,
+  change: DeckChange
+): Promise<true | undefined> {
+  switch (change.type) {
+    case "ADD_CARD":
+      return undoAddition(store, change);
+    case "REMOVE_CARD":
+      return undoRemoval(store, change);
+    case "MOVE_ZONE":
+      return undoZoneMove(store, change);
+    case "RAISE_QUANTITY":
+      return undoRaise(store, change);
+  }
+  const _exhaustive: never = change;
+  return _exhaustive;
+}
+
+/** The copies, in the deck now, of the rows these changes are about. */
+function copiesChanged(deck: Deck, changes: readonly DeckChange[]): number {
+  const ids = new Set(changes.map(changedCardId));
+  return copiesOf(uniqueDeckCards(deck).filter((card) => ids.has(card.id)));
+}
+
+/**
+ * Takes back every change of a batch, together. The ones that could not be
+ * taken back stay on the undo stack as one entry, and the player is told once.
+ *
+ * @returns true once something was taken back and nothing is left
+ */
+async function undoBatch(
+  store: StoreAccess,
+  batch: ChangeBatch
+): Promise<true | undefined> {
+  const failures = groupFailures(batch.deckId);
+  const run = { ...store, settleFailure: failures.settleFailure };
+  const undone = await Promise.all(
+    batch.changes.map((change) => undoChange(run, change))
+  );
+  const left = withLeftOversTogether(store.get().undoStack, batch);
+  store.set({ undoStack: left.stack });
+  if (await failures.report()) return;
+  const deck = store.get().decks[batch.deckId];
+  if (deck && left.changes.length > 0) {
+    // Nothing failed, so the copy limit kept them (`moveExceedsCopyLimit`).
+    const total = copiesChanged(deck, batch.changes);
+    useToastStore
+      .getState()
+      .add(
+        "warning",
+        partlyMovedToast(total - copiesChanged(deck, left.changes), total)
+      );
+    return;
+  }
+  return undone.includes(true) ? true : undefined;
+}
+
+/** Runs {@link DeckStore.bulkMoveToZone}. */
+async function moveCardsTogether(
+  { set, get }: StoreAccess,
+  cardIds: readonly string[],
+  zone: DeckZone
+): Promise<void> {
+  const { activeDeckId: deckId, decks } = get();
+  if (!deckId || !decks[deckId]) return;
+  const asked = new Set(cardIds);
+  const leaving = uniqueDeckCards(decks[deckId]).filter(
+    (card) => asked.has(card.id) && card.zone !== zone
+  );
+  const failures = groupFailures(deckId);
+  const refusedIds = new Set<string>();
+  const writes = leaving.map(({ id }) =>
+    get().moveCardToZone(id, zone, {
+      recordUndo: false,
+      settleFailure: (...failure) => {
+        refusedIds.add(id);
+        return failures.settleFailure(...failure);
+      },
+    })
+  );
+
+  // Every move shows before its save, so a card still in its zone was kept
+  // there by the copy limit (`moveExceedsCopyLimit`).
+  const arrived = new Set(
+    uniqueDeckCards(get().decks[deckId])
+      .filter((card) => card.zone === zone)
+      .map((card) => card.id)
+  );
+  const moved = leaving.filter((card) => arrived.has(card.id));
+  const batch = moveOf(deckId, moved, zone);
+  if (moved.length > 0) {
+    set((state) => ({ undoStack: [...state.undoStack, batch] }));
+  }
+  if (moved.length < leaving.length) {
+    useToastStore
+      .getState()
+      .add("warning", partlyMovedToast(copiesOf(moved), copiesOf(leaving)));
+  }
+
+  await Promise.all(writes);
+  set((state) => ({
+    undoStack: withoutRefusedChanges(state.undoStack, batch, refusedIds),
+  }));
+  await failures.report();
+}
+
 export const useDeckStore = create<DeckStore>()((set, get) => ({
   decks: {},
   activeDeckId: null,
@@ -1416,186 +1774,13 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     // Pop the action
     set((s) => ({ undoStack: s.undoStack.slice(0, -1) }));
 
-    const undoAddition = async () => {
-      if (last.type !== "ADD_CARD") return;
-      // Undo add → remove card (skip recording in undo stack)
-      const activeDeckId = last.deckId;
-      if (!activeDeckId) return;
-      const deck = get().decks[activeDeckId];
-      const cards = deck ? uniqueDeckCards(deck) : [];
-      const exactCard = cards.find(
-        (candidate) => candidate.id === last.card.id
-      );
-      const nameMatches = exactCard
-        ? []
-        : cards.filter((candidate) => candidate.name === last.card.name);
-      if (!exactCard && nameMatches.length > 1) {
-        set((state) => ({ undoStack: [...state.undoStack, last] }));
-        useToastStore
-          .getState()
-          .add("error", DECK_NOTICE_TOASTS.undoAmbiguousPrinting);
-        return;
-      }
-      const card = exactCard ?? nameMatches[0];
-      if (!card) return;
-      set((state) => ({
-        decks: {
-          ...state.decks,
-          [activeDeckId]: updateDeckCards(state.decks[activeDeckId], (cards) =>
-            withoutCard(cards, card.id)
-          ),
-        },
-      }));
-      // Counted, so the commitment index reads again once the undo is saved.
-      const settleWrite = beginWrite(set);
-      try {
-        await deckWrites.send(activeDeckId, (target) =>
-          deckApi.removeCard(target, card.id)
-        );
-      } catch (err) {
-        logger.error("Unexpected error", "undo:ADD_CARD", err);
-        if (!get().decks[activeDeckId]) return;
-        set((state) => {
-          const currentDeck = state.decks[activeDeckId];
-          return {
-            decks: currentDeck
-              ? {
-                  ...state.decks,
-                  [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
-                    restoreUndoCard(cards, card)
-                  ),
-                }
-              : state.decks,
-            undoStack: [...state.undoStack, last],
-          };
-        });
-        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.undoAddition);
-        return;
-      } finally {
-        settleWrite();
-      }
-      return true;
-    };
-    const undoRemoval = async () => {
-      if (last.type !== "REMOVE_CARD") return;
-      // Undo remove → re-add card
-      const activeDeckId = last.deckId;
-      if (!activeDeckId) return;
-      const deck = get().decks[activeDeckId];
-      if (
-        !deck ||
-        uniqueDeckCards(deck).some((card) => card.id === last.card.id)
-      )
-        return;
-      set((state) => ({
-        decks: {
-          ...state.decks,
-          [activeDeckId]: updateDeckCards(
-            state.decks[activeDeckId],
-            (cards) => [...cards, last.card]
-          ),
-        },
-      }));
-      // Counted, so the commitment index reads again once the undo is saved.
-      const settleWrite = beginWrite(set);
-      try {
-        const saved = await deckWrites.send(activeDeckId, (target) =>
-          deckApi.addCard(target, addCardPayload(last.card))
-        );
-        set((state) => {
-          const currentDeck = state.decks[activeDeckId];
-          if (!currentDeck) return state;
-          return {
-            decks: {
-              ...state.decks,
-              [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
-                replaceUndoCardId(cards, last.card.id, saved.id)
-              ),
-            },
-          };
-        });
-      } catch (err) {
-        logger.error("Unexpected error", "undo:REMOVE_CARD", err);
-        if (!get().decks[activeDeckId]) return;
-        set((state) => {
-          const currentDeck = state.decks[activeDeckId];
-          return {
-            decks: currentDeck
-              ? {
-                  ...state.decks,
-                  [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
-                    withoutCard(cards, last.card.id)
-                  ),
-                }
-              : state.decks,
-            undoStack: [...state.undoStack, last],
-          };
-        });
-        await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.undoRemoval);
-        return;
-      } finally {
-        settleWrite();
-      }
-      return true;
-    };
-    const undoZoneMove = async () => {
-      if (last.type !== "MOVE_ZONE") return;
-      const activeDeckId = last.deckId;
-      const deck = get().decks[activeDeckId];
-      if (!deck) return;
-      const card = uniqueDeckCards(deck).find(
-        (candidate) => candidate.id === last.cardId
-      );
-      if (!card) return;
-      if (card.zone === last.from) return true;
-      await get().moveCardToZone(last.cardId, last.from, { recordUndo: false });
-      const updated = get().decks[activeDeckId];
-      if (!updated) return;
-      const restored = uniqueDeckCards(updated).find(
-        (candidate) => candidate.id === last.cardId
-      );
-      if (restored?.zone !== last.from) {
-        set((state) => ({ undoStack: [...state.undoStack, last] }));
-        return;
-      }
-      return true;
-    };
-    const undoRaise = async () => {
-      if (last.type !== "RAISE_QUANTITY") return;
-      const row = uniqueDeckCards(get().decks[last.deckId]).find(
-        (candidate) => candidate.id === last.cardId
-      );
-      // Removed or lowered since: nothing of the add is left to take back.
-      if (!row || row.quantity <= last.previousQuantity) return;
-      const saved = await get().updateCardQuantity(
-        last.cardId,
-        last.previousQuantity - row.quantity
-      );
-      if (!saved) {
-        set((state) => ({ undoStack: [...state.undoStack, last] }));
-        return;
-      }
-      return true;
-    };
-    let applied: true | undefined;
-    switch (last.type) {
-      case "ADD_CARD":
-        applied = await undoAddition();
-        break;
-      case "REMOVE_CARD":
-        applied = await undoRemoval();
-        break;
-      case "MOVE_ZONE":
-        applied = await undoZoneMove();
-        break;
-      case "RAISE_QUANTITY":
-        applied = await undoRaise();
-        break;
-      default: {
-        const _exhaustive: never = last;
-        return _exhaustive;
-      }
-    }
+    const applied =
+      last.type === "BATCH"
+        ? await undoBatch({ set, get }, last)
+        : await undoChange(
+            { set, get, settleFailure: settleFailedWrite },
+            last
+          );
     if (!applied) return;
     if (!get().decks[last.deckId]) return;
     useToastStore.getState().add("info", DECK_NOTICE_TOASTS.undoApplied);
@@ -2635,8 +2820,11 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   },
 
   moveCardToZone: async (cardId, zone, options) => {
-    const recordUndo = options?.recordUndo !== false;
-    const { activeDeckId } = get();
+    const {
+      deckId: activeDeckId = get().activeDeckId,
+      recordUndo = true,
+      settleFailure = settleFailedWrite,
+    } = options ?? {};
     if (!activeDeckId) return;
 
     const deck = get().decks[activeDeckId];
@@ -2720,7 +2908,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
               },
             };
           });
-          await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardMove);
+          await settleFailure(activeDeckId, err, DECK_FAILURE_TOASTS.cardMove);
         }
       } finally {
         if (pending.tail === write) {
@@ -2733,13 +2921,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     await write;
   },
 
-  bulkMoveToZone: async (cardIds, zone) => {
-    await Promise.all(cardIds.map((id) => get().moveCardToZone(id, zone)));
-  },
+  bulkMoveToZone: (cardIds, zone) =>
+    moveCardsTogether({ set, get }, cardIds, zone),
 
   bulkRemoveCards: async (cardIds) => {
-    // The failures of the rows that were put back, to report once.
-    const failures: unknown[] = [];
     const { activeDeckId } = get();
     if (!activeDeckId || cardIds.length === 0) return;
 
@@ -2748,12 +2933,14 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const originalCards = uniqueDeckCards(previousDeck);
 
     const selectedIds = new Set(cardIds);
-    const idSet = new Set(
-      originalCards
-        .filter((card) => selectedIds.has(card.id))
-        .map((card) => card.id)
+    const removedCards = originalCards.filter((card) =>
+      selectedIds.has(card.id)
     );
+    const idSet = new Set(removedCards.map((card) => card.id));
     if (idSet.size === 0) return;
+    const failures = groupFailures(activeDeckId);
+    const refusedIds = new Set<string>();
+    const batch = removalOf(activeDeckId, removedCards);
     // Optimistic update
     set((state) => ({
       decks: {
@@ -2762,26 +2949,24 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           cards.filter((c) => !idSet.has(c.id))
         ),
       },
+      undoStack: [...state.undoStack, batch],
     }));
 
     set({ isSyncing: true });
     pendingBulkRemovals += 1;
     try {
       await Promise.all(
-        [...idSet].map(async (id) => {
+        removedCards.map(async (removedCard) => {
           try {
             await deckWrites.send(activeDeckId, (target) =>
-              deckApi.removeCard(target, id)
+              deckApi.removeCard(target, removedCard.id)
             );
           } catch (err) {
             logger.error("Unexpected error", "bulkRemoveCards", err);
-            const removedCard = originalCards.find((card) => card.id === id);
-            if (!removedCard) return;
-            const removedIndex = originalCards.findIndex(
-              (card) => card.id === id
-            );
             const followingCardIds = new Set(
-              originalCards.slice(removedIndex + 1).map((card) => card.id)
+              originalCards
+                .slice(originalCards.indexOf(removedCard) + 1)
+                .map((card) => card.id)
             );
             set((state) => {
               const currentDeck = state.decks[activeDeckId];
@@ -2795,22 +2980,22 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
                 },
               };
             });
-            failures.push(err);
+            refusedIds.add(removedCard.id);
+            await failures.settleFailure(
+              activeDeckId,
+              err,
+              DECK_FAILURE_TOASTS.cardRemoval
+            );
           }
         })
       );
     } catch (err) {
       logger.error("Unexpected error", "bulkRemoveCards", err);
     } finally {
-      // One report for the whole removal: the stale refusal when there was
-      // one (the rows behind it were dropped, not refused), else the first
-      // failure that was not a drop.
-      const reported =
-        failures.find(isStaleDeckRefusal) ??
-        failures.find((failure) => !(failure instanceof DroppedDeckWriteError));
-      if (reported !== undefined && get().decks[activeDeckId]) {
-        await settleFailedWrite(activeDeckId, reported, DECK_FAILURE_TOASTS.cardRemoval);
-      }
+      set((state) => ({
+        undoStack: withoutRefusedChanges(state.undoStack, batch, refusedIds),
+      }));
+      await failures.report();
       pendingBulkRemovals -= 1;
       set({ isSyncing: hasPendingSaves() });
     }

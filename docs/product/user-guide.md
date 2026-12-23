@@ -95,6 +95,8 @@ other successful removals and their undo entries are preserved.
 
 Undo applies to the deck where the recorded action took place, even if you have
 since opened another deck. Your current deck selection remains unchanged.
+When several cards were moved or removed together and some could not be brought
+back, one message says so and the next undo tries those cards again.
 When several printings share a card name, undoing an addition prioritizes the
 recorded card identifier instead of another printing with the same name.
 If that identifier is missing and several cards share the name, undo preserves
@@ -212,6 +214,10 @@ Toggle between **Grid** (card images) and **List** (categorized rows) using the 
 Both views show the deck in the groups you chose (type, CMC, color or none). Click a group's heading to fold it, and **Collapse all** in the sort toolbar to fold every group (**Expand all** opens them again). A folded heading still shows its number of cards and its price, and still takes a card you drag onto it. The heading stays in view while its cards scroll. This browser remembers each deck's folded groups.
 
 **Find a card** in the sort toolbar opens a filter over the main deck. Type words from a card's name, type line or rules text, in English or in your language, or pick a category, a type, a mana value, a color or the Game Changers. Only the matching cards stay on screen, in both views, and a line says how many ("Showing 14 of 100"). Each filter is on a chip that removes it, and **Clear all** removes them all. On a phone the filter takes the place of the sort and group buttons until you close it, and **More filters** opens the lists. Folded groups open while a filter is on. The filter only hides cards from view: the deck's count, price, legality and statistics do not change, and a card you add while a filter hides it is named under the chips. The filter is not saved, so a deck always opens in full.
+
+**Select several** in the sort toolbar puts a box on every card of the main deck. Tick the cards, then move them **→ Sideboard** or **→ Considering**, or **Delete** them. **Done** ends the selection. Hold Shift to tick every card from the last one you pressed; Ctrl-click (⌘-click on macOS) a card to tick it without opening the selection first. **Select all** ticks every card of the main deck, folded groups included, or only the ones a filter shows. A card that a filter hides, or that leaves the main deck, is no longer ticked. On a phone the selection takes the place of the sort and group buttons, and in the grid a tap on the image ticks the card: to select among a few cards, find them first, close the filter, then choose **Select several**.
+
+Cards moved or removed together, from any zone, come back together with one **Undo**. When the format allows no more copies of some of them, the others still move and a message says how many did.
 
 In **Grid mode**, a density picker appears (2 / 3 / 4 / 6 / 8 columns). Default is 6.
 

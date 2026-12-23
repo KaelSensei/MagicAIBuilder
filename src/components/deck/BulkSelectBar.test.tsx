@@ -78,6 +78,29 @@ describe("BulkSelectBar", () => {
     expect(screen.getByText("\u2192 Maybe")).toBeInTheDocument();
   });
 
+  it.each(["\u2192 Main", "\u2192 Maybe", "Delete"])(
+    "gives %s a 24 px target, and 44 px on a coarse pointer",
+    (name) => {
+      renderWithIntl(<BulkSelectBar {...defaultProps} selectedCount={2} />);
+      expect(screen.getByRole("button", { name })).toHaveClass(
+        "min-h-6",
+        "[@media(pointer:coarse)]:min-h-11"
+      );
+    }
+  );
+
+  it("offers a way out only where the player entered a selection", async () => {
+    const onDone = vi.fn();
+    const { rerender } = renderWithIntl(<BulkSelectBar {...defaultProps} />);
+    expect(screen.queryByRole("button", { name: "Done" })).not.toBeInTheDocument();
+
+    rerender(<BulkSelectBar {...defaultProps} onDone={onDone} />);
+    const done = screen.getByRole("button", { name: "Done" });
+    expect(done).toHaveClass("[@media(pointer:coarse)]:min-h-11");
+    await userEvent.click(done);
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
   it("calls onBulkMove with correct zone when clicking move button", async () => {
     const onBulkMove = vi.fn();
     const user = userEvent.setup();

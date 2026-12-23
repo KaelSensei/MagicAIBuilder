@@ -366,6 +366,12 @@
     "noMatch": "No card in the main deck matches the filters.",
     "hiddenAdditions": "{count, plural, one {{cards} is now in the deck, but the filters hide it.} other {{cards} are now in the deck, but the filters hide them.}}"
   },
+  "selection": {
+    "toggle": "Select several",
+    "label": "Selected cards",
+    "done": "Done",
+    "partlyMoved": "{moved, plural, =0 {No card moved: the format allows no more copies.} one {# card moved out of {total, number}. The format allows no more copies of the rest.} other {# cards moved out of {total, number}. The format allows no more copies of the rest.}}"
+  },
   "collectionToggle": {
     "label": "Collection",
     "hide": "Hide the Owned and Buy badges on the deck's rows",
