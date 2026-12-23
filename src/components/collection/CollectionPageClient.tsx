@@ -1,25 +1,24 @@
 "use client";
 // Collection page — lists all owned cards with stats
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   Loader2,
   Package,
   Search,
   LayoutGrid,
   List,
-  Trash2,
   Download,
   Copy,
   Check,
-  AlertTriangle,
-  RefreshCw,
-  Image as ImageIcon,
 } from "lucide-react";
 import { useCollectionRowWrites } from "@/hooks/useCollectionRowWrites";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { useCollectionStore } from "@/lib/collection/store";
 import { AddToCollectionDialog } from "./AddToCollectionDialog";
+import { CollectionGridCard } from "./CollectionGridCard";
+import { CollectionListRow } from "./CollectionListRow";
+import { CollectionLoadNotice } from "./CollectionLoadNotice";
 import { EmptyCollection } from "./EmptyCollection";
 import { CollectionImportButton } from "./import/CollectionImportButton";
 import { formatCollectionText } from "@/lib/collection/shopping-list";
@@ -32,28 +31,10 @@ import { Input } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
 import type { CollectionCard } from "@/lib/collection/types";
-import { CardImage } from "@/components/card/CardImage";
 import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import { CollectionCardTooltip } from "@/components/collection/CollectionCardTooltip";
 import { CollectionStats } from "@/components/collection/CollectionStats";
-import { CollectionQuantityControl } from "@/components/collection/CollectionQuantityControl";
 import { AcquisitionPlanPanel } from "@/components/collection/AcquisitionPlanPanel";
-import { PrintingDeckUsage } from "@/components/collection/PrintingDeckUsage";
-
-function CollectionLoadNotice({ onRetry }: { readonly onRetry: () => Promise<void> }) {
-  const t = useTranslations("collection");
-  return (
-    <div role="alert" className={cn(cardSurfaceClassName, "flex flex-wrap items-center gap-3 border-amber-500/30 p-4 text-sm")}>
-      <AlertTriangle className="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
-      <span>{t("loadFailed")}</span>
-      <Button type="button" variant="secondary" size="sm" onClick={() => void onRetry()}>
-        <RefreshCw className="h-4 w-4" aria-hidden="true" />
-        {t("retry")}
-      </Button>
-    </div>
-  );
-}
 
 export function CollectionPageClient() {
   const t = useTranslations("collection");
@@ -321,198 +302,5 @@ export function CollectionPageClient() {
         </div>
       </div>
     </main>
-  );
-}
-
-// --- Sub-components ---
-
-function CollectionGridCard({
-  card,
-  onRemove,
-  onQuantityChange,
-  onOpenPrintings,
-}: {
-  readonly card: CollectionCard;
-  readonly onRemove: (card: CollectionCard) => void;
-  readonly onQuantityChange: (card: CollectionCard, qty: number) => void;
-  readonly onOpenPrintings: (card: CollectionCard) => void;
-}) {
-  const t = useTranslations("collection");
-  const handleQuantityChange = useCallback(
-    (quantity: number) => onQuantityChange(card, quantity),
-    [card, onQuantityChange]
-  );
-  return (
-    <div>
-    <div className="relative group/card">
-      {card.imageUri ? (
-        <CardImage
-          imageUri={card.imageUri}
-          name={card.name}
-          className="w-full"
-        />
-      ) : (
-        <div className="flex aspect-[488/680] items-center justify-center rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)]">
-          <p className="text-xs text-center text-[var(--text-secondary)] px-1">
-            {card.name}
-          </p>
-        </div>
-      )}
-      {/* Quantity badge */}
-      <div className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent)] px-1 text-xs font-bold text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)]">
-        {card.quantity}
-      </div>
-      {/* Foil badge */}
-      {card.foil && (
-        <div className="absolute top-1 left-1 rounded-[var(--radius-control)] bg-[var(--accent)] px-1.5 text-[0.6875rem] text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)]">
-          {t("foilBadge")}
-        </div>
-      )}
-      {/* Hover overlay */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-[var(--lumen-radius-lg)] bg-black/60 p-2 opacity-0 transition-opacity group-hover/card:opacity-100 focus-within:opacity-100">
-        <p className="text-white text-xs text-center font-medium leading-tight">
-          {card.name}
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            onOpenPrintings(card);
-          }}
-          className="flex items-center gap-1 text-xs px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-white"
-          title={t("actions.changeArt")}
-        >
-          <ImageIcon className="w-3.5 h-3.5" />
-          {t("actions.art")}
-        </button>
-        <PrintingDeckUsage
-          scryfallId={card.scryfallId}
-          cardName={card.name}
-          compact
-        />
-        <CollectionQuantityControl
-          cardName={card.name}
-          quantity={card.quantity}
-          onQuantityChange={handleQuantityChange}
-        />
-        <button
-          type="button"
-          onClick={() => onRemove(card)}
-          className="text-red-400 hover:text-red-300 text-xs"
-          aria-label={t("actions.removeCardFromCollection", { name: card.name })}
-        >
-          {t("actions.remove")}
-        </button>
-      </div>
-    </div>
-    <p className="mt-2 truncate text-xs font-medium text-[var(--text-primary)]">{card.name}</p>
-    </div>
-  );
-}
-
-/**
- * A list row's icon button. Shown on hover, on keyboard focus and on screens
- * without hover, where a hover-only control never appears; 24 px, 32 px on
- * touch, as the deck editor's remove buttons (WCAG 2.2 SC 2.4.7, 2.5.8), and
- * 44 px on a coarse pointer, as a primary control on a phone (I-117).
- */
-const LIST_ROW_ACTION_CLASS =
-  "flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 transition-opacity text-[var(--text-secondary)]";
-
-/** The list row's "Change art" button, beside the card's name. */
-const LIST_ROW_CHANGE_ART_CLASS = cn(
-  LIST_ROW_ACTION_CLASS,
-  "border border-transparent hover:border-[var(--line)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)]"
-);
-
-/** The list row's "Remove" button, in its last column. */
-const LIST_ROW_REMOVE_CLASS = cn(
-  LIST_ROW_ACTION_CLASS,
-  "hover:bg-red-500/20 hover:text-red-400"
-);
-
-/**
- * A list row's foil, condition or value. Below `sm` the row is a stacked card
- * whose column headings are hidden (I-117 4.1), so the figure shows its
- * heading, from `data-label`, before itself.
- */
-const LIST_ROW_FIGURE_CLASS =
-  "text-sm text-[var(--text-secondary)] max-sm:before:content-[attr(data-label)] max-sm:before:mr-2 max-sm:before:text-xs max-sm:before:uppercase";
-
-function CollectionListRow({
-  card,
-  onRemove,
-  onQuantityChange,
-  onOpenPrintings,
-}: {
-  readonly card: CollectionCard;
-  readonly onRemove: (card: CollectionCard) => void;
-  readonly onQuantityChange: (card: CollectionCard, qty: number) => void;
-  readonly onOpenPrintings: (card: CollectionCard) => void;
-}) {
-  const t = useTranslations("collection");
-  const format = useFormatter();
-  const handleQuantityChange = useCallback(
-    (quantity: number) => onQuantityChange(card, quantity),
-    [card, onQuantityChange]
-  );
-  const value =
-    card.price === null || card.price === undefined
-      ? "—"
-      : format.number(card.price * card.quantity, {
-          style: "currency",
-          currency: "USD",
-        });
-
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 px-3 py-2 rounded hover:bg-[var(--surface-hover)] items-center group">
-      <div className="col-span-2 sm:col-span-1 min-w-0 flex items-center gap-2">
-        <CollectionCardTooltip card={card}>
-          <span className="block text-sm text-[var(--text-primary)] truncate cursor-default">
-            {card.name}
-          </span>
-        </CollectionCardTooltip>
-        <button
-          type="button"
-          onClick={() => {
-            onOpenPrintings(card);
-          }}
-          className={LIST_ROW_CHANGE_ART_CLASS}
-          title={t("actions.changeArt")}
-          aria-label={t("actions.changeArtFor", { name: card.name })}
-        >
-          <ImageIcon className="w-3.5 h-3.5" />
-        </button>
-        <PrintingDeckUsage scryfallId={card.scryfallId} cardName={card.name} />
-      </div>
-      {/* Qty controls */}
-      <CollectionQuantityControl
-        cardName={card.name}
-        quantity={card.quantity}
-        onQuantityChange={handleQuantityChange}
-      />
-      <span data-label={t("listHeaders.foil")} className={LIST_ROW_FIGURE_CLASS}>
-        {card.foil ? (
-          <span className="text-[var(--accent-text)] text-xs font-medium">
-            {t("foilBadge")}
-          </span>
-        ) : (
-          "—"
-        )}
-      </span>
-      <span data-label={t("listHeaders.condition")} className={LIST_ROW_FIGURE_CLASS}>
-        {card.condition ?? "—"}
-      </span>
-      <span data-label={t("listHeaders.value")} className={LIST_ROW_FIGURE_CLASS}>
-        {value}
-      </span>
-      <button
-        type="button"
-        onClick={() => onRemove(card)}
-        className={LIST_ROW_REMOVE_CLASS}
-        aria-label={t("actions.removeCardFromCollection", { name: card.name })}
-      >
-        <Trash2 className="w-3.5 h-3.5" />
-      </button>
-    </div>
   );
 }
