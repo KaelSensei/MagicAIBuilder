@@ -8,9 +8,7 @@
  * alone and the row says the cards were not checked. When the route reads the
  * printings but not their sets, the copy holds the names alone too: a
  * Scryfall set code in place of Arena's (`DOM` for `DAR`) would name a set
- * Arena does not know. Lines are checked for
- * presence, not visibility: the dialog fades in (`Modal`'s motion), so its
- * opacity depends on how fast the read answered.
+ * Arena does not know.
  *
  * MSW serves `GET /api/cards/platform` with the route's own answer
  * (`platformRouteStandIn`) over real printings and sets, read on Scryfall on
@@ -259,9 +257,7 @@ describe("ExportModal MTG Arena row", () => {
     async (locale) => {
       await openReadyDialog(locale);
 
-      expect(
-        await screen.findByText(LABELS[locale].coverage)
-      ).toBeInTheDocument();
+      expect(await screen.findByText(LABELS[locale].coverage)).toBeVisible();
     }
   );
 
@@ -276,9 +272,7 @@ describe("ExportModal MTG Arena row", () => {
       expect(screen.getAllByText(LABELS[locale].namesUnchecked)).toHaveLength(
         1
       );
-      expect(
-        screen.getByText(LABELS[locale].coverageUnchecked)
-      ).toBeInTheDocument();
+      expect(screen.getByText(LABELS[locale].coverageUnchecked)).toBeVisible();
     }
   );
 
