@@ -189,10 +189,8 @@ describe("ToastContainer — reading time", () => {
 
     wait(5_000);
 
-    // Present, not `toBeVisible`: framer-motion's entry fade runs on the
-    // animation-frame clock, which the fake timers hold at opacity 0.
-    expect(screen.getByText("Save failed")).toBeInTheDocument();
-    expect(screen.getByText("Deck saved")).toBeInTheDocument();
+    expect(screen.getByText("Save failed")).toBeVisible();
+    expect(screen.getByText("Deck saved")).toBeVisible();
     expect(storedMessages()).toEqual(["Save failed", "Deck saved"]);
   });
 });

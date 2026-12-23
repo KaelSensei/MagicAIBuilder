@@ -4,7 +4,7 @@
  * click, then taps, untaps or sends them away together. The move keys act on the selection too.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   createPlaytestState,
@@ -120,10 +120,9 @@ describe("selecting several permanents", () => {
 
   it("puts one permanent's own buttons away while several are being selected", async () => {
     const { user } = renderGame();
-    // The playtest fades in, so its first frame is there but not yet visible.
     expect(
       screen.getByRole("button", { name: "Remove Sol Ring" })
-    ).toBeInTheDocument();
+    ).toBeVisible();
 
     await user.click(selectToggle());
     expect(
@@ -313,14 +312,11 @@ describe("the move keys while permanents are selected", () => {
 
     await user.click(screen.getByRole("button", { name: "Keys" }));
 
-    // The dialog fades in from transparent, which reads as not visible.
-    await waitFor(() =>
-      expect(
-        screen.getByText(
-          "While permanents are selected, G, E and H act on all of them."
-        )
-      ).toBeVisible()
-    );
+    expect(
+      screen.getByText(
+        "While permanents are selected, G, E and H act on all of them."
+      )
+    ).toBeVisible();
   });
 });
 
