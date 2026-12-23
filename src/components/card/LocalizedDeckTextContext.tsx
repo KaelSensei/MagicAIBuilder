@@ -55,6 +55,23 @@ export function useLocalizedDeckText(englishName: string): LocalizedCardText | n
   return useContext(LocalizedDeckTextContext).get(englishName) ?? null;
 }
 
+/**
+ * The localised entry of any card of the deck, for code that reads many cards
+ * at once, such as the in-deck filter.
+ *
+ * @returns a function taking a card's English name and returning what
+ *   {@link useLocalizedDeckText} does; the same function until the batch changes
+ */
+export function useLocalizedDeckLookup(): (
+  englishName: string
+) => LocalizedCardText | null {
+  const index = useContext(LocalizedDeckTextContext);
+  return useCallback(
+    (englishName: string) => index.get(englishName) ?? null,
+    [index]
+  );
+}
+
 /** The two fields a card surface shows: what to call it and what to draw. */
 export interface LocalizedCardView {
   readonly name: string;

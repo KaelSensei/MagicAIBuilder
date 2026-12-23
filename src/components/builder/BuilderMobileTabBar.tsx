@@ -2,8 +2,7 @@
 /**
  * The builder's bottom tab bar on phones and tablets: Search, Deck and Stats,
  * one panel at a time. Not a segmented control: it is a full-width tab bar
- * at the bottom of the panels. On a phone it has its own line under the panel
- * (`MOBILE_PANEL_CLASS`), so it covers nothing; from `sm` it lies over it.
+ * on its own line under the panel (`MOBILE_PANEL_CLASS`), so it covers nothing.
  *
  * @module components/builder/BuilderMobileTabBar
  */
@@ -55,7 +54,7 @@ export function BuilderMobileTabBar({
 }: BuilderMobileTabBarProps) {
   const t = useTranslations("builder");
   return (
-    <div className="relative z-30 flex shrink-0 border-t border-[var(--line)] bg-[var(--surface)]/95 sm:absolute sm:right-0 sm:bottom-0 sm:left-0 lg:hidden">
+    <div className="relative z-30 flex shrink-0 border-t border-[var(--line)] bg-[var(--surface)]/95 lg:hidden">
       {MOBILE_TABS.map((tab) => {
         const active = activePanel === tab.id;
         return (

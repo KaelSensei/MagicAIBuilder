@@ -31,6 +31,20 @@ interface CategoryGroupProps extends DeckCardGroupProps {
   readonly category: CardCategory;
 }
 
+/**
+ * The group's fold on screen. While the in-deck filter is on the group is open,
+ * so that no match is hidden, and the stored fold is left as it was.
+ */
+function useShownFold(deckId: string, group: CardGroup) {
+  const { folded, toggle } = useGroupFold(deckId, group.key);
+  return { folded: folded && group.allCards === undefined, toggle };
+}
+
+/** What the heading counts: the whole group, and the matches while the filter is on. */
+function headedCards({ cards, allCards }: CardGroup) {
+  return allCards ? { cards: allCards, matches: cards } : { cards };
+}
+
 /** The mana colour each colour group stands for, by the group's key. */
 const COLOR_OF_GROUP: ReadonlyMap<string, "W" | "U" | "B" | "R" | "G" | "C"> =
   new Map([
@@ -72,7 +86,7 @@ function CategoryGroup({
   children,
 }: CategoryGroupProps) {
   const t = useTranslations("builder");
-  const { folded, toggle } = useGroupFold(deckId, group.key);
+  const { folded, toggle } = useShownFold(deckId, group);
   const { setNodeRef, isOver } = useDroppable({
     id: `deck-category-${category}`,
     data: { category },
@@ -82,7 +96,7 @@ function CategoryGroup({
     <div ref={setNodeRef} className="mb-2">
       <DeckGroupHeading
         label={t(`categories.${category}`)}
-        cards={group.cards}
+        {...headedCards(group)}
         folded={folded}
         onToggle={toggle}
         isDropTarget={isOver}
@@ -104,13 +118,13 @@ function CategoryGroup({
 }
 
 function PlainGroup({ deckId, group, children }: DeckCardGroupProps) {
-  const { folded, toggle } = useGroupFold(deckId, group.key);
+  const { folded, toggle } = useShownFold(deckId, group);
   const name = usePlainGroupName(group.key);
   return (
     <div className="mb-2">
       <DeckGroupHeading
         label={name}
-        cards={group.cards}
+        {...headedCards(group)}
         folded={folded}
         onToggle={toggle}
       />

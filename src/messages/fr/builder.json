@@ -325,7 +325,46 @@
     "expandAll": "Tout déplier",
     "allCards": "Toutes les cartes",
     "manaValue": "CMC {value}",
-    "multicolor": "Multicolore"
+    "multicolor": "Multicolore",
+    "matching": "{shown, number} sur {total, number}"
+  },
+  "deckFilter": {
+    "toggle": "Trouver une carte",
+    "label": "Filtrer le deck principal",
+    "text": "Nom, type ou texte de règles",
+    "more": "Plus de filtres",
+    "close": "Fermer les filtres",
+    "facets": {
+      "category": "Catégorie",
+      "type": "Type",
+      "manaValue": "Valeur de mana",
+      "colour": "Couleur"
+    },
+    "any": {
+      "category": "Catégorie",
+      "type": "Type",
+      "manaValue": "Valeur de mana",
+      "colour": "Couleur"
+    },
+    "types": {
+      "creature": "Créature",
+      "land": "Terrain",
+      "instant": "Éphémère",
+      "sorcery": "Rituel",
+      "artifact": "Artefact",
+      "enchantment": "Enchantement",
+      "planeswalker": "Planeswalker",
+      "battle": "Bataille",
+      "other": "Autre type"
+    },
+    "gameChangers": "Game Changers seulement",
+    "showing": "{shown, plural, one {# carte} other {# cartes}} sur {total, number}",
+    "chip": "{facet} : {value}",
+    "textChip": "« {text} »",
+    "remove": "Retirer le filtre {filter}",
+    "clear": "Tout effacer",
+    "noMatch": "Aucune carte du deck principal ne correspond aux filtres.",
+    "hiddenAdditions": "{count, plural, one {{cards} est maintenant dans le deck, mais les filtres la masquent.} other {{cards} sont maintenant dans le deck, mais les filtres les masquent.}}"
   },
   "collectionToggle": {
     "label": "Collection",
