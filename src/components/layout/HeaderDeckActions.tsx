@@ -142,10 +142,7 @@ export function HeaderDeckActions({
   const waitingForCode = !useHasHydrated();
   const layoutConfig = LAYOUTS[layout];
   const newDeck = useNewDeck(isCreatingDeck, onUiStateChange);
-  const importFromHome = useImportIntoNewDeck(
-    isCreatingImportDeck,
-    onUiStateChange
-  );
+  const importFromHome = useImportIntoNewDeck(uiState, onUiStateChange);
 
   const handleImportOpenChange = useCallback(
     (open: boolean) => onUiStateChange((s) => ({ ...s, importOpen: open })),

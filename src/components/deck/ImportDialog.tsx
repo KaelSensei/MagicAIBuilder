@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { decklistAsItsFormatReadsIt } from "@/lib/deck/decklist-command-zone";
 import { decklistExample } from "@/lib/deck/decklist-example";
 import { getFormatConfig } from "@/lib/deck/formats";
 import { parseTextDecklist } from "@/lib/deck/import";
@@ -319,7 +320,7 @@ export function ImportDialog({
   };
 
   const handlePreview = async () => {
-    const parsed = parseTextDecklist(text);
+    const parsed = decklistAsItsFormatReadsIt(parseTextDecklist(text), format);
     if (
       !parsed.commander &&
       !parsed.partner &&

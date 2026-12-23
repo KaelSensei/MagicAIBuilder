@@ -24,7 +24,7 @@ On mobile devices or with `prefers-reduced-motion`, a clean 2D fallback is shown
 4. Name your deck and it will appear in the deck list
 5. Click the deck to open the builder
 
-Before your first deck, **My Decks** offers the three ways to start: **Create Deck**, **Import a decklist** and **Build with AI**. **Import a decklist** works like the header's **Import**: it creates a deck named after today's date and opens the import dialog on it.
+Before your first deck, **My Decks** offers the three ways to start: **Create Deck**, **Import a decklist** and **Build with AI**. **Import a decklist** works like the header's **Import**: it creates a deck named after today's date, in the format chosen in **New deck format**, and opens the import dialog on it.
 
 On **My Decks**, each deck shows a bracket tag, in the grid and in the list. **B3** is the target bracket you chose for the deck (hover it to read **Target**); **B3 ⚙** is a bracket you set by hand (**Manual bracket override**). The tag never shows the app's estimate: the builder's bracket badge does. Brackets are Commander's own scale, so a deck of another format has no tag, no bracket filter finds it, and the sort puts it below bracket 1.
 
@@ -624,6 +624,10 @@ Click **Import** in the deck builder header to paste a decklist in:
 - Plain text format (one card per line: `1 Card Name`)
 - MTGO format
 - Arena format
+
+Under a `Commander` heading, the text's first card becomes the commander and the next one the
+partner. In a format without a commander (Standard, Pioneer, Modern, Legacy, Vintage, Pauper)
+those cards join the main deck, as in Bulk Edit.
 
 An import keeps the printing its source names:
 
