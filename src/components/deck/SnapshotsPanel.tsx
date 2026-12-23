@@ -200,9 +200,9 @@ export function SnapshotsPanel({
       {/* Header row */}
       <div className="flex items-center gap-2 px-3 py-2">
         <Clock className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
-        <span className="text-xs font-semibold text-[var(--text-primary)] flex-1">
+        <h2 className="text-xs font-semibold text-[var(--text-primary)] flex-1">
           {t("snapshots.title")}
-        </span>
+        </h2>
 
         {/* Save snapshot button / popover trigger */}
         <div className="relative">

@@ -94,7 +94,7 @@ function CategoryGroup({
   const { folded, toggle } = useShownFold(deckId, group);
   const { setNodeRef, isOver } = useDroppable({
     id: `deck-category-${category}`,
-    data: { category },
+    data: { category, place: nameOf(group) },
   });
 
   return (

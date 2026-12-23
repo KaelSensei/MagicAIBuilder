@@ -302,6 +302,11 @@ async function openSavedDeck(): Promise<HTMLElement> {
   return screen.findByRole("heading", { level: 1, name: "Talrand Spells" });
 }
 
+/** The button that starts a rename, inside the deck's name heading. */
+function renameButton(deckName: HTMLElement): HTMLElement {
+  return within(deckName).getByRole("button");
+}
+
 /**
  * Whether `element` sits in a panel hidden below the `lg` breakpoint. jsdom applies no CSS, so the
  * Tailwind class is the only observable signal; the responsive E2E checks cover real visibility.
@@ -543,7 +548,7 @@ describe("characterization: builder page shell", () => {
       // role and name computed the name of every button on the page (122, about 300 ms), which
       // helped this test past Vitest's 5 s under a loaded full run. "names the deck in the title
       // bar…" above pins that button, named "Talrand Spells" and titled "Click to rename".
-      await userEvent.click(await openSavedDeck());
+      await userEvent.click(renameButton(await openSavedDeck()));
       const name = screen.getByRole("textbox", { name: "Click to rename" });
       await userEvent.clear(name);
       // Pasted, then Enter: the name draft is state of the whole page, so typing the name key by
@@ -571,7 +576,7 @@ describe("characterization: builder page shell", () => {
     // Design audit S1: the deck-name field hid its outline; only its accent
     // underline marked it, the same at rest as with focus.
     it("leaves the app's focus outline visible on the deck-name field", async () => {
-      await userEvent.click(await openSavedDeck());
+      await userEvent.click(renameButton(await openSavedDeck()));
 
       expect(
         screen.getByRole("textbox", { name: "Click to rename" }).className
@@ -788,7 +793,7 @@ describe("characterization: builder page shell", () => {
       );
     });
 
-    it("currently labels a card of the deck grid 'Add <name> to deck' although clicking it looks the card up for the printing picker (pinned)", async () => {
+    it("looks a card of the deck grid up for the printing picker when its image, which says so, is pressed", async () => {
       server.use(
         http.get(SCRYFALL_NAMED, async ({ request }) => {
           await record(request);
@@ -801,7 +806,9 @@ describe("characterization: builder page shell", () => {
       await openSavedDeck();
 
       await userEvent.click(
-        screen.getByRole("button", { name: "Add Counterspell to deck" })
+        screen.getByRole("button", {
+          name: "Change the printing of Counterspell",
+        })
       );
 
       await waitFor(() =>
@@ -1175,7 +1182,11 @@ describe("characterization: builder page shell", () => {
           "[@media(pointer:coarse)]:min-h-11"
         );
       }
-      expect(screen.getByRole("heading", { level: 1 })).toHaveClass("truncate");
+      expect(
+        within(screen.getByRole("heading", { level: 1 })).getByText(
+          "Talrand Spells"
+        )
+      ).toHaveClass("truncate");
       expect(screen.getAllByRole("button", { name: "Duplicate" })).toHaveLength(
         1
       );
@@ -1186,6 +1197,44 @@ describe("characterization: builder page shell", () => {
       for (const name of ["Duplicate", "Bulk Edit", "Delete deck"]) {
         expect(within(menu).getByRole("button", { name })).toBeInTheDocument();
       }
+    });
+
+    // I-04 (WCAG 2.2 SC 1.3.1, 2.4.6): a screen reader jumps from one heading to the next, and
+    // the panels' titles were plain paragraphs.
+    it("gives the Stats an outline: a heading per panel, and one per part under it", async () => {
+      await openSavedDeck();
+
+      const headings = screen
+        .getAllByRole("heading")
+        .map(({ tagName, textContent }) => `${tagName} ${textContent.trim()}`);
+
+      expect(headings).toEqual([
+        "H1 Talrand Spells",
+        "H2 Deck details",
+        "H3 To reach Bracket 2",
+        "H2 Estimated bracket",
+        "H3 Legality errors (1)",
+        "H3 Strategic suggestions (3)",
+        "H2 History",
+        "H2 Card packages",
+        "H2 AI Suggestions",
+        "H2 Combos",
+        "H2 Meta Analysis",
+        "H2 Meta shifts",
+        "H2 Deck collection10/14",
+        "H2 Stats",
+        "H3 Mana Curve",
+        "H3 Color Distribution",
+        "H3 Archetypes",
+        "H3 Deck Checks",
+        "H3 Mana base check",
+        "H4 Sources per colour",
+        "H3 Turn 1 Playability",
+        "H3 Token library",
+        "H3 Deck Price",
+        "H3 Draw Odds",
+        "H4 Lands in the opening hand",
+      ]);
     });
 
     // I-117 requirement 3.1: an inline width beat `max-lg:w-full`, so on a

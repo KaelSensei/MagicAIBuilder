@@ -221,6 +221,42 @@ describe("QuickAddCollectionButton when the card is not saved", () => {
   });
 });
 
+// I-04 accessibility (WCAG 2.2 SC 2.4.3, https://www.w3.org/TR/WCAG22/#focus-order,
+// read 2026-12-23): the button leaves once the card is owned, and the focus fell
+// to the top of the page with it.
+describe("QuickAddCollectionButton focus", () => {
+  async function pressOwn(): Promise<void> {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <>
+        <QuickAddCollectionButton card={aScryfallCard({ name: "Sol Ring" })} />
+        <button type="button">Next</button>
+      </>,
+      { session: SIGNED_IN }
+    );
+    await user.tab();
+    await user.keyboard("[Enter]");
+  }
+
+  it("goes to the badge that takes the button's place", async () => {
+    await pressOwn();
+
+    await act(async () => settleAdd());
+
+    expect(screen.getByText("Added!")).toHaveFocus();
+  });
+
+  it("stays where the player went while the card was being saved", async () => {
+    await pressOwn();
+    await userEvent.tab();
+
+    await act(async () => settleAdd());
+
+    expect(screen.getByText("Added!")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+  });
+});
+
 describe("QuickAddCollectionButton target size", () => {
   // WCAG 2.2 SC 2.5.8 (I-04 accessibility bundle 5): the 10 px label and its
   // padding made a button about 21 px tall, over the card image's own button.

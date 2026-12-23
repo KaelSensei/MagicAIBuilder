@@ -121,19 +121,21 @@ export function CollectionStatsPanel({
           className
         )}
       >
-        <button
-          type="button"
-          onClick={() => setExpanded((e) => !e)}
-          className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-[var(--surface-hover)] transition-colors"
-        >
-          <Package className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
-          <span className="text-sm font-medium text-[var(--text-primary)] flex-1 text-left">
-            {t("deckPanel.title")}
-          </span>
-          <span className="text-xs text-[var(--text-secondary)]">
-            {quantitySummary.ownedQuantity}/{quantitySummary.totalQuantity}
-          </span>
-        </button>
+        <h2>
+          <button
+            type="button"
+            onClick={() => setExpanded((e) => !e)}
+            className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-[var(--surface-hover)] transition-colors"
+          >
+            <Package className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+            <span className="text-sm font-medium text-[var(--text-primary)] flex-1 text-left">
+              {t("deckPanel.title")}
+            </span>
+            <span className="text-xs text-[var(--text-secondary)]">
+              {quantitySummary.ownedQuantity}/{quantitySummary.totalQuantity}
+            </span>
+          </button>
+        </h2>
 
         <AnimatePresence>
           {expanded && (

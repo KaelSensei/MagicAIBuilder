@@ -27,24 +27,26 @@ export function MetaPanelHeader({
 }: MetaPanelHeaderProps) {
   const t = useTranslations("deck");
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-[var(--surface-hover)] transition-colors"
-    >
-      <BarChart2 className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
-      <span className="text-sm font-medium text-[var(--text-primary)] flex-1 text-left">
-        {t("meta.title")}
-      </span>
-      {isFetching && (
-        <Loader2 className="w-3.5 h-3.5 text-[var(--accent-text)] animate-spin" />
-      )}
-      <TrendingUp
-        className={cn(
-          "w-3.5 h-3.5 transition-transform",
-          expanded ? "rotate-180" : ""
+    <h2>
+      <button
+        type="button"
+        onClick={onToggle}
+        className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-[var(--surface-hover)] transition-colors"
+      >
+        <BarChart2 className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+        <span className="text-sm font-medium text-[var(--text-primary)] flex-1 text-left">
+          {t("meta.title")}
+        </span>
+        {isFetching && (
+          <Loader2 className="w-3.5 h-3.5 text-[var(--accent-text)] animate-spin" />
         )}
-      />
-    </button>
+        <TrendingUp
+          className={cn(
+            "w-3.5 h-3.5 transition-transform",
+            expanded ? "rotate-180" : ""
+          )}
+        />
+      </button>
+    </h2>
   );
 }

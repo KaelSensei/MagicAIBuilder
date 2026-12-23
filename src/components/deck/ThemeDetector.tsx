@@ -45,9 +45,9 @@ export function ThemeDetector({
           className
         )}
       >
-        <p className="text-xs text-[var(--text-secondary)] mb-2">
+        <h3 className="text-xs text-[var(--text-secondary)] mb-2">
           {t("stats.archetypes")}
-        </p>
+        </h3>
         <p className="text-xs text-[var(--text-secondary)] italic">
           {t("stats.archetypesEmpty")}
         </p>
@@ -62,9 +62,9 @@ export function ThemeDetector({
         className
       )}
     >
-      <p className="text-xs text-[var(--text-secondary)]">
+      <h3 className="text-xs text-[var(--text-secondary)]">
         {t("stats.archetypes")}
-      </p>
+      </h3>
       <div className="flex flex-wrap gap-2">
         {topThemes.map((theme) => (
           <div
