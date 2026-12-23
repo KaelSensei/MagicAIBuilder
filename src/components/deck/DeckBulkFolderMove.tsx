@@ -4,51 +4,18 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Deck } from "@/lib/deck/types";
-import type { DeckFolderOption } from "./DeckFolderActions";
-
-/** The most decks one move takes (`BulkMoveSchema` in `api/decks/folders/route.ts`). */
-const MAX_DECKS_PER_MOVE = 100;
-
-/** The selected ids in lists one move accepts. */
-function moveBatches(
-  deckIds: readonly string[]
-): readonly (readonly string[])[] {
-  const count = Math.ceil(deckIds.length / MAX_DECKS_PER_MOVE);
-  return Array.from({ length: count }, (_, index) =>
-    deckIds.slice(index * MAX_DECKS_PER_MOVE, (index + 1) * MAX_DECKS_PER_MOVE)
-  );
-}
-
-/** Sends one move; `folderId` null takes the decks out of their folder. */
-function moveToFolder(
-  deckIds: readonly string[],
-  folderId: string | null
-): Promise<Response> {
-  return fetch("/api/decks/folders", {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ deckIds, folderId }),
-  });
-}
-
-/** Moves the decks, however many, and returns the ones the server refused. */
-async function refusedDecks(
-  deckIds: readonly string[],
-  folderId: string | null
-): Promise<readonly string[]> {
-  const refused = await Promise.all(
-    moveBatches(deckIds).map(async (batch) =>
-      (await moveToFolder(batch, folderId)).ok ? [] : batch
-    )
-  );
-  return refused.flat();
-}
+import {
+  moveDecksToFolder,
+  type DeckFolderOption,
+} from "@/lib/deck/deck-folder-client";
+import type { FolderFailure } from "./FolderFailureLine";
 
 interface Props {
   readonly decks: readonly Pick<Deck, "id" | "name">[];
   readonly folders: readonly DeckFolderOption[];
   readonly busy: boolean;
-  readonly setBusy: (busy: boolean) => void;
+  /** Runs a change while the buttons wait, then tells the failure it answers. */
+  readonly run: (change: () => Promise<FolderFailure | null>) => Promise<void>;
   readonly onMoved: () => Promise<void>;
 }
 
@@ -60,7 +27,7 @@ export function DeckBulkFolderMove({
   decks,
   folders,
   busy,
-  setBusy,
+  run,
   onMoved,
 }: Props) {
   const t = useTranslations("deck.home.folders");
@@ -69,12 +36,14 @@ export function DeckBulkFolderMove({
 
   const move = async () => {
     if (selectedIds.length === 0) return;
-    setBusy(true);
-    const folderId = targetId || null;
-    const refused = await refusedDecks(selectedIds, folderId);
-    setSelectedIds(refused);
-    if (refused.length < selectedIds.length) await onMoved();
-    setBusy(false);
+    await run(async () => {
+      const refused = await moveDecksToFolder(selectedIds, targetId || null);
+      setSelectedIds(refused);
+      if (refused.length < selectedIds.length) await onMoved();
+      return refused.length === 0
+        ? null
+        : { change: "move", deckCount: refused.length };
+    });
   };
 
   return (

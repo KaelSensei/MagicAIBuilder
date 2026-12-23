@@ -148,7 +148,16 @@
       "rename": "Renommer le dossier",
       "renamePrompt": "Nouveau nom du dossier",
       "delete": "Supprimer le dossier",
-      "deleteConfirm": "Supprimer ce dossier ? Ses decks seront remis dans Sans dossier."
+      "deleteConfirm": "Supprimer ce dossier ? Ses decks seront remis dans Sans dossier.",
+      "loadFailed": "Impossible de charger vos dossiers.",
+      "retry": "Réessayer",
+      "createFailed": "Le dossier n’a pas été créé. Réessayez.",
+      "renameFailed": "Le dossier n’a pas été renommé. Réessayez.",
+      "deleteFailed": "Le dossier n’a pas été supprimé. Réessayez.",
+      "moveFailed": "{count, plural, one {# deck n’a pas été déplacé. Il reste sélectionné : réessayez.} other {# decks n’ont pas été déplacés. Ils restent sélectionnés : réessayez.}}",
+      "nameTaken": "Vous avez déjà un dossier de ce nom.",
+      "folderMissing": "Ce dossier n’existe plus.",
+      "signedOut": "Votre session a expiré. Reconnectez-vous pour organiser vos decks."
     }
   },
   "comparison": {

@@ -3,28 +3,40 @@
 import { useCallback, useEffect, useState } from "react";
 import { FolderPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import {
+  createDeckFolder,
+  fetchDeckFolders,
+  type DeckFolderOption,
+} from "@/lib/deck/deck-folder-client";
 import type { Deck } from "@/lib/deck/types";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { DeckBulkFolderMove } from "./DeckBulkFolderMove";
-import { DeckFolderActions, type DeckFolderOption } from "./DeckFolderActions";
+import { DeckFolderActions } from "./DeckFolderActions";
+import { FolderFailureLine, type FolderFailure } from "./FolderFailureLine";
 import { FolderName } from "./FolderName";
 import { LibraryTool } from "./LibraryTool";
 
 const FOLDER_TAB_CLASS =
-  "inline-flex h-8 items-center rounded-[var(--radius-control)] px-2.5 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] aria-pressed:bg-[var(--surface-hover)] aria-pressed:font-medium aria-pressed:text-[var(--text-primary)]";
+  "inline-flex h-8 items-center justify-center [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11 rounded-[var(--radius-control)] px-2.5 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] aria-pressed:bg-[var(--surface-hover)] aria-pressed:font-medium aria-pressed:text-[var(--text-primary)]";
+
+/** The panel's fields and buttons, at least 44 px under a finger (I-117 requirement 6.1). */
+const TOUCH_PANEL_CLASS =
+  "[@media(pointer:coarse)]:[&_:is(button,input,select)]:min-h-11 [@media(pointer:coarse)]:[&_button]:min-w-11";
 
 interface Props {
   readonly decks: readonly Pick<Deck, "id" | "name" | "folderId">[];
   readonly filterId: string;
   readonly onFilterChange: (folderId: string) => void;
+  /** Reads the decks again, after they changed folder. */
   readonly onMoved: () => Promise<void>;
 }
 
 /**
  * Creates, filters and assigns private folders for decks owned by the viewer.
  * The folders are tabs of the library's toolbar; creating, renaming and filling
- * them is the "Organize" tool beside them. Render it inside a `flex flex-wrap`
+ * them is the "Organize" tool beside them. A change that was refused, or lost
+ * by the network, says so and gives the buttons back. Render it inside a `flex flex-wrap`
  * row (see `LibraryTool`).
  */
 export function DeckFolderControls({
@@ -37,50 +49,50 @@ export function DeckFolderControls({
   const [folders, setFolders] = useState<readonly DeckFolderOption[]>([]);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<FolderFailure | null>(null);
+  const [isUnread, setIsUnread] = useState(false);
 
   const loadFolders = useCallback(async () => {
-    const response = await fetch("/api/deck-folders");
-    if (!response.ok) return;
-    const body: unknown = await response.json();
-    if (
-      typeof body !== "object" ||
-      body === null ||
-      !("folders" in body) ||
-      !Array.isArray(body.folders)
-    )
-      return;
-    setFolders(
-      body.folders.filter(
-        (folder): folder is DeckFolderOption =>
-          typeof folder === "object" &&
-          folder !== null &&
-          "id" in folder &&
-          typeof folder.id === "string" &&
-          "name" in folder &&
-          typeof folder.name === "string"
-      )
-    );
+    const listed = await fetchDeckFolders();
+    setIsUnread(listed === null);
+    if (listed !== null) setFolders(listed);
   }, []);
 
   useEffect(() => {
     void loadFolders();
   }, [loadFolders]);
 
-  const createFolder = async () => {
-    const trimmed = name.trim();
-    if (!trimmed) return;
+  /**
+   * A refusal can mean that the list on screen is out of date: a folder made or
+   * deleted in another tab, or one whose answer the network lost. The refusal is
+   * already told, so a list that cannot be read stays as it is.
+   */
+  const refreshStaleList = async () => {
+    const listed = await fetchDeckFolders();
+    if (listed !== null) setFolders(listed);
+  };
+
+  /** Runs one change: the buttons wait for it, always come back, and its failure is told. */
+  const run = async (change: () => Promise<FolderFailure | null>) => {
     setBusy(true);
-    const response = await fetch("/api/deck-folders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: trimmed }),
-    });
-    if (response.ok) {
+    setFailure(null);
+    try {
+      const refused = await change();
+      setFailure(refused);
+      if (refused !== null) await refreshStaleList();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const createFolder = () =>
+    run(async () => {
+      const refusal = await createDeckFolder(name.trim());
+      if (refusal !== null) return { change: "create", refusal };
       setName("");
       await loadFolders();
-    }
-    setBusy(false);
-  };
+      return null;
+    });
 
   const tabs = [
     { id: "all", label: t("all") },
@@ -90,6 +102,9 @@ export function DeckFolderControls({
       label: <FolderName name={folder.name} />,
     })),
   ];
+
+  const failureLine =
+    failure === null ? null : <FolderFailureLine failure={failure} />;
 
   return (
     <>
@@ -105,9 +120,24 @@ export function DeckFolderControls({
             {label}
           </button>
         ))}
+        {isUnread ? (
+          <p
+            role="alert"
+            className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--tone-danger)]"
+          >
+            {t("loadFailed")}
+            <button
+              type="button"
+              onClick={() => void loadFolders()}
+              className="font-medium text-[var(--accent-text)] underline underline-offset-2 hover:no-underline [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+            >
+              {t("retry")}
+            </button>
+          </p>
+        ) : null}
       </div>
       <LibraryTool label={t("organize")} icon={FolderPlus}>
-        <div className="space-y-3">
+        <div className={`space-y-3 ${TOUCH_PANEL_CLASS}`}>
           <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr]">
             <Input
               value={name}
@@ -128,20 +158,24 @@ export function DeckFolderControls({
             <DeckFolderActions
               folders={folders}
               busy={busy}
-              setBusy={setBusy}
-              onChanged={loadFolders}
-              onDeleted={(folderId) => {
+              run={run}
+              onRenamed={loadFolders}
+              onDeleted={async (folderId) => {
                 if (filterId === folderId) onFilterChange("all");
+                await Promise.all([loadFolders(), onMoved()]);
               }}
             />
           </div>
+          {/* Beside the control that was refused: under the move form, a phone cuts it off. */}
+          {failure?.change === "move" ? null : failureLine}
           <DeckBulkFolderMove
             decks={decks}
             folders={folders}
             busy={busy}
-            setBusy={setBusy}
+            run={run}
             onMoved={onMoved}
           />
+          {failure?.change === "move" ? failureLine : null}
         </div>
       </LibraryTool>
     </>
