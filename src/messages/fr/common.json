@@ -106,6 +106,7 @@
     "singleKeyLabel": "Raccourcis à une touche",
     "singleKeyDescription": "Raccourcis sans Ctrl ni ⌘ : /, ?, Échap, les flèches et Entrée. Désactivez-les si vous utilisez la saisie vocale ou un lecteur d'écran. Les raccourcis Ctrl/⌘ restent actifs.",
     "quickAdd": "Ouvrir l'ajout rapide",
+    "selectAllCards": "Sélectionner toutes les cartes du deck principal (focus dans le deck)",
     "playtestPointer": "Le test de jeu a ses propres touches : appuyez sur {key} ou sur son bouton {button} pour les afficher."
   }
 }
