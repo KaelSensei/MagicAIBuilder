@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { decklistAsItsFormatReadsIt } from "./decklist-command-zone";
+import type { UrlImportCard } from "@/lib/import/url-import";
+import {
+  decklistAsItsFormatReadsIt,
+  siteCardsAsTheirFormatReadsThem,
+} from "./decklist-command-zone";
 import { parseTextDecklist } from "./import";
 
 const TEXT =
@@ -45,4 +49,50 @@ describe("a decklist as its format reads it", () => {
       expect(decklistAsItsFormatReadsIt(parsed, format)).toBe(parsed);
     }
   );
+});
+
+describe("a site's cards as the open deck's format reads them", () => {
+  const plain = { quantity: 4, isCommander: false, isPartner: false } as const;
+  const bolt: UrlImportCard = {
+    ...plain,
+    name: "Lightning Bolt",
+    zone: "sideboard",
+  };
+  const lurrus: UrlImportCard = {
+    ...plain,
+    name: "Lurrus of the Dream-Den",
+    quantity: 1,
+    isCompanion: true,
+    zone: "sideboard",
+  };
+  const tymna: UrlImportCard = {
+    name: "Tymna the Weaver",
+    quantity: 1,
+    isCommander: true,
+    isPartner: false,
+    zone: "maybeboard",
+    printing: { setCode: "c16", collectorNumber: "48" },
+  };
+  const thrasios: UrlImportCard = {
+    ...tymna,
+    name: "Thrasios, Triton Hero",
+    isCommander: false,
+    isPartner: true,
+  };
+  const cards = [bolt, lurrus, tymna, thrasios];
+
+  it("lists those marked as commanders first in the main deck, and leaves the companion marked", () => {
+    const unmarked = { isCommander: false, isPartner: false, zone: "main" };
+
+    expect(siteCardsAsTheirFormatReadsThem(cards, "legacy")).toEqual([
+      { ...tymna, ...unmarked },
+      { ...thrasios, ...unmarked },
+      bolt,
+      lurrus,
+    ]);
+  });
+
+  it("stay as they are in a format with a commander", () => {
+    expect(siteCardsAsTheirFormatReadsThem(cards, "brawl")).toBe(cards);
+  });
 });

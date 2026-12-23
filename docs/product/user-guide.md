@@ -627,7 +627,8 @@ Click **Import** in the deck builder header to paste a decklist in:
 
 Under a `Commander` heading, the text's first card becomes the commander and the next one the
 partner. In a format without a commander (Standard, Pioneer, Modern, Legacy, Vintage, Pauper)
-those cards join the main deck, as in Bulk Edit.
+those cards join the main deck, as in Bulk Edit. So do the commanders of a deck fetched from its
+address. The preview's counts hold only the cards the import will add.
 
 An import keeps the printing its source names:
 

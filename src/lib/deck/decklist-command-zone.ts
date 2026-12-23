@@ -3,13 +3,15 @@
  *
  * Deck building, pure. CR 903.3 gives a commander to the Commander variants only, so in Standard,
  * Pioneer, Modern, Legacy, Vintage and Pauper a Commander or Partner heading names cards of the
- * main deck. The text import and Bulk Edit read a parsed list through here. Not responsible for a
+ * main deck, and so is a card the source site marks as one. The text import and Bulk Edit read a
+ * parsed list through here, the import from an address its fetched cards. Not responsible for a
  * commander the deck itself holds in such a format (`leftover-commander.ts`).
  *
  * @module deck/decklist-command-zone
  */
 import { getFormatConfig, type DeckFormat } from "./formats";
 import type { CommandZoneSlot, ImportResult } from "./import";
+import type { UrlImportCard } from "@/lib/import/url-import";
 
 /** The two slots a commander fills; CR 702.139a: a companion is no commander. */
 const COMMANDER_SLOTS = ["commander", "partner"] as const;
@@ -45,4 +47,29 @@ export function decklistAsItsFormatReadsIt<
     },
     cards: [...headed, ...parsed.cards],
   };
+}
+
+/**
+ * The cards of a deck fetched from its address as the open deck's format reads them.
+ *
+ * @param cards - the cards as the source site's importer read them; they are not changed
+ * @param format - the open deck's format
+ * @returns `cards` itself in a format with a commander; else the cards marked as commander or
+ *   partner first, unmarked and in the main deck, then the others
+ */
+export function siteCardsAsTheirFormatReadsThem(
+  cards: readonly UrlImportCard[],
+  format: DeckFormat
+): readonly UrlImportCard[] {
+  if (getFormatConfig(format).hasCommander) return cards;
+  const isMarked = (card: UrlImportCard) => card.isCommander || card.isPartner;
+  return [
+    ...cards.filter(isMarked).map((card) => ({
+      ...card,
+      isCommander: false,
+      isPartner: false,
+      zone: "main" as const,
+    })),
+    ...cards.filter((card) => !isMarked(card)),
+  ];
 }

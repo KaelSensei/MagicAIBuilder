@@ -47,7 +47,9 @@ export type Corrections = ReadonlyMap<LineId, ScryfallCard>;
 /** Whether a line's name is among those no card answers. */
 function missingFrom({
   missingNames,
-}: Pick<DecklistLookup, "missingNames">): (line: DecklistLine) => boolean {
+}: Pick<DecklistLookup, "missingNames">): (
+  line: Pick<DecklistLine, "name">
+) => boolean {
   const missing = new Set(missingNames.map(normalizeImportedName));
   return (line) => missing.has(normalizeImportedName(line.name));
 }
@@ -83,11 +85,17 @@ export function unfoundLines(
 /**
  * The copies the import will add, by zone: a line no card answers adds none.
  *
- * @param list - the previewed decklist; its command zone is not counted
+ * @param list - the previewed decklist, pasted or fetched from its address; of its cards alone,
+ *   not of a command zone listed apart
  * @param lookup - what Scryfall answered for it
  */
 export function foundCopiesByZone(
-  list: Pick<ImportResult, "cards">,
+  list: {
+    readonly cards: readonly Pick<
+      ImportResult["cards"][number],
+      "name" | "quantity" | "zone"
+    >[];
+  },
   lookup: Pick<DecklistLookup, "missingNames">
 ): Readonly<Record<DeckZone, number>> {
   const isMissing = missingFrom(lookup);

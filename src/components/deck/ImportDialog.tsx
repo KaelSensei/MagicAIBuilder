@@ -426,6 +426,7 @@ export function ImportDialog({
               {/* A successful import closes like any other close, so the
                   next opening starts on the Plain Text tab with empty fields. */}
               <ImportFromUrlTab
+                format={format}
                 onSuccess={handleClose}
                 onPasteInstead={pasteInstead}
               />
