@@ -18,6 +18,8 @@ import { useDeckViewPreferencesStore } from "@/lib/ui/deck-view-preferences";
 
 /** The selection of the main deck, and the way in and out of it. */
 export interface MainDeckSelection extends CardSelectionControl {
+  /** Whether the view on screen lets the player select: the text does not. */
+  readonly isOffered: boolean;
   /** Whether the player is selecting: the cards show their boxes. */
   readonly isOn: boolean;
   /** Starts selecting, with no card ticked. */
@@ -35,10 +37,13 @@ export interface MainDeckSelection extends CardSelectionControl {
  *
  * @param deckId - the open deck
  * @param groups - the main deck's groups on screen, as the filter leaves them
+ * @param isOffered - whether the view on screen lets the player select; the
+ *   selection ends when it does not
  */
 export function useMainDeckSelection(
   deckId: string,
-  groups: readonly CardGroup[]
+  groups: readonly CardGroup[],
+  isOffered: boolean
 ): MainDeckSelection {
   const [openDeckId, setOpenDeckId] = useState(deckId);
   const [isOn, setIsOn] = useState(false);
@@ -67,9 +72,11 @@ export function useMainDeckSelection(
     setOpenDeckId(deckId);
     stop();
   }
+  if (isOn && !isOffered) stop();
 
   return {
     ...selection,
+    isOffered,
     isOn,
     start,
     stop,

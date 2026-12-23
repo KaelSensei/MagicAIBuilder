@@ -209,7 +209,7 @@ Bulk removal and manual bracket saves also keep each other's activity visible:
 finishing either action does not hide the other while it is still pending.
 Other action combinations remain outside this guarantee.
 
-Toggle between **List** (categorized rows), **Grid** (card images) and **Stacks** (columns of overlapped cards) using the icons in the toolbar.
+Toggle between **List** (categorized rows), **Grid** (card images), **Stacks** (columns of overlapped cards) and **Text** (columns of names) using the icons in the toolbar.
 
 Every view shows the deck in the groups you chose (type, CMC, color or none). Click a group's heading to fold it, and **Collapse all** in the sort toolbar to fold every group (**Expand all** opens them again). A folded heading still shows its number of cards and its price, and still takes a card you drag onto it. The heading stays in view while its cards scroll. This browser remembers each deck's folded groups.
 
@@ -227,6 +227,8 @@ This browser remembers the view and the density: every deck opens the way you le
 - Click any card (including commander) to open the **printing selector**
 
 In **Stacks mode**, each group is a column, and every card shows its number of copies and its name. Point at a card, or reach it with Tab, to see its image over the others; no other card moves. Click its name to open the **printing selector**. The arrow at the end of its name opens its actions: move it to **Considering** or the **Sideboard**, remove it, or change its category. Drag it to another column or zone by the grip beside the arrow; on a touch screen, the grip is among the actions. A triangle marks a card outside your commander's color identity, and a crossed circle a banned one. On a screen under 768 px wide, the deck shows as a list unless you choose Stacks there: the columns then scroll sideways in their own box. The Sideboard and Considering stay lists.
+
+In **Text mode**, the whole deck shows as columns of names under your groups, with the commander, the companion and the Sideboard under headings of their own. It is there to read, copy and print: no card can be moved, selected or changed from it. **Show mana costs** and **Show prices** add those beside each name; the price is for one copy. **Copy the list** copies a decklist that **Import** reads back with the same cards and counts: English names, without the group headings, costs and prices. **Print**, or your browser's own print command, gives a page with the deck's name, its format, its number of cards and the text, black on white. A group you folded is copied and printed all the same. While a filter is on, the copy and the print hold only the cards it keeps, and a line says how many ("12 of 100 cards"). Considering is left out: it is not part of the deck.
 
 In **List mode**, hover a row, or reach its buttons with Tab, to edit the card in place:
 

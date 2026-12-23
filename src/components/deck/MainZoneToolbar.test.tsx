@@ -27,9 +27,11 @@ const CARDS = [aDeckCard()];
 function Toolbar(
   code: Pick<ComponentProps<typeof MainZoneToolbar>, "code" | "selectionCode">
 ) {
-  const selection = useMainDeckSelection("deck-1", [
-    { key: "all", cards: CARDS },
-  ]);
+  const selection = useMainDeckSelection(
+    "deck-1",
+    [{ key: "all", cards: CARDS }],
+    true
+  );
   const displayButtonRef = useRef<HTMLButtonElement>(null);
   return (
     <>
@@ -42,18 +44,18 @@ function Toolbar(
           onClose: vi.fn(),
           buttonRef: displayButtonRef,
         }}
-      deckId="deck-1"
-      groupKeys={[]}
-      cards={CARDS}
-      filter={NO_DECK_FILTER}
-      onFilterChange={vi.fn()}
-      takeFocusRequest={() => false}
-      shownCards={CARDS}
-      shownCopies={1}
-      totalCopies={1}
-      hiddenAdditions={[]}
-      selection={selection}
-      {...code}
+        deckId="deck-1"
+        groupKeys={[]}
+        cards={CARDS}
+        filter={NO_DECK_FILTER}
+        onFilterChange={vi.fn()}
+        takeFocusRequest={() => false}
+        shownCards={CARDS}
+        shownCopies={1}
+        totalCopies={1}
+        hiddenAdditions={[]}
+        selection={selection}
+        {...code}
       />
     </>
   );
@@ -116,7 +118,9 @@ describe("MainZoneToolbar", () => {
         selectionCode={onDemandPart("MainSelectionBar", code.importCode)}
       />
     );
-    await userEvent.click(screen.getByRole("button", { name: "Select several" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Select several" })
+    );
 
     await act(async () => code.calls[0].reject(aChunkLoadError()));
     expect(screen.getByRole("alert")).toHaveTextContent(/^This could not load/);
