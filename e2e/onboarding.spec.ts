@@ -1,7 +1,8 @@
 /**
  * How a first-time visitor starts: no dialog opens by itself anywhere, and the
  * empty guest builder holds a start panel that leads to the search or to the
- * import (I-39 functional requirements 1.1, 2.2, 2.4, 3.1 and 3.2,
+ * import; once it holds a card, a checklist says what a first deck still needs
+ * (I-39 functional requirements 1.1, 2.2, 2.4, 3.1, 3.2, 5.1 and 5.2,
  * docs/product/specs/i39-first-run-activation-and-measurement.md).
  *
  * No `suppressOnboarding` here: the visitor is new on purpose.
@@ -167,4 +168,105 @@ test.describe("on a 360 px phone", () => {
     await expect(search).toBeVisible();
     await expect(search).toBeFocused();
   });
+});
+
+/** The guest's deck as this browser keeps it, with one card in it. */
+async function keepGuestDeckWithOneCard(page: Page): Promise<void> {
+  await page.goto("/builder/guest");
+  await expect(startPanel(page)).toBeVisible();
+  await page.evaluate(() => {
+    const key = "magic-ai-builder:guest-deck:v1";
+    const deck: { cards: unknown[] } = JSON.parse(
+      window.localStorage.getItem(key) ?? "{}"
+    );
+    deck.cards = [
+      {
+        id: "island",
+        oracleText: "",
+        name: "Island",
+        quantity: 1,
+        zone: "main",
+        category: "land",
+        cmc: 0,
+        colorIdentity: ["U"],
+        typeLine: "Basic Land — Island",
+        manaCost: "",
+        imageUri: "",
+        artCropUri: "",
+        price: null,
+        isGameChanger: false,
+        isBanned: false,
+        notes: null,
+      },
+    ];
+    window.localStorage.setItem(key, JSON.stringify(deck));
+  });
+  await page.reload();
+}
+
+/** The first deck checklist, by the title it is named after. */
+function checklist(page: Page) {
+  return page.getByRole("region", { name: /^Your first deck/ });
+}
+
+/** Opens the checklist, which starts folded, and checks that it leaves two thirds of the screen. */
+async function openChecklist(page: Page): Promise<void> {
+  const title = checklist(page).getByRole("button", {
+    name: /^Your first deck/,
+  });
+  await expect(title).toHaveAttribute("aria-expanded", "false");
+
+  await title.click();
+
+  await expect(title).toHaveAttribute("aria-expanded", "true");
+  const screenHeight = await page.evaluate(() => window.innerHeight);
+  const box = await checklist(page).boundingBox();
+  expect(box?.height).toBeLessThanOrEqual(screenHeight / 3);
+}
+
+test("a first deck's checklist leads to its tools, ticks a hand really drawn, and goes for good", async ({
+  page,
+}) => {
+  await keepGuestDeckWithOneCard(page);
+  await expect(checklist(page)).toContainText("1 of 5 done");
+  await expect(checklist(page)).toContainText("Next: a commander to choose");
+  await openChecklist(page);
+
+  await checklist(page)
+    .getByRole("button", { name: "Choose a commander" })
+    .click();
+  await expect(
+    page.getByRole("textbox", { name: "Search cards" })
+  ).toBeFocused();
+  await expect(checklist(page)).toContainText("1 of 5 done");
+
+  const drawHand = checklist(page).getByRole("button", { name: "Draw a hand" });
+  await drawHand.click();
+  await page.getByRole("button", { name: "Draw opening hand" }).click();
+  await page.keyboard.press("Escape");
+  await expect(checklist(page)).toContainText("2 of 5 done");
+  await expect(drawHand).toBeFocused();
+
+  await checklist(page).getByRole("button", { name: "Hide for good" }).click();
+  await expect(checklist(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Guest Deck" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(checklist(page)).toHaveCount(0);
+});
+
+test("the checklist opens on a phone in a third of the screen and never scrolls the page sideways", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await keepGuestDeckWithOneCard(page);
+
+  await openChecklist(page);
+
+  await expect(checklist(page).getByRole("listitem")).toHaveCount(5);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    )
+  ).toBeLessThanOrEqual(0);
 });

@@ -1203,6 +1203,8 @@ describe("characterization: builder page shell", () => {
     // the panels' titles were plain paragraphs.
     it("gives the Stats an outline: a heading per panel, and one per part under it", async () => {
       await openSavedDeck();
+      // The library holds this deck alone, so its checklist joins the page, on demand (I-39).
+      await screen.findByRole("heading", { name: /^Your first deck/ });
 
       const headings = screen
         .getAllByRole("heading")
@@ -1210,6 +1212,8 @@ describe("characterization: builder page shell", () => {
 
       expect(headings).toEqual([
         "H1 Talrand Spells",
+        // Its count follows the legality check, which answers in its own time.
+        expect.stringMatching(/^H2 Your first deck /),
         "H2 Deck details",
         "H3 To reach Bracket 2",
         "H2 Estimated bracket",

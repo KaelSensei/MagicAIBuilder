@@ -749,6 +749,8 @@ export interface DeckStore {
   loadError: string | null;
   /** The player's decks missing from `decks`: a page of the last listing failed. 0 when all are there. */
   unlistedDeckCount: number;
+  /** Whether the last listing came back whole: false until one has, as a deck opened by its address comes alone. */
+  isLibraryWhole: boolean;
   /** Individual deck hydration failure, scoped to the deck being opened: missing or failed. */
   deckOpenError: DeckOpenError | null;
 
@@ -1961,6 +1963,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   isSyncing: false,
   loadError: null,
   unlistedDeckCount: 0,
+  isLibraryWhole: false,
   deckOpenError: null,
   undoStack: [],
   gameChangerNames: new Set<string>(),
