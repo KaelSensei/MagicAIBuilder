@@ -51,7 +51,7 @@ export function savedVersionDeck(
   cards: readonly PlayableSnapshotCard[]
 ): Deck {
   const { commanderCard, partnerCard, deckCards } = partitionApiCards(
-    cards.map(savedRow)
+    cards.map((card, index) => savedRow(card, index))
   );
   return {
     ...deck,

@@ -72,8 +72,8 @@ export function listLibrary(
   const byName = (left: LibraryEntry, right: LibraryEntry): number =>
     compare(left.name, right.name);
   return {
-    basicLandTypes: basicLandTypes.sort(byName),
-    otherCards: otherCards.sort(byName),
+    basicLandTypes: basicLandTypes.toSorted(byName),
+    otherCards: otherCards.toSorted(byName),
   };
 }
 
