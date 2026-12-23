@@ -19,6 +19,7 @@
 
 import { isRecordOrArray } from "@/lib/guards";
 import { parseCollectionCard } from "./parse";
+import { CollectionRefusal } from "./request-refusal";
 import type { CardCondition, CollectionCard } from "./types";
 
 /** Fields a client may change on one collection row. */
@@ -90,7 +91,7 @@ export async function patchCollectionCard(
     body: JSON.stringify(changes),
   });
   if (!response.ok)
-    throw new Error(`Collection row update failed (${response.status})`);
+    throw new CollectionRefusal("Collection row update", response.status);
   const result = parseCollectionPatchResponse(await response.json());
   if (!result) throw new Error("Invalid collection row update response");
   return result;

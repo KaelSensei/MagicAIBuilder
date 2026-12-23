@@ -34,7 +34,7 @@
     "noDecks": "Créez un deck pour commencer un plan d’achat.",
     "complete": "Toutes les cartes nécessaires pour ces decks sont dans votre collection.",
     "nothingToBuyNow": "Rien à acheter pour l’instant : tous les exemplaires manquants sont reportés.",
-    "summary": "{count} à acquérir pour {decks} decks · Sous-total des prix connus : {cost}",
+    "summary": "{count} à acquérir pour {decks, plural, one {# deck} other {# decks}} · Sous-total des prix connus : {cost}",
     "unpriced": "Prix indisponible pour {count, plural, one {# exemplaire} other {# exemplaires}}",
     "requiredAcrossDecks": "{count, plural, one {# exemplaire} other {# exemplaires}} requis pour {decks, plural, one {# deck} other {# decks}}",
     "toAcquire": "{count} à acquérir",
@@ -46,6 +46,8 @@
   "loading": "Chargement de la collection…",
   "loadFailed": "Impossible d’actualiser votre collection. Vos cartes enregistrées sont inchangées.",
   "retry": "Réessayer",
+  "sessionEnded": "Votre session a expiré. Reconnectez-vous pour voir et modifier votre collection.",
+  "signIn": "Se connecter",
   "stats": {
     "uniqueCards": "Cartes uniques",
     "totalCards": "Cartes totales",
@@ -70,11 +72,47 @@
     "listView": "Vue liste",
     "layout": "Disposition"
   },
+  "filter": {
+    "label": "Afficher",
+    "all": "Toutes les cartes",
+    "foil": "Foil",
+    "nonfoil": "Non foil",
+    "unpriced": "Sans prix"
+  },
+  "sort": {
+    "label": "Trier par",
+    "name": {
+      "asc": "Nom, de A à Z",
+      "desc": "Nom, de Z à A"
+    },
+    "value": {
+      "desc": "Valeur de tous les exemplaires, décroissante",
+      "asc": "Valeur de tous les exemplaires, croissante"
+    },
+    "price": {
+      "desc": "Prix d’un exemplaire, décroissant",
+      "asc": "Prix d’un exemplaire, croissant"
+    },
+    "quantity": {
+      "desc": "Exemplaires possédés, décroissant",
+      "asc": "Exemplaires possédés, croissant"
+    }
+  },
+  "pages": {
+    "label": "Pages de votre collection",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page",
+    "of": "sur {count, number}",
+    "total": "{count, plural, one {# carte} other {# cartes}}",
+    "range": "Cartes {first, number} à {last, number} sur {total, number}"
+  },
   "empty": {
     "title": "Votre collection est vide.",
     "purpose": "Ajoutez les cartes que vous possédez : vos decks indiqueront celles que vous avez et celles qu’il vous reste à acheter.",
     "addCards": "Ajouter des cartes",
-    "noMatch": "Aucune carte ne correspond à votre recherche.",
+    "noMatch": "Aucune carte ne correspond à votre recherche et à votre filtre.",
+    "showAll": "Afficher toutes les cartes",
     "importFile": "Importer un fichier"
   },
   "listHeaders": {
@@ -85,6 +123,7 @@
     "value": "Valeur"
   },
   "foilBadge": "Foil",
+  "priceEach": "{price} pièce",
   "quantityControl": {
     "input": "Quantité possédée pour {name}",
     "decrease": "Diminuer la quantité de {name}",
@@ -104,7 +143,8 @@
     "removed": "Impossible de retirer {name} de votre collection. Réessayez.",
     "quantity": "La nouvelle quantité de {name} n’a pas été enregistrée. Réessayez.",
     "printing": "L’édition de {name} n’a pas été changée. Réessayez.",
-    "printingsLoad": "Impossible de charger les éditions de {name}. Réessayez."
+    "printingsLoad": "Impossible de charger les éditions de {name}. Réessayez.",
+    "signedOut": "Le changement sur {name} n’a pas été enregistré : votre session a expiré. Reconnectez-vous."
   },
   "ownership": {
     "owned": "Possédée",
