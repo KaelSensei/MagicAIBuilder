@@ -18,6 +18,7 @@
 import { forwardRef, type ComponentProps } from "react";
 import { vi } from "vitest";
 import type {
+  getPathname as getLocalizedPathname,
   Link as LocalizedLink,
   useRouter as useLocalizedRouter,
 } from "@/i18n/navigation";
@@ -69,6 +70,13 @@ export function useRouter(): ReturnType<typeof useLocalizedRouter> {
     replace: vi.fn(),
     prefetch: vi.fn(),
   };
+}
+
+/** The path an href leads to, without the locale prefix the real one adds. */
+export function getPathname({
+  href,
+}: Parameters<typeof getLocalizedPathname>[0]): string {
+  return hrefText(href);
 }
 
 /** The current pathname without the locale prefix: the home page. */

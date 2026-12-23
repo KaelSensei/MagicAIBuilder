@@ -6,23 +6,23 @@
  *
  * Community context (UI). Every write goes through the community client and
  * is followed by a reload of the whole library, so the page shows what the
- * server holds; any rejection shows one failure banner with a retry. Not
+ * server holds; any rejection shows one failure banner with a retry, except
+ * a refused rename or delete, told in its dialog (`SavedFolderActions`). Not
  * responsible for: the request wire format
  * (`lib/community/community-client.ts`) and the reading of one library entry
  * (`lib/community/deck-folders.ts`).
  */
-import { useCallback, useEffect, useState } from "react";
-import { Folder, FolderPlus, Loader2, Pencil, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Folder, FolderPlus, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   createSavedDeckFolder,
-  deleteSavedDeckFolder,
   fetchSavedDeckLibrary,
-  renameSavedDeckFolder,
   savePublicDeck,
 } from "@/lib/community/community-client";
 import type { SavedDeckFoldersResponse } from "@/lib/community/deck-folders";
 import { SavedDeckCard } from "./SavedDeckCard";
+import { SavedFolderActions } from "./SavedFolderActions";
 
 const EMPTY: SavedDeckFoldersResponse = { folders: [], unfiled: [] };
 
@@ -33,8 +33,12 @@ export function SavedDeckLibrary() {
   const [name, setName] = useState("");
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
+  const library = useRef<HTMLElement>(null);
+  const libraryElement = useCallback(() => library.current, []);
+
+  // The library stays on screen while it is read again after a write, or the
+  // button that asked would leave with it and take the focus along.
   const load = useCallback(async () => {
-    setState("loading");
     try {
       setData(await fetchSavedDeckLibrary());
       setState("ready");
@@ -46,6 +50,11 @@ export function SavedDeckLibrary() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const retry = () => {
+    setState("loading");
+    void load();
+  };
 
   /** Runs one library write, then reloads; a rejection shows the failure banner. */
   const writeThenReload = useCallback(
@@ -70,17 +79,6 @@ export function SavedDeckLibrary() {
     );
   };
 
-  const renameFolder = async (id: string, currentName: string) => {
-    const nextName = window.prompt(t("renamePrompt"), currentName)?.trim();
-    if (!nextName || nextName === currentName) return;
-    await writeThenReload(() => renameSavedDeckFolder(id, nextName));
-  };
-
-  const deleteFolder = async (id: string) => {
-    if (!window.confirm(t("deleteConfirm"))) return;
-    await writeThenReload(() => deleteSavedDeckFolder(id));
-  };
-
   const moveDeck = useCallback(
     (deckId: string, folderId: string) =>
       writeThenReload(() => savePublicDeck(deckId, folderId || null)),
@@ -100,7 +98,12 @@ export function SavedDeckLibrary() {
     ...data.folders,
   ];
   return (
-    <div className="space-y-8">
+    <section
+      ref={library}
+      tabIndex={-1}
+      aria-label={t("title")}
+      className="space-y-8"
+    >
       {state === "error" && (
         <div
           role="alert"
@@ -109,7 +112,7 @@ export function SavedDeckLibrary() {
           <span>{t("failed")}</span>
           <button
             type="button"
-            onClick={() => void load()}
+            onClick={retry}
             className="font-semibold hover:underline"
           >
             {t("retry")}
@@ -152,26 +155,11 @@ export function SavedDeckLibrary() {
                     {section.savedDecks.length}
                   </span>
                   {section.id && (
-                    <div className="ml-auto flex gap-1">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void renameFolder(section.id, section.name)
-                        }
-                        aria-label={t("renameFolder", { name: section.name })}
-                        className="rounded p-1.5 hover:bg-[var(--surface-hover)]"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void deleteFolder(section.id)}
-                        aria-label={t("deleteFolder", { name: section.name })}
-                        className="rounded p-1.5 text-red-300 hover:bg-red-500/10"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+                    <SavedFolderActions
+                      folder={section}
+                      onChanged={load}
+                      returnFocusFallback={libraryElement}
+                    />
                   )}
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -189,6 +177,6 @@ export function SavedDeckLibrary() {
             )
         )
       )}
-    </div>
+    </section>
   );
 }

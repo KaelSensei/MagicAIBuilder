@@ -18,6 +18,7 @@ import enCommanderRules from "@/messages/en/commander-rules.json";
 import enCommon from "@/messages/en/common.json";
 import enDataAsOf from "@/messages/en/data-as-of.json";
 import enDeck from "@/messages/en/deck.json";
+import enDialogs from "@/messages/en/dialogs.json";
 import enInstall from "@/messages/en/install.json";
 import enLanding from "@/messages/en/landing.json";
 import enMetadata from "@/messages/en/metadata.json";
@@ -40,6 +41,7 @@ import frCommanderRules from "@/messages/fr/commander-rules.json";
 import frCommon from "@/messages/fr/common.json";
 import frDataAsOf from "@/messages/fr/data-as-of.json";
 import frDeck from "@/messages/fr/deck.json";
+import frDialogs from "@/messages/fr/dialogs.json";
 import frInstall from "@/messages/fr/install.json";
 import frLanding from "@/messages/fr/landing.json";
 import frMetadata from "@/messages/fr/metadata.json";
@@ -84,6 +86,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     metadata: enMetadata,
     api: enApi,
     install: enInstall,
+    dialogs: enDialogs,
   },
   fr: {
     common: frCommon,
@@ -108,6 +111,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     metadata: frMetadata,
     api: frApi,
     install: frInstall,
+    dialogs: frDialogs,
   },
 };
 

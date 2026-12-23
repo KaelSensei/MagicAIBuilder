@@ -297,7 +297,6 @@ describe("the filters of My Decks together", () => {
         })
       )
     );
-    vi.spyOn(window, "confirm").mockReturnValueOnce(true);
     await openLibrary();
     await userEvent.click(
       await screen.findByRole("button", { name: "League" })
@@ -311,7 +310,15 @@ describe("the filters of My Decks together", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Delete folder" })
     );
-    await userEvent.click(screen.getByRole("button", { name: "Unfiled" }));
+    await userEvent.click(
+      within(screen.getByRole("dialog", { name: "Delete League?" })).getByRole(
+        "button",
+        { name: "Delete" }
+      )
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Unfiled" })
+    );
 
     await waitFor(() =>
       expect(shownDecks()).toEqual(["Talrand", "Brago", "Krenko"])

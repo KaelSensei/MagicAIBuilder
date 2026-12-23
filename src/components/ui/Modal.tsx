@@ -122,7 +122,7 @@ export function Modal({
                 {(title || showClose) && (
                   <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--line)]">
                     {title && (
-                      <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">
+                      <Dialog.Title className="min-w-0 text-base font-semibold text-[var(--text-primary)] [overflow-wrap:anywhere]">
                         {title}
                       </Dialog.Title>
                     )}

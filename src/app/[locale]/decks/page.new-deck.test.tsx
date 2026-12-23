@@ -146,6 +146,10 @@ it("names a new deck in the creator's locale", async () => {
       expect.objectContaining({ name: "Nouveau deck 1" }),
     ])
   );
+  // The French address at once, not `/builder/…` and the middleware's redirect.
+  await waitFor(() =>
+    expect(push).toHaveBeenCalledWith(`/fr/builder/${NEW_DECK_ID}`)
+  );
 });
 
 it("creates a Commander deck when the player keeps the default format", async () => {
@@ -436,7 +440,7 @@ describe("duplicating a deck", () => {
     fireEvent.click(await openLibrary("fr"));
 
     await waitFor(() =>
-      expect(push).toHaveBeenCalledWith(`/builder/${copy.id}`)
+      expect(push).toHaveBeenCalledWith(`/fr/builder/${copy.id}`)
     );
     expect(toastTexts()).toEqual(["Deck dupliqué : « Goblins (Copy) »"]);
   });
@@ -493,7 +497,9 @@ describe("naming the copy of a deck", () => {
       await screen.findByRole("button", { name: `Duplicate ${original.name}` })
     );
     await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/builder/deck-copy")
+      expect(push).toHaveBeenCalledWith(
+        locale === "fr" ? "/fr/builder/deck-copy" : "/builder/deck-copy"
+      )
     );
   }
 
@@ -553,7 +559,7 @@ describe("naming the copy of a deck", () => {
       await screen.findByRole("button", { name: "Duplicate Edgar's Vampires" })
     );
     await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/builder/deck-copy")
+      expect(push).toHaveBeenCalledWith("/fr/builder/deck-copy")
     );
 
     expect(duplications).toEqual([{ name: "Edgar's Vampires (copie)" }]);

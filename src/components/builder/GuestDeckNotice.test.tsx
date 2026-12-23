@@ -1,16 +1,12 @@
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderWithIntl } from "@/test/render-with-intl";
+import { renderWithIntl, type TestLocale } from "@/test/render-with-intl";
 import { GuestDeckNotice } from "./GuestDeckNotice";
 
 const { session } = vi.hoisted(() => ({
   session: { status: "unauthenticated" },
 }));
 vi.mock("next-auth/react", () => ({ useSession: () => session }));
-vi.mock(
-  import("@/i18n/navigation"),
-  () => import("@/test/i18n-navigation-stub")
-);
 
 /**
  * The notice used to promise that an account would "keep it safe", while
@@ -32,13 +28,21 @@ describe("GuestDeckNotice", () => {
     expect(screen.queryByText(/keep it safe/)).toBeNull();
   });
 
-  it("brings a new account back to the guest builder", () => {
-    renderWithIntl(<GuestDeckNotice />);
+  it.each<[TestLocale, string, string]>([
+    ["en", "Create account", "/auth/signup?callbackUrl=%2Fbuilder%2Fguest"],
+    [
+      "fr",
+      "Créer un compte",
+      "/fr/auth/signup?callbackUrl=%2Ffr%2Fbuilder%2Fguest",
+    ],
+  ])(
+    "brings a new account back to the guest builder, in its language (%s)",
+    (locale, name, href) => {
+      renderWithIntl(<GuestDeckNotice />, { locale });
 
-    expect(
-      screen.getByRole("link", { name: "Create account" })
-    ).toHaveAttribute("href", "/auth/signup?callbackUrl=/builder/guest");
-  });
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  );
 
   it("says the same honestly in French", () => {
     renderWithIntl(<GuestDeckNotice />, { locale: "fr" });

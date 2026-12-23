@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FolderPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -51,6 +51,8 @@ export function DeckFolderControls({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<FolderFailure | null>(null);
   const [isUnread, setIsUnread] = useState(false);
+  const firstTab = useRef<HTMLButtonElement>(null);
+  const firstTabElement = useCallback(() => firstTab.current, []);
 
   const loadFolders = useCallback(async () => {
     const listed = await fetchDeckFolders();
@@ -72,17 +74,29 @@ export function DeckFolderControls({
     if (listed !== null) setFolders(listed);
   };
 
-  /** Runs one change: the buttons wait for it, always come back, and its failure is told. */
-  const run = async (change: () => Promise<FolderFailure | null>) => {
+  /**
+   * Runs one change: the buttons wait for it and always come back. Hands its
+   * failure back to whoever asked; `tell` hears it before the list is read again.
+   */
+  const attempt = async <Failure,>(
+    change: () => Promise<Failure | null>,
+    tell?: (refused: Failure | null) => void
+  ): Promise<Failure | null> => {
     setBusy(true);
     setFailure(null);
     try {
       const refused = await change();
-      setFailure(refused);
+      tell?.(refused);
       if (refused !== null) await refreshStaleList();
+      return refused;
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Runs a change asked in the panel, which tells its failure under the control. */
+  const run = async (change: () => Promise<FolderFailure | null>) => {
+    await attempt(change, setFailure);
   };
 
   const createFolder = () =>
@@ -112,6 +126,7 @@ export function DeckFolderControls({
         {tabs.map(({ id, label }) => (
           <button
             key={id}
+            ref={id === "all" ? firstTab : undefined}
             type="button"
             aria-pressed={filterId === id}
             onClick={() => onFilterChange(id)}
@@ -158,12 +173,13 @@ export function DeckFolderControls({
             <DeckFolderActions
               folders={folders}
               busy={busy}
-              run={run}
+              attempt={attempt}
               onRenamed={loadFolders}
               onDeleted={async (folderId) => {
                 if (filterId === folderId) onFilterChange("all");
                 await Promise.all([loadFolders(), onMoved()]);
               }}
+              lastFolderFocus={firstTabElement}
             />
           </div>
           {/* Beside the control that was refused: under the move form, a phone cuts it off. */}

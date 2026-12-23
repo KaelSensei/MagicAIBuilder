@@ -394,9 +394,6 @@
     }
   },
   "src/components/builder/GuestDeckNotice.test.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    },
     "vitest/prefer-import-in-mock": {
       "count": 1
     }

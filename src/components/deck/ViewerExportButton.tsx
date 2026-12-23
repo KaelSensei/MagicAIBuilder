@@ -17,9 +17,10 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { OnDemandLoadStatus } from "@/components/ui/OnDemandLoadStatus";
 import { cn } from "@/components/ui/utils";
 import { useOnDemandPart } from "@/hooks/useOnDemandPart";
-import { onDemandPart, type OnDemandState } from "@/lib/async/on-demand-part";
+import { onDemandPart } from "@/lib/async/on-demand-part";
 import type { ViewerExportSource } from "@/lib/deck/viewer-export-deck";
 
 /** The dialog's code, in a chunk of its own. */
@@ -71,28 +72,12 @@ export function ViewerExportButton({
         />
         {t("open")}
       </Button>
-      {open ? <LoadStatus status={dialog.status} /> : null}
+      {open ? (
+        <OnDemandLoadStatus status={dialog.status} className="mt-2" />
+      ) : null}
       {open && dialog.status === "ready" ? (
         <dialog.value source={deck} onClose={() => setOpen(false)} />
       ) : null}
     </>
-  );
-}
-
-/** What the button's look cannot say: the load is under way, or it failed. */
-function LoadStatus({
-  status,
-}: {
-  readonly status: OnDemandState<unknown>["status"];
-}) {
-  const t = useTranslations("common.onDemand");
-  if (status === "loading") {
-    return <output className="sr-only">{t("loading")}</output>;
-  }
-  if (status !== "failed") return null;
-  return (
-    <p role="alert" className="mt-2 text-sm text-[var(--text-secondary)]">
-      {t("failed")}
-    </p>
   );
 }

@@ -162,31 +162,97 @@ describe("the place of an answer", () => {
 });
 
 describe("renaming a folder", () => {
-  /** Chooses "Casual" and renames it "Tribal". */
-  async function rename() {
-    vi.spyOn(window, "prompt").mockReturnValue("Tribal");
+  /** Chooses "Casual" and opens the dialog that renames it. */
+  async function askNewName() {
     const { user } = await openOrganizer();
     await user.selectOptions(
       screen.getByRole("combobox", { name: "Folder to manage" }),
       "f1"
     );
-    const button = screen.getByRole("button", { name: "Rename folder" });
-    await user.click(button);
-    return button;
+    await user.click(screen.getByRole("button", { name: "Rename folder" }));
+    const dialog = screen.getByRole("dialog", { name: "Rename Casual" });
+    return {
+      user,
+      dialog,
+      field: within(dialog).getByRole("textbox", { name: "Folder name" }),
+      save: within(dialog).getByRole("button", { name: "Save" }),
+    };
   }
+
+  /** Renames "Casual" to "Tribal". */
+  async function rename() {
+    const asked = await askNewName();
+    await asked.user.clear(asked.field);
+    await asked.user.type(asked.field, "Tribal");
+    await asked.user.click(asked.save);
+    return asked;
+  }
+
+  it("opens on the name it has, and saves the new one", async () => {
+    const sent: unknown[] = [];
+    server.use(
+      http.patch("/api/deck-folders/:id", async ({ params, request }) => {
+        sent.push([params.id, await request.json()]);
+        stored = [{ id: "f1", name: "Tribal" }];
+        return HttpResponse.json(stored[0]);
+      })
+    );
+    const { user, field } = await askNewName();
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue("Casual");
+    expect(field).toHaveAttribute("maxlength", "80");
+
+    await user.clear(field);
+    await user.type(field, "  Tribal {Enter}");
+
+    expect(
+      await screen.findByRole("button", { name: "Tribal" })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(sent).toEqual([["f1", { name: "Tribal" }]]);
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Rename folder" })
+      ).toHaveFocus()
+    );
+  });
+
+  it("cannot save an empty name, and sends nothing for the name it has", async () => {
+    let sent = 0;
+    server.use(
+      http.patch("/api/deck-folders/:id", () => {
+        sent += 1;
+        return HttpResponse.json({ id: "f1", name: "Casual" });
+      })
+    );
+    const { user, field, save } = await askNewName();
+
+    await user.clear(field);
+    await user.type(field, "   ");
+    expect(save).toBeDisabled();
+
+    await user.clear(field);
+    await user.type(field, "Casual");
+    await user.click(save);
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sent).toBe(0);
+  });
 
   it.each([
     [0, "The folder was not renamed. Try again."],
     [409, "You already have a folder with this name."],
   ])(
-    "refused with %i says why and gives the button back",
+    "refused with %i says why in the dialog, keeps the name typed and gives the button back",
     async (status, text) => {
       server.use(http.patch("/api/deck-folders/:id", refuse(status)));
 
-      const button = await rename();
+      const { dialog, field, save } = await rename();
 
-      expect(await screen.findByRole("alert")).toHaveTextContent(text);
-      await waitFor(() => expect(button).toBeEnabled());
+      expect(await within(dialog).findByRole("alert")).toHaveTextContent(text);
+      expect(field).toHaveValue("Tribal");
+      await waitFor(() => expect(save).toBeEnabled());
+      expect(screen.getAllByRole("alert", { hidden: true })).toHaveLength(1);
     }
   );
 
@@ -201,40 +267,82 @@ describe("renaming a folder", () => {
       })
     );
 
-    await rename();
+    const { user, dialog } = await rename();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "This folder no longer exists."
     );
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() =>
       expect(
         screen.queryByRole("button", { name: "Casual" })
       ).not.toBeInTheDocument()
     );
+    // The last folder took its own buttons with it: the row of folders stays.
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "All decks" })).toHaveFocus()
+    );
   });
 });
 
 describe("deleting a folder", () => {
-  /** Chooses "Casual", on screen, and deletes it. */
-  async function remove() {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
-    const controls = await openOrganizer("f1");
+  /** Chooses "Casual", on screen, and opens the dialog that deletes it. */
+  async function askToRemove(locale: TestLocale = "en") {
+    const controls = await openOrganizer("f1", locale);
+    const french = locale === "fr";
     await controls.user.selectOptions(
-      screen.getByRole("combobox", { name: "Folder to manage" }),
+      screen.getByRole("combobox", {
+        name: french ? "Dossier à gérer" : "Folder to manage",
+      }),
       "f1"
     );
     await controls.user.click(
-      screen.getByRole("button", { name: "Delete folder" })
+      screen.getByRole("button", {
+        name: french ? "Supprimer le dossier" : "Delete folder",
+      })
     );
-    return controls;
+    const dialog = screen.getByRole("dialog", {
+      name: french ? "Supprimer Casual ?" : "Delete Casual?",
+    });
+    return { ...controls, dialog };
   }
 
+  /** Deletes "Casual", on screen. */
+  async function remove() {
+    const asked = await askToRemove();
+    await asked.user.click(
+      within(asked.dialog).getByRole("button", { name: "Delete" })
+    );
+    return asked;
+  }
+
+  it("names the folder and says in French where its decks go; Cancel keeps it", async () => {
+    const { user, dialog, onMoved } = await askToRemove("fr");
+    expect(dialog).toHaveTextContent(
+      "Ses decks ne sont pas supprimés : ils passent dans « Sans dossier »."
+    );
+
+    await user.click(within(dialog).getByRole("button", { name: "Annuler" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(stored).toHaveLength(1);
+    expect(onMoved).not.toHaveBeenCalled();
+  });
+
   it("shows every deck and reads them again, since its own are unfiled now", async () => {
+    stored = [...stored, { id: "f2", name: "League" }];
+
     const { onFilterChange, onMoved } = await remove();
 
     await waitFor(() => expect(onMoved).toHaveBeenCalledTimes(1));
     expect(onFilterChange).toHaveBeenCalledWith("all");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    // Its button has nothing left to delete: the list of folders takes focus.
+    await waitFor(() =>
+      expect(
+        screen.getByRole("combobox", { name: "Folder to manage" })
+      ).toHaveFocus()
+    );
   });
 
   it("already deleted in another tab counts as done", async () => {
@@ -252,11 +360,12 @@ describe("deleting a folder", () => {
     async (status) => {
       server.use(http.delete("/api/deck-folders/:id", refuse(status)));
 
-      const { onFilterChange, onMoved } = await remove();
+      const { user, dialog, onFilterChange, onMoved } = await remove();
 
-      expect(await screen.findByRole("alert")).toHaveTextContent(
+      expect(await within(dialog).findByRole("alert")).toHaveTextContent(
         "The folder was not deleted. Try again."
       );
+      await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
       await waitFor(() =>
         expect(
           screen.getByRole("button", { name: "Delete folder" })
