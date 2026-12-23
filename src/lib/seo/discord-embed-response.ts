@@ -30,6 +30,7 @@ const HEADERS = { "Cache-Control": "public, max-age=60, s-maxage=60" };
 export const DISCORD_EMBED_DECK_SELECT = {
   id: true,
   name: true,
+  format: true,
   targetBracket: true,
   updatedAt: true,
   user: { select: { name: true, username: true } },
@@ -50,6 +51,8 @@ export const DISCORD_EMBED_DECK_SELECT = {
 export interface DiscordEmbedDeckRow {
   readonly id: string;
   readonly name: string;
+  /** The stored format: only Commander's embed has a bracket line. */
+  readonly format: string;
   readonly targetBracket: number;
   readonly updatedAt: Date;
   readonly user: {

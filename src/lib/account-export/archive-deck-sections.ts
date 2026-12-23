@@ -60,7 +60,7 @@ export function decksOf(rows: AccountRows): AccountArchive["decks"] {
       updatedAt: deck.updatedAt.toISOString(),
       cards: cards.map(deckCardOf),
       snapshots: (snapshotsByDeck.get(deck.id) ?? []).map(snapshotOf),
-      plainText: deckPlainText(cards),
+      plainText: deckPlainText(cards, deck.format),
     };
   });
 }

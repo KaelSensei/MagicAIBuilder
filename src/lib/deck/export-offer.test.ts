@@ -16,7 +16,8 @@ import {
 } from "@/lib/deck/exports/fixtures/export-fixture";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
-import { OWNER_EXPORT_OFFER, viewerExportOffer } from "./export-offer";
+import { ownerExportOffer, viewerExportOffer } from "./export-offer";
+import { ALL_FORMATS } from "./formats";
 
 /** One card of each layout, every fact of its printing known. */
 const EVERY_FACT_KNOWN = exportContextOf(
@@ -92,10 +93,38 @@ describe("viewerExportOffer", () => {
   });
 });
 
-it("offers the owner everything", () => {
-  expect(OWNER_EXPORT_OFFER).toEqual({
+it("offers the owner of a Commander deck everything", () => {
+  expect(ownerExportOffer(aDeck({ format: "commander" }))).toEqual({
     targets: [...EXPORT_TARGETS],
     withheld: [],
     proxySheets: true,
+  });
+});
+
+// EDHREC is "a deck analysis tool for the Commander format" (https://edhrec.com/faq, read
+// 2026-12-23): its file is a commander and the deck around it.
+describe("the EDHREC export", () => {
+  const offeredIn = (offerOf: typeof viewerExportOffer) =>
+    ALL_FORMATS.filter((format) =>
+      offerOf(aDeck({ format })).targets.includes("edhrec")
+    );
+
+  it("is offered in the formats led by a commander only, to the owner and to a visitor", () => {
+    const ledByACommander = ["commander", "brawl", "oathbreaker"];
+
+    expect(offeredIn(ownerExportOffer)).toEqual(ledByACommander);
+    expect(offeredIn(viewerExportOffer)).toEqual(ledByACommander);
+  });
+
+  it("is not named among the targets left out for want of printings", () => {
+    const deck = { ...WITHOUT_PRINTINGS, format: "modern" } as const;
+
+    expect(viewerExportOffer(deck).withheld).not.toContain("edhrec");
+  });
+
+  it("is the only target a Modern deck's owner is not offered", () => {
+    expect(ownerExportOffer(aDeck({ format: "modern" })).targets).toEqual(
+      EXPORT_TARGETS.filter((target) => target !== "edhrec")
+    );
   });
 });

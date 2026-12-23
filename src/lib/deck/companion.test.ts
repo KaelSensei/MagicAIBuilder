@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
+import { ALL_FORMATS } from "./formats";
 import {
   LUTRI_SPELLCHASER_NAME,
   deckCardsForCompanionCheck,
   detectCompanionCondition,
   detectCompanionConditionFromDeckCard,
+  companionRefusalIn,
   getCompanionDeckWarnings,
-  isRefusedCompanion,
   isScryfallCompanionCard,
   validateCompanionCondition,
   type CompanionCheck,
@@ -534,26 +535,37 @@ describe("getCompanionDeckWarnings", () => {
   });
 });
 
-describe("isRefusedCompanion", () => {
+describe("companionRefusalIn", () => {
   it.each([
-    ["commander", true],
-    ["brawl", true],
-    ["oathbreaker", true],
-    ["standard", false],
-    ["pioneer", false],
-    ["modern", false],
-    ["legacy", false],
-    ["vintage", false],
-    ["pauper", false],
-  ] as const)("says of Lutri in %s: %s", (format, refused) => {
-    expect(isRefusedCompanion({ name: LUTRI_SPELLCHASER_NAME }, format)).toBe(
-      refused
-    );
+    ["commander", "companionBanned"],
+    ["brawl", "companionBanned"],
+    ["oathbreaker", "companionNotInFormat"],
+  ] as const)("refuses Lutri in %s: %s", (format, kind) => {
+    expect(
+      companionRefusalIn(format, { name: LUTRI_SPELLCHASER_NAME })
+    ).toEqual({ kind, format });
   });
 
-  it("is false for Lurrus in Commander", () => {
+  it.each([
+    "standard",
+    "pioneer",
+    "modern",
+    "legacy",
+    "vintage",
+    "pauper",
+  ] as const)("takes Lutri in %s", (format) => {
     expect(
-      isRefusedCompanion({ name: "Lurrus of the Dream-Den" }, "commander")
-    ).toBe(false);
+      companionRefusalIn(format, { name: LUTRI_SPELLCHASER_NAME })
+    ).toBeNull();
+  });
+
+  // Rule 906.13 of Oathbreaker (https://oathbreakermtg.org/rules/, read 2026-12-23).
+  it("refuses Lurrus in Oathbreaker, and in no other format", () => {
+    const refusing = ALL_FORMATS.filter(
+      (format) =>
+        companionRefusalIn(format, { name: "Lurrus of the Dream-Den" }) !== null
+    );
+
+    expect(refusing).toEqual(["oathbreaker"]);
   });
 });

@@ -6,6 +6,7 @@
  *
  * @module deck/exports/tappedout
  */
+import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
 import type { Deck } from "@/lib/deck/types";
 import {
   textDownload,
@@ -13,14 +14,19 @@ import {
   type ExportResult,
 } from "./contract";
 import { exportName } from "./name-rules";
-import { droppedCompanion, droppedZone } from "./notices";
+import {
+  droppedCompanion,
+  droppedZone,
+  leftoverCommandersMoved,
+} from "./notices";
 
 /**
  * TappedOut format — commanders marked with *CMDR*, then the main deck only.
  * No source confirms a sideboard or Considering syntax for TappedOut's paste
  * box (searched 2026-11-19), so those cards stay out of its main list.
  */
-export function exportTappedOut(deck: Deck, context: ExportContext): string {
+export function exportTappedOut(stored: Deck, context: ExportContext): string {
+  const deck = deckAsItsFormatReadsIt(stored);
   const lines: string[] = [];
   for (const commander of [deck.commander, deck.partner]) {
     if (!commander) continue;
@@ -45,6 +51,7 @@ export function tappedOutExport(
     content: exportTappedOut(deck, context),
     ...textDownload(deck, "tappedout"),
     notices: [
+      ...leftoverCommandersMoved(deck),
       ...droppedCompanion(deck),
       ...droppedZone(deck, "sideboard"),
       ...droppedZone(deck, "maybeboard"),

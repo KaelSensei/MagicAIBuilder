@@ -315,3 +315,28 @@ describe("a deck store notice", () => {
     }
   );
 });
+
+// The Game Changers list is Commander's (https://magic.wizards.com/en/formats/commander) and
+// "exclusive to Commander" (https://oathbreakermtg.org/oathbreaker-not-utilizing-game-changers/).
+// Both read 2026-12-23.
+describe("a Game Changer in a format without brackets", () => {
+  it.each(["modern", "oathbreaker"] as const)(
+    "joins a %s deck without a word about brackets",
+    async (format) => {
+      holdOpenDeck({ format });
+
+      await perform(() => store().addCard(CYCLONIC_RIFT));
+
+      expect(useToastStore.getState().toasts).toEqual([]);
+    }
+  );
+
+  it("leads a Brawl deck without a word about brackets", async () => {
+    holdOpenDeck({ format: "brawl" });
+
+    await perform(() => store().setCommander(URZA));
+
+    expect(store().decks[DECK_ID]?.commander?.name).toBe(URZA.name);
+    expect(useToastStore.getState().toasts).toEqual([]);
+  });
+});

@@ -15,11 +15,13 @@ Each rule is the card's Oracle text on Scryfall (`https://api.scryfall.com/cards
 | Kaheera, the Orphanguard | Each creature card is a Cat, Elemental, Nightmare, Dinosaur or Beast | Checks, names the cards                                                                         |
 | Keruga, the Macrosage    | Only cards with mana value 3 or greater, and lands                   | Checks, names the cards                                                                         |
 | Lurrus of the Dream-Den  | Each permanent card has mana value 2 or less                         | Checks, names the cards                                                                         |
-| Lutri, the Spellchaser   | Each nonland card has a different name                               | States the rule; refuses the card in Commander, Brawl and Oathbreaker, and names the format     |
+| Lutri, the Spellchaser   | Each nonland card has a different name                               | States the rule; refuses the card in Commander and Brawl, and names the format                  |
 | Obosh, the Preypiercer   | Only cards with odd mana values, and lands                           | Checks, names the cards                                                                         |
 | Umori, the Collector     | One card type that every nonland card has                            | Checks, names no card: the excess ones depend on the type the player picks                      |
 | Yorion, Sky Nomad        | At least 20 cards more than the minimum deck size                    | Says it can never be met at exactly 100 cards (CR 903.5a); asks for 120 beside Whtz (CR 903.5e) |
 | Zirda, the Dawnwaker     | Each permanent card has an activated ability                         | States the rule; the player checks                                                              |
+
+No companion works in Oathbreaker: "Abilities that refer to cards owned 'outside the game' do not function in Oathbreaker" (rule 906.13, https://oathbreakermtg.org/rules/, read 2026-12-23), and the FAQ says the same of Companion (https://oathbreakermtg.org/faq/). The search, the imports and Bulk Edit refuse a new one and name the rule. A deck that already holds one keeps it, with a warning, and none of the rules above is checked.
 
 ## Overview
 

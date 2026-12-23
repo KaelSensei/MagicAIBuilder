@@ -21,7 +21,7 @@ import { getFormatConfig } from "@/lib/deck/formats";
 import { deckCardCount } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
-import { BRACKET_TAG } from "./bracket-badge-styles";
+import { LibraryBracketTag } from "./LibraryBracketTag";
 import { DeckCardActions } from "./DeckCardActions";
 import { DeckCardCount } from "./DeckCardCount";
 import { getDeckPresentationManaColors } from "./HomeDeckCard";
@@ -112,8 +112,6 @@ function DeckListRow({
   readonly onDelete: (e: React.MouseEvent, id: string) => void;
   readonly onDuplicate: (e: React.MouseEvent, id: string) => void;
 }) {
-  const bracket = deck.manualBracket ?? deck.targetBracket;
-  const isManual = Boolean(deck.manualBracket);
   const manaColors = useMemo(() => getDeckPresentationManaColors(deck), [deck]);
   const t = useTranslations("deck");
   const tBuilder = useTranslations("builder");
@@ -156,13 +154,11 @@ function DeckListRow({
       </td>
 
       <td data-label={t("table.bracket")} className={cn(STACKED_CELL_CLASS, "sm:min-w-[90px]")}>
-        <span
-          className={`inline-flex items-center rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${BRACKET_TAG[bracket]}`}
-          title={isManual ? t("card.manualBracket") : t("bracket.target")}
-        >
-          B{bracket}
-          {isManual ? " ⚙" : ""}
-        </span>
+        {getFormatConfig(deck.format).hasBracketScoring ? (
+          <LibraryBracketTag deck={deck} />
+        ) : (
+          <span className="text-xs text-[var(--text-secondary)]">—</span>
+        )}
       </td>
 
       <td data-label={t("table.cards")} className={cn(STACKED_CELL_CLASS, "sm:min-w-[90px]")}>
