@@ -1,7 +1,8 @@
 "use client";
 /**
- * The main deck zone: the 99 as a sortable list, or as a grid under the
- * command zone's tiles, grouped by category or by whatever the toolbar selected.
+ * The main deck zone: the 99 as a sortable list, as a grid under the command
+ * zone's tiles, or as stacks (`StacksView`, loaded on demand), grouped by
+ * category or by whatever the toolbar selected.
  * Each group's heading, fold and drop target are `DeckCardGroup`'s.
  *
  * @module deck/MainZoneContent
@@ -25,6 +26,7 @@ import { GridCommandZone } from "@/components/deck/GridCommandZone";
 import { GridZoneCard } from "@/components/deck/GridZoneCard";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
 import { gridColsClass } from "@/components/deck/grid-cols";
+import { StacksViewSlot } from "@/components/deck/StacksViewSlot";
 import {
   HOLDABLE_CARD_CLASS,
   useCardPickGestures,
@@ -34,6 +36,7 @@ import { cn } from "@/components/ui/utils";
 import { rulebreakerAdmissions } from "@/lib/deck/color-identity";
 import type { CardGroup } from "@/lib/deck/sort";
 import type { Deck, DeckCard, CardCategory } from "@/lib/deck/types";
+import type { DeckViewMode } from "@/lib/ui/deck-view-preferences";
 import type { RulebreakerAdmission } from "@/modules/format-rules";
 
 // Draggable card list item (for intra-deck category drag)
@@ -160,7 +163,7 @@ function DraggableDeckCard({
 export interface MainZoneContentProps {
   readonly deck: Deck;
   readonly mainCards: Deck["cards"];
-  readonly viewMode: "grid" | "list";
+  readonly viewMode: DeckViewMode;
   readonly gridCols: number;
   readonly cardGroups: CardGroup[];
   readonly violationCardIds: ReadonlySet<string>;
@@ -195,6 +198,22 @@ export function MainZoneContent({
 }: MainZoneContentProps) {
   const t = useTranslations("builder");
   const admissions = useMemo(() => rulebreakerAdmissions(deck), [deck]);
+  if (viewMode === "stacks" && mainCards.length > 0) {
+    return (
+      <StacksViewSlot
+        deckId={deck.id}
+        cardGroups={cardGroups}
+        violationCardIds={violationCardIds}
+        admissions={admissions}
+        onRemoveCard={onRemoveCard}
+        onCardClick={onCardClick}
+        onMoveToMaybeboard={onMoveToMaybeboard}
+        onMoveToSideboard={onMoveToSideboard}
+        onChangeCategory={onChangeCategory}
+        picking={picking}
+      />
+    );
+  }
   if (viewMode === "grid") {
     return (
       <>

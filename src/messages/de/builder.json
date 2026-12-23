@@ -130,6 +130,7 @@
   "viewMode": {
     "listView": "List view",
     "gridView": "Grid view",
+    "stacksView": "Stacks view",
     "cardsPerRow": "{count} cards per row",
     "toolbar": "Deck view",
     "layout": "Layout",
