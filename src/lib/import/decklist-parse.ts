@@ -12,6 +12,7 @@
  * @module import/decklist-parse
  */
 
+import { splitLineMarks, type MarkedLine } from "@/lib/deck/line-marks";
 import { splitPrinting, type NamedCardText } from "@/lib/deck/line-printing";
 // Type-only, so this creates no runtime edge back to the module importing us.
 import type { UrlImportCard } from "./url-import";
@@ -104,17 +105,19 @@ function stripTrailingSetCodeSuffix(name: string): string {
 }
 
 /**
- * Splits a site's line, its count removed, into the card name and the printing it names.
+ * Splits a site's line, its count removed, into the card name, the printing it names and the
+ * site's marks.
  *
  * The printing is read before the comment is cut: ` // ` also joins the two names of a card, and
  * the printing follows the second (`Fire // Ice (DMR) 215`).
  */
-function readCardText(cardText: string): NamedCardText {
-  const written = splitPrinting(cardText);
+function readCardText(cardText: string): NamedCardText & Omit<MarkedLine, "text"> {
+  const { text, ...marks } = splitLineMarks(cardText);
+  const written = splitPrinting(text);
   const uncommented = stripSlashOrPipeCommentSuffix(written.name);
   // Without a printing at its end, the line may still name one before its comment.
   const { name, printing = written.printing } = splitPrinting(uncommented);
-  return { name: stripTrailingSetCodeSuffix(name), printing };
+  return { name: stripTrailingSetCodeSuffix(name), printing, ...marks };
 }
 
 type DecklistSection = "main" | "sideboard" | "maybeboard" | "commander" | "partner" | "companion";
@@ -136,12 +139,30 @@ function headingSection(heading: string): DecklistSection | undefined {
   }
 }
 
-function parseDecklistCard(line: string, section: DecklistSection): UrlImportCard | null {
+/**
+ * The section of a card its line marks as a commander: the first is the commander, the second the
+ * partner (CR 702.124a), and any other stays where it is listed.
+ */
+function sectionOfMarked(
+  listedIn: DecklistSection,
+  cards: readonly UrlImportCard[]
+): DecklistSection {
+  if (listedIn === "partner" || listedIn === "companion") return listedIn;
+  if (!cards.some((card) => card.isCommander)) return "commander";
+  return cards.some((card) => card.isPartner) ? listedIn : "partner";
+}
+
+function parseDecklistCard(
+  line: string,
+  listedIn: DecklistSection,
+  earlier: readonly UrlImportCard[]
+): UrlImportCard | null {
   const match = /^(\d+)[xX]?\s+(\S.*)$/.exec(line);
   if (!match) return null;
   const quantity = Math.min(Math.max(1, Number.parseInt(match[1], 10)), 99);
-  const { name, printing } = readCardText(match[2]);
+  const { name, printing, isCommander, tags } = readCardText(match[2]);
   if (!name) return null;
+  const section = isCommander ? sectionOfMarked(listedIn, earlier) : listedIn;
   return {
     name,
     quantity,
@@ -150,6 +171,7 @@ function parseDecklistCard(line: string, section: DecklistSection): UrlImportCar
     isCompanion: section === "companion" || undefined,
     zone: section === "sideboard" || section === "maybeboard" ? section : "main",
     ...(printing && { printing }),
+    ...(tags.length > 0 && { tags }),
   };
 }
 
@@ -164,7 +186,7 @@ function sectionAfterCard(section: DecklistSection, countedPartner: boolean): De
  *
  * @param text - the site's text; only its first 500 lines are read
  * @returns one entry per counted line, in order, with its section's role and zone and the printing
- *   the line names, `(SET) number`; lines without a count are skipped
+ *   the line names, `(SET) number`, and the tags left out of its name; lines without a count are skipped
  */
 export function parsePlainTextDecklist(text: string): UrlImportCard[] {
   const cards: UrlImportCard[] = [];
@@ -187,7 +209,7 @@ export function parsePlainTextDecklist(text: string): UrlImportCard[] {
     }
     if (isComment) continue;
 
-    const card = parseDecklistCard(line, section);
+    const card = parseDecklistCard(line, section, cards);
     if (!card) continue;
     cards.push(card);
     section = sectionAfterCard(section, countedPartner);

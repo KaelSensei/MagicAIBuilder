@@ -1,3 +1,4 @@
+import type { TaggedLine } from "@/lib/deck/line-marks";
 import type { UrlImportResult } from "./url-import";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { buildScryfallNameIndex, normalizeImportedName } from "@/lib/scryfall/name-index";
@@ -11,6 +12,8 @@ export interface ImportPreview {
   readonly totalQuantity: number;
   readonly duplicateNames: readonly string[];
   readonly ignoredNames: readonly string[];
+  /** The cards whose site tags the deck will not keep, in the list's order. */
+  readonly taggedLines: readonly TaggedLine[];
 }
 
 export function getDuplicateImportedNames(
@@ -72,5 +75,8 @@ export function buildImportPreview(
     totalQuantity,
     duplicateNames: getDuplicateImportedNames(result.cards, foundByName),
     ignoredNames: [...ignoredNames.values()],
+    taggedLines: result.cards.flatMap(({ name, tags = [] }) =>
+      tags.length > 0 ? [{ name, tags }] : []
+    ),
   };
 }

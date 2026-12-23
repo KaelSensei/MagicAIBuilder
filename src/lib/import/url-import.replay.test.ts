@@ -123,9 +123,7 @@ describe("AetherHub builder URLs", () => {
       mainCard("Mountain", 20),
       { ...mainCard("Negate", 2), zone: "sideboard" },
     ]);
-    expect(imported.formatWarning).toBe(
-      "This AetherHub deck is not marked as Commander."
-    );
+    expect(imported.formatNotice).toEqual({ kind: "not-commander" });
   });
 
   it("refuses a URL that carries no card", async () => {
@@ -181,8 +179,7 @@ describe("EDHREC average deck", () => {
       name: "EDHRec average deck — Wilhelt, the Rotcleaver",
       source: "edhrec",
       ignored: [],
-      formatWarning:
-        "This is an EDHRec average deck, not a specific player's deck.",
+      formatNotice: { kind: "average-deck" },
     });
     expect(imported.cards[0]).toEqual(commanderCard("Wilhelt, the Rotcleaver"));
     // The Lands list repeats four spell-lands already imported from Instants and Sorceries.
