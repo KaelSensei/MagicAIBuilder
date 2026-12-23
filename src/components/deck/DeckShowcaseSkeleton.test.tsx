@@ -33,6 +33,7 @@ describe("The loading state of a deck someone else reads", () => {
   it("has the columns of the page: the commander's place, the title, the list", () => {
     const page = renderWithIntl(
       <DeckShowcase
+        format="commander"
         commandZone={[THRASIOS]}
         cards={[{ ...THRASIOS, id: "row-2", category: "artifact" }]}
         header={<h1>Thrasios</h1>}

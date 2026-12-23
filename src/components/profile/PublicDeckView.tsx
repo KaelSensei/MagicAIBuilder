@@ -129,6 +129,7 @@ export function PublicDeckView({
   return (
     <main id="main-content" className={DECK_PAGE_CLASS}>
       <DeckShowcase
+        format={deck.format}
         commandZone={commandZoneRowsOf(deck.cards)}
         cards={listedCards}
         header={<PublicDeckHeader deck={deck} />}

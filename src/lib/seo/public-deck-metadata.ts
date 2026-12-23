@@ -16,6 +16,7 @@ import {
 } from "@/lib/deck/deck-for-request";
 import type { DeckForViewer } from "@/lib/deck/deck-for-viewer";
 import { getFormatConfig } from "@/lib/deck/formats";
+import { bracketMessageValue } from "@/lib/deck/printed-target-bracket";
 import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
 import { displayNameOf } from "@/lib/social/display-name";
 import { alternatesFor, localePath, servedLocaleFor } from "./alternates";
@@ -46,8 +47,8 @@ function oembedAlternate(deck: DeckForViewer, url: string) {
 }
 
 /**
- * What the page and its link preview say of the deck: its commander and its
- * bracket, or, in a format that has neither (CR 903.3), its format and its
+ * What the page and its link preview say of the deck: its commander and, in a
+ * format with brackets, its target bracket, or, in a format that has neither (CR 903.3), its format and its
  * card count.
  */
 function deckDescriptions(
@@ -66,7 +67,7 @@ function deckDescriptions(
   return {
     page: t("description", {
       commander: commander?.name ?? t("unknownCommander"),
-      bracket: deck.targetBracket,
+      bracket: bracketMessageValue(deck),
       format: deck.format,
     }),
     preview: deckPreviewDescription(deck, t),
