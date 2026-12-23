@@ -56,6 +56,7 @@ import {
 } from "@/components/playtest/usePlayedGame";
 import { useCreateToken } from "@/components/playtest/useCreateToken";
 import { useRecordBlockedReason } from "@/components/playtest/useRecordBlockedReason";
+import { useRememberHandDealt } from "@/components/playtest/useRememberHandDealt";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { analyzeEngineDrawProgress } from "@/lib/playtest/draw-progress-evidence";
 import { buildTokenLibrary } from "@/lib/deck/token-library";
@@ -206,6 +207,7 @@ export function PlaytestModal({
 
   const played = usePlayedGame(deck, savedVersion);
   const slot = useSavedGameSlot(deck.id);
+  useRememberHandDealt(deck, engine?.hand.length ?? 0);
 
   const selection = useBattlefieldSelection(
     engine?.battlefield ?? NO_PERMANENTS,

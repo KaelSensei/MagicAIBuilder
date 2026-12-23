@@ -41,7 +41,34 @@ beforeEach(() => {
     isSyncing: false,
     loadError: null,
     unlistedDeckCount: 0,
+    isLibraryWhole: false,
     deckOpenError: null,
+  });
+});
+
+describe("whether the store holds the whole library", () => {
+  it("does not say so for a deck opened by its address, before the library is read", async () => {
+    seedLibrary(1);
+
+    await useDeckStore.getState().setActiveDeck("deck-1");
+
+    expect(useDeckStore.getState().isLibraryWhole).toBe(false);
+  });
+
+  it("says so once every page came back", async () => {
+    seedLibrary(63);
+
+    await useDeckStore.getState().loadDecks();
+
+    expect(useDeckStore.getState().isLibraryWhole).toBe(true);
+  });
+
+  it("does not when a page failed", async () => {
+    refuseSecondPageOnce(seedLibrary(63));
+
+    await useDeckStore.getState().loadDecks();
+
+    expect(useDeckStore.getState().isLibraryWhole).toBe(false);
   });
 });
 

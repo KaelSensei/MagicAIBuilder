@@ -20,6 +20,7 @@ export interface DeckLibraryState {
   readonly decks: Record<string, Deck>;
   readonly loadError: string | null;
   readonly unlistedDeckCount: number;
+  readonly isLibraryWhole: boolean;
 }
 
 /**
@@ -62,7 +63,12 @@ export function libraryAfterReading(
     reading.decks.map((deck) => [deck.id, listedOrLoaded(deck, held[deck.id])])
   );
   if (reading.kind === "whole") {
-    return { decks: listed, loadError: null, unlistedDeckCount: 0 };
+    return {
+      decks: listed,
+      loadError: null,
+      unlistedDeckCount: 0,
+      isLibraryWhole: true,
+    };
   }
   const decks = { ...held, ...listed };
   const missing = reading.total - Object.keys(decks).length;
@@ -70,5 +76,6 @@ export function libraryAfterReading(
     decks,
     loadError: listingFailure(reading.error),
     unlistedDeckCount: Math.max(0, missing),
+    isLibraryWhole: false,
   };
 }

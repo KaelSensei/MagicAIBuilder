@@ -13,8 +13,14 @@
  */
 import type { APIRequestContext, APIResponse, Locator, Page } from "@playwright/test";
 
-/** localStorage key the app uses to remember the first-run onboarding was dismissed */
-const ONBOARDING_LS_KEY = "mab-onboarding-done";
+/**
+ * What the app keeps in localStorage once a player dismissed the start panel, and once they hid the
+ * first deck checklist (`src/lib/onboarding/first-build-memory.ts`)
+ */
+const ONBOARDING_DISMISSED = {
+  "mab-onboarding-done": "true",
+  "mab-first-deck-checklist": "hidden",
+};
 
 /**
  * The text a person can see, on a route that has a `loading.tsx`.
@@ -28,23 +34,28 @@ export function visibleText(page: Page, text: string | RegExp): Locator {
 }
 
 /**
- * Keep the first-run start panel of an empty deck (I-39) out of the whole test.
+ * Keep the first-run start panel of an empty deck and the first deck checklist (I-39) out of the
+ * whole test.
  *
  * For unauthenticated clients (which is what the e2e harness is — auth is only
  * bypassed server-side) the panel's "dismissed" flag lives in localStorage.
  * Seeding it before any navigation leaves an empty builder without the panel
- * and its buttons. Must be called before the first `page.goto`.
+ * and its buttons. The checklist shows under a guest's cards, or an only deck's, and which test
+ * runs with a single deck in the database depends on the run. Must be called before the first
+ * `page.goto`.
  */
 export async function suppressOnboarding(page: Page): Promise<void> {
   await page.addInitScript(
-    ([key]) => {
+    (dismissed) => {
       try {
-        window.localStorage.setItem(key, "true");
+        for (const [key, value] of Object.entries(dismissed)) {
+          window.localStorage.setItem(key, value);
+        }
       } catch {
         // localStorage may be unavailable — nothing to do
       }
     },
-    [ONBOARDING_LS_KEY]
+    ONBOARDING_DISMISSED
   );
 }
 
