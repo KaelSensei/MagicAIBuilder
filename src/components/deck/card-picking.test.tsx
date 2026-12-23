@@ -1,10 +1,11 @@
 /**
- * Which presses on a main deck card tick it, and which keep their own meaning.
+ * Which presses on a main deck card tick it, which keys tick them all, and
+ * which keep their own meaning.
  */
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
-import { pickOnModifiedClick } from "./card-picking";
+import { pickOnModifiedClick, selectAllOnShortcut } from "./card-picking";
 
 /** A card's row: a button, the fields and the link it can hold, and an open menu elsewhere on the page. */
 function renderRow({ isOn }: { readonly isOn: boolean }) {
@@ -84,5 +85,72 @@ describe("a press on a card of the main deck", () => {
 
     expect(toggle).not.toHaveBeenCalled();
     expect(open).toHaveBeenCalledOnce();
+  });
+});
+
+/** The open deck: a button, the fields it can hold, and an open dialog elsewhere on the page. */
+function renderDeck() {
+  const selectAll = vi.fn();
+  render(
+    <div onKeyDown={selectAllOnShortcut(selectAll)}>
+      <button type="button">Sol Ring</button>
+      <input aria-label="Find" />
+      <textarea aria-label="Note" />
+      <select aria-label="Category" />
+      {createPortal(<button type="button">Dialog</button>, document.body)}
+    </div>
+  );
+  return { selectAll };
+}
+
+describe("a key pressed in the open deck", () => {
+  it.each([
+    { key: "a", ctrlKey: true },
+    { key: "a", metaKey: true },
+    { key: "A", ctrlKey: true },
+  ])("ticks every card and leaves the page's text alone, with %o", (keys) => {
+    const { selectAll } = renderDeck();
+
+    const isDefaultKept = fireEvent.keyDown(screen.getByText("Sol Ring"), keys);
+
+    expect(selectAll).toHaveBeenCalledOnce();
+    expect(isDefaultKept).toBe(false);
+  });
+
+  it.each([
+    { key: "a" },
+    { key: "b", ctrlKey: true },
+    { key: "a", ctrlKey: true, altKey: true },
+    { key: "a", ctrlKey: true, shiftKey: true },
+  ])("keeps its meaning with %o", (keys) => {
+    const { selectAll } = renderDeck();
+
+    const isDefaultKept = fireEvent.keyDown(screen.getByText("Sol Ring"), keys);
+
+    expect(selectAll).not.toHaveBeenCalled();
+    expect(isDefaultKept).toBe(true);
+  });
+
+  it.each(["Find", "Note", "Category"])(
+    "keeps its meaning in a field (%s)",
+    (field) => {
+      const { selectAll } = renderDeck();
+
+      const isDefaultKept = fireEvent.keyDown(screen.getByLabelText(field), {
+        key: "a",
+        ctrlKey: true,
+      });
+
+      expect(selectAll).not.toHaveBeenCalled();
+      expect(isDefaultKept).toBe(true);
+    }
+  );
+
+  it("keeps its meaning in a dialog the deck opened", () => {
+    const { selectAll } = renderDeck();
+
+    fireEvent.keyDown(screen.getByText("Dialog"), { key: "a", ctrlKey: true });
+
+    expect(selectAll).not.toHaveBeenCalled();
   });
 });

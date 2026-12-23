@@ -30,6 +30,7 @@ const SHORTCUTS: ShortcutEntry[] = [
   { keys: ["⌘E", "Ctrl+E"], descriptionKey: "export" },
   { keys: ["⌘I", "Ctrl+I"], descriptionKey: "import" },
   { keys: ["⌘K", "Ctrl+K"], descriptionKey: "quickAdd" },
+  { keys: ["⌘A", "Ctrl+A"], descriptionKey: "selectAllCards" },
 ];
 
 interface KeybadgeProps {
