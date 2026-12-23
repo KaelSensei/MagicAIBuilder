@@ -1,7 +1,8 @@
 /**
  * Selecting several cards of the main deck (I-37 slice 9): a player ticks
  * cards with the mouse, removes them together, moves others and takes that back
- * with one Ctrl+Z, and finds each result saved after a reload.
+ * with one Ctrl+Z, and finds each result saved after a reload. Ctrl+A ticks
+ * every card once the focus is in the deck.
  *
  * @module e2e/deck-selection
  */
@@ -71,6 +72,35 @@ test.describe("Select several cards of the main deck", () => {
     await reloadDeckIntoListView(page);
     await expect(mainTab(page, 8)).toBeVisible();
     await expect(box(page, "Fixture Card 0")).toHaveCount(0);
+  });
+});
+
+test.describe("Select every card with Ctrl+A", () => {
+  test("ticks the whole deck after a click in it, and leaves a text field its own Ctrl+A", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(DECK);
+    await openDeckInListView(page, deckId);
+
+    await deckCardRow(page, "Fixture Card 3")
+      .locator("xpath=..")
+      .getByText("Fixture Card 3", { exact: true })
+      .click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await expect(tickedBoxes(page)).toHaveCount(12);
+    await expect(page.getByText("12 cards selected")).toBeVisible();
+
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.getByRole("button", { name: "Find a card" }).click();
+    const words = page.getByRole("searchbox", {
+      name: "Name, type or rules text",
+    });
+    await words.fill("Card 1");
+    await page.keyboard.press("ControlOrMeta+a");
+    await expect(tickedBoxes(page)).toHaveCount(0);
+    await page.keyboard.press("Backspace");
+    await expect(words).toHaveValue("");
   });
 });
 

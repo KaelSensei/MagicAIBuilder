@@ -5,6 +5,7 @@ import React, { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { ColorIdentityBanner } from "@/components/deck/ColorIdentityBanner";
+import { selectAllOnShortcut } from "@/components/deck/card-picking";
 import { CompanionZone } from "@/components/deck/CompanionZone";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
@@ -114,7 +115,10 @@ function DeckEditorPanel({
   const { filter, isOn, matches, hiddenAdditions, setFilter } =
     useDeckViewFilter(deck.id, mainCards);
   const cardGroups = isOn ? filterCardGroups(allGroups, matches) : allGroups;
+  const shownCards = cardGroups.flatMap((group) => group.cards);
   const selection = useMainDeckSelection(deck.id, cardGroups);
+  // Without a card on screen to tick, Ctrl+A keeps the browser's meaning.
+  const hasCardsToTick = activeZone === "main" && shownCards.length > 0;
   // An ungrouped deck without cards still has one group, with nothing to fold,
   // and the filter holds every group open.
   const foldableKeys =
@@ -154,7 +158,12 @@ function DeckEditorPanel({
   });
 
   return (
-    <div className={cn("flex flex-col h-full", className)}>
+    <div
+      className={cn("flex flex-col h-full", className)}
+      onKeyDown={
+        hasCardsToTick ? selectAllOnShortcut(selection.selectAll) : undefined
+      }
+    >
       {/* Commander zone */}
       <div className="border-b border-[var(--line)]">
         {deck.commander ? (
@@ -264,7 +273,7 @@ function DeckEditorPanel({
           cards={mainCards}
           filter={filter}
           onFilterChange={setFilter}
-          shownCards={cardGroups.flatMap((group) => group.cards)}
+          shownCards={shownCards}
           shownCopies={shownCopies}
           totalCopies={totalCards}
           hiddenAdditions={hiddenAdditions}
@@ -275,10 +284,13 @@ function DeckEditorPanel({
       {/* Zone content — uses parent DndContext from BuilderPage (main zone only).
           The scroll padding keeps a row focused with Tab clear of the group
           heading stuck above it (WCAG 2.2 SC 2.4.11,
-          https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum, read 2026-12-22). */}
+          https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum, read 2026-12-22).
+          A press between the controls focuses the list, so that Ctrl+A reaches
+          the deck; Tab does not stop here, hence no outline. */}
       <div
         ref={setDeckPanelRef}
-        className="flex-1 scroll-pt-10 overflow-y-auto p-3 md:p-4 [@media(pointer:coarse)]:scroll-pt-14"
+        tabIndex={-1}
+        className="flex-1 outline-none scroll-pt-10 overflow-y-auto p-3 md:p-4 [@media(pointer:coarse)]:scroll-pt-14"
       >
         {activeZone === "main" && startPanel}
         {activeZone === "main" && !startPanel && (

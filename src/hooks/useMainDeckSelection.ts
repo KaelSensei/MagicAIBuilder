@@ -22,6 +22,8 @@ export interface MainDeckSelection extends CardSelectionControl {
   readonly isOn: boolean;
   /** Starts selecting, with no card ticked. */
   readonly start: () => void;
+  /** Ticks every card, and starts selecting if the player was not. */
+  readonly selectAll: () => void;
   /** Stops selecting and unticks every card. */
   readonly stop: () => void;
 }
@@ -74,6 +76,10 @@ export function useMainDeckSelection(
     toggle: (cardId, extend) => {
       start();
       selection.toggle(cardId, extend);
+    },
+    selectAll: () => {
+      start();
+      selection.selectAll();
     },
   };
 }
