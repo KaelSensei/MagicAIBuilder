@@ -1,8 +1,8 @@
 "use client";
 /**
  * The main deck zone: the 99 as a sortable list, as a grid under the command
- * zone's tiles, or as stacks (`StacksView`, loaded on demand), grouped by
- * category or by whatever the toolbar selected.
+ * zone's tiles, or as stacks or text (`StacksView`, `TextView`, loaded on
+ * demand), grouped by category or by whatever the toolbar selected.
  * Each group's heading, fold and drop target are `DeckCardGroup`'s.
  *
  * @module deck/MainZoneContent
@@ -27,6 +27,7 @@ import { GridZoneCard } from "@/components/deck/GridZoneCard";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
 import { gridColsClass } from "@/components/deck/grid-cols";
 import { StacksViewSlot } from "@/components/deck/StacksViewSlot";
+import { TextViewSlot } from "@/components/deck/TextViewSlot";
 import {
   HOLDABLE_CARD_CLASS,
   useCardPickGestures,
@@ -34,6 +35,7 @@ import {
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
 import { rulebreakerAdmissions } from "@/lib/deck/color-identity";
+import type { DeckCardMatcher } from "@/lib/deck/deck-view-filter";
 import type { CardGroup } from "@/lib/deck/sort";
 import type { Deck, DeckCard, CardCategory } from "@/lib/deck/types";
 import type { DeckViewMode } from "@/lib/ui/deck-view-preferences";
@@ -166,6 +168,8 @@ export interface MainZoneContentProps {
   readonly viewMode: DeckViewMode;
   readonly gridCols: number;
   readonly cardGroups: CardGroup[];
+  /** The in-deck filter's test, while it is on: the text holds more than the main deck. */
+  readonly matches?: DeckCardMatcher;
   readonly violationCardIds: ReadonlySet<string>;
   readonly onRemoveCard: (id: string) => void;
   readonly onCardClick?: (card: DeckCard) => void;
@@ -185,6 +189,7 @@ export function MainZoneContent({
   viewMode,
   gridCols,
   cardGroups,
+  matches,
   violationCardIds,
   onRemoveCard,
   onCardClick,
@@ -198,6 +203,9 @@ export function MainZoneContent({
 }: MainZoneContentProps) {
   const t = useTranslations("builder");
   const admissions = useMemo(() => rulebreakerAdmissions(deck), [deck]);
+  if (viewMode === "text") {
+    return <TextViewSlot deck={deck} cardGroups={cardGroups} matches={matches} />;
+  }
   if (viewMode === "stacks" && mainCards.length > 0) {
     return (
       <StacksViewSlot
