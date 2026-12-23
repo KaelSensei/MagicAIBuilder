@@ -51,13 +51,13 @@ An agent does these without asking, as long as it stays inside the work it was g
 
 ## Ask first, never
 
-| Ask the owner first                                                                   | Never                                                                                              |
-| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| A commit, a push, a PR or a merge                                                     | Reset or drop the shared VPS dev database                                                          |
-| Anything that costs money: a billed API key, a paid plan, a cloud resource            | Force-push, delete or rewrite `dev`, `staging` or `main`                                           |
-| A change to GitHub settings, CI workflows, git hooks or a quality gate                | Skip a hook (`--no-verify`, `SKIP_E2E=1`, `SONAR_GATE_OVERRIDE=1`) without the owner asking        |
-| Publishing anything outside the repository (an issue, a comment, an external service) | Put a secret, a token or a real person's data in the repository, a log, a test fixture or a prompt |
-| A Claude cloud session, a scheduled routine, an automated review                      | Run `docker compose` with the default file from a worktree (it starts a second dev database)       |
+| Ask the owner first                                                                   | Never                                                                                                                     |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| A commit, a push, a PR or a merge                                                     | Reset or drop the shared VPS dev database                                                                                 |
+| Anything that costs money: a billed API key, a paid plan, a cloud resource            | Force-push, delete or rewrite `dev`, `staging` or `main`                                                                  |
+| A change to GitHub settings, CI workflows, git hooks or a quality gate                | Skip a hook (`--no-verify`, `SKIP_E2E=1`) without the owner asking; Sonar's override only as quality-gate.md documents it |
+| Publishing anything outside the repository (an issue, a comment, an external service) | Put a secret, a token or a real person's data in the repository, a log, a test fixture or a prompt                        |
+| A Claude cloud session, a scheduled routine, an automated review                      | Run `docker compose` with the default file from a worktree (it starts a second dev database)                              |
 
 ## The application's threat model (from the first deployment)
 

@@ -67,7 +67,7 @@ there like `next dev` does. Run them on the VPS.
   Postgres (`magicaibuilder-db-1`) and the helper `~/bin/mab` (not in the repository; read it
   with `sed -n 1,45p ~/bin/mab`). Verify from a worktree of the branch under test:
   `git -C ~/MagicAIBuilder worktree add --detach ~/<name> origin/<branch>`, then link
-  `~/MagicAIBuilder/.env` and `.env.local` into it and run `pnpm install --prefer-offline`.
+  `~/MagicAIBuilder/.env` and `.env.local` into it and run `pnpm install --prefer-offline`, which also installs the git hooks: without it a push from that worktree runs no E2E gate at all.
   `~/MagicAIBuilder` itself is the checkout `mab` starts the database from, not your branch.
   Never run `docker compose` with the default file from a worktree: it would start a second dev
   database.
@@ -174,8 +174,11 @@ When the goal is a number ("this screen loads in under 500 ms"), the number is t
 - Never delete, skip, `.only`, weaken or loosen a test or an assertion. A wrong test is its own
   change, in its own commit, with the reason.
 - Never add Playwright retries or raise a timeout to hide a flake (quality-gate.md says why).
-- Never skip a hook: no `--no-verify`, no `SKIP_E2E=1`, no `SONAR_GATE_OVERRIDE=1` unless the
-  owner asks, and then say so in the PR.
+- Never skip a hook: no `--no-verify`, no `SKIP_E2E=1` unless the owner asks, and then say so
+  in the PR. The one documented exception: SonarCloud is advisory, so when the local hook on
+  `gh pr create` refuses because of open Sonar issues, `SONAR_GATE_OVERRIDE=1` is the procedure
+  ([quality-gate.md](../../../docs/engineering/quality-gate.md#what-is-reported-but-does-not-block));
+  give the reason in the PR body.
 - Never add an `eslint-disable`, a `@ts-expect-error`, an `as` or a `!` to silence a check.
 - Never edit `eslint-suppressions.json` or `.dependency-cruiser-known-violations.json` to absorb
   a new violation.
