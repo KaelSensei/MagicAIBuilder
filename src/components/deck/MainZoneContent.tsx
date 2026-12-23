@@ -14,7 +14,7 @@ import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { CardListItem } from "@/components/card/CardListItem";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
-import { pickOnModifiedClick, type CardPicking } from "@/components/deck/card-picking";
+import type { CardPicking } from "@/components/deck/card-picking";
 import { CardPickButton } from "@/components/deck/CardSelectBox";
 import {
   categoryOfGroup,
@@ -24,6 +24,10 @@ import { GridCommandZone } from "@/components/deck/GridCommandZone";
 import { GridZoneCard } from "@/components/deck/GridZoneCard";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
 import { gridColsClass } from "@/components/deck/grid-cols";
+import {
+  HOLDABLE_CARD_CLASS,
+  useCardPickGestures,
+} from "@/components/deck/use-card-pick-gestures";
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
 import { rulebreakerAdmissions } from "@/lib/deck/color-identity";
@@ -70,15 +74,17 @@ function DraggableDeckCard({
     transition,
     opacity: isDragging ? 0.4 : 1,
   };
+  const gestures = useCardPickGestures(picking, card.id);
   const isPicked = picking.ids.has(card.id);
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      onClickCapture={pickOnModifiedClick(picking, card.id)}
+      {...gestures}
       className={cn(
         "flex items-center group/drag max-sm:flex-wrap",
+        HOLDABLE_CARD_CLASS,
         PHONE_ROW_TARGETS_CLASS,
         picking.isOn && "select-none",
         isPicked && "rounded bg-[var(--accent)]/8"

@@ -322,6 +322,27 @@ describe("a card pressed with Ctrl or ⌘", () => {
   });
 });
 
+describe("a card held under a finger", () => {
+  it.each([
+    ["list", () => screen.getByText("Sol Ring")],
+    ["grid", () => image("Sol Ring")],
+  ] as const)(
+    "starts the selection with that card, and stays closed (%s)",
+    async (viewMode, part) => {
+      useDeckViewPreferencesStore.setState({ viewMode });
+      openEditor();
+      const user = userEvent.setup();
+
+      await user.pointer({ keys: "[TouchA>]", target: part() });
+      await waitFor(() => expect(ticked()).toEqual(["Sol Ring"]));
+      await user.pointer("[/TouchA]");
+
+      expect(ticked()).toEqual(["Sol Ring"]);
+      expect(onCardClick).not.toHaveBeenCalled();
+    }
+  );
+});
+
 describe("Ctrl+A or ⌘+A in the deck", () => {
   it.each(["Control", "Meta"])(
     "starts the selection and ticks every card of the main deck (%s)",
