@@ -34,6 +34,7 @@ const STATE_FIELDS = [
   "decks",
   "gameChangerNames",
   "groupBy",
+  "isLibraryWhole",
   "isSyncing",
   "loadError",
   "searchViewMode",

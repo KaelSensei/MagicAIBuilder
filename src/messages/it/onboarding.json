@@ -16,5 +16,46 @@
       "title": "Paste or import a list",
       "hint": "Text, a file or a deck's address, with a preview before anything is added."
     }
+  },
+  "firstBuild": {
+    "title": "Your first deck",
+    "progress": "{done, number} of {total, number} done",
+    "hide": "Hide for good",
+    "status": {
+      "done": "Done",
+      "todo": "To do",
+      "checking": "Checking",
+      "saving": "Saving",
+      "unchecked": "Not checked"
+    },
+    "items": {
+      "commander": "A commander",
+      "cards": "{bound, select, minimum {{size, number} cards or more} other {{size, number} cards}}",
+      "legality": "No legality problem",
+      "hand": "An opening hand drawn",
+      "saved": "The deck saved to an account"
+    },
+    "details": {
+      "problems": "the deck has a warning",
+      "browser": "only this browser keeps it for now"
+    },
+    "actions": {
+      "commander": "Choose a commander",
+      "cards": "Search for cards",
+      "hand": "Draw a hand",
+      "signIn": "Sign in",
+      "myDecks": "Save it in My Decks"
+    },
+    "next": {
+      "label": "Next",
+      "commander": "a commander to choose",
+      "problems": "the deck has a warning",
+      "checking": "legality being checked",
+      "unchecked": "legality not checked",
+      "hand": "an opening hand to draw",
+      "saved": "the deck to save to an account",
+      "saving": "the deck is being saved",
+      "allDone": "Everything is done"
+    }
   }
 }
