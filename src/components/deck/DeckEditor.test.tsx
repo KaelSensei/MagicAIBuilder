@@ -17,7 +17,7 @@ import userEvent from "@testing-library/user-event";
 import { DndContext } from "@dnd-kit/core";
 import { http, HttpResponse, type JsonBodyType } from "msw";
 import { useState } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { THRASIOS, TYMNA } from "@/lib/deck/fixtures/partner-cards";
 import { createGuestDeck } from "@/lib/deck/guest-deck";
 import { useDeckStore } from "@/lib/deck/store";
@@ -28,6 +28,7 @@ import { aDeckCard } from "@/test/builders/card";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckEditor } from "./DeckEditor";
+import { secondaryZoneCode } from "./SecondaryZoneContentSlot";
 
 const DECK_ID = "deck-1";
 
@@ -171,6 +172,9 @@ function renderEditor(deck: Deck, locale: TestLocale = "en") {
 function storedDeck(): Deck | undefined {
   return useDeckStore.getState().decks[DECK_ID];
 }
+
+// The side zones' code, which the builder loads while its page is idle.
+beforeAll(() => secondaryZoneCode.load());
 
 beforeEach(() => {
   sent = [];

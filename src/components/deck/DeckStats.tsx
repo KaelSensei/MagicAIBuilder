@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
 import { WHOLE_PERCENT_FORMAT } from "@/lib/deck/chance-percent-format";
 import { AVERAGE_MANA_VALUE_FORMAT } from "@/lib/deck/average-mana-value";
+import type { DeckViewFilter } from "@/lib/deck/deck-view-filter";
 import type { BracketLevel, DeckCard } from "@/lib/deck/types";
 import type { DeckStats } from "@/lib/deck/analysis-types";
 import type { DeckFormat } from "@/lib/deck/formats";
@@ -22,6 +23,7 @@ import type { TurnOnePlayability } from "@/lib/deck/turn-one";
 import { ManaBaseCheckPanelSlot } from "./ManaBaseCheckPanelSlot";
 import { ManaCurve } from "./ManaCurve";
 import { ColorDistribution } from "./ColorDistribution";
+import { DeckFigure, PRESSABLE_WORDS_CLASS } from "./ShowInDeck";
 import { ThemeDetector } from "./ThemeDetector";
 import { DeckPriceDisplay } from "./DeckPriceDisplay";
 import { TokenLibraryPanel } from "./TokenLibraryPanel";
@@ -69,6 +71,8 @@ function pct(value: number, target: number) {
 
 interface BenchmarkRowProps {
   readonly label: string;
+  /** The deck filter that keeps the cards `value` counts. */
+  readonly filter: Partial<DeckViewFilter>;
   readonly value: number;
   readonly target: number;
   readonly bracket: BracketLevel;
@@ -89,7 +93,13 @@ function getStatusColor(status: StatusLevel): string {
   return "";
 }
 
-function BenchmarkRow({ label, value, target, bracket }: BenchmarkRowProps) {
+function BenchmarkRow({
+  label,
+  filter,
+  value,
+  target,
+  bracket,
+}: BenchmarkRowProps) {
   const tDeck = useTranslations("deck");
   const ratio = pct(value, target);
   const status = getRatioStatus(ratio);
@@ -108,18 +118,30 @@ function BenchmarkRow({ label, value, target, bracket }: BenchmarkRowProps) {
     );
 
   return (
-    <div className="flex items-center justify-between py-1">
-      <div className="flex items-center gap-1.5">
+    <DeckFigure
+      count={value}
+      filter={filter}
+      // Square: the hairline between two rows is the row's own border.
+      className="flex w-full items-center justify-between rounded-none py-1"
+    >
+      <span className="flex items-center gap-1.5">
         {icon}
-        <span className="text-xs text-[var(--text-secondary)]">{label}</span>
-      </div>
+        <span
+          className={cn(
+            "text-xs text-[var(--text-secondary)]",
+            PRESSABLE_WORDS_CLASS
+          )}
+        >
+          {label}
+        </span>
+      </span>{" "}
       <span className={cn("text-xs font-medium", color)}>
         {value}/{target}{" "}
         <span className="text-[var(--text-secondary)] font-normal">
           {tDeck("stats.targetForBracket", { bracket })}
         </span>
       </span>
-    </div>
+    </DeckFigure>
   );
 }
 
@@ -396,24 +418,28 @@ export function DeckStats({
             <>
               <BenchmarkRow
                 label={t("stats.lands")}
+                filter={{ type: "land" }}
                 value={stats.lands}
                 target={targets.lands}
                 bracket={targetBracket}
               />
               <BenchmarkRow
                 label={t("stats.ramp")}
+                filter={{ category: "ramp" }}
                 value={stats.ramp}
                 target={targets.ramp}
                 bracket={targetBracket}
               />
               <BenchmarkRow
                 label={t("stats.cardDraw")}
+                filter={{ category: "draw" }}
                 value={stats.draw}
                 target={targets.draw}
                 bracket={targetBracket}
               />
               <BenchmarkRow
                 label={t("stats.removal")}
+                filter={{ category: "removal" }}
                 value={stats.removal}
                 target={targets.removal}
                 bracket={targetBracket}

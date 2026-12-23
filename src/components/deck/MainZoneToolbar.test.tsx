@@ -37,6 +37,7 @@ function Toolbar(
       cards={CARDS}
       filter={NO_DECK_FILTER}
       onFilterChange={vi.fn()}
+      takeFocusRequest={() => false}
       shownCards={CARDS}
       shownCopies={1}
       totalCopies={1}

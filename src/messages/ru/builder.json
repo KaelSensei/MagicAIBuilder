@@ -366,6 +366,10 @@
     "noMatch": "No card in the main deck matches the filters.",
     "hiddenAdditions": "{count, plural, one {{cards} is now in the deck, but the filters hide it.} other {{cards} are now in the deck, but the filters hide them.}}"
   },
+  "showInDeck": {
+    "figure": "Show in the deck:",
+    "list": "Show in the deck"
+  },
   "selection": {
     "toggle": "Select several",
     "label": "Selected cards",

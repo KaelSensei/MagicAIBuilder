@@ -8,12 +8,54 @@ import {
   type BracketLevel,
 } from "@/lib/constants/brackets";
 import { minimumBracket, permanentFastManaIn } from "@/lib/deck/bracket-floor";
+import { DeckFigure, PRESSABLE_WORDS_CLASS } from "./ShowInDeck";
 
 interface GameChangersBadgeProps {
   readonly count: number;
   readonly names?: string[];
   readonly targetBracket?: BracketLevel;
   readonly className?: string;
+}
+
+interface GameChangersCountProps {
+  readonly count: number;
+  readonly maxAllowed: number;
+  readonly isOverLimit: boolean;
+}
+
+/** The count beside what the bracket allows; a press shows the cards in the deck. */
+function GameChangersCount({
+  count,
+  maxAllowed,
+  isOverLimit,
+}: GameChangersCountProps) {
+  const t = useTranslations("deck");
+  return (
+    <DeckFigure
+      count={count}
+      filter={{ gameChangersOnly: true }}
+      className="inline-flex items-baseline gap-1.5"
+    >
+      <span
+        className={cn(
+          "text-sm font-medium",
+          isOverLimit ? "text-amber-400" : "text-[var(--text-primary)]"
+        )}
+      >
+        {count}
+      </span>{" "}
+      <span
+        className={cn(
+          "text-xs text-[var(--text-secondary)]",
+          PRESSABLE_WORDS_CLASS
+        )}
+      >
+        {t("stats.gameChangersOutOf", {
+          max: maxAllowed === Infinity ? "∞" : String(maxAllowed),
+        })}
+      </span>
+    </DeckFigure>
+  );
 }
 
 export function GameChangersBadge({
@@ -49,19 +91,11 @@ export function GameChangersBadge({
       />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-1.5">
-          <span
-            className={cn(
-              "text-sm font-medium",
-              isOverLimit ? "text-amber-400" : "text-[var(--text-primary)]"
-            )}
-          >
-            {count}
-          </span>
-          <span className="text-xs text-[var(--text-secondary)]">
-            {t("stats.gameChangersOutOf", {
-              max: maxAllowed === Infinity ? "∞" : String(maxAllowed),
-            })}
-          </span>
+          <GameChangersCount
+            count={count}
+            maxAllowed={maxAllowed}
+            isOverLimit={isOverLimit}
+          />
           {isOverLimit && maxAllowed === 0 && (
             <span className="text-xs text-amber-400 font-medium">
               {t("stats.gcOverLimit", { bracket: targetBracket })}

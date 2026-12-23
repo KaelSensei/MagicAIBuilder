@@ -6,8 +6,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { aDeckCard } from "@/test/builders/card";
-import { manaCurveOf } from "./curve-breakdown";
+import { curveBucketCards, manaCurveOf } from "./curve-breakdown";
 import { countDeckCardTypes } from "./deck-type-counts";
+import { countPlayedCards } from "./played-deck-counts";
 import { groupCards } from "./sort";
 import type { DeckCard } from "./types";
 import {
@@ -353,5 +354,38 @@ describe("a filter keeps as many copies as the figure it stands for (I-37 10.3)"
       counts.map(({ type }) => ({ type, count: copiesKept({ type }, cards) }))
     ).toEqual(counts);
     expect(counts).toContainEqual({ type: "sorcery", count: 2 });
+  });
+
+  it("for the lands, the roles and the Game Changers of the statistics", () => {
+    const played = [
+      ...cards,
+      // A row saved without its type line counts by the category it is filed under.
+      aDeckCard({ id: "saved", typeLine: "", category: "land", quantity: 2 }),
+      aDeckCard({ id: "ramp", category: "ramp", quantity: 3 }),
+      aDeckCard({ id: "draw", category: "draw", isGameChanger: true }),
+      aDeckCard({ id: "removal", category: "removal", quantity: 2 }),
+    ];
+    const counted = countPlayedCards(played);
+
+    expect(copiesKept({ type: "land" }, played)).toBe(counted.lands);
+    expect(copiesKept({ category: "ramp" }, played)).toBe(counted.ramp);
+    expect(copiesKept({ category: "draw" }, played)).toBe(counted.draw);
+    expect(copiesKept({ category: "removal" }, played)).toBe(counted.removal);
+    expect(copiesKept({ gameChangersOnly: true }, played)).toBe(
+      counted.gameChangersCount
+    );
+    expect(counted.lands).toBeGreaterThanOrEqual(32);
+  });
+
+  it("for every color of a mana curve bar", () => {
+    const { colours } = curveBucketCards(cards, 3);
+
+    expect(
+      colours.map(({ colour }) => ({
+        colour,
+        copies: copiesKept({ manaValue: 3, colour }, cards),
+      }))
+    ).toEqual(colours);
+    expect(colours).toContainEqual({ colour: "B", copies: 12 });
   });
 });

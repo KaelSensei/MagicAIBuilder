@@ -3,13 +3,11 @@
  * The in-deck filter of one open editor (I-37 slice 6): what the player asked
  * to see, and which cards of the main deck pass.
  *
- * The filter lives in memory only. A deck that opened with cards missing would
- * read as lost cards, so no filter is ever stored.
- *
  * @module hooks/useDeckViewFilter
  */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useLocalizedDeckLookup } from "@/components/card/LocalizedDeckTextContext";
+import type { DeckFilterState } from "@/hooks/useDeckFilterState";
 import {
   copiesByName,
   deckFilterMatcher,
@@ -33,13 +31,6 @@ export interface DeckFilterControl {
   readonly setFilter: (filter: DeckViewFilter) => void;
 }
 
-/** A filter, its deck, and that deck's copies by name when the player set it. */
-interface FilterSession {
-  readonly deckId: string;
-  readonly filter: DeckViewFilter;
-  readonly known: ReadonlyMap<string, number>;
-}
-
 /**
  * The filter of the editor that calls it, off for each deck it opens. It reads
  * the names and texts the rows show, so it runs under their
@@ -47,12 +38,13 @@ interface FilterSession {
  *
  * @param deckId - the open deck
  * @param mainCards - the main deck's rows
+ * @param state - where the filter is kept
  */
 export function useDeckViewFilter(
   deckId: string,
-  mainCards: readonly DeckCard[]
+  mainCards: readonly DeckCard[],
+  { session: stored, setSession }: DeckFilterState
 ): DeckFilterControl {
-  const [stored, setStored] = useState<FilterSession | null>(null);
   const session = stored?.deckId === deckId ? stored : null;
   const filter = session?.filter ?? NO_DECK_FILTER;
   const translationOf = useLocalizedDeckLookup();
@@ -68,6 +60,6 @@ export function useDeckViewFilter(
       ? hiddenAdditions(session.known, mainCards, matches)
       : [],
     setFilter: (next) =>
-      setStored({ deckId, filter: next, known: copiesByName(mainCards) }),
+      setSession({ deckId, filter: next, known: copiesByName(mainCards) }),
   };
 }
