@@ -13,6 +13,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { zoneBodyId } from "@/lib/deck/drop-targets";
 import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { ZONE_LABEL_KEYS } from "@/components/builder/zone-label-keys";
 import { CardListItem } from "@/components/card/CardListItem";
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { BulkSelectBar } from "@/components/deck/BulkSelectBar";
@@ -33,7 +34,11 @@ function DroppableZone({
   readonly zone: "sideboard" | "maybeboard";
   readonly children: React.ReactNode;
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id: zoneBodyId(zone) });
+  const t = useTranslations("builder.zones");
+  const { setNodeRef, isOver } = useDroppable({
+    id: zoneBodyId(zone),
+    data: { place: t(ZONE_LABEL_KEYS[zone]) },
+  });
   return (
     <div
       ref={setNodeRef}

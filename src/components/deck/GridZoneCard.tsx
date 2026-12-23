@@ -11,6 +11,7 @@
 import { useDraggable } from "@dnd-kit/core";
 import { Bookmark, GripVertical, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import type { CardPicking } from "@/components/deck/card-picking";
 import { CardCategorySelect } from "@/components/deck/CardCategorySelect";
 import { CardPickButton } from "@/components/deck/CardSelectBox";
@@ -62,9 +63,11 @@ export function GridZoneCard({
 }: GridZoneCardProps) {
   const t = useTranslations("builder");
   const tCard = useTranslations("card");
+  const name = useLocalizedDeckName(card.name);
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `deck-grid-card-${card.id}`,
-    data: { cardId: card.id, sourceCategory: card.category },
+    data: { cardId: card.id, sourceCategory: card.category, name },
+    attributes: { roleDescription: t("drag.role") },
   });
 
   const gestures = useCardPickGestures(picking, card.id);

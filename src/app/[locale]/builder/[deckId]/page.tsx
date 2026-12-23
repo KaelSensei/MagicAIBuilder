@@ -953,7 +953,7 @@ export default function BuilderPage() {
   );
 
   return (
-    <DeckDragArea onDragEnd={handleDragEnd}>
+    <DeckDragArea activeZone={activeZone} onDragEnd={handleDragEnd}>
       <BuilderFrame deckId={deckId} showInDeck={showInDeck}>
         {/* Deck title bar */}
         <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-1 sm:py-2 md:gap-3 md:px-6">

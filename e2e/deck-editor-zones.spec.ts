@@ -86,8 +86,7 @@ function zoneSave(page: Page, deckId: string) {
  * matching `target`, or gives up after `maxPresses`.
  *
  * dnd-kit's KeyboardSensor moves to the nearest drop target in the arrow's
- * direction and announces "Draggable item X was moved over droppable area Y"
- * in its live region. A press with no target in that direction announces
+ * direction, and the builder announces "X is over: Y." in its live region. A press with no target in that direction announces
  * nothing new, so the wait after each press is short and a miss just presses
  * again.
  */
@@ -99,7 +98,7 @@ async function pressUntilOver(
 ): Promise<void> {
   const announcement = page
     .getByRole("status")
-    .filter({ hasText: /draggable item/i });
+    .filter({ hasText: /Zone Main Card/ });
   for (let press = 0; press < maxPresses; press += 1) {
     await page.keyboard.press(key);
     try {
@@ -293,7 +292,7 @@ test.describe("Deck Editor zones", () => {
 
     // The main-deck row's drag handle, named after its card. Space picks it
     // up; a sortable row is its own drop target, so the "picked up"
-    // announcement is at once followed by "moved over" itself. Either proves
+    // announcement is at once followed by "is over" its own group. Either proves
     // the drag started.
     await page
       .getByRole("button", { name: "Drag Zone Main Card to reorder" })
@@ -301,8 +300,10 @@ test.describe("Deck Editor zones", () => {
     await page.keyboard.press("Space");
     const announcement = page
       .getByRole("status")
-      .filter({ hasText: /draggable item/i });
-    await expect(announcement).toContainText(/draggable item deck-card-/i);
+      .filter({ hasText: /Zone Main Card/ });
+    await expect(announcement).toContainText(
+      /Zone Main Card (picked up|is over)/
+    );
 
     // Up out of the list to the zone tabs. Which tab the arrow lands on is
     // dnd-kit's choice, the nearest corner; the Main tab would be a no-op, so
@@ -312,27 +313,25 @@ test.describe("Deck Editor zones", () => {
     await pressUntilOver(
       page,
       "ArrowUp",
-      /moved over droppable area deck-zone-tab-/,
+      /is over: (Main|Sideboard|Considering)\./,
       8
     );
-    if (
-      ((await announcement.textContent()) ?? "").includes("deck-zone-tab-main.")
-    ) {
+    if (((await announcement.textContent()) ?? "").includes("is over: Main.")) {
       await pressUntilOver(
         page,
         "ArrowRight",
-        /moved over droppable area deck-zone-tab-(sideboard|maybeboard)\./,
+        /is over: (Sideboard|Considering)\./,
         2
       );
     }
-    const reached = /deck-zone-tab-(sideboard|maybeboard)\./.exec(
+    const reached = /is over: (Sideboard|Considering)\./.exec(
       (await announcement.textContent()) ?? ""
     );
     expect(
       reached,
       "the card never reached a secondary zone tab"
     ).not.toBeNull();
-    const zone = reached?.[1] === "sideboard" ? "sideboard" : "maybeboard";
+    const zone = reached?.[1] === "Sideboard" ? "sideboard" : "maybeboard";
 
     const zoneUpdate = zoneSave(page, deckId);
     await page.keyboard.press("Space");

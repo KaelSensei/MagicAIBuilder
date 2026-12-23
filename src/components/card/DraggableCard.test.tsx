@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { DndContext } from "@dnd-kit/core";
 import { aScryfallCard } from "@/test/builders/scryfall";
+import { renderWithIntl } from "@/test/render-with-intl";
 import { CardImage } from "./CardImage";
 import { DraggableCard } from "./DraggableCard";
 
@@ -12,7 +13,7 @@ describe("DraggableCard", () => {
   it("names the drag handle after the card, leaving one button that adds it to the deck", () => {
     const card = aScryfallCard({ name: "Brainstorm" });
 
-    render(
+    renderWithIntl(
       <DndContext>
         <DraggableCard card={card}>
           <CardImage

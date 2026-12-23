@@ -23,11 +23,16 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { useReducedMotion } from "framer-motion";
 import { useCallback, useState, type ReactNode } from "react";
+import { useDragAnnouncements } from "@/components/builder/use-drag-announcements";
 import { preferSmallerDropTarget } from "@/lib/deck/drop-targets";
+import type { DeckZone } from "@/lib/deck/types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
 interface DeckDragAreaProps {
+  /** The zone the editor shows. */
+  readonly activeZone: DeckZone;
   /** Applies the drop. */
   readonly onDragEnd: (event: DragEndEvent) => void;
   readonly children: ReactNode;
@@ -44,7 +49,15 @@ const collisionDetection: CollisionDetection = (args) => {
 };
 
 /** Lets the player drag, by mouse, finger or keyboard, the cards among `children`. */
-export function DeckDragArea({ onDragEnd, children }: DeckDragAreaProps) {
+export function DeckDragArea({
+  activeZone,
+  onDragEnd,
+  children,
+}: DeckDragAreaProps) {
+  const accessibility = useDragAnnouncements(activeZone);
+  // The label's way back is a script's animation, which the stylesheet's rule
+  // for less motion does not reach (WCAG 2.2 SC 2.3.3).
+  const wantsLessMotion = useReducedMotion();
   const [activeDragCard, setActiveDragCard] = useState<ScryfallCard | null>(
     null
   );
@@ -62,6 +75,7 @@ export function DeckDragArea({ onDragEnd, children }: DeckDragAreaProps) {
 
   return (
     <DndContext
+      accessibility={accessibility}
       sensors={sensors}
       collisionDetection={collisionDetection}
       onDragStart={handleDragStart}
@@ -73,7 +87,7 @@ export function DeckDragArea({ onDragEnd, children }: DeckDragAreaProps) {
     >
       {children}
 
-      <DragOverlay>
+      <DragOverlay dropAnimation={wantsLessMotion ? null : undefined}>
         {activeDragCard && (
           <div className="bg-[var(--surface)] border border-[var(--accent)] rounded px-3 py-2 text-sm text-[var(--text-primary)] shadow-xl">
             {activeDragCard.name}

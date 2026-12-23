@@ -10,6 +10,7 @@
  */
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
+import { ZONE_LABEL_KEYS } from "@/components/builder/zone-label-keys";
 import { useCopyLimitNotice } from "@/hooks/useCopyLimitNotice";
 import {
   useExternalCardDrop,
@@ -17,15 +18,6 @@ import {
 } from "@/hooks/useExternalCardDrop";
 import { useToastStore } from "@/hooks/useToast";
 import type { DeckZone } from "@/lib/deck/types";
-
-/** The `builder.zones` label of each zone, as the zone tabs name them. */
-const ZONE_LABEL_KEYS: Readonly<
-  Record<DeckZone, "main" | "sideboard" | "considering">
-> = {
-  main: "main",
-  sideboard: "sideboard",
-  maybeboard: "considering",
-};
 
 /** Props of {@link ExternalCardDropTarget}. */
 export interface ExternalCardDropTargetProps {
