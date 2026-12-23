@@ -16,7 +16,10 @@ import {
   type DeckSeed,
 } from "./helpers";
 
-/** Three creatures, "Fixture Card 0" to "Fixture Card 2", eight Forests, and two Negates aside. */
+/**
+ * Three creatures, "Fixture Card 0" to "Fixture Card 2", eight Forests, and two Islands aside:
+ * Commander takes several copies of a basic land only (CR 903.5b).
+ */
 const DECK: DeckSeed = {
   name: "Deck Text",
   cards: [
@@ -31,11 +34,11 @@ const DECK: DeckSeed = {
     },
     {
       scryfallId: "00000000-0000-4000-8000-000000000922",
-      name: "Negate",
-      cmc: 2,
+      name: "Island",
+      cmc: 0,
       quantity: 2,
-      category: "instant",
-      typeLine: "Instant",
+      category: "land",
+      typeLine: "Basic Land — Island",
       zone: "sideboard",
     },
   ],
@@ -83,7 +86,7 @@ test.describe("The Text view of a deck", () => {
         "1 Fixture Card 2",
         "",
         "Sideboard",
-        "2 Negate",
+        "2 Island",
       ].join("\n")
     );
 
@@ -114,7 +117,7 @@ test.describe("The Text view of a deck", () => {
         "Deck Text"
       );
       await expect(paper).toContainText("Commander · 11 cards");
-      await expect(paper).toContainText("2 Negate");
+      await expect(paper).toContainText("2 Island");
       await expect(text(page)).toBeHidden();
       const ink = await paper.evaluate((sheet) => ({
         color: getComputedStyle(sheet).color,
