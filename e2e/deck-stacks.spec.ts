@@ -36,11 +36,15 @@ const DECK: DeckSeed = {
 const stacks = (page: Page): Locator =>
   page.getByRole("region", { name: "Stacks view" });
 
+/** The button that opens the card's actions. Exact: "Fixture Card 1" also begins "Fixture Card 10". */
+const actionsOf = (page: Page, name: string): Locator =>
+  page.getByRole("button", { name: `Actions for ${name}`, exact: true });
+
 /** The stack that holds the card. */
 const stackOf = (page: Page, name: string): Locator =>
   stacks(page)
     .getByRole("list")
-    .filter({ has: page.getByRole("button", { name: `Actions for ${name}` }) });
+    .filter({ has: actionsOf(page, name) });
 
 /** The card's button, named by its copies and its name. */
 const title = (page: Page, name: string, copies = 1): Locator =>
@@ -62,7 +66,7 @@ function places(page: Page): Promise<readonly string[]> {
 const frame = (page: Page, name: string): Locator =>
   stacks(page)
     .getByRole("listitem")
-    .filter({ has: page.getByRole("button", { name: `Actions for ${name}` }) })
+    .filter({ has: actionsOf(page, name) })
     .locator("> div");
 
 test.describe("The Stacks view of a deck", () => {
