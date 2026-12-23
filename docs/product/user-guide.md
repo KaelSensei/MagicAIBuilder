@@ -239,6 +239,8 @@ When your collection holds cards, each row shows an **Owned** or **Buy** badge. 
 
 #### Setting Your Commander
 
+Commander, Brawl and Oathbreaker decks have a commander. In Standard, Pioneer, Modern, Legacy, Vintage and Pauper the builder shows no commander, partner or companion button, no crown and no AI suggestions or meta panel, which all start from a commander. A deck you switch to one of these formats keeps the commander it had until you remove it.
+
 1. Enable **Commander** mode in the search panel
 2. Search for your commander
 3. Click to set them as commander

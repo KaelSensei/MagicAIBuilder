@@ -27,6 +27,7 @@ import {
 import { cn } from "@/components/ui/utils";
 import { isCommanderEligible } from "@/lib/deck/commander-eligibility";
 import { commandZoneExceptions } from "@/lib/deck/color-identity";
+import { getFormatConfig } from "@/lib/deck/formats";
 import { deckCopyLimit } from "@/lib/deck/multiples";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
@@ -181,14 +182,20 @@ interface CardRowActionsProps {
  *
  * The store takes the card out of the deck list and calls `setCommander`, so
  * the deck's pairing rule decides whether the current partner stays. The
- * button shows only on a card that can be a commander.
+ * button shows only on a card that can be a commander, in a format that has one.
  */
 function SetAsCommanderButton({ card }: { readonly card: DeckCard }) {
   const t = useTranslations("card");
   const promoteToCommander = useDeckStore((s) => s.promoteToCommander);
+  const formatHasCommander = useDeckStore((s) => {
+    const deck = s.activeDeckId ? s.decks[s.activeDeckId] : undefined;
+    return getFormatConfig(deck?.format ?? "commander").hasCommander;
+  });
   // CR 903.3: a legendary creature, Vehicle or Spacecraft with a power/toughness
   // box; CR 903.3a: or a card whose text says it can be your commander.
-  if (!isCommanderEligible(asCatalogCard(card))) return null;
+  if (!formatHasCommander || !isCommanderEligible(asCatalogCard(card))) {
+    return null;
+  }
   return (
     <button
       type="button"
@@ -236,7 +243,7 @@ function ChangePrintingButton({ card }: { readonly card: DeckCard }) {
 
 /**
  * The row's edit buttons: the note (when `showNotes` is set), "set as
- * commander" (on a card that can be one), "change printing", and the "More"
+ * commander" (on a card that can be one, in a format that has one), "change printing", and the "More"
  * menu that sends the card to the collection or another deck.
  */
 export function CardRowActions({ card, showNotes }: CardRowActionsProps) {

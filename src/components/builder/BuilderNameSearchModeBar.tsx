@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Crown, Package } from "lucide-react";
 import { cn } from "@/components/ui/utils";
+import { getFormatConfig } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
 import { partnerSlotLabel, supportsPartner } from "@/lib/deck/pairing";
 
@@ -26,6 +27,10 @@ const MODE_OFF_CLASS =
 
 /**
  * Commander / partner / companion search toggles for the builder name search tab.
+ *
+ * Nothing in a format without a commander (CR 903.3): it has no command zone to fill, and the
+ * builder seats a companion only beside a commander. That holds for a deck switched there with
+ * its commander still on it.
  */
 export function BuilderNameSearchModeBar({
   deck,
@@ -37,6 +42,7 @@ export function BuilderNameSearchModeBar({
   onToggleCompanion,
 }: BuilderNameSearchModeBarProps) {
   const t = useTranslations("builder");
+  if (!getFormatConfig(deck.format).hasCommander) return null;
   return (
     <div className="flex items-center gap-1">
       <button

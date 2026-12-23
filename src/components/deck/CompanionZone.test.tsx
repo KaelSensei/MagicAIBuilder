@@ -88,6 +88,42 @@ const RULES: readonly (readonly [name: string, en: string, fr: string])[] = [
   ],
 ];
 
+describe("CompanionZone: a deck switched to a format without a commander", () => {
+  const isamaru = aDeckCard({
+    name: "Isamaru, Hound of Konda",
+    colorIdentity: ["W"],
+  });
+
+  it("does not send the player to a Companion button its search does not have", () => {
+    const { container } = renderWithIntl(
+      <CompanionZone deck={aDeck({ format: "pauper", commander: isamaru })} />
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  // CR 903.5c: colour identity limits a Commander deck, and no other.
+  it("keeps the companion it had, with its clear button and no word on the commander's colours", () => {
+    renderWithIntl(
+      <CompanionZone
+        deck={aDeck({
+          format: "modern",
+          commander: isamaru,
+          companion: aDeckCard({
+            name: "Lurrus of the Dream-Den",
+            colorIdentity: ["W", "B"],
+            category: "companion",
+          }),
+        })}
+      />
+    );
+
+    expect(screen.getByText("Lurrus of the Dream-Den")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Clear" })).toBeVisible();
+    expect(screen.queryByText(/commander/i)).not.toBeInTheDocument();
+  });
+});
+
 describe("CompanionZone: the player's language", () => {
   it.each(RULES)(
     "gives the rule of %s in English and in French",

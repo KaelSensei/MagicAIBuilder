@@ -17,6 +17,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Clock } from "lucide-react";
 import { deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { cn } from "@/components/ui/utils";
+import { getFormatConfig } from "@/lib/deck/formats";
 import { deckCardCount } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
@@ -84,6 +85,20 @@ export function DeckListTable({
   );
 }
 
+/**
+ * The deck's commander, or that it has none yet. A format without a commander (CR 903.3) gives its
+ * own name instead.
+ */
+function CommanderLine({ deck }: { readonly deck: Deck }) {
+  const t = useTranslations("deck");
+  if (!getFormatConfig(deck.format).hasCommander) {
+    return t(`format.name.${deck.format}`);
+  }
+  return deck.commander
+    ? t("card.commander", { name: deck.commander.name })
+    : t("card.noCommander");
+}
+
 function DeckListRow({
   deck,
   deletingId,
@@ -113,9 +128,7 @@ function DeckListRow({
         >
           <div className="font-medium">{deck.name}</div>
           <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-            {deck.commander
-              ? t("card.commander", { name: deck.commander.name })
-              : t("card.noCommander")}
+            <CommanderLine deck={deck} />
           </div>
         </Link>
       </td>

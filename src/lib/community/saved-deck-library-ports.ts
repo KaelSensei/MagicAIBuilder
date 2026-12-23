@@ -33,6 +33,8 @@ export interface LibraryBookmark {
   readonly deck: {
     readonly id: string;
     readonly name: string;
+    /** The stored format string, which says whether the deck can have a commander. */
+    readonly format: string;
     readonly commanderName: string | null;
     readonly user: SavedDeckAuthor | null;
   };

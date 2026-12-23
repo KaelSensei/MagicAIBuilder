@@ -26,6 +26,7 @@ const BOOKMARK_SELECT = {
     select: {
       id: true,
       name: true,
+      format: true,
       commanderName: true,
       user: { select: { username: true, name: true } },
     },
