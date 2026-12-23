@@ -7,6 +7,9 @@
  * "More actions" menu included. The boxes are measured: a name cut to one
  * letter still counts as visible.
  *
+ * It also checks that a player can filter the deck, or select several cards of
+ * it, with the sort and group buttons out of the way.
+ *
  * It also checks the end of the three zones, as a list and as a grid: the last
  * card stops above the Search / Deck / Stats bar.
  *
@@ -475,3 +478,119 @@ for (const prefix of LOCALE_PREFIXES) {
     }
   );
 }
+
+/** The selection's words, by the prefix of the locale's addresses. */
+const SELECTION_WORDS = {
+  "": {
+    start: "Select several",
+    bar: "Selected cards",
+    select: (name: string) => `Select ${name}`,
+    toConsidering: "→ Considering",
+    done: "Done",
+    filter: "Find a card",
+    text: "Name, type or rules text",
+    closeFilter: "Close the filters",
+  },
+  "/fr": {
+    start: "Sélectionner plusieurs",
+    bar: "Cartes sélectionnées",
+    select: (name: string) => `Sélectionner ${name}`,
+    toConsidering: "→ À considérer",
+    done: "Terminer",
+    filter: "Trouver une carte",
+    text: "Nom, type ou texte de règles",
+    closeFilter: "Fermer les filtres",
+  },
+} as const;
+
+for (const prefix of LOCALE_PREFIXES) {
+  test(
+    `a phone player selects several cards of the main deck, ${prefix}/builder/[id]`,
+    { tag: "@phone" },
+    async ({ page, seededDeck }, testInfo) => {
+      const words = SELECTION_WORDS[prefix];
+      const deckId = await seededDeck.create(LONG_DECK);
+      await openDeckInListView(page, deckId);
+      await page.goto(`${prefix}/builder/${deckId}`);
+      const start = page.getByRole("button", { name: words.start });
+      const done = page.getByRole("button", { name: words.done, exact: true });
+      const bar = page.getByRole("region", { name: words.bar });
+      const boxes = page.getByRole("button", {
+        name: new RegExp(`^${words.select("Last Row main")}`),
+      });
+
+      for (const width of PHONE_WIDTHS) {
+        await page.setViewportSize({ width, height: 780 });
+        await start.tap();
+        await expect(boxes).toHaveCount(LONG_DECK.cards.length / 3);
+        await expectTouchTargets(bar);
+
+        // The bar does not grow at the first tick: the cards stay in place.
+        await boxes.first().scrollIntoViewIfNeeded();
+        const before = await boxes.nth(1).boundingBox();
+        await boxes.first().tap();
+        await expect(boxes.first()).toHaveAttribute("aria-pressed", "true");
+        expect((await boxes.nth(1).boundingBox())?.y).toBe(before?.y);
+        await expect(boxes.nth(1)).toBeInViewport({ ratio: 0.95 });
+        await expectTouchTargets(boxes.first().locator("xpath=.."));
+        await expectTouchTargets(bar);
+        await expectNoHorizontalScroll(page);
+        await page.screenshot({
+          path: testInfo.outputPath(`builder-select-${width}.png`),
+        });
+
+        // The last card stays above the tab bar with the selection bar shown.
+        await expect
+          .poll(() => hiddenAtTheEnd(boxes.last().locator("xpath=..")))
+          .toEqual([]);
+        await expect(boxes.last()).toBeInViewport({ ratio: 0.95 });
+
+        await done.tap();
+        await expect(bar).toHaveCount(0);
+        await expect(boxes).toHaveCount(0);
+      }
+
+      // Filter, close the fields, then select among the cards left.
+      await page.getByRole("button", { name: words.filter }).tap();
+      await page.getByRole("searchbox", { name: words.text }).fill("main 7");
+      await page.getByRole("button", { name: words.closeFilter }).tap();
+      await start.tap();
+      await expect(boxes).toHaveCount(1);
+      await boxes.tap();
+      await page.screenshot({
+        path: testInfo.outputPath("builder-select-filtered.png"),
+      });
+      await bar.getByRole("button", { name: words.toConsidering }).tap();
+      await expect(boxes).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: WORDS[prefix].zones.considering })
+      ).toContainText("9");
+      await expect(done).toBeInViewport();
+    }
+  );
+}
+
+test(
+  "a phone player ticks a card of the grid from its image",
+  { tag: "@phone" },
+  async ({ page, seededDeck }, testInfo) => {
+    const deckId = await seededDeck.create(LONG_DECK);
+    await page.setViewportSize({ width: 360, height: 780 });
+    await openDeckInListView(page, deckId);
+    await page
+      .getByRole("toolbar", { name: "Deck view" })
+      .getByRole("button", { name: "Grid view" })
+      .click();
+    await page.getByRole("button", { name: "Select several" }).tap();
+
+    const tile = page.getByRole("button", { name: "Select Last Row main 0" });
+    await tile.tap();
+    await expect(tile).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText("1 card selected")).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await page.screenshot({
+      path: testInfo.outputPath("builder-select-grid.png"),
+    });
+  }
+);

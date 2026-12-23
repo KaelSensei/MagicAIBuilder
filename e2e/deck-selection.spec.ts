@@ -1,0 +1,65 @@
+/**
+ * Selecting several cards of the main deck (I-37 slice 9): a player ticks
+ * cards with the mouse, moves or removes them together, takes it back with one
+ * Ctrl+Z, and finds the result saved after a reload.
+ *
+ * @module e2e/deck-selection
+ */
+import type { Page } from "@playwright/test";
+import { test, expect } from "./fixtures";
+import {
+  deckCardRow,
+  fixtureCards,
+  openDeckInListView,
+  reloadDeckIntoListView,
+  type DeckSeed,
+} from "./helpers";
+
+/** Twelve cards, "Fixture Card 0" to "Fixture Card 11". */
+const DECK: DeckSeed = { name: "Deck Selection", cards: fixtureCards(12) };
+
+const box = (page: Page, name: string) =>
+  page.getByRole("button", { name: `Select ${name}`, exact: true });
+const tickedBoxes = (page: Page) =>
+  page.getByRole("button", { name: /^Select Fixture Card/, pressed: true });
+const mainTab = (page: Page, count: number) =>
+  page.getByRole("button", { name: new RegExp(`^Main \\(${count}\\)`) });
+
+test.describe("Select several cards of the main deck", () => {
+  test("removes a range in one go, brings it back with one Ctrl+Z, and saves both", async ({
+    page,
+    seededDeck,
+  }, testInfo) => {
+    const deckId = await seededDeck.create(DECK);
+    await openDeckInListView(page, deckId);
+
+    await page.getByRole("button", { name: "Select several" }).click();
+    const boxes = page.getByRole("button", { name: /^Select Fixture Card/ });
+    await boxes.nth(2).click();
+    await boxes.nth(5).click({ modifiers: ["Shift"] });
+    await expect(page.getByText("4 cards selected")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("deck-selection.png") });
+
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(mainTab(page, 8)).toBeVisible();
+    await reloadDeckIntoListView(page);
+    await expect(mainTab(page, 8)).toBeVisible();
+
+    for (const name of ["Fixture Card 0", "Fixture Card 1"]) {
+      await deckCardRow(page, name)
+        .locator("xpath=..")
+        .getByText(name, { exact: true })
+        .click({ modifiers: ["ControlOrMeta"] });
+    }
+    await expect(tickedBoxes(page)).toHaveCount(2);
+    await page.getByRole("button", { name: "→ Considering" }).click();
+    await expect(mainTab(page, 6)).toBeVisible();
+
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(mainTab(page, 8)).toBeVisible();
+    await expect(page.getByText("Undo applied")).toBeVisible();
+    await reloadDeckIntoListView(page);
+    await expect(mainTab(page, 8)).toBeVisible();
+    await expect(box(page, "Fixture Card 0")).toHaveCount(0);
+  });
+});
