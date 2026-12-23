@@ -30,6 +30,7 @@ function renderSlot(firstZone: DeckZone) {
     <DndContext>
       <SecondaryZoneContentSlot
         zone={zone}
+        format="commander"
         cards={[NEGATE]}
         viewMode="list"
         gridCols={4}

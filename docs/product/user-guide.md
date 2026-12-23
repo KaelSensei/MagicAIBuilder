@@ -308,7 +308,7 @@ For **non-Commander decks** the panel swaps the Commander benchmarks for checks 
 - **Threats** — creatures, planeswalkers and win conditions, as a share of your non-land cards. Too few and the deck never closes a game.
 - **Interaction** — removal, board wipes and protection, same share. Too little and you cannot answer what the opponent does.
 
-The card count is also measured against your format's real deck size (60 rather than 100), and the brackets and the Game Changers count are hidden, on the deck's public page too. The mark on a Game Changer card stays. The Rule 0 sheet shows only in a format with a commander.
+The card count is also measured against your format's real deck size (60 rather than 100), and the brackets and the Game Changers count are hidden, on the deck's public page too. A Game Changer card carries no mark in the deck's lists. The Rule 0 sheet shows only in a format with a commander.
 
 Each bar of the **mana curve** stacks its permanents (solid) and its spells, meaning instants and sorceries (striped); a double-faced card counts by its front face. Above the chart, next to the average, you see the median mana value without and with lands (lands count as 0) and the deck's total mana value. Click a bar, or focus it and press Enter, to list its cards under the chart: each card with its quantity and type line, then the bar's permanents and spells and its cards by colour. The 7+ bar also shows each card's mana value. Click the bar again or press Escape to close the list. Someone who opens your deck through its share link sees the same chart, figures and card lists; the lists are read-only there. The page's other numbers (cards, lands, roles, Game Changers and colours) are the builder's too: they count every copy of the commanders and the main deck, and leave out the companion, the Sideboard and Considering.
 
@@ -771,14 +771,18 @@ format with no commander, a commander the deck kept from another format goes
 in the `Deck` section. Paste the copied text into TableCommander's deck import.
 Other tables' paste boxes, such as Untap.in's, have not been tested with it.
 
-**MTG Arena** copies a Brawl list: `Companion`, `Commander` and `Deck`
-sections, and no sideboard, because Brawl decks have none. Each card line ends
+**MTG Arena** copies a Brawl list for a Commander, Brawl or Oathbreaker deck:
+`Companion`, `Commander` and `Deck` sections, and no sideboard, because Brawl
+decks have none. For a Standard, Pioneer, Modern, Legacy, Vintage or Pauper
+deck, a `Sideboard` section follows the `Deck` section; a companion is listed
+there too, as Arena does, and still counts as one copy. Each card line ends
 with its Arena set code and collector number, such as
 `1 Teferi, Hero of Dominaria (DAR) 207`, when Arena has the printing you chose
 and its set's Arena code could be read; otherwise the line holds the card's
 name only. Before you copy, the MTG Arena
 row says how many of your cards Arena has in their printings, and lists the
-cards in a printing Arena does not have and the cards not legal in Brawl.
+cards in a printing Arena does not have and, for a Brawl list, the cards not
+legal in Brawl.
 Those cards stay in the list.
 
 **MTGO** copies or downloads a `.dek` file. Your commanders are in its main

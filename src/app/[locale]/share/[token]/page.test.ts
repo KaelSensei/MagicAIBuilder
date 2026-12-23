@@ -290,8 +290,33 @@ it.each(["brawl", "oathbreaker"])(
     const metadata = await generateMetadata(pageParams(TOKEN));
 
     expect(metadata.description).toBe(
-      `Commander: No commander · 0 cards · Bracket 2 · ${format}`
+      `Commander: No commander · 0 cards · ${format}`
     );
+  }
+);
+
+// Brackets are a scale of Commander alone; both formats still name their commander (CR 903.12c).
+it.each([
+  [
+    "en",
+    "oathbreaker",
+    "Commander: Thrasios, Triton Hero + Tymna the Weaver · 3 cards · oathbreaker",
+  ],
+  [
+    "fr",
+    "brawl",
+    "Commandant : Thrasios, Triton Hero + Tymna the Weaver · 3 cartes · brawl",
+  ],
+])(
+  "says no bracket in %s for a shared %s deck, on the page and in its previews",
+  async (locale, format, description) => {
+    mockDeckFindUnique.mockResolvedValue({ ...PARTNERS_DECK, format });
+
+    const metadata = await generateMetadata(pageParams(TOKEN, locale));
+
+    expect(metadata.description).toBe(description);
+    expect(metadata.openGraph?.description).toBe(description);
+    expect(metadata.twitter?.description).toBe(description);
   }
 );
 
