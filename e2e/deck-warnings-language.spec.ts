@@ -75,3 +75,75 @@ test("words the deck's warnings and its companion's rule in French, on a phone t
     animations: "disabled",
   });
 });
+
+test("names the cards that break Kaheera's rule, and says Yorion never fits a Commander deck", async ({
+  page,
+  seededDeck,
+}, testInfo) => {
+  const commander = {
+    scryfallId: "00000000-0000-4000-8000-000000000831",
+    name: "Arcades, the Strategist",
+    typeLine: "Legendary Creature — Elder Dragon",
+    cmc: 4,
+    colorIdentity: ["G", "U", "W"],
+    category: "commander",
+    isCommander: true,
+  };
+  const beside = (scryfallId: string, name: string, colorIdentity: string[]) =>
+    seededDeck.create({
+      name,
+      cards: [
+        commander,
+        {
+          scryfallId,
+          name,
+          typeLine: "Legendary Creature",
+          colorIdentity,
+          category: "companion",
+        },
+      ],
+    });
+  const kaheera = await beside(
+    "00000000-0000-4000-8000-000000000832",
+    "Kaheera, the Orphanguard",
+    ["G", "W"]
+  );
+  const yorion = await beside(
+    "00000000-0000-4000-8000-000000000833",
+    "Yorion, Sky Nomad",
+    ["U", "W"]
+  );
+  await suppressOnboarding(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto(`/fr/builder/${kaheera}`);
+  // Exact: the warning repeats these words.
+  const rule = page.getByText(
+    "Chaque carte de créature est un Chat, un Élémental, un Cauchemar, un Dinosaure ou une Bête",
+    { exact: true }
+  );
+  await expect(rule).toBeVisible();
+  const kaheeraRow = rule.locator("..");
+  await expect(kaheeraRow).toContainText(
+    "À vérifier : Arcades, the Strategist"
+  );
+  await kaheeraRow.screenshot({
+    path: testInfo.outputPath("kaheera-390.png"),
+    animations: "disabled",
+  });
+
+  await page.goto(`/fr/builder/${yorion}`);
+  const size = page.getByText(
+    "Au moins 20 cartes de plus que la taille de deck minimale",
+    { exact: true }
+  );
+  await expect(size).toBeVisible();
+  const yorionRow = size.locator("..");
+  await expect(yorionRow).toContainText(
+    "Ce compagnon n’est jamais utilisable ici"
+  );
+  await yorionRow.screenshot({
+    path: testInfo.outputPath("yorion-390.png"),
+    animations: "disabled",
+  });
+});

@@ -220,8 +220,79 @@ describe("buildSuggestPayload: the assistant reads English warnings", () => {
       name: "Gyruda beside odd mana values",
       warned: { deck: withCompanion("Gyruda, Doom of Depths") },
       warnings: [
-        "Companion needs even mana values on nonland cards; 1 card(s) have odd mana value",
+        "Companion needs an even mana value on each nonland card; check: Isamaru, Hound of Konda",
       ],
+    },
+    {
+      name: "Obosh beside an even mana value",
+      warned: {
+        deck: withCompanion("Obosh, the Preypiercer", {
+          cards: [aDeckCard({ name: "A", typeLine: "Artifact", cmc: 2 })],
+        }),
+      },
+      warnings: [
+        "Companion needs an odd mana value on each nonland card; check: A",
+      ],
+    },
+    {
+      name: "Keruga beside a cheap card",
+      warned: {
+        deck: withCompanion("Keruga, the Macrosage"),
+      },
+      warnings: [
+        "Companion needs mana value ≥ 3 on each nonland card; check: Isamaru, Hound of Konda",
+      ],
+    },
+    {
+      name: "Jegantha beside a repeated mana symbol",
+      warned: {
+        deck: withCompanion("Jegantha, the Wellspring", {
+          cards: [
+            aDeckCard({ name: "A", typeLine: "Instant", manaCost: "{U}{U}" }),
+          ],
+        }),
+      },
+      warnings: [
+        "Companion needs mana costs that never repeat a mana symbol; check: A",
+      ],
+    },
+    {
+      name: "Kaheera beside a Dog",
+      warned: {
+        deck: withCompanion("Kaheera, the Orphanguard"),
+      },
+      warnings: [
+        "Companion needs each creature card to be a Cat, Elemental, Nightmare, Dinosaur or Beast; check: Isamaru, Hound of Konda",
+      ],
+    },
+    {
+      name: "Umori beside an artifact and a creature",
+      warned: {
+        deck: withCompanion("Umori, the Collector", {
+          cards: [aDeckCard({ name: "A", typeLine: "Artifact" })],
+        }),
+      },
+      warnings: [
+        "Companion needs a card type that every nonland card shares; the deck has none",
+      ],
+    },
+    {
+      name: "Yorion in a Commander deck",
+      warned: {
+        deck: withCompanion("Yorion, Sky Nomad"),
+      },
+      warnings: [
+        "Companion can never be used here: it needs 20 cards more than the minimum deck size, and this deck must hold exactly 100",
+      ],
+    },
+    {
+      name: "Yorion beside Whtz, whose deck has no maximum size",
+      warned: {
+        deck: withCompanion("Yorion, Sky Nomad", {
+          commander: aDeckCard({ name: "Whtz, the Bibliophile" }),
+        }),
+      },
+      warnings: ["Companion needs at least 120 cards in the deck; it has 1"],
     },
   ])("$name", ({ warned, warnings }) => {
     expect(promptWarnings(warned)).toEqual(warnings);

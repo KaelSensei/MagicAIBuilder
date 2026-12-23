@@ -60,12 +60,13 @@ function companionWarningTexts(deck: Deck): readonly string[] {
 }
 
 describe("deckCardsForCompanionCheck", () => {
-  it("drops maybeboard cards but keeps main and sideboard", () => {
+  // CR 702.139b: the starting deck is the deck "after you've set aside any sideboard cards".
+  it("keeps the main deck only", () => {
     const main = dcard({ id: "m", name: "M", zone: "main" });
     const sb = dcard({ id: "s", name: "S", zone: "sideboard" });
     const mb = dcard({ id: "y", name: "Y", zone: "maybeboard" });
     const got = deckCardsForCompanionCheck([main, sb, mb]);
-    expect(got.map((c) => c.id).sort()).toEqual(["m", "s"]);
+    expect(got.map((c) => c.id)).toEqual(["m"]);
   });
 });
 
@@ -115,16 +116,15 @@ describe("detectCompanionCondition", () => {
   });
 
   it.each([
-    ["Jegantha, the Wellspring", "jegantha"],
-    ["Kaheera, the Orphanage", "kaheera"],
-    ["Obosh, the Preypiercer", "obosh"],
-    ["Umori, the Collector", "umori"],
-    ["Yorion, Sky Nomad", "yorion"],
-    ["Zirda, the Dawnwaker", "zirda"],
-  ] as const)("detects %s as custom rule", (name, rule) => {
+    ["Jegantha, the Wellspring", { type: "distinct_mana_symbols" }],
+    ["Kaheera, the Orphanguard", { type: "creature_types" }],
+    ["Obosh, the Preypiercer", { type: "odd_cmc" }],
+    ["Umori, the Collector", { type: "shared_card_type" }],
+    ["Yorion, Sky Nomad", { type: "larger_deck", extra: 20 }],
+    ["Zirda, the Dawnwaker", { type: "custom", rule: "zirda" }],
+  ] as const)("detects the rule of %s", (name, condition) => {
     const c = scryfall({ name, keywords: ["Companion"] });
-    const cond = detectCompanionCondition(c);
-    expect(cond).toEqual({ type: "custom", rule });
+    expect(detectCompanionCondition(c)).toEqual(condition);
   });
 
   it("falls back to generic custom for unknown Companion card", () => {
@@ -468,7 +468,7 @@ describe("getCompanionDeckWarnings", () => {
     expect(w.some((x) => x.includes("≤ 2") || x.includes("mana value"))).toBe(true);
   });
 
-  it("counts every copy that violates Gyruda's even mana value restriction", () => {
+  it("names once a card whose three copies break Gyruda's even mana values", () => {
     const deck = baseDeck();
     deck.commander = dcard({
       id: "cmd",
@@ -486,7 +486,7 @@ describe("getCompanionDeckWarnings", () => {
     deck.cards = [dcard({ name: "Odd Spell", cmc: 3, quantity: 3, typeLine: "Creature" })];
 
     expect(companionWarningTexts(deck)).toContain(
-      "Companion needs even mana values on nonland cards; 3 card(s) have odd mana value"
+      "Companion needs an even mana value on each nonland card; check: Odd Spell"
     );
   });
 
