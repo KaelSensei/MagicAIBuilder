@@ -406,7 +406,7 @@ Blind players reach Magic today through community work: NFC tags on sleeves read
 
 ### Scope
 
-- [ ] An export shaped for screen readers: structured headings per zone, full Oracle text, costs spelled out rather than symbol-only.
+- [ ] An export shaped for screen readers: structured headings per zone, full Oracle text, costs spelled out rather than symbol-only. Partly done: the export dialog downloads such a page (`src/lib/deck/exports/spoken-text.ts`); no assistive-technology user has reviewed it, a card saved with its front's text alone is flagged rather than completed, and a visitor's page does not offer it.
 - [ ] Mana symbols carry text alternatives everywhere, including in the deck view.
 - [ ] Make the deck view operable end to end by keyboard and screen reader, and assert it in tests rather than claiming it.
 - [ ] Do not ship an audio player or a reader of our own. Serve the assistive technology the player already uses.

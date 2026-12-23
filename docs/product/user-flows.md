@@ -121,14 +121,15 @@ JWT-based (default NextAuth). Each API route checks `auth()` server-side. Unauth
 
 ### Export Formats
 
-| Format      | Description                                         |
-| ----------- | --------------------------------------------------- |
-| Plain Text  | `1 Card Name` per line                              |
-| Moxfield    | Moxfield-compatible with section headers            |
-| MTG Arena   | Arena format with Commander/Deck/Sideboard sections |
-| MTGO (.dek) | XML format for Magic Online                         |
-| TappedOut   | With `*CMDR*` markers                               |
-| Archidekt   | Section-based headers                               |
+| Format                     | Description                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| Plain Text                 | `1 Card Name` per line                                                                |
+| Moxfield                   | Moxfield-compatible with section headers                                              |
+| MTG Arena                  | Arena format with Commander/Deck/Sideboard sections                                   |
+| MTGO (.dek)                | XML format for Magic Online                                                           |
+| TappedOut                  | With `*CMDR*` markers                                                                 |
+| Archidekt                  | Section-based headers                                                                 |
+| Screen reader list (.html) | Headings per zone and card, costs and symbols in words, the rules text the deck holds |
 
 ---
 

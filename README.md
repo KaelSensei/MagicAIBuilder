@@ -50,7 +50,7 @@ Follow a deck from the first card to a list you can actually play:
 ### Import, export, and print
 
 - Import lists from Moxfield, Archidekt, TappedOut, MTGTop8, MTGDecks.net, or plain text.
-- Export to Moxfield, Arena, MTGO, TappedOut, Archidekt, Manabox, MTGGoldfish, EDHRec, or plain text.
+- Export to Moxfield, Arena, MTGO, TappedOut, Archidekt, Manabox, MTGGoldfish, EDHRec, or plain text, or as a page made for a screen reader.
 - Generate localized, print-ready proxy sheets in A4 or Letter layouts.
 
 ### Formats and accessibility
