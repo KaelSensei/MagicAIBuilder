@@ -46,6 +46,7 @@ import {
   SavedVersionNotice,
   type PlayedVersion,
 } from "@/components/playtest/SavedVersionName";
+import { UndoBar } from "@/components/playtest/UndoBar";
 import { TrialCardsPicker } from "@/components/playtest/TrialCardsPicker";
 import { useBattlefieldSelection } from "@/components/playtest/useBattlefieldSelection";
 import { useRecordBlockedReason } from "@/components/playtest/useRecordBlockedReason";
@@ -187,12 +188,19 @@ export function PlaytestModal({
   );
   const { isSelecting, stop: stopSelecting } = selection;
   const [drilling, setDrilling] = useState(false);
-  // Escape leaves the selection or the keep drill before it closes the playtest.
+  const [recordOpen, setRecordOpen] = useState(false);
+  const toggleRecord = useCallback(() => setRecordOpen((open) => !open), []);
+  // Escape leaves the selection first, then the keep drill or the open result form, before it
+  // closes the playtest.
   const leaveInnerStep = useCallback((): boolean => {
-    if (isSelecting) stopSelecting();
+    if (isSelecting) {
+      stopSelecting();
+      return true;
+    }
     setDrilling(false);
-    return isSelecting || drilling;
-  }, [isSelecting, stopSelecting, drilling]);
+    setRecordOpen(false);
+    return drilling || recordOpen;
+  }, [isSelecting, stopSelecting, drilling, recordOpen]);
   const handleRestart = useCallback(() => {
     stopSelecting();
     resetPlaytest();
@@ -330,27 +338,21 @@ export function PlaytestModal({
               </span>
             )}
           </div>
-          <div className="flex min-w-0 items-start justify-end gap-3 lg:items-center">
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-3 lg:flex-nowrap">
             {engine && (
-              // The form takes 40% of a phone's screen, so it makes room for the board while the
-              // player selects permanents. Hidden, not removed: it keeps what was typed.
-              <div
-                className={cn(
-                  "flex min-w-0 flex-1",
-                  isSelecting && "max-lg:hidden"
-                )}
-              >
-                <RecordResultBar
-                  deckId={deck.id}
-                  turns={engine.turn}
-                  mulliganCount={engine.mulliganCount}
-                  cardsSeen={drawEvidence?.cardsSeen ?? 0}
-                  additionalCardsSeen={drawEvidence?.additionalCardsSeen ?? 0}
-                  savedVersion={savedVersion}
-                  onRecorded={handleClose}
-                  blockedReason={recordBlockedReason}
-                />
-              </div>
+              <RecordResultBar
+                deckId={deck.id}
+                turns={engine.turn}
+                mulliganCount={engine.mulliganCount}
+                cardsSeen={drawEvidence?.cardsSeen ?? 0}
+                additionalCardsSeen={drawEvidence?.additionalCardsSeen ?? 0}
+                savedVersion={savedVersion}
+                onRecorded={handleClose}
+                blockedReason={recordBlockedReason}
+                open={recordOpen}
+                onToggle={toggleRecord}
+                away={isSelecting}
+              />
             )}
             <PlaytestKeys paused={searchingLibrary} selection={selection} />
             <button
@@ -508,6 +510,7 @@ export function PlaytestModal({
             </div>
           </div>
         )}
+        <UndoBar />
         {engine !== null && searchingLibrary && (
           <LibraryPicker
             library={engine.library}
