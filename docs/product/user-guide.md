@@ -211,6 +211,8 @@ Toggle between **Grid** (card images) and **List** (categorized rows) using the 
 
 Both views show the deck in the groups you chose (type, CMC, color or none). Click a group's heading to fold it, and **Collapse all** in the sort toolbar to fold every group (**Expand all** opens them again). A folded heading still shows its number of cards and its price, and still takes a card you drag onto it. The heading stays in view while its cards scroll. This browser remembers each deck's folded groups.
 
+**Find a card** in the sort toolbar opens a filter over the main deck. Type words from a card's name, type line or rules text, in English or in your language, or pick a category, a type, a mana value, a color or the Game Changers. Only the matching cards stay on screen, in both views, and a line says how many ("Showing 14 of 100"). Each filter is on a chip that removes it, and **Clear all** removes them all. On a phone the filter takes the place of the sort and group buttons until you close it, and **More filters** opens the lists. Folded groups open while a filter is on. The filter only hides cards from view: the deck's count, price, legality and statistics do not change, and a card you add while a filter hides it is named under the chips. The filter is not saved, so a deck always opens in full.
+
 In **Grid mode**, a density picker appears (2 / 3 / 4 / 6 / 8 columns). Default is 6.
 
 This browser remembers the view and the density: every deck opens the way you left the last one, reloads included.

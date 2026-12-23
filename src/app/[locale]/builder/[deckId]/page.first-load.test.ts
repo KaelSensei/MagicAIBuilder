@@ -70,6 +70,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     loadedBy: "src/components/deck/DeckProblemsSlot.tsx",
     shown: "above the card list, once the page is there",
   },
+  {
+    file: "src/components/deck/DeckFilterBar.tsx",
+    loadedBy: "src/components/deck/MainZoneToolbar.tsx",
+    shown: "after a press on Find a card, in the deck's toolbar",
+  },
 ];
 
 describe("the builder page's first load", () => {
