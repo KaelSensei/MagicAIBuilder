@@ -40,6 +40,19 @@
     "name": "Saved version: {name}",
     "notice": "You are playing the saved version “{name}”. Your current deck does not change."
   },
+  "savedGame": {
+    "title": "Saved game",
+    "summary": "Turn {turn}, {life} life. Saved on {date}.",
+    "deckItself": "Played with the deck itself, not with a saved version.",
+    "resume": "Resume game",
+    "hint": "Undo starts again from the resumed game. A deck keeps one saved game: saving another replaces it.",
+    "resumed": "Game resumed. Undo starts again from here.",
+    "unreadable": "The saved game of this deck can no longer be opened: it is damaged or comes from another version of the app. Start a new game.",
+    "save": "Save game",
+    "saved": "Game saved in this browser. Resume it from the playtest of this deck.",
+    "failed": "The game could not be saved: this browser's storage may be full or blocked. The game goes on, but closing it will lose it.",
+    "recordBlocked": "The deck has changed since this game was dealt, so its result is not recorded."
+  },
   "trialCards": {
     "legend": "Start with these cards",
     "hint": "Try new cards: choose up to {max} main-deck cards to start in your opening hand. The rest of the hand is drawn at random.",
@@ -145,6 +158,7 @@
     "copyCard": "Copy {name}",
     "tokenChoice": "Token to add",
     "addToken": "Add token",
+    "tokenName": "{power, select, none {{name} token} other {{power} {name} token}}",
     "remove": "Remove",
     "removeCard": "Remove {name}"
   },

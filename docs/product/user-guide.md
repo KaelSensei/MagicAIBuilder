@@ -473,7 +473,15 @@ Click **Playtest** in the builder toolbar to goldfish your deck — play it solo
 
 **Searching your library.** When you goldfish a tutor or a fetch land, choose _Search library_ under your hand. The list shows the cards left in your library by name, with the cards that have a basic land type (Forest, Breeding Pool) in their own section at the top. Tick one card or several, choose how many copies when there are more than one, and choose where they go: _Battlefield_ or _Hand_. Then press _Put onto the battlefield_ or _Put into your hand_. The library keeps its order unless you press the button that ends in _then shuffle_. Either way it is one step, and _Undo last action_ takes it back.
 
-**Restart** deals the whole deck again from scratch, clearing mulligans, life changes and every zone. Closing the playtest discards the game — reopening always starts fresh.
+**Restart** deals the whole deck again from scratch, clearing mulligans, life changes and every zone. Closing the playtest ends a game you did not save.
+
+**Save game**, under the board, keeps the game so that you can close the playtest and come back to it. The next time you open this deck's playtest, press **Resume game**: the cards, life, counters and action log are as you left them.
+
+- One game is kept per deck, for your account, in this browser. Saving another one replaces it, and nobody else who signs in on the same browser sees it.
+- Undo starts again from the resumed game: the moves made before you saved cannot be taken back.
+- Once you record its result, the game is over and is no longer offered.
+- If the deck has changed since the game was dealt, you can still play on, but its result is not recorded: it would be counted for cards you did not play.
+- If the browser's storage is full or blocked, the playtest says the game was not saved, and the game goes on. A visitor who is not signed in cannot save a game.
 
 ---
 

@@ -44,22 +44,31 @@ import { PlaytestKeys } from "@/components/playtest/PlaytestKeys";
 import {
   SavedVersionName,
   SavedVersionNotice,
-  type PlayedVersion,
 } from "@/components/playtest/SavedVersionName";
+import { SavedGameOffer } from "@/components/playtest/SavedGameOffer";
+import { SaveGameButton } from "@/components/playtest/SaveGame";
 import { UndoBar } from "@/components/playtest/UndoBar";
 import { TrialCardsPicker } from "@/components/playtest/TrialCardsPicker";
 import { useBattlefieldSelection } from "@/components/playtest/useBattlefieldSelection";
+import {
+  usePlayedGame,
+  useSavedGameSlot,
+} from "@/components/playtest/usePlayedGame";
+import { useCreateToken } from "@/components/playtest/useCreateToken";
 import { useRecordBlockedReason } from "@/components/playtest/useRecordBlockedReason";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { analyzeEngineDrawProgress } from "@/lib/playtest/draw-progress-evidence";
 import { buildTokenLibrary } from "@/lib/deck/token-library";
 import { hasComputedKeepRules } from "@/lib/playtest/keep-rules";
+import type { PlayedVersion, SavedGameSlot } from "@/lib/playtest/saved-game";
 
 interface PlaytestModalProps {
   /** The deck to deal: the current one, or a saved version's cards (`savedVersionDeck`). */
   readonly deck: Deck;
   /** The saved version `deck` was built from; left out for the current deck. */
   readonly savedVersion?: PlayedVersion;
+  /** The deck as it is now, when `deck` is a saved version of it. */
+  readonly currentDeck?: Deck;
   readonly onClose: () => void;
 }
 
@@ -72,12 +81,15 @@ const NO_PERMANENTS: readonly BattlefieldCard[] = [];
 function PlaytestStartScreen({
   deck,
   savedVersion,
+  slot,
   drilling,
   onDrill,
   onStart,
 }: {
   readonly deck: Deck;
   readonly savedVersion: PlayedVersion | undefined;
+  /** Where the player's saved game is; null for a guest, who has none. */
+  readonly slot: SavedGameSlot | null;
   /** While the keep drill takes the place of the choices, which stay as they were. */
   readonly drilling: boolean;
   readonly onDrill: (drilling: boolean) => void;
@@ -101,6 +113,13 @@ function PlaytestStartScreen({
     // Centred by its margins, not by its parent: taller than the screen, it then starts at the
     // top and scrolls, so the button that deals the hand stays in reach on a phone.
     <div className="m-auto flex flex-col items-center gap-6">
+      {slot && (
+        <SavedGameOffer
+          key={slot.accountId}
+          slot={slot}
+          openedVersion={savedVersion}
+        />
+      )}
       <SavedVersionNotice version={savedVersion} />
       <div className="text-center">
         <p className="text-[var(--text-secondary)] text-sm mb-1">
@@ -152,6 +171,7 @@ function PlaytestStartScreen({
 export function PlaytestModal({
   deck,
   savedVersion,
+  currentDeck = deck,
   onClose,
 }: PlaytestModalProps) {
   const t = useTranslations("playtest");
@@ -173,7 +193,7 @@ export function PlaytestModal({
   const moveToZone = usePlaytestStore((s) => s.moveToZone);
   const addCounter = usePlaytestStore((s) => s.addCounter);
   const createCardCopy = usePlaytestStore((s) => s.createCardCopy);
-  const createToken = usePlaytestStore((s) => s.createToken);
+  const createToken = useCreateToken();
   const rollDie = usePlaytestStore((s) => s.rollDie);
   const addLogEntry = usePlaytestStore((s) => s.addLogEntry);
   const recordMana = usePlaytestStore((s) => s.recordMana);
@@ -181,6 +201,10 @@ export function PlaytestModal({
   const removeLogEntry = usePlaytestStore((s) => s.removeLogEntry);
   const undo = usePlaytestStore((s) => s.undo);
   const dispatch = usePlaytestStore((s) => s.dispatch);
+  const forgetFinishedGame = usePlaytestStore((s) => s.forgetFinishedGame);
+
+  const played = usePlayedGame(deck, savedVersion);
+  const slot = useSavedGameSlot(deck.id);
 
   const selection = useBattlefieldSelection(
     engine?.battlefield ?? NO_PERMANENTS,
@@ -214,6 +238,11 @@ export function PlaytestModal({
     stopPlaytest();
     onClose();
   }, [stopPlaytest, onClose]);
+
+  const handleRecorded = useCallback(() => {
+    if (slot) forgetFinishedGame(slot);
+    handleClose();
+  }, [slot, forgetFinishedGame, handleClose]);
 
   const handleStart = useCallback(
     (options: PlaytestOptions) => startPlaytest(deck, options),
@@ -264,7 +293,10 @@ export function PlaytestModal({
   // A counted mulligan is not finished until the player bottoms its cards
   // (CR 103.5); until then the rest of the board is disabled.
   const choosingBottom = engine !== null && isChoosingBottom(engine);
-  const recordBlockedReason = useRecordBlockedReason(choosingBottom);
+  const recordBlockedReason = useRecordBlockedReason(
+    choosingBottom,
+    currentDeck
+  );
 
   // Mulliganing is only meaningful before the game is under way; once a turn has
   // passed or permanents exist, the opening hand is no longer in question.
@@ -277,13 +309,9 @@ export function PlaytestModal({
     engine.graveyard.length === 0 &&
     engine.exile.length === 0;
 
-  // Every card the zones can show — main deck plus the command zone
   const cardNames = useMemo(
-    () =>
-      [deck.commander, deck.partner, ...deck.cards]
-        .filter((c) => c !== null && c !== undefined)
-        .map((c) => c.name),
-    [deck.commander, deck.partner, deck.cards]
+    () => played.cards.map((card) => card.name),
+    [played.cards]
   );
 
   const drawEvidence = useMemo(
@@ -295,20 +323,15 @@ export function PlaytestModal({
   // land-balance hint.
   const keepRules = useMemo(
     () =>
-      engine !== null && hasComputedKeepRules(deck.format)
+      engine !== null && hasComputedKeepRules(played.format)
         ? { mulligan: engine, bracket: deck.targetBracket }
         : undefined,
-    [engine, deck.format, deck.targetBracket]
+    [engine, played.format, deck.targetBracket]
   );
 
   const requiredTokens = useMemo(
-    () =>
-      buildTokenLibrary(
-        [deck.commander, deck.partner, ...deck.cards].filter(
-          (card) => card !== null
-        )
-      ),
-    [deck.commander, deck.partner, deck.cards]
+    () => buildTokenLibrary(played.cards),
+    [played.cards]
   );
 
   return (
@@ -328,7 +351,7 @@ export function PlaytestModal({
               <ModalTitle className="truncate font-semibold text-[var(--text-primary)]">
                 {tCommon("labelValue", { label: t("title"), value: deck.name })}
               </ModalTitle>
-              <SavedVersionName version={savedVersion} />
+              <SavedVersionName version={played.savedVersion} />
             </div>
             {engine && (
               <span className="text-xs px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] whitespace-nowrap">
@@ -346,8 +369,9 @@ export function PlaytestModal({
                 mulliganCount={engine.mulliganCount}
                 cardsSeen={drawEvidence?.cardsSeen ?? 0}
                 additionalCardsSeen={drawEvidence?.additionalCardsSeen ?? 0}
-                savedVersion={savedVersion}
-                onRecorded={handleClose}
+                savedVersion={played.savedVersion}
+                onRecorded={handleRecorded}
+                onSkip={handleClose}
                 blockedReason={recordBlockedReason}
                 open={recordOpen}
                 onToggle={toggleRecord}
@@ -376,6 +400,7 @@ export function PlaytestModal({
             <PlaytestStartScreen
               deck={deck}
               savedVersion={savedVersion}
+              slot={slot}
               drilling={drilling}
               onDrill={setDrilling}
               onStart={handleStart}
@@ -451,7 +476,7 @@ export function PlaytestModal({
                       ? {
                           count: engine.cardsToBottom,
                           onConfirm: bottomCards,
-                          onUndo: undo,
+                          onUndo: engine.history.length > 0 ? undo : undefined,
                         }
                       : undefined
                   }
@@ -510,7 +535,9 @@ export function PlaytestModal({
             </div>
           </div>
         )}
-        <UndoBar />
+        <UndoBar
+          saveButton={slot && <SaveGameButton slot={slot} played={played} />}
+        />
         {engine !== null && searchingLibrary && (
           <LibraryPicker
             library={engine.library}
