@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { importFromUrl } from "@/lib/import/url-import";
-import { BOT_CHALLENGE_MESSAGE } from "@/lib/http";
-import { MOXFIELD_REFUSED_CODE, MoxfieldRefusedError } from "@/lib/import/moxfield-refusal";
+import { MoxfieldRefusedError } from "@/lib/import/moxfield-refusal";
+import { urlImportFailureCode } from "@/lib/import/url-import-cause";
+import type { UrlImportFailureCode } from "@/lib/import/url-import-failure";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { rateLimitResponse } from "@/lib/api/route-kit";
@@ -46,35 +47,41 @@ export async function POST(request: Request) {
     const result = await importFromUrl(parsed.data.url);
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof MoxfieldRefusedError) {
-      // A deliberate refusal, not a fault here: logged so the owner can see
-      // how often it happens, and never retried by another route.
-      logger.warn("Moxfield refused the import", "POST /api/import/url", { status: err.status });
-      return NextResponse.json(
-        { error: err.message, code: MOXFIELD_REFUSED_CODE },
-        { status: 422 }
-      );
-    }
-    const message = err instanceof Error ? err.message : "Import failed.";
-    const isUserError =
-      message.includes("not found") ||
-      message.includes("private") ||
-      message.includes("access denied") ||
-      message.includes("not recognised") ||
-      message.includes("HTTP 4") ||
-      message.includes("No cards") ||
-      message.includes("empty") ||
-      // Nothing on our side failed: the source refused the request. Logging it
-      // as a 500 would bury a standing, known block in the error stream.
-      message === BOT_CHALLENGE_MESSAGE;
-
-    // Parser messages in the 422 class are written for the user ("deck is
-    // private", "no cards found"). Anything else is an internal failure whose
-    // text (upstream hostnames, timeouts, stack fragments) stays in the log.
-    if (isUserError) {
-      return NextResponse.json({ error: message }, { status: 422 });
-    }
-    logger.error(message, "POST /api/import/url");
-    return NextResponse.json({ error: "Import failed." }, { status: 500 });
+    return failureResponse(err);
   }
+}
+
+/** The HTTP status of each failure: 422 when nothing on our side failed. */
+const FAILURE_STATUS: Readonly<Record<UrlImportFailureCode, 422 | 500 | 502>> = {
+  source_not_recognised: 422,
+  deck_not_found: 422,
+  deck_private: 422,
+  no_cards: 422,
+  source_blocked: 422,
+  moxfield_refused: 422,
+  source_unavailable: 502,
+  import_failed: 500,
+};
+
+/**
+ * Answers a failed import with its code, which the import dialog puts into the player's words,
+ * and an English `error`.
+ *
+ * A 422's message is written by the importers. Any other text is internal (upstream hostnames,
+ * timeouts, stack fragments) and stays in the log.
+ */
+function failureResponse(cause: unknown): NextResponse {
+  const code = urlImportFailureCode(cause);
+  const status = FAILURE_STATUS[code];
+  const message = cause instanceof Error ? cause.message : "Import failed.";
+  if (cause instanceof MoxfieldRefusedError) {
+    // A deliberate refusal, not a fault here: logged so the owner can see
+    // how often it happens, and never retried by another route.
+    logger.warn("Moxfield refused the import", "POST /api/import/url", { status: cause.status });
+  }
+  if (status === 422) {
+    return NextResponse.json({ error: message, code }, { status });
+  }
+  logger.error(message, "POST /api/import/url");
+  return NextResponse.json({ error: "Import failed.", code }, { status });
 }

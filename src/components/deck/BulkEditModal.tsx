@@ -13,6 +13,8 @@ import {
 import { cn } from "@/components/ui/utils";
 import { useDialogClosing } from "@/hooks/useDialogClosing";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
+import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
+import type { TaggedLine } from "@/lib/deck/line-marks";
 import { exportToText, parseTextDecklist, type ImportResult } from "@/lib/deck/import";
 import {
   isEmptyBulkEdit,
@@ -108,12 +110,15 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
   const [typedText, setTypedText] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [message, setMessage] = useState("");
+  // The tags a saved list carried, which the deck does not keep.
+  const [taggedLines, setTaggedLines] = useState<readonly TaggedLine[]>([]);
   // Runs once the dialog has closed, or as it reopens before that, so it
   // always opens on the deck as it is, without the text typed before a close.
   const resetContent = useCallback(() => {
     setTypedText(null);
     setStatus("idle");
     setMessage("");
+    setTaggedLines([]);
   }, []);
   const closing = useDialogClosing(open, onOpenChange, resetContent);
   const focusReturn = useDialogFocusReturn();
@@ -193,6 +198,11 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
 
       setStatus("done");
       setMessage(t("bulkEdit.saved", { count: lineCount }));
+      if (parsed.taggedLines) {
+        // Named under the saved line, which stays until the player has read it.
+        setTaggedLines(parsed.taggedLines);
+        return;
+      }
       closing.closeSoon();
     } catch (err) {
       // The thrown text is diagnostic: it goes to the log, never on screen
@@ -271,6 +281,7 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
 
           {/* Status message */}
           {message && <SaveStatusMessage status={status} message={message} />}
+          <ImportLeftOutTags lines={taggedLines} />
 
           {/* Actions */}
           <div

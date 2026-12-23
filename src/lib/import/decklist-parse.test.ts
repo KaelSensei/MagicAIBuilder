@@ -245,4 +245,30 @@ describe("parsePlainTextDecklist", () => {
   it("tolerates CRLF line endings, which is what most downloads use", () => {
     expect(parsePlainTextDecklist("1 Sol Ring\r\n2 Island")).toHaveLength(2);
   });
+
+  it("seats the first two cards marked *CMDR*, wherever they are listed, and no third", () => {
+    const cards = parsePlainTextDecklist([
+      "1x Sol Ring",
+      "1x Sidar Kondo of Jamuraa *CMDR*",
+      "Sideboard",
+      "1x Vial Smasher the Fierce *CMDR* // the other half",
+      "1x Negate *CMDR*",
+    ].join("\n"));
+    expect(cards).toMatchObject([
+      { name: "Sol Ring", isCommander: false, isPartner: false, zone: "main" },
+      { name: "Sidar Kondo of Jamuraa", isCommander: true, isPartner: false, zone: "main" },
+      { name: "Vial Smasher the Fierce", isCommander: false, isPartner: true, zone: "main" },
+      { name: "Negate", isCommander: false, isPartner: false, zone: "sideboard" },
+    ]);
+  });
+
+  it("leaves a marked card where its Partner or Companion heading puts it", () => {
+    const cards = parsePlainTextDecklist(
+      "Partner\n1 Tymna the Weaver *CMDR*\nCompanion\n1 Lurrus of the Dream-Den *CMDR*"
+    );
+    expect(cards).toMatchObject([
+      { name: "Tymna the Weaver", isCommander: false, isPartner: true },
+      { name: "Lurrus of the Dream-Den", isCommander: false, isCompanion: true },
+    ]);
+  });
 });

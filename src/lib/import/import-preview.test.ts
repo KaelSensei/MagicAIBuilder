@@ -66,7 +66,23 @@ describe("buildImportPreview", () => {
       totalQuantity: 4,
       duplicateNames: ["Sol Ring"],
       ignoredNames: ["Missing Card"],
+      taggedLines: [],
     });
+  });
+
+  it("lists the cards whose site tags are left out, in the list's order", () => {
+    const tagged: UrlImportResult = {
+      ...result,
+      cards: [
+        { ...result.cards[0], tags: ["#Boss"] },
+        { ...result.cards[1], tags: [] },
+        { ...result.cards[3], tags: ["To buy"] },
+      ],
+    };
+    expect(buildImportPreview(tagged, foundCards).taggedLines).toEqual([
+      { name: "Atraxa, Praetors' Voice", tags: ["#Boss"] },
+      { name: "Command Tower", tags: ["To buy"] },
+    ]);
   });
 
   it("does not treat multiple copies as a duplicate decision", () => {
