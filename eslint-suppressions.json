@@ -836,7 +836,7 @@
   },
   "src/components/deck/ImportFromUrlTab.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     },
     "complexity": {
       "count": 1

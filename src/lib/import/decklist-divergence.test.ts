@@ -6,7 +6,8 @@
  * `parsePlainTextDecklist` (`lib/import/decklist-parse.ts`) serves the URL
  * importers (TappedOut, MTGTop8, MTGDecks, AetherHub). They disagree on the
  * Commander section, on count-less lines and on comments. Both read a line's
- * printing, finish mark and Archidekt category through `lib/deck/line-printing.ts`.
+ * printing, finish mark and Archidekt category through `lib/deck/line-printing.ts`, and its
+ * commander mark, tags and label through `lib/deck/line-marks.ts`.
  *
  * Each case feeds one decklist from `fixtures/decklists/` to both parsers and
  * pins both outputs exactly, odd parts included. Nothing here says which
@@ -309,21 +310,55 @@ const CORPUS: readonly CorpusCase[] = [
   }),
   fixtureCase("tappedout-cmdr-marker.txt", {
     source: "TappedOut-style `*CMDR*` marker, as `exportTappedOut` writes it",
-    paste: pasteResult({}, [
-      pasted(1, "Atraxa, Praetors' Voice *CMDR*"),
+    paste: pasteResult({ commander: "Atraxa, Praetors' Voice" }, [
       pasted(1, "Sol Ring"),
       pasted(8, "Forest"),
     ]),
     url: [
-      fetched("main", 1, "Atraxa, Praetors' Voice *CMDR*"),
+      fetched("commander", 1, "Atraxa, Praetors' Voice"),
       fetched("main", 1, "Sol Ring"),
       fetched("main", 8, "Forest"),
     ],
-    od04: [
-      {
-        open: "OD-04 does not mention the `*CMDR*` marker; both parsers keep it in the name and file the commander in the main deck",
+    od04: [],
+  }),
+  fixtureCase("site-tags-and-labels.txt", {
+    source:
+      "Moxfield `#tag` and `#!globaltag`, and an Archidekt `^label,#colour^`, after the printing and the finish mark",
+    paste: {
+      ...pasteResult({ commander: "Atraxa, Praetors' Voice" }, [
+        inPrinting(pasted(1, "Sol Ring"), "c21", "263"),
+        inPrinting(pasted(1, "Arcane Signet"), "eld", "331"),
+        pasted(8, "Island"),
+      ]),
+      commandZonePrintings: {
+        commander: { setCode: "2x2", collectorNumber: "190" },
       },
+      taggedLines: [
+        { name: "Atraxa, Praetors' Voice", tags: ["#Boss"] },
+        { name: "Sol Ring", tags: ["#Mana Rock", "#!Staple"] },
+        { name: "Arcane Signet", tags: ["To buy"] },
+      ],
+    },
+    url: [
+      {
+        ...inPrinting(
+          fetched("commander", 1, "Atraxa, Praetors' Voice"),
+          "2x2",
+          "190"
+        ),
+        tags: ["#Boss"],
+      },
+      {
+        ...inPrinting(fetched("main", 1, "Sol Ring"), "c21", "263"),
+        tags: ["#Mana Rock", "#!Staple"],
+      },
+      {
+        ...inPrinting(fetched("main", 1, "Arcane Signet"), "eld", "331"),
+        tags: ["To buy"],
+      },
+      fetched("main", 8, "Island"),
     ],
+    od04: [],
   }),
   fixtureCase("commander-heading-without-deck-heading.txt", {
     source:
@@ -558,7 +593,7 @@ describe("decklist parser divergence corpus", () => {
     }
   );
 
-  it("currently files different cards in different slots for 7 of the 13 inputs (pinned; OD-04 and B2-27 settle it)", () => {
+  it("currently files different cards in different slots for 7 of the 14 inputs (pinned; OD-04 and B2-27 settle it)", () => {
     const divergent = CORPUS.filter(({ input }) => !parsersAgree(input)).map(
       ({ fixture }) => fixture
     );

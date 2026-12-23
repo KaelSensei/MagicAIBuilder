@@ -13,6 +13,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import { logger } from "@/lib/logger";
 import { ImportFromUrlTab } from "@/components/deck/ImportFromUrlTab";
 import { ImportFileButton } from "@/components/deck/ImportFileButton";
+import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
@@ -135,6 +136,7 @@ function TextImportPreview({
           {t("import.url.duplicates", { names: duplicateNames.join(", ") })}
         </p>
       )}
+      <ImportLeftOutTags lines={preview.taggedLines ?? []} />
       <ul className="mt-2 max-h-32 overflow-y-auto text-[var(--text-secondary)]">
         {preview.cards.map((card, index) => (
           <li

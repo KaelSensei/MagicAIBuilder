@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { logger } from "@/lib/logger";
 import { isMoxfieldRefusal } from "@/lib/import/moxfield-refusal";
 import type {
   MoxfieldUserDeckPage,
@@ -137,12 +138,10 @@ export function MoxfieldProfileImport({
         setStatus("idle");
       } catch (cause) {
         if (requestId !== latestRequestId.current) return;
+        // The thrown text is diagnostic: it goes to the log, never on screen (I-01).
+        logger.error("Unexpected error", "MoxfieldProfileImport.load", cause);
         setStatus("error");
-        setError({
-          message:
-            cause instanceof Error ? cause.message : tProfiles("loadFailed"),
-          retryable: true,
-        });
+        setError({ message: tProfiles("loadFailed"), retryable: true });
       }
     },
     [t, tProfiles]
