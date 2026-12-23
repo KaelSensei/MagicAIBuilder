@@ -58,7 +58,7 @@ interface MainZoneToolbarProps extends Omit<
 
 /** Closes the filter's fields on a phone, where they hide the toolbar. */
 function CloseFilterButton(
-  button: Pick<ComponentProps<"button">, "ref" | "onClick">
+  button: Readonly<Pick<ComponentProps<"button">, "ref" | "onClick">>
 ) {
   const t = useTranslations("builder.deckFilter");
   return (

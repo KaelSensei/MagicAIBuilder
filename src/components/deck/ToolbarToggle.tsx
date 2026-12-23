@@ -26,7 +26,7 @@ export function ToolbarToggle({
   label,
   isOn,
   ...button
-}: ToolbarToggleProps) {
+}: Readonly<ToolbarToggleProps>) {
   return (
     <button
       {...button}

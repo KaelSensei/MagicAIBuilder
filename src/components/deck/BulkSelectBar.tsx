@@ -53,7 +53,10 @@ interface SelectAllButtonProps
 }
 
 /** Ticks every card, or unticks them once they all are. */
-function SelectAllButton({ allSelected, ...button }: SelectAllButtonProps) {
+function SelectAllButton({
+  allSelected,
+  ...button
+}: Readonly<SelectAllButtonProps>) {
   const t = useTranslations("deck");
   const label = allSelected ? t("bulk.deselectAll") : t("bulk.selectAll");
   return (

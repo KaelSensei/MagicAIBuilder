@@ -52,7 +52,7 @@ export function useDeckViewFilter(
   deckId: string,
   mainCards: readonly DeckCard[]
 ): DeckFilterControl {
-  const [stored, setSession] = useState<FilterSession | null>(null);
+  const [stored, setStored] = useState<FilterSession | null>(null);
   const session = stored?.deckId === deckId ? stored : null;
   const filter = session?.filter ?? NO_DECK_FILTER;
   const translationOf = useLocalizedDeckLookup();
@@ -68,6 +68,6 @@ export function useDeckViewFilter(
       ? hiddenAdditions(session.known, mainCards, matches)
       : [],
     setFilter: (next) =>
-      setSession({ deckId, filter: next, known: copiesByName(mainCards) }),
+      setStored({ deckId, filter: next, known: copiesByName(mainCards) }),
   };
 }
