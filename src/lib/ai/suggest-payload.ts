@@ -1,6 +1,7 @@
 import type { Deck } from "@/lib/deck/types";
 import type { BracketScore, DeckStats } from "@/lib/deck/analysis-types";
 import { detectArchetypes } from "@/lib/ai/archetypes";
+import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
 import type { AIAnalysisOptions } from "./suggestion-types";
 
 /**
@@ -101,7 +102,7 @@ export function buildSuggestPayload(
     avgCmc: stats.avgCmc,
     bracket,
     bracketDimensions: bracketScore?.dimensions,
-    bracketWarnings: bracketScore?.warnings,
+    bracketWarnings: bracketScore?.warnings.map(englishDeckWarning),
     targetBracket: deck.targetBracket,
     budget: deck.budget,
     gameChangersCount: stats.gameChangersCount,

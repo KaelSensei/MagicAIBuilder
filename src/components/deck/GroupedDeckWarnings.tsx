@@ -4,20 +4,22 @@
  * errors first, as an alert, then the optional strategy suggestions and
  * advice.
  *
- * Deck building (ui), inside `BracketWarnings`. The English warnings of
- * `scoreBracket` are grouped by their wording (`groupDeckWarnings`); a
- * strategy note already worded in the player's language, such as the target
- * mismatch (I-77 11.3), joins the strategy group after them.
+ * Deck building (ui), inside `BracketWarnings`. The warnings of `scoreBracket`
+ * are grouped by their kind (`groupDeckWarnings`) and worded in the player's
+ * language (`deckWarningText`); a strategy note that comes already worded, such
+ * as the target mismatch (I-77 11.3), joins the strategy group after them.
  *
  * @module deck/GroupedDeckWarnings
  */
 import { AlertCircle, AlertTriangle, Lightbulb } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { DeckWarning } from "@/lib/deck/deck-warning";
 import { groupDeckWarnings } from "@/lib/deck/warning-groups";
+import { deckWarningText } from "./deck-warning-text";
 
 interface GroupedDeckWarningsProps {
-  /** The English warnings of `BracketScore.warnings`, grouped by wording. */
-  readonly warnings: readonly string[];
+  /** The warnings of `BracketScore.warnings`, grouped by their kind. */
+  readonly warnings: readonly DeckWarning[];
   /** Strategy suggestions already in the player's language, listed after the grouped ones. */
   readonly strategyNotes?: readonly string[];
 }
@@ -61,24 +63,28 @@ export function GroupedDeckWarnings({
   strategyNotes = [],
 }: GroupedDeckWarningsProps) {
   const t = useTranslations("deck");
+  const tWarning = useTranslations("deck.deckWarning");
   const groups = groupDeckWarnings(warnings);
-  const strategy = [...groups.strategy, ...strategyNotes];
+  const textsOf = (group: readonly DeckWarning[]) =>
+    group.map((warning) => deckWarningText(tWarning, warning));
+  const strategy = [...textsOf(groups.strategy), ...strategyNotes];
+  const advice = textsOf(groups.advice);
 
   return (
     <div className="space-y-2.5">
       <WarningSection
         title={t("bracket.warningGroups.legality")}
-        warnings={groups.legality}
+        warnings={textsOf(groups.legality)}
         tone="red"
         blocking
       />
-      {(strategy.length > 0 || groups.advice.length > 0) && (
+      {(strategy.length > 0 || advice.length > 0) && (
         <section className="space-y-2.5 border-t border-[var(--line)] pt-2.5" aria-label={t("bracket.warningGroups.optional")}>
           <p className="text-xs font-medium text-[var(--text-secondary)]">
             {t("bracket.warningGroups.optional")}
           </p>
           <WarningSection title={t("bracket.warningGroups.strategy")} warnings={strategy} tone="amber" />
-          <WarningSection title={t("bracket.warningGroups.advice")} warnings={groups.advice} tone="blue" />
+          <WarningSection title={t("bracket.warningGroups.advice")} warnings={advice} tone="blue" />
         </section>
       )}
     </div>

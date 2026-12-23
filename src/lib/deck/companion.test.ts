@@ -1,14 +1,15 @@
 import { describe, it, expect } from "vitest";
+import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
 import {
   LUTRI_SPELLCHASER_NAME,
   deckCardsForCompanionCheck,
-  describeCompanionCondition,
   detectCompanionCondition,
   detectCompanionConditionFromDeckCard,
   getCompanionDeckWarnings,
   isBannedCompanionInCommander,
   isScryfallCompanionCard,
   validateCompanionCondition,
+  type CompanionCheck,
   type CompanionCondition,
 } from "@/lib/deck/companion";
 import type { Deck, DeckCard } from "@/lib/deck/types";
@@ -46,6 +47,16 @@ function dcard(overrides: Partial<DeckCard> = {}): DeckCard {
     zone: "main",
     ...overrides,
   };
+}
+
+/** What breaks the companion's rule, in the prompt's English; empty when nothing does. */
+function reasonOf(check: CompanionCheck): string {
+  return check.valid ? "" : englishDeckWarning(check.reason);
+}
+
+/** The deck's companion warnings in the prompt's English. */
+function companionWarningTexts(deck: Deck): readonly string[] {
+  return getCompanionDeckWarnings(deck).map(englishDeckWarning);
 }
 
 describe("deckCardsForCompanionCheck", () => {
@@ -104,19 +115,16 @@ describe("detectCompanionCondition", () => {
   });
 
   it.each([
-    ["Jegantha, the Wellspring", "Each mana cost must contain no more than one of each mana symbol"],
-    ["Kaheera, the Orphanage", "creatures, lands, and cards with Companion"],
-    ["Obosh, the Preypiercer", "odd mana values among nonland"],
-    ["Umori, the Collector", "single card type"],
-    ["Yorion, Sky Nomad", "at least 61 cards"],
-    ["Zirda, the Dawnwaker", "Zirda"],
-  ] as const)("detects %s as custom rule", (name, fragment) => {
+    ["Jegantha, the Wellspring", "jegantha"],
+    ["Kaheera, the Orphanage", "kaheera"],
+    ["Obosh, the Preypiercer", "obosh"],
+    ["Umori, the Collector", "umori"],
+    ["Yorion, Sky Nomad", "yorion"],
+    ["Zirda, the Dawnwaker", "zirda"],
+  ] as const)("detects %s as custom rule", (name, rule) => {
     const c = scryfall({ name, keywords: ["Companion"] });
     const cond = detectCompanionCondition(c);
-    expect(cond?.type).toBe("custom");
-    if (cond?.type === "custom") {
-      expect(cond.description).toContain(fragment);
-    }
+    expect(cond).toEqual({ type: "custom", rule });
   });
 
   it("falls back to generic custom for unknown Companion card", () => {
@@ -126,10 +134,7 @@ describe("detectCompanionCondition", () => {
       oracle_text: "Companion — Something new.",
     });
     const cond = detectCompanionCondition(c);
-    expect(cond?.type).toBe("custom");
-    if (cond?.type === "custom") {
-      expect(cond.description).toContain("Oracle text");
-    }
+    expect(cond).toEqual({ type: "custom", rule: "oracleText" });
   });
 });
 
@@ -188,7 +193,7 @@ describe("validateCompanionCondition", () => {
       null
     );
     expect(result.valid).toBe(false);
-    expect(result.reason).toContain("Sun Titan");
+    expect(reasonOf(result)).toContain("Sun Titan");
   });
 
   // "Each permanent card in your starting deck has mana value 2 or less": Lurrus's Oracle text,
@@ -260,7 +265,7 @@ describe("validateCompanionCondition", () => {
     expect(validateCompanionCondition({ type: "none" }, [], null, null).valid).toBe(true);
     expect(
       validateCompanionCondition(
-        { type: "custom", description: "Check oracle" },
+        { type: "custom", rule: "oracleText" },
         [dcard({ cmc: 99 })],
         null,
         null
@@ -271,7 +276,7 @@ describe("validateCompanionCondition", () => {
   it("returns valid for singleton type", () => {
     expect(
       validateCompanionCondition(
-        { type: "singleton", comment: "Test" },
+        { type: "singleton" },
         [dcard({ name: "A" }), dcard({ name: "B" })],
         null,
         null
@@ -287,7 +292,9 @@ describe("validateCompanionCondition", () => {
       null
     );
     expect(bad.valid).toBe(false);
-    expect(bad.reason).toContain("multicolor");
+    expect(reasonOf(bad)).toBe(
+      "Companion needs mono-color identity on each card; 1 multicolor card(s)"
+    );
 
     const ok = validateCompanionCondition(
       { type: "mono_color", color: "W" },
@@ -304,8 +311,10 @@ describe("validateCompanionCondition", () => {
       dcard({ id: "2", name: "B", typeLine: "Creature", cmc: 1 }),
     ];
     expect(
-      validateCompanionCondition({ type: "nonland_maximum", value: 1 }, cards, null, null).valid
-    ).toBe(false);
+      reasonOf(
+        validateCompanionCondition({ type: "nonland_maximum", value: 1 }, cards, null, null)
+      )
+    ).toBe("Companion allows at most 1 nonlands; you have 2");
     expect(
       validateCompanionCondition({ type: "nonland_maximum", value: 2 }, cards, null, null).valid
     ).toBe(true);
@@ -321,7 +330,7 @@ describe("validateCompanionCondition", () => {
       prt
     );
     expect(result.valid).toBe(false);
-    expect(result.reason).toContain("Big Cmd");
+    expect(reasonOf(result)).toContain("Big Cmd");
   });
 
   it("truncates max_cmc violator list after three names", () => {
@@ -333,7 +342,7 @@ describe("validateCompanionCondition", () => {
     ];
     const result = validateCompanionCondition({ type: "max_cmc", value: 2 }, deckCards, null, null);
     expect(result.valid).toBe(false);
-    expect(result.reason).toContain("…");
+    expect(reasonOf(result)).toContain("…");
   });
 
   it("samples max_cmc violators alphabetically regardless of deck order", () => {
@@ -346,8 +355,8 @@ describe("validateCompanionCondition", () => {
     const rule = { type: "max_cmc", value: 2 } satisfies CompanionCondition;
     const forward = validateCompanionCondition(rule, deckCards, null, null);
     const reversed = validateCompanionCondition(rule, [...deckCards].reverse(), null, null);
-    expect(forward.reason).toBe(reversed.reason);
-    expect(forward.reason).toContain(
+    expect(reasonOf(forward)).toBe(reasonOf(reversed));
+    expect(reasonOf(forward)).toContain(
       "check: Avenger of Zendikar, Blightsteel Colossus, craterhoof Behemoth, …"
     );
   });
@@ -357,27 +366,7 @@ describe("validateCompanionCondition", () => {
       dcard({ id, name: "Craterhoof Behemoth", typeLine: "Creature", cmc: 8 })
     );
     const result = validateCompanionCondition({ type: "max_cmc", value: 2 }, deckCards, null, null);
-    expect(result.reason).toMatch(/check: Craterhoof Behemoth$/);
-  });
-});
-
-describe("describeCompanionCondition", () => {
-  it("describes max CMC", () => {
-    expect(describeCompanionCondition({ type: "max_cmc", value: 2 })).toBe("Each permanent card's mana value ≤ 2");
-  });
-
-  it("describes custom", () => {
-    expect(
-      describeCompanionCondition({ type: "custom", description: "Custom rule" })
-    ).toBe("Custom rule");
-  });
-
-  it("covers all condition kinds", () => {
-    expect(describeCompanionCondition({ type: "none" })).toContain("restriction");
-    expect(describeCompanionCondition({ type: "even_cmc" })).toContain("even");
-    expect(describeCompanionCondition({ type: "mono_color", color: "R" })).toContain("one color");
-    expect(describeCompanionCondition({ type: "nonland_maximum", value: 5 })).toContain("5");
-    expect(describeCompanionCondition({ type: "singleton", comment: "Only one" })).toBe("Only one");
+    expect(reasonOf(result)).toMatch(/check: Craterhoof Behemoth$/);
   });
 });
 
@@ -420,7 +409,7 @@ describe("getCompanionDeckWarnings", () => {
       commander: dcard({ id: "cmd", name: "Mono White", colorIdentity: ["W"] }),
       companion: dcard({ id: "comp", name: "Odd Companion", colorIdentity: ["G", "B", "G", "W"] }),
     };
-    expect(getCompanionDeckWarnings(deck)).toContain(
+    expect(companionWarningTexts(deck)).toContain(
       "Companion color identity (B, G) is outside commander identity"
     );
   });
@@ -432,7 +421,7 @@ describe("getCompanionDeckWarnings", () => {
       category: "companion",
       colorIdentity: ["U", "R"],
     });
-    const w = getCompanionDeckWarnings(deck);
+    const w = companionWarningTexts(deck);
     expect(w.some((x) => x.includes("banned"))).toBe(true);
   });
 
@@ -451,12 +440,12 @@ describe("getCompanionDeckWarnings", () => {
       colorIdentity: ["R", "B"],
       oracleText: "Companion — …",
     });
-    const w = getCompanionDeckWarnings(deck);
+    const w = companionWarningTexts(deck);
     expect(w.some((x) => x.toLowerCase().includes("identity"))).toBe(true);
   });
 
   it("returns empty warnings when there is no companion", () => {
-    expect(getCompanionDeckWarnings(baseDeck())).toEqual([]);
+    expect(companionWarningTexts(baseDeck())).toEqual([]);
   });
 
   it("adds Lurrus mechanical warning when commander exceeds CMC 2", () => {
@@ -475,7 +464,7 @@ describe("getCompanionDeckWarnings", () => {
       colorIdentity: ["W", "B"],
       oracleText: "",
     });
-    const w = getCompanionDeckWarnings(deck);
+    const w = companionWarningTexts(deck);
     expect(w.some((x) => x.includes("≤ 2") || x.includes("mana value"))).toBe(true);
   });
 
@@ -496,7 +485,7 @@ describe("getCompanionDeckWarnings", () => {
     });
     deck.cards = [dcard({ name: "Odd Spell", cmc: 3, quantity: 3, typeLine: "Creature" })];
 
-    expect(getCompanionDeckWarnings(deck)).toContain(
+    expect(companionWarningTexts(deck)).toContain(
       "Companion needs even mana values on nonland cards; 3 card(s) have odd mana value"
     );
   });
@@ -520,7 +509,7 @@ describe("getCompanionDeckWarnings", () => {
       dcard({ name: "Bolt", cmc: 1, zone: "main" }),
       dcard({ name: "Expensive Side", cmc: 10, zone: "maybeboard" }),
     ];
-    const w = getCompanionDeckWarnings(deck);
+    const w = companionWarningTexts(deck);
     expect(w.some((x) => x.includes("mana value"))).toBe(false);
   });
 
@@ -538,7 +527,7 @@ describe("getCompanionDeckWarnings", () => {
       category: "companion",
       colorIdentity: ["U", "R"],
     });
-    const w = getCompanionDeckWarnings(deck);
+    const w = companionWarningTexts(deck);
     expect(w.length).toBeGreaterThanOrEqual(2);
     expect(w.some((x) => x.includes("banned"))).toBe(true);
     expect(w.some((x) => x.includes("identity"))).toBe(true);
