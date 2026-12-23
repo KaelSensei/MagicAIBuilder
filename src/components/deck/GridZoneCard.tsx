@@ -73,6 +73,7 @@ export function GridZoneCard({
   return (
     <div
       ref={setNodeRef}
+      data-deck-card={card.id}
       {...gestures}
       className={cn(
         "relative group/card",

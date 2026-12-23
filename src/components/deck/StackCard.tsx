@@ -144,6 +144,7 @@ export const StackCard = memo(function StackCard({
   return (
     <li
       ref={setNodeRef}
+      data-deck-card={card.id}
       {...gestures}
       {...raising.handlers}
       className={cn(

@@ -34,7 +34,7 @@ function CommandZoneTile({
   imageClassName,
 }: CommandZoneTileProps) {
   return (
-    <div className="group/card relative">
+    <div data-deck-card={card.id} className="group/card relative">
       <DeckCardImage
         card={card}
         onCardClick={onCardClick}

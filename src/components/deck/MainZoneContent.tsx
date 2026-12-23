@@ -85,6 +85,7 @@ function DraggableDeckCard({
   return (
     <div
       ref={setNodeRef}
+      data-deck-card={card.id}
       style={style}
       {...gestures}
       className={cn(

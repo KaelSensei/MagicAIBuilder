@@ -159,7 +159,11 @@ export function SecondaryZoneContent({
         {cards.map((card) => {
           const isSelected = selection.ids.has(card.id);
           return (
-            <div key={card.id} className="relative group/card">
+            <div
+              key={card.id}
+              data-deck-card={card.id}
+              className="relative group/card"
+            >
               <CardSelectBox
                 cardName={card.name}
                 isSelected={isSelected}
@@ -214,6 +218,7 @@ export function SecondaryZoneContent({
           return (
             <div
               key={card.id}
+              data-deck-card={card.id}
               className={cn(
                 "flex items-center gap-1 group/zone rounded transition-colors max-sm:flex-wrap",
                 isSelected && "bg-[var(--accent)]/8"
