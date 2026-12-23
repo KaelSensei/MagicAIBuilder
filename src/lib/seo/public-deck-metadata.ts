@@ -10,9 +10,11 @@ import "server-only";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
-import { fetchDeckForViewer } from "@/lib/deck/deck-for-request";
+import {
+  fetchDeckForViewer,
+  fetchForkSource,
+} from "@/lib/deck/deck-for-request";
 import type { DeckForViewer } from "@/lib/deck/deck-for-viewer";
-import { findPublicForkSource } from "@/lib/deck/public-fork-source";
 import { displayNameOf } from "@/lib/social/display-name";
 import { alternatesFor, localePath, servedLocaleFor } from "./alternates";
 import { deckImagePath, deckImageVersion, DECK_IMAGE_SIZE } from "./deck-image";
@@ -71,7 +73,7 @@ export async function publicDeckMetadata({
   const path = `/deck/${id}`;
   const [imageText, forkedFrom] = await Promise.all([
     getTranslations({ locale, namespace: "deck.socialImage" }),
-    findPublicForkSource(deck.forkedFromDeckId),
+    fetchForkSource(deck.forkedFromDeckId),
   ]);
   // Built from stored data by /og/deck/[id]. Not the commander's art crop:
   // Scryfall's crop cuts the artist credit, and art alone says nothing of the deck.

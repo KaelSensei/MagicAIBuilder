@@ -1,7 +1,7 @@
 "use client";
 /**
  * The public page of a deck (`/deck/[id]`), open to visitors without an
- * account: the commander, the list, then the primer and the discussion.
+ * account: the command zone, the list, then the primer and the discussion.
  *
  * Community context (ui). The list comes before the discussion because it is
  * what a visitor opens the page for.
@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { Pencil } from "lucide-react";
 import type { PublicDeck } from "@/lib/deck/public-deck";
 import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
+import type { ForkCredit } from "@/lib/deck/fork-credit";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
 import { DeckRatingPanel } from "@/components/community/DeckRatingPanel";
 import { DeckCommentPanel } from "@/components/community/DeckCommentPanel";
@@ -30,20 +31,23 @@ import { ViewerExportButton } from "@/components/deck/ViewerExportButton";
 import { currentDataAsOfFacts } from "@/lib/deck/data-as-of";
 import {
   commandSlotOf,
+  commandZoneRowsOf,
   isCommanderRow,
 } from "@/lib/deck/bulk-edit-command-zone";
 import { bracketTagClass } from "@/components/deck/bracket-badge-styles";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 
 interface PublicDeckViewProps {
   readonly deck: PublicDeck;
   /** Anonymous viewers see the aggregate but cannot rate. */
   readonly isSignedIn: boolean;
+  /** The deck this one was copied from, as the page may credit it. */
+  readonly forkCredit?: ForkCredit | null;
   /** The public decks forked from this one, read by the page. */
   readonly inspiredForks?: InspiredForks;
 }
 
-const QUIET_ACTION_CLASS =
-  "flex items-center gap-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]";
+const QUIET_ACTION_CLASS = `flex items-center gap-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] ${TOUCH_MIN_HEIGHT}`;
 
 /** Who built the deck, linked to their profile when they have one. */
 function DeckAuthor({ user }: { readonly user: PublicDeck["user"] }) {
@@ -111,20 +115,18 @@ function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
 export function PublicDeckView({
   deck,
   isSignedIn,
+  forkCredit,
   inspiredForks,
 }: PublicDeckViewProps) {
   const t = useTranslations("deck");
-  const commandZone = (["commander", "partner"] as const).flatMap(
-    (slot) => deck.cards.find((card) => commandSlotOf(card) === slot) ?? []
-  );
-  const nonCommanderCards = deck.cards.filter((card) => !isCommanderRow(card));
+  const listedCards = deck.cards.filter((card) => commandSlotOf(card) === null);
   const viewer = { isSignedIn, isOwner: deck.isOwner };
 
   return (
     <main id="main-content" className={DECK_PAGE_CLASS}>
       <DeckShowcase
-        commandZone={commandZone}
-        cards={nonCommanderCards}
+        commandZone={commandZoneRowsOf(deck.cards)}
+        cards={listedCards}
         header={<PublicDeckHeader deck={deck} />}
         actions={
           <>
@@ -132,15 +134,7 @@ export function PublicDeckView({
               deckId={deck.id}
               deckName={deck.name}
               isSignedIn={isSignedIn}
-              forkedFrom={
-                deck.forkedFromDeckId && deck.forkedFromDeckName
-                  ? {
-                      id: deck.forkedFromDeckId,
-                      name: deck.forkedFromDeckName,
-                      author: deck.forkedFromUserName ?? null,
-                    }
-                  : undefined
-              }
+              forkCredit={forkCredit}
               inspiredForks={inspiredForks}
               exportAction={<ViewerExportButton deck={deck} />}
             />
@@ -148,7 +142,7 @@ export function PublicDeckView({
               {deck.isOwner ? (
                 <Link
                   href={`/builder/${deck.id}`}
-                  className={QUIET_ACTION_CLASS}
+                  className={`${QUIET_ACTION_CLASS} ${TOUCH_MIN_WIDTH}`}
                 >
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   {t("share.editDeck")}

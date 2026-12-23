@@ -8,6 +8,9 @@
  * and the copy of a public one are the real route's, and only the 401 a real
  * visitor meets there is answered by the test.
  *
+ * Then the page of such a copy: whom it credits, and its companion (I-36
+ * requirement 6.3).
+ *
  * Captures of each answer are saved with the test's results.
  *
  * @module e2e/deck-fork
@@ -129,5 +132,58 @@ test.describe("Copying someone else's deck", () => {
       page.getByText("Il faut un compte pour enregistrer ce deck.")
     ).toBeVisible();
     await expectAnswerFits(page, testInfo, "public-visitor");
+  });
+});
+
+/** A commander and a companion, both of which a copy keeps. */
+const COMPANION_DECK = {
+  name: "Credited Original",
+  cards: [
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000631",
+      name: "Tymna the Weaver",
+      category: "commander",
+      isCommander: true,
+    },
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000632",
+      name: "Lurrus of the Dream-Den",
+      category: "companion",
+    },
+  ],
+} as const;
+
+test.describe("The page of a copied deck", () => {
+  test("links its original while that deck is public, names it without a link afterwards, and shows the companion", async ({
+    page,
+    request,
+    seededDeck,
+  }, testInfo) => {
+    const originalId = await seededDeck.create(COMPANION_DECK);
+    await publishDeckThroughApi(request, originalId);
+    const copied = await request.post(`/api/decks/${originalId}/fork`);
+    expect(copied.ok()).toBe(true);
+    const { id: copyId }: { readonly id: string } = await copied.json();
+    seededDeck.adopt(copyId);
+    await publishDeckThroughApi(request, copyId);
+    await suppressOnboarding(page);
+    await page.setViewportSize(PHONE);
+
+    await page.goto(`/fr/deck/${copyId}`);
+    const link = page.getByRole("link", { name: /^Credited Original/ });
+    await expect(link).toHaveAttribute("href", `/fr/deck/${originalId}`);
+    await expect(
+      page.getByText("Lurrus of the Dream-Den", { exact: true })
+    ).toBeVisible();
+    await expectAnswerFits(page, testInfo, "copy-of-a-public-deck");
+
+    const hidden = await request.patch(`/api/decks/${originalId}`, {
+      data: { isPublic: false },
+    });
+    expect(hidden.ok()).toBe(true);
+    await page.reload();
+    await expect(page.getByText(/^Copie de Credited Original/)).toBeVisible();
+    await expect(link).toHaveCount(0);
+    await expectAnswerFits(page, testInfo, "copy-of-a-private-deck");
   });
 });
