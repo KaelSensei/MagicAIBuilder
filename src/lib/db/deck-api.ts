@@ -410,6 +410,8 @@ export interface AddCardPayload {
   isCommander?: boolean;
   isPartner?: boolean;
   zone?: "main" | "sideboard" | "maybeboard"; // Target zone (defaults to "main")
+  /** The private note of a removed card that comes back; a card added anew has none. */
+  notes?: string | null;
 }
 
 /**

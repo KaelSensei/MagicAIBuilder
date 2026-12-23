@@ -59,6 +59,8 @@ export interface NewDeckCard {
   readonly isCommander: boolean;
   readonly isPartner: boolean;
   readonly zone: string;
+  /** The private note of a row that comes back after a removal; absent or `null` for none. */
+  readonly notes?: string | null;
 }
 
 /** A card row as stored: its database id, its deck and its private note. */
