@@ -27,14 +27,10 @@ import { gridColsClass } from "@/components/deck/grid-cols";
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
 import { rulebreakerAdmissions } from "@/lib/deck/color-identity";
+import { EDITABLE_CATEGORIES } from "@/lib/deck/editable-categories";
 import type { CardGroup } from "@/lib/deck/sort";
 import type { Deck, DeckCard, CardCategory } from "@/lib/deck/types";
 import type { RulebreakerAdmission } from "@/modules/format-rules";
-
-const CARD_CATEGORIES: readonly CardCategory[] = [
-  "creature", "instant", "sorcery", "artifact", "enchantment", "planeswalker",
-  "land", "ramp", "draw", "removal", "boardWipe", "winCondition", "protection", "other",
-];
 
 // Draggable card list item (for intra-deck category drag)
 function DraggableDeckCard({
@@ -122,14 +118,14 @@ function DraggableDeckCard({
               id={`category-${card.id}`}
               value={card.category}
               onChange={(event) => {
-                const category = CARD_CATEGORIES.find(
+                const category = EDITABLE_CATEGORIES.find(
                   (candidate) => candidate === event.currentTarget.value
                 );
                 if (category) onChangeCategory(card.id, category);
               }}
               className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text-primary)]"
             >
-              {CARD_CATEGORIES.map((category) => (
+              {EDITABLE_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
                   {t(`categories.${category}`)}
                 </option>

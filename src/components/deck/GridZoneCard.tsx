@@ -18,13 +18,9 @@ import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViol
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
 import { cn } from "@/components/ui/utils";
+import { EDITABLE_CATEGORIES } from "@/lib/deck/editable-categories";
 import type { CardCategory, DeckCard } from "@/lib/deck/types";
 import type { RulebreakerAdmission } from "@/modules/format-rules";
-
-const EDITABLE_CATEGORIES: readonly CardCategory[] = [
-  "creature", "instant", "sorcery", "artifact", "enchantment", "planeswalker",
-  "land", "ramp", "draw", "removal", "boardWipe", "winCondition", "protection", "other",
-];
 
 interface GridZoneCardProps {
   readonly card: DeckCard;
