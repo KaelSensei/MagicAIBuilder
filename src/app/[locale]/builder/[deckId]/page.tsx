@@ -92,10 +92,8 @@ import { getFormatConfig, type DeckFormat } from "@/lib/deck/formats";
 import type { PairingCard } from "@/lib/deck/partner-abilities";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
-import {
-  KeyboardShortcutsModal,
-  KeyboardShortcutsTrigger,
-} from "@/components/layout/KeyboardShortcutsModal";
+import { KeyboardShortcutsModalSlot } from "@/components/layout/KeyboardShortcutsModalSlot";
+import { KeyboardShortcutsTrigger } from "@/components/layout/KeyboardShortcutsTrigger";
 import { motion } from "framer-motion";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
@@ -1487,7 +1485,7 @@ export default function BuilderPage() {
       {/* Toast notifications */}
 
       {/* Keyboard shortcuts modal */}
-      <KeyboardShortcutsModal />
+      <KeyboardShortcutsModalSlot />
       <ExternalCardDropTarget zone={activeZone} />
 
       {/* Playtest modal — mounted closed, so its code loads once the builder is idle */}

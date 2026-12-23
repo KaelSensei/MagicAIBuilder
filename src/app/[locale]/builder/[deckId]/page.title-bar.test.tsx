@@ -18,7 +18,16 @@ import { http, HttpResponse } from "msw";
 import type { Session } from "next-auth";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import {
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
+import { keyboardShortcutsModalCode } from "@/components/layout/KeyboardShortcutsModalSlot";
 import { focusRingClassName } from "@/components/ui/focus";
 import { useDeckStore } from "@/lib/deck/store";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
@@ -91,6 +100,9 @@ async function openAtraxa(locale: "en" | "fr" = "en"): Promise<HTMLElement> {
   );
   return screen.findByRole("heading", { level: 1, name: DECK_NAME });
 }
+
+// As an idle page does: the list then opens at once, not after its loading state.
+beforeAll(() => keyboardShortcutsModalCode.load());
 
 beforeEach(() => {
   api.reset();

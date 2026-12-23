@@ -8,7 +8,7 @@
  * `HeaderDeckActionsSlot` does for the header's deck actions.
  *
  * The slot is mounted with the builder, closed, and opens on the UI store's
- * export flag (the Export button, Ctrl/Cmd+E), as `KeyboardShortcutsModal`
+ * export flag (the Export button, Ctrl/Cmd+E), as `KeyboardShortcutsModalSlot`
  * reads its own. So the chunk is loaded once the builder is idle; a press
  * before then shows the dialog's loading state, and a chunk that fails to
  * load says so in the dialog, with Try again (`OnDemandDialog`).

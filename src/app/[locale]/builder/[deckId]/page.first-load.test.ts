@@ -96,6 +96,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Bulk Edit, in the title bar",
   },
   {
+    file: "src/components/layout/KeyboardShortcutsModal.tsx",
+    loadedBy: "src/components/layout/KeyboardShortcutsModalSlot.tsx",
+    shown: "after a press on the shortcuts button of the title bar, or on ?",
+  },
+  {
     file: "src/components/deck/ShoppingListModal.tsx",
     loadedBy: "src/components/deck/ShoppingListModalSlot.tsx",
     shown: "after a press on Shopping list, in the collection panel",
