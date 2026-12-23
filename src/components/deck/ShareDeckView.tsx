@@ -28,6 +28,7 @@ import {
 } from "@/lib/deck/average-mana-value";
 import { manaCurveOf } from "@/lib/deck/curve-breakdown";
 import type { PlayedDeckCounts } from "@/lib/deck/played-deck-counts";
+import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
 import { sharedDeckCounts } from "@/lib/deck/shared-deck-counts";
 import { sharedDeckCurveCards } from "@/lib/deck/shared-deck-curve-cards";
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
@@ -73,6 +74,7 @@ function ShareHeader({
   readonly counts: PlayedDeckCounts;
 }) {
   const t = useTranslations("deck.share");
+  const bracket = printedTargetBracket(deck);
   const namesakes = commanders.map((card) => card.name).join(" + ");
 
   return (
@@ -84,18 +86,20 @@ function ShareHeader({
         <p className="mt-1.5 text-[var(--text-secondary)]">{namesakes}</p>
       ) : null}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem] text-[var(--text-secondary)]">
-        <span
-          className={`rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${bracketTagClass(deck.targetBracket)}`}
-        >
-          {t("bracketLabel")} {deck.targetBracket}
-        </span>
+        {bracket === null ? null : (
+          <span
+            className={`rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${bracketTagClass(bracket)}`}
+          >
+            {t("bracketLabel")} {bracket}
+          </span>
+        )}
         <span className="text-[var(--text-secondary)] first-letter:uppercase">
           {deck.format}
         </span>
         <span className="text-[var(--text-secondary)] tabular-nums">
           {t("cardCountLabel", { count: counts.totalCards })}
         </span>
-        {counts.gameChangersCount > 0 ? (
+        {bracket !== null && counts.gameChangersCount > 0 ? (
           <span className="tabular-nums">
             {t("gameChangerCount", { count: counts.gameChangersCount })}
           </span>
@@ -192,16 +196,16 @@ function ShareStats({
   const t = useTranslations("deck");
   const format = useFormatter();
   const { budget } = deck;
+  const bracket = printedTargetBracket(deck);
 
   return (
     <div className="text-[0.8125rem]">
       <h3 className="pb-2 font-medium text-[var(--text-primary)]">
         {t("share.statsTitle")}
       </h3>
-      <StatRow
-        label={t("share.bracketLabel")}
-        value={`${deck.targetBracket}`}
-      />
+      {bracket === null ? null : (
+        <StatRow label={t("share.bracketLabel")} value={`${bracket}`} />
+      )}
       <StatRow label={t("share.totalCards")} value={`${counts.totalCards}`} />
       <StatRow
         label={t("share.avgCmc")}
@@ -212,7 +216,7 @@ function ShareStats({
       <StatRow label={t("stats.ramp")} value={`${counts.ramp}`} />
       <StatRow label={t("stats.cardDraw")} value={`${counts.draw}`} />
       <StatRow label={t("stats.removal")} value={`${counts.removal}`} />
-      {counts.gameChangersCount > 0 ? (
+      {bracket !== null && counts.gameChangersCount > 0 ? (
         <StatRow
           label={t("share.gameChangers")}
           value={`${counts.gameChangersCount}`}

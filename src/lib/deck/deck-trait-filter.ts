@@ -17,6 +17,7 @@ import type {
   DeckSearchColor,
 } from "@/lib/community/deck-search-query";
 import type { BracketLevel } from "@/lib/constants/brackets";
+import { libraryBracket } from "@/lib/deck/library-bracket";
 import type { Deck } from "@/lib/deck/types";
 import { FIVE_COLORS } from "@/lib/mana/colors";
 
@@ -79,7 +80,8 @@ function hasIdentity(deck: Deck, filter: ColorIdentityFilter | null): boolean {
  */
 function isInBrackets(deck: Deck, brackets: readonly BracketLevel[]): boolean {
   if (brackets.length === 0) return true;
-  return brackets.includes(deck.manualBracket ?? deck.targetBracket);
+  const bracket = libraryBracket(deck);
+  return bracket !== null && brackets.includes(bracket.level);
 }
 
 /**

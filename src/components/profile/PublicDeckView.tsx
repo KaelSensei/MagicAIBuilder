@@ -11,6 +11,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Pencil } from "lucide-react";
+import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
 import type { PublicDeck } from "@/lib/deck/public-deck";
 import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
 import type { ForkCredit } from "@/lib/deck/fork-credit";
@@ -80,6 +81,7 @@ function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
   const commanders = deck.cards.filter(isCommanderRow);
   const totalCards = publicDeckCardCount(deck.cards);
   const commanderNames = commanders.map((card) => card.name).join(" + ");
+  const bracket = printedTargetBracket(deck);
 
   return (
     <header>
@@ -91,11 +93,13 @@ function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
       ) : null}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem] text-[var(--text-secondary)]">
         <DeckAuthor user={deck.user} />
-        <span
-          className={`rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${bracketTagClass(deck.targetBracket)}`}
-        >
-          {t("public.bracket", { bracket: deck.targetBracket })}
-        </span>
+        {bracket === null ? null : (
+          <span
+            className={`rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${bracketTagClass(bracket)}`}
+          >
+            {t("public.bracket", { bracket })}
+          </span>
+        )}
         <span className="capitalize">{deck.format}</span>
         <span className="tabular-nums">
           {t("share.cardCountLabel", { count: totalCards })}

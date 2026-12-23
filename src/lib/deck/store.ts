@@ -10,7 +10,7 @@ import type {
   CardCategory,
   PrintingChoice,
 } from "./types";
-import type { DeckFormat } from "./formats";
+import { getFormatConfig, type DeckFormat } from "./formats";
 import { loadSortPreference, saveSortPreference } from "./sort";
 import type { SortField, SortDirection, GroupBy, SortPreference } from "./sort";
 import { detectPairingType, pairCommanders } from "./pairing";
@@ -172,11 +172,20 @@ function restoreRemovedCard(cards: DeckCard[], removedCard: DeckCard, followingC
 }
 
 /**
+ * Whether a card joining `deck` moves its bracket: a Game Changer, in a format with brackets.
+ * Wizards describes both for Commander games only (https://magic.wizards.com/en/formats/commander,
+ * read 2026-12-23).
+ */
+function changesBracket(deck: Pick<Deck, "format">, card: DeckCard): boolean {
+  return card.isGameChanger && getFormatConfig(deck.format).hasBracketScoring;
+}
+
+/**
  * Warns, before the save, when the card being added to `deck` is a Game Changer, with the
  * deck's Game Changer total once it joins: the deck list's and the commander's.
  */
 function warnIfGameChangerAdded(deck: Deck, added: DeckCard): void {
-  if (!added.isGameChanger) return;
+  if (!changesBracket(deck, added)) return;
   const held =
     deck.cards.filter((card) => card.isGameChanger).length +
     (deck.commander?.isGameChanger ? 1 : 0);
@@ -1325,7 +1334,7 @@ async function seatCommander(
       .map((card) => card.id)
   );
 
-  if (commander.isGameChanger) {
+  if (changesBracket(get().decks[deckId], commander)) {
     useToastStore
       .getState()
       .add("warning", commanderGameChangerToast(commander.name));

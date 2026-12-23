@@ -7,6 +7,7 @@
  *
  * @module deck/exports/notices
  */
+import { leftoverCommandersOf } from "@/lib/deck/leftover-commander";
 import type { Deck, DeckCard, DeckZone } from "@/lib/deck/types";
 import type { ExportNotice } from "./contract";
 import type { ZoneEntry } from "./sideboard";
@@ -93,4 +94,20 @@ export function commandersMovedToMainDeck(
         ]
       : []
   );
+}
+
+/**
+ * The same notice for the commanders the deck kept although its format has
+ * none (CR 903.3); a target that has a command zone lists them in the main
+ * deck too (`deckAsItsFormatReadsIt`).
+ *
+ * @param deck - the deck as the builder holds it, its slots still filled
+ * @returns no notice in a format with a commander
+ */
+export function leftoverCommandersMoved(
+  deck: Pick<Deck, "format" | "commander" | "partner">
+): ExportNotice[] {
+  return leftoverCommandersOf(deck).length > 0
+    ? commandersMovedToMainDeck(deck)
+    : [];
 }

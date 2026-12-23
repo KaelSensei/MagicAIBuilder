@@ -970,7 +970,7 @@ describe("DeckDetailsPanel", () => {
     });
 
     it("shows no calculated column and no estimate link for a format without brackets", async () => {
-      openDeck({ format: "modern", cards: tenCards });
+      openDeck({ format: "brawl", cards: tenCards });
       renderPanel();
       const details = screen.getByRole("region", { name: "Deck details" });
 
@@ -985,6 +985,15 @@ describe("DeckDetailsPanel", () => {
         within(details).queryByRole("link", {
           name: "How this estimate was reached",
         })
+      ).toBeNull();
+    });
+
+    it("leaves the sheet out of a format without a commander", () => {
+      openDeck({ format: "modern", cards: tenCards });
+      renderPanel();
+
+      expect(
+        screen.queryByRole("button", { name: "Rule 0 sheet" })
       ).toBeNull();
     });
 

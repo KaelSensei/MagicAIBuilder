@@ -26,7 +26,7 @@ On mobile devices or with `prefers-reduced-motion`, a clean 2D fallback is shown
 
 Before your first deck, **My Decks** offers the three ways to start: **Create Deck**, **Import a decklist** and **Build with AI**. **Import a decklist** works like the header's **Import**: it creates a deck named after today's date and opens the import dialog on it.
 
-On **My Decks**, each deck shows a bracket tag, in the grid and in the list. **B3** is the target bracket you chose for the deck (hover it to read **Target**); **B3 ⚙** is a bracket you set by hand (**Manual bracket override**). The tag never shows the app's estimate: the builder's bracket badge does.
+On **My Decks**, each deck shows a bracket tag, in the grid and in the list. **B3** is the target bracket you chose for the deck (hover it to read **Target**); **B3 ⚙** is a bracket you set by hand (**Manual bracket override**). The tag never shows the app's estimate: the builder's bracket badge does. Brackets are Commander's own scale, so a deck of another format has no tag, no bracket filter finds it, and the sort puts it below bracket 1.
 
 **My Decks** lists every deck you own, and the search, the folders, **Filter** and the sort read all of them. If some decks could not be loaded, a notice says how many are missing from the list; press **Retry** to load them.
 
@@ -241,7 +241,7 @@ When your collection holds cards, each row shows an **Owned** or **Buy** badge. 
 
 #### Setting Your Commander
 
-Commander, Brawl and Oathbreaker decks have a commander. In Standard, Pioneer, Modern, Legacy, Vintage and Pauper the builder shows no commander, partner or companion button, no crown and no AI suggestions or meta panel, which all start from a commander. A deck you switch to one of these formats keeps the commander it had until you remove it.
+Commander, Brawl and Oathbreaker decks have a commander. In Standard, Pioneer, Modern, Legacy, Vintage and Pauper the builder shows no commander, partner or companion button, no crown and no AI suggestions or meta panel, which all start from a commander. A deck you switch to one of these formats keeps the commander it had until you remove it; the exports then list that card in the main deck.
 
 1. Enable **Commander** mode in the search panel
 2. Search for your commander
@@ -290,7 +290,7 @@ The right panel shows:
 - **Estimated bracket** (1–4): the app's estimate of your list's bracket, named with the official bracket names (Exhibition, Core, Upgraded, Optimized) and marked **Beta** while Wizards labels the Commander Brackets beta. It is the higher of two readings: the lowest bracket the official rules allow for your Game Changers and two-card combos, and our own reading of five terms (ramp, draw, removal, win speed and average mana value). A list under 60 cards is estimated from the official rules alone. Bracket 5 (cEDH) differs from Bracket 4 only by the cEDH metagame, so the estimate never reaches it; set it as your target or as a manual override. A bracket you set with **Override** takes the estimate's place on the badge under **Set by you**; the audit still shows the estimate
 - **Target warning** — when the estimated bracket is above your target bracket, the badge's strategic suggestions say so, with both numbers: "The estimated bracket (3) is above the target bracket (2)." It reads the estimate (the badge's number, unless you set a bracket by hand, which the warning does not read), so a list under 60 cards is compared on the official rules alone. An estimate at or under your target gives no warning
 - **How is this estimated?** — under the estimated bracket, opens the audit of the estimate. It shows each official rule with its source and date, its count, its cards and the bracket it sets; each term with its counts, bounds, score and cards, and the sum written out; the cards no rule classifies; and what a list cannot show. Each bound line says how a count equal to a bound reads: it does not pass a bound where more is stronger, and passes one where lower is stronger. Every count says whether it is **Exact** or **Estimated**, and where it comes from. While the combo check has not run (fewer than ten different cards in the commander and main deck together), is still running or has failed, the audit says the two-card combo rule was not checked and marks itself incomplete, and the deck summary bar says "combos not checked" ("combos not checked yet" while the check runs)
-- **Game Changers** count (cards that push bracket to 3+)
+- **Game Changers** count (cards that push bracket to 3+). The estimate, its audit, this count and the Game Changer notices show in Commander only
 - **⚡ Game Changer badge** — any GC forces Bracket 3 minimum; >3 forces Bracket 4
 - **∞ 2-card combo badge** — if your deck contains an infinite combo with exactly 2 cards, Bracket 3 is the minimum: Brackets 1–2 allow no two-card combos, and Bracket 3 allows none before turn 6. Shown with a red ∞ icon
 - **Tutors** do not change the bracket: Wizards removed the tutor restriction on 2025-10-21, and the most efficient tutors are Game Changers
@@ -304,7 +304,7 @@ For **non-Commander decks** the panel swaps the Commander benchmarks for checks 
 - **Threats** — creatures, planeswalkers and win conditions, as a share of your non-land cards. Too few and the deck never closes a game.
 - **Interaction** — removal, board wipes and protection, same share. Too little and you cannot answer what the opponent does.
 
-The card count is also measured against your format's real deck size (60 rather than 100), and the Commander-only bracket targets are hidden.
+The card count is also measured against your format's real deck size (60 rather than 100), and the brackets and the Game Changers count are hidden, on the deck's public page too. The mark on a Game Changer card stays. The Rule 0 sheet shows only in a format with a commander.
 
 Each bar of the **mana curve** stacks its permanents (solid) and its spells, meaning instants and sorceries (striped); a double-faced card counts by its front face. Above the chart, next to the average, you see the median mana value without and with lands (lands count as 0) and the deck's total mana value. Click a bar, or focus it and press Enter, to list its cards under the chart: each card with its quantity and type line, then the bar's permanents and spells and its cards by colour. The 7+ bar also shows each card's mana value. Click the bar again or press Escape to close the list. Someone who opens your deck through its share link sees the same chart, figures and card lists; the lists are read-only there. The page's other numbers (cards, lands, roles, Game Changers and colours) are the builder's too: they count every copy of the commanders and the main deck, and leave out the companion, the Sideboard and Considering.
 
@@ -674,6 +674,11 @@ takes the copies back, one line of the list at a time.
 Click **Export** in the deck builder to copy or download your deck in various
 formats. Before you copy or download, each row lists the cards its format
 leaves out or moves.
+
+In a format with no commander, a commander the deck kept from another format is
+one of the deck's cards: every list, the registration sheet included, puts it in
+the main deck and says so. **EDHREC** covers decks led by a commander, so its row
+shows in Commander, Brawl and Oathbreaker only.
 
 The MTG Arena, MTGO, Cockatrice, XMage, Forge, Tabletop Simulator and
 TableCommander rows also say "Not yet tested with …". Their files are written from each format's

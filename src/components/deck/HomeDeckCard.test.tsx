@@ -399,3 +399,26 @@ describe("HomeDeckCard commander art", () => {
     expect(screen.getByTestId("deck-art")).toHaveAttribute("loading", "lazy");
   });
 });
+
+// Brackets are Commander's (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
+describe("HomeDeckCard bracket tag", () => {
+  it("shows a Commander deck's target", () => {
+    renderDeckCard({ ...makeDeck(), targetBracket: 4 });
+
+    expect(screen.getByTitle("Target")).toHaveTextContent("B4");
+  });
+
+  it.each<DeckFormat>(["modern", "brawl", "oathbreaker"])(
+    "is not shown on a %s deck",
+    (format) => {
+      renderDeckCard({
+        ...makeDeck(),
+        format,
+        targetBracket: 3,
+        manualBracket: 4,
+      });
+
+      expect(screen.queryByText(/^B\d/)).toBeNull();
+    }
+  );
+});

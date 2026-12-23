@@ -1366,20 +1366,25 @@ export default function BuilderPage() {
             </div>
             <DeckDetailsPanel deck={deck} />
 
-            <BracketIndicator
-              score={bracketScore}
-              assessment={bracketAssessment}
-              comboData={comboData}
-              targetBracket={deck.targetBracket}
-              manualBracket={deck.manualBracket}
-              onManualBracketChange={(b) => setManualBracket(b)}
-            />
+            {/* The brackets and the Game Changers they count are Commander's. */}
+            {getFormatConfig(deck.format).hasBracketScoring && (
+              <>
+                <BracketIndicator
+                  score={bracketScore}
+                  assessment={bracketAssessment}
+                  comboData={comboData}
+                  targetBracket={deck.targetBracket}
+                  manualBracket={deck.manualBracket}
+                  onManualBracketChange={(b) => setManualBracket(b)}
+                />
 
-            <GameChangersBadge
-              count={stats?.gameChangersCount ?? 0}
-              names={stats?.gameChangersList ?? []}
-              targetBracket={deck.targetBracket}
-            />
+                <GameChangersBadge
+                  count={stats?.gameChangersCount ?? 0}
+                  names={stats?.gameChangersList ?? []}
+                  targetBracket={deck.targetBracket}
+                />
+              </>
+            )}
 
             <SnapshotsPanel
               deckId={deckId}

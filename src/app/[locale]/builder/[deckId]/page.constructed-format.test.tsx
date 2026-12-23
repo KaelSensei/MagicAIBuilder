@@ -135,6 +135,14 @@ function commanderWords(): readonly string[] {
     );
 }
 
+/** Everything the page says about brackets, Game Changers or the Rule 0 talk before a game. */
+function bracketWords(): readonly string[] {
+  return Array.from(document.body.querySelectorAll("*"))
+    .filter((element) => element.closest("select, script, style") === null)
+    .flatMap(ownWords)
+    .filter((words) => /bracket|game changer|rule 0/i.test(words));
+}
+
 /** Gives the deck another format through the details panel, as the player does. */
 async function switchFormat(from: string, to: DeckFormat): Promise<void> {
   const user = userEvent.setup();
@@ -180,6 +188,44 @@ describe("a deck whose format has no commander", () => {
       );
     },
     PAGE_TEST_TIMEOUT_MS
+  );
+});
+
+// Wizards describes the brackets and the Game Changers for Commander games only
+// (https://magic.wizards.com/en/formats/commander), and Oathbreaker's committee calls them
+// "exclusive to Commander" (https://oathbreakermtg.org/oathbreaker-not-utilizing-game-changers/).
+// Both read 2026-12-23.
+describe("the brackets of a deck", () => {
+  it.each<DeckFormat>(["modern", "pauper"])(
+    "are not spoken of in %s, nor is a Rule 0 talk",
+    async (format) => {
+      await openBuilder(format);
+
+      expect(bracketWords()).toEqual([]);
+    },
+    PAGE_TEST_TIMEOUT_MS
+  );
+
+  it.each<DeckFormat>(["brawl", "oathbreaker"])(
+    "are not spoken of in %s, which keeps its Rule 0 sheet",
+    async (format) => {
+      await openBuilder(format);
+
+      expect(new Set(bracketWords())).toEqual(new Set(["Rule 0 sheet"]));
+    },
+    PAGE_TEST_TIMEOUT_MS
+  );
+
+  it(
+    "are still shown in Commander",
+    { timeout: PAGE_TEST_TIMEOUT_MS },
+    async () => {
+      await openBuilder("commander");
+
+      expect(bracketWords()).toEqual(
+        expect.arrayContaining(["Target bracket", "Rule 0 sheet"])
+      );
+    }
   );
 });
 

@@ -6,6 +6,7 @@
  *
  * @module deck/exports/moxfield
  */
+import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
 import type { Deck } from "@/lib/deck/types";
 import { cardLineWriter } from "./card-line";
 import {
@@ -13,9 +14,11 @@ import {
   type ExportContext,
   type ExportResult,
 } from "./contract";
+import { leftoverCommandersMoved } from "./notices";
 
 /** Moxfield format — same as plain text, Moxfield parses "1 Card Name" directly */
-export function exportMoxfield(deck: Deck, context: ExportContext): string {
+export function exportMoxfield(stored: Deck, context: ExportContext): string {
+  const deck = deckAsItsFormatReadsIt(stored);
   const cardLine = cardLineWriter("moxfield", context);
   const lines: string[] = [];
   if (deck.commander) {
@@ -42,7 +45,7 @@ export function exportMoxfield(deck: Deck, context: ExportContext): string {
 
 /**
  * The Moxfield export as an {@link ExportResult}. It keeps every zone and the
- * companion, so it has no notice.
+ * companion, so its only notice is for a commander the deck's format has not.
  */
 export function moxfieldExport(
   deck: Deck,
@@ -51,6 +54,6 @@ export function moxfieldExport(
   return {
     content: exportMoxfield(deck, context),
     ...textDownload(deck, "moxfield"),
-    notices: [],
+    notices: leftoverCommandersMoved(deck),
   };
 }
