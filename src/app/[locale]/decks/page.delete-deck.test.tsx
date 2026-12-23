@@ -4,11 +4,10 @@
  * The real page, deck cards, deck store and deck API client run; MSW serves
  * `GET /api/decks` and `DELETE /api/decks/:id` and records each delete the
  * page sent (`setupMsw`). Only the framework's router is replaced; the
- * signed-in session comes from `renderWithProviders`. The browser's
- * confirmation dialog is stubbed: `true` confirms, `false` cancels.
+ * signed-in session comes from `renderWithProviders`.
  */
-import { screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import {
   afterEach,
@@ -71,14 +70,6 @@ beforeEach(() => {
   deletions = [];
   useToastStore.setState({ toasts: [] });
   useDeckStore.setState({ decks: {}, activeDeckId: null, undoStack: [] });
-  vi.stubGlobal(
-    "confirm",
-    vi.fn(() => true)
-  );
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
 });
 
 /** The text of every toast on screen, in order. */
@@ -107,6 +98,25 @@ async function openLibrary(locale: TestLocale = "en"): Promise<HTMLElement> {
   return screen.findByRole("button", { name });
 }
 
+/** Presses the deck's delete button and answers the dialog's question with Delete. */
+async function deleteGoblins(
+  user: UserEvent,
+  remove: HTMLElement,
+  locale: TestLocale = "en"
+): Promise<HTMLElement> {
+  const french = locale === "fr";
+  await user.click(remove);
+  const dialog = screen.getByRole("dialog", {
+    name: french ? "Supprimer Goblins ?" : "Delete Goblins?",
+  });
+  await user.click(
+    within(dialog).getByRole("button", {
+      name: french ? "Supprimer" : "Delete",
+    })
+  );
+  return dialog;
+}
+
 /*
  * A failed delete was an unhandled rejection: the spinner stopped, the deck
  * stayed, and the player was told nothing (I-01).
@@ -127,15 +137,12 @@ describe("a deck delete that fails", () => {
     const user = userEvent.setup();
     const remove = await openLibrary("fr");
 
-    await user.click(remove);
+    const dialog = await deleteGoblins(user, remove, "fr");
 
-    await waitFor(() =>
-      expect(toastTexts()).toEqual([
-        "Impossible de supprimer le deck. Réessayez.",
-      ])
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Impossible de supprimer le deck. Réessayez."
     );
-    expect(toastTexts().join(" ")).not.toContain("HTTP 500");
-    // The toast is raised before the page clears its spinner, so wait for it.
+    expect(dialog).not.toHaveTextContent("HTTP 500");
     await waitFor(() => expect(remove).toBeEnabled());
     expect(remove).toBeInTheDocument();
     expect(useDeckStore.getState().decks[GOBLINS.id]).toBeDefined();
@@ -145,9 +152,9 @@ describe("a deck delete that fails", () => {
     refuseDeletion(500, "Failed to delete deck");
     const user = userEvent.setup();
 
-    await user.click(await openLibrary());
+    await deleteGoblins(user, await openLibrary());
 
-    await waitFor(() => expect(toastTexts()).toHaveLength(1));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(logError).toHaveBeenCalledOnce();
     expect(logError).toHaveBeenCalledWith(
       "Unexpected error",
@@ -163,12 +170,10 @@ describe("a deck delete that fails", () => {
     const user = userEvent.setup();
     const remove = await openLibrary();
 
-    await user.click(remove);
+    const dialog = await deleteGoblins(user, remove);
 
-    await waitFor(() =>
-      expect(toastTexts()).toEqual([
-        "Could not delete the deck. Please try again.",
-      ])
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Could not delete the deck. Please try again."
     );
     await waitFor(() => expect(remove).toBeEnabled());
     expect(useDeckStore.getState().decks[GOBLINS.id]).toBeDefined();
@@ -179,12 +184,10 @@ describe("a deck delete that fails", () => {
     const user = userEvent.setup();
     const remove = await openLibrary("fr");
 
-    await user.click(remove);
+    const dialog = await deleteGoblins(user, remove, "fr");
 
-    await waitFor(() =>
-      expect(toastTexts()).toEqual([
-        "Votre session a expiré. Reconnectez-vous pour supprimer un deck.",
-      ])
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Votre session a expiré. Reconnectez-vous pour supprimer un deck."
     );
     expect(remove).toBeInTheDocument();
   });
@@ -194,14 +197,50 @@ describe("a deck delete that fails", () => {
     const user = userEvent.setup();
     const remove = await openLibrary();
 
-    await user.click(remove);
+    const dialog = await deleteGoblins(user, remove);
 
-    await waitFor(() =>
-      expect(toastTexts()).toEqual([
-        "Could not delete the deck. Please try again.",
-      ])
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Could not delete the deck. Please try again."
     );
     expect(remove).toBeInTheDocument();
+  });
+
+  it("is told once, in the dialog, and works at the second press", async () => {
+    server.use(
+      http.delete(
+        "/api/decks/:id",
+        () => HttpResponse.json({ error: "Down" }, { status: 503 }),
+        { once: true }
+      )
+    );
+    const user = userEvent.setup();
+    const remove = await openLibrary();
+    const dialog = await deleteGoblins(user, remove);
+    await within(dialog).findByRole("alert");
+    expect(toastTexts()).toEqual([]);
+
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+
+    await waitFor(() => expect(remove).not.toBeInTheDocument());
+    expect(deletions).toEqual([GOBLINS.id]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("is forgotten once the player closes the dialog", async () => {
+    refuseDeletion(500, "Failed to delete deck");
+    const user = userEvent.setup();
+    const remove = await openLibrary();
+    const dialog = await deleteGoblins(user, remove);
+    await within(dialog).findByRole("alert");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(remove).toHaveFocus());
+
+    await user.click(remove);
+
+    expect(
+      screen.getByRole("dialog", { name: "Delete Goblins?" })
+    ).toHaveTextContent("This cannot be undone.");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 
@@ -210,12 +249,16 @@ describe("a deck delete that the player confirms", () => {
     const user = userEvent.setup();
     const remove = await openLibrary();
 
-    await user.click(remove);
+    await deleteGoblins(user, remove);
 
     await waitFor(() => expect(remove).not.toBeInTheDocument());
     expect(deletions).toEqual([GOBLINS.id]);
     expect(useDeckStore.getState().decks[GOBLINS.id]).toBeUndefined();
     expect(toastTexts()).toEqual([]);
+    // The deck's buttons left with it: focus stays on the page, at its title.
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "My Decks" })).toHaveFocus()
+    );
   });
 });
 
@@ -229,7 +272,7 @@ describe("a deck already deleted elsewhere", () => {
     const user = userEvent.setup();
     const remove = await openLibrary("fr");
 
-    await user.click(remove);
+    await deleteGoblins(user, remove, "fr");
 
     await waitFor(() => expect(remove).not.toBeInTheDocument());
     expect(useDeckStore.getState().decks[GOBLINS.id]).toBeUndefined();
@@ -244,15 +287,13 @@ describe("a deck already deleted elsewhere", () => {
 
 describe("a deck delete that the player cancels", () => {
   it("sends no request and keeps the deck listed", async () => {
-    vi.stubGlobal(
-      "confirm",
-      vi.fn(() => false)
-    );
     const user = userEvent.setup();
     const remove = await openLibrary();
 
     await user.click(remove);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
 
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(deletions).toEqual([]);
     expect(remove).toBeInTheDocument();
     expect(toastTexts()).toEqual([]);

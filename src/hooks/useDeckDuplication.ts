@@ -15,13 +15,13 @@
  * @module hooks/useDeckDuplication
  */
 import { useCallback } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   DECK_DUPLICATE_FAILURE_MESSAGES,
   useDeckFailureReport,
 } from "@/hooks/useDeckFailureReport";
 import { useToastStore } from "@/hooks/useToast";
+import { useRouter } from "@/i18n/navigation";
 import { copyDeckName } from "@/lib/deck/deck-name";
 import { deckRequestFailureOf } from "@/lib/deck/deck-request-failure";
 import { useDeckStore } from "@/lib/deck/store";

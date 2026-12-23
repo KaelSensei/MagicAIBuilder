@@ -1,0 +1,18 @@
+{
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "deleting": "Deleting…",
+  "save": "Save",
+  "saving": "Saving…",
+  "deleteNamed": "Delete {name}?",
+  "renameNamed": "Rename {name}",
+  "irreversible": "This cannot be undone.",
+  "folder": {
+    "nameLabel": "Folder name",
+    "decksKept": "Its decks are not deleted: they move to Unfiled."
+  },
+  "comment": {
+    "title": "Delete this comment?",
+    "withReplies": "Its replies are deleted with it. This cannot be undone."
+  }
+}
