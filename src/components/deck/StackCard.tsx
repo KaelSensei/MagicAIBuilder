@@ -13,6 +13,7 @@
  */
 import { useDraggable } from "@dnd-kit/core";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { memo, useState, type Dispatch, type ReactNode } from "react";
 import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import type { CardPicking } from "@/components/deck/card-picking";
@@ -131,19 +132,22 @@ export const StackCard = memo(function StackCard({
   picking,
   ...actions
 }: StackCardProps) {
+  const t = useTranslations("builder.drag");
+  const name = useLocalizedDeckName(card.name);
   const { attributes, listeners, setNodeRef, node, isDragging } = useDraggable({
     id: `deck-stack-card-${card.id}`,
-    data: { cardId: card.id, sourceCategory: card.category },
+    data: { cardId: card.id, sourceCategory: card.category, name },
+    attributes: { roleDescription: t("role") },
   });
   const grip = { ...attributes, ...listeners };
   const gestures = useCardPickGestures(picking, card.id);
   const raising = useRaisingCard({ id: card.id, node, isOpen, send });
-  const name = useLocalizedDeckName(card.name);
   const isUncovered = isLast || isOpen;
 
   return (
     <li
       ref={setNodeRef}
+      data-deck-card={card.id}
       {...gestures}
       {...raising.handlers}
       className={cn(

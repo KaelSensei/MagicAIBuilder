@@ -10,30 +10,10 @@ import {
   type KeyboardEvent,
 } from "react";
 import { flushSync } from "react-dom";
+import type { DragEndEvent } from "@dnd-kit/core";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  DndContext,
-  DragEndEvent,
-  DragOverlay,
-  KeyboardSensor,
-  MeasuringStrategy,
-  PointerSensor,
-  pointerWithin,
-  rectIntersection,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import type { CollisionDetection } from "@dnd-kit/core";
-import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import {
-  ArrowLeft,
-  Check,
-  Copy,
-  Dices,
-  Download,
-  Pencil,
-} from "lucide-react";
+import { ArrowLeft, Check, Copy, Dices, Download, Pencil } from "lucide-react";
 import { DataAsOfLine } from "@/components/deck/DataAsOfLine";
 import { currentDataAsOfFacts } from "@/lib/deck/data-as-of";
 import { useDeckStore } from "@/lib/deck/store";
@@ -67,6 +47,7 @@ import { DrawOddsPanel } from "@/components/deck/DrawOddsPanel";
 import { BracketIndicator } from "@/components/deck/BracketIndicator";
 import { DeckDetailsPanel } from "@/components/deck/DeckDetailsPanel";
 import { useDeckBracketAssessment } from "@/components/deck/use-deck-bracket-assessment";
+import { DeckDragArea } from "@/components/builder/DeckDragArea";
 import { DeckSummaryBar } from "@/components/builder/DeckSummaryBar";
 import { BuilderToolbarOverflow } from "@/components/builder/BuilderToolbarOverflow";
 import { searchPanelStyle } from "@/components/builder/search-panel-style";
@@ -145,11 +126,7 @@ import { CompanionPickHint } from "@/components/builder/CompanionPickHint";
 import { BuilderMobileTabBar } from "@/components/builder/BuilderMobileTabBar";
 import { BuilderFrame } from "@/components/builder/BuilderFrame";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
-import {
-  explicitDropZone,
-  preferSmallerDropTarget,
-  searchDropZone,
-} from "@/lib/deck/drop-targets";
+import { explicitDropZone, searchDropZone } from "@/lib/deck/drop-targets";
 import { ExternalCardDropTarget } from "@/components/builder/ExternalCardDropTarget";
 
 type SearchMode = "name" | "set" | "color";
@@ -283,15 +260,6 @@ function handleSearchResultCardClick(
   }
   handlers.setPrintingCard(card);
 }
-
-const collisionDetection: CollisionDetection = (args) => {
-  const pointerHits = pointerWithin(args);
-  const hits = pointerHits.length > 0 ? pointerHits : rectIntersection(args);
-  return preferSmallerDropTarget(hits, (id) => {
-    const rect = args.droppableRects.get(id);
-    return rect ? rect.width * rect.height : Number.POSITIVE_INFINITY;
-  });
-};
 
 /** Get category name from drop target ID if it's a category drop */
 function getCategoryFromDropId(overId: string): string | null {
@@ -521,10 +489,6 @@ export default function BuilderPage() {
   // The deck-name button that starts a rename; focus comes back to it when one ends.
   const nameButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Track active drag card for overlay
-  const [activeDragCard, setActiveDragCard] = useState<ScryfallCard | null>(
-    null
-  );
   const [showPlaytest, setShowPlaytest] = useState(false);
   const [printingCard, setPrintingCard] = useState<ScryfallCard | null>(null);
 
@@ -719,20 +683,6 @@ export default function BuilderPage() {
     isInputFocused,
   });
 
-  // dnd-kit sensors
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-  );
-
-  const handleDragStart = useCallback(
-    (event: { active: { data: { current?: { card?: ScryfallCard } } } }) => {
-      const card = event.active.data.current?.card;
-      if (card) setActiveDragCard(card);
-    },
-    []
-  );
-
   const [aiArchetypeOverride, setAIArchetypeOverride] = useState<
     import("@/lib/ai/archetypes").Archetype | null
   >(null);
@@ -857,7 +807,6 @@ export default function BuilderPage() {
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
-      setActiveDragCard(null);
       const { active, over } = event;
       if (!over) return;
 
@@ -1004,13 +953,7 @@ export default function BuilderPage() {
   );
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={collisionDetection}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-      measuring={{ droppable: { strategy: MeasuringStrategy.BeforeDragging } }}
-    >
+    <DeckDragArea activeZone={activeZone} onDragEnd={handleDragEnd}>
       <BuilderFrame deckId={deckId} showInDeck={showInDeck}>
         {/* Deck title bar */}
         <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-1 sm:py-2 md:gap-3 md:px-6">
@@ -1081,25 +1024,29 @@ export default function BuilderPage() {
               </Button>
             </div>
           ) : (
-            <button
-              ref={nameButtonRef}
-              type="button"
-              onClick={handleStartEditName}
-              className="group flex min-w-0 items-center gap-1.5"
-              title={t("actions.rename")}
-            >
-              {/* Truncates on a phone; the full name stays in its tooltip
-                  and the accessible name (I-117 requirement 3.2). */}
-              <h1
-                title={deck.name}
-                className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)]"
+            // The page's title holds the button, not the other way round: a
+            // button's content is one label, with no heading in it to jump to.
+            <h1 className="flex min-w-0">
+              <button
+                ref={nameButtonRef}
+                type="button"
+                onClick={handleStartEditName}
+                className="group flex min-w-0 items-center gap-1.5"
+                title={t("actions.rename")}
               >
-                {deck.name}
-              </h1>
-              {/* Shown on keyboard focus too: on hover alone, a keyboard
-                  player never saw the cue (design audit S10). */}
-              <Pencil className="w-3 h-3 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" />
-            </button>
+                {/* Truncates on a phone; the full name stays in its tooltip
+                    and the accessible name (I-117 requirement 3.2). */}
+                <span
+                  title={deck.name}
+                  className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)]"
+                >
+                  {deck.name}
+                </span>
+                {/* Shown on keyboard focus too: on hover alone, a keyboard
+                    player never saw the cue (design audit S10). */}
+                <Pencil className="w-3 h-3 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" />
+              </button>
+            </h1>
           )}
           {/* The status chip of the theme, `--accent-text` on `--accent-soft`
               (at least 4.5:1 in both themes, held by `src/components/landing/contrast.test.ts`),
@@ -1525,15 +1472,6 @@ export default function BuilderPage() {
           setDeckCardPrintingCard(null);
         }}
       />
-
-      {/* Drag overlay */}
-      <DragOverlay>
-        {activeDragCard && (
-          <div className="bg-[var(--surface)] border border-[var(--accent)] rounded px-3 py-2 text-sm text-[var(--text-primary)] shadow-xl">
-            {activeDragCard.name}
-          </div>
-        )}
-      </DragOverlay>
-    </DndContext>
+    </DeckDragArea>
   );
 }

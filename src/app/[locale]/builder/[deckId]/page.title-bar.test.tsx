@@ -79,7 +79,7 @@ setupMsw(
  * Opens Atraxa Superfriends at `/<locale>/builder/atraxa` and waits for its title bar.
  *
  * @param locale - the interface language, English unless a test reads the French labels
- * @returns the deck's name heading, inside the button that starts a rename
+ * @returns the button that starts a rename, inside the heading that names the deck
  */
 async function openAtraxa(locale: "en" | "fr" = "en"): Promise<HTMLElement> {
   const router = {
@@ -98,7 +98,11 @@ async function openAtraxa(locale: "en" | "fr" = "en"): Promise<HTMLElement> {
     </AppRouterContext.Provider>,
     { session: PLAYER, locale }
   );
-  return screen.findByRole("heading", { level: 1, name: DECK_NAME });
+  const heading = await screen.findByRole("heading", {
+    level: 1,
+    name: DECK_NAME,
+  });
+  return within(heading).getByRole("button", { name: DECK_NAME });
 }
 
 // As an idle page does: the list then opens at once, not after its loading state.
@@ -493,11 +497,20 @@ describe("builder page: the title bar for keyboard and screen-reader players", (
       ).toBeInTheDocument();
     });
 
+    // A button's content is one label for a screen reader, so a heading inside it is not in the
+    // page's outline, and the builder had no title to jump to (WCAG 2.2 SC 1.3.1, I-04).
+    it("stands inside the page's title, which it does not hide", async () => {
+      const deckName = await openAtraxa();
+
+      expect(within(deckName).queryByRole("heading")).toBeNull();
+      expect(deckName.closest("h1")).toHaveAccessibleName(DECK_NAME);
+    });
+
     it("shows its pencil on keyboard focus as well as on hover", async () => {
-      const heading = await openAtraxa();
+      const deckName = await openAtraxa();
 
       // The pencil is decorative (lucide marks it aria-hidden), so it has no role to query by.
-      const pencil = heading.parentElement?.querySelector("svg");
+      const pencil = deckName.querySelector("svg");
 
       expect(pencil).toHaveClass(
         "opacity-0",

@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
 import type { DeckCard } from "@/lib/deck/types";
-import { CardPackagesPanel } from "./CardPackagesPanel";
+import { CardPackagesPanel, cardPackagesCode } from "./CardPackagesPanel";
 
 const cards: DeckCard[] = [
   {
@@ -28,6 +28,9 @@ const cards: DeckCard[] = [
 function response(body: unknown, ok = true): Response {
   return { ok, json: vi.fn().mockResolvedValue(body) } as unknown as Response;
 }
+
+// The content's chunk is there, as once a first press has loaded it.
+beforeAll(() => cardPackagesCode.load());
 
 describe("CardPackagesPanel", () => {
   beforeEach(() => vi.restoreAllMocks());
