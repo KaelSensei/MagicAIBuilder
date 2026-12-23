@@ -27,6 +27,7 @@ import {
 } from "@/hooks/useDeckFilterState";
 import { useDeckViewFilter } from "@/hooks/useDeckViewFilter";
 import { useMainDeckSelection } from "@/hooks/useMainDeckSelection";
+import { useShownDeckView } from "@/hooks/useShownDeckView";
 import { getColorIdentityViolations } from "@/lib/deck/color-identity";
 import { deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { filterCardGroups } from "@/lib/deck/deck-view-filter";
@@ -99,7 +100,9 @@ function DeckEditorPanel({
   filterState: filterStateProp,
 }: DeckEditorPanelProps) {
   const t = useTranslations("builder");
-  const viewMode = useDeckViewPreferencesStore((s) => s.viewMode);
+  const viewMode = useShownDeckView();
+  // Only the main deck has stacks: beside them, the other zones are lists.
+  const sideViewMode = viewMode === "stacks" ? "list" : viewMode;
   const gridCols = useDeckViewPreferencesStore((s) => s.gridCols);
   const clearCommander = useDeckStore((s) => s.clearCommander);
   const setPartner = useDeckStore((s) => s.setPartner);
@@ -237,7 +240,7 @@ function DeckEditorPanel({
         </div>
       )}
 
-      <CompanionZone deck={deck} deckViewMode={viewMode} />
+      <CompanionZone deck={deck} deckViewMode={sideViewMode} />
 
       {/* Zone tabs: Main / Sideboard / Considering. `relative` keeps the layout
           buttons' `sr-only` labels, which are absolute, inside this bar's own
@@ -366,7 +369,7 @@ function DeckEditorPanel({
         <SecondaryZoneContentSlot
           zone={activeZone}
           cards={activeZone === "sideboard" ? sideboardCards : maybeboardCards}
-          viewMode={viewMode}
+          viewMode={sideViewMode}
           gridCols={gridCols}
           onRemoveCard={onRemoveCard}
           onCardClick={onCardClick}

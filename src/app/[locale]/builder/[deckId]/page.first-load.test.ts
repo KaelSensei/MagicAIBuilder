@@ -91,6 +91,16 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on the Sideboard or Considering tab",
   },
   {
+    file: "src/components/deck/StacksView.tsx",
+    loadedBy: "src/components/deck/StacksViewSlot.tsx",
+    shown: "once the player chooses Stacks view, in the deck's toolbar",
+  },
+  {
+    file: "src/components/deck/AddToOtherDeckDialog.tsx",
+    loadedBy: "src/components/deck/AddToOtherDeckDialogSlot.tsx",
+    shown: "after a press on Add to another deck, in a row's More actions menu",
+  },
+  {
     file: "src/components/deck/BulkEditModal.tsx",
     loadedBy: "src/components/deck/BulkEditModalSlot.tsx",
     shown: "after a press on Bulk Edit, in the title bar",
