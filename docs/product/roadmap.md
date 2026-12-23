@@ -8,22 +8,22 @@ This roadmap is the index. The user stories, scenarios and scope for each initia
 
 ## Themes
 
-The initiatives group into the jobs a Commander player actually has. I-80 to I-98, added on 2026-11-11, and I-99 to I-101, added on 2026-11-12, are marked. The fourteenth pass, on 2026-11-14, the sixteenth, on 2026-11-16, and the seventeenth, on 2026-11-19, added no initiative. The eighteenth, the same day, added I-104 to I-107, and the nineteenth, on 2026-11-20, added I-108 to I-115, both marked in the last column; the twentieth, on 2026-11-21, added I-116, marked there too. I-117, added on 2026-12-21 at the owner's request, is marked there as well. Placement and the impact table are in [Impact and effort](#twelfth-pass-impact-effort-and-placement). Personas, the dependency graph, the quarter sequence and the risks are in [Planning Views](#planning-views).
+The initiatives group into the jobs a Commander player actually has. I-80 to I-98, added on 2026-11-11, and I-99 to I-101, added on 2026-11-12, are marked. The fourteenth pass, on 2026-11-14, the sixteenth, on 2026-11-16, and the seventeenth, on 2026-11-19, added no initiative. The eighteenth, the same day, added I-104 to I-107, and the nineteenth, on 2026-11-20, added I-108 to I-115, both marked in the last column; the twentieth, on 2026-11-21, added I-116, marked there too. I-117, added on 2026-12-21, and I-118, added on 2026-12-23, both at the owner's request, are marked there as well. Placement and the impact table are in [Impact and effort](#twelfth-pass-impact-effort-and-placement). Personas, the dependency graph, the quarter sequence and the risks are in [Planning Views](#planning-views).
 
-| Theme                             | Already on the roadmap             | Added 2026-11-11       | Added 2026-11-12, 15, 19, 20, 21 and 2026-12-21 |
-| --------------------------------- | ---------------------------------- | ---------------------- | ----------------------------------------------- |
-| AI coaching and explainability    | I-02, I-14, I-22, I-70             | I-83, I-91             | —                                               |
-| Game night and pods               | I-15, I-23, I-35, I-41, I-79       | I-88, I-94             | I-99, I-103, I-104, I-110, I-111                |
-| Playtesting and goldfish          | I-07, I-21, I-31                   | I-81, I-82, I-87, I-97 | I-107                                           |
-| Budget, price and proxies         | I-06, I-32, I-45, I-55, I-59       | I-80, I-84, I-96       | I-106, I-112                                    |
-| Collection and import             | I-16, I-26, I-43, I-62, I-76       | I-89, I-90             | I-101, I-113, I-114, I-115                      |
-| Sharing, creators and search      | I-08, I-34, I-36, I-46, I-75       | I-92, I-95             | I-105, I-108, I-109, I-116                      |
-| Phone, offline and reading        | I-11, I-19, I-24, I-25, I-40, I-49 | I-93                   | I-117                                           |
-| Trust, data and competitive lists | I-09, I-38, I-67, I-77             | I-86, I-98             | I-100, I-102                                    |
-| Money and growth                  | I-30, I-39, I-66, I-72             | —                      | —                                               |
-| Platform                          | I-05, I-69, I-71, I-74             | I-95                   | —                                               |
+| Theme                             | Already on the roadmap             | Added 2026-11-11       | Added 2026-11-12, 15, 19, 20, 21, 2026-12-21, 23 |
+| --------------------------------- | ---------------------------------- | ---------------------- | ------------------------------------------------ |
+| AI coaching and explainability    | I-02, I-14, I-22, I-70             | I-83, I-91             | —                                                |
+| Game night and pods               | I-15, I-23, I-35, I-41, I-79       | I-88, I-94             | I-99, I-103, I-104, I-110, I-111, I-118          |
+| Playtesting and goldfish          | I-07, I-21, I-31                   | I-81, I-82, I-87, I-97 | I-107                                            |
+| Budget, price and proxies         | I-06, I-32, I-45, I-55, I-59       | I-80, I-84, I-96       | I-106, I-112                                     |
+| Collection and import             | I-16, I-26, I-43, I-62, I-76       | I-89, I-90             | I-101, I-113, I-114, I-115                       |
+| Sharing, creators and search      | I-08, I-34, I-36, I-46, I-75       | I-92, I-95             | I-105, I-108, I-109, I-116                       |
+| Phone, offline and reading        | I-11, I-19, I-24, I-25, I-40, I-49 | I-93                   | I-117                                            |
+| Trust, data and competitive lists | I-09, I-38, I-67, I-77             | I-86, I-98             | I-100, I-102                                     |
+| Money and growth                  | I-30, I-39, I-66, I-72             | —                      | —                                                |
+| Platform                          | I-05, I-69, I-71, I-74             | I-95                   | —                                                |
 
-I-85, player-supplied art, sits with the editor and is not a custom card. Cube, a life counter and a custom-card creator stay non-goals; I-110 asks the owner (D-104) to narrow the cube non-goal for a checked list only, and drafting stays out either way. I-99 has no timer and I-101 no registry; I-100 sits with the checkable analyses beside I-77. I-102 measures a theme the owner chose and never grades it; I-103 keeps side decks and simulates no planar die. I-104 checks league decks and ranks no player; I-105 links other people's content out and never ranks a creator; I-106 compares a precon line's decks with no power score; I-107 goldfishes one declared route and names no bracket. I-108 hands a deck to its recipient with no payment or message; I-109's board ranks no volunteer; I-111 checks a deck from a pool and generates no pack; I-112 shows the single's price before any pack odds and no money total; I-113 tracks a project with no streak or reward; I-114 recommends no deck to cut; I-115 matches artists against the player's copies and keeps no artist or event directory.
+I-85, player-supplied art, sits with the editor and is not a custom card. Cube, a life counter and a custom-card creator stay non-goals, the life counter until the far major version of I-118; I-110 asks the owner (D-104) to narrow the cube non-goal for a checked list only, and drafting stays out either way. I-99 has no timer and I-101 no registry; I-100 sits with the checkable analyses beside I-77. I-102 measures a theme the owner chose and never grades it; I-103 keeps side decks and simulates no planar die. I-104 checks league decks and ranks no player; I-105 links other people's content out and never ranks a creator; I-106 compares a precon line's decks with no power score; I-107 goldfishes one declared route and names no bracket. I-108 hands a deck to its recipient with no payment or message; I-109's board ranks no volunteer; I-111 checks a deck from a pool and generates no pack; I-112 shows the single's price before any pack odds and no money total; I-113 tracks a project with no streak or reward; I-114 recommends no deck to cut; I-115 matches artists against the player's copies and keeps no artist or event directory.
 
 ## Roadmap At A Glance
 
@@ -150,6 +150,7 @@ One row per initiative, in numeric order. Regenerated on 2026-11-20 from each sp
 | [I-115](specs/i115-cards-to-get-signed-an-events-artists-against-your-copies.md)                   | Cards to get signed      | Later            | Later        | 1: `matchArtists`, pure, on fixtures (by hand; the panel waits for I-67 slice 2)                                                                                       | [spec](specs/i115-cards-to-get-signed-an-events-artists-against-your-copies.md)                   |
 | [I-116](specs/i116-public-deck-lists-a-curated-set-of-public-decks-anyone-can-read.md)             | Public deck lists        | Later            | Later        | 1: `visibleEntries`, pure, on fixtures (by hand; D-109 decided 2026-11-22, other players' decks at slice 4, after slice 5's reports)                                   | [spec](specs/i116-public-deck-lists-a-curated-set-of-public-decks-anyone-can-read.md)             |
 | [I-117](specs/i117-responsive-layout.md)                                                           | Responsive layout        | Next             | Now          | 6: search, the card page and the other rules pages in the gate (+2 more; slices 1 to 5 done, 6 and 7 partly)                                                           | [spec](specs/i117-responsive-layout.md)                                                           |
+| [I-118](specs/i118-play-together-a-far-major-version.md)                                           | Play together            | Parked           | Far version  | None: not before the owner opens this version                                                                                                                          |
 
 <!-- glance:end -->
 
@@ -658,7 +659,7 @@ Read on 2026-11-19. No new initiative number; every valid candidate went to the 
 - **Staples ordered by win-rate delta** (Playgroup's "+6.5 pp" from 790,000 tracked games): rejected as a recommendation order. A delta from self-logged casual games is confounded by the pilot and the pod, I-34 owns outcome conventions, and the product has no such data.
 - **Per-card cEDH win rates** from tournament data (95 and 93 points on r/CompetitiveEDH): real demand, recorded as context on I-98. I-09's block is a licence block and I-98 refuses a win rate.
 - **A cheapest split across many shops** (177 points on r/EDH for 190+ Canadian stores; 221 on r/mtgfinance for a US cart optimiser): I-32 requirement 6.2 already declines it, because listing-level prices are not granted.
-- **Online play, a rules engine, AI opponents** (Cockatrice, Forge, XMage, Playgroup Live, Arena, a 165-point browser tabletop): non-goals unchanged; I-50 owns the exports. A general damage simulator for C1's speed figure is rejected for the same reason; I-31's variant reads a declared route only.
+- **Online play, a rules engine, AI opponents** (Cockatrice, Forge, XMage, Playgroup Live, Arena, a 165-point browser tabletop): non-goals unchanged; I-50 owns the exports. **2026-12-23:** the owner asked to keep them for a far major version, [I-118](specs/i118-play-together-a-far-major-version.md), and to start nothing now. A general damage simulator for C1's speed figure is rejected for the same reason; I-31's variant reads a declared route only.
 - **Tournament software** (TopDeck.gg at $12 a month): non-goal unchanged; I-41 builds no tournament manager.
 - **Sealed product tracking** (ManaBox, in progress) and **matching decks with boosters** (300 points, 2025-03-09): a collector's job outside Commander deckbuilding.
 - **Currency conversion** (ManaBox): rejected; I-96 labels two prices and converts nothing, by design.
@@ -671,7 +672,7 @@ Read on 2026-11-19. No new initiative number; every valid candidate went to the 
 - **Which features convert**: volume, history depth, convenience on the player's own data, price tools and early access. No paid product found sells reference data, which confirms I-30's "content free, tools paid"; the Fan Content Policy still reads "Last Updated: November 15, 2017".
 - **Referral programmes**: none found for any MTG deckbuilder or collection app. The two-sided month with a yearly cap is already the shape I-72 §4 can adopt.
 - **SpellTable deck import**: no 2026 source confirms one. **Exports to MTGO, Arena, Cockatrice, Forge and XMage**: nothing beyond what I-50 records. **TCGplayer and Cardmarket APIs**: both still closed to new users, so I-32's mass-entry and file approach stands.
-- **A life counter, a timer and turn tracking**: non-goals unchanged. Lifetap is free and averages 4.94 from 2,181 ratings; its game-history export of 2026-10-05 confirms that I-35 slice 10 has a real source file.
+- **A life counter, a timer and turn tracking**: non-goals unchanged; since 2026-12-23 the life counter waits in I-118, a far major version. Lifetap is free and averages 4.94 from 2,181 ratings; its game-history export of 2026-10-05 confirms that I-35 slice 10 has a real source file.
 - **Screen-reader card names, colour-blind mana symbols and keyboard-only building**: no new outside source; I-24, I-49 §2 and I-04 with I-37 own them.
 - **Content moderation at scale**: nothing beyond I-38 and I-69.
 - **Backups with restore drills** (I-71 §4), **cost monitoring for AI tokens and image proxying** (I-66) and **a build that fails when the site URL is unset** (I-66 requirement 5.4, with I-05's owner action on the domain): already owned; nothing to add.
@@ -751,6 +752,8 @@ The nineteenth pass (2026-11-20) added eight rows in the same format: [I-108 Dec
 The twentieth pass (2026-11-21) added one row in the same format: [I-116 Public deck lists](specs/i116-public-deck-lists-a-curated-set-of-public-decks-anyone-can-read.md). The other gaps it found in Moxfield's new deck editor are dated lines in their owners or are listed in [What the twentieth pass checked](#what-the-twentieth-pass-checked-and-did-not-promote).
 
 On 2026-12-21 the owner asked for one row outside any pass, as a crucial point: [I-117 Responsive layout](specs/i117-responsive-layout.md), Priority Now. It links I-04, I-13, I-37 and I-40 rather than repeating them.
+
+On 2026-12-23 the owner asked for the play features of tools such as Playgroup Live to be on the roadmap, in a far major version, and not to be started now: [I-118 Play together](specs/i118-play-together-a-far-major-version.md), Parked. No slice exists until the owner opens that version.
 
 ## Delivery rules
 
