@@ -645,6 +645,12 @@ deck does not record a card's finish yet. A printing that is not found, or that
 belongs to another card, is listed in the preview, and the card is imported by
 its name.
 
+A misspelt line is not lost. Under **Cards not found**, the preview shows the text typed beside the
+card it probably means: press the card to import it with that line's copies, in that line's zone, and
+press it again to leave the line out. A name may be typed in another language. A line that names a
+printing the card does not have says which printing is used instead. No card is offered when the name
+is unknown or could mean several cards, nor past the first twelve lines not found.
+
 A list copied from another deck site also comes in with that site's marks:
 
 - a line ending in `*CMDR*`, as TappedOut and the app's own TappedOut export write
