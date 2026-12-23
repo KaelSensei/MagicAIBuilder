@@ -41,6 +41,7 @@ import { QuickAddPaletteHost } from "@/components/search/QuickAddPaletteHost";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckEditor } from "@/components/deck/DeckEditor";
 import { useOnboardingContext } from "@/components/onboarding/OnboardingProvider";
+import { FirstBuildChecklistSlot } from "@/components/onboarding/FirstBuildChecklistSlot";
 import { StartPanel } from "@/components/onboarding/StartPanel";
 import { DeckStats } from "@/components/deck/DeckStats";
 import { DrawOddsPanel } from "@/components/deck/DrawOddsPanel";
@@ -1293,6 +1294,20 @@ export default function BuilderPage() {
               filterState={filterState}
               startPanel={startPanel}
             />
+
+            {stats && (
+              <FirstBuildChecklistSlot
+                key={`${deckId}-first`}
+                deck={deck}
+                stats={stats}
+                isSaving={isSyncing}
+                tools={{
+                  onSearch: startSearching,
+                  onDrawHand: () => setShowPlaytest(true),
+                }}
+                onHidden={() => deckNameButton()?.focus()}
+              />
+            )}
           </motion.div>
 
           {/* Panel 3: Stats (280px on desktop, full-width on mobile) */}

@@ -16,5 +16,35 @@
       "title": "Coller ou importer une liste",
       "hint": "Texte, fichier ou adresse d’un deck, avec un aperçu avant l’ajout."
     }
+  },
+  "firstBuild": {
+    "title": "Votre premier deck",
+    "progress": "{done, number} sur {total, number} faits",
+    "hide": "Masquer pour de bon",
+    "status": {
+      "done": "Fait",
+      "todo": "À faire",
+      "checking": "Vérification en cours",
+      "saving": "Enregistrement en cours",
+      "unchecked": "Non vérifié"
+    },
+    "items": {
+      "commander": "Un commandant",
+      "cards": "{bound, select, minimum {{size, number} cartes ou plus} other {{size, number} cartes}}",
+      "legality": "Aucun problème de légalité",
+      "hand": "Une main de départ piochée",
+      "saved": "Le deck enregistré sur un compte"
+    },
+    "details": {
+      "problems": "le deck a un avertissement",
+      "browser": "seul ce navigateur le garde pour l’instant"
+    },
+    "actions": {
+      "commander": "Choisir un commandant",
+      "cards": "Chercher des cartes",
+      "hand": "Piocher une main",
+      "signIn": "Se connecter",
+      "myDecks": "L’enregistrer dans Mes Decks"
+    }
   }
 }

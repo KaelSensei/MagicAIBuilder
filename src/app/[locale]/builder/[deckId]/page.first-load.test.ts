@@ -71,6 +71,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "above the card list, once the page is there",
   },
   {
+    file: "src/components/onboarding/FirstBuildChecklist.tsx",
+    loadedBy: "src/components/onboarding/FirstBuildChecklistSlot.tsx",
+    shown: "under the cards of a guest's deck, or of a player's only deck",
+  },
+  {
     file: "src/components/deck/DeckFilterBar.tsx",
     loadedBy: "src/components/deck/MainZoneToolbar.tsx",
     shown: "after a press on Find a card, in the deck's toolbar",
