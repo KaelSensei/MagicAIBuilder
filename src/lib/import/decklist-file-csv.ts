@@ -10,13 +10,11 @@
  * with less goes by its name. Other columns (Moxfield's `Foil`, `Tags`…) are
  * ignored: a deck row stores neither a finish nor tags yet (I-37).
  *
- * Fields follow RFC 4180 (https://www.rfc-editor.org/rfc/rfc4180, read
- * 2026-11-21): a quoted field may hold commas, line breaks and `""` for one
- * quote, so `"Jace, the Mind Sculptor"` stays one name. The scan is a single
- * linear pass, so a hostile file cannot stall the page.
+ * The records themselves are read by `@/lib/csv-records`.
  *
  * @module import/decklist-file-csv
  */
+import { parseCsvRecords, type CsvRecord } from "@/lib/csv-records";
 import {
   printingText,
   sourcePrinting,
@@ -57,12 +55,6 @@ const ZONE_HEADINGS: ReadonlyMap<string, DecklistHeading> = new Map([
 /** Section order of the decklist the reader writes. */
 const HEADING_ORDER: readonly DecklistHeading[] = ["Commander", "Deck", "Sideboard", "Maybeboard"];
 const QUANTITY = /^\d{1,4}$/;
-
-/** One CSV record and the 1-based file line it starts on. */
-interface CsvRecord {
-  readonly line: number;
-  readonly fields: readonly string[];
-}
 
 interface ColumnIndexes {
   readonly quantity: number;
@@ -140,70 +132,4 @@ function cardLineOf(row: CsvRecord, columns: ColumnIndexes): string | null {
 function zoneHeading(row: CsvRecord, columns: ColumnIndexes): DecklistHeading {
   const zone = (row.fields[columns.zone] ?? "").trim().toLowerCase();
   return ZONE_HEADINGS.get(zone) ?? "Deck";
-}
-
-/** Scanner state while the records are read. */
-interface CsvScan {
-  readonly records: CsvRecord[];
-  fields: string[];
-  field: string;
-  quoted: boolean;
-  line: number;
-  recordLine: number;
-}
-
-/**
- * Splits CSV text into records (RFC 4180), dropping blank records.
- *
- * @param text - CSV text with `\n` line endings
- */
-function parseCsvRecords(text: string): readonly CsvRecord[] {
-  const scan: CsvScan = { records: [], fields: [], field: "", quoted: false, line: 1, recordLine: 1 };
-  for (let index = 0; index < text.length; index++) {
-    const char = text.charAt(index);
-    if (scan.quoted) {
-      index += readQuotedChar(scan, char, text.charAt(index + 1));
-    } else {
-      readPlainChar(scan, char);
-    }
-  }
-  endRecord(scan);
-  return scan.records;
-}
-
-/** @returns how many extra characters were consumed (1 for an escaped `""`) */
-function readQuotedChar(scan: CsvScan, char: string, next: string): number {
-  if (char !== '"') {
-    if (char === "\n") scan.line++;
-    scan.field += char;
-    return 0;
-  }
-  if (next === '"') {
-    scan.field += '"';
-    return 1;
-  }
-  scan.quoted = false;
-  return 0;
-}
-
-function readPlainChar(scan: CsvScan, char: string): void {
-  if (char === '"' && scan.field === "") {
-    scan.quoted = true;
-  } else if (char === ",") {
-    scan.fields.push(scan.field);
-    scan.field = "";
-  } else if (char === "\n") {
-    endRecord(scan);
-    scan.line++;
-    scan.recordLine = scan.line;
-  } else {
-    scan.field += char;
-  }
-}
-
-function endRecord(scan: CsvScan): void {
-  const fields = [...scan.fields, scan.field];
-  scan.fields = [];
-  scan.field = "";
-  if (fields.some((field) => field.trim() !== "")) scan.records.push({ line: scan.recordLine, fields });
 }
