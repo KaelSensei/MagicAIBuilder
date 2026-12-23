@@ -11,7 +11,7 @@ import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
 import { MainZoneContent } from "@/components/deck/MainZoneContent";
 import { MainZoneToolbar } from "@/components/deck/MainZoneToolbar";
-import { SecondaryZoneContent } from "@/components/deck/SecondaryZoneContent";
+import { SecondaryZoneContentSlot } from "@/components/deck/SecondaryZoneContentSlot";
 import { DeckZoneTab } from "@/components/deck/DeckZoneTab";
 import { cn } from "@/components/ui/utils";
 import { useDeckViewFilter } from "@/hooks/useDeckViewFilter";
@@ -326,28 +326,15 @@ function DeckEditorPanel({
             {t("deckFilter.noMatch")}
           </p>
         )}
-        {activeZone === "sideboard" && (
-          <SecondaryZoneContent
-            zone="sideboard"
-            cards={sideboardCards}
-            viewMode={viewMode}
-            gridCols={gridCols}
-            onRemoveCard={onRemoveCard}
-            onCardClick={onCardClick}
-            moveCardToZone={moveCardToZone}
-          />
-        )}
-        {activeZone === "maybeboard" && (
-          <SecondaryZoneContent
-            zone="maybeboard"
-            cards={maybeboardCards}
-            viewMode={viewMode}
-            gridCols={gridCols}
-            onRemoveCard={onRemoveCard}
-            onCardClick={onCardClick}
-            moveCardToZone={moveCardToZone}
-          />
-        )}
+        <SecondaryZoneContentSlot
+          zone={activeZone}
+          cards={activeZone === "sideboard" ? sideboardCards : maybeboardCards}
+          viewMode={viewMode}
+          gridCols={gridCols}
+          onRemoveCard={onRemoveCard}
+          onCardClick={onCardClick}
+          moveCardToZone={moveCardToZone}
+        />
       </div>
     </div>
   );

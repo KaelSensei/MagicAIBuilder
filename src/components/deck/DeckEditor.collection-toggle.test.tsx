@@ -14,7 +14,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DndContext } from "@dnd-kit/core";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCollectionStore } from "@/lib/collection/store";
 import type { CollectionCard } from "@/lib/collection/types";
 import { useDeckStore } from "@/lib/deck/store";
@@ -30,6 +30,7 @@ import { aDeck } from "@/test/builders/deck";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
 import { DeckEditor } from "./DeckEditor";
+import { secondaryZoneCode } from "./SecondaryZoneContentSlot";
 
 const SOL_RING = aDeckCard({
   id: "row-sol-ring",
@@ -116,6 +117,9 @@ function renderInView(deck: Deck, viewMode: "grid" | "list") {
     </DndContext>
   );
 }
+
+// The side zones' code, which the builder loads while its page is idle.
+beforeAll(() => secondaryZoneCode.load());
 
 beforeEach(() => {
   useDeckRowPreferencesStore.getState().setShowCollectionBadges(true);

@@ -29,6 +29,7 @@ import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckEditor } from "./DeckEditor";
 import { mainSelectionBarCode } from "./MainSelectionBarSlot";
+import { secondaryZoneCode } from "./SecondaryZoneContentSlot";
 
 setupMsw(
   ...deckApiHandlers(createInMemoryDeckApi()),
@@ -117,6 +118,7 @@ function inCategory(category: DeckCard["category"]): readonly string[] {
 // The bar's chunk is there, as once the page is idle; `MainZoneToolbar.test`
 // covers the wait for it.
 beforeAll(() => mainSelectionBarCode.load());
+beforeAll(() => secondaryZoneCode.load());
 
 beforeEach(() => {
   onCardClick.mockClear();
