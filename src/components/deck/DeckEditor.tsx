@@ -11,9 +11,13 @@ import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
 import { MainZoneContent } from "@/components/deck/MainZoneContent";
 import { MainZoneToolbar } from "@/components/deck/MainZoneToolbar";
-import { SecondaryZoneContent } from "@/components/deck/SecondaryZoneContent";
+import { SecondaryZoneContentSlot } from "@/components/deck/SecondaryZoneContentSlot";
 import { DeckZoneTab } from "@/components/deck/DeckZoneTab";
 import { cn } from "@/components/ui/utils";
+import {
+  useDeckFilterState,
+  type DeckFilterState,
+} from "@/hooks/useDeckFilterState";
 import { useDeckViewFilter } from "@/hooks/useDeckViewFilter";
 import { useMainDeckSelection } from "@/hooks/useMainDeckSelection";
 import { getColorIdentityViolations } from "@/lib/deck/color-identity";
@@ -45,6 +49,11 @@ interface DeckEditorProps {
    * while the deck holds no card, so it never hides one.
    */
   readonly startPanel?: ReactNode;
+  /**
+   * Where the in-deck filter is kept, when the page holds it so that the
+   * statistics can set it; the editor's own otherwise.
+   */
+  readonly filterState?: DeckFilterState;
 }
 
 /**
@@ -80,6 +89,7 @@ function DeckEditorPanel({
   activeZone: activeZoneProp,
   onActiveZoneChange,
   startPanel,
+  filterState: filterStateProp,
 }: DeckEditorPanelProps) {
   const t = useTranslations("builder");
   const viewMode = useDeckViewPreferencesStore((s) => s.viewMode);
@@ -113,8 +123,10 @@ function DeckEditorPanel({
   // Sort then group main-zone cards, for both views
   const sortedMainCards = sortCards(mainCards, sortField, sortDirection);
   const allGroups = groupCards(sortedMainCards, groupBy);
+  const ownFilterState = useDeckFilterState();
+  const filterState = filterStateProp ?? ownFilterState;
   const { filter, isOn, matches, hiddenAdditions, setFilter } =
-    useDeckViewFilter(deck.id, mainCards);
+    useDeckViewFilter(deck.id, mainCards, filterState);
   const cardGroups = isOn ? filterCardGroups(allGroups, matches) : allGroups;
   const shownCards = cardGroups.flatMap((group) => group.cards);
   const selection = useMainDeckSelection(deck.id, cardGroups);
@@ -282,6 +294,7 @@ function DeckEditorPanel({
           cards={mainCards}
           filter={filter}
           onFilterChange={setFilter}
+          takeFocusRequest={filterState.takeFocusRequest}
           shownCards={shownCards}
           shownCopies={shownCopies}
           totalCopies={totalCards}
@@ -326,28 +339,15 @@ function DeckEditorPanel({
             {t("deckFilter.noMatch")}
           </p>
         )}
-        {activeZone === "sideboard" && (
-          <SecondaryZoneContent
-            zone="sideboard"
-            cards={sideboardCards}
-            viewMode={viewMode}
-            gridCols={gridCols}
-            onRemoveCard={onRemoveCard}
-            onCardClick={onCardClick}
-            moveCardToZone={moveCardToZone}
-          />
-        )}
-        {activeZone === "maybeboard" && (
-          <SecondaryZoneContent
-            zone="maybeboard"
-            cards={maybeboardCards}
-            viewMode={viewMode}
-            gridCols={gridCols}
-            onRemoveCard={onRemoveCard}
-            onCardClick={onCardClick}
-            moveCardToZone={moveCardToZone}
-          />
-        )}
+        <SecondaryZoneContentSlot
+          zone={activeZone}
+          cards={activeZone === "sideboard" ? sideboardCards : maybeboardCards}
+          viewMode={viewMode}
+          gridCols={gridCols}
+          onRemoveCard={onRemoveCard}
+          onCardClick={onCardClick}
+          moveCardToZone={moveCardToZone}
+        />
       </div>
     </div>
   );

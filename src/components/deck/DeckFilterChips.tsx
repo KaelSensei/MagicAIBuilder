@@ -7,6 +7,7 @@
  */
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { RefObject } from "react";
 import { cn } from "@/components/ui/utils";
 import {
   NO_DECK_FILTER,
@@ -52,6 +53,8 @@ interface DeckFilterChipsProps {
   readonly onFilterChange: (filter: DeckViewFilter) => void;
   /** Called when a press takes its own control off the page, to place the focus. */
   readonly onControlGone: () => void;
+  /** Receives the first chip. */
+  readonly firstChipRef: RefObject<HTMLButtonElement | null>;
 }
 
 /** The chips and "Clear all". */
@@ -59,6 +62,7 @@ export function DeckFilterChips({
   filter,
   onFilterChange,
   onControlGone,
+  firstChipRef,
 }: DeckFilterChipsProps) {
   const t = useTranslations("builder.deckFilter");
   const chips = useFilterChips(filter);
@@ -68,9 +72,10 @@ export function DeckFilterChips({
   };
   return (
     <>
-      {chips.map(({ key, label }) => (
+      {chips.map(({ key, label }, index) => (
         <button
           key={key}
+          ref={index === 0 ? firstChipRef : undefined}
           type="button"
           aria-label={t("remove", { filter: label })}
           onClick={() => change({ ...filter, [key]: NO_DECK_FILTER[key] })}

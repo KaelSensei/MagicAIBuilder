@@ -9,6 +9,7 @@
  * @module deck/deck-type-counts
  */
 import { facesOf, hasCardType } from "@/lib/deck-lab/card-faces";
+import { landShapeOf } from "./land-shape";
 import type { Deck, DeckCard } from "./types";
 
 /** The type group a card counts under: one of the card types it shows, or "other". */
@@ -30,13 +31,11 @@ export interface CardTypeCount {
 }
 
 /**
- * Which type wins when a card has several, with the CR 205.2a type word each group reads. A land
- * comes first, so Dryad Arbor and an artifact land count as lands; a creature next, so an artifact
- * or enchantment creature counts as a creature. A kindred instant is an instant: "Kindred" is not
- * in the list.
+ * Which type wins when a card that is no land has several, with the CR 205.2a type word each group
+ * reads. A creature comes first, so an artifact or enchantment creature counts as a creature. A
+ * kindred instant is an instant: "Kindred" is not in the list.
  */
 const PRECEDENCE: readonly (readonly [CardTypeGroup, string])[] = [
-  ["land", "Land"],
   ["creature", "Creature"],
   ["planeswalker", "Planeswalker"],
   ["battle", "Battle"],
@@ -63,11 +62,16 @@ export const CARD_TYPE_GROUPS: readonly CardTypeGroup[] = [
  * The type group a card counts under. Only the front face is read: outside the battlefield and
  * the stack a double-faced card has only its front face's characteristics (CR 712.6a).
  *
+ * A land is asked for first, by the statistics' own rule (`landShapeOf`), so Dryad Arbor and an
+ * artifact land count as lands, and the summary bar, the in-deck filter and the statistics' land
+ * count always agree (I-37 10.3).
+ *
  * @param card - a deck card, with or without `cardFaces`
  * @returns the first of Land, Creature, Planeswalker, Battle, Artifact, Enchantment, Instant and
  *   Sorcery its front face has (CR 205.2a), or "other" when it has none of them
  */
 export function primaryCardType(card: DeckCard): CardTypeGroup {
+  if (landShapeOf(card).kind === "land") return "land";
   const { front } = facesOf(card);
   const match = PRECEDENCE.find(([, cardType]) => hasCardType(front, cardType));
   return match ? match[0] : "other";
