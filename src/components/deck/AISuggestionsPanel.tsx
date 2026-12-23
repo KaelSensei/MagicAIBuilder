@@ -231,34 +231,36 @@ export function AISuggestionsPanel({
   return (
     <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
       {/* Header */}
-      <button
-        type="button"
-        onClick={() => setExpanded((e) => !e)}
-        className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-[var(--surface-hover)] transition-colors"
-      >
-        <span className="text-sm font-medium text-[var(--text-primary)] flex-1 text-left">
-          {t("ai.title")}
-        </span>
-        {effectiveArchetype && !isLoading && (
-          <span className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-[var(--accent)]/15 text-[var(--accent-text)] font-medium">
-            {effectiveArchetype}
+      <h2>
+        <button
+          type="button"
+          onClick={() => setExpanded((e) => !e)}
+          className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-[var(--surface-hover)] transition-colors"
+        >
+          <span className="text-sm font-medium text-[var(--text-primary)] flex-1 text-left">
+            {t("ai.title")}
           </span>
-        )}
-        {result && !isLoading && (
-          <span className="text-xs text-[var(--text-secondary)]">
-            {result.suggestions.length > 0 && `+${result.suggestions.length}`}
-            {result.removals.length > 0 && ` −${result.removals.length}`}
-          </span>
-        )}
-        {isLoading && (
-          <Loader2 className="w-3.5 h-3.5 text-[var(--accent-text)] animate-spin" />
-        )}
-        {expanded ? (
-          <ChevronUp className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-        ) : (
-          <ChevronDown className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-        )}
-      </button>
+          {effectiveArchetype && !isLoading && (
+            <span className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-[var(--accent)]/15 text-[var(--accent-text)] font-medium">
+              {effectiveArchetype}
+            </span>
+          )}
+          {result && !isLoading && (
+            <span className="text-xs text-[var(--text-secondary)]">
+              {result.suggestions.length > 0 && `+${result.suggestions.length}`}
+              {result.removals.length > 0 && ` −${result.removals.length}`}
+            </span>
+          )}
+          {isLoading && (
+            <Loader2 className="w-3.5 h-3.5 text-[var(--accent-text)] animate-spin" />
+          )}
+          {expanded ? (
+            <ChevronUp className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+          ) : (
+            <ChevronDown className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+          )}
+        </button>
+      </h2>
 
       <AnimatePresence>
         {expanded && (

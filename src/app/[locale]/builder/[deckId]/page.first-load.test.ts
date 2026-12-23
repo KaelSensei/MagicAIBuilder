@@ -116,6 +116,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on the shortcuts button of the title bar, or on ?",
   },
   {
+    file: "src/components/deck/CardPackagesContent.tsx",
+    loadedBy: "src/components/deck/CardPackagesPanel.tsx",
+    shown: "after a press on Card packages, in the Stats panel",
+  },
+  {
     file: "src/components/deck/ShoppingListModal.tsx",
     loadedBy: "src/components/deck/ShoppingListModalSlot.tsx",
     shown: "after a press on Shopping list, in the collection panel",

@@ -269,6 +269,15 @@
     "title": "Deck not found",
     "back": "Back to My Decks"
   },
+  "drag": {
+    "role": "draggable",
+    "instructions": "To pick the card up, press Space or Enter. In the list view, the arrow keys then take it to a zone or a group. Press Space or Enter again to drop it, or Escape to leave it in its place.",
+    "pickedUp": "{name} picked up.",
+    "over": "{name} is over: {place}.",
+    "overNothing": "{name} is over nothing it can go to.",
+    "dropped": "{name} dropped on: {place}.",
+    "putBack": "{name} goes back to its place."
+  },
   "externalDrop": {
     "dropHint": "Drop to add to {zone}",
     "added": "Added {name} to {zone}",

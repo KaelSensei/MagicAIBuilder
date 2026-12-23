@@ -86,8 +86,9 @@ function openEditor(locale: TestLocale = "en") {
 const button = (name: string | RegExp): HTMLElement =>
   screen.getByRole("button", { name });
 const box = (name: string): HTMLElement => button(`Select ${name}`);
-/** A grid tile's image, which opens the card. */
-const image = (name: string): HTMLElement => button(`Add ${name} to deck`);
+/** A grid tile's image, which opens the choice of its printing. */
+const image = (name: string): HTMLElement =>
+  button(`Change the printing of ${name}`);
 const press = (name: string | RegExp) => userEvent.click(button(name));
 const bar = (): HTMLElement =>
   screen.getByRole("region", { name: "Selected cards" });

@@ -2,6 +2,7 @@
 // Draggable wrapper for search result cards using dnd-kit
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
+import { useTranslations } from "next-intl";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
 interface DraggableCardProps {
@@ -10,10 +11,12 @@ interface DraggableCardProps {
 }
 
 export function DraggableCard({ card, children }: DraggableCardProps) {
+  const t = useTranslations("builder.drag");
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: `search-${card.id}`,
-      data: { card, source: "search" },
+      data: { card, source: "search", name: card.name },
+      attributes: { roleDescription: t("role") },
     });
 
   const style = {

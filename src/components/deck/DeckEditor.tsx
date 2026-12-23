@@ -20,6 +20,7 @@ import { MainZoneContent } from "@/components/deck/MainZoneContent";
 import { MainZoneToolbar } from "@/components/deck/MainZoneToolbar";
 import { SecondaryZoneContentSlot } from "@/components/deck/SecondaryZoneContentSlot";
 import { DeckZoneTab } from "@/components/deck/DeckZoneTab";
+import { useCardFocusKeeper } from "@/components/deck/use-card-focus-keeper";
 import { cn } from "@/components/ui/utils";
 import {
   useDeckFilterState,
@@ -128,6 +129,8 @@ function DeckEditorPanel({
   // The phone's sheet of the main zone's controls (I-117)
   const [isDisplayOpen, setIsDisplayOpen] = useState(false);
   const displayButtonRef = useRef<HTMLButtonElement>(null);
+
+  const focusKeeper = useCardFocusKeeper();
 
   // Cards split by zone
   const mainCards = uniqueCards.filter((c) => c.zone === "main");
@@ -344,6 +347,7 @@ function DeckEditorPanel({
       <div
         ref={setDeckPanelRef}
         tabIndex={-1}
+        {...focusKeeper}
         className="flex-1 outline-none scroll-pt-10 overflow-y-auto p-3 md:p-4 [@media(pointer:coarse)]:scroll-pt-14"
       >
         {activeZone === "main" && startPanel}

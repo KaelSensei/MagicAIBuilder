@@ -27,7 +27,10 @@ export function DeckZoneTab({
   isActive,
   onSelect,
 }: DeckZoneTabProps) {
-  const { setNodeRef, isOver } = useDroppable({ id: zoneTabId(zone) });
+  const { setNodeRef, isOver } = useDroppable({
+    id: zoneTabId(zone),
+    data: { place: label },
+  });
 
   return (
     <button
