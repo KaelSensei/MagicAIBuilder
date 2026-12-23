@@ -193,7 +193,7 @@ test.describe("Playtest mode", () => {
     ).toBeVisible();
 
     // The move is one step: one undo puts the card back.
-    await page.getByRole("button", { name: /undo last action/i }).click();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
     await expect(page.getByText("Battlefield (0)")).toBeVisible();
     await expect(page.getByText("Deck: 13")).toBeVisible();
 

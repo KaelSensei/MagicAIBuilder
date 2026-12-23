@@ -82,6 +82,11 @@
     "undo": "Annuler la dernière action",
     "history": "Historique"
   },
+  "undo": {
+    "action": "Annuler",
+    "undone": "Annulé : « {step} »",
+    "logChange": "Annulé : une modification du journal des actions"
+  },
   "hand": {
     "count": "Main : {count} cartes",
     "deckCount": "Deck : {count}",
@@ -281,6 +286,7 @@
       "ringTempted": "L’Anneau vous a tenté ({total} au total)"
     }
   },
+  "openRecord": "Enregistrer le résultat",
   "recordResult": "Comment ça s'est passé ?",
   "recording": "Enregistrement…",
   "recordFailed": "Enregistrement impossible",
