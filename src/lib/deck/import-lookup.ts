@@ -63,6 +63,37 @@ function distinctLines(lines: readonly PrintedLine[]): readonly PrintedLine[] {
 }
 
 /**
+ * Matches a decklist's lines with cards already found, asking Scryfall nothing.
+ *
+ * @param lines - the decklist's lines
+ * @param cards - the cards found for them; of two with the same name, a line without a printing
+ *   takes the last
+ * @param printings - the printings found among those the lines name
+ * @returns the lookup of those lines: the names no card answers, and the lines that fell back
+ */
+export function matchLines(
+  lines: readonly DecklistLine[],
+  cards: readonly ScryfallCard[],
+  printings: NamedPrintings
+): DecklistLookup {
+  const byName = lines.filter((line) => !printingOfLine(line, printings));
+  const nameIndex = buildScryfallNameIndex(cards);
+  return {
+    cards,
+    printings,
+    missingNames: getUnmatchedImportedNames(
+      byName.map((line) => line.name),
+      nameIndex
+    ),
+    fallbacks: distinctLines(
+      byName
+        .filter(namesPrinting)
+        .filter((line) => nameIndex.has(normalizeImportedName(line.name)))
+    ),
+  };
+}
+
+/**
  * Resolves the lines of a decklist.
  *
  * @param lines - the decklist's lines, whatever source they were read from
@@ -75,23 +106,14 @@ export async function lookUpDecklist(
 ): Promise<DecklistLookup> {
   const printings = await fetchPrintings(lines);
   const inPrinting: ScryfallCard[] = [];
-  const goByName: DecklistLine[] = [];
+  const names = new Set<string>();
   for (const line of lines) {
     const card = printingOfLine(line, printings);
     if (card) inPrinting.push(card);
-    else goByName.push(line);
+    else names.add(line.name);
   }
-  const names = [...new Set(goByName.map((line) => line.name))];
-  const foundByName = await fetchInBatches(names.map((name) => ({ name })));
-  const nameIndex = buildScryfallNameIndex(foundByName);
-  return {
-    cards: [...inPrinting, ...foundByName],
-    printings,
-    missingNames: getUnmatchedImportedNames(names, nameIndex),
-    fallbacks: distinctLines(
-      goByName
-        .filter(namesPrinting)
-        .filter((line) => nameIndex.has(normalizeImportedName(line.name)))
-    ),
-  };
+  const foundByName = await fetchInBatches(
+    [...names].map((name) => ({ name }))
+  );
+  return matchLines(lines, [...inPrinting, ...foundByName], printings);
 }

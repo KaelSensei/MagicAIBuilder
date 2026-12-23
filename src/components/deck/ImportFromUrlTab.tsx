@@ -11,6 +11,8 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { CardLookupError } from "@/lib/deck/card-lookup-error";
+import { siteCardsAsTheirFormatReadsThem } from "@/lib/deck/decklist-command-zone";
+import type { DeckFormat } from "@/lib/deck/formats";
 import { lookUpDecklist, type DecklistLookup } from "@/lib/deck/import-lookup";
 import { useDeckStore } from "@/lib/deck/store";
 import type { FormatNotice, UrlImportResult } from "@/lib/import/url-import";
@@ -72,6 +74,8 @@ const SOURCES_LIST = Object.entries(SOURCE_LABELS)
 type ImportStatus = "idle" | "loading" | "preview" | "done" | "error";
 
 interface ImportFromUrlTabProps {
+  /** The open deck's format: one without a commander seats none of the site's. */
+  readonly format: DeckFormat;
   readonly onSuccess?: () => void;
   /** Opens the paste tab, the one way on from a Moxfield refusal (I-39 requirement 2.2). */
   readonly onPasteInstead?: () => void;
@@ -84,6 +88,7 @@ function statusTextClass(status: ImportStatus): string {
 }
 
 export function ImportFromUrlTab({
+  format,
   onSuccess,
   onPasteInstead,
 }: ImportFromUrlTabProps) {
@@ -156,7 +161,9 @@ export function ImportFromUrlTab({
         return;
       }
 
-      const result = (await res.json()) as UrlImportResult;
+      const fetched = (await res.json()) as UrlImportResult;
+      const cards = siteCardsAsTheirFormatReadsThem(fetched.cards, format);
+      const result = { ...fetched, cards };
       setFormatNotice(result.formatNotice ?? null);
       const names = new Set(result.cards.map((card) => card.name));
 
