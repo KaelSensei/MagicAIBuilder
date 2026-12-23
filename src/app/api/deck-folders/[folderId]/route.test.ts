@@ -46,6 +46,18 @@ describe("/api/deck-folders/:folderId", () => {
     });
   });
 
+  it.each([
+    ["409 when another folder has the name", { code: "P2002" }, 409],
+    ["500 when the folder cannot be written", new Error("lost"), 500],
+  ])("answers a rename with %s", async (_case, error, status) => {
+    mocks.updateMany.mockRejectedValue(error);
+    const request = new Request("http://localhost/api/deck-folders/folder-1", {
+      method: "PATCH",
+      body: JSON.stringify({ name: "Competitive" }),
+    });
+    expect((await PATCH(request, context)).status).toBe(status);
+  });
+
   it("unfiles owned decks before deleting an owned folder", async () => {
     mocks.transaction.mockImplementation(async (operation) =>
       operation({

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { readJsonBody } from "@/lib/api/json-body";
 import { requireAuth } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
+import { isUniqueViolation } from "@/lib/db/prisma-errors";
 import { logger } from "@/lib/logger";
 
 const FolderSchema = z.object({ name: z.string().trim().min(1).max(80) });
@@ -47,6 +48,12 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(folder, { status: 201 });
   } catch (error) {
+    // `@@unique([userId, name])`: the player's own folder has the name.
+    if (isUniqueViolation(error))
+      return NextResponse.json(
+        { error: "Folder name already used" },
+        { status: 409 }
+      );
     logger.error("Unexpected error", "POST /api/deck-folders", error);
     return NextResponse.json(
       { error: "Failed to create deck folder" },
