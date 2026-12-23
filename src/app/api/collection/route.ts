@@ -20,6 +20,7 @@ import { z } from "zod";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
+import { streamedJson } from "@/lib/api/json-stream";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
 import {
   MAX_COLLECTION_ROWS,
@@ -55,7 +56,7 @@ export async function GET() {
       where: { userId: result.session.user.id },
       orderBy: { createdAt: "desc" },
     });
-    return NextResponse.json(cards);
+    return streamedJson(cards);
   } catch (error) {
     logger.error(
       error instanceof Error ? error.message : "unknown",
