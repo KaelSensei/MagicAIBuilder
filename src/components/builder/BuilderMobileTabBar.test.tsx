@@ -62,14 +62,9 @@ describe("BuilderMobileTabBar", () => {
     expect(search).toHaveClass("min-h-12");
     expect(search).not.toHaveClass("before:h-0.5");
     const bar = deck.parentElement;
-    // On a phone the bar has its own line; from `sm` it lies over the panel.
-    expect(bar).not.toHaveClass("absolute");
-    expect(bar).toHaveClass(
-      "sm:absolute",
-      "sm:right-0",
-      "sm:bottom-0",
-      "sm:left-0"
-    );
+    // On a phone and on a tablet the bar has its own line, over no panel.
+    expect(bar?.className).not.toMatch(/absolute|fixed|sticky/);
+    expect(bar).toHaveClass("shrink-0", "lg:hidden");
     expect(bar?.className).not.toMatch(/safe-|safe-area-inset/);
   });
 });

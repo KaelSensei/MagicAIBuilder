@@ -84,6 +84,11 @@ export interface CardGroup {
    */
   key: string;
   cards: DeckCard[];
+  /**
+   * Every card of the group, set only while the in-deck filter is on: `cards`
+   * then holds the matches alone (`filterCardGroups`).
+   */
+  allCards?: DeckCard[];
 }
 
 function buildCmcGroups(cards: DeckCard[]): CardGroup[] {
