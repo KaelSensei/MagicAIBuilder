@@ -14,7 +14,7 @@ const score: BracketScore = {
   dimensions: { ramp: 2, draw: 3, removal: 1, winSpeed: 1, avgCmc: 2 },
   gameChangers: 0,
   twoCardInfiniteCombos: 0,
-  warnings: ["Color identity violations: Lightning Bolt"],
+  warnings: [{ kind: "colorIdentity", names: ["Lightning Bolt"] }],
 };
 
 /** The estimate the badge shows: the assessment's, the score's own reading aside. */
@@ -50,7 +50,10 @@ describe("BracketIndicator warnings", () => {
     rerender(
       <BracketIndicator
         assessment={assessment}
-        score={{ ...score, warnings: ["Deck has only 90/100 cards"] }}
+        score={{
+          ...score,
+          warnings: [{ kind: "incompleteDeck", count: 90, deckSize: 100 }],
+        }}
       />
     );
 
@@ -64,8 +67,8 @@ describe("BracketIndicator warnings", () => {
         score={{
           ...score,
           warnings: [
-            "Color identity violations: Lightning Bolt",
-            "Low ramp count (4) - recommend 8-12",
+            { kind: "colorIdentity", names: ["Lightning Bolt"] },
+            { kind: "lowRamp", count: 4, advised: { min: 8, max: 12 } },
           ],
         }}
       />

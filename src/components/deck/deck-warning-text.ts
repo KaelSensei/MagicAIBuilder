@@ -1,0 +1,90 @@
+/**
+ * Words a deck warning in the player's language (`deck.deckWarning` messages, I-04 AC-04-07).
+ *
+ * Deck building (ui), shared by the bracket panel (`GroupedDeckWarnings`) and the companion's row
+ * (`CompanionZone`). Each kind of warning has one message under its own name. Card names stay as
+ * the card data gives them, and colours stay in their letters (CR 107.4a).
+ *
+ * Not responsible for: the English the AI prompt reads (`lib/ai/english-deck-warning.ts`).
+ *
+ * @module components/deck/deck-warning-text
+ */
+import type { useTranslations } from "next-intl";
+import type { CompanionWarning, DeckWarning } from "@/lib/deck/deck-warning";
+
+/** Translator scoped to `deck.deckWarning`. */
+type DeckWarningMessages = ReturnType<
+  typeof useTranslations<"deck.deckWarning">
+>;
+
+/**
+ * The sentence the player reads for one warning.
+ *
+ * @param t - translator scoped to `deck.deckWarning`
+ * @param warning - a warning of the bracket score or of the companion check
+ * @returns the sentence in the player's language
+ */
+export function deckWarningText(
+  t: DeckWarningMessages,
+  warning: DeckWarning
+): string {
+  switch (warning.kind) {
+    case "bannedCards":
+    case "colorIdentity":
+      return t(warning.kind, { cards: warning.names.join(", ") });
+    case "twoCardCombos":
+    case "gameChangerFloor":
+      return t(warning.kind, {
+        count: warning.count,
+        bracket: warning.bracket,
+      });
+    case "gameChangers":
+      return t("gameChangers", {
+        count: warning.count,
+        cards: warning.names.join(", "),
+      });
+    case "lowRamp":
+    case "lowDraw":
+    case "lowLands":
+      return t(warning.kind, { count: warning.count, ...warning.advised });
+    case "incompleteDeck":
+      return t("incompleteDeck", {
+        count: warning.count,
+        deckSize: warning.deckSize,
+      });
+    default:
+      return companionWarningText(t, warning);
+  }
+}
+
+/** The sentence of a warning about the companion. */
+function companionWarningText(
+  t: DeckWarningMessages,
+  warning: CompanionWarning
+): string {
+  switch (warning.kind) {
+    case "companionBanned":
+      return t("companionBanned");
+    case "companionColors":
+      return t("companionColors", { colors: warning.colors.join(", ") });
+    case "companionManaValue": {
+      const cards = [...warning.names, ...(warning.hasMore ? ["…"] : [])];
+      return t("companionManaValue", {
+        max: warning.max,
+        cards: cards.join(", "),
+      });
+    }
+    case "companionOddManaValue":
+    case "companionMulticolor":
+      return t(warning.kind, { count: warning.count });
+    case "companionNonlandLimit":
+      return t("companionNonlandLimit", {
+        max: warning.max,
+        count: warning.count,
+      });
+    default: {
+      const unreachable: never = warning;
+      return unreachable;
+    }
+  }
+}

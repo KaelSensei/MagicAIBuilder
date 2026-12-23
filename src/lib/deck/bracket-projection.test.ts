@@ -7,6 +7,7 @@
  * (requirement 2.6) but the badge still shows the heuristic.
  */
 import { describe, expect, it } from "vitest";
+import { englishDeckWarning } from "@/lib/ai/english-deck-warning";
 import { scoreBracket } from "@/lib/deck/bracket";
 import type { DeckStats } from "@/lib/deck/analysis-types";
 import {
@@ -324,9 +325,12 @@ describe("scoreBracket is the projection of explainBracket on every bracket.test
   });
 });
 
-/** The builder's computation: stats from the deck, then the score. */
+/** The builder's computation, stats from the deck then the score, its warnings in English. */
 function builderScore(deck: Deck) {
-  return scoreBracket(deck, computeDeckStats(deck));
+  const score = scoreBracket(deck, computeDeckStats(deck));
+  return (
+    score && { ...score, warnings: score.warnings.map(englishDeckWarning) }
+  );
 }
 
 describe("scoreBracket on a list under 60 cards (pinned: the badge shows the heuristic)", () => {

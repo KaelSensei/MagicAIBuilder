@@ -3,8 +3,9 @@
  * badges and warnings (`useBracketScore`, `BracketIndicator`): a projection of
  * `explainBracket`, which owns the floors, the terms and the estimate (I-77
  * slice 1). The badge's number is the assessment's `estimate` (slice 2), not
- * this score's `overall`. This module adds the English warnings. The target
- * warning is not one of them: the badge words it from the estimate it shows
+ * this score's `overall`. This module adds the warnings, as values the screen
+ * words in the player's language (`deck-warning.ts`). The target warning is
+ * not one of them: the badge words it from the estimate it shows
  * (`target-mismatch.ts`, I-77 11.3).
  *
  * @module deck/bracket
@@ -13,6 +14,7 @@ import type { Deck } from "./types";
 import type { DeckStats, BracketScore } from "./analysis-types";
 import type { Combo } from "@/modules/combos";
 import type { BracketAssessment } from "./bracket-assessment";
+import type { AdvisedCount, DeckWarning } from "./deck-warning";
 import { minimumBracket, permanentFastManaIn } from "./bracket-floor";
 import { getCompanionDeckWarnings } from "./companion";
 import {
@@ -31,89 +33,110 @@ function floorCount(
   return row?.status === "checked" ? row.count : 0;
 }
 
-function warningCardNames(names: readonly string[]): string {
-  return sortedUniqueNames(names).join(", ");
-}
+/** CR 903.5a: a Commander deck has exactly 100 cards, its commander included. */
+const COMMANDER_DECK_SIZE = 100;
 
-/** Helper: generate ban/legality warnings */
-function getBanWarnings(stats: DeckStats): string[] {
-  const warnings: string[] = [];
+/** Ramp and draw cards the composition warnings advise. No published source is recorded for it. */
+const ADVISED_RAMP_AND_DRAW: AdvisedCount = { min: 8, max: 12 };
+
+/** Lands the composition warning advises. No published source is recorded for it. */
+const ADVISED_LANDS: AdvisedCount = { min: 33, max: 38 };
+
+/** The banned cards and the cards outside the commander's colour identity. */
+function legalityWarnings(stats: DeckStats): DeckWarning[] {
+  const warnings: DeckWarning[] = [];
   if (stats.bannedCards.length > 0) {
-    warnings.push(
-      `Banned cards in deck: ${warningCardNames(stats.bannedCards)}`
-    );
+    warnings.push({
+      kind: "bannedCards",
+      names: sortedUniqueNames(stats.bannedCards),
+    });
   }
   if (stats.colorIdentityViolations.length > 0) {
-    warnings.push(
-      `Color identity violations: ${warningCardNames(stats.colorIdentityViolations)}`
-    );
+    warnings.push({
+      kind: "colorIdentity",
+      names: sortedUniqueNames(stats.colorIdentityViolations),
+    });
   }
   return warnings;
 }
 
-/** Helper: generate combo-related warnings. */
-function getComboWarnings(twoCardInfiniteCombos: number): string[] {
+/** The two-card infinite combos and the floor they set. */
+function comboWarnings(twoCardInfiniteCombos: number): DeckWarning[] {
   if (twoCardInfiniteCombos === 0) return [];
-  const floor = minimumBracket({
-    gameChangers: 0,
-    twoCardCombos: twoCardInfiniteCombos,
-  });
-  const plural = twoCardInfiniteCombos > 1 ? "s" : "";
   return [
-    `${twoCardInfiniteCombos} infinite 2-card combo${plural} detected — Bracket ${floor} minimum: Brackets 1–3 allow none`,
+    {
+      kind: "twoCardCombos",
+      count: twoCardInfiniteCombos,
+      bracket: minimumBracket({
+        gameChangers: 0,
+        twoCardCombos: twoCardInfiniteCombos,
+      }),
+    },
   ];
 }
 
-/** Helper: generate Game Changers warnings */
-function getGameChangersWarnings(
-  gameChangersCount: number,
-  gameChangersList: readonly string[]
-): string[] {
-  if (gameChangersCount === 0) return [];
-  const floor = minimumBracket({
-    gameChangers: gameChangersCount,
-    permanentFastMana: permanentFastManaIn(gameChangersList).length,
+/** The Game Changers: by name, or by the floor they set. */
+function gameChangerWarnings(
+  count: number,
+  list: readonly string[]
+): DeckWarning[] {
+  if (count === 0) return [];
+  const bracket = minimumBracket({
+    gameChangers: count,
+    permanentFastMana: permanentFastManaIn(list).length,
     twoCardCombos: 0,
   });
   // Name the floor once the count passes the first bracket that admits Game Changers.
-  if (floor > minimumBracket({ gameChangers: 1, twoCardCombos: 0 })) {
-    return [
-      `${gameChangersCount} Game Changers detected — deck is Bracket ${floor} minimum`,
-    ];
+  if (bracket > minimumBracket({ gameChangers: 1, twoCardCombos: 0 })) {
+    return [{ kind: "gameChangerFloor", count, bracket }];
   }
-  return [
-    `${gameChangersCount} Game Changer(s): ${warningCardNames(gameChangersList)}`,
-  ];
+  return [{ kind: "gameChangers", count, names: sortedUniqueNames(list) }];
 }
 
-/** Helper: generate deck composition warnings */
-function getCompositionWarnings(stats: DeckStats): string[] {
-  const warnings: string[] = [];
+/** What the deck is short of. */
+function compositionWarnings(stats: DeckStats): DeckWarning[] {
+  const warnings: DeckWarning[] = [];
   if (stats.ramp < 6) {
-    warnings.push(`Low ramp count (${stats.ramp}) — recommend 8–12`);
+    warnings.push({
+      kind: "lowRamp",
+      count: stats.ramp,
+      advised: ADVISED_RAMP_AND_DRAW,
+    });
   }
   if (stats.draw < 5) {
-    warnings.push(`Low card draw (${stats.draw}) — recommend 8–12`);
+    warnings.push({
+      kind: "lowDraw",
+      count: stats.draw,
+      advised: ADVISED_RAMP_AND_DRAW,
+    });
   }
   if (stats.lands < 33) {
-    warnings.push(`Low land count (${stats.lands}) — recommend 33–38`);
+    warnings.push({
+      kind: "lowLands",
+      count: stats.lands,
+      advised: ADVISED_LANDS,
+    });
   }
-  if (stats.totalCards < 100) {
-    warnings.push(`Deck has only ${stats.totalCards}/100 cards`);
+  if (stats.totalCards < COMMANDER_DECK_SIZE) {
+    warnings.push({
+      kind: "incompleteDeck",
+      count: stats.totalCards,
+      deckSize: COMMANDER_DECK_SIZE,
+    });
   }
   return warnings;
 }
 
-function generateWarnings(
+function deckWarnings(
   deck: Deck,
   stats: DeckStats,
   twoCardInfiniteCombos: number
-): string[] {
+): readonly DeckWarning[] {
   return [
-    ...getBanWarnings(stats),
-    ...getComboWarnings(twoCardInfiniteCombos),
-    ...getGameChangersWarnings(stats.gameChangersCount, stats.gameChangersList),
-    ...getCompositionWarnings(stats),
+    ...legalityWarnings(stats),
+    ...comboWarnings(twoCardInfiniteCombos),
+    ...gameChangerWarnings(stats.gameChangersCount, stats.gameChangersList),
+    ...compositionWarnings(stats),
     ...getCompanionDeckWarnings(deck),
   ];
 }
@@ -153,6 +176,6 @@ export function scoreBracket(
     dimensions,
     gameChangers: floorCount(assessment, "gameChangers"),
     twoCardInfiniteCombos,
-    warnings: generateWarnings(deck, stats, twoCardInfiniteCombos),
+    warnings: deckWarnings(deck, stats, twoCardInfiniteCombos),
   };
 }
