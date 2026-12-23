@@ -81,6 +81,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Bulk Edit, in the title bar",
   },
   {
+    file: "src/components/deck/ShoppingListModal.tsx",
+    loadedBy: "src/components/deck/ShoppingListModalSlot.tsx",
+    shown: "after a press on Shopping list, in the collection panel",
+  },
+  {
     file: "src/components/deck/DeckPrimerEditorDialog.tsx",
     loadedBy: "src/components/deck/DeckPrimerEditorDialogSlot.tsx",
     shown: "after a press on the deck's description, in Deck details",

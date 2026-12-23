@@ -11,8 +11,10 @@
  *
  * @module profile/PublicDeckPrimer
  */
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Check, Copy, Download } from "lucide-react";
+import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import {
   parsePrimer,
   primerHeadings,
@@ -78,7 +80,10 @@ function PrimerContents({
   );
 }
 
-/** Copy the original Markdown to the clipboard, or download it as `deck-primer.md`. */
+/**
+ * Copy the original Markdown to the clipboard, or download it as `deck-primer.md`. A copy the
+ * browser refuses is answered on a line of its own under the two actions.
+ */
 function PrimerActions({
   description,
   labels,
@@ -86,35 +91,43 @@ function PrimerActions({
   readonly description: string;
   readonly labels: PrimerLabels;
 }): ReactNode {
-  const [copied, setCopied] = useState(false);
+  const [copied, copy, refused] = useCopyToClipboard();
   const downloadHref = useMemo(
     () => `data:text/markdown;charset=utf-8,${encodeURIComponent(description)}`,
     [description]
   );
-  const copyPrimer = useCallback(async () => {
-    await navigator.clipboard.writeText(description);
-    setCopied(true);
-  }, [description]);
 
   return (
-    <div className="ml-auto flex items-center gap-2">
-      <button
-        type="button"
-        onClick={() => void copyPrimer()}
-        aria-label={copied ? labels.copied : labels.copy}
-        className={ACTION_CLASS}
-      >
-        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-      </button>
-      <a
-        href={downloadHref}
-        download="deck-primer.md"
-        aria-label={labels.download}
-        className={ACTION_CLASS}
-      >
-        <Download className="h-4 w-4" />
-      </a>
-    </div>
+    <>
+      <div className="ml-auto flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => void copy(description)}
+          aria-label={copied ? labels.copied : labels.copy}
+          className={ACTION_CLASS}
+        >
+          {copied ? (
+            <Check className="h-4 w-4" />
+          ) : (
+            <Copy className="h-4 w-4" />
+          )}
+        </button>
+        <a
+          href={downloadHref}
+          download="deck-primer.md"
+          aria-label={labels.download}
+          className={ACTION_CLASS}
+        >
+          <Download className="h-4 w-4" />
+        </a>
+      </div>
+      {refused && (
+        <CopyRefusedNotice
+          instead="download"
+          className="basis-full text-right"
+        />
+      )}
+    </>
   );
 }
 

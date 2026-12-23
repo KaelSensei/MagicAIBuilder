@@ -9,6 +9,7 @@ import { ExportTargetRow } from "./ExportTargetRow";
 import { ExportWithheldTargets } from "./ExportWithheldTargets";
 import { RegistrationSheetRow } from "./RegistrationSheetRow";
 import { useExportContext } from "@/hooks/useExportContext";
+import { useExportCopy } from "@/hooks/useExportCopy";
 import { OWNER_EXPORT_OFFER, type ExportOffer } from "@/lib/deck/export-offer";
 import type { Deck } from "@/lib/deck/types";
 import {
@@ -17,10 +18,8 @@ import {
   exportDeckWithOptions,
   exportPlainText,
   type ExportOptions,
-  type ExportResult,
   type ExportTarget,
 } from "@/lib/deck/export";
-import { shareOrCopy } from "@/lib/share-or-copy";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { textAreaShellClassName } from "@/components/ui/Input";
@@ -67,7 +66,7 @@ export function ExportModal({
   offer = OWNER_EXPORT_OFFER,
 }: ExportModalProps) {
   const t = useTranslations("deck");
-  const [copied, setCopied] = useState<ExportTarget | null>(null);
+  const { outcomeOf, copyTarget } = useExportCopy(deck.name);
   const [showProxy, setShowProxy] = useState(false);
   const previewId = useId();
   const formatLabel = (format: ExportTarget): string =>
@@ -93,18 +92,6 @@ export function ExportModal({
       })),
     [deck, offer, context, ticked]
   );
-
-  // On a phone, copy opens the share sheet (I-50 requirement 5.4); only a
-  // copy to the clipboard says "Copied!".
-  const handleCopy = async (format: ExportTarget, result: ExportResult) => {
-    const outcome = await shareOrCopy({
-      text: result.content,
-      title: deck.name,
-    });
-    if (outcome !== "copied") return;
-    setCopied(format);
-    setTimeout(() => setCopied(null), 2000);
-  };
 
   const totalDeckCards =
     deck.cards
@@ -175,8 +162,8 @@ export function ExportModal({
                 onOptionsChange={(options) =>
                   setTicked((current) => ({ ...current, [format]: options }))
                 }
-                copied={copied === format}
-                onCopy={() => handleCopy(format, result)}
+                copyOutcome={outcomeOf(format)}
+                onCopy={() => void copyTarget(format, result.content)}
               />
             ))}
             <RegistrationSheetRow deck={deck} />

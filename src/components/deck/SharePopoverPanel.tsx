@@ -6,6 +6,7 @@
  */
 import { useTranslations } from "next-intl";
 import { Copy, Check, Globe, Lock, Loader2, X } from "lucide-react";
+import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { cn } from "@/components/ui/utils";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import type { ShareLinkState } from "@/hooks/useShareLink";
@@ -17,10 +18,10 @@ interface SharePopoverPanelProps {
   readonly onClose: () => void;
 }
 
-/** The link row: the URL, selected on focus, and a copy button that announces the copy. */
+/** The link row: the URL, selected on focus, and a copy button that announces the copy or its refusal. */
 function ShareLinkRow({ shareUrl }: { readonly shareUrl: string }) {
   const t = useTranslations("deck");
-  const [copied, copy] = useCopyToClipboard();
+  const [copied, copy, refused] = useCopyToClipboard();
 
   return (
     <div className="space-y-2">
@@ -49,6 +50,7 @@ function ShareLinkRow({ shareUrl }: { readonly shareUrl: string }) {
           )}
         </button>
       </div>
+      {refused && <CopyRefusedNotice instead="select" />}
     </div>
   );
 }

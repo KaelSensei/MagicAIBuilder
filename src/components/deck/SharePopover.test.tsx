@@ -176,4 +176,31 @@ describe("SharePopover", () => {
       screen.getByRole("switch", { name: "Activer le partage" })
     ).toBeInTheDocument();
   });
+
+  it("says the link was not copied, and to select it, when the browser refuses", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: vi
+          .fn()
+          .mockRejectedValue(new DOMException("denied", "NotAllowedError")),
+      },
+    });
+    renderWithIntl(
+      <SharePopover deckId={DECK_ID} initialShareEnabled={false} />
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+    await userEvent.click(
+      screen.getByRole("switch", { name: "Enable sharing" })
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Copy link" })
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not copy. Select the text and copy it yourself."
+    );
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeVisible();
+  });
 });
