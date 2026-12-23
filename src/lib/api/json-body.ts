@@ -59,7 +59,60 @@ export async function readOptionalJsonBody(
   }
 }
 
-/** The 400 both readers answer for a body that is not JSON. */
+/**
+ * Reads a JSON request body of a known largest size, for the routes that take a
+ * large one.
+ *
+ * The body is counted as it arrives and dropped once it passes the limit, so a
+ * client that sends far more than it announced fills no memory.
+ *
+ * @param request Incoming request whose body should be JSON.
+ * @param maxBytes The largest body accepted, in bytes.
+ * @returns The parsed value; or a 413 response past the limit, or a 400 for a
+ *   body that is not JSON, to return unchanged.
+ */
+export async function readJsonBodyWithin(
+  request: Request,
+  maxBytes: number
+): Promise<JsonBody> {
+  const text = await readTextWithin(request, maxBytes);
+  if (text === null) {
+    const error = `The request body is over ${maxBytes} bytes`;
+    return {
+      ok: false,
+      response: NextResponse.json({ error }, { status: 413 }),
+    };
+  }
+  try {
+    const value: unknown = JSON.parse(text);
+    return { ok: true, value };
+  } catch {
+    return malformedBody();
+  }
+}
+
+/** The body as text, or null as soon as it passes `maxBytes`. */
+async function readTextWithin(
+  request: Request,
+  maxBytes: number
+): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  const readOn = async (text: string, bytes: number): Promise<string | null> => {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    const total = bytes + value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    return readOn(text + decoder.decode(value, { stream: true }), total);
+  };
+  return readOn("", 0);
+}
+
+/** The 400 every reader answers for a body that is not JSON. */
 function malformedBody(): JsonBody {
   return {
     ok: false,

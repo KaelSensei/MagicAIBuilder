@@ -74,7 +74,8 @@
     "title": "Your collection is empty.",
     "purpose": "Add the cards you own, and your decks will show which ones you have and which you still need to buy.",
     "addCards": "Add cards",
-    "noMatch": "No cards match your search."
+    "noMatch": "No cards match your search.",
+    "importFile": "Import a file"
   },
   "listHeaders": {
     "card": "Card",
@@ -130,5 +131,117 @@
     "noMatch": "No card matches this search.",
     "searchFailed": "The card search failed.",
     "retrySearch": "Search again"
+  },
+  "import": {
+    "trigger": "Import",
+    "title": "Import a collection",
+    "close": "Close",
+    "file": "{name}, {rows, plural, one {# row} other {# rows}}",
+    "choose": {
+      "intro": "Choose the CSV file your app exported. Exports from ManaBox, Moxfield, Archidekt and Deckbox are recognised, and any other table works once you say what its columns hold.",
+      "nothingSaved": "Nothing is saved before you confirm.",
+      "button": "Choose a CSV file",
+      "inputLabel": "Collection file",
+      "reading": "Reading the file…",
+      "problem": {
+        "empty": "This file is empty.",
+        "too-many-rows": "This file has more than {max, number} rows. Split it and import each part.",
+        "too-large": "This file is over {megabytes} MB. Split it and import each part.",
+        "not-text": "This is not a CSV file. In your spreadsheet, save the table as CSV first.",
+        "unreadable": "The browser could not read this file. Choose it again."
+      }
+    },
+    "columns": {
+      "source": {
+        "manabox": "Read as a ManaBox export.",
+        "moxfield": "Read as a Moxfield export.",
+        "archidekt": "Read as an Archidekt export.",
+        "deckbox": "Read as a Deckbox export.",
+        "table": "Read as a plain table: we do not recognise the app that wrote it."
+      },
+      "check": "Check which column holds what before going on.",
+      "deckbox": "Deckbox numbers printings its own way. Add the Scryfall ID column in Deckbox before you export, so that each card comes with its exact printing.",
+      "field": {
+        "scryfallId": "Scryfall ID",
+        "setCode": "Set code",
+        "collectorNumber": "Collector number",
+        "name": "Card name",
+        "quantity": "Copies",
+        "finish": "Foil or finish",
+        "condition": "Condition",
+        "binderType": "Binder type"
+      },
+      "notRead": "Not read",
+      "example": "First row: {value}",
+      "emptyExample": "First row: empty",
+      "noFinish": "No column gives the finish: every card is read as non-foil.",
+      "problem": {
+        "no-quantity": "Choose the column that counts the copies.",
+        "no-printing": "Choose the Scryfall ID column, or both the set code and the collector number. A name alone does not say which printing you own."
+      },
+      "back": "Choose another file",
+      "next": "Preview"
+    },
+    "lookup": {
+      "progress": "{settled, number} of {total, number} rows checked",
+      "hint": "A large file can take a few minutes. Keep this window open.",
+      "cancel": "Cancel",
+      "failed": "The cards could not be looked up. Nothing was imported.",
+      "retry": "Try again"
+    },
+    "preview": {
+      "mode": {
+        "legend": "What to do with the file’s counts",
+        "replace": "Use the file’s counts",
+        "replaceHint": "Each card in the file takes the file’s count. Your other cards stay as they are.",
+        "add": "Add to what I have",
+        "addHint": "The file’s copies are added to yours. Importing the same file again adds them again."
+      },
+      "created": "{count, plural, =0 {No new card} one {# new card} other {# new cards}}",
+      "changed": "{count, plural, =0 {No count changes} one {# card changes its count} other {# cards change their count}}",
+      "unchanged": "{count, plural, one {# card already has this count} other {# cards already have this count}}",
+      "leftOut": "{count, plural, one {# row left out} other {# rows left out}}",
+      "tooMany": "{count, plural, one {# card stays as it is: one card cannot hold that many copies} other {# cards stay as they are: one card cannot hold that many copies}}",
+      "merged": "{count, plural, one {# card is on several rows, which were added up} other {# cards are on several rows, which were added up}}",
+      "mergedRows": "{rows, plural, one {# row} other {# rows}}, {copies, plural, one {# copy} other {# copies}}",
+      "conditionsDiffer": "The conditions differ, so none is kept.",
+      "copies": "{count, plural, one {# copy} other {# copies}}",
+      "countChange": "{from, number} → {to, number}",
+      "foil": "Foil",
+      "line": "Line {line}",
+      "noName": "no name",
+      "more": "{count, plural, one {Show # more} other {Show # more}}",
+      "reason": {
+        "unreadable-count": "The number of copies is not a whole number from 1 to 99,999",
+        "unknown-finish": "We do not know this finish",
+        "not-owned": "In a ManaBox list, which holds cards you do not own",
+        "ambiguous-printing": "The row names a card, but not which printing",
+        "other-card": "The set and number are another card’s",
+        "not-found": "Not found on Scryfall"
+      },
+      "copyRows": "Copy these rows",
+      "rowsCopied": "Copied!",
+      "downloadRows": "Download these rows",
+      "notes": "What is not kept as the file writes it",
+      "conditionRead": "{rows, plural, one {# row} other {# rows}}: condition “{written}” read as {readAs}",
+      "conditionUnknown": "{rows, plural, one {# row} other {# rows}}: condition “{written}” is unknown, so none is kept",
+      "etched": "{count, plural, one {# etched copy is kept as foil} other {# etched copies are kept as foil}}",
+      "conditionsKept": "{count, plural, one {# card you own keeps its condition, although the file writes another} other {# cards you own keep their condition, although the file writes another}}",
+      "columnNotKept": "{heading} is not kept ({rows, plural, one {# row} other {# rows}})",
+      "nothing": "There is nothing to import: your collection already has these cards and counts.",
+      "nothingFound": "There is nothing to import: no row of this file could be read as a card.",
+      "back": "Change the columns",
+      "confirm": "{count, plural, one {Import # change} other {Import # changes}}",
+      "saving": "Importing…",
+      "notice": {
+        "collection-changed": "Your collection changed after this preview was made, so nothing was imported. The preview is up to date again: check it, then import.",
+        "collection-full": "A collection holds at most {max, number} different cards. Nothing was imported.",
+        "too-large": "This is too much for one import. Nothing was imported: split the file and import each part.",
+        "failed": "The import failed. Your collection is as it was.",
+        "unknown": "The import was not confirmed, and your collection could not be read. Try again: nothing is added twice."
+      }
+    },
+    "done": "Import finished: {created, plural, =0 {no new card} one {# new card} other {# new cards}}, {changed, plural, =0 {no count changed} one {# count changed} other {# counts changed}}.",
+    "notDone": "The collection import did not finish. Open it again to check the preview."
   }
 }

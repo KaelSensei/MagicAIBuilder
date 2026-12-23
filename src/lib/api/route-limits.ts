@@ -87,6 +87,7 @@ export const ROUTE_LIMITS: readonly RouteLimitDeclaration[] = [
   unlimited("collection/[id]"),
   unlimited("collection/acquisition-plan"),
   unlimited("collection/commitments"),
+  limited("collection/import", 10),
   unlimited("collection/usage"),
   limited("combos", 30),
   unlimited("community/card-packages"),
