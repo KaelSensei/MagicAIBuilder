@@ -79,8 +79,9 @@ function row(
 }
 
 /** A deck holding these rows and an empty command zone. */
-function deckOf(cards: DeckCard[]) {
+function deckOf(cards: DeckCard[], format: DeckFormat = "commander") {
   return {
+    format,
     cards,
     maybeboard: [],
     commander: null,
@@ -182,7 +183,7 @@ describe("resolveBulkEdit — command zone", () => {
     cards: readonly ScryfallCard[],
     format: DeckFormat = "commander"
   ) {
-    const plan = planBulkEdit(deckOf([]), parseTextDecklist(text));
+    const plan = planBulkEdit(deckOf([], format), parseTextDecklist(text));
     return resolveBulkEdit(plan, buildScryfallNameIndex(cards), format);
   }
 
@@ -312,7 +313,7 @@ describe("resolveBulkEdit — command zone", () => {
 
     it("stays when the deck already holds it and the text changes the Oathbreaker", () => {
       const deck = {
-        ...deckOf([]),
+        ...deckOf([], "oathbreaker"),
         commander: row("karn-row", "Karn Liberated"),
         companion: row("lurrus-row", "Lurrus of the Dream-Den"),
       };

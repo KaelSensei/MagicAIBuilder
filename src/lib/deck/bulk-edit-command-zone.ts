@@ -7,7 +7,7 @@
  *
  * @module deck/bulk-edit-command-zone
  */
-import type { DeckFormat } from "./formats";
+import { getFormatConfig, type DeckFormat } from "./formats";
 import type { ImportResult } from "./import";
 import type { CommanderPairingType, Deck, DeckCard } from "./types";
 import { detectPairingType, pairCommanders, pairingCardOf } from "./pairing";
@@ -154,7 +154,8 @@ export interface CommandZoneChange {
 
 /**
  * Why a companion line is refused: the format does not take the card, the card has no Companion
- * ability (CR 702.139a), or the list names no commander, whose card its rule reads (CR 702.139b).
+ * ability (CR 702.139a), or the list of a commander format names no commander, whose card its rule
+ * reads (CR 702.139b).
  */
 export type InvalidCompanionReason =
   CompanionRefusal["kind"] | "notCompanion" | "noCommander";
@@ -268,8 +269,12 @@ function commandZoneRejection(
   format: DeckFormat
 ): BulkEditRejection | null {
   const { commander, partner, companion } = cards;
+  // CR 903.3: outside the Commander variants nobody leads, pairs with a
+  // commander, or is waited for by a companion.
+  const { hasCommander } = getFormatConfig(format);
   // CR 702.124: the partner joins only through a partner ability both allow.
   if (
+    hasCommander &&
     commander &&
     partner &&
     !pairCommanders(pairingCardOf(commander), pairingCardOf(partner))
@@ -281,7 +286,7 @@ function commandZoneRejection(
   const reason =
     (zone.companion.kind === "replace"
       ? newCompanionRefusal(companion, format)
-      : null) ?? (commander ? null : "noCommander");
+      : null) ?? (hasCommander && !commander ? "noCommander" : null);
   return reason && { status: "invalidCompanion", name: companion.name, reason };
 }
 

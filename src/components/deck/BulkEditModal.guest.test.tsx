@@ -220,3 +220,80 @@ describe("a companion line the deck does not take", () => {
     );
   });
 });
+
+// CR 903.3: only the Commander variants have a commander.
+describe("a Modern deck that kept its commander", () => {
+  const RAGAVAN = guestCard("ragavan", "Ragavan, Nimble Pilferer", {
+    category: "commander",
+    notes: "the old commander",
+  });
+
+  beforeEach(() => {
+    fetchInBatches.mockClear();
+  });
+
+  /** The guest deck as this browser saved it. */
+  function savedDeck(): Deck | undefined {
+    return useDeckStore.getState().decks[GUEST_DECK_ID];
+  }
+
+  it("lists it under Deck, and saves nothing when the text is left as it is", async () => {
+    const textarea = openBulkEdit({
+      format: "modern",
+      commander: RAGAVAN,
+      cards: [guestCard("signet", "Arcane Signet")],
+    });
+    expect(textarea).toHaveValue(
+      "Deck\n1 Ragavan, Nimble Pilferer\n1 Arcane Signet"
+    );
+    const before = savedDeck();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(
+      await screen.findByText(/Saved \d+ cards successfully/)
+    ).toBeInTheDocument();
+    expect(savedDeck()).toBe(before);
+    expect(fetchInBatches).not.toHaveBeenCalled();
+  });
+
+  it("keeps it, with its note, when a line is added right under it", async () => {
+    const textarea = openBulkEdit({ format: "modern", commander: RAGAVAN });
+
+    saveText(
+      textarea,
+      textarea.value.replace(
+        "1 Ragavan, Nimble Pilferer",
+        "1 Ragavan, Nimble Pilferer\n4 Goblin Guide"
+      )
+    );
+
+    expect(
+      await screen.findByText(/Saved \d+ cards successfully/)
+    ).toBeInTheDocument();
+    expect(savedDeck()?.commander).toMatchObject({
+      name: "Ragavan, Nimble Pilferer",
+      scryfallId: "ragavan-printing",
+      notes: "the old commander",
+    });
+    expect(savedDeck()?.cards).toEqual([
+      expect.objectContaining({ name: "Goblin Guide", quantity: 4 }),
+    ]);
+  });
+
+  it("removes it when its line is deleted", async () => {
+    const textarea = openBulkEdit({
+      format: "modern",
+      commander: RAGAVAN,
+      cards: [guestCard("signet", "Arcane Signet")],
+    });
+
+    saveText(textarea, "Deck\n1 Arcane Signet");
+
+    expect(
+      await screen.findByText("Saved 1 card successfully.")
+    ).toBeInTheDocument();
+    expect(savedDeck()?.commander).toBeNull();
+    expect(savedDeck()?.cards).toHaveLength(1);
+  });
+});
