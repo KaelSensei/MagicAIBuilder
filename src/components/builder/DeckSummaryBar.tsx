@@ -69,7 +69,7 @@ export function DeckSummaryBar({
   return (
     <section
       aria-label={t("label")}
-      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--line)] bg-[var(--surface)] px-3 pt-1.5 safe-pb-1.5 text-xs text-[var(--text-secondary)] md:px-4"
+      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 max-sm:gap-x-3 border-t border-[var(--line)] bg-[var(--surface)] px-3 pt-1.5 safe-pb-1.5 text-xs text-[var(--text-secondary)] md:px-4"
     >
       <DeckCardCount
         cardCount={countDeckCards(deck)}
@@ -101,6 +101,13 @@ const ESTIMATE_KEY = {
   notLookedUp: "formatWithBracketCombosNotChecked",
 } as const satisfies Readonly<Record<ComboData["kind"], string>>;
 
+/**
+ * On a phone the format takes the room the figures leave and is cut there, so that the bar stays
+ * one line high while the combo lookup lengthens it (I-117); the Stats say it whole. It keeps
+ * 96 px, the format's own name: beside a count of unpriced cards, the bar takes a second line.
+ */
+const FORMAT_CLASS = "max-sm:min-w-24 max-sm:flex-1 max-sm:truncate";
+
 /** The deck's format, with the bracket the builder shows for it. */
 function FormatAndBracket({
   deck,
@@ -115,12 +122,16 @@ function FormatAndBracket({
   const t = useTranslations("builder.summary");
   const format = useTranslations("deck.format.name")(deck.format);
   const bracket = shownBracket(deck, estimate);
-  if (!bracket) return <span>{format}</span>;
+  if (!bracket) return <span className={FORMAT_CLASS}>{format}</span>;
   // The player's own bracket is a choice, not an estimate: the combo lookup does not change it.
   const key = bracket.setByPlayer
     ? "formatWithManualBracket"
     : ESTIMATE_KEY[comboData?.kind ?? "found"];
-  return <span>{t(key, { format, level: bracket.level })}</span>;
+  return (
+    <span className={FORMAT_CLASS}>
+      {t(key, { format, level: bracket.level })}
+    </span>
+  );
 }
 
 /** A bracket as the bar shows it, and whether the player set it. */
@@ -187,7 +198,7 @@ function TypeCounts({ deck }: { readonly deck: Deck }) {
         aria-expanded={expanded}
         aria-controls={listId}
         onClick={() => setExpanded((open) => !open)}
-        className="inline-flex min-h-8 items-center gap-1 rounded-[var(--radius-control)] border border-[var(--line)] px-2.5 text-[var(--text-primary)] lg:hidden"
+        className="inline-flex min-h-8 items-center gap-1 rounded-[var(--radius-control)] border border-[var(--line)] px-2.5 text-[var(--text-primary)] max-sm:-my-1.5 max-sm:min-h-11 max-sm:border-transparent lg:hidden"
       >
         {t("typesToggle")}
         <ChevronDown

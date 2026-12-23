@@ -104,16 +104,57 @@ export async function waitForBuilder(page: Page): Promise<void> {
   await page.getByRole("link", { name: "Back to my decks" }).waitFor({ state: "visible" });
 }
 
+/** The names of the deck's display controls, by the reader's language. */
+const DECK_VIEW_WORDS = {
+  en: { controls: "Deck view", list: "List view", grid: "Grid view" },
+  fr: { controls: "Affichage du deck", list: "Vue liste", grid: "Vue grille" },
+} as const;
+
 /**
- * Switches the editor's main zone to its list view, where every card is one
- * row with named controls. The toolbar's own name tells its "List view" button
- * from the search panel's, which carries the same name (audit TT-11).
+ * Opens the phone's sheet of the deck's display controls (I-117): the sort, the
+ * grouping, the view, "Find a card" and "Select several". Only below 640 px.
+ *
+ * @returns the open sheet
  */
-export async function switchToDeckListView(page: Page): Promise<void> {
-  await page
-    .getByRole("toolbar", { name: "Deck view" })
-    .getByRole("button", { name: "List view" })
-    .click();
+export async function openDeckDisplaySheet(
+  page: Page,
+  locale: keyof typeof DECK_VIEW_WORDS = "en"
+): Promise<Locator> {
+  const name = DECK_VIEW_WORDS[locale].controls;
+  await page.getByRole("button", { name, exact: true }).click();
+  const sheet = page.getByRole("dialog", { name });
+  await sheet.waitFor();
+  return sheet;
+}
+
+/**
+ * Shows the editor's main zone as a list, where every card is one row with
+ * named controls, or as a grid. From 640 px up the buttons are in the deck's
+ * own toolbar, whose name tells its "List view" button from the search panel's
+ * (audit TT-11); a phone has them in a sheet, closed again here.
+ */
+export async function showDeckAs(
+  page: Page,
+  view: "list" | "grid",
+  locale: keyof typeof DECK_VIEW_WORDS = "en"
+): Promise<void> {
+  const words = DECK_VIEW_WORDS[locale];
+  if ((page.viewportSize()?.width ?? 1280) >= 640) {
+    await page
+      .getByRole("toolbar", { name: words.controls })
+      .getByRole("button", { name: words[view] })
+      .click();
+    return;
+  }
+  const sheet = await openDeckDisplaySheet(page, locale);
+  await sheet.getByRole("button", { name: words[view] }).click();
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+}
+
+/** Shows the main zone as a list, at any width ({@link showDeckAs}). */
+export function switchToDeckListView(page: Page): Promise<void> {
+  return showDeckAs(page, "list");
 }
 
 /**

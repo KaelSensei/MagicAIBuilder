@@ -5,7 +5,7 @@
  */
 import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentProps } from "react";
+import { useRef, type ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useMainDeckSelection } from "@/hooks/useMainDeckSelection";
 import { onDemandPart } from "@/lib/async/on-demand-part";
@@ -30,8 +30,18 @@ function Toolbar(
   const selection = useMainDeckSelection("deck-1", [
     { key: "all", cards: CARDS },
   ]);
+  const displayButtonRef = useRef<HTMLButtonElement>(null);
   return (
-    <MainZoneToolbar
+    <>
+      <button ref={displayButtonRef} type="button">
+        Deck view
+      </button>
+      <MainZoneToolbar
+        display={{
+          isOpen: false,
+          onClose: vi.fn(),
+          buttonRef: displayButtonRef,
+        }}
       deckId="deck-1"
       groupKeys={[]}
       cards={CARDS}
@@ -44,7 +54,8 @@ function Toolbar(
       hiddenAdditions={[]}
       selection={selection}
       {...code}
-    />
+      />
+    </>
   );
 }
 
@@ -76,22 +87,26 @@ describe("MainZoneToolbar", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("keeps its buttons on a phone until the selection bar is there, then gives it the focus", async () => {
-    const code = controlledImport<typeof MainSelectionBar>();
-    renderWithProviders(
-      <Toolbar
-        selectionCode={onDemandPart("MainSelectionBar", code.importCode)}
-      />
-    );
-    const toggle = screen.getByRole("button", { name: "Select several" });
+  it.each(["Select several", "Deck view"])(
+    "gives the focus waiting on %s to the selection bar once it is there",
+    async (waitsOn) => {
+      const code = controlledImport<typeof MainSelectionBar>();
+      renderWithProviders(
+        <Toolbar
+          selectionCode={onDemandPart("MainSelectionBar", code.importCode)}
+        />
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: "Select several" })
+      );
+      // On a phone the closed sheet has given the focus back to its button.
+      act(() => screen.getByRole("button", { name: waitsOn }).focus());
 
-    await userEvent.click(toggle);
-    expect(toggle.closest(".max-sm\\:hidden")).toBeNull();
+      await act(async () => code.calls[0].resolve(MainSelectionBar));
 
-    await act(async () => code.calls[0].resolve(MainSelectionBar));
-    expect(toggle.closest(".max-sm\\:hidden")).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Select all" })).toHaveFocus();
-  });
+      expect(screen.getByRole("button", { name: "Select all" })).toHaveFocus();
+    }
+  );
 
   it("says that the selection bar could not load, and Try again loads it", async () => {
     vi.spyOn(logger, "error").mockImplementation(() => undefined);

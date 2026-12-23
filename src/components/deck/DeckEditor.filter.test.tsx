@@ -421,19 +421,19 @@ describe("the in-deck filter", () => {
     expect(values).not.toHaveClass("max-sm:hidden");
   });
 
-  it("takes the place of the sort and group buttons on a phone, until it is closed there", async () => {
+  it("closes from the bar itself on a phone, where the sort and group buttons never show", async () => {
     openEditor(elvesDeck());
     const toggle = screen.getByRole("button", { name: "Find a card" });
     const toolbar = screen.getByRole("button", { name: "By CMC" });
-    await openFilter();
     expect(toolbar.closest(".max-sm\\:hidden")).toContainElement(toggle);
+    await openFilter();
 
     const close = screen.getByRole("button", { name: "Close the filters" });
     expect(close).toHaveClass("sm:hidden");
     await userEvent.click(close);
 
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-    expect(toolbar.closest(".max-sm\\:hidden")).toBeNull();
+    expect(toolbar.closest(".max-sm\\:hidden")).toContainElement(toggle);
     expect(toggle).toHaveFocus();
   });
 });

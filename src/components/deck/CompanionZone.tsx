@@ -58,10 +58,11 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
 
   if (!companion) {
     // The hint names the search's Companion button, which a format without a
-    // commander does not have (`BuilderNameSearchModeBar`).
+    // commander does not have (`BuilderNameSearchModeBar`). A phone gives the
+    // line to the cards: its search says it, once Companion is on.
     if (!getFormatConfig(deck.format).hasCommander) return null;
     return (
-      <p className="border-b border-[var(--line)] px-4 py-2 text-xs leading-5 text-[var(--text-secondary)]">
+      <p className="border-b border-[var(--line)] px-4 py-2 text-xs leading-5 text-[var(--text-secondary)] max-sm:hidden">
         {t.rich("companion.emptyHint", RICH_TAGS)}
       </p>
     );

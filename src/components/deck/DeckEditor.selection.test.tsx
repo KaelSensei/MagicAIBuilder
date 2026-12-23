@@ -502,25 +502,20 @@ describe("the focus and the phone", () => {
     expect(button("Select several")).toHaveFocus();
   });
 
-  it("takes the place of the sort and group buttons on a phone, where the filter's chips stay", async () => {
+  it("shows beside the filter's chips on a phone, where the sort and group buttons never do", async () => {
     openEditor();
     await press("Find a card");
     await userEvent.type(await screen.findByRole("searchbox"), "elv");
     await press("Close the filters");
-    const sort = button("By CMC");
-    expect(sort.closest(".max-sm\\:hidden")).toBeNull();
 
     await press("Select several");
 
-    expect(sort.closest(".max-sm\\:hidden")).toContainElement(
+    expect(button("By CMC").closest(".max-sm\\:hidden")).toContainElement(
       button("Select several")
     );
     expect(bar().closest(".max-sm\\:hidden")).toBeNull();
     expect(
       button("Remove the filter “elv”").closest(".max-sm\\:hidden")
     ).toBeNull();
-
-    await press("Done");
-    expect(sort.closest(".max-sm\\:hidden")).toBeNull();
   });
 });
