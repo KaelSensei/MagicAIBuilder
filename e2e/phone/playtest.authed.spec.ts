@@ -2,7 +2,7 @@
  * Playing a test game with a thumb (I-07, US-07-115; I-117 requirement 6.1): at 360 px every
  * control of the playtest is at least 44 px on a touch screen, nothing scrolls sideways, and the
  * player acts on several permanents at once. A saved version of the deck is played from its row
- * in the History panel (US-07-14-02).
+ * in the History panel (US-07-14-02). The keep drill deals hands to judge (US-07-119, US-07-120).
  *
  * In French, whose labels are the longer ones; `playtest.spec.ts` plays in English.
  *
@@ -10,7 +10,7 @@
  */
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { fixtureCards } from "../helpers";
+import { fixtureCards, type DeckCardSeed } from "../helpers";
 import { expectNoHorizontalScroll, openPhonePage } from "./phone-gate";
 
 const TOUCH_TARGET = 44;
@@ -153,5 +153,87 @@ test(
       .click();
     await expect(playtest.getByText("Main : 7 cartes")).toBeVisible();
     await expectNoHorizontalScroll(page);
+  }
+);
+
+/**
+ * Seven cards, so every hand of the drill is the whole main deck: three lands and one cheap ramp
+ * piece, which the guide keeps as a first seven in bracket 3, the bracket of a new deck.
+ */
+function aHandToKeep(): readonly DeckCardSeed[] {
+  return fixtureCards(7).map((card, index) => {
+    if (index < 3)
+      return { ...card, typeLine: "Basic Land — Forest", category: "land" };
+    return index === 3
+      ? { ...card, typeLine: "Artifact", category: "ramp" }
+      : card;
+  });
+}
+
+test(
+  "a phone player drills keep or mulligan calls",
+  { tag: "@phone" },
+  async ({ page, seededDeck }) => {
+    const deckId = await seededDeck.create({
+      name: "Phone Keep Drill Deck",
+      cards: aHandToKeep(),
+    });
+    const recorded: string[] = [];
+    page.on("request", (request) => {
+      const { pathname } = new URL(request.url());
+      if (request.method() === "POST" && pathname.endsWith("playtest-sessions"))
+        recorded.push(pathname);
+    });
+    await openPlaytest(page, deckId);
+    const playtest = page.getByRole("dialog");
+    await playtest
+      .getByRole("button", { name: "Exercice : garder ou mulligan" })
+      .click();
+
+    // The whole hand and both answers fit the phone's screen, and no advice shows yet.
+    await expect(
+      playtest.getByRole("heading", { name: "Main 1 : première main de sept" })
+    ).toBeInViewport({ ratio: 1 });
+    await expect(
+      playtest
+        .getByRole("list", { name: "Cartes en main" })
+        .getByRole("listitem")
+    ).toHaveCount(7);
+    const mulligan = playtest.getByRole("button", { name: "Mulligan" });
+    await expect(mulligan).toBeInViewport({ ratio: 1 });
+    await expect(playtest.getByText(/Bracket 3/)).toHaveCount(0);
+    expect(await badControls(playtest)).toEqual([]);
+    await expectNoHorizontalScroll(page);
+
+    await mulligan.click();
+    await expect(
+      playtest.getByText("Vous faites un mulligan, mais le guide garde.")
+    ).toBeInViewport({ ratio: 1 });
+    await expect(
+      playtest.getByText(/^Bracket 3, première main de sept : \+7,2/)
+    ).toBeVisible();
+    expect(await badControls(playtest)).toEqual([]);
+    await expectNoHorizontalScroll(page);
+
+    await playtest
+      .getByRole("button", { name: "Piocher la main gratuite" })
+      .click();
+    await expect(
+      playtest.getByRole("heading", { name: "Main 2 : main de sept gratuite" })
+    ).toBeInViewport({ ratio: 1 });
+    await playtest.getByRole("button", { name: "Garder" }).click();
+    await playtest.getByRole("button", { name: "Terminer l’exercice" }).click();
+
+    await expect(
+      playtest.getByText(/^1 sur 2 réponses comme le guide : 50/)
+    ).toBeVisible();
+    expect(await badControls(playtest)).toEqual([]);
+    await expectNoHorizontalScroll(page);
+    expect(recorded).toEqual([]);
+
+    await playtest.getByRole("button", { name: "Retour" }).click();
+    await expect(
+      playtest.getByRole("button", { name: "Piocher la main de départ" })
+    ).toBeVisible();
   }
 );
