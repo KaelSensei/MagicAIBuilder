@@ -81,6 +81,11 @@
     "close": "Fermer",
     "dismiss": "Ignorer"
   },
+  "clipboard": {
+    "refusedDownload": "Impossible de copier. Téléchargez plutôt le fichier.",
+    "refusedSelect": "Impossible de copier. Sélectionnez le texte et copiez-le vous-même.",
+    "textToCopy": "Texte à copier"
+  },
   "pagination": {
     "label": "Pagination",
     "previous": "Page précédente",

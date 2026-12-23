@@ -141,3 +141,61 @@ describe("ExportModal copy elsewhere", () => {
     expect(await screen.findByText("Copied!")).toBeInTheDocument();
   });
 });
+
+/** Makes the browser refuse the next writes; user-event's own clipboard is set up first. */
+function refuseTheClipboard() {
+  return vi
+    .spyOn(navigator.clipboard, "writeText")
+    .mockRejectedValue(new DOMException("denied", "NotAllowedError"));
+}
+
+describe("ExportModal copy the browser refuses", () => {
+  it("says so under the target pressed, and to take its file", async () => {
+    stubPointer("fine");
+    const user = userEvent.setup();
+    refuseTheClipboard();
+    renderWithProviders(<ExportModal deck={DECK} onClose={vi.fn()} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Copy for TableCommander" })
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not copy. Download the file instead."
+    );
+    expect(screen.queryByText("Copied!")).toBeNull();
+  });
+
+  it("says so on a phone when the share sheet fails and the clipboard refuses too", async () => {
+    stubPointer("coarse");
+    stubShare(() => Promise.reject(new DOMException("x", "NotAllowedError")));
+    const user = userEvent.setup();
+    refuseTheClipboard();
+    renderWithProviders(<ExportModal deck={DECK} onClose={vi.fn()} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Copy for TableCommander" })
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not copy. Download the file instead."
+    );
+  });
+
+  it("takes the refusal away once another target is copied", async () => {
+    stubPointer("fine");
+    const user = userEvent.setup();
+    const refusal = refuseTheClipboard();
+    renderWithProviders(<ExportModal deck={DECK} onClose={vi.fn()} />);
+    await user.click(
+      screen.getByRole("button", { name: "Copy for TableCommander" })
+    );
+    await screen.findByRole("alert");
+    refusal.mockRestore();
+
+    await user.click(screen.getByRole("button", { name: "Copy for Moxfield" }));
+
+    expect(await screen.findByText("Copied!")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
