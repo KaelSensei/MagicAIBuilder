@@ -60,8 +60,11 @@ next-env.d.ts
 .vercel
 .env*
 
-# Agent skills installed by marketplace integrations (Vercel/Neon)
-.agents/skills/
+# Agent skills installed by marketplace integrations (Vercel/Neon). The skills
+# this repository owns were committed before this rule and stay tracked; a new
+# one needs its own exception, or it is silently left out of the commit.
+.agents/skills/*
+!.agents/skills/verify/
 skills-lock.json
 
 # Lighthouse CI reports

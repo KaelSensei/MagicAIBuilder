@@ -284,6 +284,7 @@ All shared agent resources are centralized in `.agents/` as the **single source 
     mtg-learn/                      ← MTG learning guide
     mtg-rules/                      ← Comprehensive rules engine
     typescript-craftsmanship/       ← TS + React + Next.js quality rules
+    verify/                         ← how to prove a change works: checks, commands, report
     cursor-rules/                   ← Cursor-specific .mdc rules
   commands/                         ← shared commands (22 workflows)
   rules/                            ← shared coding rules (.mdc)
