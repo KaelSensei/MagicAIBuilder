@@ -63,17 +63,18 @@ export function applyDrawCard(
 /** The zones and log a move starts from once any turn-1 draw still owed is taken. */
 type AfterFirstTurnDraw = Pick<
   PlaytestEngine,
-  "hand" | "library" | "actionLog" | "nextActionId"
+  "hand" | "library" | "actionLog" | "nextActionId" | "tookFirstTurnDraw"
 >;
 
 /**
  * True while a multiplayer game has not yet left the Draw step of turn 1, so the starting
- * player's turn-1 draw is still to come. CR 103.8c: in a multiplayer game no player skips the
+ * player's turn-1 draw is still to come; going back to that step does not owe it again. CR 103.8c: in a multiplayer game no player skips the
  * draw step of their first turn. CR 103.8a: in a two-player game the starting player does.
  */
 function owesFirstTurnDraw(state: PlaytestEngine): boolean {
   return (
     state.multiplayer &&
+    !state.tookFirstTurnDraw &&
     state.turn === 1 &&
     PHASES.indexOf(state.phase) <= PHASES.indexOf("Draw")
   );
@@ -92,12 +93,13 @@ function owesFirstTurnDraw(state: PlaytestEngine): boolean {
  * and the library is not empty
  */
 function takeFirstTurnDraw(state: PlaytestEngine): AfterFirstTurnDraw {
-  const { hand, library, actionLog, nextActionId } = state;
+  const { hand, library, actionLog, nextActionId, tookFirstTurnDraw } = state;
   if (!owesFirstTurnDraw(state) || library.length === 0) {
-    return { hand, library, actionLog, nextActionId };
+    return { hand, library, actionLog, nextActionId, tookFirstTurnDraw };
   }
   return {
     ...drawTop(state),
+    tookFirstTurnDraw: true,
     actionLog: [
       ...actionLog,
       {
@@ -160,6 +162,32 @@ export function applyNextPhase(
   return pushHistory(state, deps.clock, {
     patch: { ...draw, phase: nextPhase },
     message,
+  });
+}
+
+/** True in the first step of the turn, which has no step before it inside the turn. */
+export function isFirstPhase({
+  phase,
+}: Pick<PlaytestEngine, "phase">): boolean {
+  return phase === PHASES[0];
+}
+
+/**
+ * Goes back one step inside the turn, to correct a mistaken "next phase"; a game never goes back.
+ * Only the marker moves: what leaving or reaching a step did, a draw or an untap, stays done, and
+ * going forward again does not do it twice.
+ *
+ * Returns the same state in the first step of the turn and while a bottom choice is pending. The
+ * start of a turn is a move of cards, which undo takes back.
+ */
+export function applyPreviousPhase(state: PlaytestEngine): PlaytestEngine {
+  if (isChoosingBottom(state) || isFirstPhase(state)) return state;
+  const phase = PHASES[PHASES.indexOf(state.phase) - 1];
+  if (phase === undefined) return state;
+
+  return logNote(state, {
+    patch: { phase },
+    message: { key: "steppedBackToPhase", params: { phase } },
   });
 }
 

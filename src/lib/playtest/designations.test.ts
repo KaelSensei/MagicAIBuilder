@@ -94,7 +94,7 @@ describe("the city's blessing", () => {
 
 // ─── Day and night ────────────────────────────────────────────────────────
 describe("day and night", () => {
-  it("day and night never return to neither, even by undo (CR 732.1)", () => {
+  it("neither a change of day and night nor an undo goes back to neither (CR 732.1)", () => {
     const dealt = deal();
     expect(dealt.designations.dayNight).toBe("neither");
 
@@ -156,6 +156,54 @@ describe("the monarch, the initiative and the Ring", () => {
       params: { total: 2 },
     });
   });
+});
+
+// ─── The player's corrections ─────────────────────────────────────────────
+describe("correcting a designation set by mistake", () => {
+  it("removes one of the Ring's temptations, never below zero", () => {
+    const dealt = deal();
+    const tempted = play(dealt, { type: "ringTempts" }, { type: "ringTempts" });
+
+    const once = play(tempted, { type: "removeRingTemptation" });
+    const never = play(once, { type: "removeRingTemptation" });
+
+    expect(once.designations.ringTemptations).toBe(1);
+    expect(once.actionLog.at(-1)?.message).toEqual({
+      key: "ringTemptationRemoved",
+      params: { total: 1 },
+    });
+    expect(never.designations.ringTemptations).toBe(0);
+    expect(play(never, { type: "removeRingTemptation" })).toBe(never);
+  });
+
+  it("takes the city's blessing off, and only when the player has it", () => {
+    const dealt = deal();
+    const blessed = play(dealt, { type: "gainCitysBlessing" });
+
+    const corrected = play(blessed, { type: "removeCitysBlessing" });
+
+    expect(corrected.designations.citysBlessing).toBe(false);
+    expect(corrected.actionLog.at(-1)?.message).toEqual({
+      key: "citysBlessingRemoved",
+    });
+    expect(play(dealt, { type: "removeCitysBlessing" })).toBe(dealt);
+  });
+
+  it.each(["day", "night"] as const)(
+    "goes back from %s to neither, and only once it is day or night",
+    (dayNight) => {
+      const dealt = deal();
+      const set = play(dealt, { type: "setDayNight", dayNight });
+
+      const corrected = play(set, { type: "clearDayNight" });
+
+      expect(corrected.designations.dayNight).toBe("neither");
+      expect(corrected.actionLog.at(-1)?.message).toEqual({
+        key: "dayNightCleared",
+      });
+      expect(play(dealt, { type: "clearDayNight" })).toBe(dealt);
+    }
+  );
 });
 
 // ─── Energy and experience ────────────────────────────────────────────────

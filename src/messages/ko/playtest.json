@@ -84,6 +84,7 @@
     "End": "End"
   },
   "phaseTracker": {
+    "previousPhase": "Previous phase",
     "nextPhase": "Next phase",
     "nextTurn": "Next turn"
   },
@@ -182,17 +183,19 @@
   },
   "commanderDamage": {
     "title": "Commander damage",
-    "hint": "Record the combat damage each of your commanders deals to each imagined opponent. 21 from one commander loses them the game.",
+    "hint": "Record the combat damage each of your commanders deals to each imagined opponent. 21 from one commander loses them the game. Take off removes an amount recorded by mistake.",
     "amount": "Combat damage",
     "opponent": "Opponent {number}",
     "fromCommander": "{damage} from {commander}",
     "record": "Record",
     "recordFrom": "Record damage from {commander} to Opponent {number}",
+    "correct": "Take off",
+    "correctFrom": "Take off damage from {commander} to Opponent {number}",
     "lost": "Lost to commander damage (CR 903.10a, CR 704.6c)"
   },
   "designations": {
     "title": "Player counters and designations",
-    "hint": "Set what your cards give you. Undo leaves these as you set them.",
+    "hint": "Set what your cards give you. Undo leaves these: to fix a mistake, use −1, Correct, or the opposite button.",
     "counter": "{counter, select, poison {Poison} energy {Energy} other {Experience}}: {count}",
     "add": "Add one {counter, select, poison {poison} energy {energy} other {experience}} counter",
     "remove": "Remove one {counter, select, poison {poison} energy {energy} other {experience}} counter",
@@ -205,11 +208,15 @@
     "loseInitiative": "An opponent takes the initiative",
     "ring": "{count, plural, =0 {The Ring has not tempted you} one {The Ring has tempted you once} other {The Ring has tempted you # times}}",
     "ringTempts": "The Ring tempts you",
+    "removeTemptation": "Remove one of the Ring's temptations",
     "dayNight": "{state, select, day {It is day} night {It is night} other {Neither day nor night}}",
     "becomeDay": "It becomes day",
     "becomeNight": "It becomes night",
+    "clearDayNight": "Correct: neither day nor night",
     "blessing": "{has, select, yes {You have the city's blessing} other {You do not have the city's blessing}}",
-    "getBlessing": "Get the city's blessing"
+    "getBlessing": "Get the city's blessing",
+    "removeBlessing": "Correct: take the city's blessing off",
+    "correct": "Correct"
   },
   "hotkeys": {
     "open": "Keys",
@@ -267,6 +274,7 @@
       "startedTurn": "Started turn {turn}",
       "startedTurnAndDrew": "Started turn {turn} and drew a card",
       "advancedToPhase": "Advanced to {phase, select, Untap {Untap} Upkeep {Upkeep} Draw {Draw} Main1 {Main1} Combat {Combat} Main2 {Main2} End {End} other {{phase}}}",
+      "steppedBackToPhase": "Correction: back to {phase, select, Untap {Untap} Upkeep {Upkeep} Draw {Draw} Main1 {Main1} Combat {Combat} Main2 {Main2} End {End} other {{phase}}}",
       "tapped": "Tapped {card}",
       "untapped": "Untapped {card}",
       "untappedAll": "Untapped all permanents",
@@ -290,16 +298,20 @@
       "gainedLife": "Gained {amount} life",
       "producedMana": "Produced {amount} mana",
       "commanderDamage": "Opponent {opponent} took {amount} combat damage from {card} ({total} in total)",
+      "commanderDamageCorrected": "Correction: {amount} combat damage from {card} to opponent {opponent} taken off ({total} in total)",
       "playerCountersGained": "Gained {count} {counter, select, poison {poison} energy {energy} experience {experience} other {{counter}}} {count, plural, =1 {counter} other {counters}} ({total} in total)",
       "playerCountersLost": "Lost {count} {counter, select, poison {poison} energy {energy} experience {experience} other {{counter}}} {count, plural, =1 {counter} other {counters}} ({total} in total)",
       "gotCitysBlessing": "Got the city's blessing",
+      "citysBlessingRemoved": "Correction: the city's blessing taken off",
       "dayNightBegan": "It became {to, select, day {day} other {night}}",
       "dayNightSwapped": "{to, select, night {Day became night} other {Night became day}}",
+      "dayNightCleared": "Correction: neither day nor night",
       "becameMonarch": "Became the monarch",
       "opponentBecameMonarch": "An opponent became the monarch",
       "tookInitiative": "Took the initiative",
       "opponentTookInitiative": "An opponent took the initiative",
-      "ringTempted": "The Ring tempted you ({total} in total)"
+      "ringTempted": "The Ring tempted you ({total} in total)",
+      "ringTemptationRemoved": "Correction: one of the Ring's temptations removed ({total} in total)"
     }
   },
   "openRecord": "Record the result",

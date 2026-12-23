@@ -36,6 +36,11 @@ import {
   type CommanderDamageHit,
 } from "./commander-damage";
 import {
+  applyCorrection,
+  isCorrection,
+  type PlaytestCorrection,
+} from "./corrections";
+import {
   applyGainCitysBlessing,
   applyPlayerCounter,
   applyRingTempts,
@@ -120,6 +125,8 @@ export type PlaytestCommand =
   | { readonly type: "tap"; readonly cardId: string }
   /** Untap every permanent at once (CR 502.3). */
   | { readonly type: "untapAll" }
+  /** Correct a note made by mistake; no game event does any of these. */
+  | PlaytestCorrection
   /** Tap the chosen permanents together, or untap them (CR 701.26a, 701.26b). */
   | ({ readonly type: "setTapped" } & PermanentTurn)
   /** Send the chosen permanents to the graveyard, to exile or to the hand together. */
@@ -208,6 +215,7 @@ export function reducePlaytest(
   command: PlaytestCommand,
   deps: PlaytestCommandDeps = defaultPlaytestCommandDeps
 ): PlaytestEngine {
+  if (isCorrection(command)) return applyCorrection(state, command);
   switch (command.type) {
     case "draw":
       return applyDrawCard(state, deps);

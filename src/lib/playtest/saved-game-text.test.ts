@@ -47,6 +47,8 @@ const MESSAGES: readonly PlaytestLogMessage[] = [
   { key: "untappedAll" },
   { key: "libraryShuffled" },
   { key: "gotCitysBlessing" },
+  { key: "citysBlessingRemoved" },
+  { key: "dayNightCleared" },
   { key: "becameMonarch" },
   { key: "opponentBecameMonarch" },
   { key: "tookInitiative" },
@@ -54,6 +56,7 @@ const MESSAGES: readonly PlaytestLogMessage[] = [
   { key: "startedTurn", params: { turn: 2 } },
   { key: "startedTurnAndDrew", params: { turn: 2 } },
   { key: "advancedToPhase", params: { phase: "Combat" } },
+  { key: "steppedBackToPhase", params: { phase: "Main1" } },
   { key: "tapped", params: { card: "Opt" } },
   { key: "untapped", params: { card: "Opt" } },
   { key: "createdCopy", params: { card: "Opt" } },
@@ -84,6 +87,11 @@ const MESSAGES: readonly PlaytestLogMessage[] = [
   { key: "dayNightBegan", params: { to: "day" } },
   { key: "dayNightSwapped", params: { to: "night" } },
   { key: "ringTempted", params: { total: 1 } },
+  { key: "ringTemptationRemoved", params: { total: 0 } },
+  {
+    key: "commanderDamageCorrected",
+    params: { card: "Opt", amount: 3, opponent: 1, total: 6 },
+  },
 ];
 
 describe("the written form of a saved game", () => {
@@ -100,6 +108,44 @@ describe("the written form of a saved game", () => {
     const saved = { ...game, engine: { ...engine, actionLog } };
 
     expect(writtenAndRead(saved)).toEqual(saved);
+  });
+
+  // A game saved before a step could be taken back (I-07) does not say whether it had its turn-1
+  // draw: past the Draw step it had, so going back must not owe it again (CR 103.8c).
+  it.each([
+    ["Upkeep", false],
+    ["Draw", false],
+    ["Main1", true],
+    ["End", true],
+  ] as const)(
+    "opens an older game saved in %s of turn 1, its draw taken: %s",
+    (phase, tookFirstTurnDraw) => {
+      const { engine, ...game } = aSavedGame();
+      const { tookFirstTurnDraw: _added, ...older } = engine;
+      const olderText = JSON.stringify({
+        version: 1,
+        game: { ...game, engine: { ...older, turn: 1, phase } },
+      });
+
+      expect(readSavedGame(olderText)?.engine).toEqual({
+        ...older,
+        turn: 1,
+        phase,
+        tookFirstTurnDraw,
+      });
+    }
+  );
+
+  it("keeps whether the turn-1 draw was taken, whatever the step", () => {
+    const { engine, ...game } = aSavedGame();
+    for (const tookFirstTurnDraw of [true, false]) {
+      const saved = {
+        ...game,
+        engine: { ...engine, turn: 1, phase: "Draw", tookFirstTurnDraw },
+      } as const;
+
+      expect(writtenAndRead(saved)).toEqual(saved);
+    }
   });
 
   it("keeps the evidence of a log line and every property of a card", () => {

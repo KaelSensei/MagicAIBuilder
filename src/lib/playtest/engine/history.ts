@@ -7,7 +7,8 @@
  *   a turn. Undo takes these back, the last one first.
  * - a **note** (`logNote`) is what the player sets by hand: life, commander damage, counters,
  *   designations, a tap, the step of the turn, a die, a line of the log. Undo passes over it and
- *   leaves it as it is (I-07, "Undo the last zone change").
+ *   leaves it as it is (I-07, "Undo the last zone change"). A mistaken note has its own correction,
+ *   which is a note too.
  *
  * Only a move changes which cards a zone holds, so the zones always hold what the last move left
  * in them. Undo and redo rely on it: they put whole zones back, and no card is lost.
@@ -248,6 +249,7 @@ function tableOf(state: PlaytestEngine): GameTable {
   return {
     turn: state.turn,
     phase: state.phase,
+    tookFirstTurnDraw: state.tookFirstTurnDraw,
     mulliganCount: state.mulliganCount,
     cardsToBottom: state.cardsToBottom,
     hand: state.hand,

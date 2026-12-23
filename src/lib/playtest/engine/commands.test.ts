@@ -14,7 +14,9 @@ import {
   applyAddActionLogEntry,
   applyAddCounter,
   applyBottomCards,
+  applyClearDayNight,
   applyCommanderDamage,
+  applyCorrectCommanderDamage,
   applyCreateCardCopy,
   applyCreateToken,
   applyDamage,
@@ -28,9 +30,12 @@ import {
   applyNextPhase,
   applyNextTurn,
   applyPlayerCounter,
+  applyPreviousPhase,
   applyPutFromLibrary,
   applyRecordMana,
   applyRemoveActionLogEntry,
+  applyRemoveCitysBlessing,
+  applyRemoveRingTemptation,
   applyRingTempts,
   applyRollDie,
   applySetDayNight,
@@ -103,6 +108,12 @@ const KENRITH_HITS_OPPONENT_ONE = {
   amount: 7,
 } as const;
 
+const KENRITH_CORRECTED = {
+  ...KENRITH_HITS_OPPONENT_ONE,
+  type: "correctCommanderDamage",
+  amount: 3,
+} as const;
+
 /** A duel just dealt: no move made yet, so nothing to undo. */
 function dealtState(): PlaytestEngine {
   return createPlaytestState(
@@ -131,6 +142,11 @@ function baseState(): PlaytestEngine {
 /** The base game at a multiplayer Commander table, which offers the commander-damage tally. */
 function tallyState(): PlaytestEngine {
   return { ...baseState(), commanderDamageOpponents: 3 };
+}
+
+/** The tally game once Kenrith has dealt 7 to opponent 1. */
+function hitState(): PlaytestEngine {
+  return applyCommanderDamage(tallyState(), KENRITH_HITS_OPPONENT_ONE);
 }
 
 /** The base game after a mulligan: one card to put on the bottom. */
@@ -263,6 +279,40 @@ const ROWS: readonly ReducerRow[] = [
     type: "ringTempts",
     command: () => ({ type: "ringTempts" }),
     expected: (s) => applyRingTempts(s),
+  },
+  {
+    label: "correctCommanderDamage takes a wrong amount off the tally",
+    type: "correctCommanderDamage",
+    from: hitState,
+    command: () => KENRITH_CORRECTED,
+    expected: (s) => applyCorrectCommanderDamage(s, KENRITH_CORRECTED),
+  },
+  {
+    label: "removeRingTemptation counts one temptation less",
+    type: "removeRingTemptation",
+    from: () => applyRingTempts(baseState()),
+    command: () => ({ type: "removeRingTemptation" }),
+    expected: (s) => applyRemoveRingTemptation(s),
+  },
+  {
+    label: "removeCitysBlessing takes the city's blessing off",
+    type: "removeCitysBlessing",
+    from: () => applyGainCitysBlessing(baseState()),
+    command: () => ({ type: "removeCitysBlessing" }),
+    expected: (s) => applyRemoveCitysBlessing(s),
+  },
+  {
+    label: "clearDayNight goes back to neither day nor night",
+    type: "clearDayNight",
+    from: () => applySetDayNight(baseState(), "day"),
+    command: () => ({ type: "clearDayNight" }),
+    expected: (s) => applyClearDayNight(s),
+  },
+  {
+    label: "previousPhase goes back one step",
+    type: "previousPhase",
+    command: () => ({ type: "previousPhase" }),
+    expected: (s) => applyPreviousPhase(s),
   },
   {
     label: "tap toggles a permanent",
@@ -541,10 +591,10 @@ function blockedScenario(
             command: { type: "createCardCopy", cardId: permanentId(base) },
           };
     case "not-a-commander":
-      return type === "commanderDamage"
+      return type !== "moveToZone"
         ? {
             state: tallyState(),
-            command: { ...KENRITH_HITS_OPPONENT_ONE, commanderId: "c1" },
+            command: { ...tallyCommand(type), commanderId: "c1" },
           }
         : {
             state: base,
@@ -556,16 +606,32 @@ function blockedScenario(
             },
           };
     case "no-commander-damage":
-      return { state: base, command: KENRITH_HITS_OPPONENT_ONE };
+      return { state: base, command: tallyCommand(type) };
     case "unknown-opponent":
       return {
         state: tallyState(),
-        command: { ...KENRITH_HITS_OPPONENT_ONE, opponent: 4 },
+        command: { ...tallyCommand(type), opponent: 4 },
       };
     case "bad-commander-damage":
       return {
         state: tallyState(),
-        command: { ...KENRITH_HITS_OPPONENT_ONE, amount: 0 },
+        command: { ...tallyCommand(type), amount: 0 },
+      };
+    case "more-than-dealt":
+      return {
+        state: hitState(),
+        command: { ...KENRITH_CORRECTED, amount: 8 },
+      };
+    case "no-ring-temptation":
+      return { state: base, command: { type: "removeRingTemptation" } };
+    case "no-citys-blessing":
+      return { state: base, command: { type: "removeCitysBlessing" } };
+    case "no-day-night":
+      return { state: base, command: { type: "clearDayNight" } };
+    case "first-phase":
+      return {
+        state: { ...base, phase: "Untap" },
+        command: { type: "previousPhase" },
       };
     case "bad-counter-change":
       return {
@@ -650,6 +716,13 @@ function blockedScenario(
       return exhaustive;
     }
   }
+}
+
+/** A hit on the tally, or its correction. */
+function tallyCommand(type: PlaytestCommandType) {
+  return type === "correctCommanderDamage"
+    ? KENRITH_CORRECTED
+    : KENRITH_HITS_OPPONENT_ONE;
 }
 
 function putFromLibraryCommand(cardIds: readonly string[]): PlaytestCommand {
@@ -790,6 +863,18 @@ const PINNED_REASONS: Readonly<
     "not-a-commander",
     "bad-commander-damage",
   ],
+  correctCommanderDamage: [
+    "choosing-bottom",
+    "no-commander-damage",
+    "unknown-opponent",
+    "not-a-commander",
+    "bad-commander-damage",
+    "more-than-dealt",
+  ],
+  removeRingTemptation: ["choosing-bottom", "no-ring-temptation"],
+  removeCitysBlessing: ["choosing-bottom", "no-citys-blessing"],
+  clearDayNight: ["choosing-bottom", "no-day-night"],
+  previousPhase: ["choosing-bottom", "first-phase"],
   playerCounter: ["choosing-bottom", "bad-counter-change"],
   gainCitysBlessing: ["choosing-bottom", "has-citys-blessing"],
   setDayNight: ["choosing-bottom", "same-day-night"],
@@ -973,6 +1058,11 @@ const STORE_ROWS: readonly StoreRow[] = [
     label: "nextPhase",
     call: (s) => s.getState().nextPhase(),
     command: () => ({ type: "nextPhase" }),
+  },
+  {
+    label: "previousPhase",
+    call: (s) => s.getState().previousPhase(),
+    command: () => ({ type: "previousPhase" }),
   },
   {
     label: "nextTurn",

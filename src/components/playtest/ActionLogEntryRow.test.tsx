@@ -378,6 +378,40 @@ const LINES: readonly Line[] = [
     en: "The Ring tempted you (2 in total)",
     fr: "L’Anneau vous a tenté (2 au total)",
   },
+  // The player's corrections: each line says it is one.
+  {
+    message: { key: "steppedBackToPhase", params: { phase: "Main1" } },
+    en: "Correction: back to Main1",
+    fr: "Correction : retour à l’étape Principale 1",
+  },
+  {
+    message: {
+      key: "commanderDamageCorrected",
+      params: {
+        opponent: 3,
+        amount: 5,
+        card: "Kenrith, the Returned King",
+        total: 4,
+      },
+    },
+    en: "Correction: 5 combat damage from Kenrith, the Returned King to opponent 3 taken off (4 in total)",
+    fr: "Correction : 5 blessures de combat retirées à l’adversaire 3, de Kenrith, the Returned King (4 au total)",
+  },
+  {
+    message: { key: "citysBlessingRemoved" },
+    en: "Correction: the city's blessing taken off",
+    fr: "Correction : bénédiction de la cité retirée",
+  },
+  {
+    message: { key: "dayNightCleared" },
+    en: "Correction: neither day nor night",
+    fr: "Correction : ni jour ni nuit",
+  },
+  {
+    message: { key: "ringTemptationRemoved", params: { total: 1 } },
+    en: "Correction: one of the Ring's temptations removed (1 in total)",
+    fr: "Correction : une tentation de l’Anneau retirée (1 au total)",
+  },
   {
     message: { key: "note", params: { text: "Opponent at 12" } },
     en: "Opponent at 12",
@@ -432,6 +466,11 @@ const EVERY_KEY = {
   tookInitiative: true,
   opponentTookInitiative: true,
   ringTempted: true,
+  steppedBackToPhase: true,
+  commanderDamageCorrected: true,
+  citysBlessingRemoved: true,
+  dayNightCleared: true,
+  ringTemptationRemoved: true,
   note: true,
 } satisfies Record<PlaytestLogMessage["key"], true>;
 

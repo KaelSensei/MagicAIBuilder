@@ -7,6 +7,7 @@ describe("PhaseTracker", () => {
   const defaultProps = {
     turn: 1,
     phase: "Draw" as const,
+    onPreviousPhase: vi.fn(),
     onNextPhase: vi.fn(),
     onNextTurn: vi.fn(),
   };
@@ -38,6 +39,20 @@ describe("PhaseTracker", () => {
     renderWithIntl(<PhaseTracker {...defaultProps} onNextPhase={onNextPhase} />);
     fireEvent.click(screen.getByRole("button", { name: /next phase/i }));
     expect(onNextPhase).toHaveBeenCalledOnce();
+  });
+
+  it("goes back one step, and not before the first step of the turn", () => {
+    const onPreviousPhase = vi.fn();
+    const { rerender } = renderWithIntl(
+      <PhaseTracker {...defaultProps} onPreviousPhase={onPreviousPhase} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Previous phase" }));
+    expect(onPreviousPhase).toHaveBeenCalledOnce();
+
+    rerender(<PhaseTracker {...defaultProps} phase="Untap" />);
+    expect(
+      screen.getByRole("button", { name: "Previous phase" })
+    ).toBeDisabled();
   });
 
   it("calls onNextTurn when Next Turn is clicked", () => {

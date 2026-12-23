@@ -83,6 +83,8 @@ interface PlaytestStore extends SavedGameState, SavedGameActions {
   /** Settles a pending mulligan by bottoming these hand cards, in order. */
   bottomCards: (cardIds: readonly string[]) => void;
   nextPhase: () => void;
+  /** Corrects a mistaken `nextPhase`: goes back one step inside the turn. */
+  previousPhase: () => void;
   nextTurn: () => void;
   damage: (amount: number, description?: string) => void;
   heal: (amount: number) => void;
@@ -192,6 +194,7 @@ export const createPlaytestStore = (
     mulligan: () => get().dispatch({ type: "mulligan" }),
     bottomCards: (cardIds) => get().dispatch({ type: "bottomCards", cardIds }),
     nextPhase: () => get().dispatch({ type: "nextPhase" }),
+    previousPhase: () => get().dispatch({ type: "previousPhase" }),
     nextTurn: () => get().dispatch({ type: "nextTurn" }),
     damage: (amount, description) =>
       get().dispatch({ type: "damage", amount, description }),

@@ -185,6 +185,7 @@ export function PlaytestModal({
   const mulligan = usePlaytestStore((s) => s.mulligan);
   const bottomCards = usePlaytestStore((s) => s.bottomCards);
   const drawCard = usePlaytestStore((s) => s.drawCard);
+  const previousPhase = usePlaytestStore((s) => s.previousPhase);
   const nextPhase = usePlaytestStore((s) => s.nextPhase);
   const nextTurn = usePlaytestStore((s) => s.nextTurn);
   const damage = usePlaytestStore((s) => s.damage);
@@ -426,6 +427,7 @@ export function PlaytestModal({
                   <PhaseTracker
                     turn={engine.turn}
                     phase={engine.phase}
+                    onPreviousPhase={previousPhase}
                     onNextPhase={nextPhase}
                     onNextTurn={nextTurn}
                   />

@@ -6,22 +6,23 @@
  *
  * Context: playtest, the UI. The engine owns the rules (`designations.ts`); this component reads
  * `engine.designations` and dispatches one command per tap, which writes its line in the action
- * log; undo leaves what the player set. Its buttons are disabled where the engine would refuse the change, with the engine's own
- * policies. Offered in every format.
+ * log; undo leaves what the player set, so each value has a button that corrects a mistake. The
+ * buttons are disabled where the engine would refuse the change, with the engine's own policies.
+ * Offered in every format.
  * Rules: ten poison counters lose the game (CR 104.3d, 704.5c); one monarch and one initiative at
  * a time (CR 726.3, 727.3); the game starts with neither day nor night (CR 732.1); the city's
- * blessing stays for the game (CR 702.131a).
+ * blessing stays for the game (CR 702.131a). Only a correction goes against the last two.
  * Not responsible for: inferring any value from Oracle text, opponents' counters, or the life
  * total (`LifeTracker.tsx`).
  */
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { useTranslations } from "next-intl";
-import { TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
-import { cn } from "@/components/ui/utils";
 import {
   hasCitysBlessing,
   hasLostOnPoison,
+  hasNoRingTemptation,
   isAlreadyDayNight,
+  isNeitherDayNorNight,
   refusesCounterChange,
   type DayOrNight,
   type PlayerCounterKind,
@@ -29,6 +30,12 @@ import {
   type PlaytestEngine,
   type ToggledDesignation,
 } from "@/lib/playtest/engine";
+import {
+  ActionButton,
+  BUTTON_CLASS,
+  CONTROLS_CLASS,
+  Row,
+} from "./DesignationRow";
 
 interface DesignationsPanelProps {
   /** The current game; every value is read from it. */
@@ -56,11 +63,6 @@ const TOGGLE_KEYS = {
 } as const;
 
 const DAY_NIGHT_KEYS = { day: "becomeDay", night: "becomeNight" } as const;
-
-const BUTTON_CLASS = cn(
-  TOUCH_MIN_WIDTH,
-  "shrink-0 rounded px-2 py-1 bg-[var(--surface-hover)] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-);
 
 /** "yes" or "no", the value the messages' `select` reads for a designation the player has. */
 const yesNo = (has: boolean): "yes" | "no" => (has ? "yes" : "no");
@@ -115,30 +117,71 @@ export function DesignationsPanel({
           );
         })}
         <Row status={t("ring", { count: designations.ringTemptations })}>
-          <ActionButton
-            label={t("ringTempts")}
-            onClick={() => onDispatch({ type: "ringTempts" })}
-          />
-        </Row>
-        <Row status={t("dayNight", { state: designations.dayNight })}>
-          {DAY_OR_NIGHT.map((dayNight) => (
+          <span className={CONTROLS_CLASS}>
             <ActionButton
-              key={dayNight}
-              label={t(DAY_NIGHT_KEYS[dayNight])}
-              disabled={isAlreadyDayNight(engine, { dayNight })}
-              onClick={() => onDispatch({ type: "setDayNight", dayNight })}
+              label="−1"
+              name={t("removeTemptation")}
+              disabled={hasNoRingTemptation(engine)}
+              onClick={() => onDispatch({ type: "removeRingTemptation" })}
             />
-          ))}
+            <ActionButton
+              label={t("ringTempts")}
+              onClick={() => onDispatch({ type: "ringTempts" })}
+            />
+          </span>
         </Row>
-        <Row status={t("blessing", { has: yesNo(hasCitysBlessing(engine)) })}>
-          <ActionButton
-            label={t("getBlessing")}
-            disabled={hasCitysBlessing(engine)}
-            onClick={() => onDispatch({ type: "gainCitysBlessing" })}
-          />
-        </Row>
+        <DayNightRow engine={engine} onDispatch={onDispatch} />
+        <BlessingRow engine={engine} onDispatch={onDispatch} />
       </ul>
     </section>
+  );
+}
+
+/** Day, night or neither: the buttons that set one, and the correction back to neither. */
+function DayNightRow({ engine, onDispatch }: DesignationsPanelProps) {
+  const t = useTranslations("playtest.designations");
+  return (
+    <Row status={t("dayNight", { state: engine.designations.dayNight })}>
+      <span className={CONTROLS_CLASS}>
+        {DAY_OR_NIGHT.map((dayNight) => (
+          <ActionButton
+            key={dayNight}
+            label={t(DAY_NIGHT_KEYS[dayNight])}
+            disabled={isAlreadyDayNight(engine, { dayNight })}
+            onClick={() => onDispatch({ type: "setDayNight", dayNight })}
+          />
+        ))}
+        <ActionButton
+          label={t("correct")}
+          name={t("clearDayNight")}
+          disabled={isNeitherDayNorNight(engine)}
+          onClick={() => onDispatch({ type: "clearDayNight" })}
+        />
+      </span>
+    </Row>
+  );
+}
+
+/** The city's blessing: the button that gives it, and the correction that takes it off. */
+function BlessingRow({ engine, onDispatch }: DesignationsPanelProps) {
+  const t = useTranslations("playtest.designations");
+  const has = hasCitysBlessing(engine);
+  return (
+    <Row status={t("blessing", { has: yesNo(has) })}>
+      <span className={CONTROLS_CLASS}>
+        <ActionButton
+          label={t("getBlessing")}
+          disabled={has}
+          onClick={() => onDispatch({ type: "gainCitysBlessing" })}
+        />
+        <ActionButton
+          label={t("correct")}
+          name={t("removeBlessing")}
+          disabled={!has}
+          onClick={() => onDispatch({ type: "removeCitysBlessing" })}
+        />
+      </span>
+    </Row>
   );
 }
 
@@ -179,43 +222,5 @@ function CounterRow({ engine, counter, onDispatch }: CounterRowProps) {
         <p className="w-full font-bold text-red-400">{t("poisonLost")}</p>
       )}
     </Row>
-  );
-}
-
-/** One line of the panel: the state as text, then its controls. */
-function Row({
-  status,
-  children,
-}: {
-  readonly status: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <li className="flex flex-wrap items-center gap-2 text-xs">
-      <span className="mr-auto text-[var(--text-primary)] tabular-nums">
-        {status}
-      </span>
-      {children}
-    </li>
-  );
-}
-
-interface ActionButtonProps {
-  readonly label: string;
-  readonly onClick: () => void;
-  readonly disabled?: boolean;
-}
-
-/** A native button whose visible text is its accessible name. */
-function ActionButton({ label, onClick, disabled = false }: ActionButtonProps) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className={BUTTON_CLASS}
-    >
-      {label}
-    </button>
   );
 }

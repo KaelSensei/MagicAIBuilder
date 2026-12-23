@@ -7,6 +7,7 @@
  * command per tap through the store's `dispatch`; each change is one log line, and undo
  * leaves it (`history.ts`). The player sets every value; the engine never infers one from Oracle
  * text.
+ * A value set by mistake is corrected by the player too (`corrections.ts`).
  * Rules (MagicCompRules-20261106.txt): a counter is a marker placed on a player (CR 122.1); ten
  * or more poison counters lose the game (CR 104.3d, 122.1f), a state-based action (CR 704.5c);
  * one energy counter is the {E} symbol (CR 107.14). The loss is read from the count, never
@@ -82,6 +83,20 @@ export function hasCitysBlessing(
   return state.designations.citysBlessing;
 }
 
+/** True while the Ring has not tempted the player, so there is no temptation to remove. */
+export function hasNoRingTemptation(
+  state: Pick<PlaytestEngine, "designations">
+): boolean {
+  return state.designations.ringTemptations === 0;
+}
+
+/** True while it is neither day nor night, as the game starts (CR 732.1). */
+export function isNeitherDayNorNight(
+  state: Pick<PlaytestEngine, "designations">
+): boolean {
+  return state.designations.dayNight === "neither";
+}
+
 /** True when it already is `dayNight`, so making it so again changes nothing (CR 732.1a). */
 export function isAlreadyDayNight(
   state: Pick<PlaytestEngine, "designations">,
@@ -127,8 +142,8 @@ export function applyPlayerCounter(
 
 /**
  * Gives the player the city's blessing, with one log line. Once the player has it, it stays for
- * the rest of the game (CR 702.131a, 702.131b: "for the rest of the game"), and nothing takes it
- * away.
+ * the rest of the game (CR 702.131a, 702.131b: "for the rest of the game"); only
+ * `applyRemoveCitysBlessing`, the player's own correction, takes it off.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5) and when the player
  * already has it.
@@ -144,8 +159,8 @@ export function applyGainCitysBlessing(state: PlaytestEngine): PlaytestEngine {
 
 /**
  * Makes it day or night, with one log line. The game starts with neither and can become day or
- * night (CR 732.1); "day becomes night" and "night becomes day" swap them (CR 732.1a). Nothing
- * makes it neither again.
+ * night (CR 732.1); "day becomes night" and "night becomes day" swap them (CR 732.1a). No game
+ * event makes it neither again (`applyClearDayNight` corrects a mistake).
  *
  * Returns the same state while a bottom choice is pending (CR 103.5) and when it already is
  * `dayNight`.
@@ -184,8 +199,8 @@ export function applyToggleDesignation(
 }
 
 /**
- * Records that the Ring tempted the player once more (CR 701.54a), with one log line. The count
- * only grows. Choosing a Ring-bearer is out of scope.
+ * Records that the Ring tempted the player once more (CR 701.54a), with one log line. In a
+ * game the count only grows. Choosing a Ring-bearer is out of scope.
  *
  * Returns the same state while a bottom choice is pending (CR 103.5).
  */

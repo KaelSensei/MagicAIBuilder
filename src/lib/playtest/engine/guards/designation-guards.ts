@@ -1,6 +1,6 @@
 /**
  * When a player designation changes nothing today: player counters, the city's blessing, day and
- * night, the monarch and the initiative, and the Ring.
+ * night, the monarch and the initiative, the Ring, and the corrections of a mistake.
  *
  * Context: playtest, the engine's guard table; the guards of the transitions in
  * `designations.ts`, composed with the other concerns' tables by `command-guards.ts`.
@@ -13,7 +13,9 @@
 
 import {
   hasCitysBlessing,
+  hasNoRingTemptation,
   isAlreadyDayNight,
+  isNeitherDayNorNight,
   refusesCounterChange,
 } from "@/lib/playtest/engine/designations";
 import {
@@ -23,8 +25,9 @@ import {
 } from "@/lib/playtest/engine/guards/shared";
 
 /**
- * The guards of `playerCounter`, `gainCitysBlessing`, `setDayNight`, `toggleDesignation` and
- * `ringTempts`.
+ * The guards of `playerCounter`, `gainCitysBlessing`, `setDayNight`, `toggleDesignation`,
+ * `ringTempts`, and of the corrections `removeCitysBlessing`, `clearDayNight` and
+ * `removeRingTemptation`.
  */
 export const DESIGNATION_GUARDS: PlaytestGuardTable<
   | "playerCounter"
@@ -32,6 +35,9 @@ export const DESIGNATION_GUARDS: PlaytestGuardTable<
   | "setDayNight"
   | "toggleDesignation"
   | "ringTempts"
+  | "removeCitysBlessing"
+  | "clearDayNight"
+  | "removeRingTemptation"
 > = {
   playerCounter: [
     whileChoosingBottom,
@@ -50,4 +56,20 @@ export const DESIGNATION_GUARDS: PlaytestGuardTable<
   ],
   toggleDesignation: [whileChoosingBottom],
   ringTempts: [whileChoosingBottom],
+  removeCitysBlessing: [
+    whileChoosingBottom,
+    guard(
+      "removeCitysBlessing",
+      "no-citys-blessing",
+      (state) => !hasCitysBlessing(state)
+    ),
+  ],
+  clearDayNight: [
+    whileChoosingBottom,
+    guard("clearDayNight", "no-day-night", isNeitherDayNorNight),
+  ],
+  removeRingTemptation: [
+    whileChoosingBottom,
+    guard("removeRingTemptation", "no-ring-temptation", hasNoRingTemptation),
+  ],
 };

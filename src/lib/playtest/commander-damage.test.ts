@@ -195,6 +195,79 @@ describe("the commander-damage tally", () => {
 });
 
 // ─── Seats and formats ────────────────────────────────────────────────────
+/** Taking a wrong amount off what a commander dealt to a seat: the player's own correction. */
+const correction = (
+  commanderId: string,
+  opponent: number,
+  amount: number
+): PlaytestCommand => ({
+  type: "correctCommanderDamage",
+  commanderId,
+  opponent,
+  amount,
+});
+
+describe("correcting a wrong amount of commander damage", () => {
+  it("takes it off that total, and the loss mark follows (CR 903.10a)", () => {
+    const lost = play(
+      deal({ commander: KENRITH }, { multiplayer: true }),
+      hit("kenrith", 1, 14),
+      hit("kenrith", 1, 7),
+      hit("kenrith", 2, 7)
+    );
+    expect(commanderDamageByOpponent(lost)[0]?.hasLost).toBe(true);
+
+    const corrected = play(lost, correction("kenrith", 1, 7));
+
+    const [first, second] = commanderDamageByOpponent(corrected);
+    expect(first?.fromCommanders[0]?.damage).toBe(14);
+    expect(first?.hasLost).toBe(false);
+    expect(second?.fromCommanders[0]?.damage).toBe(7);
+  });
+
+  it("goes down to zero, never below", () => {
+    const dealt = deal({ commander: KENRITH }, { multiplayer: true });
+    const seven = play(dealt, hit("kenrith", 1, 7));
+
+    expect(play(seven, correction("kenrith", 1, 8))).toBe(seven);
+    expect(play(dealt, correction("kenrith", 1, 1))).toBe(dealt);
+    const none = play(seven, correction("kenrith", 1, 7));
+    expect(commanderDamageByOpponent(none)[0]?.fromCommanders[0]?.damage).toBe(
+      0
+    );
+  });
+
+  it.each([0, -3, 2.5])(
+    "takes a whole number above zero, not %s: a correction is no negative damage (CR 107.1b)",
+    (amount) => {
+      const seven = play(
+        deal({ commander: KENRITH }, { multiplayer: true }),
+        hit("kenrith", 1, 7)
+      );
+
+      expect(play(seven, correction("kenrith", 1, amount))).toBe(seven);
+    }
+  );
+
+  it("writes itself as a correction, not as damage", () => {
+    const corrected = play(
+      deal({ commander: KENRITH }, { multiplayer: true }),
+      hit("kenrith", 3, 7),
+      correction("kenrith", 3, 2)
+    );
+
+    expect(corrected.actionLog.at(-1)?.message).toEqual({
+      key: "commanderDamageCorrected",
+      params: {
+        opponent: 3,
+        amount: 2,
+        card: "Kenrith, the Returned King",
+        total: 5,
+      },
+    });
+  });
+});
+
 describe("the seats and formats the tally offers", () => {
   it("offers three imagined opponents at a multiplayer Commander table", () => {
     const dealt = deal({ commander: KENRITH }, { multiplayer: true });

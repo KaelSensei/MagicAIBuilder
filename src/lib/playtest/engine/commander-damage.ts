@@ -5,6 +5,7 @@
  *
  * Context: playtest, the engine. `CommanderDamageTally.tsx` reads `commanderDamageByOpponent` and
  * records a hit through the store's `dispatch`; each hit is one log line, and undo leaves it.
+ * A wrong amount is taken off by the player's own correction, which no game event does.
  * Rules (MagicCompRules-20261106.txt): a player dealt 21 or more combat damage by the same
  * commander over the game loses it (CR 903.10a, 104.3j); it is a state-based action
  * (CR 704.6c). Each commander counts on its own, so partners never add up. Brawl does not use
@@ -63,6 +64,15 @@ export interface OpponentCommanderDamage {
  */
 export function isCommanderDamageAmount(amount: number): boolean {
   return Number.isInteger(amount) && amount > 0;
+}
+
+/**
+ * True for an amount the player can take off a total of `dealt`: a whole number above zero, and no
+ * more than was dealt. The amount is what was recorded by mistake, so it is never negative damage
+ * (CR 107.1b). Pure; shared as `isCommanderDamageAmount` is.
+ */
+export function isDamageCorrection(dealt: number, amount: number): boolean {
+  return isCommanderDamageAmount(amount) && amount <= dealt;
 }
 
 /** True when this game offers a tally at all: a Commander game with a commander. */
@@ -129,7 +139,9 @@ export function applyCommanderDamage(
   state: PlaytestEngine,
   hit: CommanderDamageHit
 ): PlaytestEngine {
-  if (!canRecord(state, hit)) return state;
+  if (!hasTally(state, hit) || !isCommanderDamageAmount(hit.amount)) {
+    return state;
+  }
   const total = damageDealt(state.commanderDamage, hit) + hit.amount;
   const name = commanderName(state, hit.commanderId);
 
@@ -144,15 +156,52 @@ export function applyCommanderDamage(
   });
 }
 
+/**
+ * Takes a wrong amount off the tally, with one log line that says it is a correction. The loss
+ * mark follows, since it is read from the total.
+ *
+ * Returns the same state where `applyCommanderDamage` does, and for an amount above the total.
+ *
+ * @param mistake - the seat, the commander and the amount recorded by mistake
+ */
+export function applyCorrectCommanderDamage(
+  state: PlaytestEngine,
+  mistake: CommanderDamageHit
+): PlaytestEngine {
+  const dealt = damageDealt(state.commanderDamage, mistake);
+  if (!hasTally(state, mistake) || !isDamageCorrection(dealt, mistake.amount)) {
+    return state;
+  }
+  const { opponent, commanderId, amount } = mistake;
+  const total = dealt - amount;
+
+  return logNote(state, {
+    patch: {
+      commanderDamage: withTotal(state.commanderDamage, { ...mistake, total }),
+    },
+    message: {
+      key: "commanderDamageCorrected",
+      params: {
+        opponent,
+        amount,
+        card: commanderName(state, commanderId),
+        total,
+      },
+    },
+  });
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────
-/** The checks `applyCommanderDamage` makes, in the order the guard table lists them. */
-function canRecord(state: PlaytestEngine, hit: CommanderDamageHit): boolean {
+/**
+ * True when the tally can change for this seat and commander now; the checks run in the order the
+ * guard table lists them.
+ */
+function hasTally(state: PlaytestEngine, key: TallyKey): boolean {
   return (
     !isChoosingBottom(state) &&
     offersCommanderDamage(state) &&
-    isTallySeat(state, hit.opponent) &&
-    state.commanderIds.includes(hit.commanderId) &&
-    isCommanderDamageAmount(hit.amount)
+    isTallySeat(state, key.opponent) &&
+    state.commanderIds.includes(key.commanderId)
   );
 }
 
@@ -170,7 +219,7 @@ const isSameTally = (tally: TallyKey, key: TallyKey): boolean =>
   tally.opponent === key.opponent && tally.commanderId === key.commanderId;
 
 /** The damage one commander has dealt to one seat so far; 0 before its first hit. */
-function damageDealt(
+export function damageDealt(
   tallies: readonly CommanderDamageTally[],
   key: TallyKey
 ): number {
