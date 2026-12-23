@@ -7,7 +7,7 @@
  * makes and fails a test that sends anything else, so a drill that recorded a session would fail.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { usePlaytestStore } from "@/lib/playtest/store";
@@ -82,10 +82,20 @@ function openPlaytest(deck: Deck, locale: "en" | "fr" = "en") {
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 
+/** Waits until the playtest, which fades in from transparent, can be seen, then opens its drill. */
+async function pressDrill(
+  user: ReturnType<typeof userEvent.setup>,
+  name: string
+) {
+  const drill = button(name);
+  await waitFor(() => expect(drill).toBeVisible());
+  await user.click(drill);
+}
+
 /** Opens the playtest, then its keep drill. */
 async function openDrill(deck: Deck) {
   const opened = openPlaytest(deck);
-  await opened.user.click(button("Keep or mulligan drill"));
+  await pressDrill(opened.user, "Keep or mulligan drill");
   return opened;
 }
 
@@ -306,7 +316,7 @@ it("drills in French, on a saved version of the deck too", async () => {
     />,
     { locale: "fr" }
   );
-  await user.click(button("Exercice : garder ou mulligan"));
+  await pressDrill(user, "Exercice : garder ou mulligan");
   expect(screen.getByText("Version sauvegardée : v1")).toBeVisible();
   expect(
     screen.getByText("La garder, ou faire le mulligan gratuit ?")
