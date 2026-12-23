@@ -20,23 +20,57 @@ export interface AdvisedCount {
   readonly max: number;
 }
 
+/** The rule of a companion that some cards of the deck break, each by itself. */
+export type BrokenCardRule =
+  /** Permanent cards above the companion's mana value. */
+  | { readonly kind: "companionManaValue"; readonly max: number }
+  /** Nonland cards below the companion's mana value. */
+  | { readonly kind: "companionLowManaValue"; readonly min: number }
+  /**
+   * Nonland cards with an odd mana value, or with an even one; cards with a mana symbol twice in
+   * their cost; creature cards of other types than Kaheera's.
+   */
+  | {
+      readonly kind:
+        | "companionOddManaValue"
+        | "companionEvenManaValue"
+        | "companionRepeatedSymbol"
+        | "companionCreatureType";
+    };
+
+/** The cards that break a companion's rule. */
+export interface NamedOffenders {
+  /** The first offending names, sorted. */
+  readonly names: readonly string[];
+  /** Whether more cards break the rule than `names` holds. */
+  readonly hasMore: boolean;
+}
+
 /** What breaks a companion's place or its deck-building rule (CR 702.139a). */
 export type CompanionWarning =
   /** Lutri: "banned as a companion" in Commander, though the deck may run it. */
   | { readonly kind: "companionBanned" }
   /** The companion's colours outside the commander's identity, in WUBRG order. */
   | { readonly kind: "companionColors"; readonly colors: readonly PipColor[] }
-  /** Permanent cards above the companion's mana value. */
+  /** Cards that break the companion's rule, by name. */
+  | (BrokenCardRule & NamedOffenders)
+  /** No card type is common to the nonland cards. */
+  | { readonly kind: "companionNoSharedType" }
+  /**
+   * The companion needs `extra` cards more than the minimum deck size, in a deck that must hold
+   * exactly `deckSize`: it can never be used (CR 903.5a).
+   */
   | {
-      readonly kind: "companionManaValue";
-      readonly max: number;
-      /** The first offending names, sorted. */
-      readonly names: readonly string[];
-      /** Whether more cards break the rule than `names` holds. */
-      readonly hasMore: boolean;
+      readonly kind: "companionFixedDeckSize";
+      readonly extra: number;
+      readonly deckSize: number;
     }
-  /** Copies of nonland cards with an odd mana value. */
-  | { readonly kind: "companionOddManaValue"; readonly count: number }
+  /** Fewer cards than the companion needs, in a deck with no maximum size. */
+  | {
+      readonly kind: "companionTooFewCards";
+      readonly needed: number;
+      readonly count: number;
+    }
   /** Cards of more than one colour. */
   | { readonly kind: "companionMulticolor"; readonly count: number }
   /** More nonland cards than the companion allows. */

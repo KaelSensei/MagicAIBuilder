@@ -7,8 +7,8 @@
  *
  * It judges one more copy of the card beside the deck as it stands; it never judges the deck's own
  * cards, which are the player's choices. Not responsible for: two-card combos (I-76 slice 6),
- * ranking, or what the player owns. A companion whose condition the code cannot check
- * (`CompanionCondition` "custom") refuses nothing, as in the editor.
+ * ranking, or what the player owns. A companion whose condition no single card breaks (Umori,
+ * Yorion) or the code cannot check (`CompanionCondition` "custom") refuses nothing.
  *
  * @module deck/legal-candidate
  */
@@ -37,6 +37,7 @@ import {
   type GameChangerRefusal,
 } from "./game-changer-room";
 import { deckCopyLimit } from "./multiples";
+import { makeDeckCard } from "./store-card-faces";
 import type { Deck } from "./types";
 
 /** The parts of a deck a candidate is judged against. */
@@ -191,15 +192,8 @@ function companionRefusal(
   if (!deck.companion) return null;
   const condition = detectCompanionConditionFromDeckCard(deck.companion);
   if (condition === null) return null;
-  const candidate = {
-    name: card.name,
-    typeLine: card.type_line,
-    cmc: card.cmc,
-    colorIdentity: card.color_identity,
-    quantity: 1,
-    zone: "main",
-  } as const;
-  return validateCompanionCondition(condition, [candidate], null, null).valid
+  const row = makeDeckCard(card);
+  return validateCompanionCondition(condition, [row], null, null).valid
     ? null
     : { rule: "companion" };
 }

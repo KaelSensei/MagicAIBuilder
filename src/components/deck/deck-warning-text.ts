@@ -57,6 +57,14 @@ export function deckWarningText(
   }
 }
 
+/** The offending cards, with an ellipsis when there are more than the warning names. */
+function namesOf({
+  names,
+  hasMore,
+}: Extract<CompanionWarning, { hasMore: boolean }>): string {
+  return [...names, ...(hasMore ? ["…"] : [])].join(", ");
+}
+
 /** The sentence of a warning about the companion. */
 function companionWarningText(
   t: DeckWarningMessages,
@@ -67,16 +75,29 @@ function companionWarningText(
       return t("companionBanned");
     case "companionColors":
       return t("companionColors", { colors: warning.colors.join(", ") });
-    case "companionManaValue": {
-      const cards = [...warning.names, ...(warning.hasMore ? ["…"] : [])];
-      return t("companionManaValue", {
-        max: warning.max,
-        cards: cards.join(", "),
-      });
-    }
+    case "companionManaValue":
+      return t(warning.kind, { max: warning.max, cards: namesOf(warning) });
+    case "companionLowManaValue":
+      return t(warning.kind, { min: warning.min, cards: namesOf(warning) });
     case "companionOddManaValue":
+    case "companionEvenManaValue":
+    case "companionRepeatedSymbol":
+    case "companionCreatureType":
+      return t(warning.kind, { cards: namesOf(warning) });
+    case "companionNoSharedType":
+      return t("companionNoSharedType");
+    case "companionFixedDeckSize":
+      return t("companionFixedDeckSize", {
+        extra: warning.extra,
+        deckSize: warning.deckSize,
+      });
+    case "companionTooFewCards":
+      return t("companionTooFewCards", {
+        needed: warning.needed,
+        count: warning.count,
+      });
     case "companionMulticolor":
-      return t(warning.kind, { count: warning.count });
+      return t("companionMulticolor", { count: warning.count });
     case "companionNonlandLimit":
       return t("companionNonlandLimit", {
         max: warning.max,
