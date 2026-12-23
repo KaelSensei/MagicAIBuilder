@@ -32,7 +32,7 @@ export function ToolbarToggle({
       {...button}
       type="button"
       className={cn(
-        "flex min-h-6 items-center gap-1 rounded px-2 text-xs transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11",
+        "flex min-h-6 items-center gap-1 rounded px-2 text-xs max-sm:px-1.5 transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11",
         isOn
           ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
           : "text-[var(--text-secondary)]"

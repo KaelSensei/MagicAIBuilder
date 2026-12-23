@@ -237,7 +237,7 @@ describe("selecting several cards of the main deck", () => {
 
   it("speaks French", async () => {
     openEditor("fr");
-    await press("Sélectionner plusieurs");
+    await press("Sélectionner");
     await press("Sélectionner Sol Ring");
 
     expect(

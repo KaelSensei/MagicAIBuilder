@@ -40,7 +40,7 @@ export function FoldAllGroupsButton({
     <button
       type="button"
       onClick={() => setGroupsFolded(deckId, groupKeys, !allFolded)}
-      className="flex min-h-6 items-center gap-1 rounded px-2 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
+      className="flex min-h-6 items-center gap-1 rounded px-2 max-sm:px-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
     >
       <Icon className="h-3 w-3" aria-hidden="true" />
       {t(allFolded ? "expandAll" : "collapseAll")}

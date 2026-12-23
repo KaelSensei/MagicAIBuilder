@@ -367,7 +367,7 @@
     "hiddenAdditions": "{count, plural, one {{cards} est maintenant dans le deck, mais les filtres la masquent.} other {{cards} sont maintenant dans le deck, mais les filtres les masquent.}}"
   },
   "selection": {
-    "toggle": "Sélectionner plusieurs",
+    "toggle": "Sélectionner",
     "label": "Cartes sélectionnées",
     "done": "Terminer",
     "partlyMoved": "{moved, plural, =0 {Aucune carte déplacée : le format n’autorise pas plus d’exemplaires.} one {# carte déplacée sur {total, number}. Le format n’autorise pas plus d’exemplaires des autres.} other {# cartes déplacées sur {total, number}. Le format n’autorise pas plus d’exemplaires des autres.}}"

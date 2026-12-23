@@ -486,6 +486,7 @@ for (const prefix of LOCALE_PREFIXES) {
 const SELECTION_WORDS = {
   "": {
     start: "Select several",
+    foldAll: "Collapse all",
     bar: "Selected cards",
     select: (name: string) => `Select ${name}`,
     toConsidering: "→ Considering",
@@ -495,7 +496,8 @@ const SELECTION_WORDS = {
     closeFilter: "Close the filters",
   },
   "/fr": {
-    start: "Sélectionner plusieurs",
+    start: "Sélectionner",
+    foldAll: "Tout replier",
     bar: "Cartes sélectionnées",
     select: (name: string) => `Sélectionner ${name}`,
     toConsidering: "→ À considérer",
@@ -515,7 +517,10 @@ for (const prefix of LOCALE_PREFIXES) {
       const deckId = await seededDeck.create(LONG_DECK);
       await openDeckInListView(page, deckId);
       await page.goto(`${prefix}/builder/${deckId}`);
-      const start = page.getByRole("button", { name: words.start });
+      const start = page.getByRole("button", {
+        name: words.start,
+        exact: true,
+      });
       const done = page.getByRole("button", { name: words.done, exact: true });
       const bar = page.getByRole("region", { name: words.bar });
       const boxes = page.getByRole("button", {
@@ -524,6 +529,11 @@ for (const prefix of LOCALE_PREFIXES) {
 
       for (const width of PHONE_WIDTHS) {
         await page.setViewportSize({ width, height: 780 });
+        // A button on a line of its own would take 50 px from the cards.
+        const foldAll = page.getByRole("button", { name: words.foldAll });
+        expect((await foldAll.boundingBox())?.y).toBe(
+          (await start.boundingBox())?.y
+        );
         await start.tap();
         await expect(boxes).toHaveCount(ROWS_PER_ZONE);
         await expectTouchTargets(bar);
