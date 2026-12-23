@@ -13,7 +13,7 @@
  * @module playtest/engine/battlefield
  */
 
-import { pushHistory } from "./history";
+import { logNote, pushHistory } from "./history";
 import { isChoosingBottom } from "./mulligan";
 import { defaultPlaytestDeps, type PlaytestDeps } from "./ports";
 import type {
@@ -28,13 +28,10 @@ import type {
  *
  * Returns the same state while a bottom choice is pending or when `cardId` is not on the
  * battlefield. The log line names the new state ("Tapped X" or "Untapped X").
- *
- * @param deps - only `clock` is read, to stamp the undo entry
  */
 export function applyTap(
   state: PlaytestEngine,
-  cardId: string,
-  deps: PlaytestDeps = defaultPlaytestDeps
+  cardId: string
 ): PlaytestEngine {
   if (isChoosingBottom(state)) return state;
   const permanent = state.battlefield.find((card) => card.id === cardId);
@@ -44,7 +41,7 @@ export function applyTap(
     c.id === cardId ? { ...c, tapped: !c.tapped } : c
   );
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: { battlefield: updated },
     message: {
       key: permanent.tapped ? "untapped" : "tapped",
@@ -71,17 +68,12 @@ export function untapAll(
  * Untaps every permanent at once: the untap step (CR 502.3) taken by hand, for a player who
  * skipped it or untaps through an effect.
  *
- * Always an undoable move with a log line, even when nothing was tapped. Returns the same state
+ * Always writes a log line, even when nothing was tapped. Returns the same state
  * while a bottom choice is pending.
- *
- * @param deps - only `clock` is read, to stamp the undo entry
  */
-export function applyUntapAll(
-  state: PlaytestEngine,
-  deps: PlaytestDeps = defaultPlaytestDeps
-): PlaytestEngine {
+export function applyUntapAll(state: PlaytestEngine): PlaytestEngine {
   if (isChoosingBottom(state)) return state;
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: { battlefield: untapAll(state.battlefield) },
     message: { key: "untappedAll" },
   });
@@ -205,14 +197,11 @@ export function applyCreateToken(
  * The engine keeps one undifferentiated count per permanent, floored at zero. The log line
  * carries `counterDelta` as evidence. Returns the same state while a bottom choice is pending
  * or when `cardId` is not on the battlefield.
- *
- * @param deps - only `clock` is read, to stamp the undo entry
  */
 export function applyAddCounter(
   state: PlaytestEngine,
   cardId: string,
-  amount: number,
-  deps: PlaytestDeps = defaultPlaytestDeps
+  amount: number
 ): PlaytestEngine {
   if (isChoosingBottom(state)) return state;
   const permanent = state.battlefield.find((c) => c.id === cardId);
@@ -223,7 +212,7 @@ export function applyAddCounter(
     c.id === cardId ? { ...c, counters: newCounters } : c
   );
 
-  return pushHistory(state, deps.clock, {
+  return logNote(state, {
     patch: { battlefield: updated },
     message: {
       key: amount >= 0 ? "counterAdded" : "counterRemoved",

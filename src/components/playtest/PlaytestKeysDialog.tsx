@@ -25,7 +25,7 @@ interface PlaytestKeysDialogProps {
  * A named modal dialog listing the playtest's keys, then the single-key switch the builder's
  * list shows too, so a speech-input or screen-reader player turns the letters off without
  * leaving the playtest (WCAG 2.2 SC 2.1.4). While the switch is off it says so, since only the
- * Ctrl/⌘ chord then works. Focus returns to whatever opened it.
+ * Ctrl/⌘ chords then work. Focus returns to whatever opened it.
  */
 export function PlaytestKeysDialog({ open, onClose }: PlaytestKeysDialogProps) {
   const t = useTranslations("playtest.hotkeys");
@@ -53,7 +53,7 @@ export function PlaytestKeysDialog({ open, onClose }: PlaytestKeysDialogProps) {
               key={hotkey.id}
               className="flex items-center gap-4 border-b border-[var(--line)]/50 py-2 last:border-0"
             >
-              <dt className="flex w-28 shrink-0 items-center gap-1">
+              <dt className="flex w-36 shrink-0 flex-wrap items-center gap-1">
                 {hotkey.labels.map((label) => (
                   <kbd
                     key={label}

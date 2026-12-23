@@ -209,6 +209,74 @@ test.describe("Playtest mode", () => {
     await expect(page.getByText("Deck: 12")).toBeVisible();
   });
 
+  test("a mistaken step and a mistaken designation are corrected without an undo", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: /draw opening hand/i }).click();
+    const playtest = page.getByRole("dialog");
+    const back = playtest.getByRole("button", { name: "Previous phase" });
+    const next = playtest.getByRole("button", { name: "Next phase" });
+
+    // Leaving the Draw step takes the turn-1 draw; going back and forward does not take it twice.
+    await next.click();
+    await expect(playtest.getByText("Hand: 8 cards")).toBeVisible();
+    await back.click();
+    await expect(playtest.getByTestId("phase-Draw")).toHaveAttribute(
+      "data-active",
+      "true"
+    );
+    await next.click();
+    await expect(playtest.getByTestId("phase-Main1")).toHaveAttribute(
+      "data-active",
+      "true"
+    );
+    await expect(playtest.getByText("Hand: 8 cards")).toBeVisible();
+
+    const designations = playtest.getByRole("region", {
+      name: "Player counters and designations",
+    });
+    const correct = designations.getByRole("button", {
+      name: "Correct: neither day nor night",
+    });
+    await expect(correct).toBeDisabled();
+    await designations
+      .getByRole("button", { name: "It becomes night", exact: true })
+      .click();
+    await expect(designations.getByText("It is night")).toBeVisible();
+    await correct.click();
+    await expect(
+      designations.getByText("Neither day nor night", { exact: true })
+    ).toBeVisible();
+  });
+
+  test("undo takes back the last move of cards and keeps the life noted since, and redo restores it", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: /draw opening hand/i }).click();
+    const playtest = page.getByRole("dialog");
+    const bar = playtest.getByTestId("playtest-undo-bar");
+    const undo = bar.getByRole("button", { name: "Undo", exact: true });
+    const redo = bar.getByRole("button", { name: "Redo", exact: true });
+    await expect(undo).toBeDisabled();
+    await expect(redo).toBeDisabled();
+
+    await playtest.getByRole("button", { name: "Draw card" }).click();
+    await expect(playtest.getByText("Hand: 8 cards")).toBeVisible();
+    await playtest.getByRole("button", { name: "-5", exact: true }).click();
+    await expect(playtest.getByText("35", { exact: true })).toBeVisible();
+
+    await undo.click();
+    await expect(playtest.getByText("Hand: 7 cards")).toBeVisible();
+    await expect(playtest.getByText("35", { exact: true })).toBeVisible();
+    await expect(bar.getByRole("status")).toHaveText("Undone: Drew a card");
+    await expect(undo).toBeDisabled();
+
+    await page.keyboard.press("Control+Shift+Z");
+    await expect(playtest.getByText("Hand: 8 cards")).toBeVisible();
+    await expect(bar.getByRole("status")).toHaveText("Restored: Drew a card");
+    await expect(redo).toBeDisabled();
+  });
+
   // The default, for a game the player did not save (AC-07-148 covers one they did,
   // in `phone/playtest.authed.spec.ts`).
   test("closing discards the session instead of resuming it", async ({

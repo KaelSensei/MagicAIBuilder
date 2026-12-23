@@ -12,7 +12,7 @@
  */
 
 import type { PlaytestSetup } from "./deal";
-import type { Clock, PlaytestEngine, UndoneStep } from "./engine";
+import type { Clock, HistoryNotice, PlaytestEngine } from "./engine";
 import {
   gameToSave,
   resumedEngine,
@@ -63,7 +63,7 @@ interface GameState extends SavedGameState {
   readonly engine: PlaytestEngine | null;
   readonly isActive: boolean;
   readonly setup: PlaytestSetup | null;
-  readonly undone: UndoneStep | null;
+  readonly historyNotice: HistoryNotice | null;
 }
 
 /** The store and the ports the actions work on. */
@@ -102,7 +102,7 @@ export function savedGameActions({
       set({
         saveNotice: saved ? "saved" : "failed",
         isKept: saved || isKept,
-        undone: null,
+        historyNotice: null,
       });
     },
 
@@ -111,7 +111,7 @@ export function savedGameActions({
         engine: resumedEngine(game),
         isActive: true,
         setup: game.setup,
-        undone: null,
+        historyNotice: null,
         resumed: { format: game.format, version: game.version },
         saveNotice: "resumed",
         isKept: true,

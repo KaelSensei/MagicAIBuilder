@@ -4,7 +4,7 @@
  *
  * Context: playtest. `usePlaytestHotkeys` (components) feeds every key press it may act on to
  * `resolvePlaytestHotkey` and sends the command it returns through the store's `dispatch`, the
- * path every button takes, so a key writes the button's log line and is one undo step. The
+ * path every button takes, so a key does what its button does and writes the same log line. The
  * cheat sheet (`PlaytestKeysDialog`) lists `PLAYTEST_HOTKEYS` itself, so the two cannot
  * disagree. The letters follow Moxfield's (D, S, N, G, E, B) and stay the same in every
  * language; only their descriptions are translated.
@@ -43,7 +43,8 @@ export type PlaytestHotkeyId =
   | "toBattlefield"
   | "toHand"
   | "showKeys"
-  | "undo";
+  | "undo"
+  | "redo";
 
 /** One key of the playtest. */
 export interface PlaytestHotkey {
@@ -55,6 +56,8 @@ export interface PlaytestHotkey {
    * off (WCAG 2.2 SC 2.1.4); a single key does not.
    */
   readonly chord: boolean;
+  /** True for a chord pressed with Shift; a single key answers with or without it. */
+  readonly shift?: boolean;
   /** How the cheat sheet prints the key; the same in every language. */
   readonly labels: readonly string[];
   readonly action: PlaytestHotkeyAction;
@@ -112,6 +115,14 @@ export const PLAYTEST_HOTKEYS: readonly PlaytestHotkey[] = [
     labels: ["Ctrl+Z", "⌘Z"],
     action: { kind: "command", command: { type: "undo" } },
   },
+  {
+    id: "redo",
+    key: "z",
+    chord: true,
+    shift: true,
+    labels: ["Ctrl+Shift+Z", "⇧⌘Z"],
+    action: { kind: "command", command: { type: "redo" } },
+  },
 ];
 
 // ─── Reading a key press ──────────────────────────────────────────────────
@@ -149,7 +160,7 @@ export type PlaytestHotkeyOutcome =
 
 /**
  * The key of the table a press matches, or undefined. Shift is allowed on a single key (it is
- * how `?` is typed) but not on a chord, where Ctrl+Shift+Z means redo in most apps.
+ * how `?` is typed) but tells two chords apart: Ctrl+Z undoes and Ctrl+Shift+Z redoes.
  */
 function matchingHotkey(press: PlaytestKeyPress): PlaytestHotkey | undefined {
   if (press.altKey) return undefined;
@@ -158,7 +169,7 @@ function matchingHotkey(press: PlaytestKeyPress): PlaytestHotkey | undefined {
     (hotkey) =>
       hotkey.key === key &&
       hotkey.chord === press.chordModifier &&
-      !(hotkey.chord && press.shiftKey)
+      (!hotkey.chord || press.shiftKey === (hotkey.shift ?? false))
   );
 }
 
