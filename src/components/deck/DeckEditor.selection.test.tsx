@@ -322,6 +322,53 @@ describe("a card pressed with Ctrl or ⌘", () => {
   });
 });
 
+describe("Ctrl+A or ⌘+A in the deck", () => {
+  it.each(["Control", "Meta"])(
+    "starts the selection and ticks every card of the main deck (%s)",
+    async (key) => {
+      openEditor();
+      await userEvent.click(screen.getByText("Sol Ring"));
+
+      await userEvent.keyboard(`{${key}>}a{/${key}}`);
+
+      expect(ticked()).toEqual(CARDS.map((card) => card.name));
+    }
+  );
+
+  it("ticks only the cards the filter keeps, and selects the words typed in its field", async () => {
+    openEditor();
+    await press("Find a card");
+    await userEvent.type(await screen.findByRole("searchbox"), "elv");
+
+    await userEvent.keyboard("{Control>}a{/Control}");
+    expect(screen.queryByRole("region", { name: "Selected cards" })).toBeNull();
+
+    await userEvent.click(screen.getByText("Elvish Mystic"));
+    await userEvent.keyboard("{Control>}a{/Control}");
+    expect(ticked()).toEqual(["Elvish Mystic", "Llanowar Elves"]);
+  });
+
+  it("ticks nothing out of sight, from the Sideboard", async () => {
+    openEditor();
+    await press(/^Sideboard/);
+
+    await userEvent.keyboard("{Control>}a{/Control}");
+    await press(/^Main/);
+
+    expect(screen.queryByRole("region", { name: "Selected cards" })).toBeNull();
+  });
+
+  it("does not start a selection in a deck without cards", async () => {
+    useDeckStore.setState({ decks: { "deck-1": aDeck({ cards: [] }) } });
+    openEditor();
+    await press(/^Main/);
+
+    await userEvent.keyboard("{Control>}a{/Control}");
+
+    expect(screen.queryByRole("region", { name: "Selected cards" })).toBeNull();
+  });
+});
+
 describe("the grid while the player selects", () => {
   it("ticks a card from its image, and keeps the tile's controls", async () => {
     useDeckViewPreferencesStore.setState({ viewMode: "grid" });
