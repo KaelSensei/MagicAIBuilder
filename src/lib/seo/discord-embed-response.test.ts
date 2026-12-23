@@ -19,6 +19,7 @@ const t = createTranslator({
 const ROW: DiscordEmbedDeckRow = {
   id: "deck-1",
   name: "Superfriends",
+  format: "commander",
   targetBracket: 3,
   updatedAt: new Date("2026-12-01T10:00:00.000Z"),
   user: { name: "Kael", username: "kael" },
@@ -131,6 +132,7 @@ it("reads only the columns the embed prints", () => {
   expect(DISCORD_EMBED_DECK_SELECT).toEqual({
     id: true,
     name: true,
+    format: true,
     targetBracket: true,
     updatedAt: true,
     user: { select: { name: true, username: true } },

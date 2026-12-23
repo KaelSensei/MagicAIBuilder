@@ -8,7 +8,7 @@
  *
  * @module deck/bulk-edit
  */
-import type { DeckFormat } from "./formats";
+import { getFormatConfig, type DeckFormat } from "./formats";
 import { MAX_QUANTITY, type ImportResult } from "./import";
 import type { Deck, DeckCard, DeckZone } from "./types";
 import { cardsFromZoneSource } from "./zone-source";
@@ -166,6 +166,52 @@ function lineChanges(
   return { removed, resized };
 }
 
+/** What an edited text asks for: the deck's lines, and a card for each command-zone slot. */
+interface BulkEditRequest {
+  readonly requested: ReadonlyMap<string, BulkEditLine>;
+  readonly zone: Pick<ImportResult, CommandSlot>;
+}
+
+/**
+ * Reads the text for a format without a commander (CR 903.3).
+ *
+ * Every line is a card of the deck, one under a Commander or Partner heading
+ * too. A commander the deck kept from another format holds one copy of its
+ * line, so its slot stays filled while the text asks for the card; the other
+ * copies are the deck's rows.
+ *
+ * @param deck - the two slots as the deck holds them
+ * @param parsed - the edited decklist
+ * @returns the lines left for the deck's rows, and the slots that stay
+ */
+function requestWithoutCommander(
+  deck: Pick<Deck, "commander" | "partner">,
+  parsed: Pick<ImportResult, "cards" | CommandSlot>
+): BulkEditRequest {
+  const headed = [parsed.commander, parsed.partner].flatMap((name) =>
+    name === null ? [] : [{ name, quantity: 1 }]
+  );
+  const requested = new Map(requestedLines([...headed, ...parsed.cards]));
+  const nameHeldFor = (held: DeckCard | null): string | null => {
+    if (!held) return null;
+    const key = lineKey(held.name, "main");
+    const line = requested.get(key);
+    if (!line) return null;
+    if (line.quantity > 1) {
+      requested.set(key, { ...line, quantity: line.quantity - 1 });
+    } else {
+      requested.delete(key);
+    }
+    return held.name;
+  };
+  const commander = nameHeldFor(deck.commander);
+  const partner = nameHeldFor(deck.partner);
+  return {
+    requested,
+    zone: { commander, partner, companion: parsed.companion },
+  };
+}
+
 /**
  * Compares the edited decklist with the deck and lists the changes.
  *
@@ -174,10 +220,13 @@ function lineChanges(
  * @returns the changes a save must apply
  */
 export function planBulkEdit(
-  deck: Pick<Deck, "cards" | "maybeboard" | CommandSlot>,
+  deck: Pick<Deck, "format" | "cards" | "maybeboard" | CommandSlot>,
   parsed: Pick<ImportResult, "cards" | CommandSlot>
 ): BulkEditPlan {
-  const requested = requestedLines(parsed.cards);
+  const { requested, zone }: BulkEditRequest = getFormatConfig(deck.format)
+    .hasCommander
+    ? { requested: requestedLines(parsed.cards), zone: parsed }
+    : requestWithoutCommander(deck, parsed);
   const existing = rowsByLine(cardsFromZoneSource(deck));
   const removedCardIds: string[] = [];
   const quantityChanges: CardQuantityChange[] = [];
@@ -197,7 +246,7 @@ export function planBulkEdit(
     additions: [...requested].flatMap(([key, line]) =>
       existing.has(key) ? [] : [line]
     ),
-    commandZone: planCommandZone(deck, parsed),
+    commandZone: planCommandZone(deck, zone),
   };
 }
 

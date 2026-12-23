@@ -7,6 +7,7 @@
  *
  * @module deck/exports/plain-text
  */
+import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { cardLineWriter, type CardLineWriter } from "./card-line";
 import {
@@ -14,6 +15,7 @@ import {
   type ExportContext,
   type ExportResult,
 } from "./contract";
+import { leftoverCommandersMoved } from "./notices";
 
 function plainTextCardLines(
   card: DeckCard,
@@ -28,7 +30,8 @@ function plainTextCardLines(
 }
 
 /** Plain text export — simple "1 Card Name" format, with optional // note lines */
-export function exportPlainText(deck: Deck, context: ExportContext): string {
+export function exportPlainText(stored: Deck, context: ExportContext): string {
+  const deck = deckAsItsFormatReadsIt(stored);
   const cardLine = cardLineWriter("plaintext", context);
   const lines: string[] = [];
   if (deck.commander) {
@@ -57,7 +60,8 @@ export function exportPlainText(deck: Deck, context: ExportContext): string {
 
 /**
  * The plain-text export as an {@link ExportResult}. It keeps every zone and
- * the companion, so it has no notice.
+ * the companion, so its only notice is for a commander the deck's format has
+ * not.
  */
 export function plainTextExport(
   deck: Deck,
@@ -66,6 +70,6 @@ export function plainTextExport(
   return {
     content: exportPlainText(deck, context),
     ...textDownload(deck, "plaintext"),
-    notices: [],
+    notices: leftoverCommandersMoved(deck),
   };
 }

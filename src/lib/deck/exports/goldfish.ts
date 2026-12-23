@@ -6,6 +6,7 @@
  *
  * @module deck/exports/goldfish
  */
+import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
 import type { Deck } from "@/lib/deck/types";
 import { cardLineWriter } from "./card-line";
 import {
@@ -13,14 +14,19 @@ import {
   type ExportContext,
   type ExportResult,
 } from "./contract";
-import { droppedCompanion, droppedZone } from "./notices";
+import {
+  droppedCompanion,
+  droppedZone,
+  leftoverCommandersMoved,
+} from "./notices";
 
 /**
  * MTGGoldfish format — their text import uses the MTGO convention: the main
  * deck, a blank line, then the commander (and partner) as the sideboard slot,
  * which Goldfish reads as the command zone for EDH decks.
  */
-export function exportGoldfish(deck: Deck, context: ExportContext): string {
+export function exportGoldfish(stored: Deck, context: ExportContext): string {
+  const deck = deckAsItsFormatReadsIt(stored);
   const cardLine = cardLineWriter("goldfish", context);
   const main = deck.cards
     .filter((card) => card.zone === "main")
@@ -46,6 +52,7 @@ export function goldfishExport(
     content: exportGoldfish(deck, context),
     ...textDownload(deck, "goldfish"),
     notices: [
+      ...leftoverCommandersMoved(deck),
       ...droppedCompanion(deck),
       ...droppedZone(deck, "sideboard"),
       ...droppedZone(deck, "maybeboard"),

@@ -69,6 +69,43 @@ describe("formatSwitchReport", () => {
     ).toEqual(["Counterspell"]);
   });
 
+  describe("the deck's companion", () => {
+    const withCompanion = (name: string) =>
+      aDeck({
+        format: "commander",
+        commander: aDeckCard({ id: "karn", name: "Karn Liberated" }),
+        companion: aDeckCard({ id: "companion", name }),
+      });
+
+    // Rule 906.13 (https://oathbreakermtg.org/rules/, read 2026-12-23).
+    it("stops working in Oathbreaker", () => {
+      expect(
+        formatSwitchReport(
+          withCompanion("Lurrus of the Dream-Den"),
+          "oathbreaker",
+          NO_BANS
+        ).companion
+      ).toEqual({ kind: "companionNotInFormat", format: "oathbreaker" });
+    });
+
+    it("is reported by the target format's rule, not by the deck's own", () => {
+      const lutri = withCompanion("Lutri, the Spellchaser");
+
+      expect(formatSwitchReport(lutri, "brawl", NO_BANS).companion).toEqual({
+        kind: "companionBanned",
+        format: "brawl",
+      });
+      expect(formatSwitchReport(lutri, "modern", NO_BANS).companion).toBeNull();
+    });
+
+    it("breaks nothing when the deck has none", () => {
+      expect(
+        formatSwitchReport(aDeck({ companion: null }), "oathbreaker", NO_BANS)
+          .companion
+      ).toBeNull();
+    });
+  });
+
   it("names a banned card once, from the command zone or the main deck", () => {
     const deck = aDeck({
       commander: aDeckCard({ id: "golos", name: "Golos, Tireless Pilgrim" }),

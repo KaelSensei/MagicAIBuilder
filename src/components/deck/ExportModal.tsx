@@ -10,7 +10,7 @@ import { ExportWithheldTargets } from "./ExportWithheldTargets";
 import { RegistrationSheetRow } from "./RegistrationSheetRow";
 import { useExportContext } from "@/hooks/useExportContext";
 import { useExportCopy } from "@/hooks/useExportCopy";
-import { OWNER_EXPORT_OFFER, type ExportOffer } from "@/lib/deck/export-offer";
+import { ownerExportOffer, type ExportOffer } from "@/lib/deck/export-offer";
 import type { Deck } from "@/lib/deck/types";
 import {
   NO_EXPORT_CONTEXT,
@@ -28,7 +28,7 @@ import { cn } from "@/components/ui/utils";
 interface ExportModalProps {
   readonly deck: Deck;
   readonly onClose: () => void;
-  /** What the dialog offers; its owner's offer, everything, when left out. */
+  /** What the dialog offers; its owner's offer when left out. */
   readonly offer?: ExportOffer;
 }
 
@@ -63,11 +63,15 @@ function optionsOf(ticked: TickedOptions, format: ExportTarget): ExportOptions {
 export function ExportModal({
   deck,
   onClose,
-  offer = OWNER_EXPORT_OFFER,
+  offer: pageOffer,
 }: ExportModalProps) {
   const t = useTranslations("deck");
   const { outcomeOf, copyTarget } = useExportCopy(deck.name);
   const [showProxy, setShowProxy] = useState(false);
+  const offer = useMemo(
+    () => pageOffer ?? ownerExportOffer(deck),
+    [pageOffer, deck]
+  );
   const previewId = useId();
   const formatLabel = (format: ExportTarget): string =>
     format === "plaintext" ? t("import.tabText") : BRAND_LABELS[format];

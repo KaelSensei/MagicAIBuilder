@@ -416,7 +416,12 @@
     "conflictReloaded": "Nothing was saved: this deck was changed elsewhere and has been reloaded. Check the list, then make your changes again.",
     "unknownCards": "Nothing was saved. No card found for: {names}",
     "invalidPartner": "Nothing was saved: {name} cannot be paired with this commander.",
-    "invalidCompanion": "Nothing was saved: {name} cannot be this deck’s companion.",
+    "invalidCompanion": {
+      "companionBanned": "Nothing was saved: {name} cannot be a companion in {format}.",
+      "companionNotInFormat": "Nothing was saved: {name} cannot be the companion, because no companion works in {format} (rule 906.13). You can list it under Deck.",
+      "notCompanion": "Nothing was saved: {name} cannot be the companion, because it does not have Companion.",
+      "noCommander": "Nothing was saved: {name} cannot be the companion of a list without a commander."
+    },
     "fieldLabel": "Decklist",
     "lineCount": "{count, plural, one {# line} other {# lines}}",
     "save": "Save",
@@ -890,6 +895,7 @@
     "lowLands": "Low land count ({count}): {min}–{max} recommended",
     "incompleteDeck": "Deck has only {count}/{deckSize} cards",
     "companionBanned": "Lutri cannot be a companion in {format}.",
+    "companionNotInFormat": "No companion works in {format}: abilities that refer to cards outside the game do nothing there (rule 906.13). The card can still be played in the deck.",
     "companionColors": "The companion's color identity ({colors}) is outside the commander's",
     "companionManaValue": "The companion needs mana value {max} or less on each permanent card. Check: {cards}",
     "companionOddManaValue": "The companion needs an even mana value on each nonland card. Check: {cards}",

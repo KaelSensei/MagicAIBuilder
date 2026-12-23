@@ -435,6 +435,27 @@ describe("DeckListTable row actions", () => {
 // I-117 requirement 4.1: below `sm` each row is a stacked card, the deck's
 // name first and each figure on a line labelled with its column's heading;
 // from `sm` up the table keeps its table layout and semantics.
+describe("DeckListTable row of a deck without brackets", () => {
+  it("holds a dash in the bracket column of a Modern deck", () => {
+    renderWithProviders(
+      <DeckListTable
+        decks={[
+          { ...makeDeck(["U"]), format: "modern", targetBracket: 3 },
+        ]}
+        deletingId={null}
+        duplicatingId={null}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+      />
+    );
+
+    const bracketCell = screen
+      .getAllByRole("cell")
+      .find((cell) => cell.getAttribute("data-label") === "Bracket");
+    expect(bracketCell).toHaveTextContent(/^—$/);
+  });
+});
+
 describe("DeckListTable on a phone (I-117 4.1)", () => {
   function renderTable(): void {
     renderWithProviders(

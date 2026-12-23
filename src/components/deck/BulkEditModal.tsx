@@ -16,6 +16,7 @@ import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { decklistExample } from "@/lib/deck/decklist-example";
 import { getFormatConfig } from "@/lib/deck/formats";
+import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
 import type { TaggedLine } from "@/lib/deck/line-marks";
 import { exportToText, parseTextDecklist, type ImportResult } from "@/lib/deck/import";
 import {
@@ -62,11 +63,13 @@ function getStatusTextClass(status: SaveStatus): string {
  * compares against is listed, so none can vanish unseen.
  */
 function deckListText(deck: Deck): string {
+  // CR 903.3: a commander its format does not have is one of the deck's lines.
+  const listed = deckAsItsFormatReadsIt(deck);
   return exportToText(
-    deck.commander,
-    deck.partner,
-    cardsFromZoneSource(deck),
-    deck.companion
+    listed.commander,
+    listed.partner,
+    cardsFromZoneSource(listed),
+    listed.companion
   );
 }
 
@@ -142,7 +145,10 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
       case "invalidPartner":
         return t("bulkEdit.invalidPartner", { name: rejection.name });
       case "invalidCompanion":
-        return t("bulkEdit.invalidCompanion", { name: rejection.name });
+        return t(`bulkEdit.invalidCompanion.${rejection.reason}`, {
+          name: rejection.name,
+          format: getFormatConfig(deck.format).label,
+        });
       default: {
         const exhaustive: never = rejection;
         return exhaustive;
