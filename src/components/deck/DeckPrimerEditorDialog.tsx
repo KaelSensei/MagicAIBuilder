@@ -12,7 +12,13 @@
  * @module deck/DeckPrimerEditorDialog
  */
 import { useTranslations } from "next-intl";
-import { useId, type KeyboardEvent, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { ListPlus } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import type { PrimerDeckCard } from "@/lib/community/primer-card-links";
@@ -24,13 +30,12 @@ const DESCRIPTION_MAX_LENGTH = 2000;
 /** One working height for both panes: tall enough for several sections, each scrolling alone. */
 const PANE_BODY_CLASS = "h-[30vh] overflow-y-auto lg:h-[60vh]";
 
-interface DeckPrimerEditorDialogProps {
+/** The draft, the deck's cards and what the editor does with each way out. */
+export interface DeckPrimerEditorDialogProps {
   readonly open: boolean;
   readonly draft: string;
   /** The deck's cards, which the preview links `[[Card Name]]` mentions to. */
   readonly cards: readonly PrimerDeckCard[];
-  /** The source textarea, which the editor focuses when editing starts. */
-  readonly textareaRef: RefObject<HTMLTextAreaElement | null>;
   readonly onDraftChange: (draft: string) => void;
   /** Saves the draft and closes the dialog once the save settles. */
   readonly onSave: () => void;
@@ -44,10 +49,9 @@ function PrimerSourcePane({
   textareaRef,
   onDraftChange,
   onSave,
-}: Pick<
-  DeckPrimerEditorDialogProps,
-  "draft" | "textareaRef" | "onDraftChange" | "onSave"
->) {
+}: Pick<DeckPrimerEditorDialogProps, "draft" | "onDraftChange" | "onSave"> & {
+  readonly textareaRef: RefObject<HTMLTextAreaElement | null>;
+}) {
   const t = useTranslations("deck");
   const sourceId = useId();
 
@@ -86,12 +90,21 @@ export function DeckPrimerEditorDialog({
   open,
   draft,
   cards,
-  textareaRef,
   onDraftChange,
   onSave,
   onCancel,
 }: DeckPrimerEditorDialogProps) {
   const t = useTranslations("deck");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // The source takes focus, not the dialog's first button. A task later than
+  // the dialog's own initial focus, so the opener is what the dialog recorded
+  // to give focus back to.
+  useEffect(() => {
+    if (!open) return;
+    const focusing = setTimeout(() => textareaRef.current?.focus(), 0);
+    return () => clearTimeout(focusing);
+  }, [open]);
 
   const insertPrimerTemplate = () => {
     onDraftChange(t("description.primerTemplateContent"));

@@ -21,7 +21,7 @@ import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { installFakeDeckClient } from "@/test/fake-deck-client";
 import { renderWithProviders } from "@/test/render";
-import { BulkEditModal } from "./BulkEditModal";
+import { BulkEditOpener } from "./testing/bulk-edit-opener";
 
 installFakeDeckClient();
 
@@ -46,9 +46,7 @@ function renderOpenDialog(): ReturnType<typeof renderWithProviders> {
     undoStack: [],
   });
   const view = renderWithProviders(
-    <BulkEditModal deck={DECK}>
-      <button type="button">Open bulk edit</button>
-    </BulkEditModal>
+    <BulkEditOpener deck={DECK} />
   );
   openDialog();
   return view;

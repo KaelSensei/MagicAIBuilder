@@ -32,7 +32,6 @@ import {
   Copy,
   Dices,
   Download,
-  FileText,
   Pencil,
 } from "lucide-react";
 import { DataAsOfLine } from "@/components/deck/DataAsOfLine";
@@ -106,8 +105,8 @@ import { CombosPanel } from "@/modules/combos/ui/CombosPanel";
 import { useCombos } from "@/modules/combos/client";
 import { ExportModalSlot } from "@/components/deck/ExportModalSlot";
 import { ImportDialogSlot } from "@/components/deck/ImportDialogSlot";
-import { BulkEditModal } from "@/components/deck/BulkEditModal";
-import { PrintingSelectorModal } from "@/components/card/PrintingSelectorModal";
+import { BulkEditButton } from "@/components/deck/BulkEditButton";
+import { PrintingSelectorModalSlot } from "@/components/card/PrintingSelectorModalSlot";
 import { useAISuggestions } from "@/hooks/useAISuggestions";
 import { AISuggestionsPanel } from "@/components/deck/AISuggestionsPanel";
 import type { DeckBrief } from "@/lib/ai/deck-brief";
@@ -960,16 +959,7 @@ export default function BuilderPage() {
       )}
       <DeleteDeckButton deckId={deckId} departure={departure} />
       {/* Bulk edit — edit deck as plain text */}
-      <BulkEditModal deck={deck}>
-        <button
-          type="button"
-          className={TITLE_ACTION_CLASS}
-          title={t("actions.bulkEdit")}
-        >
-          <FileText className="w-3 h-3" />
-          <span className="hidden sm:inline">{t("actionLabels.bulkEdit")}</span>
-        </button>
-      </BulkEditModal>
+      <BulkEditButton deck={deck} className={TITLE_ACTION_CLASS} />
       <QuickAddPaletteHost
         scope={{
           legality: getFormatConfig(deck.format).scryfallLegality,
@@ -1492,25 +1482,21 @@ export default function BuilderPage() {
       />
 
       {/* Printing selector modal — for adding a card from search results */}
-      {printingCard && (
-        <PrintingSelectorModal
-          card={printingCard}
-          onSelect={handlePrintingSelect}
-          onClose={() => setPrintingCard(null)}
-        />
-      )}
+      <PrintingSelectorModalSlot
+        card={printingCard}
+        onSelect={handlePrintingSelect}
+        onClose={() => setPrintingCard(null)}
+      />
 
       {/* Printing selector modal — for replacing a deck card's edition/art */}
-      {deckCardPrintingCard && (
-        <PrintingSelectorModal
-          card={deckCardPrintingCard}
-          onSelect={handleDeckCardPrintingSelect}
-          onClose={() => {
-            setDeckCardForPrinting(null);
-            setDeckCardPrintingCard(null);
-          }}
-        />
-      )}
+      <PrintingSelectorModalSlot
+        card={deckCardPrintingCard}
+        onSelect={handleDeckCardPrintingSelect}
+        onClose={() => {
+          setDeckCardForPrinting(null);
+          setDeckCardPrintingCard(null);
+        }}
+      />
 
       {/* Drag overlay */}
       <DragOverlay>
