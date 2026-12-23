@@ -2,9 +2,10 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import type { DeckFormat } from "@/lib/deck/formats";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
 import { aDeck } from "@/test/builders/deck";
-import { renderWithProviders } from "@/test/render";
+import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckProblems } from "./DeckProblems";
 
 const NO_PROBLEMS = {
@@ -41,4 +42,60 @@ describe("DeckProblems", () => {
     );
     expect(screen.getByText("2 banned")).toBeInTheDocument();
   });
+
+  it.each<{
+    format: DeckFormat;
+    locale: TestLocale;
+    toggle: string;
+    summary: string;
+    heading: string;
+    explanation: string;
+  }>([
+    {
+      format: "modern",
+      locale: "en",
+      toggle: "Toggle deck warnings",
+      summary: "1 banned",
+      heading: "Banned in Modern",
+      explanation:
+        "These cards appear on the Modern ban list and make the deck illegal.",
+    },
+    {
+      format: "modern",
+      locale: "fr",
+      toggle: "Afficher/masquer les avertissements",
+      summary: "1 bannie",
+      heading: "Bannies en Modern",
+      explanation:
+        "Ces cartes figurent sur la liste des cartes bannies en Modern et rendent le deck illégal.",
+    },
+    {
+      format: "commander",
+      locale: "fr",
+      toggle: "Afficher/masquer les avertissements",
+      summary: "1 bannie",
+      heading: "Bannies en Commander",
+      explanation:
+        "Ces cartes figurent sur la liste des cartes bannies en Commander et rendent le deck illégal.",
+    },
+  ])(
+    "names the deck's own format beside its banned cards: $heading",
+    async ({ format, locale, toggle, summary, heading, explanation }) => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <DeckProblems
+          deck={{ ...GUEST_DECK, format }}
+          stats={{ ...NO_PROBLEMS, bannedCards: ["Mental Misstep"] }}
+          isSaving={false}
+        />,
+        { locale }
+      );
+      expect(screen.getByText(summary)).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: toggle }));
+
+      expect(screen.getByText(heading)).toBeInTheDocument();
+      expect(screen.getByText(explanation)).toBeInTheDocument();
+    }
+  );
 });

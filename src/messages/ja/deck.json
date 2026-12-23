@@ -750,6 +750,12 @@
     "sourceHealthUnavailable": "Source health: unavailable after {attempts, plural, one {# attempt} other {# attempts}}",
     "edhrecSampleWindowUnavailable": "Sample window unavailable from EDHREC",
     "tournamentEvidenceWindow": "Tournament evidence: {start} – {end}",
+    "freshness": {
+      "label": "Recommendation freshness",
+      "source": "Source: {source}",
+      "observed": "Observed: {date}",
+      "deckSnapshot": "Deck snapshot: {count, plural, one {# card} other {# cards}}"
+    },
     "popularEdhrec": "Popular (EDHRec)",
     "sampleSize": "{included} / {total} デッキ",
     "notInDeck": "Not in deck",
@@ -888,8 +894,8 @@
     "colorId": "{count} color ID",
     "toggleWarnings": "Toggle deck warnings",
     "dismissWarnings": "Dismiss deck warnings",
-    "bannedInCommander": "Banned in Commander",
-    "bannedExplanation": "These cards appear on the Commander ban list and make the deck illegal.",
+    "bannedInFormat": "Banned in {format}",
+    "bannedExplanation": "These cards appear on the {format} ban list and make the deck illegal.",
     "bannedAction": "Remove or replace the banned card before playing.",
     "colorIdentityViolations": "Color identity violations",
     "colorIdentityExplanation": "These cards contain mana symbols outside your commander's color identity.",

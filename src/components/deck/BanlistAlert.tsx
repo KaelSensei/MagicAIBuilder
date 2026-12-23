@@ -6,9 +6,12 @@ import { AlertTriangle, ChevronDown, ChevronRight, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/components/ui/utils";
 import type { CommanderRuleIssue } from "@/lib/deck/commander-rules-check";
+import { FORMAT_CONFIG, type DeckFormat } from "@/lib/deck/formats";
 import { CommanderRulesSection } from "./CommanderRulesSection";
 
 interface BanlistAlertProps {
+  /** The deck's format, whose ban list names the cards. Commander when left out. */
+  readonly format?: DeckFormat;
   readonly bannedCards: readonly string[];
   readonly colorViolations: readonly string[];
   /** Cards the deterministic rules check found cannot work with the commander. */
@@ -20,6 +23,7 @@ interface BanlistAlertProps {
 const NO_RULES_ISSUES: readonly CommanderRuleIssue[] = [];
 
 export function BanlistAlert({
+  format = "commander",
   bannedCards,
   colorViolations,
   rulesIssues = NO_RULES_ISSUES,
@@ -33,6 +37,7 @@ export function BanlistAlert({
     colorViolations.length > 0 ||
     rulesIssues.length > 0;
   const [expanded, setExpanded] = useState(false);
+  const formatName = FORMAT_CONFIG[format].label;
 
   const issueSummary = useMemo(() => {
     const parts: string[] = [];
@@ -105,10 +110,10 @@ export function BanlistAlert({
               {bannedCards.length > 0 && (
                 <section aria-labelledby="banned-cards-heading">
                   <p className="text-xs font-medium text-red-400">
-                    <span id="banned-cards-heading">{t("banlist.bannedInCommander")}</span>
+                    <span id="banned-cards-heading">{t("banlist.bannedInFormat", { format: formatName })}</span>
                   </p>
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                    {t("banlist.bannedExplanation")}
+                    {t("banlist.bannedExplanation", { format: formatName })}
                   </p>
                   <ul className="text-xs text-red-300/80 mt-1 space-y-0.5">
                     {bannedCards.map((name) => (

@@ -1014,6 +1014,12 @@
     "sourceHealthUnavailable": "État de la source : indisponible après {attempts, plural, one {# tentative} other {# tentatives}}",
     "edhrecSampleWindowUnavailable": "Fenêtre d’échantillonnage indisponible depuis EDHREC",
     "tournamentEvidenceWindow": "Preuves de tournoi : {start} – {end}",
+    "freshness": {
+      "label": "Fraîcheur de la recommandation",
+      "source": "Source : {source}",
+      "observed": "Observé : {date}",
+      "deckSnapshot": "Deck analysé : {count, plural, one {# carte} other {# cartes}}"
+    },
     "communityDecks": "Voir les decks de la communauté pour ce commandant",
     "viewOnEdhrec": "Voir ce commandant sur EDHRec",
     "popularEdhrec": "Populaires (EDHRec)",
@@ -1148,12 +1154,12 @@
   },
   "banlist": {
     "deckWarnings": "Avertissements du deck",
-    "banned": "{count} bannies",
+    "banned": "{count, plural, one {# bannie} other {# bannies}}",
     "colorId": "{count} identité couleur",
     "toggleWarnings": "Afficher/masquer les avertissements",
     "dismissWarnings": "Ignorer les avertissements",
-    "bannedInCommander": "Bannies en Commander",
-    "bannedExplanation": "Ces cartes figurent sur la liste des cartes bannies en Commander et rendent le deck illégal.",
+    "bannedInFormat": "Bannies en {format}",
+    "bannedExplanation": "Ces cartes figurent sur la liste des cartes bannies en {format} et rendent le deck illégal.",
     "bannedAction": "Retirez ou remplacez chaque carte bannie avant de jouer.",
     "colorIdentityViolations": "Violations d’identité de couleur",
     "colorIdentityExplanation": "Ces cartes contiennent des symboles de mana hors de l’identité couleur de votre commandant.",
