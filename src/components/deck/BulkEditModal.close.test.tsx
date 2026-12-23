@@ -108,6 +108,24 @@ describe("BulkEditModal — closing after a save", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  // I-37 requirement 7.6: a tag the deck does not keep is reported, never dropped in silence.
+  it("stays open after a save that left tags out, to name them", async () => {
+    renderOpenDialog();
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "1 Sol Ring #Ramp" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByText("Saved 1 card successfully.");
+    advance(CLOSE_AFTER_SAVE_MS + RESET_AFTER_CLOSE_MS);
+
+    expect(
+      screen.getByText(
+        "Tags and labels left out, a deck does not keep them (1 card): #Ramp"
+      )
+    ).toBeInTheDocument();
+  });
+
   it("clears the saved line once it has closed, so the next opening starts afresh", async () => {
     renderOpenDialog();
     await saveWithoutSignet();
