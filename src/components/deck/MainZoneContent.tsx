@@ -15,6 +15,7 @@ import { useTranslations } from "next-intl";
 import { CardListItem } from "@/components/card/CardListItem";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
 import type { CardPicking } from "@/components/deck/card-picking";
+import { CardCategorySelect } from "@/components/deck/CardCategorySelect";
 import { CardPickButton } from "@/components/deck/CardSelectBox";
 import {
   categoryOfGroup,
@@ -31,7 +32,6 @@ import {
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
 import { rulebreakerAdmissions } from "@/lib/deck/color-identity";
-import { EDITABLE_CATEGORIES } from "@/lib/deck/editable-categories";
 import type { CardGroup } from "@/lib/deck/sort";
 import type { Deck, DeckCard, CardCategory } from "@/lib/deck/types";
 import type { RulebreakerAdmission } from "@/modules/format-rules";
@@ -117,26 +117,11 @@ function DraggableDeckCard({
             <Layers className="h-3.5 w-3.5" />
           </summary>
           <div className="absolute right-0 top-full z-30 mt-1 min-w-40 max-sm:left-0 max-sm:right-auto rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
-            <label className="sr-only" htmlFor={`category-${card.id}`}>
-              {t("actions.changeCategoryFor", { name: card.name })}
-            </label>
-            <select
-              id={`category-${card.id}`}
-              value={card.category}
-              onChange={(event) => {
-                const category = EDITABLE_CATEGORIES.find(
-                  (candidate) => candidate === event.currentTarget.value
-                );
-                if (category) onChangeCategory(card.id, category);
-              }}
+            <CardCategorySelect
+              card={card}
+              onChangeCategory={onChangeCategory}
               className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text-primary)]"
-            >
-              {EDITABLE_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {t(`categories.${category}`)}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         </details>
       )}
