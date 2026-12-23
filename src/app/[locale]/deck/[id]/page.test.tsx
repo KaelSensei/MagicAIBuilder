@@ -179,9 +179,36 @@ it.each(["brawl", "oathbreaker"])(
       params: Promise.resolve({ locale: "en", id: "deck-1" }),
     });
 
-    expect(metadata.openGraph?.description).toBe(
-      "No commander · 0 cards · Target bracket 3"
-    );
+    expect(metadata.openGraph?.description).toBe("No commander · 0 cards");
+  }
+);
+
+// Brackets are a scale of Commander alone; both formats still name their commander (CR 903.12c).
+it.each([
+  [
+    "en",
+    "brawl",
+    "Commander: Atraxa, Praetors' Voice · brawl",
+    "Commander: Atraxa, Praetors' Voice · 1 card",
+  ],
+  [
+    "fr",
+    "oathbreaker",
+    "Commandant : Atraxa, Praetors' Voice · oathbreaker",
+    "Commandant : Atraxa, Praetors' Voice · 1 carte",
+  ],
+])(
+  "says no bracket in %s for a public %s deck, on the page and in its previews",
+  async (locale, format, page, preview) => {
+    findDeckForViewer.mockResolvedValue({ ...PUBLIC_DECK, format });
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale, id: "deck-1" }),
+    });
+
+    expect(metadata.description).toBe(page);
+    expect(metadata.openGraph?.description).toBe(preview);
+    expect(metadata.twitter?.description).toBe(preview);
   }
 );
 

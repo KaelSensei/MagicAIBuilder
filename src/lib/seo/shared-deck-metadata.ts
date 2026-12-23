@@ -11,6 +11,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
 import { getFormatConfig } from "@/lib/deck/formats";
+import { bracketMessageValue } from "@/lib/deck/printed-target-bracket";
 import { fetchSharedDeck } from "@/lib/deck/shared-deck-for-request";
 import { countStoredCardCopies } from "@/lib/deck/stored-card-count";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
@@ -62,7 +63,7 @@ export async function sharedDeckMetadata({
     ? t("description", {
         commander: commanderLabel,
         cardCount,
-        bracket: deck.targetBracket,
+        bracket: bracketMessageValue(deck),
         format: deck.format,
       })
     : t("constructedDescription", { format: format.label, cardCount });

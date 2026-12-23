@@ -18,6 +18,7 @@ function card(id: string, name: string): DeckCard {
 }
 
 const baseProps = {
+  format: "commander" as const,
   cards: [card("c1", "Sol Ring")],
   viewMode: "list" as const,
   gridCols: 4,

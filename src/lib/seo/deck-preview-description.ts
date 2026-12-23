@@ -1,6 +1,7 @@
 /**
  * What a deck link says about the deck when it is pasted in a chat (I-46
- * requirement 2.3): its commanders, its card count and its target bracket.
+ * requirement 2.3): its commanders, its card count and, in a format
+ * with brackets, its target bracket.
  *
  * Built from the deck `generateMetadata` already read, with no other read.
  * The rest of 2.3 is not here yet: legality needs Scryfall card data the read
@@ -14,6 +15,10 @@ import {
   commandSlotOf,
   type CommandSlotFlags,
 } from "@/lib/deck/bulk-edit-command-zone";
+import {
+  bracketMessageValue,
+  type TargetBracketColumns,
+} from "@/lib/deck/printed-target-bracket";
 import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
 import { fitDescription } from "./social-preview";
 
@@ -25,14 +30,12 @@ export interface DeckPreviewCard extends CommandSlotFlags {
   readonly zone: string;
 }
 
-/** The deck fields the description reads. */
-export interface DeckPreviewDeck {
+/**
+ * The deck fields the description reads. The bracket is the deck's target, not
+ * proof the owner declared one (`printed-target-bracket`): the copy says "Target".
+ */
+export interface DeckPreviewDeck extends TargetBracketColumns {
   readonly cards: readonly DeckPreviewCard[];
-  /**
-   * The deck's target bracket. Stored with a default of 3 (prisma/schema.prisma),
-   * so it is not proof the owner declared one: the copy says "Target".
-   */
-  readonly targetBracket: number;
 }
 
 /**
@@ -93,7 +96,7 @@ export function deckPreviewDescription(
       t("socialDescription.summary", {
         commanders,
         cardCount,
-        bracket: deck.targetBracket,
+        bracket: bracketMessageValue(deck),
       }),
   });
 }

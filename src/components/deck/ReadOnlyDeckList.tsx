@@ -68,6 +68,8 @@ function CategoryButton({
 }
 
 interface ReadOnlyDeckListProps {
+  /** The deck's stored format. */
+  readonly format: string;
   readonly cards: readonly ReadOnlyCard[];
   /** Called with the card under the pointer, then `null` once it leaves. */
   readonly onPreview: (card: ReadOnlyCard | null) => void;
@@ -77,7 +79,11 @@ interface ReadOnlyDeckListProps {
  * The list with its category filter and its two views. It opens on the text
  * view, which shows a hundred cards on one screen.
  */
-export function ReadOnlyDeckList({ cards, onPreview }: ReadOnlyDeckListProps) {
+export function ReadOnlyDeckList({
+  format,
+  cards,
+  onPreview,
+}: ReadOnlyDeckListProps) {
   const t = useTranslations("deck.share");
   const categoryName = useCategoryName();
   const [category, setCategory] = useState<string>(ALL);
@@ -136,7 +142,12 @@ export function ReadOnlyDeckList({ cards, onPreview }: ReadOnlyDeckListProps) {
       {view === "list" ? (
         <div className={LIST_COLUMNS_CLASS}>
           {shown.map((group) => (
-            <TextGroup key={group.id} group={group} onPreview={onPreview} />
+            <TextGroup
+              key={group.id}
+              group={group}
+              format={format}
+              onPreview={onPreview}
+            />
           ))}
         </div>
       ) : (

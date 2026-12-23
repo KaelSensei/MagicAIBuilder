@@ -10,7 +10,7 @@ import type {
   CardCategory,
   PrintingChoice,
 } from "./types";
-import { getFormatConfig, type DeckFormat } from "./formats";
+import type { DeckFormat } from "./formats";
 import { loadSortPreference, saveSortPreference } from "./sort";
 import type { SortField, SortDirection, GroupBy, SortPreference } from "./sort";
 import { detectPairingType, pairCommanders } from "./pairing";
@@ -79,6 +79,7 @@ import {
 } from "./store-factories";
 import { printingColumns } from "./store-card-faces";
 import { cardsFromZoneSource, deckFromZoneCards } from "./zone-source";
+import { isGameChangerInFormat } from "./game-changer-mark";
 import { withListedStatus, type OpenDeckLists } from "./listed-status";
 import { withLoadedCardCount } from "./loaded-card-count";
 import { withDeckToReload } from "./reload-on-next-open";
@@ -172,20 +173,11 @@ function restoreRemovedCard(cards: DeckCard[], removedCard: DeckCard, followingC
 }
 
 /**
- * Whether a card joining `deck` moves its bracket: a Game Changer, in a format with brackets.
- * Wizards describes both for Commander games only (https://magic.wizards.com/en/formats/commander,
- * read 2026-12-23).
- */
-function changesBracket(deck: Pick<Deck, "format">, card: DeckCard): boolean {
-  return card.isGameChanger && getFormatConfig(deck.format).hasBracketScoring;
-}
-
-/**
  * Warns, before the save, when the card being added to `deck` is a Game Changer, with the
  * deck's Game Changer total once it joins: the deck list's and the commander's.
  */
 function warnIfGameChangerAdded(deck: Deck, added: DeckCard): void {
-  if (!changesBracket(deck, added)) return;
+  if (!isGameChangerInFormat(added, deck.format)) return;
   const held =
     deck.cards.filter((card) => card.isGameChanger).length +
     (deck.commander?.isGameChanger ? 1 : 0);
@@ -1334,7 +1326,7 @@ async function seatCommander(
       .map((card) => card.id)
   );
 
-  if (changesBracket(get().decks[deckId], commander)) {
+  if (isGameChangerInFormat(commander, get().decks[deckId].format)) {
     useToastStore
       .getState()
       .add("warning", commanderGameChangerToast(commander.name));

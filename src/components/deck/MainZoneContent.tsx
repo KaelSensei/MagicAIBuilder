@@ -45,6 +45,7 @@ import type { RulebreakerAdmission } from "@/modules/format-rules";
 // Draggable card list item (for intra-deck category drag)
 function DraggableDeckCard({
   card,
+  format,
   onRemove,
   onMoveToMaybeboard,
   onMoveToSideboard,
@@ -54,6 +55,7 @@ function DraggableDeckCard({
   picking,
 }: {
   readonly card: DeckCard;
+  readonly format: Deck["format"];
   readonly onRemove: (id: string) => void;
   readonly onMoveToMaybeboard?: (id: string) => void;
   readonly onMoveToSideboard?: (id: string) => void;
@@ -151,6 +153,7 @@ function DraggableDeckCard({
       >
         <CardListItem
           card={card}
+          format={format}
           onRemove={onRemove}
           onMoveToMaybeboard={onMoveToMaybeboard}
           onMoveToSideboard={onMoveToSideboard}
@@ -280,6 +283,7 @@ export function MainZoneContent({
           <DraggableDeckCard
             key={card.id}
             card={card}
+            format={deck.format}
             onRemove={onRemoveCard}
             onMoveToMaybeboard={onMoveToMaybeboard}
             onMoveToSideboard={onMoveToSideboard}
