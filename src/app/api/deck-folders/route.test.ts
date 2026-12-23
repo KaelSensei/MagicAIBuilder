@@ -158,8 +158,17 @@ describe("POST /api/deck-folders", () => {
     expect(await response.json()).toEqual({ error: "Malformed request body" });
   });
 
-  it("currently answers 500 when the caller already has a folder of that name (pinned; B2-10 answers 409)", async () => {
+  it("answers 409 when the caller already has a folder of that name (B2-10)", async () => {
     fake.deckFolder.create.mockRejectedValue(uniqueViolation());
+    const response = await POST(createRequest({ name: "Casual" }));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      error: "Folder name already used",
+    });
+  });
+
+  it("answers 500 when the folder cannot be written", async () => {
+    fake.deckFolder.create.mockRejectedValue(new Error("connection lost"));
     const response = await POST(createRequest({ name: "Casual" }));
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({

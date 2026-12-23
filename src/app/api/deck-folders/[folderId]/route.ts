@@ -3,6 +3,7 @@ import { z } from "zod";
 import { readJsonBody } from "@/lib/api/json-body";
 import { requireAuth } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
+import { isUniqueViolation } from "@/lib/db/prisma-errors";
 import { logger } from "@/lib/logger";
 
 const RenameSchema = z.object({ name: z.string().trim().min(1).max(80) });
@@ -33,6 +34,12 @@ export async function PATCH(request: Request, context: RouteContext) {
       return NextResponse.json({ error: "Folder not found" }, { status: 404 });
     return NextResponse.json({ id: folderId, name: parsed.data.name });
   } catch (error) {
+    // `@@unique([userId, name])`: another of the player's folders has the name.
+    if (isUniqueViolation(error))
+      return NextResponse.json(
+        { error: "Folder name already used" },
+        { status: 409 }
+      );
     logger.error(
       "Unexpected error",
       "PATCH /api/deck-folders/:folderId",

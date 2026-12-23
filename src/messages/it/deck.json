@@ -148,7 +148,16 @@
       "rename": "Rename folder",
       "renamePrompt": "New folder name",
       "delete": "Delete folder",
-      "deleteConfirm": "Delete this folder? Its decks will move to Unfiled."
+      "deleteConfirm": "Delete this folder? Its decks will move to Unfiled.",
+      "loadFailed": "Your folders could not be loaded.",
+      "retry": "Try again",
+      "createFailed": "The folder was not created. Try again.",
+      "renameFailed": "The folder was not renamed. Try again.",
+      "deleteFailed": "The folder was not deleted. Try again.",
+      "moveFailed": "{count, plural, one {# deck was not moved. It is still selected: try again.} other {# decks were not moved. They are still selected: try again.}}",
+      "nameTaken": "You already have a folder with this name.",
+      "folderMissing": "This folder no longer exists.",
+      "signedOut": "Your session has ended. Sign in again to organize your decks."
     }
   },
   "comparison": {
