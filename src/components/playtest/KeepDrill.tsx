@@ -16,6 +16,7 @@ import { KeepDrillResult } from "@/components/playtest/KeepDrillResult";
 import { OpeningHandEvidence } from "@/components/playtest/OpeningHandEvidence";
 import { PlaytestCardImage } from "@/components/playtest/PlaytestCardImage";
 import { takeFocus } from "@/components/playtest/take-focus";
+import { useRememberHandDealt } from "@/components/playtest/useRememberHandDealt";
 import { Button } from "@/components/ui/Button";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { defaultPlaytestDeps } from "@/lib/playtest/engine";
@@ -45,6 +46,7 @@ export function KeepDrill({ deck, onLeave }: KeepDrillProps) {
     startKeepDrill(deck, defaultPlaytestDeps)
   );
   const [ended, setEnded] = useState(false);
+  useRememberHandDealt(deck, drill?.hand.length ?? 0);
 
   if (drill === null) {
     return (
