@@ -42,9 +42,10 @@ test.describe("URL import sources", () => {
     const res = await request.post("/api/import/url", {
       data: { url: "https://tappedout.net/mtg-decks/25-10-17-atraxa-11/" },
     });
-    const body = (await res.json()) as { error?: string };
+    const body = (await res.json()) as { error?: string; code?: string };
 
     expect(res.status()).toBe(422);
+    expect(body.code).toBe("source_blocked");
     expect(body.error).toContain("blocks automated access");
   });
 

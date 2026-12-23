@@ -1,4 +1,5 @@
 // Deck import from text format — with input sanitization
+import { splitLineMarks, type MarkedLine, type TaggedLine } from "./line-marks";
 import { splitPrinting, type SourcePrinting } from "./line-printing";
 import type { DeckCard, DeckZone } from "./types";
 
@@ -22,6 +23,8 @@ export interface ImportResult {
   /** The printings the command-zone lines name; absent when none of them names one. */
   commandZonePrintings?: Partial<Record<CommandZoneSlot, SourcePrinting>>;
   cards: ImportedCard[];
+  /** The lines whose site tags were left out, in order; absent when no line has one. */
+  taggedLines?: TaggedLine[];
   errors: string[];
 }
 
@@ -50,22 +53,29 @@ function clampQuantity(n: number): number {
 
 type ParseState = ImportResult & { section: CommandZoneSlot | DeckZone };
 
-/** The empty command-zone slot the next line of `state`'s section fills, or null for a deck line. */
-function slotToFill(state: ParseState): CommandZoneSlot | null {
-  switch (state.section) {
+/** The empty command-zone slot the next line of `section` fills, or null for a deck line. */
+function slotToFill(state: ParseState, section = state.section): CommandZoneSlot | null {
+  switch (section) {
     case "commander":
       if (!state.commander) return "commander";
       return state.partner ? null : "partner";
     case "partner":
     case "companion":
-      return state[state.section] ? null : state.section;
+      return state[section] ? null : section;
     default:
       return null;
   }
 }
 
-function assignImportCard(state: ParseState, { name, quantity, printing }: ImportedCard): void {
-  const slot = slotToFill(state);
+/** A decklist line's card, and whether the line marks it as a commander. */
+type ParsedLine = ImportedCard & Pick<MarkedLine, "isCommander">;
+
+function assignImportCard(
+  state: ParseState,
+  { name, quantity, printing, isCommander }: ParsedLine
+): void {
+  // A marked card goes where a Commander heading would send it (CR 903.3, CR 702.124a).
+  const slot = slotToFill(state) ?? (isCommander ? slotToFill(state, "commander") : null);
   if (slot) {
     state[slot] = name;
     if (printing) state.commandZonePrintings = { ...state.commandZonePrintings, [slot]: printing };
@@ -75,26 +85,39 @@ function assignImportCard(state: ParseState, { name, quantity, printing }: Impor
   state.cards.push({ name, quantity, ...(zone && { zone }), ...(printing && { printing }) });
 }
 
+/** The section a heading opens, or null when `heading` is none. */
+function headingSection(heading: string): ParseState["section"] | null {
+  const header = /^(commander|partner|companion|deck|main|main deck|mainboard|99|sideboard|maybeboard|considering)(?:\s*\(\d+\))?:?$/i.exec(heading);
+  if (!header) return null;
+  const section = header[1].toLowerCase();
+  switch (section) {
+    case "commander":
+    case "partner":
+    case "companion":
+    case "sideboard":
+    case "maybeboard":
+      return section;
+    case "considering":
+      return "maybeboard";
+    default:
+      return "main";
+  }
+}
+
 /** Process a single line and mutate state accordingly */
 function processImportLine(line: string, state: ParseState): void {
   const isComment = line.startsWith("//") || line.startsWith("#");
   const heading = isComment ? line.replace(/^[/#]+/, "").trim() : line;
-  const header = /^(commander|partner|companion|deck|main|main deck|mainboard|99|sideboard|maybeboard|considering)(?:\s*\(\d+\))?:?$/i.exec(heading);
-  if (header) {
-    const section = header[1].toLowerCase();
-    if (section === "commander" || section === "partner" || section === "companion" || section === "sideboard") {
-      state.section = section;
-    } else if (section === "maybeboard" || section === "considering") {
-      state.section = "maybeboard";
-    } else {
-      state.section = "main";
-    }
+  const section = headingSection(heading);
+  if (section) {
+    state.section = section;
     return;
   }
   if (isComment) return;
 
   const match = /^(\d+)[xX]?\s+(\S.*)$/.exec(line);
-  const { name: rawName, printing } = splitPrinting(match ? match[2] : line);
+  const { text, isCommander, tags } = splitLineMarks(match ? match[2] : line);
+  const { name: rawName, printing } = splitPrinting(text);
   const quantity = match ? clampQuantity(Number.parseInt(match[1], 10)) : 1;
   const name = sanitizeName(rawName);
 
@@ -103,7 +126,8 @@ function processImportLine(line: string, state: ParseState): void {
     return;
   }
 
-  assignImportCard(state, { name, quantity, printing });
+  if (tags.length > 0) state.taggedLines = [...(state.taggedLines ?? []), { name, tags }];
+  assignImportCard(state, { name, quantity, printing, isCommander });
 }
 
 /** Parse a plain-text decklist (1x Card Name or 1 Card Name format) */
