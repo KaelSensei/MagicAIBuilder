@@ -8,12 +8,19 @@
  *
  * @module components/playtest/useRecordBlockedReason
  */
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { isRandomDeal } from "@/lib/playtest/deal";
+import type { Deck } from "@/lib/deck/types";
+import { isDealtFrom, isRandomDeal } from "@/lib/playtest/deal";
 import { usePlaytestStore } from "@/lib/playtest/store";
 
 /**
  * The catalogue sentence that says why recording is blocked, or `undefined` when it is not.
+ *
+ * The server files a run of the current deck under the deck as it is when the run is recorded. A
+ * resumed game may be older than the last change to the deck: it is not filed, since its result
+ * would be counted for cards that were not played. A game of a saved version names its snapshot,
+ * so it is always filed.
  *
  * A game dealt with chosen cards is never filed: its opening hand was not a random deal, so the
  * evidence a session stores (the mulligans, the cards seen) would misstate the deck. Otherwise
@@ -21,16 +28,28 @@ import { usePlaytestStore } from "@/lib/playtest/store";
  * until then (CR 103.5).
  *
  * @param choosingBottom - whether a mulligan waits for its bottom choice
+ * @param currentDeck - the deck as it is now, whichever version the playtest was opened on
  */
 export function useRecordBlockedReason(
-  choosingBottom: boolean
+  choosingBottom: boolean,
+  currentDeck: Deck
 ): string | undefined {
   const t = useTranslations("playtest");
-  const randomDeal = usePlaytestStore(
-    (state) => state.setup === null || isRandomDeal(state.setup)
+  const setup = usePlaytestStore((state) => state.setup);
+  const isResumedFromCurrentDeck = usePlaytestStore(
+    (state) => state.resumed !== null && state.resumed.version === null
+  );
+  const hasDeckChanged = useMemo(
+    () =>
+      isResumedFromCurrentDeck &&
+      setup !== null &&
+      !isDealtFrom(setup, currentDeck),
+    [isResumedFromCurrentDeck, setup, currentDeck]
   );
 
-  if (!randomDeal) return t("trialCards.recordBlocked");
+  if (setup !== null && !isRandomDeal(setup))
+    return t("trialCards.recordBlocked");
+  if (hasDeckChanged) return t("savedGame.recordBlocked");
   if (choosingBottom) return t("recordBlockedByMulligan");
   return undefined;
 }

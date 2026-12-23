@@ -4,6 +4,7 @@
  * player acts on several permanents at once. The form that records the result stays folded until
  * it is asked for, and the undo beside the board says what it took back. A saved version of the deck is played from its row
  * in the History panel (US-07-14-02). The keep drill deals hands to judge (US-07-119, US-07-120).
+ * A saved game is resumed after a reload, and forgotten once its result is recorded (AC-07-148).
  *
  * In French, whose labels are the longer ones; `playtest.spec.ts` plays in English.
  *
@@ -311,5 +312,66 @@ test(
     await expect(
       playtest.getByRole("button", { name: "Piocher la main de départ" })
     ).toBeVisible();
+  }
+);
+
+test(
+  "a phone player saves a playtest, resumes it after a reload and records it once",
+  { tag: "@phone" },
+  async ({ page, seededDeck }) => {
+    const deckId = await seededDeck.create({
+      name: "Phone Saved Playtest Deck",
+      cards: fixtureCards(20),
+    });
+    await openPlaytest(page, deckId);
+    const playtest = page.getByRole("dialog");
+    await playtest
+      .getByRole("button", { name: "Piocher la main de départ" })
+      .click();
+    await playACard(page);
+    await playtest.getByRole("button", { name: "Tour suivant" }).click();
+
+    // The button is on screen wherever the board is scrolled, and says what it did.
+    const save = playtest.getByRole("button", {
+      name: "Sauvegarder la partie",
+    });
+    await expect(save).toBeInViewport({ ratio: 1 });
+    await save.click();
+    await expect(
+      playtest.getByText(/^Partie sauvegardée dans ce navigateur\./)
+    ).toBeInViewport({ ratio: 1 });
+    expect(await badControls(playtest)).toEqual([]);
+    await expectNoHorizontalScroll(page);
+
+    // The page is loaded again: the game comes from the browser, not from memory.
+    await openPlaytest(page, deckId);
+    await expect(
+      playtest.getByText(/^Tour 2, 40 points de vie\. Sauvegardée le /)
+    ).toBeVisible();
+    expect(await badControls(playtest)).toEqual([]);
+    await expectNoHorizontalScroll(page);
+    const resume = playtest.getByRole("button", {
+      name: "Reprendre la partie",
+    });
+    await resume.click();
+    await expect(
+      playtest.getByRole("heading", { name: "Tour 2" })
+    ).toBeVisible();
+    await expect(playtest.getByText("Champ de bataille (1)")).toBeVisible();
+    await expect(
+      playtest.getByText("Partie reprise. L’annulation repart d’ici.")
+    ).toBeInViewport({ ratio: 1 });
+
+    // Its result recorded, the game is over: it is not offered a second time.
+    await playtest
+      .getByRole("button", { name: "Enregistrer le résultat" })
+      .click();
+    await playtest.getByRole("button", { name: "Victoire" }).click();
+    await expect(playtest).toBeHidden();
+    await page.getByTitle("Tester ce deck").click();
+    await expect(
+      playtest.getByRole("button", { name: "Piocher la main de départ" })
+    ).toBeVisible();
+    await expect(resume).toHaveCount(0);
   }
 );

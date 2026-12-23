@@ -40,6 +40,19 @@
     "name": "Version sauvegardée : {name}",
     "notice": "Vous jouez la version sauvegardée « {name} ». Votre deck actuel ne change pas."
   },
+  "savedGame": {
+    "title": "Partie sauvegardée",
+    "summary": "Tour {turn}, {life, plural, one {# point de vie} other {# points de vie}}. Sauvegardée le {date}.",
+    "deckItself": "Jouée avec le deck lui-même, pas avec une version sauvegardée.",
+    "resume": "Reprendre la partie",
+    "hint": "L’annulation repart de la partie reprise. Un deck garde une seule partie : en sauvegarder une autre la remplace.",
+    "resumed": "Partie reprise. L’annulation repart d’ici.",
+    "unreadable": "La partie sauvegardée de ce deck ne peut plus être ouverte : elle est abîmée ou vient d’une autre version de l’application. Commencez une nouvelle partie.",
+    "save": "Sauvegarder la partie",
+    "saved": "Partie sauvegardée dans ce navigateur. Reprenez-la depuis le test de jeu de ce deck.",
+    "failed": "La partie n’a pas pu être sauvegardée : le stockage de ce navigateur est peut-être plein ou bloqué. La partie continue, mais la fermer la perdra.",
+    "recordBlocked": "Le deck a changé depuis la distribution de cette partie : son résultat n’est pas enregistré."
+  },
   "trialCards": {
     "legend": "Commencer avec ces cartes",
     "hint": "Essayez de nouvelles cartes : choisissez jusqu’à {max} cartes du deck principal pour votre main de départ. Le reste de la main est pioché au hasard.",
