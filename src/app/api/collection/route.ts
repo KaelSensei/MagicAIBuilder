@@ -22,13 +22,15 @@ import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
 import {
+  MAX_COLLECTION_ROWS,
+  totalCollectionCopies,
+} from "@/lib/collection/row-limits";
+import {
   COLLECTION_FULL,
   COLLECTION_TOTAL_TOO_LARGE,
-  MAX_COLLECTION_ROWS,
   collectionCardNameSchema,
   collectionImageUriSchema,
   collectionQuantitySchema,
-  totalCollectionCopies,
 } from "@/lib/validation/collection";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 

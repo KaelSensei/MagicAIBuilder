@@ -106,3 +106,28 @@ function endRecord(scan: CsvScan): void {
   scan.field = "";
   if (fields.some((field) => field.trim() !== "")) scan.records.push({ line: scan.recordLine, fields });
 }
+
+const SEPARATORS: readonly CsvSeparator[] = [",", ";", "\t"];
+
+/**
+ * The separator of a file, read from its heading: the one that splits it into
+ * the most columns. A spreadsheet set to a language that writes decimals with a
+ * comma saves its CSV with semicolons.
+ *
+ * @param text - the file's text, line endings already `\n`
+ * @returns a comma when no separator splits the heading
+ */
+export function csvSeparatorOf(text: string): CsvSeparator {
+  const widths = SEPARATORS.map((separator) => ({
+    separator,
+    columns: headingOf(text, separator).length,
+  }));
+  return widths.reduce((widest, next) =>
+    next.columns > widest.columns ? next : widest
+  ).separator;
+}
+
+/** The fields of the first record. Only the start of the file is read: a heading is short. */
+function headingOf(text: string, separator: CsvSeparator): readonly string[] {
+  return parseCsvRecords(text.slice(0, 10_000), separator)[0]?.fields ?? [];
+}
