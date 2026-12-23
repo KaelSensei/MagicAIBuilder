@@ -5,10 +5,8 @@ import { renderWithIntl } from "@/test/render-with-intl";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useShortcutPreferencesStore } from "@/lib/ui/shortcut-preferences";
 import { useUIStore } from "@/lib/ui/store";
-import {
-  KeyboardShortcutsModal,
-  KeyboardShortcutsTrigger,
-} from "./KeyboardShortcutsModal";
+import { KeyboardShortcutsModal } from "./KeyboardShortcutsModal";
+import { KeyboardShortcutsTrigger } from "./KeyboardShortcutsTrigger";
 
 /** The deck builder's shortcut wiring: the global hook, a visible trigger and the help. */
 function BuilderShortcuts() {

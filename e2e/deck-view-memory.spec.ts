@@ -17,6 +17,7 @@ import {
   deckCardRow,
   fixtureCards,
   openDeckInListView,
+  showDeckAs,
   suppressOnboarding,
   waitForBuilder,
   type DeckSeed,
@@ -215,15 +216,15 @@ test.describe("The builder remembers the deck's view", () => {
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
   ]) {
-    for (const view of ["List view", "Grid view"] as const) {
-      test(`keeps a group's heading in view while its cards scroll at ${viewport.width} px (${view})`, async ({
+    for (const view of ["list", "grid"] as const) {
+      test(`keeps a group's heading in view while its cards scroll at ${viewport.width} px (${view} view)`, async ({
         page,
         seededDeck,
       }) => {
         await page.setViewportSize(viewport);
         const deckId = await seededDeck.create(LONG_DECK);
         await openDeckInListView(page, deckId);
-        await deckToolbar(page).getByRole("button", { name: view }).click();
+        await showDeckAs(page, view);
         const heading = groupHeading(page, "Creatures");
         await expect(heading).toBeVisible();
 

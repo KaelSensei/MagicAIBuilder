@@ -3,10 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { useUIStore } from "@/lib/ui/store";
-import {
-  KeyboardShortcutsModal,
-  KeyboardShortcutsTrigger,
-} from "./KeyboardShortcutsModal";
+import { KeyboardShortcutsModal } from "./KeyboardShortcutsModal";
+import { KeyboardShortcutsTrigger } from "./KeyboardShortcutsTrigger";
 
 describe("KeyboardShortcutsModal as a dialog", () => {
   beforeEach(() => {
