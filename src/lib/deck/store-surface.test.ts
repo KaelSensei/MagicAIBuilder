@@ -51,6 +51,7 @@ const ACTIONS = [
   "applyBulkEdit",
   "bulkMoveToZone",
   "bulkRemoveCards",
+  "bulkSetCategory",
   "clearCommander",
   "createDeck",
   "deleteDeck",

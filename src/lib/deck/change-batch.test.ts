@@ -7,6 +7,7 @@ import { aDeckCard } from "@/test/builders/card";
 import {
   changedCardId,
   moveOf,
+  recategorizationOf,
   removalOf,
   withLeftOversTogether,
   withoutRefusedChanges,
@@ -79,6 +80,34 @@ describe("the entry of a bulk action", () => {
           cardId: "ring",
           from: "sideboard",
           to: "maybeboard",
+        },
+      ],
+    });
+  });
+});
+
+describe("the entry of a change of category", () => {
+  it("holds the category each card had", () => {
+    const bolt = aDeckCard({ id: "bolt", category: "instant" });
+    const ring = aDeckCard({ id: "ring", category: "ramp" });
+
+    expect(recategorizationOf("deck-1", [bolt, ring], "removal")).toEqual({
+      type: "BATCH",
+      deckId: "deck-1",
+      changes: [
+        {
+          type: "SET_CATEGORY",
+          deckId: "deck-1",
+          cardId: "bolt",
+          from: "instant",
+          to: "removal",
+        },
+        {
+          type: "SET_CATEGORY",
+          deckId: "deck-1",
+          cardId: "ring",
+          from: "ramp",
+          to: "removal",
         },
       ],
     });
