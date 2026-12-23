@@ -94,6 +94,7 @@ Verified on `dev` (commit `49983a9`) on 2026-11-09:
 6.1 `/u/{username}` gains an optional plain-text bio of at most 280 characters, up to five https links (YouTube, Twitch, website, Bluesky, other) with `rel="ugc nofollow noopener"`, up to six pinned public decks, and a "Primers" list marking those with video.
 6.2 Each public deck shows how many public forks it has and links to them; private forks are counted nowhere.
 6.3 Fork attribution appears on the fork's page, embed, image and API response. While the source is public it shows the author's current name and links to it; otherwise it shows the stored names without a link. The deck image is stricter: it prints no fork line then (3.1).
+**6.3, partly done 2026-12-23** (#TODO-i36-public-deck-page): the fork's page does this. The API response still sends the stored names and the original's id, the share page shows no credit, and the embed is not built.
 6.4 A published fork whose primer is still the source's text shows "Primer by" the source author until the forker edits it.
 6.5 No creator badge is sold. Any badge needs a published, non-monetary criterion.
 
