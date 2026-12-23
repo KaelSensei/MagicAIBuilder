@@ -2,7 +2,8 @@
 /**
  * The cards behind one mana curve bar, listed under the chart when the bar is activated: each
  * card with its quantity and front face's type line, the bar's permanents and spells, and its
- * copies by colour (I-37 10.2). Its count is the bar's figure, from the same predicate (10.3).
+ * copies by colour (I-37 10.2). Its count is the bar's figure, from the same predicate (10.3). In
+ * the builder, the bar's cards, or those of one of its colours, can be shown in the deck.
  *
  * @module components/deck/CurveBucketCards
  */
@@ -12,6 +13,11 @@ import { facesOf } from "@/lib/deck-lab/card-faces";
 import { CURVE_TOP_BUCKET, curveBucketCards } from "@/lib/deck/curve-breakdown";
 import type { DeckCard } from "@/lib/deck/types";
 import { bucketLabel } from "./ManaCurveBar";
+import {
+  DeckFigure,
+  PRESSABLE_WORDS_CLASS,
+  ShowInDeckButton,
+} from "./ShowInDeck";
 
 interface CurveBucketCardsProps {
   /** The builder's deck analysis cards (commander, partner and every zone). */
@@ -47,6 +53,7 @@ export function CurveBucketCards({ cards, bucket }: CurveBucketCardsProps) {
       >
         {t("curve.bucketHeading", { cmc: bucketLabel(bucket), count })}
       </h3>
+      <ShowInDeckButton filter={{ manaValue: bucket }} />
       <ul className="space-y-1">
         {rows.map((row) => (
           <li key={row.id} className="flex items-baseline gap-2">
@@ -72,10 +79,14 @@ export function CurveBucketCards({ cards, bucket }: CurveBucketCardsProps) {
       >
         {colours.map(({ colour, copies }) => (
           <li key={colour}>
-            {t("curve.colourCount", {
-              colour: t(`stats.color.${colour}`),
-              count: copies,
-            })}
+            <DeckFigure count={copies} filter={{ manaValue: bucket, colour }}>
+              <span className={PRESSABLE_WORDS_CLASS}>
+                {t("curve.colourCount", {
+                  colour: t(`stats.color.${colour}`),
+                  count: copies,
+                })}
+              </span>
+            </DeckFigure>
           </li>
         ))}
       </ul>
