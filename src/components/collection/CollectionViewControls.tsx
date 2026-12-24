@@ -1,7 +1,7 @@
 "use client";
 /**
- * The collection page's controls over what it lists: words, filter, order and
- * layout.
+ * The collection page's controls over what it lists: words, filter, set,
+ * order and layout.
  *
  * Collection context, page UI. The choices live in `useCollectionView`. On a
  * phone the words and the layout share the first line, and each list has its own,
@@ -16,6 +16,8 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import type { CollectionViewChoices } from "@/hooks/useCollectionView";
+import type { CollectionLayout } from "@/lib/collection/collection-view-preference";
+import type { CollectionCard } from "@/lib/collection/types";
 import {
   COLLECTION_FILTERS,
   COLLECTION_SORTS,
@@ -23,6 +25,7 @@ import {
   parseCollectionFilter,
   parseCollectionSort,
 } from "@/lib/collection/collection-view";
+import { CollectionSetFilter } from "./CollectionSetFilter";
 
 const SELECT_CLASS = cn(
   fieldShellClassName,
@@ -31,11 +34,14 @@ const SELECT_CLASS = cn(
 );
 
 interface CollectionViewControlsProps {
+  /** Every owned row, whose sets the player chooses from. */
+  readonly rows: readonly CollectionCard[];
   readonly choices: CollectionViewChoices;
 }
 
-/** The search field, the layout switch, "Show" and "Sort by". */
+/** The search field, the layout switch, "Show", the set and "Sort by". */
 export function CollectionViewControls({
+  rows,
   choices,
 }: CollectionViewControlsProps) {
   const t = useTranslations("collection");
@@ -54,28 +60,8 @@ export function CollectionViewControls({
           className="w-full pl-10"
         />
       </div>
-      <SegmentedControl
-        aria-label={t("viewMode.layout")}
-        options={[
-          {
-            value: "grid",
-            label: t("viewMode.gridView"),
-            icon: <LayoutGrid className="w-4 h-4" />,
-            hideLabel: true,
-          },
-          {
-            value: "list",
-            label: t("viewMode.listView"),
-            icon: <List className="w-4 h-4" />,
-            hideLabel: true,
-          },
-        ]}
-        value={layout}
-        onChange={choices.chooseLayout}
-        size="touch"
-        className="border border-[var(--line)]"
-      />
-      <div className="flex w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row">
+      <LayoutSwitch layout={layout} onChoose={choices.chooseLayout} />
+      <div className="flex w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row sm:flex-wrap">
         <select
           aria-label={t("filter.label")}
           value={view.filter}
@@ -91,6 +77,11 @@ export function CollectionViewControls({
             </option>
           ))}
         </select>
+        <CollectionSetFilter
+          rows={rows}
+          chosen={view.set}
+          onChoose={choices.setCardSet}
+        />
         <select
           aria-label={t("sort.label")}
           value={formatCollectionSort(view.sort)}
@@ -111,5 +102,39 @@ export function CollectionViewControls({
         </select>
       </div>
     </div>
+  );
+}
+
+/** Card images, or rows with their figures. */
+function LayoutSwitch({
+  layout,
+  onChoose,
+}: {
+  readonly layout: CollectionLayout;
+  readonly onChoose: (layout: CollectionLayout) => void;
+}) {
+  const t = useTranslations("collection");
+  return (
+    <SegmentedControl
+      aria-label={t("viewMode.layout")}
+      options={[
+        {
+          value: "grid",
+          label: t("viewMode.gridView"),
+          icon: <LayoutGrid className="w-4 h-4" />,
+          hideLabel: true,
+        },
+        {
+          value: "list",
+          label: t("viewMode.listView"),
+          icon: <List className="w-4 h-4" />,
+          hideLabel: true,
+        },
+      ]}
+      value={layout}
+      onChange={onChoose}
+      size="touch"
+      className="border border-[var(--line)]"
+    />
   );
 }

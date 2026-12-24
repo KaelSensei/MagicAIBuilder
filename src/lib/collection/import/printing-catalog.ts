@@ -22,6 +22,8 @@ export interface CatalogPrinting {
   readonly scryfallId: string;
   /** Lower-cased. */
   readonly setCode: string;
+  /** In English; the code when the catalog names no set. */
+  readonly setName: string;
   readonly collectorNumber: string;
   readonly name: string;
   /** The names it goes by elsewhere: as printed in its language. */

@@ -65,7 +65,8 @@
     "changeArtFor": "Change art for {name}",
     "art": "Art",
     "remove": "Remove",
-    "removeCardFromCollection": "Remove {name} from collection"
+    "removeCardFromCollection": "Remove {name} from collection",
+    "cardActions": "Actions for {name}"
   },
   "viewMode": {
     "gridView": "Grid view",
@@ -78,6 +79,22 @@
     "foil": "Foil",
     "nonfoil": "Non-foil",
     "unpriced": "Without a price"
+  },
+  "set": {
+    "control": "Set: {set}",
+    "all": "All sets",
+    "named": "{name} ({code})",
+    "clear": "Show every set",
+    "title": "Show one set",
+    "search": "Set name or code",
+    "progress": "{read, number} of {total, number} cards checked",
+    "hint": "Your collection does not store sets, so they are read from Scryfall. This browser then remembers them.",
+    "copies": "{count, plural, one {# copy} other {# copies}}",
+    "noMatch": "No set matches your search.",
+    "none": "None of your cards has a known set.",
+    "unknown": "{count, plural, one {# copy has no known set.} other {# copies have no known set.}}",
+    "failed": "{count, plural, one {The set of # copy could not be read.} other {The sets of # copies could not be read.}}",
+    "retry": "Try again"
   },
   "sort": {
     "label": "Sort by",
