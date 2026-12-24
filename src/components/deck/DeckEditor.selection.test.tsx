@@ -17,6 +17,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { useToastStore } from "@/hooks/useToast";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard, DeckZone } from "@/lib/deck/types";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
@@ -24,15 +25,20 @@ import { useDeckViewPreferencesStore } from "@/lib/ui/deck-view-preferences";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { deckApiHandlers } from "@/test/fake-deck-client";
-import { createInMemoryDeckApi } from "@/test/in-memory-deck-api";
+import {
+  createInMemoryDeckApi,
+  DeckApiRefusal,
+} from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckEditor } from "./DeckEditor";
 import { mainSelectionBarCode } from "./MainSelectionBarSlot";
 import { secondaryZoneCode } from "./SecondaryZoneContentSlot";
 
+const deckApi = createInMemoryDeckApi();
+
 setupMsw(
-  ...deckApiHandlers(createInMemoryDeckApi()),
+  ...deckApiHandlers(deckApi),
   // The rows' names in the player's language, which this file does not need.
   http.get("/api/cache/search", () =>
     HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
@@ -116,6 +122,10 @@ function inCategory(category: DeckCard["category"]): readonly string[] {
     .map((card) => card.name);
 }
 
+/** The messages on screen, with their kind. */
+const toasts = () =>
+  useToastStore.getState().toasts.map(({ type, message }) => [type, message]);
+
 // The bar's chunk is there, as once the page is idle; `MainZoneToolbar.test`
 // covers the wait for it.
 beforeAll(() => mainSelectionBarCode.load());
@@ -123,6 +133,7 @@ beforeAll(() => secondaryZoneCode.load());
 
 beforeEach(() => {
   onCardClick.mockClear();
+  useToastStore.setState({ toasts: [] });
   useDeckViewPreferencesStore.setState(
     { ...useDeckViewPreferencesStore.getInitialState(), viewMode: "list" },
     true
@@ -191,6 +202,56 @@ describe("selecting several cards of the main deck", () => {
     await act(() => useDeckStore.getState().undo());
     expect(inCategory("ramp")).toEqual([]);
     expect(inCategory("artifact")).toEqual(["Arcane Signet", "Sol Ring"]);
+  });
+
+  it("says how many copies are now under the category, in the player's language", async () => {
+    openEditor("fr");
+    await press("Sélectionner");
+    await press("Sélectionner Forest");
+    await press("Sélectionner Sol Ring");
+
+    await press("Catégorie");
+    await userEvent.click(await screen.findByRole("button", { name: "Rampe" }));
+
+    await waitFor(() =>
+      expect(toasts()).toEqual([
+        ["success", "9 cartes sont maintenant dans la catégorie Rampe."],
+      ])
+    );
+  });
+
+  it("counts only the copies that were filed when the server refuses a card", async () => {
+    deckApi.updateCardCategory.mockRejectedValueOnce(new DeckApiRefusal(500));
+    openEditor();
+    await press("Select several");
+    await press("Select Elvish Mystic");
+    await press("Select Sol Ring");
+
+    await press("Category");
+    await userEvent.click(await screen.findByRole("button", { name: "Ramp" }));
+
+    await waitFor(() =>
+      expect(toasts()).toEqual([
+        ["error", { key: "deck.sync.cardCategoryFailed" }],
+        ["success", "1 card is now under Ramp."],
+      ])
+    );
+  });
+
+  it("confirms nothing when no card could be filed", async () => {
+    deckApi.updateCardCategory.mockRejectedValueOnce(new DeckApiRefusal(500));
+    openEditor();
+    await press("Select several");
+    await press("Select Sol Ring");
+
+    await press("Category");
+    await userEvent.click(await screen.findByRole("button", { name: "Ramp" }));
+
+    await waitFor(() => expect(inCategory("artifact")).toContain("Sol Ring"));
+    await waitFor(() => expect(toasts()).toHaveLength(1));
+    expect(toasts()).toEqual([
+      ["error", { key: "deck.sync.cardCategoryFailed" }],
+    ]);
   });
 
   it("offers no category in the Sideboard, whose cards show none", async () => {

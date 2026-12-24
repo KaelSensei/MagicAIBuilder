@@ -419,7 +419,8 @@
     "label": "Selected cards",
     "category": "Category",
     "done": "Done",
-    "partlyMoved": "{moved, plural, =0 {No card moved: the format allows no more copies.} one {# card moved out of {total, number}. The format allows no more copies of the rest.} other {# cards moved out of {total, number}. The format allows no more copies of the rest.}}"
+    "partlyMoved": "{moved, plural, =0 {No card moved: the format allows no more copies.} one {# card moved out of {total, number}. The format allows no more copies of the rest.} other {# cards moved out of {total, number}. The format allows no more copies of the rest.}}",
+    "filed": "{count, plural, one {# card is now under {category}.} other {# cards are now under {category}.}}"
   },
   "collectionToggle": {
     "label": "Collection",

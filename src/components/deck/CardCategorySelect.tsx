@@ -8,6 +8,7 @@
  * @module deck/CardCategorySelect
  */
 import { useTranslations } from "next-intl";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { EDITABLE_CATEGORIES } from "@/lib/deck/editable-categories";
 import type { CardCategory, DeckCard } from "@/lib/deck/types";
 
@@ -25,9 +26,10 @@ export function CardCategorySelect({
   className,
 }: CardCategorySelectProps) {
   const t = useTranslations("builder");
+  const name = useLocalizedDeckName(card.name);
   return (
     <select
-      aria-label={t("actions.changeCategoryFor", { name: card.name })}
+      aria-label={t("actions.changeCategoryFor", { name })}
       value={card.category}
       onChange={(event) => {
         const category = EDITABLE_CATEGORIES.find(
