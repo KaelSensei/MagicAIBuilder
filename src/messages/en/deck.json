@@ -718,6 +718,24 @@
       "label": "Players",
       "name": "{table, select, multiplayer {More than two} other {Two}}"
     },
+    "compare": {
+      "label": "Compare with",
+      "nothing": "Nothing: this deck alone",
+      "version": "{name} ({date})",
+      "loadingList": "Loading the saved versions…",
+      "loadingVersion": "Loading this version…",
+      "noVersion": "This deck has no saved version to compare with. Press Save in History, on this page, to keep the deck as it is. Then change cards, come back here and choose that version.",
+      "signIn": "Sign in to compare this deck with its saved versions.",
+      "listFailed": "Could not load the saved versions.",
+      "versionFailed": "Could not load this version.",
+      "retry": "Try again",
+      "deleted": "This version was deleted. Choose another one.",
+      "gap": {
+        "empty-library": "This version has no card in its main deck, so there is nothing to compare.",
+        "no-lands": "No card of this version counts as a land, so there is nothing to compare.",
+        "library-too-short": "This version has too few cards to draw through turn 5, so there is nothing to compare."
+      }
+    },
     "seed": "Seed",
     "seedHint": "The seed decides every shuffle. The same seed and the same deck give the same figures on any device: copy it to repeat or share a result.",
     "seedError": "Enter a whole number from 0 to {max, number}.",
@@ -725,6 +743,7 @@
     "run": "Run the simulation",
     "running": "Simulating…",
     "done": "{games, number} games simulated with seed {seed}.",
+    "doneComparison": "{games, number} games simulated with seed {seed} for each of the two lists.",
     "playedBy": "Played by the keep rule “{policy}”, with {table, select, multiplayer {more than two players} other {two players}}.",
     "stale": "The deck has changed since this run. Run the simulation again to update the figures.",
     "otherSettings": "These figures were not played with the settings chosen above. Run the simulation again to update them.",
@@ -756,6 +775,26 @@
     "colours": {
       "caption": "A land for each color",
       "none": "No card of this deck asks for colored mana."
+    },
+    "comparison": {
+      "summary": "{count, plural, =0 {This run can see no difference between this deck and “{name}”.} one {This deck differs from “{name}” on # figure out of {total}. The run cannot tell the others from luck.} other {This deck differs from “{name}” on # figures out of {total}. The run cannot tell the others from luck.}}",
+      "sameList": "To this simulation, this deck and “{name}” are the same list: the same lands, for the same colors, and spells with the same mana values. Every figure would be equal.",
+      "figureColumn": "Figure",
+      "deckColumn": "This deck",
+      "versionColumn": "Saved version",
+      "hands": "Hands kept, out of all games",
+      "landDrops": "A land to play every turn, side by side",
+      "colour": "{colour}: a land for it, side by side",
+      "firstSeven": "First seven kept",
+      "keptBySize": "{size, select, 7 {Seven cards kept, free mulligan included} other {{size} cards or more kept}}",
+      "byTurn": "By turn {turn}",
+      "more": "More often with this deck: {points} points (between {low} and {high})",
+      "less": "Less often with this deck: {points} points (between {low} and {high})",
+      "not-distinguishable": "No difference this run can see (between {low} and {high} points)",
+      "gamesNeeded": "A gap this size takes about {games} games to confirm",
+      "gamesNeededMany": "A gap this size takes more than {games, number} games to confirm",
+      "oneListOnly": "Not compared: {colours}. Only one of the two lists asks for this mana.",
+      "note": "Each of the {games, number} games starts from the same random numbers for both lists, and is compared with its twin. The difference is this deck minus the saved version, in percentage points, with the range it probably lies in. It is called a difference only when luck is a poor explanation: with two equally good lists, fewer than 5 runs in 100 would call one anywhere in these tables. A difference can be certain and still too small to matter in play."
     },
     "assumptions": {
       "title": "What the simulation assumes",

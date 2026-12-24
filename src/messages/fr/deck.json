@@ -718,6 +718,24 @@
       "label": "Joueurs",
       "name": "{table, select, multiplayer {Plus de deux} other {Deux}}"
     },
+    "compare": {
+      "label": "Comparer avec",
+      "nothing": "Rien : ce deck seul",
+      "version": "{name} ({date})",
+      "loadingList": "Chargement des versions sauvegardées…",
+      "loadingVersion": "Chargement de cette version…",
+      "noVersion": "Ce deck n’a pas de version sauvegardée à comparer. Appuyez sur Sauvegarder dans Historique, sur cette page, pour garder le deck tel qu’il est. Changez ensuite des cartes, puis revenez choisir cette version ici.",
+      "signIn": "Connectez-vous pour comparer ce deck avec ses versions sauvegardées.",
+      "listFailed": "Impossible de charger les versions sauvegardées.",
+      "versionFailed": "Impossible de charger cette version.",
+      "retry": "Réessayer",
+      "deleted": "Cette version a été supprimée. Choisissez-en une autre.",
+      "gap": {
+        "empty-library": "Cette version n’a aucune carte dans son deck principal : il n’y a rien à comparer.",
+        "no-lands": "Aucune carte de cette version ne compte comme terrain : il n’y a rien à comparer.",
+        "library-too-short": "Cette version a trop peu de cartes pour piocher jusqu’au tour 5 : il n’y a rien à comparer."
+      }
+    },
     "seed": "Graine",
     "seedHint": "La graine décide de tous les mélanges. La même graine et le même deck donnent les mêmes chiffres sur n’importe quel appareil : copiez-la pour refaire ou partager un résultat.",
     "seedError": "Saisissez un nombre entier de 0 à {max, number}.",
@@ -725,6 +743,7 @@
     "run": "Lancer la simulation",
     "running": "Simulation en cours…",
     "done": "{games, number} parties simulées avec la graine {seed}.",
+    "doneComparison": "{games, number} parties simulées avec la graine {seed} pour chacune des deux listes.",
     "playedBy": "Règle suivie pour garder une main : « {policy} », à {table, select, multiplayer {plus de deux joueurs} other {deux joueurs}}.",
     "stale": "Le deck a changé depuis cette simulation. Relancez-la pour mettre les chiffres à jour.",
     "otherSettings": "Ces chiffres n’ont pas été obtenus avec les réglages choisis plus haut. Relancez la simulation pour les mettre à jour.",
@@ -756,6 +775,26 @@
     "colours": {
       "caption": "Un terrain pour chaque couleur",
       "none": "Aucune carte de ce deck ne demande de mana coloré."
+    },
+    "comparison": {
+      "summary": "{count, plural, =0 {Cette simulation ne voit aucune différence entre ce deck et « {name} ».} one {Ce deck diffère de « {name} » sur # chiffre parmi {total}. Pour les autres, la simulation ne peut pas écarter le hasard.} other {Ce deck diffère de « {name} » sur # chiffres parmi {total}. Pour les autres, la simulation ne peut pas écarter le hasard.}}",
+      "sameList": "Pour cette simulation, ce deck et « {name} » sont la même liste : les mêmes terrains, pour les mêmes couleurs, et des sorts de mêmes valeurs de mana. Tous les chiffres seraient égaux.",
+      "figureColumn": "Chiffre",
+      "deckColumn": "Ce deck",
+      "versionColumn": "Version sauvegardée",
+      "hands": "Mains gardées, sur toutes les parties",
+      "landDrops": "Un terrain à jouer à chaque tour, côte à côte",
+      "colour": "{colour} : un terrain pour cette couleur, côte à côte",
+      "firstSeven": "Première main de sept gardée",
+      "keptBySize": "{size, select, 7 {Sept cartes gardées, mulligan gratuit compris} other {{size} cartes ou plus gardées}}",
+      "byTurn": "Au tour {turn}",
+      "more": "Plus souvent avec ce deck : {points} points (entre {low} et {high})",
+      "less": "Moins souvent avec ce deck : {points} points (entre {low} et {high})",
+      "not-distinguishable": "Aucune différence visible avec cette simulation (entre {low} et {high} points)",
+      "gamesNeeded": "Il faudrait environ {games} parties pour confirmer un tel écart",
+      "gamesNeededMany": "Il faudrait plus de {games, number} parties pour confirmer un tel écart",
+      "oneListOnly": "Pas de comparaison pour : {colours}. Une seule des deux listes demande ce mana.",
+      "note": "Chacune des {games, number} parties part des mêmes nombres tirés au hasard pour les deux listes, et se compare à sa jumelle. La différence est celle de ce deck moins la version sauvegardée, en points de pourcentage, avec la fourchette où elle se trouve probablement. Elle n’est appelée différence que si le hasard l’explique mal : avec deux listes de même valeur, moins de 5 simulations sur 100 en annonceraient une où que ce soit dans ces tableaux. Une différence peut être certaine et rester trop petite pour compter en jeu."
     },
     "assumptions": {
       "title": "Ce que la simulation suppose",

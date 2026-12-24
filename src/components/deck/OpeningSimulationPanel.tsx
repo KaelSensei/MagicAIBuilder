@@ -1,15 +1,17 @@
 "use client";
 /**
  * The opening simulation's panel: the settings and the button that runs it, what came out and what
- * it was played by, and the rules behind the figures (I-21 slices 2 to 4).
+ * it was played by, and the rules behind the figures (I-21 slices 2 to 5).
  *
  * Deck analysis (ui). Loaded on demand by `OpeningSimulationSlot`. The deck is read once per
  * change of its cards or of the table (`readLibrary`); a deck with nothing to simulate says what it lacks instead of showing
  * zeros. A result stays on screen while the next run is under way, and says so once the deck it
- * describes, or the settings, have changed.
+ * describes, or the settings, have changed. With a saved version chosen, both lists are played and
+ * the result is a comparison.
  * Not responsible for: the games (`lib/playtest/opening-simulation/`), the run's life
- * (`use-opening-simulation.ts`), the fields (`OpeningSimulationForm`), the tables
- * (`OpeningSimulationReport`) or the rules' sentences (`OpeningSimulationRules`).
+ * (`use-opening-simulation.ts`), the fields (`OpeningSimulationForm`,
+ * `OpeningSimulationVersion`), the tables (`OpeningSimulationReport`, `OpeningComparisonReport`) or
+ * the rules' sentences (`OpeningSimulationRules`).
  *
  * @module components/deck/OpeningSimulationPanel
  */
@@ -28,24 +30,28 @@ import {
   settingsFor,
   type SimulationSettings,
 } from "@/lib/playtest/opening-simulation/simulation-settings";
+import { OpeningComparisonReport } from "./OpeningComparisonReport";
 import { OpeningSimulationForm } from "./OpeningSimulationForm";
 import { OpeningSimulationReport } from "./OpeningSimulationReport";
 import { OpeningSimulationRules } from "./OpeningSimulationRules";
+import { OpeningSimulationVersion } from "./OpeningSimulationVersion";
 import {
   useOpeningSimulation,
   type SimulationResult,
 } from "./use-opening-simulation";
 import { usePolicyName } from "./use-policy-name";
+import {
+  useChosenVersion,
+  useSavedVersions,
+  type SavedVersions,
+} from "./use-saved-versions";
 
 const TEXT_CLASS = "text-xs leading-snug text-[var(--text-secondary)]";
 
 /** What the panel reads. */
 export interface OpeningSimulationPanelProps {
-  /** The deck to simulate: its cards, its commanders' colours, its format and its bracket. */
-  readonly deck: Pick<
-    Deck,
-    "cards" | "format" | "commander" | "partner" | "targetBracket"
-  >;
+  /** The deck to simulate, as the builder holds it now. */
+  readonly deck: Deck;
 }
 
 /** The panel, or what the deck lacks for a simulation. */
@@ -92,7 +98,26 @@ function Simulation({
   onSettingsChange,
 }: SimulationProps) {
   const t = useTranslations("deck.openingSimulation");
-  const { isRunning, result, run } = useOpeningSimulation();
+  const { isRunning, result, start } = useOpeningSimulation();
+  const versions = useSavedVersions(deck.id);
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  // A version deleted from the History panel leaves the list, and the choice with it.
+  const versionId = isListed(versions, pickedId) ? pickedId : null;
+  const chosen = useChosenVersion(deck, versionId, settings.table);
+
+  const run = (seed: number) => {
+    const setup = { library, policy: settings.policy, seed };
+    if (chosen === null) return void start({ kind: "deck", ...setup });
+    if (chosen.kind !== "ready") return;
+    void start({
+      kind: "comparison",
+      ...setup,
+      version: chosen.library,
+      versionId: chosen.id,
+      versionName: chosen.name,
+    });
+  };
+
   return (
     <div className="mt-2 space-y-3">
       <p className={TEXT_CLASS}>
@@ -103,16 +128,29 @@ function Simulation({
         targetBracket={deck.targetBracket}
         settings={settings}
         onChange={onSettingsChange}
-        onRun={(seed) => void run({ library, policy: settings.policy, seed })}
-      />
+        canRun={chosen === null || chosen.kind === "ready"}
+        onRun={run}
+      >
+        <OpeningSimulationVersion
+          versions={versions}
+          chosen={chosen}
+          chosenId={versionId}
+          onChoose={setPickedId}
+        />
+      </OpeningSimulationForm>
       <output className="block text-xs text-[var(--text-primary)]">
         {statusSentence(isRunning, result, t)}
       </output>
       {result !== null && (
         <>
           <PlayedBy result={result} />
-          <Outdated result={result} library={library} settings={settings} />
-          <OpeningSimulationReport report={result.report} />
+          <Outdated
+            result={result}
+            library={library}
+            settings={settings}
+            versionId={versionId}
+          />
+          <Report result={result} />
         </>
       )}
       <OpeningSimulationRules
@@ -121,6 +159,23 @@ function Simulation({
         deck={deck}
       />
     </div>
+  );
+}
+
+/** Whether the versions read so far hold this one. */
+function isListed(versions: SavedVersions, id: string | null): boolean {
+  return (
+    versions.kind === "list" &&
+    versions.versions.some((version) => version.id === id)
+  );
+}
+
+/** The figures of one deck, or of the deck beside a saved version. */
+function Report({ result }: { readonly result: SimulationResult }) {
+  return result.kind === "deck" ? (
+    <OpeningSimulationReport report={result.report} />
+  ) : (
+    <OpeningComparisonReport result={result} />
   );
 }
 
@@ -143,11 +198,16 @@ function Outdated({
   result,
   library,
   settings,
+  versionId,
 }: Pick<SimulationProps, "library" | "settings"> & {
   readonly result: SimulationResult;
+  readonly versionId: string | null;
 }) {
   const t = useTranslations("deck.openingSimulation");
+  const playedVersionId =
+    result.kind === "comparison" ? result.versionId : null;
   const hasOtherSettings =
+    playedVersionId !== versionId ||
     result.policy !== settings.policy ||
     result.library.table !== settings.table;
   if (!hasOtherSettings && isSameLibrary(result.library, library)) return null;
@@ -166,7 +226,7 @@ function statusSentence(
 ): string | null {
   if (isRunning) return t("running");
   if (result === null) return null;
-  return t("done", {
+  return t(result.kind === "deck" ? "done" : "doneComparison", {
     games: result.report.games,
     // As text: a seed is copied digit by digit, so it takes no thousands separator.
     seed: String(result.seed),

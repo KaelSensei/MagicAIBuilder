@@ -1,7 +1,8 @@
 "use client";
 /**
  * The opening simulation's form: how many players the games have, the keep rule they are played
- * by, the seed, and the button that runs them (I-21 requirements 1.3, 3.1 and 3.4).
+ * by, the seed, and the button that runs them (I-21 requirements 1.3, 3.1 and 3.4). The field that
+ * chooses a saved version is the panel's, placed among them.
  *
  * Deck analysis (ui). A format with one table or one keep rule shows no choice for it. The seed is
  * drawn when the form appears.
@@ -26,13 +27,10 @@ import {
   parseSeed,
 } from "@/lib/playtest/opening-simulation/seed";
 import type { SimulationSettings } from "@/lib/playtest/opening-simulation/simulation-settings";
+import { SIMULATION_FIELD_CLASS } from "./opening-simulation-styles";
 import { usePolicyName } from "./use-policy-name";
 
 const TEXT_CLASS = "text-xs leading-snug text-[var(--text-secondary)]";
-
-/** The look of a field: 44 px high for a finger (I-117 requirement 6.1). */
-const FIELD_CLASS =
-  "rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11";
 
 /** The tables offered, the usual one of the formats that ask first. */
 const TABLES: readonly TableSize[] = ["multiplayer", "two-player"];
@@ -43,6 +41,10 @@ interface OpeningSimulationFormProps {
   readonly targetBracket: number;
   readonly settings: SimulationSettings;
   readonly onChange: (settings: SimulationSettings) => void;
+  /** False while what is to be simulated is not there yet, which `children` explains */
+  readonly canRun: boolean;
+  /** The field that chooses what the deck is compared with */
+  readonly children: ReactNode;
   readonly onRun: (seed: number) => void;
 }
 
@@ -52,6 +54,8 @@ export function OpeningSimulationForm({
   targetBracket,
   settings,
   onChange,
+  canRun,
+  children,
   onRun,
 }: OpeningSimulationFormProps) {
   const t = useTranslations("deck.openingSimulation");
@@ -60,7 +64,7 @@ export function OpeningSimulationForm({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (seed !== null) onRun(seed);
+    if (seed !== null && canRun) onRun(seed);
   };
 
   return (
@@ -80,6 +84,7 @@ export function OpeningSimulationForm({
         targetBracket={targetBracket}
         onChange={(policy) => onChange({ ...settings, policy })}
       />
+      {children}
       <SeedField
         text={seedText}
         isInvalid={seed === null}
@@ -87,6 +92,7 @@ export function OpeningSimulationForm({
       />
       <Button
         type="submit"
+        disabled={!canRun}
         className="w-full text-xs [@media(pointer:coarse)]:min-h-11"
       >
         {t("run")}
@@ -124,7 +130,7 @@ function SelectField<Value extends string | number>({
           );
           if (picked !== undefined) onChange(picked);
         }}
-        className={cn(FIELD_CLASS, "max-w-[70%] min-w-0")}
+        className={cn(SIMULATION_FIELD_CLASS, "max-w-[70%] min-w-0")}
       >
         {values.map((option) => (
           <option key={option} value={option}>
@@ -196,7 +202,7 @@ function SeedField({
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={isInvalid}
           aria-describedby={isInvalid ? `${errorId} ${hintId}` : hintId}
-          className={cn(FIELD_CLASS, "w-28")}
+          className={cn(SIMULATION_FIELD_CLASS, "w-28")}
         />
         <Button
           variant="secondary"

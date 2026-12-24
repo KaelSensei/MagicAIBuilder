@@ -6,6 +6,7 @@
  */
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { onDemandPart } from "@/lib/async/on-demand-part";
 import {
@@ -24,9 +25,13 @@ import { startOpenings } from "@/lib/playtest/opening-simulation/play-openings";
 import { readLibrary } from "@/lib/playtest/opening-simulation/simulated-library";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
+import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { OpeningSimulationPanel } from "./OpeningSimulationPanel";
 import { OpeningSimulationSlot } from "./OpeningSimulationSlot";
+
+// The deck has no saved version here; `OpeningSimulationComparison.test.tsx` covers those.
+setupMsw(http.get("/api/decks/deck-1/snapshots", () => HttpResponse.json([])));
 
 const FORESTS = aDeckCard({
   id: "forest",
