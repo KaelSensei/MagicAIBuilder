@@ -1,7 +1,7 @@
 "use client";
 /**
- * What the player asked the collection page to show: words, filter, order and
- * layout. The browser remembers the last two.
+ * What the player asked the collection page to show: words, filter, set, order
+ * and layout. The browser remembers the last two.
  *
  * Collection context, client hook.
  *
@@ -20,6 +20,7 @@ import {
   type CollectionSort,
   type CollectionView,
 } from "@/lib/collection/collection-view";
+import type { ChosenSet } from "@/lib/collection/collection-sets";
 import {
   storeCollectionLayout,
   storeCollectionSort,
@@ -37,9 +38,11 @@ export interface CollectionViewChoices {
   readonly layout: CollectionLayout;
   readonly setQuery: (query: string) => void;
   readonly setFilter: (filter: CollectionFilter) => void;
+  /** Shows one set alone, or every set with `null`. */
+  readonly setCardSet: (set: ChosenSet | null) => void;
   readonly chooseSort: (sort: CollectionSort) => void;
   readonly chooseLayout: (layout: CollectionLayout) => void;
-  /** Drops the words and the filter; the order stays. */
+  /** Drops the words, the filter and the set; the order stays. */
   readonly showEveryCard: () => void;
 }
 
@@ -50,6 +53,7 @@ export interface CollectionViewChoices {
 export function useCollectionView(): CollectionViewChoices {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<CollectionFilter>("all");
+  const [set, setCardSet] = useState<ChosenSet | null>(null);
   const [sort, setSort] = useState(DEFAULT_COLLECTION_SORT);
   const [layout, setLayout] = useState<CollectionLayout>("list");
 
@@ -63,8 +67,8 @@ export function useCollectionView(): CollectionViewChoices {
   // A letter shows at once, even while 20,000 rows are being arranged.
   const settledQuery = useDeferredValue(query);
   const view = useMemo(
-    () => ({ query: settledQuery, filter, sort }),
-    [settledQuery, filter, sort]
+    () => ({ query: settledQuery, filter, set, sort }),
+    [settledQuery, filter, set, sort]
   );
 
   const chooseSort = useCallback((chosen: CollectionSort) => {
@@ -80,6 +84,7 @@ export function useCollectionView(): CollectionViewChoices {
   const showEveryCard = useCallback(() => {
     setQuery("");
     setFilter("all");
+    setCardSet(null);
   }, []);
 
   return {
@@ -88,6 +93,7 @@ export function useCollectionView(): CollectionViewChoices {
     layout,
     setQuery,
     setFilter,
+    setCardSet,
     chooseSort,
     chooseLayout,
     showEveryCard,

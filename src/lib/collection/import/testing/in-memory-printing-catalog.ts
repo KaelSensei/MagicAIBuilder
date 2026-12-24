@@ -19,6 +19,7 @@ export function aPrinting(
   return {
     scryfallId: "00000000-0000-4000-8000-000000000001",
     setCode: "c21",
+    setName: "Commander 2021",
     collectorNumber: "263",
     name: "Sol Ring",
     otherNames: [],

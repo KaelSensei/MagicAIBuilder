@@ -115,7 +115,7 @@ export function CollectionPageClient() {
         />
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
-            <CollectionViewControls choices={choices} />
+            <CollectionViewControls rows={rows} choices={choices} />
             {rows.length === 0 ? (
               <EmptyCollection
                 onAddCards={() => setAddDialogOpen(true)}
