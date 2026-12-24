@@ -1,10 +1,10 @@
 /**
  * The companion's row above the deck list, in the player's language (I-04 AC-04-07): the rule the
- * companion sets, what breaks it, and the hint of a deck without a companion.
+ * companion sets and what breaks it. A deck without a companion has no row.
  */
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { Deck } from "@/lib/deck/types";
+import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { renderWithIntl, type TestLocale } from "@/test/render-with-intl";
@@ -12,7 +12,7 @@ import { CompanionZone } from "./CompanionZone";
 
 /** The row of a deck led by a mana value 1 white commander, beside this companion. */
 function renderZone(
-  companion: Deck["companion"],
+  companion: DeckCard,
   locale: TestLocale,
   cards: Deck["cards"] = []
 ): void {
@@ -226,11 +226,15 @@ describe("CompanionZone: the player's language", () => {
     );
   });
 
-  it("names the search button by its French name when there is no companion", () => {
-    renderZone(null, "fr");
+  // I-37: the cards have the height; the search says how to choose one (`CompanionPickHint`).
+  it("takes no room above the cards while the deck has no companion", () => {
+    const { container } = renderWithIntl(
+      <CompanionZone
+        deck={aDeck({ commander: aDeckCard({ colorIdentity: ["W"] }) })}
+      />
+    );
 
-    expect(screen.getByText("Compagnon")).toBeInTheDocument();
-    expect(screen.queryByText(/Companion/)).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("titles the row in French", () => {

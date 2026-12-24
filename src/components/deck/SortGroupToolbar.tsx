@@ -137,8 +137,10 @@ export function GroupButtons() {
  * the List and Grid views.
  */
 export function SortGroupToolbar({ children }: SortGroupToolbarProps) {
+  // Under 30rem, a 1024 px screen between both side panels, the closer spacing
+  // holds the French buttons on two lines instead of three (I-37).
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--line)] flex-wrap">
+    <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--line)] flex-wrap @max-[30rem]:gap-x-0 @max-[30rem]:px-2">
       <SortButtons />
 
       {/* Divider */}

@@ -519,7 +519,7 @@ const RICH_TAGS = {
 };
 // …
 {
-  t.rich("companion.emptyHint", RICH_TAGS);
+  t.rich("footer.disclaimer", RICH_TAGS);
 }
 ```
 

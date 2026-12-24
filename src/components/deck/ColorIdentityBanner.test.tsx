@@ -73,11 +73,11 @@ describe("ColorIdentityBanner", () => {
     );
   });
 
-  // I-117: the banner gives its height to the cards, and its one line is still a thumb's target.
-  it("is one 44 px line on a phone, the remove control included", () => {
+  // I-37 and I-117: the banner gives its height to the cards, on every screen.
+  it("is one 44 px line, and a thumb's target on a phone, the remove control included", () => {
     renderWithIntl(<ColorIdentityBanner name="Atraxa" colorIdentity={["W"]} onRemove={vi.fn()} />);
 
-    expect(screen.getByRole("group", { name: "Atraxa" })).toHaveClass("max-sm:h-11");
+    expect(screen.getByRole("group", { name: "Atraxa" })).toHaveClass("h-11");
     expect(screen.getByRole("button", { name: "Remove Atraxa" })).toHaveClass(
       "max-sm:h-11",
       "max-sm:w-11"

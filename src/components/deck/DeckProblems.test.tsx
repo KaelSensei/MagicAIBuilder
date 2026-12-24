@@ -17,6 +17,24 @@ const NO_PROBLEMS = {
 const GUEST_DECK = aDeck({ id: GUEST_DECK_ID });
 
 describe("DeckProblems", () => {
+  // I-37: a card with a margin around it took 24 px from the deck's cards.
+  it("draws the alert from edge to edge, on every screen", () => {
+    renderWithProviders(
+      <DeckProblems
+        deck={GUEST_DECK}
+        stats={{ ...NO_PROBLEMS, bannedCards: ["Mana Crypt"] }}
+        isSaving={false}
+      />
+    );
+
+    const alert = screen
+      .getByRole("button", { name: "Toggle deck warnings" })
+      .closest(".bg-red-500\\/10");
+
+    expect(alert).toHaveClass("rounded-none", "border-0");
+    expect(alert?.parentElement).not.toHaveClass("p-3");
+  });
+
   it("brings a dismissed alert back when the deck's problems change", async () => {
     const user = userEvent.setup();
     const { rerender } = renderWithProviders(

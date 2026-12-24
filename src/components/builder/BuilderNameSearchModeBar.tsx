@@ -44,7 +44,7 @@ export function BuilderNameSearchModeBar({
   const t = useTranslations("builder");
   if (!getFormatConfig(deck.format).hasCommander) return null;
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       <button
         type="button"
         onClick={onToggleCommander}
