@@ -9,18 +9,59 @@
  *
  * @module collection/owned-quantity
  */
-import { useCollectionStore } from "./store";
+import type { MissingCopies } from "@/lib/deck/sort";
+import { deckCardOwnership } from "./deck-card-ownership";
+import { useCollectionStore, type CollectionStore } from "./store";
+
+type OwnedCards = Pick<
+  CollectionStore,
+  "collectionCards" | "collectionCardsFoil"
+>;
+
+/** Copies of one printing, foil and non-foil together. */
+function ownedCopies(
+  { collectionCards, collectionCardsFoil }: OwnedCards,
+  scryfallId: string
+): number {
+  return (
+    (collectionCards[scryfallId]?.quantity ?? 0) +
+    (collectionCardsFoil[scryfallId]?.quantity ?? 0)
+  );
+}
 
 /**
  * Live count of one printing in the player's collection, foil and non-foil
  * copies together. 0 for a guest and until the collection has loaded.
  */
 export function useOwnedQuantity(scryfallId: string): number {
-  return useCollectionStore(
-    (state) =>
-      (state.collectionCards[scryfallId]?.quantity ?? 0) +
-      (state.collectionCardsFoil[scryfallId]?.quantity ?? 0)
+  return useCollectionStore((state) => ownedCopies(state, scryfallId));
+}
+
+/**
+ * How many copies of each deck card the collection lacks, as the Buy badge
+ * counts them, for the deck's "ownership" sort.
+ *
+ * @param isAsked - whether the caller sorts by it; until then it hears of no
+ *   change of the collection
+ */
+export function useMissingCopies(isAsked: boolean): MissingCopies | undefined {
+  const collectionCards = useCollectionStore((state) =>
+    isAsked ? state.collectionCards : null
   );
+  const collectionCardsFoil = useCollectionStore((state) =>
+    isAsked ? state.collectionCardsFoil : null
+  );
+  if (!collectionCards || !collectionCardsFoil) return undefined;
+  return (card) => {
+    const ownership = deckCardOwnership(
+      card,
+      ownedCopies(
+        { collectionCards, collectionCardsFoil },
+        card.scryfallId ?? card.id
+      )
+    );
+    return ownership.kind === "buy" ? ownership.missingQuantity : 0;
+  };
 }
 
 /**

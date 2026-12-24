@@ -1,7 +1,7 @@
 "use client";
 /**
- * The deck editor's layout controls: list, grid, stacks or text, and, in the grid, how
- * many cards per row. Both are segmented controls, so each option is a 28 px
+ * The deck editor's layout controls: list, grid, stacks, table or text, and, in
+ * the grid, how many cards per row. Both are segmented controls, so each option is a 28 px
  * target, the chosen one is marked without colour alone and pressed for a
  * screen reader (design audit S3). They were 20 px buttons, and the density
  * buttons exposed no state.
@@ -14,7 +14,7 @@
  */
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { LayoutGrid, List, Rows3, Text } from "lucide-react";
+import { LayoutGrid, List, Rows3, Table, Text } from "lucide-react";
 import {
   SegmentedControl,
   type SegmentedOption,
@@ -36,8 +36,8 @@ function densityOf(value: string): GridDensity | undefined {
 }
 
 /**
- * List, grid, stacks and text toggles, then, in the grid, the density toggles: each
- * shows its icon or number and is named for screen readers ("4 cards per row").
+ * List, grid, stacks, table and text toggles, then, in the grid, the density
+ * toggles: each shows its icon or number and is named for screen readers ("4 cards per row").
  */
 export function DeckLayoutControls() {
   const t = useTranslations("builder");
@@ -72,6 +72,12 @@ export function DeckLayoutControls() {
       label: t("viewMode.stacksView"),
       // Three rows on their side are three columns.
       icon: <Rows3 className="h-3 w-3 rotate-90" />,
+      hideLabel: true,
+    },
+    {
+      value: "table",
+      label: t("viewMode.tableView"),
+      icon: <Table className="h-3 w-3" />,
       hideLabel: true,
     },
     {
