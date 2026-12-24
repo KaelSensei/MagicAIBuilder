@@ -364,6 +364,8 @@ test.describe("Collection page (signed in)", () => {
     ).toBeVisible();
     await sets.getByRole("textbox", { name: "Set name or code" }).fill("mh2");
     await expect(sets.getByRole("listitem")).toHaveCount(1);
+    // The dialog fades in; the picture waits for it.
+    await expect(sets).toHaveCSS("opacity", "1");
     await page.screenshot({
       path: testInfo.outputPath("collection-set-list.png"),
     });

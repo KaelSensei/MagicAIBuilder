@@ -93,9 +93,10 @@ for (const width of [360, 390]) {
       const sets = page.getByRole("dialog", { name: "Show one set" });
       const horizons = sets.getByRole("button", { name: /^Modern Horizons 2/ });
       await expect(horizons).toBeVisible();
-      expect((await horizons.boundingBox())?.height).toBeGreaterThanOrEqual(
-        TOUCH_TARGET
-      );
+      // The dialog grows into place, so its rows measure less until it settles.
+      await expect
+        .poll(async () => (await horizons.boundingBox())?.height)
+        .toBeGreaterThanOrEqual(TOUCH_TARGET);
       await page.screenshot({
         path: testInfo.outputPath("phone-collection-sets.png"),
       });
