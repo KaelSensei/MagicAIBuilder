@@ -696,6 +696,65 @@
       "no-lands": "No land is counted in the main deck."
     }
   },
+  "openingSimulation": {
+    "title": "Simulated Opening Hands",
+    "loading": "Loading the simulation…",
+    "intro": "Plays the start of {games, number} games with this deck: the opening hand, the mulligans, then the draws of the first {turns} turns. Nothing is saved.",
+    "seed": "Seed",
+    "seedHint": "The seed decides every shuffle. The same seed and the same deck give the same figures on any device: copy it to repeat or share a result.",
+    "seedError": "Enter a whole number from 0 to {max, number}.",
+    "newSeed": "New seed",
+    "run": "Run the simulation",
+    "running": "Simulating…",
+    "done": "{games, number} games simulated with seed {seed}.",
+    "stale": "The deck has changed since this run. Run the simulation again to update the figures.",
+    "gap": {
+      "empty-library": "Add cards to the main deck to simulate opening hands.",
+      "no-lands": "No card of the main deck counts as a land.",
+      "library-too-short": "The simulation needs at least {cards} cards in the main deck."
+    },
+    "rangeColumn": "Likely range",
+    "range": "{low} to {high}",
+    "rangeNote": "Likely range: how far luck alone can move a figure. About 95 times out of 100, a range worked out this way holds the figure an endless simulation would give. The more hands or games behind a figure, the narrower its range.",
+    "hands": {
+      "caption": "Hands kept",
+      "handColumn": "Hand",
+      "keptColumn": "Kept",
+      "first": "First seven cards",
+      "free": "Second seven cards, after the free mulligan",
+      "smaller": "{size, plural, one {# card} other {# cards}}",
+      "dealt": "{dealt, plural, one {{dealt, number} hand dealt} other {{dealt, number} hands dealt}}",
+      "alwaysKept": "Always kept",
+      "neverDealt": "Never needed"
+    },
+    "landDrops": {
+      "caption": "A land to play every turn",
+      "turnColumn": "By turn",
+      "shareColumn": "Games",
+      "turn": "Turn {turn}: at least {turn} lands"
+    },
+    "colours": {
+      "caption": "A land for each color",
+      "none": "No card of this deck asks for colored mana."
+    },
+    "assumptions": {
+      "title": "What the simulation assumes",
+      "policy": "A hand is kept with {fewest} to {most} lands, and any hand of {smallest} cards is kept. This is a fixed rule that makes runs comparable, not advice: it looks at lands only.",
+      "mulligan": "{free, select, true {The first mulligan is free: seven new cards, none put back. Each later one puts one more card on the bottom of the library.} other {Each mulligan draws seven new cards, then puts one more card on the bottom of the library.}}",
+      "bottom": "On the bottom go the lands above {lands} first, starting with those that make the fewest of the deck’s colors, then the most expensive spells.",
+      "lands": "{lands} of the {cards} cards in the library count as lands, and one is played each turn. No other card makes mana, finds a land or draws cards.",
+      "colours": "A color counts as soon as one land that makes it has been drawn. A fetch land counts for every color it can find, and a land that enters tapped counts like any other.",
+      "spellLands": "Spells that can be played as lands count as lands here: {names}.",
+      "opponentLands": "Lands whose colors depend on your opponents count for no color here: {names}.",
+      "opponent": "There is no opponent, and no decision beyond these rules."
+    },
+    "differences": {
+      "title": "Why other panels show other figures",
+      "exact": "Draw Odds and Turn 1 Playability count one opening hand of seven exactly, without a mulligan. Here, some hands are sent back, so the land figures are not the same.",
+      "landCount": "Draw Odds counts {drawOdds, plural, one {# land} other {# lands}}: the cards filed under Lands. Here, {lands} cards count as lands: those with a land type or a land face, wherever they are filed.",
+      "manaBase": "The Mana base check asks for enough sources to cast a deck’s most demanding spells on time. Here, one land of a color is enough."
+    }
+  },
   "proxy": {
     "title": "Export Proxy Sheets",
     "description": "Configure and print proxy cards for your deck.",
