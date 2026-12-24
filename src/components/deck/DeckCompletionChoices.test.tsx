@@ -7,6 +7,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import { ownedPool } from "@/lib/collection/owned-pool";
 import { completionAnswerOf } from "@/lib/deck/completion-answer-of";
 import {
   proposeCompletion,
@@ -95,7 +96,10 @@ function theAnswer() {
     version: 7,
     proposal: proposeCompletion({ deck, bracket: 2, pool }),
     combos: { state: "checked", heldBack: [] },
-    ownedCards: pool.length,
+    owned: ownedPool({
+      collection: pool.map(({ card }) => ({ name: card.name, quantity: 1 })),
+      deck: deck.cards,
+    }),
     ownedCardsRead: pool.length,
   });
 }
@@ -314,6 +318,45 @@ describe("a swap", () => {
     expect(
       screen.queryByRole("button", { name: "Skip Mind Stone" })
     ).toBeNull();
+  });
+});
+
+describe("the owned share of the deck (7.4)", () => {
+  it.each<[TestLocale, string, string, string]>([
+    [
+      "en",
+      "Cards you own: 30 of 92 now → 32 of 94 with these cards. Any printing counts, and basic lands count as owned.",
+      "Skip Opt",
+      "Cards you own: 30 of 92 now → 31 of 93 with these cards. Any printing counts, and basic lands count as owned.",
+    ],
+    [
+      "fr",
+      "Cartes que vous possédez : 30 sur 92 maintenant → 32 sur 94 avec ces cartes. Toutes les éditions comptent, et les terrains de base comptent comme possédés.",
+      "Passer Opt",
+      "Cartes que vous possédez : 30 sur 92 maintenant → 31 sur 93 avec ces cartes. Toutes les éditions comptent, et les terrains de base comptent comme possédés.",
+    ],
+  ])("follows a skip, in %s", async (locale, proposed, skip, afterSkip) => {
+    serves();
+    open(locale);
+
+    expect(await screen.findByText(proposed)).toBeInTheDocument();
+    await press(skip);
+
+    expect(screen.getByText(afterSkip)).toBeInTheDocument();
+  });
+
+  it("is given once when every card is skipped", async () => {
+    serves();
+    open();
+
+    await press("Skip Opt");
+    await press("Skip Blue Dynamo");
+
+    expect(
+      screen.getByText(
+        "Cards you own: 30 of 92. Any printing counts, and basic lands count as owned."
+      )
+    ).toBeInTheDocument();
   });
 });
 

@@ -43,6 +43,7 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
       ],
     },
     slotsLeft: 13,
+    ownedCopies: [],
     ownedCards: 40,
     ownedCardsRead: 40,
     lines: [

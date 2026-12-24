@@ -46,6 +46,7 @@ const answer: CompletionAnswer = {
   landSlots: 0,
   basicLands: { split: "colourless", basics: [] },
   slotsLeft: 0,
+  ownedCopies: [],
   ownedCards: 6,
   ownedCardsRead: 6,
   lines: [
