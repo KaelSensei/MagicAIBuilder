@@ -1,7 +1,8 @@
 "use client";
 /**
  * How the editor lays the main deck out on this screen, now (I-37 requirement
- * 2.7): the view the player chose, or the list where the stacks are too wide.
+ * 2.7): the view the player chose, or the list where the stacks or
+ * the table are too wide.
  *
  * @module hooks/useShownDeckView
  */

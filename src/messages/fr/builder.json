@@ -102,6 +102,7 @@
     "listView": "Vue liste",
     "gridView": "Vue grille",
     "stacksView": "Vue en piles",
+    "tableView": "Vue tableau",
     "textView": "Vue texte",
     "cardsPerRow": "{count} cartes par ligne",
     "toolbar": "Affichage du deck",
@@ -155,6 +156,9 @@
     "cmd": "CMD",
     "comp": "COMP",
     "ai": "IA"
+  },
+  "tableView": {
+    "caption": "Les cartes du deck principal"
   },
   "textView": {
     "showManaCosts": "Afficher les coûts de mana",
@@ -342,7 +346,11 @@
       "name": "Nom",
       "price": "Prix",
       "color": "Couleur",
-      "type": "Type"
+      "type": "Type",
+      "quantity": "Exemplaires",
+      "manaCost": "Coût de mana",
+      "category": "Catégorie",
+      "ownership": "Collection"
     },
     "groups": {
       "none": "Sans groupe",

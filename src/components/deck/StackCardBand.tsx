@@ -13,6 +13,7 @@
 import { AlertTriangle, Ban, ChevronDown, GripVertical } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
+import { CardWarning } from "@/components/deck/CardWarning";
 import { cn } from "@/components/ui/utils";
 import type { DeckCard } from "@/lib/deck/types";
 
@@ -37,22 +38,6 @@ interface StackCardBandProps {
   readonly grip: ComponentProps<"button">;
   /** The button of the card's actions. */
   readonly actionsButton: ComponentProps<"button">;
-}
-
-/** A warning's icon, with its words for a screen reader and on hover. */
-function BandWarning({
-  icon: Icon,
-  label,
-}: {
-  readonly icon: typeof Ban;
-  readonly label: string;
-}) {
-  return (
-    <span title={label} className="relative z-[2] shrink-0 text-red-400">
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      <span className="sr-only">{label}</span>
-    </span>
-  );
 }
 
 /**
@@ -142,9 +127,15 @@ export function StackCardBand({
         isImagePressable={isImagePressable}
       />
       {isViolation && (
-        <BandWarning icon={AlertTriangle} label={t("colorIdentityViolation")} />
+        <CardWarning
+          icon={AlertTriangle}
+          label={t("colorIdentityViolation")}
+          className="z-[2]"
+        />
       )}
-      {card.isBanned && <BandWarning icon={Ban} label={tCard("banned")} />}
+      {card.isBanned && (
+        <CardWarning icon={Ban} label={tCard("banned")} className="z-[2]" />
+      )}
       <StackCardGrip
         cardName={card.name}
         grip={grip}
