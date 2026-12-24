@@ -73,6 +73,8 @@ describe("readLibrary", () => {
       aLand("Tower", "{T}: Add {C}."),
       aLand("Grove", "{T}: Add {G} or {U}."),
       aSpell({ quantity: 6 }),
+      // Same mana value as the spells above; only a bracket's keep rule tells them apart.
+      aSpell({ id: "ramp", name: "Ramp", category: "ramp" }),
       aSpell({ id: "big", name: "Big", manaCost: "{6}{U}", cmc: 7 }),
     ];
     expect(libraryOf(aDeck({ cards: [...rows].reverse() })).cards).toEqual(

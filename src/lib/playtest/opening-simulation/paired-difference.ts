@@ -95,9 +95,11 @@ function leavesRoomFor(
   return Math.abs(lead - games * gap) <= reach;
 }
 
-/** The last gap the run leaves room for, from the one it saw towards −1 or 1. */
+/**
+ * The last gap the run leaves room for, from the one it saw towards −1 or 1. When even the limit
+ * has room, the halvings close in on it.
+ */
 function endOfRange(parted: PartedGames, limit: -1 | 1): number {
-  if (leavesRoomFor(limit, parted)) return limit;
   let inside = (parted.onlyCurrent - parted.onlyVersion) / parted.games;
   let outside: number = limit;
   for (let halving = 0; halving < HALVINGS; halving += 1) {

@@ -207,8 +207,8 @@ export function readLibrary(
 }
 
 /**
- * Whether two readings would give the same figures for a same seed and policy, so that a result can say when
- * the deck it describes has changed. Renaming the deck or reordering its rows changes nothing;
+ * Whether two readings would give the same figures for a same seed and policy, so that a result can
+ * say when the deck it describes has changed. Renaming the deck or reordering its rows changes nothing;
  * another printing of a card does not either.
  */
 export function isSameLibrary(
