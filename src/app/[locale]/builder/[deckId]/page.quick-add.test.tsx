@@ -4,7 +4,8 @@
  * through the page's own add action, so the deck's copy limit and zone rules apply.
  *
  * The palette's own behaviour is pinned in `src/components/search/QuickAddPalette*.test.tsx`;
- * this file proves the page mounts it and wires it to the deck store. No E2E covers it.
+ * this file proves the page mounts it and wires it to the deck store. `e2e/quick-add.authed.spec.ts`
+ * covers it in a browser, and opens another deck from it.
  *
  * Sociable: the page, the palette, the deck store and the UI store are real. The guest deck lives
  * in the browser only, so the deck API is never called; MSW serves the shared Scryfall search
@@ -92,7 +93,7 @@ async function addSolRing(user: ReturnType<typeof userEvent.setup>) {
   expect(
     await screen.findByText(`Query: ${SOL_RING_QUERY}`)
   ).toBeInTheDocument();
-  await screen.findByRole("button", { name: /Sol Ring/ });
+  await screen.findByRole("option", { name: /Sol Ring/ });
   await user.keyboard("{Enter}");
 }
 
