@@ -576,7 +576,7 @@ describe("builder page: the main landmark", () => {
  * I-117: on a phone the bars above the deck left room for one card. jsdom applies no style, so
  * these read the classes; `e2e/phone/builder-list.authed.spec.ts` counts the cards on screen.
  */
-describe("builder page: what a phone moves away from the deck's cards", () => {
+describe("builder page: what leaves its place above the deck's cards", () => {
   it("counts the deck in the summary bar alone, not in the title bar too", async () => {
     await openAtraxa();
 
@@ -588,14 +588,15 @@ describe("builder page: what a phone moves away from the deck's cards", () => {
     ).not.toHaveClass("max-sm:hidden");
   });
 
-  it("says how old the data is at the top of the Stats, not above every panel", async () => {
+  it("says how old the data is once, at the top of the Stats, on every screen", async () => {
     await openAtraxa();
 
-    const [aboveThePanels, inTheStats] = screen.getAllByRole("note", {
-      name: "Data as of",
-    });
+    const dataLine = screen.getByRole("note", { name: "Data as of" });
 
-    expect(aboveThePanels.parentElement).toHaveClass("max-sm:hidden");
-    expect(inTheStats.parentElement).toHaveClass("sm:hidden");
+    expect(dataLine).toHaveTextContent(/^Rules: .+Prices: .+Card data: /);
+    expect(dataLine.parentElement).not.toHaveClass("sm:hidden");
+    expect(dataLine.parentElement?.nextElementSibling).toContainElement(
+      screen.getByText("Deck details")
+    );
   });
 });

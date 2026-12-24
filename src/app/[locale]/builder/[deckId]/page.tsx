@@ -1110,11 +1110,6 @@ export default function BuilderPage() {
           </div>
         </div>
 
-        {/* A phone reads it at the top of the Stats: it took two lines from the cards (I-117). */}
-        <div className="border-b border-[var(--line)] px-2 py-1 max-sm:hidden md:px-5">
-          <DataAsOfLine facts={currentDataAsOfFacts()} />
-        </div>
-
         {/* 3-panel layout — desktop: side-by-side, mobile: tabbed */}
         <div className="relative flex flex-1 overflow-hidden max-lg:flex-col">
           {/* Panel 1: Search (resizable on desktop, full-width on mobile) */}
@@ -1165,7 +1160,7 @@ export default function BuilderPage() {
                     onActiveChange={handleDescribeActive}
                     onRunQuery={handleNaturalQuery}
                   />
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setShowFilters((f) => !f)}
@@ -1323,7 +1318,8 @@ export default function BuilderPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, delay: 0.15 }}
           >
-            <div className="px-2 py-2 sm:hidden">
+            {/* Not above the panels, where it took its height from the cards (I-37, I-117). */}
+            <div className="px-2 py-2">
               <DataAsOfLine facts={currentDataAsOfFacts()} />
             </div>
             <DeckDetailsPanel deck={deck} />

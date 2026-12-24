@@ -1,5 +1,6 @@
 /**
- * Visual stability of the deck editor: the commander banner keeps its box while
+ * Visual stability of the deck editor: a computer's screen shows two rows of the
+ * grid under the bars, the commander banner keeps its box while
  * the warnings open and close, hovering a row opens a fixed preview that does
  * not push the row, the view and density toggles are targets of 24 px or more,
  * and the grid's commander tile, a sideboard grid tile, the commander banner
@@ -194,7 +195,7 @@ test.describe("Deck editor visual stability", () => {
     const banner = page.getByRole("group", { name: "Visual Commander" });
     await expect(banner).toBeVisible();
     const before = await layoutBox(banner);
-    expect(before.height).toBeCloseTo(82, 0);
+    expect(before.height).toBeCloseTo(44, 0);
 
     await page.getByRole("button", { name: "Dismiss deck warnings" }).click();
     const dismissed = await layoutBox(banner);
@@ -232,6 +233,28 @@ test.describe("Deck editor visual stability", () => {
 
     const after = await row.boundingBox();
     expect(after).toEqual(before);
+  });
+
+  // I-37: on a 900 px screen the bars above the grid left one row of cards.
+  test("shows the commander and the first group's whole row at 1440 by 900, in French", async ({
+    page,
+    seededDeck,
+  }) => {
+    const deckId = await seededDeck.create(VISUAL_DECK);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await suppressOnboarding(page);
+    await page.goto(`/fr/builder/${deckId}`);
+
+    const sort = page.getByRole("button", { name: "CMC", exact: true });
+    const fold = page.getByRole("button", { name: "Tout replier" });
+    await expect(fold).toBeVisible();
+    // One line: the last control is beside the first.
+    expect((await layoutBox(fold)).y).toBeCloseTo((await layoutBox(sort)).y, 0);
+
+    const tile = page.locator("[data-deck-card]", {
+      has: page.getByRole("button", { name: /Visual Spell/ }),
+    });
+    await expect(tile).toBeInViewport({ ratio: 1 });
   });
 
   // WCAG 2.2 SC 2.5.8 (https://www.w3.org/TR/WCAG22/#target-size-minimum,

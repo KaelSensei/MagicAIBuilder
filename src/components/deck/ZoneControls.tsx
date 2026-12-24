@@ -112,7 +112,7 @@ export function MainZoneControls({
 }: MainZoneControlsProps) {
   return (
     <>
-      <div className="max-sm:hidden">
+      <div className="@container max-sm:hidden">
         <SortGroupToolbar>
           {find && <FindCardButton {...find} />}
           {selecting && <SelectSeveralButton selecting={selecting} />}

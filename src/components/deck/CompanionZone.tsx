@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { CardTooltip } from "@/components/card/CardTooltip";
 import {
@@ -9,24 +9,10 @@ import {
   getCompanionDeckWarnings,
 } from "@/lib/deck/companion";
 import { isCompanionOutsideColorIdentity } from "@/lib/deck/color-identity";
-import { getFormatConfig } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
 import { useDeckStore } from "@/lib/deck/store";
 import { companionRuleText } from "./companion-rule-text";
 import { deckWarningText } from "./deck-warning-text";
-
-/**
- * Tag renderers for `t.rich`.
- *
- * Defined at module scope rather than inline: a renderer written in the render
- * body is a new function identity on every render, and Sonar reads it as a
- * component defined inside a component.
- */
-const RICH_TAGS = {
-  strong: (chunks: ReactNode) => (
-    <span className="text-[var(--text-primary)] font-medium">{chunks}</span>
-  ),
-};
 
 interface CompanionZoneProps {
   readonly deck: Deck;
@@ -36,6 +22,7 @@ interface CompanionZoneProps {
 
 /**
  * Shows the deck's Companion (outside the 99), its rule summary, validation hints, and clear.
+ * Nothing without a companion: the search says how to choose one (`CompanionPickHint`).
  */
 export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
   const t = useTranslations("deck");
@@ -53,21 +40,7 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
   const warnings = useMemo(() => getCompanionDeckWarnings(deck), [deck]);
   const hasColorViolation = useMemo(() => isCompanionOutsideColorIdentity(deck), [deck]);
 
-  if (!companion) {
-    // The hint names the search's Companion button, which waits for a commander
-    // and which a format without one does not have (`BuilderNameSearchModeBar`).
-    // A phone gives the line to the cards: its search says it, once Companion is on.
-    const canChoose =
-      deck.commander !== null &&
-      getFormatConfig(deck.format).hasCommander &&
-      works;
-    if (!canChoose) return null;
-    return (
-      <p className="border-b border-[var(--line)] px-4 py-2 text-xs leading-5 text-[var(--text-secondary)] max-sm:hidden">
-        {t.rich("companion.emptyHint", RICH_TAGS)}
-      </p>
-    );
-  }
+  if (!companion) return null;
 
   return (
     <div className={`px-4 py-2.5 border-b ${hasColorViolation ? "border-red-500/40 bg-red-500/5" : "border-[var(--line)]"}`}>

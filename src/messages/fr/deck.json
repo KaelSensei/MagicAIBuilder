@@ -909,7 +909,6 @@
   "companion": {
     "title": "Compagnon",
     "zoneHint": "(réserve)",
-    "emptyHint": "Activez <strong>Compagnon</strong> dans la recherche, puis cliquez une carte Compagnon. Elle reste séparée de l'onglet Réserve.",
     "clear": "Retirer",
     "rule": {
       "none": "Aucune contrainte de construction",

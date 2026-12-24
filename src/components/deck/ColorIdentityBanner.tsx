@@ -1,8 +1,8 @@
 "use client";
 /**
  * The commander / partner banner: the card's name and colour identity, with its
- * art showing through on the right. One 44 px line on a phone (I-117), where the
- * cards need the height.
+ * art showing through on the right. One 44 px line, so that the cards have the
+ * height (I-37, I-117).
  *
  * Lifted out of `DeckEditor`, which was the project's largest component at
  * 1214 lines. This block was self-contained — four helpers, two gradient
@@ -92,7 +92,7 @@ export function ColorIdentityBanner({
   return (
     <fieldset
       aria-labelledby={nameId}
-      className="group/banner relative h-[82px] min-w-0 flex-1 overflow-hidden max-sm:h-11 max-sm:flex-none"
+      className="group/banner relative h-11 min-w-0 flex-none overflow-hidden xl:flex-1"
     >
       {artUri && (
         <div
@@ -103,7 +103,7 @@ export function ColorIdentityBanner({
           }}
         />
       )}
-      <div className="relative z-10 flex h-full flex-col justify-center gap-1.5 px-4 max-sm:flex-row max-sm:items-center max-sm:justify-start max-sm:gap-2 max-sm:pr-12">
+      <div className="relative z-10 flex h-full items-center gap-2 pr-12 pl-4">
         <p className="flex min-w-0 items-baseline gap-2">
           <span
             id={nameId}
@@ -144,7 +144,7 @@ export function ColorIdentityBanner({
       <button
         type="button"
         onClick={onRemove}
-        className="absolute top-2 right-2 z-20 opacity-0 group-hover/banner:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg max-sm:h-11 max-sm:w-11 max-sm:[@media(hover:none)]:h-11 max-sm:[@media(hover:none)]:w-11 max-sm:top-0 max-sm:right-0 max-sm:bg-clip-content max-sm:p-2.5 max-sm:shadow-none max-sm:outline-offset-[-2px]"
+        className="absolute inset-y-0 right-2 z-20 my-auto opacity-0 group-hover/banner:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg max-sm:h-11 max-sm:w-11 max-sm:[@media(hover:none)]:h-11 max-sm:[@media(hover:none)]:w-11 max-sm:right-0 max-sm:bg-clip-content max-sm:p-2.5 max-sm:shadow-none max-sm:outline-offset-[-2px]"
         // The "×" content would be the button's name; the title alone is only a
         // description, so the label repeats it as the name.
         aria-label={t("actions.removeNamed", { name })}

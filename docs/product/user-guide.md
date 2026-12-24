@@ -241,7 +241,9 @@ In **List mode**, hover a row, or reach its buttons with Tab, to edit the card i
 
 On a phone, a row shows the card's name over its mana value and price. Tap the **arrow** at the end of the row to open the buttons above; the **×** that removes the card and the button that changes its category stay in view.
 
-On a phone, the sort, the groups, the view, **Find a card**, **Select several** and **Collapse all** are behind the **Deck view** button, at the end of the line of the **Main**, **Sideboard** and **Considering** tabs. When you sort or group the deck another way than the usual one, a line under the tabs says how. The dates of the rules, prices and card data are at the top of the **Stats** tab.
+On a phone, the sort, the groups, the view, **Find a card**, **Select several** and **Collapse all** are behind the **Deck view** button, at the end of the line of the **Main**, **Sideboard** and **Considering** tabs. When you sort or group the deck another way than the usual one, a line under the tabs says how. The dates of the rules, prices and card data are at the top of the **Stats** tab, and of the statistics column on a wider screen.
+
+On a computer, **Find a card**, **Select several** and **Collapse all** show their icon alone when the sort toolbar has no room for their words, so that it stays on one line. Rest the pointer on an icon to read its name.
 
 When your collection holds cards, each row shows an **Owned** or **Buy** badge. The **Collection** switch at the right of the sort toolbar hides these badges on every zone's rows, Sideboard and Considering included, and shows them again. This browser remembers your choice across reloads and decks. The Collection panel and the acquisition plan stay as they are.
 
