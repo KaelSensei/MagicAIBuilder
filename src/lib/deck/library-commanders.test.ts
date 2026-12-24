@@ -57,6 +57,18 @@ describe("the commanders the library offers", () => {
     ]);
   });
 
+  it.each([
+    [["Krenko", null, "Atraxa", "Brago"]],
+    [[null, "Krenko", "Brago", "Atraxa"]],
+    [["Brago", "Atraxa", "Krenko", null]],
+  ])("puts them first and the names in order, from %j", (listed) => {
+    expect(
+      libraryCommanders(listed.map((name) => deckLedBy(name)), []).map(
+        ({ commander }) => commander
+      )
+    ).toEqual([null, "Atraxa", "Brago", "Krenko"]);
+  });
+
   // Its last deck was deleted while the filter was on: without its button,
   // the player could not take the filter off.
   it("keeps offering a chosen commander that no deck has any more", () => {
