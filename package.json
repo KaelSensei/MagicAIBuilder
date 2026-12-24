@@ -74,6 +74,7 @@
     "overrides": {
       "vite": "^6.4.6",
       "@babel/core": "^7.29.7",
+      "@stryker-mutator/instrumenter>@babel/core": "^8.0.0",
       "brace-expansion@1": "^1.1.18",
       "brace-expansion@2": "^2.1.4",
       "brace-expansion@>=4": "^5.0.9",
