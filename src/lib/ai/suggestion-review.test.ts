@@ -173,5 +173,18 @@ describe("getSuggestionLegality", () => {
         verified: true,
       })
     ).toEqual({ status: "valid", reasons: [] });
+    expect(
+      getSuggestionLegality({
+        role: "ramp",
+        synergy: "Ramp",
+        manaValue: 2,
+        curve: { position: "near", deckAverage: 2 },
+        colorIdentity: [],
+        colorCompatible: true,
+        formatLegality: null,
+        priceUsd: 1,
+        verified: true,
+      })
+    ).toEqual({ status: "valid", reasons: [] });
   });
 });

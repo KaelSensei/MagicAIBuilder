@@ -139,14 +139,17 @@ describe("suggestionClaims", () => {
   it.each(["brawl", "canlander"])(
     "says nothing of legality in %s when Scryfall gives no value for it",
     (format) => {
-      const claims = suggestionClaims({ reason: "" }, card(), {
-        ...deck,
-        format,
-      });
+      const claims = suggestionClaims(
+        { reason: "" },
+        card({ game_changer: undefined }),
+        { ...deck, format }
+      );
 
-      expect(
-        checkedClaims(claims).filter(({ text }) => /legal|ban/i.test(text))
-      ).toEqual([]);
+      expect(claims).toEqual([
+        fact("Mana value 2", "scryfall-card-data"),
+        fact("Price 1.25 USD", "scryfall-card-data"),
+        fact("Inside the commander's colour identity", "colour-identity-rule"),
+      ]);
     }
   );
 

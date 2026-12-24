@@ -77,7 +77,8 @@ export interface SuggestionClaimContext {
   readonly deckCardNames: readonly string[];
   /**
    * The deck's stored format, whose legality and copy rule are read; only one with brackets reads
-   * the Game Changers list. A format this build does not know gets no claim about its rules.
+   * the Game Changers list. A format this build does not know gets no legality
+   * and no copy claim.
    */
   readonly format: string;
 }

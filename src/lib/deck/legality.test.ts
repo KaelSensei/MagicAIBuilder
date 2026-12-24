@@ -70,6 +70,34 @@ describe("judgeDeckLegality", () => {
     ]);
   });
 
+  it("names two cards illegal for the same reason, a ban ahead of a release day, and a card without legalities", () => {
+    const verdict = judgeDeckLegality({
+      format: "commander",
+      cards: [
+        row("mana-crypt", "Mana Crypt"),
+        row("dockside", "Dockside Extortionist"),
+        row("token", "Treasure"),
+      ],
+      scryfallCards: [
+        {
+          ...scryfallCard("mana-crypt", "Mana Crypt", { commander: "banned" }),
+          released_at: "2027-04-09",
+        },
+        scryfallCard("dockside", "Dockside Extortionist", {
+          commander: "banned",
+        }),
+        { ...scryfallCard("token", "Treasure", {}), legalities: undefined },
+      ],
+      fetchedAt: FETCHED_AT,
+    });
+
+    expect(verdict.violations).toEqual([
+      { name: "Dockside Extortionist", reason: "banned" },
+      { name: "Mana Crypt", reason: "banned" },
+      { name: "Treasure", reason: "unverified" },
+    ]);
+  });
+
   it("allows one copy of a restricted card and rejects a second one in the sideboard", () => {
     const oneCopy = judgeDeckLegality({
       format: "vintage",
