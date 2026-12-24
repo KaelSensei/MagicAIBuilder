@@ -266,6 +266,16 @@ describe("spoken text export", () => {
     ]);
   });
 
+  it("says so when the deck holds the power without the toughness", () => {
+    const reading = readingOf({
+      typeLine: "Creature — Bear",
+      power: "2",
+      toughness: null,
+    });
+
+    expect(reading).toContain("Force et endurance absentes.");
+  });
+
   it("says that a deck without cards is empty", () => {
     const page = pageOf(aDeck({ name: "New", cards: [] }));
 

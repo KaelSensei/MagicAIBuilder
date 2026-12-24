@@ -56,6 +56,30 @@ describe("readImportRows", () => {
     expect(leftOut).toEqual([{ line: 9, name: "Sol Ring", reason: "unknown-finish" }]);
   });
 
+  it.each([
+    ["nonfoil", ["", "normal", "regular", "nonfoil", "non-foil", "no", "false", "0"]],
+    ["foil", ["foil", "yes", "true", "1"]],
+    ["etched", ["etched", "foil_etched", "etched foil"]],
+  ])("reads as %s each word the apps write for it", (finish, words) => {
+    const { rows } = readRows(
+      ["Name,Quantity,Finish", ...words.map((word) => `Sol Ring,1,${word}`)].join("\n")
+    );
+
+    expect(rows.map((row) => row.finish)).toEqual(words.map(() => finish));
+  });
+
+  it("reads a count of several digits, and cells with spaces around them", () => {
+    const { rows } = readRows("Name,Quantity,Set,Number\n Sol Ring , 12 , c21 , 263 ");
+
+    expect(rows[0]).toMatchObject({ name: "Sol Ring", quantity: 12, setCode: "c21", collectorNumber: "263" });
+  });
+
+  it("names no printing by a set code without its number", () => {
+    const { rows } = readRows(`Name,Quantity,Set,Number,Scryfall ID\nSol Ring,1,c21,,${SOL_RING_ID}`);
+
+    expect(rows[0]).toMatchObject({ scryfallId: SOL_RING_ID, setCode: null, collectorNumber: null });
+  });
+
   it("reads each app's condition on its own scale: Played is MP on Moxfield and HP on ManaBox", () => {
     const moxfield = readRows(realExport("moxfield")).conditions;
     const manabox = readRows(realExport("manabox")).conditions;

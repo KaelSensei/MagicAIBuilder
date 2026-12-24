@@ -43,6 +43,7 @@ describe("resolvePrintings", () => {
   it.each([
     ["the front face alone", DELVER, "Delver of Secrets"],
     ["both faces", DELVER, "Delver of Secrets // Insectile Aberration"],
+    ["both faces around one bare slash", DELVER, "Delver of Secrets/Insectile Aberration"],
     ["no accents and a curly apostrophe", VAULT, "lim-dul’s vault"],
   ])("agrees with a name written as %s", async (_name, printing, name) => {
     const row = aRow({ setCode: printing.setCode, collectorNumber: printing.collectorNumber, name });
@@ -102,6 +103,27 @@ describe("resolvePrintings", () => {
 
     expect(catalog.asked.map((asks) => asks.length)).toEqual([75, 5]);
     expect(progress).toEqual([75, 80]);
+  });
+
+  it("counts as settled the rows that ask nothing, and each row of a repeated card", async () => {
+    const repeated = aRow({ scryfallId: DELVER.scryfallId, name: DELVER.name });
+    const progress: number[] = [];
+
+    await resolve([aRow({ scryfallId: SOL_RING.scryfallId }), repeated, { ...repeated, line: 4 }], {
+      owned: [SOL_RING],
+      onProgress: (settled) => progress.push(settled),
+    }).result;
+
+    expect(progress).toEqual([3]);
+  });
+
+  it("does not count a row as settled while it still has a question", async () => {
+    const progress: number[] = [];
+    const unknownId = aRow({ scryfallId: "00000000-0000-4000-8000-00000000dead", setCode: "c21", collectorNumber: "263" });
+
+    await resolve([unknownId], { onProgress: (settled) => progress.push(settled) }).result;
+
+    expect(progress).toEqual([0, 1]);
   });
 
   it("rejects when the catalog does not answer, instead of reporting the cards as not found", async () => {
