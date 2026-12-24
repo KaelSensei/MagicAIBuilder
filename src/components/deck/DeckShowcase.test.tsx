@@ -21,9 +21,12 @@ function aRow(
     name,
     category: "artifact",
     quantity: 1,
+    zone: "main",
     manaCost: "",
     imageUri: `https://cards.scryfall.io/grid/front/${encodeURIComponent(name)}.webp`,
     isGameChanger: false,
+    isCommander: false,
+    isPartner: false,
     ...overrides,
   };
 }
@@ -37,7 +40,7 @@ const MANA_VAULT = aRow("Mana Vault", { imageUri: "" });
 function renderShowcase(commandZone: readonly ReadOnlyCard[]) {
   renderWithIntl(
     <DeckShowcase
-      format="commander"
+      deck={{ name: "Thrasios Tymna", format: "commander" }}
       commandZone={commandZone}
       cards={[SOL_RING, MANA_VAULT]}
       header={<h1>Thrasios Tymna</h1>}

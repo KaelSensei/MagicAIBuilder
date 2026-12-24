@@ -1,9 +1,9 @@
 "use client";
 /**
  * The controls of the Text view: copy the list, print it, and show the mana
- * costs and the prices beside the names.
+ * costs and, in the builder, the prices beside the names.
  *
- * Deck building (ui), loaded with `TextView`.
+ * Deck building (ui), loaded with `DeckTextPage`.
  *
  * @module deck/TextViewActions
  */
@@ -50,13 +50,16 @@ function DetailToggle({
  *
  * @param props.text - the list to copy
  * @param props.isEmpty - whether the filter keeps no card
+ * @param props.hasPrices - whether the reader may ask for the prices
  */
 export function TextViewActions({
   text,
   isEmpty,
+  hasPrices = true,
 }: {
   readonly text: string;
   readonly isEmpty: boolean;
+  readonly hasPrices?: boolean;
 }) {
   const t = useTranslations("builder.textView");
   const [copied, copy, refused] = useCopyToClipboard();
@@ -88,11 +91,13 @@ export function TextViewActions({
         icon={Droplet}
         label={t("showManaCosts")}
       />
-      <DetailToggle
-        detail="price"
-        icon={CircleDollarSign}
-        label={t("showPrices")}
-      />
+      {hasPrices && (
+        <DetailToggle
+          detail="price"
+          icon={CircleDollarSign}
+          label={t("showPrices")}
+        />
+      )}
       {refused && <CopyByHand text={text} />}
     </div>
   );

@@ -14,11 +14,9 @@ import { AlertTriangle, Ban, ChevronDown, GripVertical } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import { CardWarning } from "@/components/deck/CardWarning";
+import { BAND_HEIGHT, StackCardTitle } from "@/components/deck/StackParts";
 import { cn } from "@/components/ui/utils";
 import type { DeckCard } from "@/lib/deck/types";
-
-/** The height of a title band: 28 px, and a 44 px target under a finger. */
-export const BAND_HEIGHT = "h-7 [@media(pointer:coarse)]:h-11";
 
 const BAND_BUTTON_CLASS =
   "relative z-[2] flex h-full w-6 shrink-0 items-center justify-center text-[var(--text-secondary)] outline-offset-[-2px] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:w-11";
@@ -66,38 +64,6 @@ export function StackCardGrip({
   );
 }
 
-/** The copies and the name, which open the card. */
-function CardTitle({
-  card,
-  name,
-  onOpenCard,
-  isImagePressable,
-}: Pick<
-  StackCardBandProps,
-  "card" | "name" | "onOpenCard" | "isImagePressable"
->) {
-  return (
-    <button
-      type="button"
-      onClick={onOpenCard}
-      className={cn(
-        "flex h-full min-w-0 flex-1 items-center gap-1.5 pl-1 text-left text-xs text-[var(--text-primary)] outline-offset-[-2px]",
-        isImagePressable && "after:absolute after:inset-0 after:z-[1]"
-      )}
-    >
-      <span className="min-w-5 shrink-0 rounded bg-[var(--surface-hover)] px-1 text-center font-medium tabular-nums">
-        {card.quantity}
-      </span>{" "}
-      <span
-        title={name}
-        className="truncate [@media(pointer:coarse)]:line-clamp-2 [@media(pointer:coarse)]:leading-tight [@media(pointer:coarse)]:wrap-anywhere [@media(pointer:coarse)]:whitespace-normal"
-      >
-        {name}
-      </span>
-    </button>
-  );
-}
-
 /** The band of one card. */
 export function StackCardBand({
   card,
@@ -120,10 +86,10 @@ export function StackCardBand({
         hasBox && "pl-7"
       )}
     >
-      <CardTitle
-        card={card}
+      <StackCardTitle
+        quantity={card.quantity}
         name={name}
-        onOpenCard={onOpenCard}
+        onClick={onOpenCard}
         isImagePressable={isImagePressable}
       />
       {isViolation && (

@@ -6,7 +6,7 @@
  */
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { renderWithIntl, type TestLocale } from "@/test/render-with-intl";
 import type { ReadOnlyCard } from "./ReadOnlyCardGroups";
 import { ReadOnlyDeckList } from "./ReadOnlyDeckList";
@@ -21,9 +21,12 @@ function aRow(
     name,
     category: "artifact",
     quantity: 1,
+    zone: "main",
     manaCost: "",
     imageUri: "",
     isGameChanger: false,
+    isCommander: false,
+    isPartner: false,
     ...overrides,
   };
 }
@@ -41,6 +44,11 @@ const ISLAND = aRow("Island", { category: "land", quantity: 9 });
 
 const CARDS = [ISLAND, SOL_RING, COUNTERSPELL, MANA_VAULT];
 
+// The page remembers its reader's view in the browser, which every test here shares.
+beforeEach(() => {
+  localStorage.clear();
+});
+
 /** Renders the list, and records the card it asks the page to show beside it. */
 function renderList(
   cards: readonly ReadOnlyCard[] = CARDS,
@@ -49,7 +57,8 @@ function renderList(
   const previews: (string | null)[] = [];
   const { container } = renderWithIntl(
     <ReadOnlyDeckList
-      format="commander"
+      deck={{ name: "Thrasios Tymna", format: "commander" }}
+      commandZone={[]}
       cards={cards}
       onPreview={(card) => previews.push(card?.name ?? null)}
     />,
