@@ -315,6 +315,78 @@ test.describe("Collection page (signed in)", () => {
     await expect(page.getByText("1 card", { exact: true })).toBeVisible();
   });
 
+  // I-06: a player looks for the cards of one set among all they own.
+  test("shows the cards of one set, found by its code, and every set again", async ({
+    page,
+    seededCollection,
+  }, testInfo) => {
+    const ofHorizons = "00000000-0000-4000-8000-000000000605";
+    await seededCollection.add({
+      scryfallId: OWNED_PRINTING_ID,
+      name: "Grizzly Bears",
+      quantity: 4,
+    });
+    await seededCollection.add({
+      scryfallId: ofHorizons,
+      name: "Counterspell",
+      quantity: 2,
+    });
+    // Fixture ids: Scryfall does not know them.
+    await page.route("https://api.scryfall.com/cards/collection", (route) =>
+      route.fulfill({
+        json: {
+          object: "list",
+          not_found: [],
+          data: [
+            {
+              id: OWNED_PRINTING_ID,
+              name: "Grizzly Bears",
+              set: "10e",
+              set_name: "Tenth Edition",
+            },
+            {
+              id: ofHorizons,
+              name: "Counterspell",
+              set: "mh2",
+              set_name: "Modern Horizons 2",
+            },
+          ],
+        },
+      })
+    );
+    await page.goto("/collection");
+    await expect(quantityOf(page, "Grizzly Bears")).toHaveValue("4");
+
+    await page.getByRole("button", { name: "Set: All sets" }).click();
+    const sets = page.getByRole("dialog", { name: "Show one set" });
+    await expect(
+      sets.getByRole("button", { name: /^Tenth Edition 10E ?4 copies$/ })
+    ).toBeVisible();
+    await sets.getByRole("textbox", { name: "Set name or code" }).fill("mh2");
+    await expect(sets.getByRole("listitem")).toHaveCount(1);
+    // The dialog fades in; the picture waits for it.
+    await expect(sets).toHaveCSS("opacity", "1");
+    await page.screenshot({
+      path: testInfo.outputPath("collection-set-list.png"),
+    });
+    await sets
+      .getByRole("button", { name: /^Modern Horizons 2 MH2 ?2 copies$/ })
+      .click();
+
+    await expect(sets).toHaveCount(0);
+    await expect(quantityOf(page, "Counterspell")).toBeVisible();
+    await expect(quantityOf(page, "Grizzly Bears")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Set: Modern Horizons 2 (MH2)" })
+    ).toBeFocused();
+    await page.screenshot({
+      path: testInfo.outputPath("collection-one-set.png"),
+    });
+
+    await page.getByRole("button", { name: "Show every set" }).click();
+    await expect(quantityOf(page, "Grizzly Bears")).toBeVisible();
+  });
+
   // I-06, AC-06-05: the total used to read $0.00, as if the card were worth nothing.
   test("shows a dash for the total, and one copy without a price, when the only card owned has none", async ({
     page,

@@ -9,6 +9,7 @@
  *
  * @module collection/collection-view
  */
+import type { ChosenSet } from "./collection-sets";
 import type { CollectionCard } from "./types";
 
 /**
@@ -57,6 +58,8 @@ export interface CollectionView {
   /** Part of a card's name, as typed. */
   readonly query: string;
   readonly filter: CollectionFilter;
+  /** The one set to show, or `null` for every set. */
+  readonly set: ChosenSet | null;
   readonly sort: CollectionSort;
 }
 
@@ -177,12 +180,15 @@ function passes(filter: CollectionFilter, row: CollectionCard): boolean {
 /** Picks and orders the rows of a view. */
 export function arrangeCollection(
   rows: readonly CollectionCard[],
-  { query, filter, sort }: CollectionView
+  { query, filter, set, sort }: CollectionView
 ): CollectionArrangement {
   const words = query.trim().toLowerCase();
   const shown = rows
     .filter(
-      (row) => passes(filter, row) && row.name.toLowerCase().includes(words)
+      (row) =>
+        passes(filter, row) &&
+        (set === null || set.printings.has(row.scryfallId)) &&
+        row.name.toLowerCase().includes(words)
     )
     .sort(comparisonOf(sort));
   return {

@@ -68,6 +68,7 @@ function printingOf(card: ScryfallCard): CatalogPrinting {
   return {
     scryfallId: card.id,
     setCode: (card.set ?? "").toLowerCase(),
+    setName: card.set_name ?? card.set ?? "",
     collectorNumber: card.collector_number ?? "",
     name: card.name,
     otherNames: card.printed_name ? [card.printed_name] : [],
