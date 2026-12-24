@@ -276,7 +276,7 @@ export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
       <ShareTopBar />
       <main id="main-content" className={DECK_PAGE_CLASS}>
         <DeckShowcase
-          format={deck.format}
+          deck={deck}
           commandZone={commandZone}
           cards={mainCards}
           header={

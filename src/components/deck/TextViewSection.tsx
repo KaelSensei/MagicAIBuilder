@@ -9,13 +9,15 @@
  * @module deck/TextViewSection
  */
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { ManaCostDisplay } from "@/components/card/ManaSymbol";
 import { useShownFold } from "@/components/deck/DeckCardGroup";
-import { GroupPriceSubtotal } from "@/components/deck/GroupPriceSubtotal";
-import type {
-  TextLine,
-  TextSection,
-} from "@/components/deck/use-text-sections";
+import {
+  HEADING_CLASS,
+  HeadingText,
+  Lines,
+  SECTION_CLASS,
+  TextSectionBlock,
+} from "@/components/deck/TextSectionBlock";
+import type { TextSection } from "@/components/deck/use-text-sections";
 import { cn } from "@/components/ui/utils";
 import type { CardGroup } from "@/lib/deck/sort";
 
@@ -26,61 +28,6 @@ interface SectionProps {
 interface FoldingSectionProps extends SectionProps {
   readonly deckId: string;
   readonly group: CardGroup;
-}
-
-const SECTION_CLASS = "mb-5 break-inside-avoid-column";
-const HEADING_CLASS =
-  "flex w-full items-baseline gap-2 border-b border-[var(--line)] py-1 text-left text-xs font-medium text-[var(--text-primary)]";
-
-/** One card: its copies, its name and the details asked for. */
-function Line({ line }: { readonly line: TextLine }) {
-  const { quantity, name, manaCost, costInWords, price } = line;
-  return (
-    // `relative` holds the words for screen readers, so they never widen the page.
-    <li className="relative flex items-baseline gap-2 py-0.5 text-[0.8125rem] text-[var(--text-primary)]">
-      <span className="min-w-4 shrink-0 text-right text-[var(--text-secondary)] tabular-nums">
-        {quantity}
-      </span>{" "}
-      <span className="min-w-0 flex-1 wrap-anywhere">{name}</span>{" "}
-      {manaCost && (
-        // The symbols have no baseline: they stand in the middle of the first line.
-        <span className="shrink-0 self-start pt-[0.1875rem]">
-          <span aria-hidden="true" className="flex">
-            <ManaCostDisplay manaCost={manaCost} />
-          </span>
-          <span className="sr-only">{costInWords}</span>
-        </span>
-      )}{" "}
-      {price && (
-        <span className="shrink-0 text-xs text-[var(--text-secondary)] tabular-nums">
-          {price}
-        </span>
-      )}
-    </li>
-  );
-}
-
-function Lines({ section }: SectionProps) {
-  return (
-    <ul className="pt-1">
-      {section.lines.map((line) => (
-        <Line key={line.id} line={line} />
-      ))}
-    </ul>
-  );
-}
-
-/** The heading's words: its title, its count and its price. */
-function HeadingText({ section }: SectionProps) {
-  const { title, count, pricedCards } = section;
-  return (
-    <>
-      <span className="min-w-0 flex-1">{title}</span>{" "}
-      <span className="font-normal text-[var(--text-secondary)] tabular-nums">
-        {count} {pricedCards && <GroupPriceSubtotal cards={pricedCards} />}
-      </span>
-    </>
-  );
 }
 
 function FoldingSection({ deckId, group, section }: FoldingSectionProps) {
@@ -124,12 +71,5 @@ export function TextViewSection({
       />
     );
   }
-  return (
-    <section className={SECTION_CLASS}>
-      <h2 className={HEADING_CLASS}>
-        <HeadingText section={section} />
-      </h2>
-      <Lines section={section} />
-    </section>
-  );
+  return <TextSectionBlock section={section} />;
 }

@@ -36,9 +36,15 @@ export interface DeckTextPart {
   readonly group: CardGroup;
 }
 
+/** What the text reads from a deck: its format, its command zone and its rows. */
+export type DeckOfText = Pick<
+  Deck,
+  "format" | "commander" | "partner" | "companion" | "cards" | "maybeboard"
+>;
+
 /** What the text is made of. */
 export interface DeckTextSource {
-  readonly deck: Deck;
+  readonly deck: DeckOfText;
   /** The main deck's groups, as the editor shows them, filter included. */
   readonly groups: readonly CardGroup[];
   /** The in-deck filter's test, while it is on. */
@@ -52,7 +58,7 @@ export interface DeckTextSource {
  * commander reads them as cards of the main deck. An Oathbreaker deck has its
  * own word (https://oathbreakermtg.org/rules/, read 2026-12-23).
  */
-function commandZoneKind(deck: Deck): DeckTextKind {
+function commandZoneKind(deck: DeckOfText): DeckTextKind {
   if (leftoverCommandersOf(deck).length > 0) return "mainDeck";
   return deck.format === "oathbreaker" ? "oathbreaker" : "commander";
 }

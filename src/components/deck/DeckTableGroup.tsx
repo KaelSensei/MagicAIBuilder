@@ -12,12 +12,11 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import {
-  headedCards,
   useCategoryDrop,
   useGroupName,
   useShownFold,
 } from "@/components/deck/DeckCardGroup";
-import { useGroupCount } from "@/components/deck/DeckGroupHeading";
+import { headedCards, useGroupCount } from "@/components/deck/DeckGroupHeading";
 import { GroupPriceSubtotal } from "@/components/deck/GroupPriceSubtotal";
 import { cn } from "@/components/ui/utils";
 import type { CardGroup } from "@/lib/deck/sort";

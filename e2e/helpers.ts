@@ -11,7 +11,13 @@
  *
  * @module e2e/helpers
  */
-import type { APIRequestContext, APIResponse, Locator, Page } from "@playwright/test";
+import {
+  expect,
+  type APIRequestContext,
+  type APIResponse,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 /**
  * What the app keeps in localStorage once a player dismissed the start panel, and once they hid the
@@ -175,6 +181,26 @@ export async function showDeckAs(
   await sheet.getByRole("button", { name: words[view] }).click();
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "detached" });
+}
+
+/**
+ * Chooses how a deck someone else built is shown, on its public page or behind
+ * its share link. The page arrives drawn by the server, so a press can land
+ * before React listens to it: it is made again until the view is chosen.
+ */
+export async function chooseReaderView(
+  page: Page,
+  name: "List view" | "Card view" | "Stacks view" | "Text view"
+): Promise<void> {
+  const view = page
+    .getByRole("group", { name: "Layout" })
+    .getByRole("button", { name });
+  await expect(async () => {
+    await view.click();
+    await expect(view).toHaveAttribute("aria-pressed", "true", {
+      timeout: 1_000,
+    });
+  }).toPass();
 }
 
 /** Shows the main zone as a list, at any width ({@link showDeckAs}). */
