@@ -65,7 +65,8 @@
     "changeArtFor": "Changer l'art pour {name}",
     "art": "Art",
     "remove": "Retirer",
-    "removeCardFromCollection": "Retirer {name} de la collection"
+    "removeCardFromCollection": "Retirer {name} de la collection",
+    "cardActions": "Actions pour {name}"
   },
   "viewMode": {
     "gridView": "Vue grille",
