@@ -17,7 +17,7 @@ test("a deck created in Duel Commander is named so, and its playtest starts at 2
   page,
   request,
   seededDeck,
-}) => {
+}, testInfo) => {
   await suppressOnboarding(page);
   await page.goto("/decks");
   const main = page.getByRole("main");
@@ -50,7 +50,11 @@ test("a deck created in Duel Commander is named so, and its playtest starts at 2
   ).toBeVisible({ timeout: 30_000 });
   await page.getByTitle("Playtest this deck").click();
   await page.getByRole("button", { name: /draw opening hand/i }).click();
-  await expect(page.getByText("20", { exact: true })).toBeVisible();
+  // The figure with its caption: a bare "20" is also a turn, a step and a count on this page.
+  await expect(
+    page.locator("div").filter({ hasText: /^20\s*Life total$/ })
+  ).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("duel-commander.png") });
 
   // CR 103.5: the first mulligan already costs a card, since the game has two players.
   await page.getByRole("button", { name: /mulligan/i }).click();
