@@ -52,7 +52,7 @@ Nothing in the deckbuilding category serves this. The accessibility work in Magi
 | --- | -------------------------------------------------------------------------------- | ---------- |
 | 1   | Audit the deck view with a screen reader and record what fails                   | —          |
 | 2   | Text alternatives for mana, bracket and legality indicators, both locales        | 1          |
-| 3   | Screen-reader export with zone headings and full Oracle text                     | 2          |
+| 3   | Screen-reader export with zone headings and full Oracle text _(partly done 2026-12-23, #2302: the page is in the owner's export dialog; no review by a screen-reader user, and a visitor is not offered it)_ | 2          |
 | 4   | Keyboard and screen-reader operation of the deck view, with automated assertions | 2          |
 | 5   | Review with an assistive-technology user, and act on it                          | 3, 4       |
 
@@ -406,7 +406,7 @@ Blind players reach Magic today through community work: NFC tags on sleeves read
 
 ### Scope
 
-- [ ] An export shaped for screen readers: structured headings per zone, full Oracle text, costs spelled out rather than symbol-only. Partly done: the export dialog downloads such a page (`src/lib/deck/exports/spoken-text.ts`); no assistive-technology user has reviewed it, a card saved with its front's text alone is flagged rather than completed, and a visitor's page does not offer it.
+- [ ] An export shaped for screen readers: structured headings per zone, full Oracle text, costs spelled out rather than symbol-only. Partly done in #2302: the export dialog downloads such a page (`src/lib/deck/exports/spoken-text.ts`); no assistive-technology user has reviewed it, a card saved with its front's text alone is flagged rather than completed, and a visitor's page does not offer it.
 - [ ] Mana symbols carry text alternatives everywhere, including in the deck view.
 - [ ] Make the deck view operable end to end by keyboard and screen reader, and assert it in tests rather than claiming it.
 - [ ] Do not ship an audio player or a reader of our own. Serve the assistive technology the player already uses.
@@ -415,8 +415,8 @@ Blind players reach Magic today through community work: NFC tags on sleeves read
 - [ ] **Accessibility bundle 3, toggle, disclosure and popup state (4.1.2, 2.1.1, 1.3.1).** Segmented controls in ten files show their selected state only by colour, with no `aria-pressed`, and disclosures in eight files have no `aria-expanded`. The header, user and locale menus, the playtest hand menu and the set autocomplete lack popup state, arrow keys or Escape with focus return. `@radix-ui/react-tabs` and Radix DropdownMenu are installed but unused.
 - [ ] **Accessibility bundle 6, page structure, obscured focus and reduced motion (1.3.1, 2.4.1, 2.4.11, 2.3.3).** Partly done.
   - [x] Every page opens with a skip link (`src/components/layout/SkipLink.tsx`) to its `<main id="main-content">`, which the builder and the account pages now have; `SkipLink.test.ts` finds a `<main>` without the id (#2260).
-  - [x] `prefers-reduced-motion` stops every CSS animation and every transition that moves something (`src/styles/globals.css`), framer-motion follows it (`src/app/[locale]/providers.tsx`), and chart bars have their size on the first frame (#2260). dnd-kit's drop animation in the builder still slides: it does not go through the stylesheet.
-  - [ ] The builder's only `<h1>` sits inside the rename button, and its stats panels have no headings. Moving the `<h1>` changes `e2e/accessibility.authed.spec.ts`, which finds it through its parent.
+  - [x] `prefers-reduced-motion` stops every CSS animation and every transition that moves something (`src/styles/globals.css`), framer-motion follows it (`src/app/[locale]/providers.tsx`), and chart bars have their size on the first frame (#2260). dnd-kit's drop animation in the builder, which does not go through the stylesheet, follows the setting since #2300.
+  - [x] The builder's `<h1>` holds the rename button, and its stats panels have headings (#2300). They were checked in tests and in the names Chromium exposes, not with a screen reader.
   - [x] The builder's tab bar no longer hides focused controls at the bottom of each panel: it has a line of its own, below 640 px since #2258 and up to 1023 px since #2265.
 
 **2026-11-10:** bundles 2, 3 and 6 above come from the accessibility audit recorded under [I-04](i04-ux-stability-and-visual-quality.md). They fix today's app and need not wait for this initiative's 2027 slot; the screen-reader export and deck view build on them.
