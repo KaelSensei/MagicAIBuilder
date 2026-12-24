@@ -131,6 +131,7 @@
     "listView": "List view",
     "gridView": "Grid view",
     "stacksView": "Stacks view",
+    "tableView": "Table view",
     "textView": "Text view",
     "cardsPerRow": "{count} cards per row",
     "toolbar": "Deck view",
@@ -184,6 +185,9 @@
     "cmd": "CMD",
     "comp": "COMP",
     "ai": "AI"
+  },
+  "tableView": {
+    "caption": "The cards of the main deck"
   },
   "textView": {
     "showManaCosts": "Show mana costs",
@@ -342,7 +346,11 @@
       "name": "Name",
       "price": "Price",
       "color": "Color",
-      "type": "Type"
+      "type": "Type",
+      "quantity": "Copies",
+      "manaCost": "Mana cost",
+      "category": "Category",
+      "ownership": "Collection"
     },
     "groups": {
       "none": "Ungrouped",
