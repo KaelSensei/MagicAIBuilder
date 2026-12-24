@@ -64,7 +64,7 @@ export async function sharedDeckMetadata({
         commander: commanderLabel,
         cardCount,
         bracket: bracketMessageValue(deck),
-        format: deck.format,
+        format: format.label,
       })
     : t("constructedDescription", { format: format.label, cardCount });
 
