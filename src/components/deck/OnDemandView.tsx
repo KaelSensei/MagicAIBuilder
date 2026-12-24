@@ -1,7 +1,7 @@
 "use client";
 /**
  * A view of the main deck whose code loads on demand (I-71 slice 7): the stacks,
- * or the text.
+ * the table or the text.
  *
  * Deck building (ui).
  *

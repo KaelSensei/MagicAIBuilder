@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import { ArrowDownAZ, ArrowUpAZ, Layers } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import { CollectionBadgesToggle } from "@/components/deck/CollectionBadgesToggle";
+import { useDeckSort } from "@/hooks/useDeckSort";
 import { useDeckStore } from "@/lib/deck/store";
 import type { SortField, GroupBy } from "@/lib/deck/sort";
 
@@ -48,27 +49,27 @@ interface SortGroupToolbarProps {
 const ROW_CLASS = "flex items-center gap-0.5 max-sm:flex-wrap";
 
 /**
+ * The fields the toolbar offers, and last the one a column heading of the Table
+ * view chose, when it is none of them: the toolbar always shows the deck's sort,
+ * in the other views too.
+ */
+function shownSortOptions(sortField: SortField): readonly SortOption[] {
+  return SORT_OPTIONS.some(({ field }) => field === sortField)
+    ? SORT_OPTIONS
+    : [...SORT_OPTIONS, { field: sortField, labelKey: sortField }];
+}
+
+/**
  * One button per field to sort the deck by; the chosen one pressed again turns
  * the order round. Reads and writes the deck store's sort.
  */
 export function SortButtons() {
   const t = useTranslations("builder");
-  const sortField = useDeckStore((s) => s.sortField);
-  const sortDirection = useDeckStore((s) => s.sortDirection);
-  const setSortField = useDeckStore((s) => s.setSortField);
-  const setSortDirection = useDeckStore((s) => s.setSortDirection);
-
-  function handleSortFieldClick(field: SortField) {
-    if (field === sortField) {
-      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
-    } else {
-      setSortField(field);
-    }
-  }
+  const { sortField, sortDirection, sortBy } = useDeckSort();
 
   return (
     <div className={ROW_CLASS}>
-      {SORT_OPTIONS.map(({ field, labelKey }) => {
+      {shownSortOptions(sortField).map(({ field, labelKey }) => {
         const label = t(`sort.fields.${labelKey}`);
         const isActive = sortField === field;
         let activeSortHint = "";
@@ -81,7 +82,7 @@ export function SortButtons() {
             type="button"
             key={field}
             aria-pressed={isActive}
-            onClick={() => handleSortFieldClick(field)}
+            onClick={() => sortBy(field)}
             className={cn(
               "flex items-center gap-0.5 rounded px-2 py-1 text-xs transition-colors",
               isActive

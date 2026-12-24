@@ -101,6 +101,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "once the player chooses Stacks view, in the deck's toolbar",
   },
   {
+    file: "src/components/deck/DeckTableView.tsx",
+    loadedBy: "src/components/deck/DeckTableViewSlot.tsx",
+    shown: "once the player chooses Table view, in the deck's toolbar",
+  },
+  {
     file: "src/components/deck/TextView.tsx",
     loadedBy: "src/components/deck/TextViewSlot.tsx",
     shown: "once the player chooses Text view, in the deck's toolbar",
