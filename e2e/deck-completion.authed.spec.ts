@@ -81,6 +81,11 @@ test("proposes an owned card for a Commander deck and adds it", async ({
     .getByRole("listitem")
     .filter({ hasText: "Sol Ring" });
   await expect(line.first()).toContainText("Ramp: 0 → 1");
+  await expect(
+    page.getByText(
+      /^Cards you own: \d+ of 1 now → \d+ of \d+ with these cards\./
+    )
+  ).toBeVisible();
   await testInfo.attach("proposal", {
     body: await page.screenshot({ fullPage: true }),
     contentType: "image/png",
