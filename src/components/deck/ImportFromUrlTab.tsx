@@ -1,6 +1,6 @@
 "use client";
 // Import deck from supported URL sources (Moxfield, Archidekt, MTGTop8, MTGDecks, EDHRec)
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Loader2,
@@ -15,9 +15,9 @@ import { siteCardsAsTheirFormatReadsThem } from "@/lib/deck/decklist-command-zon
 import type { DeckFormat } from "@/lib/deck/formats";
 import { lookUpDecklist, type DecklistLookup } from "@/lib/deck/import-lookup";
 import { useDeckStore } from "@/lib/deck/store";
+import type { Deck } from "@/lib/deck/types";
 import type { FormatNotice, UrlImportResult } from "@/lib/import/url-import";
 import { detectSource } from "@/lib/import/url-import";
-import type { ImportPreview } from "@/lib/import/import-preview";
 import { buildImportPreview } from "@/lib/import/import-preview";
 import {
   readUrlImportFailure,
@@ -29,6 +29,7 @@ import {
   NO_SHORTFALL,
   planUrlImport,
 } from "@/components/deck/deck-import";
+import { ImportFormatOffer } from "@/components/deck/ImportFormatOffer";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
@@ -81,6 +82,13 @@ interface ImportFromUrlTabProps {
   readonly onPasteInstead?: () => void;
 }
 
+/** Whether a deck holds no card yet, so no card was chosen for its present format. */
+function isEmptyDeck(deck: Deck | null): boolean {
+  if (deck === null) return false;
+  const { cards, commander, partner, companion } = deck;
+  return cards.length === 0 && !commander && !partner && !companion;
+}
+
 function statusTextClass(status: ImportStatus): string {
   if (status === "error") return "text-red-400";
   if (status === "done") return "text-green-400";
@@ -101,8 +109,9 @@ export function ImportFromUrlTab({
   const [ignored, setIgnored] = useState<readonly string[]>([]);
   const [shortfall, setShortfall] = useState(NO_SHORTFALL);
   const [formatNotice, setFormatNotice] = useState<FormatNotice | null>(null);
-  const [preview, setPreview] = useState<ImportPreview | null>(null);
-  const [pendingResult, setPendingResult] = useState<UrlImportResult | null>(null);
+  // The deck as its site gave it, until the player imports it or cancels.
+  const [fetchedDeck, setFetchedDeck] = useState<UrlImportResult | null>(null);
+  const [takesSiteFormat, setTakesSiteFormat] = useState(false);
   // Kept once imported, since the lines that fell back stay listed under the result.
   const [lookup, setLookup] = useState<DecklistLookup | null>(null);
 
@@ -117,13 +126,33 @@ export function ImportFromUrlTab({
     setIgnored([]);
     setShortfall(NO_SHORTFALL);
     setFormatNotice(null);
-    setPreview(null);
-    setPendingResult(null);
+    setFetchedDeck(null);
     setLookup(null);
   };
 
   const importActions = useDeckImportActions();
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
+  const setFormat = useDeckStore((s) => s.setFormat);
+
+  // The site's format, while it is not the open deck's; the deck is read in it once accepted.
+  const offeredFormat =
+    fetchedDeck?.format === format ? undefined : fetchedDeck?.format;
+  const targetFormat = (takesSiteFormat && offeredFormat) || format;
+  const pendingResult = useMemo(
+    () =>
+      fetchedDeck && {
+        ...fetchedDeck,
+        cards: siteCardsAsTheirFormatReadsThem(fetchedDeck.cards, targetFormat),
+      },
+    [fetchedDeck, targetFormat]
+  );
+  const preview = useMemo(
+    () =>
+      pendingResult && lookup
+        ? buildImportPreview(pendingResult, lookup.cards)
+        : null,
+    [pendingResult, lookup]
+  );
 
   /** Explains why the deck could not be fetched; only a Moxfield refusal offers the paste tab. */
   const showFailure = (failure: UrlImportFailure) => {
@@ -162,18 +191,18 @@ export function ImportFromUrlTab({
       }
 
       const fetched = (await res.json()) as UrlImportResult;
-      const cards = siteCardsAsTheirFormatReadsThem(fetched.cards, format);
-      const result = { ...fetched, cards };
-      setFormatNotice(result.formatNotice ?? null);
-      const names = new Set(result.cards.map((card) => card.name));
+      setFormatNotice(fetched.formatNotice ?? null);
+      const names = new Set(fetched.cards.map((card) => card.name));
 
       setMessage(t("import.validating", { count: names.size }));
-      const found = await lookUpDecklist(result.cards);
-      const nextPreview = buildImportPreview(result, found.cards);
-      setPendingResult(result);
+      const found = await lookUpDecklist(
+        siteCardsAsTheirFormatReadsThem(fetched.cards, format)
+      );
+      setFetchedDeck(fetched);
+      // A deck with cards was built for its own format, so there the player asks for the change.
+      setTakesSiteFormat(isEmptyDeck(useDeckStore.getState().getActiveDeck()));
       setLookup(found);
-      setPreview(nextPreview);
-      setIgnored(nextPreview.ignoredNames);
+      setIgnored(buildImportPreview(fetched, found.cards).ignoredNames);
       setStatus("preview");
       setMessage(t("import.url.previewReady"));
     } catch (err) {
@@ -188,6 +217,12 @@ export function ImportFromUrlTab({
     if (!pendingResult || !lookup || status === "loading") return;
     setStatus("loading");
     try {
+      // First, so that the deck takes the cards by the rules of the format it ends in.
+      if (targetFormat !== format && !(await setFormat(targetFormat))) {
+        setStatus("error");
+        setMessage(t("import.url.sourceFormat.notSaved"));
+        return;
+      }
       const outcome = await importIntoDeck(
         planUrlImport(pendingResult.cards, lookup.cards, lookup.printings),
         importActions
@@ -206,8 +241,7 @@ export function ImportFromUrlTab({
           ignored: ignored.length,
         })
       );
-      setPreview(null);
-      setPendingResult(null);
+      setFetchedDeck(null);
       // The dialog stays open while there is a missing card, copy or printing to read about.
       const missing =
         ignored.length +
@@ -298,8 +332,18 @@ export function ImportFromUrlTab({
               : t("import.url.noDuplicates")}
           </p>
           <ImportLeftOutTags lines={preview.taggedLines} />
+          {offeredFormat && (
+            <ImportFormatOffer
+              source={SOURCE_LABELS[preview.source] ?? preview.source}
+              listed={offeredFormat}
+              current={format}
+              accepted={takesSiteFormat}
+              disabled={status === "loading"}
+              onChange={setTakesSiteFormat}
+            />
+          )}
           <div className="flex justify-end gap-2 pt-1">
-            <Button type="button" variant="secondary" size="sm" onClick={() => { setPreview(null); setPendingResult(null); setLookup(null); setStatus("idle"); setMessage(""); }}>{t("import.url.cancelPreview")}</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => { setFetchedDeck(null); setLookup(null); setStatus("idle"); setMessage(""); }}>{t("import.url.cancelPreview")}</Button>
             <Button type="button" variant="primary" size="sm" onClick={confirmImport}>{t("import.url.confirmImport")}</Button>
           </div>
         </div>

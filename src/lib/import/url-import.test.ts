@@ -475,6 +475,44 @@ describe("importFromUrl", () => {
     expect(result.formatNotice).toEqual({ kind: "not-commander" });
   });
 
+  // Archidekt's own names for its codes, in its site bundle: `EDH: 3`, `ONE_V_ONE_COMMANDER: 11`,
+  // `DUEL_COMMANDER: 12` (https://archidekt.com/search/decks, read 2026-12-24).
+  it.each([
+    { deckFormat: 12, format: "duel", formatNotice: undefined },
+    { deckFormat: 3, format: undefined, formatNotice: undefined },
+    // 1v1 Commander is a format of its own, with another ban list.
+    {
+      deckFormat: 11,
+      format: undefined,
+      formatNotice: { kind: "not-commander" },
+    },
+  ])(
+    "Archidekt: reads deck format $deckFormat as $format",
+    async ({ deckFormat, format, formatNotice }) => {
+      vi.spyOn(http, "httpGet").mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            name: "Ezuri",
+            deckFormat,
+            cards: [
+              {
+                quantity: 1,
+                categories: ["Commander"],
+                card: { oracleCard: { name: "Ezuri, Renegade Leader" } },
+              },
+            ],
+          }),
+          { status: 200 }
+        )
+      );
+
+      const result = await importFromUrl("https://archidekt.com/decks/23088237");
+
+      expect(result.format).toBe(format);
+      expect(result.formatNotice).toEqual(formatNotice);
+    }
+  );
+
   it("TappedOut: throws when export is empty", async () => {
     vi.spyOn(http, "httpGet").mockResolvedValueOnce(
       new Response("  \n\t  ", { status: 200 })

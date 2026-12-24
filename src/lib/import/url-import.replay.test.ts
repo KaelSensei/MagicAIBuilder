@@ -321,6 +321,7 @@ describe("MTGTop8 MTGO export", () => {
     ]);
     expect(received[0]?.headers.get("user-agent")).toBe(USER_AGENT);
     expect(imported.name).toBe(`MTGTop8 deck #${MTGTOP8_RECORDED_DECK_ID}`);
+    expect(imported.ignored).toEqual([]);
     const main = imported.cards.filter(
       (card) => card.zone === "main" && !card.isCommander
     );
@@ -362,6 +363,23 @@ describe("MTGTop8 MTGO export", () => {
     "1 Tymna the Weaver",
     "1 Thrasios, Triton Hero",
   ]);
+
+  // MTGTop8's "EDH" is Duel Commander (`mtgtop8-command-zone.ts`); no other code or missing code
+  // says so.
+  it.each([
+    { code: "EDH", format: "duel" },
+    { code: "cEDH", format: undefined },
+    { code: undefined, format: undefined },
+  ])(
+    "reads the deck address's format code $code as $format",
+    async ({ code, format }) => {
+      server.use(exportAnswers(PARTNER_PAIR_EXPORT));
+
+      const imported = await importFromUrl(deckUrl("9001", code));
+
+      expect(imported.format).toBe(format);
+    }
+  );
 
   /** A 60-card main deck and a 15-card sideboard. */
   const CONSTRUCTED_EXPORT = exportBody([

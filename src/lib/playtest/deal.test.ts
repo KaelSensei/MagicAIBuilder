@@ -394,3 +394,20 @@ describe("the shuffle", () => {
     ]);
   });
 });
+
+// Duel Commander is a two-player format (duelcommander.org), and so are the constructed ones: a
+// multiplayer answer kept from another deck must not give them a free mulligan.
+describe("a format that is always played by two", () => {
+  it.each(["duel", "modern"] as const)(
+    "deals %s as a two-player game, whatever table size it is asked for",
+    (format) => {
+      const setup = buildSetup(aDeck({ format }), { multiplayer: true });
+
+      expect(setup).toMatchObject({
+        multiplayer: false,
+        firstMulliganFree: false,
+        startingLife: 20,
+      });
+    }
+  );
+});
