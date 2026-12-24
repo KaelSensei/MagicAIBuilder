@@ -152,6 +152,29 @@ describe("PublicDeckActions", () => {
     );
   });
 
+  it("prints the guide, not the deck's text, while the Text view shows", () => {
+    const sheet = document.createElement("div");
+    sheet.setAttribute("data-deck-print", "");
+    document.body.append(sheet);
+    const takesThePage = () => document.querySelector("[data-deck-print]");
+    const printed: (Element | null)[] = [];
+    const print = vi
+      .spyOn(window, "print")
+      .mockImplementation(() => void printed.push(takesThePage()));
+    renderWithIntl(
+      <PublicDeckActions deckId="source" deckName="Original" isSignedIn />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Print guide" }));
+    expect(printed).toEqual([null]);
+
+    // The browser's own Print gives the text again.
+    fireEvent(window, new Event("afterprint"));
+    expect(takesThePage()).toBe(sheet);
+    sheet.remove();
+    print.mockRestore();
+  });
+
   it("prints the public deck guide", () => {
     const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
     renderWithIntl(

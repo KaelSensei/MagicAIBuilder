@@ -64,6 +64,11 @@ const deck: PublicDeck = {
   user: null,
 };
 
+// The page remembers its reader's view in the browser, which every test here shares.
+beforeEach(() => {
+  localStorage.clear();
+});
+
 describe("PublicDeckView card count", () => {
   it("shows the singular French card count", () => {
     renderWithIntl(<PublicDeckView deck={deck} isSignedIn={false} />, {

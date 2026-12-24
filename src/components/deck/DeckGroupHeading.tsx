@@ -20,6 +20,7 @@ import { useTranslations } from "next-intl";
 import { GroupPriceSubtotal } from "@/components/deck/GroupPriceSubtotal";
 import { cn } from "@/components/ui/utils";
 import { copiesOf } from "@/lib/deck/counted-copies";
+import type { CardGroup } from "@/lib/deck/sort";
 import type { DeckCard } from "@/lib/deck/types";
 
 interface DeckGroupHeadingProps {
@@ -32,6 +33,11 @@ interface DeckGroupHeadingProps {
   readonly onToggle: () => void;
   /** Whether a dragged card is over the group; a folded one has only its heading to say so. */
   readonly isDropTarget?: boolean;
+}
+
+/** What the heading counts: the whole group, and the matches while the filter is on. */
+export function headedCards({ cards, allCards }: CardGroup) {
+  return allCards ? { cards: allCards, matches: cards } : { cards };
 }
 
 /**

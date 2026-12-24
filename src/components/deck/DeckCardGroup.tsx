@@ -14,7 +14,7 @@
 import { useDroppable } from "@dnd-kit/core";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { DeckGroupHeading } from "@/components/deck/DeckGroupHeading";
+import { DeckGroupHeading, headedCards } from "@/components/deck/DeckGroupHeading";
 import { cn } from "@/components/ui/utils";
 import { useGroupFold } from "@/hooks/useGroupFold";
 import { TOP_MANA_VALUE_GROUP, type CardGroup } from "@/lib/deck/sort";
@@ -34,11 +34,6 @@ interface DeckCardGroupProps {
 export function useShownFold(deckId: string, group: CardGroup) {
   const { folded, toggle } = useGroupFold(deckId, group.key);
   return { folded: folded && group.allCards === undefined, toggle };
-}
-
-/** What the heading counts: the whole group, and the matches while the filter is on. */
-export function headedCards({ cards, allCards }: CardGroup) {
-  return allCards ? { cards: allCards, matches: cards } : { cards };
 }
 
 /** The mana colour each colour group stands for, by the group's key. */

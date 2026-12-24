@@ -1,7 +1,7 @@
 import React from "react";
 import { act, screen, within, type RenderResult } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { renderWithProviders } from "@/test/render";
 import { aDeck } from "@/test/builders/deck";
@@ -31,6 +31,11 @@ vi.mock(
   import("@/i18n/navigation"),
   () => import("@/test/i18n-navigation-stub")
 );
+
+// The page remembers its reader's view in the browser, which every test here shares.
+beforeEach(() => {
+  localStorage.clear();
+});
 
 /** Where the share link's table view lives. */
 const TABLE_HREF = "/share/abc123XYZ-_0/table";
