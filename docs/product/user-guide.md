@@ -630,14 +630,16 @@ Switch between **Grid view** (card art) and **List view** (table with quantity c
 
 Use the **search bar** to filter your collection by card name. The **Show** list narrows it to the foils, the non-foils, or the cards **without a price**. The three figures, **Copy** and **CSV** always cover your whole collection.
 
+**Set** shows the cards of one set. Press it, then pick the set among those you own cards of, listed by name with the number of copies, or type a part of its name or its code, such as `mh2`. It works together with the search, **Show** and **Sort by**, and the **×** beside it shows every set again. Your collection stores printings without their sets, so the app reads them from Scryfall when you open the list: a few seconds for hundreds of cards, a few minutes for a collection of 20,000 different ones. This browser then remembers them and asks only for new cards. The list says how many copies have no known set, or could not be read.
+
 **Sort by** orders the cards by name, by the value of all the copies of a card, by the price of one copy, or by the number of copies. Cards without a price come last in both price orders. A card you edit keeps its place until you choose another view, so it does not move away under the pointer.
 
-A large collection is shown 120 cards at a time, with the pages above and below the cards. This browser remembers the layout and the order for your next visit; the search and the **Show** list start afresh.
+A large collection is shown 120 cards at a time, with the pages above and below the cards. This browser remembers the layout and the order for your next visit; the search, the **Show** list and the **Set** start afresh.
 
 ### Seeing Card Art + Changing Printings
 
 - **List view**: hover a card name to see its **image preview**.
-- **Grid view**: hover a card and click **Art** to open the **printings modal**.
+- **Grid view**: hover a card and click **Art** to open the **printings modal**. On a touch screen, **Art** stands under the card.
 - **List view**: hover a row and click the small **image** icon to open the **printings modal**.
 
 Selecting a printing updates the saved art/printing for that collection entry.
@@ -646,7 +648,7 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 **In List view:** Use the `−` and `+` buttons next to each card to adjust quantity. Setting to 0 removes the card.
 
-**In Grid view:** Hover over a card to see quantity controls and a Remove button.
+**In Grid view:** Hover over a card to see quantity controls and a Remove button. On a touch screen, they are always shown, under the card.
 
 **When a change is not saved:** a message names the card, and the page goes back to the last saved quantity or printing; use the same control again to retry. When your session has ended, the page says so and offers **Sign in** instead. So does the message after **Own** in the search results and **Add to my collection** on a deck row: sign in from it and you come back to the same page. The **Add Card** dialog keeps the card, quantity, condition and finish you chose, and tells a search that failed from one that found no card. In a deck, **Mark all owned** says how many cards were not added; pressing it again sends only those.
 

@@ -65,7 +65,8 @@
     "changeArtFor": "Changer l'art pour {name}",
     "art": "Art",
     "remove": "Retirer",
-    "removeCardFromCollection": "Retirer {name} de la collection"
+    "removeCardFromCollection": "Retirer {name} de la collection",
+    "cardActions": "Actions pour {name}"
   },
   "viewMode": {
     "gridView": "Vue grille",
@@ -78,6 +79,22 @@
     "foil": "Foil",
     "nonfoil": "Non foil",
     "unpriced": "Sans prix"
+  },
+  "set": {
+    "control": "Extension : {set}",
+    "all": "Toutes les extensions",
+    "named": "{name} ({code})",
+    "clear": "Afficher toutes les extensions",
+    "title": "Afficher une extension",
+    "search": "Nom ou code de l’extension",
+    "progress": "{read, number} cartes vérifiées sur {total, number}",
+    "hint": "Votre collection n’enregistre pas les extensions : elles sont lues sur Scryfall, puis ce navigateur les retient.",
+    "copies": "{count, plural, one {# exemplaire} other {# exemplaires}}",
+    "noMatch": "Aucune extension ne correspond à votre recherche.",
+    "none": "Aucune de vos cartes n’a d’extension connue.",
+    "unknown": "{count, plural, one {# exemplaire n’a pas d’extension connue.} other {# exemplaires n’ont pas d’extension connue.}}",
+    "failed": "{count, plural, one {L’extension de # exemplaire n’a pas pu être lue.} other {Les extensions de # exemplaires n’ont pas pu être lues.}}",
+    "retry": "Réessayer"
   },
   "sort": {
     "label": "Trier par",
