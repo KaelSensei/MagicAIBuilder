@@ -66,6 +66,7 @@ function aProposal(
       ],
     },
     slotsLeft: 0,
+    ownedCopies: [],
     ownedCards: 40,
     ownedCardsRead: 40,
     lines: [aLine(STONE), aLine(OPT)],

@@ -6,6 +6,7 @@
  */
 import type { BracketLevel } from "@/lib/constants/brackets";
 import type { CompletionCombos } from "./completion-combo-guard";
+import type { OwnedCopies } from "./completion-owned-share";
 import type { HeldBasicRow } from "./held-basics";
 import type { CompletionLine, CompletionProposal } from "./propose-completion";
 import type { Deck, DeckCard } from "./types";
@@ -51,6 +52,11 @@ export interface CompletionAnswer extends Omit<CompletionProposal, "lines"> {
   readonly alternativeCards: readonly CompletionAnswerCard[];
   /** Whether two-card combos were looked up, and the cards left out for one. */
   readonly combos: CompletionCombos;
+  /**
+   * The copies owned of the deck's cards and of the offered ones, from which the page counts the
+   * owned share (7.4). A card left out is not owned; the rest of the collection is not sent.
+   */
+  readonly ownedCopies: readonly OwnedCopies[];
   /** Different cards owned. */
   readonly ownedCards: number;
   /** How many of them were read and could be proposed; fewer than `ownedCards` when some were not. */

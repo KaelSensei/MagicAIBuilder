@@ -382,6 +382,7 @@ The check does not yet count cards that make Treasures.
 For a Commander deck that has its commander, **Complete** in your deck list opens a page that proposes cards **you own** for what the deck still lacks. Nothing is added until you press a button.
 
 - **Jobs of the deck** counts the ramp, card draw, removal, board wipes, protection and tutors you have now, and what you would have with the proposed cards. The numbers aimed at come from the bracket guide and follow the deck's **target bracket**; they are advice, not rules.
+- **Cards you own** says how many of the deck's cards are in your collection, now and with the proposed cards. Any printing counts, basic lands count as owned, and a copy may already be in another of your decks. The **Collection** panel of the editor counts exact printings, so it may show fewer.
 - **Each proposed card** says which job it does and how far it brings you. Cards in this deck's **Considering** come first. A card may already be in another of your decks.
 - **Your choices.** The cards are grouped by job. Under each one, the **alternatives** list up to four other cards you own for the same slot, with their reasons: **Swap in** puts one in its place. **Skip** leaves the slot open, and **Fill this role** brings back the cards you skipped for a job. The counts, the lands and the buttons follow at once, and nothing is written until you add. One card is never in two slots.
 - **Basic lands** are proposed for the slots kept for lands, shared between your colours, with the count each colour aims at. You are assumed to own them.

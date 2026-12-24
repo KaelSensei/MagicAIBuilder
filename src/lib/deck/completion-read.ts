@@ -44,7 +44,8 @@ export type CompletionRead =
 /** The part of the pool that was read. */
 interface PoolRead {
   readonly candidates: readonly CompletionCandidate[];
-  readonly ownedCards: number;
+  /** Every card the player owns, read or not. */
+  readonly owned: readonly OwnedPoolCard[];
 }
 
 /**
@@ -102,7 +103,7 @@ async function readPool(
   if (read.kind === "blocked") return read;
 
   return {
-    ownedCards: owned.length,
+    owned,
     candidates: read.cards.filter(isScryfallCard).flatMap((card) => {
       const availability = asked.get(card.id);
       return availability === undefined ? [] : [{ card, availability }];
@@ -130,7 +131,7 @@ const combosOf: CombosOfList = async (list) => {
 
 async function answerOf(
   { deck, version }: { readonly deck: Deck; readonly version: number },
-  { candidates, ownedCards }: PoolRead
+  { candidates, owned }: PoolRead
 ): Promise<CompletionAnswer> {
   const checked = await proposeWithoutCombos(
     { deck, bracket: deck.targetBracket, pool: candidates },
@@ -140,7 +141,7 @@ async function answerOf(
     ...checked,
     deck,
     version,
-    ownedCards,
+    owned,
     ownedCardsRead: candidates.length,
   });
 }
