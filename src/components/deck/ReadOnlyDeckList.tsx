@@ -1,33 +1,33 @@
 "use client";
 /**
- * A deck's cards as a reader sees them: by category in columns of text, or as
- * whole cards.
+ * A deck's cards as a reader sees them: by category in columns of text, as
+ * whole cards, as stacks, or as a text to copy and print (I-37 requirement 2.8).
  *
  * Deck building (ui), shared by the public deck page and the share link's
- * page. The text view reports the card under the pointer, so the page can show
- * it whole beside the list; the card view gives the same images to a reader
- * without a pointer. Nothing here edits a deck.
+ * page. The list reports the card under the pointer, so the page can show it
+ * whole beside the list; the card view gives the same images to a reader
+ * without a pointer. The stacks and the text load on demand (`reader-views`).
+ * Nothing here edits a deck.
  *
  * @module deck/ReadOnlyDeckList
  */
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { LayoutGrid, List } from "lucide-react";
-import {
-  SegmentedControl,
-  type SegmentedOption,
-} from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
+import { useShownReaderView } from "@/hooks/useShownReaderView";
+import { OnDemandView } from "./OnDemandView";
 import {
   groupCards,
   ImageGroup,
   TextGroup,
   useCategoryName,
+  type CardGroup,
   type ReadOnlyCard,
+  type ReadOnlyDeck,
 } from "./ReadOnlyCardGroups";
+import { readerStacksCode, readerTextCode } from "./reader-views";
+import { ReaderViewSwitch } from "./ReaderViewSwitch";
 import { LIST_COLUMNS_CLASS, LIST_FILTER_CLASS } from "./deck-showcase-layout";
-
-type ListView = "list" | "cards";
 
 const ALL = "all";
 
@@ -68,43 +68,79 @@ function CategoryButton({
 }
 
 interface ReadOnlyDeckListProps {
-  /** The deck's stored format. */
-  readonly format: string;
+  readonly deck: ReadOnlyDeck;
+  /** The command zone, which the page shows beside the list; the text names it too. */
+  readonly commandZone: readonly ReadOnlyCard[];
+  /** Every other card of the deck. */
   readonly cards: readonly ReadOnlyCard[];
   /** Called with the card under the pointer, then `null` once it leaves. */
   readonly onPreview: (card: ReadOnlyCard | null) => void;
 }
 
-/**
- * The list with its category filter and its two views. It opens on the text
- * view, which shows a hundred cards on one screen.
- */
-export function ReadOnlyDeckList({
-  format,
+interface ShownCardsProps extends ReadOnlyDeckListProps {
+  /** The categories to show, in the page's order. */
+  readonly shown: readonly CardGroup[];
+  /** Whether the reader chose one category. */
+  readonly isFiltered: boolean;
+}
+
+/** The chosen categories, in the view the reader chose. */
+function ShownCards({
+  deck,
+  commandZone,
   cards,
   onPreview,
-}: ReadOnlyDeckListProps) {
+  shown,
+  isFiltered,
+}: ShownCardsProps) {
+  const view = useShownReaderView();
+  switch (view) {
+    case "list":
+      return (
+        <div className={LIST_COLUMNS_CLASS}>
+          {shown.map((group) => (
+            <TextGroup
+              key={group.id}
+              group={group}
+              format={deck.format}
+              onPreview={onPreview}
+            />
+          ))}
+        </div>
+      );
+    case "cards":
+      return shown.map((group) => <ImageGroup key={group.id} group={group} />);
+    case "stacks":
+      return <OnDemandView code={readerStacksCode} view={{ groups: shown }} />;
+    case "text":
+      return (
+        <OnDemandView
+          code={readerTextCode}
+          view={{ deck, commandZone, cards, groups: shown, isFiltered }}
+        />
+      );
+    default: {
+      const unhandled: never = view;
+      return unhandled;
+    }
+  }
+}
+
+/**
+ * The deck with its category filter and its views. It opens on the view this
+ * browser remembers, at first the list, which shows a hundred cards on one
+ * screen.
+ */
+export function ReadOnlyDeckList(props: ReadOnlyDeckListProps) {
+  const { cards } = props;
   const t = useTranslations("deck.share");
   const categoryName = useCategoryName();
   const [category, setCategory] = useState<string>(ALL);
-  const [view, setView] = useState<ListView>("list");
   const groups = useMemo(() => groupCards(cards), [cards]);
-  const shown =
-    category === ALL ? groups : groups.filter((group) => group.id === category);
-  const views: readonly SegmentedOption<ListView>[] = [
-    {
-      value: "list",
-      label: t("listView"),
-      icon: <List className="h-4 w-4" />,
-      hideLabel: true,
-    },
-    {
-      value: "cards",
-      label: t("cardsView"),
-      icon: <LayoutGrid className="h-4 w-4" />,
-      hideLabel: true,
-    },
-  ];
+  const isFiltered = category !== ALL;
+  const shown = isFiltered
+    ? groups.filter((group) => group.id === category)
+    : groups;
 
   if (groups.length === 0) return null;
 
@@ -118,7 +154,7 @@ export function ReadOnlyDeckList({
         >
           <CategoryButton
             label={t("filterAll")}
-            pressed={category === ALL}
+            pressed={!isFiltered}
             onPress={() => setCategory(ALL)}
           />
           {groups.map((group) => (
@@ -131,28 +167,9 @@ export function ReadOnlyDeckList({
             />
           ))}
         </div>
-        <SegmentedControl
-          aria-label={t("layout")}
-          options={views}
-          value={view}
-          onChange={setView}
-          className="shrink-0"
-        />
+        <ReaderViewSwitch />
       </div>
-      {view === "list" ? (
-        <div className={LIST_COLUMNS_CLASS}>
-          {shown.map((group) => (
-            <TextGroup
-              key={group.id}
-              group={group}
-              format={format}
-              onPreview={onPreview}
-            />
-          ))}
-        </div>
-      ) : (
-        shown.map((group) => <ImageGroup key={group.id} group={group} />)
-      )}
+      <ShownCards {...props} shown={shown} isFiltered={isFiltered} />
     </div>
   );
 }

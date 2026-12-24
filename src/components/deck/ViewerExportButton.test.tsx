@@ -15,10 +15,8 @@ import {
   aChunkLoadError,
   controlledImport,
 } from "@/lib/async/testing/controlled-import";
-import type {
-  ViewerExportRow,
-  ViewerExportSource,
-} from "@/lib/deck/viewer-export-deck";
+import type { ViewerExportRow } from "@/lib/deck/viewer-deck-card";
+import type { ViewerExportSource } from "@/lib/deck/viewer-export-deck";
 import { logger } from "@/lib/logger";
 import { platformRouteStandIn } from "@/lib/scryfall/testing/platform-route-handler";
 import { aScryfallCard } from "@/test/builders/scryfall";
