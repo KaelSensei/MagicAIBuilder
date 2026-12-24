@@ -28,6 +28,18 @@ export interface ExportedCardCount {
  */
 const COMMANDER_FORMAT_CODES: ReadonlySet<string> = new Set(["EDH", "cEDH"]);
 
+/** MTGTop8's code for Duel Commander; see {@link COMMANDER_FORMAT_CODES} for its recording. */
+const DUEL_COMMANDER_CODE = "EDH";
+
+/**
+ * Whether a deck URL's format code says the deck is a Duel Commander deck.
+ *
+ * @param formatCode - the `f=` value, or null when the URL has none
+ */
+export function isMtgTop8DuelCommander(formatCode: string | null): boolean {
+  return formatCode === DUEL_COMMANDER_CODE;
+}
+
 /** CR 903.5a: a Commander deck holds exactly 100 cards, its commander included. */
 const COMMANDER_DECK_SIZE = 100;
 

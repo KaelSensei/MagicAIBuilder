@@ -24,14 +24,14 @@ import { getFormatConfig, type DeckFormat } from "@/lib/deck/formats";
 import { OPENING_HAND_SIZE } from "@/lib/deck/game-constants";
 import type { PlaytestDeps, PlaytestEngine } from "./engine";
 import { createPlaytestState, MAX_IMAGINED_OPPONENTS } from "./engine";
-import { isFirstMulliganFree, isMultiplayerByDefault } from "./free-mulligan";
+import {
+  isFirstMulliganFree,
+  isMultiplayerByDefault,
+  offersMultiplayerChoice,
+} from "./free-mulligan";
 
-/** The deck as dealt at the start, so a reset does not depend on live zones. */
-export interface PlaytestSetup {
-  /** One entry per physical card the engine shuffles into the library. */
-  readonly cards: readonly DeckCard[];
-  /** Commanders, which start in the command zone instead (CR 903.6). */
-  readonly commandZone: readonly DeckCard[];
+/** What a format and a table size give a game before its first card is drawn. */
+export interface SessionRules {
   /** The format's starting life total at this session's table size. */
   readonly startingLife: number;
   /**
@@ -43,6 +43,14 @@ export interface PlaytestSetup {
   readonly firstMulliganFree: boolean;
   /** The imagined opponents the commander-damage tally offers; 0 when the format has none. */
   readonly commanderDamageOpponents: number;
+}
+
+/** The deck as dealt at the start, so a reset does not depend on live zones. */
+export interface PlaytestSetup extends SessionRules {
+  /** One entry per physical card the engine shuffles into the library. */
+  readonly cards: readonly DeckCard[];
+  /** Commanders, which start in the command zone instead (CR 903.6). */
+  readonly commandZone: readonly DeckCard[];
   /**
    * The main-deck copies a new-card trial starts in the opening hand, never also in `cards`;
    * empty for a random deal. Kept so a reset deals them again.
@@ -78,7 +86,8 @@ export interface PlaytestOptions {
    * mulligan free (CR 103.5c), gives the starting player a draw on turn 1
    * (CR 103.8c) and sets Brawl's life total (CR 903.12f). The app stores no
    * pod size, so an unanswered question falls back on the format's usual
-   * table (`isMultiplayerByDefault`).
+   * table (`isMultiplayerByDefault`). Ignored in a format always played by
+   * two, such as Duel Commander (`offersMultiplayerChoice`).
    */
   readonly multiplayer?: boolean;
   /**
@@ -182,6 +191,31 @@ function splitTrialCards(
 }
 
 /**
+ * Settles the rules a game of `format` starts under.
+ *
+ * @param format - the deck's format
+ * @param multiplayer - the player's answer; left out, the format's usual table. A format always
+ *   played by two players, such as Duel Commander, stays at two whatever the answer
+ * @returns the starting life, the table size, the first mulligan and the commander-damage tally
+ */
+export function sessionRules(
+  format: DeckFormat,
+  multiplayer: boolean = isMultiplayerByDefault(format)
+): SessionRules {
+  const isMultiplayer = multiplayer && offersMultiplayerChoice(format);
+  const { startingLife } = getFormatConfig(format);
+  return {
+    // CR 903.12f: Brawl starts at 25 in a two-player game and at 30 in a multiplayer one.
+    startingLife: isMultiplayer
+      ? startingLife.multiplayer
+      : startingLife.twoPlayer,
+    multiplayer: isMultiplayer,
+    firstMulliganFree: isFirstMulliganFree(format, isMultiplayer),
+    commanderDamageOpponents: commanderDamageOpponents(format, isMultiplayer),
+  };
+}
+
+/**
  * Splits a deck into the library the engine shuffles and the command zone, and settles the
  * session rules the table size decides.
  *
@@ -199,25 +233,8 @@ export function buildSetup(
   deck: Deck,
   options: PlaytestOptions
 ): PlaytestSetup {
-  const { hasCommander, startingLife: lifeByTable } = getFormatConfig(
-    deck.format
-  );
-  const multiplayer =
-    options.multiplayer ?? isMultiplayerByDefault(deck.format);
-  // CR 903.12f: Brawl starts at 25 in a two-player game and at 30 in a multiplayer one.
-  const startingLife = multiplayer
-    ? lifeByTable.multiplayer
-    : lifeByTable.twoPlayer;
-  const firstMulliganFree = isFirstMulliganFree(deck.format, multiplayer);
-  const rules = {
-    startingLife,
-    multiplayer,
-    firstMulliganFree,
-    commanderDamageOpponents: commanderDamageOpponents(
-      deck.format,
-      multiplayer
-    ),
-  };
+  const { hasCommander } = getFormatConfig(deck.format);
+  const rules = sessionRules(deck.format, options.multiplayer);
   const commanders = [deck.commander, deck.partner].filter(
     (card): card is DeckCard => card !== null
   );

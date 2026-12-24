@@ -13,6 +13,7 @@
  * All external calls happen server-side (called from /api/import/url).
  */
 
+import type { DeckFormat } from "@/lib/deck/formats";
 import { sourcePrinting, type PrintingFacts, type SourcePrinting } from "@/lib/deck/line-printing";
 
 export type ImportSource =
@@ -42,6 +43,12 @@ export interface UrlImportResult {
   readonly source: ImportSource;
   readonly cards: readonly UrlImportCard[];
   readonly ignored: readonly string[];
+  /**
+   * The format the source lists the deck in, where the source's own value for it is confirmed:
+   * Duel Commander on Archidekt and MTGTop8. Absent otherwise. Moxfield's value is not read: it
+   * refuses the app's requests, so no answer of it confirms one (I-42 slice 5).
+   */
+  readonly format?: DeckFormat;
   /** What the player should know of the deck's format; absent for a Commander deck. */
   readonly formatNotice?: FormatNotice;
 }
@@ -124,6 +131,7 @@ import { fetchMoxfieldJson } from "./moxfield-client";
 import { UrlImportError } from "./url-import-failure";
 import {
   isMtgTop8CommandZone,
+  isMtgTop8DuelCommander,
   mtgTop8FormatCode,
 } from "./mtgtop8-command-zone";
 
@@ -299,7 +307,30 @@ interface ArchidektDeck {
   cards: ArchidektCard[];
   /** Category metadata — the source of truth for what the deck actually runs */
   categories?: ArchidektCategory[];
-  deckFormat?: number; // 3 = Commander
+  /** One of Archidekt's format codes; see {@link ARCHIDEKT_FORMAT}. */
+  deckFormat?: number;
+}
+
+/**
+ * Archidekt's codes for the formats the import tells apart, under its own names in its site bundle:
+ * `EDH: 3`, `DUEL_COMMANDER: 12` (https://archidekt.com/search/decks, read 2026-12-24). Its
+ * `ONE_V_ONE_COMMANDER: 11` is another format, which the app does not have.
+ */
+const ARCHIDEKT_FORMAT = { commander: 3, duelCommander: 12 } as const;
+
+/** What an Archidekt deck's format code tells the import. */
+function archidektFormat(
+  code: number | undefined
+): Pick<UrlImportResult, "format" | "formatNotice"> {
+  switch (code) {
+    case undefined:
+    case ARCHIDEKT_FORMAT.commander:
+      return {};
+    case ARCHIDEKT_FORMAT.duelCommander:
+      return { format: "duel" };
+    default:
+      return { formatNotice: { kind: "not-commander" } };
+  }
 }
 
 /**
@@ -360,12 +391,13 @@ async function importArchidekt(id: string): Promise<UrlImportResult> {
     });
   }
 
-  const formatNotice: FormatNotice | undefined =
-    data.deckFormat !== undefined && data.deckFormat !== 3
-      ? { kind: "not-commander" }
-      : undefined;
-
-  return { name: data.name, source: "archidekt", cards, ignored: [], formatNotice };
+  return {
+    name: data.name,
+    source: "archidekt",
+    cards,
+    ignored: [],
+    ...archidektFormat(data.deckFormat),
+  };
 }
 
 // ─── TappedOut ────────────────────────────────────────────────────────────────
@@ -438,7 +470,13 @@ async function importMtgTop8(
     ? mtgTop8CommandZone(exported)
     : exported;
 
-  return { name: `MTGTop8 deck #${deckId}`, source: "mtgtop8", cards, ignored: [] };
+  return {
+    name: `MTGTop8 deck #${deckId}`,
+    source: "mtgtop8",
+    cards,
+    ignored: [],
+    ...(isMtgTop8DuelCommander(formatCode) ? { format: "duel" } : {}),
+  };
 }
 
 // ─── MTGDecks ─────────────────────────────────────────────────────────────────
