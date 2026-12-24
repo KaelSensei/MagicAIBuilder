@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { CardNoteInline } from "@/components/card/CardNoteInline";
 import { CardRowMoreMenu } from "@/components/card/CardRowMoreMenu";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { PrintingSelectorModalSlot } from "@/components/card/PrintingSelectorModalSlot";
 import {
   DIMMED_ROW_ICON_BUTTON_CLASS,
@@ -106,6 +107,7 @@ function asCatalogCard(card: DeckCard): ScryfallCard {
  */
 export function CardQuantityStepper({ card }: { readonly card: DeckCard }) {
   const t = useTranslations("card.quantity");
+  const name = useLocalizedDeckName(card.name);
   const updateCardQuantity = useDeckStore((s) => s.updateCardQuantity);
   const format = useDeckStore((s) =>
     s.activeDeckId ? s.decks[s.activeDeckId]?.format : undefined
@@ -138,7 +140,7 @@ export function CardQuantityStepper({ card }: { readonly card: DeckCard }) {
   const canAdd = card.quantity < limit;
   return (
     <fieldset
-      aria-label={t("group", { name: card.name })}
+      aria-label={t("group", { name })}
       className={cn(
         "m-0 flex min-w-0 items-center shrink-0 border-0 p-0",
         PHONE_STEPPER_CLASS
@@ -148,7 +150,7 @@ export function CardQuantityStepper({ card }: { readonly card: DeckCard }) {
         type="button"
         disabled={!canRemove}
         onClick={() => void updateCardQuantity(card.id, -1)}
-        aria-label={t("remove", { name: card.name })}
+        aria-label={t("remove", { name })}
         className={
           canRemove ? ACCENT_ROW_ICON_BUTTON_CLASS : STEP_BUTTON_DISABLED_CLASS
         }
@@ -160,7 +162,7 @@ export function CardQuantityStepper({ card }: { readonly card: DeckCard }) {
         type="button"
         disabled={!canAdd}
         onClick={() => void updateCardQuantity(card.id, 1)}
-        aria-label={t("add", { name: card.name })}
+        aria-label={t("add", { name })}
         className={
           canAdd ? ACCENT_ROW_ICON_BUTTON_CLASS : STEP_BUTTON_DISABLED_CLASS
         }
@@ -186,6 +188,7 @@ interface CardRowActionsProps {
  */
 function SetAsCommanderButton({ card }: { readonly card: DeckCard }) {
   const t = useTranslations("card");
+  const name = useLocalizedDeckName(card.name);
   const promoteToCommander = useDeckStore((s) => s.promoteToCommander);
   const formatHasCommander = useDeckStore((s) => {
     const deck = s.activeDeckId ? s.decks[s.activeDeckId] : undefined;
@@ -200,7 +203,7 @@ function SetAsCommanderButton({ card }: { readonly card: DeckCard }) {
     <button
       type="button"
       onClick={() => void promoteToCommander(card.id)}
-      aria-label={t("setAsCommanderNamed", { name: card.name })}
+      aria-label={t("setAsCommanderNamed", { name })}
       title={t("setAsCommander")}
       className={SET_AS_COMMANDER_CLASS}
     >
@@ -215,6 +218,7 @@ function SetAsCommanderButton({ card }: { readonly card: DeckCard }) {
  */
 function ChangePrintingButton({ card }: { readonly card: DeckCard }) {
   const t = useTranslations("card");
+  const name = useLocalizedDeckName(card.name);
   const [isOpen, setIsOpen] = useState(false);
   const swapCardPrinting = useDeckStore((s) => s.swapCardPrinting);
   return (
@@ -222,7 +226,7 @@ function ChangePrintingButton({ card }: { readonly card: DeckCard }) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        aria-label={t("changePrintingNamed", { name: card.name })}
+        aria-label={t("changePrintingNamed", { name })}
         title={t("changePrinting")}
         className={ACCENT_ROW_ICON_BUTTON_CLASS}
       >
@@ -247,14 +251,11 @@ function ChangePrintingButton({ card }: { readonly card: DeckCard }) {
  * menu that sends the card to the collection or another deck.
  */
 export function CardRowActions({ card, showNotes }: CardRowActionsProps) {
+  const name = useLocalizedDeckName(card.name);
   return (
     <>
       {showNotes && (
-        <CardNoteInline
-          cardId={card.id}
-          cardName={card.name}
-          notes={card.notes}
-        />
+        <CardNoteInline cardId={card.id} cardName={name} notes={card.notes} />
       )}
       <SetAsCommanderButton card={card} />
       <ChangePrintingButton card={card} />
