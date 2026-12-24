@@ -61,6 +61,8 @@ The Vitest figure is the repository's coverage. By folder, from the same run: `s
 
 StrykerJS mutates the pure domain layer, `src/modules/*/domain/**/*.ts` with tests excluded, and runs the Vitest tests that import each mutated file (`vitest.related` and `coverageAnalysis: perTest` in `stryker.config.mjs`). A mutant that no longer compiles is reported as an error, not as a survivor (`@stryker-mutator/typescript-checker`). The glob covers every bounded context, so a module that gains a `domain/` folder joins the run without a config change. [ADR 0005](../adr/0005-testing-strategy-fakes-contracts-and-characterization.md) §8 planned the run; owner decision OD-14 (2026-11-10) approved it as advisory.
 
+**Its Babel stays apart.** `package.json` overrides `@babel/core` to 7 for the whole tree, for a security advisory. Stryker's instrumenter needs Babel 8: with core 7 it parsed a file with one version and printed it with the other, and crashed before the first mutant on a function type or an interface that extends another. The override `@stryker-mutator/instrumenter>@babel/core` gives it Babel 8 back; keep it as long as the other one stands.
+
 **It never blocks.** `thresholds.break` is `null`, so Stryker exits 0 whatever the score. The job in `.github/workflows/mutation.yml` has `continue-on-error: true`, and it is not, and must not become, a required check. `high: 80` and `low: 60` only colour the report. A survivor is a finding to fix or to explain in the PR, like a Sonar regression.
 
 **When it runs.**
