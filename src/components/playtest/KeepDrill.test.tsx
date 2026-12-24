@@ -180,6 +180,35 @@ describe("dealing one hand after another", () => {
   });
 });
 
+// CR 103.5c: the free first mulligan belongs to multiplayer games.
+describe("drilling for a two-player game", () => {
+  it("asks about a six, judges against a six and offers no free seven", async () => {
+    // Bracket 4: -8.3% against a fresh seven, -1.2% against a six.
+    const { user } = openPlaytest(
+      aSevenOf({ lands: 3, ramp: 0 }, { targetBracket: 4 })
+    );
+    await user.click(screen.getByRole("checkbox", { name: /Multiplayer/ }));
+    await pressDrill(user, "Keep or mulligan drill");
+    expect(
+      screen.getByText("Keep it, or mulligan down to six cards?")
+    ).toBeVisible();
+
+    await user.click(button("Mulligan"));
+
+    expect(
+      screen.getByText("Bracket 4, first seven: -1.2% against going to six.")
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Draw the free seven" })
+    ).toBeNull();
+    await user.click(button("End the drill"));
+    await user.click(button("Start a new drill"));
+    expect(
+      screen.getByText("Keep it, or mulligan down to six cards?")
+    ).toBeVisible();
+  });
+});
+
 describe("ending the drill", () => {
   it("gives the share of matched calls, with judgment calls apart", async () => {
     // Bracket 4: a mulligan as a first seven, a judgment call as a free seven.

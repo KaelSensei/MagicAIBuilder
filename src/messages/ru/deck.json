@@ -434,6 +434,11 @@
         "notCommander": "This deck may not be in the Commander format.",
         "averageDeck": "This is an EDHREC average deck, not one player's deck."
       },
+      "sourceFormat": {
+        "listed": "{source} lists this deck as {listed}, and yours is in {current}. The two formats have different ban lists.",
+        "accept": "Set my deck to {listed}",
+        "notSaved": "The format could not be saved, so nothing was imported. Try again."
+      },
       "success": "Imported “{name}”: {added, plural, one {# card added} other {# cards added}}{ignored, plural, =0 {} one {, # ignored} other {, # ignored}}.",
       "notFound": "Cards not found in Scryfall ({count}):",
       "footer": "Supported: {sources}. Deck must be public.",
