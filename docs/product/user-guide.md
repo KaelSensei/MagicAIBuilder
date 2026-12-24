@@ -57,7 +57,8 @@ Each format has different rules that are automatically enforced:
 - **Where the lists come from.** The banned cards and the cards banned as commander are Scryfall's, read as you build. Scryfall does not carry the companion ban, so **Lutri** comes from the committee's list of 30 November 2026, and a later change reaches the app with an update.
 - **Mulligans.** The committee's rules name the London mulligan and no free one, so the playtest gives none. They do not say it in so many words.
 - **No brackets**, no Game Changer warnings and no commander damage in the playtest.
-- **Not there yet:** the rule that lets only one of two partners be cast from the command zone in a game is not applied in the playtest, and a Duel Commander list imported from Moxfield does not set the deck's format.
+- **Not there yet:** the rule that lets only one of two partners be cast from the command zone in a game is not applied in the playtest.
+- **Importing one from its address.** When **Archidekt** lists the deck as Duel Commander, or an **MTGTop8** address carries its Duel Commander code (`f=EDH`), the preview says so if your deck has another format, and offers to set your deck to Duel Commander. The box is ticked for an empty deck and unticked for one that already has cards. If you leave it unticked, the cards join your deck in its present format. A list from Moxfield or any other site makes no offer: pick the format yourself in the deck's settings.
 
 Search results are automatically filtered to show only cards legal in your deck's format.
 
