@@ -21,6 +21,7 @@ export type DeckNoticeToastKey =
   | "deck.sync.saved"
   | "deck.undo.applied"
   | "deck.undo.ambiguousPrinting"
+  | "deck.undo.copyLimit"
   | "deck.commandZoneRefusal.companionNeedsCommander"
   | "deck.commandZoneRefusal.notCompanion"
   | "deck.commandZoneRefusal.bannedCompanion"
@@ -47,6 +48,7 @@ export const DECK_NOTICE_TOASTS = {
   saved: { key: "deck.sync.saved" },
   undoApplied: { key: "deck.undo.applied" },
   undoAmbiguousPrinting: { key: "deck.undo.ambiguousPrinting" },
+  undoCopyLimit: { key: "deck.undo.copyLimit" },
   companionNeedsCommander: {
     key: "deck.commandZoneRefusal.companionNeedsCommander",
   },

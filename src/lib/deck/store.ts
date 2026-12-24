@@ -95,10 +95,13 @@ import {
   moveOf,
   recategorizationOf,
   removalOf,
+  withCopiesSaved,
+  withCopiesStep,
   withLeftOversTogether,
   withoutRefusedChanges,
   withRowRenamed,
   type ChangeBatch,
+  type CopiesChange,
   type DeckAction,
   type DeckChange,
   type PrintingBatch,
@@ -156,10 +159,6 @@ function replaceUndoCardId(cards: DeckCard[], previousId: string, savedId: strin
 function restoreCardCategory(cards: DeckCard[], cardId: string, attempted: CardCategory, confirmed: CardCategory): DeckCard[] {
   return cards.map((card) => card.id === cardId && card.category === attempted
     ? { ...card, category: confirmed } : card);
-}
-
-function restoreCardQuantity(cards: DeckCard[], cardId: string, quantity: number): DeckCard[] {
-  return cards.map((card) => card.id === cardId ? { ...card, quantity } : card);
 }
 
 function restoreCardNotes(cards: DeckCard[], cardId: string, attempted: DeckCard["notes"], confirmed: DeckCard["notes"]): DeckCard[] {
@@ -354,6 +353,8 @@ function updateDeckCards(
 
 interface PendingQuantityWrite {
   confirmedQuantity: number;
+  /** The undo entry of the presses being saved; none for a write that leaves no undo. */
+  readonly change?: CopiesChange;
   promise: Promise<void>;
 }
 
@@ -1620,25 +1621,141 @@ async function undoZoneMove(
   return true;
 }
 
-/** Lowers a raised row back to the copies it had. */
-async function undoRaise(
-  { set, get }: StoreAccess,
-  last: ChangeOf<"RAISE_QUANTITY">
+/** A step of a row's copies, and whether the player can undo it. */
+interface CopiesStep {
+  readonly deckId: string;
+  readonly cardId: string;
+  /** The copies to add; negative to take some out. */
+  readonly delta: number;
+  /** False when the caller keeps the undo history itself, or leaves none. */
+  readonly recordUndo: boolean;
+}
+
+/** The row of a deck the store holds, or undefined when either is gone. */
+function heldRow(
+  { get }: StoreAccess,
+  deckId: string,
+  cardId: string
+): DeckCard | undefined {
+  const deck = get().decks[deckId];
+  return deck && uniqueDeckCards(deck).find((card) => card.id === cardId);
+}
+
+/** The deck state with one row at another number of copies. */
+function withRowCopies(
+  { decks }: Pick<DeckStore, "decks">,
+  { deckId, cardId }: Pick<CopiesStep, "deckId" | "cardId">,
+  quantity: number
+): Pick<DeckStore, "decks"> {
+  const setCopies = (cards: DeckCard[]) =>
+    cards.map((card) => (card.id === cardId ? { ...card, quantity } : card));
+  return {
+    decks: { ...decks, [deckId]: updateDeckCards(decks[deckId], setCopies) },
+  };
+}
+
+/**
+ * Runs {@link DeckStore.updateCardQuantity} on any deck held: shows the new
+ * number at once, then saves it after the row's steps still being saved. Only
+ * the last of them rolls back, to the last number saved, and tells its failure;
+ * the undo entry they share follows the number the server holds.
+ *
+ * @returns whether the server holds the new number
+ */
+async function stepCopies(
+  store: StoreAccess,
+  step: CopiesStep
+): Promise<boolean> {
+  const { set, get } = store;
+  const { deckId, cardId, delta, recordUndo } = step;
+  const card = heldRow(store, deckId, cardId);
+  if (!card) return false;
+  const room = copyRoom(get().decks[deckId], card, card.zone);
+  const newQty = steppedQuantity(card.quantity, delta, room);
+  if (newQty === card.quantity) return false;
+
+  const writeKey = `${deckId}:${cardId}`;
+  const previousWrite = pendingQuantityWrites.get(writeKey);
+  const recorded = recordUndo
+    ? withCopiesStep(get().undoStack, previousWrite?.change, {
+        type: "SET_QUANTITY",
+        deckId,
+        cardId,
+        from: card.quantity,
+        to: newQty,
+      })
+    : undefined;
+  set((state) => ({
+    ...withRowCopies(state, step, newQty),
+    undoStack: recorded?.stack ?? state.undoStack,
+    isSyncing: true,
+  }));
+  const write: PendingQuantityWrite = {
+    confirmedQuantity: previousWrite?.confirmedQuantity ?? card.quantity,
+    change: recorded?.change,
+    promise: Promise.resolve(),
+  };
+  pendingQuantityWrites.set(writeKey, write);
+  write.promise = (async () => {
+    await previousWrite?.promise;
+    try {
+      await deckWrites.send(deckId, (target) =>
+        patchCardRow(target, cardId, { quantity: newQty })
+      );
+      write.confirmedQuantity = newQty;
+    } catch (err) {
+      logger.error("Unexpected error", "updateCardQuantity", err);
+      if (pendingQuantityWrites.get(writeKey) === write) {
+        if (heldRow(store, deckId, cardId)?.quantity === newQty) {
+          set((state) => withRowCopies(state, step, write.confirmedQuantity));
+        }
+        await settleFailedWrite(deckId, err, DECK_FAILURE_TOASTS.cardQuantity);
+      }
+    } finally {
+      const lastWrite = pendingQuantityWrites.get(writeKey);
+      if (lastWrite === write) {
+        pendingQuantityWrites.delete(writeKey);
+        set((state) => ({
+          undoStack: withCopiesSaved(
+            state.undoStack,
+            write.change,
+            write.confirmedQuantity
+          ),
+          isSyncing: hasPendingSaves(),
+        }));
+      } else if (lastWrite) {
+        lastWrite.confirmedQuantity = write.confirmedQuantity;
+      }
+    }
+  })();
+  await write.promise;
+  return write.confirmedQuantity === newQty;
+}
+
+/**
+ * Gives a row back the copies it had before a change of them, as far as the
+ * format's copy limit allows, which the player is told when it stops short. A
+ * row removed since, or at another number since, is left as it is.
+ */
+async function undoCopies(
+  store: StoreAccess,
+  last: CopiesChange
 ): Promise<true | undefined> {
-  const row = uniqueDeckCards(get().decks[last.deckId]).find(
-    (candidate) => candidate.id === last.cardId
-  );
-  // Removed or lowered since: nothing of the add is left to take back.
-  if (!row || row.quantity <= last.previousQuantity) return;
-  const saved = await get().updateCardQuantity(
-    last.cardId,
-    last.previousQuantity - row.quantity
-  );
-  if (!saved) {
-    set((state) => ({ undoStack: [...state.undoStack, last] }));
+  const { deckId, cardId, from, to } = last;
+  const row = heldRow(store, deckId, cardId);
+  if (row?.quantity !== to || from === to) return;
+  // CR 100.2a, CR 903.5b: an import may hold more copies than a step can add.
+  const room = copyRoom(store.get().decks[deckId], row, row.zone);
+  const reached = steppedQuantity(to, from - to, room);
+  const step = { deckId, cardId, delta: from - to, recordUndo: false };
+  if (reached !== to && !(await stepCopies(store, step))) {
+    if (heldRow(store, deckId, cardId)?.quantity === to) {
+      store.set((state) => ({ undoStack: [...state.undoStack, last] }));
+    }
     return;
   }
-  return true;
+  if (reached === from) return true;
+  useToastStore.getState().add("warning", DECK_NOTICE_TOASTS.undoCopyLimit);
 }
 
 /** One card to file under a category, and who hears of a failed save. */
@@ -1802,8 +1919,8 @@ function undoChange(
       return undoRemoval(store, change);
     case "MOVE_ZONE":
       return undoZoneMove(store, change);
-    case "RAISE_QUANTITY":
-      return undoRaise(store, change);
+    case "SET_QUANTITY":
+      return undoCopies(store, change);
     case "SET_CATEGORY":
       return undoCategoryChange(store, change);
   }
@@ -2553,16 +2670,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     });
     if (plan.kind !== "write") return plan;
     if (exists) {
-      const saved = await get().updateCardQuantity(exists.id, plan.copies);
-      if (saved) {
-        const raise: DeckAction = {
-          type: "RAISE_QUANTITY",
-          deckId: activeDeckId,
-          cardId: exists.id,
-          previousQuantity: exists.quantity,
-        };
-        set((state) => ({ undoStack: [...state.undoStack, raise] }));
-      }
+      await get().updateCardQuantity(exists.id, plan.copies);
       return plan.result;
     }
 
@@ -2658,9 +2766,14 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       (c) => c.name === card.name && c.zone === card.zone
     );
     if (exists) {
-      await get().updateCardQuantity(
-        exists.id,
-        copiesWithinLimit(card.quantity, room)
+      await stepCopies(
+        { set, get },
+        {
+          deckId: activeDeckId,
+          cardId: exists.id,
+          delta: copiesWithinLimit(card.quantity, room),
+          recordUndo: false,
+        }
       );
       return "added";
     }
@@ -2803,80 +2916,12 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   },
 
   updateCardQuantity: async (cardId, delta) => {
-    const { activeDeckId, decks } = get();
-    if (!activeDeckId) return false;
-    const deck = decks[activeDeckId];
-    if (!deck) return false;
-    const card = uniqueDeckCards(deck).find((c) => c.id === cardId);
-    if (!card) return false;
-
-    const newQty = steppedQuantity(
-      card.quantity,
-      delta,
-      copyRoom(deck, card, card.zone)
+    const { activeDeckId: deckId } = get();
+    if (!deckId) return false;
+    return stepCopies(
+      { set, get },
+      { deckId, cardId, delta, recordUndo: true }
     );
-    if (newQty === card.quantity) return false;
-    const writeKey = `${activeDeckId}:${cardId}`;
-    const previousWrite = pendingQuantityWrites.get(writeKey);
-    const confirmedQuantity = previousWrite?.confirmedQuantity ?? card.quantity;
-
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: updateDeckCards(state.decks[activeDeckId], (cards) =>
-          cards.map((c) => (c.id === cardId ? { ...c, quantity: newQty } : c))
-        ),
-      },
-    }));
-    set({ isSyncing: true });
-    const write: PendingQuantityWrite = {
-      confirmedQuantity,
-      promise: Promise.resolve(),
-    };
-    pendingQuantityWrites.set(writeKey, write);
-    write.promise = (async () => {
-      await previousWrite?.promise;
-      try {
-        await deckWrites.send(activeDeckId, (target) =>
-          patchCardRow(target, cardId, { quantity: newQty })
-        );
-        write.confirmedQuantity = newQty;
-      } catch (err) {
-        logger.error("Unexpected error", "updateCardQuantity", err);
-        if (pendingQuantityWrites.get(writeKey) === write) {
-          const savedQuantity = write.confirmedQuantity;
-          set((state) => {
-            const currentDeck = state.decks[activeDeckId];
-            if (
-              !currentDeck ||
-              !uniqueDeckCards(currentDeck).some(
-                (c) => c.id === cardId && c.quantity === newQty
-              )
-            )
-              return state;
-            return {
-              decks: {
-                ...state.decks,
-                [activeDeckId]: updateDeckCards(currentDeck, (cards) =>
-                  restoreCardQuantity(cards, cardId, savedQuantity)
-                ),
-              },
-            };
-          });
-          await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardQuantity);
-        }
-      } finally {
-        const nextWrite = pendingQuantityWrites.get(writeKey);
-        if (nextWrite && nextWrite !== write)
-          nextWrite.confirmedQuantity = write.confirmedQuantity;
-        if (nextWrite === write) {
-          pendingQuantityWrites.delete(writeKey);
-          set({ isSyncing: hasPendingSaves() });
-        }
-      }
-    })();
-    await write.promise;
-    return write.confirmedQuantity === newQty;
   },
 
   promoteToCommander: async (cardId) => {

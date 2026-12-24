@@ -9,10 +9,13 @@ import {
   moveOf,
   recategorizationOf,
   removalOf,
+  withCopiesSaved,
+  withCopiesStep,
   withLeftOversTogether,
   withoutRefusedChanges,
   withRowRenamed,
   type ChangeBatch,
+  type CopiesChange,
   type DeckChange,
   type PrintingBatch,
 } from "./change-batch";
@@ -118,10 +121,11 @@ describe("the entry of a change of category", () => {
 describe("a row that has another id", () => {
   it("is named by its new id in every kind of change", () => {
     const raised = (cardId: string): DeckChange => ({
-      type: "RAISE_QUANTITY",
+      type: "SET_QUANTITY",
       deckId: "deck-1",
       cardId,
-      previousQuantity: 2,
+      from: 2,
+      to: 5,
     });
     const added = (id: string): DeckChange => ({
       type: "ADD_CARD",
@@ -230,5 +234,76 @@ describe("an undone batch", () => {
       stack: [EARLIER, LATER, batchOf(a, c)],
       changes: [a, c],
     });
+  });
+});
+
+const copies = (from: number, to: number, cardId = "forest"): CopiesChange => ({
+  type: "SET_QUANTITY",
+  deckId: "deck-1",
+  cardId,
+  from,
+  to,
+});
+
+describe("a step of a row's copies", () => {
+  it("goes on top of the stack when nothing of the row is being saved", () => {
+    const step = copies(5, 6);
+
+    expect(withCopiesStep([EARLIER], undefined, step)).toEqual({
+      stack: [EARLIER, step],
+      change: step,
+    });
+  });
+
+  it("joins the steps still being saved, on top, from their first copies", () => {
+    const saving = copies(5, 6);
+
+    const { stack, change } = withCopiesStep(
+      [EARLIER, saving, LATER],
+      saving,
+      copies(6, 7)
+    );
+
+    expect(stack).toEqual([EARLIER, LATER, copies(5, 7)]);
+    expect(stack.at(-1)).toBe(change);
+  });
+
+  it("does not join steps the player already took back", () => {
+    const step = copies(5, 6);
+
+    expect(withCopiesStep([EARLIER], copies(5, 8), step).stack).toEqual([
+      EARLIER,
+      step,
+    ]);
+  });
+});
+
+describe("the steps of a row's copies, once settled", () => {
+  it("end on the copies the server holds", () => {
+    const change = copies(5, 7);
+
+    expect(withCopiesSaved([EARLIER, change, LATER], change, 6)).toEqual([
+      EARLIER,
+      copies(5, 6),
+      LATER,
+    ]);
+  });
+
+  it("leave the stack when the row is back at its first copies", () => {
+    const change = copies(5, 7);
+
+    expect(withCopiesSaved([EARLIER, change, LATER], change, 5)).toEqual([
+      EARLIER,
+      LATER,
+    ]);
+  });
+
+  it("change nothing for a write that left no undo", () => {
+    const other = copies(5, 7);
+
+    expect(withCopiesSaved([EARLIER, other], undefined, 5)).toEqual([
+      EARLIER,
+      other,
+    ]);
   });
 });

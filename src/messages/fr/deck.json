@@ -1650,7 +1650,8 @@
   "undo": {
     "openOriginalDeck": "Ouvrez le deck d’origine avant de réessayer d’annuler.",
     "applied": "↩ Annulation effectuée",
-    "ambiguousPrinting": "Impossible de savoir quelle carte annuler : plusieurs éditions correspondent."
+    "ambiguousPrinting": "Impossible de savoir quelle carte annuler : plusieurs éditions correspondent.",
+    "copyLimit": "Annulation limitée : le format n’autorise pas plus d’exemplaires."
   },
   "gameChangerAdded": {
     "first": "{card} est un Game Changer : votre deck est désormais au moins en Bracket 3.",

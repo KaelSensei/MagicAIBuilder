@@ -1,8 +1,9 @@
 /**
  * The Table view of the main deck on a computer (I-37 requirement 2.5): the
  * headings sort the deck, copies and category change in place and come back
- * after a reload, one undo gives a card its category back, and the headings
- * stay in view while the lines scroll, which only a browser can tell.
+ * after a reload, one undo gives a card its category back and the next one its
+ * copies, and the headings stay in view while the lines scroll, which only a
+ * browser can tell.
  *
  * @module e2e/deck-table
  */
@@ -86,7 +87,7 @@ test.describe("The Table view of a deck", () => {
     await expect(names(page).first()).toHaveText("Forest");
   });
 
-  test("changes copies and a category in place, undoes the category, and keeps the rest", async ({
+  test("changes copies and a category in place, then undoes the category and the copies", async ({
     page,
   }) => {
     const raised = cardSaved(page);
@@ -114,12 +115,19 @@ test.describe("The Table view of a deck", () => {
     await page.keyboard.press("ControlOrMeta+z");
     expect((await undone).ok()).toBe(true);
     await expect(categoryOf(page, "Fixture Card 0")).toHaveValue("creature");
+    await expect(
+      line(page, "Forest").getByRole("group", { name: "Copies of Forest" })
+    ).toHaveText("9");
+
+    const lowered = cardSaved(page);
+    await page.keyboard.press("ControlOrMeta+z");
+    expect((await lowered).ok()).toBe(true);
 
     await page.reload();
     await waitForBuilder(page);
     await expect(
       line(page, "Forest").getByRole("group", { name: "Copies of Forest" })
-    ).toHaveText("9");
+    ).toHaveText("8");
     await expect(categoryOf(page, "Fixture Card 0")).toHaveValue("creature");
   });
 

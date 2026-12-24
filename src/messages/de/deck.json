@@ -1650,7 +1650,8 @@
   "undo": {
     "openOriginalDeck": "Open the original deck before retrying undo.",
     "applied": "↩ Undo applied",
-    "ambiguousPrinting": "Could not identify the card to undo: multiple printings match."
+    "ambiguousPrinting": "Could not identify the card to undo: multiple printings match.",
+    "copyLimit": "The undo stopped short: the format allows no more copies."
   },
   "gameChangerAdded": {
     "first": "{card} is a Game Changer: your deck is now Bracket 3 minimum.",
