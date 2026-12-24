@@ -123,7 +123,7 @@ interface Deck {
   /** Ikoria-style companion: outside the 99, registration sideboard slot — not generic Sideboard-tab cards. See [companion-implementation.md](./companion-implementation.md). */
   companion: DeckCard | null;
   cards: DeckCard[]; // The 99 (or 98 with partner)
-  format: DeckFormat; // "commander" | "brawl" | "oathbreaker" | "standard" | "pioneer" | "modern" | "legacy" | "vintage" | "pauper"
+  format: DeckFormat; // "commander" | "duel" | "brawl" | "oathbreaker" | "standard" | "pioneer" | "modern" | "legacy" | "vintage" | "pauper"
   targetBracket: 1 | 2 | 3 | 4;
   budget: number | null;
   createdAt: Date;

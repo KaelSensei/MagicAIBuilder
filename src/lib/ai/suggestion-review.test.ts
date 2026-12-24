@@ -126,11 +126,11 @@ describe("getSuggestionLegality", () => {
         curve: { position: "below", deckAverage: 3 },
         colorIdentity: ["R"],
         colorCompatible: false,
-        commanderLegal: true,
+        formatLegality: { format: "commander", legal: true },
         priceUsd: 1,
         verified: true,
       })
-    ).toEqual({ status: "blocked", reasons: ["colorIdentity"] });
+    ).toEqual({ status: "blocked", reasons: [{ kind: "colorIdentity" }] });
   });
 
   it("collects every hard legality failure", () => {
@@ -142,13 +142,16 @@ describe("getSuggestionLegality", () => {
         curve: { position: "below", deckAverage: 3 },
         colorIdentity: ["B"],
         colorCompatible: false,
-        commanderLegal: false,
+        formatLegality: { format: "commander", legal: false },
         priceUsd: null,
         verified: true,
       })
     ).toEqual({
       status: "blocked",
-      reasons: ["colorIdentity", "commanderLegality"],
+      reasons: [
+        { kind: "colorIdentity" },
+        { kind: "formatLegality", format: "commander" },
+      ],
     });
   });
 
@@ -165,7 +168,20 @@ describe("getSuggestionLegality", () => {
         curve: { position: "near", deckAverage: 2 },
         colorIdentity: [],
         colorCompatible: true,
-        commanderLegal: true,
+        formatLegality: { format: "commander", legal: true },
+        priceUsd: 1,
+        verified: true,
+      })
+    ).toEqual({ status: "valid", reasons: [] });
+    expect(
+      getSuggestionLegality({
+        role: "ramp",
+        synergy: "Ramp",
+        manaValue: 2,
+        curve: { position: "near", deckAverage: 2 },
+        colorIdentity: [],
+        colorCompatible: true,
+        formatLegality: null,
         priceUsd: 1,
         verified: true,
       })

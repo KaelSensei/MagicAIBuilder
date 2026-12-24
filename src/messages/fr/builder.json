@@ -74,6 +74,7 @@
       "copyItem": "{name} ({copies}, {limit, plural, one {# autorisé} other {# autorisés}})",
       "colorIdentity": "Hors de l’identité couleur du commandant : {cards}",
       "banned": "Bannies en {format} : {cards}",
+      "bannedAsCommander": "Bannies comme commandant en {format} : {cards}",
       "banListLoading": "Vérification de la liste des cartes bannies en {format}…",
       "banListFailed": "La liste des cartes bannies en {format} n’a pas pu être chargée : les cartes bannies ne sont pas listées.",
       "nothingBreaks": "Rien ne casse : en {format}, le deck respecte déjà toutes les règles.",

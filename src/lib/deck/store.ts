@@ -55,6 +55,7 @@ import {
   commanderGameChangerToast,
   gameChangerAddedToast,
   partlyMovedToast,
+  bannedAsCommanderToast,
   refusedCompanionToast,
   unpairableToast,
 } from "@/lib/deck/notice-toasts";
@@ -69,6 +70,7 @@ import {
   companionRefusalIn,
   isScryfallCompanionCard,
 } from "@/lib/deck/companion";
+import { isBannedAsCommander } from "@/lib/deck/format-standing";
 import {
   addCardPayload,
   restoredCardPayload,
@@ -761,10 +763,13 @@ export interface DeckStore {
   // Enrichment sets (populated from hooks at app startup)
   gameChangerNames: Set<string>;
   bannedNames: Set<string>;
+  /** The names the open deck's format bans as commander only; empty when it has none. */
+  notAsCommanderNames: ReadonlySet<string>;
 
   // Enrichment setters
   setGameChangerNames: (names: Set<string>) => void;
   setBannedNames: (names: Set<string>) => void;
+  setNotAsCommanderNames: (names: ReadonlySet<string>) => void;
 
   // View preferences
   searchViewMode: SearchViewMode;
@@ -1293,6 +1298,27 @@ interface CommanderSeat {
   readonly commander: DeckCard;
   /** The deck-list card the commander was promoted from; it leaves the list with the same request. */
   readonly promoted?: DeckCard;
+}
+
+/**
+ * Refuses a card the deck's format bans as commander only, and says so (I-42 requirement 3.3).
+ * Browser feedback: the server reports such a deck and never refuses the write (ADR 0009).
+ *
+ * @returns true when the card must stay out of the command zone
+ */
+function refusedAsCommander(
+  { decks, notAsCommanderNames }: DeckStore,
+  deckId: string,
+  card: Pick<ScryfallCard, "name" | "legalities">
+): boolean {
+  const format = decks[deckId]?.format;
+  if (!format || !isBannedAsCommander(format, card, notAsCommanderNames)) {
+    return false;
+  }
+  useToastStore
+    .getState()
+    .add("warning", bannedAsCommanderToast(card.name, format));
+  return true;
 }
 
 /**
@@ -1968,6 +1994,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   undoStack: [],
   gameChangerNames: new Set<string>(),
   bannedNames: new Set<string>(),
+  notAsCommanderNames: new Set<string>(),
   searchViewMode: "grid",
 
   // Sort & group — initialised from localStorage for persistence
@@ -1992,6 +2019,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         ? state
         : { bannedNames: names }
     ),
+  setNotAsCommanderNames: (names) => set({ notAsCommanderNames: names }),
   setSearchViewMode: (mode) => {
     set({ searchViewMode: mode });
     storeSearchViewMode(mode);
@@ -2301,6 +2329,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   setCommander: async (card: ScryfallCard) => {
     const state = get();
     if (!state.activeDeckId) return;
+    if (refusedAsCommander(state, state.activeDeckId, card)) return;
     const commander = commanderCardOf(makeDeckCard(card), state);
     await seatCommander({ set, get }, state.activeDeckId, { commander });
   },
@@ -2341,6 +2370,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   setPartner: async (card: ScryfallCard | null) => {
     const { activeDeckId, decks } = get();
     if (!activeDeckId) return;
+    if (card && refusedAsCommander(get(), activeDeckId, card)) return;
     const commander = decks[activeDeckId]?.commander ?? null;
     const previousPartner = decks[activeDeckId]?.partner ?? null;
     const previousPairingType = decks[activeDeckId]?.pairingType ?? "none";
@@ -2850,7 +2880,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const { activeDeckId } = state;
     if (!activeDeckId) return;
     const card = state.decks[activeDeckId]?.cards.find((c) => c.id === cardId);
-    if (!card) return;
+    if (!card || refusedAsCommander(state, activeDeckId, card)) return;
     // The card leaves the deck list and takes the commander slot in one request.
     await seatCommander({ set, get }, activeDeckId, {
       commander: commanderCardOf(card, state),

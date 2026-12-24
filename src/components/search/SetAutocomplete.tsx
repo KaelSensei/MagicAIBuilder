@@ -52,7 +52,8 @@ async function fetchAllSets(): Promise<ScryfallSet[]> {
   return sets;
 }
 
-interface SetAutocompleteProps {
+/** The set the search is limited to, and its changes. */
+export interface SetAutocompleteProps {
   readonly value: string;
   readonly onChange: (code: string, name: string) => void;
   readonly onClear: () => void;

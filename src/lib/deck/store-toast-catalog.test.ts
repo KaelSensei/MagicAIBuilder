@@ -21,6 +21,7 @@ import type { LocalizedToast } from "@/hooks/useToast";
 import { DECK_FAILURE_TOASTS } from "./failure-toasts";
 import {
   DECK_NOTICE_TOASTS,
+  bannedAsCommanderToast,
   commanderGameChangerToast,
   gameChangerAddedToast,
   unpairableToast,
@@ -41,6 +42,7 @@ const RAISED: readonly LocalizedToast[] = [
   gameChangerAddedToast("Cyclonic Rift", 2),
   gameChangerAddedToast("Cyclonic Rift", 4),
   commanderGameChangerToast("Urza, Lord High Artificer"),
+  bannedAsCommanderToast("Lumra, Bellow of the Woods", "duel"),
   unpairableToast("Tymna the Weaver", "Kenrith, the Returned King"),
 ];
 

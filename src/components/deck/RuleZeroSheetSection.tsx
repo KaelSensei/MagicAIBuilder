@@ -15,12 +15,16 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
-import { RuleZeroSheetEditor } from "@/components/deck/RuleZeroSheetEditor";
+import {
+  RuleZeroSheetEditorSlot,
+  ruleZeroSheetEditorCode,
+} from "@/components/deck/RuleZeroSheetEditorSlot";
 import {
   loadSheet,
   saveSheet,
   type SheetPhase,
 } from "@/components/deck/rule-zero-sheet-requests";
+import { useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
 import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
 
@@ -51,6 +55,7 @@ export function RuleZeroSheetSection({
   deckId,
   calculated,
 }: RuleZeroSheetSectionProps) {
+  useWarmUpWhenIdle(ruleZeroSheetEditorCode);
   const t = useTranslations("ruleZero");
   const [load, setLoad] = useState<SheetPhase>({ kind: "closed" });
   const statusKey = STATUS_KEY[load.kind];
@@ -110,7 +115,7 @@ export function RuleZeroSheetSection({
         </div>
       )}
       {load.kind === "ready" ? (
-        <RuleZeroSheetEditor
+        <RuleZeroSheetEditorSlot
           initial={load.draft}
           empty={load.id === null}
           saving={load.saving}

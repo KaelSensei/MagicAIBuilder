@@ -200,6 +200,15 @@ describe("ShareDeckView header", () => {
     }
   );
 
+  // The stored key of Duel Commander is "duel", a word that names no format to a reader.
+  it("names the format as the format picker does", () => {
+    renderSharedPage({ ...partnerDeck(NO_IMAGES), format: "duel" });
+
+    expect(
+      within(screen.getByTestId("share-header")).getByText("Duel Commander")
+    ).toBeInTheDocument();
+  });
+
   it("names the deck, its commanders, its format and its size in the header, under the way home", () => {
     renderSharedPage(partnerDeck(NO_IMAGES));
     const header = within(screen.getByTestId("share-header"));
@@ -210,7 +219,7 @@ describe("ShareDeckView header", () => {
     expect(
       header.getByText("Thrasios, Triton Hero + Tymna the Weaver")
     ).toHaveClass("text-[var(--text-secondary)]");
-    expect(header.getByText("commander", { exact: true })).toHaveClass(
+    expect(header.getByText("Commander", { exact: true })).toHaveClass(
       "text-[var(--text-secondary)]"
     );
     expect(header.getByText("3 cards")).toHaveClass(

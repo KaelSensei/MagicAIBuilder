@@ -171,7 +171,7 @@ describe("a deck whose format has no commander", () => {
     PAGE_TEST_TIMEOUT_MS
   );
 
-  it.each<DeckFormat>(["commander", "brawl", "oathbreaker"])(
+  it.each<DeckFormat>(["commander", "duel", "brawl", "oathbreaker"])(
     "still asks for one, and offers to pick it, in %s",
     async (format) => {
       await openBuilder(format);
@@ -206,7 +206,7 @@ describe("the brackets of a deck", () => {
     PAGE_TEST_TIMEOUT_MS
   );
 
-  it.each<DeckFormat>(["brawl", "oathbreaker"])(
+  it.each<DeckFormat>(["duel", "brawl", "oathbreaker"])(
     "are not spoken of in %s, which keeps its Rule 0 sheet",
     async (format) => {
       await openBuilder(format);

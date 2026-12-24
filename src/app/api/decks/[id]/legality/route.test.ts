@@ -23,6 +23,7 @@ vi.mock(import("@/lib/scryfall/client"), () => ({
   getCardCollection: mockGetCardCollection,
 }));
 
+import { aScryfallCard } from "@/test/builders/scryfall";
 import { GET } from "./route";
 
 const OWNER = "user-1";
@@ -35,7 +36,11 @@ interface StoredRow {
   readonly quantity: number;
   readonly zone: string;
   readonly isBanned: boolean;
+  readonly isCommander: boolean;
+  readonly isPartner: boolean;
 }
+
+const IN_THE_LIST = { isCommander: false, isPartner: false } as const;
 
 function signedInAs(userId: string): void {
   mockAuth.mockResolvedValue({
@@ -98,6 +103,7 @@ describe("GET /api/decks/[id]/legality", () => {
         quantity: 1,
         zone: "main",
         isBanned: false,
+        ...IN_THE_LIST,
       },
       {
         scryfallId: MANA_CRYPT,
@@ -105,6 +111,7 @@ describe("GET /api/decks/[id]/legality", () => {
         quantity: 1,
         zone: "main",
         isBanned: false,
+        ...IN_THE_LIST,
       },
     ]);
     scryfallReturns([
@@ -129,14 +136,50 @@ describe("GET /api/decks/[id]/legality", () => {
     ]);
   });
 
+  // Duel Commander rule 304.2: such a card may be in the 99, never in the command zone.
+  it("judges a card banned as commander by the slot its row fills", async () => {
+    const LUMRA = "Lumra, Bellow of the Woods";
+    const lumraRow = {
+      scryfallId: SOL_RING,
+      name: LUMRA,
+      quantity: 1,
+      zone: "main",
+      isBanned: false,
+      ...IN_THE_LIST,
+    };
+    mockGetCardCollection.mockResolvedValue({
+      object: "list",
+      not_found: [],
+      data: [
+        aScryfallCard({
+          id: SOL_RING,
+          name: LUMRA,
+          legalities: { duel: "restricted" },
+        }),
+      ],
+    });
+
+    storedDeck("duel", [{ ...lumraRow, isCommander: true }]);
+    const led: unknown = await (await getLegality()).json();
+    storedDeck("duel", [lumraRow]);
+    const listed: unknown = await (await getLegality()).json();
+
+    expect(led).toMatchObject({
+      legal: false,
+      violations: [{ name: LUMRA, reason: "banned_as_commander" }],
+    });
+    expect(listed).toMatchObject({ legal: true, violations: [] });
+  });
+
   it("answers an unsupported-format verdict for a format it does not know, without Commander rules", async () => {
-    storedDeck("duel", [
+    storedDeck("paupercommander", [
       {
         scryfallId: SOL_RING,
         name: "Sol Ring",
         quantity: 1,
         zone: "main",
         isBanned: false,
+        ...IN_THE_LIST,
       },
     ]);
 
@@ -145,7 +188,7 @@ describe("GET /api/decks/[id]/legality", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       kind: "unsupported_format",
-      format: "duel",
+      format: "paupercommander",
     });
     expect(mockGetCardCollection).not.toHaveBeenCalled();
   });
@@ -158,6 +201,7 @@ describe("GET /api/decks/[id]/legality", () => {
         quantity: 1,
         zone: "main",
         isBanned: false,
+        ...IN_THE_LIST,
       },
     ]);
     mockGetCardCollection.mockRejectedValue(

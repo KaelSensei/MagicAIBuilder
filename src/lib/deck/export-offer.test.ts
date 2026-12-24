@@ -116,7 +116,7 @@ describe("the EDHREC export", () => {
     );
 
   it("is offered in the formats led by a commander only, to the owner and to a visitor", () => {
-    const ledByACommander = ["commander", "brawl", "oathbreaker"];
+    const ledByACommander = ["commander", "duel", "brawl", "oathbreaker"];
 
     expect(offeredIn(ownerExportOffer)).toEqual(ledByACommander);
     expect(offeredIn(viewerExportOffer)).toEqual(ledByACommander);

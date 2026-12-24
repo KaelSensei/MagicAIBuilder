@@ -187,6 +187,71 @@ describe("resolveBulkEdit — command zone", () => {
     return resolveBulkEdit(plan, buildScryfallNameIndex(cards), format);
   }
 
+  // Duel Commander rule 304.2: banned as commander, still allowed in the main deck.
+  it("refuses to seat a card the format bans as commander, and takes it in the deck list", () => {
+    const lumra = scryfall("Lumra, Bellow of the Woods", {
+      legalities: { duel: "restricted" },
+    });
+    const seated = "Commander\n1 Lumra, Bellow of the Woods";
+
+    expect(resolveText(seated, [lumra], "duel")).toEqual({
+      status: "bannedAsCommander",
+      name: "Lumra, Bellow of the Woods",
+    });
+    expect(resolveText(seated, [lumra], "commander").status).toBe("ready");
+    expect(
+      resolveText("Deck\n1 Lumra, Bellow of the Woods", [lumra], "duel").status
+    ).toBe("ready");
+  });
+
+  it("refuses to seat a partner the format bans as commander", () => {
+    const partner = { keywords: ["Partner"], oracle_text: PARTNER_LINE };
+
+    expect(
+      resolveText(
+        "Commander\n1 Thrasios, Triton Hero\n1 Tymna the Weaver",
+        [
+          scryfall("Thrasios, Triton Hero", partner),
+          scryfall("Tymna the Weaver", {
+            ...partner,
+            legalities: { duel: "restricted" },
+          }),
+        ],
+        "duel"
+      )
+    ).toEqual({ status: "bannedAsCommander", name: "Tymna the Weaver" });
+  });
+
+  it("keeps a banned commander the deck already has, which the panel reports", () => {
+    const lumra = row("lumra-row", "Lumra, Bellow of the Woods", {
+      category: "commander",
+    });
+    const plan = planBulkEdit(
+      { ...deckOf([], "duel"), commander: lumra },
+      parseTextDecklist(
+        "Commander\n1 Lumra, Bellow of the Woods\n1 Tymna the Weaver"
+      )
+    );
+
+    const result = resolveBulkEdit(
+      plan,
+      buildScryfallNameIndex([
+        scryfall("Lumra, Bellow of the Woods", {
+          legalities: { duel: "restricted" },
+          keywords: ["Partner"],
+          oracle_text: PARTNER_LINE,
+        }),
+        scryfall("Tymna the Weaver", {
+          keywords: ["Partner"],
+          oracle_text: PARTNER_LINE,
+        }),
+      ]),
+      "duel"
+    );
+
+    expect(result.status).toBe("ready");
+  });
+
   it("refuses a partner a Father & son commander cannot pair with", () => {
     const result = resolveText("Commander\n1 Splinter\n1 Sol Ring", [
       scryfall("Splinter", { oracle_text: "Partner—Father & son" }),

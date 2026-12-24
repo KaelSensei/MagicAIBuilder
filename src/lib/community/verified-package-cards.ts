@@ -4,6 +4,7 @@
  *
  * @module community/verified-package-cards
  */
+import { formatStanding } from "@/lib/deck/format-standing";
 import type { DeckFormat } from "@/lib/deck/formats";
 import { makeDeckCard } from "@/lib/deck/store-factories";
 import type { DeckCard } from "@/lib/deck/types";
@@ -22,6 +23,7 @@ export interface StoredPackageCard {
 
 export interface VerifiedPackageCard extends StoredPackageCard {
   readonly oracleText: string;
+  /** Whether the format allows one copy of the card at most */
   readonly isRestricted: boolean;
   /** Scryfall's type line; a rulebreaker commander's exceptions read it (CR 903.5e) */
   readonly typeLine: string;
@@ -56,7 +58,7 @@ export async function verifyPackageCards(
         oracleText: deckCard.oracleText,
         colorIdentity: card.color_identity,
         isBanned,
-        isRestricted: legality === "restricted",
+        isRestricted: formatStanding(format, card.legalities) === "oneCopy",
         isBasicLand: isBasicLand(deckCard.typeLine),
         typeLine: deckCard.typeLine,
         manaValue: deckCard.cmc,
