@@ -15,6 +15,7 @@ import {
   answerDrillHand,
   drillResult,
   nextDrillHand,
+  nextDrillStage,
   startKeepDrill,
   type DrillCall,
   type KeepDrill,
@@ -300,5 +301,56 @@ describe("dealing the next drill hand", () => {
     const drill = aDrillOf(aSevenOf({ lands: 3, ramp: 1 }, 3), deps);
 
     expect(nextDrillHand(drill, deps)).toBe(drill);
+  });
+});
+
+// CR 103.5c: a two-player Commander game has no free mulligan, so the first seven is followed by a
+// six, for which the guide has no table.
+describe("drilling for a two-player game", () => {
+  /** Bracket 4, 3 lands and no cheap ramp: -8.3% against a fresh seven, -1.2% against a six. */
+  const twoPlayerDrill = (deps = seededDeps()): KeepDrill => {
+    const deck = aSevenOf({ lands: 3, ramp: 0 }, 4);
+    const drill = startKeepDrill(deck, deps, { multiplayer: false });
+    if (drill === null) throw new Error("the main deck has no seven cards");
+    return drill;
+  };
+
+  it("judges the first seven against going to six", () => {
+    expect(answerDrillHand(twoPlayerDrill(), "keep").answer).toEqual({
+      call: "keep",
+      outcome: "judgment",
+      advice: {
+        kind: "bracket",
+        verdict: "judgment",
+        bracket: 4,
+        stage: "firstSeven",
+        against: "six",
+        marginPct: -1.2,
+      },
+    });
+  });
+
+  it("deals the first seven of another game after a mulligan, never a free seven", () => {
+    const deps = seededDeps();
+    const called = answerDrillHand(twoPlayerDrill(deps), "mulligan");
+
+    expect(nextDrillStage(called)).toBe("firstSeven");
+    expect(nextDrillHand(called, deps)).toMatchObject({
+      number: 2,
+      stage: "firstSeven",
+      answer: null,
+    });
+  });
+
+  it("stays a two-player drill from one hand to the next", () => {
+    const deps = seededDeps();
+    const next = nextDrillHand(
+      answerDrillHand(twoPlayerDrill(deps), "keep"),
+      deps
+    );
+
+    expect(answerDrillHand(next, "keep").answer?.advice).toMatchObject({
+      against: "six",
+    });
   });
 });

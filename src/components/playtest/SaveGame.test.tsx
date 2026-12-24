@@ -116,6 +116,25 @@ describe("saving a playtest", () => {
     expect(bar().getByRole("button", { name: "Undo" })).toBeDisabled();
   });
 
+  // I-42 requirement 4.3: the count is the game's, not the start screen's.
+  it("resumes and restarts a two-player game as a two-player game", async () => {
+    const first = await openPlaytest();
+    await first.user.click(screen.getByRole("checkbox", { name: /Multi/ }));
+    await first.user.click(button("Draw opening hand"));
+    await first.user.click(button("Save game"));
+    first.close();
+
+    const second = await openPlaytest();
+    expect(screen.getByRole("checkbox", { name: /Multi/ })).toBeChecked();
+    await second.user.click(button("Resume game"));
+    expect(screen.getByText("A game for two players")).toBeVisible();
+
+    await second.user.click(button("Restart"));
+
+    expect(screen.getByText("A game for two players")).toBeVisible();
+    expect(button(/^mulligan.*1 to the bottom/i)).toBeEnabled();
+  });
+
   it("offers no saved game after a game was closed without saving", async () => {
     const first = await openPlaytest();
     await first.user.click(button("Draw opening hand"));

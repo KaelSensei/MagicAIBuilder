@@ -5,6 +5,7 @@
     "prompt": "Prêt à tester votre deck ?",
     "hint": "Mélangez et piochez votre main de départ de sept cartes.",
     "multiplayer": "Partie multijoueur (plus de deux joueurs)",
+    "tableRules": "{life} points de vie. {mulligan, select, free {Le premier mulligan est gratuit.} other {Le premier mulligan coûte une carte.}} {table, select, multiplayer {Vous piochez une carte au tour 1.} other {Vous commencez : pas de pioche au tour 1.}}",
     "action": "Piocher la main de départ"
   },
   "keepDrill": {
@@ -12,7 +13,7 @@
     "openHint": "Jugez des mains de départ de ce deck, puis voyez l’avis du guide.",
     "tooFewCards": "L’exercice distribue des mains de sept cartes. Ajoutez d’abord des cartes au deck principal.",
     "heading": "Main {number} : {stage, select, freeSeven {main de sept gratuite} other {première main de sept}}",
-    "question": "{stage, select, freeSeven {La garder, ou faire un mulligan à six cartes ?} other {La garder, ou faire le mulligan gratuit ?}}",
+    "question": "{mulligan, select, counted {La garder, ou faire un mulligan à six cartes ?} other {La garder, ou faire le mulligan gratuit ?}}",
     "cards": "Cartes en main",
     "keep": "Garder",
     "mulligan": "Mulligan",
@@ -66,6 +67,7 @@
     "recordBlocked": "Cette partie a commencé avec des cartes choisies : elle n’est pas enregistrée comme session de test."
   },
   "turn": "Tour {turn}",
+  "tableSize": "{table, select, multiplayer {Partie multijoueur} other {Partie à deux joueurs}}",
   "mulliganCount": "{count, plural, one {# mulligan} other {# mulligans}}",
   "handCount": "{count} en main",
   "libraryCount": "{count} dans la bibliothèque",

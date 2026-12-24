@@ -22,7 +22,8 @@ import type { Deck, DeckCard } from "@/lib/deck/types";
 import { defaultPlaytestDeps } from "@/lib/playtest/engine";
 import {
   answerDrillHand,
-  DRILL_MULLIGANS,
+  drillMulligans,
+  isNextMulliganFree,
   nextDrillHand,
   nextDrillStage,
   startKeepDrill,
@@ -30,21 +31,22 @@ import {
   type DrillCall,
   type KeepDrill as Drill,
 } from "@/lib/playtest/keep-drill";
-import type { SevenCardStage } from "@/lib/playtest/keep-rules";
 
 interface KeepDrillProps {
   /** The deck whose hands are dealt. */
   readonly deck: Deck;
+  /** The table size chosen on the start screen: it decides what the first mulligan costs. */
+  readonly multiplayer: boolean;
   /** Goes back to the start screen. */
   readonly onLeave: () => void;
 }
 
 /** One drill, from its first hand to its result. */
-export function KeepDrill({ deck, onLeave }: KeepDrillProps) {
+export function KeepDrill({ deck, multiplayer, onLeave }: KeepDrillProps) {
   const t = useTranslations("playtest.keepDrill");
-  const [drill, setDrill] = useState(() =>
-    startKeepDrill(deck, defaultPlaytestDeps)
-  );
+  const start = () =>
+    startKeepDrill(deck, defaultPlaytestDeps, { multiplayer });
+  const [drill, setDrill] = useState(start);
   const [ended, setEnded] = useState(false);
   useRememberHandDealt(deck, drill?.hand.length ?? 0);
 
@@ -65,7 +67,7 @@ export function KeepDrill({ deck, onLeave }: KeepDrillProps) {
       <KeepDrillResult
         score={drill.score}
         onAgain={() => {
-          setDrill(startKeepDrill(deck, defaultPlaytestDeps));
+          setDrill(start());
           setEnded(false);
         }}
         onLeave={onLeave}
@@ -106,7 +108,7 @@ function DrillTable({
       <DrillHand hand={drill.hand} />
       {answer === null ? (
         <CallButtons
-          stage={stage}
+          isMulliganFree={isNextMulliganFree(drill)}
           onCall={(call) => onChange(answerDrillHand(drill, call))}
         />
       ) : (
@@ -154,17 +156,17 @@ function DrillHand({ hand }: { readonly hand: readonly DeckCard[] }) {
 
 /** Keep or mulligan, side by side with the same weight: neither is the expected answer. */
 function CallButtons({
-  stage,
+  isMulliganFree,
   onCall,
 }: {
-  /** Decides what a mulligan costs: nothing on the first seven, a card on the free one. */
-  readonly stage: SevenCardStage;
+  /** Whether a mulligan on this hand costs no card. */
+  readonly isMulliganFree: boolean;
   readonly onCall: (call: DrillCall) => void;
 }) {
   const t = useTranslations("playtest.keepDrill");
   return (
     <div className="space-y-3">
-      <p>{t("question", { stage })}</p>
+      <p>{t("question", { mulligan: isMulliganFree ? "free" : "counted" })}</p>
       <div className="grid grid-cols-2 gap-3">
         <Button variant="secondary" onClick={() => onCall("keep")}>
           {t("keep")}
@@ -194,7 +196,7 @@ function Verdict({
       <OpeningHandEvidence
         hand={drill.hand}
         keepRules={{
-          mulligan: DRILL_MULLIGANS[drill.stage],
+          mulligan: drillMulligans(drill),
           bracket: drill.bracket,
         }}
       />
