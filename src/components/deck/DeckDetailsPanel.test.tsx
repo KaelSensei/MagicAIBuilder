@@ -34,6 +34,7 @@ import { aScryfallCard } from "@/test/builders/scryfall";
 import { renderWithProviders } from "@/test/render";
 import { DeckDetailsPanel } from "./DeckDetailsPanel";
 import { deckPrimerEditorDialogCode } from "./DeckPrimerEditorDialogSlot";
+import { formatSwitchPreviewCode } from "./FormatSwitchPreviewSlot";
 
 const DECK_ID = "deck-1";
 
@@ -72,6 +73,9 @@ interface SentRequest {
 }
 
 let sent: SentRequest[] = [];
+// The switch preview loads on demand; here its code has arrived.
+beforeAll(() => formatSwitchPreviewCode.load());
+
 /** The status the fake server answers every request with. */
 let serverStatus = 200;
 /**

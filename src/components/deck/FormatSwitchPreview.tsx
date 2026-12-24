@@ -25,7 +25,8 @@ import type { Deck } from "@/lib/deck/types";
 import { deckWarningText } from "./deck-warning-text";
 import { useDeckSizeStateLabel } from "./DeckCardCount";
 
-interface FormatSwitchPreviewProps {
+/** What the preview reads, and what the player answers. */
+export interface FormatSwitchPreviewProps {
   /** The deck as the store holds it */
   readonly deck: Deck;
   /** The format the player picked; not saved yet */

@@ -64,7 +64,11 @@ import {
   buildPartnerSearchQuery,
   buildCompanionSearchQuery,
 } from "@/lib/scryfall/search";
-import { SetAutocomplete } from "@/components/search/SetAutocomplete";
+import {
+  SetAutocompleteSlot,
+  setAutocompleteCode,
+} from "@/components/builder/SetAutocompleteSlot";
+import { useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
 import type { SearchFilters as Filters } from "@/lib/scryfall/search-types";
 import { NO_SEARCH_FILTERS } from "@/lib/scryfall/search-filters";
 import { emptySearchNextStep } from "@/components/builder/empty-search-next-step";
@@ -484,6 +488,7 @@ export default function BuilderPage() {
   const [describeSearch, setDescribeSearch] = useState(false);
   const [pinnedQuery, setPinnedQuery] = useState<string | null>(null);
   const [selectedSet, setSelectedSet] = useState<string>("");
+  useWarmUpWhenIdle(setAutocompleteCode);
   const [colorFilter, setColorFilter] = useState<string[]>([]);
   const toggleColorFilter = useCallback((code: string) => {
     setColorFilter((prev) =>
@@ -1219,7 +1224,7 @@ export default function BuilderPage() {
               )}
 
               {searchMode === "set" && (
-                <SetAutocomplete
+                <SetAutocompleteSlot
                   value={selectedSet}
                   onChange={(code) => setSelectedSet(code)}
                   onClear={() => setSelectedSet("")}

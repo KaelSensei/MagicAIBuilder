@@ -16,11 +16,15 @@ import { useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { fieldShellClassName } from "@/components/ui/Input";
 import { cn } from "@/components/ui/utils";
+import { useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
 import { isDeckFormat, type DeckFormat } from "@/lib/deck/formats";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck } from "@/lib/deck/types";
 import { FormatOptions } from "./FormatOptions";
-import { FormatSwitchPreview } from "./FormatSwitchPreview";
+import {
+  FormatSwitchPreviewSlot,
+  formatSwitchPreviewCode,
+} from "./FormatSwitchPreviewSlot";
 
 interface DeckFormatPickerProps {
   /** The store's active deck: `setFormat` writes to the active deck. */
@@ -35,6 +39,7 @@ export function DeckFormatPicker({ deck }: DeckFormatPickerProps) {
   const t = useTranslations("builder.details");
   const formatName = useTranslations("deck.format.name");
   const setFormat = useDeckStore((state) => state.setFormat);
+  useWarmUpWhenIdle(formatSwitchPreviewCode);
   const selectId = useId();
   const selectRef = useRef<HTMLSelectElement>(null);
   const [pending, setPending] = useState<DeckFormat | null>(null);
@@ -73,7 +78,7 @@ export function DeckFormatPicker({ deck }: DeckFormatPickerProps) {
         <FormatOptions />
       </select>
       {pending && (
-        <FormatSwitchPreview
+        <FormatSwitchPreviewSlot
           deck={deck}
           target={pending}
           onConfirm={() => void confirm(pending)}
