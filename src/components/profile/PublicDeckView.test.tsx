@@ -331,6 +331,19 @@ describe("PublicDeckView dates", () => {
   });
 });
 
+// The stored key of Duel Commander is "duel", a word that names no format to a reader.
+it.each([
+  ["duel", "Duel Commander"],
+  // A format this build does not know keeps its stored text rather than another format's name.
+  ["canlander", "canlander"],
+])("names the format of a %s deck: %s", (format, name) => {
+  renderWithIntl(
+    <PublicDeckView deck={{ ...deck, format }} isSignedIn={false} />
+  );
+
+  expect(screen.getByText(name)).toBeInTheDocument();
+});
+
 // Brackets are Commander's (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
 describe("PublicDeckView bracket tag", () => {
   it.each([

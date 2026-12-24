@@ -41,7 +41,15 @@ export async function GET(_req: Request, { params }: RouteParams<"id">) {
       select: {
         format: true,
         cards: {
-          select: { scryfallId: true, name: true, quantity: true, zone: true },
+          select: {
+            scryfallId: true,
+            name: true,
+            quantity: true,
+            zone: true,
+            // A card may be banned in the command zone only (I-42 requirement 3.3).
+            isCommander: true,
+            isPartner: true,
+          },
         },
       },
     });

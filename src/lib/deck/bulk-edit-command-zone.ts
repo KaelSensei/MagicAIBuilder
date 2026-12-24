@@ -11,6 +11,7 @@ import { getFormatConfig, type DeckFormat } from "./formats";
 import type { ImportResult } from "./import";
 import type { CommanderPairingType, Deck, DeckCard } from "./types";
 import { detectPairingType, pairCommanders, pairingCardOf } from "./pairing";
+import { formatStanding } from "./format-standing";
 import { companionRefusalIn, isScryfallCompanionCard } from "./companion";
 import type { CompanionRefusal } from "./deck-warning";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -25,6 +26,12 @@ export const COMMAND_SLOTS: readonly CommandSlot[] = [
   "partner",
   "companion",
 ];
+
+/** The slots whose card leads the deck: a companion is no commander (CR 702.139a). */
+const COMMANDER_SLOTS = [
+  "commander",
+  "partner",
+] as const satisfies readonly CommandSlot[];
 
 /** The flags that mark a stored row as filling a slot, as the deck loader reads them. */
 export const COMMAND_SLOT_ROWS: Readonly<
@@ -193,6 +200,8 @@ export type BulkEditRejection =
   | { readonly status: "unknownCards"; readonly names: readonly string[] }
   /** Lines as the player wrote them, `Sol Ring (C21) 999`: their card exists, not their printing. */
   | { readonly status: "unknownPrintings"; readonly lines: readonly string[] }
+  /** The format bans the card as commander only; its main deck may hold it. */
+  | { readonly status: "bannedAsCommander"; readonly name: string }
   | { readonly status: "invalidPartner"; readonly name: string }
   | {
       readonly status: "invalidCompanion";
@@ -293,6 +302,22 @@ function newCompanionRefusal(
 type CommandZoneCards = Readonly<Record<CommandSlot, ScryfallCard | undefined>>;
 
 /**
+ * The first commander or partner the edit seats that the format bans as commander only (I-42
+ * requirement 3.3). One the deck already has is reported by the legality panel, never refused.
+ */
+function newlySeatedBannedCard(
+  zone: CommandZoneEdit,
+  cards: CommandZoneCards,
+  format: DeckFormat
+): ScryfallCard | undefined {
+  return COMMANDER_SLOTS.filter((slot) => zone[slot].kind === "replace")
+    .flatMap((slot) => cards[slot] ?? [])
+    .find(
+      (card) => formatStanding(format, card.legalities) === "notAsCommander"
+    );
+}
+
+/**
  * Applies the rules the editor enforces when the command zone is filled by hand.
  *
  * @param zone - the edited command zone
@@ -306,6 +331,8 @@ function commandZoneRejection(
   format: DeckFormat
 ): BulkEditRejection | null {
   const { commander, partner, companion } = cards;
+  const banned = newlySeatedBannedCard(zone, cards, format);
+  if (banned) return { status: "bannedAsCommander", name: banned.name };
   // CR 903.3: outside the Commander variants nobody leads, pairs with a
   // commander, or is waited for by a companion.
   const { hasCommander } = getFormatConfig(format);

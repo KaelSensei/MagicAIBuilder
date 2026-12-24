@@ -63,7 +63,7 @@ function useCurveLine({
 
 /**
  * The checked facts beside one AI suggestion: role, curve position, colour
- * fit, Commander legality and price, each worded in the player's language and
+ * fit, legality in the deck's format and price, each worded in the player's language and
  * number format. An unknown fact reads as unknown, never as a negative.
  */
 export function SuggestionEvidenceDetails({
@@ -73,6 +73,7 @@ export function SuggestionEvidenceDetails({
 }) {
   const t = useTranslations("deck.ai.evidence");
   const category = useTranslations("builder.categories");
+  const formatName = useTranslations("deck.format.name");
   const format = useFormatter();
   const colors =
     evidence.colorIdentity.length > 0
@@ -83,8 +84,11 @@ export function SuggestionEvidenceDetails({
     colorStatus = evidence.colorCompatible ? t("compatible") : t("incompatible");
   }
   let legalStatus = t("unknown");
-  if (evidence.commanderLegal !== null) {
-    legalStatus = evidence.commanderLegal ? t("commanderLegal") : t("commanderIllegal");
+  if (evidence.formatLegality !== null) {
+    const { legal, format: deckFormat } = evidence.formatLegality;
+    legalStatus = t(legal ? "formatLegal" : "formatIllegal", {
+      format: formatName(deckFormat),
+    });
   }
   const curveLine = useCurveLine(evidence);
 
@@ -124,7 +128,7 @@ export function SuggestionEvidenceDetails({
         <span
           className={cn(
             "flex items-center gap-1",
-            evidence.commanderLegal === false && "text-red-400"
+            evidence.formatLegality?.legal === false && "text-red-400"
           )}
         >
           <ShieldCheck className="h-3 w-3 shrink-0" />

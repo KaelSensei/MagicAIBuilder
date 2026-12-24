@@ -22,6 +22,7 @@ import {
   formatDeckBriefForPrompt,
   normalizeDeckBrief,
 } from "@/lib/ai/deck-brief";
+import { formatPrompt } from "@/lib/ai/format-prompt";
 import { getCardCollection } from "@/lib/scryfall/client";
 import { logScryfallLookupFailure } from "@/lib/scryfall/log-lookup-failure";
 import {
@@ -269,6 +270,7 @@ async function loadPlaytestEvidence(
 
 function buildPrompt(req: SuggestRequest, playtestEvidence: string): string {
   const commander = resolveCommanderLabel(req);
+  const format = formatPrompt(req.format);
   const colors =
     req.colorIdentity.length > 0 ? req.colorIdentity.join("") : "Colorless";
   const budgetConstraint = resolveBudgetConstraint(req);
@@ -307,9 +309,9 @@ function buildPrompt(req: SuggestRequest, playtestEvidence: string): string {
   const deckBrief = formatDeckBriefForPrompt(normalizeDeckBrief(req.brief));
 
   const task = req.question
-    ? formatDeckQuestionTask(req.question)
-    : `1. Suggest exactly 8 cards to ADD. They should synergize with ${commander}, align with the archetype above, fill the gaps, match bracket ${req.targetBracket}, respect budget, and NOT already be in the deck. Include 2–4 sentences of rationale per card. For each card, include up to 3 distinct alternatives: a cheaper budget option, a different power-level option, and a different playstyle option. Never repeat a main suggestion or a card already in the deck.
-2. Suggest exactly 4 cards to REMOVE. They must be actual cards from the deck above that have low synergy with the archetype, are redundant, or push the bracket too high. Include an explanation per removal.
+    ? formatDeckQuestionTask(req.question, format.hasBrackets)
+    : `1. Suggest exactly 8 cards to ADD. They should synergize with ${commander}, align with the archetype above, fill the gaps, ${format.hasBrackets ? `match bracket ${req.targetBracket}, ` : ""}respect budget, and NOT already be in the deck. Include 2–4 sentences of rationale per card. For each card, include up to 3 distinct alternatives: a cheaper budget option, a different power-level option, and a different playstyle option. Never repeat a main suggestion or a card already in the deck.
+2. Suggest exactly 4 cards to REMOVE. They must be actual cards from the deck above that ${format.hasBrackets ? "have low synergy with the archetype, are redundant, or push the bracket too high" : "have low synergy with the archetype or are redundant"}. Include an explanation per removal.
 
 Respond ONLY in this JSON format (no markdown):
 {
@@ -337,15 +339,29 @@ Respond ONLY in this JSON format (no markdown):
   ]
 }`;
 
-  return `You are a Magic: The Gathering Commander expert. Analyze this deck and suggest targeted improvements.
+  const formatLine = format.rulesLine ? `\n- Format: ${format.rulesLine}` : "";
+  const bracketLines = format.hasBrackets
+    ? `
+- Current Bracket: ${req.bracket}/5
+- Target Bracket: ${req.targetBracket}/5`
+    : "";
+  const bracketSections = format.hasBrackets
+    ? `
+BRACKET DIMENSION SCORES (1=weak, 5=strong):
+${dimensionInfo}
 
-DECK INFO:
+GAME CHANGERS IN DECK (${req.gameChangersCount}):
+  ${gcInfo}
+`
+    : "";
+
+  return `You are a Magic: The Gathering ${format.name} expert. Analyze this deck and suggest targeted improvements.
+
+DECK INFO:${formatLine}
 - Commander: ${commander}
 - Color Identity: ${colors}
 - Total cards: ${req.cardNames.length + (req.commanderName ? 1 : 0) + (req.partnerName ? 1 : 0)}
-- Average CMC: ${req.avgCmc.toFixed(2)}
-- Current Bracket: ${req.bracket}/5
-- Target Bracket: ${req.targetBracket}/5
+- Average CMC: ${req.avgCmc.toFixed(2)}${bracketLines}
 - Budget: ${budgetConstraint}
 - Archetype: ${archetype ?? "Auto-detect from deck composition"}
 - Detected Themes: ${themesInfo}
@@ -354,13 +370,7 @@ ${deckBrief}
 
 CATEGORY BREAKDOWN:
 ${categoryBreakdown || "  (empty deck)"}
-
-BRACKET DIMENSION SCORES (1=weak, 5=strong):
-${dimensionInfo}
-
-GAME CHANGERS IN DECK (${req.gameChangersCount}):
-  ${gcInfo}
-
+${bracketSections}
 IDENTIFIED GAPS / WARNINGS:
 ${warningsInfo}
 
@@ -528,6 +538,7 @@ async function enrichSuggestionEvidence(
   const deck = {
     deckColors: req.colorIdentity,
     averageCmc: req.avgCmc,
+    format: req.format ?? "commander",
     commandZoneNames: [req.commanderName, req.partnerName].filter(
       isNonEmptyString
     ),
@@ -539,7 +550,6 @@ async function enrichSuggestionEvidence(
       ...deck,
       observedAt: new Date().toISOString(),
       deckCardNames: req.cardNames,
-      format: req.format ?? "commander",
     }),
   };
 }

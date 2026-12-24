@@ -139,6 +139,11 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
         return t("bulkEdit.unknownPrintings", {
           lines: rejection.lines.join(", "),
         });
+      case "bannedAsCommander":
+        return t("bulkEdit.bannedAsCommander", {
+          name: rejection.name,
+          format: getFormatConfig(deck.format).label,
+        });
       case "invalidPartner":
         return t("bulkEdit.invalidPartner", { name: rejection.name });
       case "invalidCompanion":

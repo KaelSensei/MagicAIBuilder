@@ -9,6 +9,7 @@ import type { DeckSizeBound } from "@/modules/format-rules";
 /** Supported MTG deck formats */
 export type DeckFormat =
   | "commander"
+  | "duel"
   | "brawl"
   | "oathbreaker"
   | "standard"
@@ -31,12 +32,25 @@ export interface StartingLife {
   readonly multiplayer: number;
 }
 
+/**
+ * What Scryfall's `restricted` says of a card in a format (I-42 requirement 2.1). Its card
+ * objects document the value and not its meaning
+ * (https://scryfall.com/docs/api/cards, read 2026-12-24).
+ *
+ * - `oneCopy`: one copy at most, main deck and sideboard together, as in Vintage. The formats with
+ *   no restricted card today read it the same way.
+ * - `notAsCommander`: banned as a commander only; the main deck may hold the card.
+ */
+export type RestrictedMeaning = "oneCopy" | "notAsCommander";
+
 /** Per-format configuration */
 export interface FormatConfig {
   /** Display name (e.g., "Commander", "Standard") */
   readonly label: string;
   /** Scryfall legality key used in `legal:{key}` queries */
   readonly scryfallLegality: string;
+  /** What `restricted` under that key means in this format */
+  readonly restrictedMeans: RestrictedMeaning;
   /** Required main deck size */
   readonly deckSize: number;
   /**
@@ -54,6 +68,11 @@ export interface FormatConfig {
   readonly hasCommander: boolean;
   /** Whether bracket scoring (1-4) applies */
   readonly hasBracketScoring: boolean;
+  /**
+   * Whether 21 combat damage from one commander loses the game (CR 903.10a, 704.6c), which gives
+   * the playtest its tally
+   */
+  readonly hasCommanderDamage: boolean;
   /** Whether color identity restriction applies */
   readonly hasColorIdentity: boolean;
   /** Default max copies per non-basic card */
@@ -65,7 +84,7 @@ export interface FormatConfig {
   /**
    * Whether the first mulligan is free: it does not count toward the cards put
    * on the bottom (CR 103.5c). True for Brawl and for the formats played
-   * multiplayer by default; false for the constructed duel formats. The
+   * multiplayer by default; false for Duel Commander and the constructed formats. The
    * playtest uses it as the default of the player's per-session multiplayer
    * choice (`lib/playtest/free-mulligan.ts`).
    */
@@ -88,12 +107,14 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
   commander: {
     label: "Commander",
     scryfallLegality: "commander",
+    restrictedMeans: "oneCopy",
     deckSize: 100,
     deckSizeBound: "exact",
     sideboardSize: 0,
     isSingleton: true,
     hasCommander: true,
     hasBracketScoring: true,
+    hasCommanderDamage: true,
     hasColorIdentity: true,
     maxCopiesPerCard: 1,
     recommendedLands: [33, 38],
@@ -104,15 +125,56 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
     threatDensityTarget: [0.25, 0.45],
     interactionRatioTarget: [0.15, 0.3],
   },
+  /**
+   * Duel Commander, by its committee's own rules, version 2025.09.29
+   * (https://www.duelcommander.org/rules/duelcommander_comprehensiverules/, read 2026-12-24).
+   * Rule 104.1: Commander's rules hold unless that document changes them.
+   */
+  duel: {
+    label: "Duel Commander",
+    scryfallLegality: "duel",
+    // The 26 cards Scryfall marks are the committee's "Banned as Commander only" list of
+    // 2026-11-30, name for name (https://www.duelcommander.org/banlist/ and
+    // https://api.scryfall.com/cards/search?q=restricted:duel, both read 2026-12-24).
+    restrictedMeans: "notAsCommander",
+    // Rule 301.1: "exactly 100 cards". Rule 302.1: no sideboard.
+    deckSize: 100,
+    deckSizeBound: "exact",
+    sideboardSize: 0,
+    // Rules 301.2 and 301.3.
+    isSingleton: true,
+    hasCommander: true,
+    // Brackets and Game Changers are Commander's
+    // (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
+    hasBracketScoring: false,
+    // Rule 403.1 takes Commander's 21 commander damage out.
+    hasCommanderDamage: false,
+    hasColorIdentity: true,
+    maxCopiesPerCard: 1,
+    recommendedLands: [33, 38],
+    // Rule 401.1: "Each player begins with 20 life"; rule 201.1: always two players.
+    startingLife: { twoPlayer: 20, multiplayer: 20 },
+    // Rule 401.2 names the London mulligan and no free one, and CR 103.5c frees the first
+    // mulligan in multiplayer and Brawl games only.
+    firstMulliganFree: false,
+    // The committee publishes no curve, threat or interaction figure, so none is shown: the bands
+    // below are Commander's and stay unread.
+    hasFormatStats: false,
+    avgCmcTarget: [2.8, 3.6],
+    threatDensityTarget: [0.25, 0.45],
+    interactionRatioTarget: [0.15, 0.3],
+  },
   brawl: {
     label: "Brawl",
     scryfallLegality: "brawl",
+    restrictedMeans: "oneCopy",
     deckSize: 60,
     deckSizeBound: "exact",
     sideboardSize: 0,
     isSingleton: true,
     hasCommander: true,
     hasBracketScoring: false,
+    hasCommanderDamage: false,
     hasColorIdentity: true,
     maxCopiesPerCard: 1,
     recommendedLands: [22, 26],
@@ -126,12 +188,14 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
   oathbreaker: {
     label: "Oathbreaker",
     scryfallLegality: "oathbreaker",
+    restrictedMeans: "oneCopy",
     deckSize: 60,
     deckSizeBound: "exact",
     sideboardSize: 0,
     isSingleton: true,
     hasCommander: true,
     hasBracketScoring: false,
+    hasCommanderDamage: false,
     hasColorIdentity: true,
     maxCopiesPerCard: 1,
     recommendedLands: [22, 26],
@@ -145,12 +209,14 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
   standard: {
     label: "Standard",
     scryfallLegality: "standard",
+    restrictedMeans: "oneCopy",
     deckSize: 60,
     deckSizeBound: "minimum",
     sideboardSize: 15,
     isSingleton: false,
     hasCommander: false,
     hasBracketScoring: false,
+    hasCommanderDamage: false,
     hasColorIdentity: false,
     maxCopiesPerCard: 4,
     recommendedLands: [22, 26],
@@ -164,12 +230,14 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
   pioneer: {
     label: "Pioneer",
     scryfallLegality: "pioneer",
+    restrictedMeans: "oneCopy",
     deckSize: 60,
     deckSizeBound: "minimum",
     sideboardSize: 15,
     isSingleton: false,
     hasCommander: false,
     hasBracketScoring: false,
+    hasCommanderDamage: false,
     hasColorIdentity: false,
     maxCopiesPerCard: 4,
     recommendedLands: [22, 26],
@@ -183,12 +251,14 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
   modern: {
     label: "Modern",
     scryfallLegality: "modern",
+    restrictedMeans: "oneCopy",
     deckSize: 60,
     deckSizeBound: "minimum",
     sideboardSize: 15,
     isSingleton: false,
     hasCommander: false,
     hasBracketScoring: false,
+    hasCommanderDamage: false,
     hasColorIdentity: false,
     maxCopiesPerCard: 4,
     recommendedLands: [22, 26],
@@ -202,12 +272,14 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
   legacy: {
     label: "Legacy",
     scryfallLegality: "legacy",
+    restrictedMeans: "oneCopy",
     deckSize: 60,
     deckSizeBound: "minimum",
     sideboardSize: 15,
     isSingleton: false,
     hasCommander: false,
     hasBracketScoring: false,
+    hasCommanderDamage: false,
     hasColorIdentity: false,
     maxCopiesPerCard: 4,
     recommendedLands: [22, 26],
@@ -221,12 +293,14 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
   vintage: {
     label: "Vintage",
     scryfallLegality: "vintage",
+    restrictedMeans: "oneCopy",
     deckSize: 60,
     deckSizeBound: "minimum",
     sideboardSize: 15,
     isSingleton: false,
     hasCommander: false,
     hasBracketScoring: false,
+    hasCommanderDamage: false,
     hasColorIdentity: false,
     maxCopiesPerCard: 4,
     recommendedLands: [22, 26],
@@ -240,12 +314,14 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
   pauper: {
     label: "Pauper",
     scryfallLegality: "pauper",
+    restrictedMeans: "oneCopy",
     deckSize: 60,
     deckSizeBound: "minimum",
     sideboardSize: 15,
     isSingleton: false,
     hasCommander: false,
     hasBracketScoring: false,
+    hasCommanderDamage: false,
     hasColorIdentity: false,
     maxCopiesPerCard: 4,
     recommendedLands: [22, 26],
@@ -260,7 +336,7 @@ export const FORMAT_CONFIG: Readonly<Record<DeckFormat, FormatConfig>> = {
 
 /** All supported formats as a tuple (for Zod validation) */
 export const ALL_FORMATS = [
-  "commander", "brawl", "oathbreaker",
+  "commander", "duel", "brawl", "oathbreaker",
   "standard", "pioneer", "modern",
   "legacy", "vintage", "pauper",
 ] as const;

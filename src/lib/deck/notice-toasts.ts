@@ -14,7 +14,7 @@
  */
 import { BRACKET_DEFINITIONS } from "@/lib/constants/brackets";
 import type { CompanionRefusal } from "@/lib/deck/deck-warning";
-import { getFormatConfig } from "@/lib/deck/formats";
+import { getFormatConfig, type DeckFormat } from "@/lib/deck/formats";
 
 /** The catalogue key of each notice the deck store raises. */
 export type DeckNoticeToastKey =
@@ -25,6 +25,7 @@ export type DeckNoticeToastKey =
   | "deck.commandZoneRefusal.notCompanion"
   | "deck.commandZoneRefusal.bannedCompanion"
   | "deck.deckWarning.companionNotInFormat"
+  | "deck.commandZoneRefusal.bannedAsCommander"
   | "deck.commandZoneRefusal.unpairable"
   | "deck.gameChangerAdded.first"
   | "deck.gameChangerAdded.withinBracket3"
@@ -134,6 +135,23 @@ export function refusedCompanionToast({
   return {
     key: COMPANION_REFUSAL_KEYS[kind],
     values: { format: getFormatConfig(format).label },
+  };
+}
+
+/**
+ * The refusal of a card the format bans as commander only (I-42 requirement 3.3).
+ *
+ * @param card - the name of the card refused in the command zone
+ * @param format - the deck's format
+ * @returns the warning toast, with the card's and the format's names as values
+ */
+export function bannedAsCommanderToast(
+  card: string,
+  format: DeckFormat
+): DeckNoticeToast {
+  return {
+    key: "deck.commandZoneRefusal.bannedAsCommander",
+    values: { card, format: getFormatConfig(format).label },
   };
 }
 

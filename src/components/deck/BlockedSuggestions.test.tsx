@@ -20,7 +20,7 @@ describe("BlockedSuggestions", () => {
               curve: { position: "below", deckAverage: 3 },
               colorIdentity: ["R"],
               colorCompatible: false,
-              commanderLegal: true,
+              formatLegality: { format: "duel", legal: false },
               priceUsd: 1,
               verified: true,
             },
@@ -34,7 +34,9 @@ describe("BlockedSuggestions", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Off-color Spell")).toBeInTheDocument();
     expect(
-      screen.getByText("Outside commander color identity")
+      screen.getByText(
+        "Outside commander color identity · Not legal in Duel Commander"
+      )
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /add off-color spell/i })

@@ -48,7 +48,7 @@ function suggestedSignet(priceUsd: number | null): CardSuggestion {
       curve: null,
       colorIdentity: [],
       colorCompatible: true,
-      commanderLegal: true,
+      formatLegality: { format: "commander", legal: true },
       priceUsd,
       verified: true,
     },

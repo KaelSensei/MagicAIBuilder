@@ -460,6 +460,7 @@
     "unknownCards": "Nothing was saved. No card found for: {names}",
     "unknownPrintings": "Nothing was saved. Printing not found for: {lines}",
     "invalidPartner": "Nothing was saved: {name} cannot be paired with this commander.",
+    "bannedAsCommander": "Nothing was saved: {name} is banned as a commander in {format}. You can list it under Deck.",
     "invalidCompanion": {
       "companionBanned": "Nothing was saved: {name} cannot be a companion in {format}.",
       "companionNotInFormat": "Nothing was saved: {name} cannot be the companion, because no companion works in {format} (rule 906.13). You can list it under Deck.",
@@ -751,7 +752,7 @@
       "title": "Blocked by deck rules",
       "description": "These verified cards cannot be added. Strategic advice remains separate below.",
       "colorIdentity": "Outside commander color identity",
-      "commanderLegality": "Not legal in Commander",
+      "formatLegality": "Not legal in {format}",
       "blockedAction": "Cannot add {name}: deck legality failure"
     },
     "removeCard": "Remove {name}",
@@ -792,8 +793,8 @@
       "colorless": "Colorless",
       "compatible": "compatible",
       "incompatible": "outside color identity",
-      "commanderLegal": "Commander legal",
-      "commanderIllegal": "Not Commander legal",
+      "formatLegal": "Legal in {format}",
+      "formatIllegal": "Not legal in {format}",
       "unknown": "Unknown",
       "curveBelow": "Mana value {manaValue} · below the deck average ({average})",
       "curveNear": "Mana value {manaValue} · near the deck average ({average})",
@@ -990,6 +991,7 @@
     "unsupported": "Card legality is not checked for this deck's format.",
     "reasons": {
       "banned": "Banned in {format}",
+      "banned_as_commander": "Banned as a commander in {format}: the card is still legal in the main deck",
       "not_legal": "Not legal in {format}",
       "preview": "Preview card, not legal in {format} before its release on {date}",
       "restricted_over_limit": "Restricted in {format}: one copy at most, main deck and sideboard together",
@@ -1660,11 +1662,13 @@
     "companionNeedsCommander": "Choose a commander before setting a companion.",
     "notCompanion": "That card does not have Companion.",
     "bannedCompanion": "Lutri cannot be your companion in {format}.",
+    "bannedAsCommander": "{card} is banned as a commander in {format}. You can play it in the main deck.",
     "unpairable": "{partner} cannot share the command zone with {commander}."
   },
   "format": {
     "name": {
       "commander": "Commander",
+      "duel": "Duel Commander",
       "brawl": "Brawl",
       "oathbreaker": "Oathbreaker",
       "standard": "Standard",

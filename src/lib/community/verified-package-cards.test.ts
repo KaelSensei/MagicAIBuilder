@@ -144,6 +144,24 @@ describe("verifyPackageCards", () => {
     }]);
   });
 
+  // Duel Commander reads `restricted` as banned in the command zone, not as one copy.
+  it.each([
+    ["vintage", true],
+    ["duel", false],
+  ] as const)("limits a restricted card to one copy in %s: %s", async (format, isRestricted) => {
+    getCardCollection.mockResolvedValue({ data: [{
+      id: "lumra", name: "Lumra, Bellow of the Woods", color_identity: ["G"],
+      type_line: "Legendary Creature — Elemental Bear", legalities: { [format]: "restricted" },
+    }], not_found: [] });
+
+    const [card] = await verifyPackageCards([{
+      scryfallId: "lumra", name: "Lumra", quantity: 1,
+      colorIdentity: ["G"], isBanned: false, isBasicLand: false,
+    }], format);
+
+    expect(card).toMatchObject({ isRestricted, isBanned: false });
+  });
+
   it("fails closed if an identifier cannot be verified", async () => {
     getCardCollection.mockResolvedValue({ data: [], not_found: [{ id: "missing" }] });
     await expect(verifyPackageCards([{
