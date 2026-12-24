@@ -7,6 +7,7 @@
  */
 import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ToolbarToggle } from "@/components/deck/ToolbarToggle";
 import {
   isGroupFolded,
   useDeckViewPreferencesStore,
@@ -35,15 +36,11 @@ export function FoldAllGroupsButton({
   );
   if (groupKeys.length === 0) return null;
 
-  const Icon = allFolded ? ChevronsUpDown : ChevronsDownUp;
   return (
-    <button
-      type="button"
+    <ToolbarToggle
+      icon={allFolded ? ChevronsUpDown : ChevronsDownUp}
+      label={t(allFolded ? "expandAll" : "collapseAll")}
       onClick={() => setGroupsFolded(deckId, groupKeys, !allFolded)}
-      className="flex min-h-6 items-center gap-1 rounded px-2 max-sm:px-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
-    >
-      <Icon className="h-3 w-3" aria-hidden="true" />
-      {t(allFolded ? "expandAll" : "collapseAll")}
-    </button>
+    />
   );
 }

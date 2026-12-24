@@ -209,7 +209,8 @@ function DeckEditorPanel({
       {(deck.commander || formatHasCommander) && (
         <div className="border-b border-[var(--line)]">
           {deck.commander ? (
-            <div className="flex divide-x divide-[var(--line)] max-sm:flex-col max-sm:divide-x-0 max-sm:divide-y">
+            // Two commanders share the line from `xl` up; narrower, one name would cut the other.
+            <div className="flex flex-col divide-y divide-[var(--line)] xl:flex-row xl:divide-x xl:divide-y-0">
               <ColorIdentityBanner
                 name={deck.commander.name}
                 colorIdentity={deck.commander.colorIdentity}
@@ -217,7 +218,6 @@ function DeckEditorPanel({
                 onRemove={clearCommander}
                 label="CMD"
               />
-              {/* Partner banner (side by side, 50/50) */}
               {hasPartner && deck.partner && (
                 <ColorIdentityBanner
                   name={deck.partner.name}
@@ -231,7 +231,7 @@ function DeckEditorPanel({
               {formatHasCommander &&
                 !hasPartner &&
                 supportsPartner(deck.pairingType) && (
-                  <div className="flex h-[82px] flex-1 items-center px-4 max-sm:h-11 max-sm:flex-none">
+                  <div className="flex min-h-11 flex-none items-center px-4 xl:flex-1">
                     <span className="text-[0.8125rem] text-[var(--text-secondary)]">
                       {t("searchPartner", {
                         partnerLabel: partnerSlotLabel(deck.pairingType),
@@ -241,7 +241,7 @@ function DeckEditorPanel({
                 )}
             </div>
           ) : (
-            <div className="flex h-[82px] items-center px-4 max-sm:h-11">
+            <div className="flex min-h-11 items-center px-4">
               <p className="text-[0.9375rem] text-[var(--text-secondary)]">
                 {t("searchCommander")}
               </p>
@@ -257,7 +257,7 @@ function DeckEditorPanel({
           scroll: outside it, they made the whole panel scroll sideways on a phone.
           There the tabs have a scroll of their own, so that the button at the end
           of the line stays in view. */}
-      <div className="relative flex min-h-12 items-center justify-between gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 max-sm:min-h-0 max-sm:flex-wrap max-sm:gap-0 max-sm:px-1 max-sm:py-0 md:px-4">
+      <div className="relative flex min-h-12 flex-wrap items-center justify-between gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 max-sm:min-h-0 max-sm:gap-0 max-sm:px-1 max-sm:py-0 md:px-4">
         <DeckZoneTabs
           ref={tabsRef}
           tally={tally}

@@ -1,8 +1,10 @@
 /**
- * A button of the main zone's toolbar that opens a bar under it: the in-deck
- * filter, or the selection of several cards.
+ * A button of the main zone's toolbar: its icon and its words. "Find a card",
+ * "Select several" and "Collapse all" are drawn with it.
  *
- * Deck building (ui).
+ * Deck building (ui). In a toolbar too narrow for every word, from `lg` up, the
+ * icon stands alone: the words stay the button's name, and its tooltip (I-37).
+ * The container whose width decides is the bar's, in `ZoneControls`.
  *
  * @module deck/ToolbarToggle
  */
@@ -16,15 +18,15 @@ interface ToolbarToggleProps extends Omit<
 > {
   readonly icon: LucideIcon;
   readonly label: string;
-  /** Whether its bar is open. The caller also says so to assistive technology. */
-  readonly isOn: boolean;
+  /** Whether the bar it opens is open. The caller also says so to assistive technology. */
+  readonly isOn?: boolean;
 }
 
 /** The button: 24 px high for a mouse and 44 px on a coarse pointer. */
 export function ToolbarToggle({
   icon: Icon,
   label,
-  isOn,
+  isOn = false,
   ...button
 }: Readonly<ToolbarToggleProps>) {
   return (
@@ -32,14 +34,24 @@ export function ToolbarToggle({
       {...button}
       type="button"
       className={cn(
-        "flex min-h-6 items-center gap-1 rounded px-2 text-xs max-sm:px-1.5 transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11",
+        "relative flex min-h-6 items-center gap-1 rounded text-xs transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
         isOn
           ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
           : "text-[var(--text-secondary)]"
       )}
     >
-      <Icon className="h-3 w-3" aria-hidden="true" />
-      {label}
+      {/* The tooltip is the hidden icon's, not the button's: there it would be
+          a description too, and a screen reader would say the words twice. */}
+      <span
+        aria-hidden="true"
+        title={label}
+        className="flex grow items-center justify-center self-stretch pl-2 max-sm:pl-1.5 lg:@max-[68rem]:pr-2"
+      >
+        <Icon className="h-3 w-3" />
+      </span>
+      <span className="pr-2 max-sm:pr-1.5 lg:@max-[68rem]:sr-only">
+        {label}
+      </span>
     </button>
   );
 }
