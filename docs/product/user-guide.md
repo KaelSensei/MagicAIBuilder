@@ -514,11 +514,21 @@ Click **Playtest** in the builder toolbar to goldfish your deck — play it solo
 
 **Starting a game.** Choose _Draw opening hand_ to shuffle and deal seven cards.
 
-**Mulligans.** _Mulligan_ reshuffles and deals one card fewer, following the London rule. Because there is no opponent to play against, the app keeps a random `7 − N` hand rather than asking you to put cards on the bottom — statistically the same result, one step fewer. Mulligans are offered only while the opening hand is still in question: once you advance a turn or put a permanent onto the battlefield, the button greys out. You can take at most six.
+**Two players, or more.** For a Commander, Brawl or Oathbreaker deck, the start screen has a box, _Multiplayer game (more than two players)_. It is ticked at first; untick it for a two-player game. The line under it says what your answer changes:
+
+|                | More than two players                           | Two players                                            |
+| -------------- | ----------------------------------------------- | ------------------------------------------------------ |
+| First mulligan | Free: seven new cards                           | Costs a card, except in Brawl, where it is always free |
+| Turn 1         | You draw a card                                 | You go first, so you draw no card                      |
+| Starting life  | 40 in Commander, 30 in Brawl, 20 in Oathbreaker | 40 in Commander, 25 in Brawl, 20 in Oathbreaker        |
+
+The game keeps its number of players when you restart it, undo a move, or save it and resume it later; a line under the deck's name recalls it. The _Keep or mulligan drill_ follows the box too: in a two-player game it weighs each first hand against going to six cards. Duel Commander and the 60-card formats without a commander are always played by two, so they do not ask.
+
+**Mulligans.** _Mulligan_ shuffles your hand back and deals seven new cards, following the London rule. Then you choose which cards go to the bottom of the library: one for each mulligan you took, the free one not counted. Mulligans are offered only while the opening hand is still in question: once you advance a turn or put a permanent onto the battlefield, the button greys out.
 
 **Turn structure.** The phase tracker walks the turn: Untap → Upkeep → Draw → Main 1 → Combat → Main 2 → End. _Next phase_ steps one at a time and rolls into the next turn after End, untapping everything. _Next turn_ skips straight ahead and draws a card. The arrow before _Next phase_ goes back one step of the same turn, for a press made by mistake. It moves the marker only: a card already drawn stays in your hand, and going forward again does not draw a second one.
 
-**Life total.** Starts at the total for your deck's format — 40 in Commander, 30 in Brawl, 20 in Duel Commander, Standard, Modern, Pioneer, Legacy, Vintage, Pauper and Oathbreaker. Use the ±1 / ±5 buttons or type any amount. Every change is logged with its turn and phase.
+**Life total.** Starts at the total for your deck's format — 40 in Commander, 30 in Brawl (25 for two players), 20 in Duel Commander, Standard, Modern, Pioneer, Legacy, Vintage, Pauper and Oathbreaker. Use the ±1 / ±5 buttons or type any amount. Every change is logged with its turn and phase.
 
 **Undoing a move.** _Undo_, at the bottom of the screen, takes back the last move of cards: a play, a draw, a shuffle, a token, a mulligan or the start of a turn. The cards return to the zones they left, in the same order. _Redo_ restores the move, until you make another one. Ctrl+Z and Ctrl+Shift+Z do the same (⌘Z and ⇧⌘Z on a Mac). Each says which move it was, in the words of the action log: _Undone: Moved Sol Ring from hand to battlefield_.
 
