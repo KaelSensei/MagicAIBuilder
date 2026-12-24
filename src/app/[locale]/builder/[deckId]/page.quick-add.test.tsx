@@ -85,7 +85,8 @@ async function openGuestDeck() {
 /** Types "Sol Ring" in the open palette, waits for its row, and adds it with Enter. */
 async function addSolRing(user: ReturnType<typeof userEvent.setup>) {
   await user.type(
-    screen.getByRole("combobox", { name: "Quick add" }),
+    // The palette's code loads on demand.
+    await screen.findByRole("combobox", { name: "Quick add" }),
     "Sol Ring"
   );
   expect(

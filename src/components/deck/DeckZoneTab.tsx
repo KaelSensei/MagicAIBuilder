@@ -1,32 +1,44 @@
 "use client";
-
+/**
+ * One zone tab of the deck editor.
+ *
+ * Deck building (ui), drawn by `DeckZoneTabs`.
+ *
+ * @module deck/DeckZoneTab
+ */
 import { useDroppable } from "@dnd-kit/core";
+import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
 import { zoneTabId } from "@/lib/deck/drop-targets";
-
-export type DeckZoneTabId = "main" | "sideboard" | "maybeboard";
+import type { DeckZone } from "@/lib/deck/types";
 
 interface DeckZoneTabProps {
-  readonly zone: DeckZoneTabId;
+  readonly zone: DeckZone;
   readonly label: string;
+  /** The zone's copies. */
   readonly count: number;
+  /** The copies the in-deck filter finds there, while it is on. */
+  readonly found?: number;
   readonly isActive: boolean;
-  readonly onSelect: (zone: DeckZoneTabId) => void;
+  readonly onSelect: (zone: DeckZone) => void;
 }
 
 /**
  * A stable cross-zone drop target that also selects its zone when clicked.
  *
- * @param props - Zone label, count and selection callback.
+ * @param props - Zone label, counts and selection callback.
  * @returns The zone tab button.
  */
 export function DeckZoneTab({
   zone,
   label,
   count,
+  found,
   isActive,
   onSelect,
 }: DeckZoneTabProps) {
+  const t = useTranslations("builder.deckFilter");
+  const isFiltered = found !== undefined;
   const { setNodeRef, isOver } = useDroppable({
     id: zoneTabId(zone),
     data: { place: label },
@@ -48,7 +60,11 @@ export function DeckZoneTab({
           ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
           : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
       )}
-      aria-label={`${label} (${count})`}
+      aria-label={
+        isFiltered
+          ? t("tab", { tab: label, total: count, found })
+          : `${label} (${count})`
+      }
     >
       {label}
       <span
@@ -57,7 +73,7 @@ export function DeckZoneTab({
           isActive ? "text-[var(--accent-text)]" : "opacity-60"
         )}
       >
-        {count}
+        {isFiltered ? `${found}/${count}` : count}
       </span>
     </button>
   );

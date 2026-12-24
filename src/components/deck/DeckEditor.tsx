@@ -8,6 +8,7 @@ import React, {
   useState,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { ColorIdentityBanner } from "@/components/deck/ColorIdentityBanner";
@@ -19,7 +20,7 @@ import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
 import { MainZoneContent } from "@/components/deck/MainZoneContent";
 import { MainZoneToolbar } from "@/components/deck/MainZoneToolbar";
 import { SecondaryZoneContentSlot } from "@/components/deck/SecondaryZoneContentSlot";
-import { DeckZoneTab } from "@/components/deck/DeckZoneTab";
+import { DeckZoneTabs } from "@/components/deck/DeckZoneTabs";
 import { useCardFocusKeeper } from "@/components/deck/use-card-focus-keeper";
 import { cn } from "@/components/ui/utils";
 import {
@@ -38,11 +39,9 @@ import { cardsFromZoneSource } from "@/lib/deck/zone-source";
 import { supportsPartner, partnerSlotLabel } from "@/lib/deck/pairing";
 import { sortCards, groupCards } from "@/lib/deck/sort";
 import { useDeckStore } from "@/lib/deck/store";
-import type { Deck, DeckCard } from "@/lib/deck/types";
+import type { Deck, DeckCard, DeckZone } from "@/lib/deck/types";
+import { tallyZones } from "@/lib/deck/zone-tally";
 import { useDeckViewPreferencesStore } from "@/lib/ui/deck-view-preferences";
-
-type DeckZone = "main" | "sideboard" | "maybeboard";
-
 
 interface DeckEditorProps {
   readonly deck: Deck;
@@ -66,8 +65,8 @@ interface DeckEditorProps {
 }
 
 /**
- * The open deck: its command zone, its three zones, and the sort, group and
- * filter of the main one.
+ * The open deck: its command zone, its three zones, the filter over them, and
+ * the sort and group of the main one.
  */
 export function DeckEditor(props: DeckEditorProps) {
   const { deck } = props;
@@ -125,6 +124,14 @@ function DeckEditorPanel({
     setActiveZoneLocal(zone);
     onActiveZoneChange?.(zone);
   };
+  const tabsRef = useRef<HTMLDivElement>(null);
+  // The button that opens the zone leaves the page: its tab takes the focus.
+  const openZoneOfMatches = (zone: DeckZone) => {
+    flushSync(() => setActiveZone(zone));
+    tabsRef.current
+      ?.querySelector<HTMLElement>("[aria-pressed=true]")
+      ?.focus();
+  };
 
   // The phone's sheet of the main zone's controls (I-117)
   const [isDisplayOpen, setIsDisplayOpen] = useState(false);
@@ -134,8 +141,7 @@ function DeckEditorPanel({
 
   // Cards split by zone
   const mainCards = uniqueCards.filter((c) => c.zone === "main");
-  const sideboardCards = uniqueCards.filter((c) => c.zone === "sideboard");
-  const maybeboardCards = uniqueCards.filter((c) => c.zone === "maybeboard");
+  const openZoneCards = uniqueCards.filter((c) => c.zone === activeZone);
 
   // Sort then group main-zone cards, for both views
   const sortedMainCards = sortCards(mainCards, sortField, sortDirection);
@@ -143,7 +149,11 @@ function DeckEditorPanel({
   const ownFilterState = useDeckFilterState();
   const filterState = filterStateProp ?? ownFilterState;
   const { filter, isOn, matches, hiddenAdditions, setFilter } =
-    useDeckViewFilter(deck.id, mainCards, filterState);
+    useDeckViewFilter(
+      deck,
+      { cards: uniqueCards, zone: activeZone },
+      filterState
+    );
   const cardGroups = isOn ? filterCardGroups(allGroups, matches) : allGroups;
   const shownCards = cardGroups.flatMap((group) => group.cards);
   const selection = useMainDeckSelection(
@@ -165,20 +175,12 @@ function DeckEditorPanel({
     return ids;
   }, [deck]);
 
-  // Total only counts main deck + commander/partner (sideboard/maybeboard excluded)
-  const totalCards =
-    mainCards.reduce((sum, c) => sum + c.quantity, 0) +
-    (deck.commander ? 1 : 0) +
-    (deck.partner ? 1 : 0);
-
-  // The filter's own count, over the same cards. The command zone stays on
-  // screen above the list and counts when it matches, as in the curve's bars.
-  const commandZoneRows = [deck.commander, deck.partner].filter(
+  // The command zone stays on screen above the list, and counts with the main
+  // deck: when it matches the filter too, as in the curve's bars.
+  const commandZone = [deck.commander, deck.partner].filter(
     (card) => card !== null
   );
-  const shownCopies =
-    commandZoneRows.filter(matches).length +
-    mainCards.filter(matches).reduce((sum, c) => sum + c.quantity, 0);
+  const tally = tallyZones(uniqueCards, commandZone, matches);
 
   // CR 903.3: only the Commander variants have a commander. A deck switched to
   // another format keeps the one it had, with its banner and its remove button,
@@ -256,39 +258,13 @@ function DeckEditorPanel({
           There the tabs have a scroll of their own, so that the button at the end
           of the line stays in view. */}
       <div className="relative flex min-h-12 items-center justify-between gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 max-sm:min-h-0 max-sm:flex-wrap max-sm:gap-0 max-sm:px-1 max-sm:py-0 md:px-4">
-        <div className="flex items-center gap-0 max-sm:min-w-0 max-sm:flex-1 max-sm:overflow-x-auto">
-          {(
-            [
-              {
-                zone: "main" as DeckZone,
-                label: t("zones.main"),
-                count:
-                  mainCards.reduce((s, c) => s + c.quantity, 0) +
-                  (deck.commander ? 1 : 0) +
-                  (deck.partner ? 1 : 0),
-              },
-              {
-                zone: "sideboard" as DeckZone,
-                label: t("zones.sideboard"),
-                count: sideboardCards.reduce((s, c) => s + c.quantity, 0),
-              },
-              {
-                zone: "maybeboard" as DeckZone,
-                label: t("zones.considering"),
-                count: maybeboardCards.reduce((s, c) => s + c.quantity, 0),
-              },
-            ] as const
-          ).map(({ zone, label, count }) => (
-            <DeckZoneTab
-              key={zone}
-              zone={zone}
-              label={label}
-              count={count}
-              isActive={activeZone === zone}
-              onSelect={setActiveZone}
-            />
-          ))}
-        </div>
+        <DeckZoneTabs
+          ref={tabsRef}
+          tally={tally}
+          isFiltered={isOn}
+          activeZone={activeZone}
+          onSelect={setActiveZone}
+        />
 
         {/* View mode toggle — only relevant for main zone. A named toolbar: the
             search panel has its own "List view" button, so without the name a
@@ -300,7 +276,7 @@ function DeckEditorPanel({
             className="flex items-center gap-0.5 ml-auto max-sm:hidden"
           >
             <DeckCardCount
-              cardCount={totalCards}
+              cardCount={tally.main.total}
               rule={deckSizeRuleInFormat(deck)}
               separator="/"
               className="text-xs font-medium mr-1"
@@ -316,27 +292,28 @@ function DeckEditorPanel({
         )}
       </div>
 
-      {/* Sort & group toolbar — only for main zone */}
-      {activeZone === "main" && (
-        <MainZoneToolbar
-          deckId={deck.id}
-          display={{
-            isOpen: isDisplayOpen,
-            onClose: () => setIsDisplayOpen(false),
-            buttonRef: displayButtonRef,
-          }}
-          groupKeys={foldableKeys}
-          cards={mainCards}
-          filter={filter}
-          onFilterChange={setFilter}
-          takeFocusRequest={filterState.takeFocusRequest}
-          shownCards={shownCards}
-          shownCopies={shownCopies}
-          totalCopies={totalCards}
-          hiddenAdditions={hiddenAdditions}
-          selection={selection}
-        />
-      )}
+      {/* Sort and group for the main zone, and the filter for every one */}
+      <MainZoneToolbar
+        deckId={deck.id}
+        display={{
+          isOpen: isDisplayOpen,
+          onClose: () => setIsDisplayOpen(false),
+          buttonRef: displayButtonRef,
+        }}
+        groupKeys={foldableKeys}
+        zone={activeZone}
+        cards={uniqueCards}
+        format={deck.format}
+        filter={filter}
+        onFilterChange={setFilter}
+        takeFocusRequest={filterState.takeFocusRequest}
+        hasCards={openZoneCards.length > 0}
+        shownCards={shownCards}
+        tally={tally}
+        hiddenAdditions={hiddenAdditions}
+        onOpenZone={openZoneOfMatches}
+        selection={selection}
+      />
 
       {/* Zone content — uses parent DndContext from BuilderPage (main zone only).
           The scroll padding keeps a row focused with Tab clear of the group
@@ -371,15 +348,11 @@ function DeckEditorPanel({
             picking={selection}
           />
         )}
-        {activeZone === "main" && !startPanel && isOn && cardGroups.length === 0 && (
-          <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
-            {t("deckFilter.noMatch")}
-          </p>
-        )}
         <SecondaryZoneContentSlot
           zone={activeZone}
           format={deck.format}
-          cards={activeZone === "sideboard" ? sideboardCards : maybeboardCards}
+          cards={openZoneCards}
+          matches={isOn ? matches : undefined}
           viewMode={sideViewMode}
           gridCols={gridCols}
           onRemoveCard={onRemoveCard}
