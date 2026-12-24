@@ -1190,7 +1190,6 @@
   "companion": {
     "title": "Companion",
     "zoneHint": "(sideboard)",
-    "emptyHint": "Turn on <strong>Companion</strong> in search, then click a Companion card. It stays separate from the Sideboard tab.",
     "clear": "Clear",
     "rule": {
       "none": "No deck-building restriction",
