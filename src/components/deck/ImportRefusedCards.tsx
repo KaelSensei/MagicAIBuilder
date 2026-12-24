@@ -31,6 +31,8 @@ export function ImportRefusedCards({
         return t("atCopyLimit", { name, format: formatName(refusal.format) });
       case "basic-land-held":
         return t("basicLandHeld", { name });
+      case "not-saved":
+        return t("notSaved", { name });
       case "command-zone-unchanged":
         return t("commandZone", { name });
       default: {

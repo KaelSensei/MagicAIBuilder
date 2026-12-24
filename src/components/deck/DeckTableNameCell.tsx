@@ -63,7 +63,7 @@ export function DeckTableNameCell({
       <div className="flex max-w-72 items-center gap-1 pr-1 max-sm:w-40">
         {picking.isOn && (
           <CardPickButton
-            cardName={card.name}
+            cardName={name}
             isSelected={isPicked}
             onToggle={() => picking.toggle(card.id, false)}
             className="flex h-6 w-7 shrink-0 items-center justify-center outline-offset-[-2px]"
@@ -95,7 +95,7 @@ export function DeckTableNameCell({
       </div>
       <RulebreakerAdmissionNote
         admission={admission}
-        cardName={card.name}
+        cardName={name}
         layout="tile"
       />
     </th>

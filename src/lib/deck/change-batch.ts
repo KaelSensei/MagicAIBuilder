@@ -15,12 +15,13 @@ import type { CardCategory, DeckCard, DeckZone } from "./types";
 export type DeckChange =
   | { type: "ADD_CARD"; deckId: string; card: DeckCard }
   | { type: "REMOVE_CARD"; deckId: string; card: DeckCard }
-  // An add that raised a row already held, from `previousQuantity` copies.
+  // The copies of a row already held: − and + in the editor, or an add to it.
   | {
-      type: "RAISE_QUANTITY";
+      type: "SET_QUANTITY";
       deckId: string;
       cardId: string;
-      previousQuantity: number;
+      from: number;
+      to: number;
     }
   | {
       type: "MOVE_ZONE";
@@ -36,6 +37,9 @@ export type DeckChange =
       from: CardCategory;
       to: CardCategory;
     };
+
+/** The copies of one row, before and after. */
+export type CopiesChange = Extract<DeckChange, { type: "SET_QUANTITY" }>;
 
 /** The changes of one action on several cards: one entry of the undo stack. */
 export interface ChangeBatch {
@@ -217,4 +221,51 @@ export function withLeftOversTogether(
     ],
     changes,
   };
+}
+
+/** The undo stack with a change of copies on top, and that entry. */
+export interface RecordedCopies {
+  readonly stack: DeckAction[];
+  readonly change: CopiesChange;
+}
+
+/**
+ * Records a step of a row's copies. The steps made while the row is still being
+ * saved are one entry, from the copies it had before the first of them: only
+ * the last of them says what the server ends up holding.
+ *
+ * @param stack - the undo stack now
+ * @param saving - the entry of this row's steps still being saved, if any; one
+ *   the player already took back has left the stack, and is not joined
+ * @param step - the new step
+ */
+export function withCopiesStep(
+  stack: readonly DeckAction[],
+  saving: CopiesChange | undefined,
+  step: CopiesChange
+): RecordedCopies {
+  const joins = saving !== undefined && stack.includes(saving);
+  const change = joins ? { ...step, from: saving.from } : step;
+  return {
+    stack: [...stack.filter((action) => action !== saving), change],
+    change,
+  };
+}
+
+/**
+ * The undo stack once the steps of an entry are settled.
+ *
+ * @param change - the entry, as {@link withCopiesStep} recorded it
+ * @param saved - the copies the server holds: fewer steps when some were refused
+ * @returns the stack, without the entry when the row is back where it started
+ */
+export function withCopiesSaved(
+  stack: readonly DeckAction[],
+  change: CopiesChange | undefined,
+  saved: number
+): DeckAction[] {
+  return stack.flatMap((action) => {
+    if (!change || action !== change) return [action];
+    return saved === change.from ? [] : [{ ...change, to: saved }];
+  });
 }

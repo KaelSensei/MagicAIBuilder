@@ -14,7 +14,10 @@ import { Bookmark, Layers, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { CardQuantityStepper } from "@/components/card/CardRowActions";
-import { useLocalizedDeckText } from "@/components/card/LocalizedDeckTextContext";
+import {
+  useLocalizedDeckName,
+  useLocalizedDeckText,
+} from "@/components/card/LocalizedDeckTextContext";
 import { ManaCostDisplay } from "@/components/card/ManaSymbol";
 import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
 import { DeckCardOwnershipBadge } from "@/components/collection/DeckCardOwnershipBadge";
@@ -130,6 +133,7 @@ function MovesCell({
 }: DeckTableRowProps) {
   const t = useTranslations("builder.zoneMoveTargets");
   const tCard = useTranslations("card");
+  const name = useLocalizedDeckName(card.name);
   return (
     <td className={cn(TABLE_CELL_CLASS, "px-0")}>
       <div className="flex justify-end">
@@ -137,7 +141,7 @@ function MovesCell({
           <button
             type="button"
             onClick={() => onMoveToMaybeboard(card.id)}
-            aria-label={tCard("moveNamedToMaybeboard", { name: card.name })}
+            aria-label={tCard("moveNamedToMaybeboard", { name })}
             title={t("toMaybeboard")}
             className={DIMMED_ROW_ICON_BUTTON_CLASS}
           >
@@ -148,7 +152,7 @@ function MovesCell({
           <button
             type="button"
             onClick={() => onMoveToSideboard(card.id)}
-            aria-label={tCard("moveNamedToSideboard", { name: card.name })}
+            aria-label={tCard("moveNamedToSideboard", { name })}
             title={t("toSideboard")}
             className={DIMMED_ROW_ICON_BUTTON_CLASS}
           >
@@ -158,7 +162,7 @@ function MovesCell({
         <button
           type="button"
           onClick={() => onRemoveCard(card.id)}
-          aria-label={tCard("removeNamed", { name: card.name })}
+          aria-label={tCard("removeNamed", { name })}
           className={cn(DIMMED_ROW_ICON_BUTTON_CLASS, "hover:text-red-400")}
         >
           <X className="h-3 w-3" aria-hidden="true" />
