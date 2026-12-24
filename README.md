@@ -55,7 +55,7 @@ Follow a deck from the first card to a list you can actually play:
 
 ### Formats and accessibility
 
-- Build for Commander, Brawl, Oathbreaker, Standard, Pioneer, Modern, Legacy, Vintage, and Pauper.
+- Build for Commander, Duel Commander, Brawl, Oathbreaker, Standard, Pioneer, Modern, Legacy, Vintage, and Pauper.
 - Use the complete interface in English or French, including localized card data when available.
 - Switch between persistent light and dark themes.
 
