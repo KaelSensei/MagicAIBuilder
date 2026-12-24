@@ -28,6 +28,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     loadedBy: "src/components/collection/import/CollectionImportButton.tsx",
     shown: "after a press on Import",
   },
+  {
+    file: "src/components/collection/CollectionSetDialog.tsx",
+    loadedBy: "src/components/collection/CollectionSetFilter.tsx",
+    shown: "after a press on Set",
+  },
 ];
 
 describe("the collection page's first load", () => {

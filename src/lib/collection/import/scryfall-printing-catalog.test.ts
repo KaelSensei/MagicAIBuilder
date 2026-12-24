@@ -9,6 +9,7 @@ const COLLECTION_URL = "https://api.scryfall.com/cards/collection";
 const SOL_RING = aScryfallCard({
   name: "Sol Ring",
   set: "c21",
+  set_name: "Commander 2021",
   collector_number: "263",
   printed_name: "Anneau solaire",
   prices: { usd: "1.50", usd_foil: "9.00" },
@@ -32,7 +33,7 @@ describe("scryfallPrintingCatalog", () => {
 
     expect(asked).toEqual({ identifiers: [{ id: SOL_RING.id }, { set: "c21", collector_number: "263" }, { name: "Opt" }] });
     expect(printings).toEqual([
-      { scryfallId: SOL_RING.id, setCode: "c21", collectorNumber: "263", name: "Sol Ring", otherNames: ["Anneau solaire"], price: 1.5, imageUri: "https://cards.scryfall.io/grid/front/0/0/sol-ring.webp" },
+      { scryfallId: SOL_RING.id, setCode: "c21", setName: "Commander 2021", collectorNumber: "263", name: "Sol Ring", otherNames: ["Anneau solaire"], price: 1.5, imageUri: "https://cards.scryfall.io/grid/front/0/0/sol-ring.webp" },
     ]);
   });
 

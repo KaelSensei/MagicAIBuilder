@@ -33,6 +33,7 @@ function owned(
 const EVERYTHING: CollectionView = {
   query: "",
   filter: "all",
+  set: null,
   sort: DEFAULT_COLLECTION_SORT,
 };
 
@@ -51,6 +52,23 @@ const RING = owned("Ring", { quantity: 1, price: 3 });
 const VAULT = owned("Vault", { quantity: 1, price: 4 });
 const TOKEN = owned("Token", { quantity: 3, price: null });
 const ROWS = [TOKEN, RING, VAULT, OPT];
+
+describe("one set of the collection", () => {
+  const set = {
+    code: "mh2",
+    name: "Modern Horizons 2",
+    printings: new Set(["Ring", "Token", "sold"]),
+  };
+
+  it("shows the cards whose printing is of that set", () => {
+    expect(shown(ROWS, { set })).toEqual(["Ring", "Token"]);
+  });
+
+  it("combines with the words and the filter", () => {
+    expect(shown(ROWS, { set, query: "ring" })).toEqual(["Ring"]);
+    expect(shown(ROWS, { set, filter: "unpriced" })).toEqual(["Token"]);
+  });
+});
 
 describe("the order of the collection", () => {
   it("is by name at first", () => {
