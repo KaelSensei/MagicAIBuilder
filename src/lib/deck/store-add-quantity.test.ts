@@ -177,14 +177,16 @@ describe("undoing several copies added to a card the deck already holds", () => 
     expect(useDeckStore.getState().undoStack).toEqual(changes);
   });
 
-  it("takes nothing back from a row the player has since lowered below its old number", async () => {
+  it("comes after the undo of a later −, which is a change of its own", async () => {
     openDeck("commander", forest(5));
     await add(forest(1), { quantity: 10 });
     await useDeckStore.getState().updateCardQuantity("forest-row", -12);
 
     await useDeckStore.getState().undo();
+    expect(copiesOf("Forest")).toEqual([15]);
 
-    expect(copiesOf("Forest")).toEqual([3]);
+    await useDeckStore.getState().undo();
+    expect(copiesOf("Forest")).toEqual([5]);
     expect(useDeckStore.getState().undoStack).toEqual([]);
   });
 });

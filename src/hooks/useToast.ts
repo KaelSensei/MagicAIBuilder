@@ -24,6 +24,7 @@ export type { ToastType } from "@/lib/ui/toast-policy";
 export type LocalizedToastKey =
   | "deck.sync.conflictReloaded"
   | "deck.undo.openOriginalDeck"
+  | "collection.notSaved.signedOut"
   | DeckFailureToastKey
   | DeckNoticeToastKey;
 
@@ -34,6 +35,11 @@ export type ToastValues = Readonly<Record<string, string | number>>;
 export interface LocalizedToast {
   readonly key: LocalizedToastKey;
   readonly values?: ToastValues;
+  /**
+   * Whether the message asks the player to sign in again: the toast then links to
+   * the sign-in page, which comes back to the page they are on.
+   */
+  readonly offersSignIn?: true;
 }
 
 /** A toast's text: the words themselves, or the catalog key the container translates. */

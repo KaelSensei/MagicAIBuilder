@@ -63,10 +63,11 @@ function StackPickBox({
 }: Pick<StackCardProps, "card" | "picking"> & {
   readonly isUncovered: boolean;
 }) {
+  const name = useLocalizedDeckName(card.name);
   if (!picking.isOn) return null;
   return (
     <CardPickButton
-      cardName={card.name}
+      cardName={name}
       isSelected={picking.ids.has(card.id)}
       onToggle={() => picking.toggle(card.id, false)}
       className={cn(

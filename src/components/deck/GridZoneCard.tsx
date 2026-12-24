@@ -88,7 +88,7 @@ export function GridZoneCard({
       <button
         type="button"
         className="absolute top-1 right-1 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 text-white opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
-        aria-label={t("actions.dragToZone", { name: card.name })}
+        aria-label={t("actions.dragToZone", { name })}
         {...attributes}
         {...listeners}
       >
@@ -108,7 +108,7 @@ export function GridZoneCard({
         {/* Over the image and under the tile's other controls, which still work. */}
         {picking.isOn && (
           <CardPickButton
-            cardName={card.name}
+            cardName={name}
             isSelected={isPicked}
             onToggle={() => picking.toggle(card.id, false)}
             className={cn(
@@ -129,7 +129,7 @@ export function GridZoneCard({
           "absolute left-1 z-10 flex items-center justify-center rounded-full bg-black/75 text-white opacity-0 shadow-lg transition-opacity hover:bg-amber-500/90 focus-visible:bg-amber-500/90 focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100",
           onChangeCategory ? "bottom-10 h-6 w-6" : "bottom-1 h-6 w-6"
         )}
-        aria-label={tCard("moveNamedToMaybeboard", { name: card.name })}
+        aria-label={tCard("moveNamedToMaybeboard", { name })}
         title={t("zoneMoveTargets.toMaybeboard")}
       >
         <Bookmark className="h-3.5 w-3.5" />
@@ -144,7 +144,7 @@ export function GridZoneCard({
           "absolute right-1 z-10 flex items-center justify-center rounded-full bg-black/75 text-white opacity-0 shadow-lg transition-opacity hover:bg-sky-500/90 focus-visible:bg-sky-500/90 focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100",
           onChangeCategory ? "bottom-10 h-6 w-6" : "bottom-1 h-6 w-6"
         )}
-        aria-label={tCard("moveNamedToSideboard", { name: card.name })}
+        aria-label={tCard("moveNamedToSideboard", { name })}
         title={t("zoneMoveTargets.toSideboard")}
       >
         <Layers className="h-3.5 w-3.5" />
@@ -159,7 +159,7 @@ export function GridZoneCard({
           onRemoveCard(card.id);
         }}
         className="absolute top-1 left-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-600/80 text-xs text-white opacity-0 shadow-lg transition-opacity hover:bg-red-600 focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100"
-        aria-label={t("actions.removeCard", { name: card.name })}
+        aria-label={t("actions.removeCard", { name })}
       >
         ×
       </button>
@@ -170,7 +170,7 @@ export function GridZoneCard({
       {/* Outside every button of the tile: a <details> inside one is invalid HTML. */}
       <RulebreakerAdmissionNote
         admission={admission}
-        cardName={card.name}
+        cardName={name}
         layout="tile"
       />
       {onChangeCategory && (

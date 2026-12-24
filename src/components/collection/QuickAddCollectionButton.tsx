@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Plus, Check } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useToastStore } from "@/hooks/useToast";
+import { signedOutToast } from "@/hooks/signed-out-toast";
 import { useCollectionStore } from "@/lib/collection/store";
 import { cn } from "@/components/ui/utils";
 import { getListedImageUri } from "@/lib/scryfall/images";
@@ -64,7 +65,8 @@ function useFocusHandOver() {
  *
  * "Added!" shows only once the server has saved the card. An add it did not
  * save raises an error toast, and the button stays, to press again (I-06
- * AC-06-04).
+ * AC-06-04). Once the session has ended no press can work, and the toast links
+ * to sign-in instead.
  *
  * @param props - The card to add, and the placement classes of the caller
  * @returns The "Own" button, the owned count once the card is owned, or nothing for a guest
@@ -94,9 +96,15 @@ export function QuickAddCollectionButton({
         imageUri: getListedImageUri(card.image_uris, "grid") ?? "",
       });
       if (outcome === "failed") {
+        const { sessionEnded } = useCollectionStore.getState();
         useToastStore
           .getState()
-          .add("error", tNotSaved("added", { name: card.name }));
+          .add(
+            "error",
+            sessionEnded
+              ? signedOutToast(card.name)
+              : tNotSaved("added", { name: card.name })
+          );
         return;
       }
       setJustAdded(true);
