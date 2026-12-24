@@ -188,7 +188,9 @@ export function DeckTableRow(props: DeckTableRowProps) {
           key={column}
           className={cn(
             TABLE_CELL_CLASS,
-            isFigureColumn(column) && "text-right tabular-nums"
+            isFigureColumn(column) && "text-right tabular-nums",
+            // Centred: a lone figure stands under the ones between − and +.
+            column === "quantity" && "text-center [&>fieldset]:justify-center"
           )}
         >
           {columnContent(column, props)}

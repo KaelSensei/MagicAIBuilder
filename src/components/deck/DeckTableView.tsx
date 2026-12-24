@@ -91,6 +91,7 @@ function SortHeading({
         className={cn(
           "flex h-full w-full items-center gap-0.5 px-2 outline-offset-[-2px] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]",
           isFigureColumn(field) && "justify-end",
+          field === "quantity" && "justify-center",
           isSorted && "text-[var(--text-primary)]"
         )}
       >
