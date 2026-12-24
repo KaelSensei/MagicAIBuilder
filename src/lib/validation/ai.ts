@@ -100,6 +100,8 @@ const DECK_CATEGORY_COUNTS = z
  */
 export const suggestSchema = z.object({
   deckId: z.string(),
+  // Absent from a page opened before the field existed. Never quoted in the prompt.
+  format: z.string().max(50).optional(),
   commanderName: z.string().nullable(),
   partnerName: z.string().nullable(),
   colorIdentity: z.array(z.enum(COLOR_SYMBOLS)).max(COLOR_SYMBOLS.length),

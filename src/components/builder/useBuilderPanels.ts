@@ -10,7 +10,7 @@ import { useCallback, useState } from "react";
 import type { BuilderMobilePanel } from "@/components/builder/BuilderMobileTabBar";
 import type { ShowInDeck } from "@/components/deck/ShowInDeck";
 import { useDeckFilterState } from "@/hooks/useDeckFilterState";
-import { copiesByName, NO_DECK_FILTER } from "@/lib/deck/deck-view-filter";
+import { NO_DECK_FILTER } from "@/lib/deck/deck-view-filter";
 import type { Deck, DeckZone } from "@/lib/deck/types";
 import { cardsFromZoneSource } from "@/lib/deck/zone-source";
 
@@ -35,9 +35,7 @@ export function useBuilderPanels(deck: Deck | null) {
       openSession({
         deckId: deck.id,
         filter: { ...NO_DECK_FILTER, ...part },
-        known: copiesByName(
-          cardsFromZoneSource(deck).filter((card) => card.zone === "main")
-        ),
+        known: cardsFromZoneSource(deck),
       });
     },
     [deck, openSession]

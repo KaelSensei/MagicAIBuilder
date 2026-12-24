@@ -55,7 +55,7 @@ export function hashDeckState(
     question?.type === "why-card"
       ? `${question.type}:${question.cardName}`
       : (question?.type ?? "");
-  return `${commander}|${partner}|${bracket}|${deck.targetBracket}|${deck.budget ?? ""}|${options?.budgetPerCard ?? ""}|${options?.archetypeOverride ?? ""}|${brief?.theme ?? ""}|${brief?.playPattern ?? ""}|${brief?.dislikes ?? ""}|${questionKey}|${cardNames}`;
+  return `${deck.format}|${commander}|${partner}|${bracket}|${deck.targetBracket}|${deck.budget ?? ""}|${options?.budgetPerCard ?? ""}|${options?.archetypeOverride ?? ""}|${brief?.theme ?? ""}|${brief?.playPattern ?? ""}|${brief?.dislikes ?? ""}|${questionKey}|${cardNames}`;
 }
 
 /**
@@ -94,6 +94,7 @@ export function buildSuggestPayload(
 
   return {
     deckId: deck.id,
+    format: deck.format,
     commanderName: deck.commander?.name ?? null,
     partnerName: deck.partner?.name ?? null,
     colorIdentity: uniqueColors(deck),

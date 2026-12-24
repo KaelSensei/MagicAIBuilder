@@ -10,6 +10,7 @@
 import { spellOutLigatures, stripDiacritics } from "@/lib/text/transliterate";
 import { coloursOf, inCurveBucket, type CurveColour } from "./curve-breakdown";
 import { primaryCardType, type CardTypeGroup } from "./deck-type-counts";
+import { formatReadsGameChangers } from "./game-changer-mark";
 import type { CardGroup } from "./sort";
 import type { CardCategory, DeckCard } from "./types";
 
@@ -57,6 +58,24 @@ export function isDeckFilterOn(filter: DeckViewFilter): boolean {
     filter.gameChangersOnly ||
     DECK_FILTER_FACETS.some((facet) => filter[facet] !== null)
   );
+}
+
+/**
+ * The filter as a deck of this format reads it. Without brackets the Game
+ * Changers mark no card and the filter offers no box for them, so a box ticked
+ * before the format changed must not go on hiding cards.
+ *
+ * @param format - the deck's stored format
+ * @param filter - the filter the player set
+ * @returns `filter` itself when there is nothing to drop
+ */
+export function filterReadIn(
+  format: string,
+  filter: DeckViewFilter
+): DeckViewFilter {
+  return filter.gameChangersOnly && !formatReadsGameChangers(format)
+    ? { ...filter, gameChangersOnly: false }
+    : filter;
 }
 
 /** The words a card, one of its faces or one of its translations prints. */

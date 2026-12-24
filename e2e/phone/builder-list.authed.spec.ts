@@ -105,13 +105,21 @@ const WORDS = {
     remove: (name: string) => `Remove ${name}`,
     actions: (name: string) => `Actions for ${name}`,
     selectAll: "Select all",
-    zones: { sideboard: /^Sideboard \(/, considering: /^Considering \(/ },
+    zones: {
+      main: /^Main \(/,
+      sideboard: /^Sideboard \(/,
+      considering: /^Considering \(/,
+    },
   },
   "/fr": {
     remove: (name: string) => `Retirer ${name}`,
     actions: (name: string) => `Actions pour ${name}`,
     selectAll: "Tout sélectionner",
-    zones: { sideboard: /^Réserve \(/, considering: /^À considérer \(/ },
+    zones: {
+      main: /^Principal \(/,
+      sideboard: /^Réserve \(/,
+      considering: /^À considérer \(/,
+    },
   },
 } as const;
 
@@ -399,6 +407,8 @@ const FILTER_WORDS = {
     lands: "Lands",
     showing: "Showing 1 of 32",
     remove: "Remove the filter Category: Lands",
+    showInSideboard: "Show 1 card in the Sideboard",
+    clear: "Clear all",
   },
   "/fr": {
     display: "Affichage du deck",
@@ -410,6 +420,8 @@ const FILTER_WORDS = {
     lands: "Terrains",
     showing: "1 carte sur 32",
     remove: "Retirer le filtre Catégorie : Terrains",
+    showInSideboard: "Voir 1 carte dans la réserve",
+    clear: "Tout effacer",
   },
 } as const;
 
@@ -483,6 +495,39 @@ for (const prefix of LOCALE_PREFIXES) {
         await page
           .getByRole("button", { name: /cradle/ })
           .and(page.getByRole("button", { name: /filter|filtre/ }))
+          .tap();
+        await expect(mountain).toBeAttached();
+
+        // A card of the Sideboard is one press away, and shows under the bar.
+        const again = await openDeckDisplaySheet(page, locale);
+        await again.getByRole("button", { name: words.toggle }).tap();
+        await text.fill("avenger");
+        const goThere = page.getByRole("button", {
+          name: words.showInSideboard,
+        });
+        await expect(goThere).toBeInViewport({ ratio: 0.95 });
+        expect((await goThere.boundingBox())?.height).toBeGreaterThanOrEqual(
+          TOUCH_TARGET
+        );
+        await expectNoHorizontalScroll(page);
+        await goThere.tap();
+        const sideboardTab = page.getByRole("button", {
+          name: WORDS[prefix].zones.sideboard,
+        });
+        await expect(sideboardTab).toBeFocused();
+        await expect(sideboardTab).toContainText("1/1");
+        await expect(
+          rowOf(page, prefix, "Avenger of Zendikar")
+        ).toBeInViewport();
+        await expectNoHorizontalScroll(page);
+        await page.screenshot({
+          path: testInfo.outputPath(`builder-filter-sideboard-${width}.png`),
+        });
+
+        await page.getByRole("button", { name: words.clear }).tap();
+        await page.getByRole("button", { name: words.close }).tap();
+        await page
+          .getByRole("button", { name: WORDS[prefix].zones.main })
           .tap();
         await expect(mountain).toBeAttached();
       }
