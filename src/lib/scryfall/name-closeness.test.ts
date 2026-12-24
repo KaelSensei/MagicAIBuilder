@@ -87,6 +87,7 @@ describe("the closest of several names", () => {
       "Sol Ring"
     );
     expect(closestName("Sol Rng", SOL.toReversed())).toBe("Sol Ring");
+    expect(closestName("Boot", ["Boot", "Boat"])).toBe("Boot");
   });
 
   it("is none when none is within a few letters, a partial name included", () => {

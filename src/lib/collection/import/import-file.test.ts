@@ -63,6 +63,19 @@ describe("readImportFile", () => {
     expect(headingsRead(file)).toEqual({ quantity: "Qty", name: "CARD NAME", setCode: "Set", collectorNumber: "Card Number" });
   });
 
+  it.each<[ImportField, readonly string[]]>([
+    ["scryfallId", ["Scryfall ID", "scryfall_id", "ScryfallId"]],
+    ["setCode", ["Set code", "set_code", "Edition Code", "Set", "Edition"]],
+    ["collectorNumber", ["Collector number", "collector_number", "Card Number", "Number"]],
+    ["name", ["Name", "Card name", "Card"]],
+    ["quantity", ["Quantity", "Count", "Qty", "Amount"]],
+    ["finish", ["Finish", "Foil", "Printing"]],
+  ])("finds the %s column of a plain table under each of its usual headings", (field, headings) => {
+    expect(headings.map((heading) => headingsRead(readFile(`Notes,${heading}\nx,1`)))).toEqual(
+      headings.map((heading) => ({ [field]: heading }))
+    );
+  });
+
   it("reads this app's own export", () => {
     const file = readFile("Name,Quantity,Foil,Condition,Price (USD),Scryfall ID");
 

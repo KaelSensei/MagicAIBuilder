@@ -15,6 +15,18 @@ describe("parseSingleSymbol", () => {
     expect(parseSingleSymbol("X")).toEqual({ kind: "generic", value: "X" });
   });
 
+  // Draco costs {16}: a generic cost may have two digits.
+  it("parses a generic cost of two digits", () => {
+    expect(parseSingleSymbol("16")).toEqual({ kind: "generic", value: "16" });
+  });
+
+  it.each(["TK", "CHAOS", "2X", "X2", "½", "T"])(
+    "keeps the letters of {%s}, which pays no mana it knows",
+    (symbol) => {
+      expect(parseSingleSymbol(symbol)).toEqual({ kind: "unknown", raw: symbol });
+    }
+  );
+
   it("parses bicolor hybrid {W/U}", () => {
     expect(parseSingleSymbol("W/U")).toEqual({ kind: "hybrid", left: "W", right: "U" });
   });
@@ -84,6 +96,13 @@ describe("extractColorPips", () => {
 
   it("counts simple pips", () => {
     expect(extractColorPips("{W}{W}{B}")).toEqual({ W: 2, B: 1 });
+  });
+
+  // CR 105.2c and 107.4h: colourless is no colour, and any colour of a snow source pays {S}.
+  it("counts neither colourless nor snow mana as a colour, alone or in a hybrid", () => {
+    expect(extractColorPips("{C}{S}{W}")).toEqual({ W: 1 });
+    expect(extractColorPips("{C/W}")).toEqual({ W: 1 });
+    expect(extractColorPips("{U/C}")).toEqual({ U: 1 });
   });
 
   it("counts generic + color pips", () => {

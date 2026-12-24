@@ -249,9 +249,11 @@ test("a first deck's checklist leads to its tools, ticks a hand really drawn, an
 
   await checklist(page).getByRole("button", { name: "Hide for good" }).click();
   await expect(checklist(page)).toHaveCount(0);
+  // The page refreshes cached answers in the background, so the network never counts as idle.
+  const session = page.waitForResponse("**/api/auth/session");
   await page.reload();
+  await (await session).finished();
   await expect(page.getByRole("heading", { name: "Guest Deck" })).toBeVisible();
-  await page.waitForLoadState("networkidle");
   await expect(checklist(page)).toHaveCount(0);
 });
 
