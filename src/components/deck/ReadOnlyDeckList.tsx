@@ -24,6 +24,7 @@ import {
   TextGroup,
   useCategoryName,
   type ReadOnlyCard,
+  type ReadOnlyDeck,
 } from "./ReadOnlyCardGroups";
 import { LIST_COLUMNS_CLASS, LIST_FILTER_CLASS } from "./deck-showcase-layout";
 
@@ -68,8 +69,10 @@ function CategoryButton({
 }
 
 interface ReadOnlyDeckListProps {
-  /** The deck's stored format. */
-  readonly format: string;
+  readonly deck: ReadOnlyDeck;
+  /** The command zone, which the page shows beside the list; the text names it too. */
+  readonly commandZone: readonly ReadOnlyCard[];
+  /** Every other card of the deck. */
   readonly cards: readonly ReadOnlyCard[];
   /** Called with the card under the pointer, then `null` once it leaves. */
   readonly onPreview: (card: ReadOnlyCard | null) => void;
@@ -80,7 +83,7 @@ interface ReadOnlyDeckListProps {
  * view, which shows a hundred cards on one screen.
  */
 export function ReadOnlyDeckList({
-  format,
+  deck,
   cards,
   onPreview,
 }: ReadOnlyDeckListProps) {
@@ -145,7 +148,7 @@ export function ReadOnlyDeckList({
             <TextGroup
               key={group.id}
               group={group}
-              format={format}
+              format={deck.format}
               onPreview={onPreview}
             />
           ))}

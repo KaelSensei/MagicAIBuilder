@@ -21,9 +21,12 @@ function aRow(
     name,
     category: "artifact",
     quantity: 1,
+    zone: "main",
     manaCost: "",
     imageUri: "",
     isGameChanger: false,
+    isCommander: false,
+    isPartner: false,
     ...overrides,
   };
 }
@@ -49,7 +52,8 @@ function renderList(
   const previews: (string | null)[] = [];
   const { container } = renderWithIntl(
     <ReadOnlyDeckList
-      format="commander"
+      deck={{ name: "Thrasios Tymna", format: "commander" }}
+      commandZone={[]}
       cards={cards}
       onPreview={(card) => previews.push(card?.name ?? null)}
     />,

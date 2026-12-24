@@ -11,8 +11,7 @@
  */
 import { useLocale, useTranslations } from "next-intl";
 import { useLocalizedDeckLookup } from "@/components/card/LocalizedDeckTextContext";
-import { headedCards, useGroupName } from "@/components/deck/DeckCardGroup";
-import { useGroupCount } from "@/components/deck/DeckGroupHeading";
+import { headedCards, useGroupCount } from "@/components/deck/DeckGroupHeading";
 import { useManaCostWords } from "@/hooks/useManaCostWords";
 import { formatUsdPrice } from "@/i18n/number-format";
 import type { DeckTextPart } from "@/lib/deck/deck-text";
@@ -72,13 +71,14 @@ function useTextLine(): (card: DeckCard) => TextLine {
  * The sections of a deck's text.
  *
  * @param parts - the text, as `deckText` returns it
+ * @param groupName - names a group of the main deck in the reader's language
  */
 export function useTextSections(
-  parts: readonly DeckTextPart[]
+  parts: readonly DeckTextPart[],
+  groupName: (group: CardGroup) => string
 ): readonly TextSection[] {
   const t = useTranslations("deck.export.registrationSheet");
   const showPrice = useDeckTextPreferencesStore((s) => s.price);
-  const groupName = useGroupName();
   const countOf = useGroupCount();
   const lineOf = useTextLine();
   return parts.map(({ kind, group }) => {

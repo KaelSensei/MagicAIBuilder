@@ -9,23 +9,33 @@
  */
 import { useTranslations } from "next-intl";
 import { ManaCostDisplay } from "@/components/card/ManaSymbol";
+import type { CommandSlotFlags } from "@/lib/deck/bulk-edit-command-zone";
 import { CATEGORY_ORDER } from "@/lib/deck/categories";
 import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
 import { CARD_CATEGORIES, type CardCategory } from "@/lib/deck/types";
 import { WholeCard } from "./WholeCard";
 
 /** What the list reads from a card row, public or shared. */
-export interface ReadOnlyCard {
+export interface ReadOnlyCard extends CommandSlotFlags {
   readonly id: string;
   readonly name: string;
   /** One of the app's category ids, or a name its author typed. */
   readonly category: string;
   readonly quantity: number;
+  /** "main", "sideboard" or "maybeboard"; the list shows every zone alike. */
+  readonly zone: string;
   /** The cost as Scryfall writes it; empty for a land. */
   readonly manaCost: string;
   /** The stored Scryfall image, empty when the row was saved without one. */
   readonly imageUri: string;
   readonly isGameChanger: boolean;
+}
+
+/** What the page's views say of the deck itself. */
+export interface ReadOnlyDeck {
+  readonly name: string;
+  /** The deck's stored format. */
+  readonly format: string;
 }
 
 /** One category with at least one card. */
@@ -80,7 +90,7 @@ export function groupCards(
 }
 
 /** A category's name and its number of cards, on a hairline. */
-function GroupHeading({ group }: { readonly group: CardGroup }) {
+export function GroupHeading({ group }: { readonly group: CardGroup }) {
   const categoryName = useCategoryName();
 
   return (

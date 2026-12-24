@@ -39,9 +39,9 @@ export interface ViewerExportSource {
 /**
  * One stored row as a deck card. No exporter reads the fields left at their
  * blank defaults: a card's name, printing and pictures come from its Scryfall
- * id.
+ * id. The visitor's text (`reader-deck-text`) adds the mana cost its page shows.
  */
-function toDeckCard(row: ViewerExportRow): DeckCard {
+export function viewerDeckCard(row: ViewerExportRow): DeckCard {
   return {
     id: row.id,
     scryfallId: row.scryfallId,
@@ -83,9 +83,9 @@ export function viewerExportDeck(source: ViewerExportSource): Deck {
       isDeckFormat(source.format) ? source.format : "commander"
     ),
     description: source.description ?? "",
-    commander: commanderCard && toDeckCard(commanderCard),
-    partner: partnerCard && toDeckCard(partnerCard),
-    companion: companionCard && toDeckCard(companionCard),
-    cards: deckCards.map(toDeckCard),
+    commander: commanderCard && viewerDeckCard(commanderCard),
+    partner: partnerCard && viewerDeckCard(partnerCard),
+    companion: companionCard && viewerDeckCard(companionCard),
+    cards: deckCards.map(viewerDeckCard),
   };
 }

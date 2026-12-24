@@ -14,8 +14,8 @@
  */
 import { useTranslations } from "next-intl";
 import { useLocalizedDeckLookup } from "@/components/card/LocalizedDeckTextContext";
-import { DeckTextPrint } from "@/components/deck/DeckTextPrint";
-import { TextViewActions } from "@/components/deck/TextViewActions";
+import { useGroupName } from "@/components/deck/DeckCardGroup";
+import { DeckTextPage } from "@/components/deck/DeckTextPage";
 import { TextViewSection } from "@/components/deck/TextViewSection";
 import { useTextSections } from "@/components/deck/use-text-sections";
 import { copiesOf } from "@/lib/deck/counted-copies";
@@ -26,7 +26,6 @@ import {
   type DeckTextPart,
 } from "@/lib/deck/deck-text";
 import type { DeckCardMatcher } from "@/lib/deck/deck-view-filter";
-import { getFormatConfig } from "@/lib/deck/formats";
 import type { CardGroup } from "@/lib/deck/sort";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck } from "@/lib/deck/types";
@@ -106,7 +105,7 @@ export function TextView(props: TextViewProps) {
     matches,
     sort: { sortField, sortDirection },
   });
-  const sections = useTextSections(parts);
+  const sections = useTextSections(parts, useGroupName());
   if (sections.length === 0 && !matches) {
     return (
       <p className="flex h-32 items-center justify-center text-sm text-[var(--text-secondary)]">
@@ -118,29 +117,16 @@ export function TextView(props: TextViewProps) {
   const count = countOf(parts);
   const notes = notesOn(parts);
   return (
-    <section aria-label={t("viewMode.textView")} className="space-y-3">
-      <TextViewActions
-        text={deckTextToCopy(deck, parts)}
-        isEmpty={sections.length === 0}
-      />
-      <p className="text-xs text-[var(--text-secondary)]">
-        <span className="text-[var(--text-primary)] tabular-nums">{count}</span>
-        {notes && ` · ${notes}`}
-      </p>
-      <div className="columns-[13rem] gap-x-8">
-        {sections.map((section) => (
-          <TextViewSection
-            key={section.id}
-            deckId={deck.id}
-            section={section}
-          />
-        ))}
-      </div>
-      <DeckTextPrint
-        deckName={deck.name}
-        summary={`${getFormatConfig(deck.format).label} · ${count}`}
-        sections={sections}
-      />
-    </section>
+    <DeckTextPage
+      deckName={deck.name}
+      format={deck.format}
+      count={count}
+      notes={notes}
+      text={deckTextToCopy(deck, parts)}
+      sections={sections}
+      renderSection={(section) => (
+        <TextViewSection key={section.id} deckId={deck.id} section={section} />
+      )}
+    />
   );
 }

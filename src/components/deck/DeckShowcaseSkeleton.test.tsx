@@ -17,9 +17,12 @@ const THRASIOS: ReadOnlyCard = {
   name: "Thrasios, Triton Hero",
   category: "commander",
   quantity: 1,
+  zone: "main",
   manaCost: "{G}{U}",
   imageUri: "https://cards.scryfall.io/grid/front/thrasios.webp",
   isGameChanger: false,
+  isCommander: false,
+  isPartner: false,
 };
 
 /** Every element under `root`, with the classes that place it. */
@@ -33,7 +36,7 @@ describe("The loading state of a deck someone else reads", () => {
   it("has the columns of the page: the commander's place, the title, the list", () => {
     const page = renderWithIntl(
       <DeckShowcase
-        format="commander"
+        deck={{ name: "Thrasios Tymna", format: "commander" }}
         commandZone={[THRASIOS]}
         cards={[{ ...THRASIOS, id: "row-2", category: "artifact" }]}
         header={<h1>Thrasios</h1>}
