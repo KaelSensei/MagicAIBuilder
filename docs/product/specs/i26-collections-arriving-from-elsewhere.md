@@ -60,7 +60,7 @@ Decided 2026-11-22: the owner lifted the scanning non-goal ([D-34](../owner-deci
 
 ## Delivery slices
 
-Slices 1, 2, 4 and 5, and slice 3 without provenance, were built on 2026-12-23.
+Slices 1, 2, 4 and 5, and slice 3 without provenance, were built on 2026-12-23 (#2288).
 
 | #   | Slice                                                       | Depends on |
 | --- | ----------------------------------------------------------- | ---------- |
@@ -356,11 +356,11 @@ Collections already live in ManaBox, Moxfield, Deckbox and in spreadsheets, and 
 
 ### Scope
 
-- [ ] Import from the CSV exports of the major collection apps, mapping to printing identity.
-- [ ] Preview before writing: matched rows, unmatched rows, and duplicates, with the same disclosure discipline the deck import preview already uses.
-- [ ] Never silently merge. An ambiguous printing is reported, not guessed.
-- [ ] Record the source and date of an import, so a collection's provenance is readable later.
-- [ ] Support re-import as reconciliation rather than duplication.
+- [x] Import from the CSV exports of the major collection apps, mapping to printing identity (#2288: ManaBox, Moxfield, Archidekt, Deckbox, or any table with a header row).
+- [x] Preview before writing: matched rows, unmatched rows, and duplicates, with the same disclosure discipline the deck import preview already uses (#2288).
+- [x] Never silently merge. An ambiguous printing is reported, not guessed (#2288). Picking its printing inside the dialog is open: the row is left out, to copy or download.
+- [ ] Record the source and date of an import, so a collection's provenance is readable later. It needs a migration, which the first version leaves out (#2288).
+- [x] Support re-import as reconciliation rather than duplication (#2288: with "Use the file's counts", the default, the same file imported again changes nothing).
 - [ ] Added 2026-11-12 (thirteenth pass): the ManaBox preset (slice 4) maps "Purchase price", "Purchase currency", "Misprint" and "Altered", which ManaBox's import guide lists ([guide](https://manabox.app/guides/collection/import-export/), read 2026-11-12), into I-06's purchase price and currency and I-89's flags. A Cardmarket purchases CSV joins the source register as a third-party claim to verify: the mkmcsv tool says "Cardmarket allows you to export CSV files listing your purchases" ([mkmcsv](https://github.com/demogorgon1/mkmcsv)) and Grimoria's purchase checker has a Cardmarket preset ([Grimoria](https://grimoria.app/help/collection/purchase-checker)); Cardmarket's own help was not read, and its 2022 export note concerns sellers ([Cardmarket](https://news.cardmarket.com/en/Vanguard/Changes-To-Exportable-Order-Data), 2022-07-25).
 - [ ] Added 2026-11-20 (nineteenth pass): requirement 5's provenance may also name the product the cards came from, as a choice with no free text (a catalogue precon or Secret Lair drop, a set and booster kind, or a pool from [I-111](i111-a-commander-deck-from-a-drafted-or-opened-pool.md)), and the commit report lists which added cards fill an open slot in the player's decks ([I-76](i76-complete-this-deck-from-my-collection.md)) or a wanted item ([I-56](i56-wishlists-friends-can-buy-from.md)). It never values the opening against its cost. Grimoria lets a player "Add to Collection … for example, a Secret Lair drop you just opened" ([Collectors' Lists](https://grimoria.app/help/discovery/collectors-lists)); CardNexus tracks "Booster boxes, decks, and other sealed items … just like your singles" ([changelog](https://feedback.cardnexus.com/changelog/freshly-sleeved-12-from-sealed-mtg-to-cyberpunk-and-curios), 2026-02-05); read 2026-11-20. Outside demand for this in Magic was not found, so confidence is low.
 
