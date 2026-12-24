@@ -103,7 +103,7 @@ export function StackCardBand({
         <CardWarning icon={Ban} label={tCard("banned")} className="z-[2]" />
       )}
       <StackCardGrip
-        cardName={card.name}
+        cardName={name}
         grip={grip}
         className={cn(
           BAND_BUTTON_CLASS,
@@ -114,7 +114,7 @@ export function StackCardBand({
       />
       <button
         type="button"
-        aria-label={tCard("rowActionsNamed", { name: card.name })}
+        aria-label={tCard("rowActionsNamed", { name })}
         {...actionsButton}
         className={BAND_BUTTON_CLASS}
       >

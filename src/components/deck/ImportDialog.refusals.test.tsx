@@ -22,7 +22,10 @@ import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { deckApiHandlers } from "@/test/fake-deck-client";
-import { createInMemoryDeckApi } from "@/test/in-memory-deck-api";
+import {
+  createInMemoryDeckApi,
+  DeckApiRefusal,
+} from "@/test/in-memory-deck-api";
 import type { TestLocale } from "@/test/intl-catalogs";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
@@ -179,6 +182,40 @@ describe("ImportDialog — cards the deck refuses", () => {
     expect(
       screen.getAllByText("Sol Ring: already at its copy limit for Commander")
     ).toHaveLength(1);
+  });
+
+  it("does not count a line whose save failed, and names its card", async () => {
+    api.addCard.mockRejectedValueOnce(new DeckApiRefusal(500));
+
+    await importDecklist("Deck\n1 Sol Ring\n1 Arcane Signet");
+
+    expect(
+      await screen.findByText("Successfully imported 1 cards.")
+    ).toHaveClass("text-amber-400");
+    expect(
+      screen.getByText("Sol Ring: could not be saved. Import it again.")
+    ).toBeInTheDocument();
+  });
+
+  it("does not count copies whose save failed on a row already held, in French", async () => {
+    openCommanderDeck(
+      aDeckCard({
+        id: "island-row",
+        name: "Island",
+        typeLine: "Basic Land — Island",
+        quantity: 2,
+      })
+    );
+    api.updateCardQuantity.mockRejectedValueOnce(new DeckApiRefusal(500));
+
+    await importDecklist("Deck\n3 Island", "fr");
+
+    expect(
+      await screen.findByText(
+        "Island : n’a pas pu être enregistrée. Importez-la de nouveau."
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/importée/)).not.toBeInTheDocument();
   });
 
   it("says nothing was added, with no success sentence, when the deck refuses every card", async () => {

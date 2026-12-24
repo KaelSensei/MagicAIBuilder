@@ -16,6 +16,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { MoreHorizontal, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
 import {
   addToOtherDeckDialogCode,
@@ -45,6 +46,7 @@ const MENU_ITEM =
  */
 export function CardRowMoreMenu({ card }: { readonly card: DeckCard }) {
   const t = useTranslations("builder.rowAddElsewhere");
+  const name = useLocalizedDeckName(card.name);
   const isSignedIn = useIsSignedIn();
   const openDeckId = useDeckStore((s) => s.activeDeckId);
   const collection = useAddRowToCollection(card);
@@ -63,7 +65,7 @@ export function CardRowMoreMenu({ card }: { readonly card: DeckCard }) {
         <DropdownMenu.Trigger asChild>
           <button
             type="button"
-            aria-label={t("moreActions", { name: card.name })}
+            aria-label={t("moreActions", { name })}
             className={ROW_BUTTON}
           >
             <MoreHorizontal className="w-3 h-3" aria-hidden="true" />
@@ -94,8 +96,8 @@ export function CardRowMoreMenu({ card }: { readonly card: DeckCard }) {
         <button
           type="button"
           onClick={() => void collection.add()}
-          aria-label={t("retryCollection", { name: card.name })}
-          title={t("retryCollection", { name: card.name })}
+          aria-label={t("retryCollection", { name })}
+          title={t("retryCollection", { name })}
           className={cn(ROW_BUTTON, "opacity-100 text-red-400")}
         >
           <RotateCcw className="w-3 h-3" aria-hidden="true" />

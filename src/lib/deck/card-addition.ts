@@ -40,12 +40,16 @@ type CardAdditionSuccess =
     };
 
 /**
- * What adding a card to the open deck did, so the caller can say why copies are missing;
- * `no-open-deck` means no deck is open. A save the server refuses is not told apart here: the
- * store rolls it back and reports it itself.
+ * What adding a card to the open deck did, so the caller can say why copies are missing.
+ *
+ * - `not-saved`: the save failed. The store has put the deck back and told the player.
+ * - `no-open-deck`: no deck is open.
  */
 export type CardAdditionResult =
-  CardAdditionSuccess | CardAdditionRefusal | { readonly kind: "no-open-deck" };
+  | CardAdditionSuccess
+  | CardAdditionRefusal
+  | { readonly kind: "not-saved" }
+  | { readonly kind: "no-open-deck" };
 
 /** The add asked for, and what the deck says about it. */
 export interface CardAdditionRequest {

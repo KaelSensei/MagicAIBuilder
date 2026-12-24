@@ -110,7 +110,7 @@ function DraggableDeckCard({
     >
       {picking.isOn && (
         <CardPickButton
-          cardName={card.name}
+          cardName={name}
           isSelected={isPicked}
           onToggle={() => picking.toggle(card.id, false)}
           className="flex h-8 w-8 shrink-0 items-center justify-center"
@@ -122,14 +122,14 @@ function DraggableDeckCard({
         {...attributes}
         {...listeners}
         className="p-1 cursor-grab active:cursor-grabbing text-[var(--text-secondary)] opacity-0 group-hover/drag:opacity-50 hover:!opacity-100 focus-visible:opacity-100 transition-opacity shrink-0 max-sm:[@media(hover:none)]:hidden"
-        aria-label={t("actions.dragCardToReorder", { name: card.name })}
+        aria-label={t("actions.dragCardToReorder", { name })}
       >
         <GripVertical className="w-3 h-3" />
       </button>
       {onChangeCategory && (
         <details className="relative shrink-0">
           <summary
-            aria-label={t("actions.changeCategoryFor", { name: card.name })}
+            aria-label={t("actions.changeCategoryFor", { name })}
             className="flex h-7 w-7 cursor-pointer list-none items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [&::-webkit-details-marker]:hidden"
           >
             <Layers className="h-3.5 w-3.5" />
@@ -169,7 +169,7 @@ function DraggableDeckCard({
         isViolation={isColorIdentityViolation}
         className="block max-w-36 shrink-0 max-sm:max-w-full"
       />
-      <RulebreakerAdmissionNote admission={admission} cardName={card.name} />
+      <RulebreakerAdmissionNote admission={admission} cardName={name} />
     </div>
   );
 }

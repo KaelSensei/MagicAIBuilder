@@ -103,6 +103,7 @@ test.describe("File several cards under a category", () => {
     await choices.getByRole("button", { name: "Ramp", exact: true }).click();
 
     await expect(ramp).toContainText("3");
+    await expect(page.getByText("3 cards are now under Ramp.")).toBeVisible();
     await expect(tickedBoxes(page)).toHaveCount(0);
     await expect.poll(() => saves).toEqual([200, 200, 200]);
     await reloadDeckIntoListView(page);
