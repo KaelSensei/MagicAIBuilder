@@ -1425,6 +1425,17 @@
     "title": "Simulated Opening Hands",
     "loading": "Loading the simulation…",
     "intro": "Plays the start of {games, number} games with this deck: the opening hand, the mulligans, then the draws of the first {turns} turns. Nothing is saved.",
+    "policy": {
+      "label": "Keep rule",
+      "lands": "{fewest} to {most} lands",
+      "bracket": "Bracket {bracket}: {name}",
+      "target": "{policy} (this deck’s target)",
+      "onlyOne": "The keep rules by bracket cover Commander only: this deck is played by the 2 to 5 lands rule below."
+    },
+    "table": {
+      "label": "Players",
+      "name": "{table, select, multiplayer {More than two} other {Two}}"
+    },
     "seed": "Seed",
     "seedHint": "The seed decides every shuffle. The same seed and the same deck give the same figures on any device: copy it to repeat or share a result.",
     "seedError": "Enter a whole number from 0 to {max, number}.",
@@ -1432,7 +1443,9 @@
     "run": "Run the simulation",
     "running": "Simulating…",
     "done": "{games, number} games simulated with seed {seed}.",
+    "playedBy": "Played by the keep rule “{policy}”, with {table, select, multiplayer {more than two players} other {two players}}.",
     "stale": "The deck has changed since this run. Run the simulation again to update the figures.",
+    "otherSettings": "These figures were not played with the settings chosen above. Run the simulation again to update them.",
     "gap": {
       "empty-library": "Add cards to the main deck to simulate opening hands.",
       "no-lands": "No card of the main deck counts as a land.",
@@ -1465,6 +1478,9 @@
     "assumptions": {
       "title": "What the simulation assumes",
       "policy": "A hand is kept with {fewest} to {most} lands, and any hand of {smallest} cards is kept. This is a fixed rule that makes runs comparable, not advice: it looks at lands only.",
+      "bracketPolicy": "A hand of seven is kept when our opening-hands guide finds it worth at least as much as a mulligan, for a bracket {bracket} deck. It counts the lands and the cheap ramp: spells filed under Ramp with a mana value of {manaValue} or less.",
+      "bracketOtherHands": "The guide has no figure for a hand of six, nor for a few rare hands of seven. These are kept with {fewest} to {most} lands, Frank Karsten’s rule for six cards. Any hand of {smallest} cards is kept.",
+      "bracketSource": "Where the rule comes from: the guide’s computer model, which plays average Commander decks alone, with no opponent and no colors. It says how fast a hand makes mana, not whether it suits your deck or wins the game. When a hand is too close to call, the rule goes the way the figure leans.{bracket, select, 5 { The guide’s bracket 5 decks are cEDH decks.} other {}}",
       "mulligan": "{free, select, true {The first mulligan is free: seven new cards, none put back. Each later one puts one more card on the bottom of the library.} other {Each mulligan draws seven new cards, then puts one more card on the bottom of the library.}}",
       "bottom": "On the bottom go the lands above {lands} first, starting with those that make the fewest of the deck’s colors, then the most expensive spells.",
       "lands": "{lands} of the {cards} cards in the library count as lands, and one is played each turn. No other card makes mana, finds a land or draws cards.",
@@ -1472,6 +1488,16 @@
       "spellLands": "Spells that can be played as lands count as lands here: {names}.",
       "opponentLands": "Lands whose colors depend on your opponents count for no color here: {names}.",
       "opponent": "There is no opponent, and no decision beyond these rules."
+    },
+    "keptLands": {
+      "caption": "Lands a hand of seven is kept with",
+      "rampColumn": "Cheap ramp in hand",
+      "first": "First seven",
+      "free": "After the free mulligan",
+      "none": "None",
+      "one": "One",
+      "more": "Two or more",
+      "never": "never kept"
     },
     "differences": {
       "title": "Why other panels show other figures",

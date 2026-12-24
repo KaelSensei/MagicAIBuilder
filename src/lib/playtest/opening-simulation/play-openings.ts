@@ -1,15 +1,15 @@
 /**
  * The seeded simulation of many opening hands and first turns, and its report: how often each
  * hand is kept, how often every land drop is made, and how often each colour is there (I-21
- * slices 2 and 3, requirements 1.2, 2.1 to 2.3).
+ * slices 2 to 4, requirements 1.2 and 2.1 to 2.3).
  *
  * Context: playtest, the opening simulation. Every game shuffles the library with the bench's
- * seeded generator (`createSeededRandom`, slice 1), takes mulligans by the one policy
+ * seeded generator (`createSeededRandom`, slice 1), takes mulligans by the chosen policy
  * (`keep-policy.ts`) under the game's rules (`keptOpeningHandSize`, CR 103.5 and 103.5c), then
- * draws a card a turn (`cardsDrawnBy`, CR 103.8). The same library and seed always give the same
- * report. Nothing is stored.
+ * draws a card a turn (`cardsDrawnBy`, CR 103.8). The same library, policy and seed always give
+ * the same report. Nothing is stored.
  * Not responsible for: reading the deck (`simulated-library.ts`), leaving the page time to breathe
- * (`run-openings.ts`), named policies or a comparison (I-21 slices 4 and 5).
+ * (`run-openings.ts`), or a comparison (I-21 slice 5).
  *
  * @module playtest/opening-simulation/play-openings
  */
@@ -20,7 +20,12 @@ import { keptOpeningHandSize } from "@/lib/playtest/engine/mulligan";
 import type { RandomSource } from "@/lib/playtest/engine/ports";
 import { createSeededRandom } from "@/lib/playtest/engine/seeded-rng";
 import { shuffleCards } from "@/lib/playtest/engine/shuffle";
-import { handAfterBottoming, keepsHand, SMALLEST_HAND } from "./keep-policy";
+import {
+  handAfterBottoming,
+  keepsHand,
+  SMALLEST_HAND,
+  type KeepPolicy,
+} from "./keep-policy";
 import { observedShare, type ObservedShare } from "./observed-share";
 import {
   LAST_SIMULATED_TURN,
@@ -80,6 +85,15 @@ export interface OpeningSimulation {
   readonly report: () => OpeningReport;
 }
 
+/** What decides every figure of a simulation. */
+export interface OpeningsSetup {
+  /** The deck as `readLibrary` reads it, with its table's rules */
+  readonly library: SimulatedLibrary;
+  /** Which hands are kept */
+  readonly policy: KeepPolicy;
+  readonly seed: number;
+}
+
 /** An opening hand the policy kept, and the cards that will be drawn next, in order. */
 interface Opening {
   readonly mulligans: number;
@@ -103,7 +117,7 @@ function handSizes(firstMulliganFree: boolean): readonly number[] {
  * library holds at least the cards the last turn draws (`fewestCardsFor`).
  */
 function dealOpening(
-  library: SimulatedLibrary,
+  { library, policy }: OpeningsSetup,
   sizes: readonly number[],
   random: RandomSource
 ): Opening {
@@ -113,7 +127,11 @@ function dealOpening(
       shuffled.slice(0, OPENING_HAND_SIZE),
       sizes[mulligans]
     );
-    if (keepsHand(hand))
+    const tally = {
+      mulliganCount: mulligans,
+      firstMulliganFree: library.firstMulliganFree,
+    };
+    if (keepsHand(policy, hand, tally))
       return { mulligans, hand, nextDraws: shuffled.slice(OPENING_HAND_SIZE) };
   }
 }
@@ -155,18 +173,15 @@ function handReports(
  * Starts a simulation of a library's opening hands and first turns.
  *
  * @example
- * const simulation = startOpenings(library, 482913);
+ * const simulation = startOpenings({ library, policy: "lands", seed: 482913 });
  * simulation.play(10_000);
  * simulation.report().hands[0].kept; // → { share: 0.78…, low: …, high: …, … }
  *
- * @param library - the deck as `readLibrary` reads it
- * @param seed - the run's seed; the same seed and library give the same report
+ * @param setup - the library, the mulligan policy and the seed; the same three give the same report
  * @returns the simulation, with no game played yet
  */
-export function startOpenings(
-  library: SimulatedLibrary,
-  seed: number
-): OpeningSimulation {
+export function startOpenings(setup: OpeningsSetup): OpeningSimulation {
+  const { library, seed } = setup;
   const random = createSeededRandom(seed);
   const sizes = handSizes(library.firstMulliganFree);
   const drawsByTurn = REPORTED_TURNS.map(
@@ -182,7 +197,7 @@ export function startOpenings(
   let games = 0;
 
   const playOne = () => {
-    const { mulligans, hand, nextDraws } = dealOpening(library, sizes, random);
+    const { mulligans, hand, nextDraws } = dealOpening(setup, sizes, random);
     keptAfter[mulligans] += 1;
     for (const [index, turn] of REPORTED_TURNS.entries()) {
       const seen = [...hand, ...nextDraws.slice(0, drawsByTurn[index])];

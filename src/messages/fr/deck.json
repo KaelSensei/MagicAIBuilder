@@ -707,6 +707,17 @@
     "title": "Mains de départ simulées",
     "loading": "Chargement de la simulation…",
     "intro": "Joue le début de {games, number} parties avec ce deck : la main de départ, les mulligans, puis les pioches des {turns} premiers tours. Rien n’est enregistré.",
+    "policy": {
+      "label": "Règle pour garder",
+      "lands": "{fewest} à {most} terrains",
+      "bracket": "Bracket {bracket} : {name}",
+      "target": "{policy} (visé par ce deck)",
+      "onlyOne": "Les règles par bracket ne couvrent que Commander : ce deck est joué avec la règle des 2 à 5 terrains ci-dessous."
+    },
+    "table": {
+      "label": "Joueurs",
+      "name": "{table, select, multiplayer {Plus de deux} other {Deux}}"
+    },
     "seed": "Graine",
     "seedHint": "La graine décide de tous les mélanges. La même graine et le même deck donnent les mêmes chiffres sur n’importe quel appareil : copiez-la pour refaire ou partager un résultat.",
     "seedError": "Saisissez un nombre entier de 0 à {max, number}.",
@@ -714,7 +725,9 @@
     "run": "Lancer la simulation",
     "running": "Simulation en cours…",
     "done": "{games, number} parties simulées avec la graine {seed}.",
+    "playedBy": "Règle suivie pour garder une main : « {policy} », à {table, select, multiplayer {plus de deux joueurs} other {deux joueurs}}.",
     "stale": "Le deck a changé depuis cette simulation. Relancez-la pour mettre les chiffres à jour.",
+    "otherSettings": "Ces chiffres n’ont pas été obtenus avec les réglages choisis plus haut. Relancez la simulation pour les mettre à jour.",
     "gap": {
       "empty-library": "Ajoutez des cartes au deck principal pour simuler des mains de départ.",
       "no-lands": "Aucune carte du deck principal ne compte comme terrain.",
@@ -747,6 +760,9 @@
     "assumptions": {
       "title": "Ce que la simulation suppose",
       "policy": "Une main est gardée avec {fewest} à {most} terrains, et toute main de {smallest} cartes est gardée. C’est une règle fixe qui rend les simulations comparables, pas un conseil : elle ne regarde que les terrains.",
+      "bracketPolicy": "Une main de sept est gardée quand notre guide des mains de départ estime qu’elle vaut au moins un mulligan, pour un deck de bracket {bracket}. La règle compte les terrains et les accélérations bon marché : les sorts classés dans Rampe, de valeur de mana {manaValue} ou moins.",
+      "bracketOtherHands": "Le guide n’a pas de chiffre pour une main de six, ni pour quelques rares mains de sept. Elles sont gardées avec {fewest} à {most} terrains, la règle de Frank Karsten pour six cartes. Toute main de {smallest} cartes est gardée.",
+      "bracketSource": "D’où vient la règle : du modèle informatique du guide, qui joue seul des decks Commander moyens, sans adversaire ni couleurs. Il dit à quelle vitesse une main produit du mana, pas si elle convient à votre deck ni si elle gagne la partie. Quand la décision est trop serrée, la règle va du côté où penche le chiffre.{bracket, select, 5 { Les decks de bracket 5 du guide sont des decks cEDH.} other {}}",
       "mulligan": "{free, select, true {Le premier mulligan est gratuit : sept nouvelles cartes, sans en remettre. Chaque mulligan suivant met une carte de plus au-dessous de la bibliothèque.} other {Chaque mulligan pioche sept nouvelles cartes, puis met une carte de plus au-dessous de la bibliothèque.}}",
       "bottom": "Les terrains au-delà de {lands} vont au-dessous en premier, en commençant par ceux qui produisent le moins de couleurs du deck, puis les sorts les plus chers.",
       "lands": "{lands} des {cards} cartes de la bibliothèque comptent comme terrains, et un terrain est joué à chaque tour. Aucune autre carte ne produit de mana, ne cherche de terrain ni ne fait piocher.",
@@ -754,6 +770,16 @@
       "spellLands": "Les sorts jouables comme terrains comptent ici comme terrains : {names}.",
       "opponentLands": "Les terrains dont les couleurs dépendent de vos adversaires ne comptent ici pour aucune couleur : {names}.",
       "opponent": "Il n’y a pas d’adversaire, ni aucune décision en dehors de ces règles."
+    },
+    "keptLands": {
+      "caption": "Terrains avec lesquels une main de sept est gardée",
+      "rampColumn": "Accélérations bon marché en main",
+      "first": "Première main de sept",
+      "free": "Après le mulligan gratuit",
+      "none": "Aucune",
+      "one": "Une",
+      "more": "Deux ou plus",
+      "never": "jamais gardée"
     },
     "differences": {
       "title": "Pourquoi d’autres panneaux donnent d’autres chiffres",

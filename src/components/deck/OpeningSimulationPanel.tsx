@@ -1,29 +1,22 @@
 "use client";
 /**
- * The opening simulation's panel: the seed, the button that runs it, what came out, and the rules
- * it plays by (I-21 slices 2 and 3).
+ * The opening simulation's panel: the settings and the button that runs it, what came out and what
+ * it was played by, and the rules behind the figures (I-21 slices 2 to 4).
  *
  * Deck analysis (ui). Loaded on demand by `OpeningSimulationSlot`. The deck is read once per
- * change (`readLibrary`); a deck with nothing to simulate says what it lacks instead of showing
+ * change of its cards or of the table (`readLibrary`); a deck with nothing to simulate says what it lacks instead of showing
  * zeros. A result stays on screen while the next run is under way, and says so once the deck it
- * describes has changed.
+ * describes, or the settings, have changed.
  * Not responsible for: the games (`lib/playtest/opening-simulation/`), the run's life
- * (`use-opening-simulation.ts`), the tables (`OpeningSimulationReport`) or the rules' sentences
- * (`OpeningSimulationRules`).
+ * (`use-opening-simulation.ts`), the fields (`OpeningSimulationForm`), the tables
+ * (`OpeningSimulationReport`) or the rules' sentences (`OpeningSimulationRules`).
  *
  * @module components/deck/OpeningSimulationPanel
  */
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/Button";
-import { usualTable } from "@/lib/deck/cards-drawn";
 import type { Deck } from "@/lib/deck/types";
 import { SIMULATED_GAMES } from "@/lib/playtest/opening-simulation/run-openings";
-import {
-  MAX_SEED,
-  newSeed,
-  parseSeed,
-} from "@/lib/playtest/opening-simulation/seed";
 import {
   fewestCardsFor,
   isSameLibrary,
@@ -31,46 +24,73 @@ import {
   readLibrary,
   type SimulatedLibrary,
 } from "@/lib/playtest/opening-simulation/simulated-library";
+import {
+  settingsFor,
+  type SimulationSettings,
+} from "@/lib/playtest/opening-simulation/simulation-settings";
+import { OpeningSimulationForm } from "./OpeningSimulationForm";
 import { OpeningSimulationReport } from "./OpeningSimulationReport";
 import { OpeningSimulationRules } from "./OpeningSimulationRules";
 import {
   useOpeningSimulation,
   type SimulationResult,
 } from "./use-opening-simulation";
+import { usePolicyName } from "./use-policy-name";
 
 const TEXT_CLASS = "text-xs leading-snug text-[var(--text-secondary)]";
 
 /** What the panel reads. */
 export interface OpeningSimulationPanelProps {
-  /** The deck to simulate: its cards, its commanders' colours and its format's usual table. */
-  readonly deck: Pick<Deck, "cards" | "format" | "commander" | "partner">;
+  /** The deck to simulate: its cards, its commanders' colours, its format and its bracket. */
+  readonly deck: Pick<
+    Deck,
+    "cards" | "format" | "commander" | "partner" | "targetBracket"
+  >;
 }
 
 /** The panel, or what the deck lacks for a simulation. */
 export function OpeningSimulationPanel({ deck }: OpeningSimulationPanelProps) {
   const t = useTranslations("deck.openingSimulation");
   const { cards, format, commander, partner } = deck;
+  const [chosen, setChosen] = useState<SimulationSettings | null>(null);
+  const settings = settingsFor(format, chosen);
+  const { table } = settings;
   const reading = useMemo(
-    () => readLibrary({ cards, format, commander, partner }),
-    [cards, format, commander, partner]
+    () => readLibrary({ cards, format, commander, partner }, table),
+    [cards, format, commander, partner, table]
   );
   if (reading.kind === "unknown") {
     return (
       <p className={`mt-2 ${TEXT_CLASS}`}>
         {t(`gap.${reading.reason}`, {
-          cards: fewestCardsFor(usualTable(format)),
+          cards: fewestCardsFor(table),
         })}
       </p>
     );
   }
-  return <Simulation deck={deck} library={reading.library} />;
+  return (
+    <Simulation
+      deck={deck}
+      library={reading.library}
+      settings={settings}
+      onSettingsChange={setChosen}
+    />
+  );
+}
+
+interface SimulationProps extends OpeningSimulationPanelProps {
+  readonly library: SimulatedLibrary;
+  readonly settings: SimulationSettings;
+  readonly onSettingsChange: (settings: SimulationSettings) => void;
 }
 
 /** The form, the result and the rules of a deck that can be simulated. */
 function Simulation({
   deck,
   library,
-}: OpeningSimulationPanelProps & { readonly library: SimulatedLibrary }) {
+  settings,
+  onSettingsChange,
+}: SimulationProps) {
   const t = useTranslations("deck.openingSimulation");
   const { isRunning, result, run } = useOpeningSimulation();
   return (
@@ -78,20 +98,63 @@ function Simulation({
       <p className={TEXT_CLASS}>
         {t("intro", { games: SIMULATED_GAMES, turns: LAST_SIMULATED_TURN })}
       </p>
-      <SeedForm onRun={(seed) => void run(library, seed)} />
+      <OpeningSimulationForm
+        format={deck.format}
+        targetBracket={deck.targetBracket}
+        settings={settings}
+        onChange={onSettingsChange}
+        onRun={(seed) => void run({ library, policy: settings.policy, seed })}
+      />
       <output className="block text-xs text-[var(--text-primary)]">
         {statusSentence(isRunning, result, t)}
       </output>
       {result !== null && (
         <>
-          {!isSameLibrary(result.library, library) && (
-            <p className="text-xs text-amber-400">{t("stale")}</p>
-          )}
+          <PlayedBy result={result} />
+          <Outdated result={result} library={library} settings={settings} />
           <OpeningSimulationReport report={result.report} />
         </>
       )}
-      <OpeningSimulationRules library={library} deck={deck} />
+      <OpeningSimulationRules
+        library={library}
+        policy={settings.policy}
+        deck={deck}
+      />
     </div>
+  );
+}
+
+/** The settings recorded with a result: a figure means nothing without them. */
+function PlayedBy({ result }: { readonly result: SimulationResult }) {
+  const t = useTranslations("deck.openingSimulation");
+  const nameOf = usePolicyName();
+  return (
+    <p className={TEXT_CLASS}>
+      {t("playedBy", {
+        policy: nameOf(result.policy),
+        table: result.library.table,
+      })}
+    </p>
+  );
+}
+
+/** Says that the figures are not those of the form or of the deck as they are now, and which. */
+function Outdated({
+  result,
+  library,
+  settings,
+}: Pick<SimulationProps, "library" | "settings"> & {
+  readonly result: SimulationResult;
+}) {
+  const t = useTranslations("deck.openingSimulation");
+  const hasOtherSettings =
+    result.policy !== settings.policy ||
+    result.library.table !== settings.table;
+  if (!hasOtherSettings && isSameLibrary(result.library, library)) return null;
+  return (
+    <p className="text-xs text-amber-400">
+      {t(hasOtherSettings ? "otherSettings" : "stale")}
+    </p>
   );
 }
 
@@ -108,62 +171,4 @@ function statusSentence(
     // As text: a seed is copied digit by digit, so it takes no thousands separator.
     seed: String(result.seed),
   });
-}
-
-/** The seed, drawn when the panel opens, and the buttons that change it or run with it. */
-function SeedForm({ onRun }: { readonly onRun: (seed: number) => void }) {
-  const t = useTranslations("deck.openingSimulation");
-  const fieldId = useId();
-  const hintId = useId();
-  const errorId = useId();
-  const [text, setText] = useState(() => String(newSeed()));
-  const seed = parseSeed(text);
-  const isInvalid = seed === null;
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (seed !== null) onRun(seed);
-  };
-
-  return (
-    <form onSubmit={submit} className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={fieldId} className={TEXT_CLASS}>
-          {t("seed")}
-        </label>
-        <input
-          id={fieldId}
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          aria-invalid={isInvalid}
-          aria-describedby={isInvalid ? `${errorId} ${hintId}` : hintId}
-          className="w-28 rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
-        />
-        <Button
-          variant="secondary"
-          className="px-2 py-1 text-xs [@media(pointer:coarse)]:min-h-11"
-          onClick={() => setText(String(newSeed()))}
-        >
-          {t("newSeed")}
-        </Button>
-      </div>
-      {isInvalid && (
-        <p id={errorId} role="alert" className="text-xs text-red-400">
-          {t("seedError", { max: MAX_SEED })}
-        </p>
-      )}
-      <p id={hintId} className={TEXT_CLASS}>
-        {t("seedHint")}
-      </p>
-      <Button
-        type="submit"
-        className="w-full text-xs [@media(pointer:coarse)]:min-h-11"
-      >
-        {t("run")}
-      </Button>
-    </form>
-  );
 }

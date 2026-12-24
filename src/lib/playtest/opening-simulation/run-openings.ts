@@ -11,8 +11,11 @@
  *
  * @module playtest/opening-simulation/run-openings
  */
-import { startOpenings, type OpeningReport } from "./play-openings";
-import type { SimulatedLibrary } from "./simulated-library";
+import {
+  startOpenings,
+  type OpeningReport,
+  type OpeningsSetup,
+} from "./play-openings";
 
 /**
  * Games in a run, stated on screen: enough for a range of about one point on each side of a share
@@ -23,10 +26,8 @@ export const SIMULATED_GAMES = 10_000;
 /** Games between two pauses: a few milliseconds, well inside one frame even on a slow phone. */
 export const GAMES_PER_PART = 250;
 
-/** What a run needs. */
-export interface OpeningRun {
-  readonly library: SimulatedLibrary;
-  readonly seed: number;
+/** What a run needs: what to simulate, and how to stop. */
+export interface OpeningRun extends OpeningsSetup {
   /** Aborted to stop the run, as when its panel closes */
   readonly signal: AbortSignal;
   /** Resolves once the page has had its turn; a task of its own unless a test passes another */
@@ -43,16 +44,15 @@ function nextTask(): Promise<void> {
 /**
  * Plays {@link SIMULATED_GAMES} games. The pauses do not change the figures.
  *
- * @param run - the library, the seed, and how to stop
+ * @param run - the library, the policy, the seed, and how to stop
  * @returns the report, or null when the run was stopped: a partial sample is never shown
  */
 export async function runOpenings({
-  library,
-  seed,
   signal,
   pause = nextTask,
+  ...setup
 }: OpeningRun): Promise<OpeningReport | null> {
-  const simulation = startOpenings(library, seed);
+  const simulation = startOpenings(setup);
   for (let played = 0; played < SIMULATED_GAMES; played += GAMES_PER_PART) {
     await pause();
     if (signal.aborted) return null;

@@ -1,11 +1,12 @@
 /**
- * The seeded simulation of opening hands and first turns (I-21 slices 2 and 3): the same seed
+ * The seeded simulation of opening hands and first turns (I-21 slices 2 to 4): the same seed
  * gives the same report, and the report agrees with the exact chances of the same policy, worked
  * out here with the hypergeometric distribution instead of a shuffle.
  */
 import { describe, expect, it } from "vitest";
 import { binomial } from "@/lib/deck/binomial";
 import type { PipColor } from "@/lib/deck/mana-alignment";
+import type { KeepPolicy } from "./keep-policy";
 import type { ObservedShare } from "./observed-share";
 import { startOpenings, type OpeningReport } from "./play-openings";
 import type { SimulatedCard, SimulatedLibrary } from "./simulated-library";
@@ -18,10 +19,12 @@ interface Mix {
   readonly size: number;
   readonly islands: number;
   readonly forests: number;
+  /** Its ramp costing 2 or less, which the bracket policies count */
+  readonly ramp: number;
 }
 
 /** 99 cards with 36 lands, the library of the Draw odds examples (I-97). */
-const COMMANDER: Mix = { size: 99, islands: 12, forests: 24 };
+const COMMANDER: Mix = { size: 99, islands: 12, forests: 24, ramp: 11 };
 
 const land = (colour: PipColor): SimulatedCard => ({
   kind: "land",
@@ -37,7 +40,11 @@ function aLibrary(
     cards: Array.from({ length: mix.size }, (_, index): SimulatedCard => {
       if (index < mix.islands) return land("U");
       if (index < lands) return land("G");
-      return { kind: "spell", manaValue: 1 + (index % 6) };
+      return {
+        kind: "spell",
+        manaValue: 1 + (index % 6),
+        isCheapRamp: index < lands + mix.ramp,
+      };
     }),
     lands,
     colours: ["U", "G"],
@@ -52,9 +59,10 @@ function aLibrary(
 function reportOf(
   library: SimulatedLibrary,
   seed = SEED,
-  games = GAMES
+  games = GAMES,
+  policy: KeepPolicy = "lands"
 ): OpeningReport {
-  const simulation = startOpenings(library, seed);
+  const simulation = startOpenings({ library, policy, seed });
   simulation.play(games);
   return simulation.report();
 }
@@ -178,7 +186,7 @@ describe("startOpenings", () => {
 
   it("reports the same figures when the games are played in several parts", () => {
     const library = aLibrary(COMMANDER);
-    const inParts = startOpenings(library, SEED);
+    const inParts = startOpenings({ library, policy: "lands", seed: SEED });
     inParts.play(300);
     inParts.play(1);
     inParts.play(699);
@@ -309,7 +317,7 @@ describe("startOpenings", () => {
     "agrees with the exact chances of land drops and colours at a $table table",
     ({ table, firstMulliganFree, sizes, drawsBy }) => {
       // Few lands, so that mulligans to six and five weigh on every figure.
-      const mix: Mix = { size: 60, islands: 6, forests: 10 };
+      const mix: Mix = { size: 60, islands: 6, forests: 10, ramp: 0 };
       const library = aLibrary(mix, { table, firstMulliganFree });
       const outcomes = range(1, 100).flatMap((seed) => {
         const report = reportOf(library, seed, 400);
@@ -328,6 +336,85 @@ describe("startOpenings", () => {
       expect(covered).toBeLessThan(0.98);
     }
   );
+});
+
+/**
+ * The lands a bracket 3 hand is kept with, by its cheap ramp (none, one, two or more), copied by
+ * hand from the guide's "By bracket" table: a margin of zero or more is a keep. Five lands with two
+ * ramp have no figure there and fall under the 2 to 4 lands kept in every such case.
+ */
+const BRACKET_3_FIRST_SEVEN = [[], [2, 3, 4], [1, 2, 3, 4]] as const;
+const BRACKET_3_FREE_SEVEN = [
+  [3, 4],
+  [2, 3, 4, 5],
+  [1, 2, 3, 4],
+] as const;
+
+/** Chance that a seven holds one of the listed land counts with its cheap ramp. */
+function exactSevenKept(
+  mix: Mix,
+  kept: readonly (readonly number[])[]
+): number {
+  const lands = mix.islands + mix.forests;
+  const others = mix.size - lands - mix.ramp;
+  return sum(
+    range(0, 7).flatMap((dealt) =>
+      range(0, 7 - dealt)
+        .filter((ramp) => kept[Math.min(ramp, 2)].includes(dealt))
+        .map(
+          (ramp) =>
+            (binomial(lands, dealt) *
+              binomial(mix.ramp, ramp) *
+              binomial(others, 7 - dealt - ramp)) /
+            binomial(mix.size, 7)
+        )
+    )
+  );
+}
+
+/** Chance that a hand of six holds 2 to 4 lands once a card has gone to the bottom. */
+function exactSixKept(mix: Mix): number {
+  const lands = mix.islands + mix.forests;
+  return sum(
+    range(0, 7)
+      .filter((dealt) => landsLeft(dealt, 6) >= 2 && landsLeft(dealt, 6) <= 4)
+      .map((dealt) => chanceOf(dealt, 7, lands, mix.size))
+  );
+}
+
+describe("startOpenings with a bracket's keep rule", () => {
+  it.each([
+    {
+      name: "a multiplayer game, by the table's first seven, then its free seven",
+      game: { firstMulliganFree: true, table: "multiplayer" },
+      sevens: [BRACKET_3_FIRST_SEVEN, BRACKET_3_FREE_SEVEN],
+    },
+    {
+      // CR 103.5c frees no mulligan here, so a six follows the first seven as it does a free one.
+      name: "a duel, by the table's free seven at once",
+      game: { firstMulliganFree: false, table: "two-player" },
+      sevens: [BRACKET_3_FREE_SEVEN],
+    },
+  ] as const)("keeps the hands of $name", ({ game, sevens }) => {
+    const library = aLibrary(COMMANDER, game);
+    const exact = [
+      ...sevens.map((kept) => exactSevenKept(COMMANDER, kept)),
+      exactSixKept(COMMANDER),
+    ];
+    const outcomes = range(1, 150).flatMap((seed) => {
+      const { hands } = reportOf(library, seed, 400, 3);
+      return exact.map((chance, index) => holds(hands[index].kept, chance));
+    });
+    // A 95% range misses the exact chance about once in 20, and no more than that.
+    const covered = outcomes.filter(Boolean).length / outcomes.length;
+    expect(covered).toBeGreaterThan(0.92);
+    expect(covered).toBeLessThan(0.98);
+  });
+
+  it("keeps five cards whatever they hold", () => {
+    const { hands } = reportOf(aLibrary(COMMANDER), SEED, GAMES, 3);
+    expect(hands.at(-1)).toMatchObject({ size: 5, alwaysKept: true });
+  });
 });
 
 /** The raw counts of a report, short enough to pin. */

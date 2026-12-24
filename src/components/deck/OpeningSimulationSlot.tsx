@@ -1,6 +1,6 @@
 "use client";
 /**
- * The Stats panel's simulated opening hands (I-21 slices 2 and 3): a disclosure button, closed at
+ * The Stats panel's simulated opening hands (I-21 slices 2 to 4): a disclosure button, closed at
  * first, and the lazy entry to what it opens.
  *
  * Deck analysis (ui). The builder page renders this slot under Draw odds; the panel, the simulation

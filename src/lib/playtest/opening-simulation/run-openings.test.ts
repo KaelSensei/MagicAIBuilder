@@ -12,7 +12,7 @@ const LIBRARY: SimulatedLibrary = {
   cards: Array.from({ length: 60 }, (_, index): SimulatedCard =>
     index < 24
       ? { kind: "land", colours: ["R"] }
-      : { kind: "spell", manaValue: 2 }
+      : { kind: "spell", manaValue: 2, isCheapRamp: false }
   ),
   lands: 24,
   colours: ["R"],
@@ -24,10 +24,11 @@ const LIBRARY: SimulatedLibrary = {
 
 describe("runOpenings", () => {
   it("plays every game and reports what one uninterrupted run would", async () => {
-    const whole = startOpenings(LIBRARY, 7);
+    const whole = startOpenings({ library: LIBRARY, policy: 3, seed: 7 });
     whole.play(SIMULATED_GAMES);
     const report = await runOpenings({
       library: LIBRARY,
+      policy: 3,
       seed: 7,
       signal: new AbortController().signal,
       pause: () => Promise.resolve(),
@@ -39,6 +40,7 @@ describe("runOpenings", () => {
     let pauses = 0;
     await runOpenings({
       library: LIBRARY,
+      policy: 3,
       seed: 7,
       signal: new AbortController().signal,
       pause: () => {
@@ -54,6 +56,7 @@ describe("runOpenings", () => {
     let pauses = 0;
     const report = await runOpenings({
       library: LIBRARY,
+      policy: 3,
       seed: 7,
       signal: stop.signal,
       pause: () => {
@@ -68,7 +71,12 @@ describe("runOpenings", () => {
 
   it("gives the browser's other tasks a turn between two parts by default", async () => {
     const stop = new AbortController();
-    const run = runOpenings({ library: LIBRARY, seed: 7, signal: stop.signal });
+    const run = runOpenings({
+      library: LIBRARY,
+      policy: 3,
+      seed: 7,
+      signal: stop.signal,
+    });
     // A click handler runs as a task of its own: the run must leave room for this one.
     setTimeout(() => stop.abort(), 0);
     await expect(run).resolves.toBeNull();

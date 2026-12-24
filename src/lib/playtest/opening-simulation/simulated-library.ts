@@ -1,12 +1,13 @@
 /**
  * What the opening simulation plays with: a deck's library reduced to its lands, with the colours
- * each one makes, and its spells, with their mana values, beside the rules of the format's usual
- * table (I-21 slice 2).
+ * each one makes, and its spells, with their mana values and whether they are cheap ramp, beside
+ * the rules of the table it is played at (I-21 slices 2 and 4).
  *
  * Context: playtest, the opening simulation. Pure. Every reading is one the deck's statistics
  * already make: the one land definition (`isOpeningHandLand`), Deck Lab's colours of a land as the
  * Mana base check reads them (`classifyRows`, `coloursMadeBy`), the colours the spells ask for
- * (`buildManaAlignment`) and the usual table (`usualTable`).
+ * (`buildManaAlignment`), the cheap ramp the keep advice counts (`isCheapRamp`) and the usual
+ * table (`usualTable`).
  * Not responsible for: mulligans (`keep-policy.ts`), games (`play-openings.ts`), or the mana of
  * rocks, creatures and spells, which the simulation leaves out and the screen says so.
  *
@@ -25,6 +26,7 @@ import { identityOf } from "@/lib/deck/mana-base-check";
 import { sortedUniqueNames } from "@/lib/deck/sorted-unique-names";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { isFirstMulliganFree } from "@/lib/playtest/free-mulligan";
+import { isCheapRamp } from "@/lib/playtest/keep-rules";
 import { isOpeningHandLand } from "@/lib/playtest/opening-hand-evidence";
 
 /** The last turn the simulation draws for: I-21 requirement 2.1 reports turns 2 to 5. */
@@ -37,7 +39,12 @@ export type SimulatedCard =
       /** The colours it makes among those the deck asks for, in WUBRG order */
       readonly colours: readonly PipColor[];
     }
-  | { readonly kind: "spell"; readonly manaValue: number };
+  | {
+      readonly kind: "spell";
+      readonly manaValue: number;
+      /** Whether a bracket's keep rule counts it with the lands (`isCheapRamp`) */
+      readonly isCheapRamp: boolean;
+    };
 
 /** A deck ready to be simulated. */
 export interface SimulatedLibrary {
@@ -84,7 +91,8 @@ function simulatedCardOf(
   asked: readonly PipColor[],
   identity: readonly PipColor[]
 ): SimulatedCard {
-  if (!isOpeningHandLand(row)) return { kind: "spell", manaValue: row.cmc };
+  if (!isOpeningHandLand(row))
+    return { kind: "spell", manaValue: row.cmc, isCheapRamp: isCheapRamp(row) };
   if (lab.dependsOnOpponents) return { kind: "land", colours: [] };
   const made = coloursMadeBy(lab, identity);
   return {
@@ -93,11 +101,15 @@ function simulatedCardOf(
   };
 }
 
-/** A card's traits as text: two cards the simulation cannot tell apart have the same one. */
+/**
+ * A card's traits as text: two cards the simulation cannot tell apart have the same one. Cheap ramp
+ * comes last, so it only orders spells of one mana value: the "2 to 5 lands" policy, which does not
+ * read it, gives a seed the same figures wherever a card is filed.
+ */
 function traitsOf(card: SimulatedCard): string {
   return card.kind === "land"
     ? `land ${card.colours.join("")}`
-    : `spell ${card.manaValue}`;
+    : `spell ${card.manaValue}${card.isCheapRamp ? " ramp" : ""}`;
 }
 
 /**
@@ -147,10 +159,12 @@ function findGap(
  * // → { kind: "ready", library: { cards: […99], lands: 38, colours: ["U", "G"], … } }
  *
  * @param deck - the deck as the builder holds it; nothing in it is changed
+ * @param table - how many players the games have; the format's usual table unless given
  * @returns the library, or why there is nothing to simulate
  */
 export function readLibrary(
-  deck: Pick<Deck, "cards" | "format" | "commander" | "partner">
+  deck: Pick<Deck, "cards" | "format" | "commander" | "partner">,
+  table: TableSize = usualTable(deck.format)
 ): LibraryReading {
   const rows = classifyRows(deck.cards.filter((card) => card.zone === "main"));
   const commanders = [deck.commander, deck.partner].flatMap(
@@ -167,7 +181,6 @@ export function readLibrary(
     )
   );
   const lands = cards.filter((card) => card.kind === "land").length;
-  const table = usualTable(deck.format);
   const reason = findGap(cards.length, lands, table);
   if (reason !== null) return { kind: "unknown", reason };
   return {
@@ -194,7 +207,7 @@ export function readLibrary(
 }
 
 /**
- * Whether two readings would give the same figures for a same seed, so that a result can say when
+ * Whether two readings would give the same figures for a same seed and policy, so that a result can say when
  * the deck it describes has changed. Renaming the deck or reordering its rows changes nothing;
  * another printing of a card does not either.
  */
