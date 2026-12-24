@@ -19,6 +19,7 @@ import type {
   DeckFilterFacet,
   DeckViewFilter,
 } from "@/lib/deck/deck-view-filter";
+import { formatReadsGameChangers } from "@/lib/deck/game-changer-mark";
 import type { DeckCard } from "@/lib/deck/types";
 import { useDeckFilterLabels } from "./useDeckFilterLabels";
 
@@ -68,8 +69,10 @@ function FacetSelect<T extends string | number>({
 }
 
 interface DeckFilterFieldsProps {
-  /** The main deck's rows: the lists offer the values they hold. */
+  /** The deck's rows, every zone: the lists offer the values they hold. */
   readonly cards: readonly DeckCard[];
+  /** The deck's stored format: only one with brackets reads the Game Changers. */
+  readonly format: string;
   readonly filter: DeckViewFilter;
   readonly onFilterChange: (filter: DeckViewFilter) => void;
   /** Ends the first line, on a phone. */
@@ -87,6 +90,7 @@ function ValueFields({
   id,
   isOpenOnPhone,
   cards,
+  format,
   filter,
   onFilterChange,
 }: ValueFieldsProps) {
@@ -133,17 +137,19 @@ function ValueFields({
         labelOf={labels.colour}
         onPick={(colour) => change({ colour })}
       />
-      <label className="col-span-2 flex min-h-6 items-center gap-2 text-xs text-[var(--text-secondary)] [@media(pointer:coarse)]:min-h-11">
-        <input
-          type="checkbox"
-          checked={filter.gameChangersOnly}
-          onChange={(event) =>
-            change({ gameChangersOnly: event.target.checked })
-          }
-          className="h-4 w-4 accent-[var(--accent)]"
-        />
-        {t("gameChangers")}
-      </label>
+      {formatReadsGameChangers(format) && (
+        <label className="col-span-2 flex min-h-6 items-center gap-2 text-xs text-[var(--text-secondary)] [@media(pointer:coarse)]:min-h-11">
+          <input
+            type="checkbox"
+            checked={filter.gameChangersOnly}
+            onChange={(event) =>
+              change({ gameChangersOnly: event.target.checked })
+            }
+            className="h-4 w-4 accent-[var(--accent)]"
+          />
+          {t("gameChangers")}
+        </label>
+      )}
     </fieldset>
   );
 }

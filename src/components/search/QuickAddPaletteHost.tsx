@@ -21,7 +21,8 @@ import {
   type QuickAddScope,
 } from "@/lib/search/quick-add-query";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import { QuickAddPalette, type QuickAddPhase } from "@/components/search/QuickAddPalette";
+import { QuickAddPaletteSlot } from "@/components/search/QuickAddPaletteSlot";
+import type { QuickAddPhase } from "@/components/search/QuickAddPhaseMessage";
 
 interface QuickAddPaletteHostProps {
   readonly scope: QuickAddScope;
@@ -57,7 +58,7 @@ export function QuickAddPaletteHost({ scope, onAdd }: QuickAddPaletteHostProps) 
         <Plus className="h-3 w-3" aria-hidden />
         <span className="hidden sm:inline">{t("quickAdd.open")}</span>
       </button>
-      <QuickAddPalette
+      <QuickAddPaletteSlot
         open={open}
         onOpenChange={setOpen}
         text={text}

@@ -1,7 +1,8 @@
 "use client";
 /**
  * The in-deck filter bar (I-37 requirements 10.1 and 10.4): the fields that
- * pick the cards of the main deck to show, and how many are shown.
+ * pick the cards to show, how many of the open zone's are shown and, when none
+ * is, the zones that hold some.
  *
  * Deck building (ui), loaded on demand by `MainZoneToolbar`. It holds no
  * state: the filter is `useDeckViewFilter`'s.
@@ -16,9 +17,11 @@ import {
 } from "@/lib/deck/deck-view-filter";
 import { useLocalizedDeckLookup } from "@/components/card/LocalizedDeckTextContext";
 import { cn } from "@/components/ui/utils";
-import type { DeckCard } from "@/lib/deck/types";
+import type { DeckCard, DeckZone } from "@/lib/deck/types";
+import type { ZoneTally } from "@/lib/deck/zone-tally";
 import { DeckFilterChips } from "./DeckFilterChips";
 import { DeckFilterFields } from "./DeckFilterFields";
+import { DeckFilterNoMatch } from "./DeckFilterNoMatch";
 
 /** What the editor passes to the bar. */
 export interface DeckFilterBarProps {
@@ -26,8 +29,12 @@ export interface DeckFilterBarProps {
   readonly isOpen: boolean;
   /** Closes the fields on a phone, where they hide the button that opened them. */
   readonly closeButton: ReactNode;
-  /** The main deck's rows, whatever the filter hides. */
+  /** The zone on screen. */
+  readonly zone: DeckZone;
+  /** The deck's rows, every zone, whatever the filter hides. */
   readonly cards: readonly DeckCard[];
+  /** The deck's stored format. */
+  readonly format: string;
   readonly filter: DeckViewFilter;
   readonly onFilterChange: (filter: DeckViewFilter) => void;
   /** Called when a chip or "Clear all" is pressed and leaves the page. */
@@ -37,76 +44,89 @@ export interface DeckFilterBarProps {
    * the filter: a figure pressed in the statistics leaves the player there.
    */
   readonly takeFocusRequest: () => boolean;
-  /** Copies the filter keeps, command zone included. */
-  readonly shownCopies: number;
-  /** The deck's copies, as the Main tab counts them. */
-  readonly totalCopies: number;
-  /** English names of the cards just added that the filter hides. */
+  /** The copies the filter keeps in each zone, out of those the tabs count. */
+  readonly tally: ZoneTally;
+  /** English names of the cards just added to this zone that the filter hides. */
   readonly hiddenAdditions: readonly string[];
+  /** Opens another zone, where the filter finds cards. */
+  readonly onOpenZone: (zone: DeckZone) => void;
 }
 
-/** The bar, under the sort and group toolbar. */
+/** The bar, under the zone's own controls. */
 export function DeckFilterBar({
   isOpen,
   closeButton,
+  zone,
   cards,
+  format,
   filter,
   onFilterChange,
   onControlGone,
   takeFocusRequest,
-  shownCopies,
-  totalCopies,
+  tally,
   hiddenAdditions,
+  onOpenZone,
 }: DeckFilterBarProps) {
   const t = useTranslations("builder.deckFilter");
-  const format = useFormatter();
+  const formatter = useFormatter();
   const translationOf = useLocalizedDeckLookup();
   const isOn = isDeckFilterOn(filter);
   const firstChipRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (takeFocusRequest()) firstChipRef.current?.focus();
   }, [filter, takeFocusRequest]);
+  const { shown, total } = tally[zone];
   return (
-    <section
-      aria-label={t("label")}
-      className="border-b border-[var(--line)] px-3 py-2"
-    >
-      {isOpen && (
-        <DeckFilterFields
-          cards={cards}
-          filter={filter}
-          onFilterChange={onFilterChange}
-          closeButton={closeButton}
-        />
-      )}
-      <div
-        className={cn(
-          "flex flex-wrap items-center gap-2",
-          isOn && isOpen && "mt-2"
-        )}
+    <>
+      <section
+        aria-label={t("label")}
+        className="border-b border-[var(--line)] px-3 py-2"
       >
-        <output className="text-xs text-[var(--text-secondary)]">
-          {isOn && t("showing", { shown: shownCopies, total: totalCopies })}
-        </output>
-        {isOn && (
-          <DeckFilterChips
+        {isOpen && (
+          <DeckFilterFields
+            cards={cards}
+            format={format}
             filter={filter}
             onFilterChange={onFilterChange}
-            onControlGone={onControlGone}
-            firstChipRef={firstChipRef}
+            closeButton={closeButton}
           />
         )}
-      </div>
-      <output className="line-clamp-2 text-xs text-[var(--text-primary)] [&:not(:empty)]:mt-2">
-        {hiddenAdditions.length > 0 &&
-          t("hiddenAdditions", {
-            count: hiddenAdditions.length,
-            cards: format.list(
-              hiddenAdditions.map((name) => translationOf(name)?.name ?? name),
-              { type: "conjunction" }
-            ),
-          })}
-      </output>
-    </section>
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-2",
+            isOn && isOpen && "mt-2"
+          )}
+        >
+          <output className="text-xs text-[var(--text-secondary)]">
+            {isOn && t("showing", { shown, total })}
+          </output>
+          {isOn && (
+            <DeckFilterChips
+              filter={filter}
+              onFilterChange={onFilterChange}
+              onControlGone={onControlGone}
+              firstChipRef={firstChipRef}
+            />
+          )}
+        </div>
+        <output className="line-clamp-2 text-xs text-[var(--text-primary)] [&:not(:empty)]:mt-2">
+          {hiddenAdditions.length > 0 &&
+            t("hiddenAdditions", {
+              count: hiddenAdditions.length,
+              cards: formatter.list(
+                hiddenAdditions.map(
+                  (name) => translationOf(name)?.name ?? name
+                ),
+                { type: "conjunction" }
+              ),
+              zone,
+            })}
+        </output>
+      </section>
+      {/* A deck that holds nothing says so in its own words. */}
+      {isOn && shown === 0 && cards.length > 0 && (
+        <DeckFilterNoMatch zone={zone} tally={tally} onOpenZone={onOpenZone} />
+      )}
+    </>
   );
 }

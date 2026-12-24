@@ -16,6 +16,7 @@ import {
   isOutsideDeckIdentity,
   scryfallIdentityCard,
 } from "@/lib/deck/color-identity";
+import { formatReadsGameChangers } from "@/lib/deck/game-changer-mark";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import { isBasicLand } from "@/lib/scryfall/type-line";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -72,6 +73,8 @@ export interface SuggestionClaimContext {
   readonly deckColors: readonly string[];
   readonly commandZoneNames: readonly string[];
   readonly deckCardNames: readonly string[];
+  /** The deck's stored format: only one with brackets reads the Game Changers list. */
+  readonly format: string;
 }
 
 const CLAIM_SOURCE_SET: ReadonlySet<string> = new Set(CLAIM_SOURCES);
@@ -112,7 +115,7 @@ function checked(
  * even if it cites a rule number. Checked claims are added only for a card
  * that was found and only when `observedAt` is a UTC instant. An unknown
  * price, legality or Game Changer flag is left out rather than stated as a
- * fact. A singleton claim is made only when the deck already contains the
+ * fact, and so is that flag in a format without brackets. A singleton claim is made only when the deck already contains the
  * card (CR 903.5b).
  *
  * @param suggestion - the model's reason for the card
@@ -155,7 +158,7 @@ function checkedClaimsFor(
   const legality = legalityClaim(card, observedAt);
   if (legality) claims.push(legality);
   claims.push(colourClaim(card, context));
-  const gameChanger = gameChangerClaim(card, observedAt);
+  const gameChanger = gameChangerClaim(card, context);
   if (gameChanger) claims.push(gameChanger);
   const singleton = singletonClaim(card, context);
   if (singleton) claims.push(singleton);
@@ -199,9 +202,10 @@ function colourClaim(
 
 function gameChangerClaim(
   card: ScryfallCard,
-  observedAt: string
+  { format, observedAt }: SuggestionClaimContext
 ): CheckedClaim | undefined {
   if (card.game_changer === undefined) return undefined;
+  if (!formatReadsGameChangers(format)) return undefined;
   return checked(
     card.game_changer
       ? "On the Game Changers list"

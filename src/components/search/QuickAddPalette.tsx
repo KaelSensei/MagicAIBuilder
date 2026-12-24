@@ -40,7 +40,8 @@ import { useQuickAddPalette } from "@/components/search/useQuickAddPalette";
 
 export type { QuickAddPhase } from "@/components/search/QuickAddPhaseMessage";
 
-interface QuickAddPaletteProps {
+/** The line, its reading and its results, which the host owns, and the add action. */
+export interface QuickAddPaletteProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly text: string;

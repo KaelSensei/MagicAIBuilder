@@ -28,6 +28,7 @@ const deck = {
   deckColors: ["W", "U"],
   commandZoneNames: ["Raff, Weatherlight Stalwart"],
   deckCardNames: ["Raff, Weatherlight Stalwart"],
+  format: "commander",
 };
 
 describe("suggestionClaims", () => {
@@ -81,6 +82,29 @@ describe("suggestionClaims", () => {
       fact("On the Game Changers list", "game-changers-list"),
     ]);
   });
+
+  // https://magic.wizards.com/en/formats/commander (read 2026-12-23): the list
+  // and the brackets are Commander's.
+  it.each([
+    { format: "brawl", listed: true },
+    { format: "oathbreaker", listed: false },
+  ])(
+    "says nothing of the Game Changers list in $format, which has no brackets",
+    ({ format, listed }) => {
+      const claims = suggestionClaims(
+        { reason: "Draws cards." },
+        card({ game_changer: listed }),
+        { ...deck, format }
+      );
+
+      expect(checkedClaims(claims).map((claim) => claim.source)).toEqual([
+        "scryfall-card-data",
+        "scryfall-card-data",
+        "scryfall-card-data",
+        "colour-identity-rule",
+      ]);
+    }
+  );
 
   it("leaves an unknown price, legality and Game Changer flag unchecked", () => {
     const claims = suggestionClaims(

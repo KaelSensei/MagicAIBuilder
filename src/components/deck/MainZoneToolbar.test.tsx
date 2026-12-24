@@ -14,6 +14,7 @@ import {
   controlledImport,
 } from "@/lib/async/testing/controlled-import";
 import { NO_DECK_FILTER } from "@/lib/deck/deck-view-filter";
+import { tallyZones } from "@/lib/deck/zone-tally";
 import { logger } from "@/lib/logger";
 import { aDeckCard } from "@/test/builders/card";
 import { renderWithProviders } from "@/test/render";
@@ -46,14 +47,17 @@ function Toolbar(
         }}
         deckId="deck-1"
         groupKeys={[]}
+        zone="main"
         cards={CARDS}
+        format="commander"
         filter={NO_DECK_FILTER}
         onFilterChange={vi.fn()}
         takeFocusRequest={() => false}
+        hasCards
         shownCards={CARDS}
-        shownCopies={1}
-        totalCopies={1}
+        tally={tallyZones(CARDS, [], () => true)}
         hiddenAdditions={[]}
+        onOpenZone={vi.fn()}
         selection={selection}
         {...code}
       />

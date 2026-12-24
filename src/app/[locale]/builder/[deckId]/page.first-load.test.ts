@@ -145,6 +145,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     loadedBy: "src/components/card/PrintingSelectorModalSlot.tsx",
     shown: "after a press on a search result or on a card of the deck",
   },
+  {
+    file: "src/components/search/QuickAddPalette.tsx",
+    loadedBy: "src/components/search/QuickAddPaletteSlot.tsx",
+    shown: "after a press on Quick add, in the title bar, or on Ctrl/Cmd+K",
+  },
 ];
 
 describe("the builder page's first load", () => {

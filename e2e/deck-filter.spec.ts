@@ -1,8 +1,8 @@
 /**
  * The in-deck filter (I-37 slice 6): a player types a word or picks a value,
  * sees only those cards of the open deck, and finds the whole deck again after
- * a reload. A figure pressed in the statistics shows its cards the same way.
- * Typing in the field sets off no single-key shortcut.
+ * a reload. A card of another zone is one press away. A figure pressed in the
+ * statistics shows its cards the same way. Typing in the field sets off no single-key shortcut.
  *
  * @module e2e/deck-filter
  */
@@ -86,6 +86,57 @@ test.describe("Find a card inside the open deck", () => {
     await expect(
       page.getByRole("button", { name: /^Lands ?8/ })
     ).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("says in which zone a card is, goes there in one press, and selects only what shows", async ({
+    page,
+    seededDeck,
+  }, testInfo) => {
+    const deckId = await seededDeck.create({
+      name: "Deck Filter Zones",
+      cards: [
+        ...(DECK.cards ?? []),
+        {
+          scryfallId: "00000000-0000-4000-8000-000000000503",
+          name: "Naturalize",
+          category: "removal",
+          typeLine: "Instant",
+          zone: "sideboard",
+        },
+        {
+          scryfallId: "00000000-0000-4000-8000-000000000504",
+          name: "Duress",
+          category: "removal",
+          typeLine: "Sorcery",
+          zone: "sideboard",
+        },
+      ],
+    });
+    await openDeckInListView(page, deckId);
+
+    await (await openFilter(page)).fill("naturalize");
+
+    const sideboard = page.getByRole("button", { name: /^Sideboard \(/ });
+    await expect(sideboard).toHaveAccessibleName("Sideboard (2), 1 card found");
+    await page
+      .getByRole("button", { name: "Show 1 card in the Sideboard" })
+      .click();
+
+    await expect(sideboard).toBeFocused();
+    await expect(deckCardRow(page, "Naturalize")).toBeVisible();
+    await expect(deckCardRow(page, "Duress")).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath("deck-filter-zone.png") });
+
+    // The bulk move takes the card on screen, and leaves the hidden one.
+    await page.getByRole("button", { name: "Select all" }).click();
+    await page
+      .getByRole("region", { name: "Selected cards" })
+      .getByRole("button", { name: "→ Main" })
+      .click();
+    await expect(sideboard).toHaveAccessibleName("Sideboard (1), no card found");
+    await page.getByRole("button", { name: "Clear all" }).click();
+    await expect(deckCardRow(page, "Duress")).toBeVisible();
+    await expect(deckCardRow(page, "Naturalize")).toHaveCount(0);
   });
 
   test("shows in the deck the cards of a figure pressed in the statistics", async ({
