@@ -1,9 +1,22 @@
 // Card sorting and grouping logic for the DeckEditor
-import type { DeckCard } from "./types";
+import { CARD_CATEGORIES, type DeckCard } from "./types";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
-export type SortField = "cmc" | "name" | "price" | "color" | "type";
+/**
+ * What the deck can be sorted by. The toolbar offers the first five; the Table
+ * view's column headings also offer the others (I-37 requirement 2.5).
+ */
+export type SortField =
+  | "cmc"
+  | "name"
+  | "price"
+  | "color"
+  | "type"
+  | "quantity"
+  | "manaCost"
+  | "category"
+  | "ownership";
 export type SortDirection = "asc" | "desc";
 export type GroupBy = "none" | "type" | "cmc" | "color";
 
@@ -23,12 +36,20 @@ export const DEFAULT_SORT_PREFERENCE: SortPreference = {
 
 const COLOR_ORDER: Record<string, number> = { W: 0, U: 1, B: 2, R: 3, G: 4 };
 
-/** Returns a numeric sort key for a card's color identity (WUBRG, then multi, then colorless). */
-function colorSortKey(card: DeckCard): number {
-  const colors = card.colorIdentity;
+/** Returns a numeric sort key for a set of colors (WUBRG, then multi, then colorless). */
+function colorSortKey(colors: readonly string[]): number {
   if (colors.length === 0) return 6; // colorless last
   if (colors.length > 1) return 5;  // multicolor before colorless
   return COLOR_ORDER[colors[0]] ?? 4;
+}
+
+/**
+ * Orders cards by the colors of their mana cost, then by mana value; a card
+ * without a cost, such as a land (CR 202.1b), comes after the colorless ones.
+ */
+function manaCostSortKey({ manaCost }: DeckCard): number {
+  if (!manaCost) return 7;
+  return colorSortKey([...new Set(manaCost.match(/[WUBRG]/g))]);
 }
 
 /** The key of a card's color group. */
@@ -46,28 +67,60 @@ const COLOR_GROUP_ORDER = ["White", "Blue", "Black", "Red", "Green", "Multicolor
 
 type Comparator = (a: DeckCard, b: DeckCard) => number;
 
+/** How many copies of a card the player's collection lacks. */
+export type MissingCopies = (card: DeckCard) => number;
+
 const SORT_COMPARATORS: Record<SortField, Comparator> = {
   cmc: (a, b) => a.cmc - b.cmc,
   name: (a, b) => a.name.localeCompare(b.name),
   price: (a, b) => (a.price ?? -1) - (b.price ?? -1),
-  color: (a, b) => colorSortKey(a) - colorSortKey(b),
+  color: (a, b) => colorSortKey(a.colorIdentity) - colorSortKey(b.colorIdentity),
   type: (a, b) => a.typeLine.localeCompare(b.typeLine),
+  quantity: (a, b) => a.quantity - b.quantity,
+  manaCost: (a, b) =>
+    manaCostSortKey(a) - manaCostSortKey(b) || a.cmc - b.cmc,
+  category: (a, b) =>
+    CARD_CATEGORIES.indexOf(a.category) - CARD_CATEGORIES.indexOf(b.category),
+  // A card does not know the collection: `sortByMissingCopies` is told it.
+  ownership: () => 0,
 };
 
-/** Sorts a list of deck cards by the given field and direction. */
+/** The cards in the comparator's order or its reverse; ties always go by name. */
+function sortedWith(
+  cards: readonly DeckCard[],
+  comparator: Comparator,
+  direction: SortDirection
+): DeckCard[] {
+  return [...cards].sort((a, b) => {
+    const primary = comparator(a, b);
+    if (primary !== 0) return direction === "asc" ? primary : -primary;
+    return a.name.localeCompare(b.name);
+  });
+}
+
+/**
+ * Sorts a list of deck cards by the given field and direction. "ownership"
+ * leaves them in the order of their names: {@link sortByMissingCopies} sorts by it.
+ */
 export function sortCards(
-  cards: DeckCard[],
+  cards: readonly DeckCard[],
   field: SortField,
   direction: SortDirection
 ): DeckCard[] {
-  const comparator = SORT_COMPARATORS[field];
-  const sorted = [...cards].sort((a, b) => {
-    const primary = comparator(a, b);
-    if (primary !== 0) return direction === "asc" ? primary : -primary;
-    // Secondary sort: always name asc for stable ordering
-    return a.name.localeCompare(b.name);
-  });
-  return sorted;
+  return sortedWith(cards, SORT_COMPARATORS[field], direction);
+}
+
+/** Sorts deck cards by the copies the player's collection lacks. */
+export function sortByMissingCopies(
+  cards: readonly DeckCard[],
+  missingCopiesOf: MissingCopies,
+  direction: SortDirection
+): DeckCard[] {
+  return sortedWith(
+    cards,
+    (a, b) => missingCopiesOf(a) - missingCopiesOf(b),
+    direction
+  );
 }
 
 // ─── Grouping ─────────────────────────────────────────────────────────────

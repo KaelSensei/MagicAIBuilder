@@ -33,6 +33,16 @@ const BADGE_CLASS =
   "shrink-0 inline-flex items-center gap-0.5 text-[0.6875rem] font-medium leading-none rounded px-1 py-0.5";
 
 /**
+ * Whether deck cards say what the player owns: the collection holds a card, and
+ * the player has not turned the toolbar's "Collection" switch off.
+ */
+export function useShowsCollectionBadges(): boolean {
+  const hasCollection = useHasCollectionCards();
+  const isOn = useDeckRowPreferencesStore((s) => s.showCollectionBadges);
+  return hasCollection && isOn;
+}
+
+/**
  * Shows whether the player owns this row's card, or must buy copies of it.
  *
  * Renders nothing while the collection is empty (a guest, a player who has
@@ -45,12 +55,11 @@ export function DeckCardOwnershipBadge({
   card,
   className,
 }: DeckCardOwnershipBadgeProps) {
-  const hasCollection = useHasCollectionCards();
+  const isShown = useShowsCollectionBadges();
   // A row saved without a printing falls back to its own id, as the deck's
   // collection panel does (`getDeckCardStatuses`).
   const ownedQuantity = useOwnedQuantity(card.scryfallId ?? card.id);
-  const shown = useDeckRowPreferencesStore((s) => s.showCollectionBadges);
-  if (!hasCollection || !shown) return null;
+  if (!isShown) return null;
 
   const printingId = card.scryfallId ?? card.id;
   const ownership = deckCardOwnership(card, ownedQuantity);

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { sortCards, groupCards, loadSortPreference, saveSortPreference, DEFAULT_SORT_PREFERENCE } from "./sort";
+import { sortByMissingCopies, sortCards, groupCards, loadSortPreference, saveSortPreference, DEFAULT_SORT_PREFERENCE } from "./sort";
 import type { DeckCard } from "./types";
 import { aDeckCard } from "@/test/builders/card";
 
@@ -205,5 +205,107 @@ describe("loadSortPreference / saveSortPreference", () => {
         groupBy: "none",
       })
     ).not.toThrow();
+  });
+});
+
+// ─── The Table view's own columns (I-37 requirement 2.5) ───────────────────
+
+describe("sortCards — the columns only the table has", () => {
+  const namesOf = (cards: readonly DeckCard[]) => cards.map(({ name }) => name);
+
+  it("sorts by copies, then by name", () => {
+    const cards = [
+      makeCard({ name: "Forest", quantity: 8 }),
+      makeCard({ name: "Opt", quantity: 1 }),
+      makeCard({ name: "Island", quantity: 8 }),
+      makeCard({ name: "Rat Colony", quantity: 3 }),
+    ];
+
+    expect(namesOf(sortCards(cards, "quantity", "asc"))).toEqual([
+      "Opt",
+      "Rat Colony",
+      "Forest",
+      "Island",
+    ]);
+    expect(namesOf(sortCards(cards, "quantity", "desc"))).toEqual([
+      "Forest",
+      "Island",
+      "Rat Colony",
+      "Opt",
+    ]);
+  });
+
+  it("sorts by category in the order of the category list, not of the alphabet", () => {
+    const cards = [
+      makeCard({ name: "Cultivate", category: "ramp" }),
+      makeCard({ name: "Forest", category: "land" }),
+      makeCard({ name: "Opt", category: "instant" }),
+      makeCard({ name: "Bear", category: "creature" }),
+    ];
+
+    expect(namesOf(sortCards(cards, "category", "asc"))).toEqual([
+      "Bear",
+      "Opt",
+      "Forest",
+      "Cultivate",
+    ]);
+  });
+
+  it("sorts by the colors of the mana cost, whatever the color identity, cards without a cost last", () => {
+    const cards = [
+      makeCard({ name: "Forest", manaCost: "", colorIdentity: ["G"] }),
+      makeCard({ name: "Sol Ring", manaCost: "{1}" }),
+      makeCard({ name: "Kitchen Finks", manaCost: "{1}{G/W}{G/W}" }),
+      makeCard({ name: "Llanowar Elves", manaCost: "{G}" }),
+      makeCard({ name: "Mental Misstep", manaCost: "{U/P}" }),
+      makeCard({ name: "Bosh", manaCost: "{8}", colorIdentity: ["R"] }),
+      makeCard({ name: "Savannah Lions", manaCost: "{W}" }),
+    ];
+
+    expect(namesOf(sortCards(cards, "manaCost", "asc"))).toEqual([
+      "Savannah Lions",
+      "Mental Misstep",
+      "Llanowar Elves",
+      "Kitchen Finks",
+      "Bosh",
+      "Sol Ring",
+      "Forest",
+    ]);
+  });
+
+  it("puts the cheaper of two costs of the same colors first", () => {
+    const cards = [
+      makeCard({ name: "Air Elemental", manaCost: "{3}{U}{U}", cmc: 5 }),
+      makeCard({ name: "Opt", manaCost: "{U}", cmc: 1 }),
+      makeCard({ name: "Counterspell", manaCost: "{U}{U}", cmc: 2 }),
+    ];
+
+    expect(namesOf(sortCards(cards, "manaCost", "asc"))).toEqual([
+      "Opt",
+      "Counterspell",
+      "Air Elemental",
+    ]);
+  });
+
+  it("sorts by the copies the collection lacks, and by name when it is unknown", () => {
+    const cards = [
+      makeCard({ id: "b", name: "Brainstorm" }),
+      makeCard({ id: "a", name: "Arcane Signet" }),
+      makeCard({ id: "c", name: "Cultivate" }),
+    ];
+    const missing = new Map([
+      ["a", 1],
+      ["c", 4],
+    ]);
+    const missingCopiesOf = ({ id }: DeckCard) => missing.get(id) ?? 0;
+
+    expect(
+      namesOf(sortByMissingCopies(cards, missingCopiesOf, "desc"))
+    ).toEqual(["Cultivate", "Arcane Signet", "Brainstorm"]);
+    expect(namesOf(sortCards(cards, "ownership", "desc"))).toEqual([
+      "Arcane Signet",
+      "Brainstorm",
+      "Cultivate",
+    ]);
   });
 });

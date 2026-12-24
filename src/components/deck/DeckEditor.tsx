@@ -30,6 +30,7 @@ import {
 import { useDeckViewFilter } from "@/hooks/useDeckViewFilter";
 import { useMainDeckSelection } from "@/hooks/useMainDeckSelection";
 import { useShownDeckView } from "@/hooks/useShownDeckView";
+import { useMissingCopies } from "@/lib/collection/owned-quantity";
 import { getColorIdentityViolations } from "@/lib/deck/color-identity";
 import { deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { filterCardGroups } from "@/lib/deck/deck-view-filter";
@@ -37,7 +38,7 @@ import { ACTIVE_SURFACE_ID } from "@/lib/deck/drop-targets";
 import { getFormatConfig } from "@/lib/deck/formats";
 import { cardsFromZoneSource } from "@/lib/deck/zone-source";
 import { supportsPartner, partnerSlotLabel } from "@/lib/deck/pairing";
-import { sortCards, groupCards } from "@/lib/deck/sort";
+import { sortByMissingCopies, sortCards, groupCards } from "@/lib/deck/sort";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckCard, DeckZone } from "@/lib/deck/types";
 import { tallyZones } from "@/lib/deck/zone-tally";
@@ -101,7 +102,7 @@ function DeckEditorPanel({
 }: DeckEditorPanelProps) {
   const t = useTranslations("builder");
   const viewMode = useShownDeckView();
-  // Only the main deck has stacks and text: beside them, the other zones are lists.
+  // Only the main deck has stacks, a table and text: beside them, the other zones are lists.
   const sideViewMode = viewMode === "grid" ? "grid" : "list";
   const gridCols = useDeckViewPreferencesStore((s) => s.gridCols);
   const clearCommander = useDeckStore((s) => s.clearCommander);
@@ -143,8 +144,11 @@ function DeckEditorPanel({
   const mainCards = uniqueCards.filter((c) => c.zone === "main");
   const openZoneCards = uniqueCards.filter((c) => c.zone === activeZone);
 
-  // Sort then group main-zone cards, for both views
-  const sortedMainCards = sortCards(mainCards, sortField, sortDirection);
+  // Sort then group main-zone cards, for every view
+  const missingCopiesOf = useMissingCopies(sortField === "ownership");
+  const sortedMainCards = missingCopiesOf
+    ? sortByMissingCopies(mainCards, missingCopiesOf, sortDirection)
+    : sortCards(mainCards, sortField, sortDirection);
   const allGroups = groupCards(sortedMainCards, groupBy);
   const ownFilterState = useDeckFilterState();
   const filterState = filterStateProp ?? ownFilterState;

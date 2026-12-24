@@ -122,6 +122,7 @@ const DECK_VIEW_WORDS = {
     list: "List view",
     grid: "Grid view",
     stacks: "Stacks view",
+    table: "Table view",
     text: "Text view",
   },
   fr: {
@@ -129,6 +130,7 @@ const DECK_VIEW_WORDS = {
     list: "Vue liste",
     grid: "Vue grille",
     stacks: "Vue en piles",
+    table: "Vue tableau",
     text: "Vue texte",
   },
 } as const;
@@ -152,13 +154,13 @@ export async function openDeckDisplaySheet(
 
 /**
  * Shows the editor's main zone as a list, where every card is one row with
- * named controls, as a grid, as stacks, or as text. From 640 px up the buttons are in the deck's
+ * named controls, as a grid, as stacks, as a table, or as text. From 640 px up the buttons are in the deck's
  * own toolbar, whose name tells its "List view" button from the search panel's
  * (audit TT-11); a phone has them in a sheet, closed again here.
  */
 export async function showDeckAs(
   page: Page,
-  view: "list" | "grid" | "stacks" | "text",
+  view: "list" | "grid" | "stacks" | "table" | "text",
   locale: keyof typeof DECK_VIEW_WORDS = "en"
 ): Promise<void> {
   const words = DECK_VIEW_WORDS[locale];

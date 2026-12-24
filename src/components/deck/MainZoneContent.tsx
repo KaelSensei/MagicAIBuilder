@@ -1,8 +1,8 @@
 "use client";
 /**
  * The main deck zone: the 99 as a sortable list, as a grid under the command
- * zone's tiles, or as stacks or text (`StacksView`, `TextView`, loaded on
- * demand), grouped by category or by whatever the toolbar selected.
+ * zone's tiles, or as stacks, a table or text (`StacksView`, `DeckTableView`,
+ * `TextView`, loaded on demand), grouped by category or by whatever the toolbar selected.
  * Each group's heading, fold and drop target are `DeckCardGroup`'s.
  *
  * @module deck/MainZoneContent
@@ -28,6 +28,7 @@ import { GridZoneCard } from "@/components/deck/GridZoneCard";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
 import { gridColsClass } from "@/components/deck/grid-cols";
 import { StacksViewSlot } from "@/components/deck/StacksViewSlot";
+import { DeckTableViewSlot } from "@/components/deck/DeckTableViewSlot";
 import { TextViewSlot } from "@/components/deck/TextViewSlot";
 import {
   HOLDABLE_CARD_CLASS,
@@ -219,20 +220,23 @@ export function MainZoneContent({
   if (viewMode === "text") {
     return <TextViewSlot deck={deck} cardGroups={cardGroups} matches={matches} />;
   }
-  if (viewMode === "stacks" && mainCards.length > 0) {
-    return (
-      <StacksViewSlot
-        deckId={deck.id}
-        cardGroups={cardGroups}
-        violationCardIds={violationCardIds}
-        admissions={admissions}
-        onRemoveCard={onRemoveCard}
-        onCardClick={onCardClick}
-        onMoveToMaybeboard={onMoveToMaybeboard}
-        onMoveToSideboard={onMoveToSideboard}
-        onChangeCategory={onChangeCategory}
-        picking={picking}
-      />
+  if ((viewMode === "stacks" || viewMode === "table") && mainCards.length > 0) {
+    const view = {
+      deckId: deck.id,
+      cardGroups,
+      violationCardIds,
+      admissions,
+      onRemoveCard,
+      onCardClick,
+      onMoveToMaybeboard,
+      onMoveToSideboard,
+      onChangeCategory,
+      picking,
+    };
+    return viewMode === "stacks" ? (
+      <StacksViewSlot {...view} />
+    ) : (
+      <DeckTableViewSlot {...view} format={deck.format} />
     );
   }
   if (viewMode === "grid") {
