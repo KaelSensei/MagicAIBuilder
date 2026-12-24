@@ -108,7 +108,8 @@ import { useSession } from "next-auth/react";
 import { SnapshotsPanel } from "@/components/deck/SnapshotsPanel";
 import { CardPackagesPanel } from "@/components/deck/CardPackagesPanel";
 import { useGameChangersSet } from "@/hooks/useGameChangers";
-import { useBanlistSet } from "@/hooks/useBanlist";
+import { commandZoneSearch } from "@/lib/deck/format-standing";
+import { useBanlistSet, useNotAsCommanderNames } from "@/hooks/useBanlist";
 import { BuilderNameSearchModeBar } from "@/components/builder/BuilderNameSearchModeBar";
 import { BuilderDescribedSearch } from "@/components/builder/BuilderDescribedSearch";
 import {
@@ -193,16 +194,23 @@ function descriptionSearchIsActive(
 
 /** Build Scryfall search query based on current mode and filters */
 function buildSearchQueryFromMode(p: BuildSearchQueryFromModeParams): string {
-  const legality = getFormatConfig(p.format ?? "commander").scryfallLegality;
+  const format = p.format ?? "commander";
+  const legality = getFormatConfig(format).scryfallLegality;
   if (p.commanderMode) {
-    return buildCommanderSearchQuery(p.searchText, p.filters);
+    return commandZoneSearch(
+      format,
+      buildCommanderSearchQuery(p.searchText, p.filters)
+    );
   }
   if (p.partnerMode) {
-    return buildPartnerSearchQuery(
-      p.deckCommander,
-      p.searchText,
-      p.filters,
-      legality
+    return commandZoneSearch(
+      format,
+      buildPartnerSearchQuery(
+        p.deckCommander,
+        p.searchText,
+        p.filters,
+        legality
+      )
     );
   }
   if (p.companionMode) {
@@ -381,6 +389,10 @@ export default function BuilderPage() {
   const { bannedNames, isLoaded: banLoaded } = useBanlistSet(
     deck?.format ?? "commander"
   );
+  const notAsCommanderNames = useNotAsCommanderNames(
+    deck?.format ?? "commander"
+  );
+  const setNotAsCommanderNames = useDeckStore((s) => s.setNotAsCommanderNames);
   const setGameChangerNames = useDeckStore((s) => s.setGameChangerNames);
   const setBannedNames = useDeckStore((s) => s.setBannedNames);
 
@@ -391,6 +403,10 @@ export default function BuilderPage() {
   useEffect(() => {
     if (banLoaded) setBannedNames(bannedNames);
   }, [banLoaded, bannedNames, setBannedNames]);
+
+  useEffect(() => {
+    setNotAsCommanderNames(notAsCommanderNames);
+  }, [notAsCommanderNames, setNotAsCommanderNames]);
 
   const stats = useMemo(() => {
     if (!deck) return null;

@@ -8,7 +8,7 @@
  * runs on the deck's own format, run on the target format instead: the size
  * rule (`deck-size.ts`), the copy limit (`multiples.ts`), the colour identity
  * (`color-identity.ts`), the companions the format takes (`companion.ts`) and
- * the ban list the builder loads for a format. It
+ * the ban lists the builder loads for a format. It
  * reports and never refuses (ADR 0009).
  *
  * Not responsible for: card-pool legality (a card never printed in a format's
@@ -49,6 +49,13 @@ export interface CopyLimitBreach {
   readonly limit: number;
 }
 
+/** What the target format bans, by card name; both sets are empty while they are not known. */
+export interface FormatBans {
+  readonly banned: ReadonlySet<string>;
+  /** The cards banned as commander only (`restrictedMeans` in `formats.ts`) */
+  readonly notAsCommander: ReadonlySet<string>;
+}
+
 /** Everything the editor would report once the deck is in the target format. */
 export interface FormatSwitchReport {
   readonly size: FormatSwitchSize;
@@ -57,6 +64,8 @@ export interface FormatSwitchReport {
   readonly outsideColorIdentity: readonly string[];
   /** Why the target format does not take the deck's companion; null when it does, or without one */
   readonly companion: CompanionRefusal | null;
+  /** The deck's commanders that the target format takes in the main deck only */
+  readonly bannedAsCommander: readonly string[];
   /** Command-zone and main-deck cards on the target format's ban list */
   readonly banned: readonly string[];
 }
@@ -66,21 +75,29 @@ export interface FormatSwitchReport {
  *
  * @param deck - The deck as the store holds it
  * @param target - The format the player is about to switch to
- * @param bannedNames - The target format's ban list, by card name; an empty
- *   set while the list is not known
+ * @param bans - The target format's bans
  * @returns The problems the editor would report under `target`
  */
 export function formatSwitchReport(
   deck: Deck,
   target: DeckFormat,
-  bannedNames: ReadonlySet<string>
+  bans: FormatBans
 ): FormatSwitchReport {
   return {
     size: sizeUnder(deck, target),
     overCopyLimit: copyLimitBreaches(deck, target),
     outsideColorIdentity: outsideColorIdentity(deck, target),
     companion: deck.companion && companionRefusalIn(target, deck.companion),
-    banned: bannedCards(deck, bannedNames),
+    bannedAsCommander: namesOn(bans.notAsCommander, [
+      deck.commander,
+      deck.partner,
+    ]),
+    // The cards the editor's banned count reads: the command zone and the main deck.
+    banned: namesOn(bans.banned, [
+      deck.commander,
+      deck.partner,
+      ...deck.cards.filter((card) => card.zone === "main"),
+    ]),
   };
 }
 
@@ -139,18 +156,13 @@ function outsideColorIdentity(
   return [...new Set(names)];
 }
 
-/** The cards the editor's banned count reads: the command zone and the main deck. */
-function bannedCards(
-  deck: Deck,
-  bannedNames: ReadonlySet<string>
+/** The names of these cards that a list holds, once each. */
+function namesOn(
+  list: ReadonlySet<string>,
+  cards: readonly (DeckCard | null)[]
 ): readonly string[] {
-  const read = [
-    deck.commander,
-    deck.partner,
-    ...deck.cards.filter((card) => card.zone === "main"),
-  ];
-  const names = read.flatMap((card) =>
-    card && bannedNames.has(card.name) ? [card.name] : []
+  const names = cards.flatMap((card) =>
+    card && list.has(card.name) ? [card.name] : []
   );
   return [...new Set(names)];
 }

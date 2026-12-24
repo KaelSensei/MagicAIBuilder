@@ -29,6 +29,9 @@ describe("free first mulligan (CR 103.5c)", () => {
     { format: "commander", multiplayer: true, free: true },
     { format: "commander", multiplayer: false, free: false },
     { format: "brawl", multiplayer: false, free: true },
+    // Rule 401.2 of Duel Commander names the London mulligan and no free one
+    // (https://www.duelcommander.org/rules/duelcommander_comprehensiverules/, read 2026-12-24).
+    { format: "duel", multiplayer: false, free: false },
     { format: "modern", multiplayer: false, free: false },
     { format: "modern", multiplayer: true, free: true },
   ] as const)(

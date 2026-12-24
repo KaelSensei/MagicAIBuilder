@@ -15,7 +15,7 @@ describe("SuggestionEvidenceDetails", () => {
           curve: { position: "below", deckAverage: 3.4 },
           colorIdentity: [],
           colorCompatible: true,
-          commanderLegal: true,
+          formatLegality: { format: "commander", legal: true },
           priceUsd: 1.25,
           verified: true,
         }}
@@ -36,7 +36,7 @@ describe("SuggestionEvidenceDetails", () => {
           curve: { position: "below", deckAverage: 3.45 },
           colorIdentity: [],
           colorCompatible: true,
-          commanderLegal: true,
+          formatLegality: { format: "commander", legal: true },
           priceUsd: 1.25,
           verified: true,
         }}
@@ -59,7 +59,7 @@ describe("SuggestionEvidenceDetails", () => {
           curve: { position: "below", deckAverage: 3.4 },
           colorIdentity: [],
           colorCompatible: true,
-          commanderLegal: true,
+          formatLegality: { format: "commander", legal: true },
           priceUsd: 1234.5,
           verified: true,
         }}
@@ -85,7 +85,7 @@ describe("SuggestionEvidenceDetails", () => {
           curve: { position: "below", deckAverage: 3.4 },
           colorIdentity: [],
           colorCompatible: true,
-          commanderLegal: true,
+          formatLegality: { format: "commander", legal: true },
           priceUsd: 1.25,
           verified: true,
         }}
@@ -95,7 +95,7 @@ describe("SuggestionEvidenceDetails", () => {
     expect(screen.getByText("Scryfall verified")).toBeInTheDocument();
     expect(screen.getByText("Ramp")).toBeInTheDocument();
     expect(screen.getByText("Colorless · compatible")).toBeInTheDocument();
-    expect(screen.getByText("Commander legal")).toBeInTheDocument();
+    expect(screen.getByText("Legal in Commander")).toBeInTheDocument();
     expect(screen.getByText("$1.25")).toBeInTheDocument();
     expect(
       screen.getByText("Mana value 2 · below the deck average (3.40)")
@@ -112,7 +112,7 @@ describe("SuggestionEvidenceDetails", () => {
           curve: { position: "above", deckAverage: 3 },
           colorIdentity: [],
           colorCompatible: true,
-          commanderLegal: true,
+          formatLegality: { format: "commander", legal: true },
           priceUsd: 4,
           verified: true,
         }}
@@ -134,7 +134,7 @@ describe("SuggestionEvidenceDetails", () => {
           curve: { position: "near", deckAverage: 0.6 },
           colorIdentity: [],
           colorCompatible: true,
-          commanderLegal: true,
+          formatLegality: { format: "commander", legal: true },
           priceUsd: 1,
           verified: true,
         }}
@@ -159,7 +159,7 @@ describe("SuggestionEvidenceDetails", () => {
           curve: null,
           colorIdentity: [],
           colorCompatible: null,
-          commanderLegal: null,
+          formatLegality: null,
           priceUsd: null,
           verified: false,
         }}
@@ -180,7 +180,7 @@ describe("SuggestionEvidenceDetails", () => {
           curve: null,
           colorIdentity: [],
           colorCompatible: null,
-          commanderLegal: null,
+          formatLegality: null,
           priceUsd: null,
           verified: false,
         }}
@@ -191,4 +191,32 @@ describe("SuggestionEvidenceDetails", () => {
     expect(screen.getAllByText("Unknown")).toHaveLength(3);
     expect(screen.getByText("Mana value unknown")).toBeInTheDocument();
   });
+
+  it.each([
+    [{ format: "brawl", legal: true }, "en", "Legal in Brawl"],
+    [{ format: "duel", legal: false }, "en", "Not legal in Duel Commander"],
+    [{ format: "oathbreaker", legal: true }, "fr", "Légale en Oathbreaker"],
+  ] as const)(
+    "names the deck's own format: %o in %s",
+    (formatLegality, locale, words) => {
+      renderWithIntl(
+        <SuggestionEvidenceDetails
+          evidence={{
+            role: "draw",
+            synergy: "Draws cards.",
+            manaValue: 3,
+            curve: { position: "near", deckAverage: 3 },
+            colorIdentity: [],
+            colorCompatible: true,
+            formatLegality,
+            priceUsd: 1.25,
+            verified: true,
+          }}
+        />,
+        { locale }
+      );
+
+      expect(screen.getByText(words)).toBeInTheDocument();
+    }
+  );
 });

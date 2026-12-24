@@ -17,6 +17,8 @@ import {
   scryfallIdentityCard,
 } from "@/lib/deck/color-identity";
 import { formatReadsGameChangers } from "@/lib/deck/game-changer-mark";
+import { formatStanding } from "@/lib/deck/format-standing";
+import { FORMAT_CONFIG, isDeckFormat } from "@/lib/deck/formats";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import { isBasicLand } from "@/lib/scryfall/type-line";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -25,7 +27,7 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
  * What verified a checked claim (I-02 requirement 1.2).
  *
  * Scryfall card data covers mana value, price and a legality that is not a
- * ban. The format banlist covers a ban. The colour-identity rule is CR
+ * ban. The format banlist covers a ban and a restriction. The colour-identity rule is CR
  * 903.5c, with a rulebreaker's exceptions (CR 903.5e). The Game Changers
  * list is Scryfall's `game_changer` flag. The singleton rule is CR 903.5b.
  */
@@ -73,7 +75,10 @@ export interface SuggestionClaimContext {
   readonly deckColors: readonly string[];
   readonly commandZoneNames: readonly string[];
   readonly deckCardNames: readonly string[];
-  /** The deck's stored format: only one with brackets reads the Game Changers list. */
+  /**
+   * The deck's stored format, whose legality and copy rule are read; only one with brackets reads
+   * the Game Changers list. A format this build does not know gets no claim about its rules.
+   */
   readonly format: string;
 }
 
@@ -115,8 +120,9 @@ function checked(
  * even if it cites a rule number. Checked claims are added only for a card
  * that was found and only when `observedAt` is a UTC instant. An unknown
  * price, legality or Game Changer flag is left out rather than stated as a
- * fact, and so is that flag in a format without brackets. A singleton claim is made only when the deck already contains the
- * card (CR 903.5b).
+ * fact, and so is that flag in a format without brackets. A singleton claim is
+ * made only in a singleton format, when the deck already contains the card
+ * (CR 903.5b).
  *
  * @param suggestion - the model's reason for the card
  * @param card - the Scryfall card, absent when the lookup did not find it
@@ -155,7 +161,7 @@ function checkedClaimsFor(
       checked(`Price ${price} USD`, "scryfall-card-data", observedAt)
     );
   }
-  const legality = legalityClaim(card, observedAt);
+  const legality = legalityClaim(card, context);
   if (legality) claims.push(legality);
   claims.push(colourClaim(card, context));
   const gameChanger = gameChangerClaim(card, context);
@@ -167,17 +173,37 @@ function checkedClaimsFor(
 
 function legalityClaim(
   card: ScryfallCard,
-  observedAt: string
+  { format, observedAt }: SuggestionClaimContext
 ): CheckedClaim | undefined {
-  const legality = card.legalities?.commander;
-  if (legality === undefined) return undefined;
-  if (legality === "banned") {
-    return checked("Banned in Commander", "format-banlist", observedAt);
+  if (!isDeckFormat(format)) return undefined;
+  const { label } = FORMAT_CONFIG[format];
+  const standing = formatStanding(format, card.legalities);
+  switch (standing) {
+    case "legal":
+      return checked(`Legal in ${label}`, "scryfall-card-data", observedAt);
+    case "notLegal":
+      return checked(`Not legal in ${label}`, "scryfall-card-data", observedAt);
+    case "banned":
+      return checked(`Banned in ${label}`, "format-banlist", observedAt);
+    case "oneCopy":
+      return checked(
+        `Restricted in ${label}: one copy at most`,
+        "format-banlist",
+        observedAt
+      );
+    case "notAsCommander":
+      return checked(
+        `Legal in ${label}, banned as a commander`,
+        "format-banlist",
+        observedAt
+      );
+    case "unknown":
+      return undefined;
+    default: {
+      const unreachable: never = standing;
+      return unreachable;
+    }
   }
-  if (legality === "legal") {
-    return checked("Legal in Commander", "scryfall-card-data", observedAt);
-  }
-  return checked("Not legal in Commander", "scryfall-card-data", observedAt);
 }
 
 function colourClaim(
@@ -216,7 +242,7 @@ function gameChangerClaim(
 }
 
 /**
- * A copy the deck already holds, judged by CR 903.5b.
+ * A copy the deck already holds, judged by CR 903.5b in a singleton format.
  *
  * Names are compared without regard to letter case. A card the deck does not
  * already contain gets no claim: there is no copy to count.
@@ -225,13 +251,16 @@ function singletonClaim(
   card: ScryfallCard,
   context: SuggestionClaimContext
 ): CheckedClaim | undefined {
+  if (!isDeckFormat(context.format)) return undefined;
+  const { isSingleton, label } = FORMAT_CONFIG[context.format];
+  if (!isSingleton) return undefined;
   const names = new Set(
     context.deckCardNames.map((name) => name.toLowerCase())
   );
   if (!names.has(card.name.toLowerCase())) return undefined;
   const text = isBasicLand(card.type_line)
     ? "Already in the deck; a basic land may be repeated"
-    : "Already in the deck; Commander allows one copy of a card that is not a basic land";
+    : `Already in the deck; ${label} allows one copy of a card that is not a basic land`;
   return checked(text, "singleton-rule", context.observedAt);
 }
 

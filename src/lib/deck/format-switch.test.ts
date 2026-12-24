@@ -7,9 +7,12 @@
 import { describe, expect, it } from "vitest";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
-import { formatSwitchReport } from "./format-switch";
+import { formatSwitchReport, type FormatBans } from "./format-switch";
 
-const NO_BANS: ReadonlySet<string> = new Set();
+const NO_BANS: FormatBans = {
+  banned: new Set(),
+  notAsCommander: new Set(),
+};
 
 describe("formatSwitchReport", () => {
   // CR 100.2a: at most four copies across the deck and its sideboard.
@@ -115,11 +118,35 @@ describe("formatSwitchReport", () => {
         aDeckCard({ id: "ring-side", name: "Mana Crypt", zone: "sideboard" }),
       ],
     });
-    const bans = new Set(["Golos, Tireless Pilgrim", "Sol Ring", "Mana Crypt"]);
+    const bans: FormatBans = {
+      ...NO_BANS,
+      banned: new Set(["Golos, Tireless Pilgrim", "Sol Ring", "Mana Crypt"]),
+    };
 
     expect(formatSwitchReport(deck, "brawl", bans).banned).toEqual([
       "Golos, Tireless Pilgrim",
       "Sol Ring",
     ]);
+  });
+
+  // Duel Commander rule 304.2: such a card "may be in the 99", so the main deck keeps it.
+  it("names a commander or partner the target bans as commander, and no card of the main deck", () => {
+    const deck = aDeck({
+      commander: aDeckCard({ id: "lumra", name: "Lumra, Bellow of the Woods" }),
+      partner: aDeckCard({ id: "tymna", name: "Tymna the Weaver" }),
+      cards: [aDeckCard({ id: "ragavan", name: "Ragavan, Nimble Pilferer" })],
+    });
+    const notAsCommander = new Set([
+      "Lumra, Bellow of the Woods",
+      "Tymna the Weaver",
+      "Ragavan, Nimble Pilferer",
+    ]);
+
+    expect(
+      formatSwitchReport(deck, "duel", {
+        banned: new Set(),
+        notAsCommander,
+      }).bannedAsCommander
+    ).toEqual(["Lumra, Bellow of the Woods", "Tymna the Weaver"]);
   });
 });

@@ -8,6 +8,7 @@
  */
 import { releaseDayAhead } from "@/lib/releases/release-status";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { formatStanding, type FormatStanding } from "./format-standing";
 import { FORMAT_CONFIG, type DeckFormat } from "./formats";
 
 /** The deck row fields the legality check reads. */
@@ -17,6 +18,10 @@ export interface LegalityDeckCard {
   readonly quantity: number;
   /** "main" | "sideboard" | "maybeboard", as stored */
   readonly zone: string;
+  /** Whether the row fills the commander's slot, as stored */
+  readonly isCommander: boolean;
+  /** Whether the row fills the second commander's slot, as stored */
+  readonly isPartner: boolean;
 }
 
 /** A card's status in one format; `unknown` when Scryfall returned no data for it. */
@@ -32,10 +37,16 @@ export interface CardLegality {
 
 /**
  * Why a card makes the deck illegal. `preview` is Scryfall's `not_legal` for a card whose set is
- * not out yet (I-73 3.2): the verdict is the same, only the words change.
+ * not out yet (I-73 3.2): the verdict is the same, only the words change. `banned_as_commander` is
+ * a card in the command zone that the format takes in the main deck only (I-42 requirement 3.3).
  */
 export type LegalityViolationReason =
-  "banned" | "not_legal" | "preview" | "restricted_over_limit" | "unverified";
+  | "banned"
+  | "banned_as_commander"
+  | "not_legal"
+  | "preview"
+  | "restricted_over_limit"
+  | "unverified";
 
 /** The reasons a card's status gives with no release date to read: every reason but `preview`. */
 type StatusViolationReason = Exclude<LegalityViolationReason, "preview">;
@@ -108,48 +119,48 @@ function toStatus(value: string | undefined): CardLegalityStatus {
 }
 
 /**
- * The violation a status causes on its own. A restricted card is legal at one
- * copy: in the formats this build supports, Scryfall marks cards restricted only
- * in Vintage, where the limit counts the sideboard too. Duel Commander's
- * "banned as commander" (I-42 slice 3) will need its own meaning.
+ * The violation a card's standing causes on its own. A card limited to one copy
+ * is legal at one: the copies are counted apart, since the limit counts the
+ * sideboard too. A card banned as commander breaks the deck from the command
+ * zone only: such cards "cannot be commanders but may be in the 99" (Duel
+ * Commander rule 304.2,
+ * https://www.duelcommander.org/rules/duelcommander_comprehensiverules/, read 2026-12-24).
  */
 function violationReason(
-  status: CardLegalityStatus
+  standing: FormatStanding,
+  isInCommandZone: boolean
 ): StatusViolationReason | null {
-  switch (status) {
+  switch (standing) {
     case "legal":
-    case "restricted":
+    case "oneCopy":
       return null;
+    case "notAsCommander":
+      return isInCommandZone ? "banned_as_commander" : null;
     case "banned":
       return "banned";
-    case "not_legal":
+    case "notLegal":
       return "not_legal";
     case "unknown":
       return "unverified";
     default: {
-      const unreachable: never = status;
+      const unreachable: never = standing;
       return unreachable;
     }
   }
 }
 
 /**
- * The violation a card's status causes, read on the day the card data was fetched: a card not
- * legal only because its set is not out yet is a `preview`, with its release day.
+ * The words of a violation, read on the day the card data was fetched: a card not legal only
+ * because its set is not out yet is a `preview`, with its release day.
  */
-function violationFor(
-  card: { readonly name: string; readonly status: CardLegalityStatus },
+function violationOf(
+  card: { readonly name: string; readonly reason: StatusViolationReason },
   scryfallCard: ScryfallCard | undefined,
   fetchedAt: Date
-): LegalityViolation | null {
-  const reason = violationReason(card.status);
-  if (reason !== "not_legal" || !scryfallCard) {
-    return reason ? { name: card.name, reason } : null;
-  }
+): LegalityViolation {
+  if (card.reason !== "not_legal" || !scryfallCard) return card;
   const releasesOn = releaseDayAhead(scryfallCard, fetchedAt);
-  return releasesOn
-    ? { name: card.name, reason: "preview", releasesOn }
-    : { name: card.name, reason };
+  return releasesOn ? { name: card.name, reason: "preview", releasesOn } : card;
 }
 
 function compareViolations(
@@ -192,23 +203,25 @@ export function judgeDeckLegality(input: {
 
   for (const row of cardsCountedForLegality(input.cards)) {
     const scryfallCard = scryfallById.get(row.scryfallId);
-    const status = scryfallCard
-      ? toStatus(scryfallCard.legalities?.[legalityKey])
-      : "unknown";
+    const status = toStatus(scryfallCard?.legalities?.[legalityKey]);
+    const standing = formatStanding(input.format, scryfallCard?.legalities);
     const name = scryfallCard?.name ?? row.name;
     cards.set(row.scryfallId, { scryfallId: row.scryfallId, name, status });
-    if (status === "restricted") {
+    if (standing === "oneCopy") {
       restrictedCopies.set(
         name,
         (restrictedCopies.get(name) ?? 0) + row.quantity
       );
     }
-    const violation = violationFor(
-      { name, status },
-      scryfallCard,
-      input.fetchedAt
-    );
-    if (violation) violations.set(`${violation.reason}:${name}`, violation);
+    const reason = violationReason(standing, row.isCommander || row.isPartner);
+    if (reason) {
+      const violation = violationOf(
+        { name, reason },
+        scryfallCard,
+        input.fetchedAt
+      );
+      violations.set(`${violation.reason}:${name}`, violation);
+    }
   }
 
   for (const [name, copies] of restrictedCopies) {

@@ -14,6 +14,7 @@ import { suggestSchema } from "@/lib/validation/ai";
 import type { Combo } from "@/modules/combos";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
+import { englishDeckWarning } from "./english-deck-warning";
 import { buildSuggestPayload, hashDeckState } from "./suggest-payload";
 
 const TALRAND = aDeckCard({
@@ -126,6 +127,12 @@ function withCompanion(name: string, rest: Partial<Deck> = {}): Partial<Deck> {
     ...rest,
   };
 }
+
+it("names the format that bans the companion, whatever it is", () => {
+  expect(englishDeckWarning({ kind: "companionBanned", format: "duel" })).toBe(
+    "Lutri is banned as a companion in Duel Commander."
+  );
+});
 
 describe("buildSuggestPayload: the assistant reads English warnings", () => {
   it.each<{ name: string; warned: WarnedDeck; warnings: readonly string[] }>([

@@ -20,7 +20,14 @@ function scryfallCard(
 }
 
 function row(scryfallId: string, name: string, quantity = 1): LegalityDeckCard {
-  return { scryfallId, name, quantity, zone: "main" };
+  return {
+    scryfallId,
+    name,
+    quantity,
+    zone: "main",
+    isCommander: false,
+    isPartner: false,
+  };
 }
 
 describe("judgeDeckLegality", () => {

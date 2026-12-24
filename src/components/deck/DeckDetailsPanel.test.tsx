@@ -39,14 +39,19 @@ const DECK_ID = "deck-1";
 
 /** The cards Scryfall lists as banned in each format, for this test. */
 let bannedIn: Partial<Record<DeckFormat, readonly string[]>> = {};
+/** The cards Scryfall lists as restricted in each format, for this test. */
+let notAsCommanderIn: typeof bannedIn = {};
 
 /**
- * Scryfall's answer to a `banned:<format>` search: the cards `bannedIn` names,
+ * Scryfall's answer to a `banned:<format>` search: the cards `bannedIn` names
+ * (`notAsCommanderIn` for `restricted:<format>`),
  * or its 404 for a search that matches nothing.
  */
 function scryfallBanListAnswer(url: URL): Response {
-  const format = /banned:(\w+)/.exec(url.searchParams.get("q") ?? "")?.[1];
-  const names = Object.entries(bannedIn).find(([key]) => key === format)?.[1];
+  const [, status, format] =
+    /(banned|restricted):(\w+)/.exec(url.searchParams.get("q") ?? "") ?? [];
+  const lists = status === "restricted" ? notAsCommanderIn : bannedIn;
+  const names = Object.entries(lists).find(([key]) => key === format)?.[1];
   if (!names || names.length === 0) {
     return Response.json({ object: "error" }, { status: 404 });
   }
@@ -122,6 +127,7 @@ beforeEach(() => {
   combosStatus = 200;
   ruleZeroStatus = 200;
   bannedIn = {};
+  notAsCommanderIn = {};
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -658,6 +664,31 @@ describe("DeckDetailsPanel", () => {
       ).toHaveDisplayValue("Brawl");
     });
 
+    // Duel Commander bans some cards "as commander only" (rule 304.2, I-42 requirement 3.3).
+    it("warns that Duel Commander takes the deck's commander in the main deck only", async () => {
+      const user = userEvent.setup();
+      bannedIn = { duel: ["Sol Ring"] };
+      notAsCommanderIn = { duel: ["Atraxa, Praetors' Voice"] };
+      openCommanderDeck();
+      renderPanel();
+      const details = screen.getByRole("region", { name: "Deck details" });
+
+      await user.selectOptions(
+        within(details).getByRole("combobox", { name: "Format" }),
+        "Duel Commander"
+      );
+      const preview = within(details).getByRole("region", {
+        name: "Switch to Duel Commander?",
+      });
+
+      await within(preview).findByText(/^Banned as a commander/);
+      expect(listedProblems(preview)).toEqual([
+        "Outside the commander's color identity: Lightning Bolt",
+        "Banned as a commander in Duel Commander: Atraxa, Praetors' Voice",
+        "Banned in Duel Commander: Sol Ring",
+      ]);
+    });
+
     it("saves nothing and shows the deck's format again when the player cancels", async () => {
       const user = userEvent.setup();
       openCommanderDeck();
@@ -841,6 +872,7 @@ describe("DeckDetailsPanel", () => {
       ).toEqual(["Variantes de Commander", "Formats construits"]);
       expect(optionsIn("Variantes de Commander")).toEqual([
         "Commander",
+        "Duel Commander",
         "Brawl",
         "Oathbreaker",
       ]);

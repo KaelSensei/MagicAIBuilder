@@ -33,8 +33,13 @@ export interface LegalityQuestion {
 export function legalityQuestionOf(deck: JudgedDeck): LegalityQuestion {
   const rows = judgedRows(deck);
   if (rows.length === 0) return { key: null, heldNames: new Set() };
+  // A card can be banned in the command zone only (I-42 requirement 3.3), so its slot counts.
+  const commanders = new Set([deck.commander, deck.partner]);
   const printings = rows
-    .map((card) => `${card.scryfallId ?? card.id}:${card.quantity}`)
+    .map(
+      (card) =>
+        `${commanders.has(card) ? "*" : ""}${card.scryfallId ?? card.id}:${card.quantity}`
+    )
     .toSorted((left, right) => left.localeCompare(right));
   return {
     key: [deck.format, ...printings].join("|"),

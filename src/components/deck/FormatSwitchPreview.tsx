@@ -5,15 +5,15 @@
  * format shows the cards that would become illegal before it saves").
  *
  * Context: deck building (ui), inside `DeckFormatPicker`. The checks are
- * `formatSwitchReport`'s; the ban list is the one the builder loads for a
- * format (`useBanlistQuery`), so it is cached for the editor once the switch
+ * `formatSwitchReport`'s; the ban lists are the ones the builder loads for a
+ * format (`useBanlist.ts`), so they are cached for the editor once the switch
  * is saved. The player confirms or cancels here; no card is ever removed.
  *
  * @module deck/FormatSwitchPreview
  */
 import { useId, useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useBanlistQuery } from "@/hooks/useBanlist";
+import { useBanlistQuery, useBannedAsCommanderQuery } from "@/hooks/useBanlist";
 import { formatDeckCount } from "@/lib/deck/deck-size";
 import type { DeckFormat } from "@/lib/deck/formats";
 import {
@@ -36,7 +36,13 @@ interface FormatSwitchPreviewProps {
 
 /** One line of the list of what breaks, with a stable key. */
 interface Problem {
-  readonly key: "size" | "copies" | "colorIdentity" | "companion" | "banned";
+  readonly key:
+    | "size"
+    | "copies"
+    | "colorIdentity"
+    | "companion"
+    | "bannedAsCommander"
+    | "banned";
   readonly text: string;
 }
 
@@ -55,17 +61,17 @@ export function FormatSwitchPreview({
   const formatName = useTranslations("deck.format.name")(target);
   const headingId = useId();
   const banList = useBanlistQuery(target);
+  const asCommander = useBannedAsCommanderQuery(target);
   const report = useMemo(
     () =>
-      formatSwitchReport(
-        deck,
-        target,
-        new Set((banList.data ?? []).map((card) => card.name))
-      ),
-    [deck, target, banList.data]
+      formatSwitchReport(deck, target, {
+        banned: new Set(banList.data?.map((card) => card.name)),
+        notAsCommander: new Set(asCommander.data?.map((card) => card.name)),
+      }),
+    [deck, target, banList.data, asCommander.data]
   );
   const problems = useProblems(report, formatName);
-  const banListSettled = !banList.isLoading;
+  const isLoading = banList.isLoading || asCommander.isLoading;
 
   return (
     <section
@@ -83,11 +89,11 @@ export function FormatSwitchPreview({
         </ul>
       )}
       <BanListState
-        isLoading={banList.isLoading}
-        isError={banList.isError}
+        isLoading={isLoading}
+        isError={banList.isError || asCommander.isError}
         format={formatName}
       />
-      {banListSettled && problems.length === 0 && (
+      {!isLoading && problems.length === 0 && (
         <p>{t("nothingBreaks", { format: formatName })}</p>
       )}
       {problems.length > 0 && (
@@ -167,6 +173,15 @@ function useProblems(
     problems.push({
       key: "companion",
       text: deckWarningText(tWarning, report.companion),
+    });
+  }
+  if (report.bannedAsCommander.length > 0) {
+    problems.push({
+      key: "bannedAsCommander",
+      text: t("bannedAsCommander", {
+        format,
+        cards: cards(report.bannedAsCommander),
+      }),
     });
   }
   if (report.banned.length > 0) {

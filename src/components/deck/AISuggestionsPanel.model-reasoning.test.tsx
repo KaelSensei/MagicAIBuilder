@@ -19,7 +19,7 @@ const SOL_RING_EVIDENCE: SuggestionEvidence = {
   curve: { position: "below", deckAverage: 3 },
   colorIdentity: [],
   colorCompatible: true,
-  commanderLegal: true,
+  formatLegality: { format: "commander", legal: true },
   priceUsd: 1.5,
 };
 

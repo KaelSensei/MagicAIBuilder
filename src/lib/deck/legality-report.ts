@@ -113,8 +113,8 @@ function namesBans(check: DeckLegalityCheck): boolean {
 
 /**
  * The violations to show now. While a change is checked, the last verdict still holds for the
- * cards it named that the deck keeps: a card's status does not depend on the rest of the deck. A
- * restricted card held twice is the exception, as the change may have taken the second copy out.
+ * cards it named that the deck keeps: a card's status does not depend on the rest of the deck. Two
+ * verdicts are the exception, as the change may have cured them (`isCuredByMoving`).
  */
 function violationsToName(
   check: DeckLegalityCheck,
@@ -127,8 +127,7 @@ function violationsToName(
     case "checking":
       return (check.previous?.violations ?? []).filter(
         (violation) =>
-          violation.reason !== "restricted_over_limit" &&
-          heldNames.has(violation.name)
+          !isCuredByMoving(violation) && heldNames.has(violation.name)
       );
     case "checked":
       return check.verdict.kind === "checked" ? check.verdict.violations : [];
@@ -137,6 +136,14 @@ function violationsToName(
       return unreachable;
     }
   }
+}
+
+/**
+ * Whether a deck can keep the card and lose the violation: a restricted card whose second copy
+ * left, or a card banned as commander that moved from the command zone to the deck list.
+ */
+function isCuredByMoving({ reason }: LegalityViolation): boolean {
+  return reason === "restricted_over_limit" || reason === "banned_as_commander";
 }
 
 /**
