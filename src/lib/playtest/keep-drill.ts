@@ -5,8 +5,8 @@
  * Context: playtest. A drill is a value: `startKeepDrill` deals its first hand, `answerDrillHand`
  * takes the call and only then works out the guide's advice (`keep-rules.ts`), `nextDrillHand`
  * deals again and `drillResult` adds the score up. It goes on until the player ends it.
- * Rules: a hand of seven (CR 103.5) and the free first mulligan of a multiplayer game
- * (CR 103.5c), whatever the start screen's multiplayer box says.
+ * Rules: a hand of seven (CR 103.5) and the first mulligan of the table size chosen on the start
+ * screen: free in a multiplayer game, down to a six in a two-player one (CR 103.5c).
  * Pure: the shuffle's random source comes in through `deps`. Not a game: it never reaches the
  * playtest store, so no hand of a drill can be recorded as a playtest session.
  * Not responsible for which formats have keep rules (`hasComputedKeepRules`).
@@ -16,7 +16,12 @@
 
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { OPENING_HAND_SIZE } from "@/lib/deck/game-constants";
-import { buildSetup, dealFrom, type PlaytestSetup } from "./deal";
+import {
+  buildSetup,
+  dealFrom,
+  type PlaytestOptions,
+  type PlaytestSetup,
+} from "./deal";
 import type { PlaytestDeps, PlaytestEngine } from "./engine";
 import {
   adviseKeep,
@@ -24,23 +29,6 @@ import {
   type KeepAdvice,
   type SevenCardStage,
 } from "./keep-rules";
-
-/**
- * The mulligans behind each hand of a drill. A multiplayer game's first mulligan is free, so the
- * second hand is a whole seven too (CR 103.5c).
- */
-export const DRILL_MULLIGANS: Readonly<
-  Record<
-    SevenCardStage,
-    Pick<
-      PlaytestEngine,
-      "mulliganCount" | "firstMulliganFree" | "cardsToBottom"
-    >
-  >
-> = {
-  firstSeven: { mulliganCount: 0, firstMulliganFree: true, cardsToBottom: 0 },
-  freeSeven: { mulliganCount: 1, firstMulliganFree: true, cardsToBottom: 0 },
-};
 
 /** What the player says to a hand. */
 export type DrillCall = "keep" | "mulligan";
@@ -80,19 +68,46 @@ export interface KeepDrill {
 }
 
 /**
- * Starts a drill on the first seven of a multiplayer game.
+ * The mulligans behind the hand on the table, as the keep advice reads them. The free seven of a
+ * multiplayer game is a whole seven too, so no hand of a drill has a card to bottom (CR 103.5c).
+ */
+export function drillMulligans({
+  stage,
+  setup,
+}: Pick<KeepDrill, "stage" | "setup">): Pick<
+  PlaytestEngine,
+  "mulliganCount" | "firstMulliganFree" | "cardsToBottom"
+> {
+  return {
+    mulliganCount: stage === "freeSeven" ? 1 : 0,
+    firstMulliganFree: setup.firstMulliganFree,
+    cardsToBottom: 0,
+  };
+}
+
+/** Whether a mulligan on the hand on the table is the free one (CR 103.5c). */
+export function isNextMulliganFree({
+  stage,
+  setup,
+}: Pick<KeepDrill, "stage" | "setup">): boolean {
+  return stage === "firstSeven" && setup.firstMulliganFree;
+}
+
+/**
+ * Starts a drill on the first seven of a game.
  *
  * @param deck - the deck to deal; only its main deck is
  * @param deps - the random source of the shuffle
+ * @param options - the table size; left out, the format's usual one
  * @returns the drill, waiting for the first call; null when the main deck has fewer than the
  *   seven cards of a hand
  */
 export function startKeepDrill(
   deck: Deck,
-  deps: Pick<PlaytestDeps, "random">
+  deps: Pick<PlaytestDeps, "random">,
+  options: Pick<PlaytestOptions, "multiplayer"> = {}
 ): KeepDrill | null {
-  // The table size does not change which cards are dealt; `DRILL_MULLIGANS` holds the rule.
-  const setup = buildSetup(deck, {});
+  const setup = buildSetup(deck, options);
   if (setup.cards.length < OPENING_HAND_SIZE) return null;
   return {
     setup,
@@ -115,7 +130,7 @@ export function answerDrillHand(drill: KeepDrill, call: DrillCall): KeepDrill {
   if (drill.answer !== null) return drill;
   const advice = adviseKeep({
     hand: classifyHand(drill.hand),
-    mulligan: DRILL_MULLIGANS[drill.stage],
+    mulligan: drillMulligans(drill),
     bracket: drill.bracket,
   });
   const outcome = outcomeOf(call, advice);
@@ -148,14 +163,14 @@ export function drillResult(score: DrillScore): DrillResult {
 }
 
 /**
- * The stage of the hand that follows: the free seven after a mulligan on the first seven, and
+ * The stage of the hand that follows: the free seven after a free mulligan on the first seven, and
  * otherwise the first seven of another game. A drill never goes to six cards, for which the guide
  * publishes no table.
  */
 export function nextDrillStage(
-  drill: Pick<KeepDrill, "stage" | "answer">
+  drill: Pick<KeepDrill, "stage" | "answer" | "setup">
 ): SevenCardStage {
-  return drill.stage === "firstSeven" && drill.answer?.call === "mulligan"
+  return isNextMulliganFree(drill) && drill.answer?.call === "mulligan"
     ? "freeSeven"
     : "firstSeven";
 }

@@ -132,6 +132,36 @@ test.describe("Playtest mode", () => {
     await expect(mulligan).toBeDisabled();
   });
 
+  // I-42 requirement 4.3, at the phone width of I-117: CR 103.5c gives a two-player Commander game
+  // no free mulligan, and CR 103.8a no draw on turn 1.
+  test("plays a two-player Commander game by the two-player rules, a restart included", async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const handHeading = page.getByText(/Hand: \d+ cards/);
+    await page
+      .getByRole("checkbox", { name: "Multiplayer game (more than two players)" })
+      .uncheck();
+    await expect(
+      page.getByText(/The first mulligan costs a card\. You go first/)
+    ).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("two-players.png") });
+
+    await page.getByRole("button", { name: /draw opening hand/i }).click();
+    await expect(page.getByText("A game for two players")).toBeVisible();
+    await page.getByRole("button", { name: /mulligan/i }).click();
+    await expect(
+      page.getByRole("group", { name: /choose 1 card to put on the bottom/i })
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: /restart/i }).click();
+    await expect(page.getByText("A game for two players")).toBeVisible();
+    await expect(handHeading).toHaveText("Hand: 7 cards");
+    // Turn 2's own draw and no other: a multiplayer game would hold nine cards here.
+    await page.getByRole("button", { name: /next turn/i }).click();
+    await expect(handHeading).toHaveText("Hand: 8 cards");
+  });
+
   test("restart deals a fresh seven-card hand", async ({ page }) => {
     const handHeading = page.getByText(/Hand: \d+ cards/);
 

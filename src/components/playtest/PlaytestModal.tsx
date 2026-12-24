@@ -15,10 +15,7 @@ import {
   mulliganBottomCount,
 } from "@/lib/playtest/engine";
 import { usePlaytestStore, type PlaytestOptions } from "@/lib/playtest/store";
-import {
-  isMultiplayerByDefault,
-  offersMultiplayerChoice,
-} from "@/lib/playtest/free-mulligan";
+import { isMultiplayerByDefault } from "@/lib/playtest/free-mulligan";
 import { Button } from "@/components/ui/Button";
 import { ModalTitle } from "@/components/ui/Modal";
 import { MIN_TARGET_SIZE, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
@@ -47,6 +44,10 @@ import {
 } from "@/components/playtest/SavedVersionName";
 import { SavedGameOffer } from "@/components/playtest/SavedGameOffer";
 import { SaveGameButton } from "@/components/playtest/SaveGame";
+import {
+  PlayedTableSize,
+  TableSizeChoice,
+} from "@/components/playtest/TableSize";
 import { UndoBar } from "@/components/playtest/UndoBar";
 import { TrialCardsPicker } from "@/components/playtest/TrialCardsPicker";
 import { useBattlefieldSelection } from "@/components/playtest/useBattlefieldSelection";
@@ -108,7 +109,14 @@ function PlaytestStartScreen({
   // A new-card trial: main-deck copies to start in the opening hand.
   const [trialCardIds, setTrialCardIds] = useState<readonly string[]>([]);
 
-  if (drilling) return <KeepDrill deck={deck} onLeave={() => onDrill(false)} />;
+  if (drilling)
+    return (
+      <KeepDrill
+        deck={deck}
+        multiplayer={multiplayer}
+        onLeave={() => onDrill(false)}
+      />
+    );
 
   return (
     // Centred by its margins, not by its parent: taller than the screen, it then starts at the
@@ -130,17 +138,11 @@ function PlaytestStartScreen({
           {t("start.hint")}
         </p>
       </div>
-      {offersMultiplayerChoice(format) && (
-        <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-          <input
-            type="checkbox"
-            checked={multiplayer}
-            onChange={(event) => setMultiplayer(event.target.checked)}
-            className="h-4 w-4 accent-[var(--accent)]"
-          />
-          {t("start.multiplayer")}
-        </label>
-      )}
+      <TableSizeChoice
+        format={format}
+        multiplayer={multiplayer}
+        onChange={setMultiplayer}
+      />
       <TrialCardsPicker
         cards={deck.cards}
         selected={trialCardIds}
@@ -355,6 +357,9 @@ export function PlaytestModal({
                 {tCommon("labelValue", { label: t("title"), value: deck.name })}
               </ModalTitle>
               <SavedVersionName version={played.savedVersion} />
+              {engine && (
+                <PlayedTableSize format={played.format} engine={engine} />
+              )}
             </div>
             {engine && (
               <span className="text-xs px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] whitespace-nowrap">
