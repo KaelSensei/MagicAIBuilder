@@ -394,13 +394,24 @@ describe("the in-deck filter", () => {
     expect(headingOf("Creatures")).toHaveTextContent(/^Creatures1 of 2/);
   });
 
+  it("counts the commander it finds, and does not say then that no card matches", async () => {
+    openEditor(elvesDeck());
+    await userEvent.type(await openFilter(), "ezuri");
+
+    expect(shownCards()).toEqual([]);
+    expect(screen.getByText("Showing 1 of 12")).toBeInTheDocument();
+    expect(screen.queryByText(/^No card in/)).not.toBeInTheDocument();
+  });
+
   it("keeps the filter, shown closed, across a visit to another zone", async () => {
     openEditor(elvesDeck());
     await userEvent.type(await openFilter(), "druid");
+    await userEvent.click(screen.getByRole("button", { name: "Find a card" }));
 
     await userEvent.click(screen.getByRole("button", { name: /^Sideboard/ }));
     expect(screen.queryByText("Showing 2 of 12")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /^Main/ }));
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
 
     expect(screen.getByText("Showing 2 of 12")).toBeInTheDocument();
     expect(shownCards()).toEqual(["Llanowar Elves", "Priest of Titania"]);

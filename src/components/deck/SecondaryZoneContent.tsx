@@ -24,6 +24,7 @@ import { gridColsClass } from "@/components/deck/grid-cols";
 import { cn } from "@/components/ui/utils";
 import { useCardSelection } from "@/hooks/useCardSelection";
 import { copiesOf } from "@/lib/deck/counted-copies";
+import type { DeckCardMatcher } from "@/lib/deck/deck-view-filter";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckCard, DeckZone } from "@/lib/deck/types";
 
@@ -68,7 +69,13 @@ type NamedMoveKey =
 export interface SecondaryZoneContentProps {
   readonly zone: "sideboard" | "maybeboard";
   readonly format: Deck["format"];
-  readonly cards: Deck["cards"];
+  /** The zone's rows, whatever the filter hides. */
+  readonly cards: readonly DeckCard[];
+  /**
+   * The in-deck filter's test, while it is on. A card it hides is neither shown
+   * nor ticked, so no bulk action reaches it.
+   */
+  readonly matches?: DeckCardMatcher;
   readonly viewMode: "grid" | "list";
   readonly gridCols: number;
   readonly onRemoveCard: (id: string) => void;
@@ -79,13 +86,17 @@ export interface SecondaryZoneContentProps {
 export function SecondaryZoneContent({
   zone,
   format,
-  cards,
+  cards: zoneCards,
+  matches,
   viewMode,
   gridCols,
   onRemoveCard,
   onCardClick,
   moveCardToZone,
 }: SecondaryZoneContentProps) {
+  const cards = matches ? zoneCards.filter(matches) : zoneCards;
+  // The filter's bar says that no card matches, and where some do.
+  const isFilteredOut = cards.length === 0 && zoneCards.length > 0;
   const t = useTranslations("builder");
   const tCard = useTranslations("card");
 
@@ -151,6 +162,8 @@ export function SecondaryZoneContent({
     zone: z,
     label,
   }));
+
+  if (isFilteredOut) return <DroppableZone zone={zone}>{null}</DroppableZone>;
 
   let content: React.ReactNode;
 

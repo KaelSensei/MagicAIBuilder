@@ -381,6 +381,65 @@ describe("POST /api/ai/suggest", () => {
     );
   });
 
+  it.each([
+    { format: undefined, sources: ["game-changers-list"] },
+    { format: "commander", sources: ["game-changers-list"] },
+    { format: "brawl", sources: [] },
+  ])(
+    "reads the Game Changers list for a deck whose format is $format: $sources",
+    async ({ format, sources }) => {
+      vi.stubGlobal(
+        "fetch",
+        vi
+          .fn()
+          .mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+              content: [
+                {
+                  text: JSON.stringify({
+                    suggestions: [
+                      {
+                        name: "Rhystic Study",
+                        reason: "Draws cards.",
+                        category: "draw",
+                        priority: "high",
+                      },
+                    ],
+                  }),
+                },
+              ],
+            }),
+          })
+          .mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+              object: "list",
+              not_found: [],
+              data: [
+                {
+                  id: "rhystic-study",
+                  name: "Rhystic Study",
+                  cmc: 3,
+                  type_line: "Enchantment",
+                  color_identity: ["U"],
+                  game_changer: true,
+                },
+              ],
+            }),
+          })
+      );
+
+      const events = await streamedEvents(
+        await POST(suggestRequest({ format }))
+      );
+
+      const text = JSON.stringify(events);
+      expect(text).toContain("colour-identity-rule");
+      expect(text.match(/game-changers-list/g) ?? []).toEqual(sources);
+    }
+  );
+
   it("streams a reasoned claim for the model's sentence and checked claims for the card data", async () => {
     const providerFetch = vi
       .fn()
