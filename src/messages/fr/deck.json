@@ -696,6 +696,65 @@
       "no-lands": "Aucun terrain n’est compté dans le deck principal."
     }
   },
+  "openingSimulation": {
+    "title": "Mains de départ simulées",
+    "loading": "Chargement de la simulation…",
+    "intro": "Joue le début de {games, number} parties avec ce deck : la main de départ, les mulligans, puis les pioches des {turns} premiers tours. Rien n’est enregistré.",
+    "seed": "Graine",
+    "seedHint": "La graine décide de tous les mélanges. La même graine et le même deck donnent les mêmes chiffres sur n’importe quel appareil : copiez-la pour refaire ou partager un résultat.",
+    "seedError": "Saisissez un nombre entier de 0 à {max, number}.",
+    "newSeed": "Nouvelle graine",
+    "run": "Lancer la simulation",
+    "running": "Simulation en cours…",
+    "done": "{games, number} parties simulées avec la graine {seed}.",
+    "stale": "Le deck a changé depuis cette simulation. Relancez-la pour mettre les chiffres à jour.",
+    "gap": {
+      "empty-library": "Ajoutez des cartes au deck principal pour simuler des mains de départ.",
+      "no-lands": "Aucune carte du deck principal ne compte comme terrain.",
+      "library-too-short": "La simulation a besoin d’au moins {cards} cartes dans le deck principal."
+    },
+    "rangeColumn": "Fourchette probable",
+    "range": "{low} à {high}",
+    "rangeNote": "Fourchette probable : l’écart que le hasard seul peut donner à un chiffre. Environ 95 fois sur 100, une fourchette calculée ainsi contient le chiffre que donnerait une simulation sans fin. Plus un chiffre repose sur de mains ou de parties, plus sa fourchette est étroite.",
+    "hands": {
+      "caption": "Mains gardées",
+      "handColumn": "Main",
+      "keptColumn": "Gardées",
+      "first": "Sept premières cartes",
+      "free": "Sept nouvelles cartes, après le mulligan gratuit",
+      "smaller": "{size, plural, one {# carte} other {# cartes}}",
+      "dealt": "{dealt, plural, one {{dealt, number} main distribuée} other {{dealt, number} mains distribuées}}",
+      "alwaysKept": "Toujours gardée",
+      "neverDealt": "Jamais nécessaire"
+    },
+    "landDrops": {
+      "caption": "Un terrain à jouer à chaque tour",
+      "turnColumn": "Au plus tard",
+      "shareColumn": "Parties",
+      "turn": "Tour {turn} : au moins {turn} terrains"
+    },
+    "colours": {
+      "caption": "Un terrain pour chaque couleur",
+      "none": "Aucune carte de ce deck ne demande de mana coloré."
+    },
+    "assumptions": {
+      "title": "Ce que la simulation suppose",
+      "policy": "Une main est gardée avec {fewest} à {most} terrains, et toute main de {smallest} cartes est gardée. C’est une règle fixe qui rend les simulations comparables, pas un conseil : elle ne regarde que les terrains.",
+      "mulligan": "{free, select, true {Le premier mulligan est gratuit : sept nouvelles cartes, sans en remettre. Chaque mulligan suivant met une carte de plus au-dessous de la bibliothèque.} other {Chaque mulligan pioche sept nouvelles cartes, puis met une carte de plus au-dessous de la bibliothèque.}}",
+      "bottom": "Les terrains au-delà de {lands} vont au-dessous en premier, en commençant par ceux qui produisent le moins de couleurs du deck, puis les sorts les plus chers.",
+      "lands": "{lands} des {cards} cartes de la bibliothèque comptent comme terrains, et un terrain est joué à chaque tour. Aucune autre carte ne produit de mana, ne cherche de terrain ni ne fait piocher.",
+      "colours": "Une couleur compte dès qu’un terrain qui la produit a été pioché. Un terrain qui va en chercher un autre compte pour chaque couleur qu’il peut trouver, et un terrain qui arrive engagé compte comme les autres.",
+      "spellLands": "Les sorts jouables comme terrains comptent ici comme terrains : {names}.",
+      "opponentLands": "Les terrains dont les couleurs dépendent de vos adversaires ne comptent ici pour aucune couleur : {names}.",
+      "opponent": "Il n’y a pas d’adversaire, ni aucune décision en dehors de ces règles."
+    },
+    "differences": {
+      "title": "Pourquoi d’autres panneaux donnent d’autres chiffres",
+      "exact": "Probabilités de pioche et Jouabilité tour 1 dénombrent exactement une seule main de sept, sans mulligan. Ici, certaines mains sont renvoyées : les chiffres de terrains ne sont donc pas les mêmes.",
+      "landCount": "Probabilités de pioche compte {drawOdds, plural, one {# terrain} other {# terrains}} : les cartes classées dans Terrains. Ici, {lands} cartes comptent comme terrains : celles qui ont le type terrain ou une face terrain, où qu’elles soient classées.",
+      "manaBase": "Le Contrôle de la base de mana demande assez de sources pour lancer à temps les sorts les plus exigeants du deck. Ici, un seul terrain d’une couleur suffit."
+    }
+  },
   "proxy": {
     "title": "Exporter des planches de proxys",
     "description": "Configurez et imprimez les proxys de votre deck.",

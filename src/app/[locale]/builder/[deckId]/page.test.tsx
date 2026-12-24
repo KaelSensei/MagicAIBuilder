@@ -1238,6 +1238,7 @@ describe("characterization: builder page shell", () => {
         "H3 Deck Price",
         "H3 Draw Odds",
         "H4 Lands in the opening hand",
+        "H3 Simulated Opening Hands",
       ]);
     });
 

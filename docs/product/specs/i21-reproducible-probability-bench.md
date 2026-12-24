@@ -38,9 +38,10 @@ Sources, read 2026-11-09: [EDHTuner methodology](https://edhtuner.com/methodolog
 
 - `src/lib/playtest/` — `analytics.ts`, `comparison.ts`, `ai-context.ts`, `action-log-export.ts`. Snapshot-linked sessions, a deterministic comparison engine, cohort-size disclosure and early-signal guidance already exist (I-07).
 - Opening-hand evidence already distinguishes land balance from immediate castability and surfaces missing colours and dead hands.
-- **Missing:** any seeded RNG, any Monte Carlo loop, and any statistical comparison between two samples.
+- `src/lib/playtest/opening-simulation/` (slices 2 and 3, 2026-12-24): 10,000 seeded games of the builder's current deck, in the browser, under one policy ("keep 2 to 5 lands", a five always kept), with 95 % Wilson intervals. The library is put in an order its cards alone decide, so a seed repeats after a reload. Nothing is stored: a run has no snapshot id yet (requirement 1.1).
+- **Missing:** named policies, a stored run, and any statistical comparison between two samples.
 
-The disclosure habits this initiative needs are therefore already in the codebase; the mathematics is not.
+The disclosure habits this initiative needs are therefore already in the codebase; the comparison of two samples is not.
 
 ## Functional requirements
 
@@ -96,8 +97,8 @@ The disclosure habits this initiative needs are therefore already in the codebas
 | #   | Slice                                                                                                                  | Depends on |
 | --- | ---------------------------------------------------------------------------------------------------------------------- | ---------- |
 | 1   | Seeded PRNG and shuffler, with the reproducibility test Done (#1609).                                                  | —          |
-| 2   | Single-snapshot simulation: keep rate, land drops, colour availability                                                 | 1          |
-| 3   | Intervals from sample size, and the assumptions panel                                                                  | 2          |
+| 2   | Single-snapshot simulation: keep rate, land drops, colour availability Done 2026-12-24, on the current deck.           | 1          |
+| 3   | Intervals from sample size, and the assumptions panel Done 2026-12-24.                                                 | 2          |
 | 4   | Named mulligan policies, recorded with the run, including the free multiplayer mulligan and the per-bracket keep rules | 2          |
 | 5   | Two-snapshot comparison with the statistical verdict                                                                   | 3, 4       |
 | 6   | Compute cap, progress and cancellation                                                                                 | 2          |
