@@ -45,6 +45,11 @@ describe("legalityQuestionOf", () => {
     ["one more copy", { cards: [{ ...SOL_RING, quantity: 2 }, PONDER] }],
     ["another commander", { commander: null }],
     ["a second commander", { partner: BARAL }],
+    // A card can be banned as commander only (I-42 requirement 3.3): its slot is judged too.
+    [
+      "the commander moves to the deck list",
+      { commander: null, cards: [SOL_RING, PONDER, TALRAND] },
+    ],
     ["a companion", { companion: BARAL }],
   ])("asks again after %s", (_change, overrides) => {
     expect(keyOf(overrides)).not.toBe(keyOf({}));

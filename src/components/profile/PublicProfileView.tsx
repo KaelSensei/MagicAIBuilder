@@ -14,6 +14,7 @@ import { FollowButton } from "@/components/community/FollowButton";
 import { PlayerBadges } from "@/components/community/PlayerBadges";
 import { bracketTagClass } from "@/components/deck/bracket-badge-styles";
 import { LIBRARY_GRID_CLASS } from "@/components/layout/RouteSkeleton";
+import { useStoredFormatName } from "@/hooks/useStoredFormatName";
 import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
 import type { FollowViewer } from "@/lib/social/follow-rules";
@@ -40,6 +41,7 @@ export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const t = useTranslations("profile");
   const tDeck = useTranslations("deck");
+  const formatName = useStoredFormatName();
   const format = useFormatter();
   const displayName = profile.name ?? profile.username;
   const memberSince = format.dateTime(new Date(profile.createdAt), {
@@ -142,8 +144,8 @@ export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
                           B{bracket}
                         </span>
                       )}
-                      <span className="text-xs text-[var(--text-secondary)] capitalize">
-                        {deck.format}
+                      <span className="text-xs text-[var(--text-secondary)]">
+                        {formatName(deck.format)}
                       </span>
                       {deck.isAIGenerated && (
                         <span className="text-xs font-medium text-[var(--text-secondary)]">

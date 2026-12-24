@@ -26,16 +26,25 @@ describe("readDeckQuestion", () => {
 describe("formatDeckQuestionTask", () => {
   it("asks for an evidence-based explanation without deck changes", () => {
     expect(
-      formatDeckQuestionTask({ type: "why-card", cardName: "Sol Ring" })
+      formatDeckQuestionTask({ type: "why-card", cardName: "Sol Ring" }, true)
     ).toContain("Sol Ring");
     expect(
-      formatDeckQuestionTask({ type: "why-card", cardName: "Sol Ring" })
+      formatDeckQuestionTask({ type: "why-card", cardName: "Sol Ring" }, true)
     ).toContain('"suggestions": []');
   });
 
   it("asks for exactly one weakest card from the supplied deck", () => {
-    const task = formatDeckQuestionTask({ type: "weakest-card" });
+    const task = formatDeckQuestionTask({ type: "weakest-card" }, true);
     expect(task).toContain("single weakest card");
     expect(task).toContain('"removals"');
+  });
+
+  it("names a target bracket only in a format that has brackets", () => {
+    const task = (hasBrackets: boolean) =>
+      formatDeckQuestionTask({ type: "weakest-card" }, hasBrackets);
+
+    expect(task(true)).toContain("brief, target bracket and budget");
+    expect(task(false)).toContain("archetype, brief and budget");
+    expect(task(false)).not.toContain("bracket");
   });
 });

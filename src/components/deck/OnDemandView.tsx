@@ -1,7 +1,8 @@
 "use client";
 /**
- * A view of the main deck whose code loads on demand (I-71 slice 7): the stacks,
- * the table or the text.
+ * A part of the deck whose code loads on demand and that takes its own place on
+ * the page (I-71 slice 7): the stacks, the table or the text of the main deck,
+ * the format switch preview, the Rule 0 sheet's form, or the By Set search field.
  *
  * Deck building (ui).
  *

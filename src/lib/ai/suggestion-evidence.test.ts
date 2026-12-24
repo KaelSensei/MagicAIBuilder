@@ -28,7 +28,7 @@ describe("buildSuggestionEvidence", () => {
         category: "ramp",
       },
       card(),
-      { deckColors: ["W", "U"], averageCmc: 3.4 }
+      { deckColors: ["W", "U"], averageCmc: 3.4, format: "commander" }
     );
 
     expect(evidence).toEqual({
@@ -38,17 +38,48 @@ describe("buildSuggestionEvidence", () => {
       curve: { position: "below", deckAverage: 3.4 },
       colorIdentity: [],
       colorCompatible: true,
-      commanderLegal: true,
+      formatLegality: { format: "commander", legal: true },
       priceUsd: 1.25,
       verified: true,
     });
+  });
+
+  // A Duel Commander deck may play a card banned as commander only (rule 304.2), and a Vintage
+  // deck one copy of a restricted card.
+  it.each([
+    ["brawl", "legal", true],
+    ["brawl", "not_legal", false],
+    ["duel", "restricted", true],
+    ["duel", "banned", false],
+    ["vintage", "restricted", true],
+  ] as const)(
+    "reads the legality of the deck's own format: %s %s",
+    (format, value, legal) => {
+      const evidence = buildSuggestionEvidence(
+        { name: "Arcane Signet", reason: "Ramp.", category: "ramp" },
+        card({ legalities: { commander: "legal", [format]: value } }),
+        { deckColors: [], averageCmc: 2, format }
+      );
+
+      expect(evidence.formatLegality).toEqual({ format, legal });
+    }
+  );
+
+  it("knows no legality in a format this build does not support", () => {
+    const evidence = buildSuggestionEvidence(
+      { name: "Arcane Signet", reason: "Ramp.", category: "ramp" },
+      card(),
+      { deckColors: [], averageCmc: 2, format: "canlander" }
+    );
+
+    expect(evidence.formatLegality).toBeNull();
   });
 
   it("flags a card outside the commander's color identity", () => {
     const evidence = buildSuggestionEvidence(
       { name: "Red Card", reason: "A finisher.", category: "winCondition" },
       card({ color_identity: ["R"] }),
-      { deckColors: ["W", "U"], averageCmc: 2 }
+      { deckColors: ["W", "U"], averageCmc: 2, format: "commander" }
     );
 
     expect(evidence.colorCompatible).toBe(false);
@@ -59,10 +90,10 @@ describe("buildSuggestionEvidence", () => {
     const evidence = buildSuggestionEvidence(
       { name: "Unknown Card", reason: "Useful effect.", category: "other" },
       card({ legalities: undefined, prices: undefined }),
-      { deckColors: [], averageCmc: 2 }
+      { deckColors: [], averageCmc: 2, format: "commander" }
     );
 
-    expect(evidence.commanderLegal).toBeNull();
+    expect(evidence.formatLegality).toBeNull();
     expect(evidence.priceUsd).toBeNull();
     expect(evidence.verified).toBe(true);
   });
@@ -71,7 +102,7 @@ describe("buildSuggestionEvidence", () => {
     const evidence = buildSuggestionEvidence(
       { name: "Missing Card", reason: "Provider rationale.", category: "draw" },
       undefined,
-      { deckColors: ["U"], averageCmc: 3 }
+      { deckColors: ["U"], averageCmc: 3, format: "commander" }
     );
 
     expect(evidence).toEqual(
@@ -80,7 +111,7 @@ describe("buildSuggestionEvidence", () => {
         synergy: "Provider rationale.",
         manaValue: null,
         curve: null,
-        commanderLegal: null,
+        formatLegality: null,
         colorCompatible: null,
         priceUsd: null,
         verified: false,
@@ -102,7 +133,7 @@ describe("buildSuggestionEvidence", () => {
       const evidence = buildSuggestionEvidence(
         { name: "Arcane Signet", reason: "Ramp.", category: "ramp" },
         card({ cmc: manaValue }),
-        { deckColors: [], averageCmc: deckAverage }
+        { deckColors: [], averageCmc: deckAverage, format: "commander" }
       );
 
       expect(evidence.curve).toEqual({ position, deckAverage });
@@ -130,7 +161,7 @@ describe("suggestionLookupNames", () => {
 });
 
 describe("attachSuggestionEvidence", () => {
-  const deck = { deckColors: ["W", "U"], averageCmc: 3.4 };
+  const deck = { deckColors: ["W", "U"], averageCmc: 3.4, format: "commander" };
 
   it("attaches evidence to a suggestion and to each alternative, which takes its parent's role", () => {
     const [suggestion] = attachSuggestionEvidence(
@@ -235,7 +266,11 @@ describe("attachSuggestionEvidence", () => {
       cmc: 0,
       color_identity: ["U"],
     });
-    const redGreen = { deckColors: ["R", "G"], averageCmc: 3 };
+    const redGreen = {
+      deckColors: ["R", "G"],
+      averageCmc: 3,
+      format: "commander",
+    };
 
     const [plain] = attachSuggestionEvidence([blueLand], [sanctuary], {
       ...redGreen,
@@ -266,6 +301,7 @@ describe("attachSuggestionEvidence", () => {
       {
         deckColors: ["W", "B"],
         averageCmc: 3,
+        format: "commander",
         commandZoneNames: ["Seluma, Light of Aysen"],
       }
     );

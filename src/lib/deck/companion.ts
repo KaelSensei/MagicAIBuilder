@@ -36,28 +36,37 @@ import { sortedUniqueNames } from "./sorted-unique-names";
 /** The one companion refused by name: its rule asks nothing of a singleton deck (CR 903.5b). */
 export const LUTRI_SPELLCHASER_NAME = "Lutri, the Spellchaser";
 
+/** What a format makes of companions: it takes them all, all but Lutri, or none. */
+type CompanionPolicy = "all" | "allButLutri" | "none";
+
 /**
- * The formats that refuse Lutri as a companion. No CR rule does; each format says so itself:
+ * Each format's policy. No CR rule refuses Lutri as a companion; each format says so itself:
  *
  * - Commander: "only banned as a companion"; the deck may run the card
  *   (https://magic.wizards.com/en/banned-restricted-list, read 2026-12-23).
  * - Brawl: the same page bans the card outright.
+ * - Duel Commander: "Banned as Companion" holds Lutri alone in the list of 2026-11-30
+ *   (https://www.duelcommander.org/banlist/, read 2026-12-24). Scryfall has no value for it and
+ *   answers `duel: legal`, so a change of that list has to be made here by hand.
+ *
+ * Oathbreaker takes none, by its own rules: "Abilities that refer to cards owned 'outside the game'
+ * do not function in Oathbreaker" (906.13, https://oathbreakermtg.org/rules/), and a companion is
+ * such a card (CR 702.139a). Its FAQ says so by name, and that the card may still be played in the
+ * deck, "where the deck building restrictions don't apply" (https://oathbreakermtg.org/faq/, both
+ * read 2026-12-23).
  */
-const FORMATS_REFUSING_LUTRI: ReadonlySet<DeckFormat> = new Set<DeckFormat>([
-  "commander",
-  "brawl",
-]);
-
-/**
- * The formats where no companion works. Oathbreaker, by its own rules: "Abilities that refer to
- * cards owned 'outside the game' do not function in Oathbreaker" (906.13,
- * https://oathbreakermtg.org/rules/), and a companion is such a card (CR 702.139a). Its FAQ says so
- * by name, and that the card may still be played in the deck, "where the deck building
- * restrictions don't apply" (https://oathbreakermtg.org/faq/, both read 2026-12-23).
- */
-const FORMATS_WITHOUT_COMPANIONS: ReadonlySet<DeckFormat> = new Set<DeckFormat>(
-  ["oathbreaker"]
-);
+const COMPANION_POLICY: Readonly<Record<DeckFormat, CompanionPolicy>> = {
+  commander: "allButLutri",
+  duel: "allButLutri",
+  brawl: "allButLutri",
+  oathbreaker: "none",
+  standard: "all",
+  pioneer: "all",
+  modern: "all",
+  legacy: "all",
+  vintage: "all",
+  pauper: "all",
+};
 
 /**
  * A companion whose rule the player checks by hand: Zirda, whose activated abilities (CR 602.1) the
@@ -180,7 +189,7 @@ export function isScryfallCompanionCard(card: ScryfallCard): boolean {
  * @returns false for Oathbreaker only
  */
 export function companionsWorkIn(format: DeckFormat): boolean {
-  return !FORMATS_WITHOUT_COMPANIONS.has(format);
+  return COMPANION_POLICY[format] !== "none";
 }
 
 /**
@@ -198,7 +207,7 @@ export function companionRefusalIn(
   if (!companionsWorkIn(format))
     return { kind: "companionNotInFormat", format };
   return card.name === LUTRI_SPELLCHASER_NAME &&
-    FORMATS_REFUSING_LUTRI.has(format)
+    COMPANION_POLICY[format] === "allButLutri"
     ? { kind: "companionBanned", format }
     : null;
 }

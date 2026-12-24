@@ -100,6 +100,36 @@ describe("DeckProblems: the server's legality verdict", () => {
     ).toBeInTheDocument();
   });
 
+  // Duel Commander rule 304.2: such a card "may be in the 99" (I-42 requirement 3.3).
+  it.each([
+    [
+      "en",
+      "Banned as a commander in Duel Commander: the card is still legal in the main deck",
+    ],
+    [
+      "fr",
+      "Bannie comme commandant en Duel Commander : elle reste légale dans le deck principal",
+    ],
+  ] as const)(
+    "says in %s that a card banned as commander may stay in the deck list",
+    async (locale, words) => {
+      const user = userEvent.setup();
+      serverAnswers({
+        ...aLegalityVerdict({
+          name: "Mana Crypt",
+          reason: "banned_as_commander",
+        }),
+        format: "duel",
+      });
+      renderProblems({ locale });
+      await user.click(
+        await screen.findByRole("button", { name: /^1 .+Duel Commander$/ })
+      );
+
+      expect(screen.getByText(words)).toBeInTheDocument();
+    }
+  );
+
   it("says every card is legal, by which list and which card data", async () => {
     renderProblems();
 

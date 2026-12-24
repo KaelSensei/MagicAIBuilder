@@ -18,7 +18,8 @@ import { useRuleZeroForm } from "@/components/deck/use-rule-zero-form";
 import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
 
-interface RuleZeroSheetEditorProps {
+/** The sheet, where its save stands, and the save. */
+export interface RuleZeroSheetEditorProps {
   /** The sheet as last loaded or saved. */
   readonly initial: RuleZeroSheetDraft;
   /** True when the owner has not stored a sheet yet. */

@@ -16,6 +16,7 @@ import { Check, CopyPlus, Link2 } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { useDeckFork, type DeckForkState } from "@/hooks/useDeckFork";
+import { useStoredFormatName } from "@/hooks/useStoredFormatName";
 import { usePageLinkCopy } from "@/hooks/usePageLinkCopy";
 import { Link } from "@/i18n/navigation";
 import {
@@ -74,6 +75,7 @@ function ShareHeader({
   readonly counts: PlayedDeckCounts;
 }) {
   const t = useTranslations("deck.share");
+  const formatName = useStoredFormatName();
   const bracket = printedTargetBracket(deck);
   const namesakes = commanders.map((card) => card.name).join(" + ");
 
@@ -93,8 +95,8 @@ function ShareHeader({
             {t("bracketLabel")} {bracket}
           </span>
         )}
-        <span className="text-[var(--text-secondary)] first-letter:uppercase">
-          {deck.format}
+        <span className="text-[var(--text-secondary)]">
+          {formatName(deck.format)}
         </span>
         <span className="text-[var(--text-secondary)] tabular-nums">
           {t("cardCountLabel", { count: counts.totalCards })}

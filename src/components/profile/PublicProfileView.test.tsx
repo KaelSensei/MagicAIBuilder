@@ -144,7 +144,7 @@ describe("PublicProfileView AI badge", () => {
 // Brackets are Commander's (https://magic.wizards.com/en/formats/commander, read 2026-12-23).
 describe("PublicProfileView bracket tag", () => {
   it("stands on the Commander deck only", () => {
-    const decks = ["commander", "modern"].map((format) => ({
+    const decks = ["commander", "modern", "duel"].map((format) => ({
       id: format,
       name: `A ${format} deck`,
       description: null,
@@ -167,5 +167,8 @@ describe("PublicProfileView bracket tag", () => {
     expect(
       screen.getByRole("link", { name: /A commander deck/ })
     ).toHaveTextContent("B3");
+    expect(screen.getByRole("link", { name: /A duel deck/ })).toHaveTextContent(
+      "Duel Commander"
+    );
   });
 });

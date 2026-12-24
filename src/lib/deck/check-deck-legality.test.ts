@@ -54,7 +54,14 @@ function deckRow(
   scryfallId: string,
   zone: LegalityDeckCard["zone"] = "main"
 ): LegalityDeckCard {
-  return { scryfallId, name: `Card ${scryfallId}`, quantity: 1, zone };
+  return {
+    scryfallId,
+    name: `Card ${scryfallId}`,
+    quantity: 1,
+    zone,
+    isCommander: false,
+    isPartner: false,
+  };
 }
 
 function collectionRequests(): readonly CollectionRequest[] {
@@ -81,9 +88,14 @@ describe("checkDeckLegality", () => {
   });
 
   it("reports an unknown format as unsupported instead of checking it as Commander", async () => {
-    const verdict = await checkDeckLegality("duel", [deckRow("mana-crypt")]);
+    const verdict = await checkDeckLegality("paupercommander", [
+      deckRow("mana-crypt"),
+    ]);
 
-    expect(verdict).toEqual({ kind: "unsupported_format", format: "duel" });
+    expect(verdict).toEqual({
+      kind: "unsupported_format",
+      format: "paupercommander",
+    });
     expect(scryfallFetch).not.toHaveBeenCalled();
   });
 

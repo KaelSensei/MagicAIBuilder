@@ -37,6 +37,7 @@ const STATE_FIELDS = [
   "isLibraryWhole",
   "isSyncing",
   "loadError",
+  "notAsCommanderNames",
   "searchViewMode",
   "sortDirection",
   "sortField",
@@ -80,6 +81,7 @@ const ACTIONS = [
   "setGameChangerNames",
   "setGroupBy",
   "setManualBracket",
+  "setNotAsCommanderNames",
   "setPartner",
   "setSearchViewMode",
   "setSortDirection",
@@ -200,6 +202,7 @@ describe("deck store surface", () => {
     expect(state.undoStack).toEqual([]);
     expect(state.gameChangerNames.size).toBe(0);
     expect(state.bannedNames.size).toBe(0);
+    expect(state.notAsCommanderNames.size).toBe(0);
   });
 
   it("merges a partial setState into the state and keeps every action", async () => {

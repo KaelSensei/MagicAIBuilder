@@ -74,6 +74,18 @@ describe("spoken text export", () => {
     expect(zoneHeadings(deck)).toEqual(["Oathbreaker, 1 carte"]);
   });
 
+  it("names a Duel Commander deck's format, under a commander heading", () => {
+    const deck = aDeck({
+      format: "duel",
+      commander: aDeckCard({ name: "Talrand, Sky Summoner" }),
+    });
+
+    expect(zoneHeadings(deck)).toEqual(["Commandant, 1 carte"]);
+    expect(spokenTextExport(deck, FRENCH_SPOKEN_LABELS).content).toContain(
+      "Duel Commander"
+    );
+  });
+
   it("gives a Modern deck no commander heading, and says where a leftover one went", () => {
     const deck = aDeck({
       format: "modern",

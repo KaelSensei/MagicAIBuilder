@@ -103,6 +103,7 @@
       "copyItem": "{name} ({copies}, {limit} allowed)",
       "colorIdentity": "Outside the commander's color identity: {cards}",
       "banned": "Banned in {format}: {cards}",
+      "bannedAsCommander": "Banned as a commander in {format}: {cards}",
       "banListLoading": "Checking the {format} ban list…",
       "banListFailed": "The {format} ban list could not be loaded, so banned cards are not listed.",
       "nothingBreaks": "Nothing breaks: the deck already follows the rules of {format}.",

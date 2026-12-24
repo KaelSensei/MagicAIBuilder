@@ -138,7 +138,7 @@ The builder is Commander-first, but for future expansion:
 | Vintage        | [WotC B&R](https://magic.wizards.com/en/banned-restricted-list) (restricted list) |
 | Pauper         | [WotC B&R](https://magic.wizards.com/en/banned-restricted-list)                   |
 | Brawl          | [WotC B&R](https://magic.wizards.com/en/banned-restricted-list)                   |
-| Duel Commander | [mtgdc.info](https://www.mtgdc.info/banned-restricted) (separate ban list)        |
+| Duel Commander | [duelcommander.org](https://www.duelcommander.org/banlist/) (separate ban list)   |
 
 All format legalities are available per-card via the Scryfall API, so the builder doesn't need to maintain its own banlist database. Query Scryfall and trust the `legalities` field.
 
@@ -157,4 +157,4 @@ All format legalities are available per-card via the Scryfall API, so the builde
 
 - **Lutri:** Legal in deck and as commander, banned as companion only. Builder must handle the "banned as companion" category separately
 - **Silver-border / Acorn cards:** Not legal in Commander by default, but some playgroups allow them. Builder should flag but allow with confirmation
-- **Unofficial formats:** Duel Commander has its own separate banlist. If supporting DC format, use mtgdc.info as source
+- **Unofficial formats:** Duel Commander has its own ban list, kept by the committee at [duelcommander.org](https://www.duelcommander.org/banlist/) (list of 2026-11-30, read 2026-12-24). Scryfall marks its cards banned as commander only `"duel": "restricted"`, and has no value for its companion ban (Lutri, the Spellchaser), which `lib/deck/companion.ts` holds by hand

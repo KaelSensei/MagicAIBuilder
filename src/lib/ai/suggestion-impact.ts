@@ -22,7 +22,8 @@ export interface AdditionImpactInput {
   readonly manaValue: number | null;
   readonly priceUsd: number | null;
   readonly colorCompatible: boolean | null;
-  readonly commanderLegal: boolean | null;
+  /** Whether the deck's format takes the card; null when unknown */
+  readonly formatLegal: boolean | null;
   readonly verified: boolean;
 }
 
@@ -115,7 +116,7 @@ export function buildSuggestionImpact(
       .filter((addition) => addition.colorCompatible === false)
       .map((addition) => addition.name),
     illegalAdditions: additions
-      .filter((addition) => addition.commanderLegal === false)
+      .filter((addition) => addition.formatLegal === false)
       .map((addition) => addition.name),
   };
 }
