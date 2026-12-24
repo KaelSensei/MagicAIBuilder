@@ -165,6 +165,12 @@ describe("a line that names a printing", () => {
     ]);
   });
 
+  it("gives them to that row, not to a printing the deck has yet to gain", () => {
+    expect(
+      settled([held("a", 10)], [line(3, "X"), line(6, "A"), line(4)])
+    ).toEqual(["a: 10 A", "+3 X"]);
+  });
+
   it("reads the printing of a row saved without one by its id", () => {
     const row = { ...held("A", 1), card: aDeckCard({ id: "A" }) };
 

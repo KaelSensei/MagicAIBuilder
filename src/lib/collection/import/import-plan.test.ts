@@ -38,8 +38,8 @@ describe("importCards", () => {
   });
 
   it("stores etched copies as foil, with the foil ones, and counts them", () => {
-    expect(importCards([resolved({ finish: "etched", quantity: 2 }), resolved({ finish: "foil" })])).toEqual([
-      expect.objectContaining({ foil: true, quantity: 3, etchedCopies: 2 }),
+    expect(importCards([resolved({ finish: "etched", quantity: 2 }), resolved({ finish: "foil" }), resolved({ finish: "etched" })])).toEqual([
+      expect.objectContaining({ foil: true, quantity: 4, etchedCopies: 3 }),
     ]);
   });
 });

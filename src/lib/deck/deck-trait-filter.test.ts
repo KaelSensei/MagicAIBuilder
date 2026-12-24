@@ -10,6 +10,7 @@ import {
   filterDecksByTraits,
   NO_TRAIT_FILTER,
   traitConditionCount,
+  withBracketToggled,
   withColorlessToggled,
   withColorToggled,
 } from "./deck-trait-filter";
@@ -168,8 +169,40 @@ describe("choosing the colours of the library's filter", () => {
     );
   });
 
+  it("asks for colourless decks on a first press", () => {
+    expect(withColorlessToggled(null)).toEqual({ match: "exactly", colors: [] });
+  });
+
   it("lifts the filter on a second press on colourless", () => {
     expect(withColorlessToggled({ match: "exactly", colors: [] })).toBeNull();
+  });
+});
+
+describe("choosing the brackets of the library's filter", () => {
+  it("adds the bracket pressed to those chosen", () => {
+    expect(withBracketToggled([2], 4)).toEqual([2, 4]);
+  });
+
+  it("takes out the bracket pressed again, and no other", () => {
+    expect(withBracketToggled([2, 3, 4], 3)).toEqual([2, 4]);
+  });
+});
+
+describe("the count of conditions on the Filter button", () => {
+  it.each([
+    { condition: "commanders", filter: { commanders: ["Krenko", null] } },
+    {
+      condition: "colours",
+      filter: { colorIdentity: { match: "within", colors: ["W", "U"] } },
+    },
+    { condition: "brackets", filter: { brackets: [2, 3] } },
+    { condition: "a last edit", filter: { edited: "last7Days" } },
+  ] as const)("counts $condition as one", ({ filter }) => {
+    expect(traitConditionCount({ ...NO_TRAIT_FILTER, ...filter })).toBe(1);
+  });
+
+  it("is nothing without a filter", () => {
+    expect(traitConditionCount(NO_TRAIT_FILTER)).toBe(0);
   });
 });
 
