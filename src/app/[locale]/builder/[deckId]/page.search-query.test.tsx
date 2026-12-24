@@ -875,14 +875,14 @@ describe("the builder's commander, partner and companion picks", () => {
     await lastSearchIs("name:/Sole/ legal:commander id<=U");
   });
 
-  // I-117: on a phone the deck's own hint is hidden, and the search says it where it is read.
-  it("tells a phone player what to press for a companion, only while one is looked for", async () => {
+  // I-37 and I-117: the search says it where it is read, and the deck gives the line to its cards.
+  it("tells the player what to press for a companion, only while one is looked for", async () => {
     const { user } = await openBuilder();
     const hint = /^Press a Companion card/;
     expect(screen.queryByText(hint)).not.toBeInTheDocument();
 
     await user.click(button("Companion"));
-    expect(screen.getByText(hint)).toHaveClass("sm:hidden");
+    expect(screen.getByText(hint)).not.toHaveClass("sm:hidden");
 
     await user.click(button("Companion"));
     expect(screen.queryByText(hint)).not.toBeInTheDocument();

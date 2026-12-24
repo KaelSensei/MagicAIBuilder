@@ -92,15 +92,15 @@ function DeckAlert({
   if (isDismissed || !hasProblems) return null;
 
   return (
-    <div className="border-b border-[var(--line)] p-3 max-sm:p-0">
+    <div className="border-b border-[var(--line)]">
       <BanlistAlert
         format={format}
         bannedCards={shown.bannedCards}
         colorViolations={shown.colorIdentityViolations}
         rulesIssues={shown.commanderRuleIssues}
         onDismiss={() => setIsDismissed(true)}
-        // One line from edge to edge on a phone (I-117).
-        className="max-sm:rounded-none max-sm:border-0"
+        // One line from edge to edge: a margin would take its height from the cards (I-37, I-117).
+        className="rounded-none border-0"
       />
     </div>
   );

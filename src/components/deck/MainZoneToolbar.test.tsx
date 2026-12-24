@@ -3,7 +3,7 @@
  * selection bar is on its way, or when it fails to load (I-71 slice 7). The
  * code is a dynamic `import()` the test settles by hand (`controlledImport`).
  */
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, type ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -46,7 +46,7 @@ function Toolbar(
           buttonRef: displayButtonRef,
         }}
         deckId="deck-1"
-        groupKeys={[]}
+        groupKeys={["all"]}
         zone="main"
         cards={CARDS}
         format="commander"
@@ -79,6 +79,24 @@ afterEach(() => {
 });
 
 describe("MainZoneToolbar", () => {
+  // I-37: beside both side panels the words took a second row from the cards. jsdom applies no
+  // style, so this reads the classes; `e2e/deck-editor-visual.spec.ts` measures the row.
+  it.each(["Find a card", "Select several", "Collapse all"])(
+    "keeps %s as a name and a tooltip where the bar is too narrow for its words",
+    (name) => {
+      renderToolbar();
+
+      const button = screen.getByRole("button", { name });
+
+      expect(within(button).getByText(name)).toHaveClass(
+        "lg:@max-[68rem]:sr-only"
+      );
+      expect(within(button).getByTitle(name)).toBeInTheDocument();
+      expect(button).not.toHaveAccessibleDescription();
+      expect(button.closest(".\\@container")).not.toBeNull();
+    }
+  );
+
   it("says that the filter could not load, and Try again loads it", async () => {
     vi.spyOn(logger, "error").mockImplementation(() => undefined);
     const calls = renderToolbar();

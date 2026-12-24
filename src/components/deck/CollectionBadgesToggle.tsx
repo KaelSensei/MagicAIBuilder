@@ -36,7 +36,7 @@ export function CollectionBadgesToggle() {
       aria-pressed={shown}
       title={t(shown ? "hide" : "show")}
       className={cn(
-        "ml-auto flex items-center gap-1 min-h-6 px-2 rounded text-[0.6875rem] font-medium transition-colors",
+        "ml-auto flex items-center gap-1 min-h-6 px-2 rounded text-xs font-medium transition-colors",
         shown
           ? "bg-[var(--accent)]/20 text-[var(--accent-text)]"
           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
