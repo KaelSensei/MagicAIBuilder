@@ -20,7 +20,7 @@ On mobile devices or with `prefers-reduced-motion`, a clean 2D fallback is shown
 
 1. Open the app and sign in
 2. Click **New Deck** in the header
-3. Choose your **format** (Commander, Standard, Modern, Pioneer, Legacy, Vintage, Pauper, Brawl, Oathbreaker)
+3. Choose your **format** (Commander, Duel Commander, Standard, Modern, Pioneer, Legacy, Vintage, Pauper, Brawl, Oathbreaker)
 4. Name your deck and it will appear in the deck list
 5. Click the deck to open the builder
 
@@ -38,17 +38,26 @@ To delete the deck you are editing, press **Delete** in the builder's title bar 
 
 Each format has different rules that are automatically enforced:
 
-| Format      | Deck Size | Copies        | Commander | Bracket |
-| ----------- | --------- | ------------- | --------- | ------- |
-| Commander   | 100       | 1 (singleton) | Required  | Yes     |
-| Brawl       | 60        | 1 (singleton) | Required  | No      |
-| Oathbreaker | 60        | 1 (singleton) | Required  | No      |
-| Standard    | 60        | Up to 4       | No        | No      |
-| Pioneer     | 60        | Up to 4       | No        | No      |
-| Modern      | 60        | Up to 4       | No        | No      |
-| Legacy      | 60        | Up to 4       | No        | No      |
-| Vintage     | 60        | Up to 4       | No        | No      |
-| Pauper      | 60        | Up to 4       | No        | No      |
+| Format         | Deck Size | Copies        | Commander | Bracket |
+| -------------- | --------- | ------------- | --------- | ------- |
+| Commander      | 100       | 1 (singleton) | Required  | Yes     |
+| Duel Commander | 100       | 1 (singleton) | Required  | No      |
+| Brawl          | 60        | 1 (singleton) | Required  | No      |
+| Oathbreaker    | 60        | 1 (singleton) | Required  | No      |
+| Standard       | 60        | Up to 4       | No        | No      |
+| Pioneer        | 60        | Up to 4       | No        | No      |
+| Modern         | 60        | Up to 4       | No        | No      |
+| Legacy         | 60        | Up to 4       | No        | No      |
+| Vintage        | 60        | Up to 4       | No        | No      |
+| Pauper         | 60        | Up to 4       | No        | No      |
+
+**Duel Commander** is the two-player Commander format of [duelcommander.org](https://www.duelcommander.org/), with its own ban list: 100 cards, one copy of each, 20 life, no sideboard. What the app does with its rules:
+
+- **Banned as commander only.** Some cards may be played in the 99 but may not lead the deck. The commander search leaves them out, and the builder refuses one in the commander or partner slot and says why. A deck that already has one, for example after a switch from Commander, keeps it: the switch preview warns you, and the legality panel names it. A guest deck has no legality panel, so there only the preview and the refusal tell you.
+- **Where the lists come from.** The banned cards and the cards banned as commander are Scryfall's, read as you build. Scryfall does not carry the companion ban, so **Lutri** comes from the committee's list of 30 November 2026, and a later change reaches the app with an update.
+- **Mulligans.** The committee's rules name the London mulligan and no free one, so the playtest gives none. They do not say it in so many words.
+- **No brackets**, no Game Changer warnings and no commander damage in the playtest.
+- **Not there yet:** the rule that lets only one of two partners be cast from the command zone in a game is not applied in the playtest, and a Duel Commander list imported from Moxfield does not set the deck's format.
 
 Search results are automatically filtered to show only cards legal in your deck's format.
 
@@ -251,7 +260,7 @@ When your collection holds cards, each row shows an **Owned** or **Buy** badge. 
 
 #### Setting Your Commander
 
-Commander, Brawl and Oathbreaker decks have a commander. In Standard, Pioneer, Modern, Legacy, Vintage and Pauper the builder shows no commander, partner or companion button, no crown and no AI suggestions or meta panel, which all start from a commander. A deck you switch to one of these formats keeps the commander it had until you remove it; the exports and **Bulk Edit** then list that card in the main deck. In Bulk Edit it stays while its line does, with its printing and its note, and a `Commander` heading there seats nobody.
+Commander, Duel Commander, Brawl and Oathbreaker decks have a commander. In Standard, Pioneer, Modern, Legacy, Vintage and Pauper the builder shows no commander, partner or companion button, no crown and no AI suggestions or meta panel, which all start from a commander. A deck you switch to one of these formats keeps the commander it had until you remove it; the exports and **Bulk Edit** then list that card in the main deck. In Bulk Edit it stays while its line does, with its printing and its note, and a `Commander` heading there seats nobody.
 
 1. Enable **Commander** mode in the search panel
 2. Search for your commander
@@ -278,7 +287,7 @@ This is **not** the same as the Partner / Background slot — it is the optional
 3. Click a card to set it as your companion. It appears under **Companion (sideboard)** above the zone tabs — **not** inside the Sideboard list. In **grid (image) view**, the companion’s **card image** is also shown in the main deck grid **right after** your commander (and partner, if any), with a **COMP** badge; hover the tile and use **×** to clear, or use **Clear** in the companion block.
 4. Use **Clear** in that block to remove the companion.
 
-The editor shows a **short rule summary** where the app encodes it (for example Lurrus → each permanent card’s mana value ≤ 2) and **warnings** if commander color identity or that mechanical check fails. For companions we only describe as **custom**, verify the printed **Companion —** rule yourself; **Lutri** is refused as a companion in Commander and Brawl.
+The editor shows a **short rule summary** where the app encodes it (for example Lurrus → each permanent card’s mana value ≤ 2) and **warnings** if commander color identity or that mechanical check fails. For companions we only describe as **custom**, verify the printed **Companion —** rule yourself; **Lutri** is refused as a companion in Commander, Duel Commander and Brawl.
 
 **Oathbreaker** has no companions: its rule 906.13 stops every ability that refers to cards outside the game. The builder refuses a new one and says why, and a deck that already holds one keeps it with a warning. You can still play such a card in the deck itself.
 
@@ -507,7 +516,7 @@ Click **Playtest** in the builder toolbar to goldfish your deck — play it solo
 
 **Turn structure.** The phase tracker walks the turn: Untap → Upkeep → Draw → Main 1 → Combat → Main 2 → End. _Next phase_ steps one at a time and rolls into the next turn after End, untapping everything. _Next turn_ skips straight ahead and draws a card. The arrow before _Next phase_ goes back one step of the same turn, for a press made by mistake. It moves the marker only: a card already drawn stays in your hand, and going forward again does not draw a second one.
 
-**Life total.** Starts at the total for your deck's format — 40 in Commander, 30 in Brawl, 20 in Standard, Modern, Pioneer, Legacy, Vintage, Pauper and Oathbreaker. Use the ±1 / ±5 buttons or type any amount. Every change is logged with its turn and phase.
+**Life total.** Starts at the total for your deck's format — 40 in Commander, 30 in Brawl, 20 in Duel Commander, Standard, Modern, Pioneer, Legacy, Vintage, Pauper and Oathbreaker. Use the ±1 / ±5 buttons or type any amount. Every change is logged with its turn and phase.
 
 **Undoing a move.** _Undo_, at the bottom of the screen, takes back the last move of cards: a play, a draw, a shuffle, a token, a mulligan or the start of a turn. The cards return to the zones they left, in the same order. _Redo_ restores the move, until you make another one. Ctrl+Z and Ctrl+Shift+Z do the same (⌘Z and ⇧⌘Z on a Mac). Each says which move it was, in the words of the action log: _Undone: Moved Sol Ring from hand to battlefield_.
 
@@ -732,7 +741,7 @@ leaves out or moves.
 In a format with no commander, a commander the deck kept from another format is
 one of the deck's cards: every list, the registration sheet included, puts it in
 the main deck and says so. **EDHREC** covers decks led by a commander, so its row
-shows in Commander, Brawl and Oathbreaker only.
+shows in Commander, Duel Commander, Brawl and Oathbreaker only.
 
 The MTG Arena, MTGO, Cockatrice, XMage, Forge, Tabletop Simulator and
 TableCommander rows also say "Not yet tested with …". Their files are written from each format's
@@ -750,7 +759,7 @@ into Cockatrice's maybeboard, which its deck editor shows and which never
 enters a game. Each box shows only when the deck has a description or
 Considering cards.
 **XMage** downloads a `.dck` file, with no copy button: XMage reads a pasted
-deck as plain text, not as a `.dck`, so open the file in XMage instead. For Commander, Brawl and Oathbreaker, its
+deck as plain text, not as a `.dck`, so open the file in XMage instead. For Commander, Duel Commander, Brawl and Oathbreaker, its
 sideboard holds only your commanders and your companion, as XMage's Commander
 check requires, so your sideboard and Considering cards are left out. For a
 format with no commander, such as Modern, its sideboard holds your companion
@@ -803,7 +812,7 @@ format with no commander, a commander the deck kept from another format goes
 in the `Deck` section. Paste the copied text into TableCommander's deck import.
 Other tables' paste boxes, such as Untap.in's, have not been tested with it.
 
-**MTG Arena** copies a Brawl list for a Commander, Brawl or Oathbreaker deck:
+**MTG Arena** copies a Brawl list for a Commander, Duel Commander, Brawl or Oathbreaker deck:
 `Companion`, `Commander` and `Deck` sections, and no sideboard, because Brawl
 decks have none. For a Standard, Pioneer, Modern, Legacy, Vintage or Pauper
 deck, a `Sideboard` section follows the `Deck` section; a companion is listed

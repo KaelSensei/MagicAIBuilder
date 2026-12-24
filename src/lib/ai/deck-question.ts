@@ -21,8 +21,16 @@ export function readDeckQuestion(
   return undefined;
 }
 
-/** Formats one constrained copilot question as a JSON-only task. */
-export function formatDeckQuestionTask(question: DeckQuestion): string {
+/**
+ * Formats one constrained copilot question as a JSON-only task.
+ *
+ * @param question - the question, read by `readDeckQuestion`
+ * @param hasBrackets - whether the deck's format has brackets, so the task may name the target one
+ */
+export function formatDeckQuestionTask(
+  question: DeckQuestion,
+  hasBrackets: boolean
+): string {
   if (question.type === "why-card") {
     return `Explain why ${question.cardName} belongs in this specific deck. Use the commander, archetype, deck brief, current cards and identified gaps as evidence. Mention a limitation or replacement condition when relevant. Do not propose unrelated deck changes.
 
@@ -33,7 +41,8 @@ Respond ONLY in this JSON format (no markdown):
   "removals": []
 }`;
   }
-  return `Identify the single weakest card in the supplied deck for its stated commander, archetype, brief, target bracket and budget. Choose only a card present in ALL CURRENT CARDS and explain the concrete mismatch.
+  const goals = hasBrackets ? "brief, target bracket" : "brief";
+  return `Identify the single weakest card in the supplied deck for its stated commander, archetype, ${goals} and budget. Choose only a card present in ALL CURRENT CARDS and explain the concrete mismatch.
 
 Respond ONLY in this JSON format (no markdown):
 {

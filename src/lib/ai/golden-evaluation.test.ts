@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { ALL_GENERATED_DECK_CARDS } from "./fixtures/generated-deck-cards";
 import { checkGeneratedDeckLegality } from "./generated-deck-legality";
 import { validateGeneratedDeck } from "./generated-deck-validation";
-import { buildSuggestionEvidence } from "./suggestion-evidence";
+import {
+  buildSuggestionEvidence,
+  type SuggestionEvidence,
+} from "./suggestion-evidence";
 import type { AIDeckResponse, DeckCorrection } from "@/app/api/ai/build/types";
 import { buildScryfallNameIndex } from "@/lib/scryfall/name-index";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -67,7 +70,7 @@ const RECOMMENDATION_CASES: readonly {
   readonly expected: {
     readonly verified: boolean;
     readonly colorCompatible: boolean | null;
-    readonly commanderLegal: boolean | null;
+    readonly formatLegality: SuggestionEvidence["formatLegality"];
   };
 }[] = [
   {
@@ -81,7 +84,11 @@ const RECOMMENDATION_CASES: readonly {
       legalities: { commander: "legal" },
     },
     colors: ["W", "U"],
-    expected: { verified: true, colorCompatible: true, commanderLegal: true },
+    expected: {
+      verified: true,
+      colorCompatible: true,
+      formatLegality: { format: "commander", legal: true },
+    },
   },
   {
     label: "a verified off-color card",
@@ -94,13 +101,17 @@ const RECOMMENDATION_CASES: readonly {
       legalities: { commander: "legal" },
     },
     colors: ["W", "U"],
-    expected: { verified: true, colorCompatible: false, commanderLegal: true },
+    expected: {
+      verified: true,
+      colorCompatible: false,
+      formatLegality: { format: "commander", legal: true },
+    },
   },
   {
     label: "a card the lookup could not verify",
     card: undefined,
     colors: ["U"],
-    expected: { verified: false, colorCompatible: null, commanderLegal: null },
+    expected: { verified: false, colorCompatible: null, formatLegality: null },
   },
 ];
 
@@ -131,7 +142,7 @@ describe("AI golden evaluation", () => {
           category: "support",
         },
         sample.card,
-        { deckColors: sample.colors, averageCmc: 3 }
+        { deckColors: sample.colors, averageCmc: 3, format: "commander" }
       );
 
       expect(evidence).toEqual(expect.objectContaining(sample.expected));

@@ -460,6 +460,7 @@
     "unknownCards": "Rien n’a été enregistré. Aucune carte trouvée pour : {names}",
     "unknownPrintings": "Rien n’a été enregistré. Édition introuvable pour : {lines}",
     "invalidPartner": "Rien n’a été enregistré : {name} ne peut pas être associé à ce commandant.",
+    "bannedAsCommander": "Rien n’a été enregistré : {name} est bannie comme commandant en {format}. Vous pouvez la lister sous Deck.",
     "invalidCompanion": {
       "companionBanned": "Rien n’a été enregistré : {name} ne peut pas être un compagnon en {format}.",
       "companionNotInFormat": "Rien n’a été enregistré : {name} ne peut pas être le compagnon, car aucun compagnon ne fonctionne en {format} (règle 906.13). Vous pouvez la mettre sous Deck.",
@@ -1082,7 +1083,7 @@
       "title": "Bloquées par les règles du deck",
       "description": "Ces cartes vérifiées ne peuvent pas être ajoutées. Les conseils stratégiques restent séparés ci-dessous.",
       "colorIdentity": "Hors identité couleur du commandant",
-      "commanderLegality": "Non légale en Commander",
+      "formatLegality": "Non légale en {format}",
       "blockedAction": "Impossible d’ajouter {name} : problème de légalité"
     },
     "removeCard": "Retirer {name}",
@@ -1123,8 +1124,8 @@
       "colorless": "Incolore",
       "compatible": "compatible",
       "incompatible": "hors identité couleur",
-      "commanderLegal": "Légal en Commander",
-      "commanderIllegal": "Non légal en Commander",
+      "formatLegal": "Légale en {format}",
+      "formatIllegal": "Non légale en {format}",
       "unknown": "Inconnu",
       "curveBelow": "Valeur de mana {manaValue} · sous la moyenne du deck ({average})",
       "curveNear": "Valeur de mana {manaValue} · proche de la moyenne du deck ({average})",
@@ -1321,6 +1322,7 @@
     "unsupported": "La légalité des cartes n’est pas vérifiée pour le format de ce deck.",
     "reasons": {
       "banned": "Bannie en {format}",
+      "banned_as_commander": "Bannie comme commandant en {format} : elle reste légale dans le deck principal",
       "not_legal": "Non légale en {format}",
       "preview": "Carte en avant-première, non légale en {format} avant sa sortie le {date}",
       "restricted_over_limit": "Restreinte en {format} : un seul exemplaire, deck principal et réserve compris",
@@ -1660,11 +1662,13 @@
     "companionNeedsCommander": "Choisissez un commandant avant de définir un compagnon.",
     "notCompanion": "Cette carte n’a pas la capacité Compagnon.",
     "bannedCompanion": "Lutri ne peut pas être votre compagnon en {format}.",
+    "bannedAsCommander": "{card} est bannie comme commandant en {format}. Vous pouvez la jouer dans le deck principal.",
     "unpairable": "{partner} ne peut pas partager la zone de commandement avec {commander}."
   },
   "format": {
     "name": {
       "commander": "Commander",
+      "duel": "Duel Commander",
       "brawl": "Brawl",
       "oathbreaker": "Oathbreaker",
       "standard": "Standard",

@@ -58,15 +58,16 @@ export const MAX_TRIAL_CARDS = OPENING_HAND_SIZE;
 /**
  * How many imagined opponents the commander-damage tally offers in a game of `format`.
  *
- * Only Commander uses the 21-damage rule (CR 903.10a, 704.6c): Brawl does not (CR 903.12h), and
- * neither Oathbreaker nor the constructed formats are in CR 903.10. A duel has one opponent; a
+ * Only Commander uses the 21-damage rule (CR 903.10a, 704.6c): Brawl does not (CR 903.12h), Duel
+ * Commander drops it (its rule 403.1), and neither Oathbreaker nor the constructed formats are in
+ * CR 903.10. A one-on-one game has one opponent; a
  * multiplayer table offers `MAX_IMAGINED_OPPONENTS`, since the app stores no pod size.
  */
 function commanderDamageOpponents(
   format: DeckFormat,
   multiplayer: boolean
 ): number {
-  if (format !== "commander") return 0;
+  if (!getFormatConfig(format).hasCommanderDamage) return 0;
   return multiplayer ? MAX_IMAGINED_OPPONENTS : 1;
 }
 

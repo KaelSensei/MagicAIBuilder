@@ -93,7 +93,7 @@ it("describes a public deck in English, canonical at its unprefixed URL", async 
 
   expect(metadata.title).toBe("Superfriends by kael");
   expect(metadata.description).toBe(
-    "Commander: Atraxa, Praetors' Voice · Bracket 3 · commander"
+    "Commander: Atraxa, Praetors' Voice · Bracket 3 · Commander"
   );
   expect(metadata.openGraph).toMatchObject({
     title: "Superfriends by kael",
@@ -116,7 +116,7 @@ it("describes a public deck in French under /fr, canonical at its own French URL
 
   expect(metadata.title).toBe("Superfriends par kael");
   expect(metadata.description).toBe(
-    "Commandant : Atraxa, Praetors' Voice · Bracket 3 · commander"
+    "Commandant : Atraxa, Praetors' Voice · Bracket 3 · Commander"
   );
   expect(metadata.openGraph).toMatchObject({
     title: "Superfriends par kael",
@@ -143,7 +143,7 @@ it("names a missing author and commander in the page's language", async () => {
 
   expect(metadata.title).toBe("Superfriends par Inconnu");
   expect(metadata.description).toBe(
-    "Commandant : Inconnu · Bracket 3 · commander"
+    "Commandant : Inconnu · Bracket 3 · Commander"
   );
 });
 
@@ -188,13 +188,13 @@ it.each([
   [
     "en",
     "brawl",
-    "Commander: Atraxa, Praetors' Voice · brawl",
+    "Commander: Atraxa, Praetors' Voice · Brawl",
     "Commander: Atraxa, Praetors' Voice · 1 card",
   ],
   [
     "fr",
     "oathbreaker",
-    "Commandant : Atraxa, Praetors' Voice · oathbreaker",
+    "Commandant : Atraxa, Praetors' Voice · Oathbreaker",
     "Commandant : Atraxa, Praetors' Voice · 1 carte",
   ],
 ])(

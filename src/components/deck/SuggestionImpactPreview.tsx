@@ -63,7 +63,7 @@ export function SuggestionImpactPreview({
       manaValue: addition.evidence?.manaValue ?? null,
       priceUsd: addition.evidence?.priceUsd ?? null,
       colorCompatible: addition.evidence?.colorCompatible ?? null,
-      commanderLegal: addition.evidence?.commanderLegal ?? null,
+      formatLegal: addition.evidence?.formatLegality?.legal ?? null,
       verified: addition.evidence?.verified ?? false,
     })),
     removals
