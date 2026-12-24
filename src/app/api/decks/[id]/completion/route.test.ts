@@ -230,6 +230,36 @@ describe("GET /api/decks/[id]/completion", () => {
     });
   });
 
+  it("answers the copies owned of the deck's cards and of the offered ones, and no other (7.4)", async () => {
+    storedDeck([
+      COMMANDER,
+      LANDS,
+      row({ id: "o", name: "Opt" }),
+      row({ id: "d", name: "Duress" }),
+    ]);
+    // Ten rocks: nine fill the ramp slots and the last is their alternative.
+    const rocks = Array.from({ length: 10 }, (_, index) =>
+      aRampCard(index + 1)
+    );
+    owns([
+      ...rocks,
+      aScryfallCard({ id: idOf(20), name: "Grizzly Bears", oracle_text: "" }),
+    ]);
+    const rows = await db.collectionFindMany();
+    db.collectionFindMany.mockResolvedValue([
+      ...rows,
+      { scryfallId: idOf(21), name: "Opt", quantity: 1 },
+      { scryfallId: idOf(22), name: "Opt", quantity: 2 },
+    ]);
+
+    const body = await (await ask()).json();
+
+    expect(body.ownedCopies).toEqual([
+      { cardKey: "opt", owned: 3 },
+      ...rocks.map(({ name }) => ({ cardKey: name.toLowerCase(), owned: 1 })),
+    ]);
+  });
+
   it("answers the basic lands that fill the land slots, with the figures behind them", async () => {
     storedDeck([
       { ...COMMANDER, manaCost: "{2}{W}{U}", colorIdentity: ["W", "U"] },

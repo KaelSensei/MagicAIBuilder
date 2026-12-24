@@ -31,6 +31,7 @@ import {
   completionOutcomeOf,
   type CompletionOutcome,
 } from "./completion-outcome";
+import { ownedShareOf, type OwnedShare } from "./completion-owned-share";
 import { gameChangerRefusal } from "./game-changer-room";
 import { heldBasicRows } from "./held-basics";
 import type { RoleShortfall } from "./propose-completion";
@@ -82,6 +83,11 @@ export interface CompletionReview
     Pick<CompletionAnswer, "heldBasics" | "slotsLeft"> {
   readonly slots: readonly ReviewedSlot[];
   readonly shortfalls: readonly ReviewedShortfall[];
+  /** The deck as it is, and with the cards kept; the basic lands to add are in neither (7.4). */
+  readonly ownedShare: {
+    readonly before: OwnedShare;
+    readonly after: OwnedShare;
+  };
 }
 
 /**
@@ -98,10 +104,15 @@ export function reviewCompletion(
   const deck = deckOf(answer);
   const held = heldSlots(answer, choices);
   const slots = reviewedSlots(held, deck, answer);
+  const ownedShare = {
+    before: ownedShareOf(deck, answer.ownedCopies),
+    after: ownedShareOf(withCards(deck, keptIn(held)), answer.ownedCopies),
+  };
   return held.some(isChanged)
-    ? { ...changedDeck(answer, deck, held), slots }
+    ? { ...changedDeck(answer, deck, held), slots, ownedShare }
     : {
         ...answer,
+        ownedShare,
         // The server's own reasons, for the cards it picked.
         slots: slots.map((slot, index) => ({
           ...slot,
@@ -219,7 +230,7 @@ function changedDeck(
   answer: CompletionAnswer,
   deck: Deck,
   held: readonly HeldSlot[]
-): Omit<CompletionReview, "slots"> {
+): Omit<CompletionReview, "slots" | "ownedShare"> {
   const { bracket, landSlots } = answer;
   const kept = keptIn(held);
   const skipped = held.length - kept.length;

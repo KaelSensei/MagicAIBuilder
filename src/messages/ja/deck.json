@@ -1703,6 +1703,7 @@
     },
     "averageManaValue": "Average mana value: {proposal, select, none {{before}} other {{before} now → {after} with these cards}}",
     "gameChangers": "Game Changers: {proposal, select, none {{before, number}.} other {{before, number} now → {after, number} with these cards.}} {state, select, unlimited {Bracket {bracket} sets no limit.} over {Over the limit: Bracket {bracket} {limit, plural, =0 {allows none} other {allows up to #}}.} other {Bracket {bracket} {limit, plural, =0 {allows none} other {allows up to #}}.}}",
+    "ownedShare": "Cards you own: {proposal, select, none {{owned, number} of {total, number}.} other {{owned, number} of {total, number} now → {ownedAfter, number} of {totalAfter, number} with these cards.}} Any printing counts, and basic lands count as owned.",
     "left": "{count, plural, =1 {1 slot is left for a card of your choice.} other {# slots are left for cards of your choice.}}",
     "lines": "Proposed cards",
     "manaValue": "Mana value {value}",

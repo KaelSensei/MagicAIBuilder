@@ -7,9 +7,9 @@
  * when the player presses a button, for one card or for all of them. The server is not asked again
  * after an add, a swap or a skip: the counts shown already take every card of the page into account.
  *
- * The role meter shows each job before and after the proposal (7.1); the average mana value and the
- * Game Changers follow it (7.4). The owned cards a rule kept out, combo pieces included, come last,
- * on demand (4.6).
+ * The role meter shows each job before and after the proposal (7.1); the average mana value, the
+ * Game Changers and the owned share follow it (7.4). The owned cards a rule kept out, combo pieces
+ * included, come last, on demand (4.6).
  *
  * Not responsible for: choosing the cards (`proposeCompletion`), counting them again after a swap or
  * a skip (`reviewCompletion`) or writing the whole proposal (`addCompletion`).
@@ -184,6 +184,7 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
       <DeckCompletionFigures
         bracket={bracket}
         figures={review.figures}
+        ownedShare={review.ownedShare}
         hasCards={review.slots.some(({ isSkipped }) => !isSkipped)}
       />
       <DeckCompletionAddAll
