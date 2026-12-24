@@ -559,6 +559,16 @@ The page is public: anyone can read it, signed in or not. Decks are ordered by c
 
 If nobody has published a deck for that commander yet, the page says so rather than showing an error.
 
+### Looking at someone's deck
+
+A public deck's page and a share link show the deck in four views; the icons beside the category names change it. **List** has the names in columns, and shows the card you point at beside them. **Card view** shows whole cards. **Stacks** has one column of overlapped cards per category: point at a card, or reach it with Tab, to see its image, and click it to keep it up until you click elsewhere or press Escape. **Text** has the commander, the companion and every category as columns of names, with **Show mana costs**, **Copy the list** and **Print**.
+
+- The copy is a decklist that **Import** reads back, with the Sideboard's and Considering's cards under those headings. On the page, those cards stay under their category, as in the list.
+- **Print**, or your browser's own print command, gives a page with the text alone. **Print guide** on a public deck still prints the page with its guide.
+- With one category chosen, every view shows that category alone, and so do the copy and the printed page.
+- Your browser remembers the view for every deck you open this way, apart from the view you use in the builder. On a screen under 768 px wide, the deck shows as a list unless you choose Stacks there: the columns then scroll sideways in their own box.
+- Nothing on these views changes the deck, and neither page shows a card's price.
+
 ### Copying a deck
 
 **Fork** on a public deck's page, or **Fork this deck** on a share link, makes a private copy in your account and opens it in the builder. The original stays as it is.

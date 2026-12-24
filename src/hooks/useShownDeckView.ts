@@ -6,23 +6,15 @@
  *
  * @module hooks/useShownDeckView
  */
-import { useSyncExternalStore } from "react";
 import {
   shownDeckView,
   useDeckViewPreferencesStore,
   type DeckViewMode,
 } from "@/lib/ui/deck-view-preferences";
-import {
-  isNarrowScreen,
-  subscribeToNarrowScreen,
-} from "@/lib/ui/narrow-screen";
+import { useIsNarrowScreen } from "@/lib/ui/narrow-screen";
 
 /** The view on screen; it follows the player's choice and the screen's width. */
 export function useShownDeckView(): DeckViewMode {
-  const isNarrow = useSyncExternalStore(
-    subscribeToNarrowScreen,
-    isNarrowScreen,
-    () => false
-  );
+  const isNarrow = useIsNarrowScreen();
   return useDeckViewPreferencesStore((state) => shownDeckView(state, isNarrow));
 }
