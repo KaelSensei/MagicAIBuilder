@@ -4,6 +4,7 @@
  * give for the same cards.
  */
 import { describe, expect, it } from "vitest";
+import { ownedPool } from "@/lib/collection/owned-pool";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { aDeckCard } from "@/test/builders/card";
@@ -88,7 +89,10 @@ const answerOf = (
     version: 1,
     proposal: proposeCompletion({ deck, bracket: deck.targetBracket, pool }),
     combos: { state: "checked", heldBack: [] },
-    ownedCards: pool.length,
+    owned: ownedPool({
+      collection: pool.map(({ card }) => ({ name: card.name, quantity: 1 })),
+      deck: deck.cards,
+    }),
     ownedCardsRead: pool.length,
   });
 
@@ -165,6 +169,27 @@ describe("a proposal the player has not changed", () => {
     const answer = twoSlots();
 
     expect(review(answer, { Both: swappedTo("Both") })).toEqual(review(answer));
+  });
+});
+
+describe("the owned share (7.4)", () => {
+  // The deck holds its commander and 61 spells the player does not own, and 30 basic lands.
+  const before = { owned: 30, total: 92 };
+
+  it("counts the proposed cards, not the basic lands still to add", () => {
+    expect(review(twoSlots()).ownedShare).toEqual({
+      before,
+      after: { owned: 32, total: 94 },
+    });
+  });
+
+  it("leaves a skipped card out, and counts a swapped one", () => {
+    const choices = { Both: skipped("Both"), "Draw A": swappedTo("Draw B") };
+
+    expect(review(twoSlots(), choices).ownedShare).toEqual({
+      before,
+      after: { owned: 31, total: 93 },
+    });
   });
 });
 
