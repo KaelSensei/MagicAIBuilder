@@ -381,6 +381,7 @@
       "title": "Cartes refusées par le deck ({count}) :",
       "atCopyLimit": "{name} : déjà à sa limite d’exemplaires en {format}",
       "basicLandHeld": "{name} : ce terrain de base est déjà dans cette zone, sa quantité n’a pas changé",
+      "notSaved": "{name} : n’a pas pu être enregistrée. Importez-la de nouveau.",
       "commandZone": "{name} : n’a pas pu prendre place dans la zone de commandement"
     },
     "lookupFailed": "La recherche des cartes n’a pas répondu. Rien n’a été importé ; réessayez.",

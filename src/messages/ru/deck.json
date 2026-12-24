@@ -381,6 +381,7 @@
       "title": "Cards the deck refused ({count}):",
       "atCopyLimit": "{name}: already at its copy limit for {format}",
       "basicLandHeld": "{name}: this basic land is already in that zone, so its quantity was left as it was",
+      "notSaved": "{name}: could not be saved. Import it again.",
       "commandZone": "{name}: could not take its place in the command zone"
     },
     "lookupFailed": "The card lookup did not answer. Nothing was imported; try again.",

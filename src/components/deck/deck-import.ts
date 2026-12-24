@@ -6,7 +6,8 @@
  * when a line asks for more (CR 100.2a, CR 903.5b); it says which. The command-zone setters
  * return nothing, so the import reads the deck once each has settled: a partner the commander
  * cannot pair with (CR 702.124a), a companion without a commander, or a save the server
- * refused leaves the slot without the card, and the store's own notice says why.
+ * refused leaves the slot without the card, and the store's own notice says why. A line whose
+ * save failed is not counted either: the store has taken its copies back off the deck.
  *
  * The count is one per command-zone card and one per decklist line, whatever the line's
  * quantity, as the import's success sentence has always counted.
@@ -60,7 +61,7 @@ export interface DeckImportPlan {
 export type DeckImportRefusal =
   | Extract<
       CardAdditionResult,
-      { readonly kind: "at-copy-limit" | "basic-land-held" }
+      { readonly kind: "at-copy-limit" | "basic-land-held" | "not-saved" }
     >
   | { readonly kind: "command-zone-unchanged" };
 
@@ -304,6 +305,7 @@ function tally(imported: readonly ImportedCard[]): DeckImportOutcome {
       }
       case "at-copy-limit":
       case "basic-land-held":
+      case "not-saved":
       case "command-zone-unchanged":
         if (!refused.has(name)) refused.set(name, { name, refusal: outcome });
         break;

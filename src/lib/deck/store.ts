@@ -2670,8 +2670,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     });
     if (plan.kind !== "write") return plan;
     if (exists) {
-      await get().updateCardQuantity(exists.id, plan.copies);
-      return plan.result;
+      const saved = await get().updateCardQuantity(exists.id, plan.copies);
+      return saved ? plan.result : { kind: "not-saved" };
     }
 
     // Counted from before the owned-printing lookup, which may go over the
@@ -2746,6 +2746,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
             DECK_FAILURE_TOASTS.cardAddition
           );
         }
+        return { kind: "not-saved" };
       }
     } finally {
       pendingCardAdditionsAndRemovals -= 1;
