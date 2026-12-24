@@ -27,10 +27,6 @@ interface DeckCardGroupProps {
   readonly children: ReactNode;
 }
 
-interface CategoryGroupProps extends DeckCardGroupProps {
-  readonly category: CardCategory;
-}
-
 /**
  * The group's fold on screen. While the in-deck filter is on the group is open,
  * so that no match is hidden, and the stored fold is left as it was.
@@ -84,18 +80,24 @@ export function categoryOfGroup(group: CardGroup): CardCategory | undefined {
   return category === group.key ? category : undefined;
 }
 
-function CategoryGroup({
-  deckId,
-  group,
-  category,
-  children,
-}: CategoryGroupProps) {
+/**
+ * Makes a group a drop target: a card dropped on it takes the category it
+ * stands for. A group that stands for none takes nothing.
+ */
+export function useCategoryDrop(group: CardGroup) {
+  const nameOf = useGroupName();
+  const category = categoryOfGroup(group);
+  return useDroppable({
+    id: `deck-category-${category ?? group.key}`,
+    data: { category, place: nameOf(group) },
+    disabled: category === undefined,
+  });
+}
+
+function CategoryGroup({ deckId, group, children }: DeckCardGroupProps) {
   const nameOf = useGroupName();
   const { folded, toggle } = useShownFold(deckId, group);
-  const { setNodeRef, isOver } = useDroppable({
-    id: `deck-category-${category}`,
-    data: { category, place: nameOf(group) },
-  });
+  const { setNodeRef, isOver } = useCategoryDrop(group);
 
   return (
     <div ref={setNodeRef} className="mb-2">
@@ -146,10 +148,9 @@ function PlainGroup({ deckId, group, children }: DeckCardGroupProps) {
  * @param props.children - the group's rows or tiles
  */
 export function DeckCardGroup(props: DeckCardGroupProps) {
-  const category = categoryOfGroup(props.group);
-  return category === undefined ? (
+  return categoryOfGroup(props.group) === undefined ? (
     <PlainGroup {...props} />
   ) : (
-    <CategoryGroup {...props} category={category} />
+    <CategoryGroup {...props} />
   );
 }

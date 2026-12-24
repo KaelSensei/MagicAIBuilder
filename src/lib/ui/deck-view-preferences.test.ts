@@ -102,7 +102,7 @@ describe("the view and the card size of the deck editor (I-37 requirement 2.2)",
   });
 
   it("opens the grid when the browser holds a view the editor does not offer", async () => {
-    storeBlob({ viewMode: "table" });
+    storeBlob({ viewMode: "carousel" });
 
     await useDeckViewPreferencesStore.persist.rehydrate();
 
@@ -191,9 +191,50 @@ describe("the stacks (I-37 requirements 2.4 and 2.7)", () => {
   );
 
   it("give way to the list on a narrow screen when the browser holds something else than a yes", async () => {
-    storeBlob({ viewMode: "stacks", stacksOnNarrow: "yes" });
+    storeBlob({ viewMode: "stacks", wideOnNarrow: "yes" });
 
     await useDeckViewPreferencesStore.persist.rehydrate();
+
+    expect(shownOn("narrow")).toBe("list");
+  });
+
+  it("stay on a phone that chose them under the setting's first name", async () => {
+    storeBlob({ viewMode: "stacks", stacksOnNarrow: true });
+
+    await useDeckViewPreferencesStore.persist.rehydrate();
+
+    expect(shownOn("narrow")).toBe("stacks");
+  });
+});
+
+describe("the table (I-37 requirements 2.5 and 2.7)", () => {
+  const choose = useDeckViewPreferencesStore.getState().setViewMode;
+
+  it("comes back after a reload, on the wide screen it was chosen on", async () => {
+    setScreenWidth(1440);
+    choose("table");
+
+    await reload();
+
+    expect(shownOn("wide")).toBe("table");
+    expect(shownOn("narrow")).toBe("list");
+  });
+
+  it("stays on a narrow screen when it was chosen there, reloads included", async () => {
+    setScreenWidth(390);
+    choose("table");
+
+    await reload();
+
+    expect(shownOn("narrow")).toBe("table");
+  });
+
+  it("is not chosen for a narrow screen because the stacks were", () => {
+    setScreenWidth(390);
+    choose("stacks");
+
+    setScreenWidth(1440);
+    choose("table");
 
     expect(shownOn("narrow")).toBe("list");
   });
@@ -297,7 +338,7 @@ describe("readDeckViewPreferences", () => {
       expect(readDeckViewPreferences(persisted)).toEqual({
         viewMode: "grid",
         gridCols: 6,
-        stacksOnNarrow: false,
+        wideOnNarrow: false,
         foldedGroups: {},
       });
     }
