@@ -45,6 +45,7 @@ import { FirstBuildChecklistSlot } from "@/components/onboarding/FirstBuildCheck
 import { StartPanel } from "@/components/onboarding/StartPanel";
 import { DeckStats } from "@/components/deck/DeckStats";
 import { DrawOddsPanel } from "@/components/deck/DrawOddsPanel";
+import { OpeningSimulationSlot } from "@/components/deck/OpeningSimulationSlot";
 import { BracketIndicator } from "@/components/deck/BracketIndicator";
 import { DeckDetailsPanel } from "@/components/deck/DeckDetailsPanel";
 import { useDeckBracketAssessment } from "@/components/deck/use-deck-bracket-assessment";
@@ -1427,6 +1428,7 @@ export default function BuilderPage() {
             {/* The library is deck.cards: the commander rows of
                 deckAnalysisCards are in the command zone, not drawn. */}
             <DrawOddsPanel deck={deck} />
+            <OpeningSimulationSlot deck={deck} />
           </motion.div>
 
           {/* Mobile bottom tab bar */}

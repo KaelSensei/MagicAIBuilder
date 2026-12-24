@@ -430,6 +430,31 @@ When a question has no answer — an empty main deck, a blank minimum, or a turn
 
 Under the question, **Lands in the opening hand** answers the land questions players ask most, without any input. It gives the lands an opening seven holds on average (a 99-card library with 36 lands averages 2.5), a table of the chance of exactly 0 to 7 lands in that seven, and a table of the chance of having drawn at least N lands by turn N, for turns 1 to 7, which is what a land drop every turn needs. Each chance is rounded to one decimal, so the first table may not add up to exactly 100%. The turns follow the same one-draw-per-turn rule as the question. The section counts the opening seven and the draws only: no mulligan, no ramp and no color, so it does not say whether a spell is castable on curve. With no main-deck card, or no land, it says so instead of showing a table of zeros.
 
+### Simulated Opening Hands
+
+Draw Odds answers one exact question about one hand. This section plays the start of 10,000 games with your deck instead, mulligans included, and reports what happened. It is closed until you press its title, under Draw Odds, and it saves nothing.
+
+Press **Run the simulation** to get three tables:
+
+- **Hands kept** — how often the first seven cards are kept, then each hand that follows a mulligan, with the number of hands dealt.
+- **A land to play every turn** — how often you have drawn at least as many lands as the turn number, on turns 2 to 5.
+- **A land for each color** — for each color your cards ask for, how often you have drawn a land that makes it, on turns 2 to 5.
+
+**Likely range.** A simulation depends on luck, so every figure has a range beside it. About 95 times out of 100, a range worked out this way holds the figure an endless simulation would give. It comes from the number of hands or games behind the figure: the fewer there are, the wider it is.
+
+**Seed.** The seed decides every shuffle. The same seed with the same deck gives the same figures, to the last digit, on any device. Copy it to repeat a result or to let someone else check it. **New seed** draws another one. When you change the deck, a line says that the figures are those of the earlier list until you run the simulation again.
+
+What the simulation assumes, listed under the button:
+
+- **One fixed mulligan rule.** It keeps a hand with 2 to 5 lands, and any hand of five cards. The rule makes runs comparable; it is not advice, since it looks at nothing but lands.
+- **The game's own mulligans.** In the formats usually played with more than two players, the first mulligan is free. Each other one puts one more card on the bottom: lands above three first, then the most expensive spells.
+- **One draw and one land each turn**, with the same turn-1 draw rule as Draw Odds.
+- **Lands only.** Mana rocks, mana creatures, spells that find lands and card draw are left out. A spell that can be played as a land counts as a land. A land whose colors depend on your opponents counts for no color.
+
+The figures differ from those of the panels beside it. **Draw Odds** and **Turn 1 Playability** are exact and count one hand of seven without a mulligan. Draw Odds also counts the cards filed under Lands, and the section says so when the two land counts differ. The **Mana Base Check** asks for enough sources to cast demanding spells on time; here, one land of a color is enough.
+
+The simulation runs in your browser and stops when you close the section. The main deck needs at least 12 cards, or 11 in a two-player format, and at least one land.
+
 ### Cards in Your Language
 
 When you open the printing selector, the app looks for printings of that card in your interface language and shows the name, type line and rules text as they are actually printed on the card.
