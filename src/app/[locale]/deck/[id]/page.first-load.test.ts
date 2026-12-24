@@ -1,0 +1,51 @@
+/**
+ * The pages of a deck someone else built load the Stacks and the Text view only
+ * once a reader chooses them (I-71 slice 7,
+ * docs/product/specs/i71-speed-uptime-and-recovery.md 2.1 and 2.2), and neither
+ * page nor view ever loads what edits a deck (I-37 requirement 2.8).
+ *
+ * It walks the static imports (`test/first-load-graph`). The build's own measure
+ * is `scripts/check-bundle-budget.mjs`, in CI.
+ */
+import { describe, expect, it } from "vitest";
+import { dynamicTargetsOf, staticGraphOf } from "@/test/first-load-graph";
+
+const PAGES = [
+  "src/app/[locale]/deck/[id]/page.tsx",
+  "src/app/[locale]/share/[token]/page.tsx",
+];
+
+const VIEWS = [
+  "src/components/deck/ReaderStacksView.tsx",
+  "src/components/deck/ReaderTextView.tsx",
+];
+
+/** The builder's store, and the parts of its views that write to it or drag. */
+const EDITING = [
+  "src/lib/deck/store.ts",
+  "src/components/deck/DeckCardGroup.tsx",
+  "src/components/deck/StackCard.tsx",
+  "src/components/deck/StackCardActions.tsx",
+  "src/components/deck/StackCardBand.tsx",
+  "src/components/deck/TextView.tsx",
+  "src/components/deck/TextViewSection.tsx",
+];
+
+describe.each(PAGES)("the first load of %s", (page) => {
+  const firstLoad = staticGraphOf(page);
+
+  it("leaves both views to a dynamic import", () => {
+    const onDemand = dynamicTargetsOf(firstLoad);
+
+    expect(VIEWS.filter((view) => firstLoad.has(view))).toEqual([]);
+    expect(VIEWS.filter((view) => !onDemand.has(view))).toEqual([]);
+  });
+});
+
+describe.each([...PAGES, ...VIEWS])("%s", (entry) => {
+  it("reaches nothing that edits a deck", () => {
+    const reached = staticGraphOf(entry);
+
+    expect(EDITING.filter((file) => reached.has(file))).toEqual([]);
+  });
+});

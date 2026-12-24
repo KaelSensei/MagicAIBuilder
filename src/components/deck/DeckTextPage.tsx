@@ -25,6 +25,8 @@ interface DeckTextPageProps {
   readonly notes: string;
   /** The list to copy. */
   readonly text: string;
+  /** Whether the reader may ask for the prices. */
+  readonly hasPrices?: boolean;
   readonly sections: readonly TextSection[];
   /** Draws one section; the caller gives it its key. */
   readonly renderSection: (section: TextSection) => ReactNode;
@@ -37,13 +39,18 @@ export function DeckTextPage({
   count,
   notes,
   text,
+  hasPrices,
   sections,
   renderSection,
 }: DeckTextPageProps) {
   const t = useTranslations("builder.viewMode");
   return (
     <section aria-label={t("textView")} className="space-y-3">
-      <TextViewActions text={text} isEmpty={sections.length === 0} />
+      <TextViewActions
+        text={text}
+        isEmpty={sections.length === 0}
+        hasPrices={hasPrices}
+      />
       <p className="text-xs text-[var(--text-secondary)]">
         <span className="text-[var(--text-primary)] tabular-nums">{count}</span>
         {notes && ` · ${notes}`}

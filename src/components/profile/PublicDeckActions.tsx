@@ -29,6 +29,7 @@ import { useDeckFork } from "@/hooks/useDeckFork";
 import type { ForkCredit } from "@/lib/deck/fork-credit";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
 import { shareLinkOrCopy } from "@/lib/share-or-copy";
+import { printPageWithoutText } from "@/lib/ui/print-page";
 import { InspiredForksLine } from "./InspiredForksLine";
 
 /**
@@ -218,7 +219,7 @@ export function PublicDeckActions({
         <Button
           variant="secondary"
           size="icon"
-          onClick={() => window.print()}
+          onClick={printPageWithoutText}
           aria-label={t("public.printGuide")}
           className={ICON_ACTION_CLASS}
         >

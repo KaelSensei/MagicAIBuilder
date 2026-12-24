@@ -46,14 +46,21 @@ export interface TextSection {
   readonly foldable?: CardGroup;
 }
 
+/** What a text shows, and in which words. */
+interface TextSectionOptions {
+  /** Names a group of the main deck in the reader's language. */
+  readonly groupName: (group: CardGroup) => string;
+  /** Whether the reader may ask for the prices; without them none shows. */
+  readonly hasPrices?: boolean;
+}
+
 /** Turns a card into its line. */
-function useTextLine(): (card: DeckCard) => TextLine {
+function useTextLine(showPrice: boolean): (card: DeckCard) => TextLine {
   const t = useTranslations("deck.stats");
   const locale = useLocale();
   const translationOf = useLocalizedDeckLookup();
   const wordsOf = useManaCostWords();
   const showManaCost = useDeckTextPreferencesStore((s) => s.manaCost);
-  const showPrice = useDeckTextPreferencesStore((s) => s.price);
   const priceOf = ({ price }: DeckCard) =>
     price === null ? t("groupNoPrice") : formatUsdPrice(locale, price);
   return (card) => ({
@@ -71,16 +78,16 @@ function useTextLine(): (card: DeckCard) => TextLine {
  * The sections of a deck's text.
  *
  * @param parts - the text, as `deckText` returns it
- * @param groupName - names a group of the main deck in the reader's language
+ * @param options - how its groups are named, and whether prices may show
  */
 export function useTextSections(
   parts: readonly DeckTextPart[],
-  groupName: (group: CardGroup) => string
+  { groupName, hasPrices = true }: TextSectionOptions
 ): readonly TextSection[] {
   const t = useTranslations("deck.export.registrationSheet");
-  const showPrice = useDeckTextPreferencesStore((s) => s.price);
+  const showPrice = useDeckTextPreferencesStore((s) => s.price) && hasPrices;
   const countOf = useGroupCount();
-  const lineOf = useTextLine();
+  const lineOf = useTextLine(showPrice);
   return parts.map(({ kind, group }) => {
     const headed = headedCards(group);
     return {
