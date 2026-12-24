@@ -664,9 +664,6 @@
     }
   },
   "src/components/deck/DeckEditor.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    },
     "complexity": {
       "count": 1
     },

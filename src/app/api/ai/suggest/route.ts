@@ -539,6 +539,7 @@ async function enrichSuggestionEvidence(
       ...deck,
       observedAt: new Date().toISOString(),
       deckCardNames: req.cardNames,
+      format: req.format ?? "commander",
     }),
   };
 }

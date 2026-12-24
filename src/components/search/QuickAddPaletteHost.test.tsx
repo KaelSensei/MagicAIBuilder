@@ -1,10 +1,19 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { renderWithProviders } from "@/test/render";
 import { setupMsw } from "@/test/msw";
 import { QuickAddPaletteHost } from "./QuickAddPaletteHost";
+import { quickAddPaletteCode } from "./QuickAddPaletteSlot";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
 const SIMIC = { legality: "commander", identityClause: "id<=UG" };
@@ -37,6 +46,9 @@ const server = setupMsw(
     return HttpResponse.json({ hit: true, data: searchPage(cards) });
   })
 );
+
+// The palette's code loads on demand; here it has arrived, so it opens at once.
+beforeAll(() => quickAddPaletteCode.load());
 
 describe("QuickAddPaletteHost", () => {
   beforeEach(() => {

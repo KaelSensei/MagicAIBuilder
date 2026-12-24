@@ -11,12 +11,14 @@
  */
 import { useCallback, useRef, useState } from "react";
 import type { DeckViewFilter } from "@/lib/deck/deck-view-filter";
+import type { DeckCard } from "@/lib/deck/types";
 
-/** A filter, its deck, and that deck's copies by name when the player set it. */
+/** A filter, its deck, and that deck's rows when the player set it. */
 export interface FilterSession {
   readonly deckId: string;
   readonly filter: DeckViewFilter;
-  readonly known: ReadonlyMap<string, number>;
+  /** The rows of every zone. */
+  readonly known: readonly DeckCard[];
 }
 
 /** The filter's state, and the focus a press outside the editor hands to it. */
