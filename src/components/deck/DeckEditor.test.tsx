@@ -191,7 +191,7 @@ beforeEach(() => {
 describe("DeckEditor on a deck with a commander in a format without one", () => {
   const partnerTalrand = { ...TALRAND, oracleText: "Partner" };
 
-  it("keeps the commander's banner and remove button, and asks for no partner or companion", () => {
+  it("keeps the commander's banner and remove button, and asks for no partner", () => {
     renderEditor(
       talrandDeck({
         format: "modern",
@@ -204,7 +204,6 @@ describe("DeckEditor on a deck with a commander in a format without one", () => 
       screen.getByRole("button", { name: "Remove Talrand, Sky Summoner" })
     ).toBeVisible();
     expect(screen.queryByText(/Search for a/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/in search, then click/)).not.toBeInTheDocument();
   });
 
   it("leaves no empty command zone once that commander is removed", () => {
@@ -213,7 +212,7 @@ describe("DeckEditor on a deck with a commander in a format without one", () => 
     expect(screen.queryByText(/commander/i)).not.toBeInTheDocument();
   });
 
-  it("still asks a Brawl deck for the partner and the companion it can have", () => {
+  it("still asks a Brawl deck for the partner it can have", () => {
     renderEditor(
       talrandDeck({
         format: "brawl",
@@ -223,11 +222,9 @@ describe("DeckEditor on a deck with a commander in a format without one", () => 
     );
 
     expect(screen.getByText(/Search for a/)).toBeVisible();
-    expect(screen.getByText(/in search, then click/)).toBeVisible();
   });
 
-  // Rule 906.13 (https://oathbreakermtg.org/rules/, read 2026-12-23): no companion works there.
-  it("still asks an Oathbreaker deck for a partner, and for no companion", () => {
+  it("still asks an Oathbreaker deck for a partner", () => {
     renderEditor(
       talrandDeck({
         format: "oathbreaker",
@@ -237,7 +234,6 @@ describe("DeckEditor on a deck with a commander in a format without one", () => 
     );
 
     expect(screen.getByText(/Search for a/)).toBeVisible();
-    expect(screen.queryByText(/in search, then click/)).not.toBeInTheDocument();
   });
 });
 

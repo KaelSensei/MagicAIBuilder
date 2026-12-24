@@ -81,7 +81,7 @@ export function BanlistAlert({
               <span className="text-xs font-medium text-red-300 max-sm:shrink-0">
                 {t("banlist.deckWarnings")}
               </span>
-              <span className="text-[0.6875rem] text-[var(--text-secondary)] truncate">
+              <span className="text-xs text-[var(--text-secondary)] truncate">
                 {issueSummary}
               </span>
               <span className="ml-auto text-[var(--text-secondary)]">
