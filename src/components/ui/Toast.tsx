@@ -13,8 +13,11 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, CheckCircle2, AlertTriangle, Info, XCircle } from "lucide-react";
+import { useCallbackToThisPage } from "@/hooks/useCallbackToThisPage";
 import { useToastStore } from "@/hooks/useToast";
 import type { Toast, ToastType } from "@/hooks/useToast";
+import { Link } from "@/i18n/navigation";
+import { authPageHref } from "@/lib/auth/callback-url";
 import { toastAnnouncement } from "@/lib/ui/toast-policy";
 import { cn } from "@/components/ui/utils";
 
@@ -65,7 +68,21 @@ function useHoldWhile(id: string, held: boolean): void {
   }, [id, held, hold, release]);
 }
 
-/** One toast: its icon, its text and its dismiss button. */
+/** The way to sign in and come back to this page; following it closes the toast. */
+function SignInLink({ onFollow }: { readonly onFollow: () => void }) {
+  const t = useTranslations("collection");
+  return (
+    <Link
+      href={authPageHref("/auth/signin", useCallbackToThisPage())}
+      onClick={onFollow}
+      className="shrink-0 py-1 text-sm font-medium text-[var(--accent-text)] underline"
+    >
+      {t("signIn")}
+    </Link>
+  );
+}
+
+/** One toast: its icon, its text, its sign-in link if any, and its dismiss button. */
 function ToastItem({ toast }: { readonly toast: Toast }) {
   const t = useTranslations("common");
   // A toast raised by a catalog key (`LocalizedToastKey`) is translated here,
@@ -97,6 +114,9 @@ function ToastItem({ toast }: { readonly toast: Toast }) {
           ? toast.message
           : translate(toast.message.key, toast.message.values)}
       </span>
+      {typeof toast.message === "object" && toast.message.offersSignIn && (
+        <SignInLink onFollow={() => remove(toast.id)} />
+      )}
       <button
         type="button"
         onClick={() => remove(toast.id)}

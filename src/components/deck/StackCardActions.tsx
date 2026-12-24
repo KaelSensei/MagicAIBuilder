@@ -12,6 +12,7 @@
 import { Bookmark, Layers, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { CardCategorySelect } from "@/components/deck/CardCategorySelect";
 import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
 import { RulebreakerAdmissionNote } from "@/components/deck/RulebreakerAdmissionNote";
@@ -57,7 +58,8 @@ export function StackCardActions({
 }: StackCardActionsProps) {
   const t = useTranslations("builder");
   const tCard = useTranslations("card");
-  const removeLabel = t("actions.removeCard", { name: card.name });
+  const name = useLocalizedDeckName(card.name);
+  const removeLabel = t("actions.removeCard", { name });
   return (
     <div
       id={id}
@@ -67,7 +69,7 @@ export function StackCardActions({
         <button
           type="button"
           onClick={() => onMoveToMaybeboard?.(card.id)}
-          aria-label={tCard("moveNamedToMaybeboard", { name: card.name })}
+          aria-label={tCard("moveNamedToMaybeboard", { name })}
           title={t("zoneMoveTargets.toMaybeboard")}
           className={ACTION_CLASS}
         >
@@ -76,7 +78,7 @@ export function StackCardActions({
         <button
           type="button"
           onClick={() => onMoveToSideboard?.(card.id)}
-          aria-label={tCard("moveNamedToSideboard", { name: card.name })}
+          aria-label={tCard("moveNamedToSideboard", { name })}
           title={t("zoneMoveTargets.toSideboard")}
           className={ACTION_CLASS}
         >
@@ -101,7 +103,7 @@ export function StackCardActions({
           />
         )}
         <StackCardGrip
-          cardName={card.name}
+          cardName={name}
           grip={grip}
           className={cn(ACTION_CLASS, "shrink-0 [@media(pointer:fine)]:hidden")}
         />
@@ -115,7 +117,7 @@ export function StackCardActions({
       </div>
       <RulebreakerAdmissionNote
         admission={admission}
-        cardName={card.name}
+        cardName={name}
         layout="tile"
       />
     </div>

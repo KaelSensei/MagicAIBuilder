@@ -135,7 +135,7 @@ describe("dragging a card, read aloud", () => {
       name: "Changer l'édition de Contresort",
     });
 
-    await pickUp("Glisser Counterspell vers une autre zone");
+    await pickUp("Glisser Contresort vers une autre zone");
 
     expect(
       await screen.findByText("Contresort est au-dessus de : Réserve.")
@@ -215,7 +215,7 @@ describe("dragging a card, read aloud", () => {
       openDragArea({ locale: "fr", view });
 
       const grips = await screen.findAllByRole("button", {
-        name: /^Glisser Counterspell/,
+        name: /^Glisser Contresort/,
       });
 
       for (const grip of grips) {

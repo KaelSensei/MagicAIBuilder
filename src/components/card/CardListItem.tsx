@@ -148,6 +148,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
   const t = useTranslations("card");
   const tBuilder = useTranslations("builder");
   const [isOpen, setIsOpen] = useState(false);
+  const name = useLocalizedDeckName(card.name);
   const explanation = getCardRoleExplanation(card);
   let description: string;
 
@@ -169,7 +170,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
     <div className="relative shrink-0 max-sm:group-data-[actions=closed]:hidden">
       <button
         type="button"
-        aria-label={t("roleExplanation.label", { name: card.name })}
+        aria-label={t("roleExplanation.label", { name })}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
         className={ROLE_EXPLANATION_BUTTON_CLASS}
@@ -303,7 +304,7 @@ export function CardListItem({
           )}
         </div>
         <PhoneActionsButton
-          cardName={card.name}
+          cardName={localizedName}
           isOpen={actionsOpen}
           panelId={actionsId}
           onToggle={() => setActionsOpen((open) => !open)}
@@ -331,7 +332,7 @@ export function CardListItem({
               type="button"
               onClick={() => onMoveToMaybeboard(card.id)}
               className={MOVE_TO_MAYBEBOARD_CLASS}
-              aria-label={t("moveNamedToMaybeboard", { name: card.name })}
+              aria-label={t("moveNamedToMaybeboard", { name: localizedName })}
               title={tBuilder("zoneMoveTargets.toMaybeboard")}
             >
               <Bookmark className="w-3 h-3" />
@@ -342,7 +343,7 @@ export function CardListItem({
               type="button"
               onClick={() => onMoveToSideboard(card.id)}
               className={MOVE_TO_SIDEBOARD_CLASS}
-              aria-label={t("moveNamedToSideboard", { name: card.name })}
+              aria-label={t("moveNamedToSideboard", { name: localizedName })}
               title={tBuilder("zoneMoveTargets.toSideboard")}
             >
               <Layers className="w-3 h-3" />
@@ -354,7 +355,7 @@ export function CardListItem({
             type="button"
             onClick={() => onRemove(card.id)}
             className={REMOVE_CLASS}
-            aria-label={t("removeNamed", { name: card.name })}
+            aria-label={t("removeNamed", { name: localizedName })}
           >
             <X className="w-3 h-3" />
           </button>

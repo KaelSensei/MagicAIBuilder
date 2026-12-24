@@ -13,7 +13,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Header } from "@/components/layout/Header";
 import { PlayerStatsView } from "@/components/stats/PlayerStatsView";
-import { redirect } from "@/i18n/navigation";
+import { getPathname, redirect } from "@/i18n/navigation";
 import { auth } from "@/lib/auth/config";
 import {
   readPlayerStatsReport,
@@ -25,8 +25,17 @@ interface Params {
   readonly params: Promise<{ locale: string }>;
 }
 
-/** The sign-in page, back to `/stats` once signed in. */
-const SIGN_IN = { pathname: "/auth/signin", query: { callbackUrl: "/stats" } };
+/**
+ * Sends the reader to sign-in, and back to `/stats` once signed in. The auth
+ * forms open the return address as it is, so it carries the locale's prefix.
+ */
+function redirectToSignIn(locale: string): never {
+  const callbackUrl = getPathname({ href: "/stats", locale });
+  return redirect({
+    href: { pathname: "/auth/signin", query: { callbackUrl } },
+    locale,
+  });
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("stats");
@@ -37,11 +46,11 @@ export default async function StatsPage({ params }: Params) {
   const { locale } = await params;
   const session = await auth();
   const userId = session?.user?.id;
-  if (!userId) return redirect({ href: SIGN_IN, locale });
+  if (!userId) return redirectToSignIn(locale);
 
   const now = new Date();
   const read = await readCurrentYear(userId, now);
-  if (read?.kind === "no-account") return redirect({ href: SIGN_IN, locale });
+  if (read?.kind === "no-account") return redirectToSignIn(locale);
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">

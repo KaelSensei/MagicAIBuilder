@@ -15,6 +15,7 @@ import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { ZONE_LABEL_KEYS } from "@/components/builder/zone-label-keys";
 import { CardListItem } from "@/components/card/CardListItem";
+import { useLocalizeDeckCard } from "@/components/card/LocalizedDeckTextContext";
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
 import { BulkSelectBar } from "@/components/deck/BulkSelectBar";
 import { CardSelectBox } from "@/components/deck/CardSelectBox";
@@ -99,6 +100,7 @@ export function SecondaryZoneContent({
   const isFilteredOut = cards.length === 0 && zoneCards.length > 0;
   const t = useTranslations("builder");
   const tCard = useTranslations("card");
+  const localize = useLocalizeDeckCard();
 
   const moveTargets = useMemo(() => {
     const targets: Record<
@@ -178,6 +180,7 @@ export function SecondaryZoneContent({
       <div className={gridColsClass(gridCols)}>
         {cards.map((card) => {
           const isSelected = selection.ids.has(card.id);
+          const { name } = localize(card);
           return (
             <div
               key={card.id}
@@ -185,7 +188,7 @@ export function SecondaryZoneContent({
               className="relative group/card"
             >
               <CardSelectBox
-                cardName={card.name}
+                cardName={name}
                 isSelected={isSelected}
                 onToggle={(extend) => selection.toggle(card.id, extend)}
                 className="absolute top-1 right-1 z-20"
@@ -207,7 +210,7 @@ export function SecondaryZoneContent({
                   onRemoveCard(card.id);
                 }}
                 className="absolute top-1 left-1 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg z-10"
-                aria-label={t("actions.removeCard", { name: card.name })}
+                aria-label={t("actions.removeCard", { name })}
               >
                 ×
               </button>
@@ -218,7 +221,7 @@ export function SecondaryZoneContent({
                     key={targetZone}
                     onClick={() => moveCardToZone(card.id, targetZone)}
                     className="min-h-8 rounded bg-black/80 px-1.5 py-1 text-[0.6875rem] text-white hover:bg-black"
-                    aria-label={tCard(namedKey, { name: card.name })}
+                    aria-label={tCard(namedKey, { name })}
                     title={title}
                   >
                     {label}
@@ -235,6 +238,7 @@ export function SecondaryZoneContent({
       <>
         {cards.map((card) => {
           const isSelected = selection.ids.has(card.id);
+          const { name } = localize(card);
           return (
             <div
               key={card.id}
@@ -245,7 +249,7 @@ export function SecondaryZoneContent({
               )}
             >
               <CardSelectBox
-                cardName={card.name}
+                cardName={name}
                 isSelected={isSelected}
                 onToggle={(extend) => selection.toggle(card.id, extend)}
                 // The box keeps its size; the area around it takes the tap.
@@ -270,7 +274,7 @@ export function SecondaryZoneContent({
                     key={z}
                     onClick={() => moveCardToZone(card.id, z)}
                     className="min-h-8 text-[0.6875rem] px-1 py-0.5 rounded border border-[var(--line)] hover:border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                    aria-label={tCard(namedKey, { name: card.name })}
+                    aria-label={tCard(namedKey, { name })}
                     title={title}
                   >
                     {label}
