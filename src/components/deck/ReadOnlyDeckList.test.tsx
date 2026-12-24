@@ -8,7 +8,6 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { renderWithIntl, type TestLocale } from "@/test/render-with-intl";
-import { useReaderViewPreferencesStore } from "@/lib/ui/reader-view-preferences";
 import type { ReadOnlyCard } from "./ReadOnlyCardGroups";
 import { ReadOnlyDeckList } from "./ReadOnlyDeckList";
 
@@ -47,10 +46,7 @@ const CARDS = [ISLAND, SOL_RING, COUNTERSPELL, MANA_VAULT];
 
 // The page remembers its reader's view in the browser, which every test here shares.
 beforeEach(() => {
-  useReaderViewPreferencesStore.setState(
-    useReaderViewPreferencesStore.getInitialState(),
-    true
-  );
+  localStorage.clear();
 });
 
 /** Renders the list, and records the card it asks the page to show beside it. */

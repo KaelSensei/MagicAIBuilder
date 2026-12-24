@@ -31,6 +31,16 @@ const EDITING = [
   "src/components/deck/TextViewSection.tsx",
 ];
 
+/**
+ * What the builder already has and these pages do not: the bundler would put a
+ * part both reach in a file of its own, which makes the builder's first load
+ * grow.
+ */
+const OF_THE_BUILDER = [
+  "src/lib/deck/store-factories.ts",
+  "src/components/card/LocalizedDeckTextContext.tsx",
+];
+
 describe.each(PAGES)("the first load of %s", (page) => {
   const firstLoad = staticGraphOf(page);
 
@@ -47,5 +57,13 @@ describe.each([...PAGES, ...VIEWS])("%s", (entry) => {
     const reached = staticGraphOf(entry);
 
     expect(EDITING.filter((file) => reached.has(file))).toEqual([]);
+  });
+});
+
+describe.each(VIEWS)("%s", (view) => {
+  it("brings none of the builder's own modules", () => {
+    const reached = staticGraphOf(view);
+
+    expect(OF_THE_BUILDER.filter((file) => reached.has(file))).toEqual([]);
   });
 });

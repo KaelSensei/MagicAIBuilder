@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/SegmentedControl";
 import { useShownReaderView } from "@/hooks/useShownReaderView";
 import {
-  useReaderViewPreferencesStore,
+  chooseReaderView,
   type ReaderView,
 } from "@/lib/ui/reader-view-preferences";
 
@@ -26,7 +26,6 @@ export function ReaderViewSwitch() {
   const t = useTranslations("deck.share");
   const tViews = useTranslations("builder.viewMode");
   const view = useShownReaderView();
-  const setView = useReaderViewPreferencesStore((state) => state.setView);
   const views: readonly SegmentedOption<ReaderView>[] = [
     {
       value: "list",
@@ -59,7 +58,7 @@ export function ReaderViewSwitch() {
       aria-label={t("layout")}
       options={views}
       value={view}
-      onChange={setView}
+      onChange={chooseReaderView}
       className="shrink-0"
     />
   );

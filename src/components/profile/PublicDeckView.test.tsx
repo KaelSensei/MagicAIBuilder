@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { renderWithIntl } from "@/test/render-with-intl";
 import type { PublicDeck } from "@/lib/deck/public-deck";
-import { useReaderViewPreferencesStore } from "@/lib/ui/reader-view-preferences";
 import { PublicDeckView } from "./PublicDeckView";
 
 vi.mock(
@@ -67,10 +66,7 @@ const deck: PublicDeck = {
 
 // The page remembers its reader's view in the browser, which every test here shares.
 beforeEach(() => {
-  useReaderViewPreferencesStore.setState(
-    useReaderViewPreferencesStore.getInitialState(),
-    true
-  );
+  localStorage.clear();
 });
 
 describe("PublicDeckView card count", () => {

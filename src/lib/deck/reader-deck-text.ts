@@ -6,19 +6,21 @@
  * Deck building, pure. `deck-text` decides the headings and writes the copy. The
  * groups are the page's own, so the Sideboard's and Considering's cards stay
  * where the page's list shows them, under their category; the copy puts them
- * under the heading of their zone. It names every field it reads, as the
- * visitor's export does (`viewer-export-deck`), so no note and no price reaches
- * the text.
+ * under the heading of their zone. `viewerDeckCard` keeps notes and prices out.
  *
  * @module deck/reader-deck-text
  */
 import { commandSlotOf, type CommandSlot } from "./bulk-edit-command-zone";
-import { deckText, deckTextToCopy, type DeckTextPart } from "./deck-text";
+import {
+  deckText,
+  deckTextToCopy,
+  type DeckOfText,
+  type DeckTextPart,
+} from "./deck-text";
 import { isDeckFormat, type DeckFormat } from "./formats";
 import { DEFAULT_SORT_PREFERENCE } from "./sort";
-import { createEmptyDeck } from "./store-factories";
 import type { DeckCard } from "./types";
-import { viewerDeckCard, type ViewerExportRow } from "./viewer-export-deck";
+import { viewerDeckCard, type ViewerExportRow } from "./viewer-deck-card";
 
 /** What the text reads from a stored row, public or shared. */
 export type ReaderTextRow = ViewerExportRow & {
@@ -69,11 +71,13 @@ export function readerDeckText({
   };
   const readFormat = isDeckFormat(format) ? format : "commander";
   // Its own cards stay empty: the page's groups hold them all, whatever their zone.
-  const deck = {
-    ...createEmptyDeck("", "", readFormat),
+  const deck: DeckOfText = {
+    format: readFormat,
     commander: cardIn("commander"),
     partner: cardIn("partner"),
     companion: cardIn("companion"),
+    cards: [],
+    maybeboard: [],
   };
   const parts = deckText({
     deck,

@@ -6,17 +6,26 @@
  *
  * @module hooks/useShownReaderView
  */
+import { useSyncExternalStore } from "react";
 import { useIsNarrowScreen } from "@/lib/ui/narrow-screen";
 import {
+  DEFAULT_READER_CHOICE,
+  rememberedReaderChoice,
   shownReaderView,
-  useReaderViewPreferencesStore,
+  subscribeToReaderChoice,
   type ReaderView,
 } from "@/lib/ui/reader-view-preferences";
 
-/** The view on screen; it follows the reader's choice and the screen's width. */
+/**
+ * The view on screen; it follows the reader's choice and the screen's width. The
+ * server renders the list, and the browser corrects it after hydration.
+ */
 export function useShownReaderView(): ReaderView {
   const isNarrow = useIsNarrowScreen();
-  return useReaderViewPreferencesStore((state) =>
-    shownReaderView(state, isNarrow)
+  const choice = useSyncExternalStore(
+    subscribeToReaderChoice,
+    rememberedReaderChoice,
+    () => DEFAULT_READER_CHOICE
   );
+  return shownReaderView(choice, isNarrow);
 }

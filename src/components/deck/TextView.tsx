@@ -100,13 +100,17 @@ export function TextView(props: TextViewProps) {
   const countOf = useCardCount(props);
   const notesOn = useNotes(props);
   const groupName = useGroupName();
+  const translationOf = useLocalizedDeckLookup();
   const parts = deckText({
     deck,
     groups: cardGroups,
     matches,
     sort: { sortField, sortDirection },
   });
-  const sections = useTextSections(parts, { groupName });
+  const sections = useTextSections(parts, {
+    groupName,
+    cardName: (englishName) => translationOf(englishName)?.name ?? englishName,
+  });
   if (sections.length === 0 && !matches) {
     return (
       <p className="flex h-32 items-center justify-center text-sm text-[var(--text-secondary)]">

@@ -10,7 +10,6 @@
  * @module deck/use-text-sections
  */
 import { useLocale, useTranslations } from "next-intl";
-import { useLocalizedDeckLookup } from "@/components/card/LocalizedDeckTextContext";
 import { headedCards, useGroupCount } from "@/components/deck/DeckGroupHeading";
 import { useManaCostWords } from "@/hooks/useManaCostWords";
 import { formatUsdPrice } from "@/i18n/number-format";
@@ -50,15 +49,19 @@ export interface TextSection {
 interface TextSectionOptions {
   /** Names a group of the main deck in the reader's language. */
   readonly groupName: (group: CardGroup) => string;
+  /** Names a card in the reader's language; its English name by default. */
+  readonly cardName?: (englishName: string) => string;
   /** Whether the reader may ask for the prices; without them none shows. */
   readonly hasPrices?: boolean;
 }
 
 /** Turns a card into its line. */
-function useTextLine(showPrice: boolean): (card: DeckCard) => TextLine {
+function useTextLine(
+  showPrice: boolean,
+  cardName: (englishName: string) => string
+): (card: DeckCard) => TextLine {
   const t = useTranslations("deck.stats");
   const locale = useLocale();
-  const translationOf = useLocalizedDeckLookup();
   const wordsOf = useManaCostWords();
   const showManaCost = useDeckTextPreferencesStore((s) => s.manaCost);
   const priceOf = ({ price }: DeckCard) =>
@@ -66,7 +69,7 @@ function useTextLine(showPrice: boolean): (card: DeckCard) => TextLine {
   return (card) => ({
     id: card.id,
     quantity: card.quantity,
-    name: translationOf(card.name)?.name ?? card.name,
+    name: cardName(card.name),
     ...(showManaCost && card.manaCost !== ""
       ? { manaCost: card.manaCost, costInWords: wordsOf(card.manaCost) }
       : {}),
@@ -82,12 +85,16 @@ function useTextLine(showPrice: boolean): (card: DeckCard) => TextLine {
  */
 export function useTextSections(
   parts: readonly DeckTextPart[],
-  { groupName, hasPrices = true }: TextSectionOptions
+  {
+    groupName,
+    cardName = (englishName) => englishName,
+    hasPrices = true,
+  }: TextSectionOptions
 ): readonly TextSection[] {
   const t = useTranslations("deck.export.registrationSheet");
   const showPrice = useDeckTextPreferencesStore((s) => s.price) && hasPrices;
   const countOf = useGroupCount();
-  const lineOf = useTextLine(showPrice);
+  const lineOf = useTextLine(showPrice, cardName);
   return parts.map(({ kind, group }) => {
     const headed = headedCards(group);
     return {

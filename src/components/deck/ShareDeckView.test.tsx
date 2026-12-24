@@ -14,7 +14,6 @@ import {
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
 import { computeDeckStats } from "@/lib/deck/stats";
 import type { Deck, DeckCard } from "@/lib/deck/types";
-import { useReaderViewPreferencesStore } from "@/lib/ui/reader-view-preferences";
 import { ManaCurve } from "./ManaCurve";
 import { ShareDeckView } from "./ShareDeckView";
 
@@ -35,10 +34,7 @@ vi.mock(
 
 // The page remembers its reader's view in the browser, which every test here shares.
 beforeEach(() => {
-  useReaderViewPreferencesStore.setState(
-    useReaderViewPreferencesStore.getInitialState(),
-    true
-  );
+  localStorage.clear();
 });
 
 /** Where the share link's table view lives. */

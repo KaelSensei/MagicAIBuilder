@@ -18,10 +18,6 @@ import {
   it,
   vi,
 } from "vitest";
-import {
-  READER_VIEW_PREFERENCES_STORAGE_KEY,
-  useReaderViewPreferencesStore,
-} from "@/lib/ui/reader-view-preferences";
 import { useDeckTextPreferencesStore } from "@/lib/ui/deck-text-preferences";
 import { renderWithIntl, type TestLocale } from "@/test/render-with-intl";
 import type { ReadOnlyCard } from "./ReadOnlyCardGroups";
@@ -84,16 +80,9 @@ function setNarrow(matches: boolean): void {
   }));
 }
 
-/** Loads the page again: memory is lost, what the browser stored is read back. */
-async function reload(): Promise<void> {
+/** Loads the page again: only what the browser stored is left. */
+function reload(): void {
   cleanup();
-  const stored = localStorage.getItem(READER_VIEW_PREFERENCES_STORAGE_KEY);
-  useReaderViewPreferencesStore.setState(
-    useReaderViewPreferencesStore.getInitialState(),
-    true
-  );
-  localStorage.setItem(READER_VIEW_PREFERENCES_STORAGE_KEY, stored ?? "null");
-  await useReaderViewPreferencesStore.persist.rehydrate();
   openPage();
 }
 
@@ -117,10 +106,7 @@ beforeAll(async () => {
 beforeEach(() => {
   writeText.mockClear();
   vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
-  useReaderViewPreferencesStore.setState(
-    useReaderViewPreferencesStore.getInitialState(),
-    true
-  );
+  localStorage.clear();
   useDeckTextPreferencesStore.setState(
     useDeckTextPreferencesStore.getInitialState(),
     true
@@ -155,7 +141,7 @@ describe("the way to a view", () => {
       openPage();
       await press(view);
 
-      await reload();
+      reload();
 
       expect(button(view)).toHaveAttribute("aria-pressed", "true");
       expect(button("List view")).toHaveAttribute("aria-pressed", "false");
@@ -166,7 +152,7 @@ describe("the way to a view", () => {
     openPage();
     await press("Stacks view");
     setNarrow(true);
-    await reload();
+    reload();
     expect(button("List view")).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByRole("region", { name: "Stacks view" })).toBeNull();
 
