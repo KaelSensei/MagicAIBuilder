@@ -22,6 +22,11 @@ for (const width of [360, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/deck/${deckId}`);
 
+      const stacksChoice = page.getByRole("button", { name: "Stacks view" });
+      const target = await stacksChoice.boundingBox();
+      expect(target?.width).toBeGreaterThanOrEqual(TOUCH_TARGET);
+      expect(target?.height).toBeGreaterThanOrEqual(TOUCH_TARGET);
+
       await chooseReaderView(page, "Stacks view");
       const stacks = page.getByRole("region", { name: "Stacks view" });
       const mountains = stacks.getByRole("button", { name: "35 Mountain" });

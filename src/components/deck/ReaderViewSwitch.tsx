@@ -59,7 +59,8 @@ export function ReaderViewSwitch() {
       options={views}
       value={view}
       onChange={chooseReaderView}
-      className="shrink-0"
+      // Under a finger, every control is a 44 px target (I-117 requirement 6.1).
+      className="shrink-0 [@media(pointer:coarse)]:[&_button]:min-h-11 [@media(pointer:coarse)]:[&_button]:min-w-11 [@media(pointer:coarse)]:[&_button]:justify-center"
     />
   );
 }
