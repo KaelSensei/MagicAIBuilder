@@ -935,11 +935,14 @@ export interface DeckStore {
   /**
    * Files cards of the open deck under a category together: one undo entry, one
    * message for the failures. A card already filed there is left out.
+   *
+   * @returns the copies of these cards the category holds once saved, the ones
+   *   it held already included
    */
   bulkSetCategory: (
     cardIds: readonly string[],
     category: CardCategory
-  ) => Promise<void>;
+  ) => Promise<number>;
   /** Removes cards of the open deck together: one undo entry, one message for the failures. */
   bulkRemoveCards: (cardIds: readonly string[]) => Promise<void>;
 
@@ -1724,14 +1727,13 @@ async function setCategoryTogether(
   store: StoreAccess,
   cardIds: readonly string[],
   category: CardCategory
-): Promise<void> {
+): Promise<number> {
   const { activeDeckId: deckId, decks } = store.get();
-  if (!deckId || !decks[deckId]) return;
-  const asked = new Set(cardIds);
-  const changed = uniqueDeckCards(decks[deckId]).filter(
-    (card) => asked.has(card.id) && card.category !== category
-  );
-  if (changed.length === 0) return;
+  if (!deckId || !decks[deckId]) return 0;
+  const ids = new Set(cardIds);
+  const asked = uniqueDeckCards(decks[deckId]).filter(({ id }) => ids.has(id));
+  const changed = asked.filter((card) => card.category !== category);
+  if (changed.length === 0) return copiesOf(asked);
   const batch = recategorizationOf(deckId, changed, category);
   store.set((state) => ({ undoStack: [...state.undoStack, batch] }));
 
@@ -1748,6 +1750,7 @@ async function setCategoryTogether(
     undoStack: withoutRefusedChanges(state.undoStack, batch, refusedIds),
   }));
   await failures.report();
+  return copiesOf(asked.filter(({ id }) => !refusedIds.has(id)));
 }
 
 /**
@@ -2795,8 +2798,9 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }
   },
 
-  updateCardCategory: (cardId, category) =>
-    setCategoryTogether({ set, get }, [cardId], category),
+  updateCardCategory: async (cardId, category) => {
+    await setCategoryTogether({ set, get }, [cardId], category);
+  },
 
   updateCardQuantity: async (cardId, delta) => {
     const { activeDeckId, decks } = get();
