@@ -60,7 +60,7 @@ function handsKept(page: Page): Locator {
 test("the same seed gives the same simulated figures, after a reload and on a phone too", async ({
   page,
   seededDeck,
-}) => {
+}, testInfo) => {
   // Seeding posts 64 card rows one by one, then two page loads each wait for the cards.
   test.setTimeout(90_000);
   const deckId = await seededDeck.create({
@@ -82,6 +82,8 @@ test("the same seed gives the same simulated figures, after a reload and on a ph
       .getByRole("row", { name: /Turn 5/ })
   ).toContainText(/\d+\.\d%/);
   const figures = await handsKept(page).innerText();
+  await handsKept(page).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath("simulation.png") });
 
   await runWith(page, "7");
   await expect(handsKept(page)).not.toHaveText(figures, {
@@ -100,4 +102,5 @@ test("the same seed gives the same simulated figures, after a reload and on a ph
   if (table === null) throw new Error("The table of the hands kept is hidden.");
   expect(table.x).toBeGreaterThanOrEqual(0);
   expect(table.x + table.width).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: testInfo.outputPath("simulation-phone.png") });
 });
