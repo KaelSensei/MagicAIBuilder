@@ -10,6 +10,7 @@
  * @module ai/english-deck-warning
  */
 import type { CompanionWarning, DeckWarning } from "@/lib/deck/deck-warning";
+import { getFormatConfig } from "@/lib/deck/formats";
 
 /**
  * Words one warning for the prompt.
@@ -56,7 +57,7 @@ function cardsToCheck({
 function englishCompanionWarning(warning: CompanionWarning): string {
   switch (warning.kind) {
     case "companionBanned":
-      return "Lutri is banned as a companion in Commander.";
+      return `Lutri is banned as a companion in ${getFormatConfig(warning.format).label}.`;
     case "companionNotInFormat":
       return "No companion works in Oathbreaker (rule 906.13)";
     case "companionColors":

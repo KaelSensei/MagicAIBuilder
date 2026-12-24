@@ -73,7 +73,7 @@ describe("SuggestionAlternatives", () => {
               curve: { position: "below", deckAverage: 3 },
               colorIdentity: ["R"],
               colorCompatible: false,
-              commanderLegal: true,
+              formatLegality: { format: "commander", legal: true },
               priceUsd: 1,
               verified: true,
             },

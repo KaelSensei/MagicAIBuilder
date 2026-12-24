@@ -68,7 +68,7 @@ function deckDescriptions(
     page: t("description", {
       commander: commander?.name ?? t("unknownCommander"),
       bracket: bracketMessageValue(deck),
-      format: deck.format,
+      format: format.label,
     }),
     preview: deckPreviewDescription(deck, t),
   };

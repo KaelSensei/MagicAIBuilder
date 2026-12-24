@@ -60,6 +60,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   });
 });
 
+import { ALL_FORMATS } from "@/lib/deck/formats";
 import { POST } from "./route";
 
 /** The evidence the route attaches to a suggestion (`SuggestionEvidence`). */
@@ -75,7 +76,9 @@ const EVIDENCE = z.object({
     .nullable(),
   colorIdentity: z.array(z.string()),
   colorCompatible: z.boolean().nullable(),
-  commanderLegal: z.boolean().nullable(),
+  formatLegality: z
+    .object({ format: z.enum(ALL_FORMATS), legal: z.boolean() })
+    .nullable(),
   priceUsd: z.number().nullable(),
   verified: z.boolean(),
 });
@@ -346,7 +349,7 @@ describe("POST /api/ai/suggest event stream", () => {
 
       expect(getSuggestionLegality(monoBlue[0]?.evidence)).toEqual({
         status: "blocked",
-        reasons: ["colorIdentity"],
+        reasons: [{ kind: "colorIdentity" }],
       });
       expect(getSuggestionLegality(claimedRed[0]?.evidence)).toEqual({
         status: "valid",
@@ -378,7 +381,7 @@ describe("POST /api/ai/suggest event stream", () => {
             curve: { position: "below", deckAverage: expect.closeTo(1.91, 2) },
             colorIdentity: ["U"],
             colorCompatible: true,
-            commanderLegal: true,
+            formatLegality: { format: "commander", legal: true },
             priceUsd: 9.8,
             verified: true,
           },

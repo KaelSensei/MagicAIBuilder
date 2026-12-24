@@ -11,6 +11,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Pencil } from "lucide-react";
+import { useStoredFormatName } from "@/hooks/useStoredFormatName";
 import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
 import type { PublicDeck } from "@/lib/deck/public-deck";
 import { publicDeckCardCount } from "@/lib/deck/public-deck-card-count";
@@ -81,6 +82,7 @@ function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
   const commanders = deck.cards.filter(isCommanderRow);
   const totalCards = publicDeckCardCount(deck.cards);
   const commanderNames = commanders.map((card) => card.name).join(" + ");
+  const formatName = useStoredFormatName();
   const bracket = printedTargetBracket(deck);
 
   return (
@@ -100,7 +102,7 @@ function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
             {t("public.bracket", { bracket })}
           </span>
         )}
-        <span className="capitalize">{deck.format}</span>
+        <span>{formatName(deck.format)}</span>
         <span className="tabular-nums">
           {t("share.cardCountLabel", { count: totalCards })}
         </span>

@@ -362,7 +362,7 @@ describe("POST /api/ai/suggest", () => {
       expect.objectContaining({
         role: "ramp",
         manaValue: 2,
-        commanderLegal: true,
+        formatLegality: { format: "commander", legal: true },
         colorCompatible: true,
         priceUsd: 1.25,
         verified: true,
@@ -374,7 +374,7 @@ describe("POST /api/ai/suggest", () => {
         dimension: "budget",
         evidence: expect.objectContaining({
           priceUsd: 0.75,
-          commanderLegal: true,
+          formatLegality: { format: "commander", legal: true },
           verified: true,
         }),
       })

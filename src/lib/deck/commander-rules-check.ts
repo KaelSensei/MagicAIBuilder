@@ -37,11 +37,14 @@ export const COMMANDER_RULE_CITATIONS: Readonly<
 };
 
 /**
- * Formats played under CR 903: Commander and its Brawl option (CR 903.12).
+ * Formats played under CR 903: Commander, its Brawl option (CR 903.12) and Duel
+ * Commander, which "inherits from the Commander format by default" (its rule 104.1,
+ * https://www.duelcommander.org/rules/duelcommander_comprehensiverules/, read 2026-12-24).
  * Oathbreaker is not in the Comprehensive Rules, so it is not checked.
  */
 const CR_903_FORMATS: ReadonlySet<DeckFormat> = new Set<DeckFormat>([
   "commander",
+  "duel",
   "brawl",
 ]);
 

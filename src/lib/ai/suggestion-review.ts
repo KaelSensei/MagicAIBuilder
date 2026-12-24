@@ -3,6 +3,7 @@
  * priority filter, selection toggles, and the net diff to apply.
  */
 import type { CardRemoval, CardSuggestion } from "@/hooks/useAISuggestions";
+import type { DeckFormat } from "@/lib/deck/formats";
 import { normalizeImportedName } from "@/lib/scryfall/name-index";
 import type { SuggestionEvidence } from "./suggestion-evidence";
 
@@ -13,7 +14,10 @@ export interface SuggestionDiff {
   readonly removals: readonly string[];
 }
 
-export type LegalityFailure = "colorIdentity" | "commanderLegality";
+/** Why a verified card cannot join the deck; a legality failure names the deck's format. */
+export type LegalityFailure =
+  | { readonly kind: "colorIdentity" }
+  | { readonly kind: "formatLegality"; readonly format: DeckFormat };
 export type SuggestionLegality =
   | { readonly status: "valid"; readonly reasons: readonly [] }
   | { readonly status: "unverified"; readonly reasons: readonly [] }
@@ -28,8 +32,15 @@ export function getSuggestionLegality(
 ): SuggestionLegality {
   if (!evidence?.verified) return { status: "unverified", reasons: [] };
   const reasons: LegalityFailure[] = [];
-  if (evidence.colorCompatible === false) reasons.push("colorIdentity");
-  if (evidence.commanderLegal === false) reasons.push("commanderLegality");
+  if (evidence.colorCompatible === false) {
+    reasons.push({ kind: "colorIdentity" });
+  }
+  if (evidence.formatLegality?.legal === false) {
+    reasons.push({
+      kind: "formatLegality",
+      format: evidence.formatLegality.format,
+    });
+  }
   return reasons.length > 0
     ? { status: "blocked", reasons }
     : { status: "valid", reasons: [] };

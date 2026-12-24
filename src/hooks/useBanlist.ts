@@ -54,6 +54,29 @@ export function useLocalizedBanlistQuery(format: DeckFormat = "commander") {
   return { data, isLoading: english.isLoading, isError: english.isError };
 }
 
+/**
+ * The cards the format bans as commander only: Scryfall's `restricted` cards, in a format where
+ * that is what the value means (`restrictedMeans`). Asks Scryfall nothing in any other format.
+ */
+export function useBannedAsCommanderQuery(format: DeckFormat) {
+  const { scryfallLegality, restrictedMeans } = getFormatConfig(format);
+  return useQuery({
+    queryKey: ["scryfall", "banned-as-commander", format],
+    queryFn: () => fetchAllPages(`restricted:${scryfallLegality}`),
+    enabled: restrictedMeans === "notAsCommander",
+    staleTime: STALE_TIME_24H,
+    gcTime: STALE_TIME_24H,
+  });
+}
+
+/** The names the format bans as commander only: empty while they load, and where there are none. */
+export function useNotAsCommanderNames(
+  format: DeckFormat
+): ReadonlySet<string> {
+  const { data } = useBannedAsCommanderQuery(format);
+  return useMemo(() => new Set(data?.map((card) => card.name)), [data]);
+}
+
 /** Returns a Set of banned card names for the given format */
 export function useBanlistSet(format: DeckFormat = "commander") {
   const { data } = useBanlistQuery(format);

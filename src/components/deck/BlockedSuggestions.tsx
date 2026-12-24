@@ -3,7 +3,10 @@
 import { ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CardSuggestion } from "@/hooks/useAISuggestions";
-import { getSuggestionLegality } from "@/lib/ai/suggestion-review";
+import {
+  getSuggestionLegality,
+  type LegalityFailure,
+} from "@/lib/ai/suggestion-review";
 
 interface Props {
   readonly suggestions: readonly CardSuggestion[];
@@ -12,6 +15,11 @@ interface Props {
 /** Presents hard legality failures separately from optional strategic advice. */
 export function BlockedSuggestions({ suggestions }: Props) {
   const t = useTranslations("deck.ai.legality");
+  const formatName = useTranslations("deck.format.name");
+  const reasonText = (reason: LegalityFailure): string =>
+    reason.kind === "formatLegality"
+      ? t("formatLegality", { format: formatName(reason.format) })
+      : t(reason.kind);
   if (suggestions.length === 0) return null;
   return (
     <section
@@ -37,7 +45,7 @@ export function BlockedSuggestions({ suggestions }: Props) {
               {suggestion.name}
             </p>
             <p className="text-[0.6875rem] text-red-400">
-              {legality.reasons.map((reason) => t(reason)).join(" · ")}
+              {legality.reasons.map(reasonText).join(" · ")}
             </p>
           </div>
         );

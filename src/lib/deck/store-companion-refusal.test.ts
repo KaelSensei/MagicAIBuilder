@@ -4,8 +4,8 @@
  *
  * Deck-building context. `setCompanion` checks three things, in this order,
  * before it saves anything: the deck has a commander, the card has Companion
- * (CR 702.139a), and the deck's format takes it as a companion: Commander and
- * Brawl refuse Lutri, the Spellchaser, and no companion works in Oathbreaker
+ * (CR 702.139a), and the deck's format takes it as a companion: Commander,
+ * Duel Commander and Brawl refuse Lutri, the Spellchaser, and no companion works in Oathbreaker
  * (its rule 906.13). Each refusal raises one warning toast, sends no request and
  * leaves the companion slot as it was.
  * The browser keeps these checks as player feedback (decisions D3 amendment);
@@ -122,6 +122,7 @@ describe("setCompanion — the companions the store refuses today", () => {
   it.each([
     ["commander", "Commander"],
     ["brawl", "Brawl"],
+    ["duel", "Duel Commander"],
   ] as const)(
     "refuses Lutri, the Spellchaser in a %s deck, and names that format",
     async (format, label) => {

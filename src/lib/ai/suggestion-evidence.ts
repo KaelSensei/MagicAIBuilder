@@ -1,6 +1,6 @@
 /**
  * The checked facts shown beside an AI suggestion: role, curve, colour fit,
- * Commander legality and price, read from the card's Scryfall data.
+ * legality in the deck's format and price, read from the card's Scryfall data.
  *
  * AI copilot context. Pure: the suggest route fetches the cards named by
  * `suggestionLookupNames` and hands them to `attachSuggestionEvidence`; no
@@ -16,6 +16,8 @@ import {
   isOutsideDeckIdentity,
   scryfallIdentityCard,
 } from "@/lib/deck/color-identity";
+import { formatStanding, isLegalInMainDeck } from "@/lib/deck/format-standing";
+import { isDeckFormat, type DeckFormat } from "@/lib/deck/formats";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
@@ -30,6 +32,8 @@ export interface SuggestionEvidenceInput {
 export interface SuggestionEvidenceContext {
   readonly deckColors: readonly string[];
   readonly averageCmc: number;
+  /** The deck's stored format, whose legality is read */
+  readonly format: string;
   /** The commander's and partner's names, for a rulebreaker's exceptions (CR 903.5e) */
   readonly commandZoneNames?: readonly string[];
 }
@@ -47,6 +51,12 @@ export interface SuggestionCurve {
   readonly deckAverage: number;
 }
 
+/** Whether the deck's main deck may hold the card, and the format that says so. */
+export interface FormatLegality {
+  readonly format: DeckFormat;
+  readonly legal: boolean;
+}
+
 /**
  * The facts streamed beside one suggestion. `null` means the fact is unknown
  * (no card, or Scryfall gave no value), never "false". `verified` is true only
@@ -59,7 +69,7 @@ export interface SuggestionEvidence {
   readonly curve: SuggestionCurve | null;
   readonly colorIdentity: readonly string[];
   readonly colorCompatible: boolean | null;
-  readonly commanderLegal: boolean | null;
+  readonly formatLegality: FormatLegality | null;
   readonly priceUsd: number | null;
   readonly verified: boolean;
 }
@@ -71,6 +81,16 @@ function curvePosition(manaValue: number, deckAverage: number): CurvePosition {
   if (manaValue < deckAverage - NEAR_AVERAGE_MARGIN) return "below";
   if (manaValue > deckAverage + NEAR_AVERAGE_MARGIN) return "above";
   return "near";
+}
+
+/** The card's legality in the deck's format; null when Scryfall or this build does not know it. */
+function formatLegalityOf(
+  card: ScryfallCard,
+  format: string
+): FormatLegality | null {
+  if (!isDeckFormat(format)) return null;
+  const legal = isLegalInMainDeck(formatStanding(format, card.legalities));
+  return legal === null ? null : { format, legal };
 }
 
 /**
@@ -96,7 +116,7 @@ export function buildSuggestionEvidence(
       curve: null,
       colorIdentity: [],
       colorCompatible: null,
-      commanderLegal: null,
+      formatLegality: null,
       priceUsd: null,
       verified: false,
     };
@@ -106,7 +126,6 @@ export function buildSuggestionEvidence(
     colors: new Set(context.deckColors),
     exceptions: commanderNameExceptions(context.commandZoneNames ?? []),
   };
-  const commanderLegality = card.legalities?.commander;
 
   return {
     role: suggestion.category,
@@ -121,8 +140,7 @@ export function buildSuggestionEvidence(
       identityRule,
       scryfallIdentityCard(card)
     ),
-    commanderLegal:
-      commanderLegality === undefined ? null : commanderLegality === "legal",
+    formatLegality: formatLegalityOf(card, context.format),
     priceUsd: priceUsdOf(card),
     verified: true,
   };

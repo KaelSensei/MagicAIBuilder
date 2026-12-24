@@ -196,6 +196,22 @@ describe("reportDeckProblems", () => {
     ]);
   });
 
+  it("drops a banned-as-commander verdict while a change is checked, since the card may have left the command zone", () => {
+    const report = reportDeckProblems({
+      check: {
+        status: "checking",
+        previous: aLegalityVerdict({
+          name: "Lumra, Bellow of the Woods",
+          reason: "banned_as_commander",
+        }),
+      },
+      local: NO_LOCAL_PROBLEMS,
+      heldNames: new Set(["Lumra, Bellow of the Woods"]),
+    });
+
+    expect(report.illegalCards).toEqual([]);
+  });
+
   it("drops a copy limit verdict while a change is checked, since the change may have cured it", () => {
     const report = reportDeckProblems({
       check: {

@@ -93,7 +93,7 @@ describe("suggestionClaims", () => {
     ({ format, listed }) => {
       const claims = suggestionClaims(
         { reason: "Draws cards." },
-        card({ game_changer: listed }),
+        card({ game_changer: listed, legalities: { [format]: "legal" } }),
         { ...deck, format }
       );
 
@@ -103,6 +103,78 @@ describe("suggestionClaims", () => {
         "scryfall-card-data",
         "colour-identity-rule",
       ]);
+    }
+  );
+
+  // The facts used to say "Legal in Commander" whatever the deck's format was.
+  it.each([
+    ["brawl", "legal", "Legal in Brawl", "scryfall-card-data"],
+    ["oathbreaker", "banned", "Banned in Oathbreaker", "format-banlist"],
+    ["brawl", "not_legal", "Not legal in Brawl", "scryfall-card-data"],
+    [
+      "vintage",
+      "restricted",
+      "Restricted in Vintage: one copy at most",
+      "format-banlist",
+    ],
+    [
+      "duel",
+      "restricted",
+      "Legal in Duel Commander, banned as a commander",
+      "format-banlist",
+    ],
+  ] as const)(
+    "reads the legality of the deck's own format: %s %s",
+    (format, legality, text, source) => {
+      const claims = suggestionClaims(
+        { reason: "" },
+        card({ legalities: { commander: "legal", [format]: legality } }),
+        { ...deck, format }
+      );
+
+      expect(checkedClaims(claims)[2]).toEqual(fact(text, source));
+    }
+  );
+
+  it.each(["brawl", "canlander"])(
+    "says nothing of legality in %s when Scryfall gives no value for it",
+    (format) => {
+      const claims = suggestionClaims(
+        { reason: "" },
+        card({ game_changer: undefined }),
+        { ...deck, format }
+      );
+
+      expect(claims).toEqual([
+        fact("Mana value 2", "scryfall-card-data"),
+        fact("Price 1.25 USD", "scryfall-card-data"),
+        fact("Inside the commander's colour identity", "colour-identity-rule"),
+      ]);
+    }
+  );
+
+  it.each([
+    [
+      "duel",
+      [
+        "Already in the deck; Duel Commander allows one copy of a card that is not a basic land",
+      ],
+    ],
+    ["modern", []],
+  ])(
+    "states the singleton rule in %s as that format has it",
+    (format, texts) => {
+      const claims = suggestionClaims({ reason: "" }, card(), {
+        ...deck,
+        format,
+        deckCardNames: ["Arcane Signet"],
+      });
+
+      expect(
+        checkedClaims(claims)
+          .filter(({ source }) => source === "singleton-rule")
+          .map(({ text }) => text)
+      ).toEqual(texts);
     }
   );
 

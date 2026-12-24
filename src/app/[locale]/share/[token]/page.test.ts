@@ -211,7 +211,7 @@ it("describes a shared deck in English", async () => {
 
   expect(metadata.title).toBe("Partners in Crime");
   expect(metadata.description).toBe(
-    "Commander: Thrasios, Triton Hero + Tymna the Weaver · 3 cards · Bracket 2 · commander"
+    "Commander: Thrasios, Triton Hero + Tymna the Weaver · 3 cards · Bracket 2 · Commander"
   );
   // A capability URL: no canonical, no hreflang.
   expect(metadata.alternates).toBeUndefined();
@@ -238,7 +238,7 @@ it("the share page's description says 100 cards", async () => {
   const metadata = await generateMetadata(pageParams(TOKEN));
 
   expect(metadata.description).toBe(
-    "Commander: Talrand, Sky Summoner · 100 cards · Bracket 2 · commander"
+    "Commander: Talrand, Sky Summoner · 100 cards · Bracket 2 · Commander"
   );
 });
 
@@ -249,11 +249,11 @@ it("describes a shared deck in French under /fr", async () => {
 
   expect(metadata.title).toBe("Partners in Crime");
   expect(metadata.description).toBe(
-    "Commandant : Thrasios, Triton Hero + Tymna the Weaver · 3 cartes · Bracket 2 · commander"
+    "Commandant : Thrasios, Triton Hero + Tymna the Weaver · 3 cartes · Bracket 2 · Commander"
   );
   expect(metadata.openGraph).toMatchObject({
     description:
-      "Commandant : Thrasios, Triton Hero + Tymna the Weaver · 3 cartes · Bracket 2 · commander",
+      "Commandant : Thrasios, Triton Hero + Tymna the Weaver · 3 cartes · Bracket 2 · Commander",
   });
 });
 
@@ -278,9 +278,12 @@ it.each([
   }
 );
 
-it.each(["brawl", "oathbreaker"])(
+it.each([
+  ["brawl", "Brawl"],
+  ["duel", "Duel Commander"],
+])(
   "still says that a shared %s deck has no commander",
-  async (format) => {
+  async (format, label) => {
     mockDeckFindUnique.mockResolvedValue({
       ...PARTNERS_DECK,
       format,
@@ -290,7 +293,7 @@ it.each(["brawl", "oathbreaker"])(
     const metadata = await generateMetadata(pageParams(TOKEN));
 
     expect(metadata.description).toBe(
-      `Commander: No commander · 0 cards · ${format}`
+      `Commander: No commander · 0 cards · ${label}`
     );
   }
 );
@@ -300,12 +303,12 @@ it.each([
   [
     "en",
     "oathbreaker",
-    "Commander: Thrasios, Triton Hero + Tymna the Weaver · 3 cards · oathbreaker",
+    "Commander: Thrasios, Triton Hero + Tymna the Weaver · 3 cards · Oathbreaker",
   ],
   [
     "fr",
     "brawl",
-    "Commandant : Thrasios, Triton Hero + Tymna the Weaver · 3 cartes · brawl",
+    "Commandant : Thrasios, Triton Hero + Tymna the Weaver · 3 cartes · Brawl",
   ],
 ])(
   "says no bracket in %s for a shared %s deck, on the page and in its previews",
@@ -328,7 +331,7 @@ it("says in French when a shared deck has no commander or cannot be found", asyn
   const missing = await generateMetadata(pageParams("revoked-token", "fr"));
 
   expect(empty.description).toBe(
-    "Commandant : Aucun commandant · 0 carte · Bracket 2 · commander"
+    "Commandant : Aucun commandant · 0 carte · Bracket 2 · Commander"
   );
   expect(missing.title).toBe("Deck introuvable");
 });

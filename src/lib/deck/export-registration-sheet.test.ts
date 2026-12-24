@@ -55,6 +55,7 @@ const MODERN_DECK: Deck = aDeck({
 /** The commander formats whose command zone keeps the Commander heading. */
 const COMMANDER_HEADED_FORMATS: readonly Deck["format"][] = [
   "commander",
+  "duel",
   "brawl",
 ];
 

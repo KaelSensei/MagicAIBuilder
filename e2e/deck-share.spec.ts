@@ -180,7 +180,7 @@ test.describe("Deck sharing with a signed-out visitor", () => {
     // While React puts the streamed page in place of the loading one, the document can hold a second,
     // hidden header for a moment.
     const header = page.getByTestId("share-header").filter({ visible: true });
-    const format = header.getByText("commander", { exact: true });
+    const format = header.getByText("Commander", { exact: true });
     const cardCount = header.getByText("1 card", { exact: true });
     await expect(format).toBeVisible();
     await expect(format).toHaveCSS("color", LIGHT_THEME_SECONDARY_TEXT);
