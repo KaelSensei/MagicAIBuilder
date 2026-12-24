@@ -28,6 +28,16 @@ const TABLE = `
         <td><button disabled>Island -</button><button>Island +</button></td>
         <td><select aria-label="Island category"><option>Land</option></select></td>
       </tr>
+      <tr>
+        <th><button>Swamp</button></th>
+        <td><button>Swamp -</button><button>Swamp +</button></td>
+        <td></td>
+      </tr>
+      <tr>
+        <th><button>Plains</button></th>
+        <td><button>Plains -</button><button>Plains +</button></td>
+        <td></td>
+      </tr>
     </tbody>
   </table>`;
 
@@ -76,6 +86,7 @@ describe("the arrow keys of the table", () => {
   });
 
   it("keeps its place in the cell, or takes the last control when there are fewer", () => {
+    expect(from("Plains +", "ArrowUp")).toBe("Swamp +");
     expect(from("Island +", "ArrowUp")).toBe("Forest -");
     expect(from("Forest +", "ArrowUp")).toBe("Sort copies");
   });
@@ -84,7 +95,7 @@ describe("the arrow keys of the table", () => {
     ["Forest", "ArrowLeft"],
     ["Forest category", "ArrowRight"],
     ["Sort name", "ArrowUp"],
-    ["Island", "ArrowDown"],
+    ["Plains", "ArrowDown"],
   ])("from %s, %s stops at the edge of the table", (start, key) => {
     expect(from(start, key)).toBeNull();
   });
