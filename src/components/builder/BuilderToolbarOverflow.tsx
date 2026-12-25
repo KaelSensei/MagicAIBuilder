@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * The builder toolbar's "More actions" overflow, shown below `sm` only.
+ * The builder toolbar's "More actions" overflow, shown below `sm`, and
+ * from `md` to `lg`, where the actions on one row left the deck no name.
  *
  * At 360 px the toolbar keeps the deck name and at most three actions
  * (I-117 requirement 3.2); the others render inside this disclosure, so a
@@ -104,7 +105,7 @@ export function BuilderToolbarOverflow({
 
   return (
     <div
-      className="relative sm:hidden"
+      className="relative sm:max-md:hidden lg:hidden"
       onPointerDownCapture={recordInside}
       onFocusCapture={recordInside}
     >

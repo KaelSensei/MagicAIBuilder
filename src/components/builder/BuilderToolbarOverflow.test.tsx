@@ -157,10 +157,10 @@ describe("BuilderToolbarOverflow", () => {
   });
 
   // Owner decision 2026-12-21: 44 px for primary actions on touch.
-  it("shows only below sm, with a 44 px target on a coarse pointer", () => {
+  it("shows on a phone and on a tablet, with a 44 px target on a coarse pointer", () => {
     const trigger = renderOverflow();
 
     expect(trigger).toHaveClass("[@media(pointer:coarse)]:min-h-11");
-    expect(trigger.parentElement).toHaveClass("sm:hidden");
+    expect(trigger.parentElement).toHaveClass("sm:max-md:hidden", "lg:hidden");
   });
 });

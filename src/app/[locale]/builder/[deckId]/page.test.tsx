@@ -308,16 +308,18 @@ function renameButton(deckName: HTMLElement): HTMLElement {
 }
 
 /**
- * Whether `element` sits in a panel hidden below the `lg` breakpoint. jsdom applies no CSS, so the
- * Tailwind class is the only observable signal; the responsive E2E checks cover real visibility.
+ * Whether `element` is hidden on a phone, by its panel (`max-md`) or by a part that shows from `lg` up
+ * only (`max-lg`). jsdom applies no CSS, so the Tailwind class is the only observable signal; the responsive E2E checks cover real visibility.
  */
-function hiddenBelowLg(element: HTMLElement): boolean {
+function hiddenOnPhone(element: HTMLElement): boolean {
   for (
     let node: HTMLElement | null = element;
     node;
     node = node.parentElement
   ) {
-    if (node.classList.contains("max-lg:hidden")) return true;
+    const { classList } = node;
+    if (classList.contains("max-md:hidden")) return true;
+    if (classList.contains("max-lg:hidden")) return true;
   }
   return false;
 }
@@ -540,7 +542,7 @@ describe("characterization: builder page shell", () => {
       // No row of the saved deck has a price, so the bar says so rather than "USD 0.00" (I-01).
       expect(within(summary).getByText("Price unknown")).toBeInTheDocument();
       expect(within(summary).queryByText(/USD/)).not.toBeInTheDocument();
-      expect(hiddenBelowLg(summary)).toBe(false);
+      expect(hiddenOnPhone(summary)).toBe(false);
     });
 
     it("renames the deck from the title bar on Enter", async () => {
@@ -1294,29 +1296,29 @@ describe("characterization: builder page shell", () => {
       expect(localStorage.getItem("builder-search-panel-width")).toBe("520");
     });
 
-    it("shows one panel at a time below the lg breakpoint, the deck first, chosen from the bottom tab bar", async () => {
+    it("shows one panel at a time below the md breakpoint, the deck first, chosen from the bottom tab bar", async () => {
       await openSavedDeck();
       const searchPanel = searchMode("By Set");
       const deckPanel = screen.getByRole("button", { name: "Main (14)" });
       const statsPanel = screen.getByRole("region", { name: "Deck details" });
       expect([
-        hiddenBelowLg(searchPanel),
-        hiddenBelowLg(deckPanel),
-        hiddenBelowLg(statsPanel),
+        hiddenOnPhone(searchPanel),
+        hiddenOnPhone(deckPanel),
+        hiddenOnPhone(statsPanel),
       ]).toEqual([true, false, true]);
 
       await userEvent.click(screen.getByRole("button", { name: "Stats" }));
       expect([
-        hiddenBelowLg(searchPanel),
-        hiddenBelowLg(deckPanel),
-        hiddenBelowLg(statsPanel),
+        hiddenOnPhone(searchPanel),
+        hiddenOnPhone(deckPanel),
+        hiddenOnPhone(statsPanel),
       ]).toEqual([true, true, false]);
 
       await userEvent.click(screen.getByRole("button", { name: "Search" }));
       expect([
-        hiddenBelowLg(searchPanel),
-        hiddenBelowLg(deckPanel),
-        hiddenBelowLg(statsPanel),
+        hiddenOnPhone(searchPanel),
+        hiddenOnPhone(deckPanel),
+        hiddenOnPhone(statsPanel),
       ]).toEqual([false, true, true]);
     });
 

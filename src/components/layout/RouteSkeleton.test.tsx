@@ -62,6 +62,6 @@ describe("EditorRouteSkeleton", () => {
     expect(boxes).toEqual([]);
     expect(
       container.querySelectorAll('[class*="border-[var(--line)]"]')
-    ).toHaveLength(4);
+    ).toHaveLength(6);
   });
 });
