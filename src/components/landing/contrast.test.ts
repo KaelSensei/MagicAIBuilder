@@ -19,8 +19,8 @@ const GLOBALS_CSS = readFileSync(
   join(process.cwd(), "src", "styles", "globals.css"),
   "utf8"
 );
-const LAYOUT_SOURCE = readFileSync(
-  join(process.cwd(), "src", "app", "[locale]", "layout.tsx"),
+const FONTS_SOURCE = readFileSync(
+  join(process.cwd(), "src", "app", "fonts.ts"),
   "utf8"
 );
 
@@ -86,7 +86,7 @@ describe("landing page colours", () => {
     expect(LANDING_SOURCES).toContain("var(--line)");
     expect(LANDING_SOURCES.toLowerCase()).not.toContain("cinzel");
     expect(LANDING_SOURCES).not.toContain("--gold");
-    expect(LAYOUT_SOURCE).not.toContain("Cinzel");
+    expect(FONTS_SOURCE).not.toContain("Cinzel");
   });
 
   it("takes every colour from the shared tokens and draws no gradient", () => {
