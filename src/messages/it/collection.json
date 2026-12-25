@@ -3,7 +3,7 @@
   "deckPanel": {
     "title": "Deck collection",
     "signIn": "Sign in to track your collection",
-    "progress": "{owned} owned · {proxy} proxy · {missing} missing",
+    "progress": "{owned} owned · {proxy, plural, one {# proxy} other {# proxies}} · {missing} missing",
     "missingCost": "Missing cards cost",
     "complete": "Deck complete: you own all its cards!",
     "shoppingList": "Shopping list ({count, plural, one {# card} other {# cards}})",
@@ -87,7 +87,7 @@
     "clear": "Show every set",
     "title": "Show one set",
     "search": "Set name or code",
-    "progress": "{read, number} of {total, number} cards checked",
+    "progress": "{read, number} of {total, plural, one {# card} other {# cards}} checked",
     "hint": "Your collection does not store sets, so they are read from Scryfall. This browser then remembers them.",
     "copies": "{count, plural, one {# copy} other {# copies}}",
     "noMatch": "No set matches your search.",
@@ -241,7 +241,7 @@
       "next": "Preview"
     },
     "lookup": {
-      "progress": "{settled, number} of {total, number} rows checked",
+      "progress": "{settled, number} of {total, plural, one {# row} other {# rows}} checked",
       "hint": "A large file can take a few minutes. Keep this window open.",
       "cancel": "Cancel",
       "failed": "The cards could not be looked up. Nothing was imported.",

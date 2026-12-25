@@ -19,6 +19,14 @@ interface SnapshotCohort {
 
 const MIN_CONFIDENT_COHORT_SIZE = 3;
 
+/**
+ * The size of a gap as the panel prints it, to one decimal, so that the noun
+ * agrees with the number a player reads: 1.04 is shown as "1 turn".
+ */
+function shownGap(delta: number): number {
+  return Math.round(Math.abs(delta) * 10) / 10;
+}
+
 function buildCohorts(
   sessions: readonly PlaytestSession[]
 ): readonly SnapshotCohort[] {
@@ -144,7 +152,7 @@ export function PlaytestComparisonPanel({
           <div>
             <strong className="block text-sm text-[var(--text-primary)]">
               {t("speedValue", {
-                delta: Math.abs(comparison.winSpeedDelta),
+                delta: shownGap(comparison.winSpeedDelta),
                 direction: comparison.winSpeedDelta >= 0 ? "faster" : "slower",
               })}
             </strong>
@@ -153,7 +161,7 @@ export function PlaytestComparisonPanel({
           <div>
             <strong className="block text-sm text-[var(--text-primary)]">
               {t("mulliganValue", {
-                delta: Math.abs(comparison.averageMulligansDelta),
+                delta: shownGap(comparison.averageMulligansDelta),
                 direction:
                   comparison.averageMulligansDelta <= 0 ? "fewer" : "more",
               })}

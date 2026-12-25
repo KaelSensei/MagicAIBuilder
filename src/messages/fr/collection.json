@@ -3,7 +3,7 @@
   "deckPanel": {
     "title": "Collection du deck",
     "signIn": "Connectez-vous pour suivre votre collection",
-    "progress": "{owned} possédée · {proxy} proxy · {missing} manquante",
+    "progress": "{owned, plural, one {# possédée} other {# possédées}} · {proxy, plural, one {# proxy} other {# proxys}} · {missing, plural, one {# manquante} other {# manquantes}}",
     "missingCost": "Coût des cartes manquantes",
     "complete": "Deck complet : vous possédez toutes ses cartes !",
     "shoppingList": "Liste d’achats ({count, plural, one {# carte} other {# cartes}})",
@@ -87,7 +87,7 @@
     "clear": "Afficher toutes les extensions",
     "title": "Afficher une extension",
     "search": "Nom ou code de l’extension",
-    "progress": "{read, number} cartes vérifiées sur {total, number}",
+    "progress": "{read, plural, one {# carte vérifiée} other {# cartes vérifiées}} sur {total, number}",
     "hint": "Votre collection n’enregistre pas les extensions : elles sont lues sur Scryfall, puis ce navigateur les retient.",
     "copies": "{count, plural, one {# exemplaire} other {# exemplaires}}",
     "noMatch": "Aucune extension ne correspond à votre recherche.",
@@ -241,7 +241,7 @@
       "next": "Aperçu"
     },
     "lookup": {
-      "progress": "{settled, number} lignes vérifiées sur {total, number}",
+      "progress": "{settled, plural, one {# ligne vérifiée} other {# lignes vérifiées}} sur {total, number}",
       "hint": "Un grand fichier peut prendre quelques minutes. Gardez cette fenêtre ouverte.",
       "cancel": "Annuler",
       "failed": "Les cartes n’ont pas pu être recherchées. Rien n’a été importé.",

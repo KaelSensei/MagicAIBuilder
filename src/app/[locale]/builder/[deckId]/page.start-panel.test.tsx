@@ -297,7 +297,7 @@ describe("Paste or import a list", () => {
     await user.click(
       await within(dialog).findByRole("button", { name: "Import this preview" })
     );
-    await within(dialog).findByText("Successfully imported 1 cards.");
+    await within(dialog).findByText("Successfully imported 1 card.");
     await user.keyboard("{Escape}");
 
     await waitFor(() =>
