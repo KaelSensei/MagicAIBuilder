@@ -43,6 +43,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - A signed-in player can save one deck on a device, with its images, primer and tokens, and read it with no connection for up to seven days after the last visit. Signing in or out deletes the copy. `NEXT_PUBLIC_OFFLINE_DECKS=off` and a redeploy switch it off. Safari and a real phone were not tested; ADR 0012 accepted (I-19 slices 2 to 6, #2329).
 - 24 SonarCloud findings are fixed and eight false alarms are excluded one by one in `sonar-project.properties`. The two on the dummy hash of `password-hash.ts` stay open on purpose (#2332).
 - Known small defects: "Mark all owned" offers sign-in once the session has ended, card names follow the player's language across the builder, count messages agree with one, the import preview names the basic lands the deck already holds, the toolbar keeps its words on a screen that cannot hover, and the collection shows no button before it can answer a press (#2333).
+- Saving a guest deck with Ctrl/Cmd+S no longer empties it when the browser refuses to store it: the cards stay, and a message advises an export. "Shortcuts" in the footer of My Decks opens the list (#2334).
 
 ### 2026-12-23, day and evening: a collection file can be imported and sorted, the deck shows as stacks or as text, a pressed statistic shows its cards, a phone shows the deck on opening it, the playtest can be saved and undone move by move, and each format keeps to its own rules
 
