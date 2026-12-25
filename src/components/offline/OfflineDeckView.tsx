@@ -29,7 +29,7 @@ function CopyNotice({ copy, readableUntil }: CopyNoticeProps) {
   const t = useTranslations("offline.page");
   const { moment } = useOfflineText();
   return (
-    <div className="mt-4 space-y-1 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-4 text-sm text-[var(--text-secondary)]">
+    <div className="mt-4 space-y-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm text-[var(--text-secondary)]">
       <p className="text-lg font-semibold text-[var(--text-primary)]">
         {t("savedOn", { date: moment(copy.savedAt) })}
       </p>
