@@ -21,10 +21,8 @@ import {
   type DroppedPayload,
   type ExternalCardReference,
 } from "@/lib/deck/external-card-link";
-import { commandZoneExceptions } from "@/lib/deck/color-identity";
-import { copiesCountedFor } from "@/lib/deck/counted-copies";
+import { isAtCopyLimit } from "@/lib/deck/at-copy-limit";
 import type { DeckFormat } from "@/lib/deck/formats";
-import { deckCopyLimit } from "@/lib/deck/multiples";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckZone } from "@/lib/deck/types";
 import { cardsFromZoneSource } from "@/lib/deck/zone-source";
@@ -146,29 +144,6 @@ function copiesIn(deck: Deck, cardName: string, zone: DeckZone): number {
 function copiesInZone(cardName: string, zone: DeckZone): number {
   const deck = useDeckStore.getState().getActiveDeck();
   return deck === null ? 0 : copiesIn(deck, cardName, zone);
-}
-
-/**
- * Whether the deck already holds as many copies of the card as it may, counted as `addCard`
- * counts them (`copiesCountedFor`): four in a constructed deck and its sideboard together
- * (CR 100.2a, CR 100.4a), one in a singleton deck, its command zone included (CR 903.5b), more
- * when the card's own text or the commander allows it (CR 903.5e). Considering is weighed alone.
- */
-function isAtCopyLimit(
-  deck: Deck,
-  card: ScryfallCard,
-  zone: DeckZone
-): boolean {
-  const limit = deckCopyLimit(
-    { name: card.name, typeLine: card.type_line, oracleText: card.oracle_text },
-    { format: deck.format, exceptions: commandZoneExceptions(deck) }
-  );
-  const counted = {
-    cards: cardsFromZoneSource(deck),
-    commander: deck.commander,
-    partner: deck.partner,
-  };
-  return copiesCountedFor(counted, card.name, zone) >= limit;
 }
 
 /**

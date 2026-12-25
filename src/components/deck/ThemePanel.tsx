@@ -8,7 +8,8 @@
  * the theme; the product never infers one (requirement 1.1). The theme lives
  * in this panel's state for the session and is not saved with the deck, which
  * the panel says: storing it is slice 2. The count runs on the deck the
- * builder holds, a guest deck included, with no request and no store write.
+ * builder holds, a guest deck included, with no request and no store write;
+ * the on-theme alternatives of slice 4 search and add only on a press.
  * Mounted from the deck details panel, closed until the player opens it.
  * Not responsible for: matching and counting (`lib/deck/theme-match.ts`,
  * `lib/deck/theme-coverage.ts`), the editor (`ThemeHandleEditor`) or the
@@ -16,12 +17,10 @@
  *
  * @module components/deck/ThemePanel
  */
-import { useMemo, useReducer, useState } from "react";
+import { useMemo, useReducer, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import {
-  themeCoverage,
-  type ThemeCoverageDeck,
-} from "@/lib/deck/theme-coverage";
+import { themeCoverage } from "@/lib/deck/theme-coverage";
+import type { Deck } from "@/lib/deck/types";
 import { ThemeCoverageView } from "./ThemeCoverageView";
 import { ThemeHandleEditor } from "./ThemeHandleEditor";
 import {
@@ -31,19 +30,20 @@ import {
 } from "./theme-draft";
 
 interface ThemePanelProps {
-  /** The deck the builder holds: its command zone and its rows */
-  readonly deck: ThemeCoverageDeck;
+  /** The deck the builder holds, open in the deck store */
+  readonly deck: Deck;
 }
 
 /**
  * A disclosure that opens the theme editor and the deck's coverage of it.
  *
- * @param props.deck - the deck measured
+ * @param props.deck - the deck measured, which an on-theme alternative joins
  */
 export function ThemePanel({ deck }: ThemePanelProps) {
   const t = useTranslations("builder.theme");
   const [open, setOpen] = useState(false);
   const [draft, dispatch] = useReducer(themeDraftReducer, INITIAL_THEME_DRAFT);
+  const editorRef = useRef<HTMLDivElement>(null);
   const theme = useMemo(() => themeFromDraft(draft), [draft]);
   const coverage = useMemo(
     () => (theme ? themeCoverage(deck, theme) : null),
@@ -65,9 +65,18 @@ export function ThemePanel({ deck }: ThemePanelProps) {
           <p className="text-xs text-[var(--text-secondary)]">
             {t("notSaved")}
           </p>
-          <ThemeHandleEditor draft={draft} dispatch={dispatch} />
+          <div ref={editorRef}>
+            <ThemeHandleEditor draft={draft} dispatch={dispatch} />
+          </div>
           {theme && coverage ? (
-            <ThemeCoverageView theme={theme} coverage={coverage} />
+            <ThemeCoverageView
+              theme={theme}
+              coverage={coverage}
+              deck={deck}
+              onChangeHandles={() =>
+                editorRef.current?.querySelector("input")?.focus()
+              }
+            />
           ) : (
             <p className="text-xs text-[var(--text-secondary)]">
               {t("noHandle")}
