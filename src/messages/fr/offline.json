@@ -1,0 +1,82 @@
+{
+  "action": "Garder hors connexion",
+  "actionNamed": "Garder {name} hors connexion",
+  "dialog": {
+    "title": "Lire {name} hors connexion",
+    "intro": "Gardez ce deck sur cet appareil pour le lire sans connexion : la liste, l’image et le texte de chaque carte, le primer et les jetons.",
+    "preparing": "Lecture du deck…",
+    "size": "Environ {size} à télécharger",
+    "sizeDetail": "{count, plural, =0 {C’est une estimation pour la page qui affiche le deck. Aucune image de carte n’est nécessaire.} one {C’est une estimation pour une image de carte et la page qui affiche le deck.} other {C’est une estimation pour # images de cartes et la page qui affiche le deck.}}",
+    "privacy": "Seul votre compte peut l’ouvrir sur cet appareil, et la déconnexion l’efface.",
+    "readableUntil": "Il s’ouvre sans connexion jusqu’au {date}. Chaque visite du site avec votre compte repousse cette date.",
+    "replaces": "{name} est gardé sur cet appareil en ce moment. Un seul deck est conservé : ce téléchargement le remplace.",
+    "start": "Télécharger",
+    "replace": "Remplacer et télécharger",
+    "refresh": "Télécharger à nouveau",
+    "savedOn": "Enregistré le {date}, {size}.",
+    "missing": "{count, plural, one {Une image de carte n’a pas pu être téléchargée. Cette carte affiche seulement son texte.} other {# images de cartes n’ont pas pu être téléchargées. Ces cartes affichent seulement leur texte.}}",
+    "progress": "Avancement du téléchargement",
+    "progressCount": "{done} images de cartes sur {total}",
+    "progressPercent": "{percent} % téléchargés",
+    "keepOpen": "Gardez cette page ouverte jusqu’à la fin du téléchargement.",
+    "cancel": "Annuler le téléchargement",
+    "saved": "{name} est enregistré sur cet appareil.",
+    "open": "Ouvrir le deck enregistré",
+    "retryMissing": "Télécharger les images manquantes",
+    "tryAgain": "Réessayer",
+    "delete": "Effacer de cet appareil",
+    "deleted": "Le deck enregistré a été effacé de cet appareil."
+  },
+  "failure": {
+    "signedOut": "Vous êtes déconnecté. Connectez-vous à nouveau, puis enregistrez le deck.",
+    "network": "Le deck n’a pas pu être téléchargé. Vérifiez votre connexion, puis réessayez.",
+    "deckGone": "Ce deck n’existe plus, ou il n’est pas à vous. Seuls vos propres decks peuvent être enregistrés.",
+    "storageFull": "Ce navigateur n’a plus de place pour le deck. Libérez de l’espace sur l’appareil, ou effacez les données d’un autre site dans les réglages du navigateur, puis réessayez.",
+    "unsupported": "Ce navigateur ne peut pas garder un deck pour une lecture hors connexion. Quittez la navigation privée, autorisez les données de site, ou utilisez une version récente de Chrome, Edge, Firefox ou Safari.",
+    "cancelled": "Le téléchargement a été annulé.",
+    "unchanged": "Rien n’a changé sur cet appareil."
+  },
+  "delete": {
+    "title": "Effacer le deck enregistré ?",
+    "body": "{name} ne s’ouvrira plus sans connexion sur cet appareil. Votre deck sur le site ne change pas.",
+    "confirm": "Effacer"
+  },
+  "page": {
+    "metaTitle": "Deck enregistré",
+    "opening": "Ouverture du deck enregistré…",
+    "savedOn": "Enregistré le {date}",
+    "stale": "Les changements faits au deck depuis cette date ne sont pas ici.",
+    "readableUntil": "S’ouvre sans connexion jusqu’au {date}.",
+    "readOnly": "Lecture seule",
+    "needsConnection": "Vous pouvez lire cette copie sans connexion. La modification, les prix et la recherche parmi toutes les cartes en demandent une.",
+    "asked": "La page demandée a besoin d’une connexion. Voici le deck enregistré sur cet appareil.",
+    "openSite": "Ouvrir le site (connexion nécessaire)",
+    "retryPage": "Réessayer cette page (connexion nécessaire)",
+    "missing": "{count, plural, one {Une carte n’a pas d’image dans cette copie. Son texte est là.} other {# cartes n’ont pas d’image dans cette copie. Leur texte est là.}}",
+    "sideboard": "Réserve",
+    "tokens": "Jetons et emblèmes",
+    "primer": "Primer",
+    "primerLinks": "Les liens du primer demandent une connexion.",
+    "noPrimer": "Ce deck n’a pas de primer.",
+    "noTokens": "Aucune carte de ce deck ne nomme un jeton ou un emblème.",
+    "states": {
+      "noneTitle": "Aucun deck n’est enregistré sur cet appareil",
+      "none": "Avec une connexion, ouvrez Mes decks et choisissez « Garder hors connexion » sur un deck.",
+      "withdrawnTitle": "Le deck enregistré a été effacé",
+      "signedOut": "Plus personne n’est connecté sur cet appareil, donc le deck enregistré a été effacé. Connectez-vous et enregistrez-le à nouveau.",
+      "otherAccount": "Un autre compte est connecté sur cet appareil, donc le deck enregistré a été effacé.",
+      "expired": "La session qui avait enregistré le deck est terminée, donc il a été effacé. Avec une connexion, connectez-vous et enregistrez-le à nouveau.",
+      "clockTitle": "Vérifiez l’heure de cet appareil",
+      "clock": "L’horloge indique un moment antérieur à la dernière vérification du deck, donc il reste fermé. Corrigez la date et l’heure, puis rechargez cette page.",
+      "lostTitle": "Le deck enregistré ne peut pas être ouvert",
+      "lost": "Le navigateur l’a effacé, ou il a été enregistré par une autre version du site. Avec une connexion, enregistrez-le à nouveau."
+    }
+  },
+  "card": {
+    "enlarge": "Image plus grande",
+    "biggerText": "Texte plus grand",
+    "otherSide": "Voir l’autre face",
+    "noImage": "Cette image n’est pas dans la copie enregistrée.",
+    "size": "Force et endurance : {size}"
+  }
+}

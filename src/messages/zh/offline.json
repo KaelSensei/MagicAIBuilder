@@ -1,0 +1,82 @@
+{
+  "action": "Save for offline",
+  "actionNamed": "Save {name} for offline",
+  "dialog": {
+    "title": "Read {name} offline",
+    "intro": "Keep this deck on this device to read it with no connection: the list, each card’s image and text, the primer and the tokens.",
+    "preparing": "Reading the deck…",
+    "size": "About {size} to download",
+    "sizeDetail": "{count, plural, =0 {This is an estimate for the page that shows the deck. No card image is needed.} one {This is an estimate for one card image and the page that shows the deck.} other {This is an estimate for # card images and the page that shows the deck.}}",
+    "privacy": "Only your account can open it on this device, and signing out deletes it.",
+    "readableUntil": "It opens without a connection until {date}. Each visit to the site while you are signed in moves this date later.",
+    "replaces": "{name} is saved on this device now. Only one deck is kept, so this download replaces it.",
+    "start": "Download",
+    "replace": "Replace and download",
+    "refresh": "Download again",
+    "savedOn": "Saved on {date}, {size}.",
+    "missing": "{count, plural, one {One card image could not be downloaded. That card shows its text only.} other {# card images could not be downloaded. Those cards show their text only.}}",
+    "progress": "Download progress",
+    "progressCount": "{done} of {total} card images",
+    "progressPercent": "{percent}% downloaded",
+    "keepOpen": "Keep this page open until the download ends.",
+    "cancel": "Cancel the download",
+    "saved": "{name} is saved on this device.",
+    "open": "Open the saved deck",
+    "retryMissing": "Download the missing images",
+    "tryAgain": "Try again",
+    "delete": "Delete from this device",
+    "deleted": "The saved deck was deleted from this device."
+  },
+  "failure": {
+    "signedOut": "You are signed out. Sign in again, then save the deck.",
+    "network": "The deck could not be downloaded. Check your connection, then try again.",
+    "deckGone": "This deck no longer exists, or it is not yours. Only your own decks can be saved.",
+    "storageFull": "This browser has no room left for the deck. Free some space on the device, or delete another site’s data in the browser’s settings, then try again.",
+    "unsupported": "This browser cannot keep a deck for offline reading. Leave private browsing, allow site data, or use a recent version of Chrome, Edge, Firefox or Safari.",
+    "cancelled": "The download was cancelled.",
+    "unchanged": "Nothing changed on this device."
+  },
+  "delete": {
+    "title": "Delete the saved deck?",
+    "body": "{name} will no longer open without a connection on this device. Your deck on the site does not change.",
+    "confirm": "Delete"
+  },
+  "page": {
+    "metaTitle": "Saved deck",
+    "opening": "Opening the saved deck…",
+    "savedOn": "Saved on {date}",
+    "stale": "Changes made to the deck since then are not here.",
+    "readableUntil": "Opens without a connection until {date}.",
+    "readOnly": "Read only",
+    "needsConnection": "You can read this copy without a connection. Editing, prices and search across all cards need one.",
+    "asked": "The page you asked for needs a connection. Here is the deck saved on this device.",
+    "openSite": "Open the site (needs a connection)",
+    "retryPage": "Try that page again (needs a connection)",
+    "missing": "{count, plural, one {One card has no image in this copy. Its text is here.} other {# cards have no image in this copy. Their text is here.}}",
+    "sideboard": "Sideboard",
+    "tokens": "Tokens and emblems",
+    "primer": "Primer",
+    "primerLinks": "Links in the primer need a connection.",
+    "noPrimer": "This deck has no primer.",
+    "noTokens": "No card of this deck names a token or an emblem.",
+    "states": {
+      "noneTitle": "No deck is saved on this device",
+      "none": "With a connection, open My Decks and choose “Save for offline” on a deck.",
+      "withdrawnTitle": "The saved deck was deleted",
+      "signedOut": "Nobody is signed in on this device any more, so the saved deck was deleted. Sign in and save it again.",
+      "otherAccount": "Another account is signed in on this device, so the saved deck was deleted.",
+      "expired": "The sign-in that saved the deck has ended, so it was deleted. With a connection, sign in and save it again.",
+      "clockTitle": "Check this device’s clock",
+      "clock": "The clock shows a time before the deck was last checked, so the deck stays closed. Correct the date and time, then reload this page.",
+      "lostTitle": "The saved deck cannot be opened",
+      "lost": "The browser has cleared it, or it was saved by another version of the site. With a connection, save it again."
+    }
+  },
+  "card": {
+    "enlarge": "Larger image",
+    "biggerText": "Larger text",
+    "otherSide": "Show the other side",
+    "noImage": "This image is not in the saved copy.",
+    "size": "Power and toughness: {size}"
+  }
+}
