@@ -19,16 +19,24 @@ Before you finish:
 3. Fill every section of the [PR template](.github/pull_request_template.md): test list, Red evidence, verification, docs touched.
 4. Push, open a PR or merge only when the owner asks.
 
+## Working with the owner
+
+- **The owner gives the goal and the finish criterion, not the steps.** Choose the steps; stop when the criterion is met and shown with the `verify` report.
+- **An optimisation has a measurable target** ("this screen loads in under 500 ms"). Measure before, iterate, measure after with the same command, and report both numbers (`verify`, _Measure a performance target_).
+- **Work stays on the owner's PC and VPS.** No Claude cloud session, no automated PR review or approval in CI, no scheduled routine unless the owner asks for one.
+- **Principles:** [docs/PRODUCT.md](docs/PRODUCT.md) for product choices, [docs/DESIGN.md](docs/DESIGN.md) for interface choices, [docs/SECURITY.md](docs/SECURITY.md) for what is protected and what is free to touch. Read SECURITY.md before acting with caution: most of what an agent touches today can be touched freely.
+
 ## Skills — load these for the right job
 
-| Task                                  | Skill                                                                                          |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Writing/reviewing TypeScript or React | `typescript-craftsmanship`                                                                     |
-| Refactoring, DRY, code smells         | `clean-code`                                                                                   |
-| Where does this code live? Layers     | `clean-architecture`                                                                           |
-| Test-first / TDD                      | `tdd`                                                                                          |
-| Auditing a file or PR                 | `/code-review` + `/security-review`, with the questions in `.agents/rules/tech-lead-skill.mdc` |
-| Perf / Core Web Vitals                | `web-performance`                                                                              |
+| Task                                     | Skill                                                                                          |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Writing/reviewing TypeScript or React    | `typescript-craftsmanship`                                                                     |
+| Refactoring, DRY, code smells            | `clean-code`                                                                                   |
+| Where does this code live? Layers        | `clean-architecture`                                                                           |
+| Test-first / TDD                         | `tdd`                                                                                          |
+| Auditing a file or PR                    | `/code-review` + `/security-review`, with the questions in `.agents/rules/tech-lead-skill.mdc` |
+| Perf / Core Web Vitals                   | `web-performance`                                                                              |
+| Proving a change works, before saying so | `verify`: which check proves what, the exact commands, the app looked at, the report           |
 
 Skills own the coding standards — no `any`/`as`/`!`, exhaustive `never` guards, discriminated unions, `readonly` by default, single-pass algorithms, Map/Set for lookups, memoization, fine-grained Zustand selectors, serialized async, error boundaries, file-size limits, naming conventions, JSDoc on exports, etc. **Do not duplicate those rules in this file.** If a rule is missing from a skill, add it to the skill, not here.
 
