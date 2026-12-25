@@ -45,6 +45,25 @@ describe("OpeningHand", () => {
     expect(html).toContain("Elspeth, Storm Slayer");
   });
 
+  it("asks first for the three cards a phone shows as the page opens, then for the others", () => {
+    renderWithIntl(<OpeningHand />);
+
+    const cards = screen.getAllByRole("img");
+    expect(cards.map((card) => card.getAttribute("fetchpriority"))).toEqual([
+      "high",
+      "high",
+      "high",
+      "low",
+      "low",
+      "low",
+      "low",
+    ]);
+    // A wide screen shows all seven: none may wait for the layout.
+    for (const card of cards) {
+      expect(card).not.toHaveAttribute("loading", "lazy");
+    }
+  });
+
   it("counts the lands, the spells and their average under the hand", () => {
     renderWithIntl(<OpeningHand />);
 
