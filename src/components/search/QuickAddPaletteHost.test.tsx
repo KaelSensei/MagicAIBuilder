@@ -71,6 +71,18 @@ describe("QuickAddPaletteHost", () => {
     expect(screen.getByText("Type at least two letters.")).toBeTruthy();
   });
 
+  it("starts on the line, and typing replaces what an earlier opening left", async () => {
+    const user = userEvent.setup();
+    renderInBuilder(<QuickAddPaletteHost scope={SIMIC} onAdd={vi.fn()} />);
+    const line = () => screen.getByRole("combobox", { name: "Quick add" });
+
+    await user.keyboard("{Control>}k{/Control}s");
+    expect(line()).toHaveValue("s");
+
+    await user.keyboard("{Escape}{Control>}k{/Control}x");
+    expect(line()).toHaveValue("x");
+  });
+
   it("runs the name query inside the commander's colours and adds on Enter", async () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
