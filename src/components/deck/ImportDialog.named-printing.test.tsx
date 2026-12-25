@@ -506,9 +506,11 @@ describe("ImportDialog: a printing that is not found", () => {
     );
 
     expect(rowsHeld()).toEqual(["1 msc-210 [main]", "1 eld-331 [main]"]);
-    expect(screen.getByText("2 cartes importées avec succès.")).toHaveClass(
-      "text-amber-400"
-    );
+    expect(
+      screen
+        .getByText("2 cartes importées avec succès.")
+        .querySelector("[data-status='warn']")
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         "Édition introuvable pour ces cartes, reprises par leur nom (1) :"

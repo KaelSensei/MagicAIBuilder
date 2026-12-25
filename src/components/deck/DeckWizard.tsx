@@ -13,11 +13,11 @@ import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence } from "framer-motion";
 import { motion } from "@/components/ui/motion";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import {
   ChevronLeft,
   X,
   Loader2,
-  AlertTriangle,
   Check,
 } from "lucide-react";
 import {
@@ -622,11 +622,8 @@ function StepLoading({
     <div className="flex flex-col items-center gap-6 w-full max-w-md mx-auto text-center">
       {error ? (
         <>
-          <AlertTriangle
-            className="h-8 w-8 text-red-400"
-            aria-hidden="true"
-          />
-          <p className="text-red-400 text-sm">{error}</p>
+          <StatusIcon status="error" className="h-8 w-8" />
+          <p className="text-[var(--tone-danger)] text-sm">{error}</p>
         </>
       ) : (
         <>
@@ -645,9 +642,10 @@ function StepLoading({
           </div>
 
           {isDemoDeck && (
-            <p className="text-xs text-amber-400 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10">
-              {t("wizard.demoDeckNotice")}
-            </p>
+            <div className="flex items-start gap-2 text-left text-xs text-[var(--tone-warning)] px-3 py-2 rounded-lg border border-[var(--tone-warning-border)] bg-[var(--tone-warning-fill)]">
+              <StatusIcon status="warn" className="mt-0.5" />
+              <p>{t("wizard.demoDeckNotice")}</p>
+            </div>
           )}
 
           {/* Progress bar */}

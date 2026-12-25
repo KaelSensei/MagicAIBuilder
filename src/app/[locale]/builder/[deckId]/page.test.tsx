@@ -727,7 +727,7 @@ describe("characterization: builder page shell", () => {
       expect(screen.getByText("60 / 60+")).toBeInTheDocument();
       const editorToolbar = screen.getByRole("toolbar", { name: "Deck view" });
       expect(within(editorToolbar).getByText("60/60+")).toHaveClass(
-        "text-green-500"
+        "text-[var(--tone-success)]"
       );
     });
 
@@ -745,7 +745,7 @@ describe("characterization: builder page shell", () => {
 
       const titleBarCount = screen.getByText("100 / 100");
       expect(titleBarCount).toHaveTextContent("100 / 100 (complete)");
-      expect(titleBarCount).toHaveClass("text-green-500");
+      expect(titleBarCount).toHaveClass("text-[var(--tone-success)]");
     });
 
     it("announces in the title bar how many cards a Commander deck still lacks", async () => {
@@ -753,7 +753,7 @@ describe("characterization: builder page shell", () => {
 
       const titleBarCount = screen.getByText("14 / 100");
       expect(titleBarCount).toHaveTextContent("14 / 100 (86 cards short)");
-      expect(titleBarCount).not.toHaveClass("text-green-500");
+      expect(titleBarCount).not.toHaveClass("text-[var(--tone-success)]");
     });
 
     it("announces in the title bar how many cards a Commander deck is over", async () => {

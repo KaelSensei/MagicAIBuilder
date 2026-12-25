@@ -122,7 +122,7 @@ function ComboCard({ combo }: { readonly combo: Combo }) {
             className={cn(
               "px-1.5 py-0.5 text-xs rounded border font-medium",
               combo.isInfinite
-                ? "bg-red-500/15 text-red-300 border-red-500/30"
+                ? "bg-[var(--tone-danger-fill)] text-[var(--tone-danger)] border-[var(--tone-danger-border)]"
                 : "bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--line)]"
             )}
           >
@@ -234,8 +234,8 @@ export function CombosPanel({
           {/* Infinite combos first */}
           {combos.some((c) => c.isInfinite) && (
             <div className="flex items-center gap-1.5 mb-1">
-              <Zap className="w-3.5 h-3.5 text-red-400" />
-              <span className="text-xs font-medium text-red-400">
+              <Zap className="w-3.5 h-3.5 text-[var(--tone-danger)]" />
+              <span className="text-xs font-medium text-[var(--tone-danger)]">
                 {t("combos.infinite")}
               </span>
             </div>

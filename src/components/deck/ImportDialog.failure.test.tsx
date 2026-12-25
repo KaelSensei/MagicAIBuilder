@@ -96,11 +96,14 @@ describe("ImportDialog — when Scryfall or the deck API fails", () => {
 
     previewSolRing();
 
-    expect(
-      await screen.findByText(
-        "The card lookup did not answer. Nothing was imported; try again."
-      )
-    ).toBeInTheDocument();
+    const failure = await screen.findByText(
+      "The card lookup did not answer. Nothing was imported; try again."
+    );
+    // An error and a warning have two shapes: red and amber alone do not tell them apart.
+    expect(failure.querySelector("[data-status]")).toHaveAttribute(
+      "data-status",
+      "error"
+    );
     expect(screen.queryByText(DIAGNOSTIC_TEXT)).not.toBeInTheDocument();
     expect(api.addCard).not.toHaveBeenCalled();
   });

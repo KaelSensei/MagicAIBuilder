@@ -106,7 +106,7 @@ export function CardPackageCreator({ cards, onCreated }: CardPackageCreatorProps
           </label>
         ))}
       </div>
-      {status === "error" && <p className="text-xs text-red-400">{t("saveError")}</p>}
+      {status === "error" && <p className="text-xs text-[var(--tone-danger)]">{t("saveError")}</p>}
       <button
         type="button"
         disabled={!name.trim() || selectedIds.size === 0 || status === "saving"}

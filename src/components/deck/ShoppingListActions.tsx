@@ -52,7 +52,7 @@ export function ShoppingListActions({
           className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border border-[var(--line)] hover:border-[var(--border)] text-sm text-[var(--text-primary)] transition-colors disabled:opacity-40"
         >
           {copied ? (
-            <Check className="w-3.5 h-3.5 text-green-400" />
+            <Check className="w-3.5 h-3.5 text-[var(--tone-success)]" />
           ) : (
             <Copy className="w-3.5 h-3.5" />
           )}

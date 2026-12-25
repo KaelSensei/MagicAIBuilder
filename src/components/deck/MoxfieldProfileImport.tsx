@@ -221,7 +221,7 @@ export function MoxfieldProfileImport({
         onRemove={removeProfile}
       />
       {error && (
-        <div className="flex items-center gap-2 text-xs text-red-400">
+        <div className="flex items-center gap-2 text-xs text-[var(--tone-danger)]">
           <p role="alert">{error.message}</p>
           {error.retryable && (
             <button

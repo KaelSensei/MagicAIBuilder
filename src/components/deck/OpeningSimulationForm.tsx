@@ -13,6 +13,7 @@
 import { useId, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import { cn } from "@/components/ui/utils";
 import type { TableSize } from "@/lib/deck/cards-drawn";
 import type { DeckFormat } from "@/lib/deck/formats";
@@ -213,9 +214,7 @@ function SeedField({
         </Button>
       </div>
       {isInvalid && (
-        <p id={errorId} role="alert" className="text-xs text-red-400">
-          {t("seedError", { max: MAX_SEED })}
-        </p>
+        <ErrorLine id={errorId}>{t("seedError", { max: MAX_SEED })}</ErrorLine>
       )}
       <p id={hintId} className={TEXT_CLASS}>
         {t("seedHint")}

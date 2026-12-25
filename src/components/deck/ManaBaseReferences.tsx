@@ -11,6 +11,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { OutboundLink } from "@/components/ui/OutboundLink";
+import { cn } from "@/components/ui/utils";
 import {
   MANA_BASE_SOURCE_URLS,
   type LandReference,
@@ -79,7 +80,7 @@ function ReferenceRow(props: ReferenceRowProps) {
       <p className={NOTE_CLASS}>{props.note}</p>
       <SourceLink source={props.source} />
       {props.differsFromFormula && (
-        <p className={`${NOTE_CLASS} text-amber-400`}>{t("differs")}</p>
+        <p className={cn(NOTE_CLASS, "text-[var(--tone-warning)]")}>{t("differs")}</p>
       )}
     </li>
   );
@@ -166,7 +167,7 @@ export function ManaBaseReferences({
         ))}
       </ul>
       {cedhCaveat && (
-        <p className={`mt-2 ${NOTE_CLASS} text-amber-400`}>
+        <p className={cn("mt-2", NOTE_CLASS, "text-[var(--tone-warning)]")}>
           {t("cedh")} <SourceLink source="ruleOfThumb" />
         </p>
       )}

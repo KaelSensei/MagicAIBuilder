@@ -5,7 +5,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import { decklistAsItsFormatReadsIt } from "@/lib/deck/decklist-command-zone";
 import { decklistExample } from "@/lib/deck/decklist-example";
 import { getFormatConfig } from "@/lib/deck/formats";
@@ -20,6 +20,7 @@ import { ImportFromUrlTab } from "@/components/deck/ImportFromUrlTab";
 import { ImportFileButton } from "@/components/deck/ImportFileButton";
 import { ImportHeldBasics } from "@/components/deck/ImportHeldBasics";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
+import { ImportNote } from "@/components/deck/ImportNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
@@ -38,6 +39,11 @@ import {
 import { Button } from "@/components/ui/Button";
 import { textAreaShellClassName } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import {
+  STATUS_TEXT_CLASS,
+  StatusIcon,
+  type Status,
+} from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import {
   DIALOG_CLOSE_TARGET,
@@ -72,12 +78,14 @@ const DESCRIPTION_RICH_TAGS = {
   ),
 };
 
-function getStatusTextClass(status: ImportStatus): string {
-  if (status === "error") return "text-red-400";
-  if (status === "warning") return "text-amber-400";
-  if (status === "done") return "text-green-400";
-  return "text-[var(--text-secondary)]";
-}
+/** How an import went, as its icon and its colour say it; nothing to judge before it ends. */
+const OUTCOME_STATUS: Readonly<Record<ImportStatus, Status | null>> = {
+  idle: null,
+  validating: null,
+  done: "ok",
+  warning: "warn",
+  error: "error",
+};
 
 type ParsedImport = ReturnType<typeof parseTextDecklist>;
 
@@ -123,9 +131,9 @@ function TextImportPreview({
       )}
       <p>{t("import.url.zones", foundCopiesByZone(preview, lookup))}</p>
       {duplicateNames.length > 0 && (
-        <p className="text-amber-300">
+        <ImportNote>
           {t("import.url.duplicates", { names: duplicateNames.join(", ") })}
-        </p>
+        </ImportNote>
       )}
       <ImportHeldBasics
         plan={planTextImport(preview, lookup.cards, lookup.printings)}
@@ -163,31 +171,34 @@ function TextImportFeedback({
 }) {
   const t = useTranslations("deck");
   const missingNames = lookup?.missingNames ?? [];
+  const outcome = OUTCOME_STATUS[status];
   return (
     <>
       {message && (
         <div
-          className={`flex items-center gap-2 text-sm ${getStatusTextClass(status)}`}
+          className={cn(
+            "flex items-center gap-2 text-sm",
+            outcome
+              ? STATUS_TEXT_CLASS[outcome]
+              : "text-[var(--text-secondary)]"
+          )}
         >
           {status === "validating" && (
             <Loader2 className="w-4 h-4 animate-spin shrink-0" />
           )}
-          {status === "done" && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-          {(status === "error" || status === "warning") && (
-            <AlertCircle className="w-4 h-4 shrink-0" />
-          )}
+          {outcome && <StatusIcon status={outcome} className="h-4 w-4" />}
           {message}
         </div>
       )}
       {missingNames.length > 0 && (
-        <div role="alert" className="text-sm text-amber-400">
+        <ImportNote role="alert" className="text-sm">
           <p>{t("import.url.notFound", { count: missingNames.length })}</p>
           <ul className="max-h-24 overflow-y-auto list-disc list-inside break-words">
             {missingNames.map((name) => (
               <li key={name}>{name}</li>
             ))}
           </ul>
-        </div>
+        </ImportNote>
       )}
       <ImportPrintingFallbacks lines={lookup?.fallbacks ?? []} />
       <ImportShortenedCards shortened={shortfall.shortened} />

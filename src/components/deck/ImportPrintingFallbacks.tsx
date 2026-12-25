@@ -10,6 +10,7 @@
  * @module components/deck/ImportPrintingFallbacks
  */
 import { useTranslations } from "next-intl";
+import { ImportNote } from "@/components/deck/ImportNote";
 import { printedLineText, type PrintedLine } from "@/lib/deck/import-printings";
 
 /**
@@ -25,16 +26,16 @@ export function ImportPrintingFallbacks({
   const t = useTranslations("deck.import");
   return (
     // Empty, it leaves the dialog's column, so it adds no gap there.
-    <div aria-live="polite" className="text-sm text-amber-400 empty:sr-only">
+    <div aria-live="polite" className="text-sm empty:sr-only">
       {lines.length > 0 && (
-        <>
+        <ImportNote>
           <p>{t("printingNotFound", { count: lines.length })}</p>
           <ul className="max-h-24 overflow-y-auto list-disc list-inside break-words">
             {lines.map(printedLineText).map((text) => (
               <li key={text}>{text}</li>
             ))}
           </ul>
-        </>
+        </ImportNote>
       )}
     </div>
   );

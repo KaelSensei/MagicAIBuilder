@@ -8,6 +8,7 @@
  */
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ImportNote } from "@/components/deck/ImportNote";
 import type { DeckImportPlan } from "@/components/deck/deck-import";
 import { basicsAddedAgain } from "@/lib/deck/import-held-basics";
 import { useDeckStore } from "@/lib/deck/store";
@@ -32,7 +33,7 @@ export function ImportHeldBasics({ plan }: { readonly plan: DeckImportPlan }) {
   if (basics.length === 0) return null;
 
   return (
-    <div className="text-amber-300">
+    <ImportNote>
       <p>{t("title")}</p>
       <ul className="list-inside list-disc">
         {basics.map(({ name, zone, held, added, total }) => (
@@ -41,6 +42,6 @@ export function ImportHeldBasics({ plan }: { readonly plan: DeckImportPlan }) {
           </li>
         ))}
       </ul>
-    </div>
+    </ImportNote>
   );
 }
