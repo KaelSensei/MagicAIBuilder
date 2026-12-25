@@ -57,6 +57,36 @@ function getBannerManaColorKey(color: BannerManaColor): string {
   return MANA_BANNER_KEYS[color];
 }
 
+/** The colour identity as mana symbols, each named for a screen reader. */
+function IdentityPips({
+  colorIdentity,
+}: {
+  readonly colorIdentity: readonly string[];
+}) {
+  const t = useTranslations("builder");
+  const displayColors = useMemo(
+    () => getDisplayColorIdentity(colorIdentity),
+    [colorIdentity]
+  );
+  return (
+    <div className="flex shrink-0 items-center gap-1">
+      {displayColors.map((color) => (
+        <Image
+          key={color}
+          src={manaSymbolSvgUrl(color)}
+          alt={t("manaSymbolAlt", {
+            color: t(`manaColors.${getBannerManaColorKey(color)}`),
+          })}
+          width={18}
+          height={18}
+          unoptimized
+          className="h-[1.125rem] w-[1.125rem]"
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
  * Banner for a commander slot. The art fades into the panel before it reaches
  * the name, so the text always sits on a plain surface. It is decoration: the
@@ -87,10 +117,6 @@ export function ColorIdentityBanner({
   // `<fieldset>` is the native group; `min-w-0` undoes its user-agent
   // `min-inline-size: min-content`, which would stop `flex-1` from shrinking.
   const nameId = useId();
-  const displayColors = useMemo(
-    () => getDisplayColorIdentity(colorIdentity),
-    [colorIdentity]
-  );
 
   return (
     <fieldset
@@ -120,21 +146,7 @@ export function ColorIdentityBanner({
             </span>
           )}
         </p>
-        <div className="flex shrink-0 items-center gap-1">
-          {displayColors.map((color) => (
-            <Image
-              key={color}
-              src={manaSymbolSvgUrl(color)}
-              alt={t("manaSymbolAlt", {
-                color: t(`manaColors.${getBannerManaColorKey(color)}`),
-              })}
-              width={18}
-              height={18}
-              unoptimized
-              className="h-[1.125rem] w-[1.125rem]"
-            />
-          ))}
-        </div>
+        <IdentityPips colorIdentity={colorIdentity} />
       </div>
       {/* `z-20` stacks the button above the `z-10` content row, which fills the
           banner: without it the row took every click and the commander could
