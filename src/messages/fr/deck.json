@@ -453,7 +453,7 @@
       "commanders": "Commandants : {names}",
       "duplicates": "Doublons à décider : {names}",
       "noDuplicates": "Aucun doublon à décider.",
-      "zones": "Principal {main} · Réserve {sideboard} · À envisager {maybeboard}"
+      "zones": "Principal {main} · Réserve {sideboard} · À considérer {maybeboard}"
     }
   },
   "bulkEdit": {
