@@ -9,7 +9,7 @@
  *
  * @module e2e/quick-add.authed
  */
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
   deckCardRow,
@@ -52,6 +52,12 @@ async function answerCardSearch(page: Page): Promise<void> {
       },
     });
   });
+}
+
+/** Waits until a dialog has finished fading in, for a readable capture. */
+async function settled(dialog: Locator): Promise<void> {
+  await expect(dialog).toHaveCSS("opacity", "1");
+  await expect(dialog.locator("..")).toHaveCSS("opacity", "1");
 }
 
 test("quick add adds a card on Enter, and opens another deck found by its name", async ({
@@ -145,6 +151,7 @@ test("quick add lists the builder's commands and runs them by keyboard", async (
     await expect(
       commands.getByRole("option", { name: /Undo the last deck change/ })
     ).toContainText("Nothing to undo");
+    await settled(palette);
     await page.screenshot({ path: testInfo.outputPath("palette-desktop.png") });
   });
 
@@ -189,6 +196,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Ajout rapide" }).click();
     const actions = page.getByRole("group", { name: "Actions" });
     await expect(actions.getByRole("option")).toHaveCount(9);
+    await settled(page.getByRole("dialog", { name: "Ajout rapide" }));
     await page.screenshot({ path: testInfo.outputPath("palette-phone.png") });
 
     const search = actions.getByRole("option", {

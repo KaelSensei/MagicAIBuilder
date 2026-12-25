@@ -169,7 +169,7 @@
     "commandsHint": "Les flèches ou Page suivante mènent à vos decks et aux actions. Entrée valide la ligne en surbrillance.",
     "commandNames": {
       "focusSearch": "Aller à la recherche de cartes",
-      "addResult": "Ajouter le résultat de recherche sélectionné, ou le premier",
+      "addResult": "Ajouter le résultat choisi, ou le premier",
       "closeModal": "Effacer la recherche de cartes",
       "showShortcuts": "Afficher les raccourcis clavier",
       "undo": "Annuler la dernière modification du deck",
@@ -180,7 +180,7 @@
     },
     "commandWords": {
       "focusSearch": "chercher trouver barre",
-      "addResult": "carte",
+      "addResult": "carte recherche",
       "closeModal": "vider supprimer réinitialiser",
       "showShortcuts": "aide touches",
       "undo": "défaire revenir retour arrière",
