@@ -183,8 +183,8 @@ before and after) or behavioral (`feat:` or `fix:`; carries its Red test). Never
 
 ## Mutation Testing
 
-StrykerJS on `domain/` folders is planned, advisory at first (nightly, then
-incremental on changed files). Once it runs, a surviving mutant in changed code
+StrykerJS runs on `domain/` folders, advisory: every Sunday, and on a pull
+request that changes one. A surviving mutant in changed code
 is a missing test-list item: write the test, do not suppress the mutant.
 
 ## Plan the test list before the code

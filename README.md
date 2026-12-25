@@ -188,11 +188,13 @@ PLAYWRIGHT_GREP_INVERT="" docker compose -f docker-compose.e2e.yml up --build --
 
 Narrow to one spec with `PLAYWRIGHT_SPEC=e2e/playtest.spec.ts`.
 
-### Pre-push gate
+### When the suite runs
 
-`.husky/pre-push` runs the whole suite through `scripts/e2e-pre-push.sh` and
-blocks the push on failure. The verdict always comes from the container's exit
-code. Set `SKIP_E2E=1` to bypass it in an emergency.
+GitHub runs the whole suite every night on `dev` and on each promotion pull
+request, which waits for it. A push runs nothing by default: before a pull
+request, run the specs of the journeys you touched. `RUN_E2E=1 git push` runs
+the whole suite first, through `scripts/e2e-pre-push.sh`, and blocks the push on
+failure. The verdict always comes from the container's exit code.
 
 ## Architecture
 
