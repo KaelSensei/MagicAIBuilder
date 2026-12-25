@@ -2,15 +2,14 @@
  * Solitary tests of the paged-and-filtered list hook (master plan RR-04), with plain string items.
  * The Game Changers page suite (`ui/GameChangersPageClient.test.tsx`) is the contract for what a
  * visitor sees; these pin the hook's own API for its next user. Next's router is replaced, as the
- * hook writes the page number to the URL through it.
+ * hook writes the page number to the URL through it; the address it reads is the document's own.
  */
 import { act, renderHook } from "@testing-library/react";
-import { ReadonlyURLSearchParams } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { preferReducedMotion } from "@/test/reduced-motion";
 import { usePagedFilteredList } from "./usePagedFilteredList";
 
-const { router, searchParams } = vi.hoisted(() => ({
+const { router } = vi.hoisted(() => ({
   router: {
     back: vi.fn(),
     forward: vi.fn(),
@@ -19,13 +18,11 @@ const { router, searchParams } = vi.hoisted(() => ({
     replace: vi.fn(),
     prefetch: vi.fn(),
   },
-  searchParams: { current: new URLSearchParams() },
 }));
 
 vi.mock(import("next/navigation"), async (importOriginal) => ({
   ...(await importOriginal()),
   useRouter: () => router,
-  useSearchParams: () => new ReadonlyURLSearchParams(searchParams.current),
 }));
 
 /** "Card 1" … "Card N". */
@@ -39,7 +36,7 @@ function renderList(
   items: readonly string[],
   { isLoading = false, isError = false, url = "" } = {}
 ) {
-  searchParams.current = new URLSearchParams(url);
+  window.history.replaceState(null, "", `/rules/game-changers?${url}`);
   return renderHook(
     (list: readonly string[]) =>
       usePagedFilteredList({

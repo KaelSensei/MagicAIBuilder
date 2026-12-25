@@ -17,10 +17,10 @@
  * request that changes it flips the test with its own Red; the follow-ups are listed in the PR
  * body of RR-01.
  */
+import { QueryClientProvider } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse, type JsonBodyType } from "msw";
-import { ReadonlyURLSearchParams } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GameChangersPageClient } from "./GameChangersPageClient";
 import { useCollectionStore } from "@/lib/collection/store";
@@ -45,11 +45,15 @@ import {
 } from "@/test/in-memory-deck-api";
 import { deckApiHandlers } from "@/test/fake-deck-client";
 import { setupMsw } from "@/test/msw";
-import { renderWithProviders } from "@/test/render";
+import {
+  hydrateWithIntl,
+  renderToStringWithIntl,
+} from "@/test/hydrate-with-intl";
+import { aTestQueryClient, renderWithProviders } from "@/test/render";
 import { recordToasts } from "@/test/toast-recorder";
 import { recordedToasts } from "@/test/toast-text";
 
-const { router, searchParams } = vi.hoisted(() => ({
+const { router } = vi.hoisted(() => ({
   router: {
     back: vi.fn(),
     forward: vi.fn(),
@@ -58,13 +62,11 @@ const { router, searchParams } = vi.hoisted(() => ({
     replace: vi.fn(),
     prefetch: vi.fn(),
   },
-  searchParams: { current: new URLSearchParams() },
 }));
 
 vi.mock(import("next/navigation"), async (importOriginal) => ({
   ...(await importOriginal()),
   useRouter: () => router,
-  useSearchParams: () => new ReadonlyURLSearchParams(searchParams.current),
 }));
 
 // eslint-disable-next-line no-restricted-syntax -- the one seam left; the header says why and what removes it
@@ -74,6 +76,11 @@ vi.mock(
 );
 
 const SCRYFALL_SEARCH = "https://api.scryfall.com/cards/search";
+
+/** Opens the page's address with `query` after the `?`, as a link would. */
+function setAddress(query: string): void {
+  window.history.replaceState(null, "", `/rules/game-changers?${query}`);
+}
 
 /** The page size the component ships with (`PAGE_SIZE`). */
 const PAGE_SIZE = 25;
@@ -179,7 +186,7 @@ beforeEach(() => {
   ]);
   sentQueries = [];
   cacheLookups = [];
-  searchParams.current = new URLSearchParams();
+  setAddress("");
   router.replace.mockClear();
   // jsdom lays nothing out, so it has no scrollIntoView; the page calls it on every page change.
   Element.prototype.scrollIntoView = vi.fn();
@@ -209,7 +216,7 @@ afterEach(() => {
 
 /** Mounts the page with `query` in the URL and waits until the Game Changers list is on screen. */
 async function openPage(query = "") {
-  searchParams.current = new URLSearchParams(query);
+  setAddress(query);
   const user = userEvent.setup();
   const view = renderWithProviders(
     <GameChangersPageClient catalogue={CATALOGUE} />
@@ -314,7 +321,7 @@ describe("the two lists", () => {
   });
 
   it("also asks Scryfall for French printings when the viewer reads the page in French", async () => {
-    searchParams.current = new URLSearchParams();
+    setAddress("");
     renderWithProviders(<GameChangersPageClient catalogue={CATALOGUE} />, {
       locale: "fr",
     });
@@ -1064,5 +1071,143 @@ describe("adding the zoomed card to the open deck", () => {
       })
     ).toBeInTheDocument();
     expect(within(zoom).getByText(`Dans ${DECK_NAME}`)).toBeInTheDocument();
+  });
+});
+
+describe("the list the server put in the page", () => {
+  /** What the server sends of a card: its names and images, not its rules or prices. */
+  const SERVED = [
+    aScryfallCard({
+      id: SOL_RING.id,
+      name: "Sol Ring",
+      printed_name: "Anneau solaire",
+      lang: "fr",
+      image_uris: SOL_RING.image_uris,
+    }),
+  ];
+
+  /** The tiles on the French page, by the name each one offers to zoom. */
+  const frenchTiles = () =>
+    screen
+      .getAllByRole("button", { name: /^Voir / })
+      .map((tile) => tile.getAttribute("aria-label")?.replace(/^Voir /, ""));
+
+  const servedPage = () => (
+    <QueryClientProvider client={aTestQueryClient()}>
+      <GameChangersPageClient catalogue={CATALOGUE} served={SERVED} />
+    </QueryClientProvider>
+  );
+
+  it("draws the cards' images in the server's HTML, the first ones asked for at once", async () => {
+    const html = renderToStringWithIntl(servedPage(), { locale: "fr" });
+    const { container, mismatches, unmount } = await hydrateWithIntl(
+      html,
+      servedPage(),
+      { locale: "fr" }
+    );
+
+    expect(html).toContain(SOL_RING.image_uris?.grid);
+    expect(html).toContain('loading="eager"');
+    expect(mismatches).toEqual([]);
+    expect(container.querySelector("main img")).toHaveAttribute(
+      "fetchpriority",
+      "high"
+    );
+    unmount();
+  });
+
+  it("asks for the first images at once and leaves the ones further down until they are near", () => {
+    const many = numberedCards("Game Changer", 8).map((card) => ({
+      ...card,
+      image_uris: SOL_RING.image_uris,
+    }));
+    renderWithProviders(
+      <GameChangersPageClient catalogue={CATALOGUE} served={many} />
+    );
+
+    expect(
+      screen.getAllByRole("img").map((image) => image.getAttribute("loading"))
+    ).toEqual([...Array(5).fill("eager"), ...Array(3).fill("lazy")]);
+  });
+
+  it("keeps the translated cards on screen until the whole translated list has arrived, never the English one in between", async () => {
+    let releaseFrench = () => {};
+    const french = new Promise<void>((resolve) => {
+      releaseFrench = resolve;
+    });
+    server.use(
+      http.get(SCRYFALL_SEARCH, async ({ request }) => {
+        const query = new URL(request.url).searchParams.get("q") ?? "";
+        sentQueries.push(query);
+        if (!query.includes("lang:fr"))
+          return HttpResponse.json(aPage([SOL_RING, RHYSTIC_STUDY]));
+        await french;
+        return HttpResponse.json(
+          aPage([{ ...SOL_RING, printed_name: "Anneau solaire", lang: "fr" }])
+        );
+      })
+    );
+    renderWithProviders(
+      <GameChangersPageClient catalogue={CATALOGUE} served={SERVED} />,
+      { locale: "fr" }
+    );
+    await waitFor(() => expect(sentQueries).toContain("is:gamechanger"));
+    await delay(50);
+    expect(frenchTiles()).toEqual(["Anneau solaire"]);
+
+    releaseFrench();
+
+    await waitFor(() =>
+      expect(frenchTiles()).toEqual(["Rhystic Study", "Anneau solaire"])
+    );
+  });
+
+  it("keeps showing the cards when the browser cannot load the whole list", async () => {
+    server.use(
+      http.get(SCRYFALL_SEARCH, () => HttpResponse.json({}, { status: 500 }))
+    );
+    const { queryClient } = renderWithProviders(
+      <GameChangersPageClient catalogue={CATALOGUE} served={SERVED} />
+    );
+
+    await waitFor(() =>
+      expect(
+        queryClient.getQueryState(["scryfall", "game-changers"])?.status
+      ).toBe("error")
+    );
+
+    expect(screen.getByRole("img", { name: "Anneau solaire" })).toBeVisible();
+    expect(screen.getByText("1 card")).toBeInTheDocument();
+  });
+
+  it("offers to add the zoomed card to the open deck only once the whole card has arrived", async () => {
+    let releaseList = () => {};
+    const list = new Promise<void>((resolve) => {
+      releaseList = resolve;
+    });
+    server.use(
+      http.get(SCRYFALL_SEARCH, async () => {
+        await list;
+        return HttpResponse.json(aPage([SOL_RING]));
+      })
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <GameChangersPageClient catalogue={CATALOGUE} served={SERVED} />
+    );
+    await user.click(
+      screen.getByRole("button", { name: "View Anneau solaire" })
+    );
+    const addToDeck = "Open a deck in the builder to add cards from here.";
+    expect(screen.getByRole("dialog")).not.toHaveTextContent(addToDeck);
+
+    releaseList();
+
+    await waitFor(() =>
+      expect(screen.getByRole("dialog")).toHaveTextContent(addToDeck)
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Sol Ring — zoom" })
+    ).toBeVisible();
   });
 });
