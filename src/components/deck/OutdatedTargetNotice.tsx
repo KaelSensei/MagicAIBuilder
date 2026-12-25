@@ -11,6 +11,7 @@
  */
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { isOutdatedTarget } from "@/lib/deck/outdated-target";
 import type { Deck } from "@/lib/deck/types";
 
@@ -35,18 +36,21 @@ export function OutdatedTargetNotice({ deck }: OutdatedTargetNoticeProps) {
 
   if (!isOutdatedTarget(deck.createdAt) || dismissed || retargeted) return null;
   return (
-    <output className="block mx-3 mt-2 space-y-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-xs text-[var(--text-primary)]">
-      <p>{t("message")}</p>
-      <button
-        type="button"
-        onClick={() => {
-          localStorage.setItem(key, "1");
-          setDismissed(true);
-        }}
-        className="underline underline-offset-2"
-      >
-        {t("dismiss")}
-      </button>
+    <output className="mx-3 mt-2 flex items-start gap-1.5 rounded-md border border-[var(--tone-warning-border)] bg-[var(--tone-warning-fill)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]">
+      <StatusIcon status="warn" className="mt-0.5" />
+      <div className="space-y-1">
+        <p>{t("message")}</p>
+        <button
+          type="button"
+          onClick={() => {
+            localStorage.setItem(key, "1");
+            setDismissed(true);
+          }}
+          className="underline underline-offset-2"
+        >
+          {t("dismiss")}
+        </button>
+      </div>
     </output>
   );
 }

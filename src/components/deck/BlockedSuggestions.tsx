@@ -1,7 +1,7 @@
 "use client";
 
-import { ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { CardSuggestion } from "@/hooks/useAISuggestions";
 import {
   getSuggestionLegality,
@@ -24,10 +24,10 @@ export function BlockedSuggestions({ suggestions }: Props) {
   return (
     <section
       aria-label={t("title")}
-      className="space-y-1.5 rounded-lg border border-red-500/40 bg-red-500/5 p-2"
+      className="space-y-1.5 rounded-lg border border-[var(--tone-danger-border)] bg-[var(--tone-danger-fill)] p-2"
     >
-      <div className="flex items-center gap-1.5 text-[0.6875rem] font-medium text-red-400">
-        <ShieldAlert className="h-3.5 w-3.5" />
+      <div className="flex items-center gap-1.5 text-[0.6875rem] font-medium text-[var(--tone-danger)]">
+        <StatusIcon status="error" />
         {t("title")}
       </div>
       <p className="text-[0.6875rem] leading-relaxed text-[var(--text-secondary)]">
@@ -44,7 +44,7 @@ export function BlockedSuggestions({ suggestions }: Props) {
             <p className="text-xs font-medium text-[var(--text-primary)]">
               {suggestion.name}
             </p>
-            <p className="text-[0.6875rem] text-red-400">
+            <p className="text-[0.6875rem] text-[var(--tone-danger)]">
               {legality.reasons.map(reasonText).join(" · ")}
             </p>
           </div>

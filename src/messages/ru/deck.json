@@ -615,6 +615,11 @@
       "poison": "Poison counters"
     },
     "deckChecks": "Deck Checks",
+    "checkStatus": {
+      "ok": "Good",
+      "warn": "Warning",
+      "error": "Problem"
+    },
     "totalCards": "Total cards",
     "lands": "Lands",
     "ramp": "Ramp",

@@ -615,6 +615,11 @@
       "poison": "Marqueurs poison"
     },
     "deckChecks": "Vérifications du deck",
+    "checkStatus": {
+      "ok": "Bon",
+      "warn": "Attention",
+      "error": "Problème"
+    },
     "totalCards": "Total cartes",
     "lands": "Terrains",
     "ramp": "Rampe",

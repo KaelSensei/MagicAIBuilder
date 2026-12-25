@@ -22,12 +22,13 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence } from "framer-motion";
 import { motion } from "@/components/ui/motion";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import type { BracketLevel } from "@/lib/deck/types";
 import type { BracketScore } from "@/lib/deck/analysis-types";
 import { BRACKET_DEFINITIONS, BRACKET_LEVELS } from "@/lib/constants/brackets";
 import { minimumBracket } from "@/lib/deck/bracket-floor";
-import { AlertTriangle, Zap, X, Infinity } from "lucide-react";
+import { Zap, X, Infinity } from "lucide-react";
 import type { BracketAssessment } from "@/lib/deck/bracket-assessment";
 import { estimateFloorOf, type ComboData } from "@/lib/deck/explain-bracket";
 import { targetMismatch } from "@/lib/deck/target-mismatch";
@@ -130,13 +131,13 @@ export function BracketIndicator({
 
       {/* Manual override badge — shown when override is active */}
       {isOverridden && (
-        <div className="flex items-center gap-2 rounded-md bg-amber-500/15 border border-amber-500/40 px-2.5 py-1.5">
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+        <div className="flex items-center gap-2 rounded-md bg-[var(--tone-warning-fill)] border border-[var(--tone-warning-border)] px-2.5 py-1.5">
+          <StatusIcon status="warn" />
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-amber-400">
+            <p className="text-xs font-medium text-[var(--tone-warning)]">
               {t("bracket.manualOverride", { bracket: manualBracket })}
             </p>
-            <p className="text-xs text-amber-400/70">
+            <p className="text-xs text-[var(--text-secondary)]">
               {t("bracket.ignoresGameChangers")}
             </p>
           </div>
@@ -144,7 +145,7 @@ export function BracketIndicator({
             <button
               type="button"
               onClick={handleReset}
-              className="text-amber-400/70 hover:text-amber-300 transition-colors shrink-0"
+              className="text-[var(--tone-warning)] hover:text-[var(--text-primary)] transition-colors shrink-0"
               title={t("bracket.resetToCalculated")}
             >
               <X className="w-3.5 h-3.5" />
@@ -235,8 +236,8 @@ export function BracketIndicator({
       {/* 2-card infinite combo badge — none in Brackets 1–3 */}
       {score.twoCardInfiniteCombos > 0 && (
         <div className="flex items-center gap-1.5">
-          <Infinity className="w-3.5 h-3.5 text-red-400" />
-          <span className="text-xs text-red-400 font-medium">
+          <Infinity className="w-3.5 h-3.5 text-[var(--tone-danger)]" />
+          <span className="text-xs text-[var(--tone-danger)] font-medium">
             {t("bracket.infiniteCombos", {
               count: score.twoCardInfiniteCombos,
               bracket: comboFloor,
@@ -248,8 +249,8 @@ export function BracketIndicator({
       {/* Game Changers badge */}
       {score.gameChangers > 0 && (
         <div className="flex items-center gap-1.5">
-          <Zap className="w-3.5 h-3.5 text-amber-400" />
-          <span className="text-xs text-amber-400 font-medium">
+          <Zap className="w-3.5 h-3.5 text-[var(--tone-warning)]" />
+          <span className="text-xs text-[var(--tone-warning)] font-medium">
             {t("bracket.gameChangers", { count: score.gameChangers })}
             {t("bracket.gcForces", { bracket: gameChangerFloor })}
           </span>

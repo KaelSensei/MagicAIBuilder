@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  BadgeCheck,
   CircleDollarSign,
   Gauge,
   Palette,
@@ -14,6 +13,7 @@ import type {
   CurvePosition,
   SuggestionEvidence,
 } from "@/lib/ai/suggestion-evidence";
+import { STATUS_TEXT_CLASS, StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 
 function titleCase(value: string): string {
@@ -92,15 +92,16 @@ export function SuggestionEvidenceDetails({
   }
   const curveLine = useCurveLine(evidence);
 
+  const verdict = evidence.verified ? "ok" : "warn";
   return (
     <div className="mt-2 rounded-md border border-[var(--line)]/80 bg-[var(--surface)]/60 p-2">
       <div
         className={cn(
           "mb-2 flex items-center gap-1 text-[0.6875rem] font-medium",
-          evidence.verified ? "text-emerald-400" : "text-amber-400"
+          STATUS_TEXT_CLASS[verdict]
         )}
       >
-        <BadgeCheck className="h-3 w-3" />
+        <StatusIcon status={verdict} className="h-3 w-3" />
         {evidence.verified ? t("verified") : t("unavailable")}
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[0.6875rem] text-[var(--text-secondary)]">
@@ -117,7 +118,7 @@ export function SuggestionEvidenceDetails({
         <span
           className={cn(
             "flex items-center gap-1",
-            evidence.colorCompatible === false && "text-red-400"
+            evidence.colorCompatible === false && "text-[var(--tone-danger)]"
           )}
         >
           <Palette className="h-3 w-3 shrink-0" />
@@ -128,7 +129,7 @@ export function SuggestionEvidenceDetails({
         <span
           className={cn(
             "flex items-center gap-1",
-            evidence.formatLegality?.legal === false && "text-red-400"
+            evidence.formatLegality?.legal === false && "text-[var(--tone-danger)]"
           )}
         >
           <ShieldCheck className="h-3 w-3 shrink-0" />
