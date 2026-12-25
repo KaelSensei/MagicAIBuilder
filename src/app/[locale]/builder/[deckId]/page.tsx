@@ -425,6 +425,7 @@ export default function BuilderPage() {
     isError: combosUnavailable,
     isEnabled: combosLookedUp,
     dataUpdatedAt: combosUpdatedAt,
+    refetch: lookUpCombosAgain,
   } = useCombos(deck);
   const bracketScore = useBracketScore(deck, combos);
   // The estimate the badge shows and its audit explains (I-77 slice 2).
@@ -1413,6 +1414,7 @@ export default function BuilderPage() {
               combos={combos}
               isLoading={combosLoading}
               isUnavailable={combosUnavailable}
+              onRetry={() => void lookUpCombosAgain()}
               isEnabled={combosLookedUp}
               observedAt={
                 combosUpdatedAt ? new Date(combosUpdatedAt) : undefined
