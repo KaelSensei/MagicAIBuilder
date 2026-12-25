@@ -13,33 +13,15 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { OnDemandDialog } from "@/components/ui/OnDemandDialog";
 import { onDemandPart } from "@/lib/async/on-demand-part";
-import { isSignedOutRefusal } from "@/lib/db/deck-api-answer";
-import { readPlayedCards } from "@/lib/db/snapshot-api";
+import { readSavedVersion } from "@/lib/deck/read-saved-version";
 import type { Deck } from "@/lib/deck/types";
-import type { SavedVersionAnswer } from "./SavedVersionPlaytest";
-
-/** Reads the version; rejects only when trying again may help. */
-async function readVersion(
-  deckId: string,
-  snapshotId: string
-): Promise<SavedVersionAnswer> {
-  try {
-    const version = await readPlayedCards(deckId, snapshotId);
-    return version === null
-      ? { kind: "deleted" }
-      : { kind: "version", version };
-  } catch (error) {
-    if (isSignedOutRefusal(error)) return { kind: "signed-out" };
-    throw error;
-  }
-}
 
 /** The playtest's code and the version it plays, read again for each opening. */
 function savedVersionPart(deckId: string, snapshotId: string) {
   return onDemandPart("SavedVersionPlaytest", async () => {
     const [{ SavedVersionPlaytest }, answer] = await Promise.all([
       import("./SavedVersionPlaytest"),
-      readVersion(deckId, snapshotId),
+      readSavedVersion(deckId, snapshotId),
     ]);
     return { SavedVersionPlaytest, answer };
   });
