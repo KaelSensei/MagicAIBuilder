@@ -481,6 +481,29 @@
       "name": "name",
       "typeLine": "type line",
       "oracleText": "Oracle text"
+    },
+    "alternatives": {
+      "open": "Find on-theme alternatives",
+      "openFor": "Find on-theme alternatives for {name}",
+      "query": "Scryfall query",
+      "run": "Run this query",
+      "searching": "Searching…",
+      "retry": "Try again",
+      "unavailable": "Search unavailable. Nothing in the deck changed.",
+      "rejected": "Scryfall could not read this query. Change the handles.",
+      "none": "No on-theme card fills this role in this deck’s color identity.",
+      "noneInFormat": "No on-theme card fills this role in this format.",
+      "widen": "Change the handles",
+      "list": "On-theme cards for {name}",
+      "found": "{count, plural, one {# card found} other {# cards found}}",
+      "foundSoFar": "{count, plural, =0 {No card found so far} one {# card found so far} other {# cards found so far}}",
+      "showMore": "Show more cards",
+      "matched": "{criterion} ({evidence})",
+      "add": "Add",
+      "addCard": "Add {name}",
+      "inDeck": "In the deck",
+      "undo": "Undo",
+      "undoAdd": "Undo adding {name}"
     }
   }
 }
