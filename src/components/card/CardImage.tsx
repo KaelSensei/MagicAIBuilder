@@ -215,7 +215,7 @@ export function CardImage({
         >
           <Image
             src={normalizeScryfallImageUrl(largeUri)}
-            alt={`${name} (large)`}
+            alt={name}
             width={zoomWidth}
             height={zoomHeight}
             unoptimized

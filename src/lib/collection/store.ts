@@ -98,7 +98,12 @@ export interface CollectionStore {
   // Every write resolves with its outcome and never rejects. A failed one
   // leaves the last confirmed state, and its caller tells the player.
   addToCollection: (input: AddToCollectionInput) => Promise<CollectionWriteOutcome>;
-  /** Adds the cards one after the other. @returns those that were not saved, in their order; a failure does not stop the next ones */
+  /**
+   * Adds the cards one after the other. A failure does not stop the next ones,
+   * unless the session has ended: no later add could be saved.
+   *
+   * @returns the cards that were not saved, in their order
+   */
   bulkAddToCollection: (inputs: readonly AddToCollectionInput[]) => Promise<readonly AddToCollectionInput[]>;
   /** Removes a row; one the server no longer holds counts as removed. */
   removeFromCollection: (id: string) => Promise<CollectionWriteOutcome>;
@@ -170,11 +175,15 @@ export const useCollectionStore = create<CollectionStore>()((set, get) => ({
   bulkAddToCollection: async (inputs: readonly AddToCollectionInput[]) => {
     const notSaved: AddToCollectionInput[] = [];
     if (inputs.length === 0) return notSaved;
+    let signedOut = false;
     // One write for the whole run: `isSyncing` must not fall between two cards.
-    await runWrite(set, "bulkAddToCollection", () =>
+    await whileCollectionSyncs(() =>
       forEachSequential(inputs, async (input) => {
-        const outcome = await get().addToCollection(input);
-        if (outcome === "failed") notSaved.push(input);
+        if (!signedOut && (await get().addToCollection(input)) === "saved") {
+          return;
+        }
+        signedOut = get().sessionEnded;
+        notSaved.push(input);
       })
     );
     return notSaved;

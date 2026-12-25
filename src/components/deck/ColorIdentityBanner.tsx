@@ -15,6 +15,7 @@
 import Image from "next/image";
 import { useId, useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
@@ -65,12 +66,13 @@ function getBannerManaColorKey(color: BannerManaColor): string {
  * @returns A dismissible slot banner.
  */
 export function ColorIdentityBanner({
-  name,
+  name: englishName,
   colorIdentity,
   artUri,
   onRemove,
   label,
 }: {
+  /** The card's English name; the banner shows it in the player's language. */
   readonly name: string;
   readonly colorIdentity: readonly string[];
   /** The card's art crop, as the deck stores it; no art is drawn without it. */
@@ -79,6 +81,7 @@ export function ColorIdentityBanner({
   readonly label?: string;
 }) {
   const t = useTranslations("builder");
+  const name = useLocalizedDeckName(englishName);
   // The banner is a group named by the card it shows, so its pips and remove
   // button are announced with their card rather than as loose controls (TT-11).
   // `<fieldset>` is the native group; `min-w-0` undoes its user-agent

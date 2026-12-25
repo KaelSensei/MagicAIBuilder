@@ -73,8 +73,15 @@ export function DeckEditor(props: DeckEditorProps) {
   const { deck } = props;
   // Deduplicate cards by id (guard against import bugs creating duplicate rows)
   const uniqueCards = useMemo(() => cardsFromZoneSource(deck), [deck]);
-  // Every row this editor renders, across zones — one batch for the whole deck
-  const cardNames = useMemo(() => uniqueCards.map((c) => c.name), [uniqueCards]);
+  // Every card this editor names, the command zone's too — one batch for the whole deck
+  const { commander, partner, companion } = deck;
+  const cardNames = useMemo(
+    () =>
+      [commander, partner, companion, ...uniqueCards].flatMap((card) =>
+        card ? [card.name] : []
+      ),
+    [commander, partner, companion, uniqueCards]
+  );
 
   return (
     <LocalizedDeckTextProvider names={cardNames}>

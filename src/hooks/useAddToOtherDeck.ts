@@ -13,6 +13,7 @@
  */
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { useToastStore } from "@/hooks/useToast";
 import { addCardToOtherDeck } from "@/lib/deck/add-to-other-deck-write";
 import { useDeckStore } from "@/lib/deck/store";
@@ -54,6 +55,7 @@ export const ZONE_LABEL_KEYS: Readonly<Record<DeckZone, string>> = {
  */
 export function useAddToOtherDeck(card: DeckCard) {
   const t = useTranslations("builder");
+  const name = useLocalizedDeckName(card.name);
   const reloadDeckOnNextOpen = useDeckStore((s) => s.reloadDeckOnNextOpen);
   const loadDecks = useDeckStore((s) => s.loadDecks);
   const [status, setStatus] = useState<AddToOtherDeckStatus>({ kind: "idle" });
@@ -81,7 +83,7 @@ export function useAddToOtherDeck(card: DeckCard) {
         useToastStore.getState().add(
           "success",
           t("rowAddElsewhere.addedToDeck", {
-            name: card.name,
+            name,
             deck: deck.name,
             zone: t(ZONE_LABEL_KEYS[zone]),
           })
@@ -94,7 +96,7 @@ export function useAddToOtherDeck(card: DeckCard) {
         return false;
       }
     },
-    [card, loadDecks, reloadDeckOnNextOpen, t]
+    [card, name, loadDecks, reloadDeckOnNextOpen, t]
   );
 
   return { status, addTo };
