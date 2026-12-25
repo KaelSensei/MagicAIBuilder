@@ -1236,6 +1236,7 @@ describe("characterization: builder page shell", () => {
         "H3 Turn 1 Playability",
         "H3 Token library",
         "H3 Deck Price",
+        "H4 Total in dollars and euros",
         "H3 Draw Odds",
         "H4 Lands in the opening hand",
         "H3 Simulated Opening Hands",
