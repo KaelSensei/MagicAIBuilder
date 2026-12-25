@@ -244,7 +244,7 @@ export function SecondaryZoneContent({
               key={card.id}
               data-deck-card={card.id}
               className={cn(
-                "flex items-center gap-1 group/zone rounded transition-colors max-sm:flex-wrap",
+                "flex items-center gap-1 group/zone rounded transition-colors stacked-row:flex-wrap",
                 isSelected && "bg-[var(--accent)]/8"
               )}
             >
@@ -253,18 +253,18 @@ export function SecondaryZoneContent({
                 isSelected={isSelected}
                 onToggle={(extend) => selection.toggle(card.id, extend)}
                 // The box keeps its size; the area around it takes the tap.
-                className="shrink-0 ml-1 max-sm:[@media(pointer:coarse)]:relative max-sm:[@media(pointer:coarse)]:after:absolute max-sm:[@media(pointer:coarse)]:after:-inset-2"
+                className="shrink-0 ml-1 stacked-row:[@media(pointer:coarse)]:relative stacked-row:[@media(pointer:coarse)]:after:absolute stacked-row:[@media(pointer:coarse)]:after:-inset-2"
                 unpressedClassName="border-[var(--border)] group-hover/zone:opacity-100"
               />
 
               {/* On a phone the moves go under the row, so the name keeps its width. */}
-              <div className="flex-1 min-w-0 max-sm:basis-[calc(100%-4rem)]">
+              <div className="flex-1 min-w-0 stacked-row:basis-[calc(100%-4rem)]">
                 <CardListItem card={card} format={format} onRemove={onRemoveCard} />
               </div>
               <div
                 className={cn(
                   "shrink-0 flex gap-0.5 opacity-0 group-hover/zone:opacity-100 group-focus-within/zone:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity",
-                  "max-sm:basis-full max-sm:flex-wrap max-sm:justify-end",
+                  "stacked-row:basis-full stacked-row:flex-wrap stacked-row:justify-end",
                   PHONE_ROW_TARGETS_CLASS
                 )}
               >
