@@ -1,6 +1,6 @@
 # Self-hosted fonts
 
-`src/app/[locale]/layout.tsx` loads these files with `next/font/local`. Before,
+`src/app/fonts.ts` loads these files with `next/font/local`. Before,
 `next/font/google` downloaded the fonts from Google Fonts during every
 `next build`. Sometimes Google answered with CSS that `next/font` could not
 parse, and the build failed with

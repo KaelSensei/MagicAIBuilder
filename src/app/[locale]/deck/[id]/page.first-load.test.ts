@@ -52,6 +52,15 @@ describe.each(PAGES)("the first load of %s", (page) => {
   });
 });
 
+it("saves a deck for offline through a dynamic import, on the owner's page only (I-19)", () => {
+  const dialog = "src/components/offline/OfflineDeckDialog.tsx";
+  const [ownersPage, sharedPage] = PAGES.map(staticGraphOf);
+
+  expect(ownersPage?.has(dialog)).toBe(false);
+  expect(dynamicTargetsOf(ownersPage ?? new Map()).has(dialog)).toBe(true);
+  expect(dynamicTargetsOf(sharedPage ?? new Map()).has(dialog)).toBe(false);
+});
+
 describe.each([...PAGES, ...VIEWS])("%s", (entry) => {
   it("reaches nothing that edits a deck", () => {
     const reached = staticGraphOf(entry);

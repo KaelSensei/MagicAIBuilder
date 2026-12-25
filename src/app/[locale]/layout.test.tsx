@@ -1,6 +1,5 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -271,7 +270,8 @@ describe("installed app on an iPhone", () => {
  * files now, so a build reads them from disk.
  */
 describe("fonts", () => {
-  const layoutFolder = dirname(fileURLToPath(import.meta.url));
+  // `next/font/local` reads each path from the file that asks for it.
+  const fontsFolder = join(process.cwd(), "src", "app");
   const globalsCss = readFileSync(
     join(process.cwd(), "src", "styles", "globals.css"),
     "utf8"
@@ -288,7 +288,7 @@ describe("fonts", () => {
 
     expect(paths).not.toEqual([]);
     for (const path of paths) {
-      expect(existsSync(join(layoutFolder, path)), path).toBe(true);
+      expect(existsSync(join(fontsFolder, path)), path).toBe(true);
     }
   });
 

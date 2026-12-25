@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { authPageHref, sanitizeCallbackUrl } from "@/lib/auth/callback-url";
+import { afterOfflinePurge } from "@/lib/offline/purge";
 import { AuthPageShell } from "./AuthPageShell";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { AuthDivider } from "./AuthDivider";
@@ -27,12 +28,14 @@ export function SignInForm() {
       setError("");
       setLoading(true);
 
-      const result = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-        callbackUrl,
-      });
+      const result = await afterOfflinePurge(() =>
+        signIn("credentials", {
+          email,
+          password,
+          redirect: false,
+          callbackUrl,
+        })
+      );
 
       setLoading(false);
 
@@ -47,9 +50,11 @@ export function SignInForm() {
   );
 
   const handleGoogle = useCallback(() => {
-    void signIn("google", { callbackUrl }).catch(() => {
-      setError(t("google.failed"));
-    });
+    void afterOfflinePurge(() => signIn("google", { callbackUrl })).catch(
+      () => {
+        setError(t("google.failed"));
+      }
+    );
   }, [callbackUrl, t]);
 
   const displayError =

@@ -7,12 +7,12 @@
  * It only reads: no life total, no commander damage, no timer and no way to add
  * a card (I-93, AC-93-02 and AC-93-100).
  *
- * Deck building (ui), used by `TableDeckView`. `Modal` keeps the focus inside
+ * Deck building (ui), used by `TableDeckReader`. `Modal` keeps the focus inside
  * while it is open and gives it back to the line that opened it.
  *
  * @module components/deck/TableCardDialog
  */
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -44,7 +44,15 @@ const READING_LAYOUT =
 const CARD_CELL =
   "order-first col-span-2 mx-auto w-[min(100%,24rem,(100dvh-10rem)*0.717)] [@media(max-height:30rem)]:order-none [@media(max-height:30rem)]:col-span-1 [@media(max-height:30rem)]:w-[min(100%,(100dvh-6rem)*0.717)]";
 
-interface TableCardDialogProps {
+/** What a caller draws in the dialog in place of, or beside, the card alone. */
+export interface CardDialogSlots {
+  /** The card's picture; the card drawn whole when left out. */
+  readonly renderPicture?: (card: TableCard) => ReactNode;
+  /** What follows the card and its two buttons, such as its text. */
+  readonly renderDetails?: (card: TableCard) => ReactNode;
+}
+
+interface TableCardDialogProps extends CardDialogSlots {
   /** The card to show, or null while the dialog is closed. */
   readonly card: TableCard | null;
   /** The cards to step through, in reading order; `card` is one of them. */
@@ -98,6 +106,8 @@ export function TableCardDialog({
   cards,
   onStep,
   onClose,
+  renderPicture,
+  renderDetails,
 }: TableCardDialogProps) {
   const t = useTranslations();
   if (!card) return null;
@@ -157,10 +167,17 @@ export function TableCardDialog({
         <div className={CARD_CELL}>
           {/* A new element per card: a kept one shows the old image until the
               new one has loaded, under the new name. */}
-          <WholeCard key={card.id} name={card.name} imageUri={card.imageUri} />
+          {renderPicture?.(card) ?? (
+            <WholeCard
+              key={card.id}
+              name={card.name}
+              imageUri={card.imageUri}
+            />
+          )}
         </div>
         <StepButton direction="next" target={next} onStep={step} />
       </div>
+      {renderDetails?.(card)}
     </Modal>
   );
 }

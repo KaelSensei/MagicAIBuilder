@@ -25,6 +25,7 @@ import { PublicDeckActions } from "./PublicDeckActions";
 import { FocusedFeedbackPanel } from "@/components/community/FocusedFeedbackPanel";
 import { DeckReportButton } from "@/components/community/DeckReportButton";
 import { SavePublicDeckButton } from "@/components/community/SavePublicDeckButton";
+import { OfflineDeckButton } from "@/components/offline/OfflineDeckButton";
 import { DataAsOfLine } from "@/components/deck/DataAsOfLine";
 import { DeckDatesLine } from "@/components/deck/DeckDatesLine";
 import { DeckShowcase } from "@/components/deck/DeckShowcase";
@@ -117,6 +118,23 @@ function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
   );
 }
 
+/** What only the deck's owner may do: edit it, or save it for offline (I-19). */
+function OwnerActions({ deck }: { readonly deck: PublicDeck }) {
+  const t = useTranslations("deck");
+  return (
+    <>
+      <Link
+        href={`/builder/${deck.id}`}
+        className={`${QUIET_ACTION_CLASS} ${TOUCH_MIN_WIDTH}`}
+      >
+        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+        {t("share.editDeck")}
+      </Link>
+      <OfflineDeckButton deck={deck} className={QUIET_ACTION_CLASS} />
+    </>
+  );
+}
+
 /** The public deck page's content. */
 export function PublicDeckView({
   deck,
@@ -146,15 +164,7 @@ export function PublicDeckView({
               exportAction={<ViewerExportButton deck={deck} />}
             />
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              {deck.isOwner ? (
-                <Link
-                  href={`/builder/${deck.id}`}
-                  className={`${QUIET_ACTION_CLASS} ${TOUCH_MIN_WIDTH}`}
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t("share.editDeck")}
-                </Link>
-              ) : null}
+              {deck.isOwner ? <OwnerActions deck={deck} /> : null}
               <CopyPageLinkButton className={QUIET_ACTION_CLASS} />
               <SavePublicDeckButton deckId={deck.id} {...viewer} />
               <DeckReportButton deckId={deck.id} {...viewer} />
