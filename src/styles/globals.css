@@ -125,6 +125,21 @@
   --tone-danger: #f07f76;
   --tone-special: #d692d8;
 
+  /*
+   * A notice of that status: the tint behind it and the line around it. Both
+   * are see-through, so one rule serves both themes and every surface (I-49
+   * requirement 3.1). At 10% the light theme's success and warning text falls
+   * to 4.46:1 over --surface-hover. The line is decoration, like --line.
+   */
+  --tone-success-fill: color-mix(in srgb, var(--tone-success) 8%, transparent);
+  --tone-success-border: color-mix(in srgb, var(--tone-success) 40%, transparent);
+  --tone-info-fill: color-mix(in srgb, var(--tone-info) 8%, transparent);
+  --tone-info-border: color-mix(in srgb, var(--tone-info) 40%, transparent);
+  --tone-warning-fill: color-mix(in srgb, var(--tone-warning) 8%, transparent);
+  --tone-warning-border: color-mix(in srgb, var(--tone-warning) 40%, transparent);
+  --tone-danger-fill: color-mix(in srgb, var(--tone-danger) 8%, transparent);
+  --tone-danger-border: color-mix(in srgb, var(--tone-danger) 40%, transparent);
+
   --lumen-radius-sm: 0.25rem;
   --lumen-radius-md: 0.375rem;
   --lumen-radius-lg: 0.5rem;

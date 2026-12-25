@@ -49,4 +49,12 @@ describe("OutdatedTargetNotice", () => {
     view.retarget(3);
     expect(message()).toBeNull();
   });
+
+  it("reads as a warning by its icon, not only by its tint", () => {
+    renderNotice();
+
+    expect(
+      screen.getByRole("status").querySelector("[data-status='warn']")
+    ).toBeInTheDocument();
+  });
 });

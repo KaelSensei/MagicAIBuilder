@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { CardTooltip } from "@/components/card/CardTooltip";
 import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
+import { STATUS_TEXT_CLASS, StatusIcon } from "@/components/ui/StatusIcon";
+import { cn } from "@/components/ui/utils";
 import {
   companionsWorkIn,
   detectCompanionConditionFromDeckCard,
@@ -43,9 +45,10 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
   const hasColorViolation = useMemo(() => isCompanionOutsideColorIdentity(deck), [deck]);
 
   if (!companion) return null;
+  const status = hasColorViolation ? "error" : "warn";
 
   return (
-    <div className={`px-4 py-2.5 border-b ${hasColorViolation ? "border-red-500/40 bg-red-500/5" : "border-[var(--line)]"}`}>
+    <div className={`px-4 py-2.5 border-b ${hasColorViolation ? "border-[var(--tone-danger-border)] bg-[var(--tone-danger-fill)]" : "border-[var(--line)]"}`}>
       <div className="flex items-start justify-between gap-2 mb-1">
         <p className="text-xs text-[var(--text-secondary)]">
           {t("companion.title")}{" "}
@@ -54,7 +57,7 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
         <button
           type="button"
           onClick={() => void setCompanion(null)}
-          className="text-[0.6875rem] px-1.5 py-0.5 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:border-red-500/50 hover:text-red-400 transition-colors shrink-0"
+          className="text-[0.6875rem] px-1.5 py-0.5 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--tone-danger-border)] hover:text-[var(--tone-danger)] transition-colors shrink-0"
         >
           {t("companion.clear")}
         </button>
@@ -70,11 +73,19 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
         <p className="text-[0.6875rem] text-[var(--text-secondary)] mt-1.5 leading-snug">{companionRuleText(tRule, condition)}</p>
       )}
       {warnings.length > 0 && (
-        <ul className={`mt-2 space-y-1 text-[0.6875rem] leading-snug list-disc pl-3.5 ${hasColorViolation ? "text-red-400" : "text-amber-400/95"}`}>
-          {warnings.map((warning) => (
-            <li key={warning.kind}>{deckWarningText(tWarning, warning)}</li>
-          ))}
-        </ul>
+        <div
+          className={cn(
+            "mt-2 flex items-start gap-1.5 text-[0.6875rem] leading-snug",
+            STATUS_TEXT_CLASS[status]
+          )}
+        >
+          <StatusIcon status={status} />
+          <ul className="min-w-0 list-disc space-y-1 pl-3.5">
+            {warnings.map((warning) => (
+              <li key={warning.kind}>{deckWarningText(tWarning, warning)}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
