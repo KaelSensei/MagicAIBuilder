@@ -13,18 +13,10 @@ import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Modal } from "@/components/ui/Modal";
 import type { SavedVersion } from "@/lib/db/snapshot-api";
+import type { SavedVersionAnswer } from "@/lib/deck/read-saved-version";
 import { savedVersionDeck } from "@/lib/deck/saved-version-deck";
 import type { Deck } from "@/lib/deck/types";
 import { PlaytestModal } from "./PlaytestModal";
-
-/**
- * What reading the version answered. `deleted` and `signed-out` are answers
- * and not failures: trying again would meet the same one.
- */
-export type SavedVersionAnswer =
-  | { readonly kind: "version"; readonly version: SavedVersion }
-  | { readonly kind: "deleted" }
-  | { readonly kind: "signed-out" };
 
 interface SavedVersionPlaytestProps {
   /** The deck the version belongs to, for the settings a snapshot does not store. */

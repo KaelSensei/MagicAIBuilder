@@ -3,6 +3,7 @@
  * colours they make, its spells, the table's rules, or why there is nothing to simulate.
  */
 import { describe, expect, it } from "vitest";
+import type { TableSize } from "@/lib/deck/cards-drawn";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import {
   addedRow,
@@ -43,8 +44,8 @@ function aSpell(overrides: Partial<DeckCard> = {}): DeckCard {
   });
 }
 
-function libraryOf(deck: Deck): SimulatedLibrary {
-  const reading = readLibrary(deck);
+function libraryOf(deck: Deck, table?: TableSize): SimulatedLibrary {
+  const reading = readLibrary(deck, table);
   if (reading.kind !== "ready") throw new Error(`gap: ${reading.reason}`);
   return reading.library;
 }
@@ -72,6 +73,8 @@ describe("readLibrary", () => {
       aLand("Tower", "{T}: Add {C}."),
       aLand("Grove", "{T}: Add {G} or {U}."),
       aSpell({ quantity: 6 }),
+      // Same mana value as the spells above; only a bracket's keep rule tells them apart.
+      aSpell({ id: "ramp", name: "Ramp", category: "ramp" }),
       aSpell({ id: "big", name: "Big", manaCost: "{6}{U}", cmc: 7 }),
     ];
     expect(libraryOf(aDeck({ cards: [...rows].reverse() })).cards).toEqual(
@@ -162,6 +165,53 @@ describe("readLibrary", () => {
   );
 
   it.each([
+    // CR 103.5c: free in a multiplayer game, and in any Brawl game.
+    { format: "commander", table: "two-player", firstMulliganFree: false },
+    { format: "commander", table: "multiplayer", firstMulliganFree: true },
+    { format: "brawl", table: "two-player", firstMulliganFree: true },
+  ] as const)(
+    "plays $format at a $table table when asked to, first mulligan free $firstMulliganFree",
+    ({ format, table, firstMulliganFree }) => {
+      const library = libraryOf(aDeck({ format, cards: [forests(20)] }), table);
+      expect(library).toMatchObject({ table, firstMulliganFree });
+    }
+  );
+
+  it("knows cheap ramp: a spell filed under Ramp with a mana value of 2 or less", () => {
+    const { cards } = libraryOf(
+      aDeck({
+        cards: [
+          forests(20),
+          aSpell({ id: "a", name: "A", category: "ramp", cmc: 2 }),
+          aSpell({ id: "b", name: "B", category: "ramp", cmc: 3 }),
+          aSpell({ id: "c", name: "C", category: "creature", cmc: 1 }),
+        ],
+      })
+    );
+    expect(cards.filter((card) => card.kind === "spell")).toEqual([
+      { kind: "spell", manaValue: 1, isCheapRamp: false },
+      { kind: "spell", manaValue: 2, isCheapRamp: true },
+      { kind: "spell", manaValue: 3, isCheapRamp: false },
+    ]);
+  });
+
+  it("keeps the mana values in the same order whatever is filed under Ramp, so a seed keeps its land figures", () => {
+    const manaValues = (category: DeckCard["category"]) =>
+      libraryOf(
+        aDeck({
+          cards: [
+            forests(20),
+            aSpell({ id: "a", name: "A", cmc: 1, category }),
+            aSpell({ id: "b", name: "B", cmc: 1 }),
+            aSpell({ id: "c", name: "C", cmc: 2, category }),
+            aSpell({ id: "d", name: "D", cmc: 10 }),
+          ],
+        })
+      ).cards.map((card) => (card.kind === "spell" ? card.manaValue : "land"));
+    expect(manaValues("ramp")).toEqual(manaValues("creature"));
+  });
+
+  it.each([
     { name: "no card", cards: [], reason: "empty-library" },
     { name: "no land", cards: [aSpell({ quantity: 60 })], reason: "no-lands" },
     {
@@ -174,6 +224,12 @@ describe("readLibrary", () => {
       kind: "unknown",
       reason,
     });
+  });
+
+  it("needs one card fewer at a two-player table, where turn 1 draws none", () => {
+    // CR 103.8a.
+    const deck = aDeck({ cards: [forests(11)] });
+    expect(readLibrary(deck, "two-player").kind).toBe("ready");
   });
 
   it("simulates a library of exactly the cards turn 5 draws", () => {

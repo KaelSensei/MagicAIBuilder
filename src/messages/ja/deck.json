@@ -1425,6 +1425,35 @@
     "title": "Simulated Opening Hands",
     "loading": "Loading the simulation…",
     "intro": "Plays the start of {games, number} games with this deck: the opening hand, the mulligans, then the draws of the first {turns} turns. Nothing is saved.",
+    "policy": {
+      "label": "Keep rule",
+      "lands": "{fewest} to {most} lands",
+      "bracket": "Bracket {bracket}: {name}",
+      "target": "{policy} (this deck’s target)",
+      "onlyOne": "The keep rules by bracket cover Commander only: this deck is played by the 2 to 5 lands rule below."
+    },
+    "table": {
+      "label": "Players",
+      "name": "{table, select, multiplayer {More than two} other {Two}}"
+    },
+    "compare": {
+      "label": "Compare with",
+      "nothing": "Nothing: this deck alone",
+      "version": "{name} ({date})",
+      "loadingList": "Loading the saved versions…",
+      "loadingVersion": "Loading this version…",
+      "noVersion": "This deck has no saved version to compare with. Press Save in History, on this page, to keep the deck as it is. Then change cards, come back here and choose that version.",
+      "signIn": "Sign in to compare this deck with its saved versions.",
+      "listFailed": "Could not load the saved versions.",
+      "versionFailed": "Could not load this version.",
+      "retry": "Try again",
+      "deleted": "This version was deleted. Choose another one.",
+      "gap": {
+        "empty-library": "This version has no card in its main deck, so there is nothing to compare.",
+        "no-lands": "No card of this version counts as a land, so there is nothing to compare.",
+        "library-too-short": "This version has too few cards to draw through turn 5, so there is nothing to compare."
+      }
+    },
     "seed": "Seed",
     "seedHint": "The seed decides every shuffle. The same seed and the same deck give the same figures on any device: copy it to repeat or share a result.",
     "seedError": "Enter a whole number from 0 to {max, number}.",
@@ -1432,7 +1461,10 @@
     "run": "Run the simulation",
     "running": "Simulating…",
     "done": "{games, number} games simulated with seed {seed}.",
+    "doneComparison": "{games, number} games simulated with seed {seed} for each of the two lists.",
+    "playedBy": "Played by the keep rule “{policy}”, with {table, select, multiplayer {more than two players} other {two players}}.",
     "stale": "The deck has changed since this run. Run the simulation again to update the figures.",
+    "otherSettings": "These figures were not played with the settings chosen above. Run the simulation again to update them.",
     "gap": {
       "empty-library": "Add cards to the main deck to simulate opening hands.",
       "no-lands": "No card of the main deck counts as a land.",
@@ -1462,9 +1494,32 @@
       "caption": "A land for each color",
       "none": "No card of this deck asks for colored mana."
     },
+    "comparison": {
+      "summary": "{count, plural, =0 {This run can see no difference between this deck and “{name}”.} one {This deck differs from “{name}” on # figure out of {total}. The run cannot tell the others from luck.} other {This deck differs from “{name}” on # figures out of {total}. The run cannot tell the others from luck.}}",
+      "sameList": "To this simulation, this deck and “{name}” are the same list: the same lands, for the same colors, and spells with the same mana values. Every figure would be equal.",
+      "figureColumn": "Figure",
+      "deckColumn": "This deck",
+      "versionColumn": "Saved version",
+      "hands": "Hands kept, out of all games",
+      "landDrops": "A land to play every turn, side by side",
+      "colour": "{colour}: a land for it, side by side",
+      "firstSeven": "First seven kept",
+      "keptBySize": "{size, select, 7 {Seven cards kept, free mulligan included} other {{size} cards or more kept}}",
+      "byTurn": "By turn {turn}",
+      "more": "More often with this deck: {points} points (between {low} and {high})",
+      "less": "Less often with this deck: {points} points (between {low} and {high})",
+      "not-distinguishable": "No difference this run can see (between {low} and {high} points)",
+      "gamesNeeded": "A gap this size takes about {games} games to confirm",
+      "gamesNeededMany": "A gap this size takes more than {games, number} games to confirm",
+      "oneListOnly": "Not compared: {colours}. Only one of the two lists asks for this mana.",
+      "note": "Each of the {games, number} games starts from the same random numbers for both lists, and is compared with its twin. The difference is this deck minus the saved version, in percentage points, with the range it probably lies in. It is called a difference only when luck is a poor explanation: with two equally good lists, fewer than 5 runs in 100 would call one anywhere in these tables. A difference can be certain and still too small to matter in play."
+    },
     "assumptions": {
       "title": "What the simulation assumes",
       "policy": "A hand is kept with {fewest} to {most} lands, and any hand of {smallest} cards is kept. This is a fixed rule that makes runs comparable, not advice: it looks at lands only.",
+      "bracketPolicy": "A hand of seven is kept when our opening-hands guide finds it worth at least as much as a mulligan, for a bracket {bracket} deck. It counts the lands and the cheap ramp: spells filed under Ramp with a mana value of {manaValue} or less.",
+      "bracketOtherHands": "The guide has no figure for a hand of six, nor for a few rare hands of seven. These are kept with {fewest} to {most} lands, Frank Karsten’s rule for six cards. Any hand of {smallest} cards is kept.",
+      "bracketSource": "Where the rule comes from: the guide’s computer model, which plays average Commander decks alone, with no opponent and no colors. It says how fast a hand makes mana, not whether it suits your deck or wins the game. When a hand is too close to call, the rule goes the way the figure leans.{bracket, select, 5 { The guide’s bracket 5 decks are cEDH decks.} other {}}",
       "mulligan": "{free, select, true {The first mulligan is free: seven new cards, none put back. Each later one puts one more card on the bottom of the library.} other {Each mulligan draws seven new cards, then puts one more card on the bottom of the library.}}",
       "bottom": "On the bottom go the lands above {lands} first, starting with those that make the fewest of the deck’s colors, then the most expensive spells.",
       "lands": "{lands} of the {cards} cards in the library count as lands, and one is played each turn. No other card makes mana, finds a land or draws cards.",
@@ -1472,6 +1527,16 @@
       "spellLands": "Spells that can be played as lands count as lands here: {names}.",
       "opponentLands": "Lands whose colors depend on your opponents count for no color here: {names}.",
       "opponent": "There is no opponent, and no decision beyond these rules."
+    },
+    "keptLands": {
+      "caption": "Lands a hand of seven is kept with",
+      "rampColumn": "Cheap ramp in hand",
+      "first": "First seven",
+      "free": "After the free mulligan",
+      "none": "None",
+      "one": "One",
+      "more": "Two or more",
+      "never": "never kept"
     },
     "differences": {
       "title": "Why other panels show other figures",

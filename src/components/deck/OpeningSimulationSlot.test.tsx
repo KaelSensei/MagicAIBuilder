@@ -1,10 +1,12 @@
 /**
- * The Stats panel's simulated opening hands (I-21 slices 2 and 3): closed until the player opens
+ * The Stats panel's simulated opening hands (I-21 slices 2 to 4): closed until the player opens
  * them, then a seeded run whose figures come back with the same seed, the range of each figure,
- * and what the simulation assumes. Real timers: a run lasts a fraction of a second.
+ * the keep rule and the table it is played by, and what the simulation assumes. Real timers: a run
+ * lasts a fraction of a second.
  */
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { onDemandPart } from "@/lib/async/on-demand-part";
 import {
@@ -15,15 +17,21 @@ import {
   addedRow,
   SHATTERSKULL_SMASHING,
 } from "@/lib/deck/fixtures/land-shape-cards";
+import type { TableSize } from "@/lib/deck/cards-drawn";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { logger } from "@/lib/logger";
+import type { KeepPolicy } from "@/lib/playtest/opening-simulation/keep-policy";
 import { startOpenings } from "@/lib/playtest/opening-simulation/play-openings";
 import { readLibrary } from "@/lib/playtest/opening-simulation/simulated-library";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
+import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { OpeningSimulationPanel } from "./OpeningSimulationPanel";
 import { OpeningSimulationSlot } from "./OpeningSimulationSlot";
+
+// The deck has no saved version here; `OpeningSimulationComparison.test.tsx` covers those.
+setupMsw(http.get("/api/decks/deck-1/snapshots", () => HttpResponse.json([])));
 
 const FORESTS = aDeckCard({
   id: "forest",
@@ -45,7 +53,7 @@ const ELVES = aDeckCard({
 });
 
 /** A 99-card library with 36 lands, whose spells ask for green. */
-const DECK = aDeck({ cards: [FORESTS, ELVES] });
+const DECK = aDeck({ cards: [FORESTS, ELVES], targetBracket: 2 });
 
 const withCards = (...cards: readonly DeckCard[]) =>
   aDeck({ cards: [...cards] });
@@ -96,10 +104,15 @@ const percent = new Intl.NumberFormat("en", {
 });
 
 /** What a seed's run finds, played here without the screen. */
-function reportOf(deck: Deck, seed: number) {
-  const reading = readLibrary(deck);
+function reportOf(
+  deck: Deck,
+  seed: number,
+  policy: KeepPolicy = "lands",
+  table?: TableSize
+) {
+  const reading = readLibrary(deck, table);
   if (reading.kind !== "ready") throw new Error(reading.reason);
-  const simulation = startOpenings(reading.library, seed);
+  const simulation = startOpenings({ library: reading.library, policy, seed });
   simulation.play(10_000);
   return simulation.report();
 }
@@ -247,6 +260,136 @@ describe("a run of the simulation", () => {
     );
     expect(screen.getByText(stale)).toBeVisible();
     expect(screen.getByRole("table", { name: "Hands kept" })).toBeVisible();
+  });
+});
+
+/** The first seven's row, as its run without the screen gives it. */
+function firstSevenRow(...run: Parameters<typeof reportOf>): string {
+  const { kept } = reportOf(...run).hands[0];
+  if (kept === null) throw new Error("the first hand is always dealt");
+  return `First seven cards10,000 hands dealt${percent.format(kept.share)}${percent.format(kept.low)} to ${percent.format(kept.high)}`;
+}
+
+describe("the keep rule and the table", () => {
+  const keepRule = () => screen.findByRole("combobox", { name: "Keep rule" });
+
+  it("offers the 2 to 5 lands first, then each bracket's rule, and marks the deck's own", async () => {
+    await open(aDeck({ ...DECK, targetBracket: 3 }));
+    const field = await keepRule();
+    expect(field).toHaveDisplayValue("2 to 5 lands");
+    expect(
+      within(field)
+        .getAllByRole("option")
+        .map((option) => option.textContent)
+    ).toEqual([
+      "2 to 5 lands",
+      "Bracket 1: Exhibition",
+      "Bracket 2: Battlecruiser",
+      "Bracket 3: Clash (this deck’s target)",
+      "Bracket 4: High-Power",
+      "Bracket 5: Unlimited",
+    ]);
+  });
+
+  it("plays by the rule chosen, and names it beside the figures", async () => {
+    const { user } = await open(DECK);
+    await user.selectOptions(await keepRule(), "Bracket 1: Exhibition");
+    await runWith(user, "42");
+    expect(rowsOf("Hands kept")[1]).toBe(firstSevenRow(DECK, 42, 1));
+    expect(
+      screen.getByText(
+        "Played by the keep rule “Bracket 1: Exhibition”, with more than two players."
+      )
+    ).toBeVisible();
+  });
+
+  it("says so once the rule chosen is not the one the figures were played by", async () => {
+    const { user } = await open(DECK);
+    await runWith(user, "42");
+    const changed = /not played with the settings chosen above/;
+    expect(screen.queryByText(changed)).not.toBeInTheDocument();
+    await user.selectOptions(await keepRule(), "Bracket 4: High-Power");
+    expect(screen.getByText(changed)).toBeVisible();
+    expect(
+      screen.getByText(/Played by the keep rule “2 to 5 lands”/)
+    ).toBeVisible();
+    await user.selectOptions(await keepRule(), "2 to 5 lands");
+    expect(screen.queryByText(changed)).not.toBeInTheDocument();
+  });
+
+  it("takes the free mulligan away from a Commander game for two", async () => {
+    // CR 103.5c frees the first mulligan of multiplayer games.
+    const { user } = await open(DECK);
+    const players = await screen.findByRole("combobox", { name: "Players" });
+    expect(players).toHaveDisplayValue("More than two");
+    await runWith(user, "42");
+    await user.selectOptions(players, "Two");
+    expect(
+      screen.getByText(/not played with the settings chosen above/)
+    ).toBeVisible();
+    // The deck itself has not changed.
+    expect(
+      screen.queryByText(/The deck has changed since this run/)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/^Each mulligan draws seven new cards/)
+    ).toBeVisible();
+    await runWith(user, "42");
+    const rows = rowsOf("Hands kept");
+    expect(rows).toHaveLength(4);
+    expect(rows[1]).toBe(firstSevenRow(DECK, 42, "lands", "two-player"));
+    expect(rows[2]).toContain("6 cards");
+    expect(screen.getByText(/, with two players\.$/)).toBeVisible();
+  });
+
+  it("states a bracket's rule as the lands a hand is kept with, and where it comes from", async () => {
+    const { user } = await open(DECK);
+    await user.selectOptions(await keepRule(), "Bracket 3: Clash");
+    expect(rowsOf("Lands a hand of seven is kept with")).toEqual([
+      "Cheap ramp in handFirst sevenAfter the free mulligan",
+      "Nonenever kept3 or 4",
+      "One2, 3, or 42, 3, 4, or 5",
+      "Two or more1, 2, 3, or 41, 2, 3, or 4",
+    ]);
+    expect(screen.getByText(/our opening-hands guide/)).toBeVisible();
+    expect(screen.getByText(/no opponent and no colors/)).toBeVisible();
+    expect(screen.getByText(/kept with 2 to 4 lands/)).toHaveTextContent(
+      "Frank Karsten’s rule for six cards"
+    );
+    expect(
+      screen.queryByText(/kept with 2 to 5 lands/)
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows one column of lands when no mulligan is free", async () => {
+    const { user } = await open(DECK);
+    await user.selectOptions(await keepRule(), "Bracket 3: Clash");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Players" }),
+      "Two"
+    );
+    expect(rowsOf("Lands a hand of seven is kept with").slice(0, 2)).toEqual([
+      "Cheap ramp in handFirst seven",
+      "None3 or 4",
+    ]);
+  });
+
+  it("offers neither choice in a format that has one answer to both, and says why", async () => {
+    await open(aDeck({ ...DECK, format: "modern" }));
+    expect(
+      await screen.findByText(/The keep rules by bracket cover Commander only/)
+    ).toBeVisible();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
+  it("goes back to the format's own table and rule when the format changes", async () => {
+    const { user, rerender } = await open(DECK);
+    await user.selectOptions(await keepRule(), "Bracket 3: Clash");
+    rerender(<OpeningSimulationSlot deck={{ ...DECK, format: "modern" }} />);
+    expect(screen.getByText(/kept with 2 to 5 lands/)).toBeVisible();
+    expect(
+      screen.getByText(/^Each mulligan draws seven new cards/)
+    ).toBeVisible();
   });
 });
 

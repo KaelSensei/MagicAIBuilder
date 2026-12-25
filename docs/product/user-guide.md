@@ -446,6 +446,11 @@ Under the question, **Lands in the opening hand** answers the land questions pla
 
 Draw Odds answers one exact question about one hand. This section plays the start of 10,000 games with your deck instead, mulligans included, and reports what happened. It is closed until you press its title, under Draw Odds, and it saves nothing.
 
+Choose how it plays before you run it:
+
+- **Players** — for the formats played by two players or more. With more than two, the first mulligan is free and you draw on turn 1. With two, the first mulligan costs a card and the player who starts skips the first draw. Brawl's first mulligan is free either way.
+- **Keep rule** — which opening hands are kept. **2 to 5 lands** looks at nothing but lands. The five **Bracket** rules, for Commander decks, are the ones the playtest's keep advice uses: they also count cheap ramp, which is the cards you filed under Ramp with a mana value of 2 or less. The rule of your deck's target bracket is marked. The list under the button shows, for the rule you chose, how many lands a hand is kept with.
+
 Press **Run the simulation** to get three tables:
 
 - **Hands kept** — how often the first seven cards are kept, then each hand that follows a mulligan, with the number of hands dealt.
@@ -454,12 +459,21 @@ Press **Run the simulation** to get three tables:
 
 **Likely range.** A simulation depends on luck, so every figure has a range beside it. About 95 times out of 100, a range worked out this way holds the figure an endless simulation would give. It comes from the number of hands or games behind the figure: the fewer there are, the wider it is.
 
-**Seed.** The seed decides every shuffle. The same seed with the same deck gives the same figures, to the last digit, on any device. Copy it to repeat a result or to let someone else check it. **New seed** draws another one. When you change the deck, a line says that the figures are those of the earlier list until you run the simulation again.
+**Seed.** The seed decides every shuffle. The same seed with the same deck gives the same figures, to the last digit, on any device. Copy it to repeat a result or to let someone else check it. **New seed** draws another one. When you change the deck, a line says that the figures are those of the earlier list until you run the simulation again. The rule and the number of players are written beside the figures, and another line tells you when you have since chosen others.
+
+**Compare with a saved version.** Under **Compare with**, choose a version you saved in **History**. Both lists then play 10,000 games by the same rule, each game from the same random numbers, and every figure shows your deck and the saved version, with the gap between them and its likely range on the line below. The first sentence is the answer: how many figures differ, or that the run can see no difference.
+
+- A gap is called a difference only when luck is a poor explanation for it. With two equally good lists, fewer than 5 runs in 100 would call a difference anywhere in the tables.
+- Any other gap reads **No difference this run can see**, with the number of games it would take to confirm a gap of that size. That is not proof that the lists are equal: it says how much this run can tell.
+- A difference can be certain and still too small to matter in play. Look at its size, in percentage points.
+- A color that only one of the two lists asks for is named, not compared.
+
+A deck without a saved version says how to make one: press **Save** in History, change some cards, then come back. Saved versions need an account.
 
 What the simulation assumes, listed under the button:
 
-- **One fixed mulligan rule.** It keeps a hand with 2 to 5 lands, and any hand of five cards. The rule makes runs comparable; it is not advice, since it looks at nothing but lands.
-- **The game's own mulligans.** In the formats usually played with more than two players, the first mulligan is free. Each other one puts one more card on the bottom: lands above three first, then the most expensive spells.
+- **One fixed mulligan rule, the one you chose.** Any hand of five cards is kept. "2 to 5 lands" makes runs comparable; it is not advice, since it looks at nothing but lands. A bracket's rule comes from the computer model of the app's opening-hands guide, which plays average Commander decks alone, without opponents or colors: it says how fast a hand makes mana, not whether it suits your deck. The guide has no figure for six cards nor for a few rare sevens; those are kept with 2 to 4 lands.
+- **The game's own mulligans.** With more than two players, and in Brawl, the first mulligan is free. Each other one puts one more card on the bottom: lands above three first, then the most expensive spells.
 - **One draw and one land each turn**, with the same turn-1 draw rule as Draw Odds.
 - **Lands only.** Mana rocks, mana creatures, spells that find lands and card draw are left out. A spell that can be played as a land counts as a land. A land whose colors depend on your opponents counts for no color.
 

@@ -19,13 +19,12 @@ import type {
   HandReport,
   OpeningReport,
 } from "@/lib/playtest/opening-simulation/play-openings";
-
-const QUIET_CELL =
-  "py-1 pr-2 text-left font-normal text-[var(--text-secondary)]";
-const FIGURE_CELL =
-  "py-1 pl-2 text-right align-top font-medium text-[var(--text-primary)]";
-const RANGE_CELL =
-  "py-1 pl-2 text-right align-top text-[var(--text-secondary)]";
+import {
+  CAPTION_CLASS,
+  FIGURE_CELL,
+  QUIET_CELL,
+  RANGE_CELL,
+} from "./opening-simulation-styles";
 
 /** The three tables and the sentence that says what a likely range is. */
 export function OpeningSimulationReport({
@@ -62,18 +61,16 @@ function ShareTable({
   const t = useTranslations("deck.openingSimulation");
   return (
     <table className="w-full text-xs">
-      <caption className="mb-1 text-left font-medium text-[var(--text-primary)]">
-        {caption}
-      </caption>
+      <caption className={CAPTION_CLASS}>{caption}</caption>
       <thead>
         <tr>
           <th scope="col" className={QUIET_CELL}>
             {rowColumn}
           </th>
-          <th scope="col" className={`${RANGE_CELL} font-normal`}>
+          <th scope="col" className={RANGE_CELL}>
             {shareColumn}
           </th>
-          <th scope="col" className={`${RANGE_CELL} font-normal`}>
+          <th scope="col" className={RANGE_CELL}>
             {t("rangeColumn")}
           </th>
         </tr>
