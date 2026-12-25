@@ -5,7 +5,7 @@
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { delay, http, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import type {
   CompletionAnswer,
@@ -90,6 +90,8 @@ interface Served {
   /** The proposal of each read, the last one repeated. */
   readonly proposals?: readonly CompletionAnswer[];
   readonly snapshot?: number;
+  /** What the snapshot's answer waits for, to keep the page at work. */
+  readonly held?: Promise<void>;
   readonly patch?: number;
   readonly restore?: number;
   readonly scryfall?: number;
@@ -106,6 +108,7 @@ type Sent = { readonly to: string; readonly body?: unknown };
 function serves({
   proposals = [aProposal()],
   snapshot = 201,
+  held = Promise.resolve(),
   patch = 200,
   restore = 200,
   scryfall = 200,
@@ -125,6 +128,7 @@ function serves({
       async ({ request }) => {
         const body = await request.json();
         sent.push({ to: "snapshot", body });
+        await held;
         return HttpResponse.json(
           { id: "snap-1", name: body.name, cardList: [] },
           { status: snapshot }
@@ -263,23 +267,21 @@ describe("adding the whole proposal", () => {
   });
 
   it("adds once on a double click", async () => {
-    const sent = serves();
+    // The button turns into Undo once the cards are in: both clicks land before that.
+    const saved = Promise.withResolvers<void>();
+    const sent = serves({ held: saved.promise });
     open();
 
     await userEvent.dblClick(await button(ADD_ALL));
+    saved.resolve();
 
     await screen.findByText(/^Added to the deck/);
     expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot", "cards"]);
   });
 
   it("says it is at work, with every other button of the page off, and keeps the focus", async () => {
-    serves();
-    server.use(
-      http.post("*/api/decks/deck-1/snapshots", async () => {
-        await delay(100);
-        return HttpResponse.json({ id: "snap-1", name: "s", cardList: [] });
-      })
-    );
+    const saved = Promise.withResolvers<void>();
+    serves({ held: saved.promise });
     open();
 
     await press(ADD_ALL);
@@ -295,6 +297,7 @@ describe("adding the whole proposal", () => {
     expect(await button(ADD_ALL)).toHaveAttribute("aria-disabled", "true");
     expect(await button(ADD_ALL)).toHaveFocus();
 
+    saved.resolve();
     expect(await button("Undo")).toHaveFocus();
   });
 
