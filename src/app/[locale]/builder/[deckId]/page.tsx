@@ -44,7 +44,7 @@ import { useOnboardingContext } from "@/components/onboarding/OnboardingProvider
 import { FirstBuildChecklistSlot } from "@/components/onboarding/FirstBuildChecklistSlot";
 import { StartPanel } from "@/components/onboarding/StartPanel";
 import { DeckStats } from "@/components/deck/DeckStats";
-import { DrawOddsPanel } from "@/components/deck/DrawOddsPanel";
+import { DrawOddsPanelSlot } from "@/components/deck/DrawOddsPanelSlot";
 import { OpeningSimulationSlot } from "@/components/deck/OpeningSimulationSlot";
 import { BracketIndicator } from "@/components/deck/BracketIndicator";
 import { DeckDetailsPanel } from "@/components/deck/DeckDetailsPanel";
@@ -94,7 +94,7 @@ import { ImportDialogSlot } from "@/components/deck/ImportDialogSlot";
 import { BulkEditButton } from "@/components/deck/BulkEditButton";
 import { PrintingSelectorModalSlot } from "@/components/card/PrintingSelectorModalSlot";
 import { useAISuggestions } from "@/hooks/useAISuggestions";
-import { AISuggestionsPanel } from "@/components/deck/AISuggestionsPanel";
+import { AISuggestionsPanelSlot } from "@/components/deck/AISuggestionsPanelSlot";
 import type { DeckBrief } from "@/lib/ai/deck-brief";
 import type { DeckQuestion } from "@/lib/ai/deck-question";
 import { useResizePanel } from "@/hooks/useResizePanel";
@@ -1414,7 +1414,7 @@ export default function BuilderPage() {
                 commander (`/api/ai/suggest`), so another format, which could
                 never have them, is not told to add one. */}
             {leadsWithCommander && (
-              <AISuggestionsPanel
+              <AISuggestionsPanelSlot
                 result={aiResult}
                 isLoading={aiLoading}
                 error={aiError}
@@ -1481,7 +1481,7 @@ export default function BuilderPage() {
 
             {/* The library is deck.cards: the commander rows of
                 deckAnalysisCards are in the command zone, not drawn. */}
-            <DrawOddsPanel deck={deck} />
+            <DrawOddsPanelSlot deck={deck} />
             <OpeningSimulationSlot deck={deck} />
           </motion.div>
 

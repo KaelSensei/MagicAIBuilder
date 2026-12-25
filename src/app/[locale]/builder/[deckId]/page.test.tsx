@@ -504,7 +504,7 @@ describe("characterization: builder page shell", () => {
       ).toBeInTheDocument();
       expect(screen.getByText("Estimated bracket")).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Analyze Deck" })
+        await screen.findByRole("button", { name: "Analyze Deck" })
       ).toBeEnabled();
     });
 
@@ -1084,7 +1084,7 @@ describe("characterization: builder page shell", () => {
         screen.queryByRole("switch", { name: "Make deck public" })
       ).not.toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Analyze Deck" })
+        await screen.findByRole("button", { name: "Analyze Deck" })
       ).toBeDisabled();
     });
 
@@ -1477,7 +1477,7 @@ describe("characterization: builder page shell", () => {
       await openSavedDeck();
 
       await userEvent.click(
-        screen.getByRole("button", { name: "Analyze Deck" })
+        await screen.findByRole("button", { name: "Analyze Deck" })
       );
 
       expect(
