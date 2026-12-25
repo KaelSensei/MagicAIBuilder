@@ -30,6 +30,13 @@ const ARC = [
 ] as const;
 
 /**
+ * How many cards of the row a phone shows as the page opens. Their images go
+ * first, so the four others do not slow them down. Those are still asked for
+ * with the page, because a wide screen shows the whole hand.
+ */
+const CARDS_ON_A_PHONE = 3;
+
+/**
  * The hand, what a player counts in it first, and the button that deals
  * another.
  */
@@ -65,6 +72,7 @@ export function OpeningHand() {
                 alt={card.name}
                 width={488}
                 height={680}
+                fetchPriority={index < CARDS_ON_A_PHONE ? "high" : "low"}
                 className="block h-auto w-full rounded-[var(--radius-card)] transition-transform duration-300 ease-out hover:-translate-y-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               />
             </div>

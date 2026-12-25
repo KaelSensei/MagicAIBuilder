@@ -63,9 +63,14 @@ export function DeckShowcase({
         <div className="flex gap-5 lg:sticky lg:top-8 lg:block">
           {lead ? (
             <div className={SHOWCASE_CARDS_CLASS}>
-              <WholeCard name={lead.name} imageUri={lead.imageUri} />
+              <WholeCard name={lead.name} imageUri={lead.imageUri} loadsFirst />
               {others.map(({ id, name, imageUri }) => (
-                <WholeCard key={id} name={name} imageUri={imageUri} />
+                <WholeCard
+                  key={id}
+                  name={name}
+                  imageUri={imageUri}
+                  loadsFirst
+                />
               ))}
             </div>
           ) : null}
