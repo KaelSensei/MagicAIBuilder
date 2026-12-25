@@ -12,6 +12,16 @@ const KAALIA = { id: "kaalia", name: "Kaalia" };
 const ATRAXA = { id: "atraxa", name: "Atraxa" };
 
 const CARDS_AND_DECKS = quickAddOptions([SOL_RING, SIGNET], [KAALIA, ATRAXA]);
+const UNDO = {
+  id: "undo",
+  name: "Undo",
+  words: "",
+  shortcut: "Ctrl+Z",
+  unavailable: null,
+  run: () => undefined,
+};
+const ALL_KINDS = quickAddOptions([SOL_RING, SIGNET], [KAALIA], [UNDO]);
+const COMMANDS_ONLY = quickAddOptions([], [], [UNDO]);
 const DECKS_ONLY = quickAddOptions([], [KAALIA, ATRAXA]);
 
 describe("quickAddOptions", () => {
@@ -22,6 +32,43 @@ describe("quickAddOptions", () => {
       { kind: "deck", key: "deck-kaalia", deck: KAALIA },
       { kind: "deck", key: "deck-atraxa", deck: ATRAXA },
     ]);
+  });
+});
+
+describe("the commands, after the cards and the decks", () => {
+  it("are listed last", () => {
+    expect(ALL_KINDS.map((option) => option.key)).toEqual([
+      "sol",
+      "signet",
+      "deck-kaalia",
+      "command-undo",
+    ]);
+  });
+
+  it("are never highlighted by themselves, even when no card answers", () => {
+    for (const noCardFound of [true, false]) {
+      expect(activeOptionIndex(COMMANDS_ONLY, { key: null, noCardFound })).toBe(
+        -1
+      );
+    }
+    expect(
+      activeOptionIndex(COMMANDS_ONLY, {
+        key: "command-undo",
+        noCardFound: false,
+      })
+    ).toBe(0);
+  });
+
+  it.each([
+    [0, 2],
+    [2, 3],
+    [3, 3],
+  ])("Page Down goes group by group: from option %i to %i", (from, to) => {
+    expect(moveHighlight(ALL_KINDS, from, "PageDown")).toBe(ALL_KINDS[to]);
+  });
+
+  it("are entered with Page Down when nothing is highlighted", () => {
+    expect(moveHighlight(COMMANDS_ONLY, -1, "PageDown")).toBe(COMMANDS_ONLY[0]);
   });
 });
 
