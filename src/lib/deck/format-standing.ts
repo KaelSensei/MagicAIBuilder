@@ -69,10 +69,7 @@ export function isLegalInMainDeck(standing: FormatStanding): boolean | null {
 }
 
 /** A card about to enter the command zone, with the legalities Scryfall sent, if any. */
-interface CommandZoneCandidate {
-  readonly name: string;
-  readonly legalities?: ScryfallCard["legalities"];
-}
+type CommandZoneCandidate = Readonly<Pick<ScryfallCard, "name" | "legalities">>;
 
 /**
  * Whether a format bans a card from the command zone while its main deck may hold it.

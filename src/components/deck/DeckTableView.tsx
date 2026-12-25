@@ -156,33 +156,36 @@ export function DeckTableView({
       // scrollable-region-focusable,
       // https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable).
       tabIndex={0}
-      onKeyDown={moveWithArrows}
       className={BOX_CLASS}
     >
-      <table className={TABLE_CLASS}>
-        <caption className="sr-only">{t("tableView.caption")}</caption>
-        <TableHeadings columns={columns} />
-        {cardGroups.map((group) => (
-          <DeckTableGroup
-            key={group.key}
-            deckId={deckId}
-            group={group}
-            columnCount={columns.length + 2}
-          >
-            {group.cards.map((card) => (
-              <DeckTableRow
-                key={card.id}
-                card={card}
-                format={format}
-                columns={columns}
-                isViolation={violationCardIds.has(card.id)}
-                admission={admissions.get(card.id)}
-                {...commands}
-              />
-            ))}
-          </DeckTableGroup>
-        ))}
-      </table>
+      {/* Not a control: it reads the keys of the controls inside the table, so
+          it has no role of its own. */}
+      <div role="none" onKeyDown={moveWithArrows}>
+        <table className={TABLE_CLASS}>
+          <caption className="sr-only">{t("tableView.caption")}</caption>
+          <TableHeadings columns={columns} />
+          {cardGroups.map((group) => (
+            <DeckTableGroup
+              key={group.key}
+              deckId={deckId}
+              group={group}
+              columnCount={columns.length + 2}
+            >
+              {group.cards.map((card) => (
+                <DeckTableRow
+                  key={card.id}
+                  card={card}
+                  format={format}
+                  columns={columns}
+                  isViolation={violationCardIds.has(card.id)}
+                  admission={admissions.get(card.id)}
+                  {...commands}
+                />
+              ))}
+            </DeckTableGroup>
+          ))}
+        </table>
+      </div>
     </section>
   );
 }
