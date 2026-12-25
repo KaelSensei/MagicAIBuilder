@@ -65,7 +65,7 @@ export function CommanderListCheck({
       />
       <button
         type="submit"
-        className="w-fit rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)]"
+        className="w-fit [@media(pointer:coarse)]:min-h-11 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)]"
       >
         {t("submit")}
       </button>

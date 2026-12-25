@@ -51,7 +51,10 @@ export function AnnouncementChanges({
           })}
         </p>
       )}
-      <OutboundLink href={url} className="text-sm underline w-fit">
+      <OutboundLink
+        href={url}
+        className="flex items-center [@media(pointer:coarse)]:min-h-11 text-sm underline w-fit"
+      >
         {t("source")}
       </OutboundLink>
     </>

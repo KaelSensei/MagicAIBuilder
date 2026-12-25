@@ -73,4 +73,12 @@ describe("CommanderListCheck (I-48 slice 4)", () => {
 
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
+
+  it("gives its button 44 px on touch (I-117 6.1)", () => {
+    check("1 Sol Ring");
+
+    expect(screen.getByRole("button", { name: "Check this list" })).toHaveClass(
+      "[@media(pointer:coarse)]:min-h-11"
+    );
+  });
 });
