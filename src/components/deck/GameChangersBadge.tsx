@@ -39,7 +39,9 @@ function GameChangersCount({
       <span
         className={cn(
           "text-sm font-medium",
-          isOverLimit ? "text-amber-400" : "text-[var(--text-primary)]"
+          isOverLimit
+            ? "text-[var(--tone-warning)]"
+            : "text-[var(--text-primary)]"
         )}
       >
         {count}
@@ -78,7 +80,7 @@ export function GameChangersBadge({
       className={cn(
         "rounded-lg border p-3 flex items-start gap-3",
         isOverLimit
-          ? "bg-amber-500/10 border-amber-500/30"
+          ? "bg-[var(--tone-warning-fill)] border-[var(--tone-warning-border)]"
           : "bg-[var(--surface)] border-[var(--line)]",
         className
       )}
@@ -86,7 +88,9 @@ export function GameChangersBadge({
       <Zap
         className={cn(
           "w-4 h-4 mt-0.5 shrink-0",
-          isOverLimit ? "text-amber-400" : "text-[var(--text-secondary)]"
+          isOverLimit
+            ? "text-[var(--tone-warning)]"
+            : "text-[var(--text-secondary)]"
         )}
       />
       <div className="flex-1 min-w-0">
@@ -97,12 +101,12 @@ export function GameChangersBadge({
             isOverLimit={isOverLimit}
           />
           {isOverLimit && maxAllowed === 0 && (
-            <span className="text-xs text-amber-400 font-medium">
+            <span className="text-xs text-[var(--tone-warning)] font-medium">
               {t("stats.gcOverLimit", { bracket: targetBracket })}
             </span>
           )}
           {isOverLimit && maxAllowed > 0 && (
-            <span className="text-xs text-amber-400 font-medium">
+            <span className="text-xs text-[var(--tone-warning)] font-medium">
               {t("stats.gcForcesBracket", {
                 bracket: floor,
               })}
@@ -112,7 +116,10 @@ export function GameChangersBadge({
         {names.length > 0 && (
           <ul className="mt-1 space-y-0.5">
             {names.slice(0, 5).map((name) => (
-              <li key={name} className="text-xs text-amber-300/70 truncate">
+              <li
+                key={name}
+                className="text-xs text-[var(--text-secondary)] truncate"
+              >
                 • {name}
               </li>
             ))}

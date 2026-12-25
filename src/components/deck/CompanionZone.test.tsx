@@ -245,3 +245,28 @@ describe("CompanionZone: the player's language", () => {
     );
   });
 });
+
+describe("CompanionZone: how serious its warnings are", () => {
+  const statusShown = () =>
+    document.querySelector("[data-status]")?.getAttribute("data-status");
+
+  // CR 903.5c: a companion outside the commander's colour identity is not allowed.
+  it("marks a companion outside the commander's colours as an error, by its icon", () => {
+    renderZone(
+      aDeckCard({ name: "Lurrus of the Dream-Den", colorIdentity: ["W", "B"] }),
+      "en"
+    );
+
+    expect(statusShown()).toBe("error");
+  });
+
+  it("marks a card that breaks the companion's rule as a warning, by its icon", () => {
+    renderZone(
+      aDeckCard({ name: "Lurrus of the Dream-Den", colorIdentity: ["W"] }),
+      "en",
+      [aDeckCard({ name: "Sun Titan", typeLine: "Creature — Giant", cmc: 6 })]
+    );
+
+    expect(statusShown()).toBe("warn");
+  });
+});

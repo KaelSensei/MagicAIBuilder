@@ -98,7 +98,47 @@ function renderStats(
   );
 }
 
+/** The deck-check row whose label is `label`. */
+function checkRow(label: string): HTMLElement | null | undefined {
+  return screen.getByText(label).parentElement?.parentElement;
+}
+
+/** The status icon on that row. */
+function statusOfRow(label: string): string | null | undefined {
+  return checkRow(label)
+    ?.querySelector("[data-status]")
+    ?.getAttribute("data-status");
+}
+
 describe("DeckStats", () => {
+  // Bracket 3 asks for 12 ramp, 11 draw and 8 removal cards.
+  it("tells a met, a nearly met and a missed target apart by their icon and in words", () => {
+    renderStats(makeStats({ ramp: 5, draw: 9, removal: 8 }));
+
+    expect(statusOfRow("Removal")).toBe("ok");
+    expect(statusOfRow("Card draw")).toBe("warn");
+    expect(statusOfRow("Ramp")).toBe("error");
+    expect(checkRow("Removal")).toHaveTextContent(/8\/8.* Good$/);
+    expect(checkRow("Card draw")).toHaveTextContent(/9\/11.* Warning$/);
+    expect(checkRow("Ramp")).toHaveTextContent(/5\/12.* Problem$/);
+  });
+
+  it("tells a short deck from an oversized one in the total's own row", () => {
+    const { unmount } = renderStats(makeStats({ totalCards: 80 }));
+    expect(statusOfRow("Total cards")).toBe("warn");
+    unmount();
+
+    renderStats(makeStats({ totalCards: 104 }));
+    expect(statusOfRow("Total cards")).toBe("error");
+  });
+
+  it("says the status in French to a French reader", () => {
+    renderStats(makeStats({ ramp: 5, draw: 9 }), "commander", "fr");
+
+    expect(screen.getAllByText("Problème")).not.toHaveLength(0);
+    expect(screen.getAllByText("Attention")).not.toHaveLength(0);
+  });
+
   it("prompts to build a deck when there are no stats", () => {
     renderStats(null);
     expect(screen.getByText(/build your deck to see stats/i)).toBeDefined();

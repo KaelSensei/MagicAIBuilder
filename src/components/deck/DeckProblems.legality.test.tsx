@@ -297,4 +297,19 @@ describe("DeckProblems: the server's legality verdict", () => {
 
     expect(screen.queryByText("1 color ID")).not.toBeInTheDocument();
   });
+
+  it.each([
+    ["an illegal card", "not_legal", "error"],
+    ["a card no list could check", "unverified", "warn"],
+  ] as const)("draws %s with its own icon", async (_card, reason, status) => {
+    serverAnswers(aLegalityVerdict({ name: "Lightning Bolt", reason }));
+    renderProblems();
+
+    const summary = await screen.findByRole("button", { name: /^1 card/ });
+
+    expect(summary.querySelector("[data-status]")).toHaveAttribute(
+      "data-status",
+      status
+    );
+  });
 });

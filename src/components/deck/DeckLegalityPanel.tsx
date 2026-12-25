@@ -14,8 +14,8 @@
  */
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import { FORMAT_CONFIG, type DeckFormat } from "@/lib/deck/formats";
 import type { CheckedDeckLegality } from "@/lib/deck/legality";
@@ -95,10 +95,7 @@ function EveryCardLegal({
   const t = useTranslations("deck.cardLegality");
   return (
     <div className={LEGALITY_ROW}>
-      <Check
-        aria-hidden="true"
-        className="h-3.5 w-3.5 shrink-0 text-green-400"
-      />
+      <StatusIcon status="ok" />
       <div className="flex min-w-0 flex-wrap gap-x-2">
         <p className="text-[var(--text-primary)]">
           {t("allLegal", { format: FORMAT_CONFIG[verdict.format].label })}
@@ -117,10 +114,7 @@ function CheckNotRun({
   const t = useTranslations("deck.cardLegality");
   return (
     <div className={LEGALITY_ROW}>
-      <AlertTriangle
-        aria-hidden="true"
-        className="h-4 w-4 shrink-0 text-amber-400"
-      />
+      <StatusIcon status="warn" className="h-4 w-4" />
       <p role="alert" className="min-w-0 flex-1 text-[var(--text-secondary)]">
         {t("notRun", { format: FORMAT_CONFIG[format].label })}
       </p>

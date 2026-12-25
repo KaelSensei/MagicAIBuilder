@@ -2,7 +2,6 @@
 // AI-powered deck suggestions panel — with archetype selector, budget filter, timestamps, ignore
 import {
   Loader2,
-  AlertCircle,
   Plus,
   Minus,
   ChevronDown,
@@ -13,6 +12,7 @@ import { AnimatePresence } from "framer-motion";
 import { motion } from "@/components/ui/motion";
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import { ROW_ICON_BUTTON_SIZE_CLASS } from "@/components/card/row-icon-button";
 import type { AISuggestionResult } from "@/hooks/useAISuggestions";
@@ -119,8 +119,8 @@ interface AISuggestionsPanelProps {
 }
 
 const PRIORITY_COLORS = {
-  high: "text-red-400",
-  medium: "text-amber-400",
+  high: "text-[var(--tone-danger)]",
+  medium: "text-[var(--tone-warning)]",
   low: "text-[var(--text-secondary)]",
 };
 
@@ -408,8 +408,8 @@ export function AISuggestionsPanel({
               {denial && <AiRefusalNotice refusal={denial} />}
 
               {error && !denial && (
-                <div className="flex items-start gap-2 text-red-400 text-xs p-2 bg-red-500/10 rounded-lg">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 text-[var(--tone-danger)] text-xs p-2 bg-[var(--tone-danger-fill)] rounded-lg">
+                  <StatusIcon status="error" className="mt-0.5" />
                   <span>{t("ai.loadFailed")}</span>
                   <button
                     type="button"
@@ -557,7 +557,7 @@ export function AISuggestionsPanel({
                     {pendingDiff.additions.map((name) => (
                       <span
                         key={`add-${name}`}
-                        className="rounded bg-green-500/15 px-1.5 py-0.5"
+                        className="rounded bg-[var(--tone-success-fill)] px-1.5 py-0.5"
                       >
                         + {name}
                       </span>
@@ -565,7 +565,7 @@ export function AISuggestionsPanel({
                     {pendingDiff.removals.map((name) => (
                       <span
                         key={`remove-${name}`}
-                        className="rounded bg-red-500/15 px-1.5 py-0.5"
+                        className="rounded bg-[var(--tone-danger-fill)] px-1.5 py-0.5"
                       >
                         − {name}
                       </span>
@@ -612,7 +612,7 @@ export function AISuggestionsPanel({
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.15 }}
-                          className="flex items-start gap-2 p-2 rounded-lg bg-[var(--background)] border border-red-500/20"
+                          className="flex items-start gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--tone-danger-border)]"
                         >
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 mb-0.5">

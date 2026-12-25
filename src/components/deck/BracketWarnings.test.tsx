@@ -204,3 +204,30 @@ describe("BracketWarnings: the player's language", () => {
     expect(screen.getByRole("listitem").textContent).toBe(en);
   });
 });
+
+/** The status icon of the group of warnings whose heading starts with `title`. */
+function statusOfGroup(title: RegExp): string | null | undefined {
+  return screen
+    .getByRole("heading", { name: title })
+    .querySelector("[data-status]")
+    ?.getAttribute("data-status");
+}
+
+describe("BracketWarnings: the icon of each group", () => {
+  it("draws an error, a warning and an advice with three different icons", () => {
+    renderWithIntl(
+      <BracketWarnings
+        warnings={[
+          { kind: "bannedCards", names: ["Mana Crypt"] },
+          { kind: "lowRamp", count: 2, advised: ADVISED },
+          { kind: "gameChangers", count: 1, names: ["Rhystic Study"] },
+        ]}
+        mismatch={null}
+      />
+    );
+
+    expect(statusOfGroup(/^Legality errors/)).toBe("error");
+    expect(statusOfGroup(/^Strategic suggestions/)).toBe("warn");
+    expect(statusOfGroup(/^Optional advice/)).toBe("info");
+  });
+});
