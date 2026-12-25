@@ -45,12 +45,21 @@ export function tabletPanelsClass(beside: BesidePanel): string {
 }
 
 /**
+ * The statistics while the card panel is open (I-37 requirement 6.1). From
+ * 1280 px up, Tailwind's `xl`, there is room for both. Under it the panel takes
+ * their place: a fourth column would leave the deck about 160 px at 1024. CSS
+ * reads the panel's own mark (`CardPanelSlot`), so the page is not drawn again.
+ */
+export const STATS_BESIDE_CARD_PANEL_CLASS =
+  "lg:max-xl:group-has-[[data-card-panel]]/panels:hidden";
+
+/**
  * Lays the panels out: a column on a phone, over its tab bar;
  * {@link tabletPanelsClass} on a tablet; a row from `lg` up.
  */
 export function panelsLayoutClass(beside: BesidePanel): string {
   return cn(
-    "relative flex flex-1 overflow-hidden max-md:flex-col",
+    "group/panels relative flex flex-1 overflow-hidden max-md:flex-col",
     tabletPanelsClass(beside)
   );
 }

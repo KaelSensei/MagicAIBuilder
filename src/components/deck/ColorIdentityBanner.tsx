@@ -96,12 +96,15 @@ function IdentityPips({
  * @returns A dismissible slot banner.
  */
 export function ColorIdentityBanner({
+  cardId,
   name: englishName,
   colorIdentity,
   artUri,
   onRemove,
   label,
 }: {
+  /** The card's id in the deck, by which the card panel finds it. */
+  readonly cardId?: string;
   /** The card's English name; the banner shows it in the player's language. */
   readonly name: string;
   readonly colorIdentity: readonly string[];
@@ -120,6 +123,7 @@ export function ColorIdentityBanner({
 
   return (
     <fieldset
+      data-deck-card={cardId}
       aria-labelledby={nameId}
       className="group/banner relative h-11 min-w-0 flex-none overflow-hidden xl:flex-1"
     >
