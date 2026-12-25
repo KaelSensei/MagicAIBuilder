@@ -243,3 +243,30 @@ describe("the pictures of a saved deck", () => {
     expect(JSON.stringify(local)).not.toContain("https://cards.scryfall.io");
   });
 });
+
+describe("what a card shows at the table", () => {
+  it("keeps the picture of the printing its owner chose, on the front only", () => {
+    const chosen = pictureOf(SOL_RING_ID);
+    const [liliana] = deckWith([{ ...LILIANA, imageUri: chosen }]).cards;
+
+    expect(liliana?.faces.map(({ picture }) => picture)).toEqual([
+      chosen,
+      pictureOf(LILIANA_ID, "back"),
+    ]);
+  });
+
+  it("gives no size to a card that lacks half of one", () => {
+    const { cards } = deckWith([
+      aRow("Vehicle", { power: "3" }),
+      aRow("Wall", { toughness: "4" }),
+    ]);
+
+    expect(cards.map(({ size }) => size)).toEqual([null, null]);
+  });
+
+  it("lists a commander stored in the sideboard once, as the commander", () => {
+    const deck = deckWith([{ ...KRENKO, zone: "sideboard" }]);
+
+    expect(deck.sideboard).toEqual([]);
+  });
+});

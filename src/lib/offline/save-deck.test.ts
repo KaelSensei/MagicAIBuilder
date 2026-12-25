@@ -302,6 +302,34 @@ describe("a download that does not end", () => {
     expectOnly("copy-1");
   });
 
+  it("can still be cancelled once every picture is there", async () => {
+    const stop = new AbortController();
+
+    expect(
+      await save({
+        signal: stop.signal,
+        onProgress: ({ done, total }) => {
+          if (done === total) stop.abort();
+        },
+      })
+    ).toEqual({ kind: "refused", reason: "cancelled" });
+    expectOnly(null);
+  });
+
+  it("leaves the worker and the ticket to a later download in another tab", async () => {
+    const later = {
+      id: "other-tab",
+      accountId: "player-a",
+      startedAt: device.time,
+    };
+    device.onPicture = () => void device.leases.openTicket(later);
+
+    expect(await save()).toMatchObject({ kind: "refused" });
+    expect(device.leases.ticket()).toEqual(later);
+    expect(device.isWorkerRunning).toBe(true);
+    expect(device.copies.ids()).toEqual([]);
+  });
+
   it("puts no copy in place when the account signs out in another tab during the download", async () => {
     device.onPicture = () => window.localStorage.clear();
 
