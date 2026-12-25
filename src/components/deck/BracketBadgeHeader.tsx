@@ -10,7 +10,8 @@
  * @module deck/BracketBadgeHeader
  */
 import { useTranslations } from "next-intl";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { cn } from "@/components/ui/utils";
 import type { BracketLevel } from "@/lib/deck/types";
 import { BRACKET_TEXT } from "./bracket-badge-styles";

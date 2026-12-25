@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import type { KeyboardEvent, ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { cardSurfaceClassName } from "@/components/ui/Card";
 import { DIALOG_CLOSE_TARGET } from "@/components/ui/dialog-layout";
 import { cn } from "@/components/ui/utils";

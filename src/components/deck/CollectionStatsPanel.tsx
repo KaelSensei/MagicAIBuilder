@@ -12,7 +12,8 @@ import {
   Check,
   CheckCheck,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { cn } from "@/components/ui/utils";
 import { signedOutAddsToast } from "@/hooks/signed-out-toast";
 import { useToastStore } from "@/hooks/useToast";

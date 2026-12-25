@@ -1,6 +1,6 @@
 "use client";
 // List view row for search results
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { Plus } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import type { ScryfallCard } from "@/lib/scryfall/types";
