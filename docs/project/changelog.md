@@ -9,7 +9,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-### 2026-12-24 and 2026-12-25: Duel Commander is a format, opening hands are simulated and compared with a saved version, the deck shows as a table, a change of copies can be undone, the collection filters by set, quick add opens another deck, and the builder is lighter
+## [0.2.0] — 2026-12-25
+
+The first numbered release since 0.1.0: everything below, down to that version. No database migration beyond those already in production.
+
+### 2026-12-24 and 2026-12-25: Duel Commander is a format, opening hands are simulated and compared with a saved version, the deck shows as a table, a change of copies can be undone, the collection filters by set, quick add opens another deck and runs commands, a deck can be read with no connection, and the pages are lighter
 
 - **Duel Commander** is offered at creation and in the deck settings: 100 cards, one copy of each, 20 life, no sideboard, no free mulligan, no commander damage, no brackets or Game Changers. A card the committee bans as commander only is refused in the command zone and allowed in the main deck, and Lutri is refused as a companion (I-42 slice 3, #2316). That there is no free mulligan is an inference from CR 103.5c: the committee's rules do not say it.
 - An Archidekt or MTGTop8 list marked as Duel Commander offers to set the open deck to that format before its cards arrive (I-42 slice 5, partly, #2319). Moxfield makes no offer: its value is not confirmed.
@@ -35,7 +39,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Mutation testing, by the bodies, on the pure code of each: 100 % of the valid mutants for the owned share (#2313), 90.1 % for the table (#2314), 96.2 % then 95.6 % for the simulation (#2315, #2324), 95.8 % for Duel Commander (#2316), 93.9 % for the reader's views (#2317), 94.4 % for the sets (#2320), 96.7 % for the decks found by name (#2321), and 25 of 27 mutants for the readers split in #2326. It was not run for #2322, #2323 and #2325.
 - **Owner actions.** The manual checklist of #2311 is not recorded as done. To settle: whether Considering cards stand apart on a public or shared deck (#2317), and whether I-117 slice 6 closes without search and the card page, which have no route (#2322). `docs/SECURITY.md` says that no production deployment exists, while #2243 and #2325 speak of one.
 - Reds recorded in each body (for example #2316, `expected null to deeply equal { kind: 'companionBanned', … }`; #2318, `expected 6 to be 5`). Most bodies say that their tests were written together, or that some came after the code. Up to #2322, each PR passed a full unit suite before its merge (15,999 to 16,509 tests); from #2323 on, GitHub's required check runs it (16,689 on #2326).
-- This list stops at #2326, `c9579e24d`. The later merges of 2026-12-25 follow this line.
+- The figures above stop at #2326, `c9579e24d`. The later merges of 2026-12-25 follow this line.
 - Quick add shows Scryfall's dollar and euro amounts for each card, and the Deck Price panel has a closed section, "Total in dollars and euros", read from Scryfall when it is opened. Nothing is converted, and a missing amount is named. The deck list still shows the stored dollars only: storing euros needs a migration (I-96 slices 2 and 3, #2327).
 - The first images load with the page on the landing, public and shared decks and a commander's deck list. On a simulated phone, every image on screen has arrived after 0.53 s instead of 1.23 s on a public deck, and after 0.50 s instead of 0.98 s on the landing. The deck pages were measured on a test build, not on the live site (#2328).
 - Unit tests no longer depend on the machine's speed (nine). On the completion page, the second click of a double click on "Add … cards" no longer lands on "Undo" and takes the cards back (#2330).
@@ -44,6 +48,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - 24 SonarCloud findings are fixed and eight false alarms are excluded one by one in `sonar-project.properties`. The two on the dummy hash of `password-hash.ts` stay open on purpose (#2332).
 - Known small defects: "Mark all owned" offers sign-in once the session has ended, card names follow the player's language across the builder, count messages agree with one, the import preview names the basic lands the deck already holds, the toolbar keeps its words on a screen that cannot hover, and the collection shows no button before it can answer a press (#2333).
 - Saving a guest deck with Ctrl/Cmd+S no longer empties it when the browser refuses to store it: the cards stay, and a message advises an export. "Shortcuts" in the footer of My Decks opens the list (#2334).
+- The animation library loads after the page on every route. Budgets are lowered to 493,600 bytes for the builder, 284,600 for a shared deck, 358,700 for My Decks and 339,700 for the collection; CI measured 490.6, 282.2, 356.9 and 336.9 kB (I-71 slice 7, #2335).
+- Quick add lists the builder's commands with their keys and runs them, and Enter adds to the zone on screen. A command is never highlighted by itself, so Enter alone runs none; one that cannot act says why (I-37 slices 22 and 23, #2336).
+- On #2335, the required check passed 17,043 unit tests, with 97.34 % of statements covered.
 
 ### 2026-12-23, day and evening: a collection file can be imported and sorted, the deck shows as stacks or as text, a pressed statistic shows its cards, a phone shows the deck on opening it, the playtest can be saved and undone move by move, and each format keeps to its own rules
 
