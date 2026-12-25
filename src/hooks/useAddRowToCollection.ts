@@ -12,6 +12,7 @@
  */
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { useToastStore } from "@/hooks/useToast";
 import { signedOutToast } from "@/hooks/signed-out-toast";
 import { useCollectionStore } from "@/lib/collection/store";
@@ -26,6 +27,7 @@ import type { DeckCard } from "@/lib/deck/types";
  */
 export function useAddRowToCollection(card: DeckCard) {
   const t = useTranslations("builder.rowAddElsewhere");
+  const name = useLocalizedDeckName(card.name);
   const addToCollection = useCollectionStore((s) => s.addToCollection);
   const [failed, setFailed] = useState(false);
 
@@ -43,14 +45,12 @@ export function useAddRowToCollection(card: DeckCard) {
     if (outcome === "failed") {
       toast.add(
         "error",
-        sessionEnded
-          ? signedOutToast(card.name)
-          : t("collectionFailed", { name: card.name })
+        sessionEnded ? signedOutToast(name) : t("collectionFailed", { name })
       );
     } else {
-      toast.add("success", t("addedToCollection", { name: card.name }));
+      toast.add("success", t("addedToCollection", { name }));
     }
-  }, [addToCollection, card, t]);
+  }, [addToCollection, card, name, t]);
 
   return { add, failed };
 }

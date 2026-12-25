@@ -10,6 +10,7 @@
  */
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { OnDemandDialog } from "@/components/ui/OnDemandDialog";
 import { onDemandPart } from "@/lib/async/on-demand-part";
 import type { AddToOtherDeckDialog } from "./AddToOtherDeckDialog";
@@ -28,11 +29,12 @@ export function AddToOtherDeckDialogSlot(
   picker: ComponentProps<typeof AddToOtherDeckDialog>
 ) {
   const t = useTranslations("builder.rowAddElsewhere");
+  const name = useLocalizedDeckName(picker.card.name);
   return (
     <OnDemandDialog
       part={addToOtherDeckDialogCode}
       open
-      title={t("dialogTitle", { name: picker.card.name })}
+      title={t("dialogTitle", { name })}
       onClose={picker.onClose}
     >
       {(AddToOtherDeckDialog) => <AddToOtherDeckDialog {...picker} />}

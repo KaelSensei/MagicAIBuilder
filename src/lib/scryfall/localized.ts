@@ -30,6 +30,11 @@ import type { ScryfallCard, ScryfallCardFace } from "./types";
 /** Card text as it should be shown to the viewer. */
 export interface LocalizedCardText {
   readonly name: string;
+  /**
+   * The back face's name as this printing prints it; absent for a card with one
+   * face, and when Scryfall gives no printed name for the back.
+   */
+  readonly backName?: string;
   readonly typeLine: string;
   /** Empty string rather than undefined, so callers can render it directly */
   readonly oracleText: string;
@@ -191,9 +196,11 @@ export function indexLocalizedText(
 
 export function resolveLocalizedText(card: ScryfallCard): LocalizedCardText {
   const face: ScryfallCardFace | undefined = card.card_faces?.[0];
+  const backName = card.card_faces?.[1]?.printed_name;
 
   return {
     name: firstFilled(face?.printed_name, card.printed_name, face?.name, card.name),
+    ...(backName && { backName }),
     typeLine: firstFilled(
       face?.printed_type_line,
       card.printed_type_line,

@@ -190,7 +190,7 @@ describe("Importing from its address a deck whose site marks commanders", () => 
       screen.getByText("Main 6 · Sideboard 0 · Maybeboard 0")
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Talrand from Moxfield: 6 cards across 1 zones.")
+      screen.getByText("Talrand from Moxfield: 6 cards across 1 zone.")
     ).toBeInTheDocument();
     expect(screen.getByText("• Definitely Not A Card")).toBeInTheDocument();
   });
