@@ -90,13 +90,14 @@ export function PreconComparisonView({ line }: PreconComparisonViewProps) {
       <p className="mt-2 max-w-3xl text-sm text-[var(--text-secondary)]">
         {t("intro")}
       </p>
-      <ComingRows rows={state.line.comparison.rows} />
+      <ComingRows rows={state.comingRows} />
       {!hasChoice && (
         <p className="mt-2 text-sm text-[var(--text-primary)]">
           {t("oneDeck")}
         </p>
       )}
       <PreconRowFilter
+        rows={state.availableRows}
         hiddenRows={state.hiddenRows}
         onToggle={state.toggleRow}
       />
@@ -112,18 +113,15 @@ export function PreconComparisonView({ line }: PreconComparisonViewProps) {
   );
 }
 
-/** Names the rows no deck has a value for yet, so a thin table reads as unfinished, not empty. */
+/** Names the rows left out because no deck has a value for them yet. */
 function ComingRows({ rows }: { readonly rows: readonly ComparisonRow[] }) {
   const t = useTranslations("precon.comparison");
   const format = useFormatter();
-  const coming = rows.filter((row) =>
-    row.cells.every((cell) => cell.label === "notComputedYet")
-  );
-  if (coming.length === 0) return null;
+  if (rows.length === 0) return null;
   return (
     <p className="mt-2 max-w-3xl text-sm text-[var(--text-secondary)]">
       {t("comingRows", {
-        rows: format.list(coming.map(({ row }) => t(`row.${row}`))),
+        rows: format.list(rows.map(({ row }) => t(`row.${row}`))),
       })}
     </p>
   );

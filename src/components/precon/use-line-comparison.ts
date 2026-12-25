@@ -35,6 +35,10 @@ export interface LineComparisonState {
   readonly decks: readonly PreconColumn[];
   /** The rows shown, in the table's order. */
   readonly rows: readonly ComparisonRow[];
+  /** The rows a visitor can show or hide: every row but the coming ones. */
+  readonly availableRows: readonly ComparisonRow[];
+  /** The rows no deck of the line has a value for yet. */
+  readonly comingRows: readonly ComparisonRow[];
   readonly hiddenRows: ReadonlySet<ComparisonRowKind>;
   readonly focusedId: string | null;
   readonly retryState: RetryState;
@@ -81,11 +85,14 @@ export function useLineComparison(
     return isCleared;
   };
 
+  const availableRows = rows.filter((row) => !isComingRow(row));
   const focused = decks.find((deck) => deck.id === chosenId);
   return {
     line,
     decks: focused ? [focused] : decks,
-    rows: rows.filter(({ row }) => !hiddenRows.has(row)),
+    rows: availableRows.filter(({ row }) => !hiddenRows.has(row)),
+    availableRows,
+    comingRows: rows.filter(isComingRow),
     hiddenRows,
     focusedId: focused?.id ?? null,
     retryState,
@@ -97,6 +104,11 @@ export function useLineComparison(
 
 function hasFailedRow({ comparison }: LineComparison): boolean {
   return comparison.rows.some(isFailedRow);
+}
+
+/** A row that failed to load is not a coming one: it stays, with its retry. */
+function isComingRow(row: ComparisonRow): boolean {
+  return row.cells.every((cell) => cell.label === "notComputedYet");
 }
 
 /** @returns whether a deck's cell of this row could not be read */

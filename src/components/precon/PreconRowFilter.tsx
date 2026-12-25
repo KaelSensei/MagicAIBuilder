@@ -1,24 +1,26 @@
 "use client";
 /**
- * "Rows shown": one box per row of the comparison (I-106 requirement 2.4).
+ * "Rows shown": one box per row the comparison has a value for (I-106 requirement 2.4).
  *
  * @module precon/PreconRowFilter
  */
 import { useTranslations } from "next-intl";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
-import {
-  COMPARISON_ROWS,
-  type ComparisonRowKind,
+import type {
+  ComparisonRow,
+  ComparisonRowKind,
 } from "@/lib/deck/precon-comparison";
 
 interface PreconRowFilterProps {
+  readonly rows: readonly ComparisonRow[];
   readonly hiddenRows: ReadonlySet<ComparisonRowKind>;
   readonly onToggle: (row: ComparisonRowKind) => void;
 }
 
 /** A named group of checkboxes, in the table's order. */
 export function PreconRowFilter({
+  rows,
   hiddenRows,
   onToggle,
 }: PreconRowFilterProps) {
@@ -29,7 +31,7 @@ export function PreconRowFilter({
         {t("rowsShown")}
       </legend>
       <div className="mt-1 flex flex-wrap gap-x-5">
-        {COMPARISON_ROWS.map((row) => (
+        {rows.map(({ row }) => (
           <label
             key={row}
             className={cn(

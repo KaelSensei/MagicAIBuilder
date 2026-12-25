@@ -32,9 +32,14 @@
       "estimated": "Estimated",
       "computed": "Computed"
     },
-    "stamp": "{label} · {date} · {owner}",
-    "notComputedYet": "Not computed yet · {owner}",
-    "unavailable": "Not available right now · {owner}",
+    "source": {
+      "colourIdentity": "sealed list",
+      "sealedListSize": "sealed list",
+      "bracketFloors": "bracket check"
+    },
+    "stamp": "{label} · {date} · {source}",
+    "notComputedYet": "Not computed yet",
+    "unavailable": "Not available right now · {source}",
     "floor": "At least Bracket {floor}",
     "nothingRestricted": "No restricted card or combo found.",
     "restriction": "{rule}: {count}",

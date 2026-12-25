@@ -65,6 +65,8 @@ const FAILED: PreconSignals = {
   bracketFloors: "unavailable",
 };
 
+const NOT_READ_YET: PreconSignals = { listVersion: 1 };
+
 function precon(id: string, name: string): PreconVersion {
   return {
     id,
@@ -115,6 +117,10 @@ const rowOf = (name: string | RegExp) =>
   within(table()).getByRole("rowheader", { name }).closest("tr") ?? table();
 const cellsOf = (name: string | RegExp) =>
   within(rowOf(name)).getAllByRole("cell");
+const rowNames = () =>
+  within(table())
+    .getAllByRole("rowheader")
+    .map((header) => header.textContent);
 const columnNames = () =>
   within(table())
     .getAllByRole("columnheader")
@@ -142,15 +148,17 @@ describe("PreconComparisonView", () => {
     expect(columnNames()).toEqual(["Stalwart Unity", "Entropic Uprising"]);
   });
 
-  it("gives each value its label, its date and its owner", () => {
+  it("gives each value its label, its date and its source in plain words", () => {
     renderWithIntl(<PreconComparisonView line={lineOf(READ, COLOURLESS)} />);
 
     const [coloured, colourless] = cellsOf("Color identity");
     expect(coloured).toHaveTextContent("White, Blue");
-    expect(coloured).toHaveTextContent("Exact · December 24, 2026 · I-17");
+    expect(coloured).toHaveTextContent(
+      "Exact · December 24, 2026 · sealed list"
+    );
     expect(colourless).toHaveTextContent("Colorless");
     expect(cellsOf("Cards in the box's list")[0]).toHaveTextContent(
-      "100 cardsExact · November 20, 2026 · I-17"
+      "100 cardsExact · November 20, 2026 · sealed list"
     );
   });
 
@@ -162,7 +170,9 @@ describe("PreconComparisonView", () => {
     expect(tripped).toHaveTextContent("Game Changers: 1");
     expect(tripped).toHaveTextContent("Rhystic Study");
     expect(tripped).not.toHaveTextContent("Mass land denial");
-    expect(tripped).toHaveTextContent("Computed · December 24, 2026 · I-77");
+    expect(tripped).toHaveTextContent(
+      "Computed · December 24, 2026 · bracket check"
+    );
     expect(clear).toHaveTextContent("At least Bracket 1");
     expect(clear).toHaveTextContent("No restricted card or combo found.");
   });
@@ -183,19 +193,16 @@ describe("PreconComparisonView", () => {
     expect(cell).not.toHaveTextContent("No restricted card or combo found.");
   });
 
-  it("names the initiative that will compute each missing row, and lists those rows first", () => {
+  it("leaves out a row no deck has a value for, and says it is coming", () => {
     renderWithIntl(<PreconComparisonView line={lineOf(READ, COLOURLESS)} />);
 
-    for (const [row, owner] of [
-      ["Play styles", "I-54"],
-      ["How it wins", "I-65"],
-      ["How heavy it is to pilot", "I-99"],
-      ["Singles value and sealed price", "I-32"],
-      ["Cost of a first upgrade", "I-17"],
-    ]) {
-      for (const cell of cellsOf(row))
-        expect(cell).toHaveTextContent(`Not computed yet · ${owner}`);
-    }
+    const rows = ["Color identity", "Cards in the box's list", "Bracket floor"];
+    expect(rowNames()).toEqual(rows);
+    expect(
+      screen
+        .getAllByRole("checkbox")
+        .map((box) => box.closest("label")?.textContent)
+    ).toEqual(rows);
     expect(
       screen.getByText(
         "Not computed yet for any deck: Play styles, How it wins, How heavy it is to pilot, Singles value and sealed price, and Cost of a first upgrade."
@@ -203,12 +210,45 @@ describe("PreconComparisonView", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps a row one deck has a value for, and says which deck has none yet", () => {
+    renderWithIntl(<PreconComparisonView line={lineOf(READ, NOT_READ_YET)} />);
+
+    const [read, missing] = cellsOf("Bracket floor");
+    expect(read).toHaveTextContent("At least Bracket 3");
+    expect(missing).toHaveTextContent(/^Not computed yet$/);
+  });
+
+  it("keeps a row that failed for every deck, with its retry", () => {
+    renderWithIntl(<PreconComparisonView line={lineOf(FAILED, FAILED)} />);
+
+    expect(cellsOf(/^Bracket floor/)[0]).toHaveTextContent(
+      "Not available right now"
+    );
+    expect(
+      within(table()).getByRole("button", { name: "Try again: Bracket floor" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: "Bracket floor" })
+    ).toBeInTheDocument();
+  });
+
+  // Text, accessible names and attributes alike: a player cannot read "I-54".
+  it.each(["en", "fr"] as const)(
+    "shows and announces no roadmap code (%s)",
+    (locale) => {
+      const { container } = renderWithIntl(
+        <PreconComparisonView line={lineOf(READ, NOT_READ_YET, FAILED)} />,
+        { locale }
+      );
+
+      expect(container.innerHTML).not.toMatch(/\bI-\d+/);
+    }
+  );
+
   it("gives a phone the same rows in the same order, one card per deck", () => {
     renderWithIntl(<PreconComparisonView line={lineOf(READ, COLOURLESS)} />);
 
-    const rows = within(table())
-      .getAllByRole("rowheader")
-      .map((header) => header.textContent);
+    const rows = rowNames();
     const cards = screen.getAllByRole("article");
     expect(cards).toHaveLength(2);
     for (const card of cards)
@@ -238,18 +278,18 @@ describe("PreconComparisonView", () => {
     const line = lineOf(READ, COLOURLESS);
     const { unmount } = renderWithIntl(<PreconComparisonView line={line} />);
 
-    await user.click(screen.getByRole("checkbox", { name: "Play styles" }));
+    await user.click(screen.getByRole("checkbox", { name: "Bracket floor" }));
     expect(
-      within(table()).queryByRole("rowheader", { name: "Play styles" })
+      within(table()).queryByRole("rowheader", { name: "Bracket floor" })
     ).not.toBeInTheDocument();
     unmount();
     renderWithIntl(<PreconComparisonView line={line} />);
 
     expect(
-      within(table()).queryByRole("rowheader", { name: "Play styles" })
+      within(table()).queryByRole("rowheader", { name: "Bracket floor" })
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("checkbox", { name: "Play styles" })
+      screen.getByRole("checkbox", { name: "Bracket floor" })
     ).not.toBeChecked();
   });
 
@@ -290,7 +330,7 @@ describe("PreconComparisonView", () => {
     vi.stubGlobal("fetch", fetchLine);
     renderWithIntl(<PreconComparisonView line={lineOf(FAILED, COLOURLESS)} />);
     expect(cellsOf(/^Bracket floor/)[0]).toHaveTextContent(
-      "Not available right now · I-77"
+      "Not available right now · bracket check"
     );
     expect(cellsOf("Cards in the box's list")[0]).toHaveTextContent(
       "100 cards"
@@ -339,7 +379,7 @@ describe("PreconComparisonView", () => {
   });
 
   it("arrives whole in the server's HTML, and the browser agrees with it", async () => {
-    localStorage.setItem("mab-precon-hidden-rows", "routes");
+    localStorage.setItem("mab-precon-hidden-rows", "bracketFloors");
     const view = <PreconComparisonView line={lineOf(READ, COLOURLESS)} />;
 
     const html = renderToStringWithIntl(view);
@@ -366,7 +406,7 @@ describe("PreconComparisonView", () => {
       })
     ).toBeInTheDocument();
     expect(cellsOf("Identité de couleur")[0]).toHaveTextContent(
-      "Exact · 24 décembre 2026 · I-17"
+      "Exact · 24 décembre 2026 · liste scellée"
     );
   });
 });

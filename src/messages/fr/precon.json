@@ -32,9 +32,14 @@
       "estimated": "Estimé",
       "computed": "Calculé"
     },
-    "stamp": "{label} · {date} · {owner}",
-    "notComputedYet": "Pas encore calculé · {owner}",
-    "unavailable": "Indisponible pour le moment · {owner}",
+    "source": {
+      "colourIdentity": "liste scellée",
+      "sealedListSize": "liste scellée",
+      "bracketFloors": "vérification du bracket"
+    },
+    "stamp": "{label} · {date} · {source}",
+    "notComputedYet": "Pas encore calculé",
+    "unavailable": "Indisponible pour le moment · {source}",
     "floor": "Au moins Bracket {floor}",
     "nothingRestricted": "Aucune carte ni aucun combo restreint trouvé.",
     "restriction": "{rule} : {count}",
