@@ -35,9 +35,11 @@ Dark is the default. `[data-theme="light"]` overrides the same names.
 | `--tone-danger`  | `#f07f76` | `#b3302a` | Error, illegal      | 4       |
 | `--tone-special` | `#d692d8` | `#8d3a92` | cEDH                | 5       |
 
-Components write status with Tailwind names. `@theme` maps them onto the tones, so `text-red-400`, `text-amber-400`, `text-green-400`, `text-blue-400` and `text-fuchsia-400` are readable in both themes. The mapped shades are 200 to 500, depending on the hue. `red-600` and `red-700` are fills under white text.
+Write a status with its token: `text-[var(--tone-danger)]` for its words, `bg-[var(--tone-danger-fill)]` and `border-[var(--tone-danger-border)]` for a notice around them. Success, info, warning and danger have a fill and a border. A fill is an 8% tint, the most that keeps every tone at 4.5:1 on it in the light theme. Never fade a status text with an opacity: at 70% it falls to about 3:1 in the light theme.
 
-A status is never told by its hue alone: write the number, the word or the icon beside it. Bracket colours come from `src/components/deck/bracket-badge-styles.ts` and the number is always there.
+A status is never told by its hue alone. Draw its icon with `StatusIcon` (`src/components/ui/StatusIcon.tsx`), which has a shape for each: a check for good, an "i" for information, a triangle for a warning, a crossed circle for an error. A screen reader does not hear it, so write the word beside it, in an `sr-only` text when the figure is enough for the eye. Bracket colours come from `src/components/deck/bracket-badge-styles.ts` and the number is always there.
+
+Components that have not moved yet still write Tailwind names (I-49 slices 5 to 7). `@theme` maps them onto the tones, so `text-red-400`, `text-amber-400`, `text-green-400`, `text-blue-400` and `text-fuchsia-400` are readable in both themes. The mapped shades are 200 to 500, depending on the hue. `red-600` and `red-700` are fills under white text.
 
 ### Mana
 
@@ -131,13 +133,13 @@ Icons are Lucide, in the text's colour. An icon does not decorate a title.
 
 ## What the tests enforce
 
-| Test                                   | Fails when                                                                                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/styles/contrast.test.ts`          | A text or a tone is under 4.5:1, or `--border` or `--focus-ring` under 3:1, on any surface of a theme; a chrome token has a hue; `--line` is as strong as `--border`     |
-| `src/styles/chrome-policy.test.ts`     | A component writes white on the accent fill, uses a violet, purple or indigo class, a `Sparkles` icon or an emoji, or reads a `var()` that `globals.css` does not define |
-| `src/styles/accent-not-text.test.ts`   | `--accent` colours a text. It is a fill; `--accent-text` is for copy                                                                                                     |
-| `src/styles/focus-ring-policy.test.ts` | A component draws its own focus ring                                                                                                                                     |
-| `src/styles/lumen-tokens.test.ts`      | A radius or a shadow token leaves the values above                                                                                                                       |
-| `src/i18n/messages.test.ts`            | A locale file contains an em dash                                                                                                                                        |
+| Test                                   | Fails when                                                                                                                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/styles/contrast.test.ts`          | A text or a tone is under 4.5:1 on a surface or on a `-fill`, or `--border` or `--focus-ring` under 3:1, on any surface of a theme; a chrome token has a hue; `--line` is as strong as `--border` |
+| `src/styles/chrome-policy.test.ts`     | A component writes white on the accent fill, uses a violet, purple or indigo class, a `Sparkles` icon or an emoji, or reads a `var()` that `globals.css` does not define                          |
+| `src/styles/accent-not-text.test.ts`   | `--accent` colours a text. It is a fill; `--accent-text` is for copy                                                                                                                              |
+| `src/styles/focus-ring-policy.test.ts` | A component draws its own focus ring                                                                                                                                                              |
+| `src/styles/lumen-tokens.test.ts`      | A radius or a shadow token leaves the values above                                                                                                                                                |
+| `src/i18n/messages.test.ts`            | A locale file contains an em dash                                                                                                                                                                 |
 
 The policy test exists because nothing else reports these: white on the accent fill cannot be read in the dark theme, and an undefined `var()` paints nothing while TypeScript and Tailwind stay silent. Violet, sparkles and emoji are the look this design replaced, and the test keeps them out.

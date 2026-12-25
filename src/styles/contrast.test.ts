@@ -15,7 +15,9 @@ import { contrastRatio, relativeLuminance } from "@/lib/a11y/palette";
  * its own `--accent-text`, so that the fill can change without it.
  *
  * Colour is left to what means something: the `--tone-*` tokens carry status,
- * so each has to read as text on every surface.
+ * so each has to read as text on every surface, and on its own `-fill`, the
+ * tint behind a notice. A fill is translucent, so it is measured as painted over
+ * each surface (I-49 requirement 3.1).
  *
  * Every text token is checked against every surface it can land on, and the
  * binding constraint is the surface closest to it in luminance — the dark
@@ -119,6 +121,47 @@ const STATUS_ON_SURFACES = (
   SURFACE_TOKENS.map((surfaceToken) => [toneToken, surfaceToken] as const)
 );
 
+/** The status colours that have a fill and an outline for a notice. */
+const TONES_WITH_FILL = [
+  "--tone-success",
+  "--tone-info",
+  "--tone-warning",
+  "--tone-danger",
+] as const;
+
+/**
+ * What a notice writes on its fill: the tone itself, the two text colours, and
+ * another tone, as `BanlistAlert` lists warnings inside an error.
+ */
+const TEXT_ON_FILLS = TONES_WITH_FILL.flatMap((toneToken) =>
+  SURFACE_TOKENS.flatMap((surfaceToken) =>
+    ([...TONES_WITH_FILL, "--text-primary", "--text-secondary"] as const).map(
+      (textToken) => [textToken, toneToken, surfaceToken] as const
+    )
+  )
+);
+
+/** The share of its tone in a `-fill` token, from 0 to 1. */
+function fillShare(toneToken: string): number {
+  const declaration = new RegExp(
+    String.raw`${toneToken}-fill:\s*color-mix\(\s*in srgb,\s*var\(${toneToken}\) (\d+)%,\s*transparent\s*\);`
+  ).exec(css);
+  expect(declaration, `${toneToken}-fill is not a tint of its tone`).not.toBeNull();
+  return Number(declaration?.[1]) / 100;
+}
+
+/** The `#rrggbb` a browser paints for `colour` at `share` opacity over `surface`. */
+function paintedOver(colour: string, surface: string, share: number): string {
+  const channels = [1, 3, 5].map((start) => {
+    const over = Number.parseInt(colour.slice(start, start + 2), 16);
+    const under = Number.parseInt(surface.slice(start, start + 2), 16);
+    return Math.round(over * share + under * (1 - share))
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return `#${channels.join("")}`;
+}
+
 const THEMES = [
   { name: "dark", selector: ":root" },
   { name: "light", selector: '[data-theme="light"]' },
@@ -174,6 +217,23 @@ describe.each(THEMES)("$name theme tokens", ({ selector }) => {
       expect(
         ratio,
         `${toneToken} (${foreground}) on ${surfaceToken} (${background}) is ${ratio.toFixed(2)}:1`
+      ).toBeGreaterThanOrEqual(MIN_RATIO);
+    }
+  );
+
+  it.each(TEXT_ON_FILLS)(
+    "keeps %s readable on the fill of %s over %s",
+    (textToken, toneToken, surfaceToken) => {
+      const fill = paintedOver(
+        colour(toneToken),
+        colour(surfaceToken),
+        fillShare(toneToken)
+      );
+      const ratio = contrastRatio(colour(textToken), fill);
+
+      expect(
+        ratio,
+        `${textToken} on ${toneToken}-fill over ${surfaceToken} (${fill}) is ${ratio.toFixed(2)}:1`
       ).toBeGreaterThanOrEqual(MIN_RATIO);
     }
   );

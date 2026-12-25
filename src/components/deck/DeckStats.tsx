@@ -1,6 +1,11 @@
 "use client";
 // Live stats panel with bracket-aware benchmarks
 import { useFormatter, useTranslations } from "next-intl";
+import {
+  STATUS_TEXT_CLASS,
+  StatusIcon,
+  type Status,
+} from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import { WHOLE_PERCENT_FORMAT } from "@/lib/deck/chance-percent-format";
 import { AVERAGE_MANA_VALUE_FORMAT } from "@/lib/deck/average-mana-value";
@@ -27,7 +32,6 @@ import { DeckFigure, PRESSABLE_WORDS_CLASS } from "./ShowInDeck";
 import { ThemeDetector } from "./ThemeDetector";
 import { DeckPriceDisplay } from "./DeckPriceDisplay";
 import { TokenLibraryPanel } from "./TokenLibraryPanel";
-import { CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface DeckStatsProps {
   readonly stats: DeckStats | null;
@@ -56,10 +60,11 @@ const BRACKET_TARGETS: Record<
   5: { ramp: 20, draw: 9, removal: 10, lands: 28 },
 };
 
-/** The total-cards row's colour for each deck size status: a short deck warns, an oversized one errs. */
-const CARD_COUNT_STATUS: Readonly<
-  Record<DeckSizeStatus, "ok" | "warn" | "error">
-> = {
+/** A deck check's verdict; a row of plain fact has none. */
+type CheckStatus = Exclude<Status, "info">;
+
+/** The total-cards row's status for each deck size status: a short deck warns, an oversized one errs. */
+const CARD_COUNT_STATUS: Readonly<Record<DeckSizeStatus, CheckStatus>> = {
   legal: "ok",
   short: "warn",
   over: "error",
@@ -78,19 +83,16 @@ interface BenchmarkRowProps {
   readonly bracket: BracketLevel;
 }
 
-function getRatioStatus(ratio: number): "ok" | "warn" | "error" {
+function getRatioStatus(ratio: number): CheckStatus {
   if (ratio >= 90) return "ok";
   if (ratio >= 70) return "warn";
   return "error";
 }
 
-type StatusLevel = "ok" | "warn" | "error" | "neutral";
-
-function getStatusColor(status: StatusLevel): string {
-  if (status === "ok") return "text-green-400";
-  if (status === "warn") return "text-amber-400";
-  if (status === "error") return "text-red-400";
-  return "";
+/** A check's verdict in words, for a player who does not see its icon; last, after the figure it judges. */
+function CheckVerdict({ status }: { readonly status: CheckStatus }) {
+  const t = useTranslations("deck.stats.checkStatus");
+  return <span className="sr-only"> {t(status)}</span>;
 }
 
 function BenchmarkRow({
@@ -103,29 +105,16 @@ function BenchmarkRow({
   const tDeck = useTranslations("deck");
   const ratio = pct(value, target);
   const status = getRatioStatus(ratio);
-  const color = getStatusColor(status);
-
-  const icon =
-    status === "ok" ? (
-      <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
-    ) : (
-      <AlertTriangle
-        className={cn(
-          "w-3.5 h-3.5",
-          status === "warn" ? "text-amber-400" : "text-red-500"
-        )}
-      />
-    );
 
   return (
     <DeckFigure
       count={value}
       filter={filter}
       // Square: the hairline between two rows is the row's own border.
-      className="flex w-full items-center justify-between rounded-none py-1"
+      className="relative flex w-full items-center justify-between rounded-none py-1"
     >
       <span className="flex items-center gap-1.5">
-        {icon}
+        <StatusIcon status={status} />
         <span
           className={cn(
             "text-xs text-[var(--text-secondary)]",
@@ -135,11 +124,12 @@ function BenchmarkRow({
           {label}
         </span>
       </span>{" "}
-      <span className={cn("text-xs font-medium", color)}>
+      <span className={cn("text-xs font-medium", STATUS_TEXT_CLASS[status])}>
         {value}/{target}{" "}
         <span className="text-[var(--text-secondary)] font-normal">
           {tDeck("stats.targetForBracket", { bracket })}
         </span>
+        <CheckVerdict status={status} />
       </span>
     </DeckFigure>
   );
@@ -148,37 +138,28 @@ function BenchmarkRow({
 interface StatRowProps {
   readonly label: string;
   readonly value: string | number;
-  readonly status?: "ok" | "warn" | "error" | "neutral";
+  /** The row's verdict; a plain fact when absent. */
+  readonly status?: CheckStatus;
 }
 
-function getStatusIcon(status: "ok" | "warn" | "error" | "neutral") {
-  if (status === "ok")
-    return <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />;
-  if (status === "warn")
-    return <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />;
-  if (status === "error")
-    return <AlertTriangle className="w-3.5 h-3.5 text-red-500" />;
-  return null;
-}
-
-function StatRow({ label, value, status = "neutral" }: StatRowProps) {
-  const icon = getStatusIcon(status);
-
+function StatRow({ label, value, status }: StatRowProps) {
   return (
-    <div className="flex items-center justify-between py-1">
+    // `relative` keeps the hidden verdict, which is absolute, on its row.
+    <div className="relative flex items-center justify-between py-1">
       <div className="flex items-center gap-1.5">
-        {icon}
+        {status && <StatusIcon status={status} />}
         <span className="text-xs text-[var(--text-secondary)]">{label}</span>
       </div>
       <span className="text-xs font-medium text-[var(--text-primary)]">
         {value}
       </span>
+      {status && <CheckVerdict status={status} />}
     </div>
   );
 }
 
-/** @returns the icon colour matching a benchmark verdict */
-function statusFromBenchmark(status: BenchmarkStatus): StatusLevel {
+/** @returns the status matching a benchmark verdict */
+function statusFromBenchmark(status: BenchmarkStatus): CheckStatus {
   return status === "on-target" ? "ok" : "warn";
 }
 
@@ -234,8 +215,8 @@ function FormatStatsPanel({
   );
 }
 
-/** @returns the icon colour matching an alignment verdict */
-function statusFromAlignment(status: AlignmentStatus): StatusLevel {
+/** @returns the status matching an alignment verdict */
+function statusFromAlignment(status: AlignmentStatus): CheckStatus {
   return status === "aligned" ? "ok" : "warn";
 }
 
