@@ -207,7 +207,7 @@ pages of 175 cards; both lists are far below that. The browser keeps each answer
 (`STALE_TIME_24H`), so a banlist change reaches an open tab within a day and a fresh tab at once.
 
 The server also puts the Game Changers in the page itself (`loadServedGameChangers`), in the
-reader's language and with only the names and images a tile and its zoom draw: about 6 kB
+reader's language and with only the names and images a tile and its zoom draw: about 9 kB
 compressed, because the site's header prefetches the page. The images then load with the page
 instead of after its JavaScript and a list request. The copy is renewed at most every ten minutes,
 behind the visit that finds it old. The browser still loads the whole cards, which replace the
