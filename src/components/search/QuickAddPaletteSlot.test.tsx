@@ -4,13 +4,13 @@
  * pinned in its own tests; this file holds one test, as the code of a part
  * loads once per file.
  */
-import { screen } from "@testing-library/react";
+import { screen, waitForElementToBeRemoved } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { renderInBuilder } from "@/components/search/testing/render-in-builder";
 import { QuickAddPaletteHost } from "./QuickAddPaletteHost";
 
-it("answers Ctrl+K at once, then opens the palette with the focus inside, and Escape gives it back", async () => {
+it("keeps what is typed right after Ctrl+K while its code arrives, goes on from it, and Escape gives focus back", async () => {
   const user = userEvent.setup();
   renderInBuilder(
     <QuickAddPaletteHost
@@ -25,11 +25,14 @@ it("answers Ctrl+K at once, then opens the palette with the focus inside, and Es
   expect(screen.getByRole("dialog", { name: "Quick add" })).toHaveTextContent(
     "Loading"
   );
+  await user.keyboard("s");
+  expect(screen.getByRole("combobox", { name: "Quick add" })).toHaveValue("s");
 
-  const field = await screen.findByRole("combobox", { name: "Quick add" });
-  const palette = screen.getByRole("dialog", { name: "Quick add" });
-  expect(palette).toContainElement(field);
-  expect(palette.contains(document.activeElement)).toBe(true);
+  await waitForElementToBeRemoved(() => screen.queryByText("Loading…"));
+  await user.keyboard("o");
+  const field = screen.getByRole("combobox", { name: "Quick add" });
+  expect(field).toHaveValue("so");
+  expect(field).toHaveFocus();
 
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).toBeNull();

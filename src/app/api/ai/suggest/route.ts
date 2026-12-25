@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { forEachSequential } from "@/lib/async/sequential";
+import { sanitizeForPrompt } from "@/lib/ai/prompt-text";
 import {
   MAX_BRACKET_WARNING_LENGTH,
   MAX_THEME_NAME_LENGTH,
-  sanitizeForPrompt,
   suggestSchema,
   type SuggestBody,
 } from "@/lib/validation/ai";

@@ -1,4 +1,12 @@
-import type { PipColor } from "@/lib/deck/mana-alignment";
+/**
+ * The open deck, as natural-language card search (I-14) constrains a query to
+ * it: its format and its colour identity (CR 903.5c), put on a generated query
+ * and checked again after the player edits it. Pure; the page, the search panel
+ * and the server's `natural-language-query` share it.
+ *
+ * @module search/natural-language-context
+ */
+import { PIP_COLORS, type PipColor } from "@/lib/deck/mana-alignment";
 import { getFormatConfig, type DeckFormat } from "@/lib/deck/formats";
 import { deckIdentityScopeClause } from "./deck-identity-scope";
 import { removeLegalityClause } from "./scryfall-query-syntax";
@@ -15,6 +23,33 @@ export interface NaturalLanguageSearchContext {
   readonly commandZoneNames: readonly string[];
   /** When false, legality and color identity are left off the generated query. */
   readonly applyContext: boolean;
+}
+
+/**
+ * Builds the color-identity and format context for the open deck.
+ *
+ * @param input - format and commander colors from the deck
+ * @returns constraints applied when the player leaves deck context on
+ */
+export function buildNaturalLanguageSearchContext(input: {
+  readonly format: DeckFormat;
+  readonly commanderColorIdentity: readonly string[];
+  readonly partnerColorIdentity: readonly string[];
+  readonly hasCommander: boolean;
+  /** The commander's and partner's names, for a rulebreaker's exceptions (CR 903.5e) */
+  readonly commandZoneNames?: readonly string[];
+}): NaturalLanguageSearchContext {
+  const formatConfig = getFormatConfig(input.format);
+  return {
+    format: input.format,
+    enforceColorIdentity: input.hasCommander && formatConfig.hasColorIdentity,
+    colorIdentity: normalizeColorIdentity([
+      ...input.commanderColorIdentity,
+      ...input.partnerColorIdentity,
+    ]),
+    commandZoneNames: input.commandZoneNames ?? [],
+    applyContext: true,
+  };
 }
 
 /**
@@ -79,4 +114,18 @@ function identityStaysInside(query: string, colors: readonly PipColor[]): boolea
   const allowed = new Set(colors.map((color) => color.toLowerCase()));
   if (allowed.size === 0) return clauses.every((clause) => clause === "c");
   return clauses.every((clause) => [...clause].every((letter) => allowed.has(letter)));
+}
+
+const COLOR_NAMES: readonly string[] = PIP_COLORS;
+
+function isPipColor(value: string): value is PipColor {
+  return COLOR_NAMES.includes(value);
+}
+
+function normalizeColorIdentity(colors: readonly string[]): readonly PipColor[] {
+  const present = new Set<PipColor>();
+  for (const color of colors) {
+    if (isPipColor(color)) present.add(color);
+  }
+  return PIP_COLORS.filter((color) => present.has(color));
 }

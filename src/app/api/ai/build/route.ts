@@ -4,7 +4,8 @@
  */
 import { NextResponse } from "next/server";
 import { flattenError } from "zod";
-import { buildSchema, sanitizeForPrompt } from "@/lib/validation/ai";
+import { sanitizeForPrompt } from "@/lib/ai/prompt-text";
+import { buildSchema } from "@/lib/validation/ai";
 import { requireAuth } from "@/lib/auth/helpers";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";

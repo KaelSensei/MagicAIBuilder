@@ -160,7 +160,20 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     loadedBy: "src/components/search/QuickAddPaletteSlot.tsx",
     shown: "after a press on Quick add, in the title bar, or on Ctrl/Cmd+K",
   },
+  {
+    file: "src/modules/combos/client/combo-lookup-response.ts",
+    loadedBy: "src/modules/combos/client/api.ts",
+    shown: "with the answer of the deck's combo lookup, which it reads",
+  },
+  {
+    file: "src/lib/ai/usage/denial-response.ts",
+    loadedBy: "src/lib/ai/usage/refusal.ts",
+    shown: "once an AI suggestion call has failed",
+  },
 ];
+
+/** A static import of Zod that the build keeps, so not an `import type`. */
+const ZOD_IMPORT = /^\s*import\s+(?!type\s)[^'"]*?\sfrom\s+["']zod["']/m;
 
 describe("the builder page's first load", () => {
   const firstLoad = staticGraphOf(PAGE);
@@ -173,6 +186,15 @@ describe("the builder page's first load", () => {
   it("loads each of those parts through a dynamic import", () => {
     const loadedOnDemand = dynamicTargetsOf(firstLoad);
     expect(parts.filter((part) => !loadedOnDemand.has(part))).toEqual([]);
+  });
+
+  // Zod came with six modules and weighed more than any part above. A schema belongs to a route, or
+  // to a module that reads an answer and arrives with it.
+  it("holds no module that imports Zod", () => {
+    const importers = [...firstLoad].flatMap(([file, source]) =>
+      ZOD_IMPORT.test(source) ? [file] : []
+    );
+    expect(importers).toEqual([]);
   });
 
   it("holds each module that loads one of those parts", () => {
