@@ -133,6 +133,7 @@ export const ROUTE_LIMITS: readonly RouteLimitDeclaration[] = [
   limited("meta/[commanderSlug]/history", 30),
   unlimited("moderation/deck-reports"),
   unlimited("moderation/deck-reports/[reportId]"),
+  limited("precons/lines/[line]/comparison", 6),
   limited("proxy-card-image", 300),
   unlimited("rules/commander"),
   limited("search/translate", 10),

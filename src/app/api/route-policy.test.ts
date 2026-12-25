@@ -144,6 +144,7 @@ const ROUTE_POLICIES: Readonly<
   "meta/[commanderSlug]/history": { GET: "public" },
   "moderation/deck-reports": { GET: "moderator" },
   "moderation/deck-reports/[reportId]": { PATCH: "moderator" },
+  "precons/lines/[line]/comparison": { GET: "public" },
   "proxy-card-image": { GET: "public" },
   "rules/commander": { GET: "public" },
   // GET answers anyone so the builder can hide the control; POST is signed-in.
@@ -214,6 +215,7 @@ const SAMPLE_PARAMS: Readonly<Record<string, string | readonly string[]>> = {
   commanderSlug: "atraxa-praetors-voice",
   commentId: "comment-1",
   folderId: "folder-1",
+  line: "fdc",
   nextauth: ["session"],
   packageId: "package-1",
   reportId: "report-1",
