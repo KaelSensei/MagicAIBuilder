@@ -212,7 +212,7 @@ function Outdated({
     result.library.table !== settings.table;
   if (!hasOtherSettings && isSameLibrary(result.library, library)) return null;
   return (
-    <p className="text-xs text-amber-400">
+    <p className="text-xs text-[var(--tone-warning)]">
       {t(hasOtherSettings ? "otherSettings" : "stale")}
     </p>
   );

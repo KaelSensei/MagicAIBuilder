@@ -11,6 +11,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import { isGuestDeckId } from "@/lib/deck/guest-deck";
 import { asOneDeckWrite, useDeckStore } from "@/lib/deck/store";
 import { logger } from "@/lib/logger";
@@ -52,11 +53,7 @@ export function CommanderOnlyDeckButton({
         {t("start")}
       </button>
       <p className="mt-1 text-xs text-[var(--text-secondary)]">{t("hint")}</p>
-      {failed && (
-        <p role="alert" className="mt-1 text-sm text-red-400">
-          {t("failed")}
-        </p>
-      )}
+      {failed && <ErrorLine className="mt-1 text-sm">{t("failed")}</ErrorLine>}
     </div>
   );
 }

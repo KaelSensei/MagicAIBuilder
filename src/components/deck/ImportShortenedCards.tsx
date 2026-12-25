@@ -9,6 +9,7 @@
  * @module components/deck/ImportShortenedCards
  */
 import { useTranslations } from "next-intl";
+import { ImportNote } from "@/components/deck/ImportNote";
 import type { ShortenedCard } from "@/components/deck/deck-import";
 
 /**
@@ -26,7 +27,7 @@ export function ImportShortenedCards({
   if (shortened.length === 0) return null;
 
   return (
-    <div role="alert" className="text-sm text-amber-400">
+    <ImportNote role="alert" className="text-sm">
       <p>{t("title", { count: shortened.length })}</p>
       <ul className="max-h-24 overflow-y-auto list-disc list-inside break-words">
         {shortened.map(({ name, copies, requested, format }) => (
@@ -35,6 +36,6 @@ export function ImportShortenedCards({
           </li>
         ))}
       </ul>
-    </div>
+    </ImportNote>
   );
 }

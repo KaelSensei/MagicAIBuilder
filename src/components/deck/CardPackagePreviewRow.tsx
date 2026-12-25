@@ -62,7 +62,13 @@ export function CardPackagePreviewRow({
       />
       <span className="flex-1">
         {card.name}{" "}
-        <span className={blocked ? "text-amber-400" : "text-emerald-400"}>
+        <span
+          className={
+            blocked
+              ? "text-[var(--tone-warning)]"
+              : "text-[var(--tone-success)]"
+          }
+        >
           · {t(card.status)}
         </span>
         {hasReasons && (
