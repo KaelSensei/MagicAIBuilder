@@ -2,48 +2,14 @@
 // Keyboard shortcuts help modal — triggered by "?" or by the ⌨ button
 import { useTranslations } from "next-intl";
 import { Keyboard } from "lucide-react";
+import { BUILDER_SHORTCUTS } from "@/lib/ui/builder-shortcuts";
 import { useUIStore } from "@/lib/ui/store";
 import { PLAYTEST_SHOW_KEYS_HOTKEY } from "@/lib/playtest/hotkeys";
 import { Modal, ModalTitle } from "@/components/ui/Modal";
 import { cn } from "@/components/ui/utils";
 import { DIALOG_CLOSE_TARGET, DIALOG_POSITION } from "@/components/ui/dialog-layout";
+import { Keybadge } from "@/components/layout/Keybadge";
 import { SingleKeyShortcutsSwitch } from "@/components/layout/SingleKeyShortcutsSwitch";
-
-interface ShortcutEntry {
-  readonly keys: readonly string[];
-  /** Message key under `common.shortcuts`, resolved at render. */
-  readonly descriptionKey: string;
-}
-
-/**
- * The chords are literal on purpose — `⌘Z` and `Esc` are the same on a French
- * keyboard — while the descriptions are keys, since those are prose.
- */
-const SHORTCUTS: ShortcutEntry[] = [
-  { keys: ["/"], descriptionKey: "focusSearch" },
-  { keys: ["↑", "↓"], descriptionKey: "navigateResults" },
-  { keys: ["Enter"], descriptionKey: "addResult" },
-  { keys: ["Esc"], descriptionKey: "closeModal" },
-  { keys: ["?"], descriptionKey: "showShortcuts" },
-  { keys: ["⌘Z", "Ctrl+Z"], descriptionKey: "undo" },
-  { keys: ["⌘S", "Ctrl+S"], descriptionKey: "save" },
-  { keys: ["⌘E", "Ctrl+E"], descriptionKey: "export" },
-  { keys: ["⌘I", "Ctrl+I"], descriptionKey: "import" },
-  { keys: ["⌘K", "Ctrl+K"], descriptionKey: "quickAdd" },
-  { keys: ["⌘A", "Ctrl+A"], descriptionKey: "selectAllCards" },
-];
-
-interface KeybadgeProps {
-  readonly label: string;
-}
-
-function Keybadge({ label }: KeybadgeProps) {
-  return (
-    <kbd className="inline-flex items-center justify-center min-w-[1.75rem] h-6 px-1.5 rounded border border-[var(--line)] bg-[var(--background)] text-xs font-mono text-[var(--text-primary)] shadow-sm">
-      {label}
-    </kbd>
-  );
-}
 
 /**
  * The line that closes the list: the playtest has keys of its own, and its cheat sheet opens
@@ -101,13 +67,13 @@ export function KeyboardShortcutsModal() {
 
       {/* Shortcuts table */}
       <div className="px-5 py-4 space-y-1">
-        {SHORTCUTS.map((entry) => (
+        {BUILDER_SHORTCUTS.map((entry) => (
           <div
-            key={entry.descriptionKey}
+            key={entry.id}
             className="flex items-center justify-between py-2 border-b border-[var(--line)]/50 last:border-0"
           >
             <span className="text-sm text-[var(--text-secondary)]">
-              {t(`shortcuts.${entry.descriptionKey}`)}
+              {t(`shortcuts.${entry.id}`)}
             </span>
             <div className="flex items-center gap-1 shrink-0 ml-4">
               {entry.keys.map((k, i) => (

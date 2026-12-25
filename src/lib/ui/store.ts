@@ -27,6 +27,13 @@ export interface UIStore {
   // Clear search signal — increment to trigger clear
   searchClearSignal: number;
   clearSearch: () => void;
+
+  /**
+   * Ticks every card of the main deck; null while the deck shows none to tick.
+   * The open editor puts it here (`useSelectAllCommand`) for quick add.
+   */
+  selectAllCards: (() => void) | null;
+  setSelectAllCards: (selectAll: (() => void) | null) => void;
 }
 
 export const useUIStore = create<UIStore>()((set) => ({
@@ -52,4 +59,7 @@ export const useUIStore = create<UIStore>()((set) => ({
       searchClearSignal: s.searchClearSignal + 1,
       keyboardSelectedIndex: -1,
     })),
+
+  selectAllCards: null,
+  setSelectAllCards: (selectAll) => set({ selectAllCards: selectAll }),
 }));

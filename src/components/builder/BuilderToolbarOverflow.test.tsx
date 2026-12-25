@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { describe, expect, it } from "vitest";
@@ -128,6 +128,30 @@ describe("BuilderToolbarOverflow", () => {
     press("More actions");
 
     press("Close the shortcuts");
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
+  // Quick add's "Go to the card search" focuses a field the open actions would cover.
+  it("closes when the focus goes elsewhere on the page", () => {
+    const trigger = renderOverflow();
+    press("More actions");
+
+    act(() =>
+      screen.getByRole("button", { name: "Elsewhere on the page" }).focus()
+    );
+
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("stays open while the focus moves between its actions, or into a dialog", () => {
+    const trigger = renderOverflow();
+    press("More actions");
+
+    act(() => screen.getByRole("button", { name: "Duplicate" }).focus());
+    act(() =>
+      screen.getByRole("button", { name: "Close the shortcuts" }).focus()
+    );
 
     expect(trigger).toHaveAttribute("aria-expanded", "true");
   });

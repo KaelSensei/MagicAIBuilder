@@ -129,6 +129,24 @@ function handleEscapeKey(): void {
 }
 
 /**
+ * Adds the search result the arrows selected, or the first one, and drops the
+ * selection. Enter and quick add's command do this.
+ * @param searchResults - The card search's results; empty, nothing is added
+ * @param onAddCard - What the page does with a chosen result
+ */
+export function addSelectedResult(
+  searchResults: readonly ScryfallCard[],
+  onAddCard: (card: ScryfallCard) => void
+): void {
+  const { keyboardSelectedIndex, resetKeyboardSelection } =
+    useUIStore.getState();
+  const card = searchResults[Math.max(keyboardSelectedIndex, 0)];
+  if (!card) return;
+  onAddCard(card);
+  resetKeyboardSelection();
+}
+
+/**
  * Add the keyboard-selected (or first) card from search results, unless Enter
  * is pressing a focused button or opening a focused link.
  */
@@ -140,9 +158,7 @@ function handleEnterKey(
   if (searchResults.length === 0) return;
   if (isWithin(e.target, ENTER_ACTIVATED_SELECTOR)) return;
   e.preventDefault();
-  const idx = useUIStore.getState().keyboardSelectedIndex;
-  const card = searchResults[Math.max(idx, 0)];
-  if (card) { onAddCard(card); useUIStore.getState().resetKeyboardSelection(); }
+  addSelectedResult(searchResults, onAddCard);
 }
 
 /** Handle single-key shortcuts (slash, escape, arrows, enter) */

@@ -145,8 +145,8 @@
   "quickAdd": {
     "open": "Quick add",
     "title": "Quick add",
-    "placeholder": "Card name, role, or rules text",
-    "hint": "Enter adds to the main deck. Shift+Enter the sideboard. Alt+Enter considering. Alt+R switches between the name and the rules text. The palette stays open.",
+    "placeholder": "Card, role, deck or command",
+    "hint": "Enter adds to {zone, select, sideboard {the sideboard} maybeboard {considering} other {the main deck}}. Shift+Enter the sideboard. Alt+Enter considering. Alt+R switches between the name and the rules text. The palette stays open.",
     "nameReading": "Name",
     "oracleReading": "Rules text",
     "readingGroup": "How to read this line",
@@ -164,6 +164,37 @@
     "openDeck": "Open",
     "decksHint": "The arrow keys or Page Down reach your decks. Enter opens the highlighted one.",
     "decksIncomplete": "Some of your decks could not be searched.",
-    "found": "{cards, plural, =0 {No cards} one {# card} other {# cards}}{decks, plural, =0 {} one {, # of your decks} other {, # of your decks}}."
+    "found": "{cards, plural, =0 {No cards} one {# card} other {# cards}}{decks, plural, =0 {} one {, # of your decks} other {, # of your decks}}{commands, plural, =0 {} one {, # command} other {, # commands}}.",
+    "commandsGroup": "Commands",
+    "commandsHint": "The arrow keys or Page Down reach your decks and the commands. Enter opens the highlighted deck or runs the highlighted command.",
+    "commandNames": {
+      "focusSearch": "Go to the card search",
+      "addResult": "Add the first or selected search result",
+      "closeModal": "Clear the card search",
+      "showShortcuts": "Show the keyboard shortcuts",
+      "undo": "Undo the last deck change",
+      "save": "Save the deck now",
+      "export": "Export the deck",
+      "import": "Import a deck",
+      "selectAllCards": "Select every card of the main deck"
+    },
+    "commandWords": {
+      "focusSearch": "find focus bar",
+      "addResult": "card",
+      "closeModal": "empty reset erase",
+      "showShortcuts": "help keys hotkeys",
+      "undo": "revert cancel back",
+      "save": "force sync",
+      "export": "download copy list decklist",
+      "import": "paste upload list decklist",
+      "selectAllCards": "all tick"
+    },
+    "commandUnavailable": {
+      "nothingToUndo": "Nothing to undo",
+      "noResult": "No search result to add",
+      "searchEmpty": "The card search is already empty",
+      "keptInBrowser": "This deck is kept in your browser as you go",
+      "noCardShown": "No card of the main deck is on screen"
+    }
   }
 }
