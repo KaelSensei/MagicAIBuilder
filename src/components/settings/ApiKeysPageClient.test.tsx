@@ -157,7 +157,9 @@ describe("ApiKeysPageClient — the list", () => {
     await openPage();
 
     const item = screen.getByRole("listitem");
-    expect(within(item).getByText("Revoked")).toBeInTheDocument();
+    expect(
+      within(item).getByText("Revoked").querySelector("[data-status='error']")
+    ).toBeInTheDocument();
     expect(within(item).queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -166,7 +168,9 @@ describe("ApiKeysPageClient — the list", () => {
     await openPage();
 
     const item = screen.getByRole("listitem");
-    expect(within(item).getByText("Expired")).toBeInTheDocument();
+    expect(
+      within(item).getByText("Expired").querySelector("[data-status='warn']")
+    ).toBeInTheDocument();
     expect(
       within(item).getByRole("button", {
         name: "Revoke the key CLI on my laptop",

@@ -137,7 +137,7 @@ function GridCardControls({
       <button
         type="button"
         onClick={() => onRemove(card)}
-        className="text-red-400 hover:text-red-300 text-xs"
+        className="text-[var(--tone-danger)] hover:underline text-xs"
         aria-label={t("actions.removeCardFromCollection", {
           name: card.name,
         })}

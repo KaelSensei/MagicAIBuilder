@@ -34,7 +34,7 @@ const LIST_ROW_CHANGE_ART_CLASS = cn(
 /** The list row's "Remove" button, in its last column. */
 const LIST_ROW_REMOVE_CLASS = cn(
   LIST_ROW_ACTION_CLASS,
-  "hover:bg-red-500/20 hover:text-red-400"
+  "hover:bg-[var(--tone-danger-fill)] hover:text-[var(--tone-danger)]"
 );
 
 /**

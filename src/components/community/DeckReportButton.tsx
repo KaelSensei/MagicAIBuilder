@@ -93,7 +93,11 @@ export function DeckReportButton({
   };
 
   if (status === "sent") {
-    return <span className="text-xs text-green-400">{t("submitted")}</span>;
+    return (
+      <span className="text-xs text-[var(--tone-success)]">
+        {t("submitted")}
+      </span>
+    );
   }
 
   return (
@@ -102,7 +106,7 @@ export function DeckReportButton({
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className={`flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-red-300 ${TOUCH_MIN_HEIGHT}`}
+        className={`flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--tone-danger)] ${TOUCH_MIN_HEIGHT}`}
       >
         <Flag className="h-3.5 w-3.5" aria-hidden="true" />
         {t("action")}
@@ -152,7 +156,7 @@ export function DeckReportButton({
             type="button"
             onClick={() => void submit()}
             disabled={status === "submitting"}
-            className="w-full rounded-lg bg-red-500/15 px-4 py-2 text-sm font-medium text-red-200 hover:bg-red-500/25 disabled:opacity-50"
+            className="w-full rounded-lg border border-[var(--tone-danger-border)] bg-[var(--tone-danger-fill)] px-4 py-2 text-sm font-medium text-[var(--tone-danger)] hover:border-[var(--tone-danger)] disabled:opacity-50"
           >
             {status === "submitting" ? t("submitting") : t("submit")}
           </button>

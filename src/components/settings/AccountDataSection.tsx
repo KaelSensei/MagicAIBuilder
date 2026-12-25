@@ -96,7 +96,7 @@ export function AccountDataSection() {
       {state.kind === "failed" && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-3 text-sm text-red-400"
+          className="flex flex-wrap items-center gap-3 text-sm text-[var(--tone-danger)]"
         >
           <p>{t("failed")}</p>
           <button

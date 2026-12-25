@@ -120,7 +120,7 @@ export function NotificationPreferencesPanel() {
         )}
 
         {error && (
-          <div role="alert" className="flex items-center justify-between gap-3 text-sm text-red-400">
+          <div role="alert" className="flex items-center justify-between gap-3 text-sm text-[var(--tone-danger)]">
             <span>{t("error")}</span>
             <button type="button" onClick={() => void loadPreferences()} className="font-semibold hover:underline">
               {t("retry")}
