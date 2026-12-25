@@ -6,7 +6,16 @@
  *
  * @module layout/RouteSkeleton
  */
+import {
+  PanelBarsSkeleton,
+  TABLET_TITLE_BAR_CLASS,
+} from "@/components/builder/PanelBarsSkeleton";
+import {
+  panelsLayoutClass,
+  panelVisibilityClass,
+} from "@/components/builder/panel-layout";
 import { cn } from "@/components/ui/utils";
+import type { BesidePanel } from "@/lib/ui/builder-panels-preferences";
 
 interface RouteSkeletonProps {
   /** Read by a screen reader while the route loads. */
@@ -32,13 +41,18 @@ const DECK_ROWS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
 /**
  * The editor's workspace: its title bar, then the search, the deck and the
- * figures as three flush panels parted by hairlines. Below `lg` the editor
- * shows one panel at a time and opens on the deck, so the skeleton does too.
+ * figures as three flush panels parted by hairlines. A phone's editor opens on
+ * the deck alone, and a tablet's on the deck and the panel kept beside it, so
+ * the skeleton does too.
  *
- * @param props - Accessible loading label
+ * @param props - Accessible loading label, and the panel beside the deck
  * @returns The editor skeleton
  */
-export function EditorRouteSkeleton({ label }: RouteSkeletonProps) {
+export function EditorRouteSkeleton({
+  label,
+  beside = "search",
+}: RouteSkeletonProps & { readonly beside?: BesidePanel }) {
+  const shown = { phonePanel: "deck", beside } as const;
   return (
     <main
       id="main-content"
@@ -52,11 +66,22 @@ export function EditorRouteSkeleton({ label }: RouteSkeletonProps) {
         aria-hidden="true"
         className="flex min-h-0 flex-1 flex-col motion-safe:animate-pulse"
       >
-        <div className="flex items-center gap-3 border-b border-[var(--line)] px-3 py-3 md:px-6">
+        <div
+          className={cn(
+            "flex shrink-0 items-center gap-3 border-b border-[var(--line)] px-3 py-3 md:px-6",
+            TABLET_TITLE_BAR_CLASS
+          )}
+        >
           <SkeletonBlock className="h-5 w-48" />
         </div>
-        <div className="flex min-h-0 flex-1">
-          <div className="hidden w-[300px] shrink-0 space-y-3 border-r border-[var(--line)] p-4 lg:block">
+        <div className={cn("min-h-0", panelsLayoutClass(beside))}>
+          <div
+            data-panel="search"
+            className={cn(
+              "w-[300px] shrink-0 space-y-3 border-r border-[var(--line)] p-4",
+              panelVisibilityClass("search", shown)
+            )}
+          >
             <SkeletonBlock className="h-9" />
             <SkeletonBlock className="h-9" />
           </div>
@@ -65,10 +90,17 @@ export function EditorRouteSkeleton({ label }: RouteSkeletonProps) {
               <SkeletonBlock key={row} className="h-5" />
             ))}
           </div>
-          <div className="hidden w-[300px] shrink-0 space-y-3 border-l border-[var(--line)] p-4 lg:block">
+          <div
+            data-panel="stats"
+            className={cn(
+              "w-[300px] shrink-0 space-y-3 border-l border-[var(--line)] p-4",
+              panelVisibilityClass("stats", shown)
+            )}
+          >
             <SkeletonBlock className="h-4 w-1/2" />
             <SkeletonBlock className="h-24" />
           </div>
+          <PanelBarsSkeleton />
         </div>
       </div>
     </main>

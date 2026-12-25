@@ -1,7 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { describe, expect, it, vi } from "vitest";
-import React from "react";
+import React, { act } from "react";
+import { useBuilderPanelsPreferencesStore } from "@/lib/ui/builder-panels-preferences";
 import { DeckUnavailableState } from "./DeckUnavailableState";
 
 vi.mock(import("@/i18n/navigation"), () => import("@/test/i18n-navigation-stub"));
@@ -24,6 +25,22 @@ describe("DeckUnavailableState", () => {
     expect(status).toHaveAttribute("aria-busy", "true");
     expect(container.querySelectorAll("aside")).toHaveLength(2);
     expect(container.querySelector("main")).toBeInTheDocument();
+  });
+
+  // I-117 requirement 3.4: nothing moves on a tablet when the deck arrives.
+  it("draws the deck and the panel the player keeps beside it on a tablet", () => {
+    const { container } = renderWithIntl(
+      <DeckUnavailableState isLoading loadError={null} onRetry={vi.fn()} />
+    );
+    const hidden = () =>
+      [...container.querySelectorAll("aside")].map((panel) =>
+        panel.classList.contains("md:max-lg:hidden")
+      );
+    expect(hidden()).toEqual([false, true]);
+
+    act(() => useBuilderPanelsPreferencesStore.getState().showBeside("stats"));
+
+    expect(hidden()).toEqual([true, false]);
   });
 
   it("announces the loading skeleton in French", () => {

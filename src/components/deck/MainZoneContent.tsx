@@ -101,7 +101,7 @@ function DraggableDeckCard({
       style={style}
       {...gestures}
       className={cn(
-        "flex items-center group/drag max-sm:flex-wrap",
+        "flex items-center group/drag stacked-row:flex-wrap",
         HOLDABLE_CARD_CLASS,
         PHONE_ROW_TARGETS_CLASS,
         picking.isOn && "select-none",
@@ -121,7 +121,7 @@ function DraggableDeckCard({
         type="button"
         {...attributes}
         {...listeners}
-        className="p-1 cursor-grab active:cursor-grabbing text-[var(--text-secondary)] opacity-0 group-hover/drag:opacity-50 hover:!opacity-100 focus-visible:opacity-100 transition-opacity shrink-0 max-sm:[@media(hover:none)]:hidden"
+        className="p-1 cursor-grab active:cursor-grabbing text-[var(--text-secondary)] opacity-0 group-hover/drag:opacity-50 hover:!opacity-100 focus-visible:opacity-100 transition-opacity shrink-0 stacked-row:[@media(hover:none)]:hidden"
         aria-label={t("actions.dragCardToReorder", { name })}
       >
         <GripVertical className="w-3 h-3" />
@@ -134,7 +134,7 @@ function DraggableDeckCard({
           >
             <Layers className="h-3.5 w-3.5" />
           </summary>
-          <div className="absolute right-0 top-full z-30 mt-1 min-w-40 max-sm:left-0 max-sm:right-auto rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
+          <div className="absolute right-0 top-full z-30 mt-1 min-w-40 stacked-row:left-0 stacked-row:right-auto rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
             <CardCategorySelect
               card={card}
               onChangeCategory={onChangeCategory}
@@ -148,8 +148,8 @@ function DraggableDeckCard({
         className={cn(
           "flex-1 min-w-0",
           picking.isOn
-            ? "max-sm:basis-[calc(100%-6rem)]"
-            : "max-sm:basis-[calc(100%-4rem)]"
+            ? "stacked-row:basis-[calc(100%-6rem)]"
+            : "stacked-row:basis-[calc(100%-4rem)]"
         )}
       >
         <CardListItem
@@ -167,7 +167,7 @@ function DraggableDeckCard({
       </div>
       <ColorIdentityViolationLabel
         isViolation={isColorIdentityViolation}
-        className="block max-w-36 shrink-0 max-sm:max-w-full"
+        className="block max-w-36 shrink-0 stacked-row:max-w-full"
       />
       <RulebreakerAdmissionNote admission={admission} cardName={name} />
     </div>
