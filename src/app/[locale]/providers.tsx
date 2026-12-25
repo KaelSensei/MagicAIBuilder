@@ -10,13 +10,17 @@
  * is handed to the collection store from this file, so `InitProvider` knows
  * no store (master plan P1-38).
  *
+ * A context that changes here while the page is still arriving makes React
+ * build the page again: a provider added around `children` waits for
+ * `whenPageIsShown` before its first change (I-71 slice 7).
+ *
  * @module app/[locale]/providers
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
-import { SessionProvider } from "next-auth/react";
 import { useCallback, useState } from "react";
 import { InitProvider } from "@/components/providers/InitProvider";
+import { PageSessionProvider } from "@/components/providers/PageSessionProvider";
 import { ThemeSync } from "@/components/providers/ThemeSync";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingProvider";
 import { GuestDeckClaimPrompt } from "@/components/deck/GuestDeckClaimPrompt";
@@ -64,7 +68,7 @@ export function Providers({
   );
 
   return (
-    <SessionProvider refetchOnWindowFocus={false}>
+    <PageSessionProvider>
       <QueryClientProvider client={queryClient}>
         <ThemeSync />
         {/* "user": framer-motion follows the device's setting. Under less
@@ -86,6 +90,6 @@ export function Providers({
           </MotionFeatures>
         </MotionConfig>
       </QueryClientProvider>
-    </SessionProvider>
+    </PageSessionProvider>
   );
 }

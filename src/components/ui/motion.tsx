@@ -35,6 +35,7 @@ import {
   type ReactNode,
 } from "react";
 import { useHasHydrated } from "@/hooks/useHasHydrated";
+import { whenPageIsShown } from "@/lib/ui/when-page-is-shown";
 
 /** What the library can do: `domAnimation`, or `domMax` with `layout` moves. */
 type FeatureBundle = typeof domAnimation;
@@ -63,16 +64,28 @@ interface MotionFeaturesProps {
  * two reasons. `LazyMotion` leaves a chunk that fails to load as an unhandled
  * rejection; here the page goes on without animations. And its update is
  * urgent, which makes React drop the server's HTML of a part that has not
- * hydrated yet; a transition lets that part hydrate first.
+ * hydrated yet; a transition lets that part hydrate first, once the part is on
+ * screen (`whenPageIsShown`).
  */
 export function MotionFeatures({ load, children }: MotionFeaturesProps) {
   const [features, setFeatures] = useState<FeatureBundle>();
 
   useEffect(() => {
+    let cancel = (): void => undefined;
+    let isMounted = true;
     load().then(
-      (bundle) => startTransition(() => setFeatures(bundle)),
+      (bundle) => {
+        if (!isMounted) return;
+        cancel = whenPageIsShown(() =>
+          startTransition(() => setFeatures(bundle))
+        );
+      },
       () => undefined
     );
+    return () => {
+      isMounted = false;
+      cancel();
+    };
   }, [load]);
 
   return (
