@@ -4,8 +4,8 @@
  * refused.
  */
 import { describe, expect, it } from "vitest";
+import { buildNaturalLanguageSearchContext } from "./natural-language-context";
 import {
-  buildNaturalLanguageSearchContext,
   buildTranslationPrompt,
   prepareDescribedQuery,
 } from "./natural-language-query";

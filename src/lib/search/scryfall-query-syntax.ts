@@ -8,7 +8,7 @@
  *
  * @module search/scryfall-query-syntax
  */
-import { z } from "zod";
+import { isRecord } from "@/lib/guards";
 
 /** The query the player reads and edits stays short enough to check. */
 const MAX_SCRYFALL_QUERY_LENGTH = 400;
@@ -39,8 +39,6 @@ const SCRYFALL_KEYWORDS = new Set([
  * negation, the keyword, then a comparison or `:`.
  */
 const SEARCH_KEYWORD = /(?:^|[\s(])-?([a-z]{1,12})\s*(?:<=|>=|!=|:|=|<|>)/gi;
-
-const modelQuerySchema = z.object({ query: z.string() });
 
 /**
  * The keywords a query's clauses use, as this lexer reads them.
@@ -88,9 +86,8 @@ export function readModelQuery(modelText: string): string | null {
   } catch {
     return null;
   }
-  const result = modelQuerySchema.safeParse(parsed);
-  if (!result.success) return null;
-  const query = collapseSpaces(result.data.query);
+  if (!isRecord(parsed) || typeof parsed.query !== "string") return null;
+  const query = collapseSpaces(parsed.query);
   return query.length === 0 ? null : query;
 }
 

@@ -10,13 +10,13 @@
  * @module app/api/combos/route
  */
 import { NextResponse } from "next/server";
+import { deckComboQuerySchema } from "@/app/api/combos/deck-combo-request";
 import { readJsonBody } from "@/lib/api/json-body";
 import { rateLimitResponse, retryAfterHeaders } from "@/lib/api/route-kit";
 import {
   COMBO_LOOKUPS_PER_CLIENT,
   COMBO_LOOKUP_WINDOW_MS,
   MAX_QUERY_BODY_BYTES,
-  deckComboQuerySchema,
   type Combo,
 } from "@/modules/combos";
 import {

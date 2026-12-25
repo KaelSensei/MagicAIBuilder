@@ -116,10 +116,8 @@ import { commandZoneSearch } from "@/lib/deck/format-standing";
 import { useBanlistSet, useNotAsCommanderNames } from "@/hooks/useBanlist";
 import { BuilderNameSearchModeBar } from "@/components/builder/BuilderNameSearchModeBar";
 import { BuilderDescribedSearch } from "@/components/builder/BuilderDescribedSearch";
-import {
-  buildNaturalLanguageSearchContext,
-  toSearchLocale,
-} from "@/lib/search/natural-language-query";
+import { buildNaturalLanguageSearchContext } from "@/lib/search/natural-language-context";
+import { toSearchLocale } from "@/lib/search/natural-language-description";
 import { withDeckIdentityScope } from "@/lib/search/deck-identity-scope";
 import { useCommanderIdentityScope } from "@/hooks/useCommanderIdentityScope";
 import { CommanderIdentityChip } from "@/components/search/CommanderIdentityChip";
