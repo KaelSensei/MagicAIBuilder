@@ -18,7 +18,19 @@ import { keptOpeningHandSize, type MulliganTally } from "./engine";
 import { isOpeningHandLand } from "./opening-hand-evidence";
 
 /** The guide counts ramp as cheap when its mana value is 2 or less. */
-const CHEAP_RAMP_MAX_MANA_VALUE = 2;
+export const CHEAP_RAMP_MAX_MANA_VALUE = 2;
+
+/**
+ * Whether a spell is cheap ramp as the guide counts it.
+ *
+ * Ramp is read from the deck's own card category (`categorizeCard` tags it when the card is added,
+ * and the player can change it), so this module does not guess roles from rules text.
+ *
+ * @param card - a card that is not a land
+ */
+export function isCheapRamp(card: Pick<DeckCard, "category" | "cmc">): boolean {
+  return card.category === "ramp" && card.cmc <= CHEAP_RAMP_MAX_MANA_VALUE;
+}
 
 /** The guide's hand class: lands, and ramp costing 2 or less. */
 export interface HandClass {
@@ -27,11 +39,7 @@ export interface HandClass {
 }
 
 /**
- * Classifies a hand the way the guide's model does.
- *
- * Ramp is read from the deck's own card category (`categorizeCard` tags it
- * when the card is added, and the player can change it), so this module does
- * not guess roles from rules text.
+ * Classifies a hand the way the guide's model does ({@link isCheapRamp}).
  *
  * @param hand - the cards in hand
  * @returns the number of lands and of cheap ramp pieces
@@ -41,8 +49,7 @@ export function classifyHand(hand: readonly DeckCard[]): HandClass {
   let cheapRamp = 0;
   for (const card of hand) {
     if (isOpeningHandLand(card)) lands += 1;
-    else if (card.category === "ramp" && card.cmc <= CHEAP_RAMP_MAX_MANA_VALUE)
-      cheapRamp += 1;
+    else if (isCheapRamp(card)) cheapRamp += 1;
   }
   return { lands, cheapRamp };
 }
@@ -61,6 +68,9 @@ export function hasComputedKeepRules(format: DeckFormat): boolean {
 
 /** The guide's brackets: 1 to 4, and 5 for cEDH. */
 export type KeepBracket = 1 | 2 | 3 | 4 | 5;
+
+/** Every bracket the guide has a keep table for, lowest first. */
+export const KEEP_BRACKETS: readonly KeepBracket[] = [1, 2, 3, 4, 5];
 
 /** A rule the guide states for every shell, whatever the bracket. */
 export type EveryShellRuleId =

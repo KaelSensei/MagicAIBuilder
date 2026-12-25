@@ -5,6 +5,7 @@
 // load or save is told inline where the player is looking; a failed delete or
 // restore in a toast. Each reads in the player's language (I-01).
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   Camera,
@@ -27,6 +28,7 @@ import {
   createSnapshot,
   deleteSnapshot,
   restoreSnapshot,
+  snapshotListKey,
   type SnapshotMeta,
 } from "@/lib/db/snapshot-api";
 import { countDeckCards } from "@/lib/deck/deck-size";
@@ -100,6 +102,7 @@ export function SnapshotsPanel({
   const format = useFormatter();
   const describeFailure = useSnapshotFailureMessage();
   const addToast = useToastStore((s) => s.add);
+  const queryClient = useQueryClient();
   const currentCardCount = countDeckCards(currentDeck);
   const [snapshots, setSnapshots] = useState<SnapshotMeta[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -137,6 +140,10 @@ export function SnapshotsPanel({
     }
   }, [deckId, describeFailure]);
 
+  // The opening simulation offers the same versions, from a list of its own.
+  const refreshOtherLists = () =>
+    void queryClient.invalidateQueries({ queryKey: snapshotListKey(deckId) });
+
   // Load on expand
   useEffect(() => {
     if (isExpanded) void load();
@@ -156,6 +163,7 @@ export function SnapshotsPanel({
     setSaveError(null);
     try {
       await createSnapshot(deckId, name);
+      refreshOtherLists();
       setSnapshotName("");
       setShowSavePopover(false);
       if (isExpanded) await load();
@@ -174,6 +182,7 @@ export function SnapshotsPanel({
       await deleteSnapshot(deckId, snapshotId);
       setSnapshots((prev) => prev.filter((s) => s.id !== snapshotId));
       setDeletedCount((count) => count + 1);
+      refreshOtherLists();
     } catch (error) {
       addToast("error", describeFailure("delete", error));
     } finally {
