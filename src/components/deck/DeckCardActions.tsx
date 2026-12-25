@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * The Duplicate and Delete buttons of a deck on `/decks`, and for a Commander
- * deck the link to its completion page (I-76), in the grid card's corner and in
+ * The Duplicate, Save for offline (I-19) and Delete buttons of a deck on
+ * `/decks`, and for a Commander deck the link to its completion page (I-76),
+ * in the grid card's corner and in
  * the list row's last cell.
  *
  * They sit beside the deck's link, never inside it (WCAG 4.1.2: a button nested
@@ -17,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { Copy, Loader2, PackagePlus, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Deck } from "@/lib/deck/types";
+import { OfflineDeckButton } from "@/components/offline/OfflineDeckButton";
 
 /** Where the buttons sit: the grid card's top-right corner, or a list row's cell. */
 export type DeckActionsPlacement = "card" | "row";
@@ -115,6 +117,11 @@ export function DeckCardActions({
           <PackagePlus className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       )}
+      <OfflineDeckButton
+        deck={deck}
+        iconOnly
+        className={`${ACTION_BUTTON_CLASS} hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]`}
+      />
       <ActionButton
         label={t("card.delete", { name: deck.name })}
         isBusy={isDeleting}

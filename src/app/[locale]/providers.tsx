@@ -2,7 +2,8 @@
 /**
  * The client-side composition root of every localized page: the session,
  * TanStack Query, the theme painter, the device's motion setting, the sign-in
- * bootstrap, the open deck reopened after a page load, the onboarding state,
+ * bootstrap, the open deck reopened after a page load, the deck saved for
+ * offline kept in step with the session, the onboarding state,
  * and the app-wide overlays (guest-deck claim offer, toasts).
  *
  * Wiring lives here, not in the providers it composes: the bootstrap payload
@@ -20,6 +21,7 @@ import { ThemeSync } from "@/components/providers/ThemeSync";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingProvider";
 import { GuestDeckClaimPrompt } from "@/components/deck/GuestDeckClaimPrompt";
 import { OpenDeckAccountSync } from "@/components/deck/OpenDeckAccountSync";
+import { OfflineCopyGuard } from "@/components/offline/OfflineCopyGuard";
 import { ToastContainer } from "@/components/ui/Toast";
 import type { UserInitData } from "@/lib/auth/user-init";
 import { STALE_TIME_5MIN } from "@/lib/query/stale-times";
@@ -67,6 +69,8 @@ export function Providers({
             <GuestDeckClaimPrompt />
             {/* Every page adds to the open deck, so every page reopens it. */}
             <OpenDeckAccountSync />
+            {/* Here because a sign-in can end while any page is open. */}
+            <OfflineCopyGuard />
             {/* Mounted once here: it used to live only in the builder page, so
                 toasts raised anywhere else were queued and never rendered. */}
             <ToastContainer />

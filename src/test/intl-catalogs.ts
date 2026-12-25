@@ -22,6 +22,7 @@ import enDialogs from "@/messages/en/dialogs.json";
 import enInstall from "@/messages/en/install.json";
 import enLanding from "@/messages/en/landing.json";
 import enMetadata from "@/messages/en/metadata.json";
+import enOffline from "@/messages/en/offline.json";
 import enOnboarding from "@/messages/en/onboarding.json";
 import enPlaytestEvidence from "@/messages/en/playtest-evidence.json";
 import enPlaytest from "@/messages/en/playtest.json";
@@ -45,6 +46,7 @@ import frDialogs from "@/messages/fr/dialogs.json";
 import frInstall from "@/messages/fr/install.json";
 import frLanding from "@/messages/fr/landing.json";
 import frMetadata from "@/messages/fr/metadata.json";
+import frOffline from "@/messages/fr/offline.json";
 import frOnboarding from "@/messages/fr/onboarding.json";
 import frPlaytestEvidence from "@/messages/fr/playtest-evidence.json";
 import frPlaytest from "@/messages/fr/playtest.json";
@@ -86,6 +88,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     metadata: enMetadata,
     api: enApi,
     install: enInstall,
+    offline: enOffline,
     dialogs: enDialogs,
   },
   fr: {
@@ -111,6 +114,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     metadata: frMetadata,
     api: frApi,
     install: frInstall,
+    offline: frOffline,
     dialogs: frDialogs,
   },
 };
