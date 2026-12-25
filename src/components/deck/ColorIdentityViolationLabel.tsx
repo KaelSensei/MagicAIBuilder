@@ -35,7 +35,7 @@ export function ColorIdentityViolationLabel({
   return (
     <span
       className={cn(
-        "truncate rounded border border-red-500/60 px-1.5 py-0.5 text-[0.6875rem] text-red-400",
+        "truncate rounded border border-[var(--tone-danger)] px-1.5 py-0.5 text-[0.6875rem] text-[var(--tone-danger)]",
         className
       )}
     >

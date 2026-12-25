@@ -23,14 +23,16 @@ export function CommanderRulesSection({ issues }: CommanderRulesSectionProps) {
 
   return (
     <section aria-labelledby={headingId}>
-      <p className="text-xs font-medium text-amber-400">
+      <p className="text-xs font-medium text-[var(--tone-warning)]">
         <span id={headingId}>{t("title")}</span>
       </p>
       <p className="mt-1 text-xs text-[var(--text-secondary)]">{t("label")}</p>
       <ul className="mt-1 space-y-1 text-xs">
         {issues.map((issue) => (
           <li key={issue.cardId}>
-            <span className="font-medium text-amber-300">{issue.cardName}</span>
+            <span className="font-medium text-[var(--tone-warning)]">
+              {issue.cardName}
+            </span>
             <span className="text-[var(--text-secondary)]">
               {" · "}
               {t("citation", {
@@ -43,7 +45,9 @@ export function CommanderRulesSection({ issues }: CommanderRulesSectionProps) {
           </li>
         ))}
       </ul>
-      <p className="mt-1.5 text-xs font-medium text-amber-300">{t("action")}</p>
+      <p className="mt-1.5 text-xs font-medium text-[var(--tone-warning)]">
+        {t("action")}
+      </p>
     </section>
   );
 }

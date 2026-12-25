@@ -2,9 +2,10 @@
 // Alert shown when banned or illegal cards are detected
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ChevronDown, ChevronRight, X } from "lucide-react";
+import { ChevronDown, ChevronRight, X } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { motion } from "@/components/ui/motion";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import type { CommanderRuleIssue } from "@/lib/deck/commander-rules-check";
 import { FORMAT_CONFIG, type DeckFormat } from "@/lib/deck/formats";
@@ -62,7 +63,7 @@ export function BanlistAlert({
       {hasIssues && (
         <motion.div
           className={cn(
-            "rounded-lg border border-red-500/40 bg-red-500/10",
+            "rounded-lg border border-[var(--tone-danger-border)] bg-[var(--tone-danger-fill)]",
             className
           )}
           initial={{ opacity: 0, y: -10 }}
@@ -70,7 +71,7 @@ export function BanlistAlert({
           exit={{ opacity: 0, y: -10 }}
         >
           <div className="flex items-center gap-2 p-2.5 max-sm:py-0 max-sm:pr-0 max-sm:pl-3">
-            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+            <StatusIcon status="error" className="h-4 w-4" />
 
             <button
               type="button"
@@ -79,7 +80,7 @@ export function BanlistAlert({
               aria-expanded={expanded}
               aria-label={t("banlist.toggleWarnings")}
             >
-              <span className="text-xs font-medium text-red-300 max-sm:shrink-0">
+              <span className="text-xs font-medium text-[var(--tone-danger)] max-sm:shrink-0">
                 {t("banlist.deckWarnings")}
               </span>
               <span className="text-xs text-[var(--text-secondary)] truncate">
@@ -107,39 +108,39 @@ export function BanlistAlert({
           </div>
 
           {expanded && (
-            <div className="border-t border-red-500/20 px-3 pb-3 pt-2.5 space-y-2">
+            <div className="border-t border-[var(--tone-danger-border)] px-3 pb-3 pt-2.5 space-y-2">
               {bannedCards.length > 0 && (
                 <section aria-labelledby="banned-cards-heading">
-                  <p className="text-xs font-medium text-red-400">
+                  <p className="text-xs font-medium text-[var(--tone-danger)]">
                     <span id="banned-cards-heading">{t("banlist.bannedInFormat", { format: formatName })}</span>
                   </p>
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     {t("banlist.bannedExplanation", { format: formatName })}
                   </p>
-                  <ul className="text-xs text-red-300/80 mt-1 space-y-0.5">
+                  <ul className="text-xs text-[var(--tone-danger)] mt-1 space-y-0.5">
                     {bannedCards.map((name) => (
                       <li key={name}>• {name}</li>
                     ))}
                   </ul>
-                  <p className="mt-1.5 text-xs font-medium text-red-300">
+                  <p className="mt-1.5 text-xs font-medium text-[var(--tone-danger)]">
                     {t("banlist.bannedAction")}
                   </p>
                 </section>
               )}
               {colorViolations.length > 0 && (
                 <section aria-labelledby="color-identity-heading">
-                  <p className="text-xs font-medium text-orange-400">
+                  <p className="text-xs font-medium text-[var(--tone-warning)]">
                     <span id="color-identity-heading">{t("banlist.colorIdentityViolations")}</span>
                   </p>
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     {t("banlist.colorIdentityExplanation")}
                   </p>
-                  <ul className="text-xs text-orange-300/80 mt-1 space-y-0.5">
+                  <ul className="text-xs text-[var(--tone-warning)] mt-1 space-y-0.5">
                     {colorViolations.map((name) => (
                       <li key={name}>• {name}</li>
                     ))}
                   </ul>
-                  <p className="mt-1.5 text-xs font-medium text-orange-300">
+                  <p className="mt-1.5 text-xs font-medium text-[var(--tone-warning)]">
                     {t("banlist.colorIdentityAction")}
                   </p>
                 </section>

@@ -1,7 +1,8 @@
 "use client";
 
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { CardSuggestion } from "@/hooks/useAISuggestions";
 import type { DeckCard } from "@/lib/deck/types";
 import { buildSuggestionImpact } from "@/lib/ai/suggestion-impact";
@@ -103,8 +104,8 @@ export function SuggestionImpactPreview({
         after={priceText(impact.after.price)}
       />
       {warningCount > 0 && (
-        <div className="flex items-start gap-1.5 pt-1 text-[0.6875rem] text-amber-400">
-          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+        <div className="flex items-start gap-1.5 pt-1 text-[0.6875rem] text-[var(--tone-warning)]">
+          <StatusIcon status="warn" className="mt-0.5 h-3 w-3" />
           <span>{t("evidenceWarning", { count: warningCount })}</span>
         </div>
       )}
