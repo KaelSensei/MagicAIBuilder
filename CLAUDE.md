@@ -80,7 +80,7 @@ PRs follow this promotion chain:
 1. `feature/*` / `fix/*` PRs target **`dev`** (never `staging` or `main` directly).
 2. A reviewed promotion PR moves `dev` into **`staging`** for the QA alpha cycle.
 3. QA validates desktop and mobile viewport journeys on `staging`; TestFlight is conditional on a future native mobile build.
-4. After QA and colleague validation, a reviewed promotion PR moves `staging` into **`main`**.
+4. After QA and colleague validation, a reviewed promotion PR moves `staging` into **`main`**. No promotion merges while "Playwright in Docker" is red or unfinished.
 5. Never skip a branch or merge a feature directly into `staging` or `main`.
 
 **Promote with `gh pr merge --rebase`, not a merge commit.** A merge commit is created _on the target_, so `dev` gained commits `staging` never received and `main` gained commits neither had. Content stayed identical while the histories drifted — after fifteen batches in one day, GitHub reported `staging` as **26 commits behind `main`** with zero files different. Rebasing the promotion keeps all three branches on the same commit.
@@ -100,7 +100,7 @@ Feature branches MUST NOT modify `docs/project/changelog.md`, `docs/project/prog
 1. `npx tsc --noEmit` — zero errors
 2. `pnpm lint` — zero warnings
 3. `pnpm arch` — zero errors: dependency-cruiser checks cycles, the layer rules and the browser/server boundary ([quality-gate.md](docs/engineering/quality-gate.md#architecture-gate))
-4. `pnpm test` — all passing
+4. The tests of what you changed, unit tests and Playwright specs — all passing. The full `pnpm test` runs in the pull request's required check; the full Playwright suite runs on GitHub, every night and on each promotion, never by default on this machine ([ADR 0011](docs/adr/0011-run-the-full-suites-on-github-not-on-the-shared-machine.md))
 5. `pnpm sonar` — run when credentials and the local environment are available; otherwise document the limitation and rely on CI
 6. SonarCloud status — record the result, but it is **advisory** while the repository integration is being repaired:
    - https://sonarcloud.io/project/issues?issueStatuses=OPEN&id=KaelSensei_MagicAIBuilder
