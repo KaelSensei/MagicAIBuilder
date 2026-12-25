@@ -2,7 +2,7 @@
 // Full-screen modal frame for the playtest: dialog role, focus trap and return, Escape
 import type { ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { isTextEntryTarget } from "@/components/playtest/key-targets";
 import { cn } from "@/components/ui/utils";

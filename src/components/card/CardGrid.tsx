@@ -1,6 +1,6 @@
 "use client";
 // Grid display for search results
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
 import { CardImage } from "./CardImage";
 import { DraggableCard } from "./DraggableCard";

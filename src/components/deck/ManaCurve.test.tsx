@@ -4,7 +4,7 @@
  * They render the real chart with the real catalogs, the real breakdown module and the curve
  * `computeDeckStats` builds, so a bar's figure is the one the app shows.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToStringWithIntl } from "@/test/hydrate-with-intl";
@@ -14,6 +14,9 @@ import { aDeckCard } from "@/test/builders/card";
 import { computeDeckStats } from "@/lib/deck/stats";
 import type { DeckCard } from "@/lib/deck/types";
 import { ManaCurve } from "./ManaCurve";
+
+// The real entry of the counts: `vitest.setup.ts` settles it, which would hide a count served at opacity 0.
+vi.unmock(import("framer-motion"));
 
 const creature = (id: string, cmc: number): DeckCard =>
   aDeckCard({
@@ -374,6 +377,18 @@ describe("ManaCurve", () => {
     const rows = rowsOf(screen.getByRole("table", { name: "Courbe de mana" }));
     expect(rows[0]).toEqual(["Valeur de mana", "Cartes"]);
     expect(rows[4]).toEqual(["3", "2"]);
+  });
+
+  // I-71 slice 7: a shared deck's page is read from its HTML, before any script runs.
+  it("shows the count over each bar in the served page", () => {
+    const chart = document.createElement("div");
+    chart.innerHTML = renderToStringWithIntl(<ManaCurve curve={{ 3: 4 }} />);
+    document.body.append(chart);
+    onTestFinished(() => chart.remove());
+
+    const bars = within(chart).getAllByRole("button");
+    const count = within(bars[3]).getByText("4", { selector: "span" });
+    expect(count).toBeVisible();
   });
 
   // I-49 requirement 6.1. The served page and the first frame both show the figures, so nothing

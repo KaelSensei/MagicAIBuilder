@@ -10,7 +10,7 @@
  *
  * @module card/CardListItem
  */
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useLocale, useTranslations } from "next-intl";
 import {
   X,
