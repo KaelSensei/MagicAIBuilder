@@ -8,11 +8,10 @@ name: E2E
 # When it runs (owner decision OD-14, 2026-11-10, which weighed CI minutes):
 # - on PRs into `staging` and `main`, so a promotion is tested after the
 #   rebases of the PRs it carries;
-# - nightly on `dev`, which also catches what reached `dev` without a local
-#   push (a Dependabot PR, a push made with SKIP_E2E=1);
+# - nightly on `dev`: the first time a change meets every journey, since a
+#   push runs only the specs its author chose (ADR 0011);
 # - on demand, on any branch.
-# PRs into `dev` do not run it: the pre-push gate already ran the same stack
-# before the push.
+# PRs into `dev` do not run it: they run the specs of the journeys they touch.
 on:
   pull_request:
     branches: [staging, main]

@@ -8,7 +8,7 @@ name: Mutation testing
 # (advisory)" in docs/engineering/quality-gate.md.
 #
 # When it runs:
-# - nightly on `dev`. GitHub starts scheduled workflows from the default branch
+# - every Sunday evening on `dev` (ADR 0011; nightly before). GitHub starts scheduled workflows from the default branch
 #   (`main`) only, so the trigger is live once the file has been promoted
 #   there; the checkout below then tests `dev`;
 # - on a pull request that changes a domain folder, this file or the Stryker
@@ -16,7 +16,7 @@ name: Mutation testing
 # - on demand, on any branch.
 on:
   schedule:
-    - cron: "41 2 * * *"
+    - cron: "41 17 * * 0"
   workflow_dispatch:
   pull_request:
     branches: [dev, staging, main]
@@ -64,7 +64,7 @@ jobs:
       # Stryker re-tests only the mutants whose source or tests changed since
       # the run that wrote this file. The key is unique per run and the
       # restore prefix picks the most recent file this ref may read: its own
-      # earlier runs, the base branch's, or the nightly's (saved under `main`,
+      # earlier runs, the base branch's, or the weekly run's (saved under `main`,
       # the default branch, which every ref can restore).
       - name: Restore the incremental file
         uses: actions/cache/restore@v6
