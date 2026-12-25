@@ -1,11 +1,12 @@
 "use client";
 /**
  * The rules the opening simulation plays by, and why the panels beside it show other figures
- * (I-21 requirements 2.4, 3.1 and 3.2).
+ * (I-21 requirements 2.4 and 3.2).
  *
  * Deck analysis (ui). Two lists of plain sentences, with the deck's own numbers and cards in them;
  * every constant comes from the module that applies it, so the text cannot drift from the games.
- * Not responsible for: the rules themselves (`lib/playtest/opening-simulation/`).
+ * Not responsible for: the rules themselves (`lib/playtest/opening-simulation/`), or the keep
+ * rule's sentences (`OpeningSimulationKeepRule`).
  *
  * @module components/deck/OpeningSimulationRules
  */
@@ -17,17 +18,19 @@ import {
 } from "@/lib/deck/draw-odds-library";
 import type { Deck } from "@/lib/deck/types";
 import {
-  KEPT_LANDS,
   LANDS_KEPT_FIRST,
-  SMALLEST_HAND,
+  type KeepPolicy,
 } from "@/lib/playtest/opening-simulation/keep-policy";
 import type { SimulatedLibrary } from "@/lib/playtest/opening-simulation/simulated-library";
+import { OpeningSimulationKeepRule } from "./OpeningSimulationKeepRule";
 
 /** The question whose land count Draw odds shows. */
 const LANDS: DrawOddsTarget = { kind: "lands" };
 
 interface OpeningSimulationRulesProps {
   readonly library: SimulatedLibrary;
+  /** The keep rule chosen */
+  readonly policy: KeepPolicy;
   /** The deck the panels beside this one read */
   readonly deck: Pick<Deck, "cards" | "format">;
 }
@@ -35,11 +38,12 @@ interface OpeningSimulationRulesProps {
 /** The two lists, shown before the first run as well as after it. */
 export function OpeningSimulationRules({
   library,
+  policy,
   deck,
 }: OpeningSimulationRulesProps) {
   return (
     <>
-      <Assumptions library={library} />
+      <Assumptions library={library} policy={policy} />
       <Differences library={library} deck={deck} />
     </>
   );
@@ -73,7 +77,10 @@ function Notes({
 }
 
 /** What the games assume: the mulligan rule, the draws, the lands and what is left out. */
-function Assumptions({ library }: { readonly library: SimulatedLibrary }) {
+function Assumptions({
+  library,
+  policy,
+}: Pick<OpeningSimulationRulesProps, "library" | "policy">) {
   const t = useTranslations("deck");
   const format = useFormatter();
   const { spellsThatCanBeLands, landsWithoutKnownColour } = library;
@@ -81,12 +88,10 @@ function Assumptions({ library }: { readonly library: SimulatedLibrary }) {
     format.list(names, { type: "conjunction" });
   return (
     <Notes title={t("openingSimulation.assumptions.title")}>
-      <li>
-        {t("openingSimulation.assumptions.policy", {
-          ...KEPT_LANDS,
-          smallest: SMALLEST_HAND,
-        })}
-      </li>
+      <OpeningSimulationKeepRule
+        policy={policy}
+        firstMulliganFree={library.firstMulliganFree}
+      />
       <li>
         {t("openingSimulation.assumptions.mulligan", {
           free: String(library.firstMulliganFree),
@@ -123,7 +128,10 @@ function Assumptions({ library }: { readonly library: SimulatedLibrary }) {
 }
 
 /** Why Draw odds, Turn 1 Playability and the Mana base check show other figures. */
-function Differences({ library, deck }: OpeningSimulationRulesProps) {
+function Differences({
+  library,
+  deck,
+}: Pick<OpeningSimulationRulesProps, "library" | "deck">) {
   const t = useTranslations("deck.openingSimulation.differences");
   const drawOdds = countLibrary(deck, LANDS).matching;
   return (

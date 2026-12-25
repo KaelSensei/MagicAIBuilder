@@ -39,9 +39,9 @@ Sources, read 2026-11-09: [EDHTuner methodology](https://edhtuner.com/methodolog
 - `src/lib/playtest/` — `analytics.ts`, `comparison.ts`, `ai-context.ts`, `action-log-export.ts`. Snapshot-linked sessions, a deterministic comparison engine, cohort-size disclosure and early-signal guidance already exist (I-07).
 - Opening-hand evidence already distinguishes land balance from immediate castability and surfaces missing colours and dead hands.
 - `src/lib/playtest/opening-simulation/` (slices 2 and 3, 2026-12-24): 10,000 seeded games of the builder's current deck, in the browser, under one policy ("keep 2 to 5 lands", a five always kept), with 95 % Wilson intervals. The library is put in an order its cards alone decide, so a seed repeats after a reload. Nothing is stored: a run has no snapshot id yet (requirement 1.1).
-- **Missing:** named policies, a stored run, and any statistical comparison between two samples.
-
-The disclosure habits this initiative needs are therefore already in the codebase; the comparison of two samples is not.
+- Slice 4 (2026-12-24): the policy is chosen before a run and written beside its figures. "Keep 2 to 5 lands" is the default; the five per-bracket rules read the playtest's own tables (`keep-rules.ts`), in Commander only. A judgment call goes the way its margin leans, and six cards, or a seven the guide does not cover, are kept with 2 to 4 lands. The player also chooses two players or more than two, which decides the free mulligan (CR 103.5c) and the turn-1 draw (CR 103.8).
+- Slice 5 (2026-12-24): the current deck beside one of its snapshots, with the same policy and seed. Each game has a seed of its own, so both lists play it from the same random numbers and are compared in pairs (`compare-openings.ts`, `paired-difference.ts`).
+- **Missing:** a stored run (requirement 1.1 asks for the snapshot ids beside the seed), a comparison of two snapshots without the current deck, and slice 6.
 
 ## Functional requirements
 
@@ -94,21 +94,21 @@ The disclosure habits this initiative needs are therefore already in the codebas
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                  | Depends on |
-| --- | ---------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 1   | Seeded PRNG and shuffler, with the reproducibility test Done (#1609).                                                  | —          |
-| 2   | Single-snapshot simulation: keep rate, land drops, colour availability Done 2026-12-24, on the current deck.           | 1          |
-| 3   | Intervals from sample size, and the assumptions panel Done 2026-12-24.                                                 | 2          |
-| 4   | Named mulligan policies, recorded with the run, including the free multiplayer mulligan and the per-bracket keep rules | 2          |
-| 5   | Two-snapshot comparison with the statistical verdict                                                                   | 3, 4       |
-| 6   | Compute cap, progress and cancellation                                                                                 | 2          |
+| #   | Slice                                                                                                                                                                              | Depends on |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1   | Seeded PRNG and shuffler, with the reproducibility test Done (#1609).                                                                                                              | —          |
+| 2   | Single-snapshot simulation: keep rate, land drops, colour availability Done 2026-12-24, on the current deck.                                                                       | 1          |
+| 3   | Intervals from sample size, and the assumptions panel Done 2026-12-24.                                                                                                             | 2          |
+| 4   | Named mulligan policies, recorded with the run, including the free multiplayer mulligan and the per-bracket keep rules. Done 2026-12-24, shown with the result; nothing is stored. | 2          |
+| 5   | Two-snapshot comparison with the statistical verdict. Done 2026-12-24, the current deck against one snapshot.                                                                      | 3, 4       |
+| 6   | Compute cap, progress and cancellation                                                                                                                                             | 2          |
 
 Slice 1 alone is worth shipping: a committed seeded shuffler is reusable by I-07's goldfish engine and makes its existing evidence reproducible too.
 
 ## Open questions
 
 - Where does the simulation run? The client keeps the server cheap and matches ScrollVault's WebAssembly approach; the server makes a result quotable by URL. A quotable seed argues for the server, which is the differentiator. **Measured 2026-11-09:** the repository's colourless research model runs about 40,000 to 65,000 ten-turn goldfish games per second on one core of the VPS under Node 22, so 100,000 games take about 2.5 seconds. Compute does not decide the question in either direction. EDHTuner runs entirely in the browser. For identical numbers across devices, use a seeded integer PRNG and keep engine-dependent `Math` functions out of the hot path.
-- Which statistical test? A two-proportion comparison is enough for keep rates, but land-drop curves across four turns invite multiple-comparison error. Pick one and state it on screen rather than reporting four independent verdicts. **Computed 2026-11-09:** with a normal approximation, the 95 % interval around a proportion near 50 % is ±3.1 points at 1 000 games and ±0.98 at 10 000. Detecting a one-point difference near 82 % between two independent samples needs about 23 000 games per arm, and one land moves "four lands by turn four" by about one point. Simulate both snapshots on the same shuffles (common random numbers), as EDHTuner does, to cut the sample needed.
+- Which statistical test? A two-proportion comparison is enough for keep rates, but land-drop curves across four turns invite multiple-comparison error. Pick one and state it on screen rather than reporting four independent verdicts. **Computed 2026-11-09:** with a normal approximation, the 95 % interval around a proportion near 50 % is ±3.1 points at 1 000 games and ±0.98 at 10 000. Detecting a one-point difference near 82 % between two independent samples needs about 23 000 games per arm, and one land moves "four lands by turn four" by about one point. Simulate both snapshots on the same shuffles (common random numbers), as EDHTuner does, to cut the sample needed. **Decided 2026-12-24 (slice 5):** McNemar's paired test with a continuity correction, on common random numbers, with Bonferroni's correction for the 27 figures a comparison can show. The range of a gap is Tango's score interval at the same bar, so it leaves out zero exactly when the verdict is a difference. Luck alone calls a difference anywhere in fewer than 5 runs in 100, checked against exact binomial chances. The sample needed is the one that finds a gap of the size seen four times out of five.
 - Is "not distinguishable at this sample size" acceptable product copy, or will it read as the tool failing? It is the honest answer and the reason the feature exists — but it needs wording that reads as rigour rather than as an error.
 
 ## Feature contract (Full, 2026-11-11)
