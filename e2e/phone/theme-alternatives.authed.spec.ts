@@ -7,7 +7,11 @@
  */
 import { expect, test } from "../fixtures";
 import { suppressOnboarding, waitForBuilder } from "../helpers";
-import { answerAlternatives, DRAGON_DECK } from "../theme-alternatives";
+import {
+  answerAlternatives,
+  DRAGON_DECK,
+  expectPanelFits,
+} from "../theme-alternatives";
 import { expectNoHorizontalScroll } from "./phone-gate";
 
 const TOUCH_TARGET = 44;
@@ -66,6 +70,8 @@ test(
         .soft((box?.x ?? 0) + (box?.width ?? 0), `${label}: right edge`)
         .toBeLessThanOrEqual(360);
     }
+    await expectPanelFits(list);
+    await list.evaluate((cards) => cards.scrollIntoView({ block: "center" }));
     await page.screenshot({
       path: testInfo.outputPath("theme-alternatives-360.png"),
     });

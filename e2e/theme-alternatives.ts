@@ -6,7 +6,7 @@
  *
  * @module e2e/theme-alternatives
  */
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type { DeckSeed } from "./helpers";
 
 /** Arcane Signet and Beast Within are off a Dragon theme. */
@@ -99,4 +99,24 @@ export async function answerAlternatives(
     });
   });
   return queries;
+}
+
+/**
+ * Asserts that nothing around the control scrolls sideways. The builder's
+ * panel scrolls on its own, so the page's width says nothing of it.
+ *
+ * @param control - a control of the Theme panel
+ */
+export async function expectPanelFits(control: Locator): Promise<void> {
+  const tooWide = await control.evaluate((element) => {
+    const wide: string[] = [];
+    for (let box = element.parentElement; box; box = box.parentElement) {
+      const scrolls = /auto|scroll/.test(getComputedStyle(box).overflowX);
+      if (scrolls && box.scrollWidth > box.clientWidth) {
+        wide.push(`${box.scrollWidth} px in ${box.clientWidth} px`);
+      }
+    }
+    return wide;
+  });
+  expect(tooWide).toEqual([]);
 }

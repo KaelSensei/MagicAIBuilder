@@ -7,7 +7,11 @@
  */
 import { expect, test } from "./fixtures";
 import { getThroughApi, suppressOnboarding, waitForBuilder } from "./helpers";
-import { answerAlternatives, DRAGON_DECK } from "./theme-alternatives";
+import {
+  answerAlternatives,
+  DRAGON_DECK,
+  expectPanelFits,
+} from "./theme-alternatives";
 
 test("a player finds an on-theme card for a role, adds it and takes it back", async ({
   page,
@@ -57,6 +61,8 @@ test("a player finds an on-theme card for a role, adds it and takes it back", as
   await expect(details.getByText("3 of 4 cards on theme")).toBeVisible();
   await expect.poll(savedDeck).toContain("Three Tree Mascot");
   expect(await savedDeck()).toContain("Arcane Signet");
+  await expectPanelFits(undo);
+  await list.evaluate((cards) => cards.scrollIntoView({ block: "center" }));
   await page.screenshot({
     path: testInfo.outputPath("theme-alternatives-desktop.png"),
   });

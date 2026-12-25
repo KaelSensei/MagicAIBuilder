@@ -48,7 +48,7 @@ export function ThemeAlternativesSlot({
         type="button"
         aria-expanded={isOpen}
         aria-label={t("openFor", { name: props.cardName })}
-        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-text)] underline underline-offset-2 hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
+        className="inline-flex min-h-6 items-center gap-1 text-xs font-medium text-[var(--accent-text)] underline underline-offset-2 hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
       >
         {t("open")}

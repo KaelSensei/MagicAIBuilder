@@ -34,7 +34,8 @@ export function ThemeHandleEditor({ draft, dispatch }: ThemeHandleEditorProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <fieldset className="flex flex-col gap-2">
+      {/* A fieldset is at least as wide as its content unless told otherwise. */}
+      <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="text-xs font-medium text-[var(--text-secondary)]">
           {t("handlesLegend")}
         </legend>
