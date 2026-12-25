@@ -18,8 +18,9 @@ with git.
   merges. Branch cleanup is the owner's job, with `scripts/git-prune.sh`. Agents never run that
   script: it deletes every local and remote branch outside its protected list and removes every
   other worktree, including other agents' work in progress.
-- **Never skip hooks** (`--no-verify`). `SKIP_E2E=1` is the documented emergency bypass of the
-  pre-push E2E gate; use it only when the owner agrees, and say so in the PR.
+- **Never skip hooks** (`--no-verify`). A push starts no E2E run by default;
+  `RUN_E2E=1 git push` asks for the full suite. GitHub runs it every night and on each promotion
+  (ADR 0011): never promote on a red run.
 - **Never use bare `git stash`.** Every worktree on this machine shares one stash stack. Use a
   temporary commit instead.
 
