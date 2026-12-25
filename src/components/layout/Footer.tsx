@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { OutboundLink } from "@/components/ui/OutboundLink";
+import { KeyboardShortcutsModalSlot } from "./KeyboardShortcutsModalSlot";
 import { KeyboardShortcutsTrigger } from "./KeyboardShortcutsTrigger";
 
 const LINK_TAG = {
@@ -31,6 +32,7 @@ export function Footer() {
         <p>{t("footer.scryfallDisclaimer")}</p>
         <div className="flex items-center justify-end">
           <KeyboardShortcutsTrigger />
+          <KeyboardShortcutsModalSlot />
         </div>
       </div>
     </footer>
