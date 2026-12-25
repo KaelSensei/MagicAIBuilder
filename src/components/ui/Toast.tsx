@@ -11,7 +11,8 @@
  */
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { X, CheckCircle2, AlertTriangle, Info, XCircle } from "lucide-react";
 import { useCallbackToThisPage } from "@/hooks/useCallbackToThisPage";
 import { useToastStore } from "@/hooks/useToast";

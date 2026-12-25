@@ -93,6 +93,8 @@ A row saved without an image shows the card's name in the card's place (`WholeCa
 
 `--transition-fast` (120 ms), `--transition-normal` (200 ms) and `--transition-slow` (400 ms) share one curve, `--ease-out`. A card under the pointer rises by 2 px. Anything that moves by itself sits behind `motion-safe:` or stops under `prefers-reduced-motion`.
 
+An entry or an exit uses `motion` from `src/components/ui/motion.tsx`, never framer-motion's own elements: the library arrives after the page, and until then an element stands where its entry ends. A change that says something, such as a bar's width, is CSS, because it cannot wait for the library.
+
 Under `prefers-reduced-motion`, one rule in `globals.css` stops every CSS animation and lets a transition fade but not move, and `Providers` tells framer-motion to do the same. Three things stay with the component: a chart bar carries its final size and grows with `motion-safe:animate-chart-rise` or `motion-safe:animate-chart-fill`; a script that scrolls asks `comfortableScrollBehavior()` (`src/lib/a11y/scroll-behavior.ts`); and nothing may be readable only once an animation has run.
 
 ## Focus

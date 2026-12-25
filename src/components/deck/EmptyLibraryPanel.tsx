@@ -12,7 +12,7 @@
 
 import { useId } from "react";
 import { useTranslations } from "next-intl";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { Layers, Loader2, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
