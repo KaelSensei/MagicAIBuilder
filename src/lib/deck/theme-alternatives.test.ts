@@ -64,6 +64,11 @@ describe("alternativesQuery", () => {
       handle: { kind: "firstLetter", value: "S", ignoreLeadingThe: true },
       term: "name:/^(the )?s/",
     },
+    {
+      handle: { kind: "textWord", value: " Add { " },
+      term: String.raw`o:/\badd \{/`,
+    },
+    { handle: { kind: "cardType", value: " Snow " }, term: "t:snow" },
     // A quote or a parenthesis the player typed cannot close the term.
     { handle: { kind: "cardType", value: 'a") or (b' }, term: 't:"a) or (b"' },
     { handle: { kind: "cardType", value: "a)" }, term: 't:"a)"' },
