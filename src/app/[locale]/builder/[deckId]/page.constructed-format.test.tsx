@@ -12,7 +12,8 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { manaBaseCheckPanelCode } from "@/components/deck/ManaBaseCheckPanelSlot";
 import type { DeckFormat } from "@/lib/deck/formats";
 import {
   createGuestDeck,
@@ -154,6 +155,9 @@ async function switchFormat(from: string, to: DeckFormat): Promise<void> {
 }
 
 describe("a deck whose format has no commander", () => {
+  // The panel loads on demand: every run reads the page with it, fast machine or slow.
+  beforeAll(() => manaBaseCheckPanelCode.load());
+
   it.each<DeckFormat>([
     "standard",
     "pioneer",
@@ -162,11 +166,15 @@ describe("a deck whose format has no commander", () => {
     "vintage",
     "pauper",
   ])(
-    "says nothing of a commander in %s",
+    "says nothing of a commander in %s, but that the mana base check is for Commander",
     async (format) => {
       await openBuilder(format);
 
-      expect(commanderWords()).toEqual([]);
+      // I-58 requirement 1.1: another format is told that the check does not model it.
+      const notModelled = await screen.findByText(
+        /^The mana base check models Commander only/
+      );
+      expect(commanderWords()).toEqual([notModelled.textContent]);
     },
     PAGE_TEST_TIMEOUT_MS
   );

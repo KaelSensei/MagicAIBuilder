@@ -6,7 +6,7 @@
 import { onlineManager } from "@tanstack/react-query";
 import { act, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
 import type { Deck } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
@@ -101,6 +101,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   onlineManager.setOnline(true);
 });
 
@@ -126,11 +127,16 @@ describe("useDeckLegality", () => {
   });
 
   it("asks once for changes close together, about the last of them", async () => {
+    // The test moves the clock, so a slow machine cannot turn two close changes into distant ones.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
     const { result, change } = renderCheck(aDeck({ cards: [SOL_RING] }));
-    await letPass(DELAY_MS / 4);
+    advance(DELAY_MS / 4);
     change({ deck: aDeck({ cards: [SOL_RING, PONDER] }) });
-    await letPass(DELAY_MS / 4);
+    advance(DELAY_MS / 4);
     change({ deck: aDeck({ cards: [SOL_RING, PONDER, MANA_CRYPT] }) });
+    advance(LONG_ENOUGH_MS);
+    vi.useRealTimers();
 
     const request = await check(1);
     await letPass(LONG_ENOUGH_MS);

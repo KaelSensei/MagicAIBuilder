@@ -8,9 +8,12 @@ import { screen, waitForElementToBeRemoved } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { renderInBuilder } from "@/components/search/testing/render-in-builder";
+import { holdCode } from "@/lib/async/testing/held-code";
 import { QuickAddPaletteHost } from "./QuickAddPaletteHost";
+import { quickAddPaletteCode } from "./QuickAddPaletteSlot";
 
 it("keeps what is typed right after Ctrl+K while its code arrives, goes on from it, and Escape gives focus back", async () => {
+  const releaseCode = holdCode(quickAddPaletteCode);
   const user = userEvent.setup();
   renderInBuilder(
     <QuickAddPaletteHost
@@ -27,6 +30,7 @@ it("keeps what is typed right after Ctrl+K while its code arrives, goes on from 
   );
   await user.keyboard("s");
   expect(screen.getByRole("combobox", { name: "Quick add" })).toHaveValue("s");
+  releaseCode();
 
   await waitForElementToBeRemoved(() => screen.queryByText("Loading…"));
   await user.keyboard("o");
