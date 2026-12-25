@@ -11,7 +11,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import {
   ChevronLeft,
   X,
@@ -112,11 +113,9 @@ function ProgressBar({
           key={`progress-${stepIdx}`}
           className="h-1 flex-1 rounded-full overflow-hidden bg-[var(--accent-soft)]"
         >
-          <motion.div
-            className="h-full rounded-full bg-[var(--accent)]"
-            initial={false}
-            animate={{ width: stepIdx < step ? "100%" : "0%" }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
+          <div
+            className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300 ease-out"
+            style={{ width: stepIdx < step ? "100%" : "0%" }}
           />
         </div>
       ))}
@@ -653,10 +652,9 @@ function StepLoading({
 
           {/* Progress bar */}
           <div className="w-full bg-[var(--accent-soft)] rounded-full h-1.5 overflow-hidden">
-            <motion.div
-              className="h-full bg-[var(--accent)] rounded-full"
-              animate={{ width: `${percent}%` }}
-              transition={{ duration: 0.3 }}
+            <div
+              className="h-full bg-[var(--accent)] rounded-full transition-[width] duration-300 ease-out"
+              style={{ width: `${percent}%` }}
             />
           </div>
 

@@ -13,7 +13,8 @@
  */
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useMetaPanel } from "@/modules/meta-insights/client/useMetaPanel";
 import { cn } from "@/components/ui/utils";
 import { CommanderMetaLinks } from "./CommanderMetaLinks";

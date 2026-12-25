@@ -290,6 +290,7 @@ The import boundaries, phase 1. `no-restricted-imports` matches the specifier as
 - `src/lib` does not import `@/components`, `@/hooks` or `@/app`.
 - `src/components` and `src/hooks` do not import `@/app`, `@/lib/db/prisma` or `@prisma/client`.
 - Shipped code does not import `@/test` or a `testing/` folder.
+- Shipped code takes from `framer-motion` only the names that carry no animation feature, and animates `motion` from `@/components/ui/motion`; `src/test/motion-import-lint.test.ts` pins it (I-71 slice 7).
 - No file under `src`, tests included, imports a `../` path, which would slip past the rules above.
 - `src/modules/*/domain/` and `index.ts` do not import React, Next.js, Zustand, Prisma or an outer layer; `src/modules/*/client/`, `ui/` and `client.ts` do not import Prisma, `server-only`, a `server.ts`, `application/` or `infrastructure/`. No module exists yet, so these bans start with no breach.
 

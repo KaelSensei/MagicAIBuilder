@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import {
   CARD_BACK_URL,
   normalizeScryfallImageUrl,
@@ -145,11 +145,11 @@ export function CardImage({
 
       {/* Gradient overlay — slides up on hover */}
       {showOverlay && (
-        <motion.div
-          className="absolute inset-x-0 bottom-0 rounded-b-[4.75%] pointer-events-none"
-          initial={{ opacity: 0, y: 8 }}
-          animate={isHovered ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-          transition={{ duration: 0.18 }}
+        <div
+          className={cn(
+            "absolute inset-x-0 bottom-0 rounded-b-[4.75%] pointer-events-none transition-[opacity,translate] duration-[180ms] ease-out",
+            isHovered ? "opacity-100" : "translate-y-2 opacity-0"
+          )}
         >
           <div className="bg-gradient-to-t from-black/85 via-black/40 to-transparent pt-6 pb-2 px-2">
             <p className="text-white text-[0.6875rem] font-semibold leading-tight truncate drop-shadow">
@@ -161,7 +161,7 @@ export function CardImage({
               </div>
             )}
           </div>
-        </motion.div>
+        </div>
       )}
 
       {/* Add indicator */}
@@ -192,19 +192,16 @@ export function CardImage({
       }}
     >
       {onClick ? (
-        <motion.button
+        <button
           type="button"
           className={cn(SURFACE_CLASS_NAME, "block text-left")}
-          transition={{ duration: 0.15 }}
           onClick={onClick}
           aria-label={actionName?.(name)}
         >
           {surface}
-        </motion.button>
+        </button>
       ) : (
-        <motion.div className={SURFACE_CLASS_NAME} transition={{ duration: 0.15 }}>
-          {surface}
-        </motion.div>
+        <div className={SURFACE_CLASS_NAME}>{surface}</div>
       )}
 
       {/* Zoom panel */}

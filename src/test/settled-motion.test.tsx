@@ -8,7 +8,7 @@
  * that still needed one frame to show would fail here on every run.
  */
 import { screen } from "@testing-library/react";
-import { motion } from "framer-motion";
+import { domAnimation, LazyMotion, m } from "framer-motion";
 import { describe, expect, it, vi } from "vitest";
 import { PlaytestDialog } from "@/components/playtest/PlaytestDialog";
 import { Modal, ModalTitle } from "@/components/ui/Modal";
@@ -45,9 +45,9 @@ describe("an element that fades in", () => {
   it("shows a list whose rows take their entry from the list's variants", () => {
     const row = { hidden: { opacity: 0 }, show: { opacity: 1 } };
     renderWithIntl(
-      <motion.ul variants={{}} initial="hidden" animate="show">
-        <motion.li variants={row}>Sol Ring</motion.li>
-      </motion.ul>
+      <m.ul variants={{}} initial="hidden" animate="show">
+        <m.li variants={row}>Sol Ring</m.li>
+      </m.ul>
     );
 
     expect(screen.getByText("Sol Ring")).toBeVisible();
@@ -55,11 +55,14 @@ describe("an element that fades in", () => {
 });
 
 describe("the motion a test must still see", () => {
+  // The library's own element, with its features: the app's `motion` hides nothing without them.
   it("keeps an element hidden when its entry never brings it to full opacity", () => {
     renderWithIntl(
-      <motion.p initial={{ opacity: 0, x: 48 }} animate={{ x: 0 }}>
-        Sol Ring
-      </motion.p>
+      <LazyMotion features={domAnimation}>
+        <m.p initial={{ opacity: 0, x: 48 }} animate={{ x: 0 }}>
+          Sol Ring
+        </m.p>
+      </LazyMotion>
     );
 
     expect(screen.getByText("Sol Ring")).not.toBeVisible();
@@ -67,9 +70,11 @@ describe("the motion a test must still see", () => {
 
   it("leaves a change after the entry to the frame clock", () => {
     const card = (opacity: number) => (
-      <motion.p initial={{ opacity: 0 }} animate={{ opacity }}>
-        Sol Ring
-      </motion.p>
+      <LazyMotion features={domAnimation}>
+        <m.p initial={{ opacity: 0 }} animate={{ opacity }}>
+          Sol Ring
+        </m.p>
+      </LazyMotion>
     );
     const { rerender } = renderWithIntl(card(1));
 
