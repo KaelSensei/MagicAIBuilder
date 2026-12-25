@@ -21,9 +21,12 @@ import {
   type ThemeDraftAction,
 } from "./theme-draft";
 
-/** The class every control of the row shares. */
+/**
+ * The class every control of the row shares. `max-w-full`: a menu is as wide as
+ * its longest option, and a greyed kind's reason is wider than the panel.
+ */
 const CONTROL_CLASS =
-  "rounded border border-[var(--line)] bg-[var(--surface)] px-2 py-1 text-sm text-[var(--text-primary)]";
+  "max-w-full rounded border border-[var(--line)] bg-[var(--surface)] px-2 py-1 text-sm text-[var(--text-primary)]";
 
 interface ThemeHandleRowProps {
   readonly handle: HandleDraft;
