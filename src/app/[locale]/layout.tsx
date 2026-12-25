@@ -83,11 +83,16 @@ export default async function LocaleLayout({
 }>) {
   const { locale } = await params;
 
+  // Before the check, not after it: Next.js renders the page beside this
+  // layout, so the page runs even when the locale is refused. Without a locale
+  // set, next-intl reads it from the request headers, which a statically
+  // generated route may not do, and the 404 became a 500 (`/sw.js`).
+  setRequestLocale(servedLocaleFor(locale));
+
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
 
-  setRequestLocale(locale);
   const messages = await getMessages();
 
   return (

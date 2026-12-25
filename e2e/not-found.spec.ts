@@ -74,4 +74,45 @@ test.describe("Not found", () => {
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
+
+  /**
+   * The middleware skips every path with a dot, and those starting with `api`
+   * or `favicon`, so a first segment that names no file reaches `[locale]` as a
+   * locale nobody serves. It answered 500 on the live site (2026-12-25).
+   *
+   * This stack cannot show that 500: it runs with NODE_ENV=development, where
+   * Next.js lets a static route read the headers. The guard against it is
+   * `src/app/[locale]/layout.test.tsx`; these pin the page a visitor gets.
+   */
+  for (const path of ["/sw.js", "/no-such-file.txt", "/favicon-old"]) {
+    test(`${path}, which names no file, is not found`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+
+      await expect(
+        page.getByRole("heading", { name: "Page not found" })
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Back to MagicAIBuilder" })
+      ).toBeVisible();
+    });
+  }
+
+  test("an unsupported locale is still not found, in English", async ({
+    page,
+  }) => {
+    const response = await page.goto("/xx");
+    expect(response?.status()).toBe(404);
+
+    await expect(
+      page.getByRole("heading", { name: "Page not found" })
+    ).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+
+  test("a file that exists is still served", async ({ request }) => {
+    const response = await request.get("/offline-sw.js");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("javascript");
+  });
 });

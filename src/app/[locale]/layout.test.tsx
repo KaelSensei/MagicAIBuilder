@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { describe, expect, it, vi } from "vitest";
 
 /** The part of a `next/font/local` call these tests read. */
@@ -48,6 +49,7 @@ vi.mock("./providers", () => ({
 }));
 
 import { GET as englishManifest } from "@/app/manifest.webmanifest/route";
+import { testMessages } from "@/test/intl-catalogs";
 import { fileBasedManifestLink } from "@/test/next-file-metadata";
 import { colourAt, readPng } from "@/test/png";
 import LocaleLayout, { generateMetadata, viewport } from "./layout";
@@ -347,5 +349,29 @@ describe("skip link", () => {
     const body = await servedBody("en");
 
     expect(body.querySelector("a")).toHaveClass("not-focus:sr-only");
+  });
+});
+
+/**
+ * An address the middleware leaves alone and no file answers, such as
+ * `/sw.js`, reaches this layout with `sw.js` as its locale. Next.js renders the
+ * page beside the layout, so the page runs although the layout answers "not
+ * found". With no locale set, a server component's `useTranslations` read the
+ * request headers, which a statically generated route may not do, and `/sw.js`
+ * answered 500 (production, 2026-12-25).
+ */
+describe("an address whose first segment is no served locale", () => {
+  it("is not found, and leaves the page beside it a locale to read its texts in", async () => {
+    // Another language than the expected one, so the layout has to set it.
+    setRequestLocale("fr");
+
+    await expect(
+      LocaleLayout({
+        children: null,
+        params: Promise.resolve({ locale: "sw.js" }),
+      })
+    ).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+
+    expect(await getMessages()).toEqual(testMessages("en"));
   });
 });
