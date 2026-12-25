@@ -111,6 +111,8 @@ beforeEach(() => {
   useUIStore.setState(useUIStore.getInitialState(), true);
   // jsdom does not implement scrollTo; framer-motion calls it while measuring the panels' entry.
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+  // Nor scrollIntoView, which the highlight calls.
+  Element.prototype.scrollIntoView = vi.fn();
 });
 
 afterEach(() => {
@@ -137,5 +139,72 @@ describe("quick add on the builder page", () => {
     await addSolRing(user);
 
     await waitFor(() => expect(mainDeck()).toEqual([["Sol Ring", 1]]));
+  });
+});
+
+describe("quick add's commands on the builder page", () => {
+  /** Opens quick add, types a command's name and runs the first one found. */
+  async function runCommand(
+    user: ReturnType<typeof userEvent.setup>,
+    name: string
+  ) {
+    await user.keyboard("{Control>}k{/Control}");
+    const line = await screen.findByRole("combobox", { name: "Quick add" });
+    await user.clear(line);
+    await user.type(line, name);
+    await user.keyboard("{PageDown}{Enter}");
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Quick add" })).toBeNull()
+    );
+  }
+
+  it("goes to the card search", async () => {
+    const user = await openGuestDeck();
+    await runCommand(user, "go to the card");
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole("textbox", { name: "Search cards" })
+      ).toHaveFocus()
+    );
+  });
+
+  it("opens the export, whose close gives the focus back to the page", async () => {
+    const user = await openGuestDeck();
+    const opener = screen.getByRole("button", { name: "Quick add" });
+    opener.focus();
+    await runCommand(user, "export");
+
+    await screen.findByRole("dialog", { name: /Export/ });
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it("selects every card of the main deck once there is one", async () => {
+    const user = await openGuestDeck();
+    await user.keyboard("{Control>}k{/Control}");
+    await addSolRing(user);
+    await waitFor(() => expect(mainDeck()).toHaveLength(1));
+    await user.keyboard("{Escape}");
+    await runCommand(user, "select every");
+
+    expect(
+      await screen.findByRole("button", { name: "Select Sol Ring" })
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("adds to the sideboard while its tab is open", async () => {
+    const user = await openGuestDeck();
+    await user.click(screen.getByRole("button", { name: /^Sideboard/ }));
+    await user.keyboard("{Control>}k{/Control}");
+    await addSolRing(user);
+
+    await waitFor(() =>
+      expect(
+        useDeckStore
+          .getState()
+          .decks[GUEST_DECK_ID]?.cards.map((card) => card.zone)
+      ).toEqual(["sideboard"])
+    );
   });
 });

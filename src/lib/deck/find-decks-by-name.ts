@@ -10,19 +10,10 @@
  *
  * @module deck/find-decks-by-name
  */
-import { spellOutLigatures, stripDiacritics } from "@/lib/text/transliterate";
+import { foldForLookup } from "@/lib/text/fold-for-lookup";
 
 /** Shortest line, once trimmed, that is looked up: the same as a card search. */
 const MIN_LINE_LENGTH = 2;
-
-/** `text` as it is compared, its ends trimmed and its inner spaces single. */
-function fold(text: string): string {
-  return stripDiacritics(spellOutLigatures(text))
-    .replaceAll("’", "'")
-    .toLowerCase()
-    .trim()
-    .replaceAll(/\s+/g, " ");
-}
 
 /** How well a folded name answers a folded line; the lowest comes first. */
 function rankOf(name: string, line: string): number {
@@ -45,11 +36,11 @@ export function findDecksByName<TDeck extends { readonly name: string }>(
   line: string,
   limit: number
 ): readonly TDeck[] {
-  const wanted = fold(line);
+  const wanted = foldForLookup(line);
   if (wanted.length < MIN_LINE_LENGTH) return [];
   const words = wanted.split(" ");
   return decks
-    .map((deck) => ({ deck, name: fold(deck.name) }))
+    .map((deck) => ({ deck, name: foldForLookup(deck.name) }))
     .filter(({ name }) => words.every((word) => name.includes(word)))
     .sort((a, b) => rankOf(a.name, wanted) - rankOf(b.name, wanted))
     .slice(0, limit)

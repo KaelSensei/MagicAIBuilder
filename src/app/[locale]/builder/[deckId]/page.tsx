@@ -632,6 +632,11 @@ export default function BuilderPage() {
     });
     focusSearchField(searchControlsRef.current);
   };
+  // Quick add's "Go to the card search", in whichever search tab is open.
+  const showSearchField = () => {
+    flushSync(() => setMobilePanel("search"));
+    focusSearchField(searchControlsRef.current);
+  };
   const { startPanelWanted, dismissStartPanel } = useOnboardingContext();
   // Where focus goes when the control that had it left with the start panel.
   const deckNameButton = useCallback(() => nameButtonRef.current, []);
@@ -947,6 +952,15 @@ export default function BuilderPage() {
           identityClause: identityScope.clause,
         }}
         onAdd={handleAddToZone}
+        zone={activeZone}
+        builder={{
+          // The description search keeps no text for "Clear the card search".
+          searchText: describeActive ? "" : searchText,
+          searchResults: searchResults.cards,
+          onAddResult: handleCardClick,
+          onOpenSearch: showSearchField,
+          onShowDeck: () => setMobilePanel("deck"),
+        }}
       />
       {/* Shortcut list — reachable without "?", which a player can turn off */}
       <KeyboardShortcutsTrigger
