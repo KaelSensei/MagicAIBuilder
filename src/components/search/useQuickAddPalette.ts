@@ -182,13 +182,13 @@ export function useQuickAddPalette(
  * @returns The key, or null when the player chose nothing, and its setter
  */
 function useHighlightedKey(open: boolean) {
-  const highlight = useState<string | null>(null);
+  const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
-    highlight[1](null);
+    setHighlightedKey(null);
   }
-  return highlight;
+  return [highlightedKey, setHighlightedKey] as const;
 }
 
 /**
