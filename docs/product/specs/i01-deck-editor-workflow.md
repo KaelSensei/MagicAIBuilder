@@ -725,6 +725,7 @@ Nothing in the roadmap entry was dropped. The section below is the initiative te
   - [x] Undo the removal of a card with its private note, on the server as on screen, and of a card saved without a picture (#2271).
   - [x] An older undo of a zone move finds its card again after a removal of that card was undone (#2282): the older entries take the restored row's new id, and an undo pressed while the last one is being saved waits for its answer.
   - [x] Take back a change of category, for one card or several, in one undo (#2287), and the printings one Bulk Edit changed (#2301). The other changes of a Bulk Edit, and "Change art", still have no undo.
+  - [x] Take back a change of copies (#2318). Presses made while the card is being saved come back together, and an undo stops at the copy limit and says so.
 - [ ] Add Docker-backed E2E coverage for add, move, reload and recovery flows.
   - [x] Verify a rejected searched-card addition disappears, remains absent after reload, and can be retried successfully in Docker-backed Playwright (#1090). Other recovery variants remain open.
   - [x] Verify a rejected Sideboard-to-Considering move retains its card and saved zone after reload in Docker-backed Playwright (#1029). Other add-flow and recovery E2E remain open.

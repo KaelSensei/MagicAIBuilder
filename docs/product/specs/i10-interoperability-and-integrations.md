@@ -618,6 +618,8 @@ Nothing in the roadmap entry was dropped. The section below is the initiative te
 - [x] A list copied from another site comes in whole: Moxfield's `#tag` and Archidekt's `^label^` leave the card's name, and the preview names the tags left out; `*CMDR*` seats the commander, so the app reads its own TappedOut export back. Done in #2279. An Archidekt category of the player's own, such as `[Card Advantage]`, still stays in the name. Added 2026-12-23.
 - [x] A failed import from an address says why in the player's language (AC-10-02). Done in #2279: the route answers a `code` that the dialog words. Added 2026-12-23.
 - [x] An import seats no commander in the six constructed formats (CR 903.3), and the deck it creates has the format chosen. Done in #2297. Added 2026-12-23.
+- [x] An import counts only the cards that were saved, and names each card whose save failed. Done in #2318. Added 2026-12-25.
+- [x] A list that Archidekt or MTGTop8 marks as Duel Commander offers to set the open deck to that format. Done in #2319, under I-42 slice 5; Moxfield is left out. Added 2026-12-25.
 
 A TappedOut forum post on 2026-07-30 says SpellTable and Convoke import Moxfield and Archidekt ([thread](https://tappedout.net/mtg-forum/tappedout/import-deck-support-for-spelltable/)). An EDHMat page, read as a search result on 2026-11-11, says SpellTable needs no list because the cards are physical ([comparison](https://edhmat.com/vs/spelltable)). The two disagree, neither was confirmed inside the product, and no paste format is specified. The export contract stays [I-50](i50-play-this-deck-online.md).
 

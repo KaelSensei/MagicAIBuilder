@@ -1,6 +1,6 @@
 # Spec: Offline Game-Night Viewing (I-19)
 
-> **Initiative:** [I-19 in the roadmap](../roadmap.md) · **Status:** Next · **Researched:** 2026-11-08
+> **Initiative:** [I-19 in the roadmap](../roadmap.md) · **Status:** Shipped · **Researched:** 2026-11-08
 > **Owns:** a voluntary, read-only cache of **one** deck. **Does not own:** offline editing, multi-device sync, or local inference (I-12).
 
 ## Overview
