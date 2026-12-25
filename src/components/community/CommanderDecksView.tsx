@@ -33,13 +33,19 @@ const AVERAGE_RATING_FORMAT: Readonly<NumberFormatOptions> = {
   maximumFractionDigits: 1,
 };
 
+/** The rows a laptop shows as the page opens; a phone shows three. */
+const ROWS_ON_OPENING = 5;
+
 /** One row of the discovery listing. */
 function DeckRow({
   deck,
   canVote,
+  loadsFirst,
 }: {
   readonly deck: CommanderDeckSummary;
   readonly canVote: boolean;
+  /** Whether the row is on screen as the page opens: its art then loads first. */
+  readonly loadsFirst: boolean;
 }) {
   const t = useTranslations("deck.community");
   const tRatings = useTranslations("deck.ratings");
@@ -66,6 +72,8 @@ function DeckRow({
         height={46}
         className="h-16 w-16 shrink-0 rounded-[var(--lumen-radius-md)] object-cover"
         unoptimized
+        loading={loadsFirst ? "eager" : "lazy"}
+        fetchPriority={loadsFirst ? "high" : undefined}
       />
 
       <div className="min-w-0 flex-1">
@@ -165,8 +173,13 @@ export function CommanderDecksView({
             </p>
           ) : (
             <ul className="space-y-2">
-              {visibleDecks.map((deck) => (
-                <DeckRow key={deck.id} deck={deck} canVote={canVote} />
+              {visibleDecks.map((deck, index) => (
+                <DeckRow
+                  key={deck.id}
+                  deck={deck}
+                  canVote={canVote}
+                  loadsFirst={index < ROWS_ON_OPENING}
+                />
               ))}
             </ul>
           )}

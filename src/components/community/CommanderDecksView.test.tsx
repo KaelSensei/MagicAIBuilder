@@ -164,3 +164,28 @@ describe("CommanderDecksView commander image", () => {
     ).toHaveAttribute("src", CARD_BACK_URL);
   });
 });
+
+describe("CommanderDecksView commander art", () => {
+  it("loads the first screen's rows at once, and the others as the visitor reaches them", () => {
+    const decks = Array.from({ length: 7 }, (_, index) =>
+      makeDeck({ id: `deck-${index}`, name: `Deck ${index}` })
+    );
+    renderWithIntl(
+      <CommanderDecksView
+        commanderName="Atraxa"
+        decks={decks}
+        canVote={false}
+      />
+    );
+
+    const art = screen.getAllByRole("img", { name: "Atraxa" });
+    expect(art.map((image) => image.getAttribute("loading"))).toEqual([
+      ...Array<string>(5).fill("eager"),
+      ...Array<string>(2).fill("lazy"),
+    ]);
+    expect(art.map((image) => image.getAttribute("fetchpriority"))).toEqual([
+      ...Array<string>(5).fill("high"),
+      ...Array<null>(2).fill(null),
+    ]);
+  });
+});
