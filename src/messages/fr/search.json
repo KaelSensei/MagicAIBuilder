@@ -145,8 +145,8 @@
   "quickAdd": {
     "open": "Ajout rapide",
     "title": "Ajout rapide",
-    "placeholder": "Nom, rôle ou texte de règles",
-    "hint": "Entrée ajoute au principal. Maj+Entrée à la réserve. Alt+Entrée à À considérer. Alt+R passe du nom au texte de règles. La palette reste ouverte.",
+    "placeholder": "Carte, rôle, deck ou action",
+    "hint": "Entrée ajoute {zone, select, sideboard {à la réserve} maybeboard {à À considérer} other {au principal}}. Maj+Entrée à la réserve. Alt+Entrée à À considérer. Alt+R passe du nom au texte de règles. La palette reste ouverte.",
     "nameReading": "Nom",
     "oracleReading": "Texte de règles",
     "readingGroup": "Comment lire cette ligne",
@@ -164,6 +164,37 @@
     "openDeck": "Ouvrir",
     "decksHint": "Les flèches ou Page suivante mènent à vos decks. Entrée ouvre celui en surbrillance.",
     "decksIncomplete": "Certains de vos decks n'ont pas pu être parcourus.",
-    "found": "{cards, plural, =0 {Aucune carte} one {# carte} other {# cartes}}{decks, plural, =0 {} one {, # de vos decks} other {, # de vos decks}}."
+    "found": "{cards, plural, =0 {Aucune carte} one {# carte} other {# cartes}}{decks, plural, =0 {} one {, # de vos decks} other {, # de vos decks}}{commands, plural, =0 {} one {, # action} other {, # actions}}.",
+    "commandsGroup": "Actions",
+    "commandsHint": "Les flèches ou Page suivante mènent à vos decks et aux actions. Entrée valide la ligne en surbrillance.",
+    "commandNames": {
+      "focusSearch": "Aller à la recherche de cartes",
+      "addResult": "Ajouter le résultat choisi, ou le premier",
+      "closeModal": "Effacer la recherche de cartes",
+      "showShortcuts": "Afficher les raccourcis clavier",
+      "undo": "Annuler la dernière modification du deck",
+      "save": "Enregistrer le deck maintenant",
+      "export": "Exporter le deck",
+      "import": "Importer un deck",
+      "selectAllCards": "Sélectionner toutes les cartes du deck principal"
+    },
+    "commandWords": {
+      "focusSearch": "chercher trouver barre",
+      "addResult": "carte recherche",
+      "closeModal": "vider supprimer réinitialiser",
+      "showShortcuts": "aide touches",
+      "undo": "défaire revenir retour arrière",
+      "save": "sauvegarder sauver forcer",
+      "export": "télécharger copier liste decklist",
+      "import": "coller charger liste decklist",
+      "selectAllCards": "tout tous cocher"
+    },
+    "commandUnavailable": {
+      "nothingToUndo": "Rien à annuler",
+      "noResult": "Aucun résultat de recherche à ajouter",
+      "searchEmpty": "La recherche de cartes est déjà vide",
+      "keptInBrowser": "Ce deck est gardé dans ce navigateur au fur et à mesure",
+      "noCardShown": "Aucune carte du deck principal à l'écran"
+    }
   }
 }

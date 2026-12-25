@@ -3,7 +3,8 @@
  * The builder's quick-add control: a toolbar button and Ctrl/Cmd+K open the
  * palette, and the existing card search runs the planned query.
  *
- * Card catalog, quick add (I-37). Mounted beside the other deck actions. The
+ * Card catalog, quick add (I-37), and the builder's command palette (slice 22):
+ * both live in one dialog, on one key. Mounted beside the other deck actions. The
  * search panel's tabs, filters and grid are not this component. The query
  * keeps the open deck's colour identity (CR 903.5c) through `planQuickAddQuery`.
  *
@@ -22,20 +23,31 @@ import {
 } from "@/lib/search/quick-add-query";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { QuickAddPaletteSlot } from "@/components/search/QuickAddPaletteSlot";
+import type { BuilderCommandContext } from "@/components/search/useBuilderCommands";
 import type { QuickAddPhase } from "@/components/search/QuickAddPhaseMessage";
 
 interface QuickAddPaletteHostProps {
   readonly scope: QuickAddScope;
   readonly onAdd: (card: ScryfallCard, zone: DeckZone) => void;
+  /** The zone whose tab is open, which Enter adds to; the main deck by default. */
+  readonly zone?: DeckZone;
+  /** The page's part of the builder's commands; left out, none is listed. */
+  readonly builder?: BuilderCommandContext;
 }
 
 /**
  * The Quick add button and its palette.
  *
- * @param props - The open deck's search scope and the deck's add action
+ * @param props - The open deck's search scope, its zone on screen, its add action
+ *   and the page's part of the commands
  * @returns The button, and the palette while it is open
  */
-export function QuickAddPaletteHost({ scope, onAdd }: QuickAddPaletteHostProps) {
+export function QuickAddPaletteHost({
+  scope,
+  onAdd,
+  zone,
+  builder,
+}: QuickAddPaletteHostProps) {
   const t = useTranslations("search");
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -68,12 +80,14 @@ export function QuickAddPaletteHost({ scope, onAdd }: QuickAddPaletteHostProps) 
         scope={scope}
         cards={cards}
         phase={quickAddPhase({
-        idle: plan.kind === "idle",
-        isLoading: search.isLoading,
-        isError: search.isError,
-        count: cards.length,
-      })}
+          idle: plan.kind === "idle",
+          isLoading: search.isLoading,
+          isError: search.isError,
+          count: cards.length,
+        })}
         onAdd={onAdd}
+        zone={zone}
+        builder={builder}
       />
     </>
   );

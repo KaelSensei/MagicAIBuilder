@@ -49,6 +49,11 @@ interface ModalProps {
    * control, where focus goes by default, is the close button. Stable across renders.
    */
   readonly placeFocus?: () => void;
+  /**
+   * Runs once the dialog has closed and the focus is back where it was: the moment to open another
+   * dialog or to focus something else. Stable across renders.
+   */
+  readonly onClosed?: () => void;
 }
 
 /** Radix's Escape handler for `onEscape`: run it and keep Radix from closing through `onClose`. */
@@ -88,9 +93,10 @@ export function Modal({
   onEscape,
   returnFocusFallback,
   placeFocus,
+  onClosed,
 }: ModalProps) {
   const t = useTranslations("common");
-  const focusReturn = useDialogFocusReturn(returnFocusFallback, placeFocus);
+  const focus = useDialogFocusReturn(returnFocusFallback, placeFocus, onClosed);
 
   return (
     <Dialog.Root
@@ -111,7 +117,7 @@ export function Modal({
           >
             <Dialog.Content
               asChild
-              {...focusReturn}
+              {...focus}
               onKeyDown={onKeyDown}
               onEscapeKeyDown={escapeHandler(onEscape)}
             >

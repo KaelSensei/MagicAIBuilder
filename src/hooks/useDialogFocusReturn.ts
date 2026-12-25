@@ -37,11 +37,14 @@ export interface DialogFocusReturnProps {
  *   left the page or is disabled; read on close, and stable across renders (a `useCallback`)
  * @param placeFocus - moves focus inside the dialog as it opens, instead of
  *   Radix's move to its first control; stable across renders (a `useCallback`)
+ * @param onClosed - runs last on close, once the focus is back; stable across
+ *   renders (a `useCallback`)
  * @returns props to spread onto `Dialog.Content`
  */
 export function useDialogFocusReturn(
   fallback?: () => HTMLElement | null,
-  placeFocus?: () => void
+  placeFocus?: () => void,
+  onClosed?: () => void
 ): DialogFocusReturnProps {
   const returnTarget = useRef<HTMLElement | null>(null);
 
@@ -59,17 +62,25 @@ export function useDialogFocusReturn(
       },
       onCloseAutoFocus: (event: Event) => {
         event.preventDefault();
-        const target = returnTarget.current;
+        giveFocusBack(returnTarget.current, fallback);
         returnTarget.current = null;
-        if (anotherDialogHasFocus(target)) return;
-        // A disabled button, such as the Delete of a folder just deleted, refuses focus.
-        target?.focus();
-        if (target !== null && document.activeElement === target) return;
-        fallback?.()?.focus();
+        onClosed?.();
       },
     }),
-    [fallback, placeFocus]
+    [fallback, placeFocus, onClosed]
   );
+}
+
+/** Focuses `opener`, or what `fallback` names when it cannot take the focus. */
+function giveFocusBack(
+  opener: HTMLElement | null,
+  fallback: (() => HTMLElement | null) | undefined
+): void {
+  if (anotherDialogHasFocus(opener)) return;
+  // A disabled button, such as the Delete of a folder just deleted, refuses focus.
+  opener?.focus();
+  if (opener !== null && document.activeElement === opener) return;
+  fallback?.()?.focus();
 }
 
 /** Whether focus is inside an open dialog that `opener` is not part of. */

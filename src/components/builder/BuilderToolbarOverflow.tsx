@@ -21,6 +21,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
+  type SyntheticEvent,
 } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -31,11 +32,16 @@ export interface BuilderToolbarOverflowProps {
   readonly children: ReactNode;
 }
 
-/** What a press never closes the overflow from, wherever the page mounts it. */
-const DIALOG = "dialog, [role=dialog], [role=alertdialog]";
+/**
+ * What a press or the focus never closes the overflow from, wherever the page
+ * mounts it: a dialog, and the edges Radix sets around it to keep the focus in.
+ */
+const DIALOG =
+  "dialog, [role=dialog], [role=alertdialog], [data-radix-focus-guard]";
 
 /**
- * Calls `close` on a press outside the overflow while it is open.
+ * Calls `close` while the overflow is open, on a press outside it or when the
+ * focus goes elsewhere on the page, to a field the open actions would cover.
  *
  * "Outside" follows the React tree, not the DOM: the actions open dialogs
  * mounted on the body, which closing the overflow would unmount under the
@@ -44,30 +50,34 @@ const DIALOG = "dialog, [role=dialog], [role=alertdialog]";
  *
  * @param open - whether the overflow is open
  * @param close - closes it
- * @returns where the overflow records each press React saw inside it
+ * @returns where the overflow records each press and focus React saw inside it
  */
-function useCloseOnPressOutside(
+function useCloseWhenLeft(
   open: boolean,
   close: () => void
 ): RefObject<Event | null> {
-  const pressInside = useRef<Event | null>(null);
+  const eventInside = useRef<Event | null>(null);
   useEffect(() => {
     if (!open) return;
-    const closeIfOutside = (press: PointerEvent) => {
+    const closeIfOutside = (event: Event) => {
       const inDialog =
-        press.target instanceof Element && press.target.closest(DIALOG);
-      if (press !== pressInside.current && !inDialog) close();
+        event.target instanceof Element && event.target.closest(DIALOG);
+      if (event !== eventInside.current && !inDialog) close();
     };
     document.addEventListener("pointerdown", closeIfOutside);
-    return () => document.removeEventListener("pointerdown", closeIfOutside);
+    document.addEventListener("focusin", closeIfOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeIfOutside);
+      document.removeEventListener("focusin", closeIfOutside);
+    };
   }, [open, close]);
-  return pressInside;
+  return eventInside;
 }
 
 /**
  * Toggle button plus the panel of secondary actions. Escape inside the panel
- * closes it and returns focus to the toggle; a press outside closes it and
- * leaves the focus to what was pressed. The toggle is 44 px tall on a
+ * closes it and returns focus to the toggle; a press outside, or the focus going
+ * elsewhere on the page, closes it and leaves the focus there. The toggle is 44 px tall on a
  * coarse pointer (owner decision 2026-12-21; WCAG 2.2 SC 2.5.5,
  * https://www.w3.org/TR/WCAG22/#target-size-enhanced, read 2026-12-21).
  */
@@ -80,7 +90,10 @@ export function BuilderToolbarOverflow({
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const close = useCallback(() => setOpen(false), []);
-  const pressInside = useCloseOnPressOutside(open, close);
+  const eventInside = useCloseWhenLeft(open, close);
+  const recordInside = (event: SyntheticEvent) => {
+    eventInside.current = event.nativeEvent;
+  };
 
   const closeOnEscape = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== "Escape") return;
@@ -92,9 +105,8 @@ export function BuilderToolbarOverflow({
   return (
     <div
       className="relative sm:hidden"
-      onPointerDownCapture={(event) => {
-        pressInside.current = event.nativeEvent;
-      }}
+      onPointerDownCapture={recordInside}
+      onFocusCapture={recordInside}
     >
       <button
         ref={triggerRef}
