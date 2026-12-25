@@ -4,27 +4,27 @@
 
 ## What blocks today
 
-| Gate                                                    | Where it runs                                                   | What fails it                                                                                                   |
-| ------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `pnpm audit --prod --audit-level=high`                  | `.github/workflows/ci.yml`                                      | a high or critical advisory in the production dependency tree                                                   |
-| `pnpm lint` (ESLint 9 flat config, `eslint.config.mjs`) | `ci.yml`; `eslint --fix` on staged files in the pre-commit hook | any lint error or warning (`--max-warnings 0`)                                                                  |
-| `pnpm arch` (dependency-cruiser)                        | `ci.yml`                                                        | a cycle or a new boundary violation                                                                             |
-| `npx tsc --noEmit`                                      | `ci.yml`                                                        | a type error                                                                                                    |
-| `pnpm test:coverage`                                    | `ci.yml`                                                        | a failing test, or coverage under a layer floor in `src/modules/` (see _Coverage_; no file matches a floor yet) |
-| `pnpm build`                                            | `ci.yml`                                                        | a build error                                                                                                   |
-| `node scripts/check-bundle-budget.mjs`                  | `ci.yml`, after the build                                       | a key route's gzip first-load JavaScript over its budget in `perf-budgets.json`, or missing from the build      |
-| Playwright suite in Docker (`scripts/e2e-pre-push.sh`)  | `.husky/pre-push`; CI in `e2e.yml` (see _E2E gate_)             | a failing E2E test blocks the push; `e2e.yml` is not required                                                   |
+| Gate                                                    | Where it runs                                                              | What fails it                                                                                                   |
+| ------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `pnpm audit --prod --audit-level=high`                  | `.github/workflows/ci.yml`                                                 | a high or critical advisory in the production dependency tree                                                   |
+| `pnpm lint` (ESLint 9 flat config, `eslint.config.mjs`) | `ci.yml`; `eslint --fix` on staged files in the pre-commit hook            | any lint error or warning (`--max-warnings 0`)                                                                  |
+| `pnpm arch` (dependency-cruiser)                        | `ci.yml`                                                                   | a cycle or a new boundary violation                                                                             |
+| `npx tsc --noEmit`                                      | `ci.yml`                                                                   | a type error                                                                                                    |
+| `pnpm test:coverage`                                    | `ci.yml`                                                                   | a failing test, or coverage under a layer floor in `src/modules/` (see _Coverage_; no file matches a floor yet) |
+| `pnpm build`                                            | `ci.yml`                                                                   | a build error                                                                                                   |
+| `node scripts/check-bundle-budget.mjs`                  | `ci.yml`, after the build                                                  | a key route's gzip first-load JavaScript over its budget in `perf-budgets.json`, or missing from the build      |
+| Playwright suite in Docker                              | `e2e.yml` on promotion pull requests and nightly on `dev` (see _E2E gate_) | a failing E2E test stops the promotion: `promote.sh land` waits for it. GitHub does not require it              |
 
 Branch protection, read with `gh api` on 2026-11-10: `main` requires the check `Lint, Typecheck, Test, Build` and an up-to-date branch. `dev` and `staging` have no protection rule; their PRs run the same check, and it must be green before a merge.
 
 ## What is reported but does not block
 
-| Report                                     | Where                                                                    | Status                                                                                                                                                             |
-| ------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SonarCloud analysis                        | `sonar.yml` (job `continue-on-error: true`)                              | **Advisory** while the repository integration is repaired (`CLAUDE.md`). Record it in the PR                                                                       |
-| `pnpm audit --prod --audit-level=moderate` | `ci.yml` (step `continue-on-error: true`)                                | Report only                                                                                                                                                        |
-| Lighthouse CI (`lighthouserc.yml`)         | `lighthouse.yml`                                                         | Fails its own workflow when a URL's median run is below a category threshold or over 2,500 ms LCP or 0.1 CLS, twice in a row; not a required check                 |
-| Mutation testing (`stryker.config.mjs`)    | `mutation.yml` (job `continue-on-error: true`, `thresholds.break: null`) | **Advisory**: nightly on `dev`, and on a PR that changes a `domain/` folder; never a required check. See [Mutation testing (advisory)](#mutation-testing-advisory) |
+| Report                                     | Where                                                                    | Status                                                                                                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SonarCloud analysis                        | `sonar.yml` (job `continue-on-error: true`)                              | **Advisory** while the repository integration is repaired (`CLAUDE.md`). Record it in the PR                                                                            |
+| `pnpm audit --prod --audit-level=moderate` | `ci.yml` (step `continue-on-error: true`)                                | Report only                                                                                                                                                             |
+| Lighthouse CI (`lighthouserc.yml`)         | `lighthouse.yml`                                                         | Fails its own workflow when a URL's median run is below a category threshold or over 2,500 ms LCP or 0.1 CLS, twice in a row; not a required check                      |
+| Mutation testing (`stryker.config.mjs`)    | `mutation.yml` (job `continue-on-error: true`, `thresholds.break: null`) | **Advisory**: every Sunday on `dev`, and on a PR that changes a `domain/` folder; never a required check. See [Mutation testing (advisory)](#mutation-testing-advisory) |
 
 **One local hook still treats Sonar as blocking.** `.claude/settings.json` runs `scripts/pre-pr-sonar-gate.sh` before every `gh pr create`, and the script refuses while SonarCloud reports any open issue. Until it is changed to warn, use its escape `SONAR_GATE_OVERRIDE=1` and give the reason in the PR body.
 
@@ -67,7 +67,7 @@ StrykerJS mutates the pure domain layer, `src/modules/*/domain/**/*.ts` with tes
 
 **When it runs.**
 
-- nightly at 02:41 UTC on `dev` (GitHub starts schedules from `main`, the default branch, so the trigger is live once the workflow has been promoted there);
+- every Sunday at 17:41 UTC on `dev` (GitHub starts schedules from `main`, the default branch, so the trigger is live once the workflow has been promoted there);
 - on a pull request into `dev`, `staging` or `main` that changes `src/modules/*/domain/**`, `stryker.config.mjs` or the workflow itself;
 - on demand (`workflow_dispatch`);
 - locally with `pnpm mutation`; `pnpm mutation --force` ignores the incremental file.
@@ -166,15 +166,17 @@ It now fails with an explicit error when the token is missing.
 
 ## E2E gate
 
-`.husky/pre-push` runs the full Playwright suite in Docker via `scripts/e2e-pre-push.sh` and blocks the push on failure.
+The full Playwright suite runs on GitHub, never by default on a developer's machine ([ADR 0011](../adr/0011-run-the-full-suites-on-github-not-on-the-shared-machine.md)): every night on `dev`, and on each promotion pull request, which does not merge unless it passes. Before a pull request into `dev`, run the specs of the journeys you touched: `PLAYWRIGHT_SPEC=e2e/<file>.spec.ts docker compose -f docker-compose.e2e.yml up --build --exit-code-from e2e`.
+
+`RUN_E2E=1 git push` runs the whole suite first, through `.husky/pre-push` and `scripts/e2e-pre-push.sh`, and blocks the push on failure. Use it for a change that touches most journeys. The rest of this section describes that script and the workflow.
 
 **The verdict always comes from the e2e container's exit code.** An earlier version branched on `claude -p "@e2e-runner ..."`, which exits 0 whenever the CLI ran — the agent's PASS/FAIL was only prose on stdout. The gate printed `✓ E2E passed — push allowed` on a run with 27 failures. The agent is still invoked, but only after a failure and purely to diagnose it; it cannot turn a red run green.
 
-`SKIP_E2E=1` bypasses the gate in an emergency; say so in the PR. The script also exits early when `CI` is set.
+The script exits early when `SKIP_E2E=1` or `CI` is set.
 
 **A push whose commits change no file skips the suite** ([I-74](../product/specs/i74-a-roadmap-agents-can-execute.md) §3.6), so an unattended run's empty claim commit costs no E2E run. The script reads git's ref lines on stdin and compares each pushed commit's tree with its first parent's. A commit counts as pushed when no remote-tracking ref reaches it. It skips only when at least one ref line arrived and no pushed commit changes a file; deleting a remote branch pushes no commit. The full suite still runs when the script is started by hand with no ref lines, for a root commit, or when a git command fails. It prints `Every commit in this push changes no file` when it skips.
 
-**CI runs the same stack** from `.github/workflows/e2e.yml` (owner decision OD-14, 2026-11-10): on PRs into `staging` and `main`, nightly on `dev`, and on demand. It uploads `playwright-report/` and `test-results/` as the `playwright-report` artifact. PRs into `dev` do not run it, to save CI minutes, so a change that reaches `dev` without a local push (a Dependabot PR, a push made with `SKIP_E2E=1`) is first tested by the next nightly run. It is not a required check. GitHub starts scheduled workflows from the default branch only, so the nightly run begins once the workflow is on `main`.
+**CI runs the same stack** from `.github/workflows/e2e.yml` (owner decision OD-14, 2026-11-10): on PRs into `staging` and `main`, nightly on `dev`, and on demand. It uploads `playwright-report/` and `test-results/` as the `playwright-report` artifact. PRs into `dev` do not run it, so a change is first tested against every journey by the next nightly run: read a red one the same day. It is not a check GitHub requires; the promotion script waits for it. GitHub starts scheduled workflows from the default branch only, so the nightly run begins once the workflow is on `main`.
 
 ### The report has to leave the container
 
@@ -256,7 +258,7 @@ Every value below is a local test fixture, not a secret. No variable has to be e
 | `PLAYWRIGHT_TEST`        | `e2e`   | `1`                                                        | Enables the auth bypass. `requireAuth` keeps it dead when `NODE_ENV` is `production`.                                                                                                                                    |
 | `NODE_ENV`               | `e2e`   | `development`                                              | Required by `allowDevelopmentBuild` at `next build` and `next start`; keeps the bypass compiled in.                                                                                                                      |
 | `E2E_DEVELOPMENT_BUILD`  | `e2e`   | `1`                                                        | Makes `next.config.ts` allow the development build and `playwright.config.ts` serve it with `next start`.                                                                                                                |
-| `PLAYWRIGHT_SPEC`        | `e2e`   | host value, default empty                                  | Narrows the run to one spec file. Empty means the full suite; the pre-push gate always forces it empty.                                                                                                                  |
+| `PLAYWRIGHT_SPEC`        | `e2e`   | host value, default empty                                  | Narrows the run to one spec file. Empty means the full suite; `scripts/e2e-pre-push.sh` always forces it empty.                                                                                                          |
 | `PLAYWRIGHT_GREP_INVERT` | `e2e`   | host value, default `@external\|@perf`                     | Tags excluded from the blocking run (see _Tests excluded from the blocking run_). Set it to `""` to run everything.                                                                                                      |
 | `SCRYFALL_API_BASE_URL`  | `e2e`   | `http://scryfall:8787`                                     | Origin of the Scryfall API for the app's server and for the browser forwarding in `e2e/fixtures.ts`: the `scryfall` stand-in service. Unset in every other environment, where the default is `https://api.scryfall.com`. |
 

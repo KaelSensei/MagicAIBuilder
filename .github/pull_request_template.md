@@ -50,9 +50,9 @@ $ TZ=UTC npx vitest run <file> -t "<test name>"
 - `pnpm lint`:
 - `pnpm arch`:
 - Focused tests (`<command>`): <N> passed
-- `pnpm test`:
+- `pnpm test`: the full suite runs in the required check
 - SonarCloud (advisory):
-- Pre-push Docker E2E gate: pending, run by the coordinator on push.
+- Playwright specs of the touched journeys (`<files>`): <N> passed. The full suite runs nightly and on the promotion.
 - [ ] A feature or fix PR targets `dev`; a promotion PR follows `dev` → `staging` → `main`.
 - [ ] UI change: a screenshot or short recording at desktop and mobile widths, when useful.
 - [ ] Promotion PR only: critical desktop and responsive mobile-web journeys checked on
