@@ -31,7 +31,7 @@ export function QuickAddLine({
   expanded,
   listId,
   ...field
-}: QuickAddLineProps) {
+}: Readonly<QuickAddLineProps>) {
   const t = useTranslations("search.quickAdd");
   return (
     <input

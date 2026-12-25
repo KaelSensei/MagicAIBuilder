@@ -114,7 +114,10 @@ function MovesCell({
   onRemoveCard,
   onMoveToMaybeboard,
   onMoveToSideboard,
-}: DeckTableRowProps) {
+}: Pick<
+  DeckTableRowProps,
+  "card" | "onRemoveCard" | "onMoveToMaybeboard" | "onMoveToSideboard"
+>) {
   const t = useTranslations("builder.zoneMoveTargets");
   const tCard = useTranslations("card");
   const name = useLocalizedDeckName(card.name);

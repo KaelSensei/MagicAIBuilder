@@ -3,10 +3,20 @@
  * the same shuffle for every setup that shares a seed, which is what a comparison relies on.
  */
 import { describe, expect, it } from "vitest";
-import { openingGames } from "./play-games";
+import { handSizes, openingGames } from "./play-games";
 import { aLibrary, COMMANDER, range } from "./testing/exact-openings";
 
 const GAMES = range(1, 500);
+
+describe("handSizes", () => {
+  it("characterization: goes from seven cards down to five, one fewer a mulligan (CR 103.5)", () => {
+    expect(handSizes(false)).toEqual([7, 6, 5]);
+  });
+
+  it("characterization: gives a second seven when the first mulligan is free (CR 103.5c)", () => {
+    expect(handSizes(true)).toEqual([7, 7, 6, 5]);
+  });
+});
 
 describe("openingGames", () => {
   it("starts each game from the same shuffle, however many mulligans came before it", () => {
