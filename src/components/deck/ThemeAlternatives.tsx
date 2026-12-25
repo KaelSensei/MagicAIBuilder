@@ -134,6 +134,7 @@ function FoundAlternatives({
   const [firstNew, setFirstNew] = useState(0);
   const regionRef = useRef<HTMLDivElement>(null);
   const shown = found.slice(0, limit);
+  const waitingLabel = error ? t("retry") : t("showMore");
   useFocusOnNewCard(regionRef, firstNew, shown.length);
 
   const showMore = () => {
@@ -189,7 +190,7 @@ function FoundAlternatives({
           aria-disabled={isSearching}
           onClick={showMore}
         >
-          {isSearching ? t("searching") : t(error ? "retry" : "showMore")}
+          {isSearching ? t("searching") : waitingLabel}
         </Button>
       ) : null}
     </div>

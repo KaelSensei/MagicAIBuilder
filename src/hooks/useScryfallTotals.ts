@@ -22,6 +22,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
 import { STALE_TIME_24H } from "@/lib/query/stale-times";
 import { isScryfallId } from "@/lib/scryfall/scryfall-id";
+import { compareCodeUnits } from "@/lib/text/code-unit-order";
 
 /** Where the read of the deck's printings stands. */
 export type ScryfallTotalsState =
@@ -64,7 +65,9 @@ export function useScryfallTotals(): ScryfallTotalsState {
   const rows = useMemo(() => (deck ? playedDeckCards(deck) : NO_CARDS), [deck]);
   const ids = useMemo(() => printingIdsOf(rows), [rows]);
   const query = useQuery({
-    queryKey: ["scryfall", "deck-prices", ...ids.toSorted()],
+    // Sorted, so the same printings in another order reuse the answer. Not by
+    // `localeCompare`: a cache key must not depend on the device's language.
+    queryKey: ["scryfall", "deck-prices", ...ids.toSorted(compareCodeUnits)],
     queryFn: () => fetchCardsByIdInBatches(ids),
     staleTime: STALE_TIME_24H,
     gcTime: STALE_TIME_24H,
