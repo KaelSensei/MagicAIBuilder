@@ -53,10 +53,12 @@ interface ThemeCardRowProps {
   readonly entry: ThemeListEntry;
   /** Why the card is in this group */
   readonly reason: string;
+  /** What the player can do about the card, under the reason */
+  readonly children?: ReactNode;
 }
 
 /** A card, its copies, whether it is in the command zone, and why it is here. */
-export function ThemeCardRow({ entry, reason }: ThemeCardRowProps) {
+export function ThemeCardRow({ entry, reason, children }: ThemeCardRowProps) {
   const t = useTranslations("builder.theme");
 
   return (
@@ -75,6 +77,7 @@ export function ThemeCardRow({ entry, reason }: ThemeCardRowProps) {
       <span className="block text-xs text-[var(--text-secondary)]">
         {reason}
       </span>
+      {children}
     </li>
   );
 }

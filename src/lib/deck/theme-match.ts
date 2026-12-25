@@ -58,13 +58,17 @@ export interface DeckTheme {
 /** The stored card field a handle read. */
 export type ThemeField = "name" | "typeLine" | "oracleText";
 
-/** Why one handle holds for a card: the field and the text that matched. */
-export interface ThemeEvidence {
-  /** Position of the handle in `DeckTheme.handles` */
-  readonly handleIndex: number;
+/** The field of a card that matched something, and the text that did. */
+export interface FieldEvidence {
   readonly field: ThemeField;
   /** The matched text as the card prints it, at most 120 characters */
   readonly excerpt: string;
+}
+
+/** Why one handle holds for a card: the field and the text that matched. */
+export interface ThemeEvidence extends FieldEvidence {
+  /** Position of the handle in `DeckTheme.handles` */
+  readonly handleIndex: number;
 }
 
 /**
@@ -342,21 +346,41 @@ function textWordEvidence(
  * The evidence that a card has one card type or supertype, on any face.
  *
  * @param card - the card's stored fields
- * @param cardType - the type the owner named, such as Legendary
- * @param handleIndex - the handle's position in the theme
+ * @param cardType - the type, such as Legendary, in any case
  */
-function cardTypeEvidence(
+export function typeEvidence(
   card: ThemeCard,
-  cardType: string,
-  handleIndex: number
-): ThemeEvidence | undefined {
+  cardType: string
+): FieldEvidence | undefined {
   const wanted = cardType.trim().toLowerCase();
   const typeLine = faceValues(card, "typeLine").find((line) =>
     typesOf(line).includes(wanted)
   );
   return typeLine === undefined
     ? undefined
-    : { handleIndex, field: "typeLine", excerpt: typeLine };
+    : { field: "typeLine", excerpt: typeLine };
+}
+
+/**
+ * The evidence that a card's rules text holds one of a few phrases: the first
+ * rules line that does, reminder text left out.
+ *
+ * @param card - the card's stored fields
+ * @param phrases - the phrases, in lower case, matched literally
+ */
+export function phraseEvidence(
+  card: ThemeCard,
+  phrases: readonly string[]
+): FieldEvidence | undefined {
+  for (const line of rulesLines(card)) {
+    const text = line.toLowerCase();
+    const phrase = phrases.find((wanted) => text.includes(wanted));
+    if (phrase !== undefined) {
+      const excerpt = excerptAround(line, text.indexOf(phrase));
+      return { field: "oracleText", excerpt };
+    }
+  }
+  return undefined;
 }
 
 /**
@@ -385,8 +409,10 @@ function evidenceFor(
       return firstLetterEvidence(card, handle, handleIndex);
     case "textWord":
       return textWordEvidence(card, handle.value, handleIndex);
-    case "cardType":
-      return cardTypeEvidence(card, handle.value, handleIndex);
+    case "cardType": {
+      const found = typeEvidence(card, handle.value);
+      return found && { handleIndex, ...found };
+    }
   }
   const _exhaustive: never = handle;
   return _exhaustive;

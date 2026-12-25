@@ -18,7 +18,7 @@ import {
   useLocalizedDeckName,
   useLocalizedDeckText,
 } from "@/components/card/LocalizedDeckTextContext";
-import { ManaCostDisplay } from "@/components/card/ManaSymbol";
+import { ManaCostWithWords } from "@/components/card/ManaCostWithWords";
 import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
 import { DeckCardOwnershipBadge } from "@/components/collection/DeckCardOwnershipBadge";
 import { CardCategorySelect } from "@/components/deck/CardCategorySelect";
@@ -36,7 +36,6 @@ import {
   useCardPickGestures,
 } from "@/components/deck/use-card-pick-gestures";
 import { cn } from "@/components/ui/utils";
-import { useManaCostWords } from "@/hooks/useManaCostWords";
 import { formatUsdPrice } from "@/i18n/number-format";
 import type { CardCategory, DeckCard } from "@/lib/deck/types";
 
@@ -54,21 +53,6 @@ export interface DeckTableCommands extends Pick<
 interface DeckTableRowProps extends DeckTableCommands, DeckTableNameCellProps {
   /** The columns between the name and the moves. */
   readonly columns: readonly TableColumn[];
-}
-
-/** The cost as symbols, and in words for a screen reader. */
-function ManaCost({ manaCost }: Pick<DeckCard, "manaCost">) {
-  const inWords = useManaCostWords();
-  if (!manaCost) return null;
-  return (
-    // `relative` holds the words, so they never widen the table.
-    <span className="relative">
-      <span aria-hidden="true" className="flex">
-        <ManaCostDisplay manaCost={manaCost} />
-      </span>
-      <span className="sr-only">{inWords(manaCost)}</span>
-    </span>
-  );
 }
 
 /** The type line in the player's language, cut where the column ends. */
@@ -98,7 +82,7 @@ function columnContent(
     case "quantity":
       return <CardQuantityStepper card={card} />;
     case "manaCost":
-      return <ManaCost manaCost={card.manaCost} />;
+      return <ManaCostWithWords manaCost={card.manaCost} />;
     case "cmc":
       return card.cmc;
     case "type":
