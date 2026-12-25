@@ -41,7 +41,7 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+          <DollarSign className="w-3.5 h-3.5 text-[var(--tone-success)]" />
           <span className="text-xs text-[var(--text-secondary)]">
             {t("stats.totalValue")}
           </span>
@@ -51,7 +51,7 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
             {t("stats.priceUnknown")}
           </span>
         ) : (
-          <span className="text-sm font-semibold text-emerald-400">
+          <span className="text-sm font-semibold text-[var(--tone-success)]">
             {formatUsdPrice(locale, totalPrice)}
           </span>
         )}

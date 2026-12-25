@@ -18,6 +18,7 @@ import {
   ChevronUp,
   Plus,
 } from "lucide-react";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import { cn } from "@/components/ui/utils";
 import { SavedVersionPlaytestSlot } from "@/components/playtest/SavedVersionPlaytestSlot";
 import { MIN_TARGET_SIZE, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
@@ -84,8 +85,8 @@ function DiffBadge({
       className={cn(
         "text-[0.6875rem] px-1.5 py-0.5 rounded font-semibold",
         diff > 0
-          ? "bg-green-500/15 text-green-400 border border-green-500/20"
-          : "bg-red-500/15 text-red-400 border border-red-500/20"
+          ? "bg-[var(--tone-success-fill)] text-[var(--tone-success)] border border-[var(--tone-success-border)]"
+          : "bg-[var(--tone-danger-fill)] text-[var(--tone-danger)] border border-[var(--tone-danger-border)]"
       )}
     >
       {t("cardsDiff", { count: Math.abs(diff), signed })}
@@ -249,9 +250,7 @@ export function SnapshotsPanel({
                 className="w-full text-xs bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1.5 text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
               />
               {saveError && (
-                <p role="alert" className="text-[0.6875rem] text-red-400">
-                  {saveError}
-                </p>
+                <ErrorLine className="text-[0.6875rem]">{saveError}</ErrorLine>
               )}
               <div className="flex gap-2">
                 <button
@@ -308,7 +307,7 @@ export function SnapshotsPanel({
           {listView === "failed" && (
             <div
               role="alert"
-              className="flex flex-col items-center gap-2 py-6 text-xs text-red-400"
+              className="flex flex-col items-center gap-2 py-6 text-xs text-[var(--tone-danger)]"
             >
               <p>{loadError}</p>
               <button
@@ -355,7 +354,7 @@ export function SnapshotsPanel({
                           {t("snapshots.cards", { count: snap.cardCount })}
                         </span>
                         {snap.commander && (
-                          <span className="text-[0.6875rem] text-amber-400 truncate max-w-[100px]">
+                          <span className="text-[0.6875rem] text-[var(--text-primary)] truncate max-w-[100px]">
                             {snap.commander}
                           </span>
                         )}
@@ -374,7 +373,7 @@ export function SnapshotsPanel({
                             type="button"
                             onClick={() => handleRestore(snap.id)}
                             disabled={isActioning}
-                            className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30 transition-colors disabled:opacity-50"
+                            className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-[var(--tone-warning-fill)] text-[var(--tone-warning)] border border-[var(--tone-warning-border)] hover:border-[var(--tone-warning)] transition-colors disabled:opacity-50"
                           >
                             {t("snapshots.confirm")}
                           </button>
@@ -394,7 +393,7 @@ export function SnapshotsPanel({
                               type="button"
                               onClick={() => handleDelete(snap.id)}
                               disabled={isActioning}
-                              className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30 transition-colors disabled:opacity-50"
+                              className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-[var(--tone-danger-fill)] text-[var(--tone-danger)] border border-[var(--tone-danger-border)] hover:border-[var(--tone-danger)] transition-colors disabled:opacity-50"
                             >
                               {t("snapshots.deleteConfirm")}
                             </button>
@@ -428,7 +427,10 @@ export function SnapshotsPanel({
                               type="button"
                               onClick={() => setConfirmRestore(snap.id)}
                               title={t("snapshots.restoreTooltip")}
-                              className={cn(ROW_ACTION, "hover:text-amber-400")}
+                              className={cn(
+                                ROW_ACTION,
+                                "hover:text-[var(--tone-warning)]"
+                              )}
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                             </button>
@@ -436,7 +438,10 @@ export function SnapshotsPanel({
                               type="button"
                               onClick={() => setConfirmDelete(snap.id)}
                               title={t("snapshots.deleteTooltip")}
-                              className={cn(ROW_ACTION, "hover:text-red-400")}
+                              className={cn(
+                                ROW_ACTION,
+                                "hover:text-[var(--tone-danger)]"
+                              )}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

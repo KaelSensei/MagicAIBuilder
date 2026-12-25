@@ -9,11 +9,11 @@ import { useFormatter, useTranslations } from "next-intl";
 import {
   Package,
   ShoppingCart,
-  Check,
   CheckCheck,
 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { motion } from "@/components/ui/motion";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import { signedOutAddsToast } from "@/hooks/signed-out-toast";
 import { useToastStore } from "@/hooks/useToast";
@@ -172,7 +172,7 @@ export function CollectionStatsPanel({
                       className={cn(
                         "font-medium",
                         pct === 100
-                          ? "text-green-400"
+                          ? "text-[var(--tone-success)]"
                           : "text-[var(--text-primary)]"
                       )}
                     >
@@ -183,7 +183,7 @@ export function CollectionStatsPanel({
                     <div
                       className={cn(
                         "h-full rounded-full transition-all duration-500",
-                        pct === 100 ? "bg-green-500" : "bg-[var(--accent)]"
+                        pct === 100 ? "bg-[var(--tone-success)]" : "bg-[var(--accent)]"
                       )}
                       style={{ width: `${pct}%` }}
                     />
@@ -209,7 +209,7 @@ export function CollectionStatsPanel({
                       </span>
                     </div>
                     {quantitySummary.unpricedQuantity > 0 && (
-                      <p className="text-[0.6875rem] text-amber-400">
+                      <p className="text-[0.6875rem] text-[var(--tone-warning)]">
                         {deckT("buyList.withoutPrice", { count: quantitySummary.unpricedQuantity })}
                       </p>
                     )}
@@ -218,8 +218,8 @@ export function CollectionStatsPanel({
 
                 {/* Complete badge */}
                 {pct === 100 && (
-                  <div className="flex items-center gap-1.5 text-green-400 text-xs">
-                    <Check className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-1.5 text-[var(--tone-success)] text-xs">
+                    <StatusIcon status="ok" />
                     {t("deckPanel.complete")}
                   </div>
                 )}
@@ -243,7 +243,7 @@ export function CollectionStatsPanel({
                       type="button"
                       onClick={handleMarkAllOwned}
                       disabled={isSyncing}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-green-500/50 text-green-400 text-xs font-medium hover:bg-green-500/10 transition-colors disabled:opacity-50"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-[var(--tone-success-border)] text-[var(--tone-success)] text-xs font-medium hover:bg-[var(--tone-success-fill)] transition-colors disabled:opacity-50"
                     >
                       <CheckCheck className="w-3.5 h-3.5" />
                       {t("deckPanel.markAllOwned")}
