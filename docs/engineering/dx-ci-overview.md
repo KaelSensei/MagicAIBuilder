@@ -49,7 +49,7 @@ The `staging` checkpoint includes QA sign-off for the critical desktop and respo
 
 ## CI / GitHub Actions
 
-Three workflows run on every push to `main` and every PR targeting `dev`, `staging` or `main`. A fourth, `e2e.yml`, runs the Playwright suite on PRs targeting `staging` or `main`, nightly on `dev` and on demand. Every push also runs the suite locally first (see [Local DX](#local-dx) and [quality-gate.md](quality-gate.md#e2e-gate)). A fifth, `mutation.yml`, runs StrykerJS on the domain folders nightly and on the PRs that change them; it is advisory. A sixth, `rules-freshness.yml`, checks no code: it watches for a new edition of the Comprehensive Rules.
+Three workflows run on every push to `main` and every PR targeting `dev`, `staging` or `main`. A fourth, `e2e.yml`, runs the Playwright suite on PRs targeting `staging` or `main`, nightly on `dev` and on demand. It is the only place the full suite runs by default (see [quality-gate.md](quality-gate.md#e2e-gate) and [ADR 0011](../adr/0011-run-the-full-suites-on-github-not-on-the-shared-machine.md)). A fifth, `mutation.yml`, runs StrykerJS on the domain folders every Sunday and on the PRs that change them; it is advisory. A sixth, `rules-freshness.yml`, checks no code: it watches for a new edition of the Comprehensive Rules.
 
 ### `ci.yml` — Main pipeline (required on `main`)
 
@@ -93,7 +93,7 @@ Each URL runs three times and is judged by its median run (`aggregationMethod: m
 
 ### `e2e.yml` — Playwright suite in Docker
 
-Runs on PRs targeting `staging` or `main`, nightly on `dev` (03:17 UTC) and on demand; not on PRs targeting `dev`, to save CI minutes. It is not a required check.
+Runs on PRs targeting `staging` or `main`, nightly on `dev` (03:17 UTC) and on demand; not on PRs targeting `dev`. GitHub does not require it, but a promotion waits for it and does not merge when it fails.
 
 ```
 docker compose -f docker-compose.e2e.yml up --build --exit-code-from e2e
@@ -104,7 +104,7 @@ docker compose -f docker-compose.e2e.yml up --build --exit-code-from e2e
 
 ### `mutation.yml` — Mutation testing (advisory)
 
-Runs nightly on `dev` (02:41 UTC), on PRs that change `src/modules/*/domain/**`, `stryker.config.mjs` or the workflow itself, and on demand. The job has `continue-on-error: true` and Stryker's `thresholds.break` is `null`: the score never blocks, and the job is not a required check. Details and the baseline: [quality-gate.md](quality-gate.md#mutation-testing-advisory).
+Runs every Sunday on `dev` (17:41 UTC), on PRs that change `src/modules/*/domain/**`, `stryker.config.mjs` or the workflow itself, and on demand. The job has `continue-on-error: true` and Stryker's `thresholds.break` is `null`: the score never blocks, and the job is not a required check. Details and the baseline: [quality-gate.md](quality-gate.md#mutation-testing-advisory).
 
 ```
 pnpm install --frozen-lockfile
@@ -151,7 +151,7 @@ Every commit now prints lint-staged's own warning, `Skipping backup because --no
 
 ### Pre-push (Husky)
 
-On every `git push`, `.husky/pre-push` runs `scripts/e2e-pre-push.sh`: the full Playwright suite in Docker (`docker-compose.e2e.yml`). A failing test blocks the push. A push whose commits change no file, such as an empty claim commit, skips the suite. `SKIP_E2E=1` skips it in an emergency. CI runs the same stack in `e2e.yml`; see [quality-gate.md](quality-gate.md#e2e-gate).
+A push starts no test run. `RUN_E2E=1 git push` first runs `scripts/e2e-pre-push.sh`, the full Playwright suite in Docker (`docker-compose.e2e.yml`), and a failing test then blocks the push. `scripts/pre-push-hook.test.ts` pins both. CI runs the same stack in `e2e.yml`; see [quality-gate.md](quality-gate.md#e2e-gate).
 
 ### Useful scripts
 

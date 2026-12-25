@@ -1,6 +1,6 @@
 ---
 name: e2e-runner
-description: Specialized agent that runs the full Playwright e2e suite in the project's Dockerized Chromium environment (docker-compose.e2e.yml) and reports pass/fail. Use before pushing to GitHub to guarantee e2e never regresses on main. Trigger on "run e2e", "e2e before push", "playwright check", or invoked by the pre-push git hook.
+description: Specialized agent that runs the full Playwright e2e suite in the project's Dockerized Chromium environment (docker-compose.e2e.yml) and reports pass/fail. Use when the owner asks for a full local run, or when GitHub cannot run it; by default the full suite runs on GitHub, nightly and on each promotion (ADR 0011). Trigger on "run e2e", "playwright check", or invoked by the pre-push git hook under RUN_E2E=1.
 tools: Bash, Read, Glob, Grep
 model: sonnet
 ---

@@ -239,7 +239,7 @@ The agent stops and asks for direction when:
 
 Coverage says which lines ran, not whether a wrong result would be noticed. Mutation testing does:
 it changes the code in small ways and checks that a test fails. StrykerJS runs on the `domain/`
-folders, advisory at first (nightly and incremental on changed files). A surviving mutant is a
+folders, advisory (every Sunday, and on a pull request that changes one). A surviving mutant is a
 missing or weak assertion.
 
 ## Further reading
