@@ -24,11 +24,11 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import {
   buildTranslationPrompt,
   prepareDescribedQuery,
-  type NaturalLanguageSearchContext,
   type NaturalLanguageSearchRequest,
-  type SearchQueryErrorCode,
   naturalLanguageSearchRequestSchema,
 } from "@/lib/search/natural-language-query";
+import type { SearchQueryErrorCode } from "@/lib/search/natural-language-answer";
+import type { NaturalLanguageSearchContext } from "@/lib/search/natural-language-context";
 
 export const runtime = "nodejs";
 

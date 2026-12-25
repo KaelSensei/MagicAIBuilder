@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 
 /** The `Dialog.Content` focus props that `useDialogFocusReturn` supplies. */
 export interface DialogFocusReturnProps {
-  readonly onOpenAutoFocus: () => void;
+  readonly onOpenAutoFocus: (event: Event) => void;
   readonly onCloseAutoFocus: (event: Event) => void;
 }
 
@@ -17,43 +17,65 @@ export interface DialogFocusReturnProps {
  * remember the element that had focus when the dialog opened and focus it
  * again on close, if it is still on the page.
  *
- * Opening still moves focus to the dialog's first control: the open handler
- * only records, it does not prevent Radix's own initial focus.
+ * Opening still moves focus to the dialog's first control, unless the dialog
+ * places it itself with `placeFocus`: the opener is recorded first either way.
  *
  * The opener can leave while the dialog is open: the collection's empty state,
  * whose "Add cards" opens the add dialog, unmounts once a first card is added.
  * `fallback` then names where focus goes instead of `<body>`. It also applies
- * when the opener is still there but disabled, and when nothing had focus as the dialog opened: the header's Import is disabled
- * while it creates a deck, and a disabled button loses focus to `<body>`.
+ * when the opener is still there but disabled, and when nothing had focus as
+ * the dialog opened: the header's Import is disabled while it creates a deck,
+ * and a disabled button loses focus to `<body>`.
+ *
+ * When another dialog has already taken the place of the one that closes
+ * (`OnDemandDialog` puts the loaded dialog where its loading state was), focus
+ * stays in it: fetching it back to the opener would make Radix's trap return it
+ * with the field's text selected, and the next letter typed would replace the
+ * ones before.
  *
  * @param fallback - the element to focus when there was no opener, or it has
  *   left the page or is disabled; read on close, and stable across renders (a `useCallback`)
+ * @param placeFocus - moves focus inside the dialog as it opens, instead of
+ *   Radix's move to its first control; stable across renders (a `useCallback`)
  * @returns props to spread onto `Dialog.Content`
  */
 export function useDialogFocusReturn(
-  fallback?: () => HTMLElement | null
+  fallback?: () => HTMLElement | null,
+  placeFocus?: () => void
 ): DialogFocusReturnProps {
   const returnTarget = useRef<HTMLElement | null>(null);
 
   return useMemo(
     () => ({
-      onOpenAutoFocus: () => {
+      onOpenAutoFocus: (event: Event) => {
         const active = document.activeElement;
         returnTarget.current =
           active instanceof HTMLElement && active !== document.body
             ? active
             : null;
+        if (!placeFocus) return;
+        event.preventDefault();
+        placeFocus();
       },
       onCloseAutoFocus: (event: Event) => {
         event.preventDefault();
         const target = returnTarget.current;
         returnTarget.current = null;
+        if (anotherDialogHasFocus(target)) return;
         // A disabled button, such as the Delete of a folder just deleted, refuses focus.
         target?.focus();
         if (target !== null && document.activeElement === target) return;
         fallback?.()?.focus();
       },
     }),
-    [fallback]
+    [fallback, placeFocus]
   );
+}
+
+/** Whether focus is inside an open dialog that `opener` is not part of. */
+function anotherDialogHasFocus(opener: HTMLElement | null): boolean {
+  const dialog = document.activeElement?.closest(
+    "[role='dialog'], [role='alertdialog']"
+  );
+  return dialog != null && !dialog.contains(opener);
 }

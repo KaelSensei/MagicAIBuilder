@@ -3,7 +3,8 @@
 import { SearchBar } from "@/components/search/SearchBar";
 import { NaturalLanguageSearch } from "@/components/search/NaturalLanguageSearch";
 import { NaturalLanguageSearchBoundary } from "@/components/search/NaturalLanguageSearchBoundary";
-import type { NaturalLanguageSearchContext, SearchDescriptionLocale } from "@/lib/search/natural-language-query";
+import type { NaturalLanguageSearchContext } from "@/lib/search/natural-language-context";
+import type { SearchDescriptionLocale } from "@/lib/search/natural-language-description";
 
 interface BuilderDescribedSearchProps {
   readonly describeActive: boolean;

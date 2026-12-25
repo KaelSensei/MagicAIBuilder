@@ -44,6 +44,11 @@ interface ModalProps {
    * opener only.
    */
   readonly returnFocusFallback?: () => HTMLElement | null;
+  /**
+   * Moves focus inside the dialog as it opens, for a dialog that starts on a field: the first
+   * control, where focus goes by default, is the close button. Stable across renders.
+   */
+  readonly placeFocus?: () => void;
 }
 
 /** Radix's Escape handler for `onEscape`: run it and keep Radix from closing through `onClose`. */
@@ -66,7 +71,7 @@ export const ModalTitle = Dialog.Title;
 /**
  * Centered modal dialog on the app's card surface.
  *
- * Focus moves to the first control on open, stays inside while open, and goes
+ * Focus moves to the first control on open, or where `placeFocus` puts it, stays inside while open, and goes
  * back to the element that opened it on close, or to `returnFocusFallback`
  * when that element has left the page. Escape and a press outside the
  * panel close it; with dialogs stacked, only the top one closes.
@@ -82,9 +87,10 @@ export function Modal({
   onKeyDown,
   onEscape,
   returnFocusFallback,
+  placeFocus,
 }: ModalProps) {
   const t = useTranslations("common");
-  const focusReturn = useDialogFocusReturn(returnFocusFallback);
+  const focusReturn = useDialogFocusReturn(returnFocusFallback, placeFocus);
 
   return (
     <Dialog.Root

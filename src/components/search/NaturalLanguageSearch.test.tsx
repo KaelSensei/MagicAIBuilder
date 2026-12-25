@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
-import { buildNaturalLanguageSearchContext } from "@/lib/search/natural-language-query";
+import { buildNaturalLanguageSearchContext } from "@/lib/search/natural-language-context";
 import { NaturalLanguageSearch } from "./NaturalLanguageSearch";
 
 const CONTEXT = buildNaturalLanguageSearchContext({
