@@ -27,11 +27,7 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  type ReadonlyURLSearchParams,
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { useRouter } from "next/navigation";
 import { comfortableScrollBehavior } from "@/lib/a11y/scroll-behavior";
 
 /** What the hook needs from its caller: the list, how to search it, and its load state. */
@@ -74,8 +70,8 @@ export interface PagedFilteredList<T> {
  * The page a `?page=N` link names, or `null` when the URL has no page or an unusable one
  * (`?page=0`, `?page=abc`, `?page=1.5`).
  */
-function pageNamedByUrl(searchParams: ReadonlyURLSearchParams): number | null {
-  const page = Number(searchParams.get("page"));
+function pageNamedByUrl(): number | null {
+  const page = Number(new URLSearchParams(window.location.search).get("page"));
   return Number.isInteger(page) && page > 0 ? page : null;
 }
 
@@ -92,14 +88,11 @@ export function usePagedFilteredList<T>({
   isLoading,
   isError,
 }: PagedFilteredListOptions<T>): PagedFilteredList<T> {
-  const searchParams = useSearchParams();
   const router = useRouter();
   const topRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
 
-  // A link may name a page; it is shown as soon as the list confirms it exists.
-  const linkedPage = pageNamedByUrl(searchParams);
-  const [currentPage, setCurrentPage] = useState(linkedPage ?? 1);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -117,11 +110,11 @@ export function usePagedFilteredList<T>({
   // The URL mirrors the page so the visitor can share or reload it.
   const writePageToUrl = useCallback(
     (page: number) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(window.location.search);
       params.set("page", String(page));
       router.replace(`?${params.toString()}`, { scroll: false });
     },
-    [router, searchParams]
+    [router]
   );
 
   // Pager navigation: show the page, write it to the URL, bring the title back into view.
@@ -149,17 +142,21 @@ export function usePagedFilteredList<T>({
   // A link may name a page the list does not have, or no page at all: the visitor then lands on
   // page 1 and the URL says so (RR-01 pins this). The page count is known only once the list has
   // loaded, so the check waits for it and runs once. A link to a page the list has is left alone:
-  // no reset, no URL write and no scroll, so the visitor sees the page they were sent to.
+  // no URL write and no scroll, so the visitor sees the page they were sent to.
+  // The address is read here, not with `useSearchParams`: that hook takes everything under it out
+  // of a prerendered page's HTML, and the cards with it
+  // (https://nextjs.org/docs/app/api-reference/functions/use-search-params#prerendering).
   const deepLinkChecked = useRef(false);
   useEffect(() => {
     if (deepLinkChecked.current || isLoading) return;
     deepLinkChecked.current = true;
     if (isError) return;
-    const landingPage = currentPage > totalPages ? 1 : currentPage;
-    if (landingPage === linkedPage) return;
+    const linkedPage = pageNamedByUrl();
+    const landingPage =
+      linkedPage !== null && linkedPage <= totalPages ? linkedPage : 1;
     setCurrentPage(landingPage);
-    writePageToUrl(landingPage);
-  }, [isLoading, isError, currentPage, totalPages, linkedPage, writePageToUrl]);
+    if (landingPage !== linkedPage) writePageToUrl(landingPage);
+  }, [isLoading, isError, totalPages, writePageToUrl]);
 
   return {
     search,

@@ -36,12 +36,28 @@ test.describe("Rules pages — what search engines are offered", () => {
     await page.goto("/fr/rules/game-changers");
 
     await expectFrenchAddress(page.locator('link[rel="canonical"]'));
-    await expectEnglishAddress(page.locator('link[rel="alternate"][hreflang="en"]'));
-    await expectFrenchAddress(page.locator('link[rel="alternate"][hreflang="fr"]'));
+    await expectEnglishAddress(
+      page.locator('link[rel="alternate"][hreflang="en"]')
+    );
+    await expectFrenchAddress(
+      page.locator('link[rel="alternate"][hreflang="fr"]')
+    );
     await expectEnglishAddress(
       page.locator('link[rel="alternate"][hreflang="x-default"]')
     );
-    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    await expect(
+      page.locator('meta[name="robots"][content*="noindex"]')
+    ).toHaveCount(0);
+  });
+
+  test("the Game Changers page arrives with its content in the HTML, not after its JavaScript", async ({
+    request,
+  }) => {
+    const response = await request.get("/fr/rules/game-changers?page=1");
+
+    // Reading the address with `useSearchParams` empties the prerendered page:
+    // its card images then wait for the JavaScript to run.
+    expect(await response.text()).toContain('type="search"');
   });
 
   test("the sitemap lists the Game Changers page with its English, French and default versions, and no date", async ({
@@ -56,8 +72,12 @@ test.describe("Rules pages — what search engines are offered", () => {
         .split("<url>")
         .find((block) => block.includes("/rules/game-changers</loc>")) ?? "";
 
-    expect(entry).toMatch(/hreflang="en" href="https?:\/\/[^/"]+\/rules\/game-changers"/);
-    expect(entry).toMatch(/hreflang="fr" href="https?:\/\/[^/"]+\/fr\/rules\/game-changers"/);
+    expect(entry).toMatch(
+      /hreflang="en" href="https?:\/\/[^/"]+\/rules\/game-changers"/
+    );
+    expect(entry).toMatch(
+      /hreflang="fr" href="https?:\/\/[^/"]+\/fr\/rules\/game-changers"/
+    );
     expect(entry).toMatch(
       /hreflang="x-default" href="https?:\/\/[^/"]+\/rules\/game-changers"/
     );

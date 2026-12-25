@@ -8,6 +8,7 @@ import {
   toScryfallLang,
 } from "@/lib/scryfall/localized";
 import type { Deck, DeckCard } from "@/lib/deck/types";
+import type { ScryfallCard } from "@/lib/scryfall/types";
 import { STALE_TIME_24H } from "@/lib/query/stale-times";
 import { useMemo } from "react";
 
@@ -31,8 +32,16 @@ export function useGameChangersList() {
  * localised query is a second, progressive layer — the page renders English
  * first and re-renders translated when (and if) the layer arrives. Loading and
  * error therefore track the English query alone.
+ *
+ * @param served - the list the server put in the page, already in the viewer's
+ *   language but with only the fields a tile draws. It is shown until the whole
+ *   list has arrived, translation included, and stays when that list fails
+ * @returns the list, its load state, and `isWhole`: false while the cards are
+ *   the served ones, which lack the rules text, prices and legalities
  */
-export function useLocalizedGameChangersList() {
+export function useLocalizedGameChangersList(
+  served: readonly ScryfallCard[] | null = null
+) {
   const locale = useLocale();
   const lang = toScryfallLang(locale);
   const english = useGameChangersList();
@@ -52,7 +61,16 @@ export function useLocalizedGameChangersList() {
     return mergeLocalizedPrintings(english.data, localized.data);
   }, [english.data, localized.data, lang]);
 
-  return { data, isLoading: english.isLoading, isError: english.isError };
+  // The served cards are translated: showing the English list before its
+  // translation arrives would turn them English for a moment.
+  const isWhole =
+    data !== undefined && (!served || lang === "en" || !localized.isPending);
+  return {
+    data: isWhole ? data : (served ?? undefined),
+    isLoading: !served && english.isLoading,
+    isError: !served && english.isError,
+    isWhole,
+  };
 }
 
 /** Returns a Set of Game Changer card names and a helper function */
