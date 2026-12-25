@@ -1,6 +1,7 @@
 /**
  * A pasted decklist adds to the rows the deck already holds: basic lands join
- * the row in full (CR 903.5b exempts them from the singleton rule), a card
+ * the row in full (CR 903.5b exempts them from the singleton rule) and the
+ * preview says so first, a card
  * takes the copies that fit and the result says how many, and undo returns
  * the row to the number it held.
  *
@@ -68,6 +69,9 @@ test("a pasted list adds its copies to the rows the deck holds, says which were 
   const dialog = page.getByRole("dialog", { name: "Import Decklist" });
   await dialog.getByRole("textbox").fill("3 Sol Ring\n10 Forest");
   await dialog.getByRole("button", { name: "Preview decklist" }).click();
+  await expect(
+    dialog.getByText("Forest: 5 in the deck, 10 more, 15 after the import")
+  ).toBeVisible();
   await dialog.getByRole("button", { name: "Import this preview" }).click();
 
   await expect(

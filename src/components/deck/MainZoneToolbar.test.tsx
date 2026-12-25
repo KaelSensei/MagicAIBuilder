@@ -82,15 +82,18 @@ describe("MainZoneToolbar", () => {
   // I-37: beside both side panels the words took a second row from the cards. jsdom applies no
   // style, so this reads the classes; `e2e/deck-editor-visual.spec.ts` measures the row.
   it.each(["Find a card", "Select several", "Collapse all"])(
-    "keeps %s as a name and a tooltip where the bar is too narrow for its words",
+    "keeps %s as a name and a tooltip where a mouse can rest and the bar is too narrow for its words",
     (name) => {
       renderToolbar();
 
       const button = screen.getByRole("button", { name });
 
-      expect(within(button).getByText(name)).toHaveClass(
-        "lg:@max-[68rem]:sr-only"
+      const words = within(button).getByText(name);
+      expect(words).toHaveClass(
+        "lg:@max-[68rem]:[@media(hover:hover)]:sr-only"
       );
+      // A touch screen shows no tooltip, so there the words stay in sight.
+      expect(words).not.toHaveClass("lg:@max-[68rem]:sr-only");
       expect(within(button).getByTitle(name)).toBeInTheDocument();
       expect(button).not.toHaveAccessibleDescription();
       expect(button.closest(".\\@container")).not.toBeNull();

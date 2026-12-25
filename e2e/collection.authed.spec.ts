@@ -157,6 +157,32 @@ test.describe("Collection page (signed in)", () => {
     await expect(quantityOf(page, "Grizzly Bears")).toHaveValue("2");
   });
 
+  // The server used to send the page of an empty collection, whose Add Card
+  // lost any press made before the page's code ran.
+  test("offers Add Card only once a press on it is answered", async ({
+    page,
+  }) => {
+    let letCodeThrough = () => {};
+    const codeMayPass = new Promise<void>((resolve) => {
+      letCodeThrough = resolve;
+    });
+    await page.route("**/_next/static/**/*.js", async (route) => {
+      await codeMayPass;
+      await route.continue();
+    });
+    await page.goto("/collection", { waitUntil: "commit" });
+    const addCard = page.getByRole("button", { name: "Add Card", exact: true });
+
+    await expect(page.getByText("Loading collection…").last()).toBeVisible();
+    await expect(addCard).toHaveCount(0);
+
+    letCodeThrough();
+    await addCard.click();
+    await expect(
+      page.getByRole("dialog", { name: "Add to Collection" })
+    ).toBeVisible();
+  });
+
   // I-06, AC-06-04: the dialog used to say "Added!" and clear its fields.
   test("keeps the choices in the add dialog when the card was not saved, and adds it on retry", async ({
     page,

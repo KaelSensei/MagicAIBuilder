@@ -14,6 +14,7 @@ import { Loader2 } from "lucide-react";
 import { PrintingSelectorModalSlot } from "@/components/card/PrintingSelectorModalSlot";
 import { useCollectionRowWrites } from "@/hooks/useCollectionRowWrites";
 import { useCollectionView } from "@/hooks/useCollectionView";
+import { useHasHydrated } from "@/hooks/useHasHydrated";
 import { usePrintingSwap } from "@/hooks/usePrintingSwap";
 import { useCollectionStore } from "@/lib/collection/store";
 import type { CollectionCard } from "@/lib/collection/types";
@@ -59,6 +60,7 @@ function CollectionLoading() {
 
 /** The collection page's content, under the app's header. */
 export function CollectionPageClient() {
+  const hasHydrated = useHasHydrated();
   const rows = useOwnedRows();
   const isLoading = useCollectionStore((state) => state.isLoading);
   const loadError = useCollectionStore((state) => state.loadError);
@@ -81,7 +83,9 @@ export function CollectionPageClient() {
     void loadCollection();
   }, [loadCollection]);
 
-  if (isLoading) return <CollectionLoading />;
+  // The server has not read the collection: without this its page would say
+  // "empty", with buttons that lose every press made before the hydration.
+  if (!hasHydrated || isLoading) return <CollectionLoading />;
 
   if (loadError && rows.length === 0) {
     return (

@@ -12,7 +12,7 @@
     "unavailable": "Card search is unavailable right now. Try again in a moment.",
     "rejectedQuery": "Scryfall could not read this search. Check its syntax."
   },
-  "resultCount": "{count, number} results",
+  "resultCount": "{count, plural, one {# result} other {# results}}",
   "gridView": "Grid view",
   "listView": "List view",
   "viewMode": "Result view",
