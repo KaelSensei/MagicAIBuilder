@@ -136,6 +136,12 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Card packages, in the Stats panel",
   },
   {
+    file: "src/components/deck/ThemeAlternatives.tsx",
+    loadedBy: "src/components/deck/ThemeAlternativesSlot.tsx",
+    shown:
+      "after a press on Find on-theme alternatives, in Deck details' Theme panel",
+  },
+  {
     file: "src/components/deck/OpeningSimulationPanel.tsx",
     loadedBy: "src/components/deck/OpeningSimulationSlot.tsx",
     shown: "after a press on Simulated Opening Hands, in the Stats panel",
