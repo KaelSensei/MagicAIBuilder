@@ -125,9 +125,9 @@ function nextGroupStart(
   options: readonly QuickAddOption[],
   activeIndex: number
 ): QuickAddOption | undefined {
-  const isGroupStart = (option: QuickAddOption, index: number) =>
-    option.kind !== options[index - 1]?.kind;
-  const starts = options.filter(isGroupStart);
+  const starts = options.filter(
+    (option, index) => option.kind !== options[index - 1]?.kind
+  );
   const next = starts.find((start) => options.indexOf(start) > activeIndex);
   const target = next ?? starts.at(-1);
   // A lone group of cards has no group to go to.
