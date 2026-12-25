@@ -161,7 +161,8 @@
     "quantity": "The new quantity of {name} was not saved. Try again.",
     "printing": "The printing of {name} was not changed. Try again.",
     "printingsLoad": "Could not load the printings of {name}. Try again.",
-    "signedOut": "The change to {name} was not saved: your session has ended. Sign in again."
+    "signedOut": "The change to {name} was not saved: your session has ended. Sign in again.",
+    "signedOutAll": "{count, plural, one {# card was not added} other {# cards were not added}} to your collection: your session has ended. Sign in again."
   },
   "ownership": {
     "owned": "Owned",

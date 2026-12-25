@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/components/ui/utils";
+import { signedOutAddsToast } from "@/hooks/signed-out-toast";
 import { useToastStore } from "@/hooks/useToast";
 import { useCollectionStore } from "@/lib/collection/store";
 import {
@@ -70,7 +71,8 @@ export function CollectionStatsPanel({
   /**
    * Adds every missing copy to the collection. Copies the server did not save
    * stay missing, so the button sends only those next time; one toast counts
-   * them, in copies as the panel does (I-06 AC-06-04).
+   * them, in copies as the panel does (I-06 AC-06-04). Once the session has
+   * ended no press can work, and the toast links to sign-in instead.
    */
   const handleMarkAllOwned = useCallback(async () => {
     const missing = getMissingCards();
@@ -85,7 +87,15 @@ export function CollectionStatsPanel({
     const notSaved = await bulkAddToCollection(inputs);
     if (notSaved.length === 0) return;
     const count = notSaved.reduce((sum, card) => sum + (card.quantity ?? 1), 0);
-    useToastStore.getState().add("error", t("notSaved.addedAll", { count }));
+    const { sessionEnded } = useCollectionStore.getState();
+    useToastStore
+      .getState()
+      .add(
+        "error",
+        sessionEnded
+          ? signedOutAddsToast(count)
+          : t("notSaved.addedAll", { count })
+      );
   }, [getMissingCards, bulkAddToCollection, t]);
 
   if (!session?.user) {

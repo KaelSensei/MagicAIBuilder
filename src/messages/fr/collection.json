@@ -161,7 +161,8 @@
     "quantity": "La nouvelle quantité de {name} n’a pas été enregistrée. Réessayez.",
     "printing": "L’édition de {name} n’a pas été changée. Réessayez.",
     "printingsLoad": "Impossible de charger les éditions de {name}. Réessayez.",
-    "signedOut": "Le changement sur {name} n’a pas été enregistré : votre session a expiré. Reconnectez-vous."
+    "signedOut": "Le changement sur {name} n’a pas été enregistré : votre session a expiré. Reconnectez-vous.",
+    "signedOutAll": "{count, plural, one {# carte n’a pas été ajoutée} other {# cartes n’ont pas été ajoutées}} à votre collection : votre session a expiré. Reconnectez-vous."
   },
   "ownership": {
     "owned": "Possédée",
