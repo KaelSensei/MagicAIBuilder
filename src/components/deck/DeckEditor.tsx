@@ -12,6 +12,7 @@ import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { ColorIdentityBanner } from "@/components/deck/ColorIdentityBanner";
+import { useSelectAllCommand } from "@/hooks/useSelectAllCommand";
 import { selectAllOnShortcut } from "@/components/deck/card-picking";
 import { CompanionZone } from "@/components/deck/CompanionZone";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
@@ -175,6 +176,8 @@ function DeckEditorPanel({
   // Without a card on screen to tick, Ctrl+A keeps the browser's meaning.
   const hasCardsToTick =
     activeZone === "main" && selection.isOffered && shownCards.length > 0;
+  const selectAll = hasCardsToTick ? selection.selectAll : null;
+  useSelectAllCommand(selectAll);
   // An ungrouped deck without cards still has one group, with nothing to fold,
   // and the filter holds every group open.
   const foldableKeys =
@@ -215,9 +218,7 @@ function DeckEditorPanel({
       // Not a control: it reads the keys of the controls inside it. A `div`
       // means nothing to a screen reader, with `none` or without a role.
       role="none"
-      onKeyDown={
-        hasCardsToTick ? selectAllOnShortcut(selection.selectAll) : undefined
-      }
+      onKeyDown={selectAll ? selectAllOnShortcut(selectAll) : undefined}
     >
       {/* Commander zone */}
       {(deck.commander || formatHasCommander) && (

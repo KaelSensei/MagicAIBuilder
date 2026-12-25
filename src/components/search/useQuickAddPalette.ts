@@ -4,28 +4,36 @@
  * the line that says what was just added, and what the combobox's keys do.
  *
  * Card catalog, quick add (I-37 slices 11.4, 22 and 23). The arrows move the
- * highlight through the cards then the decks and keep it inside the list; Page
- * Down goes to the decks (`quick-add-options`). On a card, Enter adds to the
- * main deck, Shift+Enter to the sideboard, Alt+Enter to considering
- * (`zoneForQuickAddChord`); on a deck, Enter opens it. Alt+R switches the
+ * highlight through the cards, the decks then the commands and keep it inside
+ * the list; Page Down goes to the next group (`quick-add-options`). On a card,
+ * Enter adds to the zone on screen, Shift+Enter to the sideboard, Alt+Enter to
+ * considering (`zoneForQuickAddChord`); on a deck, Enter opens it; on a command,
+ * Enter closes the palette and runs it. Alt+R switches the
  * reading. Typing puts the highlight back on the first result and clears the
  * "added" line.
  *
  * Not responsible for: the line, the reading or the cards, which the host
- * owns; finding the decks (`useQuickOpenDecks`); the Ctrl+K / ⌘K shortcut,
+ * owns; finding the decks (`useQuickOpenDecks`) or listing the
+ * commands (`useBuilderCommands`); the Ctrl+K / ⌘K shortcut,
  * which `QuickAddPaletteHost` handles.
  *
  * @module search/useQuickAddPalette
  */
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { QuickAddPhase } from "@/components/search/QuickAddPhaseMessage";
+import {
+  useBuilderCommands,
+  type BuilderCommandContext,
+} from "@/components/search/useBuilderCommands";
 import { useQuickOpenDecks } from "@/hooks/useQuickOpenDecks";
 import type { DeckZone } from "@/lib/deck/types";
+import { findCommands } from "@/lib/search/find-commands";
 import {
   activeOptionIndex,
   moveHighlight,
   quickAddOptions,
+  type QuickAddCommand,
   type QuickAddOption,
 } from "@/lib/search/quick-add-options";
 import {
@@ -45,24 +53,33 @@ export interface QuickAddPaletteInput {
   readonly onReadingChange: (reading: QuickAddReading) => void;
   readonly onTextChange: (text: string) => void;
   readonly onAdd: (card: ScryfallCard, zone: DeckZone) => void;
+  /** The zone whose tab is open, which Enter adds to; the main deck by default. */
+  readonly zone?: DeckZone;
+  /** The builder page's part of its commands; left out, none is listed. */
+  readonly builder?: BuilderCommandContext;
 }
 
 /** What the palette renders from: the options, the highlight and the handlers. */
 export interface QuickAddPaletteState {
-  /** The cards, then the player's decks that match the line. */
+  /** The cards, the player's decks and the commands that match the line. */
   readonly options: readonly QuickAddOption[];
   readonly active: QuickAddOption | undefined;
   /** True when some of the player's decks could not be read. */
   readonly decksIncomplete: boolean;
   /** The "Added … to …" line, or null before an add and after typing. */
   readonly notice: string | null;
-  /** A pressed option: adds the card to the main deck, or opens the deck. */
+  /** A pressed option: adds the card to the zone on screen, opens the deck or runs the command. */
   readonly choose: (option: QuickAddOption) => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   readonly onTextChange: (text: string) => void;
+  /** For the dialog: runs the chosen command once it has closed. */
+  readonly onClosed: () => void;
 }
 
 const NO_CARDS: readonly ScryfallCard[] = [];
+
+/** Under the cards and the decks a line finds, a few commands, no more. */
+const MAX_COMMANDS = 3;
 
 /**
  * The palette's options, highlight, notice and keyboard.
@@ -75,7 +92,7 @@ export function useQuickAddPalette(
 ): QuickAddPaletteState {
   const t = useTranslations("search");
   const zones = useTranslations("card");
-  const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
+  const [highlightedKey, setHighlightedKey] = useHighlightedKey(input.open);
   const [notice, setNotice] = useState<string | null>(null);
   // A line read as rules text is not the name of a deck.
   const quickOpen = useQuickOpenDecks({
@@ -83,31 +100,41 @@ export function useQuickAddPalette(
     line: input.reading === "name" ? input.text : "",
   });
   const cards = input.phase === "results" ? input.cards : NO_CARDS;
-  const options = useMemo(
-    () => quickAddOptions(cards, quickOpen.decks),
-    [cards, quickOpen.decks]
-  );
+  const openZone = input.zone ?? "main";
+  const commands = useMatchingCommands(input);
+  const options = quickAddOptions(cards, quickOpen.decks, commands);
+  const { runOnceClosed, onClosed } = useCommandAfterClose();
   const activeIndex = activeOptionIndex(options, {
     key: highlightedKey,
     noCardFound: input.phase === "empty",
   });
   const active = options[activeIndex];
 
-  function choose(option: QuickAddOption, zone: DeckZone = "main") {
-    if (option.kind === "card") {
-      input.onAdd(option.card, zone);
-      setNotice(
-        t("quickAdd.added", {
-          name: option.card.name,
-          zone: zoneName(zone, zones),
-        })
-      );
-      return;
+  function addCard(card: ScryfallCard, zone: DeckZone) {
+    input.onAdd(card, zone);
+    setNotice(
+      t("quickAdd.added", { name: card.name, zone: zoneName(zone, zones) })
+    );
+  }
+
+  function choose(option: QuickAddOption) {
+    switch (option.kind) {
+      case "card":
+        addCard(option.card, openZone);
+        return;
+      case "deck":
+        input.onOpenChange(false);
+        quickOpen.openDeck(option.deck);
+        return;
+      case "command":
+        // Its row says why it cannot act; the palette stays open.
+        if (option.command.unavailable !== null) return;
+        runOnceClosed(option.command.run);
+        input.onOpenChange(false);
+        return;
     }
-    // The zones are for cards: Shift+Enter and Alt+Enter open no deck.
-    if (zone !== "main") return;
-    input.onOpenChange(false);
-    quickOpen.openDeck(option.deck);
+    const _exhaustive: never = option;
+    return _exhaustive;
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -121,10 +148,12 @@ export function useQuickAddPalette(
       showOption(next);
       return;
     }
-    const zone = zoneForQuickAddChord(event);
+    const zone = zoneForQuickAddChord(event, openZone);
     if (!zone || !active) return;
     event.preventDefault();
-    choose(active, zone);
+    if (active.kind === "card") addCard(active.card, zone);
+    // The zones are for cards: Shift+Enter and Alt+Enter open and run nothing.
+    else if (!event.shiftKey && !event.altKey) choose(active);
   }
 
   function onTextChange(text: string) {
@@ -138,17 +167,74 @@ export function useQuickAddPalette(
     active,
     decksIncomplete: quickOpen.incomplete,
     notice,
-    choose: (option) => choose(option),
+    choose,
     onKeyDown,
     onTextChange,
+    onClosed,
   };
+}
+
+/**
+ * The key of the option the player went to. Each opening starts with none:
+ * Enter must not run again the command an earlier opening left highlighted.
+ *
+ * @param open - Whether the palette is open
+ * @returns The key, or null when the player chose nothing, and its setter
+ */
+function useHighlightedKey(open: boolean) {
+  const highlight = useState<string | null>(null);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    highlight[1](null);
+  }
+  return highlight;
+}
+
+/**
+ * The page's commands that answer the line: all of them over an empty line, and
+ * none for a line of rules text.
+ *
+ * @param input - The line, its reading and the page's part
+ * @returns The commands to list
+ */
+function useMatchingCommands(
+  input: QuickAddPaletteInput
+): readonly QuickAddCommand[] {
+  const commands = useBuilderCommands(input.builder);
+  if (input.reading === "oracle" && input.text.trim() !== "") return [];
+  return findCommands(commands, input.text, MAX_COMMANDS);
+}
+
+/**
+ * Keeps the chosen command until the palette has closed and given the focus
+ * back, so that a dialog it opens returns the focus to the palette's opener,
+ * and a field it focuses keeps the focus.
+ *
+ * @returns `runOnceClosed`, which receives the command, and `onClosed`, for the
+ *   palette's `Modal`
+ */
+function useCommandAfterClose(): {
+  readonly runOnceClosed: (run: () => void) => void;
+  readonly onClosed: () => void;
+} {
+  const waiting = useRef<(() => void) | null>(null);
+  const runOnceClosed = useCallback((run: () => void) => {
+    waiting.current = run;
+  }, []);
+  const onClosed = useCallback(() => {
+    const run = waiting.current;
+    waiting.current = null;
+    run?.();
+  }, []);
+  return { runOnceClosed, onClosed };
 }
 
 /**
  * The id of an option's element. The combobox points at it with
  * `aria-activedescendant`.
  *
- * @param option - A card or a deck of the list
+ * @param option - A card, a deck or a command of the list
  * @returns The element's id
  */
 export function quickAddOptionId(option: QuickAddOption): string {
