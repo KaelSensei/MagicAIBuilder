@@ -172,7 +172,7 @@ export function PrintingSelectorModal({
                     <div key={printing.id} className="flex flex-col gap-1.5">
                       <button
                         type="button"
-                        aria-label={`${printing.name} — ${printing.set_name ?? printing.set}`}
+                        aria-label={`${resolveLocalizedText(printing).name} — ${printing.set_name ?? printing.set}`}
                         onClick={() => {
                           onSelect(printing);
                           onClose();
@@ -196,7 +196,8 @@ export function PrintingSelectorModal({
                       >
                         <Image
                           src={getCardImageUri(printing, "grid")}
-                          alt={`${printing.name} — ${printing.set_name}`}
+                          // The button around it names the printing.
+                          alt=""
                           width={220}
                           height={308}
                           className="block w-full h-auto"
@@ -221,7 +222,7 @@ export function PrintingSelectorModal({
                   <div className="overflow-hidden rounded-[4.75%] border border-(--border)">
                     <Image
                       src={getCardImageUri(previewedPrinting, "display")}
-                      alt={`${previewedPrinting.name} — enlarged preview`}
+                      alt={t("previewOf", { name })}
                       width={336}
                       height={468}
                       className="block w-full h-auto"

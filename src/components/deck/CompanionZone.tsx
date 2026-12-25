@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { CardTooltip } from "@/components/card/CardTooltip";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import {
   companionsWorkIn,
   detectCompanionConditionFromDeckCard,
@@ -30,6 +31,7 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
   const tWarning = useTranslations("deck.deckWarning");
   const setCompanion = useDeckStore((s) => s.setCompanion);
   const companion = deck.companion;
+  const companionName = useLocalizedDeckName(companion?.name ?? "");
   const works = companionsWorkIn(deck.format);
 
   const condition = useMemo(
@@ -60,7 +62,7 @@ export function CompanionZone({ deck, deckViewMode }: CompanionZoneProps) {
       {deckViewMode !== "grid" && (
         <CardTooltip card={companion}>
           <span className="text-sm text-[var(--text-primary)] font-medium cursor-default hover:text-[var(--accent-text)] transition-colors">
-            {companion.name}
+            {companionName}
           </span>
         </CardTooltip>
       )}

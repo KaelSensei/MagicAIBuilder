@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, type ReactNode } from "react";
 import { useLocalizedDeckIndex } from "@/hooks/useLocalizedDeckIndex";
+import type { CardFace, DeckCard } from "@/lib/deck/types";
 import type { LocalizedCardText } from "@/lib/scryfall/localized";
 
 const EMPTY_INDEX: ReadonlyMap<string, LocalizedCardText> = new Map();
@@ -53,6 +54,27 @@ export function useLocalizedDeckName(englishName: string): string {
  */
 export function useLocalizedDeckText(englishName: string): LocalizedCardText | null {
   return useContext(LocalizedDeckTextContext).get(englishName) ?? null;
+}
+
+/**
+ * Both faces of a double-faced card under the names its translated printing
+ * gives them, for a surface that turns the card over. Display only. A face
+ * without a translation keeps its English name.
+ *
+ * @param card - the deck's card, with the faces stored on it
+ * @returns the front and the back, or undefined for a card with one face
+ */
+export function useLocalizedFaces({
+  name,
+  cardFaces,
+}: Pick<DeckCard, "name" | "cardFaces">): [CardFace, CardFace] | undefined {
+  const localized = useLocalizedDeckText(name);
+  if (!cardFaces || !localized) return cardFaces;
+  const [front, back] = cardFaces;
+  return [
+    { ...front, name: localized.name },
+    { ...back, name: localized.backName ?? back.name },
+  ];
 }
 
 /**
