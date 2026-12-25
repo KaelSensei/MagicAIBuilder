@@ -23,13 +23,23 @@ describe("BanlistAlert", () => {
     expect(screen.queryByText(/banned in commander/i)).toBeNull();
     expect(screen.queryByText(/color identity violations/i)).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /toggle deck warnings/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /toggle deck warnings/i })
+    );
     expect(screen.getByText(/banned in commander/i)).toBeDefined();
     expect(screen.getByText(/color identity violations/i)).toBeDefined();
     expect(screen.getByText(/commander ban list/i)).toBeDefined();
-    expect(screen.getByText(/remove or replace the banned card/i)).toBeDefined();
-    expect(screen.getByText(/mana symbols outside your commander's color identity/i)).toBeDefined();
-    expect(screen.getByText(/replace each card with one inside the commander's colors/i)).toBeDefined();
+    expect(
+      screen.getByText(/remove or replace the banned card/i)
+    ).toBeDefined();
+    expect(
+      screen.getByText(/mana symbols outside your commander's color identity/i)
+    ).toBeDefined();
+    expect(
+      screen.getByText(
+        /replace each card with one inside the commander's colors/i
+      )
+    ).toBeDefined();
   });
 
   it("renders the dismiss button when onDismiss is provided", () => {
@@ -41,7 +51,9 @@ describe("BanlistAlert", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: /dismiss deck warnings/i })).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: /dismiss deck warnings/i })
+    ).toBeDefined();
   });
 
   it("calls onDismiss when the dismiss button is clicked", () => {
@@ -54,7 +66,9 @@ describe("BanlistAlert", () => {
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /dismiss deck warnings/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /dismiss deck warnings/i })
+    );
     expect(onDismiss).toHaveBeenCalledOnce();
   });
 
@@ -67,7 +81,9 @@ describe("BanlistAlert", () => {
       />
     );
 
-    expect(screen.getByText("1 card can't work")).toBeDefined();
+    expect(
+      screen.getByText("1 card can't work with this commander")
+    ).toBeDefined();
 
     fireEvent.click(
       screen.getByRole("button", { name: /toggle deck warnings/i })
@@ -97,7 +113,9 @@ describe("BanlistAlert", () => {
       { locale: "fr" }
     );
 
-    expect(screen.getByText("1 carte inopérante")).toBeDefined();
+    expect(
+      screen.getByText("1 carte inopérante avec ce commandant")
+    ).toBeDefined();
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -112,4 +130,48 @@ describe("BanlistAlert", () => {
       "L’identité couleur de votre commandant ne contient aucune couleur : cette carte ne produit aucun mana, pas même incolore."
     );
   });
+
+  it.each([
+    {
+      locale: "en" as const,
+      summary: "1 card can't work with this commander",
+      toggle: /toggle deck warnings/i,
+      citation: "CR 205.3e, 205.3h, 205.3m",
+      reason:
+        "Your commander has no creature type (Shrine, for example, is an enchantment type), so its triggered abilities don't trigger an additional time. This card only works with your other creatures.",
+    },
+    {
+      locale: "fr" as const,
+      summary: "1 carte inopérante avec ce commandant",
+      toggle: /afficher\/masquer les avertissements/i,
+      citation: "Règles complètes 205.3e, 205.3h, 205.3m",
+      reason:
+        "Votre commandant n’a aucun type de créature (Reliquaire, par exemple, est un type d’enchantement) : ses capacités déclenchées ne se déclenchent pas une fois de plus. Cette carte ne fonctionne qu’avec vos autres créatures.",
+    },
+  ])(
+    "says in $locale why Roaming Throne does nothing for a commander without a creature type",
+    ({ locale, summary, toggle, citation, reason }) => {
+      renderWithIntl(
+        <BanlistAlert
+          bannedCards={[]}
+          colorViolations={[]}
+          rulesIssues={[
+            {
+              cardId: "throne",
+              cardName: "Roaming Throne",
+              rule: "commander-without-creature-type",
+            },
+          ]}
+        />,
+        { locale }
+      );
+
+      expect(screen.getByText(summary)).toBeDefined();
+      fireEvent.click(screen.getByRole("button", { name: toggle }));
+      const finding = screen.getByRole("listitem");
+      expect(finding.textContent).toContain("Roaming Throne");
+      expect(finding.textContent).toContain(citation);
+      expect(finding.textContent).toContain(reason);
+    }
+  );
 });
