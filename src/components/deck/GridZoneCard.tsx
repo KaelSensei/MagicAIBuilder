@@ -166,7 +166,7 @@ export function GridZoneCard({
       </button>
       <ColorIdentityViolationLabel
         isViolation={isViolation}
-        className="mt-1 block text-center"
+        className="mt-1 block whitespace-normal text-center text-clip"
       />
       {/* Outside every button of the tile: a <details> inside one is invalid HTML. */}
       <RulebreakerAdmissionNote

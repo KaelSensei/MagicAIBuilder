@@ -51,7 +51,7 @@ function CommandZoneTile({
       <CommandZoneRemoveButton label={removeLabel} onRemove={onRemove} />
       <ColorIdentityViolationLabel
         isViolation={isViolation}
-        className="mt-1 block text-center"
+        className="mt-1 block whitespace-normal text-center text-clip"
       />
     </div>
   );
