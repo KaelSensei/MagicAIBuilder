@@ -14,7 +14,7 @@ import {
 import { PrimerBlockView } from "@/components/profile/PrimerBlocks";
 import { cn } from "@/components/ui/utils";
 import { primerCardIndex } from "@/lib/community/primer-card-links";
-import { parsePrimer } from "@/lib/community/primer-markdown";
+import { keyPrimerBlocks, parsePrimer } from "@/lib/community/primer-markdown";
 import type { GamePieceEntry } from "@/lib/deck/game-pieces";
 import type { TableCard } from "@/lib/deck/table-deck-groups";
 import type { TokenLibraryEntry } from "@/lib/deck/token-library";
@@ -131,13 +131,12 @@ export function PrimerPart({ primer }: { readonly primer: string }) {
       </Part>
     );
   }
-  const blocks = parsePrimer(primer);
+  const blocks = keyPrimerBlocks(parsePrimer(primer));
   return (
     <Part title={t("primer")}>
       <p className="text-sm">{t("primerLinks")}</p>
-      {blocks.map((block, index) => (
-        // The saved text never changes while it is read, so its order is its key.
-        <PrimerBlockView key={index} block={block} cards={NO_CARD_LINKS} />
+      {blocks.map(({ key, node }) => (
+        <PrimerBlockView key={key} block={node} cards={NO_CARD_LINKS} />
       ))}
     </Part>
   );
