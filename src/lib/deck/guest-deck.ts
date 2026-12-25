@@ -130,11 +130,13 @@ export function loadGuestDeck(): Deck | null {
  * browser blocks storage or the quota is full: the deck stays in memory only.
  *
  * @param deck - the guest deck to keep
+ * @returns whether the browser kept it
  */
-export function saveGuestDeck(deck: Deck): void {
-  withGuestStorage((storage) => {
+export function saveGuestDeck(deck: Deck): boolean {
+  return withGuestStorage((storage) => {
     storage.setItem(GUEST_DECK_STORAGE_KEY, serializeGuestDeck(deck));
-  }, undefined);
+    return true;
+  }, false);
 }
 
 /**

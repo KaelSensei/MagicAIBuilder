@@ -7,6 +7,7 @@
  * `safe-*` utilities and checks what they add.
  */
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { Footer } from "./Footer";
@@ -18,5 +19,15 @@ describe("Footer", () => {
     renderWithIntl(<Footer />);
 
     expect(screen.getByRole("contentinfo")).toHaveClass("pt-6", "safe-pb-6");
+  });
+
+  it("opens the keyboard shortcut list from its button", async () => {
+    renderWithIntl(<Footer />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Shortcuts" }));
+
+    expect(
+      await screen.findByRole("dialog", { name: "Keyboard Shortcuts" })
+    ).toBeVisible();
   });
 });
