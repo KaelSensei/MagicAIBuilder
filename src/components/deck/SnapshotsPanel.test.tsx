@@ -23,7 +23,6 @@ import { SnapshotsPanel } from "./SnapshotsPanel";
 import { useToastStore } from "@/hooks/useToast";
 import { logger } from "@/lib/logger";
 import { setupMsw } from "@/test/msw";
-import { renderWithIntl } from "@/test/render-with-intl";
 import { renderWithProviders } from "@/test/render";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
@@ -71,7 +70,7 @@ function serveSnapshotHolding(cardCount: number): void {
 describe("SnapshotsPanel", () => {
   it("opens and closes the snapshot list from a named disclosure button that reports whether the list is open", async () => {
     const user = userEvent.setup();
-    renderWithIntl(
+    renderWithProviders(
       <SnapshotsPanel deckId={DECK_ID} currentDeck={HUNDRED_CARD_DECK} />
     );
 
@@ -91,7 +90,7 @@ describe("SnapshotsPanel", () => {
   });
 
   it("names the disclosure button in the player's language", () => {
-    renderWithIntl(<SnapshotsPanel deckId={DECK_ID} currentDeck={aDeck()} />, {
+    renderWithProviders(<SnapshotsPanel deckId={DECK_ID} currentDeck={aDeck()} />, {
       locale: "fr",
     });
 
@@ -104,7 +103,7 @@ describe("SnapshotsPanel", () => {
   // is not a name, so the snapshot's name field carries its own.
   it("names the snapshot's name field for a screen reader and keeps the example as its placeholder", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<SnapshotsPanel deckId={DECK_ID} currentDeck={aDeck()} />);
+    renderWithProviders(<SnapshotsPanel deckId={DECK_ID} currentDeck={aDeck()} />);
 
     await user.click(screen.getByRole("button", { name: "Save" }));
 
@@ -115,7 +114,7 @@ describe("SnapshotsPanel", () => {
 
   it("names the snapshot's name field in French", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<SnapshotsPanel deckId={DECK_ID} currentDeck={aDeck()} />, {
+    renderWithProviders(<SnapshotsPanel deckId={DECK_ID} currentDeck={aDeck()} />, {
       locale: "fr",
     });
 

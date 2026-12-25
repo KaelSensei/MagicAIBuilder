@@ -27,6 +27,14 @@ export interface SavedVersion {
   readonly cards: readonly PlayableSnapshotCard[];
 }
 
+/**
+ * The query key of a deck's snapshot list. Whoever saves or deletes a snapshot invalidates it, so
+ * that a list open elsewhere in the builder follows.
+ */
+export function snapshotListKey(deckId: string): readonly string[] {
+  return ["deck-snapshots", deckId];
+}
+
 /** Longest wait for a read of the snapshots, matching the other deck loading deadlines. */
 export const SNAPSHOT_LIST_TIMEOUT_MS = 15_000;
 
