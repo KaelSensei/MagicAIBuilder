@@ -13,12 +13,7 @@
  * @module deck/DeckPrimerPreview
  */
 import { useId, useMemo } from "react";
-import {
-  keyPrimerSiblings,
-  parsePrimer,
-  primerInlineText,
-  type PrimerBlock,
-} from "@/lib/community/primer-markdown";
+import { keyPrimerBlocks, parsePrimer } from "@/lib/community/primer-markdown";
 import {
   primerCardIndex,
   unresolvedPrimerCardNames,
@@ -39,22 +34,6 @@ interface DeckPrimerPreviewProps {
   readonly unresolvedLabel: string;
   /** Height and scroll classes for the rendered body, shared with the source pane. */
   readonly bodyClassName: string;
-}
-
-/** What a block says, for its sibling key: two equal blocks get distinct keys by occurrence. */
-function blockContent(block: PrimerBlock): string {
-  switch (block.kind) {
-    case "heading":
-      return `heading:${block.text}`;
-    case "paragraph":
-      return `paragraph:${primerInlineText(block.content)}`;
-    case "list":
-      return `list:${block.items.map(primerInlineText).join("\n")}`;
-    default: {
-      const unhandled: never = block;
-      return unhandled;
-    }
-  }
 }
 
 /**
@@ -101,10 +80,7 @@ export function DeckPrimerPreview({
 }: DeckPrimerPreviewProps) {
   const labelId = useId();
   const blocks = useMemo(() => parsePrimer(markdown), [markdown]);
-  const keyedBlocks = useMemo(
-    () => keyPrimerSiblings(blocks, blockContent),
-    [blocks]
-  );
+  const keyedBlocks = useMemo(() => keyPrimerBlocks(blocks), [blocks]);
   const cardIndex = useMemo(() => primerCardIndex(cards), [cards]);
   const unresolved = useMemo(
     () => unresolvedPrimerCardNames(blocks, cardIndex),
