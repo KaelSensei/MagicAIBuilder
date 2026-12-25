@@ -4,7 +4,13 @@
  * the keep rule and the table it is played by, and what the simulation assumes. Real timers: a run
  * lasts a fraction of a second.
  */
-import { act, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
@@ -229,13 +235,16 @@ describe("a run of the simulation", () => {
 
   it("stops when the panel closes: opened again, it holds no result", async () => {
     const { user } = await open(DECK);
-    await typeSeed(user, "42{Enter}");
-    expect(screen.getByRole("status")).toHaveTextContent("Simulating…");
+    await typeSeed(user, "42");
     const button = screen.getByRole("button", {
       name: "Simulated Opening Hands",
     });
     const shuffles = vi.spyOn(Math, "imul");
-    await user.click(button);
+    // A run plays in timer tasks and none runs between these two presses, so
+    // it is under way when the panel closes, on a slow machine too.
+    fireEvent.click(screen.getByRole("button", { name: "Run the simulation" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Simulating…");
+    fireEvent.click(button);
     shuffles.mockClear();
     await new Promise((resolve) => setTimeout(resolve, 100));
     // The seeded generator mixes every word with Math.imul: none after the panel closed.

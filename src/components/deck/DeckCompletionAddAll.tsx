@@ -151,7 +151,10 @@ export function DeckCompletionAddAll({
       <Button
         aria-disabled={isBusy}
         className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-        onClick={() => whenIdle(press)}
+        // The second click of a double click may land once "Add" has become "Undo": it is not a new wish.
+        onClick={({ detail }) => {
+          if (detail < 2) whenIdle(press);
+        }}
       >
         {t(step, { what: describe(shown) })}
       </Button>
