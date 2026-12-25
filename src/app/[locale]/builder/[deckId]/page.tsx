@@ -73,6 +73,7 @@ import type { SearchFilters as Filters } from "@/lib/scryfall/search-types";
 import { NO_SEARCH_FILTERS } from "@/lib/scryfall/search-filters";
 import { emptySearchNextStep } from "@/components/builder/empty-search-next-step";
 import { focusSearchField } from "@/components/builder/focus-search-field";
+import { useShowSearchField } from "@/components/builder/useShowSearchField";
 import { togglePick, type SearchPick } from "@/components/builder/search-pick";
 import type { DeckCard, CardCategory, DeckZone } from "@/lib/deck/types";
 import { getFormatConfig, type DeckFormat } from "@/lib/deck/formats";
@@ -639,11 +640,7 @@ export default function BuilderPage() {
     });
     focusSearchField(searchControlsRef.current);
   };
-  // Quick add's "Go to the card search", in whichever search tab is open.
-  const showSearchField = () => {
-    flushSync(() => showPanel("search"));
-    focusSearchField(searchControlsRef.current);
-  };
+  const showSearchField = useShowSearchField(showPanel, searchControlsRef);
   const { startPanelWanted, dismissStartPanel } = useOnboardingContext();
   // Where focus goes when the control that had it left with the start panel.
   const deckNameButton = useCallback(() => nameButtonRef.current, []);

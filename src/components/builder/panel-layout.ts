@@ -31,16 +31,26 @@ export function panelVisibilityClass(
 }
 
 /**
- * Lays the panels out: a column on a phone, over its tab bar; on a tablet the
- * two panels over their bar, the one beside the deck 300 px wide as from `lg`
- * up; a row from `lg` up.
+ * On a tablet, the two panels over their bar, the one beside the deck 300 px
+ * wide as from `lg` up. The loading skeletons share it, so that nothing moves
+ * when the deck arrives.
  */
-export function panelsLayoutClass(beside: BesidePanel): string {
+export function tabletPanelsClass(beside: BesidePanel): string {
   return cn(
-    "relative flex flex-1 overflow-hidden max-md:flex-col",
     "md:max-lg:grid md:max-lg:grid-rows-[minmax(0,1fr)_auto]",
     beside === "search"
       ? "md:max-lg:grid-cols-[300px_minmax(0,1fr)]"
       : "md:max-lg:grid-cols-[minmax(0,1fr)_300px]"
+  );
+}
+
+/**
+ * Lays the panels out: a column on a phone, over its tab bar;
+ * {@link tabletPanelsClass} on a tablet; a row from `lg` up.
+ */
+export function panelsLayoutClass(beside: BesidePanel): string {
+  return cn(
+    "relative flex flex-1 overflow-hidden max-md:flex-col",
+    tabletPanelsClass(beside)
   );
 }

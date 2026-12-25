@@ -41,6 +41,10 @@ setupMsw(
   http.get("/api/cache/search", () =>
     HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
   ),
+  // The set field asks for its list once it takes the focus.
+  http.get("https://api.scryfall.com/sets", () =>
+    HttpResponse.json({ object: "list", has_more: false, data: [] })
+  ),
   http.post("/api/combos", () => HttpResponse.json({ combos: [] })),
   http.get("/api/search/translate", () =>
     HttpResponse.json({ available: false })
@@ -172,6 +176,30 @@ describe("the builder's two panels on a tablet (I-117 requirement 3.4)", () => {
     expect(onTablet()).toEqual(["deck", "stats"]);
     expect(onPhone()).toEqual(["stats"]);
   });
+
+  // The field was focused while its panel was hidden, which does nothing.
+  it.each(["Name", "By Set", "By Color"])(
+    "brings the %s search back on a tablet and on a phone when the player presses /",
+    async (tab) => {
+      const user = await openBuilder();
+      await user.click(
+        screen.getByRole("button", { name: tab, description: "" })
+      );
+      await user.click(pair("Deck and stats"));
+      await user.click(screen.getByRole("button", { name: "Deck" }));
+      expect(onTablet()).toEqual(["deck", "stats"]);
+      expect(onPhone()).toEqual(["deck"]);
+
+      await user.keyboard("/");
+
+      expect(onTablet()).toEqual(["search", "deck"]);
+      expect(onPhone()).toEqual(["search"]);
+      const field = document.activeElement;
+      expect(field?.tagName).toBe("INPUT");
+      expect(field).toHaveValue("");
+      expect(useBuilderPanelsPreferencesStore.getState().beside).toBe("stats");
+    }
+  );
 
   it("names the control and its pairs in French, and says which one is shown", async () => {
     await openBuilder("fr");

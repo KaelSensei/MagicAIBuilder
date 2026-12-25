@@ -85,7 +85,7 @@ const STATUS_CLASS: Readonly<Record<SearchResultsPhase, string | undefined>> = {
   failed: undefined,
   blocked: "block",
   idle: "block",
-  empty: "block",
+  empty: "block px-4 text-center",
   listed: "text-xs text-[var(--text-secondary)]",
 };
 

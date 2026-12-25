@@ -144,6 +144,93 @@ for (const prefix of LOCALE_PREFIXES) {
   );
 }
 
+/** The boxes, to the pixel, of the two panels and the bar under them, once at rest. */
+async function panelBoxes(page: Page): Promise<readonly string[]> {
+  const read = () =>
+    page
+      .locator("#main-content > div")
+      .nth(1)
+      .locator(":scope > *")
+      .evaluateAll((parts) =>
+        parts
+          .map((part) => part.getBoundingClientRect())
+          .filter(({ width }) => width > 0)
+          // The skeleton's bars are one part: only where the first starts counts.
+          .map(({ x, y, right, bottom }, index) =>
+            (index < 2 ? [x, y, right, bottom] : [x, y, right])
+              .map(Math.round)
+              .join(" ")
+          )
+      );
+  let boxes = await read();
+  await expect(async () => {
+    const before = boxes;
+    await page.waitForTimeout(200);
+    boxes = await read();
+    expect(boxes).toEqual(before);
+  }).toPass();
+  return boxes;
+}
+
+test(
+  "a tablet's panels do not move when the deck arrives",
+  { tag: "@phone" },
+  async ({ page, seededDeck }, testInfo) => {
+    const deckId = await seededDeck.create(DECK);
+    await page.setViewportSize(TABLET);
+    await openDeckInListView(page, deckId);
+    const parts = builderParts(page, "");
+
+    for (const pair of [parts.searchPair, parts.statsPair]) {
+      await pair.tap();
+      let release = () => {};
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await page.route("**/api/decks**", async (route) => {
+        await held;
+        await route.continue();
+      });
+      await page.reload();
+      await expect(page.getByText("Loading deck…")).toBeVisible();
+      const loading = await panelBoxes(page);
+      await page.screenshot({
+        path: testInfo.outputPath(`tablet-loading-${loading[0]}.png`),
+      });
+      release();
+      await waitForBuilder(page);
+      await expect(pair).toHaveAttribute("aria-pressed", "true");
+
+      expect(loading).toHaveLength(3);
+      expect(await panelBoxes(page)).toEqual(loading);
+      await page.unroute("**/api/decks**");
+    }
+  }
+);
+
+for (const { width, height } of [TABLET, PHONE]) {
+  test(
+    `"/" brings the search back at ${width} px, with the focus in its field`,
+    { tag: "@phone" },
+    async ({ page, seededDeck }) => {
+      const deckId = await seededDeck.create(DECK);
+      await page.setViewportSize({ width, height });
+      await openDeckInListView(page, deckId);
+      if (width === TABLET.width) {
+        await builderParts(page, "").statsPair.tap();
+      }
+      const field = page.getByRole("textbox", { name: /search/i });
+      await expect(field).toBeHidden();
+
+      await page.keyboard.press("/");
+
+      await expect(field).toBeFocused();
+      await expect(field).toBeInViewport();
+      await expect(field).toHaveValue("");
+    }
+  );
+}
+
 test(
   "turning a tablet keeps the search typed, its focus and the deck's scroll",
   { tag: "@phone" },
