@@ -35,8 +35,8 @@ const CARD = "[data-deck-card]";
  */
 const MAIN_CONTROL = ":is(button, summary):not([aria-roledescription])";
 
-function cardIdOf(card: Element): string {
-  return card.getAttribute("data-deck-card") ?? "";
+function cardIdOf(card: HTMLElement): string {
+  return card.dataset.deckCard ?? "";
 }
 
 /** Tries each element in turn until one takes the focus: a hidden one does not. */
@@ -51,7 +51,7 @@ function focusFirst(candidates: Iterable<Element | null | undefined>): void {
 /** Where the focus goes, best first, once `held.control` has left the page. */
 function* successors(held: HeldFocus): Generator<Element | null | undefined> {
   const cards = new Map(
-    Array.from(held.list.querySelectorAll(CARD), (card) => [
+    Array.from(held.list.querySelectorAll<HTMLElement>(CARD), (card) => [
       cardIdOf(card),
       card,
     ])
@@ -88,7 +88,7 @@ export function useCardFocusKeeper() {
 
   return {
     onFocus: ({ target, currentTarget }: FocusEvent<HTMLElement>) => {
-      const card = target.closest(CARD);
+      const card = target.closest<HTMLElement>(CARD);
       held.current =
         card && target.matches(":focus-visible")
           ? {
@@ -96,7 +96,7 @@ export function useCardFocusKeeper() {
               label: target.getAttribute("aria-label"),
               cardId: cardIdOf(card),
               cardIds: Array.from(
-                currentTarget.querySelectorAll(CARD),
+                currentTarget.querySelectorAll<HTMLElement>(CARD),
                 cardIdOf
               ),
               list: currentTarget,

@@ -205,6 +205,9 @@ function DeckEditorPanel({
   return (
     <div
       className={cn("flex flex-col h-full", className)}
+      // Not a control: it reads the keys of the controls inside it. A `div`
+      // means nothing to a screen reader, with `none` or without a role.
+      role="none"
       onKeyDown={
         hasCardsToTick ? selectAllOnShortcut(selection.selectAll) : undefined
       }
