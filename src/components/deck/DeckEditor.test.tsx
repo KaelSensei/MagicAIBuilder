@@ -384,7 +384,10 @@ describe("characterization: DeckEditor commands", () => {
       );
 
       const toolbar = screen.getByRole("toolbar", { name: "Deck view" });
-      expect(within(toolbar).getByText("200")).toHaveClass("text-green-500");
+      // The bare count names no size to compare it with, so an icon says that it is complete.
+      expect(
+        within(toolbar).getByText("200").querySelector("[data-status='ok']")
+      ).toBeInTheDocument();
       expect(screen.queryByText("200/100")).toBeNull();
     });
 
@@ -400,7 +403,7 @@ describe("characterization: DeckEditor commands", () => {
       );
 
       const toolbar = screen.getByRole("toolbar", { name: "Deck view" });
-      expect(within(toolbar).getByText("60/60+")).toHaveClass("text-green-500");
+      expect(within(toolbar).getByText("60/60+")).toHaveClass("text-[var(--tone-success)]");
     });
 
     // CR 100.2a: a constructed deck has a minimum size of 60 and no maximum,
@@ -418,7 +421,7 @@ describe("characterization: DeckEditor commands", () => {
       const toolbar = screen.getByRole("toolbar", { name: "Deck view" });
       const counter = within(toolbar).getByText("63/60+");
       expect(counter).toHaveTextContent("63/60+ (complete)");
-      expect(counter).toHaveClass("text-green-500");
+      expect(counter).toHaveClass("text-[var(--tone-success)]");
     });
 
     // The deck list and the title bar say the deck's state in words; the

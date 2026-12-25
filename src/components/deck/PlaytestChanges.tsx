@@ -13,6 +13,7 @@ import { useId, useMemo, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import { useLastPlayedList } from "@/hooks/useLastPlayedList";
 import {
   changesSincePlaytest,
@@ -57,9 +58,7 @@ export function PlaytestChanges({
     case "failed":
       return (
         <div className="space-y-3">
-          <p role="alert" className="text-xs text-red-400">
-            {t("failed")}
-          </p>
+          <ErrorLine>{t("failed")}</ErrorLine>
           <Button type="button" variant="secondary" onClick={lastPlayed.retry}>
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             {t("retry")}

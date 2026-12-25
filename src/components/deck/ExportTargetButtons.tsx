@@ -90,7 +90,7 @@ export function ExportTargetButtons({
             className="flex-1 justify-start"
           >
             {copied ? (
-              <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
+              <Check className="w-3.5 h-3.5 text-[var(--tone-success)] shrink-0" />
             ) : (
               <Copy className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
             )}

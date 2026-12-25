@@ -44,7 +44,7 @@ function ShareLinkRow({ shareUrl }: { readonly shareUrl: string }) {
           className="shrink-0 rounded border border-[var(--line)] p-1.5 text-[var(--text-secondary)] transition-all hover:border-[var(--border)] hover:text-[var(--text-primary)]"
         >
           {copied ? (
-            <Check className="w-3.5 h-3.5 text-green-400" />
+            <Check className="w-3.5 h-3.5 text-[var(--tone-success)]" />
           ) : (
             <Copy className="w-3.5 h-3.5" />
           )}

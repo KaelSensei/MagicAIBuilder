@@ -14,6 +14,7 @@
  */
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 
 interface DeckBudgetInputProps {
   /** The deck's saved budget per card, in US dollars; `null` for no limit. */
@@ -131,9 +132,9 @@ export function DeckBudgetInput({ value, onCommit }: DeckBudgetInputProps) {
         {t("budgetHint")}
       </p>
       {invalid && (
-        <p id={errorId} role="alert" className="text-[0.6875rem] text-red-400">
+        <ErrorLine id={errorId} className="text-[0.6875rem]">
           {t("budgetInvalid")}
-        </p>
+        </ErrorLine>
       )}
     </div>
   );

@@ -163,9 +163,9 @@ describe("CardPackageLibrary — what an apply added", () => {
 
     await applyThePackage();
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "2 cards added to the main deck."
-    );
+    const line = await screen.findByRole("status");
+    expect(line).toHaveTextContent("2 cards added to the main deck.");
+    expect(line.querySelector("[data-status='ok']")).toBeInTheDocument();
   });
 
   it("tells, in French, how many were added and how many the changed deck refused", async () => {
@@ -190,6 +190,10 @@ describe("CardPackageLibrary — what an apply added", () => {
         "1 card added to the main deck. 1 card was not added because your deck changed since the preview."
       )
     );
+    // Not the success of a full apply: the player has a card to look at.
+    expect(
+      screen.getByRole("status").querySelector("[data-status='warn']")
+    ).toBeInTheDocument();
   });
 
   it("still shows the existing error when the apply fails", async () => {

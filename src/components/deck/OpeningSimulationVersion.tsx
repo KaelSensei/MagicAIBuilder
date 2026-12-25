@@ -11,6 +11,7 @@
 import { useId, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import type { SnapshotMeta } from "@/lib/db/snapshot-api";
 import { SIMULATION_FIELD_CLASS } from "./opening-simulation-styles";
 import type { ChosenVersion, SavedVersions } from "./use-saved-versions";
@@ -143,9 +144,7 @@ function Failed({
   const t = useTranslations("deck.openingSimulation.compare");
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <p role="alert" className="text-xs text-red-400">
-        {text}
-      </p>
+      <ErrorLine>{text}</ErrorLine>
       <Button
         variant="secondary"
         className="px-2 py-1 text-xs [@media(pointer:coarse)]:min-h-11"

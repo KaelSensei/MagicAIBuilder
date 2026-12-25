@@ -14,6 +14,7 @@
  */
 import { useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import { fieldShellClassName } from "@/components/ui/Input";
 import { cn } from "@/components/ui/utils";
 import { useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
@@ -86,9 +87,9 @@ export function DeckFormatPicker({ deck }: DeckFormatPickerProps) {
         />
       )}
       {saveFailed && (
-        <p role="alert" className="text-xs text-red-400">
+        <ErrorLine>
           {t("formatSaveFailed", { format: formatName(deck.format) })}
-        </p>
+        </ErrorLine>
       )}
     </div>
   );

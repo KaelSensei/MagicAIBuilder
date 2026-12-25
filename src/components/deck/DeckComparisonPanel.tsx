@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import { ArrowLeftRight, Loader2 } from "lucide-react";
 import { fetchDeck } from "@/lib/db/deck-api";
 import {
@@ -129,9 +130,9 @@ export function DeckComparisonPanel({
       </div>
 
       {hasError && (
-        <p role="alert" className="mt-4 text-sm text-red-400">
+        <ErrorLine className="mt-4 text-sm">
           {t("error")}
-        </p>
+        </ErrorLine>
       )}
       {comparison && <DeckComparisonResults comparison={comparison} />}
     </section>
