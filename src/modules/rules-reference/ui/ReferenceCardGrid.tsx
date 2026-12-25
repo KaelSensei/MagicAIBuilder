@@ -18,12 +18,15 @@ export interface ReferenceCardGridProps {
   readonly cards: readonly ScryfallCard[];
   /** Called with the tile's card when the visitor clicks it. */
   readonly onClickZoom: (card: ScryfallCard) => void;
+  /** How many of the first tiles are on screen as the page opens; none by default. */
+  readonly loadFirst?: number;
 }
 
 /** The grid, or the empty message when `cards` is empty. */
 export function ReferenceCardGrid({
   cards,
   onClickZoom,
+  loadFirst = 0,
 }: ReferenceCardGridProps) {
   const t = useTranslations("rules");
 
@@ -37,8 +40,13 @@ export function ReferenceCardGrid({
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5 lg:grid-cols-4">
-      {cards.map((card) => (
-        <CardTile key={card.id} card={card} onClickZoom={onClickZoom} />
+      {cards.map((card, index) => (
+        <CardTile
+          key={card.id}
+          card={card}
+          onClickZoom={onClickZoom}
+          loadsFirst={index < loadFirst}
+        />
       ))}
     </div>
   );

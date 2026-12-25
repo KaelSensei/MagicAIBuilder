@@ -117,6 +117,7 @@ sequenceDiagram
   participant Scryfall as api.scryfall.com
   participant Paged as client/usePagedFilteredList
 
+  Note over Page: the server's Game Changers are already in the page (loadServedGameChangers)
   Page->>Lists: active list
   Lists->>Hooks: both lists, as soon as the page opens
   Hooks->>Cache: is:gamechanger, banned:commander (+ lang:xx when not English)
@@ -204,6 +205,15 @@ catalog's request queue (Scryfall's rate limits, <https://scryfall.com/docs/api/
 2026-11-10: 2 requests per second on `/cards/search`). `fetchAllPages` follows `has_more` up to 20
 pages of 175 cards; both lists are far below that. The browser keeps each answer fresh for 24 hours
 (`STALE_TIME_24H`), so a banlist change reaches an open tab within a day and a fresh tab at once.
+
+The server also puts the Game Changers in the page itself (`loadServedGameChangers`), in the
+reader's language and with only the names and images a tile and its zoom draw: about 9 kB
+compressed, because the site's header prefetches the page. The images then load with the page
+instead of after its JavaScript and a list request. The copy is renewed at most every ten minutes,
+behind the visit that finds it old. The browser still loads the whole cards, which replace the
+served ones once the translated list has arrived too; until then the zoom offers no add to the open
+deck. When the server cannot read the list, and in a build on GitHub Actions, the page loads it in
+the browser as before.
 
 Failure behaviour: a 404 is an empty list; any other failure shows the error message for that tab
 only; nothing is retried until the query goes stale. The zoom's "View all arts" opens the

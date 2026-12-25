@@ -27,9 +27,9 @@ describe("the rules reference entry points", () => {
     ]);
   });
 
-  it("server.ts publishes the bundled rules loader and nothing else", async () => {
+  it("server.ts publishes the bundled rules loader and the Game Changers the page is served with", async () => {
     expect(
       exportNames(await import("@/modules/rules-reference/server"))
-    ).toEqual(["loadComprehensiveRules"]);
+    ).toEqual(["loadComprehensiveRules", "loadServedGameChangers"]);
   });
 });
