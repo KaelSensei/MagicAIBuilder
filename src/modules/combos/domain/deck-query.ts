@@ -1,17 +1,14 @@
 /**
- * The card list one combo lookup is for: its bounds, its validation and its
- * canonical form.
+ * The card list one combo lookup is for: its bounds and its canonical form.
  *
- * Domain of the combos context, shared by the route (validation), the use case
+ * Domain of the combos context, shared by the route (bounds), the use case
  * (canonical form) and the browser hook (query key). The canonical form is
  * what makes two spellings of one deck share a cache entry and a Spellbook
- * call. Pure data and functions only (ADR 0003); the Zod schema here is a
- * known gap, the target keeps parsing at the route (see the README).
+ * call. Pure data and functions only (ADR 0003): the route parses the body with
+ * its own schema, `app/api/combos/deck-combo-request.ts`.
  *
  * @module combos/domain/deck-query
  */
-import { z } from "zod";
-
 /** Commander plus partner or background; Spellbook itself accepts up to 12. */
 export const MAX_COMMANDERS = 2;
 
@@ -37,14 +34,6 @@ export interface DeckComboQuery {
   /** Cards in the main deck. */
   readonly main: readonly string[];
 }
-
-const cardNameSchema = z.string().trim().min(1).max(MAX_CARD_NAME_LENGTH);
-
-/** Validates the body of `POST /api/combos`. */
-export const deckComboQuerySchema = z.object({
-  commanders: z.array(cardNameSchema).max(MAX_COMMANDERS),
-  main: z.array(cardNameSchema).max(MAX_MAIN_CARDS),
-}) satisfies z.ZodType<DeckComboQuery>;
 
 /** Spellbook matches card names without regard to case, so lower case is a safe canonical form. */
 function canonicalName(name: string): string {

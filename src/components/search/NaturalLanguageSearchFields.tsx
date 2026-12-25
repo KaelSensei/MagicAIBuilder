@@ -5,10 +5,8 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { fieldShellClassName, textAreaShellClassName } from "@/components/ui/Input";
 import { cn } from "@/components/ui/utils";
-import {
-  MIN_CARD_DESCRIPTION_LENGTH,
-  type SearchQueryErrorCode,
-} from "@/lib/search/natural-language-query";
+import type { SearchQueryErrorCode } from "@/lib/search/natural-language-answer";
+import { MIN_CARD_DESCRIPTION_LENGTH } from "@/lib/search/natural-language-description";
 
 interface NaturalLanguageSearchFieldsProps {
   readonly describing: boolean;

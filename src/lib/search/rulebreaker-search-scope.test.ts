@@ -21,7 +21,7 @@ import {
   applySearchContext,
   buildNaturalLanguageSearchContext,
   queryWidensDeckContext,
-} from "./natural-language-query";
+} from "./natural-language-context";
 
 /** The described search's context for a Commander deck led by `commandZoneNames`. */
 function commanderContext(

@@ -116,10 +116,8 @@ import { commandZoneSearch } from "@/lib/deck/format-standing";
 import { useBanlistSet, useNotAsCommanderNames } from "@/hooks/useBanlist";
 import { BuilderNameSearchModeBar } from "@/components/builder/BuilderNameSearchModeBar";
 import { BuilderDescribedSearch } from "@/components/builder/BuilderDescribedSearch";
-import {
-  buildNaturalLanguageSearchContext,
-  toSearchLocale,
-} from "@/lib/search/natural-language-query";
+import { buildNaturalLanguageSearchContext } from "@/lib/search/natural-language-context";
+import { toSearchLocale } from "@/lib/search/natural-language-description";
 import { withDeckIdentityScope } from "@/lib/search/deck-identity-scope";
 import { useCommanderIdentityScope } from "@/hooks/useCommanderIdentityScope";
 import { CommanderIdentityChip } from "@/components/search/CommanderIdentityChip";
@@ -427,6 +425,7 @@ export default function BuilderPage() {
     isError: combosUnavailable,
     isEnabled: combosLookedUp,
     dataUpdatedAt: combosUpdatedAt,
+    refetch: lookUpCombosAgain,
   } = useCombos(deck);
   const bracketScore = useBracketScore(deck, combos);
   // The estimate the badge shows and its audit explains (I-77 slice 2).
@@ -1415,6 +1414,7 @@ export default function BuilderPage() {
               combos={combos}
               isLoading={combosLoading}
               isUnavailable={combosUnavailable}
+              onRetry={() => void lookUpCombosAgain()}
               isEnabled={combosLookedUp}
               observedAt={
                 combosUpdatedAt ? new Date(combosUpdatedAt) : undefined

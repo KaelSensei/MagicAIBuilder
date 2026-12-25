@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import type { Combo } from "@/modules/combos/domain/combo";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { CombosPanel } from "./CombosPanel";
@@ -140,5 +141,14 @@ describe("CombosPanel", () => {
     expect(
       screen.queryByText("No known combos detected")
     ).not.toBeInTheDocument();
+  });
+
+  it("runs the lookup again on Try again", async () => {
+    const lookUpAgain = vi.fn();
+    renderWithIntl(<CombosPanel isUnavailable onRetry={lookUpAgain} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(lookUpAgain).toHaveBeenCalledTimes(1);
   });
 });
