@@ -299,6 +299,11 @@
     "deck": "Deck",
     "stats": "Stats"
   },
+  "panelPairs": {
+    "label": "Panels on screen",
+    "search": "Search and deck",
+    "stats": "Deck and stats"
+  },
   "searchFilterPlaceholder": "Filter by name (optional)…",
   "filtersToggle": {
     "show": "Show filters",

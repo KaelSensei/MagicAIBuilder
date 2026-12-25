@@ -144,11 +144,11 @@ function actionNames(panel: HTMLElement): readonly (string | null)[] {
 }
 
 /**
- * Whether `element` sits in a panel hidden below the `lg` breakpoint. jsdom applies no CSS, so the
+ * Whether `element` sits in a panel hidden below the `md` breakpoint. jsdom applies no CSS, so the
  * Tailwind class is the only observable signal; the E2E spec covers real visibility.
  */
-function hiddenBelowLg(element: HTMLElement): boolean {
-  return element.closest(".max-lg\\:hidden") !== null;
+function hiddenOnPhone(element: HTMLElement): boolean {
+  return element.closest(".max-md\\:hidden") !== null;
 }
 
 function searchBox(): HTMLElement {
@@ -214,14 +214,14 @@ describe("Choose a commander", () => {
     { timeout: SEARCH_TEST_TIMEOUT_MS },
     async () => {
       const user = await openGuestBuilder();
-      expect(hiddenBelowLg(searchBox())).toBe(true);
+      expect(hiddenOnPhone(searchBox())).toBe(true);
 
       await user.click(
         within(startPanel()).getByRole("button", { name: "Choose a commander" })
       );
 
       expect(searchBox()).toHaveFocus();
-      expect(hiddenBelowLg(searchBox())).toBe(false);
+      expect(hiddenOnPhone(searchBox())).toBe(false);
       const row = (
         await screen.findAllByRole(
           "button",

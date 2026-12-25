@@ -129,6 +129,12 @@ import {
 import { BuilderColorSearchPicker } from "@/components/builder/BuilderColorSearchPicker";
 import { CompanionPickHint } from "@/components/builder/CompanionPickHint";
 import { BuilderMobileTabBar } from "@/components/builder/BuilderMobileTabBar";
+import { BuilderPanelPairBar } from "@/components/builder/BuilderPanelPairBar";
+import {
+  panelsLayoutClass,
+  panelVisibilityClass,
+} from "@/components/builder/panel-layout";
+import { keepPanelScroll } from "@/components/builder/keep-panel-scroll";
 import { BuilderFrame } from "@/components/builder/BuilderFrame";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
 import { explicitDropZone, searchDropZone } from "@/lib/deck/drop-targets";
@@ -455,8 +461,9 @@ export default function BuilderPage() {
   const {
     activeZone,
     setActiveZone,
-    mobilePanel,
-    setMobilePanel,
+    panelsOnScreen,
+    showPanel,
+    choosePair,
     filterState,
     showInDeck,
   } = useBuilderPanels(deck);
@@ -625,7 +632,7 @@ export default function BuilderPage() {
   // not bring up the keyboard in iOS Safari.
   const startSearching = (pick: SearchPick | null) => {
     flushSync(() => {
-      setMobilePanel("search");
+      showPanel("search");
       // The picks run from the Name tab only. Already there, the typed text stays as it is.
       if (searchMode !== "name") switchSearchTab("name");
       setSearchPick(pick);
@@ -634,7 +641,7 @@ export default function BuilderPage() {
   };
   // Quick add's "Go to the card search", in whichever search tab is open.
   const showSearchField = () => {
-    flushSync(() => setMobilePanel("search"));
+    flushSync(() => showPanel("search"));
     focusSearchField(searchControlsRef.current);
   };
   const { startPanelWanted, dismissStartPanel } = useOnboardingContext();
@@ -927,7 +934,7 @@ export default function BuilderPage() {
     commitDeckName(nameInputRef.current?.value ?? nameInput);
   };
 
-  // I-117 requirement 3.2: inline from `sm` up, inside "More actions" below it.
+  // I-117 requirement 3.2: inside "More actions" on a phone and a tablet, inline elsewhere.
   const secondaryToolbarActions = (
     <>
       {deckId !== GUEST_DECK_ID && (
@@ -959,7 +966,7 @@ export default function BuilderPage() {
           searchResults: searchResults.cards,
           onAddResult: handleCardClick,
           onOpenSearch: showSearchField,
-          onShowDeck: () => setMobilePanel("deck"),
+          onShowDeck: () => showPanel("deck"),
         }}
       />
       {/* Shortcut list — reachable without "?", which a player can turn off */}
@@ -1140,7 +1147,7 @@ export default function BuilderPage() {
                 labelClassName="hidden sm:inline"
               />
             )}
-            <div className="hidden items-center gap-0.5 sm:flex">
+            <div className="hidden items-center gap-0.5 sm:max-md:flex lg:flex">
               {secondaryToolbarActions}
             </div>
             <BuilderToolbarOverflow>
@@ -1149,8 +1156,11 @@ export default function BuilderPage() {
           </div>
         </div>
 
-        {/* 3-panel layout — desktop: side-by-side, mobile: tabbed */}
-        <div className="relative flex flex-1 overflow-hidden max-lg:flex-col">
+        {/* 3-panel layout — desktop: side by side; tablet: two of them; phone: tabbed */}
+        <div
+          ref={keepPanelScroll}
+          className={panelsLayoutClass(panelsOnScreen.beside)}
+        >
           {/* Panel 1: Search (resizable on desktop, full-width on mobile) */}
           <motion.div
             // I-117 requirement 3.1: the player's width only from `lg` up; an
@@ -1160,9 +1170,10 @@ export default function BuilderPage() {
               "relative flex shrink-0 flex-col overflow-hidden bg-[var(--background)]",
               "lg:w-[var(--search-w)] lg:min-w-[220px] lg:max-w-[520px]",
               MOBILE_PANEL_CLASS,
-              "max-lg:z-20 max-lg:w-full",
-              mobilePanel !== "search" && "max-lg:hidden"
+              "max-lg:z-20 max-lg:w-full md:max-lg:border-r md:max-lg:border-[var(--line)]",
+              panelVisibilityClass("search", panelsOnScreen)
             )}
+            onFocus={() => showPanel("search")}
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3 }}
@@ -1303,8 +1314,9 @@ export default function BuilderPage() {
             className={cn(
               "flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--background)]",
               MOBILE_PANEL_CLASS,
-              mobilePanel !== "deck" && "max-lg:hidden"
+              panelVisibilityClass("deck", panelsOnScreen)
             )}
+            onFocus={() => showPanel("deck")}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3, delay: 0.1 }}
@@ -1349,12 +1361,13 @@ export default function BuilderPage() {
           {/* Panel 3: Stats (280px on desktop, full-width on mobile) */}
           <motion.div
             className={cn(
-              "flex w-[300px] shrink-0 flex-col overflow-y-auto border-[var(--line)] bg-[var(--background)] lg:border-l",
+              "flex w-[300px] shrink-0 flex-col overflow-y-auto border-[var(--line)] bg-[var(--background)] md:border-l",
               FLAT_PANELS_CLASS,
               MOBILE_PANEL_CLASS,
               "max-lg:w-full",
-              mobilePanel !== "stats" && "max-lg:hidden"
+              panelVisibilityClass("stats", panelsOnScreen)
             )}
+            onFocus={() => showPanel("stats")}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, delay: 0.15 }}
@@ -1472,10 +1485,14 @@ export default function BuilderPage() {
             <OpeningSimulationSlot deck={deck} />
           </motion.div>
 
-          {/* Mobile bottom tab bar */}
+          {/* The bar under the panels: a phone's tabs, a tablet's pairs */}
           <BuilderMobileTabBar
-            activePanel={mobilePanel}
-            onSelect={setMobilePanel}
+            activePanel={panelsOnScreen.phonePanel}
+            onSelect={showPanel}
+          />
+          <BuilderPanelPairBar
+            beside={panelsOnScreen.beside}
+            onSelect={choosePair}
           />
         </div>
         <DeckSummaryBar

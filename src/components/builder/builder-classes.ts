@@ -24,7 +24,7 @@ export const FLAT_PANELS_CLASS =
   "[&>*]:shrink-0 [&>*]:rounded-none [&>*]:border-x-0 [&>*]:border-t-0 [&>*]:border-b [&>*]:border-[var(--line)] [&>*]:bg-transparent";
 
 /**
- * Places the one panel shown below `lg`: it takes the room left above
- * `BuilderMobileTabBar`, so the end of its content stops there.
+ * Places a panel below `lg`: it takes the room left above the bar under the
+ * panels, so the end of its content stops there.
  */
 export const MOBILE_PANEL_CLASS = "max-lg:min-h-0 max-lg:flex-1";
