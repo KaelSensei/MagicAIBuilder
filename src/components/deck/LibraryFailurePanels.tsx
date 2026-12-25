@@ -9,7 +9,8 @@
  * @module components/deck/LibraryFailurePanels
  */
 import { motion } from "@/components/ui/motion";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { StatusIcon } from "@/components/ui/StatusIcon";
+import { RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 /**
@@ -27,7 +28,7 @@ export function SessionTimeoutPanel({
       role="alert"
       className="flex flex-col items-center justify-center py-24 text-center"
     >
-      <AlertTriangle className="mb-4 h-12 w-12 text-red-400 opacity-80" />
+      <StatusIcon status="error" className="mb-4 h-12 w-12" />
       <h2 className="mb-2 text-lg font-semibold text-[var(--text-primary)]">
         {t("home.sessionTimeoutTitle")}
       </h2>
@@ -62,7 +63,7 @@ export function LoadFailedPanel({ onRetry }: { readonly onRetry: () => void }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <AlertTriangle className="mb-4 h-12 w-12 text-red-400 opacity-80" />
+      <StatusIcon status="error" className="mb-4 h-12 w-12" />
       <h2 className="mb-2 text-lg font-semibold text-[var(--text-primary)]">
         {t("home.loadFailedTitle")}
       </h2>

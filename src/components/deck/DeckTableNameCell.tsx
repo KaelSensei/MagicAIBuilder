@@ -89,7 +89,7 @@ export function DeckTableNameCell({
           <CardWarning
             icon={Zap}
             label={tCard("gameChanger")}
-            className="text-amber-400"
+            className="text-[var(--tone-warning)]"
           />
         )}
       </div>

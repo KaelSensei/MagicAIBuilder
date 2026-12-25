@@ -92,7 +92,8 @@ describe("SuggestionEvidenceDetails", () => {
       />
     );
 
-    expect(screen.getByText("Scryfall verified")).toBeInTheDocument();
+    const verdict = screen.getByText("Scryfall verified");
+    expect(verdict.querySelector("[data-status='ok']")).toBeInTheDocument();
     expect(screen.getByText("Ramp")).toBeInTheDocument();
     expect(screen.getByText("Colorless · compatible")).toBeInTheDocument();
     expect(screen.getByText("Legal in Commander")).toBeInTheDocument();
@@ -187,7 +188,8 @@ describe("SuggestionEvidenceDetails", () => {
       />
     );
 
-    expect(screen.getByText("Verification unavailable")).toBeInTheDocument();
+    const verdict = screen.getByText("Verification unavailable");
+    expect(verdict.querySelector("[data-status='warn']")).toBeInTheDocument();
     expect(screen.getAllByText("Unknown")).toHaveLength(3);
     expect(screen.getByText("Mana value unknown")).toBeInTheDocument();
   });

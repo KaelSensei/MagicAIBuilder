@@ -27,7 +27,7 @@ export function CardWarning({
   return (
     <span
       title={label}
-      className={cn("relative shrink-0 text-red-400", className)}
+      className={cn("relative shrink-0 text-[var(--tone-danger)]", className)}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       <span className="sr-only">{label}</span>

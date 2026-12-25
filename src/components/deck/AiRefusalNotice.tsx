@@ -13,8 +13,8 @@
  *
  * @module components/deck/AiRefusalNotice
  */
-import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { useAiDenialMessage } from "@/hooks/useAiDenialMessage";
 import { useCallbackToThisPage } from "@/hooks/useCallbackToThisPage";
 import { Link } from "@/i18n/navigation";
@@ -38,9 +38,9 @@ export function AiRefusalNotice({ refusal }: AiRefusalNoticeProps) {
     <output
       aria-live="polite"
       aria-atomic="true"
-      className="flex items-start gap-2 text-amber-400 text-xs p-2 bg-amber-500/10 rounded-lg"
+      className="flex items-start gap-2 text-[var(--tone-warning)] text-xs p-2 bg-[var(--tone-warning-fill)] rounded-lg"
     >
-      <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+      <StatusIcon status="warn" className="mt-0.5" />
       {refusal.code === "sign_in_required" ? (
         <AccountRequired />
       ) : (
