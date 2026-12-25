@@ -65,8 +65,13 @@ test("quick add adds a card on Enter, and opens another deck found by its name",
   const field = palette.getByRole("combobox", { name: "Quick add" });
   const decks = palette.getByRole("group", { name: "Your decks" });
 
+  // Typed at once, without waiting for the palette's code or pressing the field (I-71 slice 7).
+  await test.step("the letters after Ctrl+K are typed in the line", async () => {
+    await page.keyboard.type(SHARED_WORD);
+    await expect(field).toHaveValue(SHARED_WORD);
+  });
+
   await test.step("one line finds a card and a deck, the card first", async () => {
-    await field.fill(SHARED_WORD);
     await expect(decks.getByRole("option")).toHaveText([/Élan/]);
     await expect(
       palette.getByRole("group", { name: "Cards" }).getByRole("option")

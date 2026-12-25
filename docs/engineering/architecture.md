@@ -296,7 +296,7 @@ src/modules/combos/
   infrastructure/      find-my-combos.ts and spellbook-variant.ts: the ACL; combo-cache.ts;
                        spellbook-budget.ts; fixtures/find-my-combos-v1.ts
   client/              api.ts: the typed client of POST /api/combos; useCombos.ts
-  ui/                  CombosPanel.tsx
+  ui/                  CombosPanel.tsx; ComboLookupFailed.tsx
   testing/             in-memory-combo-source.ts; combo-source-contract.ts; spellbook-msw.ts
   index.ts             export { isTwoCardInfiniteCombo, type Combo, … } from "./domain/…"
   server.ts            import "server-only"; export const lookupDeckCombos = makeLookupDeckCombos({ … })
@@ -483,9 +483,10 @@ the pilot got wrong or found slower than planned. The master plan rows that cite
   longer `@/modules/…` specifiers broke `prettier --check` on two files until the next commit.
 - **The pre-commit hook refused a stale ESLint suppression** once `CombosPanel.tsx` shrank below its
   `max-lines` entry (CMB-03); `eslint --prune-suppressions` fixes it, and reorders two entries.
-- **Zod stayed in `domain/`.** `deck-query.ts` still builds the request schema, against ADR 0003's
-  "parse once at the boundary". `domain-is-pure` does not ban Zod, so the gate lets it through;
-  moving the schema to the route is an open structural follow-up, not a CMB slice.
+- **Zod stayed in `domain/` until 2026-12-25.** `deck-query.ts` built the request schema, against ADR
+  0003's "parse once at the boundary", and so put Zod in the builder's first load. The schema is now
+  the route's, in `src/app/api/combos/deck-combo-request.ts` (I-71 slice 7). `domain-is-pure` does
+  not ban Zod, so the gate would let another one through.
 - **One port of three has a contract suite.** `ComboCache` and `ComboSourceBudget` keep local fakes
   in the use-case test; a budget contract needs a clock port. Plan the contract slice per port.
 - **Stryker under pnpm** needed its plugins named explicitly (`node_modules` is strict), and

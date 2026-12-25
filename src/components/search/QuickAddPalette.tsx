@@ -19,7 +19,7 @@
  *
  * @module search/QuickAddPalette
  */
-import { useId } from "react";
+import { useCallback, useId, useRef, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { Modal } from "@/components/ui/Modal";
 import type { DeckZone } from "@/lib/deck/types";
@@ -29,6 +29,7 @@ import {
   type QuickAddScope,
 } from "@/lib/search/quick-add-query";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { QuickAddLine } from "@/components/search/QuickAddLine";
 import { QuickAddResultList } from "@/components/search/QuickAddResultList";
 import {
   QuickAddPhaseMessage,
@@ -66,6 +67,8 @@ export interface QuickAddPaletteProps {
 export function QuickAddPalette(props: QuickAddPaletteProps) {
   const t = useTranslations("search");
   const listId = useId();
+  const line = useRef<HTMLInputElement>(null);
+  const placeFocus = usePlaceFocusOnLine(line, props.open);
   const state = useQuickAddPalette(props);
   const plan = planQuickAddQuery({
     text: props.text,
@@ -79,23 +82,19 @@ export function QuickAddPalette(props: QuickAddPaletteProps) {
       onClose={() => props.onOpenChange(false)}
       title={t("quickAdd.title")}
       maxWidth="max-w-xl"
+      placeFocus={placeFocus}
     >
       <div className="space-y-3 px-5 py-4">
-        <input
-          type="text"
-          role="combobox"
-          aria-expanded={state.options.length > 0}
-          aria-controls={listId}
+        <QuickAddLine
+          ref={line}
+          text={props.text}
+          onTextChange={state.onTextChange}
+          expanded={state.options.length > 0}
+          listId={listId}
           aria-activedescendant={
             state.active ? quickAddOptionId(state.active) : undefined
           }
-          aria-autocomplete="list"
-          aria-label={t("quickAdd.title")}
-          placeholder={t("quickAdd.placeholder")}
-          value={props.text}
-          onChange={(event) => state.onTextChange(event.target.value)}
           onKeyDown={state.onKeyDown}
-          className="w-full rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
         />
         <QuickAddReadingSwitch
           reading={props.reading}
@@ -130,4 +129,32 @@ export function QuickAddPalette(props: QuickAddPaletteProps) {
       </div>
     </Modal>
   );
+}
+
+/**
+ * Starts the player on the line, so that the letters after Ctrl+K are typed there.
+ *
+ * What an earlier opening left is selected, and typing replaces it. A palette that mounts already
+ * open takes over from the line of `QuickAddPaletteSlot` in the middle of a word, so there the
+ * caret goes after what is typed.
+ *
+ * @param line - the line's input
+ * @param open - whether the palette is open
+ * @returns the `placeFocus` of the palette's `Modal`
+ */
+function usePlaceFocusOnLine(
+  line: RefObject<HTMLInputElement | null>,
+  open: boolean
+): () => void {
+  const takesOver = useRef(open);
+  return useCallback(() => {
+    line.current?.focus();
+    if (takesOver.current) {
+      const end = line.current?.value.length ?? 0;
+      line.current?.setSelectionRange(end, end);
+    } else {
+      line.current?.select();
+    }
+    takesOver.current = false;
+  }, [line]);
 }

@@ -1,4 +1,4 @@
-import { sanitizeForPrompt } from "@/lib/validation/ai";
+import { sanitizeForPrompt } from "@/lib/ai/prompt-text";
 
 export const MAX_DECK_BRIEF_FIELD_LENGTH = 200;
 

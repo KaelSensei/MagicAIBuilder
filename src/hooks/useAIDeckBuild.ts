@@ -35,10 +35,8 @@ import {
   readReproductionStatement,
   type ReproductionStatement,
 } from "@/lib/ai/reproduction-statement";
-import {
-  readAiCallDenialResponse,
-  type AiCallDenial,
-} from "@/lib/ai/usage/denial";
+import type { AiCallDenial } from "@/lib/ai/usage/denial";
+import { readAiCallDenialResponse } from "@/lib/ai/usage/denial-response";
 import { readNdjsonEvents } from "@/lib/async/ndjson-lines";
 import { parseBracketLevel } from "@/lib/constants/brackets";
 import { isRecord } from "@/lib/guards";

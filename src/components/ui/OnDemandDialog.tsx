@@ -26,6 +26,17 @@ import { useOnDemandPart, useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
 import { Modal } from "./Modal";
 import { OnDemandFailure } from "./OnDemandFailure";
 
+/**
+ * A control of the dialog that works before its code has arrived, such as the
+ * line a player types in. Its value lives above the dialog, so that the loaded
+ * dialog goes on from it.
+ */
+export interface DialogStandIn {
+  readonly control: ReactNode;
+  /** Puts focus on the control as the dialog opens; stable across renders. */
+  readonly placeFocus: () => void;
+}
+
 /** The dialog's code, and whether the player has it open. */
 export interface OnDemandDialogProps<T> {
   /** The dialog's code, created once in its slot module. */
@@ -41,6 +52,8 @@ export interface OnDemandDialogProps<T> {
    * (`Modal`). The loaded dialog takes its own.
    */
   readonly returnFocusFallback?: () => HTMLElement | null;
+  /** What the player can already do before the code has arrived; none by default. */
+  readonly standIn?: DialogStandIn;
   /** Renders the dialog from its loaded code, open or closed. */
   readonly children: (code: T) => ReactNode;
 }
@@ -55,6 +68,7 @@ export function OnDemandDialog<T>({
   title,
   onClose,
   returnFocusFallback,
+  standIn,
   children,
 }: OnDemandDialogProps<T>) {
   useWarmUpWhenIdle(part);
@@ -68,8 +82,10 @@ export function OnDemandDialog<T>({
       onClose={onClose}
       title={title}
       returnFocusFallback={returnFocusFallback}
+      placeFocus={standIn?.placeFocus}
     >
-      <div className="px-5 py-4">
+      <div className="space-y-3 px-5 py-4">
+        {standIn?.control}
         {code.status === "failed" ? (
           <OnDemandFailure onRetry={() => void part.load()} />
         ) : (
