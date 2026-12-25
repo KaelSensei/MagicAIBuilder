@@ -1887,5 +1887,17 @@
       "after": "Avec ces cartes",
       "aim": "Visé"
     }
+  },
+  "scryfallTotals": {
+    "title": "Total en dollars et en euros",
+    "loading": "Lecture des prix chez Scryfall…",
+    "failed": "Scryfall n’a pas répondu. Le deck n’a pas changé.",
+    "retry": "Réessayer",
+    "usd": "En dollars",
+    "eur": "En euros",
+    "without": "{count, plural, one {# carte sans prix en {currency} chez Scryfall} other {# cartes sans prix en {currency} chez Scryfall}}",
+    "none": "Aucun prix en {currency} chez Scryfall",
+    "source": "Prix indicatifs de Scryfall, pas une offre de vente. Relevés le {date}. Aucun des deux montants n’est converti à partir de l’autre.",
+    "stored": "La valeur totale ci-dessus additionne les prix en dollars enregistrés avec chaque carte : elle peut donc différer."
   }
 }
