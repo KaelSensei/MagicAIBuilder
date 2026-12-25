@@ -3,7 +3,7 @@
  * 8.1 and 8.2). The page is the real one; the deck's routes and Scryfall are served by MSW, which
  * keeps every request in the order it came.
  */
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -277,6 +277,23 @@ describe("adding the whole proposal", () => {
 
     await screen.findByText(/^Added to the deck/);
     expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot", "cards"]);
+  });
+
+  it("keeps the cards when the second click of a double click lands on Undo", async () => {
+    const sent = serves();
+    open();
+    const addAll = await button(ADD_ALL);
+
+    fireEvent.click(addAll, { detail: 1 });
+    const undo = await button("Undo");
+    fireEvent.click(undo, { detail: 2 });
+
+    // An undo would send its request within a few milliseconds.
+    await expect(
+      waitFor(() => expect(steps(sent)).toHaveLength(5), { timeout: 300 })
+    ).rejects.toThrow();
+    expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot", "cards"]);
+    expect(screen.getByText(/^Added to the deck/)).toBeVisible();
   });
 
   it("says it is at work, with every other button of the page off, and keeps the focus", async () => {
