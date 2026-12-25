@@ -1214,7 +1214,11 @@ describe("DeckWizard flow (characterization)", () => {
 
       await generateDeck();
 
-      expect(await screen.findByText(BUILD_FAILED)).toBeInTheDocument();
+      const failure = await screen.findByText(BUILD_FAILED);
+      // A failed build is an error: it does not share the triangle of a warning.
+      expect(
+        failure.parentElement?.querySelector("[data-status='error']")
+      ).toBeInTheDocument();
       expect(screen.queryByText(/AI deck build failed|500/)).toBeNull();
       expect(sent).toEqual(["POST /api/ai/build"]);
 

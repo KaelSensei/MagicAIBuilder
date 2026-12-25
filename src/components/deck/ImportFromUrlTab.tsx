@@ -1,15 +1,8 @@
 "use client";
 // Import deck from supported URL sources (Moxfield, Archidekt, MTGTop8, MTGDecks, EDHRec)
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import {
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
-  Link2,
-  CheckCheck,
-  AlertTriangle,
-} from "lucide-react";
+import { Loader2, Link2 } from "lucide-react";
 import { CardLookupError } from "@/lib/deck/card-lookup-error";
 import { siteCardsAsTheirFormatReadsThem } from "@/lib/deck/decklist-command-zone";
 import type { DeckFormat } from "@/lib/deck/formats";
@@ -32,6 +25,7 @@ import {
 import { ImportFormatOffer } from "@/components/deck/ImportFormatOffer";
 import { ImportHeldBasics } from "@/components/deck/ImportHeldBasics";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
+import { ImportNote } from "@/components/deck/ImportNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
@@ -44,6 +38,12 @@ import {
 import { useDeckImportActions } from "@/components/deck/use-deck-import-actions";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import {
+  STATUS_TEXT_CLASS,
+  StatusIcon,
+  type Status,
+} from "@/components/ui/StatusIcon";
+import { cn } from "@/components/ui/utils";
 
 const SOURCE_LABELS: Record<string, string> = {
   moxfield: "Moxfield",
@@ -73,6 +73,10 @@ const SOURCES_LIST = Object.entries(SOURCE_LABELS)
   .map(([, label]) => label)
   .join(", ");
 
+/** The tinted box of a note that stands on its own, outside the preview. */
+const NOTE_BOX_CLASS =
+  "rounded border border-[var(--tone-warning-border)] bg-[var(--tone-warning-fill)] text-xs";
+
 type ImportStatus = "idle" | "loading" | "preview" | "done" | "error";
 
 interface ImportFromUrlTabProps {
@@ -90,10 +94,29 @@ function isEmptyDeck(deck: Deck | null): boolean {
   return cards.length === 0 && !commander && !partner && !companion;
 }
 
-function statusTextClass(status: ImportStatus): string {
-  if (status === "error") return "text-red-400";
-  if (status === "done") return "text-green-400";
-  return "text-[var(--text-secondary)]";
+/** How the import went, as its icon and its colour say it; nothing to judge before it ends. */
+const OUTCOME_STATUS: Readonly<Record<ImportStatus, Status | null>> = {
+  idle: null,
+  loading: null,
+  preview: null,
+  done: "ok",
+  error: "error",
+};
+
+/** A verdict on what the player typed or fetched: its icon, and its words in the same colour. */
+function Verdict({
+  status,
+  children,
+}: {
+  readonly status: Status;
+  readonly children: ReactNode;
+}) {
+  return (
+    <p className={cn("flex items-start gap-1.5 text-xs", STATUS_TEXT_CLASS[status])}>
+      <StatusIcon status={status} className="mt-0.5" />
+      <span>{children}</span>
+    </p>
+  );
 }
 
 export function ImportFromUrlTab({
@@ -262,6 +285,8 @@ export function ImportFromUrlTab({
     }
   };
 
+  const verdict = OUTCOME_STATUS[status];
+
   return (
     <div className="flex flex-col gap-4">
       <MoxfieldProfileImport
@@ -304,27 +329,23 @@ export function ImportFromUrlTab({
 
       {/* Source badge */}
       {detected && (
-        <div className="flex items-center gap-1.5 text-xs text-green-400">
-          <CheckCheck className="w-3.5 h-3.5" />
-          <span>
-            {t("import.url.detected", {
-              source: SOURCE_LABELS[detected.source] ?? detected.source,
-            })}
-          </span>
-        </div>
+        <Verdict status="ok">
+          {t("import.url.detected", {
+            source: SOURCE_LABELS[detected.source] ?? detected.source,
+          })}
+        </Verdict>
       )}
       {url.trim() && !detected && (
-        <p className="text-xs text-amber-400">
+        <Verdict status="warn">
           {t("import.url.notRecognised", { sources: SOURCES_LIST })}
-        </p>
+        </Verdict>
       )}
 
       {/* What the source says of the deck's format */}
       {formatNotice && (
-        <div className="flex items-start gap-2 text-xs text-amber-300 rounded border border-amber-500/30 bg-amber-500/10 p-2">
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-          <span>{formatNoticeMessage(tImport, formatNotice)}</span>
-        </div>
+        <ImportNote className={cn(NOTE_BOX_CLASS, "p-2")}>
+          {formatNoticeMessage(tImport, formatNotice)}
+        </ImportNote>
       )}
 
       {preview && (
@@ -332,11 +353,11 @@ export function ImportFromUrlTab({
           <p className="font-medium">{t("import.url.previewSummary", { name: preview.name, source: SOURCE_LABELS[preview.source] ?? preview.source, cards: preview.totalQuantity, zones: Object.values(preview.zoneCounts).filter((count) => count > 0).length })}</p>
           <p>{t("import.url.zones", preview.zoneCounts)}</p>
           <p>{t("import.url.commanders", { names: [...preview.commanderNames, ...preview.partnerNames].join(", ") || "—" })}</p>
-          <p className={preview.duplicateNames.length > 0 ? "text-amber-300" : "text-green-300"}>
+          <Verdict status={preview.duplicateNames.length > 0 ? "warn" : "ok"}>
             {preview.duplicateNames.length > 0
               ? t("import.url.duplicates", { names: preview.duplicateNames.join(", ") })
               : t("import.url.noDuplicates")}
-          </p>
+          </Verdict>
           {plan && <ImportHeldBasics plan={plan} />}
           <ImportLeftOutTags lines={preview.taggedLines} />
           {offeredFormat && (
@@ -359,16 +380,16 @@ export function ImportFromUrlTab({
       {/* Status message */}
       {message && (
         <div
-          className={`flex items-start gap-2 text-sm ${statusTextClass(status)}`}
+          className={cn(
+            "flex items-start gap-2 text-sm",
+            verdict ? STATUS_TEXT_CLASS[verdict] : "text-[var(--text-secondary)]"
+          )}
         >
           {status === "loading" && (
             <Loader2 className="w-4 h-4 animate-spin shrink-0 mt-0.5" />
           )}
-          {status === "done" && (
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-          )}
-          {status === "error" && (
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          {verdict && (
+            <StatusIcon status={verdict} className="mt-0.5 h-4 w-4" />
           )}
           <span>{message}</span>
         </div>
@@ -378,7 +399,7 @@ export function ImportFromUrlTab({
 
       {/* Ignored cards list */}
       {ignored.length > 0 && (
-        <div className="rounded border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+        <ImportNote className={cn(NOTE_BOX_CLASS, "p-3")}>
           <p className="font-medium mb-1">
             {t("import.url.notFound", { count: ignored.length })}
           </p>
@@ -387,7 +408,7 @@ export function ImportFromUrlTab({
               <li key={name}>• {name}</li>
             ))}
           </ul>
-        </div>
+        </ImportNote>
       )}
 
       <ImportPrintingFallbacks lines={lookup?.fallbacks ?? []} />

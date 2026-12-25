@@ -9,6 +9,7 @@
  * @module components/deck/ImportRefusedCards
  */
 import { useTranslations } from "next-intl";
+import { ImportNote } from "@/components/deck/ImportNote";
 import type { RefusedCard } from "@/components/deck/deck-import";
 
 /**
@@ -43,13 +44,13 @@ export function ImportRefusedCards({
   };
 
   return (
-    <div role="alert" className="text-sm text-amber-400">
+    <ImportNote role="alert" className="text-sm">
       <p>{t("title", { count: refused.length })}</p>
       <ul className="max-h-24 overflow-y-auto list-disc list-inside break-words">
         {refused.map((card) => (
           <li key={card.name}>{reasonFor(card)}</li>
         ))}
       </ul>
-    </div>
+    </ImportNote>
   );
 }

@@ -4,12 +4,13 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X, Loader2, CheckCircle2, AlertCircle, FileText } from "lucide-react";
+import { X, Loader2, FileText } from "lucide-react";
 import {
   DIALOG_CLOSE_TARGET,
   DIALOG_FOOTER,
   DIALOG_POSITION,
 } from "@/components/ui/dialog-layout";
+import { STATUS_TEXT_CLASS, StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import { useDialogClosing } from "@/hooks/useDialogClosing";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
@@ -46,8 +47,8 @@ const DESCRIPTION_RICH_TAGS = {
 };
 
 function getStatusTextClass(status: SaveStatus): string {
-  if (status === "error") return "text-red-400";
-  if (status === "done") return "text-green-400";
+  if (status === "error") return STATUS_TEXT_CLASS.error;
+  if (status === "done") return STATUS_TEXT_CLASS.ok;
   return "text-[var(--text-secondary)]";
 }
 
@@ -82,7 +83,7 @@ function SaveStatusMessage({ status, message }: SaveStatusMessageProps) {
   if (status === "error") {
     return (
       <div role="alert" className={className}>
-        <AlertCircle className="w-4 h-4 shrink-0" />
+        <StatusIcon status="error" className="h-4 w-4" />
         {message}
       </div>
     );
@@ -92,7 +93,7 @@ function SaveStatusMessage({ status, message }: SaveStatusMessageProps) {
       {status === "saving" && (
         <Loader2 className="w-4 h-4 animate-spin shrink-0" />
       )}
-      {status === "done" && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+      {status === "done" && <StatusIcon status="ok" className="h-4 w-4" />}
       {message}
     </output>
   );
