@@ -1,7 +1,9 @@
 import React from "react";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { signOut } from "next-auth/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { aDeviceWithASavedDeck } from "@/lib/offline/testing/session-change";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { UserMenu } from "./UserMenu";
 
@@ -36,6 +38,22 @@ vi.mock(
 function renderMenu(locale: "en" | "fr") {
   renderWithIntl(<UserMenu />, { locale });
 }
+
+describe("UserMenu sign-out", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("deletes the deck saved on this device before the session ends (I-19)", async () => {
+    const device = aDeviceWithASavedDeck();
+    vi.mocked(signOut).mockImplementation(device.changeSession);
+    renderMenu("en");
+
+    await userEvent.click(screen.getByRole("button", { name: "User menu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sign Out" }));
+
+    await waitFor(() => expect(device.heldAtChange).toEqual([[]]));
+    expect(signOut).toHaveBeenCalledWith({ callbackUrl: "/auth/signin" });
+  });
+});
 
 describe("UserMenu links", () => {
   it("leads a signed-in player to their statistics (I-60 slice 2)", async () => {

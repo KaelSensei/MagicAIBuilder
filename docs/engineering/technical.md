@@ -965,6 +965,8 @@ Two different URLs are required — one for migrations, one for the running app:
 | `SENTRY_AUTH_TOKEN`      | Vercel only                   | Sentry auth token for source maps upload           |
 | `ANTHROPIC_API_KEY`      | `.env.local` (local) + Vercel | AI suggestions (optional)                          |
 
+`NEXT_PUBLIC_OFFLINE_DECKS=off` on Vercel, followed by a redeploy, switches off the decks saved for offline and deletes them from each device at its next visit ([ADR 0012](../adr/0012-offline-copy-lease.md)).
+
 ### CI / Quality gates
 
 - GitHub Actions CI on every push and PR: lint → typecheck → test with coverage → build
