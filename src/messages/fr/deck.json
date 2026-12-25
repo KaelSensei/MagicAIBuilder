@@ -1699,6 +1699,7 @@
   },
   "sync": {
     "conflictReloaded": "Ce deck a été modifié ailleurs (un autre onglet ou appareil). Il a été rechargé ; refaites votre dernière modification si vous la voulez toujours.",
+    "guestNotKept": "Votre navigateur a refusé de garder ce deck. Il reste ici tant que la page est ouverte : exportez-le pour le conserver.",
     "refreshFailed": "Impossible d’actualiser le deck. Réessayez.",
     "openFailed": "Impossible d’ouvrir le deck. Réessayez.",
     "renameFailed": "Impossible de renommer le deck. Réessayez.",

@@ -632,6 +632,17 @@ async function patchCardRow(
 }
 
 /**
+ * Writes the guest deck to this browser and says whether it was kept. Never
+ * reads it back: a browser that refuses to store it holds an older deck, or none.
+ */
+function confirmGuestSave(deck: Deck | undefined): void {
+  if (!deck) return;
+  const toasts = useToastStore.getState();
+  if (saveGuestDeck(deck)) toasts.add("success", DECK_NOTICE_TOASTS.saved);
+  else toasts.add("error", DECK_FAILURE_TOASTS.guestNotKept);
+}
+
+/**
  * Puts the previous command zone back after a failed commander save and tells
  * the player, in the words the failure calls for, unless a later choice has
  * already replaced the failed attempt on screen.
@@ -2174,6 +2185,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   forceSave: async () => {
     const { activeDeckId } = get();
     if (!activeDeckId) return;
+    if (isGuestDeckId(activeDeckId)) {
+      confirmGuestSave(get().decks[activeDeckId]);
+      return;
+    }
     set({ isSyncing: true });
     try {
       const apiDeck = await deckApi.fetchDeck(activeDeckId);

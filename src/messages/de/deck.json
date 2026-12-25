@@ -1699,6 +1699,7 @@
   },
   "sync": {
     "conflictReloaded": "This deck was changed elsewhere (another tab or device). It has been reloaded; redo your last change if you still want it.",
+    "guestNotKept": "Your browser refused to store this deck. It stays here until you close the page: export it to keep it.",
     "refreshFailed": "Could not refresh deck. Please retry.",
     "openFailed": "Could not open deck. Please try again.",
     "renameFailed": "Could not rename deck. Please retry.",
