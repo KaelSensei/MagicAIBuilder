@@ -574,6 +574,17 @@ describe("the keyboard in the table", () => {
     window.removeEventListener("keydown", onWindowKey);
   });
 
+  it("characterization: leaves the arrows to the table's own box, which they scroll", () => {
+    openEditor();
+    const box = screen.getByRole("region", { name: "Table view" });
+    act(() => box.focus());
+
+    for (const key of ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"]) {
+      expect(fireEvent.keyDown(box, { key })).toBe(true);
+    }
+    expect(box).toHaveFocus();
+  });
+
   it("reaches the table's own box, which scrolls", () => {
     openEditor();
 

@@ -10,7 +10,7 @@
  *
  * @module components/deck/OpeningSimulationForm
  */
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/utils";
@@ -62,7 +62,7 @@ export function OpeningSimulationForm({
   const [seedText, setSeedText] = useState(() => String(newSeed()));
   const seed = parseSeed(seedText);
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (seed !== null && canRun) onRun(seed);
   };

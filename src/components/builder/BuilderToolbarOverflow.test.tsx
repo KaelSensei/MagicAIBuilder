@@ -64,6 +64,15 @@ describe("BuilderToolbarOverflow", () => {
     expect(trigger).toHaveFocus();
   });
 
+  it("characterization: stays open on Escape pressed on its own button", () => {
+    const trigger = renderOverflow();
+    fireEvent.click(trigger);
+
+    fireEvent.keyDown(trigger, { key: "Escape" });
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("closes when its button is pressed again", () => {
     const trigger = renderOverflow();
     fireEvent.click(trigger);

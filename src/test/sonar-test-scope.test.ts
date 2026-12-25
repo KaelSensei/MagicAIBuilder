@@ -302,6 +302,35 @@ describe("SonarCloud's split of src/ into production and test code", () => {
   });
 });
 
+// Each reason is beside the rule's key in the properties file.
+describe("the findings lifted by file", () => {
+  it.each([
+    ["typescript:S6845", ["src/components/deck/DeckTableView.tsx"]],
+    ["css:S8767", ["src/styles/globals.css"]],
+    ["css:S8776", ["src/styles/globals.css"]],
+  ])("lifts %s on %j and on no other shipped file", (ruleKey, files) => {
+    expect(PRODUCTION_FILES.filter((path) => isLifted(ruleKey, path))).toEqual(
+      files
+    );
+  });
+
+  it("lifts S2187 on the two phone specs whose tests phone-gate.ts defines, and on no other", () => {
+    const lifted = NAMED_TEST_FILES.filter((path) =>
+      isLifted(EMPTY_TEST_FILE_RULE, path)
+    );
+
+    expect([...lifted].sort()).toEqual([
+      "e2e/phone/pages.authed.spec.ts",
+      "e2e/phone/pages.spec.ts",
+    ]);
+    for (const path of lifted) {
+      expect(readFileSync(join(REPO_ROOT, path), "utf8")).toMatch(
+        /^definePhoneGateTests\(/m
+      );
+    }
+  });
+});
+
 describe("Sonar wildcards, as this test reads them", () => {
   it.each([
     ["**/*.test.ts", "src/lib/deck/store.test.ts"],

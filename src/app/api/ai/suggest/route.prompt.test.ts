@@ -413,6 +413,42 @@ describe("POST /api/ai/suggest prompt", () => {
       expect(prompt).toContain("- Budget: $150 total deck budget\n");
     });
 
+    it("characterization: says none for the empty lists of a deck without warning, theme or Game Changer", async () => {
+      const prompt = await promptFor({
+        ...TALRAND_SUGGEST_REQUEST,
+        bracketWarnings: [],
+        detectedThemes: [],
+        gameChangersCount: 0,
+        gameChangersList: [],
+      });
+
+      expect(prompt).toContain("- Detected Themes: None detected\n");
+      expect(prompt).toContain("GAME CHANGERS IN DECK (0):\n  None\n");
+      expect(prompt).toContain("IDENTIFIED GAPS / WARNINGS:\n  None\n");
+    });
+
+    it("characterization: gives each bracket warning a line of its own", async () => {
+      const prompt = await promptFor({
+        ...TALRAND_SUGGEST_REQUEST,
+        bracketWarnings: ["Low land count", "No board wipe"],
+      });
+
+      expect(prompt).toContain(
+        "IDENTIFIED GAPS / WARNINGS:\n  - Low land count\n  - No board wipe\n"
+      );
+    });
+
+    it("characterization: counts a partner sent without a commander", async () => {
+      const prompt = await promptFor({
+        ...TALRAND_SUGGEST_REQUEST,
+        commanderName: null,
+        partnerName: "Thrasios, Triton Hero",
+      });
+
+      expect(prompt).toContain("- Commander: No commander set\n");
+      expect(prompt).toContain("- Total cards: 12\n");
+    });
+
     it("currently heads the dimension scores 1 to 5 while it prints each out of 4 (pinned)", async () => {
       const prompt = await promptFor(TALRAND_SUGGEST_REQUEST);
 

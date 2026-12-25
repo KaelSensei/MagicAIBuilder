@@ -22,7 +22,7 @@ import {
   formatDeckBriefForPrompt,
   normalizeDeckBrief,
 } from "@/lib/ai/deck-brief";
-import { formatPrompt } from "@/lib/ai/format-prompt";
+import { formatPrompt, type FormatPrompt } from "@/lib/ai/format-prompt";
 import { getCardCollection } from "@/lib/scryfall/client";
 import { logScryfallLookupFailure } from "@/lib/scryfall/log-lookup-failure";
 import {
@@ -268,50 +268,63 @@ async function loadPlaytestEvidence(
   }
 }
 
-function buildPrompt(req: SuggestRequest, playtestEvidence: string): string {
-  const commander = resolveCommanderLabel(req);
-  const format = formatPrompt(req.format);
-  const colors =
-    req.colorIdentity.length > 0 ? req.colorIdentity.join("") : "Colorless";
-  const budgetConstraint = resolveBudgetConstraint(req);
-  const archetype = resolveArchetype(req);
-  const archetypeHint = archetype
-    ? ARCHETYPE_PROMPT_HINTS[archetype]
-    : ARCHETYPE_PROMPT_HINTS["Goodstuff"];
+/** The items in one string, or `whenNone` for a list that is absent or empty. */
+function joinedOr(
+  items: readonly string[] | undefined,
+  separator: string,
+  whenNone: string
+): string {
+  return items && items.length > 0 ? items.join(separator) : whenNone;
+}
 
-  const categoryBreakdown = Object.entries(req.categories)
+/** One line per category that holds a card. */
+function formatCategoryBreakdown(req: SuggestRequest): string {
+  const lines = Object.entries(req.categories)
     .filter(([, count]) => count > 0)
-    .map(([cat, count]) => `  ${cat}: ${count}`)
-    .join("\n");
+    .map(([category, count]) => `  ${category}: ${count}`);
+  return joinedOr(lines, "\n", "  (empty deck)");
+}
 
-  const cardList = req.cardNames.join(", ");
+/** The deck's bracket and its target; empty in a format without brackets. */
+function formatBracketLines(req: SuggestRequest, format: FormatPrompt): string {
+  if (!format.hasBrackets) return "";
+  return `
+- Current Bracket: ${req.bracket}/5
+- Target Bracket: ${req.targetBracket}/5`;
+}
 
-  const dimensionInfo = req.bracketDimensions
-    ? Object.entries(req.bracketDimensions)
-        .map(([dim, score]) => `  ${dim}: ${score}/4`)
-        .join("\n")
-    : "  (not available)";
+/** The dimension scores and the Game Changers; empty in a format without brackets. */
+function formatBracketSections(
+  req: SuggestRequest,
+  format: FormatPrompt
+): string {
+  if (!format.hasBrackets) return "";
+  const scores = Object.entries(req.bracketDimensions ?? {}).map(
+    ([dimension, score]) => `  ${dimension}: ${score}/4`
+  );
+  return `
+BRACKET DIMENSION SCORES (1=weak, 5=strong):
+${joinedOr(scores, "\n", "  (not available)")}
 
-  const warningsInfo =
-    req.bracketWarnings && req.bracketWarnings.length > 0
-      ? req.bracketWarnings.map((w) => `  - ${w}`).join("\n")
-      : "  None";
+GAME CHANGERS IN DECK (${req.gameChangersCount}):
+  ${joinedOr(req.gameChangersList, ", ", "None")}
+`;
+}
 
-  const themesInfo =
-    req.detectedThemes && req.detectedThemes.length > 0
-      ? req.detectedThemes.join(", ")
-      : "None detected";
-
-  const gcInfo =
-    req.gameChangersList && req.gameChangersList.length > 0
-      ? req.gameChangersList.join(", ")
-      : "None";
-  const deckBrief = formatDeckBriefForPrompt(normalizeDeckBrief(req.brief));
-
-  const task = req.question
-    ? formatDeckQuestionTask(req.question, format.hasBrackets)
-    : `1. Suggest exactly 8 cards to ADD. They should synergize with ${commander}, align with the archetype above, fill the gaps, ${format.hasBrackets ? `match bracket ${req.targetBracket}, ` : ""}respect budget, and NOT already be in the deck. Include 2–4 sentences of rationale per card. For each card, include up to 3 distinct alternatives: a cheaper budget option, a different power-level option, and a different playstyle option. Never repeat a main suggestion or a card already in the deck.
-2. Suggest exactly 4 cards to REMOVE. They must be actual cards from the deck above that ${format.hasBrackets ? "have low synergy with the archetype, are redundant, or push the bracket too high" : "have low synergy with the archetype or are redundant"}. Include an explanation per removal.
+/** The task of a request without a question: 8 additions, 4 removals, and the reply's shape. */
+function formatSuggestionTask(
+  req: SuggestRequest,
+  format: FormatPrompt
+): string {
+  const commander = resolveCommanderLabel(req);
+  const bracketFit = format.hasBrackets
+    ? `match bracket ${req.targetBracket}, `
+    : "";
+  const weakness = format.hasBrackets
+    ? "have low synergy with the archetype, are redundant, or push the bracket too high"
+    : "have low synergy with the archetype or are redundant";
+  return `1. Suggest exactly 8 cards to ADD. They should synergize with ${commander}, align with the archetype above, fill the gaps, ${bracketFit}respect budget, and NOT already be in the deck. Include 2–4 sentences of rationale per card. For each card, include up to 3 distinct alternatives: a cheaper budget option, a different power-level option, and a different playstyle option. Never repeat a main suggestion or a card already in the deck.
+2. Suggest exactly 4 cards to REMOVE. They must be actual cards from the deck above that ${weakness}. Include an explanation per removal.
 
 Respond ONLY in this JSON format (no markdown):
 {
@@ -338,49 +351,52 @@ Respond ONLY in this JSON format (no markdown):
     }
   ]
 }`;
+}
 
+/**
+ * The prompt the model answers. Approved byte for byte by
+ * `route.prompt.test.ts`.
+ */
+function buildPrompt(req: SuggestRequest, playtestEvidence: string): string {
+  const commander = resolveCommanderLabel(req);
+  const commandZone = [req.commanderName, req.partnerName].filter(
+    isNonEmptyString
+  );
+  const format = formatPrompt(req.format);
   const formatLine = format.rulesLine ? `\n- Format: ${format.rulesLine}` : "";
-  const bracketLines = format.hasBrackets
-    ? `
-- Current Bracket: ${req.bracket}/5
-- Target Bracket: ${req.targetBracket}/5`
-    : "";
-  const bracketSections = format.hasBrackets
-    ? `
-BRACKET DIMENSION SCORES (1=weak, 5=strong):
-${dimensionInfo}
-
-GAME CHANGERS IN DECK (${req.gameChangersCount}):
-  ${gcInfo}
-`
-    : "";
+  const archetype = resolveArchetype(req);
+  const warnings = req.bracketWarnings?.map((warning) => `  - ${warning}`);
+  const deckBrief = formatDeckBriefForPrompt(normalizeDeckBrief(req.brief));
+  const task = req.question
+    ? formatDeckQuestionTask(req.question, format.hasBrackets)
+    : formatSuggestionTask(req, format);
 
   return `You are a Magic: The Gathering ${format.name} expert. Analyze this deck and suggest targeted improvements.
 
 DECK INFO:${formatLine}
 - Commander: ${commander}
-- Color Identity: ${colors}
-- Total cards: ${req.cardNames.length + (req.commanderName ? 1 : 0) + (req.partnerName ? 1 : 0)}
-- Average CMC: ${req.avgCmc.toFixed(2)}${bracketLines}
-- Budget: ${budgetConstraint}
+- Color Identity: ${joinedOr(req.colorIdentity, "", "Colorless")}
+- Total cards: ${req.cardNames.length + commandZone.length}
+- Average CMC: ${req.avgCmc.toFixed(2)}${formatBracketLines(req, format)}
+- Budget: ${resolveBudgetConstraint(req)}
 - Archetype: ${archetype ?? "Auto-detect from deck composition"}
-- Detected Themes: ${themesInfo}
+- Detected Themes: ${joinedOr(req.detectedThemes, ", ", "None detected")}
 
 ${deckBrief}
 
 CATEGORY BREAKDOWN:
-${categoryBreakdown || "  (empty deck)"}
-${bracketSections}
+${formatCategoryBreakdown(req)}
+${formatBracketSections(req, format)}
 IDENTIFIED GAPS / WARNINGS:
-${warningsInfo}
+${joinedOr(warnings, "\n", "  None")}
 
 ALL CURRENT CARDS (${req.cardNames.length}):
-${cardList || "(none)"}
+${req.cardNames.join(", ") || "(none)"}
 
 ${playtestEvidence}
 
 ARCHETYPE GUIDANCE (${archetype ?? "Goodstuff"}):
-${archetypeHint}
+${ARCHETYPE_PROMPT_HINTS[archetype ?? "Goodstuff"]}
 
 TASK:
 ${task}`;
