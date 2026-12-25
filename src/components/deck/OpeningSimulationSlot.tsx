@@ -10,13 +10,8 @@
  *
  * @module deck/OpeningSimulationSlot
  */
-import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, ChevronUp } from "lucide-react";
-import { focusRingClassName } from "@/components/ui/focus";
-import { OnDemandFailure } from "@/components/ui/OnDemandFailure";
-import { cn } from "@/components/ui/utils";
-import { useOnDemandPart } from "@/hooks/useOnDemandPart";
+import { OnDemandDisclosure } from "@/components/ui/OnDemandDisclosure";
 import { onDemandPart, type OnDemandPart } from "@/lib/async/on-demand-part";
 import type {
   OpeningSimulationPanel,
@@ -37,56 +32,22 @@ interface OpeningSimulationSlotProps extends OpeningSimulationPanelProps {
   readonly code?: OnDemandPart<typeof OpeningSimulationPanel>;
 }
 
-/**
- * The section's title, a button that opens and closes it (WAI-ARIA APG,
- * https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/, read 2026-11-12), 44 px high for a finger
- * (I-117 requirement 6.1), and the panel while it is open.
- */
+/** The section, closed at first; the panel loads when the player opens it. */
 export function OpeningSimulationSlot({
   deck,
   code = openingSimulationPanelCode,
 }: OpeningSimulationSlotProps) {
   const t = useTranslations("deck.openingSimulation");
-  const [isOpen, setIsOpen] = useState(false);
-  const Chevron = isOpen ? ChevronUp : ChevronDown;
   return (
     <section className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4">
-      <h3 className="text-xs text-[var(--text-secondary)]">
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen((open) => !open)}
-          className={cn(
-            focusRingClassName,
-            "flex w-full items-center justify-between gap-2 text-left transition-colors hover:text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
-          )}
-        >
-          {t("title")}
-          <Chevron className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </button>
-      </h3>
-      {isOpen && <OpenedSimulation deck={deck} code={code} />}
+      <OnDemandDisclosure
+        title={t("title")}
+        heading="h3"
+        loading={t("loading")}
+        code={code}
+      >
+        {(Panel) => <Panel deck={deck} />}
+      </OnDemandDisclosure>
     </section>
-  );
-}
-
-/** The panel once its code is there; until then, a loading sentence. */
-function OpenedSimulation({
-  deck,
-  code,
-}: Required<OpeningSimulationSlotProps>) {
-  const t = useTranslations("deck.openingSimulation");
-  const panel = useOnDemandPart(code, true);
-  if (panel.status === "ready") {
-    const Panel = panel.value;
-    return <Panel deck={deck} />;
-  }
-  if (panel.status === "failed") {
-    return <OnDemandFailure onRetry={() => void code.load()} />;
-  }
-  return (
-    <output className="block text-xs text-[var(--text-secondary)]">
-      {t("loading")}
-    </output>
   );
 }

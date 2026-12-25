@@ -4,8 +4,9 @@
  * decks that match the line, each in a labelled group.
  *
  * Card catalog, quick add (I-37 slices 11.4 and 23). A card's row shows its
- * name, mana cost, type and price; a missing price is named as missing, not
- * shown as zero. The cards scroll in the room the decks leave, so a deck is in
+ * name, mana cost, type and Scryfall's dollar and euro amounts (I-96); a
+ * missing amount is named as missing, not shown as zero, and the source is said
+ * once, under the list. The cards scroll in the room the decks leave, so a deck is in
  * sight under a long list of cards.
  *
  * The three ARIA roles stand for no native element here: a `<select>` cannot
@@ -19,9 +20,9 @@
 import { useId, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ManaCostDisplay } from "@/components/card/ManaSymbol";
+import { scryfallAmounts } from "@/components/card/scryfall-amounts";
 import { quickAddOptionId } from "@/components/search/useQuickAddPalette";
 import { cn } from "@/components/ui/utils";
-import { formatUsdPrice } from "@/i18n/number-format";
 import type { QuickAddOption } from "@/lib/search/quick-add-options";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
@@ -84,6 +85,11 @@ export function QuickAddResultList({
           </OptionGroup>
         )}
       </div>
+      {cards.length > 0 && (
+        <p className="text-xs text-[var(--text-secondary)]">
+          {t("quickAdd.pricesSource")}
+        </p>
+      )}
       {decks.length > 0 && (
         <p className="text-xs text-[var(--text-secondary)] [@media(pointer:coarse)]:hidden">
           {t("quickAdd.decksHint")}
@@ -147,7 +153,7 @@ function OptionRow({
 
 const NAME_CELL = "min-w-0 flex-1 truncate text-sm text-[var(--text-primary)]";
 
-/** The card's name, mana cost, type and price. */
+/** The card's name, mana cost, type and prices, one line per currency. */
 function CardCells({ card }: { readonly card: ScryfallCard }) {
   const t = useTranslations("search");
   const locale = useLocale();
@@ -158,8 +164,12 @@ function CardCells({ card }: { readonly card: ScryfallCard }) {
       <span className="hidden max-w-40 truncate text-xs text-[var(--text-secondary)] sm:inline">
         {card.type_line}
       </span>
-      <span className="shrink-0 text-xs text-[var(--text-secondary)]">
-        {usdLabel(card, locale, t("quickAdd.priceUnknown"))}
+      <span className="shrink-0 text-right text-xs text-[var(--text-secondary)]">
+        {scryfallAmounts(card, locale).map(({ currency, text }) => (
+          <span key={currency} className="block">
+            {text ?? t("quickAdd.noAmount", { currency })}
+          </span>
+        ))}
       </span>
     </>
   );
@@ -176,20 +186,4 @@ function DeckCells({ name }: { readonly name: string }) {
       </span>
     </>
   );
-}
-
-/**
- * The USD price to show, or the catalogue's "no price" when Scryfall sent none.
- *
- * @param card - A search result
- * @param locale - The UI locale
- * @param missing - The catalogue string for an absent price
- * @returns The price label
- */
-function usdLabel(card: ScryfallCard, locale: string, missing: string): string {
-  const raw = card.prices?.usd;
-  if (typeof raw !== "string" || raw.length === 0) return missing;
-  const amount = Number(raw);
-  if (!Number.isFinite(amount)) return missing;
-  return formatUsdPrice(locale, amount);
 }
