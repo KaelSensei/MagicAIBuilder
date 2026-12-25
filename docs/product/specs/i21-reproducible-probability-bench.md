@@ -94,14 +94,14 @@ Sources, read 2026-11-09: [EDHTuner methodology](https://edhtuner.com/methodolog
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                                              | Depends on |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 1   | Seeded PRNG and shuffler, with the reproducibility test Done (#1609).                                                                                                              | —          |
-| 2   | Single-snapshot simulation: keep rate, land drops, colour availability Done 2026-12-24, on the current deck.                                                                       | 1          |
-| 3   | Intervals from sample size, and the assumptions panel Done 2026-12-24.                                                                                                             | 2          |
-| 4   | Named mulligan policies, recorded with the run, including the free multiplayer mulligan and the per-bracket keep rules. Done 2026-12-24, shown with the result; nothing is stored. | 2          |
-| 5   | Two-snapshot comparison with the statistical verdict. Done 2026-12-24, the current deck against one snapshot.                                                                      | 3, 4       |
-| 6   | Compute cap, progress and cancellation                                                                                                                                             | 2          |
+| #   | Slice                                                                                                                                                                                      | Depends on |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| 1   | Seeded PRNG and shuffler, with the reproducibility test Done (#1609).                                                                                                                      | —          |
+| 2   | Single-snapshot simulation: keep rate, land drops, colour availability Done 2026-12-24 (#2315), on the current deck.                                                                       | 1          |
+| 3   | Intervals from sample size, and the assumptions panel Done 2026-12-24 (#2315).                                                                                                             | 2          |
+| 4   | Named mulligan policies, recorded with the run, including the free multiplayer mulligan and the per-bracket keep rules. Done 2026-12-25 (#2324), shown with the result; nothing is stored. | 2          |
+| 5   | Two-snapshot comparison with the statistical verdict. Done 2026-12-25 (#2324), the current deck against one snapshot.                                                                      | 3, 4       |
+| 6   | Compute cap, progress and cancellation                                                                                                                                                     | 2          |
 
 Slice 1 alone is worth shipping: a committed seeded shuffler is reusable by I-07's goldfish engine and makes its existing evidence reproducible too.
 
@@ -413,10 +413,10 @@ Deckstats hand analysis and Archidekt odds are the references. I-07 still owns r
 
 ### Scope
 
-- [ ] Simulate a visible sample of hands for two snapshots and report color availability and land drops on turns 2 through 5.
-- [ ] Apply an explicit mulligan policy, and show the seed, sample size, intervals and assumptions.
-- [ ] Model the multiplayer free mulligan and the London bottom choice in every policy, and offer the per-bracket keep rules of the [opening-hands guide](../guides/commander-mulligans-curves-and-play-style.md) as named policies.
-- [ ] Include a statistical comparison of the two samples.
+- [ ] Simulate a visible sample of hands for two snapshots and report color availability and land drops on turns 2 through 5. Partly done: the current deck (#2315), and beside one saved version (#2324); two saved versions without the current deck stay open.
+- [x] Apply an explicit mulligan policy, and show the seed, sample size, intervals and assumptions (#2315, #2324).
+- [x] Model the multiplayer free mulligan and the London bottom choice in every policy, and offer the per-bracket keep rules of the [opening-hands guide](../guides/commander-mulligans-curves-and-play-style.md) as named policies (#2324, the per-bracket rules in Commander only).
+- [x] Include a statistical comparison of the two samples (#2324).
 - [ ] Stay short of an AI opponent and a full Magic rules engine.
 - [ ] Leave I-07's action logs and player-authored snapshot comparisons unchanged.
 
