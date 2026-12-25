@@ -37,6 +37,12 @@ export interface GameChangerGroupsProps {
 const GROUP_GRID_CLASS =
   "grid gap-x-8 gap-y-4 border-t border-[var(--line)] pt-6 first:border-t-0 first:pt-0 lg:grid-cols-[13rem_minmax(0,1fr)]";
 
+/**
+ * The first group's tiles on screen as the page opens: the first row on a wide
+ * screen, two rows and one tile on a phone.
+ */
+const TILES_ON_OPENING = 5;
+
 /** The count beside a category's name, quieter than the name. */
 const COUNT_TAG = {
   n: (chunks: ReactNode) => (
@@ -72,11 +78,12 @@ export function GameChangerGroups({
       {groups.length === 0 ? (
         <ReferenceCardGrid cards={[]} onClickZoom={onClickZoom} />
       ) : (
-        groups.map((group) => (
+        groups.map((group, index) => (
           <GroupSection
             key={group.id}
             group={group}
             onClickZoom={onClickZoom}
+            loadFirst={index === 0 ? TILES_ON_OPENING : 0}
           />
         ))
       )}
@@ -87,9 +94,11 @@ export function GameChangerGroups({
 function GroupSection({
   group: { id, cards },
   onClickZoom,
+  loadFirst,
 }: Readonly<{
   group: GameChangerGroup<ScryfallCard>;
   onClickZoom: (card: ScryfallCard) => void;
+  loadFirst: number;
 }>) {
   const t = useTranslations("rules.categories");
   const headingId = useId();
@@ -105,7 +114,11 @@ function GroupSection({
           ...COUNT_TAG,
         })}
       </h2>
-      <ReferenceCardGrid cards={cards} onClickZoom={onClickZoom} />
+      <ReferenceCardGrid
+        cards={cards}
+        onClickZoom={onClickZoom}
+        loadFirst={loadFirst}
+      />
     </section>
   );
 }

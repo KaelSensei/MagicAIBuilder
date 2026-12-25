@@ -80,7 +80,14 @@ function thePlayerOwns(rows: readonly CollectionCard[]): void {
   server.use(http.get("/api/collection", () => HttpResponse.json(rows)));
 }
 
-function scryfallAnswers(): void {
+/**
+ * @param heldFrom - the number of requests answered at once; the next ones wait
+ * @param released - what they wait for
+ */
+function scryfallAnswers(
+  heldFrom = Infinity,
+  released: Promise<void> = Promise.resolve()
+): void {
   server.use(
     http.post(
       "https://api.scryfall.com/cards/collection",
@@ -88,6 +95,7 @@ function scryfallAnswers(): void {
         const { identifiers } = lookup.parse(await request.json());
         const ids = identifiers.map(({ id }) => id);
         asked.push(ids);
+        if (asked.length > heldFrom) await released;
         const data = SCRYFALL.filter((card) => ids.includes(card.id));
         return HttpResponse.json({ object: "list", not_found: [], data });
       }
@@ -209,6 +217,14 @@ describe("the sets of the collection", () => {
       owned(`Card ${index}`, index + 100)
     );
     thePlayerOwns(many);
+    // The second request waits, so the count is still on screen on a slow machine.
+    let release = () => {};
+    scryfallAnswers(
+      1,
+      new Promise((resolve) => {
+        release = resolve;
+      })
+    );
     const { user } = await openCollection();
     await user.click(setButton());
 
@@ -216,6 +232,7 @@ describe("the sets of the collection", () => {
       await screen.findByRole("progressbar", { name: "75 of 80 cards checked" })
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Close" }));
+    release();
     await user.click(setButton());
 
     expect(

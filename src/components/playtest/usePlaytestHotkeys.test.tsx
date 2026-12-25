@@ -5,7 +5,15 @@
  * builder's own shortcuts behind the playtest.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PlaytestModal } from "./PlaytestModal";
@@ -16,10 +24,18 @@ import { useUIStore } from "@/lib/ui/store";
 import { useShortcutPreferencesStore } from "@/lib/ui/shortcut-preferences";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { QuickAddPaletteHost } from "@/components/search/QuickAddPaletteHost";
+import { quickAddPaletteCode } from "@/components/search/QuickAddPaletteSlot";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { renderWithProviders } from "@/test/render";
+
+// Quick add opens decks through the app router, which no test mounts.
+// eslint-disable-next-line no-restricted-syntax -- next-intl's ESM build cannot resolve `next/navigation` in Vitest
+vi.mock(
+  import("@/i18n/navigation"),
+  () => import("@/test/i18n-navigation-stub")
+);
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────
 function makeCard(id: string): DeckCard {
@@ -66,7 +82,7 @@ function BuilderWithPlaytest({ deck }: { readonly deck: Deck }) {
 /** Opens the playtest over the builder and deals the opening hand. */
 async function startGame(deck = makeDeck()) {
   const user = userEvent.setup();
-  renderWithProviders(<BuilderWithPlaytest deck={deck} />);
+  renderWithProviders(<BuilderWithPlaytest deck={deck} />, { session: null });
   await user.click(screen.getByRole("button", { name: /draw opening hand/i }));
   return user;
 }
@@ -82,6 +98,12 @@ function firstHandCard(): HTMLElement {
   if (card === undefined) throw new Error("the test expected a hand card");
   return card;
 }
+
+// The palette's code loads once the builder is idle: loading it first makes every
+// run the one a slow machine saw now and then, with the palette mounted.
+beforeAll(async () => {
+  await quickAddPaletteCode.load();
+});
 
 beforeEach(() => {
   usePlaytestStore.setState({ engine: null, isActive: false, setup: null });

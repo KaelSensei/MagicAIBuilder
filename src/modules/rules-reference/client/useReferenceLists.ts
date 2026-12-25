@@ -31,6 +31,8 @@ export interface ReferenceLists {
   readonly gameChangersCount: number | undefined;
   /** The banlist count, or `undefined` until that list has loaded. */
   readonly banlistCount: number | undefined;
+  /** False while `cards` are the served ones, which only a tile and its zoom can draw. */
+  readonly areCardsWhole: boolean;
 }
 
 const NO_CARDS: readonly ScryfallCard[] = [];
@@ -40,9 +42,16 @@ const NO_CARDS: readonly ScryfallCard[] = [];
  *
  * `cards` keeps its identity between renders while the active list does not
  * change, so a list hook downstream can depend on it without re-running.
+ *
+ * @param active - the list the visitor reads
+ * @param servedGameChangers - the Game Changers the server put in the page, or
+ *   `null` when it could not read them
  */
-export function useReferenceLists(active: ReferenceList): ReferenceLists {
-  const gameChangers = useLocalizedGameChangersList();
+export function useReferenceLists(
+  active: ReferenceList,
+  servedGameChangers: readonly ScryfallCard[] | null
+): ReferenceLists {
+  const gameChangers = useLocalizedGameChangersList(servedGameChangers);
   const banlist = useLocalizedBanlistQuery();
   const query = active === "game-changers" ? gameChangers : banlist;
   const data = query.data;
@@ -54,5 +63,6 @@ export function useReferenceLists(active: ReferenceList): ReferenceLists {
     isError: query.isError,
     gameChangersCount: gameChangers.data?.length,
     banlistCount: banlist.data?.length,
+    areCardsWhole: active === "banlist" || gameChangers.isWhole,
   };
 }

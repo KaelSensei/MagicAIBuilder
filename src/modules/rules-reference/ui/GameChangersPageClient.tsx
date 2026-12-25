@@ -79,6 +79,11 @@ function useCardsOnScreen(
 export interface GameChangersPageClientProps {
   /** Wizards' categories and their announcement, read on the server. */
   readonly catalogue: GameChangerCatalogue;
+  /**
+   * The Game Changers read on the server, so the page arrives with its cards;
+   * `null` or absent when it could not read them, and the browser loads them.
+   */
+  readonly served?: readonly ScryfallCard[] | null;
 }
 
 /**
@@ -86,11 +91,11 @@ export interface GameChangersPageClientProps {
  *
  * Both lists come from Scryfall through the format-rules hooks, and the page number from the URL.
  * The categories and their announcement come from the server page as a prop, so their list stays out of the browser
- * chunk the builder shares with this page. It must render under a `Suspense`
- * boundary, since `usePagedFilteredList` reads `useSearchParams`.
+ * chunk the builder shares with this page.
  */
 export function GameChangersPageClient({
   catalogue,
+  served = null,
 }: GameChangersPageClientProps) {
   const t = useTranslations("rules");
 
@@ -98,7 +103,7 @@ export function GameChangersPageClient({
   const [zoomedCard, setZoomedCard] = useState<ScryfallCard | null>(null);
   const [printingsCard, setPrintingsCard] = useState<ScryfallCard | null>(null);
 
-  const lists = useReferenceLists(activeList);
+  const lists = useReferenceLists(activeList, served);
   const { cards, isLoading, isError } = lists;
   const isGameChangers = activeList === "game-changers";
   const paged = usePagedFilteredList({
@@ -110,7 +115,10 @@ export function GameChangersPageClient({
   });
   const onScreen = useCardsOnScreen(isGameChangers, catalogue, paged);
   const { goToPage } = paged;
-  const openDeck = useAddToOpenDeck(zoomedCard);
+  // A tile pressed before the whole list arrived opened the served card: the
+  // zoom moves to the whole one when it comes.
+  const zoomed = cards.find((card) => card.id === zoomedCard?.id) ?? zoomedCard;
+  const openDeck = useAddToOpenDeck(zoomed);
 
   // Another list starts over from page 1.
   const selectList = useCallback(
@@ -132,14 +140,14 @@ export function GameChangersPageClient({
 
   return (
     <main id="main-content" className={PAGE_CLASS}>
-      {zoomedCard && (
+      {zoomed && (
         <CardZoomModal
-          card={zoomedCard}
+          card={zoomed}
           cards={onScreen.zoomCards}
           onClose={() => setZoomedCard(null)}
           onNavigate={setZoomedCard}
           onOpenPrintings={handleOpenPrintings}
-          openDeck={openDeck}
+          openDeck={lists.areCardsWhole ? openDeck : undefined}
         />
       )}
 
