@@ -336,9 +336,13 @@ The **color distribution** marks each colour with its mana symbol, in the bar an
 
 ### Prices and Budgets
 
-**All prices are in US dollars.** They come from Scryfall, which quotes in USD, and nothing in the app converts them. Budget targets are USD too — a budget of 50 means $50.
+**Totals and budgets are in US dollars.** They add up the dollar price Scryfall gave when each card was added, and nothing in the app converts a price. Budget targets are USD too — a budget of 50 means $50.
 
-Some screens previously showed a euro sign on those same figures. They were never euros; only the label was wrong, and it has been corrected.
+**Scryfall's euro prices** show beside its dollar prices in three places: the printing selector, the results of quick add, and the deck total. Each amount is the one Scryfall sends for the non-foil card. When it sends none in a currency, the app says so ("No EUR") rather than showing zero, and it never works one amount out from the other.
+
+For the deck, open **Total in dollars and euros** in the Deck Price panel of the Stats tab. The app then reads today's prices from Scryfall for the deck you play: the commander, the partner and the main deck. It shows both totals, how many cards have no price in each currency, and when the prices were read; it keeps them for up to a day. The dollar total can differ from **Total value**, which adds up the prices stored with your cards. Nothing in your deck changes.
+
+Some screens previously showed a euro sign on those same dollar figures. They were never euros; only the label was wrong, and it has been corrected.
 
 In the shopping list, cards whose price Scryfall does not know are **listed without a price** rather than left out. A buy list that quietly drops a card is a list you cannot shop from. The total adds up the known prices and says how many copies have none; when none has a price, it says "Price unavailable" rather than $0, and the copied text writes "USD ?". The collection page's **Acquisition plan** follows the same rule for the copies your decks still need, and shows a dash when none has a price.
 
