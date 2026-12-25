@@ -1,5 +1,5 @@
 /**
- * How the precon comparison writes a stored `YYYY-MM-DD` day: that calendar
+ * How the precon pages write a stored `YYYY-MM-DD` day: that calendar
  * day, whatever the reader's time zone.
  *
  * @module precon/calendar-day
