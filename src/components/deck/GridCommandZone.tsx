@@ -8,6 +8,7 @@
  */
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { ColorIdentityViolationLabel } from "@/components/deck/ColorIdentityViolationLabel";
 import { CommandZoneRemoveButton } from "@/components/deck/CommandZoneRemoveButton";
 import { DeckCardImage } from "@/components/deck/DeckCardImage";
 import { gridColsClass } from "@/components/deck/grid-cols";
@@ -23,6 +24,8 @@ interface CommandZoneTileProps {
   readonly onRemove: () => void;
   readonly onCardClick?: (card: DeckCard) => void;
   readonly imageClassName?: string;
+  /** The card leaves the commander's colour identity (CR 903.5c), said in words under the tile. */
+  readonly isViolation?: boolean;
 }
 
 function CommandZoneTile({
@@ -32,16 +35,24 @@ function CommandZoneTile({
   onRemove,
   onCardClick,
   imageClassName,
+  isViolation = false,
 }: CommandZoneTileProps) {
   return (
     <div data-deck-card={card.id} className="group/card relative">
-      <DeckCardImage
-        card={card}
-        onCardClick={onCardClick}
-        className={imageClassName}
-      />
-      {badge}
+      {/* Wraps the image alone, so the badge lands on the art whatever shows under it. */}
+      <div className="relative">
+        <DeckCardImage
+          card={card}
+          onCardClick={onCardClick}
+          className={imageClassName}
+        />
+        {badge}
+      </div>
       <CommandZoneRemoveButton label={removeLabel} onRemove={onRemove} />
+      <ColorIdentityViolationLabel
+        isViolation={isViolation}
+        className="mt-1 block text-center"
+      />
     </div>
   );
 }
@@ -99,22 +110,18 @@ export function GridCommandZone({
         <CommandZoneTile
           card={companion}
           badge={
-            <div
-              className={cn(
-                "absolute bottom-1 left-1 rounded px-1 text-[0.6875rem] font-bold leading-tight text-black",
-                companionViolation ? "bg-red-500/90" : "bg-teal-500/90"
-              )}
-            >
+            <div className="absolute bottom-1 left-1 rounded bg-teal-500/90 px-1 text-[0.6875rem] font-bold leading-tight text-black">
               {t("badges.comp")}
             </div>
           }
           removeLabel={t("actions.removeCompanion")}
           onRemove={clearCompanion}
           onCardClick={onCardClick}
+          isViolation={companionViolation}
           imageClassName={cn(
             "rounded-[4%] ring-2",
             companionViolation
-              ? "opacity-70 ring-red-500/70 hover:opacity-100"
+              ? "opacity-70 ring-[var(--tone-danger)] hover:opacity-100"
               : "ring-teal-400/75"
           )}
         />

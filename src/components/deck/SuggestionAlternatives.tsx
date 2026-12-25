@@ -3,10 +3,27 @@
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { CardAlternative } from "@/hooks/useAISuggestions";
 import { ModelReasoning } from "./ModelReasoning";
 import { SuggestionEvidenceDetails } from "./SuggestionEvidenceDetails";
 import { getSuggestionLegality } from "@/lib/ai/suggestion-review";
+
+/**
+ * The glyph of a pick button. A card the rules refuse shows the error icon, not
+ * the "+" of a card that can be added, so its hue is not the only sign (I-49
+ * requirement 2.5).
+ */
+function PickGlyph({
+  isBlocked,
+  isPicked,
+}: {
+  readonly isBlocked: boolean;
+  readonly isPicked: boolean;
+}) {
+  if (isBlocked) return <StatusIcon status="error" />;
+  return isPicked ? "✓" : <Plus className="h-3 w-3" />;
+}
 
 export function SuggestionAlternatives({
   alternatives,
@@ -61,15 +78,11 @@ export function SuggestionAlternatives({
                   type="button"
                   disabled={isBlocked}
                   onClick={() => onAdd(alternative.name)}
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--on-accent)] disabled:cursor-not-allowed disabled:bg-red-500/40 ${isPicked ? "bg-[var(--tone-success)]" : "bg-[var(--accent)]"}`}
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--on-accent)] disabled:cursor-not-allowed disabled:bg-[var(--tone-danger-fill)] ${isPicked ? "bg-[var(--tone-success)]" : "bg-[var(--accent)]"}`}
                   aria-label={actionLabel}
                   aria-pressed={isPicked}
                 >
-                  {isPicked ? (
-                    "✓"
-                  ) : (
-                    <Plus className="h-3 w-3" />
-                  )}
+                  <PickGlyph isBlocked={isBlocked} isPicked={isPicked} />
                 </button>
               </div>
               {alternative.evidence && (

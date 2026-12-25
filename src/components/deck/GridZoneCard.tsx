@@ -101,7 +101,8 @@ export function GridZoneCard({
           onCardClick={onCardClick}
           className={cn(
             "transition-opacity",
-            isViolation && "ring-2 ring-red-500/70 opacity-70 hover:opacity-100"
+            isViolation &&
+              "ring-2 ring-[var(--tone-danger)] opacity-70 hover:opacity-100"
           )}
         />
         <GridCardOwnershipBadge card={card} />
@@ -126,7 +127,7 @@ export function GridZoneCard({
           onMoveToMaybeboard?.(card.id);
         }}
         className={cn(
-          "absolute left-1 z-10 flex items-center justify-center rounded-full bg-black/75 text-white opacity-0 shadow-lg transition-opacity hover:bg-amber-500/90 focus-visible:bg-amber-500/90 focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100",
+          "absolute left-1 z-10 flex items-center justify-center rounded-full bg-black/75 text-white opacity-0 shadow-lg transition-opacity hover:bg-black focus-visible:bg-black focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100",
           onChangeCategory ? "bottom-10 h-6 w-6" : "bottom-1 h-6 w-6"
         )}
         aria-label={tCard("moveNamedToMaybeboard", { name })}
@@ -141,7 +142,7 @@ export function GridZoneCard({
           onMoveToSideboard?.(card.id);
         }}
         className={cn(
-          "absolute right-1 z-10 flex items-center justify-center rounded-full bg-black/75 text-white opacity-0 shadow-lg transition-opacity hover:bg-sky-500/90 focus-visible:bg-sky-500/90 focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100",
+          "absolute right-1 z-10 flex items-center justify-center rounded-full bg-black/75 text-white opacity-0 shadow-lg transition-opacity hover:bg-black focus-visible:bg-black focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100",
           onChangeCategory ? "bottom-10 h-6 w-6" : "bottom-1 h-6 w-6"
         )}
         aria-label={tCard("moveNamedToSideboard", { name })}
