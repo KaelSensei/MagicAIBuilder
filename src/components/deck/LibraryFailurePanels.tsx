@@ -8,7 +8,7 @@
  *
  * @module components/deck/LibraryFailurePanels
  */
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 

@@ -64,7 +64,7 @@ function settledInitial({ initial, animate }: EntryProps): unknown {
   return initial;
 }
 
-/** Whether `value` is one of framer-motion's components, such as `motion.div`. */
+/** Whether `value` is one of framer-motion's components, such as `m.div`. */
 function isMotionComponent(value: unknown): value is ComponentType<EntryProps> {
   return typeof value === "object" && value !== null && "$$typeof" in value;
 }
@@ -82,10 +82,10 @@ function settled(
 }
 
 /**
- * framer-motion with every `motion.<tag>` drawn at the end of its entry.
+ * framer-motion with every `m.<tag>` drawn at the end of its entry.
  *
  * @param library - the real package, as `importOriginal` gives it
- * @returns the same exports, `motion` aside
+ * @returns the same exports, `m` aside
  */
 export function withSettledEntries(
   library: typeof FramerMotion
@@ -93,7 +93,7 @@ export function withSettledEntries(
   // One wrapper per component: a new one on each read would remount the element on every render.
   const wrappers = new Map<unknown, ComponentType<EntryProps>>();
 
-  const motion = new Proxy(library.motion, {
+  const m = new Proxy(library.m, {
     get(target, tag): unknown {
       const component: unknown = Reflect.get(target, tag);
       if (!isMotionComponent(component)) return component;
@@ -103,5 +103,5 @@ export function withSettledEntries(
     },
   });
 
-  return { ...library, motion };
+  return { ...library, m };
 }

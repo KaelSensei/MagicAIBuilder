@@ -167,6 +167,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Quick add, in the title bar, or on Ctrl/Cmd+K",
   },
   {
+    file: "src/components/ui/layout-motion-features.ts",
+    loadedBy: "src/app/[locale]/builder/[deckId]/page.tsx",
+    shown: "when a row of the deck list moves",
+  },
+  {
     file: "src/modules/combos/client/combo-lookup-response.ts",
     loadedBy: "src/modules/combos/client/api.ts",
     shown: "with the answer of the deck's combo lookup, which it reads",

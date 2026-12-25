@@ -14,7 +14,6 @@
  */
 import { afterEach, describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
-import { motion } from "framer-motion";
 import { http, HttpResponse } from "msw";
 import { setupMsw } from "@/test/msw";
 import { renderWithIntl } from "@/test/render-with-intl";
@@ -23,6 +22,7 @@ import { preferReducedMotion } from "@/test/reduced-motion";
 import { useCollectionStore } from "@/lib/collection/store";
 import { useDeckStore } from "@/lib/deck/store";
 import { OPEN_DECK_STORAGE_KEY } from "@/lib/deck/open-deck-memory";
+import { motion } from "@/components/ui/motion";
 import { Providers } from "./providers";
 
 // The reduced-motion test below watches an entry, which `vitest.setup.ts` settles for every other file.
@@ -150,21 +150,31 @@ describe("Providers", () => {
    */
   it("moves things at once for a player whose device asks for less motion", async () => {
     preferReducedMotion();
-
-    renderWithIntl(
+    let panels = 0;
+    const pageWithANewPanel = () => (
       <Providers>
-        <motion.p
-          initial={{ x: 48 }}
-          animate={{ x: 0 }}
+        <motion.div
+          key={(panels += 1)}
+          initial={{ opacity: 0, x: 48 }}
+          animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 60 }}
         >
           panel
-        </motion.p>
+        </motion.div>
       </Providers>
     );
+    const { rerender } = renderWithIntl(pageWithANewPanel());
+    const panel = () => screen.getByText("panel");
+
+    // An entry plays only once the animation library has arrived: until one fades in.
+    await waitFor(() => {
+      rerender(pageWithANewPanel());
+      expect(Number(panel().style.opacity)).toBeLessThan(1);
+    });
 
     await waitFor(() => {
-      expect(screen.getByText("panel").style.transform).toBe("none");
+      expect(panel().style.transform).toBe("none");
     });
+    expect(Number(panel().style.opacity)).toBeLessThan(1);
   });
 });

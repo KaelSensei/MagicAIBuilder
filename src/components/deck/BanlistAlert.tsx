@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, ChevronDown, ChevronRight, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { cn } from "@/components/ui/utils";
 import type { CommanderRuleIssue } from "@/lib/deck/commander-rules-check";
 import { FORMAT_CONFIG, type DeckFormat } from "@/lib/deck/formats";

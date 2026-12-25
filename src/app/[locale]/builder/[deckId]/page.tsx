@@ -81,7 +81,7 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 
 import { KeyboardShortcutsModalSlot } from "@/components/layout/KeyboardShortcutsModalSlot";
 import { KeyboardShortcutsTrigger } from "@/components/layout/KeyboardShortcutsTrigger";
-import { motion } from "framer-motion";
+import { motion, MotionFeatures } from "@/components/ui/motion";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/components/ui/utils";
 import { Button } from "@/components/ui/Button";
@@ -135,6 +135,10 @@ import { explicitDropZone, searchDropZone } from "@/lib/deck/drop-targets";
 import { ExternalCardDropTarget } from "@/components/builder/ExternalCardDropTarget";
 
 type SearchMode = "name" | "set" | "color";
+
+/** The deck list's rows slide to their new place, which the app's own features leave out. */
+const loadLayoutMotionFeatures = () =>
+  import("@/components/ui/layout-motion-features").then(({ domMax }) => domMax);
 
 /** The search tabs, in display order. */
 const SEARCH_MODES: readonly SearchMode[] = ["name", "set", "color"];
@@ -1300,16 +1304,18 @@ export default function BuilderPage() {
               />
             )}
 
-            <DeckEditor
-              deck={deck}
-              onRemoveCard={removeCard}
-              onCardClick={handleDeckCardClick}
-              className="flex-1 overflow-hidden"
-              activeZone={activeZone}
-              onActiveZoneChange={setActiveZone}
-              filterState={filterState}
-              startPanel={startPanel}
-            />
+            <MotionFeatures load={loadLayoutMotionFeatures}>
+              <DeckEditor
+                deck={deck}
+                onRemoveCard={removeCard}
+                onCardClick={handleDeckCardClick}
+                className="flex-1 overflow-hidden"
+                activeZone={activeZone}
+                onActiveZoneChange={setActiveZone}
+                filterState={filterState}
+                startPanel={startPanel}
+              />
+            </MotionFeatures>
 
             {stats && (
               <FirstBuildChecklistSlot
