@@ -12,10 +12,24 @@
  * page address Next's app router would give it, since no router runs in jsdom;
  * the onboarding provider reads it.
  */
-import { afterEach, describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
+import { act, screen, waitFor } from "@testing-library/react";
+import { Suspense } from "react";
 import { http, HttpResponse } from "msw";
 import { setupMsw } from "@/test/msw";
+import {
+  hydrateWithIntl,
+  renderToStringWithIntl,
+} from "@/test/hydrate-with-intl";
+import { holdBackPart, showHeldPart } from "@/test/held-back-html";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
 import { preferReducedMotion } from "@/test/reduced-motion";
@@ -141,6 +155,43 @@ describe("Providers", () => {
       });
       expect(useDeckStore.getState().activeDeckId).toBeNull();
     });
+  });
+
+  /**
+   * I-71 slice 7. The browser has the page's HTML but still shows its loading
+   * screen: whatever reaches the whole page in that moment (the session, the
+   * bootstrap, the animation library) must not make React throw the HTML away.
+   */
+  it("keeps the page the server sent when the session arrives before it shows", async () => {
+    const page = (
+      <Providers>
+        <Suspense fallback={<p>Loading</p>}>
+          <h1>My Decks</h1>
+        </Suspense>
+      </Providers>
+    );
+    const { html, held } = holdBackPart(
+      renderToStringWithIntl(page),
+      "<h1>My Decks</h1>",
+      "<p>Loading</p>"
+    );
+    const { container, mismatches, unmount } = await hydrateWithIntl(
+      html,
+      page
+    );
+    onTestFinished(unmount);
+    // Long enough for the session and the library: both answer from memory.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    expect(screen.getByText("Loading")).toBeInTheDocument();
+
+    await act(async () => showHeldPart(container, held));
+
+    expect(screen.getByRole("heading", { name: "My Decks" })).toBe(held);
+    expect(mismatches).toEqual([]);
+    await waitFor(() => {
+      expect(useCollectionStore.getState().getTotalOwned(SOL_RING_ID)).toBe(2);
+    });
+    expect(screen.getByRole("heading", { name: "My Decks" })).toBe(held);
   });
 
   /**
