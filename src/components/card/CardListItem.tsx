@@ -3,8 +3,10 @@
  * One row of a deck zone in the editor's list view: quantity, name, mana
  * value, the row's badges and its move and remove actions.
  *
- * Below `sm` the row is a stacked one: the name, on up to two lines, over the
- * mana value, the price and the badges. The actions, up to eight targets of
+ * On a phone, and on a touch tablet whose builder shows two panels, the row is
+ * a stacked one (`stacked-row` in `globals.css`; `line-row` is every other
+ * width): the name, on up to two lines, over the mana value, the price and the
+ * badges. The actions, up to eight targets of
  * 44 px, wait behind one button and open on lines of their own; on one line
  * they left the name no width at all (I-117 requirements 1.3 and 6.1).
  *
@@ -170,7 +172,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
   }
 
   return (
-    <div className="relative shrink-0 max-sm:group-data-[actions=closed]:hidden">
+    <div className="relative shrink-0 stacked-row:group-data-[actions=closed]:hidden">
       <button
         type="button"
         aria-label={t("roleExplanation.label", { name })}
@@ -183,7 +185,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
       {isOpen && (
         <div
           role="note"
-          className="absolute right-0 top-full z-30 mt-1 w-56 max-sm:left-0 max-sm:right-auto rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--text-secondary)] shadow-xl"
+          className="absolute right-0 top-full z-30 mt-1 w-56 stacked-row:left-0 stacked-row:right-auto rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--text-secondary)] shadow-xl"
         >
           {description}
         </div>
@@ -192,7 +194,7 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
   );
 }
 
-/** Opens and closes the row's actions on a phone; wider rows show them all. */
+/** Opens and closes the actions of a stacked row; a row on one line shows them all. */
 function PhoneActionsButton({
   cardName,
   isOpen,
@@ -212,7 +214,7 @@ function PhoneActionsButton({
       aria-expanded={isOpen}
       aria-controls={panelId}
       onClick={onToggle}
-      className={cn(ROLE_EXPLANATION_BUTTON_CLASS, "sm:hidden")}
+      className={cn(ROLE_EXPLANATION_BUTTON_CLASS, "line-row:hidden")}
     >
       <ChevronDown
         className={cn("h-4 w-4", isOpen && "rotate-180")}
@@ -254,7 +256,7 @@ export function CardListItem({
       <motion.div
         className={cn(
           "relative flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[var(--surface-hover)] group transition-colors",
-          "max-sm:flex-wrap max-sm:gap-1 max-sm:px-1",
+          "stacked-row:flex-wrap stacked-row:gap-1 stacked-row:px-1",
           PHONE_ROW_TARGETS_CLASS,
           className
         )}
@@ -266,9 +268,9 @@ export function CardListItem({
       >
         <CardQuantityStepper card={card} />
         {/* One box on a phone, the name over the rest; on a wider row, `contents` leaves each part to the row. */}
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 sm:contents">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 line-row:contents">
           {faces && <DfcBadge isFlexibleLand={card.isFlexibleLand ?? false} />}
-          <span className="text-sm text-[var(--text-primary)] max-sm:order-first max-sm:line-clamp-2 max-sm:basis-full max-sm:wrap-anywhere sm:flex-1 sm:truncate">
+          <span className="text-sm text-[var(--text-primary)] stacked-row:order-first stacked-row:line-clamp-2 stacked-row:basis-full stacked-row:wrap-anywhere line-row:flex-1 line-row:truncate">
             {activeName}
           </span>
           <span className="text-xs text-[var(--text-secondary)] shrink-0">
@@ -297,7 +299,7 @@ export function CardListItem({
             </span>
           )}
           {showNotes && card.notes && (
-            <span title={card.notes} className="sm:hidden">
+            <span title={card.notes} className="line-row:hidden">
               <FileText className="h-3 w-3 text-amber-400" aria-hidden="true" />
               <span className="sr-only">{card.notes}</span>
             </span>
@@ -312,10 +314,10 @@ export function CardListItem({
         <div
           id={actionsId}
           className={cn(
-            "sm:contents",
+            "line-row:contents",
             actionsOpen
-              ? "max-sm:order-1 max-sm:flex max-sm:basis-full max-sm:flex-wrap max-sm:items-center max-sm:[&>button]:opacity-100"
-              : "max-sm:hidden"
+              ? "stacked-row:order-1 stacked-row:flex stacked-row:basis-full stacked-row:flex-wrap stacked-row:items-center stacked-row:[&>button]:opacity-100"
+              : "stacked-row:hidden"
           )}
         >
           {faces && (

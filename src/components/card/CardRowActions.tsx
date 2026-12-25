@@ -58,7 +58,7 @@ const STEP_BUTTON_DISABLED_CLASS = cn(
  * own: around the count, they would take the card's name its width.
  */
 const PHONE_STEPPER_CLASS =
-  "max-sm:group-data-[actions=closed]:[&>button]:hidden max-sm:group-data-[actions=open]:order-1 max-sm:group-data-[actions=open]:basis-full";
+  "stacked-row:group-data-[actions=closed]:[&>button]:hidden stacked-row:group-data-[actions=open]:order-1 stacked-row:group-data-[actions=open]:basis-full";
 
 /** "Set as commander": a dimmed row icon button that turns gold under the pointer. */
 const SET_AS_COMMANDER_CLASS = cn(

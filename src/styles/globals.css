@@ -1,6 +1,25 @@
 @import "tailwindcss";
 
 /*
+ * A card's row in the builder's deck: stacked on a phone, and on a touch tablet
+ * held upright, where the deck shares the width with a second panel and the
+ * row's 44 px actions would leave its name no room (I-117 requirements 3.4 and
+ * 6.1); on one line everywhere else. The two are opposites: keep them so.
+ */
+@custom-variant stacked-row {
+  @media (width < 40rem), (48rem <= width < 64rem) and (pointer: coarse) {
+    @slot;
+  }
+}
+@custom-variant line-row {
+  @media (40rem <= width < 48rem),
+    (width >= 64rem),
+    (width >= 40rem) and (not (pointer: coarse)) {
+    @slot;
+  }
+}
+
+/*
  * Ledger: a neutral instrument around the cards. The chrome has no hue of its
  * own, so the colour on screen comes from card art and from data that means
  * something: mana, brackets, warnings. Direction and rules:

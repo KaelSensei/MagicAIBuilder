@@ -243,7 +243,7 @@ function shownCards(): readonly string[] {
 
 /** The panel an element sits in shows on a phone (jsdom applies no CSS). */
 function isShownOnPhone(element: HTMLElement): boolean {
-  return element.closest(".max-lg\\:hidden") === null;
+  return element.closest(".max-md\\:hidden") === null;
 }
 
 describe("a press on a figure of the statistics", () => {

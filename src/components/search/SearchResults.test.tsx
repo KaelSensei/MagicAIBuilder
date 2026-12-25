@@ -325,6 +325,21 @@ describe("SearchResults with no result", () => {
     expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
   });
 
+  // The French line wraps in the builder's 300 px panel: it lay against the
+  // panel's left edge, over a centred hint.
+  it("centres the line that says so over the hint, off the panel's edges", () => {
+    renderSearch(
+      searchProps({ totalCards: 0, nextStep: { kind: "syntaxHint" } })
+    );
+
+    for (const line of [
+      screen.getByRole("status"),
+      screen.getByText(SYNTAX_HINT),
+    ]) {
+      expect(line).toHaveClass("px-4", "text-center");
+    }
+  });
+
   it("offers neither when the page gives no next step", () => {
     renderSearch(searchProps({ totalCards: 0, nextStep: NO_NEXT_STEP }));
 
