@@ -943,6 +943,46 @@ signed in. The app itself never asks you to install it.
 
 ---
 
+## Reading a Deck Without a Connection
+
+Save one of your decks on your phone or computer before game night, and read it where there is no
+signal.
+
+1. Sign in and open **My Decks**. On the deck, press the **Save for offline** icon (a disk with an
+   arrow). The same action is on the deck's own page, under its images, when the deck is yours.
+2. The dialog says about how much there is to download, usually 5 to 6 MB for a 100-card deck. It is
+   an estimate. Press **Download** and keep the page open until it ends. **Cancel the download**
+   stops it and changes nothing.
+3. Without a connection, open the site as usual, at any page. The saved deck opens in its place.
+
+The saved deck is read only. It shows:
+
+- **the date it was saved**, first. Changes made to the deck since then are not in it;
+- the commander, the list by category with its search box, and the sideboard. The maybeboard is left
+  out;
+- each card's image and text. **Larger image** and **Larger text** make them easier to read across a
+  table, and **Show the other side** turns a double-faced card over;
+- the tokens, emblems and other game pieces the deck names, and your primer. Links in the primer
+  need a connection.
+
+If some images could not be downloaded, the dialog says how many. **Download the missing images**
+fetches only those. Until then those cards show their text.
+
+**One deck at a time.** Saving another deck replaces the first; the dialog names the deck it will
+replace. **Download again** updates the same deck and its date. **Delete from this device** removes
+the copy, from the dialog or from the saved deck's page.
+
+**Who can open it.** Only your account, on that device. Signing out deletes the copy, and so does
+signing in with another account. Without a connection it opens for 7 days after your last visit to
+the site, and the dialog shows the date. Anyone who can unlock the device can still open the browser
+as you, so sign out on a device you share.
+
+**If there is not enough space**, free some on the device or delete another site's data in the
+browser's settings, then try again. A deck saved before is kept. Browsers can also clear saved data
+by themselves when space runs low, and private browsing windows may refuse to save a deck.
+
+---
+
 ## Troubleshooting
 
 **Cards not showing prices:** Prices come from Scryfall and may be null for some cards. Enter a price manually in the collection.

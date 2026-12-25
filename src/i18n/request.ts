@@ -41,6 +41,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const precon = (await import(`@/messages/${locale}/precon.json`)).default;
   const stats = (await import(`@/messages/${locale}/stats.json`)).default;
   const install = (await import(`@/messages/${locale}/install.json`)).default;
+  const offline = (await import(`@/messages/${locale}/offline.json`)).default;
   const dialogs = (await import(`@/messages/${locale}/dialogs.json`)).default;
 
   return {
@@ -68,6 +69,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       precon,
       stats,
       install,
+      offline,
       dialogs,
     },
   };

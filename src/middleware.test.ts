@@ -119,6 +119,17 @@ describe("middleware matcher", () => {
     expect(runsMiddleware("/fr/embed/discord/deck/deck-1")).toBe(true);
   });
 
+  it("leaves the offline page alone: it is one file for everyone, saved on devices", () => {
+    expect(runsMiddleware("/offline/en")).toBe(false);
+    expect(runsMiddleware("/offline/fr")).toBe(false);
+    expect(runsMiddleware("/offline-sw.js")).toBe(false);
+  });
+
+  it("still runs on a page that merely starts with offline", () => {
+    expect(runsMiddleware("/offline")).toBe(true);
+    expect(runsMiddleware("/fr/offline/en")).toBe(true);
+  });
+
   it("leaves the oEmbed endpoint to signed-out chat apps", () => {
     expect(runsMiddleware("/oembed")).toBe(false);
   });

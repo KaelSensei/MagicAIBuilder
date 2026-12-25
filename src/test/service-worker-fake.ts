@@ -10,17 +10,16 @@
  * `addEventListener`, `self.onfetch = …` or a bare `onfetch = …`. The test
  * then dispatches lifecycle events and reads which caches exist. Cache Storage
  * operations settle on a later macrotask, so the work a worker keeps out of
- * `waitUntil` is still unfinished when `dispatch` returns. The `Cache`
- * objects are not modelled: `open` resolves to nothing, so a worker that tries
- * to store a response fails its install. That is deliberate while the offline
- * cache stores nothing (I-19 slice 1).
+ * `waitUntil` is still unfinished when `dispatch` returns. Cache Storage is
+ * `InMemoryCacheStorage` (`cache-storage-fake.ts`), which the page's own code
+ * is tested against too, and the test decides what the network answers.
  *
  * @module test/service-worker-fake
  */
-import { setImmediate as nextMacrotask } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
+import { InMemoryCacheStorage } from "./cache-storage-fake";
 
-/** The lifecycle events a test can send. No slice answers requests yet, so `fetch` is not one. */
+/** The lifecycle events a test can send; a request goes through `request`. */
 export type ServiceWorkerLifecycleEvent = "install" | "activate";
 
 /** The part of `ExtendableEvent` a worker uses. */
@@ -28,7 +27,15 @@ export interface FakeExtendableEvent {
   waitUntil(work: PromiseLike<unknown>): void;
 }
 
-type ExtendableEventListener = (event: FakeExtendableEvent) => void;
+/** The part of `FetchEvent` a worker uses. */
+interface FakeFetchEvent extends FakeExtendableEvent {
+  readonly request: FakeWorkerRequest;
+  respondWith(answer: Response | PromiseLike<Response>): void;
+}
+
+type ExtendableEventListener = (
+  event: FakeExtendableEvent | FakeFetchEvent
+) => void;
 
 /**
  * An event handler attribute: `on` and the event type. Every service-worker
@@ -45,59 +52,31 @@ function isListener(value: unknown): value is ExtendableEventListener {
   return typeof value === "function";
 }
 
-/**
- * Makes one Cache Storage change on a later macrotask. The browser moves a
- * worker on once the promises it passed to `waitUntil` settle, and may stop it
- * then. Settling later, not at once, leaves the work the worker kept out of
- * `waitUntil` unfinished when `dispatch` returns, so a check sees it missing.
- */
-async function settleLater<T>(change: () => T): Promise<T> {
-  await nextMacrotask();
-  return change();
+/** The site the worker is served from. */
+export const WORKER_ORIGIN = "https://app.test";
+
+/** Answers a request as the network would, or rejects as a lost connection does. */
+export type FakeNetwork = (request: FakeWorkerRequest) => Promise<Response>;
+
+/** The network of a device with no connection. */
+export const NO_CONNECTION: FakeNetwork = () =>
+  Promise.reject(new TypeError("Failed to fetch"));
+
+/** The part of `Request` a worker reads. */
+export interface FakeWorkerRequest {
+  readonly url: string;
+  readonly method: string;
+  readonly mode: string;
 }
 
 /**
- * Cache Storage held in memory. Names keep their creation order, as
- * `caches.keys()` does. Each operation takes effect when its promise settles,
- * on a later macrotask.
+ * What a worker did with a request: it left it to the browser, or it answered
+ * it, with a response or with the network's own failure.
  */
-export class InMemoryCacheStorage {
-  readonly #names: Set<string>;
-  readonly #opened: string[] = [];
-
-  /** @param existing - the caches that exist before the worker runs */
-  constructor(existing: readonly string[] = []) {
-    this.#names = new Set(existing);
-  }
-
-  /** Creates the cache when it is new, and records the opening, once it settles. */
-  open(name: string): Promise<void> {
-    return settleLater(() => {
-      this.#opened.push(name);
-      this.#names.add(name);
-    });
-  }
-
-  /** The cache names, in creation order, as they are when the call settles. */
-  keys(): Promise<string[]> {
-    return settleLater(() => [...this.#names]);
-  }
-
-  /** Deletes one cache once the call settles; resolves to whether it existed. */
-  delete(name: string): Promise<boolean> {
-    return settleLater(() => this.#names.delete(name));
-  }
-
-  /** The caches that exist now, in creation order. */
-  names(): readonly string[] {
-    return [...this.#names];
-  }
-
-  /** Every name the worker has finished opening, in the order the openings settled. */
-  opened(): readonly string[] {
-    return [...this.#opened];
-  }
-}
+export type WorkerAnswer =
+  | { readonly kind: "leftToBrowser" }
+  | { readonly kind: "answered"; readonly response: Response }
+  | { readonly kind: "failed"; readonly error: unknown };
 
 /**
  * The worker's global scope, as the test sees it: it holds the worker's
@@ -108,10 +87,23 @@ export class FakeServiceWorkerScope {
   /** The worker's global object. `self` points back at it, as in a browser. */
   readonly #global: Record<string, unknown>;
 
-  /** @param caches - the Cache Storage the worker sees as `caches` */
-  constructor(caches: InMemoryCacheStorage) {
+  #skippedWaiting = false;
+
+  /**
+   * @param caches - the Cache Storage the worker sees as `caches`
+   * @param network - what the worker's `fetch` reaches
+   */
+  constructor(caches: InMemoryCacheStorage, network: FakeNetwork) {
     this.#global = {
       caches,
+      fetch: network,
+      URL,
+      Response,
+      location: new URL(`${WORKER_ORIGIN}/offline-sw.js`),
+      skipWaiting: () => {
+        this.#skippedWaiting = true;
+        return Promise.resolve();
+      },
       addEventListener: (type: string, listener: ExtendableEventListener) => {
         this.#listeners.set(type, [
           ...(this.#listeners.get(type) ?? []),
@@ -158,6 +150,44 @@ export class FakeServiceWorkerScope {
     await Promise.all(pending);
   }
 
+  /** Whether the worker asked to replace the one before it at once. */
+  skippedWaiting(): boolean {
+    return this.#skippedWaiting;
+  }
+
+  /**
+   * Sends one request through the worker's `fetch` listeners.
+   *
+   * @param path - the address, relative to {@link WORKER_ORIGIN} or absolute
+   * @param options - how the page asks; a plain GET for a page's file by default
+   * @returns what the worker did with it
+   */
+  async request(
+    path: string,
+    options: { readonly method?: string; readonly mode?: string } = {}
+  ): Promise<WorkerAnswer> {
+    const answers: PromiseLike<Response>[] = [];
+    const event: FakeFetchEvent = {
+      request: {
+        url: new URL(path, WORKER_ORIGIN).href,
+        method: options.method ?? "GET",
+        mode: options.mode ?? "no-cors",
+      },
+      waitUntil: () => undefined,
+      respondWith: (answer) => {
+        answers.push(Promise.resolve(answer));
+      },
+    };
+    for (const listener of this.#listeners.get("fetch") ?? []) listener(event);
+    const [answer] = answers;
+    if (answer === undefined) return { kind: "leftToBrowser" };
+    try {
+      return { kind: "answered", response: await answer };
+    } catch (error) {
+      return { kind: "failed", error };
+    }
+  }
+
   /** The `on<type>` handlers set through `self.on<type>` or a bare `on<type>`, by event type. */
   #handlers(): ReadonlyMap<string, ExtendableEventListener> {
     const handlers = new Map<string, ExtendableEventListener>();
@@ -180,19 +210,28 @@ export interface RunningServiceWorker {
 
 /**
  * Evaluates a worker script in a fresh context whose globals are `self`,
- * `addEventListener` and a fake `caches`. Top-level code runs at once, as when
- * the browser starts the worker; lifecycle events wait for `scope.dispatch`.
+ * `addEventListener`, a fake `caches` and a fake `fetch`. Top-level code runs
+ * at once, as when the browser starts the worker; events wait for
+ * `scope.dispatch` and `scope.request`.
  *
  * @param source - the script text, as the server would serve it
- * @param existingCaches - caches already in Cache Storage, for instance an older generation
+ * @param device - the caches already in Cache Storage, by name or whole, and
+ *   the network, which is down unless given
  * @returns the fakes, to dispatch events and read the caches
  */
 export function runServiceWorkerScript(
   source: string,
-  existingCaches: readonly string[] = []
+  device: {
+    readonly caches?: InMemoryCacheStorage | readonly string[];
+    readonly network?: FakeNetwork;
+  } = {}
 ): RunningServiceWorker {
-  const caches = new InMemoryCacheStorage(existingCaches);
-  const scope = new FakeServiceWorkerScope(caches);
+  const { caches: held = [], network = NO_CONNECTION } = device;
+  const caches =
+    held instanceof InMemoryCacheStorage
+      ? held
+      : new InMemoryCacheStorage(held);
+  const scope = new FakeServiceWorkerScope(caches, network);
   scope.run(source);
   return { scope, caches };
 }
