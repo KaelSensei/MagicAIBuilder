@@ -9,20 +9,20 @@ The rules for writing secure code are in [`.agents/rules/security.mdc`](../.agen
 [`security/production-checklist.md`](security/production-checklist.md). This page says where they
 matter and why.
 
-## Where things stand (owner, 2026-12-23)
+## Where things stand (2026-12-25)
 
-- **No production deployment exists.** Vercel and a hosted Postgres are the target
-  ([infrastructure.md](engineering/infrastructure.md#production-deployment-vercel--neon)); the
-  plans, region and budget are still open ([D-04](product/owner-decisions.md#d-04-hosting-plans-region-and-budget)).
-  No real user's data is stored anywhere.
-- **No real secret exists.** No billed AI key, no production database credential, no live OAuth
-  client. The values in `docker-compose.e2e.yml` and `docker-compose.yml` (`magic_dev_only`,
-  `playwright-test-secret`, `playwright`) are local fixtures, not secrets.
+- **Production is live.** `main` deploys to Vercel at <https://magic-ai-builder.vercel.app>, with its
+  data in a hosted Neon Postgres ([infrastructure.md](engineering/infrastructure.md#production-deployment-vercel--neon)).
+  Anyone can create an account there, so treat every row as a real person's data. By the owner's word
+  of 2026-12-24, nobody uses the site yet.
+- **Real secrets exist**: the production database credential and Vercel's environment variables. They
+  never enter the repository, a chat or a log. The values in `docker-compose.e2e.yml` and
+  `docker-compose.yml` (`magic_dev_only`, `playwright-test-secret`, `playwright`) are local fixtures,
+  not secrets.
+- **A write to the production database needs the owner's explicit yes each time**, a migration included.
 - **`staging` is a git branch, not a deployment.** Nothing runs behind it.
 
-So today the things worth protecting are the repository, the owner's accounts and machines, and
-the state other agents share. The application's own threat model below applies from the first
-deployment.
+The application's own threat model below applies now.
 
 ## What is protected
 
@@ -59,7 +59,7 @@ An agent does these without asking, as long as it stays inside the work it was g
 | Publishing anything outside the repository (an issue, a comment, an external service) | Put a secret, a token or a real person's data in the repository, a log, a test fixture or a prompt                        |
 | A Claude cloud session, a scheduled routine, an automated review                      | Run `docker compose` with the default file from a worktree (it starts a second dev database)                              |
 
-## The application's threat model (from the first deployment)
+## The application's threat model
 
 **What an attacker wants:** another player's private decks and collections, account takeover,
 a personal API key, free use of the paid AI routes, the server fetching a URL for them (SSRF), and
