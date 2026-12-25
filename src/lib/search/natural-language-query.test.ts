@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   applySearchContext,
   buildNaturalLanguageSearchContext,
-  buildTranslationPrompt,
-  isAcceptableScryfallQuery,
-  prepareExecutableQuery,
   queryWidensDeckContext,
-  readSearchQueryResult,
+} from "./natural-language-context";
+import {
+  buildTranslationPrompt,
+  prepareExecutableQuery,
   sanitizeCardDescription,
 } from "./natural-language-query";
+import { isAcceptableScryfallQuery } from "./scryfall-query-syntax";
 
 const SIMIC = buildNaturalLanguageSearchContext({
   format: "commander",
@@ -113,23 +114,14 @@ describe("prepareExecutableQuery", () => {
       reason: "invalid",
     });
   });
-});
 
-describe("readSearchQueryResult", () => {
-  it("reads a query and context, and never treats an error code as a query", () => {
-    expect(
-      readSearchQueryResult({
-        query: "t:instant",
-        context: { format: "commander", colorIdentity: ["U", "G"] },
-      })
-    ).toEqual({
-      ok: true,
-      query: "t:instant",
-      context: { format: "commander", colorIdentity: ["U", "G"] },
-    });
-    expect(readSearchQueryResult({ code: "allowance_exhausted", cards: ["Sol Ring"] })).toEqual({
-      ok: false,
-      code: "allowance_exhausted",
-    });
-  });
+  it.each(["null", '["t:instant"]', "{}", '{"query":7}', '{"query":" "}'])(
+    "cannot read a query in %s",
+    (reply) => {
+      expect(prepareExecutableQuery(reply, SIMIC)).toEqual({
+        ok: false,
+        reason: "unreadable",
+      });
+    }
+  );
 });

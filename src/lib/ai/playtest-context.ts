@@ -13,7 +13,7 @@
  *
  * @module ai/playtest-context
  */
-import { sanitizeForPrompt } from "@/lib/validation/ai";
+import { sanitizeForPrompt } from "@/lib/ai/prompt-text";
 import type {
   SessionDifficulty,
   SessionResult,

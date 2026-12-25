@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  queryWidensDeckContext,
   readSearchAvailability,
   readSearchQueryResult,
-  type NaturalLanguageSearchContext,
-  type SearchDescriptionLocale,
   type SearchQueryErrorCode,
   type SearchQueryReadResult,
-} from "@/lib/search/natural-language-query";
+} from "@/lib/search/natural-language-answer";
+import {
+  queryWidensDeckContext,
+  type NaturalLanguageSearchContext,
+} from "@/lib/search/natural-language-context";
+import type { SearchDescriptionLocale } from "@/lib/search/natural-language-description";
 
 /**
  * Loads whether natural-language search can call a provider.

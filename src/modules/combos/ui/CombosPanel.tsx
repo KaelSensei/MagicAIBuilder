@@ -16,7 +16,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import { cn } from "@/components/ui/utils";
 import type { Combo, ComboPrerequisites } from "@/modules/combos/domain/combo";
-import { Zap, Loader2 } from "lucide-react";
+import { ComboLookupFailed } from "@/modules/combos/ui/ComboLookupFailed";
+import { Loader2, Zap } from "lucide-react";
 
 const SPELLBOOK_URL = "https://commanderspellbook.com/";
 
@@ -50,6 +51,8 @@ interface CombosPanelProps {
   readonly isEnabled?: boolean;
   /** True when the lookup failed, so the panel must not claim the deck has no combos. */
   readonly isUnavailable?: boolean;
+  /** Runs a failed lookup again, from the notice's Try again; no button without it. */
+  readonly onRetry?: () => void;
   readonly className?: string;
   /** When the shown result was fetched; the credit line is shown only with it. */
   readonly observedAt?: Date;
@@ -152,9 +155,9 @@ function ComboCard({ combo }: { readonly combo: Combo }) {
  * The builder's combo panel.
  *
  * Shows one of: a request for ten cards, a loading line, the unavailable
- * notice, "no known combos", or the combo list headed "Infinite combos" when
- * one is infinite. The Spellbook credit with its observation date appears
- * only on a settled result, so the panel never credits data it is not showing.
+ * notice with its Try again, "no known combos", or the combo list headed
+ * "Infinite combos" when one is infinite. The Spellbook credit with its
+ * observation date appears only on a settled result, so the panel never credits data it is not showing.
  * All text comes from the `deck.combos` messages.
  */
 export function CombosPanel({
@@ -162,6 +165,7 @@ export function CombosPanel({
   isLoading,
   isEnabled = true,
   isUnavailable = false,
+  onRetry,
   className,
   observedAt,
 }: CombosPanelProps) {
@@ -216,9 +220,7 @@ export function CombosPanel({
       )}
 
       {isEnabled && !isLoading && isUnavailable && (
-        <output className="block text-xs text-[var(--text-secondary)] italic">
-          {t("combos.unavailable")}
-        </output>
+        <ComboLookupFailed onRetry={onRetry} />
       )}
 
       {isSettled && (combos?.length ?? 0) === 0 && (

@@ -1,9 +1,7 @@
 "use client";
 
-import type {
-  NaturalLanguageSearchContext,
-  SearchDescriptionLocale,
-} from "@/lib/search/natural-language-query";
+import type { NaturalLanguageSearchContext } from "@/lib/search/natural-language-context";
+import type { SearchDescriptionLocale } from "@/lib/search/natural-language-description";
 import {
   useNaturalLanguageSearchAvailability,
   useQueryDraft,
