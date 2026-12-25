@@ -7,12 +7,12 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { renderWithProviders } from "@/test/render";
+import { renderInBuilder } from "@/components/search/testing/render-in-builder";
 import { QuickAddPaletteHost } from "./QuickAddPaletteHost";
 
 it("answers Ctrl+K at once, then opens the palette with the focus inside, and Escape gives it back", async () => {
   const user = userEvent.setup();
-  renderWithProviders(
+  renderInBuilder(
     <QuickAddPaletteHost
       scope={{ legality: "commander", identityClause: "" }}
       onAdd={vi.fn()}

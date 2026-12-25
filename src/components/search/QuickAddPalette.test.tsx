@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { renderWithIntl } from "@/test/render-with-intl";
+import { renderInBuilder } from "@/components/search/testing/render-in-builder";
 import type { DeckZone } from "@/lib/deck/types";
 import type {
   QuickAddReading,
@@ -56,12 +56,19 @@ function Harness(props: {
   );
 }
 
+beforeEach(() => {
+  // jsdom lays nothing out, so it has no scrollIntoView.
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
 describe("QuickAddPalette", () => {
   it("shows the query and adds the highlighted card to the main deck without closing", async () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
     const solRing = card("sol", "Sol Ring");
-    renderWithIntl(<Harness cards={[solRing]} phase="results" onAdd={onAdd} />);
+    renderInBuilder(
+      <Harness cards={[solRing]} phase="results" onAdd={onAdd} />
+    );
 
     expect(
       screen.getByText("Query: name:/sol/ legal:commander id<=UG")
@@ -80,7 +87,9 @@ describe("QuickAddPalette", () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
     const solRing = card("sol", "Sol Ring");
-    renderWithIntl(<Harness cards={[solRing]} phase="results" onAdd={onAdd} />);
+    renderInBuilder(
+      <Harness cards={[solRing]} phase="results" onAdd={onAdd} />
+    );
     const box = screen.getByRole("combobox", { name: "Quick add" });
 
     await user.click(box);
@@ -96,7 +105,7 @@ describe("QuickAddPalette", () => {
     const onAdd = vi.fn();
     const solRing = card("sol", "Sol Ring");
     const arcane = card("signet", "Arcane Signet");
-    renderWithIntl(
+    renderInBuilder(
       <Harness cards={[solRing, arcane]} phase="results" onAdd={onAdd} />
     );
 
@@ -109,7 +118,7 @@ describe("QuickAddPalette", () => {
   it("does not add when the line is too short or the search found nothing", async () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
-    renderWithIntl(<Harness cards={[]} phase="idle" onAdd={onAdd} />);
+    renderInBuilder(<Harness cards={[]} phase="idle" onAdd={onAdd} />);
 
     await user.click(screen.getByRole("combobox", { name: "Quick add" }));
     await user.keyboard("{Enter}");
@@ -120,7 +129,7 @@ describe("QuickAddPalette", () => {
 
   it("closes on Escape", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<Harness cards={[]} phase="empty" onAdd={vi.fn()} />);
+    renderInBuilder(<Harness cards={[]} phase="empty" onAdd={vi.fn()} />);
 
     await user.click(screen.getByRole("combobox", { name: "Quick add" }));
     await user.keyboard("{Escape}");
@@ -130,7 +139,7 @@ describe("QuickAddPalette", () => {
 
   it("switches a sentence to rules text and shows that query", async () => {
     const user = userEvent.setup();
-    renderWithIntl(
+    renderInBuilder(
       <Harness cards={[]} phase="idle" onAdd={vi.fn()} initialReading="name" />
     );
     const box = screen.getByRole("combobox", { name: "Quick add" });
@@ -145,7 +154,7 @@ describe("QuickAddPalette", () => {
   });
 
   it("uses the French catalogue", () => {
-    renderWithIntl(
+    renderInBuilder(
       <Harness
         cards={[card("sol", "Sol Ring")]}
         phase="results"
@@ -176,11 +185,11 @@ describe("QuickAddPalette, pinned before the split", () => {
   it("adds a clicked result to the main deck and stays open", async () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
-    renderWithIntl(
+    renderInBuilder(
       <Harness cards={[solRing, arcaneSignet]} phase="results" onAdd={onAdd} />
     );
 
-    await user.click(screen.getByRole("button", { name: /Arcane Signet/ }));
+    await user.click(screen.getByRole("option", { name: /Arcane Signet/ }));
 
     expect(onAdd).toHaveBeenCalledWith(arcaneSignet, "main");
     expect(screen.getByRole("status").textContent).toBe(
@@ -192,7 +201,7 @@ describe("QuickAddPalette, pinned before the split", () => {
   it("keeps the highlight on the first result above the list and on the last below it", async () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
-    renderWithIntl(
+    renderInBuilder(
       <Harness cards={[solRing, arcaneSignet]} phase="results" onAdd={onAdd} />
     );
     const box = screen.getByRole("combobox", { name: "Quick add" });
@@ -211,7 +220,7 @@ describe("QuickAddPalette, pinned before the split", () => {
   it("goes back to the first result and clears the added line when the text changes", async () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
-    renderWithIntl(
+    renderInBuilder(
       <Harness cards={[solRing, arcaneSignet]} phase="results" onAdd={onAdd} />
     );
     const box = screen.getByRole("combobox", { name: "Quick add" });
@@ -230,7 +239,7 @@ describe("QuickAddPalette, pinned before the split", () => {
 
   it("switches between the name and the rules text with its buttons", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<Harness cards={[]} phase="idle" onAdd={vi.fn()} />);
+    renderInBuilder(<Harness cards={[]} phase="idle" onAdd={vi.fn()} />);
 
     await user.click(screen.getByRole("button", { name: "Rules text" }));
     expect(
@@ -253,7 +262,7 @@ describe("QuickAddPalette, pinned before the split", () => {
 
   it("leaves Alt+R alone when another modifier is held", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<Harness cards={[]} phase="idle" onAdd={vi.fn()} />);
+    renderInBuilder(<Harness cards={[]} phase="idle" onAdd={vi.fn()} />);
 
     await user.click(screen.getByRole("combobox", { name: "Quick add" }));
     await user.keyboard("{Control>}{Alt>}r{/Alt}{/Control}");
@@ -264,20 +273,20 @@ describe("QuickAddPalette, pinned before the split", () => {
   });
 
   it("says it is searching while the search runs", () => {
-    renderWithIntl(<Harness cards={[]} phase="loading" onAdd={vi.fn()} />);
+    renderInBuilder(<Harness cards={[]} phase="loading" onAdd={vi.fn()} />);
 
     expect(screen.getByText("Searching…")).toBeTruthy();
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("says when no card matches the query", () => {
-    renderWithIntl(<Harness cards={[]} phase="empty" onAdd={vi.fn()} />);
+    renderInBuilder(<Harness cards={[]} phase="empty" onAdd={vi.fn()} />);
 
     expect(screen.getByText("No cards for this query.")).toBeTruthy();
   });
 
   it("says when the search failed, as an alert", () => {
-    renderWithIntl(<Harness cards={[]} phase="error" onAdd={vi.fn()} />);
+    renderInBuilder(<Harness cards={[]} phase="error" onAdd={vi.fn()} />);
 
     expect(screen.getByRole("alert").textContent).toBe(
       "The search could not be completed."
