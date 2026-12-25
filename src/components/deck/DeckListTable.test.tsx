@@ -309,7 +309,7 @@ describe("DeckListTable deck size state", () => {
     expect(
       screen.getByRole("cell", { name: "100 / 100 (complete)" })
     ).toBeInTheDocument();
-    expect(screen.getByText("100 / 100")).toHaveClass("text-green-500");
+    expect(screen.getByText("100 / 100")).toHaveClass("text-[var(--tone-success)]");
   });
 
   it("announces a 97-card Commander deck as 3 cards short, without the complete colour", () => {
@@ -318,7 +318,7 @@ describe("DeckListTable deck size state", () => {
     expect(
       screen.getByRole("cell", { name: "97 / 100 (3 cards short)" })
     ).toBeInTheDocument();
-    expect(screen.getByText("97 / 100")).not.toHaveClass("text-green-500");
+    expect(screen.getByText("97 / 100")).not.toHaveClass("text-[var(--tone-success)]");
   });
 
   it("announces a 99-card Commander deck as 1 card short", () => {
@@ -335,7 +335,7 @@ describe("DeckListTable deck size state", () => {
     expect(
       screen.getByRole("cell", { name: "102 / 100 (2 cards over)" })
     ).toBeInTheDocument();
-    expect(screen.getByText("102 / 100")).not.toHaveClass("text-green-500");
+    expect(screen.getByText("102 / 100")).not.toHaveClass("text-[var(--tone-success)]");
   });
 
   // CR 903.5e: Whtz, the Bibliophile lifts the deck's maximum, so a deck of

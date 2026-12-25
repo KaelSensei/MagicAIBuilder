@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X, Printer, Loader2, AlertCircle } from "lucide-react";
+import { X, Printer, Loader2 } from "lucide-react";
 import type { Deck } from "@/lib/deck/types";
 import {
   buildProxySlots,
@@ -24,6 +24,7 @@ import { useLocalizedDeckIndex } from "@/hooks/useLocalizedDeckIndex";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { buildProxyPrintDocumentHtml } from "@/lib/deck/proxy-print-html";
 import { useTranslations } from "next-intl";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import {
   DIALOG_CLOSE_TARGET,
@@ -422,7 +423,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
               })}
             </span>
             {slots.length === 0 && (
-              <span className="text-amber-400">{t("proxy.noCards")}</span>
+              <span className="text-[var(--tone-warning)]">{t("proxy.noCards")}</span>
             )}
           </div>
 
@@ -437,7 +438,7 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
                   })}
                 </span>
                 {imgState.failed.size > 0 && (
-                  <span className="text-amber-400">
+                  <span className="text-[var(--tone-warning)]">
                     {t("proxy.imagesFailed", { count: imgState.failed.size })}
                   </span>
                 )}
@@ -457,8 +458,8 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
           )}
 
           {error && (
-            <div className="flex items-center gap-2 text-red-400 text-xs p-2 bg-red-500/10 rounded-lg">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            <div className="flex items-center gap-2 text-[var(--tone-danger)] text-xs p-2 bg-[var(--tone-danger-fill)] rounded-lg">
+              <StatusIcon status="error" />
               {error}
             </div>
           )}

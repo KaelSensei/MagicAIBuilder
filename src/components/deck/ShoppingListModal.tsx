@@ -158,7 +158,7 @@ export function ShoppingListModal({
               <span className="text-[var(--text-secondary)]">
                 {unpricedQuantity > 0 ? t("buyList.knownSubtotal") : t("buyList.totalToBuy")}
                 {unpricedQuantity > 0 && (
-                  <span className="text-[0.6875rem] ml-1 text-amber-400">
+                  <span className="text-[0.6875rem] ml-1 text-[var(--tone-warning)]">
                     {t("buyList.withoutPrice", { count: unpricedQuantity })}
                   </span>
                 )}

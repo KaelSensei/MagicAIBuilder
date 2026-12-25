@@ -157,7 +157,7 @@ export function BulkSelectBar({
             onClick={act(onBulkDelete)}
             className={cn(
               CONTROL_CLASS,
-              "gap-1 rounded border border-red-500/40 px-2 py-1 text-red-400 hover:bg-red-500/10"
+              "gap-1 rounded border border-[var(--tone-danger-border)] px-2 py-1 text-[var(--tone-danger)] hover:bg-[var(--tone-danger-fill)]"
             )}
           >
             <Trash2 className="w-3 h-3" />
