@@ -44,6 +44,11 @@ const IN_APP_ANCHORS: Readonly<
     count: 2,
     reason: "the contents' in-page anchors and the primer's own download",
   },
+  "src/components/offline/OfflineLinks.tsx": {
+    count: 2,
+    reason:
+      "the offline page's ways to the live site, paths of this site that must load a whole page",
+  },
 };
 
 /** The opening of a raw anchor element. */

@@ -92,7 +92,8 @@ export const config = {
   // rewrite it to a locale path no route answers. `/oembed` is the same, read by
   // chat apps; its `$` keeps the middleware on any page whose path goes on.
   // `embed/` holds Discord's component embed, fetched signed out the same way.
+  // `offline/` is the page saved on devices (I-19): one static file per language.
   matcher: [
-    "/((?!_next/static|_next/image|api|favicon|og-image|og/|embed/|oembed$|.*\\..*).*)", // NOSONAR
+    "/((?!_next/static|_next/image|api|favicon|og-image|og/|embed/|offline/|oembed$|.*\\..*).*)", // NOSONAR
   ],
 };
