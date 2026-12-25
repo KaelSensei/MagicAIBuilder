@@ -4,8 +4,8 @@
  * Deck building's neighbour for the sealed list. A correction is a new
  * version; writing a version that already exists fails and the previous
  * version stays. Card identity is the printing, because a precon ships
- * specific printings. The first imported set arrives through I-67 slice 13.
- * This module does not apply upgrades or price the list.
+ * specific printings. The lists themselves are in `published-precons.ts`, which
+ * only the server reads. This module does not apply upgrades or price the list.
  *
  * @module precon/catalogue
  */
@@ -49,9 +49,6 @@ export type PreconRejection =
 export type RecordPreconResult =
   | { readonly kind: "recorded"; readonly catalogue: Catalogue }
   | { readonly kind: "rejected"; readonly reason: PreconRejection };
-
-/** No lists yet. I-67 slice 13 appends the first dated set. */
-export const PUBLISHED_PRECONS: Catalogue = [];
 
 const ZONES: readonly PreconZone[] = ["main", "commander"];
 const ZONE_VALUES: readonly unknown[] = ZONES;

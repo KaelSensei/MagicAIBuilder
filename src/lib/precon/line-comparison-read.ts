@@ -9,9 +9,9 @@ import "server-only";
 import { cache } from "react";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
 import { lookupDeckCombos } from "@/modules/combos/server";
-import { PUBLISHED_PRECONS } from "./catalogue";
 import { makeLoadLineComparison } from "./line-comparison";
 import { keptTenMinutes } from "./line-comparison-cache";
+import { PUBLISHED_PRECONS } from "./published-precons";
 
 const readLine = makeLoadLineComparison({
   catalogue: PUBLISHED_PRECONS,

@@ -7,7 +7,7 @@
  */
 import { Header } from "@/components/layout/Header";
 import { PreconCatalogueView } from "@/components/precon/PreconCatalogueView";
-import { PUBLISHED_PRECONS } from "@/lib/precon/catalogue";
+import { PUBLISHED_PRECONS } from "@/lib/precon/published-precons";
 import { fixedPageMetadata } from "@/lib/seo/page-metadata";
 
 export const generateMetadata = fixedPageMetadata("precons");
