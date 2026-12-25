@@ -4,7 +4,7 @@
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { delay, http, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
 import { aDeckCard } from "@/test/builders/card";
@@ -713,8 +713,12 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
     ],
   };
 
-  /** Serves the Island and the deck's writes, and keeps what was sent. */
-  function acceptsIslands({ add = 201, remove = 200, takes = 0 } = {}) {
+  /** Serves the Island and the deck's writes, an add once `held` settles, and keeps what was sent. */
+  function acceptsIslands({
+    add = 201,
+    remove = 200,
+    held = Promise.resolve(),
+  } = {}) {
     const sent: unknown[] = [];
     server.use(
       http.get("https://api.scryfall.com/cards/named", ({ request }) => {
@@ -729,7 +733,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
       }),
       http.post("*/api/decks/deck-1/cards", async ({ request }) => {
         sent.push(await request.json());
-        await delay(takes);
+        await held;
         return HttpResponse.json({ id: "row-7", version: 2 }, { status: add });
       }),
       http.delete("*/api/decks/deck-1/cards/:rowId", ({ params }) => {
@@ -896,7 +900,8 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
 
   it("are written once by a double click, on a button that stays focusable meanwhile", async () => {
     answers(anAnswer());
-    const sent = acceptsIslands({ takes: 200 });
+    const saved = Promise.withResolvers<void>();
+    const sent = acceptsIslands({ held: saved.promise });
     open();
     const button = await buttonNamed("Add Island ×6");
 
@@ -905,6 +910,7 @@ describe("the basic lands that fill the land slots (I-76 6.2)", () => {
     // A browser takes the focus away from a button that becomes disabled.
     expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).toBeEnabled();
+    saved.resolve();
     expect(await buttonNamed("Undo: Island ×6")).toBe(button);
     expect(button).toHaveAttribute("aria-disabled", "false");
     expect(sent).toHaveLength(1);

@@ -9,11 +9,15 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, it, vi } from "vitest";
+import { holdCode } from "@/lib/async/testing/held-code";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
-import { PrintingSelectorModalSlot } from "./PrintingSelectorModalSlot";
+import {
+  printingSelectorModalCode,
+  PrintingSelectorModalSlot,
+} from "./PrintingSelectorModalSlot";
 
 const RING = aScryfallCard({ id: "ring-1", name: "Sol Ring" });
 
@@ -52,6 +56,7 @@ function SearchResult({
 }
 
 it("shows a loading dialog named after the card, then its printings, and gives focus back", async () => {
+  const releaseCode = holdCode(printingSelectorModalCode);
   const user = userEvent.setup();
   const onSelect = vi.fn();
   renderWithProviders(<SearchResult onSelect={onSelect} />);
@@ -64,6 +69,7 @@ it("shows a loading dialog named after the card, then its printings, and gives f
     loading
   );
   await press;
+  releaseCode();
 
   const printing = await screen.findByRole("button", { name: /^Sol Ring — / });
   await user.keyboard("{Escape}");
