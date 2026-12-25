@@ -14,14 +14,8 @@
  */
 import { useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { formatEurPrice, formatUsdPrice } from "@/i18n/number-format";
-import { priceEurOf, priceUsdOf, type PricedCard } from "@/lib/scryfall/price";
-
-/** The currencies Scryfall sends a non-foil amount in, in display order. */
-const SCRYFALL_AMOUNTS = [
-  { currency: "USD", read: priceUsdOf, format: formatUsdPrice },
-  { currency: "EUR", read: priceEurOf, format: formatEurPrice },
-] as const;
+import { scryfallAmounts } from "@/components/card/scryfall-amounts";
+import type { PricedCard } from "@/lib/scryfall/price";
 
 interface ScryfallPricesProps {
   readonly card: PricedCard;
@@ -46,18 +40,17 @@ export function ScryfallPrices({ card, className = "" }: ScryfallPricesProps) {
       <p id={labelId} className="text-(--text-secondary)">
         {t("label")}
       </p>
-      {SCRYFALL_AMOUNTS.map(({ currency, read, format }) => {
-        const amount = read(card);
-        return amount === null ? (
+      {scryfallAmounts(card, locale).map(({ currency, text }) =>
+        text === null ? (
           <p key={currency} className="italic text-(--text-secondary)">
             {t("missing", { currency })}
           </p>
         ) : (
           <p key={currency} className="text-(--accent-text)">
-            {format(locale, amount)}
+            {text}
           </p>
-        );
-      })}
+        )
+      )}
     </section>
   );
 }

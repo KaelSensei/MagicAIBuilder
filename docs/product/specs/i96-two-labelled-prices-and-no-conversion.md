@@ -292,14 +292,16 @@ As a player who wants a Cardsphere figure beside Scryfall's, I want each figure'
 
 ## Delivery slices
 
-The moved record's one scope line is the card and the deck total. The printing selector landed first and is its own slice; the scope line itself is still open.
+The moved record's one scope line is the card and the deck total. The printing selector landed first and is its own slice. On 2026-12-25 the rest of the line was cut in three: slices 2 and 3 read the amounts from Scryfall when the player looks at them, which needs no stored euro amount; slice 4 is the part that does.
 
-| #   | Slice                                                                                                                                                                                                                                                                                 | Depends on |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 1   | The printing selector shows Scryfall's dollar amount and euro amount, each named as Scryfall's figure. An amount Scryfall did not send says so, and no figure is converted. Done (#1553).                                                                                             | —          |
-| 2   | On a card and on a deck total, show USD and EUR when both were stored, labelled "Scryfall, not a quote". An amount the source did not send is "no USD from Scryfall" or "no EUR from Scryfall", not a zero. The acquisition plan keeps the one currency I-06 already chose, labelled. | 1          |
+| #   | Slice                                                                                                                                                                                                                                                                                              | Depends on  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1   | The printing selector shows Scryfall's dollar amount and euro amount, each named as Scryfall's figure. An amount Scryfall did not send says so, and no figure is converted. Done (#1553).                                                                                                          | —           |
+| 2   | The results of quick add show both amounts on each card, a missing one named, with "Prices from Scryfall, not a quote." under the list. Done 2026-12-25.                                                                                                                                           | 1           |
+| 3   | The Deck Price panel opens a total in dollars and a total in euros for the deck you play, both from one read of its printings, with the copies that have no amount in each currency, the date of the read and "Scryfall, not a quote". Nothing is read until the player opens it. Done 2026-12-25. | 1           |
+| 4   | Store the euro amount beside the dollar amount when a card is added, and show both on a deck row and on the stored total. The acquisition plan keeps the one currency I-06 already chose, labelled.                                                                                                | A migration |
 
-Slice 2 can start now. The initiative stays Next until that line is true on the card and the deck total.
+Slice 4 needs a Prisma migration, and a production migration needs the owner's yes. The initiative stays Next until the line is true for a stored amount. Until then the deck list, the card preview, the summary bar, the shopping list and the deck comparison show the stored dollar amount alone.
 
 ### Definition of done
 
