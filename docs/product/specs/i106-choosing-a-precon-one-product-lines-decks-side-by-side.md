@@ -56,7 +56,7 @@ Verified on `dev` at `045f4992` (#1578) on 2026-11-19:
 
 1.1 Every column is another initiative's output, shown with that initiative's label (Exact, Estimated, Computed) and its date. I-106 computes no new figure.
 1.2 No power score, no 1–10 scale, no win rate, no "best deck" and no blanket "every precon is Bracket 2". A floor the sealed list trips is shown as I-77 states it.
-1.3 A signal that does not exist yet shows "not computed yet", never a blank that reads as zero.
+1.3 A deck without a signal its line has shows "not computed yet", never a blank that reads as zero. A row no deck of the line has a value for leaves the table and the row filter, and one sentence above the table names it as not computed yet. The page names each source in plain words ("sealed list", "bracket check"). Why: a player cannot read a roadmap code such as "I-54", and rows without any value bury the ones that help choose.
 
 ### 2. The comparison
 
@@ -195,7 +195,7 @@ Then that row shows "not available right now" with a retry, and every other row 
 
 Given a deck whose play styles are not computed yet
 When the page renders
-Then its cell says "not computed yet" and names the initiative that will compute it, never zero or blank
+Then its cell says "not computed yet", never zero or blank, when another deck of the line has play styles; when none has, the row is absent from the table and the row filter, and the sentence above the table says play styles are not computed yet for any deck; no roadmap code shows or is announced
 
 #### AC-106-04 Guest and signed-in
 
@@ -228,7 +228,7 @@ A catalogue precon's page links "Compare with the other decks of this line". The
 - Empty: a line with one deck shows that deck and says there is nothing to compare.
 - Loading: a busy state that keeps the table still.
 - Error: per row, "not available right now" with a retry.
-- Partial: "not computed yet" cells, each naming its owner.
+- Partial: "not computed yet" in the cells of a row another deck has a value for; a row no deck has a value for is named above the table instead.
 
 ### Data model and API
 

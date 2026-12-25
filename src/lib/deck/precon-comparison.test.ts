@@ -228,6 +228,32 @@ describe("comparePrecons", () => {
     ]);
   });
 
+  it("tells a signal that failed to load apart from one that is not computed yet", () => {
+    const signals = new Map<string, PreconSignals>([
+      [
+        "fdc-white",
+        {
+          listVersion: 1,
+          colourIdentity: "unavailable",
+          bracketFloors: "unavailable",
+        },
+      ],
+    ]);
+
+    const comparison = comparePrecons(FOUNDATIONS, "fdc", signals);
+
+    expect(rowOf(comparison, "colourIdentity").cells[0]).toEqual({
+      deckId: "fdc-white",
+      label: "unavailable",
+      owner: "I-17",
+    });
+    expect(rowOf(comparison, "bracketFloors").cells[0]).toEqual({
+      deckId: "fdc-white",
+      label: "unavailable",
+      owner: "I-77",
+    });
+  });
+
   it("answers an unknown line instead of an empty table", () => {
     expect(comparePrecons(FOUNDATIONS, "pip", new Map())).toEqual({
       kind: "unknownLine",
