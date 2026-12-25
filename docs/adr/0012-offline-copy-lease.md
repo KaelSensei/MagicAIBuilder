@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-25
-decision-makers: Project owner (pending); I-19 coding agent
+decision-makers: Project owner
 ---
 
 # Read a saved deck offline under a lease that ends with the sign-in
