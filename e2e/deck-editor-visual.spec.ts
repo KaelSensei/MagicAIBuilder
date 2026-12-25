@@ -257,6 +257,37 @@ test.describe("Deck editor visual stability", () => {
     await expect(tile).toBeInViewport({ ratio: 1 });
   });
 
+  test.describe("on a 1024 px touch screen", () => {
+    test.use({
+      viewport: { width: 1024, height: 768 },
+      hasTouch: true,
+      isMobile: true,
+    });
+
+    // It shows no tooltip, the only words of a button drawn as an icon alone.
+    for (const [locale, names] of [
+      ["en", ["Find a card", "Select several", "Collapse all"]],
+      ["fr", ["Trouver une carte", "Sélectionner", "Tout replier"]],
+    ] as const) {
+      test(`shows the toolbar's words, in ${locale}`, async ({
+        page,
+        seededDeck,
+      }) => {
+        const deckId = await seededDeck.create(VISUAL_DECK);
+        await suppressOnboarding(page);
+        await page.goto(`/${locale}/builder/${deckId}`);
+
+        for (const name of names) {
+          const button = page.getByRole("button", { name, exact: true });
+          await expect(button).toBeVisible();
+          const words = await layoutBox(button.getByText(name));
+          expect(words.height).toBeGreaterThan(10);
+          expect((await layoutBox(button)).height).toBeGreaterThanOrEqual(44);
+        }
+      });
+    }
+  });
+
   // WCAG 2.2 SC 2.5.8 (https://www.w3.org/TR/WCAG22/#target-size-minimum,
   // read 2026-11-26): each target is at least 24 by 24 px, and 24 px circles
   // centred on neighbouring targets do not overlap. The toggles were 20 px

@@ -36,6 +36,27 @@ describe("PlaytestComparisonPanel", () => {
     expect(container.firstChild).toBeNull();
   });
 
+  it("agrees the noun with the rounded gap it prints", () => {
+    const sixTurnWins = Array.from({ length: 24 }, (_, index) =>
+      session(String(index + 1), "snapshot-a", "win", 6, 0)
+    );
+    renderPanel([
+      ...sixTurnWins,
+      session("25", "snapshot-a", "win", 7, 0),
+      session("26", "snapshot-b", "win", 5, 0),
+    ]);
+
+    // 6.04 turns against 5.
+    fireEvent.change(screen.getByLabelText("Before version"), {
+      target: { value: "snapshot-a" },
+    });
+    fireEvent.change(screen.getByLabelText("After version"), {
+      target: { value: "snapshot-b" },
+    });
+
+    expect(screen.getByText("1 turn faster")).toBeDefined();
+  });
+
   it("compares two selected snapshot cohorts", () => {
     renderPanel([
       session("1", "snapshot-a", "win", 8, 1),
@@ -53,7 +74,7 @@ describe("PlaytestComparisonPanel", () => {
 
     expect(screen.getByText("+50 pts")).toBeDefined();
     expect(screen.getByText("3 turns faster")).toBeDefined();
-    expect(screen.getByText("1 fewer mulligans")).toBeDefined();
+    expect(screen.getByText("1 fewer mulligan")).toBeDefined();
     expect(screen.getByText("2 runs before · 2 runs after")).toBeDefined();
     expect(screen.getByText(/early signal/i)).toBeDefined();
     expect(screen.getByText(/self-reported playtest evidence/i)).toBeDefined();

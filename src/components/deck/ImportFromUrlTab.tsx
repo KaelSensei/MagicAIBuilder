@@ -30,6 +30,7 @@ import {
   planUrlImport,
 } from "@/components/deck/deck-import";
 import { ImportFormatOffer } from "@/components/deck/ImportFormatOffer";
+import { ImportHeldBasics } from "@/components/deck/ImportHeldBasics";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
@@ -154,6 +155,14 @@ export function ImportFromUrlTab({
     [pendingResult, lookup]
   );
 
+  const plan = useMemo(
+    () =>
+      pendingResult && lookup
+        ? planUrlImport(pendingResult.cards, lookup.cards, lookup.printings)
+        : null,
+    [pendingResult, lookup]
+  );
+
   /** Explains why the deck could not be fetched; only a Moxfield refusal offers the paste tab. */
   const showFailure = (failure: UrlImportFailure) => {
     setStatus("error");
@@ -214,7 +223,7 @@ export function ImportFromUrlTab({
   };
 
   const confirmImport = async () => {
-    if (!pendingResult || !lookup || status === "loading") return;
+    if (!pendingResult || !lookup || !plan || status === "loading") return;
     setStatus("loading");
     try {
       // First, so that the deck takes the cards by the rules of the format it ends in.
@@ -223,10 +232,7 @@ export function ImportFromUrlTab({
         setMessage(t("import.url.sourceFormat.notSaved"));
         return;
       }
-      const outcome = await importIntoDeck(
-        planUrlImport(pendingResult.cards, lookup.cards, lookup.printings),
-        importActions
-      );
+      const outcome = await importIntoDeck(plan, importActions);
       if (outcome.kind === "no-open-deck") {
         setStatus("error");
         setMessage(t("import.noDeckSelected"));
@@ -331,6 +337,7 @@ export function ImportFromUrlTab({
               ? t("import.url.duplicates", { names: preview.duplicateNames.join(", ") })
               : t("import.url.noDuplicates")}
           </p>
+          {plan && <ImportHeldBasics plan={plan} />}
           <ImportLeftOutTags lines={preview.taggedLines} />
           {offeredFormat && (
             <ImportFormatOffer

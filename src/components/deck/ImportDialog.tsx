@@ -18,6 +18,7 @@ import { logger } from "@/lib/logger";
 import { ImportCardOffers } from "@/components/deck/ImportCardOffers";
 import { ImportFromUrlTab } from "@/components/deck/ImportFromUrlTab";
 import { ImportFileButton } from "@/components/deck/ImportFileButton";
+import { ImportHeldBasics } from "@/components/deck/ImportHeldBasics";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
@@ -126,6 +127,9 @@ function TextImportPreview({
           {t("import.url.duplicates", { names: duplicateNames.join(", ") })}
         </p>
       )}
+      <ImportHeldBasics
+        plan={planTextImport(preview, lookup.cards, lookup.printings)}
+      />
       <ImportLeftOutTags lines={preview.taggedLines ?? []} />
       <ul className="mt-2 max-h-32 overflow-y-auto text-[var(--text-secondary)]">
         {preview.cards.map((card, index) => (

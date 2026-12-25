@@ -104,7 +104,7 @@
     "redone": "Restored: {step}"
   },
   "hand": {
-    "count": "Hand: {count} cards",
+    "count": "Hand: {count, plural, one {# card} other {# cards}}",
     "deckCount": "Deck: {count}",
     "emptyDeck": "Deck empty",
     "draw": "Draw card",
@@ -358,8 +358,8 @@
     "speed": "Win speed",
     "mulligans": "Mulligans",
     "winRateValue": "{delta, number, ::sign-always maximumFractionDigits-0} pts",
-    "speedValue": "{delta, number, maximumFractionDigits-1} turns {direction, select, faster {faster} other {slower}}",
-    "mulliganValue": "{delta, number, maximumFractionDigits-1} {direction, select, fewer {fewer} other {more}} mulligans",
+    "speedValue": "{delta, number, maximumFractionDigits-1} {delta, plural, one {turn} other {turns}} {direction, select, faster {faster} other {slower}}",
+    "mulliganValue": "{delta, number, maximumFractionDigits-1} {direction, select, fewer {fewer} other {more}} {delta, plural, one {mulligan} other {mulligans}}",
     "sampleSize": "{before, plural, one {# run} other {# runs}} before · {after, plural, one {# run} other {# runs}} after",
     "earlySignal": "Early signal: record at least 3 runs per version before drawing conclusions.",
     "methodology": "Directional, self-reported playtest evidence. It is not a tournament win rate."

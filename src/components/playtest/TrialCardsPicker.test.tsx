@@ -223,6 +223,6 @@ describe("TrialCardsPicker", () => {
         name: "Rechercher dans le deck principal",
       })
     ).toBeInTheDocument();
-    expect(screen.getByText("0 sur 7 choisies")).toBeInTheDocument();
+    expect(screen.getByText("0 sur 7 choisie")).toBeInTheDocument();
   });
 });
