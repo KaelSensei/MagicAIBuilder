@@ -157,6 +157,12 @@
     "added": "Added {name} to {zone}.",
     "priceUnknown": "No price",
     "option": "{name}, {type}",
-    "shortcut": "Ctrl+K or ⌘K"
+    "shortcut": "Ctrl+K or ⌘K",
+    "cardsGroup": "Cards",
+    "decksGroup": "Your decks",
+    "openDeck": "Open",
+    "decksHint": "The arrow keys or Page Down reach your decks. Enter opens the highlighted one.",
+    "decksIncomplete": "Some of your decks could not be searched.",
+    "found": "{cards, plural, =0 {No cards} one {# card} other {# cards}}{decks, plural, =0 {} one {, # of your decks} other {, # of your decks}}."
   }
 }

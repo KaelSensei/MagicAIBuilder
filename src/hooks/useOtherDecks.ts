@@ -1,7 +1,7 @@
 "use client";
 /**
- * The player's decks a card can be sent to from the open deck: every deck but
- * the open one, most recently updated first.
+ * The player's decks but the open one, most recently updated first: those a card
+ * can be sent to from the open deck, and those quick add opens by name.
  *
  * Deck-building context, client hook. It reads every page of `GET /api/decks`
  * through the deck client (`deck-library-read.ts`); when a page fails, the
@@ -18,7 +18,7 @@ import {
 } from "@/lib/deck/deck-library-read";
 import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
 
-/** A deck the card can be sent to. */
+/** Another deck of the player. */
 export interface OtherDeckSummary {
   readonly id: string;
   readonly name: string;
@@ -48,17 +48,30 @@ function missingDeckCount(reading: DeckLibraryReading<ApiDeck>): number {
   return Math.max(0, reading.total - reading.decks.length);
 }
 
+/** When the listing is read. Left out, once, then again after five minutes. */
+export interface OtherDecksReading {
+  /** False while nothing should be read, for a closed palette or a guest. */
+  readonly enabled?: boolean;
+  /** How long, in milliseconds, a held listing is used without a new read. */
+  readonly staleTime?: number;
+}
+
 /**
  * Lists the player's other decks.
  *
  * @param openDeckId - the deck open in the editor, left out of the list
+ * @param reading - whether and how often the listing is read
  * @returns the decks once read; how many could not be read, 0 when the list is
  *   complete; the load state; and `retry`, which reads the listing again
  */
-export function useOtherDecks(openDeckId: string) {
+export function useOtherDecks(
+  openDeckId: string,
+  reading: OtherDecksReading = {}
+) {
   const query = useQuery({
     queryKey: ["decks", "other-deck-picker"],
     queryFn: readPlayerDecks,
+    ...reading,
   });
   const decks = useMemo(
     () => (query.data ? otherDecksByLatest(query.data.decks, openDeckId) : []),

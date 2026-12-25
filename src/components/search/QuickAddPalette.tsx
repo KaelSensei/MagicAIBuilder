@@ -7,7 +7,9 @@
  * Color search is a different surface and stays the default. A sentence is
  * rules text only in the Rules text reading; the model that writes a query
  * from a description stays in the search panel (I-14). Enter adds to the main
- * deck, Shift+Enter to the sideboard, Alt+Enter to considering.
+ * deck, Shift+Enter to the sideboard, Alt+Enter to considering. The player's
+ * decks whose name matches the line come after the cards, and Enter on one
+ * opens it (slice 23).
  *
  * This module composes the dialog. The highlight, the "added" line and the
  * keys live in `useQuickAddPalette`; the reading switch and the status line
@@ -27,16 +29,17 @@ import {
   type QuickAddScope,
 } from "@/lib/search/quick-add-query";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import {
-  QuickAddResultList,
-  quickAddOptionId,
-} from "@/components/search/QuickAddResultList";
+import { QuickAddResultList } from "@/components/search/QuickAddResultList";
 import {
   QuickAddPhaseMessage,
   type QuickAddPhase,
 } from "@/components/search/QuickAddPhaseMessage";
+import { QuickAddFoundLine } from "@/components/search/QuickAddFoundLine";
 import { QuickAddReadingSwitch } from "@/components/search/QuickAddReadingSwitch";
-import { useQuickAddPalette } from "@/components/search/useQuickAddPalette";
+import {
+  quickAddOptionId,
+  useQuickAddPalette,
+} from "@/components/search/useQuickAddPalette";
 
 export type { QuickAddPhase } from "@/components/search/QuickAddPhaseMessage";
 
@@ -81,10 +84,10 @@ export function QuickAddPalette(props: QuickAddPaletteProps) {
         <input
           type="text"
           role="combobox"
-          aria-expanded={props.phase === "results"}
+          aria-expanded={state.options.length > 0}
           aria-controls={listId}
           aria-activedescendant={
-            state.active ? quickAddOptionId(state.active.id) : undefined
+            state.active ? quickAddOptionId(state.active) : undefined
           }
           aria-autocomplete="list"
           aria-label={t("quickAdd.title")}
@@ -92,7 +95,7 @@ export function QuickAddPalette(props: QuickAddPaletteProps) {
           value={props.text}
           onChange={(event) => state.onTextChange(event.target.value)}
           onKeyDown={state.onKeyDown}
-          className="w-full rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)]"
+          className="w-full rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)] [@media(pointer:coarse)]:min-h-11"
         />
         <QuickAddReadingSwitch
           reading={props.reading}
@@ -114,10 +117,16 @@ export function QuickAddPalette(props: QuickAddPaletteProps) {
         )}
         <QuickAddResultList
           listId={listId}
-          cards={props.phase === "results" ? props.cards : []}
-          activeIndex={state.activeIndex}
-          onAdd={(card) => state.add(card, "main")}
+          options={state.options}
+          activeKey={state.active?.key}
+          onChoose={state.choose}
         />
+        {state.decksIncomplete && (
+          <p className="text-xs text-[var(--text-secondary)]">
+            {t("quickAdd.decksIncomplete")}
+          </p>
+        )}
+        <QuickAddFoundLine phase={props.phase} options={state.options} />
       </div>
     </Modal>
   );

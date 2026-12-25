@@ -157,6 +157,12 @@
     "added": "Ajout : {name} ({zone}).",
     "priceUnknown": "Aucun prix",
     "option": "{name}, {type}",
-    "shortcut": "Ctrl+K ou ⌘K"
+    "shortcut": "Ctrl+K ou ⌘K",
+    "cardsGroup": "Cartes",
+    "decksGroup": "Vos decks",
+    "openDeck": "Ouvrir",
+    "decksHint": "Les flèches ou Page suivante mènent à vos decks. Entrée ouvre celui en surbrillance.",
+    "decksIncomplete": "Certains de vos decks n'ont pas pu être parcourus.",
+    "found": "{cards, plural, =0 {Aucune carte} one {# carte} other {# cartes}}{decks, plural, =0 {} one {, # de vos decks} other {, # de vos decks}}."
   }
 }
