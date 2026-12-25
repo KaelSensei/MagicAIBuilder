@@ -19,10 +19,11 @@ On mobile devices or with `prefers-reduced-motion`, a clean 2D fallback is shown
 ### Creating a Deck
 
 1. Open the app and sign in
-2. Click **New Deck** in the header
-3. Choose your **format** (Commander, Duel Commander, Standard, Modern, Pioneer, Legacy, Vintage, Pauper, Brawl, Oathbreaker)
-4. Name your deck and it will appear in the deck list
-5. Click the deck to open the builder
+2. On **My Decks**, choose your format in **New deck format** (Commander, Duel Commander, Standard, Modern, Pioneer, Legacy, Vintage, Pauper, Brawl, Oathbreaker)
+3. Click **New Deck** beside it: the deck is created and opens in the builder
+4. Click its name in the builder's title bar to rename it
+
+**New Deck** in the header, on any page, creates a Commander deck and opens it.
 
 Before your first deck, **My Decks** offers the three ways to start: **Create Deck**, **Import a decklist** and **Build with AI**. **Import a decklist** works like the header's **Import**: it creates a deck named after today's date, in the format chosen in **New deck format**, and opens the import dialog on it.
 
@@ -79,18 +80,17 @@ Under the three panels, the deck summary bar keeps the deck's figures in view wh
 - Use the **Name** tab to search by card name
 - Use **By Set** to browse cards from a specific expansion. Until you choose a set, the panel asks you to choose one
 - Use **By Color** to browse by color identity. Until you choose a color (or type a name), the panel asks you to choose colors
-- Click **Show filters** to filter by CMC, price, color
+- In the **Name** tab, click **Show filters** to filter by CMC, price, color and more
 - When a search finds no card, the panel says what to try next: **Clear filters** while a filter narrows the search, or, in the **Name** tab, a hint at the Scryfall search syntax with an example. The commander, partner and companion searches read only the color filters and **Collection only**, so only those bring up **Clear filters** there; **By Set** and **By Color** offer neither
 - **Quick add** (Ctrl+K, or ⌘K, or the Quick add button in the deck toolbar) is a second way to find a card. Type a name, a role such as ramp or removal (rampe or retrait in French), or switch to rules text with Alt+R. The Scryfall query is shown above the results. Enter adds to the main deck, Shift+Enter to the sideboard and Alt+Enter to considering, and the palette stays open so the next card can be added. When a commander is set, the search stays inside that commander's colours. **Quick add also finds your other decks by name**, whatever the case and the accents: up to three of them show under the cards, in a group called **Your decks**. Press one to open it, or reach it with the arrow keys or Page Down and press Enter. The first card stays the one Enter adds; when no card answers the line, Enter opens the first deck. The rules text reading looks for cards only. The Name, By Set and By Color panel is unchanged and remains the search that opens with the builder.
 
 #### Adding Cards
 
-- Click a card to add it to your deck
-- Hover a search result, or move the keyboard focus onto it, and a **+** adds that card to the main deck. The **…** button opens Main, Sideboard and Considering and shows how many cards are already in each zone. Arrow keys move through that menu; Escape closes it. The card picture stays clear until then. On a screen without hover, the same two buttons sit in the corner of the card. A check marks the card for a moment after it is added. Clicking the picture still opens the card.
+- Click a card to open its **printing selector**: the printing you pick there is added to the zone the editor shows, even when you own another printing of the card
+- Hover a search result, or move the keyboard focus onto it, and a **+** adds that card to the main deck. The **…** button opens Main, Sideboard and Considering and shows how many cards are already in each zone. Arrow keys move through that menu; Escape closes it. The card picture stays clear until then. On a screen without hover, the same two buttons sit in the corner of the card. A check marks the card for a moment after it is added. Clicking the picture opens the printing selector instead.
 - Drag a card from search into the deck editor
-- The printing selector lets you pick your preferred art. The printing you pick is the one added, even when you own another printing of the card
 - A card added any other way (dragged, imported or suggested) takes a printing you own first, when your collection holds one
-- **Cards are added to the active zone** — if you're on the Sideboard tab, clicking or dragging adds there
+- **A card picked in the printing selector or dragged goes to the active zone**: on the Sideboard tab, it joins the sideboard. The **+** always adds to the main deck
 
 You can also bring a card in from another site. Drag a card image or a card link from scryfall.com, or a card link from edhrec.com, and drop it anywhere on the builder: a banner says which zone it goes to, and the card lands in the zone the editor shows. To use the keyboard instead, copy the link or a card name, click an empty part of the builder so no text field has focus, and press Ctrl+V (Cmd+V on a Mac). A Scryfall link or image adds that exact printing; an EDHREC link or a name takes a printing you own first. A message names the card that was added, so a wrong match shows at once, and Ctrl+Z (Cmd+Z) undoes it like any add. Links from other sites, Moxfield included, are not read, and a dropped file is not read either: use **Import** for a file. Dropping and pasting are off while a dialog is open.
 
@@ -163,11 +163,11 @@ without adding another copy or changing its current zone and quantity.
 
 The deck editor has three tabs:
 
-- **Main** — your 99-card main deck
+- **Main** — your main deck: 99 cards beside the commander in Commander, 98 with a partner
 - **Sideboard** — cards available for sideboard play
 - **Considering** — cards you're evaluating but haven't committed to
 
-Switch tabs to view, add, or move cards between zones. The card count in the header only reflects Main zone cards.
+Switch tabs to view, add, or move cards between zones. The card count in the title bar holds the main deck with the commander and the partner; the sideboard, Considering and the companion stay out of it.
 
 Category edits are saved in order for each card. If the latest save fails, the
 editor restores the last confirmed category and asks you to retry.
@@ -494,7 +494,9 @@ When you open the printing selector, the app looks for printings of that card in
 - **Partial translations are handled.** Some printings carry a translated name but no translated rules text. You get the translated name and the English rules, rather than a blank box.
 - **Picking a printing changes the text.** The panel follows whichever printing you have selected, so you can compare languages by clicking between them.
 
-**Card names stay English everywhere else** — in search, in your deck lists, and in imports and exports. This is deliberate: deck lists need to stay portable between tools, and searching for a card by its English name has to keep working whatever your interface language is.
+**Your deck shows its cards under their printed names** too, in every view and in the command zone, when a printing exists in your language. Both faces of a double-faced card take theirs.
+
+**Card names stay English in search results, imports and exports.** This is deliberate: deck lists need to stay portable between tools, and searching for a card by its English name has to keep working whatever your interface language is.
 
 ### Recording How a Playtest Went
 
@@ -677,7 +679,7 @@ When you have cards in your collection:
 
 **In Search Results:**
 
-- Cards you own show a green **In Collection (xN)** badge
+- Cards you own show a green **In Collection ×N** badge
 - Turn on **📦 Only cards I own** in the filters to list only the cards you own. Any printing counts: a card you own in one edition is listed whatever printing the search shows, and a double-faced card counts by its front face. The filter works in name search, including when you pick a commander, partner or companion; set and colour search ignore it.
 - The filter keeps the cards you own among the most-played matches, checking up to 700 of them. When a search matches more, a note says how many were checked: narrow the search to check the rest.
 - Signed out, or with an empty collection, the results say so instead of showing an empty list.
@@ -696,7 +698,7 @@ Signed in, each card row in List view also has a **⋯ More actions** menu. **Ad
 
 ### Tips
 
-- The **In Collection (xN)** badge counts the exact printing shown, so a card listed by **Only cards I own** may show no badge when you own a different printing
+- The **In Collection ×N** badge counts the exact printing shown, so a card listed by **Only cards I own** may show no badge when you own a different printing
 - Foil and non-foil copies are tracked separately
 - Collection data is stored in the same PostgreSQL database as your decks
 
@@ -900,7 +902,7 @@ there it undoes your typing instead.
 
 ### Where the keyboard focus is
 
-When you move with Tab, the control that has the focus shows a violet outline,
+When you move with Tab, the control that has the focus shows a blue outline,
 in the light and the dark theme alike, and the outline stays in Windows
 high-contrast mode. A text field shows it as soon as you click in it; a button
 you click with the mouse shows none.
@@ -988,8 +990,8 @@ by themselves when space runs low, and private browsing windows may refuse to sa
 
 ## Troubleshooting
 
-**Cards not showing prices:** Prices come from Scryfall and may be null for some cards. Enter a price manually in the collection.
+**Cards not showing prices:** Prices come from Scryfall, and some printings have none. A price cannot be typed in: pick a printing that has one, in the deck or in the collection.
 
-**Build shows too many results:** Use the Commander filter to narrow search to legal commander cards, or the Collection filter to show only owned cards.
+**The search shows too many results:** In the **Name** tab, press **Show filters** and narrow by color, type, mana value or price, or tick **Only cards I own**.
 
 **Deck not loading:** If you navigate directly to a deck URL, the app will reload the deck from the database automatically.
