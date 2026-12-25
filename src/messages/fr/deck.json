@@ -373,6 +373,10 @@
       }
     },
     "leftOutTags": "Étiquettes laissées de côté, un deck ne les garde pas ({count, plural, one {# carte} other {# cartes}}) : {tags}",
+    "heldBasics": {
+      "title": "Votre deck contient déjà ces terrains de base. L’import en ajoute, il ne remplace rien :",
+      "line": "{name} : {held} {zone, select, sideboard {dans la réserve} maybeboard {dans « À considérer »} other {dans le deck}}, {added} de plus, {total} après l’import"
+    },
     "shortened": {
       "title": "Cartes ajoutées en moins d’exemplaires que demandé ({count}) :",
       "line": "{name} : {copies} sur {requested}, la limite d’exemplaires en {format} est atteinte"

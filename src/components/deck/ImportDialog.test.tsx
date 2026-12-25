@@ -146,7 +146,7 @@ it("discards a stale preview when the pasted list changes", async () => {
 });
 
 it("reuses preview validation when the player confirms the import", async () => {
-  fetchInBatches.mockResolvedValueOnce([{ name: "Sol Ring" }]);
+  fetchInBatches.mockResolvedValueOnce([aScryfallCard({ name: "Sol Ring" })]);
   renderWithIntl(<ImportDialog open onOpenChange={vi.fn()} />);
 
   fireEvent.change(screen.getByPlaceholderText(/Atraxa, Praetors' Voice/), {
@@ -163,7 +163,7 @@ it("reuses preview validation when the player confirms the import", async () => 
 });
 
 it("shows unresolved names before confirmation without changing the deck", async () => {
-  fetchInBatches.mockResolvedValueOnce([{ name: "Sol Ring" }]);
+  fetchInBatches.mockResolvedValueOnce([aScryfallCard({ name: "Sol Ring" })]);
   renderWithIntl(<ImportDialog open onOpenChange={vi.fn()} />);
 
   fireEvent.change(screen.getByPlaceholderText(/Atraxa, Praetors' Voice/), {
@@ -191,7 +191,7 @@ it("does not confirm a pasted list when no card resolves", async () => {
 });
 
 it("shows duplicate card decisions before confirming a pasted list", async () => {
-  fetchInBatches.mockResolvedValueOnce([{ name: "Sol Ring" }]);
+  fetchInBatches.mockResolvedValueOnce([aScryfallCard({ name: "Sol Ring" })]);
   renderWithIntl(<ImportDialog open onOpenChange={vi.fn()} />);
 
   fireEvent.change(screen.getByPlaceholderText(/Atraxa, Praetors' Voice/), {
@@ -204,7 +204,7 @@ it("shows duplicate card decisions before confirming a pasted list", async () =>
 });
 
 it("flags a commander repeated in the pasted main deck", async () => {
-  fetchInBatches.mockResolvedValueOnce([{ name: "Atraxa, Praetors' Voice" }]);
+  fetchInBatches.mockResolvedValueOnce([aScryfallCard({ name: "Atraxa, Praetors' Voice" })]);
   renderWithIntl(<ImportDialog open onOpenChange={vi.fn()} />);
 
   fireEvent.change(screen.getByPlaceholderText(/Atraxa, Praetors' Voice/), {
@@ -239,7 +239,7 @@ it("ignores a validation result that arrives after the dialog closes", async () 
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 250));
-    finishValidation?.([{ name: "Sol Ring" }]);
+    finishValidation?.([aScryfallCard({ name: "Sol Ring" })]);
   });
   fireEvent.click(screen.getByRole("button", { name: "Open import" }));
 

@@ -771,7 +771,10 @@ a private deck, an empty one, a site that blocks automated access or does not
 answer, or too many imports in a minute. Pasting the list always works.
 
 An import adds to what the deck already holds: `10 Forest` in a deck with 5
-Forest makes 15, and `4 Negate` joins the Negate already there. When the format's
+Forest makes 15, and `4 Negate` joins the Negate already there. Basic lands have
+no copy limit, so importing the same list twice adds them twice: the preview
+names each basic the deck already holds, with the copies held, added and
+reached. To replace the list instead, use **Bulk Edit**. When the format's
 copy limit leaves room for fewer copies than the list asks for, the copies that
 fit are added and the result names the card with both numbers. Ctrl+Z (Cmd+Z)
 takes the copies back, one line of the list at a time.

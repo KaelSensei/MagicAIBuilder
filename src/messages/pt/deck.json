@@ -373,6 +373,10 @@
       }
     },
     "leftOutTags": "Tags and labels left out, a deck does not keep them ({count, plural, one {# card} other {# cards}}): {tags}",
+    "heldBasics": {
+      "title": "Your deck already holds these basic lands. The import adds to them and replaces nothing:",
+      "line": "{name}: {held} in {zone, select, sideboard {the sideboard} maybeboard {Considering} other {the deck}}, {added} more, {total} after the import"
+    },
     "shortened": {
       "title": "Cards added in fewer copies than the list asks for ({count}):",
       "line": "{name}: {copies} of {requested} added, its copy limit for {format} is reached"
