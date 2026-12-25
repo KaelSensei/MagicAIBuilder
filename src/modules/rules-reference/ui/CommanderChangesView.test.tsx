@@ -121,4 +121,12 @@ describe("CommanderChangesView (I-48 slice 3)", () => {
       screen.getByRole("heading", { level: 2, name: "9 février 2026" })
     ).toBeInTheDocument();
   });
+
+  it("gives each announcement's link 44 px on touch (I-117 6.1)", () => {
+    renderWithProviders(<CommanderChangesView />);
+
+    expect(screen.getByRole("link", { name: "February 9, 2026" })).toHaveClass(
+      "[@media(pointer:coarse)]:min-h-11"
+    );
+  });
 });
