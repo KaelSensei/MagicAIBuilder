@@ -6,7 +6,7 @@
  */
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { DeckShowcase } from "./DeckShowcase";
 import type { ReadOnlyCard } from "./ReadOnlyCardGroups";
@@ -60,6 +60,11 @@ function cardsBeside(): readonly (string | null)[] {
 }
 
 describe("DeckShowcase", () => {
+  // The browser remembers the view a reader chose; each test opens on the list.
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   it("draws the commander and its partner whole beside the list", () => {
     renderShowcase([THRASIOS, TYMNA]);
 
@@ -67,6 +72,27 @@ describe("DeckShowcase", () => {
       "Thrasios, Triton Hero",
       "Tymna the Weaver",
     ]);
+  });
+
+  it("loads the command zone's images first, without waiting for the layout", () => {
+    renderShowcase([THRASIOS, TYMNA]);
+
+    const cards = within(screen.getByRole("complementary")).getAllByRole("img");
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card).toHaveAttribute("loading", "eager");
+      expect(card).toHaveAttribute("fetchpriority", "high");
+    }
+  });
+
+  it("leaves the images of the card view to load as the reader reaches them", async () => {
+    const player = renderShowcase([THRASIOS]);
+
+    await player.click(screen.getByRole("button", { name: "Card view" }));
+
+    const inTheList = screen.getByRole("img", { name: "Sol Ring" });
+    expect(inTheList).toHaveAttribute("loading", "lazy");
+    expect(inTheList).not.toHaveAttribute("fetchpriority");
   });
 
   it("shows the card under the pointer in the commander's place, then the commander again", async () => {
