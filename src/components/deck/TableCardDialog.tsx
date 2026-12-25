@@ -47,9 +47,9 @@ const CARD_CELL =
 /** What a caller draws in the dialog in place of, or beside, the card alone. */
 export interface CardDialogSlots {
   /** The card's picture; the card drawn whole when left out. */
-  readonly picture?: (card: TableCard) => ReactNode;
+  readonly renderPicture?: (card: TableCard) => ReactNode;
   /** What follows the card and its two buttons, such as its text. */
-  readonly details?: (card: TableCard) => ReactNode;
+  readonly renderDetails?: (card: TableCard) => ReactNode;
 }
 
 interface TableCardDialogProps extends CardDialogSlots {
@@ -106,8 +106,8 @@ export function TableCardDialog({
   cards,
   onStep,
   onClose,
-  picture,
-  details,
+  renderPicture,
+  renderDetails,
 }: TableCardDialogProps) {
   const t = useTranslations();
   if (!card) return null;
@@ -167,7 +167,7 @@ export function TableCardDialog({
         <div className={CARD_CELL}>
           {/* A new element per card: a kept one shows the old image until the
               new one has loaded, under the new name. */}
-          {picture?.(card) ?? (
+          {renderPicture?.(card) ?? (
             <WholeCard
               key={card.id}
               name={card.name}
@@ -177,7 +177,7 @@ export function TableCardDialog({
         </div>
         <StepButton direction="next" target={next} onStep={step} />
       </div>
-      {details?.(card)}
+      {renderDetails?.(card)}
     </Modal>
   );
 }
