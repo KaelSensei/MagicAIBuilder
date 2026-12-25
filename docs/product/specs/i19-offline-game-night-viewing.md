@@ -82,18 +82,18 @@ Framing matters here. "Offline deck builder" invites a comparison the product lo
 | #   | Slice                                                                                     | Depends on |
 | --- | ----------------------------------------------------------------------------------------- | ---------- |
 | 1   | Service worker skeleton with a versioned cache, no deck logic Done (#2002, #2016, #2037). | —          |
-| 2   | Download one deck: list, images, primer, tokens, with size and progress                   | 1          |
-| 3   | Read-only offline rendering with the cached date                                          | 2          |
-| 4   | Sign-out purge, with its test                                                             | 2          |
-| 5   | Quota handling, explicit delete, single-deck replacement rule                             | 3          |
-| 6   | Airplane-mode E2E coverage in the Docker suite                                            | 3, 4       |
+| 2   | Download one deck: list, images, primer, tokens, with size and progress. Done.            | 1          |
+| 3   | Read-only offline rendering with the cached date. Done.                                   | 2          |
+| 4   | Sign-out purge, with its test. Done ([ADR 0011](../../adr/0011-offline-copy-lease.md)).   | 2          |
+| 5   | Quota handling, explicit delete, single-deck replacement rule. Done.                      | 3          |
+| 6   | Airplane-mode E2E coverage in the Docker suite: `e2e/offline-deck.authed.spec.ts`.        | 3, 4       |
 
 Slice 4 must not lag slice 2 by more than one PR: shipping a cache without the purge creates a privacy problem on shared devices.
 
 ## Open questions
 
-- Which image resolution? `normal` is legible at a table and roughly a fifth of `png`; 100 cards of `normal` is a defensible payload, `png` is not.
-- Does a service worker interact badly with the existing Sentry and Vercel Speed Insights setup? Worth a spike before slice 1, because a misconfigured worker can cache a broken shell and lock players out of the live site.
+- ~~Which image resolution?~~ Decided 2026-12-25: Scryfall's `grid` WebP (488 × 680), which replaced `normal`. Measured over the 100 most played Commander cards: 47 kB an image, 4.7 MB in all. `thumb` takes 0.8 MB but its rules text cannot be read; `display` takes 6.7 MB for text that is already legible.
+- Does a service worker interact badly with the existing Sentry and Vercel Speed Insights setup? Worth a spike before slice 1, because a misconfigured worker can cache a broken shell and lock players out of the live site. Answered by [ADR 0011](../../adr/0011-offline-copy-lease.md): the worker is network first, stores nothing and exists only on a device with a saved deck.
 - Is "one deck" too strict for a player bringing three decks to a pod night? Perhaps, but shipping one and measuring is cheaper than guessing three.
 
 ## Feature contract (Full, 2026-11-11)

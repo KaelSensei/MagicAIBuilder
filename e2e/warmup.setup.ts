@@ -29,6 +29,7 @@ const ROUTES = [
   "/rules/game-changers",
   "/rules/comprehensive",
   "/install",
+  "/offline/en",
   "/fr",
   "/fr/decks",
 ] as const;
