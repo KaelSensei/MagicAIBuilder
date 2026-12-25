@@ -49,6 +49,11 @@ const IN_APP_ANCHORS: Readonly<
     reason:
       "the offline page's ways to the live site, paths of this site that must load a whole page",
   },
+  "src/components/offline/SavedStep.tsx": {
+    count: 1,
+    reason:
+      "the offline page, a page of this site outside the localized routes",
+  },
 };
 
 /** The opening of a raw anchor element. */

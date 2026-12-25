@@ -252,6 +252,25 @@ describe("PublicDeckView focused feedback request", () => {
   });
 });
 
+describe("PublicDeckView offline copy (I-19)", () => {
+  const offer = () =>
+    screen.queryByRole("button", { name: "Save for offline" });
+
+  it("is offered to the owner", () => {
+    renderWithIntl(
+      <PublicDeckView deck={{ ...deck, isOwner: true }} isSignedIn />
+    );
+
+    expect(offer()).toBeInTheDocument();
+  });
+
+  it("is not offered to anyone else", () => {
+    renderWithIntl(<PublicDeckView deck={deck} isSignedIn />);
+
+    expect(offer()).toBeNull();
+  });
+});
+
 describe("PublicDeckView link copy (I-08)", () => {
   it("tells a French visitor to take the address bar when the browser refuses the clipboard", async () => {
     const user = userEvent.setup();
