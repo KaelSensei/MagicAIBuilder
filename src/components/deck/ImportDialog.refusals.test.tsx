@@ -104,6 +104,11 @@ async function importDecklist(
   );
 }
 
+/** The status icon the dialog draws inside `element`. */
+function statusIn(element: HTMLElement): string | null | undefined {
+  return element.querySelector("[data-status]")?.getAttribute("data-status");
+}
+
 /** Opens a Commander deck holding `cards`. */
 function openCommanderDeck(...cards: ReturnType<typeof aDeckCard>[]): void {
   useDeckStore.setState({
@@ -149,7 +154,7 @@ describe("ImportDialog — cards the deck refuses", () => {
     );
 
     const success = await screen.findByText("Successfully imported 3 cards.");
-    expect(success).toHaveClass("text-green-400");
+    expect(statusIn(success)).toBe("ok");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -159,13 +164,21 @@ describe("ImportDialog — cards the deck refuses", () => {
     await importDecklist("Deck\n1 Sol Ring\n1 Arcane Signet\n1 Command Tower");
 
     const partial = await screen.findByText("Successfully imported 2 cards.");
-    expect(partial).toHaveClass("text-amber-400");
+    expect(statusIn(partial)).toBe("warn");
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Cards the deck refused (1):"
     );
     expect(
       screen.getByText("Sol Ring: already at its copy limit for Commander")
     ).toBeInTheDocument();
+  });
+
+  it("marks the list of refused cards as a warning by its icon, not only in amber", async () => {
+    openCommanderDeck(aDeckCard({ id: "sol-ring-row", name: "Sol Ring" }));
+
+    await importDecklist("Deck\n1 Sol Ring");
+
+    expect(statusIn(await screen.findByRole("alert"))).toBe("warn");
   });
 
   it("names a card once when the deck refuses several of its lines", async () => {
@@ -190,8 +203,8 @@ describe("ImportDialog — cards the deck refuses", () => {
     await importDecklist("Deck\n1 Sol Ring\n1 Arcane Signet");
 
     expect(
-      await screen.findByText("Successfully imported 1 card.")
-    ).toHaveClass("text-amber-400");
+      statusIn(await screen.findByText("Successfully imported 1 card."))
+    ).toBe("warn");
     expect(
       screen.getByText("Sol Ring: could not be saved. Import it again.")
     ).toBeInTheDocument();
@@ -224,8 +237,8 @@ describe("ImportDialog — cards the deck refuses", () => {
     await importDecklist("Deck\n1 Sol Ring");
 
     expect(
-      await screen.findByText("No card was added to the deck.")
-    ).toHaveClass("text-amber-400");
+      statusIn(await screen.findByText("No card was added to the deck."))
+    ).toBe("warn");
     expect(screen.queryByText(/Successfully imported/)).not.toBeInTheDocument();
     expect(
       screen.getByText("Sol Ring: already at its copy limit for Commander")
@@ -246,8 +259,8 @@ describe("ImportDialog — cards the deck refuses", () => {
     await importDecklist("Deck\n10 Island\n1 Sol Ring\n1 Arcane Signet");
 
     expect(
-      await screen.findByText("Successfully imported 3 cards.")
-    ).toHaveClass("text-green-400");
+      statusIn(await screen.findByText("Successfully imported 3 cards."))
+    ).toBe("ok");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(
       useDeckStore
@@ -271,8 +284,8 @@ describe("ImportDialog — cards the deck refuses", () => {
     await importDecklist("Deck\n4 Negate\n4 Opt", "fr");
 
     expect(
-      await screen.findByText("2 cartes importées avec succès.")
-    ).toHaveClass("text-amber-400");
+      statusIn(await screen.findByText("2 cartes importées avec succès."))
+    ).toBe("warn");
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Cartes ajoutées en moins d’exemplaires que demandé (1) :Negate : 1 sur 4, la limite d’exemplaires en Modern est atteinte"
     );

@@ -6,6 +6,7 @@
  * @module components/deck/ImportLeftOutTags
  */
 import { useTranslations } from "next-intl";
+import { ImportNote } from "@/components/deck/ImportNote";
 import type { TaggedLine } from "@/lib/deck/line-marks";
 
 /**
@@ -23,8 +24,10 @@ export function ImportLeftOutTags({
   if (lines.length === 0) return null;
   const tags = [...new Set(lines.flatMap((line) => line.tags))];
   return (
-    <p className="max-h-24 overflow-y-auto break-words text-amber-300">
-      {t("leftOutTags", { count: lines.length, tags: tags.join(", ") })}
-    </p>
+    <ImportNote>
+      <p className="max-h-24 overflow-y-auto break-words">
+        {t("leftOutTags", { count: lines.length, tags: tags.join(", ") })}
+      </p>
+    </ImportNote>
   );
 }
