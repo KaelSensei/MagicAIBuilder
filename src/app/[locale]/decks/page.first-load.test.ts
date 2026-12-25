@@ -25,12 +25,7 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
   },
   {
     file: "src/components/offline/OfflineDeckDialog.tsx",
-    loadedBy: "src/components/offline/OfflineDeckDialogSlot.tsx",
-    shown: "after a press on Save for offline",
-  },
-  {
-    file: "src/components/offline/OfflineDeckDialog.tsx",
-    loadedBy: "src/components/offline/OfflineDeckDialogSlot.tsx",
+    loadedBy: "src/components/offline/OfflineDeckButton.tsx",
     shown: "after a press on Save for offline",
   },
 ];
