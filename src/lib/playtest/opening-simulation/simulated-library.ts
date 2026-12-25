@@ -107,9 +107,9 @@ function simulatedCardOf(
  * read it, gives a seed the same figures wherever a card is filed.
  */
 function traitsOf(card: SimulatedCard): string {
-  return card.kind === "land"
-    ? `land ${card.colours.join("")}`
-    : `spell ${card.manaValue}${card.isCheapRamp ? " ramp" : ""}`;
+  if (card.kind === "land") return `land ${card.colours.join("")}`;
+  const ramp = card.isCheapRamp ? " ramp" : "";
+  return `spell ${card.manaValue}${ramp}`;
 }
 
 /**

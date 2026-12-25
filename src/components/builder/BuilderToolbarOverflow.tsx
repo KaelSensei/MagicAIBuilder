@@ -108,16 +108,19 @@ export function BuilderToolbarOverflow({
         <MoreHorizontal className="h-3 w-3" aria-hidden="true" />
       </button>
       {open && (
-        <section
-          id={panelId}
-          aria-label={t("moreActions")}
-          onKeyDown={closeOnEscape}
-          // The actions hide their labels below `sm` (`hidden sm:inline`);
-          // in this panel each shows its label beside its icon.
-          className="[&_span.hidden]:inline absolute top-full right-0 z-40 mt-2 flex flex-col items-stretch gap-1 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-2 shadow-[var(--lumen-shadow-md)]"
-        >
-          {children}
-        </section>
+        // Not a control: it reads the keys of the actions inside the panel, so
+        // it has no role of its own, and the panel stays a named region.
+        <div role="none" onKeyDown={closeOnEscape}>
+          <section
+            id={panelId}
+            aria-label={t("moreActions")}
+            // The actions hide their labels below `sm` (`hidden sm:inline`);
+            // in this panel each shows its label beside its icon.
+            className="[&_span.hidden]:inline absolute top-full right-0 z-40 mt-2 flex flex-col items-stretch gap-1 rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-2 shadow-[var(--lumen-shadow-md)]"
+          >
+            {children}
+          </section>
+        </div>
       )}
     </div>
   );

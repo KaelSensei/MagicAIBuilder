@@ -112,7 +112,7 @@ export function StackSlot({
   frameClassName,
   children,
   ...slot
-}: StackSlotProps) {
+}: Readonly<StackSlotProps>) {
   return (
     <li
       {...slot}
@@ -156,7 +156,7 @@ export function StackCardTitle({
   name,
   isImagePressable,
   ...button
-}: StackCardTitleProps) {
+}: Readonly<StackCardTitleProps>) {
   return (
     <button
       {...button}

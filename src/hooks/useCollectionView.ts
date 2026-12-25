@@ -53,7 +53,7 @@ export interface CollectionViewChoices {
 export function useCollectionView(): CollectionViewChoices {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<CollectionFilter>("all");
-  const [set, setCardSet] = useState<ChosenSet | null>(null);
+  const [cardSet, setCardSet] = useState<ChosenSet | null>(null);
   const [sort, setSort] = useState(DEFAULT_COLLECTION_SORT);
   const [layout, setLayout] = useState<CollectionLayout>("list");
 
@@ -67,8 +67,8 @@ export function useCollectionView(): CollectionViewChoices {
   // A letter shows at once, even while 20,000 rows are being arranged.
   const settledQuery = useDeferredValue(query);
   const view = useMemo(
-    () => ({ query: settledQuery, filter, set, sort }),
-    [settledQuery, filter, set, sort]
+    () => ({ query: settledQuery, filter, set: cardSet, sort }),
+    [settledQuery, filter, cardSet, sort]
   );
 
   const chooseSort = useCallback((chosen: CollectionSort) => {

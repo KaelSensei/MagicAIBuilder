@@ -31,11 +31,11 @@ function controlsIn(part: Element): readonly HTMLElement[] {
 /** The closest row that has a control in the same column, and that control. */
 function controlInColumn(
   cell: HTMLTableCellElement,
-  control: Element,
+  control: HTMLElement,
   by: 1 | -1
 ): HTMLElement | null {
   const rows = [...(cell.closest("table")?.rows ?? [])];
-  const place = controlsIn(cell).findIndex((other) => other === control);
+  const place = controlsIn(cell).indexOf(control);
   let index = rows.findIndex((row) => row.contains(cell)) + by;
   for (; index in rows; index += by) {
     const other = rows[index]?.cells[cell.cellIndex];
@@ -62,7 +62,7 @@ export function controlAtArrow(
   key: string
 ): HTMLElement | null {
   const step = STEPS.get(key);
-  const control = target.closest(CONTROLS);
+  const control = target.closest<HTMLElement>(CONTROLS);
   const cell = control?.closest<HTMLTableCellElement>("td, th");
   if (!step || !control || !cell) return null;
   if (step.along === "column") {
@@ -72,7 +72,5 @@ export function controlAtArrow(
   }
   const row = cell.closest("tr");
   const controls = row ? controlsIn(row) : [];
-  return (
-    controls[controls.findIndex((one) => one === control) + step.by] ?? null
-  );
+  return controls[controls.indexOf(control) + step.by] ?? null;
 }

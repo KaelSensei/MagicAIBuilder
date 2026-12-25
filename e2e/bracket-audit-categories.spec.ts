@@ -32,6 +32,8 @@ test("groups the deck's Game Changers under Wizards' categories, on a phone too"
     name: "Audit de l'estimation du bracket",
   });
   const row = audit.getByRole("listitem", { name: "Game Changers" });
+  // The two checks below are soft: without the row, the test stops here.
+  await expect(row).toBeVisible();
   await expect
     .soft(row.getByRole("listitem", { name: "Perturbation (2)" }))
     .toContainText("Drannith Magistrate");

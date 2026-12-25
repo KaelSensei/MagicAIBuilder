@@ -76,8 +76,12 @@ interface Opening {
 export function handSizes(firstMulliganFree: boolean): readonly number[] {
   const sizes: number[] = [];
   let size = OPENING_HAND_SIZE;
-  for (let mulliganCount = 0; size > SMALLEST_HAND; mulliganCount += 1) {
-    size = keptOpeningHandSize({ mulliganCount, firstMulliganFree });
+  while (size > SMALLEST_HAND) {
+    // One size is recorded per hand dealt, so their number is the mulligans taken.
+    size = keptOpeningHandSize({
+      mulliganCount: sizes.length,
+      firstMulliganFree,
+    });
     sizes.push(size);
   }
   return sizes;
