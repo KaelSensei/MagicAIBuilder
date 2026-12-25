@@ -40,7 +40,8 @@ function nextInCycle(
   current: Element | null,
   backwards: boolean
 ): HTMLElement | undefined {
-  const index = cycle.findIndex((element) => element === current);
+  const elements: readonly (Element | null)[] = cycle;
+  const index = elements.indexOf(current);
   if (index === -1) return backwards ? cycle.at(-1) : cycle[0];
   const step = backwards ? -1 : 1;
   return cycle[(index + step + cycle.length) % cycle.length];
