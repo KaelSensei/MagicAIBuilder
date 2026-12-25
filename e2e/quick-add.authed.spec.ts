@@ -1,16 +1,22 @@
 /**
- * Quick add in the builder (I-37 slices 11.4 and 23): Ctrl+K, a card name and
+ * Quick add in the builder (I-37 slices 11.4, 22 and 23): Ctrl+K, a card name and
  * Enter add the card, and a deck's name finds that deck, which opens by
- * keyboard. The cards come first even when a deck matches the line.
+ * keyboard. The cards come first even when a deck matches the line. The
+ * builder's commands are listed with their keys and run from there, on a phone too.
  *
  * Signed in, because the player's own decks are read only with a session. The
  * card search is answered here, so that one line matches a card and a deck.
  *
  * @module e2e/quick-add.authed
  */
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { deckCardRow, fixtureCards, openDeckInListView } from "./helpers";
+import {
+  deckCardRow,
+  fixtureCards,
+  openDeckInListView,
+  suppressOnboarding,
+} from "./helpers";
 
 /** In the name of the card and of the deck, and of nothing else the account holds. */
 const SHARED_WORD = "Zzquick";
@@ -46,6 +52,12 @@ async function answerCardSearch(page: Page): Promise<void> {
       },
     });
   });
+}
+
+/** Waits until a dialog has finished fading in, for a readable capture. */
+async function settled(dialog: Locator): Promise<void> {
+  await expect(dialog).toHaveCSS("opacity", "1");
+  await expect(dialog.locator("..")).toHaveCSS("opacity", "1");
 }
 
 test("quick add adds a card on Enter, and opens another deck found by its name", async ({
@@ -116,5 +128,93 @@ test("quick add adds a card on Enter, and opens another deck found by its name",
   await test.step("the added card was kept", async () => {
     await page.goBack();
     await expect(deckCardRow(page, CARD.name)).toBeVisible();
+  });
+});
+
+test("quick add lists the builder's commands and runs them by keyboard", async ({
+  page,
+  seededDeck,
+}, testInfo) => {
+  await answerCardSearch(page);
+  const deckId = await seededDeck.create({
+    name: OPEN_DECK,
+    cards: fixtureCards(2),
+  });
+  await openDeckInListView(page, deckId);
+  const palette = page.getByRole("dialog", { name: "Quick add" });
+  const commands = palette.getByRole("group", { name: "Commands" });
+  const opener = page.getByRole("button", { name: "Quick add" });
+
+  await test.step("an empty line lists every command, and one that cannot act says why", async () => {
+    await opener.click();
+    await expect(commands.getByRole("option")).toHaveCount(9);
+    await expect(
+      commands.getByRole("option", { name: /Undo the last deck change/ })
+    ).toContainText("Nothing to undo");
+    await settled(palette);
+    await page.screenshot({ path: testInfo.outputPath("palette-desktop.png") });
+  });
+
+  await test.step("the export opens over the page and gives the focus back", async () => {
+    await page.keyboard.type("export");
+    await expect(commands.getByRole("option")).toHaveCount(1);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    const exportDialog = page.getByRole("dialog", { name: /Export/ });
+    await expect(exportDialog).toBeVisible();
+    await expect(palette).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(exportDialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
+  await test.step("every card of the main deck is selected", async () => {
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("select every");
+    await expect(commands.getByRole("option")).toHaveCount(1);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("2 cards selected")).toBeVisible();
+  });
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
+
+  test("the commands open from More actions, fit the screen and reach the search", async ({
+    page,
+    seededDeck,
+  }, testInfo) => {
+    await answerCardSearch(page);
+    const deckId = await seededDeck.create({
+      name: OPEN_DECK,
+      cards: fixtureCards(2),
+    });
+    await suppressOnboarding(page);
+    await page.goto(`/fr/builder/${deckId}`);
+    await page.getByRole("button", { name: "Plus d’actions" }).click();
+    await page.getByRole("button", { name: "Ajout rapide" }).click();
+    const actions = page.getByRole("group", { name: "Actions" });
+    await expect(actions.getByRole("option")).toHaveCount(9);
+    await settled(page.getByRole("dialog", { name: "Ajout rapide" }));
+    await page.screenshot({ path: testInfo.outputPath("palette-phone.png") });
+
+    const search = actions.getByRole("option", {
+      name: /Aller à la recherche de cartes/,
+    });
+    const box = await search.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(360);
+
+    await search.tap();
+    await expect(page.getByTestId("search-input")).toBeFocused();
+    await expect(
+      page.getByRole("button", { name: "Ajout rapide" })
+    ).toHaveCount(0);
+    await page.screenshot({
+      path: testInfo.outputPath("palette-phone-search.png"),
+    });
   });
 });

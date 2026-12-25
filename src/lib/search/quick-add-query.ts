@@ -132,19 +132,23 @@ export function planQuickAddQuery(input: {
 }
 
 /**
- * The zone Enter adds to. Shift selects the sideboard and Alt selects
+ * The zone a chord adds to: the one on screen for Enter alone. Shift selects the sideboard and Alt selects
  * considering. Ctrl, Cmd, any other key, and more than one modifier add nothing.
  *
  * @param chord - The key and the modifiers held with it
+ * @param openZone - The zone whose tab is open
  * @returns The zone, or null when the chord is not an add
  */
-export function zoneForQuickAddChord(chord: QuickAddChord): DeckZone | null {
+export function zoneForQuickAddChord(
+  chord: QuickAddChord,
+  openZone: DeckZone = "main"
+): DeckZone | null {
   if (chord.key !== "Enter") return null;
   const held = [chord.shiftKey, chord.altKey, chord.ctrlKey, chord.metaKey].filter(Boolean).length;
   if (held > 1 || chord.ctrlKey || chord.metaKey) return null;
   if (chord.shiftKey) return "sideboard";
   if (chord.altKey) return "maybeboard";
-  return "main";
+  return openZone;
 }
 
 /**

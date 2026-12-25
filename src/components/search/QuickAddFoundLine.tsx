@@ -1,8 +1,9 @@
 "use client";
 /**
- * Tells a screen reader how many cards and decks answer the quick-add line.
+ * Tells a screen reader how many cards, decks and commands answer the
+ * quick-add line.
  *
- * Card catalog, quick add (I-37 slice 23). The focus stays in the field while
+ * Card catalog, quick add (I-37 slices 22 and 23). The focus stays in the field while
  * the list changes under it, so the count is announced; it is not drawn, as
  * the list shows it. The region is there before its text, or some screen
  * readers would not read the first one.
@@ -27,11 +28,16 @@ interface QuickAddFoundLineProps {
 export function QuickAddFoundLine({ phase, options }: QuickAddFoundLineProps) {
   const t = useTranslations("search");
   const answered = phase === "results" || phase === "empty";
-  const cards = options.filter((option) => option.kind === "card").length;
+  const count = (kind: QuickAddOption["kind"]) =>
+    options.filter((option) => option.kind === kind).length;
   return (
     <p aria-live="polite" className="sr-only">
       {answered &&
-        t("quickAdd.found", { cards, decks: options.length - cards })}
+        t("quickAdd.found", {
+          cards: count("card"),
+          decks: count("deck"),
+          commands: count("command"),
+        })}
     </p>
   );
 }

@@ -1,11 +1,12 @@
 /**
- * The options quick add lists, cards then decks, and how its keys move the
- * highlight through both.
+ * The options quick add lists, cards then decks then commands, and how its keys
+ * move the highlight through them.
  *
- * Card catalog, quick add (I-37 slices 11.4 and 23), pure. Adding a card is
+ * Card catalog, quick add (I-37 slices 11.4, 22 and 23), pure. Adding a card is
  * the palette's first purpose: the first card is highlighted by itself, and a
  * deck is only once the search has found no card, so that Enter pressed while
- * the cards are still searched never leaves the open deck.
+ * the cards are still searched never leaves the open deck. A command never is:
+ * "Undo" is also a card, so only a player who goes to the command runs it.
  *
  * Not responsible for: what Enter does with the highlighted option.
  *
@@ -19,7 +20,21 @@ export interface QuickAddDeck {
   readonly name: string;
 }
 
-/** One line of the palette's list. `key` is unique across cards and decks. */
+/** A command of the page the palette can run. */
+export interface QuickAddCommand {
+  readonly id: string;
+  /** Its name, in the interface's language. */
+  readonly name: string;
+  /** Other words that find it, separated by spaces. */
+  readonly words: string;
+  /** Its key on the player's system, or null when it has none in force. */
+  readonly shortcut: string | null;
+  /** Why it cannot act now, in the interface's language; null when it can. */
+  readonly unavailable: string | null;
+  readonly run: () => void;
+}
+
+/** One line of the palette's list. `key` is unique across the three kinds. */
 export type QuickAddOption =
   | {
       readonly kind: "card";
@@ -30,6 +45,11 @@ export type QuickAddOption =
       readonly kind: "deck";
       readonly key: string;
       readonly deck: QuickAddDeck;
+    }
+  | {
+      readonly kind: "command";
+      readonly key: string;
+      readonly command: QuickAddCommand;
     };
 
 /** What the player last highlighted, and where the card search stands. */
@@ -45,11 +65,13 @@ export interface QuickAddHighlight {
  *
  * @param cards - the search's cards
  * @param decks - the player's decks that match the line
- * @returns the cards, then the decks
+ * @param commands - the page's commands that match the line
+ * @returns the cards, then the decks, then the commands
  */
 export function quickAddOptions(
   cards: readonly ScryfallCard[],
-  decks: readonly QuickAddDeck[]
+  decks: readonly QuickAddDeck[],
+  commands: readonly QuickAddCommand[] = []
 ): readonly QuickAddOption[] {
   return [
     ...cards.map((card): QuickAddOption => ({
@@ -62,12 +84,17 @@ export function quickAddOptions(
       key: `deck-${deck.id}`,
       deck,
     })),
+    ...commands.map((command): QuickAddOption => ({
+      kind: "command",
+      key: `command-${command.id}`,
+      command,
+    })),
   ];
 }
 
 /**
  * Which option is highlighted. A choice that is no longer listed falls back to
- * the first card.
+ * the first card, or to the first deck once no card can come.
  *
  * @param options - the options of {@link quickAddOptions}
  * @param highlight - the player's choice and where the card search stands
@@ -81,12 +108,35 @@ export function activeOptionIndex(
   if (chosen >= 0) return chosen;
   const first = options[0];
   if (!first) return -1;
-  return first.kind === "card" || highlight.noCardFound ? 0 : -1;
+  switch (first.kind) {
+    case "card":
+      return 0;
+    case "deck":
+      return highlight.noCardFound ? 0 : -1;
+    case "command":
+      return -1;
+  }
+  const _exhaustive: never = first;
+  return _exhaustive;
+}
+
+/** The first option of the group after the highlighted one, or of the last group. */
+function nextGroupStart(
+  options: readonly QuickAddOption[],
+  activeIndex: number
+): QuickAddOption | undefined {
+  const isGroupStart = (option: QuickAddOption, index: number) =>
+    option.kind !== options[index - 1]?.kind;
+  const starts = options.filter(isGroupStart);
+  const next = starts.find((start) => options.indexOf(start) > activeIndex);
+  const target = next ?? starts.at(-1);
+  // A lone group of cards has no group to go to.
+  return target?.kind === "card" ? undefined : target;
 }
 
 /**
  * The option a key moves the highlight to. The arrows go one option at a time
- * and stop at both ends; Page Down goes to the first deck, past a long list of
+ * and stop at both ends; Page Down goes to the next group, past a long list of
  * cards, and Page Up back to the top.
  *
  * @param options - the options of {@link quickAddOptions}
@@ -105,7 +155,7 @@ export function moveHighlight(
     case "ArrowUp":
       return options[Math.max(activeIndex - 1, 0)];
     case "PageDown":
-      return options.find((option) => option.kind === "deck");
+      return nextGroupStart(options, activeIndex);
     case "PageUp":
       return options[0];
     default:
