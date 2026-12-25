@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOnboardingContext } from "@/components/onboarding/OnboardingProvider";
+import { afterOfflinePurge } from "@/lib/offline/purge";
 
 export function UserMenu() {
   const t = useTranslations("auth");
@@ -161,7 +162,11 @@ export function UserMenu() {
 
           <button
             type="button"
-            onClick={() => signOut({ callbackUrl: "/auth/signin" })}
+            onClick={() =>
+              void afterOfflinePurge(() =>
+                signOut({ callbackUrl: "/auth/signin" })
+              )
+            }
             className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-[var(--surface-hover)] transition-colors"
           >
             <LogOut className="w-4 h-4" />

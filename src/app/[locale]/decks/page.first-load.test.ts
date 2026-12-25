@@ -23,6 +23,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     loadedBy: "src/components/deck/DeckWizardSlot.tsx",
     shown: "after a press on Build with AI",
   },
+  {
+    file: "src/components/offline/OfflineDeckDialog.tsx",
+    loadedBy: "src/components/offline/OfflineDeckButton.tsx",
+    shown: "after a press on Save for offline",
+  },
 ];
 
 describe("the My Decks page's first load", () => {

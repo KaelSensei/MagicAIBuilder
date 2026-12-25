@@ -10,36 +10,14 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import localFont from "next/font/local";
 import { ScrubbedSpeedInsights } from "@/components/layout/ScrubbedSpeedInsights";
 import { SkipLink } from "@/components/layout/SkipLink";
 import "@/styles/globals.css";
 import { routing } from "@/i18n/routing";
 import { themeBootScript } from "@/lib/theme/preference";
+import { SITE_FONT_CLASS } from "@/app/fonts";
+import { SITE_VIEWPORT } from "@/app/site-viewport";
 import { Providers } from "./providers";
-
-// The fonts are committed files, so `next build` reads them from disk instead
-// of downloading them from Google Fonts, whose malformed answers failed
-// builds (backlog row 54). Sources, licences, and how the files were cut to
-// match what Google served: `src/styles/fonts/README.md`.
-
-/** Geist, the interface font, first in the body font stack (`globals.css`): Latin. */
-const geistSans = localFont({
-  src: "../../styles/fonts/geist/geist-variable-latin.woff2",
-  weight: "100 900",
-  variable: "--font-geist-sans",
-});
-
-/**
- * Inter, behind Geist in the body font stack, for the Cyrillic of the `ru`
- * locale, which Geist lacks. The weight range is the 300–600 the app has
- * always loaded; bolder text renders at 600, as it did.
- */
-const inter = localFont({
-  src: "../../styles/fonts/inter/inter-variable-latin-cyrillic.woff2",
-  weight: "300 600",
-  variable: "--font-inter",
-});
 
 /**
  * Site-wide metadata, in the language of the page. Its title and description
@@ -88,24 +66,8 @@ export async function generateMetadata({
   };
 }
 
-/**
- * Theme colour for light and dark schemes, the page backgrounds, and an
- * edge-to-edge page.
- *
- * `viewportFit: "cover"` lets the page draw under the notch and the home
- * indicator, in an installed window and in a Safari tab on a notched iPhone
- * alike (I-40 requirement 2.1). `globals.css` keeps the content clear: the
- * body pads by the side insets, each bar at the top or bottom edge pads by
- * that edge's inset with a `safe-*` utility, and an element fixed to the
- * viewport adds the side insets itself.
- */
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0f10" },
-  ],
-  viewportFit: "cover",
-};
+/** The site's theme colours, and an edge-to-edge page. */
+export const viewport: Viewport = SITE_VIEWPORT;
 
 /** Pre-render all supported locales at build time. */
 export function generateStaticParams() {
@@ -134,7 +96,7 @@ export default async function LocaleLayout({
         <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
       </head>
       <body
-        className={`${geistSans.variable} ${inter.variable} antialiased min-h-screen bg-[var(--background)] text-[var(--text-primary)]`}
+        className={`${SITE_FONT_CLASS} antialiased min-h-screen bg-[var(--background)] text-[var(--text-primary)]`}
       >
         {/* `locale` is passed explicitly rather than left to be inferred from
             the request context. next-intl can infer it, but only while that
