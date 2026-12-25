@@ -57,5 +57,8 @@ function merged(
 export function offlineMessagesOf(
   messages: AbstractIntlMessages
 ): AbstractIntlMessages {
-  return SHIPPED.map((path) => only(messages, path.split("."))).reduce(merged);
+  return SHIPPED.reduce<AbstractIntlMessages>(
+    (shipped, path) => merged(shipped, only(messages, path.split("."))),
+    {}
+  );
 }

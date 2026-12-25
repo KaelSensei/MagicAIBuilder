@@ -167,10 +167,37 @@ export function keyPrimerSiblings<T>(
 
 /**
  * What a run of inline nodes reads as: its text runs, link labels and mentioned card names, in
- * order. Sibling keys and the editor preview's block keys read it.
+ * order. Sibling keys and block keys read it.
  */
 export function primerInlineText(content: readonly PrimerInline[]): string {
   return content.map(inlineNodeText).join("");
+}
+
+/**
+ * Keys the blocks of a primer as {@link keyPrimerSiblings} does, by their kind and what they say.
+ *
+ * @param blocks - a parsed primer
+ * @returns each block with its key, in document order
+ */
+export function keyPrimerBlocks(
+  blocks: readonly PrimerBlock[]
+): readonly KeyedPrimerNode<PrimerBlock>[] {
+  return keyPrimerSiblings(blocks, blockContent);
+}
+
+function blockContent(block: PrimerBlock): string {
+  switch (block.kind) {
+    case "heading":
+      return `heading:${block.text}`;
+    case "paragraph":
+      return `paragraph:${primerInlineText(block.content)}`;
+    case "list":
+      return `list:${block.items.map(primerInlineText).join("\n")}`;
+    default: {
+      const unhandled: never = block;
+      return unhandled;
+    }
+  }
 }
 
 function inlineNodeText(node: PrimerInline): string {
