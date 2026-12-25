@@ -7,5 +7,49 @@
   "version": "Version {version}",
   "cards": "{count, plural, one {# card} other {# cards}}",
   "sourceRead": "Source read {date}",
-  "source": "Source"
+  "source": "Source",
+  "compareLine": "Compare with the other decks of this line",
+  "comparison": {
+    "title": "{line}: the decks side by side",
+    "intro": "What each sealed list holds, with the source and the date of every figure. No power score and no ranking.",
+    "comingRows": "Not computed yet for any deck: {rows}.",
+    "oneDeck": "This line has one deck, so there is nothing to compare it with.",
+    "back": "All precons",
+    "caption": "{count, plural, one {# deck} other {# decks}} of {line}. Lists read on {date}.",
+    "fact": "Fact",
+    "row": {
+      "colourIdentity": "Color identity",
+      "sealedListSize": "Cards in the box's list",
+      "playStyles": "Play styles",
+      "routes": "How it wins",
+      "pilotLoad": "How heavy it is to pilot",
+      "bracketFloors": "Bracket floor",
+      "priceVsSealed": "Singles value and sealed price",
+      "firstBundleCost": "Cost of a first upgrade"
+    },
+    "label": {
+      "exact": "Exact",
+      "estimated": "Estimated",
+      "computed": "Computed"
+    },
+    "stamp": "{label} · {date} · {owner}",
+    "notComputedYet": "Not computed yet · {owner}",
+    "unavailable": "Not available right now · {owner}",
+    "floor": "At least Bracket {floor}",
+    "nothingRestricted": "No restricted card or combo found.",
+    "restriction": "{rule}: {count}",
+    "retry": "Try again",
+    "retryRow": "Try again: {row}",
+    "retrying": "Trying again…",
+    "retryFailed": "Still not available. Try again in a minute.",
+    "retryDone": "The comparison is up to date.",
+    "rowsShown": "Rows shown",
+    "allRowsHidden": "Every row is hidden. Choose one under “Rows shown”.",
+    "focusDeck": "Focus this deck",
+    "showEveryDeck": "Show every deck",
+    "sealedList": "In the catalogue",
+    "restrictionNotChecked": "{rule}: not checked",
+    "focusDeckNamed": "Focus this deck: {deck}",
+    "sealedListNamed": "In the catalogue: {deck}"
+  }
 }

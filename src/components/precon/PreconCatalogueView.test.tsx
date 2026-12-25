@@ -64,6 +64,35 @@ describe("PreconCatalogueView", () => {
     expect(source).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  // I-106 requirement 3.1: the way in to the comparison, once a line has two decks.
+  it("links a deck to the comparison of its line when the line has another deck", () => {
+    const sibling = { ...ELDRAZI, id: "cmm-slivers", name: "Sliver Swarm" };
+    const alone = { ...ELDRAZI, id: "pip-hail", setCode: "pip" };
+    renderWithIntl(
+      <PreconCatalogueView catalogue={[ELDRAZI, sibling, alone]} />
+    );
+
+    const links = screen.getAllByRole("link", {
+      name: "Compare with the other decks of this line",
+    });
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/precons/lines/cmm",
+      "/precons/lines/cmm",
+    ]);
+  });
+
+  it("does not take a corrected list for another deck of the line", () => {
+    renderWithIntl(
+      <PreconCatalogueView catalogue={[ELDRAZI, { ...ELDRAZI, version: 2 }]} />
+    );
+
+    expect(
+      screen.queryByRole("link", {
+        name: "Compare with the other decks of this line",
+      })
+    ).not.toBeInTheDocument();
+  });
+
   it("uses the French catalogue", () => {
     renderWithIntl(<PreconCatalogueView catalogue={[]} />, { locale: "fr" });
 

@@ -6,7 +6,8 @@
  * "Data model / API"). It computes no figure of its own: every cell is an
  * output another initiative owns, carried with that owner's label and date
  * (1.1), and a signal that does not exist yet is `notComputedYet`, never a
- * blank that reads as zero (1.3). There is no power, score or win-rate row
+ * blank that reads as zero (1.3). A signal whose read failed is `unavailable`,
+ * so the page can offer to try again (AC-106-02). There is no power, score or win-rate row
  * (1.2). Not responsible for: the catalogue (I-17), the page and its words
  * (slice 2), play styles and routes (slice 3) or the pilot load band (slice 4).
  *
@@ -62,8 +63,15 @@ export interface ShownCell<V> {
   readonly value: V;
 }
 
+/** A cell whose owner's output could not be read this time. */
+export interface UnavailableCell {
+  readonly deckId: string;
+  readonly label: "unavailable";
+  readonly owner: SignalOwner;
+}
+
 /** One deck's cell in a row. */
-export type RowCell<V> = ShownCell<V> | NotComputedCell;
+export type RowCell<V> = ShownCell<V> | NotComputedCell | UnavailableCell;
 
 /** I-77's floor block for a sealed list: the floor and the rows that set it, as I-77 labels them. */
 export interface BracketFloorsValue {
@@ -93,15 +101,19 @@ export type ComparisonRow =
 /**
  * What the owners have computed for one precon. `listVersion` is the
  * catalogue version the signals were read from; signals of another version
- * are not shown, since a correction can change the floors.
+ * are not shown, since a correction can change the floors. A signal is
+ * `"unavailable"` when its read failed, and absent when nobody computed it.
  */
 export interface PreconSignals {
   readonly listVersion: number;
-  readonly colourIdentity?: {
-    readonly value: readonly IdentityColour[];
-    readonly asOf: string;
-  };
-  readonly bracketFloors?: BracketFloorsValue & { readonly asOf: string };
+  readonly colourIdentity?:
+    | {
+        readonly value: readonly IdentityColour[];
+        readonly asOf: string;
+      }
+    | "unavailable";
+  readonly bracketFloors?:
+    (BracketFloorsValue & { readonly asOf: string }) | "unavailable";
 }
 
 /** A deck column: the latest catalogue version of one precon. */
@@ -168,8 +180,12 @@ export function comparePrecons(
   };
 }
 
-/** @returns the line's precons at their highest version, in first-recorded order. */
-function latestVersionsOf(
+/**
+ * @param catalogue - the stored precon versions
+ * @param line - the set code of the product line
+ * @returns the line's precons at their highest version, in first-recorded order
+ */
+export function latestVersionsOf(
   catalogue: Catalogue,
   line: string
 ): readonly PreconVersion[] {
@@ -264,18 +280,21 @@ function floorsCell(
   key: CellKey,
   floors: PreconSignals["bracketFloors"]
 ): RowCell<BracketFloorsValue> {
-  if (floors === undefined) return notComputed(key);
+  if (floors === undefined || floors === "unavailable")
+    return cell(key, "computed", floors);
   const { asOf, floor, rows } = floors;
   return cell(key, "computed", { asOf, value: { floor, rows } });
 }
 
-/** @returns the owner's value with its label and date, or `notComputedYet` when there is none. */
+/** @returns the owner's value with its label and date, or why there is none. */
 function cell<V>(
   key: CellKey,
   label: CellLabel,
-  signal: { readonly value: V; readonly asOf: string } | undefined
+  signal:
+    { readonly value: V; readonly asOf: string } | "unavailable" | undefined
 ): RowCell<V> {
   if (signal === undefined) return notComputed(key);
+  if (signal === "unavailable") return { ...key, label: "unavailable" };
   return { ...key, label, asOf: signal.asOf, value: signal.value };
 }
 

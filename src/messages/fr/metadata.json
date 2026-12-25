@@ -102,6 +102,10 @@
     "title": "Precons Commander",
     "description": "Listes officielles de precons datées, en lecture seule."
   },
+  "preconLine": {
+    "title": "{line} : comparer les precons",
+    "description": "Les decks Commander de {line} côte à côte : identité de couleur, taille de la liste et plancher de bracket, avec leur source."
+  },
   "installHelp": {
     "title": "Installer l’application",
     "description": "Ajoutez MagicAIBuilder à votre écran d’accueil ou à votre ordinateur, étape par étape, avec Safari, Chrome ou Edge."

@@ -7,5 +7,49 @@
   "version": "Version {version}",
   "cards": "{count, plural, one {# carte} other {# cartes}}",
   "sourceRead": "Source lue le {date}",
-  "source": "Source"
+  "source": "Source",
+  "compareLine": "Comparer avec les autres decks de cette gamme",
+  "comparison": {
+    "title": "{line} : les decks côte à côte",
+    "intro": "Ce que contient chaque liste scellée, avec la source et la date de chaque donnée. Ni score de puissance, ni classement.",
+    "comingRows": "Pas encore calculé, pour aucun deck : {rows}.",
+    "oneDeck": "Cette gamme n'a qu'un deck : il n'y a rien à comparer.",
+    "back": "Tous les precons",
+    "caption": "{count, plural, one {# deck} other {# decks}} de {line}. Listes lues le {date}.",
+    "fact": "Donnée",
+    "row": {
+      "colourIdentity": "Identité de couleur",
+      "sealedListSize": "Cartes dans la liste de la boîte",
+      "playStyles": "Styles de jeu",
+      "routes": "Comment il gagne",
+      "pilotLoad": "Difficulté de pilotage",
+      "bracketFloors": "Plancher de bracket",
+      "priceVsSealed": "Valeur à l'unité et prix scellé",
+      "firstBundleCost": "Coût d'une première amélioration"
+    },
+    "label": {
+      "exact": "Exact",
+      "estimated": "Estimé",
+      "computed": "Calculé"
+    },
+    "stamp": "{label} · {date} · {owner}",
+    "notComputedYet": "Pas encore calculé · {owner}",
+    "unavailable": "Indisponible pour le moment · {owner}",
+    "floor": "Au moins Bracket {floor}",
+    "nothingRestricted": "Aucune carte ni aucun combo restreint trouvé.",
+    "restriction": "{rule} : {count}",
+    "retry": "Réessayer",
+    "retryRow": "Réessayer : {row}",
+    "retrying": "Nouvel essai…",
+    "retryFailed": "Toujours indisponible. Réessayez dans une minute.",
+    "retryDone": "La comparaison est à jour.",
+    "rowsShown": "Lignes affichées",
+    "allRowsHidden": "Toutes les lignes sont masquées. Choisissez-en une dans « Lignes affichées ».",
+    "focusDeck": "Isoler ce deck",
+    "showEveryDeck": "Afficher tous les decks",
+    "sealedList": "Dans le catalogue",
+    "restrictionNotChecked": "{rule} : non vérifié",
+    "focusDeckNamed": "Isoler ce deck : {deck}",
+    "sealedListNamed": "Dans le catalogue : {deck}"
+  }
 }
