@@ -86,7 +86,7 @@ describe("PrintingSelectorModal", () => {
     };
     renderModal(makeCard());
 
-    const tiles = screen.getAllByRole("button", { name: /^Lightning Bolt — / });
+    const tiles = screen.getAllByRole("button", { name: /^(Lightning Bolt|Foudre) — / });
     expect(tiles).toHaveLength(2);
     for (const tile of tiles) {
       expect(tile.className).not.toMatch(HIDES_FOCUS_OUTLINE);

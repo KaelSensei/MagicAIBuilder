@@ -30,7 +30,10 @@ import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
 import type { DeckCard } from "@/lib/deck/types";
 import { CardTooltip } from "@/components/card/CardTooltip";
 import { DeckCardOwnershipBadge } from "@/components/collection/DeckCardOwnershipBadge";
-import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
+import {
+  useLocalizedDeckName,
+  useLocalizedFaces,
+} from "@/components/card/LocalizedDeckTextContext";
 import { getCardRoleExplanation } from "@/lib/deck/card-role-explanation";
 import { formatUsdPrice } from "@/i18n/number-format";
 import {
@@ -239,12 +242,9 @@ export function CardListItem({
   const [isFlipped, setIsFlipped] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const actionsId = useId();
-  const isDfc = Boolean(card.cardFaces);
-  // Translated front name only: the batch resolves the front face, and the
-  // back face is read straight from the English snapshot on flip.
+  const faces = useLocalizedFaces(card);
   const localizedName = useLocalizedDeckName(card.name);
-  const activeName =
-    isDfc && isFlipped ? (card.cardFaces?.[1].name ?? card.name) : localizedName;
+  const activeName = faces && isFlipped ? faces[1].name : localizedName;
   const flip = (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsFlipped((p) => !p);
@@ -267,7 +267,7 @@ export function CardListItem({
         <CardQuantityStepper card={card} />
         {/* One box on a phone, the name over the rest; on a wider row, `contents` leaves each part to the row. */}
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 sm:contents">
-          {isDfc && <DfcBadge isFlexibleLand={card.isFlexibleLand ?? false} />}
+          {faces && <DfcBadge isFlexibleLand={card.isFlexibleLand ?? false} />}
           <span className="text-sm text-[var(--text-primary)] max-sm:order-first max-sm:line-clamp-2 max-sm:basis-full max-sm:wrap-anywhere sm:flex-1 sm:truncate">
             {activeName}
           </span>
@@ -318,11 +318,11 @@ export function CardListItem({
               : "max-sm:hidden"
           )}
         >
-          {isDfc && card.cardFaces && (
+          {faces && (
             <TurnOverButton
               isFlipped={isFlipped}
-              frontName={card.cardFaces[0].name}
-              backName={card.cardFaces[1].name}
+              frontName={faces[0].name}
+              backName={faces[1].name}
               onFlip={flip}
             />
           )}

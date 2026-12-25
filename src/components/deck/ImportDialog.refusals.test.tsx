@@ -190,7 +190,7 @@ describe("ImportDialog — cards the deck refuses", () => {
     await importDecklist("Deck\n1 Sol Ring\n1 Arcane Signet");
 
     expect(
-      await screen.findByText("Successfully imported 1 cards.")
+      await screen.findByText("Successfully imported 1 card.")
     ).toHaveClass("text-amber-400");
     expect(
       screen.getByText("Sol Ring: could not be saved. Import it again.")

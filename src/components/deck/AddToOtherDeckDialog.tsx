@@ -13,6 +13,7 @@
  */
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { OtherDeckList } from "@/components/deck/OtherDeckList";
 import { Modal } from "@/components/ui/Modal";
 import { cn } from "@/components/ui/utils";
@@ -117,6 +118,7 @@ export function AddToOtherDeckDialog({
   onClose,
 }: AddToOtherDeckDialogProps) {
   const t = useTranslations("builder.rowAddElsewhere");
+  const name = useLocalizedDeckName(card.name);
   const [zone, setZone] = useState<DeckZone>("main");
   const { status, addTo } = useAddToOtherDeck(card);
 
@@ -128,13 +130,13 @@ export function AddToOtherDeckDialog({
     <Modal
       open
       onClose={onClose}
-      title={t("dialogTitle", { name: card.name })}
+      title={t("dialogTitle", { name })}
       maxWidth="max-w-md"
     >
       <ZoneChoice zone={zone} onChange={setZone} />
       <AddOutcome
         status={status}
-        cardName={card.name}
+        cardName={name}
         onRetry={(deck, retryZone) => void add(deck, retryZone)}
       />
       <OtherDeckList

@@ -25,6 +25,7 @@ export type LocalizedToastKey =
   | "deck.sync.conflictReloaded"
   | "deck.undo.openOriginalDeck"
   | "collection.notSaved.signedOut"
+  | "collection.notSaved.signedOutAll"
   | DeckFailureToastKey
   | DeckNoticeToastKey;
 

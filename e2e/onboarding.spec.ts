@@ -103,7 +103,7 @@ test("a guest imports a pasted list from the start panel, which then goes and mo
   await dialog.getByRole("button", { name: "Preview decklist" }).click();
   await dialog.getByRole("button", { name: "Import this preview" }).click();
   await expect(
-    dialog.getByText("Successfully imported 1 cards.")
+    dialog.getByText("Successfully imported 1 card.")
   ).toBeVisible();
   await page.keyboard.press("Escape");
 

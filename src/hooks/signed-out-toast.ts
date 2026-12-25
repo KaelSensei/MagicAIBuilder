@@ -1,5 +1,5 @@
 /**
- * The message for a change to the collection that failed because the session has
+ * The messages for a change to the collection that failed because the session has
  * ended, raised away from the collection page, whose own notice offers sign-in.
  *
  * Collection context, pure.
@@ -16,6 +16,20 @@ export function signedOutToast(name: string): LocalizedToast {
   return {
     key: "collection.notSaved.signedOut",
     values: { name },
+    offersSignIn: true,
+  };
+}
+
+/**
+ * The same message for a run of adds, "Mark all owned".
+ *
+ * @param count - the copies that were not added, one or more
+ * @returns the toast, with the link to sign in
+ */
+export function signedOutAddsToast(count: number): LocalizedToast {
+  return {
+    key: "collection.notSaved.signedOutAll",
+    values: { count },
     offersSignIn: true,
   };
 }

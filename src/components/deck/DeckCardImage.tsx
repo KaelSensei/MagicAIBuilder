@@ -11,7 +11,10 @@
  */
 import { useTranslations } from "next-intl";
 import { CardImage } from "@/components/card/CardImage";
-import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
+import {
+  useLocalizedDeckName,
+  useLocalizedFaces,
+} from "@/components/card/LocalizedDeckTextContext";
 import { cn } from "@/components/ui/utils";
 import type { DeckCard } from "@/lib/deck/types";
 
@@ -30,6 +33,7 @@ export function DeckCardImage({
 }: DeckCardImageProps) {
   const t = useTranslations("card");
   const name = useLocalizedDeckName(card.name);
+  const faces = useLocalizedFaces(card);
   return (
     <CardImage
       imageUri={card.imageUri}
@@ -43,7 +47,7 @@ export function DeckCardImage({
       onClick={() => onCardClick?.(card)}
       // The whole card's name on either face: the choice is for both.
       actionName={() => t("changePrintingNamed", { name })}
-      cardFaces={card.cardFaces}
+      cardFaces={faces}
       isFlexibleLand={card.isFlexibleLand}
     />
   );

@@ -4,6 +4,8 @@
  *
  * Deck building (ui). In a toolbar too narrow for every word, from `lg` up, the
  * icon stands alone: the words stay the button's name, and its tooltip (I-37).
+ * A screen that cannot hover shows no tooltip, so there the words stay in sight,
+ * as on the toolbar's other buttons, and the bar wraps when it has to.
  * The container whose width decides is the bar's, in `ZoneControls`.
  *
  * @module deck/ToolbarToggle
@@ -45,11 +47,11 @@ export function ToolbarToggle({
       <span
         aria-hidden="true"
         title={label}
-        className="flex grow items-center justify-center self-stretch pl-2 max-sm:pl-1.5 lg:@max-[68rem]:pr-2"
+        className="flex grow items-center justify-center self-stretch pl-2 max-sm:pl-1.5 lg:@max-[68rem]:[@media(hover:hover)]:pr-2"
       >
         <Icon className="h-3 w-3" />
       </span>
-      <span className="pr-2 max-sm:pr-1.5 lg:@max-[68rem]:sr-only">
+      <span className="pr-2 max-sm:pr-1.5 lg:@max-[68rem]:[@media(hover:hover)]:sr-only">
         {label}
       </span>
     </button>

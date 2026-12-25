@@ -116,6 +116,25 @@ describe("resolveLocalizedText", () => {
     expect(resolved.oracleText).toBe("Regardez la carte du dessus.");
   });
 
+  it("gives the back face its printed name, and none when Scryfall has none", () => {
+    const front = {
+      name: "Delver of Secrets",
+      type_line: "Creature — Human Wizard",
+    };
+    const back = {
+      name: "Insectile Aberration",
+      type_line: "Creature — Human Insect",
+    };
+    const printed = { ...back, printed_name: "Aberration insectile" };
+
+    expect(
+      resolveLocalizedText(makeCard({ card_faces: [front, printed] })).backName
+    ).toBe("Aberration insectile");
+    expect(
+      resolveLocalizedText(makeCard({ card_faces: [front, back] })).backName
+    ).toBeUndefined();
+  });
+
   it("keeps the card-level printed name when the face has none", () => {
     const card = makeCard({
       lang: "fr",
