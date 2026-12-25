@@ -8,6 +8,10 @@
  */
 import "server-only";
 import type { Catalogue } from "./catalogue";
+import { FOUNDATIONS_COMMANDER_PRECONS } from "./foundations-commander/lists";
 
-/** No lists yet. I-67 slice 13 appends the first dated set. */
-export const PUBLISHED_PRECONS: Catalogue = [];
+/**
+ * Every published version. A new line, or a corrected list as its next
+ * version, is appended; a published version never changes.
+ */
+export const PUBLISHED_PRECONS: Catalogue = [...FOUNDATIONS_COMMANDER_PRECONS];
