@@ -22,10 +22,17 @@ import { OnboardingProvider } from "@/components/onboarding/OnboardingProvider";
 import { GuestDeckClaimPrompt } from "@/components/deck/GuestDeckClaimPrompt";
 import { OpenDeckAccountSync } from "@/components/deck/OpenDeckAccountSync";
 import { OfflineCopyGuard } from "@/components/offline/OfflineCopyGuard";
+import { MotionFeatures } from "@/components/ui/motion";
 import { ToastContainer } from "@/components/ui/Toast";
 import type { UserInitData } from "@/lib/auth/user-init";
 import { STALE_TIME_5MIN } from "@/lib/query/stale-times";
 import { useCollectionStore } from "@/lib/collection/store";
+
+/** Entries and exits, in a chunk that arrives after the page's first load (I-71 slice 7). */
+const loadMotionFeatures = () =>
+  import("@/components/ui/motion-features").then(
+    ({ domAnimation }) => domAnimation
+  );
 
 export function Providers({
   children,
@@ -63,18 +70,20 @@ export function Providers({
         {/* "user": framer-motion follows the device's setting. Under less
             motion it places and sizes at once, and fades keep playing. */}
         <MotionConfig reducedMotion="user">
-          <InitProvider onInitialized={hydrateCollectionFromBootstrap}>
-            <OnboardingProvider>{children}</OnboardingProvider>
-            {/* Here rather than on one page: sign-in can return to any page. */}
-            <GuestDeckClaimPrompt />
-            {/* Every page adds to the open deck, so every page reopens it. */}
-            <OpenDeckAccountSync />
-            {/* Here because a sign-in can end while any page is open. */}
-            <OfflineCopyGuard />
-            {/* Mounted once here: it used to live only in the builder page, so
-                toasts raised anywhere else were queued and never rendered. */}
-            <ToastContainer />
-          </InitProvider>
+          <MotionFeatures load={loadMotionFeatures}>
+            <InitProvider onInitialized={hydrateCollectionFromBootstrap}>
+              <OnboardingProvider>{children}</OnboardingProvider>
+              {/* Here rather than on one page: sign-in can return to any page. */}
+              <GuestDeckClaimPrompt />
+              {/* Every page adds to the open deck, so every page reopens it. */}
+              <OpenDeckAccountSync />
+              {/* Here because a sign-in can end while any page is open. */}
+              <OfflineCopyGuard />
+              {/* Mounted once here: it used to live only in the builder page, so
+                  toasts raised anywhere else were queued and never rendered. */}
+              <ToastContainer />
+            </InitProvider>
+          </MotionFeatures>
         </MotionConfig>
       </QueryClientProvider>
     </SessionProvider>

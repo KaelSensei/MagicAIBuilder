@@ -10,7 +10,8 @@
  */
 import { useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { cn } from "@/components/ui/utils";
 import { CURVE_TOP_BUCKET, type CurveParts } from "@/lib/deck/curve-breakdown";
 

@@ -178,6 +178,25 @@ const IMPORT_BANS = {
     message:
       "`client/` and `ui/` ship to the browser (ADR 0002): no Prisma, no server-only module, no `server.ts`, `application/` or `infrastructure/`. Go through the context's API client.",
   },
+  // The names it lets through carry no animation feature. Two entries, because
+  // the list cannot see what a subpath exports: `framer-motion/client` is every
+  // element with every feature.
+  wholeMotionLibrary: {
+    regex: "^framer-motion$",
+    allowImportNames: [
+      "AnimatePresence",
+      "MotionConfig",
+      "MotionStyle",
+      "useReducedMotion",
+    ],
+    message:
+      "Animate `motion` from `@/components/ui/motion`: framer-motion's own elements put the whole library in every route's first load, or hide their content until it arrives (I-71 slice 7).",
+  },
+  motionLibrarySubpaths: {
+    regex: "^framer-motion/",
+    message:
+      "Animate `motion` from `@/components/ui/motion`, not an entry point of framer-motion: they bypass the features loaded on demand (I-71 slice 7).",
+  },
   applicationAdapters: {
     regex:
       "^(next|zod|@prisma/client)(/|$)|^@/lib/db(/|$)|^@/modules/[^/]+/(infrastructure|client|ui)(/|$)",
@@ -185,6 +204,14 @@ const IMPORT_BANS = {
       "`application/` holds use cases that take a parsed command and call ports, so they run without Next.js, a database or the network (ADR 0001, ADR 0003). Declare a port in `application/`, implement it in `infrastructure/`, and wire both in `server.ts`.",
   },
 };
+
+/** The bans on every shipped module under `src/`, whatever its layer. */
+const SHIPPED_CODE_BANS = [
+  IMPORT_BANS.parentRelative,
+  IMPORT_BANS.testSupport,
+  IMPORT_BANS.wholeMotionLibrary,
+  IMPORT_BANS.motionLibrarySubpaths,
+];
 
 /**
  * The `no-restricted-imports` setting for one group of files. ESLint keeps
@@ -294,25 +321,20 @@ const eslintConfig = [
   {
     files: SOURCE_FILES,
     ignores: TEST_FILES,
-    rules: banImports(IMPORT_BANS.parentRelative, IMPORT_BANS.testSupport),
+    rules: banImports(...SHIPPED_CODE_BANS),
   },
   {
     // The kernel and today's domain code must not depend on the layers built
     // on top of them; such an edge is how cycles and fat client bundles start.
     files: ["src/lib/**/*.{ts,tsx}"],
     ignores: TEST_FILES,
-    rules: banImports(
-      IMPORT_BANS.parentRelative,
-      IMPORT_BANS.testSupport,
-      IMPORT_BANS.libIntoOuterLayers
-    ),
+    rules: banImports(...SHIPPED_CODE_BANS, IMPORT_BANS.libIntoOuterLayers),
   },
   {
     files: ["src/components/**/*.{ts,tsx}", "src/hooks/**/*.{ts,tsx}"],
     ignores: TEST_FILES,
     rules: banImports(
-      IMPORT_BANS.parentRelative,
-      IMPORT_BANS.testSupport,
+      ...SHIPPED_CODE_BANS,
       IMPORT_BANS.uiIntoRoutes,
       IMPORT_BANS.uiIntoDatabase
     ),
@@ -324,11 +346,7 @@ const eslintConfig = [
   {
     files: ["src/modules/*/domain/**/*.{ts,tsx}", "src/modules/*/index.ts"],
     ignores: TEST_FILES,
-    rules: banImports(
-      IMPORT_BANS.parentRelative,
-      IMPORT_BANS.testSupport,
-      IMPORT_BANS.domainImpurity
-    ),
+    rules: banImports(...SHIPPED_CODE_BANS, IMPORT_BANS.domainImpurity),
   },
   {
     files: [
@@ -337,11 +355,7 @@ const eslintConfig = [
       "src/modules/*/client.ts",
     ],
     ignores: TEST_FILES,
-    rules: banImports(
-      IMPORT_BANS.parentRelative,
-      IMPORT_BANS.testSupport,
-      IMPORT_BANS.browserIntoServer
-    ),
+    rules: banImports(...SHIPPED_CODE_BANS, IMPORT_BANS.browserIntoServer),
   },
   {
     // A use case is not an adapter (docs/architecture/target-structure.md,
@@ -351,11 +365,7 @@ const eslintConfig = [
     files: ["src/modules/*/application/**/*.{ts,tsx}"],
     ignores: TEST_FILES,
     rules: {
-      ...banImports(
-        IMPORT_BANS.parentRelative,
-        IMPORT_BANS.testSupport,
-        IMPORT_BANS.applicationAdapters
-      ),
+      ...banImports(...SHIPPED_CODE_BANS, IMPORT_BANS.applicationAdapters),
       "no-restricted-globals": [
         "error",
         {
