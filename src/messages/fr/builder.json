@@ -481,6 +481,29 @@
       "name": "nom",
       "typeLine": "ligne de type",
       "oracleText": "texte Oracle"
+    },
+    "alternatives": {
+      "open": "Trouver des cartes du thème",
+      "openFor": "Trouver des cartes du thème pour remplacer {name}",
+      "query": "Requête Scryfall",
+      "run": "Lancer cette requête",
+      "searching": "Recherche…",
+      "retry": "Réessayer",
+      "unavailable": "Recherche indisponible. Rien n’a changé dans le deck.",
+      "rejected": "Scryfall n’a pas pu lire cette requête. Modifiez les critères.",
+      "none": "Aucune carte du thème ne remplit ce rôle dans l’identité couleur de ce deck.",
+      "noneInFormat": "Aucune carte du thème ne remplit ce rôle dans ce format.",
+      "widen": "Modifier les critères",
+      "list": "Cartes du thème pour remplacer {name}",
+      "found": "{count, plural, one {# carte trouvée} other {# cartes trouvées}}",
+      "foundSoFar": "{count, plural, =0 {Aucune carte trouvée pour l’instant} one {# carte trouvée pour l’instant} other {# cartes trouvées pour l’instant}}",
+      "showMore": "Afficher plus de cartes",
+      "matched": "{criterion} ({evidence})",
+      "add": "Ajouter",
+      "addCard": "Ajouter {name}",
+      "inDeck": "Dans le deck",
+      "undo": "Annuler",
+      "undoAdd": "Annuler l’ajout de {name}"
     }
   }
 }
