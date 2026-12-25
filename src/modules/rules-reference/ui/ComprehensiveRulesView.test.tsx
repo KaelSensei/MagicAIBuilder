@@ -215,4 +215,27 @@ describe("ComprehensiveRulesView", () => {
       within(results).getByRole("link", { name: "100.1" })
     ).toHaveAttribute("href", "/rules/comprehensive?rule=100.1#rule-100-1");
   });
+
+  it("stacks the search on a phone and gives its field and button 44 px on touch (I-117 6.1)", async () => {
+    request.locale = "fr";
+    render(await ComprehensiveRulesView({ rules: RULES }));
+
+    const button = screen.getByRole("button", {
+      name: "Rechercher dans les règles",
+    });
+    expect(button.closest("form")).toHaveClass("flex-col", "sm:flex-row");
+    expect(button).toHaveClass("[@media(pointer:coarse)]:min-h-11");
+    expect(screen.getByRole("textbox")).toHaveClass(
+      "[@media(pointer:coarse)]:min-h-11"
+    );
+  });
+
+  it("gives the tabs of the rules pages 44 px on touch (I-117 6.1)", async () => {
+    request.locale = "en";
+    render(await ComprehensiveRulesView({ rules: RULES }));
+
+    expect(screen.getByRole("link", { name: "What changed" })).toHaveClass(
+      "[@media(pointer:coarse)]:pt-2.5"
+    );
+  });
 });

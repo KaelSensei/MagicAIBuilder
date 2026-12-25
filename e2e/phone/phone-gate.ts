@@ -154,6 +154,26 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     signedIn: false,
     topBar: "app-header",
   },
+  // French, whose tabs and buttons are longer than the English ones.
+  {
+    name: "comprehensive rules in French",
+    // The chapter with the longest web address in its text.
+    path: "/fr/rules/comprehensive?chapter=206",
+    signedIn: false,
+    topBar: "app-header",
+  },
+  {
+    name: "commander changes in French",
+    path: "/fr/rules/changes",
+    signedIn: false,
+    topBar: "app-header",
+  },
+  {
+    name: "commander announcement in French",
+    path: "/fr/rules/changes/2026-02-09",
+    signedIn: false,
+    topBar: "app-header",
+  },
   { name: "precons", path: "/precons", signedIn: false, topBar: "app-header" },
   {
     name: "public profile",

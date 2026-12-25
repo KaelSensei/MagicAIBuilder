@@ -30,7 +30,10 @@ export function CommanderAnnouncementView({
       id="main-content"
       className="flex-1 w-full max-w-7xl mx-auto px-4 pt-10 pb-20 sm:px-8 flex flex-col gap-4"
     >
-      <Link href="/rules/changes" className="text-sm underline w-fit">
+      <Link
+        href="/rules/changes"
+        className="flex items-center [@media(pointer:coarse)]:min-h-11 text-sm underline w-fit"
+      >
         {t("everyAnnouncement")}
       </Link>
       <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--text-primary)]">
