@@ -107,7 +107,9 @@ export async function ComprehensiveRulesView({
         }}
       />
 
-      <form method="get" className="flex gap-2 max-w-2xl">
+      {/* Stacked on a phone: beside the field, the French button took three
+          lines and passed the page's margin at 360 px (I-117). */}
+      <form method="get" className="flex flex-col gap-2 max-w-2xl sm:flex-row">
         <label htmlFor="rules-search" className="sr-only">
           {t("comprehensive.search")}
         </label>
@@ -116,11 +118,11 @@ export async function ComprehensiveRulesView({
           name="q"
           defaultValue={requestedQuery}
           placeholder={t("comprehensive.searchPlaceholder")}
-          className="flex-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+          className="min-w-0 sm:flex-1 [@media(pointer:coarse)]:min-h-11 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
         />
         <button
           type="submit"
-          className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)]"
+          className="w-fit [@media(pointer:coarse)]:min-h-11 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)]"
         >
           {t("comprehensive.search")}
         </button>
