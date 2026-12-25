@@ -29,7 +29,7 @@ describe("DeckProblems", () => {
 
     const alert = screen
       .getByRole("button", { name: "Toggle deck warnings" })
-      .closest(".bg-red-500\\/10");
+      .closest("[class*='--tone-danger-fill']");
 
     expect(alert).toHaveClass("rounded-none", "border-0");
     expect(alert?.parentElement).not.toHaveClass("p-3");

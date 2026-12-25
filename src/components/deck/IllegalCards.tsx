@@ -9,8 +9,8 @@
  */
 import { useId, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { AlertTriangle, ChevronDown, ChevronRight } from "lucide-react";
-import { cn } from "@/components/ui/utils";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { FORMAT_CONFIG } from "@/lib/deck/formats";
 import type { CheckedDeckLegality } from "@/lib/deck/legality";
 import type { ReportedCard } from "@/lib/deck/legality-report";
@@ -44,7 +44,13 @@ export function IllegalCards({
   const Chevron = isOpen ? ChevronDown : ChevronRight;
 
   return (
-    <div className={illegal > 0 ? "bg-red-500/10" : "bg-amber-500/10"}>
+    <div
+      className={
+        illegal > 0
+          ? "bg-[var(--tone-danger-fill)]"
+          : "bg-[var(--tone-warning-fill)]"
+      }
+    >
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
@@ -52,12 +58,9 @@ export function IllegalCards({
         aria-controls={listId}
         className={LEGALITY_ROW}
       >
-        <AlertTriangle
-          aria-hidden="true"
-          className={cn(
-            "h-4 w-4 shrink-0",
-            illegal > 0 ? "text-red-400" : "text-amber-400"
-          )}
+        <StatusIcon
+          status={illegal > 0 ? "error" : "warn"}
+          className="h-4 w-4"
         />
         <span className="min-w-0 flex-1 font-medium text-[var(--text-primary)]">
           {summary.join(", ")}

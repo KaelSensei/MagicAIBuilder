@@ -1,7 +1,8 @@
 "use client";
 // Displays the total deck price with a missing-price warning
 import { useLocale, useTranslations } from "next-intl";
-import { DollarSign, AlertCircle } from "lucide-react";
+import { DollarSign } from "lucide-react";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import { useDeckPrice } from "@/hooks/useDeckPrice";
 import { formatUsdPrice } from "@/i18n/number-format";
@@ -71,7 +72,7 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
 
       {missingPriceCount > 0 && (
         <div className="flex items-center gap-1.5 mt-2">
-          <AlertCircle className="w-3 h-3 text-amber-400 shrink-0" />
+          <StatusIcon status="warn" className="h-3 w-3" />
           <span className="text-[0.6875rem] text-[var(--text-secondary)]">
             {t("stats.missingPrices", { count: missingPriceCount })}
           </span>

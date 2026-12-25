@@ -14,7 +14,8 @@
  */
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, X } from "lucide-react";
+import { X } from "lucide-react";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { DeckWarning } from "@/lib/deck/deck-warning";
 import type { TargetMismatch } from "@/lib/deck/target-mismatch";
 import { GroupedDeckWarnings } from "./GroupedDeckWarnings";
@@ -60,7 +61,7 @@ export function BracketWarnings({ warnings, mismatch }: BracketWarningsProps) {
           className="flex w-full items-center gap-1.5 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           aria-label={t("banlist.toggleWarnings")}
         >
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <StatusIcon status="warn" />
           <span>{t("bracket.warnings")}</span>
           <span className="ml-auto">{shownCount}</span>
         </button>

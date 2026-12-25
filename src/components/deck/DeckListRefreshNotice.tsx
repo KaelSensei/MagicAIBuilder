@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { StatusIcon } from "@/components/ui/StatusIcon";
+import { RefreshCw } from "lucide-react";
 
 interface DeckListRefreshNoticeProps {
   /** The player's decks the list lacks, when that is known; 0 otherwise. */
@@ -23,9 +24,9 @@ export function DeckListRefreshNotice({
   return (
     <div
       role="alert"
-      className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3"
+      className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-[var(--tone-warning-border)] bg-[var(--tone-warning-fill)] px-4 py-3"
     >
-      <AlertTriangle aria-hidden="true" className="h-5 w-5 shrink-0 text-amber-400" />
+      <StatusIcon status="warn" className="h-5 w-5" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-[var(--text-primary)]">
           {isIncomplete

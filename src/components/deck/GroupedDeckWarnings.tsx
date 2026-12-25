@@ -11,8 +11,12 @@
  *
  * @module deck/GroupedDeckWarnings
  */
-import { AlertCircle, AlertTriangle, Lightbulb } from "lucide-react";
 import { useTranslations } from "next-intl";
+import {
+  STATUS_TEXT_CLASS,
+  StatusIcon,
+  type Status,
+} from "@/components/ui/StatusIcon";
 import type { DeckWarning } from "@/lib/deck/deck-warning";
 import { groupDeckWarnings } from "@/lib/deck/warning-groups";
 import { deckWarningText } from "./deck-warning-text";
@@ -27,23 +31,21 @@ interface GroupedDeckWarningsProps {
 interface WarningSectionProps {
   readonly title: string;
   readonly warnings: readonly string[];
-  readonly tone: "red" | "amber" | "blue";
+  readonly status: Exclude<Status, "ok">;
   readonly blocking?: boolean;
 }
 
-function WarningSection({ title, warnings, tone, blocking = false }: WarningSectionProps) {
+function WarningSection({ title, warnings, status, blocking = false }: WarningSectionProps) {
   if (warnings.length === 0) return null;
-  const Icon = { red: AlertCircle, amber: AlertTriangle, blue: Lightbulb }[tone];
-  const color = { red: "text-red-400", amber: "text-amber-400", blue: "text-blue-400" }[tone];
 
   return (
     <section
-      className={blocking ? "space-y-1 rounded-md border border-red-500/30 bg-red-500/10 p-2.5" : "space-y-1"}
+      className={blocking ? "space-y-1 rounded-md border border-[var(--tone-danger-border)] bg-[var(--tone-danger-fill)] p-2.5" : "space-y-1"}
       aria-label={title}
       role={blocking ? "alert" : undefined}
     >
-      <h3 className={`flex items-center gap-1.5 text-xs font-medium ${color}`}>
-        <Icon className="w-3.5 h-3.5 shrink-0" />
+      <h3 className={`flex items-center gap-1.5 text-xs font-medium ${STATUS_TEXT_CLASS[status]}`}>
+        <StatusIcon status={status} />
         {title} ({warnings.length})
       </h3>
       <ul className="space-y-1 pl-5">
@@ -75,7 +77,7 @@ export function GroupedDeckWarnings({
       <WarningSection
         title={t("bracket.warningGroups.legality")}
         warnings={textsOf(groups.legality)}
-        tone="red"
+        status="error"
         blocking
       />
       {(strategy.length > 0 || advice.length > 0) && (
@@ -83,8 +85,8 @@ export function GroupedDeckWarnings({
           <p className="text-xs font-medium text-[var(--text-secondary)]">
             {t("bracket.warningGroups.optional")}
           </p>
-          <WarningSection title={t("bracket.warningGroups.strategy")} warnings={strategy} tone="amber" />
-          <WarningSection title={t("bracket.warningGroups.advice")} warnings={advice} tone="blue" />
+          <WarningSection title={t("bracket.warningGroups.strategy")} warnings={strategy} status="warn" />
+          <WarningSection title={t("bracket.warningGroups.advice")} warnings={advice} status="info" />
         </section>
       )}
     </div>

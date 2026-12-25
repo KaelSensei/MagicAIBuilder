@@ -112,4 +112,15 @@ describe("BanlistAlert", () => {
       "L’identité couleur de votre commandant ne contient aucune couleur : cette carte ne produit aucun mana, pas même incolore."
     );
   });
+
+  it("marks the alert as an error by its icon, not only in red", () => {
+    const { container } = renderWithIntl(
+      <BanlistAlert bannedCards={["Black Lotus"]} colorViolations={[]} />
+    );
+
+    expect(container.querySelector("[data-status]")).toHaveAttribute(
+      "data-status",
+      "error"
+    );
+  });
 });
