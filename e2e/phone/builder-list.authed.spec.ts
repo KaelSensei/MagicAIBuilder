@@ -303,12 +303,12 @@ const LONG_DECK: DeckSeed = {
  * Scrolls the open zone to its end.
  *
  * @param lastCard - the row or the tile of the zone's last card
- * @returns the controls of that card, by name, that end under the tab bar
+ * @returns the controls of that card, by name, that end under the bar
  */
 async function hiddenAtTheEnd(lastCard: Locator): Promise<readonly string[]> {
   const tab = lastCard
     .page()
-    .getByRole("button", { name: "Deck", exact: true });
+    .getByRole("button", { name: /^(Deck|Search and deck)$/ });
   const barTop = (await tab.boundingBox())?.y ?? 0;
   return lastCard.evaluate((card, limit) => {
     let pane = card.parentElement;
@@ -331,13 +331,14 @@ async function hiddenAtTheEnd(lastCard: Locator): Promise<readonly string[]> {
 }
 
 /**
- * A phone, and a tablet: below 1024 px the bar shows one panel at a time.
- * From 640 px a row keeps its actions on its line, without "Actions for".
+ * A phone, whose bar shows one panel at a time, and a tablet, whose bar shows
+ * two (I-117 requirement 3.4).
+ * On both, a row of the list keeps its actions behind "Actions for".
  */
 const TAB_BAR_SCREENS = [
   { width: 390, height: 844, view: "list", hasRowActions: true },
   { width: 390, height: 844, view: "grid", hasRowActions: false },
-  { width: 768, height: 700, view: "list", hasRowActions: false },
+  { width: 768, height: 700, view: "list", hasRowActions: true },
   { width: 768, height: 700, view: "grid", hasRowActions: false },
 ] as const;
 
