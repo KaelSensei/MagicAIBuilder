@@ -1,16 +1,18 @@
 /**
  * The builder's Bulk Edit button and the dialog it loads on demand (I-71
  * slice 7), seen as a keyboard player sees them. The dialog's code is its real
- * dynamic `import()`, asked for by the first press of this file; what a chunk
+ * dynamic `import()`, held back for the first press of this file; what a chunk
  * that never arrives shows is `OnDemandDialog.test.tsx`'s subject.
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { holdCode } from "@/lib/async/testing/held-code";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { renderWithProviders } from "@/test/render";
 import { BulkEditButton } from "./BulkEditButton";
+import { bulkEditModalCode } from "./BulkEditModalSlot";
 
 const DECK = aDeck({
   name: "Ramp",
@@ -19,6 +21,7 @@ const DECK = aDeck({
 
 describe("BulkEditButton", () => {
   it("opens a loading dialog before the code arrives, then the list, and gives focus back on Escape", async () => {
+    const releaseCode = holdCode(bulkEditModalCode);
     const user = userEvent.setup();
     renderWithProviders(<BulkEditButton deck={DECK} />);
     const button = screen.getByRole("button", { name: "Bulk Edit" });
@@ -33,6 +36,7 @@ describe("BulkEditButton", () => {
       screen.getByRole("dialog", { name: "Bulk Edit: Ramp" })
     ).toContainElement(loading);
     await press;
+    releaseCode();
 
     const list = await screen.findByRole("textbox");
     expect(list).toHaveDisplayValue(/^1 Sol Ring$/m);
