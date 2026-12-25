@@ -44,6 +44,7 @@ export type MetadataNamespace =
   | "commanderDecks"
   | "deck"
   | "manifest"
+  | "preconLine"
   | "profile"
   | "rules.announcement"
   | "share"
@@ -121,6 +122,9 @@ export function indexedPageMetadata(
   return async (props) => {
     const { locale } = await props.params;
 
-    return { ...(await fixedText(props)), alternates: alternatesFor(locale, path) };
+    return {
+      ...(await fixedText(props)),
+      alternates: alternatesFor(locale, path),
+    };
   };
 }
