@@ -13,6 +13,7 @@ import type { DeckOpenError } from "@/lib/deck/deck-open-error";
 /** The catalogue key of each deck save or load failure the store reports. */
 export type DeckFailureToastKey =
   | "deck.sync.refreshFailed"
+  | "deck.sync.guestNotKept"
   | "deck.sync.openFailed"
   | "deck.sync.renameFailed"
   | "deck.sync.descriptionFailed"
@@ -42,6 +43,7 @@ export interface DeckFailureToast {
 /** The failure toast of each deck save or load the store reports by key. */
 export const DECK_FAILURE_TOASTS = {
   refresh: { key: "deck.sync.refreshFailed" },
+  guestNotKept: { key: "deck.sync.guestNotKept" },
   open: { key: "deck.sync.openFailed" },
   rename: { key: "deck.sync.renameFailed" },
   description: { key: "deck.sync.descriptionFailed" },
