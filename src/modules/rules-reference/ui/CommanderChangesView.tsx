@@ -86,7 +86,7 @@ function AnnouncementSection({
       <h2 id={headingId} className="text-lg font-semibold">
         <Link
           href={`/rules/changes/${announcement.date}`}
-          className="hover:underline"
+          className="inline-flex items-center [@media(pointer:coarse)]:min-h-11 hover:underline"
         >
           {announcementDayText(format, announcement.date)}
         </Link>

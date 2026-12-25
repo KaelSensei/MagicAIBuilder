@@ -17,9 +17,13 @@
 export const TAB_LIST_CLASS =
   "flex flex-wrap gap-x-6 border-b border-[var(--line)]";
 
-/** One tab. The 2 px bar under the open tab is the mark that does not rely on colour. */
+/**
+ * One tab. The 2 px bar under the open tab is the mark that does not rely on
+ * colour. The deeper top padding makes the tab 44 px high on a touch screen
+ * (I-117 requirement 6.1) and leaves the bar on the hairline.
+ */
 export const TAB_CLASS =
-  "-mb-px flex shrink-0 items-baseline gap-1.5 border-b-2 pt-1 pb-2.5 text-[0.9375rem] transition-colors";
+  "-mb-px flex shrink-0 items-baseline gap-1.5 border-b-2 pt-1 pb-2.5 [@media(pointer:coarse)]:pt-2.5 text-[0.9375rem] transition-colors";
 
 /** The open tab. */
 export const ACTIVE_TAB_CLASS =

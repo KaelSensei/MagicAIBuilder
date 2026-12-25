@@ -60,4 +60,16 @@ describe("CommanderAnnouncementView (I-48 requirement 5.1)", () => {
       screen.getByRole("heading", { level: 1, name: "9 février 2026" })
     ).toBeInTheDocument();
   });
+
+  it("gives the link back and Wizards' link 44 px on touch (I-117 6.1)", () => {
+    renderWithProviders(
+      <CommanderAnnouncementView announcement={february2026()} />
+    );
+
+    for (const name of ["Every announcement", /Wizards' announcement/]) {
+      expect(screen.getByRole("link", { name })).toHaveClass(
+        "[@media(pointer:coarse)]:min-h-11"
+      );
+    }
+  });
 });
