@@ -16,8 +16,8 @@ with git.
   `--force-with-lease` is allowed on your own unmerged branch only.
 - **Never enable `delete_branch_on_merge`.** It deletes `staging` or `dev` when a promotion PR
   merges. Branch cleanup is the owner's job, with `scripts/utils/git-prune.sh`. Agents never run that
-  script: it deletes every local and remote branch outside its protected list and removes every
-  other worktree, including other agents' work in progress.
+  script: it deletes every merged local and remote branch outside its protected list and removes
+  clean worktrees whose branch is merged, and it cannot tell whether another agent is using one.
 - **Never skip hooks** (`--no-verify`). A push starts no E2E run by default;
   `RUN_E2E=1 git push` asks for the full suite. GitHub runs it every night and on each promotion
   (ADR 0011): never promote on a red run.
