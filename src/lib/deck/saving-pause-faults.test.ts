@@ -1,0 +1,154 @@
+/**
+ * The ways an outage could lose, double or misreport an edit, or leave saving
+ * paused for ever (I-71 slice 11, requirement 6.1): overlapping saves of one
+ * value, a deck reloaded while an edit waits, and answers that make no sense.
+ *
+ * Sociable, as `saving-pause.test.ts`: the deck store, its write queue, the
+ * real deck client and the in-memory deck API.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fetchDeck, type ApiDeck, type ApiDeckCard } from "@/lib/db/deck-api";
+import type { ScryfallCard } from "@/lib/scryfall/types";
+import {
+  DeckApiRefusal,
+  emptyApiDeck,
+  installFakeDeckClient,
+} from "@/test/fake-deck-client";
+import { recordedToasts } from "@/test/toast-text";
+import { recordToasts } from "@/test/toast-recorder";
+import { installDeckWriteKeeper } from "./deck-write-keeper";
+import { createSavingPause } from "./saving-pause";
+import { useDeckStore } from "./store";
+
+const api = installFakeDeckClient();
+const toasts = recordToasts();
+
+const DECK_ID = "deck-1";
+const DOWN = new DeckApiRefusal(500, "Failed to save");
+const CUT = new TypeError("Failed to fetch");
+
+function row(id: string, name: string, deckId = DECK_ID): ApiDeckCard {
+  return {
+    id,
+    deckId,
+    scryfallId: `${id}-printing`,
+    name,
+    manaCost: "{1}",
+    cmc: 1,
+    typeLine: "Basic Land — Island",
+    oracleText: "",
+    colorIdentity: [],
+    isGameChanger: false,
+    isBanned: false,
+    price: null,
+    imageUri: "",
+    artCropUri: "",
+    category: "ramp",
+    quantity: 1,
+    notes: null,
+    isCommander: false,
+    isPartner: false,
+    zone: "main",
+  };
+}
+
+function card(name: string): ScryfallCard {
+  return {
+    id: `${name.toLowerCase().replaceAll(/\W+/g, "-")}-printing`,
+    name,
+    mana_cost: "{2}",
+    cmc: 2,
+    type_line: "Legendary Creature — Human",
+    oracle_text: "",
+    color_identity: [],
+    prices: { usd: null, usd_foil: null, eur: null },
+    keywords: [],
+    legalities: { commander: "legal" },
+  };
+}
+
+const store = () => useDeckStore.getState();
+const deckOnScreen = () => store().decks[DECK_ID];
+const shown = () => deckOnScreen().cards.map(({ name }) => name);
+const saved = () => api.savedDeck(DECK_ID);
+const savedNames = () => saved()?.cards.map(({ name }) => name);
+
+const onRecovered = vi.fn<(allSaved: boolean) => void>();
+const onRefused = vi.fn<() => void>();
+
+function installPause() {
+  const created = createSavingPause({
+    readDeck: fetchDeck,
+    onRecovered,
+    onRefused,
+  });
+  installDeckWriteKeeper(created.keeper);
+  return created;
+}
+
+let pause: ReturnType<typeof installPause>;
+
+const untilPaused = () =>
+  vi.waitFor(() =>
+    expect(pause.state()).toMatchObject({ kind: "paused", isTrying: false })
+  );
+const untilWorks = () =>
+  vi.waitFor(() => expect(pause.state()).toEqual({ kind: "works" }));
+
+function seed(over: Partial<ApiDeck> = {}): void {
+  api.seedDeck({
+    ...emptyApiDeck(DECK_ID, "Artifacts"),
+    version: 7,
+    cards: [row("sol", "Sol Ring"), row("signet", "Arcane Signet")],
+    ...over,
+  });
+}
+
+beforeEach(async () => {
+  localStorage.clear();
+  toasts.mockClear();
+  onRecovered.mockClear();
+  onRefused.mockClear();
+  pause = installPause();
+  seed();
+  useDeckStore.setState({ decks: {}, activeDeckId: null, undoStack: [] });
+  await store().setActiveDeck(DECK_ID);
+});
+
+afterEach(() => {
+  installDeckWriteKeeper(undefined);
+});
+
+describe("saving pause — an answer that makes no sense", () => {
+  it("tries again when the deck is read back empty", async () => {
+    api.addCard.mockRejectedValueOnce(DOWN);
+    const adding = store().addCard(card("Island"));
+    await untilPaused();
+    api.fetchDeck.mockResolvedValueOnce(undefined);
+
+    pause.keeper.retry();
+    await untilPaused();
+    pause.keeper.retry();
+    await adding;
+    await untilWorks();
+
+    expect(savedNames()).toEqual(["Sol Ring", "Arcane Signet", "Island"]);
+    expect(shown()).toEqual(["Sol Ring", "Arcane Signet", "Island"]);
+    expect(recordedToasts(toasts)).toEqual([]);
+  });
+
+  it("does not stay paused for a deck the page no longer holds", async () => {
+    api.addCard.mockImplementationOnce(async (...request) => {
+      await api.addCard(...request);
+      throw CUT;
+    });
+    void store().addCard(card("Island"));
+    await untilPaused();
+    useDeckStore.setState({ decks: {}, activeDeckId: null });
+
+    pause.keeper.retry();
+    await untilWorks();
+
+    expect(savedNames()).toEqual(["Sol Ring", "Arcane Signet", "Island"]);
+  });
+});

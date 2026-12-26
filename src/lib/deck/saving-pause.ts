@@ -178,15 +178,16 @@ class SavingPauseLine implements SavingPause {
    * is to be sent again.
    */
   private async readBack(held: HeldWrite): Promise<boolean | "not-saved"> {
-    let deck: ApiDeck;
+    let standing: ReturnType<typeof standingOf>;
     try {
-      deck = await this.host.readDeck(held.target.deckId);
+      // Inside the `try` as well: a 200 whose body is no deck reads as no answer,
+      // where a throw past this point would leave the line waiting for ever.
+      standing = standingOf(held, await this.host.readDeck(held.target.deckId));
     } catch (error) {
       if (mayHaveBeenSaved(error)) return false;
       held.giveUp(error);
       return true;
     }
-    const standing = standingOf(held, deck);
     if (standing === "not-saved") return standing;
     if (standing === "conflict") {
       held.giveUp(new DeckApiError("heldWrite", 409));

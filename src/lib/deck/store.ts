@@ -484,11 +484,11 @@ function sendAddedRow(
       deckId,
       subject: { card: payload.name },
       whilePaused: "refused",
-      savedIn: addedRowIn(payload, (rowId) =>
-        uniqueDeckCards(useDeckStore.getState().decks[deckId]).some(
-          ({ id }) => id === rowId
-        )
-      ),
+      savedIn: addedRowIn(payload, (rowId) => {
+        const { [deckId]: deck } = useDeckStore.getState().decks;
+        // The deck can leave the store while its edit waits.
+        return deck && uniqueDeckCards(deck).some(({ id }) => id === rowId);
+      }),
     },
     (target) => deckApi.addCard(target, payload)
   );
