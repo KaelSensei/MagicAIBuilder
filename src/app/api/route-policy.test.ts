@@ -509,8 +509,10 @@ describe("the middleware never sees an API request", () => {
     expect(await runsMiddleware("/builder/deck-1")).toBe(true);
   });
 
-  it('currently also skips any page whose path merely starts with "api" (pinned; no such page exists yet)', async () => {
-    expect(await runsMiddleware("/apiary")).toBe(false);
+  // Changed by I-117: this pinned the skip while no page started with "api".
+  // `/api-changelog` does, and without the middleware it was a 404 in English.
+  it('runs on a page whose path merely starts with "api"', async () => {
+    expect(await runsMiddleware("/api-changelog")).toBe(true);
   });
 });
 

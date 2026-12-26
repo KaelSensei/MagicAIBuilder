@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import { getFormatConfig } from "@/lib/deck/formats";
 import type {
   SavedDeckFoldersResponse,
@@ -28,7 +30,7 @@ export function SavedDeckCard({
     <article className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4">
       <Link
         href={`/deck/${saved.deck.id}`}
-        className="font-semibold hover:text-[var(--accent-text)]"
+        className="font-semibold wrap-anywhere hover:text-[var(--accent-text)]"
       >
         {saved.deck.name}
       </Link>
@@ -44,7 +46,10 @@ export function SavedDeckCard({
         <select
           value={folderId}
           onChange={(event) => void moveDeck(saved.deck.id, event.target.value)}
-          className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 text-[var(--text-primary)]"
+          className={cn(
+            "mt-1 w-full rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 text-[var(--text-primary)]",
+            TOUCH_MIN_HEIGHT
+          )}
         >
           <option value="">{t("unfiled")}</option>
           {folders.map((folder) => (
