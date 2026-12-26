@@ -19,6 +19,7 @@ import {
   useGuestDeckClaim,
   type GuestDeckClaimState,
 } from "@/hooks/useGuestDeckClaim";
+import { useShownDeckName } from "@/hooks/useShownDeckName";
 
 /** Floating sits over any page; inline sits in the deck list's flow. */
 export type GuestDeckClaimPlacement = "floating" | "inline";
@@ -49,6 +50,7 @@ interface OfferBodyProps {
 
 function OfferBody({ titleId, offer, onAccept, onDecline }: OfferBodyProps) {
   const t = useTranslations("deck.guestClaim");
+  const shownName = useShownDeckName();
   const isSaving = offer.kind === "saving";
   const acceptLabel = {
     offered: t("accept"),
@@ -66,7 +68,7 @@ function OfferBody({ titleId, offer, onAccept, onDecline }: OfferBodyProps) {
       </h2>
       <p className="mt-1 text-sm text-[var(--text-secondary)]">
         {t("description", {
-          name: offer.deck.name,
+          name: shownName(offer.deck.name),
           count: offer.deck.cardCount,
         })}
       </p>

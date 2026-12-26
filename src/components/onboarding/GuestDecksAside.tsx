@@ -17,6 +17,7 @@ import { DIALOG_CLOSE_TARGET } from "@/components/ui/dialog-layout";
 import { focusRingClassName } from "@/components/ui/focus";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
+import { useShownDeckName } from "@/hooks/useShownDeckName";
 import { useToastStore } from "@/hooks/useToast";
 import { countDeckCards } from "@/lib/deck/deck-size";
 import { forgetDeckAside, readDecksAside } from "@/lib/deck/guest-decks-aside";
@@ -26,6 +27,7 @@ import { bringBackDeckAside } from "@/lib/precon/open-working-copy";
 /** The list; hidden for the visit once closed, and gone when no deck is aside. */
 export function GuestDecksAside() {
   const t = useTranslations("onboarding.aside");
+  const shownName = useShownDeckName();
   const addToast = useToastStore((state) => state.add);
   const section = useRef<HTMLElement>(null);
   const [decks, setDecks] = useState(readDecksAside);
@@ -43,7 +45,7 @@ export function GuestDecksAside() {
       addToast("error", t("notKept"));
       return;
     }
-    addToast("success", t("broughtBack", { name: deck.name }));
+    addToast("success", t("broughtBack", { name: shownName(deck.name) }));
     refresh();
   }
 
@@ -88,7 +90,7 @@ export function GuestDecksAside() {
       </button>
       <ConfirmDialog
         open={asked !== null}
-        title={t("deleteNamed", { name: asked?.name ?? "" })}
+        title={t("deleteNamed", { name: shownName(asked?.name ?? "") })}
         confirmLabel={t("delete")}
         busy={false}
         onConfirm={deleteAsked}
@@ -112,14 +114,15 @@ function AsideDeckRow({
   readonly onDelete: () => void;
 }) {
   const t = useTranslations("onboarding.aside");
+  const name = useShownDeckName()(deck.name);
   return (
     <li className="flex flex-wrap items-center gap-x-3">
       <span className="min-w-0 break-words text-[var(--text-primary)]">
-        {t("deck", { name: deck.name, count: countDeckCards(deck) })}
+        {t("deck", { name, count: countDeckCards(deck) })}
       </span>
       <Button
         variant="ghost"
-        aria-label={t("bringBackNamed", { name: deck.name })}
+        aria-label={t("bringBackNamed", { name })}
         className={cn("px-2 py-1 text-xs", TOUCH_MIN_HEIGHT)}
         onClick={onBringBack}
       >
@@ -127,7 +130,7 @@ function AsideDeckRow({
       </Button>
       <Button
         variant="ghost"
-        aria-label={t("deleteNamed", { name: deck.name })}
+        aria-label={t("deleteNamed", { name })}
         className={cn("px-2 py-1 text-xs", TOUCH_MIN_HEIGHT)}
         onClick={onDelete}
       >

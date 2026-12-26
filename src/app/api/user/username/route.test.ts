@@ -1,7 +1,8 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 
-const { mockFindFirst, mockUpdate, mockRequireAuth } = vi.hoisted(() => ({
+const { mockFindFirst, mockFindUnique, mockUpdate, mockRequireAuth } = vi.hoisted(() => ({
   mockFindFirst: vi.fn(),
+  mockFindUnique: vi.fn(),
   mockUpdate: vi.fn(),
   mockRequireAuth: vi.fn(),
 }));
@@ -9,12 +10,16 @@ const { mockFindFirst, mockUpdate, mockRequireAuth } = vi.hoisted(() => ({
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
-    user: { findFirst: mockFindFirst, update: mockUpdate },
+    user: {
+      findFirst: mockFindFirst,
+      findUnique: mockFindUnique,
+      update: mockUpdate,
+    },
   });
 });
 vi.mock(import("@/lib/auth/helpers"), () => ({ requireAuth: mockRequireAuth }));
 
-import { PATCH } from "./route";
+import { GET, PATCH } from "./route";
 import { logger } from "@/lib/logger";
 import { findAccountByUsername } from "@/test/username-lookup-fake";
 
@@ -29,6 +34,50 @@ function patch(body: string): Request {
     body,
   });
 }
+
+describe("GET /api/user/username", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([["kael"], [null]])(
+    "answers the username the player chose, or null: %s",
+    async (username) => {
+      authed();
+      mockFindUnique.mockResolvedValueOnce({ username });
+
+      const response = await GET();
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ username });
+      expect(mockFindUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: "user-1" } })
+      );
+    }
+  );
+
+  it("refuses a signed-out visitor", async () => {
+    mockRequireAuth.mockResolvedValueOnce({
+      error: new Response(null, { status: 401 }),
+    });
+
+    expect((await GET()).status).toBe(401);
+    expect(mockFindUnique).not.toHaveBeenCalled();
+  });
+
+  it("answers 500 and logs when the database fails", async () => {
+    authed();
+    const logged = vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    mockFindUnique.mockRejectedValueOnce(new Error("db down"));
+
+    expect((await GET()).status).toBe(500);
+    expect(logged).toHaveBeenCalledOnce();
+  });
+});
 
 describe("PATCH /api/user/username", () => {
   beforeEach(() => {

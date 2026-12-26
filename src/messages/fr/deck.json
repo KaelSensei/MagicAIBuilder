@@ -22,8 +22,8 @@
     "eyebrow": "Bibliothèque communautaire",
     "title": "Decks publics enregistrés",
     "description": "Classez les decks publics utiles sans les copier ni vous en attribuer la propriété.",
-    "saveDeck": "Enregistrer",
-    "chooseFolder": "Enregistrer le deck public",
+    "saveDeck": "Enregistrer dans un dossier",
+    "chooseFolder": "Choisir un dossier",
     "folder": "Dossier",
     "unfiled": "Sans dossier",
     "close": "Fermer le menu d’enregistrement",
@@ -1376,13 +1376,10 @@
     "title": "Partager le deck",
     "editDeck": "Modifier",
     "share": "Partager",
-    "public": "Public",
-    "publicLinkActive": "Lien public actif",
-    "private": "Privé",
     "disableSharing": "Désactiver le partage",
     "enableSharing": "Activer le partage",
     "anyoneCanView": "Toute personne disposant de ce lien peut voir votre deck.",
-    "enableToGenerate": "Activez le partage pour générer un lien public en lecture seule pour ce deck.",
+    "enableToGenerate": "Activez le partage pour créer un lien en lecture seule vers ce deck, pour les personnes à qui vous le donnez.",
     "copyLink": "Copier le lien",
     "copiedLink": "Copié !",
     "copyLinkFailed": "Impossible de copier le lien. Copiez-le depuis la barre d’adresse.",
@@ -1407,7 +1404,10 @@
     "filterLabel": "Catégorie",
     "layout": "Disposition",
     "listView": "Vue liste",
-    "cardsView": "Vue cartes"
+    "cardsView": "Vue cartes",
+    "byLink": "Par lien",
+    "linkActive": "Lien de partage actif",
+    "noLink": "Aucun lien de partage"
   },
   "banlist": {
     "deckWarnings": "Avertissements du deck",
@@ -1466,7 +1466,7 @@
     "makePrivate": "Rendre le deck privé",
     "makePublic": "Rendre le deck public",
     "view": "Voir",
-    "noUsername": "Aucun nom d’utilisateur défini"
+    "chooseUsername": "Choisir un nom d’utilisateur"
   },
   "rejectedRule": {
     "invalid_structure": "L’IA a renvoyé une liste de deck mal formée.",
@@ -1750,7 +1750,8 @@
   "dates": {
     "created": "Créé le <time>{date}</time>",
     "updatedAgo": "Mis à jour <time>{ago}</time>",
-    "updatedOn": "Mis à jour le <time>{date}</time>"
+    "updatedOn": "Mis à jour le <time>{date}</time>",
+    "justNow": "à l’instant"
   },
   "savingPause": {
     "title": "Enregistrement en pause",
@@ -1861,7 +1862,7 @@
     },
     "partial": "{read, plural, one {# de vos {total} cartes différentes a été lue} other {# de vos {total} cartes différentes ont été lues}}. Les autres n'ont pas été prises en compte.",
     "loading": "Lecture de votre collection. La première fois peut prendre quelques secondes.",
-    "full": "Ce deck a déjà toutes ses cartes.",
+    "full": "Ce deck compte déjà {count, plural, one {# carte} other {# cartes}} : il n’y a plus de place à remplir.",
     "none": "Aucune carte que vous possédez ne comble ce qui manque à ce deck.",
     "allKeptOut": "Une règle écarte les cartes que vous possédez et qui feraient ce qui manque à ce deck. La liste en bas de page donne les raisons.",
     "emptyCollection": "Votre collection est vide : il n'y a rien à proposer.",
@@ -1981,5 +1982,8 @@
     "none": "Aucun prix en {currency} chez Scryfall",
     "source": "Prix indicatifs de Scryfall, pas une offre de vente. Relevés le {date}. Aucun des deux montants n’est converti à partir de l’autre.",
     "stored": "La valeur totale ci-dessus additionne les prix en dollars enregistrés avec chaque carte : elle peut donc différer."
+  },
+  "guest": {
+    "defaultName": "Deck invité"
   }
 }

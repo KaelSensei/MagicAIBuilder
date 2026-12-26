@@ -13,6 +13,28 @@ import { AuthPageShell } from "./AuthPageShell";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { AuthDivider } from "./AuthDivider";
 
+/**
+ * The words for the `?error=` code Auth.js sends a refused sign-in back with
+ * (https://authjs.dev/reference/core/errors, read in @auth/core 0.41.3,
+ * 2026-12-26). The code itself is never shown: it means nothing to a player,
+ * and the address can hold any text.
+ */
+function refusedSignInMessage(
+  code: string,
+  t: ReturnType<typeof useTranslations<"auth">>
+): string {
+  switch (code) {
+    case "OAuthAccountNotLinked":
+      return t("signIn.oauthAccountNotLinked");
+    case "AccessDenied":
+      return t("signIn.accessDenied");
+    case "CredentialsSignin":
+      return t("signIn.invalidCredentials");
+    default:
+      return t("signIn.failed");
+  }
+}
+
 export function SignInForm() {
   const t = useTranslations("auth");
   const searchParams = useSearchParams();
@@ -21,7 +43,9 @@ export function SignInForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(errorParam ?? "");
+  const [error, setError] = useState(
+    errorParam ? refusedSignInMessage(errorParam, t) : ""
+  );
   const [loading, setLoading] = useState(false);
 
   const handleCredentials = useCallback(
@@ -59,13 +83,8 @@ export function SignInForm() {
     );
   }, [callbackUrl, t]);
 
-  const displayError =
-    error === "OAuthAccountNotLinked"
-      ? t("signIn.oauthAccountNotLinked")
-      : error;
-
   return (
-    <AuthPageShell subtitle={t("signIn.title")} error={displayError}>
+    <AuthPageShell subtitle={t("signIn.title")} error={error}>
       <GoogleSignInButton onClick={handleGoogle} />
       <AuthDivider />
 
