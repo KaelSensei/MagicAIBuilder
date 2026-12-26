@@ -1,0 +1,15 @@
+{
+  "title": "What’s new",
+  "intro": "What each version of MagicAIBuilder brought you, newest first.",
+  "version": "Version {version}",
+  "kind": {
+    "new": "New",
+    "improved": "Better",
+    "fixed": "Fixed"
+  },
+  "filter": {
+    "label": "Show the changes",
+    "all": "All"
+  },
+  "feed": "Follow with a feed reader (Atom)"
+}

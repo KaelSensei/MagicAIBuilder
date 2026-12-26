@@ -34,6 +34,7 @@ export const FIXED_PAGE_NAMESPACES = [
   "apiChangelog",
   "precons",
   "installHelp",
+  "whatsNew",
 ] as const;
 
 /** A page whose title and description do not depend on what it shows. */

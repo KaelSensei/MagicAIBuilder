@@ -58,6 +58,11 @@ const IN_APP_ANCHORS: Readonly<
     count: 1,
     reason: "a fragment link to the download button on the same page",
   },
+  "src/components/whats-new/ReleaseNotesView.tsx": {
+    count: 1,
+    reason:
+      "the release notes' Atom feed, a document of this site outside the localized routes",
+  },
 };
 
 /** The opening of a raw anchor element. */

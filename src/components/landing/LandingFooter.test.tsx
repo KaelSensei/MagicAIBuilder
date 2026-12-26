@@ -27,6 +27,18 @@ describe("LandingFooter", () => {
     ).toHaveAttribute("href", "/fr/install");
   });
 
+  it.each([
+    ["en", "What’s new", "/whats-new"],
+    ["fr", "Nouveautés", "/fr/whats-new"],
+  ] as const)(
+    "leads to the release notes in the visitor's language: %s",
+    (locale, name, href) => {
+      renderWithIntl(<LandingFooter />, { locale });
+
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  );
+
   // I-40 requirement 2.1: at the end of a scroll the footer is the screen's bottom edge, so in an
   // installed app its last line keeps its 2rem above the home indicator.
   it("pads its bottom by the bottom safe-area inset", () => {
