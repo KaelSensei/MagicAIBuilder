@@ -18,6 +18,7 @@ it("no file changes the session without that deletion", () => {
     "src/components/auth/SignInForm.tsx",
     "src/components/auth/SignUpForm.tsx",
     "src/components/auth/UserMenu.tsx",
+    "src/components/settings/AccountDeletionSection.tsx",
   ]);
   for (const { path, source } of changers) {
     const changes = source.match(/\bsign(?:In|Out)\(/g) ?? [];

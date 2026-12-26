@@ -87,7 +87,7 @@
   "settings": {
     "account": {
       "title": "Account",
-      "description": "Download everything tied to your account as one JSON file"
+      "description": "Download everything tied to your account, or delete it"
     },
     "apiKeys": {
       "title": "API Keys",
@@ -96,6 +96,10 @@
     "notifications": {
       "title": "Notification preferences",
       "description": "Choose which community events can notify you"
+    },
+    "accountDeleted": {
+      "title": "Account deleted",
+      "description": "Your MagicAIBuilder account has been deleted."
     }
   },
   "precons": {

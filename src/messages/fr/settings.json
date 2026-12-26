@@ -3,7 +3,6 @@
     "title": "Compte",
     "intro": "Votre compte et les données qui lui sont liées.",
     "loading": "Chargement de votre compte…",
-    "deletionComing": "La suppression de votre compte sera aussi possible depuis cette page.",
     "data": {
       "heading": "Télécharger mes données",
       "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), les signalements que vous avez envoyés et votre usage de l’IA.",
@@ -14,6 +13,51 @@
       "rateLimitedLater": "Vous avez téléchargé vos données il y a moins d’une heure. Vous pourrez les télécharger à nouveau plus tard.",
       "failed": "Vos données n’ont pas pu être téléchargées. Réessayez dans un instant.",
       "retry": "Réessayer"
+    },
+    "deletion": {
+      "heading": "Supprimer mon compte",
+      "irreversible": "La suppression est immédiate et irréversible.",
+      "goesTitle": "Ce qui est supprimé",
+      "goes": {
+        "decks": "Votre profil, vos decks (pages publiques et liens de partage compris) et leurs dossiers, votre collection, vos paquets de cartes et vos sessions de test.",
+        "onYourDecks": "Les commentaires, évaluations et avis que d’autres joueurs ont laissés sur vos decks.",
+        "elsewhere": "Vos propres commentaires, évaluations, avis et votes sur les decks des autres, les signalements que vous avez envoyés, vos abonnements et vos abonnés.",
+        "apiKeys": "Vos clés d’API, qui cessent aussitôt de fonctionner."
+      },
+      "staysTitle": "Ce qui reste",
+      "stays": {
+        "replies": "Les réponses que d’autres joueurs ont écrites sous vos commentaires, sans votre commentaire.",
+        "copies": "Les copies que d’autres joueurs ont faites de vos decks, sans votre nom. Seule la copie d’un deck que vous aviez déjà supprimé continue de l’afficher.",
+        "browser": "Dans ce navigateur : les réglages d’affichage, les filtres de recherche enregistrés et les decks créés sans compte."
+      },
+      "downloadFirst": "Vous voulez en garder une copie ? <link>Téléchargez d’abord vos données</link> : ce ne sera plus possible ensuite.",
+      "button": "Supprimer mon compte",
+      "google": {
+        "explain": "Vous vous connectez avec Google : ce compte n’a pas de mot de passe à vous demander. Pour montrer qu’il est à vous, reconnectez-vous avec {email}. Vous aurez alors 10 minutes pour supprimer le compte.",
+        "failed": "La connexion Google n’a pas pu démarrer. Votre compte existe toujours. Réessayez."
+      },
+      "dialog": {
+        "title": "Supprimer définitivement votre compte ?",
+        "body": "Vos decks, votre collection et tout le reste de votre compte sont supprimés immédiatement. Cette action est irréversible.",
+        "passwordLabel": "Mot de passe actuel",
+        "confirm": "Supprimer mon compte",
+        "deleting": "Suppression…"
+      },
+      "failure": {
+        "wrongPassword": "Ce n’est pas votre mot de passe actuel. Votre compte existe toujours.",
+        "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}. Votre compte existe toujours.",
+        "tooManyAttemptsLater": "Trop de tentatives. Réessayez plus tard. Votre compte existe toujours.",
+        "signInAgain": "Votre connexion date de plus de 10 minutes. Fermez cette fenêtre et reconnectez-vous avec Google. Votre compte existe toujours.",
+        "kept": "La suppression a échoué. Votre compte existe toujours. Réessayez dans un instant.",
+        "signedOut": "Vous n’êtes plus connecté ici : impossible de dire si votre compte existe encore. Reconnectez-vous pour le savoir.",
+        "unknown": "Le site n’a pas répondu : impossible de dire si votre compte existe encore. Vérifiez votre connexion, puis réessayez."
+      }
+    },
+    "deleted": {
+      "title": "Votre compte est supprimé",
+      "body": "Vos decks, votre collection et tout ce qui était lié au compte ont disparu, et ce navigateur est déconnecté. Vos autres appareils le seront à leur prochaine utilisation du site.",
+      "delay": "Une de vos pages publiques peut rester visible une minute au plus.",
+      "home": "Retour à l’accueil"
     }
   },
   "notifications": {
