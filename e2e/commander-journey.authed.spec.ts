@@ -22,7 +22,7 @@
  * 10 s budget and failed the partner test; the stand-in exists for that.
  *
  * Every control is found by role and accessible name (audit TT-11): a search
- * toggle by its label, a search result by its "Add {name} to deck" button, a
+ * toggle by its label, a search result by its "Choose {name} as …" button, a
  * command slot by the group named after its card, and the slot's clear
  * control by "Remove {name}".
  *
@@ -184,8 +184,7 @@ function partnerSearchToggle(page: Page) {
 /** A search result's click surface, which fills the slot the active toggle names. */
 function searchResult(page: Page, card: StubCommander) {
   return page.getByRole("button", {
-    name: `Add ${card.name} to deck`,
-    exact: true,
+    name: new RegExp(`^Choose ${card.name} as (commander|partner)$`),
   });
 }
 

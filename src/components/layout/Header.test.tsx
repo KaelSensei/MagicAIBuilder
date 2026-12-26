@@ -104,6 +104,18 @@ describe("Header", () => {
     ).toHaveTextContent("Collection");
   });
 
+  it("leads to the precons from the bar once it is wide enough for a fourth link", async () => {
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+
+    const link = within(
+      screen.getByRole("navigation", { name: "My Decks" })
+    ).getByRole("link", { name: "Precons" });
+    expect(link).toHaveAttribute("href", "/precons");
+    expect(link).toHaveClass("hidden", "xl:inline-flex");
+  });
+
   // The blank deck was always stored as "New Deck", whatever the creator's locale.
   it("names a new deck in the creator's locale", async () => {
     const createDeck = vi.fn(async (_name: string) => "deck-123");
@@ -192,6 +204,7 @@ describe("Header deck actions and mobile menu (characterization)", () => {
     ).toEqual([
       ["My Decks", "/decks"],
       ["Collection", "/collection"],
+      ["Precons", "/precons"],
       ["Rules", "/rules/game-changers"],
     ]);
     expect(
@@ -399,6 +412,7 @@ describe("Header current page", () => {
     ).toEqual([
       ["My Decks", "page"],
       ["Collection", null],
+      ["Precons", null],
       ["Rules", null],
     ]);
   });
@@ -416,6 +430,7 @@ describe("Header current page", () => {
     expect(ariaCurrentByLink(mobileMenu)).toEqual([
       ["My Decks", "page"],
       ["Collection", null],
+      ["Precons", null],
       ["Rules", null],
     ]);
   });
@@ -431,6 +446,7 @@ describe("Header current page", () => {
     ).toEqual([
       ["My Decks", null],
       ["Collection", null],
+      ["Precons", null],
       ["Rules", "page"],
     ]);
   });
@@ -464,6 +480,7 @@ describe("Header current page", () => {
     ).toEqual([
       ["Mes Decks", "page"],
       ["Collection", null],
+      ["Precons", null],
       ["Règles", null],
     ]);
   });
@@ -479,6 +496,7 @@ describe("Header current page", () => {
     expect(ariaCurrentByLink(within(parsed).getByRole("navigation"))).toEqual([
       ["My Decks", null],
       ["Collection", "page"],
+      ["Precons", null],
       ["Rules", null],
     ]);
   });
@@ -511,7 +529,7 @@ describe("Header current page", () => {
     const links = screen
       .getAllByRole("navigation", { name: "My Decks" })
       .flatMap((navigation) => within(navigation).getAllByRole("link"));
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(8);
     for (const link of links) {
       expect(link.className).not.toMatch(HIDES_FOCUS_OUTLINE);
     }

@@ -50,7 +50,7 @@ async function openFrenchPlanStep() {
     fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
 
   fireEvent.click(
-    screen.getByRole("button", { name: "Budget < 50 $ par carte" })
+    screen.getByRole("button", { name: "Budget Aucune carte à plus de 50 $" })
   );
   next();
   fireEvent.click(await screen.findByRole("button", { name: "Bleu" }));

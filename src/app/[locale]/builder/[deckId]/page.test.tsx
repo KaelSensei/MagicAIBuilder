@@ -1676,7 +1676,7 @@ describe("characterization: builder page shell", () => {
         await userEvent.click(
           await screen.findByRole(
             "button",
-            { name: "Add Opt to deck" },
+            { name: "Choose a printing of Opt" },
             { timeout: SEARCH_ROW_WAIT_MS }
           )
         );

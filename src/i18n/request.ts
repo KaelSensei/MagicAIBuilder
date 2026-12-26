@@ -1,4 +1,5 @@
 import { getRequestConfig } from "next-intl/server";
+import { withFrenchSpaces } from "./french-spaces";
 import { routing } from "./routing";
 
 export default getRequestConfig(async ({ requestLocale }) => {
@@ -47,35 +48,37 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const whatsNew = (await import(`@/messages/${locale}/whats-new.json`))
     .default;
 
+  const messages = {
+    common,
+    card,
+    auth,
+    builder,
+    deck,
+    glossary,
+    landing,
+    onboarding,
+    search,
+    rules,
+    collection,
+    profile,
+    playtest,
+    playtestEvidence,
+    commanderRules,
+    settings,
+    metadata,
+    api,
+    dataAsOf,
+    ruleZero,
+    precon,
+    stats,
+    install,
+    offline,
+    dialogs,
+    whatsNew,
+  };
+
   return {
     locale,
-    messages: {
-      common,
-      card,
-      auth,
-      builder,
-      deck,
-      glossary,
-      landing,
-      onboarding,
-      search,
-      rules,
-      collection,
-      profile,
-      playtest,
-      playtestEvidence,
-      commanderRules,
-      settings,
-      metadata,
-      api,
-      dataAsOf,
-      ruleZero,
-      precon,
-      stats,
-      install,
-      offline,
-      dialogs,
-      whatsNew,
-    },
+    messages: locale === "fr" ? withFrenchSpaces(messages) : messages,
   };
 });

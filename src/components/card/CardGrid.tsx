@@ -13,10 +13,16 @@ import type { DeckZone } from "@/lib/deck/types";
 import { CollectionBadge } from "@/components/collection/CollectionBadge";
 import { QuickAddCollectionButton } from "@/components/collection/QuickAddCollectionButton";
 import { SearchZoneMenu } from "@/components/card/SearchZoneMenu";
+import {
+  SEARCH_PRESS_KEYS,
+  type SearchPress,
+} from "@/components/card/search-press";
 
 interface CardGridProps {
   readonly cards: readonly ScryfallCard[];
   readonly onCardClick?: (card: ScryfallCard) => void;
+  /** What a press on a card does, which its name says; the printings by default. */
+  readonly press?: SearchPress;
   readonly className?: string;
   readonly emptyMessage?: string;
   readonly draggable?: boolean;
@@ -52,6 +58,7 @@ const QUICK_ADD_ON_TILE =
 export function CardGrid({
   cards,
   onCardClick,
+  press = "printing",
   className,
   emptyMessage,
   draggable = false,
@@ -88,7 +95,7 @@ export function CardGrid({
             cmc={card.cmc}
             showOverlay={!dfcFaces}
             onClick={() => onCardClick?.(card)}
-            actionName={(name) => t("addNamedToDeck", { name })}
+            actionName={(name) => t(SEARCH_PRESS_KEYS[press], { name })}
             cardFaces={dfcFaces}
             isFlexibleLand={isMdfcWithLandBack(card)}
           />

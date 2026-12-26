@@ -1,12 +1,59 @@
+/**
+ * The plan of an AI build, from the wizard's answers and fixed sentences.
+ *
+ * Deck building, pure. The copilot reads the plan in English
+ * (`formatDeckPlanForPrompt`). The player reviews the same plan in the site's
+ * language: `DeckWizardPlan` words it from the ids (`strategyId`, `role.id`,
+ * `bracketRules`), under `deck.wizardPlan` of the message catalogs.
+ *
+ * @module ai/deck-plan
+ */
 import type { Bracket, BuildRequest } from "@/app/api/ai/build/types";
 import { bracketBrief } from "./bracket-brief";
 
+/** The wizard's answers the plan is made from: the build request itself. */
+export type DeckPlanRequest = BuildRequest;
+
+/** A strategy the wizard has a plan of its own for. */
+export type PlanStrategyId =
+  | "aggro"
+  | "control"
+  | "combo"
+  | "midrange"
+  | "tokens"
+  | "sacrifice"
+  | "ramp"
+  | "voltron";
+
+/** What a group of cards does in the plan. */
+export type PlanRoleId =
+  | "lands"
+  | "ramp"
+  | "cardAdvantage"
+  | "interaction"
+  | "boardWipes"
+  | "protection"
+  | "earlyThreats"
+  | "comboPieces"
+  | "tokenMakers"
+  | "payoffs"
+  | "sacrificeOutlets"
+  | "fodder"
+  | "enhancements";
+
+/** How many cards the plan gives a role. */
 export interface DeckPlanRole {
+  readonly id: PlanRoleId;
+  /** The role's English name, for the copilot. */
   readonly role: string;
+  /** A range of cards, e.g. "10-12". */
   readonly target: string;
 }
 
+/** The plan as the copilot reads it, in English, with the ids the site translates it from. */
 export interface DeckPlan {
+  /** The strategy the plan was written for, or `null` for the general plan. */
+  readonly strategyId: PlanStrategyId | null;
   readonly gameplan: string;
   readonly winConditions: readonly string[];
   readonly roles: readonly DeckPlanRole[];
@@ -23,22 +70,22 @@ const COLOR_NAMES = {
 } as const;
 
 const CORE_ROLES: readonly DeckPlanRole[] = [
-  { role: "Lands", target: "36-38" },
-  { role: "Ramp", target: "10-12" },
-  { role: "Card advantage", target: "10-12" },
-  { role: "Interaction", target: "8-10" },
-  { role: "Board wipes", target: "2-3" },
-  { role: "Protection", target: "3-5" },
+  { id: "lands", role: "Lands", target: "36-38" },
+  { id: "ramp", role: "Ramp", target: "10-12" },
+  { id: "cardAdvantage", role: "Card advantage", target: "10-12" },
+  { id: "interaction", role: "Interaction", target: "8-10" },
+  { id: "boardWipes", role: "Board wipes", target: "2-3" },
+  { id: "protection", role: "Protection", target: "3-5" },
 ];
 
 interface StrategyPlan {
   readonly gameplan: string;
   readonly winConditions: readonly string[];
-  readonly roleOverrides?: Readonly<Record<string, string>>;
+  readonly roleOverrides?: Readonly<Partial<Record<PlanRoleId, string>>>;
   readonly extraRoles?: readonly DeckPlanRole[];
 }
 
-const STRATEGY_PLANS: Readonly<Record<string, StrategyPlan>> = {
+const STRATEGY_PLANS: Readonly<Record<PlanStrategyId, StrategyPlan>> = {
   aggro: {
     gameplan:
       "Apply pressure early, keep the curve low, and convert tempo into lethal combat damage.",
@@ -46,8 +93,10 @@ const STRATEGY_PLANS: Readonly<Record<string, StrategyPlan>> = {
       "Overwhelm the table through combat",
       "Finish weakened opponents with reach or an overrun effect",
     ],
-    roleOverrides: { Interaction: "8-10", Protection: "4-6" },
-    extraRoles: [{ role: "Early threats", target: "14-18" }],
+    roleOverrides: { interaction: "8-10", protection: "4-6" },
+    extraRoles: [
+      { id: "earlyThreats", role: "Early threats", target: "14-18" },
+    ],
   },
   control: {
     gameplan:
@@ -56,7 +105,7 @@ const STRATEGY_PLANS: Readonly<Record<string, StrategyPlan>> = {
       "Protect a resilient late-game threat",
       "Lock in an advantage engine and close after stabilizing",
     ],
-    roleOverrides: { Interaction: "12-15", "Card advantage": "12-14" },
+    roleOverrides: { interaction: "12-15", cardAdvantage: "12-14" },
   },
   combo: {
     gameplan:
@@ -65,7 +114,9 @@ const STRATEGY_PLANS: Readonly<Record<string, StrategyPlan>> = {
       "Resolve the primary combo",
       "Use a synergistic backup combo or commander engine",
     ],
-    extraRoles: [{ role: "Combo pieces and tutors", target: "10-14" }],
+    extraRoles: [
+      { id: "comboPieces", role: "Combo pieces and tutors", target: "10-14" },
+    ],
   },
   midrange: {
     gameplan:
@@ -83,8 +134,8 @@ const STRATEGY_PLANS: Readonly<Record<string, StrategyPlan>> = {
       "Convert token creation into a non-combat payoff",
     ],
     extraRoles: [
-      { role: "Token makers", target: "12-16" },
-      { role: "Payoffs", target: "8-10" },
+      { id: "tokenMakers", role: "Token makers", target: "12-16" },
+      { id: "payoffs", role: "Payoffs", target: "8-10" },
     ],
   },
   sacrifice: {
@@ -95,8 +146,8 @@ const STRATEGY_PLANS: Readonly<Record<string, StrategyPlan>> = {
       "Loop a recursion engine for decisive value",
     ],
     extraRoles: [
-      { role: "Sacrifice outlets", target: "8-10" },
-      { role: "Fodder and recursion", target: "12-16" },
+      { id: "sacrificeOutlets", role: "Sacrifice outlets", target: "8-10" },
+      { id: "fodder", role: "Fodder and recursion", target: "12-16" },
     ],
   },
   ramp: {
@@ -106,7 +157,7 @@ const STRATEGY_PLANS: Readonly<Record<string, StrategyPlan>> = {
       "Resolve and protect oversized threats",
       "Convert excess mana into a scalable finisher",
     ],
-    roleOverrides: { Ramp: "14-16" },
+    roleOverrides: { ramp: "14-16" },
   },
   voltron: {
     gameplan:
@@ -115,8 +166,10 @@ const STRATEGY_PLANS: Readonly<Record<string, StrategyPlan>> = {
       "Deal 21 commander damage",
       "Use an evasive backup threat if the commander is contained",
     ],
-    roleOverrides: { Protection: "8-10" },
-    extraRoles: [{ role: "Enhancements and evasion", target: "12-16" }],
+    roleOverrides: { protection: "8-10" },
+    extraRoles: [
+      { id: "enhancements", role: "Enhancements and evasion", target: "12-16" },
+    ],
   },
 };
 
@@ -133,20 +186,32 @@ export function describeBracket(bracket: Bracket): string {
 function rolesFor(plan: StrategyPlan): readonly DeckPlanRole[] {
   const core = CORE_ROLES.map((role) => ({
     ...role,
-    target: plan.roleOverrides?.[role.role] ?? role.target,
+    target: plan.roleOverrides?.[role.id] ?? role.target,
   }));
   return [...core, ...(plan.extraRoles ?? [])];
 }
 
-export function createDeckPlan(request: BuildRequest): DeckPlan {
-  const strategy = STRATEGY_PLANS[request.strategy.toLowerCase()];
-  const resolved = strategy ?? {
-    gameplan: `Build around ${request.strategy} while maintaining a balanced Commander shell.`,
-    winConditions: [
-      `Turn the ${request.strategy} theme into a decisive advantage`,
-      "Use a resilient combat-based backup plan",
-    ],
-  };
+function isPlanStrategy(strategy: string): strategy is PlanStrategyId {
+  return Object.hasOwn(STRATEGY_PLANS, strategy);
+}
+
+/**
+ * Plans the build the player asked for.
+ *
+ * @param request - the wizard's answers; a strategy without a plan of its own gets the general one
+ */
+export function createDeckPlan(request: DeckPlanRequest): DeckPlan {
+  const strategy = request.strategy.toLowerCase();
+  const strategyId = isPlanStrategy(strategy) ? strategy : null;
+  const resolved: StrategyPlan = strategyId
+    ? STRATEGY_PLANS[strategyId]
+    : {
+        gameplan: `Build around ${request.strategy} while maintaining a balanced Commander shell.`,
+        winConditions: [
+          `Turn the ${request.strategy} theme into a decisive advantage`,
+          "Use a resilient combat-based backup plan",
+        ],
+      };
   const colors = request.colors.map((color) => COLOR_NAMES[color]).join(", ");
   const commanderConstraint = request.commanderName
     ? `Use ${request.commanderName} as commander`
@@ -154,6 +219,7 @@ export function createDeckPlan(request: BuildRequest): DeckPlan {
   const bracket = bracketBrief(request.bracket);
 
   return {
+    strategyId,
     gameplan: resolved.gameplan,
     winConditions: resolved.winConditions,
     roles: rolesFor(resolved),
@@ -169,6 +235,7 @@ export function createDeckPlan(request: BuildRequest): DeckPlan {
   };
 }
 
+/** The plan as the text the copilot's prompt holds, in English. */
 export function formatDeckPlanForPrompt(plan: DeckPlan): string {
   const roles = plan.roles
     .map(({ role, target }) => `- ${role}: ${target} cards`)

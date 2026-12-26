@@ -1,17 +1,21 @@
 "use client";
 // List view row for search results
 import { motion } from "@/components/ui/motion";
-import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { DraggableCard } from "./DraggableCard";
 import { SearchZoneMenu } from "./SearchZoneMenu";
+import { SEARCH_PRESS_KEYS, type SearchPress } from "./search-press";
 import { CollectionBadge } from "@/components/collection/CollectionBadge";
 import type { DeckZone } from "@/lib/deck/types";
 
 interface CardSearchListItemProps {
   readonly card: ScryfallCard;
   readonly onClick?: (card: ScryfallCard) => void;
+  /** What a press on the row does, which its hint says; the printings by default. */
+  readonly press?: SearchPress;
   readonly draggable?: boolean;
   readonly className?: string;
   readonly onAddToMaybeboard?: (card: ScryfallCard) => void;
@@ -28,14 +32,17 @@ interface CardSearchListItemProps {
 function ListItemContent({
   card,
   onClick,
+  press,
   onAddToMaybeboard: _onAddToMaybeboard,
   isInMaybeboard: _isInMaybeboard,
 }: {
   readonly card: ScryfallCard;
   readonly onClick?: (card: ScryfallCard) => void;
+  readonly press: SearchPress;
   readonly onAddToMaybeboard?: (card: ScryfallCard) => void;
   readonly isInMaybeboard?: boolean;
 }) {
+  const t = useTranslations("card");
   return (
     <motion.button
       type="button"
@@ -43,6 +50,7 @@ function ListItemContent({
         "flex w-full items-center gap-2 px-3 py-2 rounded hover:bg-[var(--surface-hover)] group transition-colors cursor-pointer"
       )}
       onClick={() => onClick?.(card)}
+      title={t(SEARCH_PRESS_KEYS[press], { name: card.name })}
       initial={{ opacity: 0, x: -8 }}
       animate={{ opacity: 1, x: 0 }}
     >
@@ -54,8 +62,11 @@ function ListItemContent({
         {card.cmc > 0 ? card.cmc : "—"}
       </span>
 
-      {/* Add to deck: always shown on touch, revealed by hover or focus where the device can hover (I-117 6.2) */}
-      <Plus className="w-3.5 h-3.5 text-[var(--text-secondary)] opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100 shrink-0 transition-opacity" />
+      {/* The row opens; the "+" beside it adds. Always shown on touch, revealed by hover or focus where the device can hover (I-117 6.2) */}
+      <ChevronRight
+        aria-hidden="true"
+        className="w-3.5 h-3.5 text-[var(--text-secondary)] opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100 shrink-0 transition-opacity"
+      />
     </motion.button>
   );
 }
@@ -63,6 +74,7 @@ function ListItemContent({
 export function CardSearchListItem({
   card,
   onClick,
+  press = "printing",
   onAddToMaybeboard,
   onAddToZone,
   zoneCounts,
@@ -74,6 +86,7 @@ export function CardSearchListItem({
     <ListItemContent
       card={card}
       onClick={onClick}
+      press={press}
       onAddToMaybeboard={onAddToMaybeboard}
       isInMaybeboard={isInMaybeboard}
     />

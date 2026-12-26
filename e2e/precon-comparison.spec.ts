@@ -38,7 +38,7 @@ const JOURNEYS = [
     released: "Sortie le 2 octobre 2026",
     size: "100 cartes",
     compare: "Comparer avec les autres decks de cette gamme",
-    title: /^FDC : les decks côte à côte$/,
+    title: /^FDC\s: les decks côte à côte$/,
     focus: "Isoler ce deck : Keen Engineering",
     showAll: "Afficher tous les decks",
     back: "Dans le catalogue : Keen Engineering",

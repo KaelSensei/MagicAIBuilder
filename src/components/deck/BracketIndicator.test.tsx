@@ -171,7 +171,7 @@ describe("BracketIndicator official brackets", () => {
       />,
       { locale: "fr" }
     );
-    expect(screen.getByText("Croiseur de bataille")).toBeInTheDocument();
+    expect(screen.getByText("Battlecruiser")).toBeInTheDocument();
     expect(screen.getByText("Affrontement")).toBeInTheDocument();
   });
 

@@ -13,7 +13,8 @@
  * The full bar shows from Tailwind's `lg` (1,024 px), with the menu button
  * below it. On one line it needs 1,033 px in English and 1,130 px in French;
  * from 1,024 px it fits with a few labels wrapping (measured 2026-12-04, as on
- * `origin/dev` at that width). With `viewport-fit=cover`, an iPhone in
+ * `origin/dev` at that width). The link to the precons joins it from `xl`
+ * (1,280 px) only: My Decks and the menu lead there on narrower screens. With `viewport-fit=cover`, an iPhone in
  * landscape lays the page out 844 px wide with only 750 px between its side
  * insets, so an `md` switch clipped "Sign In" and the language switch there
  * (I-40 slice 2). The menu carries the language switch for every width below.
@@ -87,6 +88,13 @@ function HeaderNav() {
         className={NAV_LINK_CLASS}
       >
         {t("nav.collection")}
+      </Link>
+      <Link
+        href="/precons"
+        aria-current={ariaCurrentPage(current, "precons")}
+        className={cn(NAV_LINK_CLASS, "hidden xl:inline-flex")}
+      >
+        {t("nav.precons")}
       </Link>
       <Link
         href="/rules/game-changers"

@@ -89,6 +89,14 @@ export function HeaderMobileMenu({
           {t("nav.collection")}
         </Link>
         <Link
+          href="/precons"
+          aria-current={ariaCurrentPage(current, "precons")}
+          onClick={onClose}
+          className={MENU_LINK_CLASS}
+        >
+          {t("nav.precons")}
+        </Link>
+        <Link
           href="/rules/game-changers"
           aria-current={ariaCurrentPage(current, "rules")}
           onClick={onClose}
