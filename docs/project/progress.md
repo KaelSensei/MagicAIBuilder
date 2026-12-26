@@ -35,6 +35,16 @@
 
 ### Latest delivery
 
+- 2026-12-26: release 0.3.0, #2343 to #ACC, no migration.
+- 2026-12-26, #2356 to #ACC:
+  - #2360 and #2367: "Why?" beside a warning (I-27 slices 1 to 5).
+  - #2361 and #2372: a bought precon joins the collection, and a precon's link has an image (I-17).
+  - #2356: saving pauses while the site is down (I-71 slice 11, partly).
+  - #2365: account deletion (I-38 slices 3 and 5); #2366: the deck embed (I-36 slice 3, partly).
+  - #2368 and #GLOSS: "What's new" (I-52 slice 6) and the glossary (I-64 slice 2, partly).
+  - #2357, #2369 and #2373: the phone's one toolbar, every page in the phone gate, thumb-sized controls (I-37 slice 7, I-117).
+  - #2359, #2363 and #2371: the last statuses by icon and words (I-49 slices 7 and 10).
+  - #LAND, #IMP and #ACC: the landing's starts and the defects of a first visit (I-39 slice 7).
 - 2026-12-25 and 2026-12-26, #2343 to #2355, on `dev` only:
   - #2354: a sample deck opens in one press, without an account (I-39 slices 7 and 8).
   - #2352, #2355 and #2343: five official precons, a page for each, and one line side by side (I-67 slice 13 in part, I-17 slice 2, I-106 slice 2).

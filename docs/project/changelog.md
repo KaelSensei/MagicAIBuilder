@@ -9,6 +9,26 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-26
+
+No database migration.
+
+### 2026-12-26: a warning explains its rule, a precon joins the collection in one press, saving waits while the site is down, a player deletes their account, a public deck shows on another site, the site has a glossary and a "What's new" page, every control is a thumb's size, and the defects of a first visit are fixed
+
+- **"Why?"** beside a warning explains the rule behind it, with its number and source: colour identity, singleton, deck size, ban list, in Commander and Brawl (I-27 slices 1 to 4, #2360), then the brackets, the Game Changers and the target bracket (slice 5, #2367). The French texts await a second reader (slice 6).
+- **"I bought this precon"** adds a box's cards to the collection, in its printings; one undo takes back only what the box added (I-17, #2361). A link to a precon or to its line previews with an image of its own (#2372).
+- **Saving pauses while the site is down.** The last edit stays on screen and is sent again; more clicks are refused in words; nothing is saved twice (I-71 slice 11, partly, #2356).
+- **Account deletion** in the settings, with the password or a recent Google sign-in as proof. Other players keep their replies and their copies, without the deleted name (I-38 slice 5, and 3 partly, #2365). A Google deletion was not tried with a real Google account.
+- **Embed.** `/embed/deck/<id>` shows a public deck in another site's page: no script, no cookie, no tracking. It is the one address that can be framed (I-36 slice 3, partly, #2366).
+- **Glossary**, `/help/glossary`: 21 words, each with whose definition it is and its source (I-64 slice 2, partly, #GLOSS). **What's new**, `/whats-new`, with an Atom feed (I-52 slice 6, #2368).
+- **On a phone**, one bar holds Search, Quick add, Layout, Undo and More (I-37 slice 7, #2357). Every page a visitor or a player can open is in the phone gate, in English and French, and `/api-changelog` no longer answers 404 (I-117 slices 6 and 7, #2369). Controls are 44 px and field text 16 px on touch screens, so Safari does not zoom the page (#2373). Checked in browsers set to phone sizes, not on a real iPhone.
+- **Statuses** of the search, card rows, the playtest, sign-in and toasts are told by icon and words (I-49 slice 7, #2359 and #2371); a chosen colour filter carries a check (slice 10, #2363).
+- **The landing page's three starts** have one size, and an import names the guest deck it joins and the commander it replaces (I-39 slice 7, #LAND).
+- **First-visit defects**, found by walking the site as a new player. In the import and the builder (#IMP): tall dialogs scroll, a cancelled import leaves no empty deck, French headings are read, a line of 0 copies is left out and named, the Commander search ends with the pick, and Undo brings the previous commander back. On the account and the pages (#ACC): a username is chosen in the settings, sign-in and sign-up errors are in the player's language, a mistyped address shows the site's own page, and a deck shared by link is no longer called public.
+- **Rules.** A colourless Brawl commander admits basic lands of one type (CR 903.12e, #2364).
+- **Collection.** The deck's panel no longer shows a number of proxies the site does not know, and long card names wrap (#2371).
+- The AI suggestions and the draw odds load on demand (I-71 slice 7, #2362). Unit tests wait up to five seconds for a page to settle (#2358, #2367). `git-prune.sh` plans and asks before it deletes (#2370).
+
 ### 2026-12-25 and 2026-12-26: a new player opens an official deck without an account, five precons have their page, a panel shows the card under the pointer, a tablet has two panels, statuses are told by icon and words, and every page is lighter
 
 - **Sample decks.** The landing page offers a visitor three equal starts: a guest deck, a list to import, a sample. A sample is Calling All Angels or Tramplesaurus Rex, two official lists chosen by us, not a measured level. It opens in one press, signed out or signed in, as a labelled copy. A guest deck that holds cards is set aside in the browser first and can be opened again; an unchanged sample is replaced (I-39 slices 7 and 8, #2354). Decks set aside stay in that browser and are not offered to the account at sign-in.

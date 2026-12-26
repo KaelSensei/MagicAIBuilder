@@ -54,14 +54,14 @@ So I-03 already explains **what the product computed**. This initiative explains
 
 ## Delivery slices
 
-| #   | Slice                                                                                     | Depends on |
-| --- | ----------------------------------------------------------------------------------------- | ---------- |
-| 1   | Content model, with the coverage test over warning classes                                | —          |
-| 2   | Authored explanations for the hard legality classes — colour identity, singleton, banlist | 1          |
-| 3   | In-place reveal from the warning, non-blocking                                            | 2          |
-| 4   | Rule citations with the rules version                                                     | 2          |
-| 5   | Bracket and Game Changers explanations                                                    | 3          |
-| 6   | French review and locale gating                                                           | 2          |
+| #   | Slice                                                                                                                                         | Depends on |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1   | Content model, with the coverage test over warning classes _(done 2026-12-26, #2360, for Commander and Brawl)_                                | —          |
+| 2   | Authored explanations for the hard legality classes — colour identity, singleton, banlist _(done 2026-12-26, #2360, for Commander and Brawl)_ | 1          |
+| 3   | In-place reveal from the warning, non-blocking _(done 2026-12-26, #2360, for Commander and Brawl)_                                            | 2          |
+| 4   | Rule citations with the rules version _(done 2026-12-26, #2360, for Commander and Brawl)_                                                     | 2          |
+| 5   | Bracket and Game Changers explanations _(done 2026-12-26, #2367)_                                                                             | 3          |
+| 6   | French review and locale gating                                                                                                               | 2          |
 
 **Slices 1 to 4 built (2026-12-26).** The warning classes and the rules behind them are in `src/lib/deck/explained-rules.ts`; its test lists every class left out, with the reason. The sources are in `src/lib/deck/rule-explanations.ts`, whose test checks each cited rule against the bundled Comprehensive Rules, and the texts are in `src/messages/<locale>/rule-explanations.json`. "Why?" (`WarningWhy`) stands in the deck alert, the legality verdict, the bracket's legality errors and the format switch preview, the only surface that reports extra copies. Commander has the four rules (colour identity, singleton, ban list, deck size) and Brawl the first, second and fourth. Duel Commander, Oathbreaker and the constructed formats show no "Why?" until their own rules are written.
 
