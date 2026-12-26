@@ -2,9 +2,11 @@
  * The collection page's grid and its set filter on a phone (I-06): a card's
  * controls stand under its image, always shown, as 44 px targets (I-117
  * requirements 1.3 and 6.1). They showed on hover only, which a finger cannot do.
+ * A long name is read in full, in the grid and in the list.
  *
  * @module e2e/phone/collection-grid.authed
  */
+import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { expectNoHorizontalScroll } from "./phone-gate";
 
@@ -24,6 +26,21 @@ const SCRYFALL_CARDS = [
     set_name: "Modern Horizons 2",
   },
 ];
+
+/**
+ * The long name on screen is as wide as its box: an ellipsis would hide the
+ * rest. A grid tile without an image writes the name twice; both count.
+ */
+async function expectLongNameReadInFull(page: Page): Promise<void> {
+  const names = page
+    .getByText(LONG_NAME, { exact: true })
+    .filter({ visible: true });
+  await expect(names).not.toHaveCount(0);
+  const hiddenWidths = await names.evaluateAll((elements) =>
+    elements.map((element) => element.scrollWidth - element.clientWidth)
+  );
+  expect(Math.max(...hiddenWidths)).toBeLessThanOrEqual(0);
+}
 
 for (const width of [360, 390]) {
   test(
@@ -49,6 +66,8 @@ for (const width of [360, 390]) {
       await page.goto("/collection");
       // The rows come once React runs the page: a tap made before does nothing.
       await expect(page.getByRole("spinbutton")).toHaveCount(2);
+      await expectLongNameReadInFull(page);
+      await expectNoHorizontalScroll(page);
       await page.getByRole("button", { name: "Grid view" }).tap();
 
       const controls = page.getByRole("group", {
@@ -80,6 +99,7 @@ for (const width of [360, 390]) {
       expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(
         (tile?.x ?? 0) + (tile?.width ?? 0) + 1
       );
+      await expectLongNameReadInFull(page);
       await expectNoHorizontalScroll(page);
       await controls.scrollIntoViewIfNeeded();
       await page.screenshot({

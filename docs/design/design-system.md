@@ -41,7 +41,7 @@ A status is never told by its hue alone. Draw its icon with `StatusIcon` (`src/c
 
 A chosen toggle is not told by a border's colour, a size or an opacity alone either. It shows a check: `SelectedMark` (`src/components/ui/SelectedMark.tsx`) on the corner of a picture, or Lucide's `Check` before a word. A filled background does as well, as on the filters' Any, All and Exact buttons.
 
-`pnpm lint` rejects a raw Tailwind status hue, such as `text-red-400`, in a component (`RAW_STATUS_HUE_BANS` in `eslint.config.mjs`). The few files it lets through are listed there with their reason: the star ratings, the bracket colours, the kinds of evidence and the toasts. For them `@theme` still maps the Tailwind names onto the tones, for shades 200 to 500 depending on the hue. `red-600` and `red-700` are fills under white text and stay allowed as `bg-red-600`, `bg-red-600/80` and `bg-red-700`.
+`pnpm lint` rejects a raw Tailwind status hue, such as `text-red-400`, in a component (`RAW_STATUS_HUE_BANS` in `eslint.config.mjs`). The few files it lets through are listed there with their reason: the star ratings, the bracket colours and the kinds of evidence. For them `@theme` still maps the Tailwind names onto the tones, for shades 200 to 500 depending on the hue. `red-600` and `red-700` are fills under white text and stay allowed as `bg-red-600`, `bg-red-600/80` and `bg-red-700`.
 
 ### Mana
 

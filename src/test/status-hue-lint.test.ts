@@ -92,7 +92,6 @@ const FILES_WITH_AN_EXCEPTION = [
   "src/components/deck/BracketCountValue.tsx",
   "src/components/deck/DeckWizard.tsx",
   "src/components/deck/bracket-badge-styles.ts",
-  "src/components/ui/Toast.tsx",
   "src/modules/meta-insights/ui/RecommendationProvenance.tsx",
 ] as const;
 
