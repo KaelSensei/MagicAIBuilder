@@ -7,7 +7,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2, FileText } from "lucide-react";
 import {
   DIALOG_CLOSE_TARGET,
-  DIALOG_FOOTER,
+  DIALOG_FOOTER_IN_PADDING,
   DIALOG_POSITION,
 } from "@/components/ui/dialog-layout";
 import { STATUS_TEXT_CLASS, StatusIcon } from "@/components/ui/StatusIcon";
@@ -274,7 +274,8 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
             )}
           </Dialog.Description>
 
-          <div className="flex flex-col gap-1 flex-1 min-h-0">
+          {/* No `min-h-0`: in a low window the field would lie under the buttons. */}
+          <div className="flex flex-col gap-1 flex-1">
             <textarea
               className="w-full flex-1 min-h-[55vh] bg-[var(--background)] border border-[var(--border)] rounded px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] resize-none font-mono leading-relaxed"
               // The sample list is no name (WCAG 2.2 SC 1.3.1, 4.1.2).
@@ -298,7 +299,7 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
           {/* Actions */}
           <div
             className={cn(
-              DIALOG_FOOTER,
+              DIALOG_FOOTER_IN_PADDING,
               "flex items-center justify-end gap-2 shrink-0"
             )}
           >

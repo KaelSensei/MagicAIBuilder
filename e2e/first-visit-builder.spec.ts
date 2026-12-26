@@ -1,0 +1,124 @@
+/**
+ * What a first visit to the builder ran into (test session of 2026-12-26):
+ *
+ * - the import, bulk edit and proxy dialogs keep their buttons on screen in a low window, and
+ *   the wheel scrolls what does not fit.
+ *
+ * All in the guest deck, which needs no account. The Scryfall stand-in answers every lookup.
+ *
+ * @module e2e/first-visit-builder
+ */
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { suppressOnboarding } from "./helpers";
+
+/** A pasted list with every kind of line the preview has something to say about. */
+const LIST_WITH_PROBLEMS = [
+  "Commander",
+  "1 Talrand, Sky Summoner",
+  "Deck",
+  "1x Sol Ring (C21) 263",
+  "0 Counterspell",
+  "12 Island",
+  "3 Island",
+  "1 Lightnig Bolt",
+  "1 Carte Qui Existe Pas",
+  "1 Another Unknown Card",
+  "1 Solemn Simulacrum (ZZZ) 999",
+  "Llanowar Elves",
+  "Sideboard",
+  "1 Grizzly Bears",
+].join("\n");
+
+async function openGuestBuilder(page: Page): Promise<void> {
+  await suppressOnboarding(page);
+  await page.goto("/builder/guest");
+  await expect(page.getByRole("heading", { name: "Guest Deck" })).toBeVisible();
+}
+
+/** Types a name in the search panel and waits for that card's result. */
+async function searchFor(page: Page, name: string): Promise<void> {
+  await page.getByTestId("search-input").fill(name);
+  await expect(addToMain(page, name)).toBeVisible();
+}
+
+function addToMain(page: Page, name: string) {
+  return page.getByRole("button", { name: `Add ${name} to the main deck` });
+}
+
+for (const height of [600, 800]) {
+  test.describe(`in a window ${height} px high`, () => {
+    test.use({ viewport: { width: 1280, height } });
+
+    test("a long import is confirmed with the mouse", async ({ page }) => {
+      await openGuestBuilder(page);
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: "Import" })
+        .click();
+      const dialog = page.getByRole("dialog", { name: "Import Decklist" });
+      await dialog.getByRole("textbox").fill(LIST_WITH_PROBLEMS);
+      await dialog.getByRole("button", { name: "Preview decklist" }).click();
+
+      const confirm = dialog.getByRole("button", {
+        name: "Import this preview",
+      });
+      await expect(confirm).toBeInViewport({ ratio: 1 });
+      await expect(
+        dialog.getByRole("button", { name: "Cancel" })
+      ).toBeInViewport({ ratio: 1 });
+      // Nothing of the body shows again below the buttons.
+      const [box, button] = [
+        await dialog.boundingBox(),
+        await confirm.boundingBox(),
+      ];
+      if (!box || !button) throw new Error("The dialog is not drawn");
+      expect(
+        box.y + box.height - (button.y + button.height)
+      ).toBeLessThanOrEqual(26);
+
+      // The wheel reaches the last thing the preview says, above the buttons.
+      const offer = dialog.getByRole("button", { name: /Lightning Bolt/ });
+      await dialog.getByRole("heading").hover();
+      await page.mouse.wheel(0, 2_000);
+      await expect(offer).toBeInViewport({ ratio: 1 });
+      // Pressed with the mouse: a button under the footer would fail here.
+      await offer.click();
+      await confirm.click();
+      await expect(dialog.getByText(/Successfully imported/)).toBeVisible();
+    });
+
+    test("bulk edit and the proxy sheets keep their buttons on screen", async ({
+      page,
+    }) => {
+      await openGuestBuilder(page);
+      await searchFor(page, "Sol Ring");
+      await addToMain(page, "Sol Ring").click();
+
+      await page.getByRole("button", { name: "Bulk Edit" }).click();
+      const bulkEdit = page.getByRole("dialog");
+      await expect(
+        bulkEdit.getByRole("button", { name: "Save", exact: true })
+      ).toBeInViewport({ ratio: 1 });
+      await expect(
+        bulkEdit.getByRole("button", { name: "Cancel" })
+      ).toBeInViewport({ ratio: 1 });
+      // The last line of the body scrolls clear of the footer.
+      await bulkEdit.getByRole("heading").hover();
+      await page.mouse.wheel(0, 2_000);
+      const count = await bulkEdit.getByText(/^\d+ lines?$/).boundingBox();
+      const cancel = await bulkEdit
+        .getByRole("button", { name: "Cancel" })
+        .boundingBox();
+      expect(count && cancel && count.y + count.height <= cancel.y).toBe(true);
+      await bulkEdit.getByRole("button", { name: "Cancel" }).click();
+
+      await page.getByRole("button", { name: "Export", exact: true }).click();
+      await page.getByRole("button", { name: /Export Proxy Sheets/i }).click();
+      const proxies = page.getByRole("dialog", { name: "Export Proxy Sheets" });
+      await expect(
+        proxies.getByRole("button", { name: "Print / Save PDF" })
+      ).toBeInViewport({ ratio: 1 });
+    });
+  });
+}

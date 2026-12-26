@@ -49,7 +49,7 @@ import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import {
   DIALOG_CLOSE_TARGET,
-  DIALOG_FOOTER,
+  DIALOG_FOOTER_IN_PADDING,
   DIALOG_POSITION,
 } from "@/components/ui/dialog-layout";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
@@ -228,7 +228,12 @@ function TextImportActions({
 }) {
   const t = useTranslations("deck");
   return (
-    <div className={cn(DIALOG_FOOTER, "flex items-center justify-end gap-2")}>
+    <div
+      className={cn(
+        DIALOG_FOOTER_IN_PADDING,
+        "flex items-center justify-end gap-2"
+      )}
+    >
       <Button type="button" variant="secondary" size="sm" onClick={onClose}>
         {status === "done" || status === "warning"
           ? t("import.close")
@@ -450,7 +455,7 @@ export function ImportDialog({
                 onSuccess={handleClose}
                 onPasteInstead={pasteInstead}
               />
-              <div className={cn(DIALOG_FOOTER, "flex justify-end")}>
+              <div className={cn(DIALOG_FOOTER_IN_PADDING, "flex justify-end")}>
                 <Button
                   type="button"
                   variant="secondary"
