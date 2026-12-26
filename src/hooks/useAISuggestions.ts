@@ -118,7 +118,8 @@ export function useAISuggestions() {
         setAnalysedAt(new Date());
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
-        setResult(null);
+        // The answer read before this attempt is still about the player's deck.
+        setResult(lastResult.current);
       } finally {
         setIsLoading(false);
       }
