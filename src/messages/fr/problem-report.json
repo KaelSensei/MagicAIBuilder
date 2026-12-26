@@ -1,0 +1,76 @@
+{
+  "title": "Signaler un problème",
+  "intro": "Parlez-nous d’un bug, d’une carte ou d’une règle fausse, ou d’une idée. Vous n’avez pas besoin de compte.",
+  "noReply": "Nous ne pouvons pas répondre depuis cette page : écrivez tout ce que nous devons savoir.",
+  "loading": "Chargement du formulaire…",
+  "form": {
+    "kind": "De quoi s’agit-il ?",
+    "kinds": {
+      "bug": "Un bug",
+      "data": "Une carte ou une règle fausse",
+      "suggestion": "Une idée"
+    },
+    "description": "Que s’est-il passé ?",
+    "idea": "Quelle est votre idée ?",
+    "descriptionHint": "{max, number} caractères au plus. N’écrivez ni mot de passe ni information personnelle.",
+    "descriptionMissing": "Écrivez d’abord quelques mots ici.",
+    "expected": "À quoi vous attendiez-vous ? (facultatif)",
+    "attachDeck": "Joindre le numéro de ce deck, pour que l’équipe puisse l’examiner",
+    "send": "Envoyer le rapport",
+    "sending": "Envoi…"
+  },
+  "refused": {
+    "deckUnavailable": "Ce deck ne peut pas être joint : il a été supprimé ou il est privé. Décochez la case, puis renvoyez.",
+    "tooMany": "Vous avez envoyé plusieurs rapports en peu de temps. Votre texte est toujours là : réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+    "failed": "Le rapport n’a pas été envoyé. Votre texte est toujours là : réessayez dans un instant."
+  },
+  "sent": {
+    "title": "Ce qui sera envoyé",
+    "intro": "Cette liste est tout ce que nous conservons, avec l’heure de réception. Les adresses e-mail et les codes secrets sont retirés de votre texte.",
+    "reference": "Référence",
+    "kind": "Sujet",
+    "description": "Votre texte",
+    "expected": "Résultat attendu",
+    "deckId": "Numéro du deck",
+    "page": "Page",
+    "locale": "Langue",
+    "build": "Version du site",
+    "browser": "Navigateur",
+    "browserMajor": "Version du navigateur",
+    "os": "Système",
+    "viewport": "Largeur de la page",
+    "signedIn": "Compte",
+    "errorDigest": "Référence de l’erreur",
+    "errorEventId": "Enregistrement de l’erreur",
+    "other": "Non reconnu",
+    "viewports": {
+      "small": "Moins de 640 px",
+      "medium": "De 640 à 1 024 px",
+      "large": "Plus de 1 024 px"
+    },
+    "account": {
+      "linked": "Lié à votre compte",
+      "anonymous": "Aucun : le rapport est anonyme"
+    }
+  },
+  "received": {
+    "title": "Rapport reçu",
+    "reference": "Sa référence est {reference}.",
+    "another": "Signaler un autre problème",
+    "home": "Retour à l’accueil"
+  },
+  "inbox": {
+    "eyebrow": "Pour l’équipe",
+    "title": "Rapports de problème",
+    "description": "Ce que les joueurs ont signalé à propos du site, du plus récent au plus ancien. Cette page sert seulement à lire : rien n’y modifie un rapport.",
+    "deckReports": "Signalements de decks",
+    "loading": "Chargement des rapports de problème…",
+    "empty": "Aucun rapport de problème ici.",
+    "unreadable": "Les rapports de problème ne peuvent pas être lus pour le moment. Réessayez dans un instant.",
+    "receivedAt": "Reçu",
+    "fromAccount": "Envoyé depuis un compte",
+    "fromVisitor": "Envoyé sans compte",
+    "older": "Rapports plus anciens",
+    "newest": "Rapports les plus récents"
+  }
+}
