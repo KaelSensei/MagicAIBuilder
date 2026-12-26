@@ -9,6 +9,7 @@
  * @module search/QuickAddPhaseMessage
  */
 import { useTranslations } from "next-intl";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 
 /** What the palette shows under the query. */
 export type QuickAddPhase = "idle" | "loading" | "error" | "empty" | "results";
@@ -35,11 +36,7 @@ export function QuickAddPhaseMessage(props: { readonly phase: QuickAddPhase }) {
         </p>
       );
     case "error":
-      return (
-        <p role="alert" className="text-sm text-red-400">
-          {t("quickAdd.error")}
-        </p>
-      );
+      return <ErrorLine className="text-sm">{t("quickAdd.error")}</ErrorLine>;
     case "empty":
       return (
         <p className="text-sm text-[var(--text-secondary)]">

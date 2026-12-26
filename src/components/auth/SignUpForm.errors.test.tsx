@@ -124,6 +124,9 @@ describe("SignUpForm — JSON error answers", () => {
       await screen.findByText("An account with this email already exists")
     ).toBeVisible();
     expect(
+      screen.getByRole("alert").querySelector("[data-status='error']")
+    ).not.toBeNull();
+    expect(
       screen.getByRole("button", { name: "Create Account" })
     ).toBeEnabled();
     expect(signIn).not.toHaveBeenCalled();

@@ -14,6 +14,8 @@
 import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
+import { LOSS_BUTTON_CLASS } from "@/components/playtest/change-tone";
+import { cn } from "@/components/ui/utils";
 import {
   commanderDamageByOpponent,
   isCommanderDamageAmount,
@@ -124,7 +126,7 @@ function OpponentTally({ seat, amount, onChange }: OpponentTallyProps) {
         {t("opponent", { number: seat.opponent })}
       </legend>
       {seat.hasLost && (
-        <p className="clear-both text-xs font-bold text-red-400">{t("lost")}</p>
+        <p className="clear-both text-xs font-bold text-[var(--tone-danger)]">{t("lost")}</p>
       )}
       <ul className="clear-both space-y-1">
         {seat.fromCommanders.map((tally) => (
@@ -185,7 +187,10 @@ function CommanderRow({
             onChange("commanderDamage", opponent, tally.commanderId)
           }
           aria-label={t("recordFrom", { commander, number: opponent })}
-          className="rounded px-2 py-1 bg-red-600/20 text-red-300 transition-colors hover:bg-red-600/40 disabled:cursor-not-allowed disabled:opacity-50"
+          className={cn(
+            "rounded px-2 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+            LOSS_BUTTON_CLASS
+          )}
         >
           {t("record")}
         </button>

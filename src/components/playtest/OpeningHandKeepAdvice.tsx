@@ -2,6 +2,11 @@
 
 import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import {
+  STATUS_TEXT_CLASS,
+  StatusIcon,
+  type Status,
+} from "@/components/ui/StatusIcon";
 import type { DeckCard } from "@/lib/deck/types";
 import type { PlaytestEngine } from "@/lib/playtest/engine";
 import {
@@ -26,19 +31,25 @@ interface OpeningHandKeepAdviceProps {
   readonly context: KeepRulesContext;
 }
 
-function verdictClassName(verdict: KeepVerdict | "noRule"): string {
-  switch (verdict) {
-    case "keep":
-      return "text-emerald-300";
-    case "mulligan":
-      return "text-amber-300";
-    case "judgment":
-      return "text-sky-300";
-    case "noRule":
-      return "text-[var(--text-secondary)]";
-  }
-  const exhaustiveVerdict: never = verdict;
-  return exhaustiveVerdict;
+/** How each verdict stands; a judgment call leaves the choice to the player. */
+const VERDICT_STATUS: Readonly<Record<KeepVerdict, Status>> = {
+  keep: "ok",
+  mulligan: "warn",
+  judgment: "info",
+};
+
+/** The verdict in words, beside the icon of its status. */
+function VerdictLine({ verdict }: { readonly verdict: KeepVerdict }) {
+  const t = useTranslations("builder.playtestEvidence.openingHand.keep");
+  const status = VERDICT_STATUS[verdict];
+  return (
+    <p
+      className={`flex items-center gap-1 text-xs font-semibold ${STATUS_TEXT_CLASS[status]}`}
+    >
+      <StatusIcon status={status} />
+      {t(`verdict.${verdict}`)}
+    </p>
+  );
 }
 
 /**
@@ -87,11 +98,7 @@ function AdviceLines({ advice }: { readonly advice: KeepAdvice }) {
     case "bracket":
       return (
         <>
-          <p
-            className={`text-xs font-semibold ${verdictClassName(advice.verdict)}`}
-          >
-            {t(`verdict.${advice.verdict}`)}
-          </p>
+          <VerdictLine verdict={advice.verdict} />
           <p className="text-xs text-[var(--text-primary)]">
             {t("bracketReason", {
               bracket: advice.bracket,
@@ -115,11 +122,7 @@ function AdviceLines({ advice }: { readonly advice: KeepAdvice }) {
     case "generic":
       return (
         <>
-          <p
-            className={`text-xs font-semibold ${verdictClassName(advice.verdict)}`}
-          >
-            {t(`verdict.${advice.verdict}`)}
-          </p>
+          <VerdictLine verdict={advice.verdict} />
           <p className="text-xs text-[var(--text-primary)]">
             {t(`everyShell.${advice.rule}`)}
           </p>
@@ -131,7 +134,7 @@ function AdviceLines({ advice }: { readonly advice: KeepAdvice }) {
     case "noRule":
       return (
         <>
-          <p className={`text-xs font-semibold ${verdictClassName("noRule")}`}>
+          <p className="text-xs font-semibold text-[var(--text-secondary)]">
             {t("verdict.noRule")}
           </p>
           <p className="text-xs text-[var(--text-secondary)]">

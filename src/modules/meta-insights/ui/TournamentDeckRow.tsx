@@ -31,7 +31,7 @@ export function TournamentDeckRow({ deck }: TournamentDeckRowProps) {
         <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
           {deck.placement && (
             <span
-              className="shrink-0 px-1 rounded bg-amber-500/15 text-amber-300 text-[0.6875rem] font-semibold tabular-nums"
+              className="shrink-0 px-1 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] text-[0.6875rem] font-semibold tabular-nums"
               title={deck.eventLevel ? "★".repeat(deck.eventLevel) : undefined}
             >
               #{deck.placement}

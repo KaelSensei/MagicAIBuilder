@@ -21,20 +21,21 @@ import { useDeckStore } from "@/lib/deck/store";
 
 /**
  * The note button of a card with a note: a row icon button that never hides,
- * in amber, since the note marks the row.
+ * in the text colour, since the note marks the row. A row without one shows the
+ * button on hover only.
  */
 const NOTED_BUTTON_CLASS = cn(
   ROW_ICON_BUTTON_CLASS,
-  "opacity-100 text-amber-400"
+  "opacity-100 text-[var(--text-primary)]"
 );
 
 /**
  * "Add a note": a dimmed row icon button, as the row's other secondary
- * actions, that turns amber under the pointer.
+ * actions, in the text colour under the pointer.
  */
 const ADD_NOTE_BUTTON_CLASS = cn(
   DIMMED_ROW_ICON_BUTTON_CLASS,
-  "hover:text-amber-400"
+  "hover:text-[var(--text-primary)]"
 );
 
 interface CardNoteInlineProps {

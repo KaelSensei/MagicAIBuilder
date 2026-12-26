@@ -94,7 +94,7 @@ export function EdhrecCardsSection({
         </div>
       )}
       {allPopularInDeck && (
-        <output className="block text-xs text-green-400 text-center py-2">
+        <output className="block text-xs text-[var(--tone-success)] text-center py-2">
           {t("meta.allPopularInDeck")}
         </output>
       )}

@@ -62,7 +62,7 @@ export function CardRulingsPanel({ cardId }: CardRulingsPanelProps) {
 
   if (state.status === "error") {
     return (
-      <div className="space-y-1 text-xs text-red-400">
+      <div className="space-y-1 text-xs text-[var(--tone-danger)]">
         <p>{t("error")}</p>
         <button type="button" onClick={handleLoad} className="hover:underline">
           {t("retry")}

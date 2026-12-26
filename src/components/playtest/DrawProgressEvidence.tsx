@@ -18,9 +18,9 @@ function statusClassName(status: DrawProgressStatus): string {
     case "natural":
       return "text-[var(--text-secondary)]";
     case "drawing-extra":
-      return "text-sky-300";
+      return "text-[var(--tone-info)]";
     case "library-empty":
-      return "text-amber-300";
+      return "text-[var(--tone-warning)]";
   }
   const exhaustiveStatus: never = status;
   return exhaustiveStatus;

@@ -9,7 +9,7 @@
  * @module meta-insights/ui/MetaShiftsSection
  */
 import { useFormatter, useTranslations } from "next-intl";
-import { AlertCircle } from "lucide-react";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { MetaShiftsSectionModel } from "@/modules/meta-insights/client/useMetaPanel";
 import { MetaShiftRow } from "./MetaShiftRow";
 import { SkeletonRows } from "./SkeletonRows";
@@ -48,8 +48,8 @@ export function MetaShiftsSection({ shifts }: MetaShiftsSectionProps) {
       {shifts.isLoading && !report && <SkeletonRows count={3} />}
 
       {shifts.error && (
-        <div className="flex items-center gap-1.5 text-red-400 text-xs">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+        <div className="flex items-center gap-1.5 text-[var(--tone-danger)] text-xs">
+          <StatusIcon status="error" />
           {t("meta.shifts.error")}
         </div>
       )}

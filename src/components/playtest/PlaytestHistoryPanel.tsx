@@ -21,9 +21,9 @@ interface PlaytestHistoryPanelProps {
 /** @returns the icon for a trend verdict, or null when there is nothing to claim */
 function TrendIcon({ direction }: { readonly direction: TrendDirection }) {
   if (direction === "improving")
-    return <TrendingUp className="w-3.5 h-3.5 text-green-400" />;
+    return <TrendingUp className="w-3.5 h-3.5 text-[var(--tone-success)]" />;
   if (direction === "declining")
-    return <TrendingDown className="w-3.5 h-3.5 text-red-400" />;
+    return <TrendingDown className="w-3.5 h-3.5 text-[var(--tone-danger)]" />;
   if (direction === "steady")
     return <Minus className="w-3.5 h-3.5 text-[var(--text-secondary)]" />;
   return null;
@@ -167,7 +167,7 @@ export function PlaytestHistoryPanel({ deckId }: PlaytestHistoryPanelProps) {
               <li key={session.id} className="text-[0.6875rem] text-[var(--text-secondary)]">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={{ win: "text-green-400", loss: "text-red-400", draw: "text-[var(--text-secondary)]" }[session.result] ?? "text-[var(--text-secondary)]"}
+                    className={{ win: "text-[var(--tone-success)]", loss: "text-[var(--tone-danger)]", draw: "text-[var(--text-secondary)]" }[session.result] ?? "text-[var(--text-secondary)]"}
                   >
                     {t(`result.${session.result}`)}
                   </span>

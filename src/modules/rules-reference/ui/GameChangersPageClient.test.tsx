@@ -824,11 +824,12 @@ describe("loading and failure", () => {
     const user = userEvent.setup();
     renderWithProviders(<GameChangersPageClient catalogue={CATALOGUE} />);
 
+    const failure = await screen.findByText(
+      "Failed to load data from Scryfall. Please try again in a moment."
+    );
     expect(
-      await screen.findByText(
-        "Failed to load data from Scryfall. Please try again in a moment."
-      )
-    ).toBeInTheDocument();
+      failure.parentElement?.querySelector("[data-status='error']")
+    ).not.toBeNull();
     expect(screen.queryByText(/cards?$/)).toBeNull();
 
     await user.click(tab(BANLIST_TAB));

@@ -205,6 +205,7 @@ describe("SearchResults announces the search to a screen-reader player", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       "Card search is unavailable right now. Try again in a moment."
     );
+    expect(document.querySelector("[data-status='error']")).not.toBeNull();
     const status = screen.getByRole("status");
     expect(status).toBeInstanceOf(HTMLOutputElement);
     expect(status).toHaveAttribute("aria-live", "polite");

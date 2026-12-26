@@ -3,7 +3,7 @@
  * A warning about a deck card as an icon, where a line has no room for words:
  * its words go to a screen reader and to the hover title.
  *
- * Deck building (ui), loaded with the Stacks and Table views.
+ * Deck building (ui), for the lines of the list, Stacks and Table views.
  *
  * @module deck/CardWarning
  */

@@ -55,7 +55,9 @@ describe("SetAutocomplete when the sets cannot be loaded", () => {
 
     await openTheSetField();
 
-    expect(await screen.findByText("Failed to load sets")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Failed to load sets"
+    );
   });
 
   it("says the same during a Scryfall 429 block, without calling fetch", async () => {

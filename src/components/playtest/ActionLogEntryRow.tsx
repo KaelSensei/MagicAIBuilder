@@ -82,7 +82,7 @@ export function ActionLogEntryRow({
         className={cn(
           MIN_TARGET_SIZE,
           TOUCH_MIN_WIDTH,
-          "p-1 text-[var(--text-secondary)] hover:text-red-300"
+          "p-1 text-[var(--text-secondary)] hover:text-[var(--tone-danger)]"
         )}
       >
         <Trash2 className="h-3 w-3" aria-hidden="true" />

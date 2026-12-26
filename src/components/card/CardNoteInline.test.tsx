@@ -40,7 +40,7 @@ describe("the note button on touch screens", () => {
       name: "Edit the note on Sol Ring",
     });
     expect(edit).not.toHaveClass("opacity-0");
-    expect(edit).toHaveClass("text-amber-400");
+    expect(edit).toHaveClass("text-[var(--text-primary)]");
   });
 
   // A touch screen has no hover, so a control revealed on hover alone never

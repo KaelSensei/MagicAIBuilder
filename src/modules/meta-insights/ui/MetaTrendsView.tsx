@@ -13,8 +13,9 @@
  * @module meta-insights/ui/MetaTrendsView
  */
 import { useEffect, useMemo } from "react";
-import { AlertCircle, Loader2, TrendingUp } from "lucide-react";
+import { Loader2, TrendingUp } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { useMetaShifts } from "@/modules/meta-insights/client/useMetaShifts";
 import { buildMetaTrendView, type MetaTrendViewRow } from "@/modules/meta-insights/domain/history";
 
@@ -109,8 +110,8 @@ export function MetaTrendsView({ commanderName }: { readonly commanderName: stri
       {isLoading && <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-text)]" />}
 
       {error && (
-        <p className="flex items-center gap-1.5 text-xs text-red-400">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <p className="flex items-center gap-1.5 text-xs text-[var(--tone-danger)]">
+          <StatusIcon status="error" />
           {t("meta.shifts.error")}
         </p>
       )}
