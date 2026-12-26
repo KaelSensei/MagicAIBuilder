@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { PublicDeckPrimer } from "./PublicDeckPrimer";
@@ -38,6 +44,32 @@ describe("PublicDeckPrimer", () => {
     expect(screen.getByText("Build resources.")).toBeVisible();
     expect(screen.getByRole("list")).toBeVisible();
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  // On a phone, one web address in a line of its own made the whole public deck
+  // page wider than the window. The page itself is measured in
+  // e2e/phone/public-deck.authed.spec.ts.
+  it("lets a long web address wrap wherever the author wrote it", () => {
+    const address = `https://example.com/${"decklist-".repeat(12)}`;
+    render(
+      <PublicDeckPrimer
+        description={[
+          `## ${address}a`,
+          `### ${address}b`,
+          `${address}c`,
+          `- ${address}d`,
+        ].join("\n\n")}
+      />
+    );
+
+    for (const block of [
+      ...screen.getAllByRole("heading"),
+      screen.getByRole("list"),
+      screen.getByText(`${address}c`).closest("p"),
+      ...within(screen.getByRole("navigation")).getAllByRole("link"),
+    ]) {
+      expect(block).toHaveClass("wrap-anywhere");
+    }
   });
 
   it("opens external links safely without changing the public deck page", () => {

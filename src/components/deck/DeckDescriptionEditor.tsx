@@ -134,7 +134,7 @@ export function DeckDescriptionEditor({
         <div className="px-3 pb-3">
           <button
             type="button"
-            className="text-xs text-[var(--text-secondary)] whitespace-pre-wrap cursor-text min-h-[24px] text-left w-full bg-transparent border-none p-0"
+            className="text-xs text-[var(--text-secondary)] whitespace-pre-wrap wrap-anywhere cursor-text min-h-[24px] text-left w-full bg-transparent border-none p-0"
             onClick={handleEdit}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") startEditing();

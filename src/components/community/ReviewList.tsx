@@ -32,10 +32,10 @@ export function ReviewList({ reviews }: ReviewListProps) {
               <UserChip {...review.author} />
               <StarRating value={review.rating} size="sm" />
             </div>
-            <p className="text-sm font-medium text-[var(--text-primary)]">
+            <p className="text-sm font-medium wrap-anywhere text-[var(--text-primary)]">
               {review.title}
             </p>
-            <p className="text-sm text-[var(--text-secondary)] whitespace-pre-wrap">
+            <p className="text-sm text-[var(--text-secondary)] whitespace-pre-wrap wrap-anywhere">
               {review.body}
             </p>
           </li>

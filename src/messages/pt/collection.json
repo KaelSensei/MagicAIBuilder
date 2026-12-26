@@ -275,7 +275,8 @@
         "not-owned": "In a ManaBox list, which holds cards you do not own",
         "ambiguous-printing": "The row names a card, but not which printing",
         "other-card": "The set and number are another card’s",
-        "not-found": "Not found on Scryfall"
+        "not-found": "Not found on Scryfall",
+        "unknown-printing": "No printing of this card has this set and number"
       },
       "copyRows": "Copy these rows",
       "rowsCopied": "Copied!",

@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import React from "react";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -69,7 +71,24 @@ describe("UserMenu list", () => {
   });
 });
 
+/** Whether the app has a page at a locale-free address without parameters. */
+function hasPage(href: string): boolean {
+  return existsSync(join("src/app/[locale]", href, "page.tsx"));
+}
+
 describe("UserMenu links", () => {
+  it("leads nowhere to a page that does not exist", async () => {
+    renderMenu("en");
+
+    await userEvent.click(screen.getByRole("button", { name: "User menu" }));
+
+    const addresses = screen
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href") ?? "");
+    expect(addresses).toContain("/profile");
+    expect(addresses.filter((href) => !hasPage(href))).toEqual([]);
+  });
+
   it("leads a signed-in player to their statistics (I-60 slice 2)", async () => {
     renderMenu("fr");
 

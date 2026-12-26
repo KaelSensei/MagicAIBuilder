@@ -22,8 +22,8 @@
     "eyebrow": "Community library",
     "title": "Saved public decks",
     "description": "Keep useful public decks organized without copying or taking ownership of them.",
-    "saveDeck": "Save deck",
-    "chooseFolder": "Save public deck",
+    "saveDeck": "Save to a folder",
+    "chooseFolder": "Choose a folder",
     "folder": "Folder",
     "unfiled": "Unfiled",
     "close": "Close saved deck menu",
@@ -980,13 +980,10 @@
     "title": "分享套牌",
     "editDeck": "Edit",
     "share": "分享",
-    "public": "公开",
-    "publicLinkActive": "公开链接已启用",
-    "private": "私密",
     "disableSharing": "关闭分享",
     "enableSharing": "开启分享",
     "anyoneCanView": "任何拥有此链接的人都可以查看你的套牌。",
-    "enableToGenerate": "开启分享以生成此套牌的只读公开链接。",
+    "enableToGenerate": "Enable sharing to create a read-only link to this deck, for the people you give it to.",
     "copyLink": "复制链接",
     "copiedLink": "已复制！",
     "copyLinkFailed": "The link could not be copied. Copy it from the address bar.",
@@ -1011,7 +1008,10 @@
     "filterLabel": "Category",
     "layout": "Layout",
     "listView": "List view",
-    "cardsView": "Card view"
+    "cardsView": "Card view",
+    "byLink": "By link",
+    "linkActive": "Share link active",
+    "noLink": "No share link"
   },
   "banlist": {
     "deckWarnings": "Deck warnings",
@@ -1070,7 +1070,7 @@
     "makePrivate": "Make deck private",
     "makePublic": "Make deck public",
     "view": "View",
-    "noUsername": "No username set"
+    "chooseUsername": "Choose a username"
   },
   "rejectedRule": {
     "invalid_structure": "The AI returned an invalid deck structure.",
@@ -1750,7 +1750,8 @@
   "dates": {
     "created": "Created <time>{date}</time>",
     "updatedAgo": "Updated <time>{ago}</time>",
-    "updatedOn": "Updated <time>{date}</time>"
+    "updatedOn": "Updated <time>{date}</time>",
+    "justNow": "just now"
   },
   "savingPause": {
     "title": "Saving is paused",
@@ -1861,7 +1862,7 @@
     },
     "partial": "{read} of your {total} different cards {read, plural, one {was} other {were}} read. The others were not considered.",
     "loading": "Reading your collection. The first time can take a few seconds.",
-    "full": "This deck already has all its cards.",
+    "full": "This deck already holds {count, plural, one {# card} other {# cards}}: there is no slot to fill.",
     "none": "No card you own fills what this deck lacks.",
     "allKeptOut": "A rule keeps out the cards you own that would do what this deck lacks. The list at the end of this page gives the reasons.",
     "emptyCollection": "Your collection is empty, so there is nothing to propose.",
@@ -1981,5 +1982,8 @@
     "none": "No {currency} from Scryfall",
     "source": "Scryfall, not a quote. Read {date}. Neither amount is converted from the other.",
     "stored": "The total value above adds up the dollar prices stored with each card, so it can differ."
+  },
+  "guest": {
+    "defaultName": "Guest Deck"
   }
 }

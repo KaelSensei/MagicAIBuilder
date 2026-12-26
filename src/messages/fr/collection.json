@@ -275,7 +275,8 @@
         "not-owned": "Dans une liste ManaBox, qui contient des cartes que vous ne possédez pas",
         "ambiguous-printing": "La ligne nomme une carte, mais pas son édition",
         "other-card": "L’extension et le numéro sont ceux d’une autre carte",
-        "not-found": "Introuvable sur Scryfall"
+        "not-found": "Introuvable sur Scryfall",
+        "unknown-printing": "Aucune édition de cette carte n’a cette extension et ce numéro"
       },
       "copyRows": "Copier ces lignes",
       "rowsCopied": "Copié !",

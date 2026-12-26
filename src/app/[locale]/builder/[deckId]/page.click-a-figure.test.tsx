@@ -209,7 +209,10 @@ async function openDeck(locale: TestLocale = "en"): Promise<UserEvent> {
     </AppRouterContext.Provider>,
     { session: null, locale }
   );
-  await screen.findByRole("heading", { level: 1, name: "Guest Deck" });
+  await screen.findByRole("heading", {
+    level: 1,
+    name: locale === "fr" ? "Deck invité" : "Guest Deck",
+  });
   // The Game Changers list has answered: the deck's own flag is read against it.
   await screen.findByRole("button", { name: /\d+ \/ \S+ Game Changers$/ });
   return userEvent.setup();

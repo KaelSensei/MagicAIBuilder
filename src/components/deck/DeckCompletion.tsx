@@ -28,6 +28,7 @@ import {
   type CompletionProgress,
 } from "@/hooks/useCompletionWrites";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
+import { countDeckCards } from "@/lib/deck/deck-size";
 import { DeckCompletionAddAll } from "./DeckCompletionAddAll";
 import { DeckCompletionDrops } from "./DeckCompletionDrops";
 import { DeckCompletionFigures } from "./DeckCompletionFigures";
@@ -221,7 +222,9 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
 
 function NothingToPropose({ answer }: { readonly answer: CompletionAnswer }) {
   const t = useTranslations("deck.completion");
-  if (answer.openSlots === 0) return <p>{t("full")}</p>;
+  if (answer.openSlots === 0) {
+    return <p>{t("full", { count: countDeckCards(answer.deck) })}</p>;
+  }
   if (answer.drops.total > 0) return <p>{t("allKeptOut")}</p>;
   if (answer.ownedCards > 0) return <p>{t("none")}</p>;
   return (
