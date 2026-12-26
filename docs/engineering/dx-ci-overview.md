@@ -118,11 +118,15 @@ Each URL runs three times and is judged by its median run (`aggregationMethod: m
 Runs on PRs targeting `staging` or `main`, nightly on `dev` (03:17 UTC) and on demand; not on PRs targeting `dev`. GitHub does not require it, but a promotion waits for it and does not merge when it fails.
 
 ```
-docker compose -f docker-compose.e2e.yml up --build --exit-code-from e2e
-  (Postgres → prisma migrate deploy → next build → Playwright against next start)
-→ upload playwright-report/ and test-results/ as an artifact
-→ docker compose down -v
+"Browser tests", three shards side by side (PLAYWRIGHT_SPEC="--shard=<n>/3"):
+  docker compose -f docker-compose.e2e.yml up --build --exit-code-from e2e
+    (Postgres → prisma migrate deploy → next build → Playwright against next start)
+  → upload playwright-report/ and test-results/ as playwright-report-<n>
+  → docker compose down -v
+→ "Playwright in Docker": passes only when every shard succeeded
 ```
+
+On demand, the `spec` input runs chosen files only: `gh workflow run e2e.yml --ref <branch> -f spec="e2e/<file>.spec.ts"`.
 
 ### `mutation.yml` — Mutation testing (advisory)
 

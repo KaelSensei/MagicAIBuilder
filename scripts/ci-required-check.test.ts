@@ -1,6 +1,7 @@
 // @vitest-environment node
 /**
- * Pins the required check of `.github/workflows/ci.yml`. Branch protection on
+ * Pins the checks that merges wait for: the required check of
+ * `.github/workflows/ci.yml` and the browser suite's of `e2e.yml`. Branch protection on
  * `main` and the merge scripts wait for one check, "Lint, Typecheck, Test,
  * Build", while the work runs in parallel jobs. GitHub counts a skipped
  * required check as passing, so a wrong `needs` or `if` here would let a red
@@ -28,6 +29,7 @@ const REQUIRED_CHECK = "Lint, Typecheck, Test, Build";
 const stepSchema = z.object({
   name: z.string().optional(),
   run: z.string().optional(),
+  env: z.record(z.string(), z.unknown()).optional(),
   if: z.unknown().optional(),
   "continue-on-error": z.unknown().optional(),
 });
@@ -57,83 +59,107 @@ const { load } = z
   })
   .parse(requireFromEslintrc("js-yaml"));
 
-const { jobs } = workflowSchema.parse(
-  load(readFileSync(join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8"))
-);
+/** A workflow and the one job of it that gives the verdict. */
+interface Gate {
+  readonly file: string;
+  readonly check: string;
+}
 
-/** The one job that carries the required name, with its id. */
-function requiredJob(): readonly [string, Job] {
-  const [found, ...others] = Object.entries(jobs).filter(
-    ([, job]) => job.name === REQUIRED_CHECK
+const CI: Gate = { file: "ci.yml", check: REQUIRED_CHECK };
+/** The check `promote.sh land` waits for on a promotion, beside the required one. */
+const E2E: Gate = { file: "e2e.yml", check: "Playwright in Docker" };
+
+function jobsOf({ file }: Gate): Readonly<Record<string, Job>> {
+  const path = join(REPO_ROOT, ".github", "workflows", file);
+  return workflowSchema.parse(load(readFileSync(path, "utf8"))).jobs;
+}
+
+/** The one job that carries the check's name, with its id. */
+function verdictJob(gate: Gate): readonly [string, Job] {
+  const [found, ...others] = Object.entries(jobsOf(gate)).filter(
+    ([, job]) => job.name === gate.check
   );
   if (!found || others.length > 0)
-    throw new Error(`ci.yml must have exactly one job "${REQUIRED_CHECK}"`);
+    throw new Error(`${gate.file} must have exactly one job "${gate.check}"`);
   return found;
 }
 
-/** Every job but the required one: the jobs that do the work. */
-function workJobs(): readonly (readonly [string, Job])[] {
-  const [requiredId] = requiredJob();
-  return Object.entries(jobs).filter(([id]) => id !== requiredId);
+/** Every job but the one that gives the verdict: the jobs that do the work. */
+function workJobs(gate: Gate): readonly (readonly [string, Job])[] {
+  const [verdictId] = verdictJob(gate);
+  return Object.entries(jobsOf(gate)).filter(([id]) => id !== verdictId);
 }
 
 /** Every step of the jobs that do the work. */
-function workSteps(): readonly Step[] {
-  return workJobs().flatMap(([, job]) => job.steps);
+function workSteps(gate: Gate): readonly Step[] {
+  return workJobs(gate).flatMap(([, job]) => job.steps);
 }
 
 /** The exit code of the verdict step's script, given the needed jobs' results. */
-function verdict(results: string): number | null {
-  const [, job] = requiredJob();
+function verdict(gate: Gate, results: string): number | null {
+  const [, job] = verdictJob(gate);
   const script = job.steps.find((step) => step.run !== undefined)?.run;
-  if (script === undefined) throw new Error("the required job runs no script");
+  if (script === undefined) throw new Error("the verdict job runs no script");
   // `bash -e` is how GitHub runs a `run:` step on Linux.
   return spawnSync("bash", ["-e", "-c", script], {
     env: { ...process.env, NEEDS: "{}", RESULTS: results },
   }).status;
 }
 
-describe("the required check of ci.yml", () => {
+describe.each([CI, E2E])("the check $check of $file", (gate) => {
   it("needs every other job, so that none can fail unseen", () => {
-    const [, job] = requiredJob();
+    const [, job] = verdictJob(gate);
 
     expect(job.needs.toSorted()).toEqual(
-      workJobs()
+      workJobs(gate)
         .map(([id]) => id)
         .toSorted()
     );
   });
 
   it("runs even when a job it needs failed, since a skipped check passes", () => {
-    const [, job] = requiredJob();
+    const [, job] = verdictJob(gate);
 
     expect(job.if).toBe("always()");
   });
 
   it("passes when every job succeeded", () => {
-    expect(verdict("success success success success")).toBe(0);
+    expect(verdict(gate, "success success success success")).toBe(0);
   });
 
   it.each(["failure", "cancelled", "skipped"])(
     "fails when one job ended as %s, wherever it stands",
     (result) => {
-      expect(verdict(`${result} success success`)).toBe(1);
-      expect(verdict(`success success ${result}`)).toBe(1);
+      expect(verdict(gate, `${result} success success`)).toBe(1);
+      expect(verdict(gate, `success success ${result}`)).toBe(1);
     }
   );
 
   it("fails when it is given no result at all", () => {
-    expect(verdict("")).toBe(1);
+    expect(verdict(gate, "")).toBe(1);
   });
 });
 
-describe("the jobs that the required check needs", () => {
-  it("never report a failure as a success", () => {
-    const forgiving = workJobs().filter(
-      ([, job]) => job["continue-on-error"] !== undefined
-    );
+describe("the jobs that the checks need", () => {
+  it.each([CI, E2E])(
+    "never report a failure as a success, in $file",
+    (gate) => {
+      const forgiving = workJobs(gate).filter(
+        ([, job]) => job["continue-on-error"] !== undefined
+      );
 
-    expect(forgiving).toEqual([]);
+      expect(forgiving).toEqual([]);
+    }
+  );
+
+  it("run every shard of the browser suite", () => {
+    const run = workSteps(E2E).find(({ env }) => env?.PLAYWRIGHT_SPEC);
+
+    expect(run?.env?.PLAYWRIGHT_SPEC).toBe(
+      "${{ inputs.spec }} --shard=${{ matrix.shard }}/${{ strategy.job-total }}"
+    );
+    expect(run?.if).toBeUndefined();
+    expect(run?.["continue-on-error"]).toBeUndefined();
   });
 
   it.each([
@@ -146,7 +172,7 @@ describe("the jobs that the required check needs", () => {
     "pnpm build",
     "node scripts/check-bundle-budget.mjs",
   ])("run `%s` as a blocking step", (command) => {
-    const step = workSteps().find(({ run }) => run === command);
+    const step = workSteps(CI).find(({ run }) => run === command);
 
     expect(step).toBeDefined();
     expect(step?.if).toBeUndefined();
