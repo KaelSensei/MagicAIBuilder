@@ -33,6 +33,7 @@ import { useCardSearchResults } from "@/hooks/useCardSearchResults";
 import { useAddCardWithNotice } from "@/hooks/useAddCardWithNotice";
 import { useDeckDuplication } from "@/hooks/useDeckDuplication";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { useShownDeckName } from "@/hooks/useShownDeckName";
 import { Header } from "@/components/layout/Header";
 import { SearchBar } from "@/components/search/SearchBar";
 import { SearchFilters } from "@/components/search/SearchFilters";
@@ -348,6 +349,7 @@ export default function BuilderPage() {
 
   const setActiveDeck = useDeckStore((s) => s.setActiveDeck);
   const addCard = useAddCardWithNotice();
+  const nameOnPage = useShownDeckName();
   const removeCard = useDeckStore((s) => s.removeCard);
   const setCommander = useDeckStore((s) => s.setCommander);
   const setPartner = useDeckStore((s) => s.setPartner);
@@ -880,8 +882,10 @@ export default function BuilderPage() {
     );
   }
 
+  const shownName = nameOnPage(deck.name);
+
   const handleStartEditName = () => {
-    setNameInput(deck.name);
+    setNameInput(shownName);
     setIsEditingName(true);
     setIsInputFocused(true);
     setTimeout(() => {
@@ -900,7 +904,7 @@ export default function BuilderPage() {
   const commitDeckName = (rawName: string) => {
     const trimmed = rawName.trim();
     endDeckRename();
-    if (!trimmed || trimmed === deck.name) return;
+    if (!trimmed || trimmed === shownName) return;
     void renameDeck(deckId, trimmed);
   };
 
@@ -1071,10 +1075,10 @@ export default function BuilderPage() {
                 {/* Truncates on a phone; the full name stays in its tooltip
                     and the accessible name (I-117 requirement 3.2). */}
                 <span
-                  title={deck.name}
+                  title={shownName}
                   className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)]"
                 >
-                  {deck.name}
+                  {shownName}
                 </span>
                 {/* Shown on keyboard focus too: on hover alone, a keyboard
                     player never saw the cue (design audit S10). */}

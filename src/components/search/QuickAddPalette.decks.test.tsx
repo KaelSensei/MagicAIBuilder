@@ -297,6 +297,14 @@ describe("QuickAddPalette, the deck kept in this browser", () => {
     expect(push.mock.calls[0]?.[0]).toMatch(/\/builder\/guest$/);
   });
 
+  it("offers it, and finds it, under its French name", async () => {
+    const user = userEvent.setup();
+    renderInBuilder(<Palette />, { session: SIGNED_IN, locale: "fr" });
+    await user.type(screen.getByRole("combobox"), "invité");
+
+    expect(await optionsOf("Vos decks")).toEqual(["Deck invitéOuvrir"]);
+  });
+
   it("does not offer it to a guest who has it open, and asks the server nothing", async () => {
     useDeckStore.setState({ activeDeckId: GUEST_DECK_ID });
     const user = userEvent.setup();

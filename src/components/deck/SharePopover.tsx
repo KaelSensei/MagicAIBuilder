@@ -75,14 +75,14 @@ function useCloseOnOutsideOrEscape(
 }
 
 /** Says on the trigger that a share link is live; `id` lets it describe the button. */
-function PublicBadge({ id }: { readonly id: string }) {
+function ByLinkBadge({ id }: { readonly id: string }) {
   const t = useTranslations("deck");
   return (
     <span
       id={id}
       className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[0.6875rem] leading-none font-medium text-[var(--text-primary)]"
     >
-      {t("share.public")}
+      {t("share.byLink")}
     </span>
   );
 }
@@ -91,7 +91,7 @@ function PublicBadge({ id }: { readonly id: string }) {
  * The "Share" button of the deck action row and its popover.
  *
  * The trigger is named "Share" for assistive technology whatever its label
- * shows, and a "Public" badge describes it while a link is live. Opening the
+ * shows, and a "By link" badge describes it while a link is live. Opening the
  * popover on an already-shared deck recovers the link's URL, which the owner's
  * deck does not carry.
  */
@@ -151,7 +151,7 @@ export function SharePopover({
       >
         <Share2 className="w-3 h-3" />
         <span className={labelClassName}>{t("share.share")}</span>
-        {link.isEnabled && <PublicBadge id={badgeId} />}
+        {link.isEnabled && <ByLinkBadge id={badgeId} />}
       </button>
 
       {open && menu.status === "ready" && (

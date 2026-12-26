@@ -17,6 +17,7 @@
 import { useSession } from "next-auth/react";
 import { useMemo } from "react";
 import { useOtherDecks } from "@/hooks/useOtherDecks";
+import { useShownDeckName } from "@/hooks/useShownDeckName";
 import { useRouter } from "@/i18n/navigation";
 import { findDecksByName } from "@/lib/deck/find-decks-by-name";
 import { readClaimableGuestDeck } from "@/lib/deck/guest-claim";
@@ -48,11 +49,12 @@ function useBrowserDeck(
   enabled: boolean,
   openDeckId: string
 ): readonly QuickAddDeck[] {
+  const shownName = useShownDeckName();
   return useMemo(() => {
     if (!enabled || isGuestDeckId(openDeckId)) return [];
     const kept = readClaimableGuestDeck()?.deck;
-    return kept ? [{ id: kept.id, name: kept.name }] : [];
-  }, [enabled, openDeckId]);
+    return kept ? [{ id: kept.id, name: shownName(kept.name) }] : [];
+  }, [enabled, openDeckId, shownName]);
 }
 
 /**

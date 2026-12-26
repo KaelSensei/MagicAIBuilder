@@ -44,6 +44,16 @@ describe("guest decks set aside", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("names a deck the player never named in their language", async () => {
+    setDeckAside(deckNamed(createGuestDeck().name, "2026-12-01T10:00:00.000Z"));
+    renderWithProviders(<GuestDecksAsideSlot />, { locale: "fr" });
+
+    expect(
+      await screen.findByRole("button", { name: /Deck invité$/ })
+    ).toBeVisible();
+    expect(screen.getByText("Deck invité, 1 carte")).toBeVisible();
+  });
+
   it("opens a deck again, and the open one takes its place", async () => {
     setDeckAside(deckNamed("My brew", "2026-12-01T10:00:00.000Z"));
     saveGuestDeck(deckNamed("Sample", "2026-12-02T10:00:00.000Z"));

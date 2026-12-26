@@ -34,6 +34,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on a sample deck",
   },
   {
+    file: "src/components/deck/ChooseUsernameLink.tsx",
+    loadedBy: "src/components/deck/DeckVisibilityToggle.tsx",
+    shown: "under the switch of a public deck whose owner has no username",
+  },
+  {
     file: "src/components/onboarding/GuestDecksAside.tsx",
     loadedBy: "src/components/onboarding/GuestDecksAsideSlot.tsx",
     shown: "at the top of the guest builder, once a deck was set aside",

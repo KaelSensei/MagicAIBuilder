@@ -4,7 +4,7 @@
  *
  * "Now" is fixed through the system clock, which next-intl's `useNow` reads.
  */
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
 import {
@@ -60,6 +60,42 @@ describe("DeckDatesLine", () => {
     expect(screen.getByText("2 days ago")).toHaveAttribute(
       "datetime",
       TWO_DAYS_AGO
+    );
+  });
+
+  // The line keeps the instant it was mounted at, so a save made afterwards read
+  // "Updated in 24 seconds".
+  it.each([
+    ["after the line was shown", "2026-11-21T12:00:24.000Z"],
+    ["at the same instant", "2026-11-21T12:00:00.000Z"],
+    ["59 seconds before", "2026-11-21T11:59:01.000Z"],
+  ])("says that a deck saved %s was updated just now", (_case, updatedAt) => {
+    renderWithIntl(<DeckDatesLine updatedAt={updatedAt} />, { locale: "fr" });
+
+    expect(screen.getByText(/^Mis à jour/)).toHaveTextContent(
+      /^Mis à jour à l’instant$/
+    );
+  });
+
+  it("counts from a full minute", () => {
+    renderWithIntl(<DeckDatesLine updatedAt="2026-11-21T11:59:00.000Z" />);
+
+    expect(screen.getByText(/^Updated/)).toHaveTextContent(
+      "Updated 1 minute ago"
+    );
+  });
+
+  it("moves on while the page stays open", () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(NOW);
+    renderWithIntl(<DeckDatesLine updatedAt={NOW} />);
+    expect(screen.getByText(/^Updated/)).toHaveTextContent("Updated just now");
+
+    act(() => vi.advanceTimersByTime(5 * 60_000));
+
+    expect(screen.getByText(/^Updated/)).toHaveTextContent(
+      "Updated 5 minutes ago"
     );
   });
 

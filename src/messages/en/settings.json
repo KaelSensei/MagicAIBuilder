@@ -58,6 +58,25 @@
       "body": "Your decks, your collection and everything else tied to the account are gone, and this browser is signed out. Other devices are signed out the next time they use the site.",
       "delay": "A public page of yours can stay visible for up to a minute.",
       "home": "Back to the home page"
+    },
+    "username": {
+      "heading": "Username",
+      "explain": "Your public page lists your public decks. Its address ends with your username.",
+      "changeMovesPage": "If you change it, links to your old page will stop working.",
+      "label": "Your username",
+      "rules": "{min} to {max} characters: letters without accents, digits, hyphens and underscores. Capitals become lowercase.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Your username is {username}.",
+      "viewPage": "See my public page",
+      "refused": {
+        "length": "Use {min} to {max} characters.",
+        "characters": "Use only letters without accents, digits, hyphens and underscores.",
+        "taken": "Another player already has this username. Choose another one.",
+        "invalid": "This username is not accepted. Check the rules below.",
+        "signed-out": "You are no longer signed in. Sign in again, then retry.",
+        "failed": "Your username could not be saved. Try again in a moment."
+      }
     }
   },
   "notifications": {

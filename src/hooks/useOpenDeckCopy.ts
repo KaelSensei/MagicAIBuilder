@@ -10,6 +10,7 @@
  */
 import { useRef, useState } from "react";
 import { getSession, useSession } from "next-auth/react";
+import { useShownDeckName } from "@/hooks/useShownDeckName";
 import { useToastStore } from "@/hooks/useToast";
 import { useRouter } from "@/i18n/navigation";
 import type { OpenWorkingCopyOutcome } from "@/lib/precon/open-working-copy";
@@ -37,6 +38,7 @@ export interface DeckCopyOpening {
 export function useOpenDeckCopy<Id extends string>() {
   const router = useRouter();
   const { status } = useSession();
+  const shownName = useShownDeckName();
   const addToast = useToastStore((state) => state.add);
   const isOpening = useRef(false);
   const [openingId, setOpeningId] = useState<Id | null>(null);
@@ -57,7 +59,7 @@ export function useOpenDeckCopy<Id extends string>() {
       "success",
       outcome.setAside === null
         ? texts.opened
-        : texts.openedAside(outcome.setAside)
+        : texts.openedAside(shownName(outcome.setAside))
     );
     router.push(`/builder/${outcome.deckId}`);
     return true;

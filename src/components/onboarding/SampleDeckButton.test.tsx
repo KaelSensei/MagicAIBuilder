@@ -113,6 +113,22 @@ describe("SampleDeckButton", () => {
     );
   });
 
+  it("names that deck in the player's language when they never named it", async () => {
+    saveGuestDeck({
+      ...createGuestDeck(),
+      cards: [aDeckCard({ name: "Island" })],
+    });
+    const { button } = renderButton("fr");
+
+    await userEvent.click(button);
+
+    await waitFor(() =>
+      expect(toasts()).toEqual([
+        ["success", expect.stringContaining("« Deck invité »")],
+      ])
+    );
+  });
+
   it("mentions no deck set aside when it replaces a sample left as it was", async () => {
     const first = renderButton();
     await userEvent.click(first.button);

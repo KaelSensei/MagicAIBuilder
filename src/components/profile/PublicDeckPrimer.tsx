@@ -71,7 +71,7 @@ function PrimerContents({
         <a
           key={heading.id}
           href={`#${heading.id}`}
-          className="text-xs text-[var(--text-secondary)] hover:text-[var(--accent-text)]"
+          className="text-xs wrap-anywhere text-[var(--text-secondary)] hover:text-[var(--accent-text)]"
         >
           {heading.text}
         </a>

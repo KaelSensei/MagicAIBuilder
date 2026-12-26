@@ -102,7 +102,7 @@ describe("SharePopover", () => {
     renderWithIntl(<SharePopover deckId={DECK_ID} initialShareEnabled />);
 
     expect(screen.getByRole("button", { name: "Share" })).toHaveTextContent(
-      "Public"
+      "By link"
     );
     await userEvent.click(screen.getByRole("button", { name: "Share" }));
 
@@ -113,6 +113,40 @@ describe("SharePopover", () => {
       await screen.findByRole("textbox", { name: "Share link" })
     ).toHaveValue(SHARE_URL);
     expect(sent).toEqual(["POST"]);
+  });
+
+  // A link opens the deck to whoever holds it; it does not make the deck public,
+  // which is the other switch. The badge and the panel said "Public" all the same.
+  it.each([
+    ["en", "Share", "ShareBy link", "Share link active"],
+    ["fr", "Partager", "PartagerPar lien", "Lien de partage actif"],
+  ] as const)(
+    "says a deck with a live link is shared by link, never that it is public (%s)",
+    async (locale, share, shown, status) => {
+      renderWithIntl(<SharePopover deckId={DECK_ID} initialShareEnabled />, {
+        locale,
+      });
+      const button = screen.getByRole("button", { name: share });
+      expect(button).toHaveTextContent(shown);
+
+      await userEvent.click(button);
+
+      const panel = screen.getByRole("dialog");
+      expect(panel).toHaveTextContent(status);
+      expect(panel).not.toHaveTextContent(/public|privé|private/i);
+    }
+  );
+
+  it("does not call a deck without a link private: it may be public", async () => {
+    renderWithIntl(
+      <SharePopover deckId={DECK_ID} initialShareEnabled={false} />
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+
+    const panel = screen.getByRole("dialog");
+    expect(panel).toHaveTextContent("No share link");
+    expect(panel).not.toHaveTextContent(/public|private/i);
   });
 
   it("keeps the link when the server refuses to revoke it", async () => {

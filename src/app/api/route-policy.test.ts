@@ -159,7 +159,7 @@ const ROUTE_POLICIES: Readonly<
   "user/onboarding": { GET: "session", POST: "session", DELETE: "session" },
   "user/profile": { GET: "session", PATCH: "session", DELETE: "session" },
   "user/stats": { GET: "session" },
-  "user/username": { PATCH: "session" },
+  "user/username": { GET: "session", PATCH: "session" },
   "users/[username]": { GET: "optional-viewer" },
   "v1/collection": { GET: "api-key" },
   "v1/decks": { GET: "api-key" },

@@ -192,6 +192,46 @@ describe("GuestDeckClaimOffer", () => {
     expect(storedGuestDeck()).toBeNull();
   });
 
+  // Every guest deck was offered, then saved to the account, as "Guest Deck".
+  it("names a deck the player never named in their language, in the offer and in the account", async () => {
+    saveGuestDeck({ ...guestDeck(), name: createGuestDeck().name });
+    fetchMock.mockResolvedValueOnce(created());
+    renderWithIntl(<GuestDeckClaimOffer placement="floating" />, {
+      locale: "fr",
+    });
+
+    expect(await screen.findByText(/^« Deck invité »/)).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Enregistrer dans mon compte" })
+    );
+    await screen.findByRole("status");
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      name: "Deck invité",
+    });
+  });
+
+  it("sends the same key in every language, so a retry never saves a second copy", async () => {
+    saveGuestDeck({ ...guestDeck(), name: createGuestDeck().name });
+    fetchMock.mockImplementation(
+      async () => new Response(null, { status: 503 })
+    );
+    for (const locale of ["fr", "en"] as const) {
+      const offer = renderWithIntl(
+        <GuestDeckClaimOffer placement="floating" />,
+        { locale }
+      );
+      fireEvent.click((await screen.findAllByRole("button"))[0]);
+      await screen.findByRole("alert");
+      offer.unmount();
+    }
+
+    const [inFrench, inEnglish] = postedKeys();
+    expect(inFrench).toMatch(/^guest-claim-/);
+    expect(inFrench).toBe(inEnglish);
+  });
+
   // I-40 requirement 2.1: an installed app draws under the home indicator and, in landscape, the
   // notch, so the floating offer keeps its 1rem margins on top of the bottom and side insets.
   it("floats clear of the bottom and side safe-area insets", async () => {

@@ -10,6 +10,11 @@
 import type { Deck } from "./types";
 
 export const GUEST_DECK_ID = "guest";
+/**
+ * What a guest deck is stored as until its player names it. Browsers hold decks
+ * under it: `useShownDeckName` translates it on the page, and it never changes.
+ */
+export const DEFAULT_GUEST_DECK_NAME = "Guest Deck";
 export const GUEST_DECK_STORAGE_KEY = "magic-ai-builder:guest-deck:v1";
 
 interface StoredGuestDeck extends Omit<Deck, "createdAt" | "updatedAt"> {
@@ -27,7 +32,7 @@ export function createGuestDeck(): Deck {
   const now = new Date();
   return {
     id: GUEST_DECK_ID,
-    name: "Guest Deck",
+    name: DEFAULT_GUEST_DECK_NAME,
     commander: null,
     partner: null,
     companion: null,

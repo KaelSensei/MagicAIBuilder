@@ -12,7 +12,7 @@
  *
  * @module components/ui/Input
  */
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, Ref } from "react";
 import { focusRingClassName } from "@/components/ui/focus";
 import { cn } from "@/components/ui/utils";
 
@@ -21,6 +21,11 @@ export const fieldShellClassName = `rounded-[var(--radius-control)] border borde
 
 /** Same chrome as a field, with a larger radius so multiline text stays readable. */
 export const textAreaShellClassName = `w-full resize-y rounded-[var(--lumen-radius-lg)] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)] shadow-[var(--lumen-shadow-sm)] transition-[border-color,box-shadow] placeholder:text-[var(--text-secondary)] focus-visible:border-[var(--focus-ring)] ${focusRingClassName}`;
+
+interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  /** The `<input>` itself, for a caller that gives it focus. */
+  readonly ref?: Ref<HTMLInputElement>;
+}
 
 /**
  * Single-line Lumen field.
@@ -32,7 +37,7 @@ export function Input({
   className,
   type = "text",
   ...props
-}: Readonly<InputHTMLAttributes<HTMLInputElement>>) {
+}: Readonly<InputProps>) {
   return (
     <input
       type={type}
