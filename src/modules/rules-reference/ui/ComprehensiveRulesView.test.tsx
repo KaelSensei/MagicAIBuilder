@@ -93,7 +93,7 @@ describe("ComprehensiveRulesView", () => {
 
     expect(
       screen.getByText(
-        "Les règles complètes officielles de Magic: The Gathering. En vigueur depuis le 6 novembre 2026."
+        "Les règles complètes officielles de Magic: The Gathering, dans leur texte anglais. En vigueur depuis le 6 novembre 2026."
       )
     ).toBeInTheDocument();
   });
@@ -118,7 +118,11 @@ describe("ComprehensiveRulesView", () => {
       })
     );
 
-    expect(screen.getByText("Aucune règle trouvée.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Aucune règle trouvée. Le texte est en anglais : cherchez « commander » plutôt que « commandant »."
+      )
+    ).toBeInTheDocument();
   });
 
   it("tells an English reader that no rule matches the search", async () => {

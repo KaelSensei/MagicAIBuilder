@@ -9,7 +9,7 @@
   "searchPlaceholder": "Rechercher une carte…",
   "loading": "Chargement depuis Scryfall…",
   "error": "Impossible de charger les données depuis Scryfall. Veuillez réessayer dans un instant.",
-  "resultsCount": "{count, plural, =1 {1 carte} other {# cartes}}",
+  "resultsCount": "{count, plural, one {# carte} other {# cartes}}",
   "resultsFor": "pour « {query} »",
   "noCards": "Aucune carte trouvée.",
   "badges": {
@@ -34,14 +34,14 @@
   "comprehensive": {
     "tabLabel": "Règles complètes",
     "title": "Règles complètes",
-    "subtitle": "Les règles complètes officielles de Magic: The Gathering.",
+    "subtitle": "Les règles complètes officielles de Magic: The Gathering, dans leur texte anglais.",
     "effectiveDate": "En vigueur depuis le {date}.",
     "contents": "Sommaire",
     "glossary": "Glossaire",
     "search": "Rechercher dans les règles",
     "searchPlaceholder": "Rechercher dans les règles et le glossaire...",
     "searchResults": "Résultats de recherche",
-    "noResults": "Aucune règle trouvée.",
+    "noResults": "Aucune règle trouvée. Le texte est en anglais : cherchez « commander » plutôt que « commandant ».",
     "ruleLink": "Lien vers la règle {rule}"
   },
   "changes": {
