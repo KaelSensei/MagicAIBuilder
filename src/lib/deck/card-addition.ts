@@ -19,7 +19,7 @@ import { copiesWithinLimit } from "./multiples";
  * - `basic-land-held`: the zone already holds this basic land, and the add states no number of
  *   copies (a single click).
  */
-type CardAdditionRefusal =
+export type CardAdditionRefusal =
   | { readonly kind: "at-copy-limit"; readonly format: DeckFormat }
   | { readonly kind: "basic-land-held" };
 
@@ -77,7 +77,8 @@ export type CardAdditionPlan =
  * Decides how many copies an add writes.
  *
  * A single click on a basic land the deck already holds stays refused: its number is set on the
- * row, and a search result that raised it would change a mana base by accident. An add that
+ * row, and a search result that raised it would change a mana base by accident. The caller tells
+ * the player where to set it (`useRefusedAddNotice`), since the press looks lost. An add that
  * states its number, as an import does, always counts (CR 903.5b and CR 100.2a exempt basic lands).
  *
  * @param request - The copies asked for and the deck's room, format and held basic land

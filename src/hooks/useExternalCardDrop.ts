@@ -9,7 +9,7 @@
  * and its queue, never at the dropped address, and added with the store's `addCard`, which
  * applies the copy limit, the warnings and the undo entry as for any other add. A card the deck
  * already holds at its copy limit, counted across the zones the limit covers, is reported before
- * the add, since `addCard` skips it silently.
+ * the add; a basic land its zone already holds, after it.
  *
  * Off while a dialog is open, and a paste into a text field stays the field's own.
  *
@@ -22,7 +22,7 @@ import {
   type ExternalCardReference,
 } from "@/lib/deck/external-card-link";
 import { isAtCopyLimit } from "@/lib/deck/at-copy-limit";
-import type { DeckFormat } from "@/lib/deck/formats";
+import type { CardAdditionRefusal } from "@/lib/deck/card-addition";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckZone } from "@/lib/deck/types";
 import { cardsFromZoneSource } from "@/lib/deck/zone-source";
@@ -42,9 +42,9 @@ export type ExternalCardDropOutcome =
       readonly zone: DeckZone;
     }
   | {
-      readonly kind: "at-copy-limit";
+      readonly kind: "refused";
       readonly cardName: string;
-      readonly format: DeckFormat;
+      readonly refusal: CardAdditionRefusal;
     }
   | { readonly kind: "unreadable-link" }
   | { readonly kind: "lookup-failed" }
@@ -149,8 +149,8 @@ function copiesInZone(cardName: string, zone: DeckZone): number {
 /**
  * Looks the card up and adds it. A Scryfall printing was chosen by the player, so it is added as
  * an explicit printing; a name takes the add's default (an owned printing first). A card already
- * at its copy limit is reported and not added. The add is reported only when the zone gained a
- * copy: `addCard` reports a failed save itself.
+ * at its copy limit, or a basic land the zone already holds, is reported and not added. The add is
+ * reported only when the zone gained a copy: `addCard` reports a failed save itself.
  */
 async function addReferencedCard(
   reference: CardReference,
@@ -167,15 +167,19 @@ async function addReferencedCard(
   const deck = useDeckStore.getState().getActiveDeck();
   if (deck !== null && isAtCopyLimit(deck, card, zone)) {
     onOutcome({
-      kind: "at-copy-limit",
+      kind: "refused",
       cardName: card.name,
-      format: deck.format,
+      refusal: { kind: "at-copy-limit", format: deck.format },
     });
     return;
   }
   const before = copiesInZone(card.name, zone);
   const printing = reference.kind === "name" ? undefined : "explicit";
-  await useDeckStore.getState().addCard(card, { zone, printing });
+  const result = await useDeckStore.getState().addCard(card, { zone, printing });
+  if (result.kind === "basic-land-held") {
+    onOutcome({ kind: "refused", cardName: card.name, refusal: result });
+    return;
+  }
   if (copiesInZone(card.name, zone) > before) {
     onOutcome({ kind: "added", cardName: card.name, zone });
   }

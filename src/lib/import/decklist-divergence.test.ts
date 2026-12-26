@@ -5,7 +5,8 @@
  * (`lib/deck/import.ts`) serves the paste dialog and bulk edit;
  * `parsePlainTextDecklist` (`lib/import/decklist-parse.ts`) serves the URL
  * importers (TappedOut, MTGTop8, MTGDecks, AetherHub). They disagree on the
- * Commander section, on count-less lines and on comments. Both read a line's
+ * Commander section, on count-less lines and on comments. Both read the headings of
+ * `lib/deck/decklist-headings.ts`, a line's
  * printing, finish mark and Archidekt category through `lib/deck/line-printing.ts`, and its
  * commander mark, tags and label through `lib/deck/line-marks.ts`.
  *
@@ -490,17 +491,12 @@ const CORPUS: readonly CorpusCase[] = [
   fixtureCase("type-group-headings.txt", {
     source:
       "a list grouped by card type with counted group headings, as deck sites print it on screen",
-    paste: pasteResult(
-      { commander: "Atraxa, Praetors' Voice", partner: "Creatures" },
-      [
-        pasted(1, "Birds of Paradise"),
-        pasted(1, "Llanowar Elves"),
-        pasted(1, "Artifacts"),
-        pasted(1, "Sol Ring"),
-        pasted(1, "Lands"),
-        pasted(8, "Forest"),
-      ]
-    ),
+    paste: pasteResult({ commander: "Atraxa, Praetors' Voice" }, [
+      pasted(1, "Birds of Paradise"),
+      pasted(1, "Llanowar Elves"),
+      pasted(1, "Sol Ring"),
+      pasted(8, "Forest"),
+    ]),
     url: [
       fetched("commander", 1, "Atraxa, Praetors' Voice"),
       fetched("main", 1, "Birds of Paradise"),
@@ -508,11 +504,8 @@ const CORPUS: readonly CorpusCase[] = [
       fetched("main", 1, "Sol Ring"),
       fetched("main", 8, "Forest"),
     ],
-    od04: [
-      {
-        open: "with count-less lines read as one copy, a group heading such as `Creatures (2)` becomes a card; the paste parser even makes the first one the partner. B2-27 must recognise group headings or the URL parser's behaviour here regresses",
-      },
-    ],
+    // Both read the group headings of `lib/deck/decklist-headings.ts`; B2-27 keeps them.
+    od04: [],
   }),
   {
     fixture: "501 generated lines",
@@ -593,7 +586,7 @@ describe("decklist parser divergence corpus", () => {
     }
   );
 
-  it("currently files different cards in different slots for 7 of the 14 inputs (pinned; OD-04 and B2-27 settle it)", () => {
+  it("currently files different cards in different slots for 6 of the 14 inputs (pinned; OD-04 and B2-27 settle it)", () => {
     const divergent = CORPUS.filter(({ input }) => !parsersAgree(input)).map(
       ({ fixture }) => fixture
     );
@@ -605,7 +598,6 @@ describe("decklist parser divergence corpus", () => {
       "comments-and-notes.txt",
       "split-double-faced-and-adventure-names.txt",
       "printings.txt",
-      "type-group-headings.txt",
     ]);
   });
 

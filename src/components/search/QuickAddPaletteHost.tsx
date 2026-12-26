@@ -49,7 +49,8 @@ interface QuickAddPaletteHostProps {
   readonly open: boolean;
   readonly onOpenChange: Dispatch<SetStateAction<boolean>>;
   readonly scope: QuickAddScope;
-  readonly onAdd: (card: ScryfallCard, zone: DeckZone) => void;
+  /** Adds the card; false when the deck refused it, which the caller tells the player. */
+  readonly onAdd: (card: ScryfallCard, zone: DeckZone) => Promise<boolean>;
   /** The zone whose tab is open, which Enter adds to; the main deck by default. */
   readonly zone?: DeckZone;
   /** The page's part of the builder's commands; left out, none is listed. */

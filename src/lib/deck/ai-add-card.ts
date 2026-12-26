@@ -2,7 +2,7 @@ import type { DeckZone } from "./types";
 
 interface AddNamedCardActions<TCard> {
   readonly lookup: (name: string) => Promise<TCard>;
-  /** The store's add; what it did is not read here (an AI add raises no copy-limit notice yet). */
+  /** The add; what it did is not read here, so it tells the player about a refusal itself. */
   readonly addCard: (
     card: TCard,
     addition: { readonly zone: DeckZone }

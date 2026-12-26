@@ -129,6 +129,12 @@ import {
   type FailedCommanderSave,
 } from "./commander-save-recovery";
 import { withSavedCommandRows } from "./command-zone-rows";
+import {
+  commandZoneEditOf,
+  holdsSameCards,
+  zoneToRestore,
+  type CommandZoneChange,
+} from "./command-zone-undo";
 import { planCardAddition, type CardAdditionResult } from "./card-addition";
 import {
   commandZoneRequest,
@@ -1494,6 +1500,17 @@ function refusedAsCommander(
   return true;
 }
 
+/** Lets the player undo a command-zone change, once it is saved and if it changed a card. */
+function recordCommandZoneChange(
+  set: StoreAccess["set"],
+  change: Omit<CommandZoneChange, "type">
+): void {
+  if (holdsSameCards(change.from, change.to)) return;
+  set((state) => ({
+    undoStack: [...state.undoStack, { type: "SET_COMMAND_ZONE", ...change }],
+  }));
+}
+
 /**
  * Seats a commander: the pairing it keeps or opens, the zone on screen, the
  * one request, and the rollback with its toast when the request fails.
@@ -1563,6 +1580,8 @@ async function seatCommander(
       },
       removeCardIds: promoted ? [promoted.id] : [],
     });
+    const change = { deckId, from: previous, to: attempted, promoted };
+    recordCommandZoneChange(set, change);
   } catch (err) {
     logger.error("Unexpected error", "setCommander", err);
     if (promoted) {
@@ -2185,6 +2204,44 @@ async function undoPrintings(
   }
 }
 
+/**
+ * Puts the command zone back as it was before a change, in one request. Once the zone holds other
+ * cards than the change left there, nothing of it is left to take back.
+ */
+async function undoCommandZone(
+  store: StoreAccess,
+  last: CommandZoneChange
+): Promise<true | undefined> {
+  const { set, get } = store;
+  const { deckId } = last;
+  const previous = commandZoneOf(get().decks[deckId]);
+  if (!holdsSameCards(previous, last.to)) return;
+  const attempted = zoneToRestore(last.from);
+  showCommandZone(set, deckId, attempted);
+  const settleWrite = beginWrite(set);
+  try {
+    await sendCommandZoneChange(set, deckId, commandZoneEditOf(attempted));
+  } catch (err) {
+    logger.error("Unexpected error", "undo:SET_COMMAND_ZONE", err);
+    if (!get().decks[deckId]) return;
+    set((state) => ({ undoStack: [...state.undoStack, last] }));
+    await recoverCommanderSave(
+      store,
+      { activeDeckId: deckId, attempted, previous },
+      err
+    );
+    return;
+  } finally {
+    settleWrite();
+  }
+  if (!last.promoted) return true;
+  // A second request: refused, it stays on the undo stack as the card's own removal.
+  return undoRemoval(
+    { ...store, settleFailure: settleFailedWrite },
+    { type: "REMOVE_CARD", deckId, card: last.promoted }
+  );
+}
+
 /** Undo pressed again waits for the undo before it: {@link undoLastChange} says why. */
 const undosInTurn = oneAtATime();
 
@@ -2195,6 +2252,7 @@ function undoEntry(
 ): Promise<true | undefined> {
   if (entry.type === "BATCH") return undoBatch(store, entry);
   if (entry.type === "SET_PRINTINGS") return undoPrintings(store, entry);
+  if (entry.type === "SET_COMMAND_ZONE") return undoCommandZone(store, entry);
   return undoChange({ ...store, settleFailure: settleFailedWrite }, entry);
 }
 
@@ -2656,6 +2714,11 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           pairingType: "none",
         },
       });
+      recordCommandZoneChange(set, {
+        deckId: activeDeckId,
+        from: previous,
+        to: attempted,
+      });
     } catch (err) {
       logger.error("Unexpected error", "clearCommander", err);
       await recoverCommanderSave({ set, get }, { activeDeckId, attempted, previous }, err);
@@ -2697,11 +2760,12 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         ? partnerPairingType
         : previousPairingType);
 
-    showCommandZone(set, activeDeckId, {
+    const attempted: CommandZone = {
       commander,
       partner: deckCard,
       pairingType: effectivePairingType,
-    });
+    };
+    showCommandZone(set, activeDeckId, attempted);
     const settleWrite = beginWrite(set);
     try {
       await sendCommandZoneChange(set, activeDeckId, {
@@ -2710,6 +2774,15 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           partnerId: card?.id ?? null,
           pairingType: effectivePairingType,
         },
+      });
+      recordCommandZoneChange(set, {
+        deckId: activeDeckId,
+        from: {
+          commander,
+          partner: previousPartner,
+          pairingType: previousPairingType,
+        },
+        to: attempted,
       });
     } catch (err) {
       logger.error("Unexpected error", "setPartner", err);

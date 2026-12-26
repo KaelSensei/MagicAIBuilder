@@ -11,11 +11,11 @@
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { ZONE_LABEL_KEYS } from "@/components/builder/zone-label-keys";
-import { useCopyLimitNotice } from "@/hooks/useCopyLimitNotice";
 import {
   useExternalCardDrop,
   type ExternalCardDropOutcome,
 } from "@/hooks/useExternalCardDrop";
+import { useRefusedAddNotice } from "@/hooks/useRefusedAddNotice";
 import { useToastStore } from "@/hooks/useToast";
 import type { DeckZone } from "@/lib/deck/types";
 
@@ -34,7 +34,7 @@ export interface ExternalCardDropTargetProps {
 export function ExternalCardDropTarget({ zone }: ExternalCardDropTargetProps) {
   const t = useTranslations("builder.externalDrop");
   const tZones = useTranslations("builder.zones");
-  const noticeCopyLimit = useCopyLimitNotice();
+  const noticeRefusal = useRefusedAddNotice();
   const addToast = useToastStore((state) => state.add);
 
   const report = useCallback(
@@ -49,8 +49,8 @@ export function ExternalCardDropTarget({ zone }: ExternalCardDropTargetProps) {
             })
           );
           return;
-        case "at-copy-limit":
-          noticeCopyLimit(outcome.cardName, outcome.format);
+        case "refused":
+          noticeRefusal(outcome.cardName, outcome.refusal);
           return;
         case "unreadable-link":
           addToast("error", t("unreadableLink"));
@@ -65,7 +65,7 @@ export function ExternalCardDropTarget({ zone }: ExternalCardDropTargetProps) {
       const unknown: never = outcome;
       return unknown;
     },
-    [addToast, t, tZones, noticeCopyLimit]
+    [addToast, t, tZones, noticeRefusal]
   );
 
   const { isDragOver } = useExternalCardDrop({ zone, onOutcome: report });

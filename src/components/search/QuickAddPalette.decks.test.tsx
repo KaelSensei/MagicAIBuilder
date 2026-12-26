@@ -49,7 +49,7 @@ interface PaletteCase {
   readonly startsOpen?: boolean;
 }
 
-const onAdd = vi.fn();
+const onAdd = vi.fn(async () => true);
 
 /** The palette over an empty line, with the search answer the case gives. */
 function Palette({
