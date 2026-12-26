@@ -44,7 +44,6 @@ function readingsFor(locale: TestLocale, count: number) {
     ownedCardsRead: t("deck.completion.partial", { read: count, total: 900 }),
     deckInCollection: t("collection.deckPanel.progress", {
       owned: count,
-      proxy: count,
       missing: count,
     }),
     setCheck: t("collection.set.progress", { read: count, total: count }),
@@ -85,7 +84,7 @@ describe("count messages", () => {
         "Only 1 of 300 commanders could be checked, so some you own may be missing.",
       ownedCardsRead:
         "1 of your 900 different cards was read. The others were not considered.",
-      deckInCollection: "1 owned · 1 proxy · 1 missing",
+      deckInCollection: "1 owned · 1 missing",
       setCheck: "1 of 1 card checked",
       fileCheck: "1 of 1 row checked",
       hand: "Hand: 1 card",
@@ -101,7 +100,7 @@ describe("count messages", () => {
     expect(readingsFor("en", 2)).toMatchObject({
       imported: "Successfully imported 2 cards.",
       linkPreview: "Talrand from Moxfield: 2 cards across 2 zones.",
-      deckInCollection: "2 owned · 2 proxies · 2 missing",
+      deckInCollection: "2 owned · 2 missing",
       hand: "Hand: 2 cards",
       searchResults: "2 results",
     });
@@ -122,7 +121,7 @@ describe("count messages", () => {
         "Seul 1 commandant sur 300 a pu être vérifié : certains des vôtres peuvent manquer.",
       ownedCardsRead:
         "1 de vos 900 cartes différentes a été lue. Les autres n'ont pas été prises en compte.",
-      deckInCollection: "1 possédée · 1 proxy · 1 manquante",
+      deckInCollection: "1 possédée · 1 manquante",
       setCheck: "1 carte vérifiée sur 1",
       fileCheck: "1 ligne vérifiée sur 1",
       hand: "Main : 1 carte",
@@ -140,7 +139,7 @@ describe("count messages", () => {
       imported: "2 cartes importées avec succès.",
       linkPreview: "Talrand depuis Moxfield : 2 cartes dans 2 zones.",
       combos: "2 trouvés",
-      deckInCollection: "2 possédées · 2 proxys · 2 manquantes",
+      deckInCollection: "2 possédées · 2 manquantes",
       trialCards: "2 sur 7 choisies",
       searchResults: "2 résultats",
     });

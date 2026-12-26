@@ -75,10 +75,21 @@ describe("CollectionStatsPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Collection du deck 0/1" }));
 
     expect(screen.getByRole("button", { name: "Collection du deck 0/1" })).toBeInTheDocument();
-    expect(screen.getByText("0 possédée · 0 proxy · 1 manquante")).toBeInTheDocument();
+    expect(screen.getByText("0 possédée · 1 manquante")).toBeInTheDocument();
     expect(screen.getByText("Coût des cartes manquantes")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Liste d’achats (1 carte)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tout marquer comme possédé" })).toBeInTheDocument();
+  });
+
+  // The site stores a plan ("Proxy now") per printing, never a number of proxies.
+  it("gives no count of proxies, which the site does not know", () => {
+    useCollectionStore.setState({ collectionCards: {}, collectionCardsFoil: {} });
+
+    renderWithIntl(<CollectionStatsPanel deck={deck} />);
+    fireEvent.click(screen.getByRole("button", { name: "Deck collection 0/1" }));
+
+    expect(screen.getByText("0 owned · 1 missing")).toBeInTheDocument();
+    expect(screen.queryByText(/prox/i)).not.toBeInTheDocument();
   });
 
   it("uses the French plural shopping-list label for multiple missing cards", () => {

@@ -120,6 +120,29 @@ describe("ToastContainer", () => {
   });
 });
 
+describe("ToastContainer — status", () => {
+  // I-49 requirement 2.5: the shape tells the kinds apart, the measured tone only backs it.
+  it.each([
+    { type: "success", status: "ok", tone: "text-[var(--tone-success)]" },
+    { type: "info", status: "info", tone: "text-[var(--tone-info)]" },
+    { type: "warning", status: "warn", tone: "text-[var(--tone-warning)]" },
+    { type: "error", status: "error", tone: "text-[var(--tone-danger)]" },
+  ] as const)(
+    "marks a toast of type $type with the app's $status icon",
+    ({ type, status, tone }) => {
+      renderWithIntl(<ToastContainer />);
+      raise(type, "Deck saved");
+
+      const icon = screen
+        .getByText("Deck saved")
+        .parentElement?.querySelector("[data-status]");
+      expect(icon).toHaveAttribute("data-status", status);
+      expect(icon).toHaveAttribute("aria-hidden", "true");
+      expect(icon).toHaveClass(tone);
+    }
+  );
+});
+
 describe("ToastContainer — reading time", () => {
   it("an error toast is still shown after 10 seconds", () => {
     vi.useFakeTimers();
