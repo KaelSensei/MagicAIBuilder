@@ -120,7 +120,7 @@ The official graphic names what separates each pair of brackets, which is the mo
 | Bracket | English       | On WotC's French pages, 2026-12-20 [132] | Official French until 2026-12-14 [119][120] | This app's French name, our own translation |
 | ------- | ------------- | ---------------------------------------- | ------------------------------------------- | ------------------------------------------- |
 | 1       | Exhibition    | Exhibition                               | Exhibition                                  | Exhibition                                  |
-| 2       | Battlecruiser | Battlecruiser                            | Basique                                     | Croiseur de bataille                        |
+| 2       | Battlecruiser | Battlecruiser                            | Basique                                     | Battlecruiser                               |
 | 3       | Clash         | Clash                                    | Amélioré                                    | Affrontement                                |
 | 4       | High-Power    | High-Power                               | Optimisé                                    | Haute puissance                             |
 | 5       | Unlimited     | Unlimited                                | cEDH                                        | Illimité                                    |

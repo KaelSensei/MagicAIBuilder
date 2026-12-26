@@ -45,9 +45,9 @@ describe("the Game Changers page's metadata", () => {
 
   it("names its French address as canonical under /fr, with the same versions", async () => {
     expect(await generateMetadata(paramsFor("fr"))).toEqual({
-      title: "Cartes à impact & Liste de ban",
+      title: "Game Changers et cartes bannies",
       description:
-        "Parcourez la liste complète des cartes à impact et des cartes bannies en Commander, page par page.",
+        "Parcourez la liste complète des Game Changers et des cartes bannies en Commander, page par page.",
       alternates: {
         canonical: "/fr/rules/game-changers",
         languages: LANGUAGES,

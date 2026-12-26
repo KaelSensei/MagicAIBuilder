@@ -104,7 +104,7 @@ describe("DeckWizard bracket step", () => {
     ).toHaveTextContent("Ni Game Changers");
     expect(
       screen.getByRole("button", {
-        name: /Catégorie 2 : Croiseur de bataille \(bracket 2\)/,
+        name: /Catégorie 2 : Battlecruiser \(bracket 2\)/,
       })
     ).toHaveTextContent("Ni Game Changers");
     expect(

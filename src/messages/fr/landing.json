@@ -41,7 +41,7 @@
     }
   },
   "playtest": {
-    "title": "Goldfisher avant la soirée",
+    "title": "Jouer en solo avant la soirée",
     "description": "Piochez des mains, faites des mulligans London et jouez vos tours, avec les points de vie, les marqueurs et toutes les zones.",
     "detail": "Enregistrez une session, puis comparez deux versions d’un deck tour par tour.",
     "action": "Ouvrir l’éditeur invité"

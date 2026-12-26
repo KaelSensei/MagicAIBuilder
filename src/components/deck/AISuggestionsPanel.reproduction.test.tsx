@@ -92,7 +92,7 @@ describe("AISuggestionsPanel reproducibility line", () => {
 
     expect(
       screen.getByText(
-        "Démo MagicAIBuilder, liste d’exemple. Le même brief produit le même plan."
+        "Démo MagicAIBuilder, liste d’exemple. Les mêmes consignes produisent le même plan."
       )
     ).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/MagicAIBuilder demo/);

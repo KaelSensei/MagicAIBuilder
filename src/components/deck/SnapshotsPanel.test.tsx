@@ -95,7 +95,7 @@ describe("SnapshotsPanel", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: "Liste des snapshots" })
+      screen.getByRole("button", { name: "Liste des versions" })
     ).toBeDefined();
   });
 
@@ -121,7 +121,7 @@ describe("SnapshotsPanel", () => {
     await user.click(screen.getByRole("button", { name: "Sauvegarder" }));
 
     expect(
-      screen.getByRole("textbox", { name: "Nom du snapshot" })
+      screen.getByRole("textbox", { name: "Nom de la version" })
     ).toBeInTheDocument();
   });
 
@@ -166,7 +166,7 @@ describe("SnapshotsPanel", () => {
     );
 
     await user.click(
-      screen.getByRole("button", { name: "Liste des snapshots" })
+      screen.getByRole("button", { name: "Liste des versions" })
     );
 
     expect(await screen.findByText("99 cartes")).toBeDefined();
@@ -334,9 +334,9 @@ describe("a History panel action that fails", () => {
       { locale: "fr" }
     );
     await user.click(
-      screen.getByRole("button", { name: "Liste des snapshots" })
+      screen.getByRole("button", { name: "Liste des versions" })
     );
-    await user.click(await screen.findByTitle("Restaurer ce snapshot"));
+    await user.click(await screen.findByTitle("Restaurer cette version"));
 
     const escaped = await escapedRejectionsDuring(async () => {
       await user.click(screen.getByRole("button", { name: "Confirmer" }));
@@ -399,13 +399,13 @@ describe("a History panel action that fails", () => {
     );
 
     await user.click(
-      screen.getByRole("button", { name: "Liste des snapshots" })
+      screen.getByRole("button", { name: "Liste des versions" })
     );
 
     expect((await screen.findByRole("alert")).textContent).toContain(
       "Impossible de charger l’historique. Réessayez."
     );
-    expect(screen.queryByText(/Aucun snapshot/)).toBeNull();
+    expect(screen.queryByText(/Aucune version/)).toBeNull();
 
     serveSnapshotHolding(100);
     await user.click(screen.getByRole("button", { name: "Réessayer" }));
@@ -440,7 +440,7 @@ describe("a History panel action that fails", () => {
 
       const alert = await screen.findByRole("alert");
       expect(alert.textContent).toBe(
-        "Impossible de sauvegarder le snapshot. Réessayez."
+        "Impossible de sauvegarder la version. Réessayez."
       );
       expect(screen.queryByText(new RegExp(rawText))).toBeNull();
     }

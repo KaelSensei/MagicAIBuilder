@@ -1,9 +1,9 @@
 {
-  "title": "Cartes à impact & Liste de ban",
+  "title": "Game Changers et cartes bannies",
   "subtitle": "Les cartes qui font monter le bracket d’un deck Commander, et celles que personne ne peut jouer. Listes lues en direct depuis Scryfall.",
   "tabs": {
-    "gameChangers": "Cartes à impact",
-    "banlist": "Liste de ban"
+    "gameChangers": "Game Changers",
+    "banlist": "Cartes bannies"
   },
   "searchLabel": "Rechercher dans cette liste par nom de carte",
   "searchPlaceholder": "Rechercher une carte…",
@@ -47,7 +47,7 @@
   "changes": {
     "tabLabel": "Ce qui a changé",
     "title": "Ce qui a changé en Commander",
-    "subtitle": "Tous les changements annoncés par Wizards pour la liste de ban Commander et les cartes à impact depuis la création des brackets. Les changements de définition des brackets ne figurent pas ici.",
+    "subtitle": "Tous les changements annoncés par Wizards pour la liste des cartes bannies en Commander et les Game Changers depuis la création des brackets. Les changements de définition des brackets ne figurent pas ici.",
     "everyAnnouncement": "Toutes les annonces",
     "banned": {
       "added": "Nouvellement bannies ({count})",
@@ -58,10 +58,10 @@
       "removed": "Autorisées à nouveau comme compagnon ({count})"
     },
     "gameChangers": {
-      "added": "Nouvelles cartes à impact ({count})",
-      "removed": "Retirées des cartes à impact ({count})"
+      "added": "Nouveaux Game Changers ({count})",
+      "removed": "Retirées des Game Changers ({count})"
     },
-    "totals": "Depuis ce jour : {gameChangers} cartes à impact et {banned} cartes bannies nommément.",
+    "totals": "Depuis ce jour : {gameChangers} Game Changers et {banned} cartes bannies nommément.",
     "source": "Annonce de Wizards",
     "check": {
       "label": "Votre deck est-il concerné ?",
@@ -71,9 +71,9 @@
       "read": "{count, plural, =1 {1 carte lue.} other {# cartes différentes lues.}}",
       "banned": "Bannies : {names}",
       "bannedAsCompanion": "Bannie comme compagnon : {names}",
-      "gameChangers": "Cartes à impact ({count}) : {names}",
+      "gameChangers": "Game Changers ({count}) : {names}",
       "change": "{date}. {label} : {names}",
-      "untouched": "Aucune carte de cette liste n’est bannie nommément ni une carte à impact, et aucune annonce depuis le {date} n’en a changé une."
+      "untouched": "Aucune carte de cette liste n’est bannie nommément ni un Game Changer, et aucune annonce depuis le {date} n’en a changé une."
     },
     "yourDecks": {
       "title": "Vos decks",
@@ -88,8 +88,8 @@
     }
   },
   "categories": {
-    "title": "Cartes à impact par catégorie",
-    "intro": "Wizards range chaque carte à impact dans une catégorie. Seul le mana rapide permanent a sa propre limite dans les brackets.",
+    "title": "Game Changers par catégorie",
+    "intro": "Wizards range chaque Game Changer dans une catégorie. Seul le mana rapide permanent a sa propre limite dans les brackets.",
     "source": "Annonce de Wizards du {date}",
     "disruption": "Perturbation <n>({count})</n>",
     "tutors": "Tuteurs <n>({count})</n>",

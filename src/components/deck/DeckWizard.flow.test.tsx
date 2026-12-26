@@ -1327,7 +1327,7 @@ describe("DeckWizard flow (characterization)", () => {
       {
         language: "French",
         generateIn: generateDeckInFrench,
-        line: "Anthropic, claude-haiku-4-5. Le même brief ne produirait pas le même plan.",
+        line: "Anthropic, claude-haiku-4-5. Les mêmes consignes ne produiraient pas le même plan.",
         tryAgain: "Réessayer",
       },
     ])(

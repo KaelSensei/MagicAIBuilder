@@ -312,7 +312,7 @@ describe("ThemePanel", () => {
     expect(
       within(screen.getByRole("region", { name: "Hors thème" })).getByRole(
         "list",
-        { name: "Rampe" }
+        { name: "Accélération de mana" }
       )
     ).toHaveTextContent("aucun critère ne correspond");
   });
