@@ -118,8 +118,9 @@ no cost on the day it lands.
   `pnpm sonar`. `pnpm test`, the pre-push hook and focused runs do not check them. A local coverage
   run over part of the suite counts every domain file it did not run at 0%, and fails the floor;
   narrow it with `--coverage.include='src/modules/<context>/**'`.
-- Bad, because `sonar.yml` runs the same command: a floor failure fails its test step, so the scan is
-  skipped for that run. This lasts until Sonar reuses the CI coverage (master plan P0-22).
+- Bad, because the scan needs the merged coverage: a floor failure fails that job, so the scan is
+  skipped for that run. Since 2026-12-26, Sonar reuses the CI coverage (master plan P0-22) instead of
+  running the same command again.
 - Bad, because the branch floor is tight. Sonar measured 88.4% branch coverage over `src/lib` on
   2026-11-08, under 90%. Some domain moves will need branch tests first (rule 6). That pressure is
   intended, but it costs time.
