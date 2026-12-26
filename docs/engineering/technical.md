@@ -969,7 +969,7 @@ Two different URLs are required — one for migrations, one for the running app:
 
 ### CI / Quality gates
 
-- GitHub Actions CI on every push and PR: lint → typecheck → test with coverage → build
+- GitHub Actions CI on every push and PR: lint and typecheck, tests with coverage in shards, and build, in parallel jobs
 - Branch protection on `main`: `CI / Lint, Typecheck, Test, Build` is the **only required** status check
 - Pre-commit hooks via Husky + lint-staged: `eslint --fix` + `prettier --write`
 - SonarCloud quality gate runs on every PR via `sonar.yml` but is **NOT a required check** in branch protection
