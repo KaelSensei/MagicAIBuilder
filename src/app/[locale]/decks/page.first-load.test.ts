@@ -19,6 +19,11 @@ const PAGE = "src/app/[locale]/decks/page.tsx";
 
 const ON_DEMAND: readonly OnDemandPartFiles[] = [
   {
+    file: "src/lib/onboarding/open-sample-deck.ts",
+    loadedBy: "src/hooks/useOpenSampleDeck.ts",
+    shown: "after a press on a sample deck",
+  },
+  {
     file: "src/components/deck/DeckWizard.tsx",
     loadedBy: "src/components/deck/DeckWizardSlot.tsx",
     shown: "after a press on Build with AI",

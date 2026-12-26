@@ -134,7 +134,7 @@ function claimCards(deck: Deck): AddCardPayload[] {
  * @param deck - the guest deck
  * @returns the request body
  */
-function buildGuestClaimBody(deck: Deck): CreateDeckWithCardsBody {
+export function createDeckBodyOf(deck: Deck): CreateDeckWithCardsBody {
   return {
     name: deck.name.trim().slice(0, MAX_NAME_LENGTH) || FALLBACK_NAME,
     format: deck.format,
@@ -251,7 +251,7 @@ async function forgetClaimedGuestDeck(): Promise<void> {
  * @returns the saved deck, or a failure
  */
 export async function claimGuestDeck(deck: Deck): Promise<GuestClaimOutcome> {
-  const body = buildGuestClaimBody(deck);
+  const body = createDeckBodyOf(deck);
   try {
     const saved = await createDeckWithCards(body, guestClaimKey(body));
     await forgetClaimedGuestDeck();
