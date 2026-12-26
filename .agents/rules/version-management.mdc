@@ -15,7 +15,7 @@ with git.
 - **Never push to `dev`, `staging` or `main`.** Never force-push a shared branch;
   `--force-with-lease` is allowed on your own unmerged branch only.
 - **Never enable `delete_branch_on_merge`.** It deletes `staging` or `dev` when a promotion PR
-  merges. Branch cleanup is the owner's job, with `scripts/git-prune.sh`. Agents never run that
+  merges. Branch cleanup is the owner's job, with `scripts/utils/git-prune.sh`. Agents never run that
   script: it deletes every local and remote branch outside its protected list and removes every
   other worktree, including other agents' work in progress.
 - **Never skip hooks** (`--no-verify`). A push starts no E2E run by default;
