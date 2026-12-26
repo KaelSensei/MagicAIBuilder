@@ -299,3 +299,145 @@ describe("saving pause — a deck reloaded while a typed value waits", () => {
     await untilWorks();
   });
 });
+
+describe("saving pause — what else can happen while an edit waits", () => {
+  it("tells the player when the session ended meanwhile, and claims nothing saved", async () => {
+    api.addCard.mockRejectedValueOnce(DOWN);
+    const adding = store().addCard(card("Island"));
+    await untilPaused();
+    const renaming = store().renameDeck(DECK_ID, "Typed name");
+    const signedOut = new DeckApiRefusal(401, "Unauthorized");
+    api.fetchDeck.mockRejectedValue(signedOut);
+    api.updateDeck.mockRejectedValue(signedOut);
+
+    pause.keeper.retry();
+    await Promise.all([adding, renaming]);
+    await untilWorks();
+
+    expect(recordedToasts(toasts)).toHaveLength(2);
+    expect(onRecovered.mock.calls).toEqual([[false]]);
+    expect(deckOnScreen().name).toBe("Artifacts");
+    expect(shown()).toEqual(["Sol Ring", "Arcane Signet"]);
+  });
+
+  it("does not stay paused for a deck deleted meanwhile", async () => {
+    api.addCard.mockRejectedValueOnce(DOWN);
+    const adding = store().addCard(card("Island"));
+    await untilPaused();
+    await store().deleteDeck(DECK_ID);
+
+    pause.keeper.retry();
+    await adding;
+    await untilWorks();
+
+    expect(onRecovered.mock.calls).toEqual([[false]]);
+  });
+
+  it("saves the edits of two decks opened one after the other", async () => {
+    const otherId = "deck-2";
+    api.seedDeck({
+      ...emptyApiDeck(otherId, "Other"),
+      version: 1,
+      cards: [{ ...row("opt", "Opt"), deckId: otherId }],
+    });
+    await store().setActiveDeck(otherId);
+    await store().setActiveDeck(DECK_ID);
+    api.removeCard.mockRejectedValueOnce(DOWN);
+
+    const edits = [store().removeCard("sol")];
+    await store().setActiveDeck(otherId);
+    edits.push(
+      store().removeCard("opt"),
+      store().renameDeck(otherId, "Renamed")
+    );
+    await untilPaused();
+    pause.keeper.retry();
+    await Promise.all(edits);
+    await untilWorks();
+
+    expect(savedNames()).toEqual(["Arcane Signet"]);
+    expect(api.savedDeck(otherId)).toMatchObject({
+      name: "Renamed",
+      cards: [],
+    });
+  });
+
+  it("saves the number of copies on screen after steps and an undo", async () => {
+    api.updateCardQuantity.mockRejectedValueOnce(CUT);
+    const steps = [
+      store().updateCardQuantity("sol", 1),
+      store().updateCardQuantity("sol", 1),
+    ];
+    await untilPaused();
+    const late = [store().updateCardQuantity("sol", 1), store().undo()];
+
+    pause.keeper.retry();
+    await Promise.all([...steps, ...late]);
+    await untilWorks();
+
+    expect(saved()?.cards[0]?.quantity).toBe(deckOnScreen().cards[0]?.quantity);
+    expect(onRecovered.mock.calls).toEqual([[true]]);
+  });
+
+  it("takes back an edit sent before the keeper arrived, and saves the next one", async () => {
+    installDeckWriteKeeper(undefined);
+    let fail: (error: Error) => void = () => undefined;
+    api.addCard.mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        fail = reject;
+      })
+    );
+    const early = store().addCard(card("Early"));
+    await vi.waitFor(() => expect(api.addCard).toHaveBeenCalledTimes(1));
+
+    installDeckWriteKeeper(pause.keeper);
+    const next = store().addCard(card("Next"));
+    fail(DOWN);
+    await Promise.all([early, next]);
+
+    expect(savedNames()).toEqual(["Sol Ring", "Arcane Signet", "Next"]);
+    expect(shown()).toEqual(["Sol Ring", "Arcane Signet", "Next"]);
+    expect(recordedToasts(toasts)).toEqual([
+      ["error", "Could not add card. Please retry."],
+    ]);
+  });
+});
+
+describe("saving pause — another tab writes while an edit waits", () => {
+  it.each([
+    { what: "one version on, without the edit", version: 8, zone: "main" },
+    { what: "two versions on, even with it", version: 9, zone: "sideboard" },
+  ] as const)("does not claim the edit saved: $what", async (other) => {
+    api.updateCardZone.mockRejectedValueOnce(DOWN);
+    const moving = store().moveCardToZone("sol", "sideboard");
+    await untilPaused();
+    seed({
+      version: other.version,
+      cards: [{ ...row("sol", "Sol Ring"), zone: other.zone }],
+    });
+
+    pause.keeper.retry();
+    await moving;
+    await untilWorks();
+
+    expect(api.updateCardZone).toHaveBeenCalledTimes(1);
+    expect(deckOnScreen().cards[0]?.zone).toBe(other.zone);
+    expect(recordedToasts(toasts)).toEqual([
+      ["warning", expect.stringContaining("This deck was changed elsewhere")],
+    ]);
+    expect(onRecovered.mock.calls).toEqual([[false]]);
+  });
+
+  it("sends a waiting edit once when the player presses the button twice", async () => {
+    api.updateDeck.mockRejectedValueOnce(DOWN);
+    const renaming = store().renameDeck(DECK_ID, "Typed name");
+    await untilPaused();
+
+    pause.keeper.retry();
+    pause.keeper.retry();
+    await renaming;
+    await untilWorks();
+
+    expect(api.updateDeck).toHaveBeenCalledTimes(2);
+  });
+});
