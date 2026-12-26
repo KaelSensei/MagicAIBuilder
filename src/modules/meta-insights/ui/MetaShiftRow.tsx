@@ -110,7 +110,9 @@ function ShiftLine({ name, tone, icon, label, note, title }: ShiftLineProps) {
       <span
         className={cn(
           "shrink-0 flex items-center gap-0.5 text-[0.6875rem] font-semibold tabular-nums",
-          tone === "up" ? "text-green-400" : "text-red-400"
+          tone === "up"
+            ? "text-[var(--tone-success)]"
+            : "text-[var(--tone-danger)]"
         )}
       >
         {icon}

@@ -2,6 +2,10 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Heart } from "lucide-react";
+import {
+  GAIN_BUTTON_CLASS,
+  LOSS_BUTTON_CLASS,
+} from "@/components/playtest/change-tone";
 import { cn } from "@/components/ui/utils";
 import { hasLostOnLife } from "@/lib/playtest/engine";
 import type { LifeHistoryEntry, Phase } from "@/lib/playtest/engine";
@@ -51,14 +55,14 @@ export function LifeTracker({
           className={cn(
             "font-black tabular-nums leading-none",
             hasLost
-              ? "text-red-400 text-6xl"
+              ? "text-[var(--tone-danger)] text-6xl"
               : "text-[var(--text-primary)] text-7xl"
           )}
         >
           {lifeTotal}
         </div>
         {hasLost && (
-          <p className="text-red-400 font-medium mt-1 text-sm">
+          <p className="text-[var(--tone-danger)] font-medium mt-1 text-sm">
             {t("gameOver")}
           </p>
         )}
@@ -80,9 +84,7 @@ export function LifeTracker({
             }
             className={cn(
               "py-2 rounded-lg font-bold text-sm transition-colors",
-              action === "heal"
-                ? "bg-green-600/20 text-green-300 hover:bg-green-600/40"
-                : "bg-red-600/20 text-red-300 hover:bg-red-600/40"
+              action === "heal" ? GAIN_BUTTON_CLASS : LOSS_BUTTON_CLASS
             )}
           >
             {label}
@@ -129,7 +131,9 @@ export function LifeTracker({
               <span
                 className={cn(
                   "font-bold",
-                  entry.delta > 0 ? "text-green-400" : "text-red-400"
+                  entry.delta > 0
+                    ? "text-[var(--tone-success)]"
+                    : "text-[var(--tone-danger)]"
                 )}
               >
                 {entry.delta > 0 ? "+" : ""}

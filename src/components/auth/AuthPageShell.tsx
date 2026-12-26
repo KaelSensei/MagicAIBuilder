@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 
 interface AuthPageShellProps {
   readonly subtitle: string;
@@ -61,9 +62,10 @@ export function AuthPageShell({ subtitle, error, children }: AuthPageShellProps)
         {error && (
           <div
             role="alert"
-            className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-2 rounded-lg"
+            className="flex items-start gap-2 bg-[var(--tone-danger-fill)] border border-[var(--tone-danger-border)] text-[var(--tone-danger)] text-sm px-4 py-2 rounded-lg"
           >
-            {error}
+            <StatusIcon status="error" className="mt-0.5 h-4 w-4" />
+            <span className="min-w-0">{error}</span>
           </div>
         )}
 

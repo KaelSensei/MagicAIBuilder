@@ -12,6 +12,7 @@
  */
 import { useTranslations } from "next-intl";
 import { Loader2, Search } from "lucide-react";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { PagedFilteredList } from "@/modules/rules-reference/client/usePagedFilteredList";
 import type {
   GameChangerCatalogue,
@@ -79,8 +80,9 @@ export function PagedCardList({
       )}
 
       {isError && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
-          {t("error")}
+        <div className="flex items-start gap-2 rounded-lg border border-[var(--tone-danger-border)] bg-[var(--tone-danger-fill)] p-4 text-sm text-[var(--tone-danger)]">
+          <StatusIcon status="error" className="mt-0.5 h-4 w-4" />
+          <p className="min-w-0">{t("error")}</p>
         </div>
       )}
 

@@ -162,7 +162,7 @@ export function CardFlip({
         className={cn(
           "absolute top-1.5 left-1.5 z-10 px-1 py-0.5 rounded text-[0.6875rem] font-bold leading-none pointer-events-none select-none",
           isFlexibleLand
-            ? "bg-emerald-600/80 text-white"
+            ? "bg-black/80 text-white"
             : "bg-black/60 text-white/90",
         )}
         title={isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}

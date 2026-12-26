@@ -44,7 +44,7 @@ export function CommandZone({ cards, onCast }: CommandZoneProps) {
                   type="button"
                   onClick={() => onCast(card.id)}
                   aria-label={t("castCard", { name: view.name })}
-                  className="w-full px-2 py-1 text-xs bg-green-600/20 hover:bg-green-600/40 text-green-300 rounded transition-colors"
+                  className="w-full px-2 py-1 text-xs bg-[var(--accent-soft)] hover:bg-[var(--surface-hover)] text-[var(--accent-text)] rounded transition-colors"
                 >
                   {t("cast")}
                 </button>
