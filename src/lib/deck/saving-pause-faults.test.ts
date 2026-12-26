@@ -177,6 +177,25 @@ describe("saving pause — a first attempt that lands late", () => {
     expect(onRecovered.mock.calls).toEqual([[true]]);
   });
 
+  it("does not add a card twice to a new deck, whose version is not known yet", async () => {
+    useDeckStore.setState(({ decks }) => ({
+      decks: { [DECK_ID]: { ...decks[DECK_ID], version: undefined } },
+    }));
+    api.addCard.mockImplementationOnce(async (...request) => {
+      await api.addCard(...request);
+      throw CUT;
+    });
+    const adding = store().addCard(card("Island"));
+    await untilPaused();
+
+    pause.keeper.retry();
+    await adding;
+    await untilWorks();
+
+    expect(savedNames()).toEqual(["Sol Ring", "Arcane Signet", "Island"]);
+    expect(shown()).toEqual(["Sol Ring", "Arcane Signet", "Island"]);
+  });
+
   it("does not add a card twice when it lands between the read and the second attempt", async () => {
     let land: () => Promise<unknown> = async () => undefined;
     api.addCard.mockImplementationOnce(async (...request) => {
