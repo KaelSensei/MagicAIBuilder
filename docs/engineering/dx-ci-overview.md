@@ -164,7 +164,7 @@ pnpm arch:graph       # regenerate docs/engineering/dependency-graph.generated.m
 pnpm test             # unit tests
 pnpm test:coverage    # tests + coverage report
 pnpm build            # production build
-pnpm git:prune        # owner only: delete every non-protected branch (local + remote) and extra worktrees
+pnpm git:prune        # owner only: show a plan, ask, then delete merged branches (local + remote) and clean worktrees
 ```
 
 ### Environment variables
