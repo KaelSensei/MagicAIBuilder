@@ -3,7 +3,7 @@
   "deckPanel": {
     "title": "Deck collection",
     "signIn": "Sign in to track your collection",
-    "progress": "{owned} owned · {proxy, plural, one {# proxy} other {# proxies}} · {missing} missing",
+    "progress": "{owned} owned · {missing} missing",
     "missingCost": "Missing cards cost",
     "complete": "Deck complete: you own all its cards!",
     "shoppingList": "Shopping list ({count, plural, one {# card} other {# cards}})",

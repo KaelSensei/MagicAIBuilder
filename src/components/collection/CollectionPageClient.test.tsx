@@ -320,15 +320,15 @@ describe("the collection list on a phone (I-117 4.1)", () => {
 
   // A long name used to keep its full width and push the row past a 768 px
   // window in WebKit (the phone gate, 854 px): its hover wrapper could not
-  // shrink, and an inline span does not clip.
-  it("lets a long card name shrink and end in an ellipsis", async () => {
+  // shrink. The name wraps inside it, so all of it can be read.
+  it("lets a long card name shrink and wrap inside its row", async () => {
     await renderOneRow();
 
     const hoverWrapper = screen.getByRole("button", {
       name: "actions.changeArtFor",
     }).previousElementSibling;
     expect(hoverWrapper).toHaveClass("min-w-0");
-    expect(hoverWrapper?.firstElementChild).toHaveClass("block", "truncate");
+    expect(hoverWrapper?.firstElementChild).toHaveClass("block", "break-words");
   });
 
   // Below xl the page's grid had one `auto` column, which WebKit sized to the

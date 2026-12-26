@@ -57,7 +57,7 @@ export function CollectionCardTooltip({ card, children }: CollectionCardTooltipP
       {/* A hover trigger only: it must not take over the children's name, which
           `role="img"` did by making them presentational. The preview image
           below carries the "Preview of …" name instead. It may shrink in a
-          flex row, so a long name can end in an ellipsis (I-117). */}
+          flex row, so a long name wraps inside it (I-117). */}
       <span
         className="min-w-0"
         onMouseEnter={handleMouseEnter}

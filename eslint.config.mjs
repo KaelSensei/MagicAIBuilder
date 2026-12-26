@@ -156,8 +156,6 @@ const STATUS_HUE_EXCEPTIONS = [
   "src/components/deck/BracketCountValue.tsx",
   "src/components/deck/DeckWizard.tsx",
   "src/components/deck/bracket-badge-styles.ts",
-  // Statuses still to move: `feat/i37-phone-toolbar` was changing the file (2026-12-26).
-  "src/components/ui/Toast.tsx",
   // Four kinds of evidence, each with its name written, not a status.
   "src/modules/meta-insights/ui/RecommendationProvenance.tsx",
 ];

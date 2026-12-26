@@ -13,28 +13,22 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence } from "framer-motion";
 import { motion } from "@/components/ui/motion";
-import { X, CheckCircle2, AlertTriangle, Info, XCircle } from "lucide-react";
+import { X } from "lucide-react";
 import { useCallbackToThisPage } from "@/hooks/useCallbackToThisPage";
 import { useToastStore } from "@/hooks/useToast";
 import type { Toast, ToastType } from "@/hooks/useToast";
 import { Link } from "@/i18n/navigation";
 import { authPageHref } from "@/lib/auth/callback-url";
 import { toastAnnouncement } from "@/lib/ui/toast-policy";
+import { StatusIcon, type Status } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 
-const TOAST_STYLES: Record<ToastType, { icon: React.ReactNode }> = {
-  success: {
-    icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-green-500" />,
-  },
-  error: {
-    icon: <XCircle className="h-4 w-4 shrink-0 text-red-500" />,
-  },
-  warning: {
-    icon: <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />,
-  },
-  info: {
-    icon: <Info className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />,
-  },
+/** The status each kind of toast tells; its icon and its colour come from `StatusIcon`. */
+const TOAST_STATUS: Readonly<Record<ToastType, Status>> = {
+  success: "ok",
+  error: "error",
+  warning: "warn",
+  info: "info",
 };
 
 /** The toasts on screen, split by how a screen reader announces them, in their order. */
@@ -109,7 +103,7 @@ function ToastItem({ toast }: { readonly toast: Toast }) {
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
     >
-      {TOAST_STYLES[toast.type].icon}
+      <StatusIcon status={TOAST_STATUS[toast.type]} className="h-4 w-4" />
       <span className="flex-1 text-sm leading-tight text-[var(--text-primary)]">
         {typeof toast.message === "string"
           ? toast.message

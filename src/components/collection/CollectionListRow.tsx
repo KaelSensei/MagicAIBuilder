@@ -68,7 +68,7 @@ export const CollectionListRow = memo(function CollectionListRow({
     <div className="grid grid-cols-2 sm:grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 px-3 py-2 rounded hover:bg-[var(--surface-hover)] items-center group">
       <div className="col-span-2 sm:col-span-1 min-w-0 flex items-center gap-2">
         <CollectionCardTooltip card={card}>
-          <span className="block text-sm text-[var(--text-primary)] truncate cursor-default">
+          <span className="block text-sm text-[var(--text-primary)] break-words cursor-default">
             {card.name}
           </span>
         </CollectionCardTooltip>

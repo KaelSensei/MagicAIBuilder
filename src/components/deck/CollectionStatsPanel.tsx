@@ -2,6 +2,10 @@
 /**
  * CollectionStatsPanel — shows owned/missing status in the deck stats sidebar.
  * Requires auth. Falls back to "sign in" message for anon users.
+ *
+ * It gives no count of proxies: the site stores none. "Proxy now" on the
+ * shopping list is a plan for a printing the player still misses
+ * (`AcquisitionIntent`), without a number of copies, so the card stays missing.
  */
 import { useCallback, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
@@ -164,7 +168,6 @@ export function CollectionStatsPanel({
                     <span className="text-[var(--text-secondary)]">
                       {t("deckPanel.progress", {
                         owned: quantitySummary.ownedQuantity,
-                        proxy: quantitySummary.proxyQuantity,
                         missing: quantitySummary.missingQuantity,
                       })}
                     </span>
