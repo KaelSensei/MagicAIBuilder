@@ -23,7 +23,7 @@ Branch protection, read with `gh api` on 2026-11-10: `main` requires the check `
 
 | Report                                     | Where                                                                    | Status                                                                                                                                                                  |
 | ------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SonarCloud analysis                        | `sonar.yml` (job `continue-on-error: true`)                              | **Advisory** while the repository integration is repaired (`CLAUDE.md`). Record it in the PR                                                                            |
+| SonarCloud analysis                        | `ci.yml` (job `sonar`, `continue-on-error: true`)                        | **Advisory** while the repository integration is repaired (`CLAUDE.md`). Record it in the PR                                                                            |
 | `pnpm audit --prod --audit-level=moderate` | `ci.yml` (step `continue-on-error: true`)                                | Report only                                                                                                                                                             |
 | Lighthouse CI (`lighthouserc.yml`)         | `lighthouse.yml`                                                         | Fails its own workflow when a URL's median run is below a category threshold or over 2,500 ms LCP or 0.1 CLS, twice in a row; not a required check                      |
 | Mutation testing (`stryker.config.mjs`)    | `mutation.yml` (job `continue-on-error: true`, `thresholds.break: null`) | **Advisory**: every Sunday on `dev`, and on a PR that changes a `domain/` folder; never a required check. See [Mutation testing (advisory)](#mutation-testing-advisory) |
@@ -156,7 +156,7 @@ Do not skip a branch, merge feature work directly into `staging` or `main`, or p
 
 ### The scan must fail, not skip
 
-`sonar.yml` carried `if: env.SONAR_TOKEN != ''` on the scan step. With no secret set, the step was skipped and **the job still reported success** — so every PR displayed a green SonarCloud check while nothing was analysed, and the "open issues = 0" line the checklist then carried was reading a months-old snapshot rather than the code under review. Thirteen batches shipped in one day under that green tick; the first real analysis afterwards found five issues, all in that day's code.
+`sonar.yml`, the scan's workflow until 2026-12-26, carried `if: env.SONAR_TOKEN != ''` on the scan step. With no secret set, the step was skipped and **the job still reported success** — so every PR displayed a green SonarCloud check while nothing was analysed, and the "open issues = 0" line the checklist then carried was reading a months-old snapshot rather than the code under review. Thirteen batches shipped in one day under that green tick; the first real analysis afterwards found five issues, all in that day's code.
 
 It now fails with an explicit error when the token is missing.
 

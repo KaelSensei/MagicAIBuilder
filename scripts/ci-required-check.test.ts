@@ -31,6 +31,8 @@ const stepSchema = z.object({
   run: z.string().optional(),
   env: z.record(z.string(), z.unknown()).optional(),
   if: z.unknown().optional(),
+  uses: z.string().optional(),
+  with: z.record(z.string(), z.unknown()).optional(),
   "continue-on-error": z.unknown().optional(),
 });
 
@@ -63,11 +65,21 @@ const { load } = z
 interface Gate {
   readonly file: string;
   readonly check: string;
+  /** Ids of the jobs that report without blocking, and that the verdict leaves out. */
+  readonly advisory: readonly string[];
 }
 
-const CI: Gate = { file: "ci.yml", check: REQUIRED_CHECK };
+const CI: Gate = {
+  file: "ci.yml",
+  check: REQUIRED_CHECK,
+  advisory: ["sonar"],
+};
 /** The check `promote.sh land` waits for on a promotion, beside the required one. */
-const E2E: Gate = { file: "e2e.yml", check: "Playwright in Docker" };
+const E2E: Gate = {
+  file: "e2e.yml",
+  check: "Playwright in Docker",
+  advisory: [],
+};
 
 function jobsOf({ file }: Gate): Readonly<Record<string, Job>> {
   const path = join(REPO_ROOT, ".github", "workflows", file);
@@ -84,10 +96,22 @@ function verdictJob(gate: Gate): readonly [string, Job] {
   return found;
 }
 
-/** Every job but the one that gives the verdict: the jobs that do the work. */
+/**
+ * Every job the verdict must need: all but the verdict itself and the jobs the
+ * gate declares advisory, which no merge waits for.
+ */
 function workJobs(gate: Gate): readonly (readonly [string, Job])[] {
   const [verdictId] = verdictJob(gate);
-  return Object.entries(jobsOf(gate)).filter(([id]) => id !== verdictId);
+  return Object.entries(jobsOf(gate)).filter(
+    ([id]) => id !== verdictId && !gate.advisory.includes(id)
+  );
+}
+
+/** The job of `ci.yml` with this id. */
+function ciJob(id: string): Job {
+  const job = jobsOf(CI)[id];
+  if (!job) throw new Error(`ci.yml has no job "${id}"`);
+  return job;
 }
 
 /** Every step of the jobs that do the work. */
@@ -177,6 +201,49 @@ describe("the jobs that the checks need", () => {
     expect(step).toBeDefined();
     expect(step?.if).toBeUndefined();
     expect(step?.["continue-on-error"]).toBeUndefined();
+  });
+});
+
+describe("the advisory SonarCloud job", () => {
+  it("never turns the run red, whatever SonarCloud answers", () => {
+    expect(ciJob("sonar")["continue-on-error"]).toBe(true);
+  });
+
+  it("reads the merged coverage instead of running the suite again", () => {
+    const sonar = ciJob("sonar");
+    const upload = ciJob("coverage").steps.find(({ uses }) =>
+      uses?.startsWith("actions/upload-artifact")
+    );
+    const download = sonar.steps.find(({ uses }) =>
+      uses?.startsWith("actions/download-artifact")
+    );
+
+    expect(sonar.needs).toEqual(["coverage"]);
+    expect(upload?.with).toMatchObject({
+      path: "coverage/lcov.info",
+      "if-no-files-found": "error",
+    });
+    // sonar-project.properties reads coverage/lcov.info.
+    expect(download?.with).toEqual({
+      name: upload?.with?.name,
+      path: "coverage",
+    });
+    expect(sonar.steps.flatMap(({ run }) => run ?? []).join("\n")).not.toMatch(
+      /vitest|pnpm test/
+    );
+  });
+
+  it("fails when the token is missing, rather than skip the scan unseen", () => {
+    const guard = ciJob("sonar").steps.find(
+      ({ name }) => name === "Require SONAR_TOKEN"
+    );
+    const exitCode = (token: string) =>
+      spawnSync("bash", ["-e", "-c", guard?.run ?? "true"], {
+        env: { ...process.env, SONAR_TOKEN: token },
+      }).status;
+
+    expect(exitCode("")).toBe(1);
+    expect(exitCode("a-token")).toBe(0);
   });
 });
 

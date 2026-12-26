@@ -70,14 +70,16 @@ coverage   Merged coverage, after the four shards
 build      Production build
            → pnpm build
            → node scripts/check-bundle-budget.mjs       (gzip first-load JS per key route against perf-budgets.json)
-ci         Lint, Typecheck, Test, Build, after all of the above
-           → fails unless every job above ended as "success"
+sonar      SonarCloud, after the merged coverage; advisory (continue-on-error), the verdict does not wait for it
+           → SonarCloud scan                            (reads coverage/lcov.info from the job above; runs no test)
+ci         Lint, Typecheck, Test, Build, after checks, test, coverage and build
+           → fails unless each of these four ended as "success"
 ```
 
-- **The required check is the last job.** It has `if: always()`, because GitHub skips a job whose `needs` failed, and [a skipped required check counts as passing](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks). A failed, cancelled or skipped job therefore fails it. When you add a job to `ci.yml`, add it to that job's `needs`; `scripts/ci-required-check.test.ts` fails otherwise. Do not rename it: branch protection and the merge scripts wait for its exact name.
+- **The required check is the last job.** It has `if: always()`, because GitHub skips a job whose `needs` failed, and [a skipped required check counts as passing](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks). A failed, cancelled or skipped job therefore fails it. When you add a job to `ci.yml`, add it to that job's `needs`, unless it is advisory; `scripts/ci-required-check.test.ts` fails otherwise. Do not rename it: branch protection and the merge scripts wait for its exact name.
 - **When it is red**, open the job it names in its log. A failing test is printed by its shard.
 - **Shards.** Vitest splits the test files, not the tests, by a hash of their path. The number of shards is the length of the `shard` list in `ci.yml`. No shard checks a coverage floor; the merge checks them on the whole suite.
-- **Coverage figures.** The suite's totals (`Test Files`, `Tests`) and the `All files` line are in the log of "Merged coverage", step "Merge the reports and check the coverage floors". The same lines are still in the `sonar.yml` run, which runs the suite in one piece.
+- **Coverage figures.** The suite's totals (`Test Files`, `Tests`) and the `All files` line are in the log of "Merged coverage", step "Merge the reports and check the coverage floors".
 
 To reproduce the split on a few folders, with no `.vitest-reports/` left from an earlier run (the merge reads every file in it):
 
@@ -87,15 +89,9 @@ npx vitest run --config vitest.shard.config.ts --shard=2/2 src/modules/combos
 pnpm test:coverage --merge-reports --coverage.include='src/modules/combos/**'
 ```
 
-### `sonar.yml` — Quality analysis (advisory)
+#### The SonarCloud job (advisory)
 
-The job has `continue-on-error: true`: a failed scan never blocks a merge.
-
-```
-pnpm install --frozen-lockfile
-→ pnpm test:coverage   (generates lcov.info)
-→ SonarCloud scan      (uploads coverage + analysis)
-```
+A failed scan never blocks a merge, and the required check does not wait for it. The job reads the coverage that "Merged coverage" uploaded, so a red test or a missed coverage floor means no scan. Until 2026-12-26 it was a workflow of its own, `sonar.yml`, which ran the whole suite a second time.
 
 It fails loudly when `SONAR_TOKEN` is missing, and only warns on fork and Dependabot PRs, which GitHub runs without repository secrets.
 
@@ -209,7 +205,7 @@ pnpm git:prune        # owner only: show a plan, ask, then delete merged branche
 
 ### SonarCloud
 
-- Analysis on every PR, **advisory** (`continue-on-error: true` in `sonar.yml`)
+- Analysis on every PR, **advisory** (`continue-on-error: true` on the job `sonar` of `ci.yml`)
 - Coverage uploaded from CI (lcov format); SonarCloud's coverage scope excludes `src/app/**`, `src/components/**` and `src/modules/*/ui/**` ([ADR 0010](../adr/0010-coverage-scope-by-layer.md))
 - Targets: see [quality-gate.md](quality-gate.md#sonarcloud-targets-advisory)
 
