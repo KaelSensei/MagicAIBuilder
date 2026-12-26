@@ -187,7 +187,8 @@ export function MoxfieldProfileImport({
           {tProfiles("description")}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      {/* The name has a line of its own: beside the two buttons it was 26 px wide on a phone. */}
+      <div className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="moxfield-username">
           {tProfiles("username")}
         </label>
@@ -196,13 +197,13 @@ export function MoxfieldProfileImport({
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           placeholder={tProfiles("username")}
-          className="min-w-0 flex-1 rounded border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)]"
+          className="w-full rounded border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)]"
         />
         <button
           type="button"
           onClick={saveProfile}
           disabled={!username.trim()}
-          className="rounded border border-[var(--line)] px-3 py-2 text-xs text-[var(--text-secondary)] disabled:opacity-50"
+          className="flex-1 rounded border border-[var(--line)] px-3 py-2 text-xs text-[var(--text-secondary)] disabled:opacity-50"
         >
           {tProfiles("saveProfile")}
         </button>
@@ -210,7 +211,7 @@ export function MoxfieldProfileImport({
           type="button"
           onClick={() => loadFirstPage(username)}
           disabled={!username.trim() || status === "loading"}
-          className="rounded bg-[var(--accent)] px-3 py-2 text-xs text-[var(--on-accent)] disabled:opacity-50"
+          className="flex-1 rounded bg-[var(--accent)] px-3 py-2 text-xs text-[var(--on-accent)] disabled:opacity-50"
         >
           {status === "loading" ? tProfiles("loading") : tProfiles("loadDecks")}
         </button>

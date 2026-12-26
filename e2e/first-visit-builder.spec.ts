@@ -6,7 +6,7 @@
  * - a second press on a basic land says where its number is set;
  * - the "Commander" search ends once a commander is chosen, so the next card joins the deck, and
  *   Undo brings back the commander a deliberate change replaced;
- * - at 360 px, the playtest keeps everything inside its margins.
+ * - at 360 px, the playtest and the Moxfield form keep everything inside their margins.
  *
  * All in the guest deck, which needs no account. The Scryfall stand-in answers every lookup.
  *
@@ -209,5 +209,26 @@ test.describe("on a phone, in French", () => {
       })
     );
     expect(cut).toEqual([]);
+  });
+
+  test("the Moxfield form shows the whole username", async ({ page }) => {
+    await suppressOnboarding(page);
+    await page.goto("/fr/builder/guest");
+    await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+    await page.getByRole("button", { name: "Importer", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Depuis une URL" }).click();
+
+    const username = dialog.locator("#moxfield-username");
+    await username.fill("un_nom_de_joueur");
+
+    const [shown, needed] = await username.evaluate((field) => [
+      field.clientWidth,
+      field.scrollWidth,
+    ]);
+    expect(needed).toBeLessThanOrEqual(shown);
+    await expect(
+      dialog.getByRole("button", { name: "Charger les decks" })
+    ).toBeInViewport({ ratio: 1 });
   });
 });
