@@ -624,11 +624,17 @@ describe("DeckDetailsPanel", () => {
       });
     }
 
-    /** The problems the switch preview lists, in order, as the player reads them. */
+    /**
+     * The problems the switch preview lists, in order, as the player reads them. The "Why?" button
+     * beside one is left out: `FormatSwitchPreview.test.tsx` covers it.
+     */
     function listedProblems(preview: HTMLElement): readonly string[] {
       return within(preview)
         .getAllByRole("listitem")
-        .map((item) => item.textContent ?? "");
+        .map((item) => {
+          const why = within(item).queryByRole("button")?.textContent ?? "";
+          return (item.textContent ?? "").replace(why, "").trim();
+        });
     }
 
     it("switching a Commander deck to Brawl lists what breaks and removes no card", async () => {
