@@ -19,13 +19,33 @@ import { copiesInBothDecks } from "@/lib/deck/comparison-text";
 import { ComparisonColorFilter } from "./ComparisonColorFilter";
 import { ComparisonCopyButton } from "./ComparisonCopyButton";
 
+/** What a comparison calls the cards only one deck holds. */
+export interface ComparisonSectionLabels {
+  readonly onlyFirst: string;
+  readonly onlySecond: string;
+  /** The names of the two copy buttons. */
+  readonly copyOnlyFirst: string;
+  readonly copyOnlySecond: string;
+}
+
 interface ComparisonCardSectionsProps {
   readonly cards: DeckCardComparison;
+  /** "Only in first" and "Only in second" unless the page knows better what the decks are. */
+  readonly labels?: ComparisonSectionLabels;
 }
 
 /** Lists what two decks share and do not share, section by section. */
-export function ComparisonCardSections({ cards }: ComparisonCardSectionsProps) {
+export function ComparisonCardSections({
+  cards,
+  labels,
+}: ComparisonCardSectionsProps) {
   const t = useTranslations("deck.comparison");
+  const named = labels ?? {
+    onlyFirst: t("onlyFirst"),
+    onlySecond: t("onlySecond"),
+    copyOnlyFirst: t("copyOnlyFirst"),
+    copyOnlySecond: t("copyOnlySecond"),
+  };
   const [chosen, setChosen] = useState<readonly ComparisonColor[]>([]);
   const shown = useMemo(
     () => filterComparisonByColors(cards, chosen),
@@ -45,21 +65,21 @@ export function ComparisonCardSections({ cards }: ComparisonCardSectionsProps) {
       />
       <div className="grid gap-5 md:grid-cols-3">
         <ComparisonList
-          title={t("onlyFirst")}
+          title={named.onlyFirst}
           cards={shown.onlyLeft}
           copyAction={
             <ComparisonCopyButton
-              label={t("copyOnlyFirst")}
+              label={named.copyOnlyFirst}
               rows={shown.onlyLeft}
             />
           }
         />
         <ComparisonList
-          title={t("onlySecond")}
+          title={named.onlySecond}
           cards={shown.onlyRight}
           copyAction={
             <ComparisonCopyButton
-              label={t("copyOnlySecond")}
+              label={named.copyOnlySecond}
               rows={shown.onlyRight}
             />
           }
