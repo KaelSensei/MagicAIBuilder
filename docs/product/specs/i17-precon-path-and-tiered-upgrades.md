@@ -91,14 +91,14 @@ BundleApply    deckId, bundleId, appliedAt, revertedAt?, beforeSnapshotId
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                    | Depends on                         |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| 1   | Catalogue model and read-only display _(re-pointed 2026-11-10: the first dated set arrives through I-67 slice 13, which needs this model)_ Done (#1618). | —                                  |
-| 2   | Open-as-working-copy and the sealed diff via the I-07 engine                                                                                             | 1; I-67 slice 13 for the first set |
-| 3   | Bundle model and application with the not-applied report                                                                                                 | 2                                  |
-| 4   | One-action revert via `beforeSnapshotId`                                                                                                                 | 3                                  |
-| 5   | Budget bands, estimate labelling and unpriced disclosure                                                                                                 | 3                                  |
-| 6   | Hand-off to the I-06 acquisition plan for the missing cards                                                                                              | 5                                  |
+| #   | Slice                                                                                                                                                                                                                                                                           | Depends on                         |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| 1   | Catalogue model and read-only display _(re-pointed 2026-11-10: the first dated set arrives through I-67 slice 13, which needs this model)_ Done (#1618).                                                                                                                        | —                                  |
+| 2   | Open-as-working-copy and the sealed diff via the I-07 engine _(done 2026-12-26, #2355: `/precons/<id>` holds the full list, "Open as my own deck" and "What I changed"; the player chooses the copy to compare, since nothing links a copy to its precon without a new column)_ | 1; I-67 slice 13 for the first set |
+| 3   | Bundle model and application with the not-applied report                                                                                                                                                                                                                        | 2                                  |
+| 4   | One-action revert via `beforeSnapshotId`                                                                                                                                                                                                                                        | 3                                  |
+| 5   | Budget bands, estimate labelling and unpriced disclosure                                                                                                                                                                                                                        | 3                                  |
+| 6   | Hand-off to the I-06 acquisition plan for the missing cards                                                                                                                                                                                                                     | 5                                  |
 
 Slices 1 and 2 are useful alone: a dated precon catalogue with a diff is shippable value before any bundle exists.
 
@@ -566,7 +566,7 @@ EDHREC precon upgrades, DeckCheck and Farseek are the references. Generic budget
 - [ ] For the missing cards in I-06's plan or in one deck's shopping list, list the fixed-content products that hold them, precons and Secret Lair drops, ranked by missing copies covered and showing the singles value of those copies (slice 8).
 - [ ] Name, in the printing selector, the precon or Secret Lair drop that each printing came from (slice 8).
   - The three items above stay free, and match by name until I-37 slice 12 stores Oracle identity. Products with random contents, such as boosters, stay out, and no sealed price is shown until I-32 provides a source. [Draftsim's precon database](https://draftsim.com/commander-precons/) (prices updated 2026-11-06) sorts precons by singles value against sealed price, but no tool found looks up the products that hold a card or a list of cards.
-- [ ] "I bought this precon" adds a catalogue version's cards to the collection with its printings, through I-06's model, and one undo; the working copy then starts as owned. "Also a function to auto add precons to your inventory" ([Dragon Shield reviews](https://itunes.apple.com/us/rss/customerreviews/page=1/id=1460657155/sortby=mostrecent/json), 2025-09-18). Added 2026-11-11.
+- [x] _(done 2026-12-26, #2361, on each precon's page, with its undo)_ "I bought this precon" adds a catalogue version's cards to the collection with its printings, through I-06's model, and one undo; the working copy then starts as owned. "Also a function to auto add precons to your inventory" ([Dragon Shield reviews](https://itunes.apple.com/us/rss/customerreviews/page=1/id=1460657155/sortby=mostrecent/json), 2025-09-18). Added 2026-11-11.
 - [ ] Upgrade ledger. Each applied bundle or manual upgrade step is a linked version recording:
   - its dated estimated cost;
   - the cards taken from the collection;
