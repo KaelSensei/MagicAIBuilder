@@ -76,7 +76,7 @@ Verified on `dev` on 2026-11-09 (commit `61792c1`).
 ### 1. Value before sign-up
 
 1.1 No modal, overlay or prompt opens on `/`, `/deck/*`, `/share/*`, `/u/*`, `/commanders/*` or `/auth/*`.
-1.2 The landing page offers three starts of equal weight, each usable signed out and each reaching the builder in one navigation: a blank guest deck, an import into the guest deck, and a sample deck.
+1.2 The landing page offers three starts of equal weight, each usable signed out and each reaching the builder in one navigation: a blank guest deck, an import into the guest deck, and a sample deck. A guest deck that already holds cards is never lost to a start: the blank start opens it as it is, the import names in its preview the deck the list joins and the commander, partner or companion that would leave, and the sample sets it aside.
 1.3 Every landing link works signed out or states before the click that it needs an account. The playtest stop links to the guest builder.
 1.4 Search, editing, legality and bracket checks, playtest and export stay available to a guest. None of them moves behind sign-up.
 1.5 A sign-up prompt appears only where an account adds something: a second deck, another device, AI, publishing. It says what the account adds.

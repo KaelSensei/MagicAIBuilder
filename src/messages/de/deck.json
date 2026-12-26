@@ -373,6 +373,10 @@
       }
     },
     "leftOutTags": "Tags and labels left out, a deck does not keep them ({count, plural, one {# card} other {# cards}}): {tags}",
+    "heldDeck": {
+      "joins": "The list joins “{name}”, which already holds cards.",
+      "replaces": "The list’s commander or companion takes the place of: {names}."
+    },
     "heldBasics": {
       "title": "Your deck already holds these basic lands. The import adds to them and replaces nothing:",
       "line": "{name}: {held} in {zone, select, sideboard {the sideboard} maybeboard {Considering} other {the deck}}, {added} more, {total} after the import"
