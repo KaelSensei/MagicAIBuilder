@@ -69,14 +69,14 @@ function ZoneList({ cards, zone, onRestore, commanderIds }: ZoneListProps) {
                   <button
                     type="button"
                     onClick={() => onRestore(card.id, zone, "hand")}
-                    className="min-h-6 px-2 py-0.5 text-[0.6875rem] bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded transition-colors whitespace-nowrap"
+                    className="min-h-6 px-2 py-0.5 text-[0.6875rem] bg-[var(--accent-soft)] hover:bg-[var(--surface-hover)] text-[var(--accent-text)] rounded transition-colors whitespace-nowrap"
                   >
                     {t("restoreToHand")}
                   </button>
                   <button
                     type="button"
                     onClick={() => onRestore(card.id, zone, "battlefield")}
-                    className="min-h-6 px-2 py-0.5 text-[0.6875rem] bg-green-600/20 hover:bg-green-600/40 text-green-300 rounded transition-colors whitespace-nowrap"
+                    className="min-h-6 px-2 py-0.5 text-[0.6875rem] bg-[var(--accent-soft)] hover:bg-[var(--surface-hover)] text-[var(--accent-text)] rounded transition-colors whitespace-nowrap"
                   >
                     → {t("play")}
                   </button>

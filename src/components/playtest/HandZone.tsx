@@ -65,7 +65,7 @@ export function HandZone({
         <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
           <span>{t("deckCount", { count: libraryCount })}</span>
           {isEmpty && (
-            <span className="text-orange-400">{t("emptyDeck")}</span>
+            <span className="text-[var(--tone-warning)]">{t("emptyDeck")}</span>
           )}
         </div>
       </div>

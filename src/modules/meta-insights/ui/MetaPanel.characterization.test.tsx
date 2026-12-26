@@ -510,12 +510,12 @@ describe("MetaPanel meta shifts", () => {
     const rose = rowAround("+15 pts");
     expect(rose).toHaveTextContent("Sol Ring");
     expect(rose.querySelector("svg.lucide-arrow-up-right")).not.toBeNull();
-    expect(screen.getByText("+15 pts")).toHaveClass("text-green-400");
+    expect(screen.getByText("+15 pts")).toHaveClass("text-[var(--tone-success)]");
 
     const fell = rowAround("-10 pts");
     expect(fell).toHaveTextContent("Rhystic Study");
     expect(fell.querySelector("svg.lucide-arrow-down-right")).not.toBeNull();
-    expect(screen.getByText("-10 pts")).toHaveClass("text-red-400");
+    expect(screen.getByText("-10 pts")).toHaveClass("text-[var(--tone-danger)]");
 
     const entered = rowAround("≥ +5 pts");
     expect(entered).toHaveTextContent("The One Ring");
@@ -525,7 +525,7 @@ describe("MetaPanel meta shifts", () => {
       "Below the list before, so the rise is a lower bound"
     );
     expect(entered.querySelector("svg.lucide-arrow-up-right")).not.toBeNull();
-    expect(screen.getByText("≥ +5 pts")).toHaveClass("text-green-400");
+    expect(screen.getByText("≥ +5 pts")).toHaveClass("text-[var(--tone-success)]");
 
     const left = rowAround("≤ -7 pts");
     expect(left).toHaveTextContent("Mana Crypt");
@@ -535,7 +535,7 @@ describe("MetaPanel meta shifts", () => {
       "Below the list now, so the fall is an upper bound"
     );
     expect(left.querySelector("svg.lucide-arrow-down-right")).not.toBeNull();
-    expect(screen.getByText("≤ -7 pts")).toHaveClass("text-red-400");
+    expect(screen.getByText("≤ -7 pts")).toHaveClass("text-[var(--tone-danger)]");
   });
 
   it("shows at most eight movements, in the report's order", async () => {

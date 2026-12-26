@@ -41,7 +41,7 @@ export function FirstBuildRow({ item, ...tool }: FirstBuildRowProps) {
         aria-hidden="true"
         className={cn(
           "h-4 w-4 shrink-0",
-          item.done ? "text-green-500" : "text-[var(--text-secondary)]"
+          item.done ? "text-[var(--tone-success)]" : "text-[var(--text-secondary)]"
         )}
       />
       <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">

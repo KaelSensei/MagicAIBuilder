@@ -29,12 +29,12 @@ export function StandingLines({
   return (
     <>
       {banned.length > 0 && (
-        <p className="text-red-400">
+        <p className="text-[var(--tone-danger)]">
           {t("check.banned", { names: names(banned) })}
         </p>
       )}
       {bannedAsCompanion.length > 0 && (
-        <p className="text-red-400">
+        <p className="text-[var(--tone-danger)]">
           {t("check.bannedAsCompanion", { names: names(bannedAsCompanion) })}
         </p>
       )}

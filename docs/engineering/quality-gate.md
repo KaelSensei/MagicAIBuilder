@@ -294,6 +294,8 @@ The import boundaries, phase 1. `no-restricted-imports` matches the specifier as
 - No file under `src`, tests included, imports a `../` path, which would slip past the rules above.
 - `src/modules/*/domain/` and `index.ts` do not import React, Next.js, Zustand, Prisma or an outer layer; `src/modules/*/client/`, `ui/` and `client.ts` do not import Prisma, `server-only`, a `server.ts`, `application/` or `infrastructure/`. No module exists yet, so these bans start with no breach.
 
+Status colours. In `src/app`, `src/components` and `src/modules`, `no-restricted-syntax` rejects a raw Tailwind status hue such as `text-red-400`: a status takes a `--tone-*` token ([design-system.md](../design/design-system.md#status), I-49 requirement 3.2). `STATUS_HUE_EXCEPTIONS` in `eslint.config.mjs` names each file it lets through with its reason; the list only shrinks. `src/test/status-hue-lint.test.ts` pins both.
+
 Test files (`*.test.{ts,tsx}`) have their own rules, from `@vitest/eslint-plugin` and `no-restricted-syntax` ([ADR 0005](../adr/0005-testing-strategy-fakes-contracts-and-characterization.md), rules 5 and 7). `src/test/test-hygiene-lint.test.ts` pins them.
 
 | Rule                           | Rejects                                                                                                                                       | Baseline when it arrived        |
