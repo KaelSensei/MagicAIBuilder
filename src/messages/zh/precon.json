@@ -93,5 +93,27 @@
     "added": "Added",
     "copyRemoved": "Copy the cards taken out",
     "copyAdded": "Copy the cards added"
+  },
+  "bought": {
+    "action": "I bought this precon",
+    "adding": "Adding…",
+    "note": "Adds its {count, plural, one {# card} other {# cards}} to your collection, in the box's printings and as non-foil: the list does not say which cards are foil.",
+    "guestAction": "Sign in to add this precon",
+    "guestNote": "Did you buy this precon? A collection needs an account. You come back to this page once signed in.",
+    "added": "{count, plural, one {# card} other {# cards}} added to your collection.",
+    "undo": "Undo this add",
+    "undoing": "Undoing…",
+    "undoNote": "You can undo until you leave this page.",
+    "takenBack": "{count, plural, =0 {Nothing left to take back: your collection had already changed.} one {# card taken back out of your collection.} other {# cards taken back out of your collection.}}",
+    "secondTitle": "Add a second box?",
+    "secondText": "Your collection already holds the {count, plural, one {# card} other {# cards}} of {name}, in these printings. Add them again only if you own another box.",
+    "secondConfirm": "Add another box",
+    "addFailed": "The box was not added. Nothing changed. Try again in a moment.",
+    "undoFailed": "The box was not taken back. Nothing changed. Try again in a moment.",
+    "changed": "Your collection changed in the meantime, so nothing was done. Try again.",
+    "full": "Your collection has no room for this box. Nothing was added.",
+    "unknown": "We could not check whether your collection changed. Look at it before you try again.",
+    "signedOut": "Your session has ended. Nothing changed.",
+    "signIn": "Sign in"
   }
 }
