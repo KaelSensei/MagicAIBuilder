@@ -23,9 +23,8 @@ export interface EmptyLibraryPanelProps {
   /** The page's "Create Deck": a deck in the format picked on the page. */
   readonly onCreate: () => void;
   readonly isCreating: boolean;
-  /** The header's import: a dated deck, then the header's import dialog on it. */
+  /** The header's import, whose dialog creates the deck once the player confirms. */
   readonly onImport: () => void;
-  readonly isImporting: boolean;
   readonly onOpenWizard: () => void;
 }
 
@@ -33,16 +32,15 @@ export interface EmptyLibraryPanelProps {
  * The library holds no deck: it says so, and offers the three ways to start
  * that the toolbar and the header already offer, "Create Deck" first (I-13
  * AC-13-05, design audit S11), then the sample decks (I-39 requirement 4.1).
- * "Import a decklist" runs the header's own import, so the header's one import dialog opens. When it closes, focus goes
- * back to the header's desktop "Import", the dialog's trigger, at `md` widths
- * and up. Below `md` that button is hidden by CSS, so focus falls to `<body>`;
- * a fallback target is a follow-up.
+ * "Import a decklist" runs the header's own import, so the header's one import dialog opens. When
+ * it closes, focus goes back to the button pressed, or, once an import has filled the library and
+ * this panel has left, to the header's desktop "Import" at `md` widths and up. Below `md` that
+ * button is hidden by CSS, so focus falls to `<body>`; a fallback target is a follow-up.
  */
 export function EmptyLibraryPanel({
   onCreate,
   isCreating,
   onImport,
-  isImporting,
   onOpenWizard,
 }: EmptyLibraryPanelProps) {
   const t = useTranslations("deck");
@@ -80,17 +78,8 @@ export function EmptyLibraryPanel({
         )}
         {t("home.createDeck")}
       </button>
-      <Button
-        variant="secondary"
-        size="lg"
-        onClick={onImport}
-        disabled={isImporting}
-      >
-        {isImporting ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Upload className="h-4 w-4" />
-        )}
+      <Button variant="secondary" size="lg" onClick={onImport}>
+        <Upload className="h-4 w-4" />
         {t("home.importDeck")}
       </Button>
       <Button

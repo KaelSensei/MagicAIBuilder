@@ -55,8 +55,8 @@ export function PhaseTracker({
         ))}
       </div>
 
-      {/* Action buttons */}
-      <div className="flex gap-2">
+      {/* Action buttons: "Next turn" takes a line of its own where the words do not fit. */}
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={onPreviousPhase}

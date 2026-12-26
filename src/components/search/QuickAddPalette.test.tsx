@@ -32,7 +32,7 @@ function card(id: string, name: string): ScryfallCard {
 function Harness(props: {
   readonly cards: readonly ScryfallCard[];
   readonly phase: QuickAddPhase;
-  readonly onAdd: (card: ScryfallCard, zone: DeckZone) => void;
+  readonly onAdd: (card: ScryfallCard, zone: DeckZone) => Promise<boolean>;
   readonly initialReading?: QuickAddReading;
 }) {
   const [text, setText] = useState("sol");
@@ -64,7 +64,7 @@ beforeEach(() => {
 describe("QuickAddPalette", () => {
   it("shows the query and adds the highlighted card to the main deck without closing", async () => {
     const user = userEvent.setup();
-    const onAdd = vi.fn();
+    const onAdd = vi.fn(async () => true);
     const solRing = card("sol", "Sol Ring");
     renderInBuilder(
       <Harness cards={[solRing]} phase="results" onAdd={onAdd} />
@@ -83,9 +83,27 @@ describe("QuickAddPalette", () => {
     );
   });
 
+  it("does not say a card was added when the deck refused it", async () => {
+    const user = userEvent.setup();
+    const refuse = vi.fn(async () => false);
+    renderInBuilder(
+      <Harness
+        cards={[card("island", "Island")]}
+        phase="results"
+        onAdd={refuse}
+      />
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Quick add" }));
+    await user.keyboard("{Enter}");
+
+    expect(refuse).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Added Island to Main.")).toBeNull();
+  });
+
   it("adds to the sideboard with Shift+Enter and to considering with Alt+Enter", async () => {
     const user = userEvent.setup();
-    const onAdd = vi.fn();
+    const onAdd = vi.fn(async () => true);
     const solRing = card("sol", "Sol Ring");
     renderInBuilder(
       <Harness cards={[solRing]} phase="results" onAdd={onAdd} />
@@ -102,7 +120,7 @@ describe("QuickAddPalette", () => {
 
   it("moves to the next result with the arrow keys before adding it", async () => {
     const user = userEvent.setup();
-    const onAdd = vi.fn();
+    const onAdd = vi.fn(async () => true);
     const solRing = card("sol", "Sol Ring");
     const arcane = card("signet", "Arcane Signet");
     renderInBuilder(
@@ -117,7 +135,7 @@ describe("QuickAddPalette", () => {
 
   it("does not add when the line is too short or the search found nothing", async () => {
     const user = userEvent.setup();
-    const onAdd = vi.fn();
+    const onAdd = vi.fn(async () => true);
     renderInBuilder(<Harness cards={[]} phase="idle" onAdd={onAdd} />);
 
     await user.click(screen.getByRole("combobox", { name: "Quick add" }));
@@ -184,7 +202,7 @@ describe("QuickAddPalette, pinned before the split", () => {
 
   it("adds a clicked result to the main deck and stays open", async () => {
     const user = userEvent.setup();
-    const onAdd = vi.fn();
+    const onAdd = vi.fn(async () => true);
     renderInBuilder(
       <Harness cards={[solRing, arcaneSignet]} phase="results" onAdd={onAdd} />
     );
@@ -200,7 +218,7 @@ describe("QuickAddPalette, pinned before the split", () => {
 
   it("keeps the highlight on the first result above the list and on the last below it", async () => {
     const user = userEvent.setup();
-    const onAdd = vi.fn();
+    const onAdd = vi.fn(async () => true);
     renderInBuilder(
       <Harness cards={[solRing, arcaneSignet]} phase="results" onAdd={onAdd} />
     );
@@ -219,7 +237,7 @@ describe("QuickAddPalette, pinned before the split", () => {
 
   it("goes back to the first result and clears the added line when the text changes", async () => {
     const user = userEvent.setup();
-    const onAdd = vi.fn();
+    const onAdd = vi.fn(async () => true);
     renderInBuilder(
       <Harness cards={[solRing, arcaneSignet]} phase="results" onAdd={onAdd} />
     );

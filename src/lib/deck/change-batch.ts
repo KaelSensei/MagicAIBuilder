@@ -9,6 +9,7 @@
  * @module deck/change-batch
  */
 import type { CardPrintingChange } from "./bulk-edit";
+import type { CommandZoneChange } from "./command-zone-undo";
 import type { CardCategory, DeckCard, DeckZone } from "./types";
 
 /** One change to one card. */
@@ -56,7 +57,8 @@ export interface PrintingBatch {
 }
 
 /** One entry of the undo stack. */
-export type DeckAction = DeckChange | ChangeBatch | PrintingBatch;
+export type DeckAction =
+  DeckChange | ChangeBatch | PrintingBatch | CommandZoneChange;
 
 /** The entry that takes back the removal of these rows, as they were. */
 export function removalOf(
@@ -160,6 +162,8 @@ export function withRowRenamed(
         ),
       };
     }
+    // A zone put back is saved as new rows, so its entry names no row to follow.
+    if (action.type === "SET_COMMAND_ZONE") return action;
     if (action.type !== "BATCH")
       return changeOfRow(action, previousId, savedId);
     if (!action.changes.some((c) => changedCardId(c) === previousId))

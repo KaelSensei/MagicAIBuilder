@@ -337,6 +337,35 @@ describe("a card dropped from another site", () => {
     expect(useDeckStore.getState().undoStack).toEqual([]);
   });
 
+  it("a basic land the zone already holds adds nothing and says where to change its number", async () => {
+    const mountains = aDeckCard({
+      id: "mountains",
+      scryfallId: MOUNTAIN.id,
+      name: "Mountain",
+      typeLine: "Basic Land — Mountain",
+      quantity: 10,
+      zone: "main",
+    });
+    openDeck();
+    useDeckStore.setState({
+      decks: { "deck-1": aDeck({ id: "deck-1", cards: [mountains] }) },
+    });
+    collectionAnswers(MOUNTAIN);
+    renderWithProviders(<ExternalCardDropTarget zone="main" />);
+
+    dropOnBuilder({ entries: { "text/uri-list": MOUNTAIN_PAGE } });
+
+    await waitFor(() =>
+      expect(toasts).toHaveBeenCalledWith(
+        "info",
+        "Mountain is already in this deck. To change its number, use the + and − of its row in List view, or Bulk Edit. Nothing was added."
+      )
+    );
+    expect(zoneCards("main")).toEqual([
+      expect.objectContaining({ name: "Mountain", quantity: 10 }),
+    ]);
+  });
+
   it("a card one copy below its limit is still added", async () => {
     const threeBolts = aDeckCard({
       id: "bolts",

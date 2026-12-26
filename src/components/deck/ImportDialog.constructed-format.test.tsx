@@ -127,7 +127,7 @@ describe("Importing a list with a Commander heading", () => {
       expect(screen.queryByText(/^Commanders:/)).not.toBeInTheDocument();
       fireEvent.click(confirm);
       expect(
-        await screen.findByText("Successfully imported 3 cards.")
+        await screen.findByText("Successfully imported 6 cards.")
       ).toBeInTheDocument();
 
       expect(deckHeld()).toEqual({
@@ -161,7 +161,7 @@ describe("Importing from its address a deck whose site marks commanders", () => 
       expect(screen.getByText("Commanders: —")).toBeInTheDocument();
       fireEvent.click(confirm);
       expect(
-        await screen.findByText(/^Imported “Talrand”: 3 cards added/)
+        await screen.findByText(/^Imported “Talrand”: 6 cards added/)
       ).toBeInTheDocument();
 
       expect(deckHeld()).toEqual({

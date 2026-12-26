@@ -23,9 +23,6 @@ import type { HeaderDeckActionsLayout } from "./HeaderDeckActions";
 
 let createDeckImpl: (name: string) => Promise<string> = async (_name: string) =>
   "deck-0";
-let setActiveDeckImpl: (id: string) => void = (_id: string) => {};
-/** How late a slow deck creation resolves: after the click, well within `waitFor`'s wait. */
-const SLOW_CREATE_MS = 30;
 
 // One router for the whole file, so a test can see where the header navigates.
 const router = vi.hoisted(() => ({
@@ -79,12 +76,12 @@ vi.mock("@/lib/deck/store", () => ({
   useDeckStore: (
     selector: (s: {
       createDeck: (name: string) => Promise<string>;
-      setActiveDeck: (id: string) => void;
+      setActiveDeck: () => void;
     }) => unknown
   ) =>
     selector({
       createDeck: (name: string) => createDeckImpl(name),
-      setActiveDeck: (id: string) => setActiveDeckImpl(id),
+      setActiveDeck: () => {},
     }),
 }));
 
@@ -105,43 +102,6 @@ describe("Header", () => {
     expect(
       screen.getByRole("navigation", { name: "My Decks" })
     ).toHaveTextContent("Collection");
-  });
-
-  it("creates a deck and activates it when clicking Import on home", async () => {
-    // The deck is created a little after the click, as it is under a loaded run.
-    const createDeck = vi.fn(
-      (_name: string) =>
-        new Promise<string>((resolve) => {
-          setTimeout(() => resolve("deck-123"), SLOW_CREATE_MS);
-        })
-    );
-    const setActiveDeck = vi.fn((_id: string) => {});
-    createDeckImpl = (name: string) => createDeck(name);
-    setActiveDeckImpl = (id: string) => setActiveDeck(id);
-
-    const { Header } = await import("./Header");
-
-    renderWithIntl(React.createElement(Header));
-    await userEvent.click(
-      await screen.findByRole("button", { name: /import/i })
-    );
-
-    await waitFor(() => expect(setActiveDeck).toHaveBeenCalledWith("deck-123"));
-    expect(createDeck).toHaveBeenCalledTimes(1);
-  });
-
-  it("uses the active locale for the imported deck name", async () => {
-    const createDeck = vi.fn(async (_name: string) => "deck-123");
-    createDeckImpl = (name: string) => createDeck(name);
-
-    const { Header } = await import("./Header");
-
-    renderWithIntl(React.createElement(Header), { locale: "fr" });
-    await userEvent.click(
-      await screen.findByRole("button", { name: /importer/i })
-    );
-
-    expect(createDeck).toHaveBeenCalledWith(expect.stringMatching(/^Deck importé \(/));
   });
 
   // The blank deck was always stored as "New Deck", whatever the creator's locale.
@@ -684,30 +644,6 @@ describe("Header deck creation failures", () => {
       ])
     );
   });
-
-  it("says Import failed, without activating a deck", async () => {
-    createDeckImpl = async () => {
-      throw new Error("HTTP 503");
-    };
-    const setActiveDeck = vi.fn((_id: string) => {});
-    setActiveDeckImpl = (id: string) => setActiveDeck(id);
-    const { Header } = await import("./Header");
-
-    renderWithIntl(React.createElement(Header));
-    const importButton = await screen.findByRole("button", { name: "Import" });
-    await userEvent.click(importButton);
-
-    await waitFor(() =>
-      expect(useToastStore.getState().toasts).toEqual([
-        expect.objectContaining({
-          type: "error",
-          message: "Could not create the deck. Please try again.",
-        }),
-      ])
-    );
-    expect(importButton).toBeEnabled();
-    expect(setActiveDeck).not.toHaveBeenCalled();
-  });
 });
 
 /*
@@ -797,18 +733,5 @@ describe("Header deck actions before hydration", () => {
     const { newDeck, importButton } = deckButtons(container);
     expect(newDeck).toBeDisabled();
     expect(importButton).toBeEnabled();
-  });
-
-  it("still disables only Import while it creates the deck to import into", async () => {
-    const { container } = renderWithIntl(
-      await deckActions("desktop", {
-        ...IDLE_HEADER_DECK_ACTIONS,
-        isCreatingImportDeck: true,
-      })
-    );
-
-    const { newDeck, importButton } = deckButtons(container);
-    expect(newDeck).toBeEnabled();
-    expect(importButton).toBeDisabled();
   });
 });

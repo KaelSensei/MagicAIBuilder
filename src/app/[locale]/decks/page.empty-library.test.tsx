@@ -20,6 +20,8 @@ import { importDialogCode } from "@/components/deck/ImportDialogSlot";
 import { useToastStore } from "@/hooks/useToast";
 import { useDeckStore } from "@/lib/deck/store";
 import { CALLING_ALL_ANGELS } from "@/lib/precon/foundations-commander/calling-all-angels";
+import { SCRYFALL_API } from "@/lib/scryfall/constants";
+import { aScryfallCard } from "@/test/builders/scryfall";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
@@ -215,7 +217,7 @@ it("opens a sample as a new deck of the player's", async () => {
 });
 
 describe("Import a decklist", () => {
-  it("creates a dated deck, opens it, and shows the header's import dialog on it", async () => {
+  it("shows the header's import dialog, and creates no deck before the player confirms", async () => {
     const user = userEvent.setup();
     openEmptyLibrary();
 
@@ -228,12 +230,9 @@ describe("Import a decklist", () => {
     expect(
       await screen.findByRole("dialog", { name: "Import Decklist" })
     ).toBeInTheDocument();
-    expect(creations).toEqual([
-      expect.objectContaining({
-        name: expect.stringMatching(/^Imported Deck \(/),
-      }),
-    ]);
-    expect(useDeckStore.getState().activeDeckId).toBe(NEW_DECK_ID);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(await emptyLibrary()).toBeInTheDocument();
+    expect(creations).toEqual([]);
   });
 
   // The format select sits above both buttons: the deck an import creates is in the format chosen.
@@ -241,6 +240,19 @@ describe("Import a decklist", () => {
     ["the empty library's button", "Import a decklist"],
     ["the header's button", "Import"],
   ])("creates the deck in the format chosen, from %s", async (_, name) => {
+    server.use(
+      http.post(`${SCRYFALL_API}/cards/collection`, () =>
+        HttpResponse.json({
+          object: "list",
+          not_found: [],
+          data: [aScryfallCard({ id: "sol", name: "Sol Ring" })],
+        })
+      ),
+      // Only the deck's creation is checked here: Header.import-new-deck.test.tsx saves the cards.
+      http.post(`/api/decks/${NEW_DECK_ID}/cards`, () =>
+        HttpResponse.json({ error: "Not saved" }, { status: 500 })
+      )
+    );
     const user = userEvent.setup();
     openEmptyLibrary();
     await emptyLibrary();
@@ -250,19 +262,30 @@ describe("Import a decklist", () => {
       "modern"
     );
     await user.click(screen.getByRole("button", { name }));
-
-    expect(
+    const dialog = within(
       await screen.findByRole("dialog", { name: "Import Decklist" })
-    ).toBeInTheDocument();
-    expect(creations).toEqual([expect.objectContaining({ format: "modern" })]);
+    );
+    await user.type(dialog.getByRole("textbox"), "1 Sol Ring");
+    await user.click(dialog.getByRole("button", { name: "Preview decklist" }));
+    await user.click(
+      await dialog.findByRole("button", { name: "Import this preview" })
+    );
+
+    await waitFor(() =>
+      expect(creations).toEqual([
+        expect.objectContaining({
+          name: expect.stringMatching(/^Imported Deck \(/),
+          format: "modern",
+        }),
+      ])
+    );
     expect(useDeckStore.getState().getActiveDeck()?.format).toBe("modern");
+    expect(await dialog.findByText(/Sol Ring: /)).toBeInTheDocument();
   });
 
-  // The panel leaves once the library holds the new deck, so focus goes back
-  // to the header's "Import", the dialog's own trigger (I-13 AC-13-08). jsdom
-  // applies no CSS, so this holds from `md` up only: below it that button is
-  // hidden and focus falls to <body> (a follow-up).
-  it("gives focus to the header's Import when the dialog closes", async () => {
+  // The panel's button is still there after a cancelled import, so focus goes
+  // back to it, the button that opened the dialog (I-13 AC-13-08).
+  it("gives focus back to the button pressed when the dialog closes", async () => {
     const user = userEvent.setup();
     openEmptyLibrary();
     await user.click(
@@ -278,30 +301,9 @@ describe("Import a decklist", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     );
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Import" })).toHaveFocus()
+      expect(
+        screen.getByRole("button", { name: "Import a decklist" })
+      ).toHaveFocus()
     );
-  });
-
-  it("says so, opens no dialog, and can be pressed again when the deck cannot be created", async () => {
-    server.use(
-      http.post("/api/decks", () =>
-        HttpResponse.json({ error: "Failed to create deck" }, { status: 500 })
-      )
-    );
-    const user = userEvent.setup();
-    openEmptyLibrary();
-    const importDeck = within(await emptyLibrary()).getByRole("button", {
-      name: "Import a decklist",
-    });
-
-    await user.click(importDeck);
-
-    await waitFor(() =>
-      expect(toastTexts()).toEqual([
-        "Could not create the deck. Please try again.",
-      ])
-    );
-    await waitFor(() => expect(importDeck).toBeEnabled());
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

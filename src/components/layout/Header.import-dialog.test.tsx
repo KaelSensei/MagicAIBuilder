@@ -3,8 +3,8 @@
  *
  * Sociable: `Header`, `HeaderMobileMenu`, the lazy `HeaderDeckActionsSlot` and
  * the real `ImportDialog` render together, through the shared test kit. The
- * deck store is the real one; its two network actions are replaced on the
- * store instance, so nothing of the repository is mocked.
+ * deck store is the real one. What a confirmed import creates outside the
+ * builder is in `Header.import-new-deck.test.tsx`.
  *
  * jsdom applies no CSS, so the desktop bar and the mobile menu are both in the
  * document once the menu is open. The tests tell them apart by their
@@ -32,21 +32,14 @@ vi.mock(
 const DIALOG = { name: "Import Decklist" };
 const NAVIGATION = { name: "My Decks" };
 
-/** The header as a guest sees it, so `UserMenu` has a session to read. */
-function renderHeader(deckId?: string) {
-  return renderWithProviders(<Header deckId={deckId} />, { session: null });
-}
+/** A signed-in player, whose import outside the builder goes to a new deck. */
+const PLAYER = {
+  user: { id: "player-1", name: "Player" },
+  expires: "2099-01-01T00:00:00.000Z",
+};
 
-/**
- * Replaces the store's two network actions with ones that succeed at once.
- * The tests check that the header asks for the new deck to be activated; the
- * activation itself is the store's own contract.
- */
-function stubDeckCreation(id: string) {
-  const createDeck = vi.fn(async (_name: string) => id);
-  const setActiveDeck = vi.fn(async (_deckId: string) => {});
-  useDeckStore.setState({ createDeck, setActiveDeck });
-  return { createDeck, setActiveDeck };
+function renderHeader(deckId?: string) {
+  return renderWithProviders(<Header deckId={deckId} />, { session: PLAYER });
 }
 
 /** Opens the mobile menu and returns its navigation landmark. */
@@ -92,9 +85,8 @@ describe("Import from the mobile menu", () => {
     );
   });
 
-  it("creates one deck and opens exactly one import dialog from home", async () => {
+  it("opens exactly one import dialog from home", async () => {
     const user = userEvent.setup();
-    const { createDeck, setActiveDeck } = stubDeckCreation("deck-123");
     renderHeader();
 
     const menu = await openMobileMenu(user);
@@ -103,8 +95,6 @@ describe("Import from the mobile menu", () => {
     await waitFor(() =>
       expect(screen.getAllByRole("dialog", DIALOG)).toHaveLength(1)
     );
-    expect(createDeck).toHaveBeenCalledTimes(1);
-    expect(setActiveDeck).toHaveBeenCalledWith("deck-123");
     expect(navigationCount()).toBe(1);
   });
 });
@@ -126,9 +116,8 @@ describe("Import from the desktop bar", () => {
     await waitFor(() => expect(importButton).toHaveFocus());
   });
 
-  it("creates one deck and opens exactly one import dialog from home", async () => {
+  it("opens exactly one import dialog from home", async () => {
     const user = userEvent.setup();
-    const { createDeck, setActiveDeck } = stubDeckCreation("deck-123");
     renderHeader();
 
     await user.click(await screen.findByRole("button", { name: "Import" }));
@@ -136,15 +125,10 @@ describe("Import from the desktop bar", () => {
     await waitFor(() =>
       expect(screen.getAllByRole("dialog", DIALOG)).toHaveLength(1)
     );
-    expect(createDeck).toHaveBeenCalledTimes(1);
-    expect(setActiveDeck).toHaveBeenCalledWith("deck-123");
   });
 
-  // The press disables the button while the deck is created, so the button has lost focus by the
-  // time the dialog opens; closing still brings the keyboard back to it.
   it("gives focus back to Import when the dialog it opened from home closes", async () => {
     const user = userEvent.setup();
-    stubDeckCreation("deck-123");
     renderHeader();
 
     const importButton = await screen.findByRole("button", { name: "Import" });

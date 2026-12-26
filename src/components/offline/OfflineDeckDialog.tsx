@@ -12,7 +12,6 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { MODAL_PHONE_SHEET } from "@/components/ui/dialog-layout";
 import { Modal } from "@/components/ui/Modal";
-import { cn } from "@/components/ui/utils";
 import {
   useOfflineDeckSave,
   type OfflineDeckSave,
@@ -86,7 +85,7 @@ export function OfflineDeckDialog({
       open
       onClose={isSaving ? save.cancel : onClose}
       title={t("title", { name: deck.name })}
-      className={cn(MODAL_PHONE_SHEET, "max-h-dvh overflow-y-auto")}
+      className={MODAL_PHONE_SHEET}
     >
       <div className="space-y-4 px-5 py-4 text-sm text-[var(--text-secondary)]">
         <StepView save={save} deckId={deck.id} />

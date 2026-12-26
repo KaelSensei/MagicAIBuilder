@@ -9,6 +9,8 @@
  * @module components/builder/search-pick
  */
 
+import type { Deck } from "@/lib/deck/types";
+
 /** The command-zone card a pick searches for: a commander, a partner or a companion. */
 export type SearchPick = "commander" | "partner" | "companion";
 
@@ -25,4 +27,25 @@ export function togglePick(
   pressed: SearchPick
 ): SearchPick | null {
   return current === pressed ? null : pressed;
+}
+
+/**
+ * Whether a pick has done its work: the slot it searches for holds the card the player pressed. The
+ * commander pick also ends on the second commander's slot, where a Background goes. A card the deck
+ * refused leaves the pick on, for another try.
+ *
+ * @param pick - the pick the card was pressed in
+ * @param deck - the open deck once it took the card; `null` when none is open
+ * @param card - the card pressed
+ */
+export function pickIsSeated(
+  pick: SearchPick,
+  deck: Pick<Deck, SearchPick> | null,
+  card: { readonly name: string }
+): boolean {
+  if (deck === null) return false;
+  return (
+    deck[pick]?.name === card.name ||
+    (pick === "commander" && deck.partner?.name === card.name)
+  );
 }

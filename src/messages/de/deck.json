@@ -373,6 +373,7 @@
       }
     },
     "leftOutTags": "Tags and labels left out, a deck does not keep them ({count, plural, one {# card} other {# cards}}): {tags}",
+    "zeroCopyLines": "Lines with 0 copies, left out: {names}",
     "heldDeck": {
       "joins": "The list joins “{name}”, which already holds cards.",
       "replaces": "The list’s commander or companion takes the place of: {names}."
@@ -455,8 +456,8 @@
       "cancelPreview": "Cancel preview",
       "previewSummary": "{name} from {source}: {cards, plural, one {# card} other {# cards}} across {zones, plural, one {# zone} other {# zones}}.",
       "commanders": "Commanders: {names}",
-      "duplicates": "Duplicate decisions: {names}",
-      "noDuplicates": "No duplicate decisions.",
+      "duplicates": "Cards on several lines: {names}. Copies for the same zone are added together.",
+      "noDuplicates": "No card is on several lines.",
       "zones": "Main {main} · Sideboard {sideboard} · Maybeboard {maybeboard}"
     }
   },
