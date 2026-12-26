@@ -1,10 +1,11 @@
 "use client";
 /**
- * The builder's quick-add control: a toolbar button and Ctrl/Cmd+K open the
- * palette, and the existing card search runs the planned query.
+ * The builder's quick add: the title bar's button, the phone toolbar's and
+ * Ctrl/Cmd+K open one palette, and the existing card search runs the planned
+ * query.
  *
  * Card catalog, quick add (I-37), and the builder's command palette (slice 22):
- * both live in one dialog, on one key. Mounted beside the other deck actions. The
+ * both live in one dialog, on one key. The page holds whether it is open. The
  * search panel's tabs, filters and grid are not this component. The query
  * keeps the open deck's colour identity (CR 903.5c) through `planQuickAddQuery`.
  *
@@ -13,6 +14,7 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslations } from "next-intl";
 import { TITLE_ACTION_CLASS } from "@/components/builder/builder-classes";
+import { cn } from "@/components/ui/utils";
 import { Plus } from "lucide-react";
 import { useCardSearch } from "@/hooks/useCardSearch";
 import type { DeckZone } from "@/lib/deck/types";
@@ -26,7 +28,26 @@ import { QuickAddPaletteSlot } from "@/components/search/QuickAddPaletteSlot";
 import type { BuilderCommandContext } from "@/components/search/useBuilderCommands";
 import type { QuickAddPhase } from "@/components/search/QuickAddPhaseMessage";
 
+/** The title bar's button that opens quick add; a phone has it in its toolbar. */
+export function QuickAddButton({ onPress }: { readonly onPress: () => void }) {
+  const t = useTranslations("search.quickAdd");
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      className={cn(TITLE_ACTION_CLASS, "max-md:hidden")}
+      aria-label={t("open")}
+      title={t("shortcut")}
+    >
+      <Plus className="h-3 w-3" aria-hidden />
+      <span className="hidden sm:inline">{t("open")}</span>
+    </button>
+  );
+}
+
 interface QuickAddPaletteHostProps {
+  readonly open: boolean;
+  readonly onOpenChange: Dispatch<SetStateAction<boolean>>;
   readonly scope: QuickAddScope;
   readonly onAdd: (card: ScryfallCard, zone: DeckZone) => void;
   /** The zone whose tab is open, which Enter adds to; the main deck by default. */
@@ -36,60 +57,48 @@ interface QuickAddPaletteHostProps {
 }
 
 /**
- * The Quick add button and its palette.
+ * The palette, and the shortcut that opens and closes it.
  *
- * @param props - The open deck's search scope, its zone on screen, its add action
+ * @param props - Whether it is open, the open deck's search scope, its zone on screen, its add action
  *   and the page's part of the commands
- * @returns The button, and the palette while it is open
+ * @returns The palette while it is open
  */
 export function QuickAddPaletteHost({
+  open,
+  onOpenChange,
   scope,
   onAdd,
   zone,
   builder,
 }: QuickAddPaletteHostProps) {
-  const t = useTranslations("search");
-  const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [reading, setReading] = useState<QuickAddReading>("name");
-  useQuickAddShortcut(setOpen);
+  useQuickAddShortcut(onOpenChange);
 
   const plan = planQuickAddQuery({ text, reading, scope });
   const search = useCardSearch(plan.kind === "idle" ? "" : plan.query);
   const cards = search.data?.data ?? [];
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={TITLE_ACTION_CLASS}
-        aria-label={t("quickAdd.open")}
-        title={t("quickAdd.shortcut")}
-      >
-        <Plus className="h-3 w-3" aria-hidden />
-        <span className="hidden sm:inline">{t("quickAdd.open")}</span>
-      </button>
-      <QuickAddPaletteSlot
-        open={open}
-        onOpenChange={setOpen}
-        text={text}
-        onTextChange={setText}
-        reading={reading}
-        onReadingChange={setReading}
-        scope={scope}
-        cards={cards}
-        phase={quickAddPhase({
-          idle: plan.kind === "idle",
-          isLoading: search.isLoading,
-          isError: search.isError,
-          count: cards.length,
-        })}
-        onAdd={onAdd}
-        zone={zone}
-        builder={builder}
-      />
-    </>
+    <QuickAddPaletteSlot
+      open={open}
+      onOpenChange={onOpenChange}
+      text={text}
+      onTextChange={setText}
+      reading={reading}
+      onReadingChange={setReading}
+      scope={scope}
+      cards={cards}
+      phase={quickAddPhase({
+        idle: plan.kind === "idle",
+        isLoading: search.isLoading,
+        isError: search.isError,
+        count: cards.length,
+      })}
+      onAdd={onAdd}
+      zone={zone}
+      builder={builder}
+    />
   );
 }
 

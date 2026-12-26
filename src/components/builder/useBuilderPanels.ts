@@ -8,8 +8,10 @@
  * @module components/builder/useBuilderPanels
  */
 import { useCallback, useState } from "react";
-import type { BuilderMobilePanel } from "@/components/builder/BuilderMobileTabBar";
-import type { PanelsOnScreen } from "@/components/builder/panel-layout";
+import type {
+  BuilderMobilePanel,
+  PanelsOnScreen,
+} from "@/components/builder/panel-layout";
 import type { ShowInDeck } from "@/components/deck/ShowInDeck";
 import { useDeckFilterState } from "@/hooks/useDeckFilterState";
 import { NO_DECK_FILTER } from "@/lib/deck/deck-view-filter";

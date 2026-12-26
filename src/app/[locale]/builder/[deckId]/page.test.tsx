@@ -1173,10 +1173,11 @@ describe("characterization: builder page shell", () => {
       expect(byColor[1]).toHaveAccessibleDescription("Group By Color");
     });
 
-    // I-117 requirement 3.2 and owner decision 2026-12-21: on a phone the
-    // toolbar keeps the deck name and three actions at 44 px on touch; the
-    // others move into "More actions", which holds them all.
-    it("keeps three touch-sized actions on a phone and moves the others into More actions", async () => {
+    // I-117 requirement 3.2 and owner decision 2026-12-21: on a tablet
+    // the title bar keeps the deck name and three actions at 44 px on touch; the
+    // others move into "More actions", which holds them all. A phone keeps the
+    // same three, and has the others in its toolbar's More sheet (I-37).
+    it("keeps three touch-sized actions and moves the others into More actions", async () => {
       await openSavedDeck();
 
       for (const name of ["Playtest", "Export"]) {
@@ -1199,6 +1200,36 @@ describe("characterization: builder page shell", () => {
       for (const name of ["Duplicate", "Bulk Edit", "Delete deck"]) {
         expect(within(menu).getByRole("button", { name })).toBeInTheDocument();
       }
+    });
+
+    it("holds every action of the deck in the phone's More sheet, and shares from the title bar's own button", async () => {
+      await openSavedDeck();
+
+      await userEvent.click(screen.getByRole("button", { name: "More" }));
+
+      const sheet = within(await screen.findByRole("dialog"));
+      for (const name of [
+        "Statistics",
+        "Playtest",
+        "Share",
+        "Export",
+        "Duplicate",
+        "Delete deck",
+        "Bulk Edit",
+        "Shortcuts",
+      ]) {
+        expect(sheet.getByRole("button", { name })).toBeInTheDocument();
+      }
+      expect(
+        sheet.getByRole("switch", { name: /public/i })
+      ).toBeInTheDocument();
+
+      await userEvent.click(sheet.getByRole("button", { name: "Share" }));
+
+      expect(
+        screen.getByRole("dialog", { name: "Share deck" })
+      ).toBeInTheDocument();
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
     });
 
     // I-04 (WCAG 2.2 SC 1.3.1, 2.4.6): a screen reader jumps from one heading to the next, and
@@ -1296,7 +1327,15 @@ describe("characterization: builder page shell", () => {
       expect(localStorage.getItem("builder-search-panel-width")).toBe("520");
     });
 
-    it("shows one panel at a time below the md breakpoint, the deck first, chosen from the bottom tab bar", async () => {
+    /** Presses Statistics in the phone's More sheet. */
+    async function showStatisticsFromMore(): Promise<void> {
+      await userEvent.click(screen.getByRole("button", { name: "More" }));
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Statistics" })
+      );
+    }
+
+    it("shows one panel at a time below the md breakpoint, the deck first, chosen from the toolbar", async () => {
       await openSavedDeck();
       const searchPanel = searchMode("By Set");
       const deckPanel = screen.getByRole("button", { name: "Main (14)" });
@@ -1307,7 +1346,7 @@ describe("characterization: builder page shell", () => {
         hiddenOnPhone(statsPanel),
       ]).toEqual([true, false, true]);
 
-      await userEvent.click(screen.getByRole("button", { name: "Stats" }));
+      await showStatisticsFromMore();
       expect([
         hiddenOnPhone(searchPanel),
         hiddenOnPhone(deckPanel),
@@ -1323,24 +1362,29 @@ describe("characterization: builder page shell", () => {
     });
 
     // Was pinned as "currently marks the active mobile tab by colour only, with
-    // no pressed or current state". Design audit S3 presses the active tab
-    // (WCAG 2.2 SC 4.1.2); pressed stays its one state attribute.
-    it("presses the active mobile tab, the deck first, and moves the press with the panel", async () => {
+    // no pressed or current state". Design audit S3 presses the active button
+    // (WCAG 2.2 SC 4.1.2); the toolbar also says each panel that takes the
+    // screen, the statistics included, which More opens (I-37 slice 7).
+    it("says which panel is on screen, the deck first, as it changes", async () => {
       await openSavedDeck();
-      const tabs = ["Search", "Deck", "Stats"].map((tab) =>
-        screen.getByRole("button", { name: tab })
+      const toolbar = within(
+        screen.getByRole("group", { name: "Deck toolbar" })
       );
-      const pressed = () =>
-        tabs.map((button) => button.getAttribute("aria-pressed"));
-      expect(pressed()).toEqual(["false", "true", "false"]);
+      const search = toolbar.getByRole("button", { name: "Search" });
+      expect(search).toHaveAttribute("aria-pressed", "false");
+      expect(toolbar.getByRole("status")).toHaveTextContent("Deck on screen");
 
-      await userEvent.click(screen.getByRole("button", { name: "Stats" }));
+      await showStatisticsFromMore();
 
-      expect(pressed()).toEqual(["false", "false", "true"]);
-      for (const button of tabs) {
-        expect(button).not.toHaveAttribute("aria-current");
-        expect(button).not.toHaveAttribute("aria-selected");
-      }
+      expect(search).toHaveAttribute("aria-pressed", "false");
+      expect(toolbar.getByRole("status")).toHaveTextContent(
+        "Statistics on screen"
+      );
+
+      await userEvent.click(search);
+
+      expect(search).toHaveAttribute("aria-pressed", "true");
+      expect(toolbar.getByRole("status")).toHaveTextContent("Search on screen");
     });
   });
 
