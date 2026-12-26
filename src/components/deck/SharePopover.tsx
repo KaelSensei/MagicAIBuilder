@@ -4,16 +4,36 @@
  * builder's deck action row.
  *
  * The "Share" button opens a non-modal dialog where the owner switches the link
- * on, copies it and revokes it (`useShareLink`). Dropped from the action row
+ * on, copies it and revokes it (`useShareLink`), or takes the deck's embed code
+ * in a dialog of its own. Dropped from the action row
  * by 7ce381b4 without a stated reason; mounted again under OD-01 (2026-11-10).
  */
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { useTranslations } from "next-intl";
 import { Share2 } from "lucide-react";
 import { TITLE_ACTION_CLASS } from "@/components/builder/builder-classes";
+import { OnDemandLoadStatus } from "@/components/ui/OnDemandLoadStatus";
 import { cn } from "@/components/ui/utils";
+import { useOnDemandPart, useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
 import { useShareLink } from "@/hooks/useShareLink";
-import { SharePopoverPanel } from "./SharePopoverPanel";
+import { onDemandPart } from "@/lib/async/on-demand-part";
+
+/**
+ * The panel and the embed dialog, loaded once the builder is idle or on the
+ * first press: the page has no room for them in its first load
+ * (`perf-budgets.json`).
+ */
+export const shareMenuCode = onDemandPart(
+  "ShareMenu",
+  () => import("./share-menu")
+);
 
 interface SharePopoverProps {
   readonly deckId: string;
@@ -54,6 +74,19 @@ function useCloseOnOutsideOrEscape(
   }, [open, ref, close]);
 }
 
+/** Says on the trigger that a share link is live; `id` lets it describe the button. */
+function PublicBadge({ id }: { readonly id: string }) {
+  const t = useTranslations("deck");
+  return (
+    <span
+      id={id}
+      className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[0.6875rem] leading-none font-medium text-[var(--text-primary)]"
+    >
+      {t("share.public")}
+    </span>
+  );
+}
+
 /**
  * The "Share" button of the deck action row and its popover.
  *
@@ -72,9 +105,24 @@ export function SharePopover({
   const dialogId = useId();
   const badgeId = useId();
   const [open, setOpen] = useState(false);
+  const [embedding, setEmbedding] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const link = useShareLink(deckId, initialShareEnabled);
+  const menu = useOnDemandPart(shareMenuCode, open);
+  useWarmUpWhenIdle(shareMenuCode);
   useCloseOnOutsideOrEscape(ref, open, () => setOpen(false));
+
+  // The trigger is the first button of the popover, and always there.
+  const trigger = useCallback(
+    () => ref.current?.querySelector("button") ?? null,
+    []
+  );
+
+  const openEmbed = () => {
+    // The dialog is outside the popover: a press in it would close the popover.
+    setOpen(false);
+    setEmbedding(true);
+  };
 
   const toggleOpen = () => {
     const next = !open;
@@ -103,21 +151,28 @@ export function SharePopover({
       >
         <Share2 className="w-3 h-3" />
         <span className={labelClassName}>{t("share.share")}</span>
-        {link.isEnabled && (
-          <span
-            id={badgeId}
-            className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[0.6875rem] leading-none font-medium text-[var(--text-primary)]"
-          >
-            {t("share.public")}
-          </span>
-        )}
+        {link.isEnabled && <PublicBadge id={badgeId} />}
       </button>
 
-      {open && (
-        <SharePopoverPanel
+      {open && menu.status === "ready" && (
+        <menu.value.SharePopoverPanel
           id={dialogId}
           link={link}
+          onEmbed={openEmbed}
           onClose={() => setOpen(false)}
+        />
+      )}
+      {open && (
+        <OnDemandLoadStatus
+          status={menu.status}
+          className="absolute right-0 top-full z-50 mt-2 w-72 rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--lumen-shadow-md)]"
+        />
+      )}
+      {embedding && menu.status === "ready" && (
+        <menu.value.OwnerEmbedDialogSlot
+          deckId={deckId}
+          onClose={() => setEmbedding(false)}
+          returnFocusFallback={trigger}
         />
       )}
     </div>
