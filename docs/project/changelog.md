@@ -9,6 +9,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+- The browser test of the phone menu presses again when the page was not ready (test only, #2385).
+
 ## [0.3.0] — 2026-12-26
 
 No database migration.
@@ -28,6 +30,10 @@ No database migration.
 - **Rules.** A colourless Brawl commander admits basic lands of one type (CR 903.12e, #2364).
 - **Collection.** The deck's panel no longer shows a number of proxies the site does not know, and long card names wrap (#2371).
 - The AI suggestions and the draw odds load on demand (I-71 slice 7, #2362). Unit tests wait up to five seconds for a page to settle (#2358, #2367). `git-prune.sh` plans and asks before it deletes (#2370).
+- **French card names.** "Contresort" finds Counterspell in the card search, the commander search, quick add and a pasted decklist, and the deck stores the same card as its English name. English is tried first; a name that several cards share is never chosen for the player (I-11, #2384). Not covered: "Collection only" searches, Bulk Edit, decks read from a URL and collection files.
+- **"How the figures are computed"**, `/methods`: ten figures, each with what is counted, its limits and its sources (I-34 slice 3, #2382). The French page can be read, but stays out of search engines until a French reader has reviewed it.
+- **The last first-visit defects** (#2380): the wizard's plan is in the player's language, a budget choice names the price of a card, the precons and the saved decks have a visible way in, and a phone shows most of the first search result.
+- **CI.** GitHub's required check runs its parts side by side, in about 8 to 9 minutes (#2378). The browser suite runs in three shards, in about 15 minutes, and a manual run can name its specs (#2383).
 
 ### 2026-12-25 and 2026-12-26: a new player opens an official deck without an account, five precons have their page, a panel shows the card under the pointer, a tablet has two panels, statuses are told by icon and words, and every page is lighter
 
