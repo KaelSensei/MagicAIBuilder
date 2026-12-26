@@ -10,7 +10,7 @@
  * @module meta-insights/ui/MetaSourceStatus
  */
 import { useTranslations } from "next-intl";
-import { AlertCircle } from "lucide-react";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { SkeletonRows } from "./SkeletonRows";
 
 /** One source's state and the words for its empty answer. */
@@ -47,8 +47,8 @@ export function MetaSourceStatus({
       {isLoading && isEmpty && <SkeletonRows count={skeletonRows} />}
 
       {error && (
-        <div className="flex items-center gap-1.5 text-red-400 text-xs">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+        <div className="flex items-center gap-1.5 text-[var(--tone-danger)] text-xs">
+          <StatusIcon status="error" />
           <span className="min-w-0 flex-1">{error}</span>
           <button
             type="button"

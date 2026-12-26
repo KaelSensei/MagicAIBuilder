@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Search, X, Loader2 } from "lucide-react";
 import { getAllSets } from "@/lib/scryfall/client";
 import type { ScryfallSet } from "@/lib/scryfall/types";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import { focusWithinRingClassName } from "@/components/ui/focus";
 
 // Set types that are relevant for Commander deck building
@@ -169,9 +170,9 @@ export function SetAutocomplete({
             </div>
           )}
           {hasError && (
-            <div className="px-3 py-3 text-sm text-red-400">
+            <ErrorLine className="px-3 py-3 text-sm">
               {t("setsLoadFailed")}
-            </div>
+            </ErrorLine>
           )}
           {!loading &&
             !hasError &&

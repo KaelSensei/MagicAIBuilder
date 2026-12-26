@@ -458,8 +458,8 @@ export function SearchFilters({
           className={cn(
             "flex items-center gap-1.5 text-xs px-2.5 py-1 rounded border transition-colors",
             filters.collectionOnly
-              ? "border-green-500 text-green-400 bg-green-500/10"
-              : "border-[var(--line)] text-[var(--text-secondary)] hover:border-green-500/50"
+              ? "border-[var(--tone-success)] text-[var(--tone-success)] bg-[var(--tone-success-fill)]"
+              : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--tone-success-border)]"
           )}
         >
           {filters.collectionOnly && (

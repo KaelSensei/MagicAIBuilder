@@ -16,7 +16,7 @@ import { motion } from "@/components/ui/motion";
 import { useLocale, useTranslations } from "next-intl";
 import {
   X,
-  AlertTriangle,
+  XCircle,
   Zap,
   Bookmark,
   RefreshCw,
@@ -31,6 +31,7 @@ import type { DeckFormat } from "@/lib/deck/formats";
 import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
 import type { DeckCard } from "@/lib/deck/types";
 import { CardTooltip } from "@/components/card/CardTooltip";
+import { CardWarning } from "@/components/deck/CardWarning";
 import { DeckCardOwnershipBadge } from "@/components/collection/DeckCardOwnershipBadge";
 import {
   useLocalizedDeckName,
@@ -59,19 +60,15 @@ interface CardListItemProps {
   readonly showNotes?: boolean;
 }
 
-const MOVE_TO_MAYBEBOARD_CLASS = cn(
+/** A move to another zone, in the text colour under the pointer. */
+const MOVE_CLASS = cn(
   DIMMED_ROW_ICON_BUTTON_CLASS,
-  "hover:bg-amber-500/20 hover:text-amber-400"
-);
-
-const MOVE_TO_SIDEBOARD_CLASS = cn(
-  DIMMED_ROW_ICON_BUTTON_CLASS,
-  "hover:bg-sky-500/20 hover:text-sky-400"
+  "hover:text-[var(--text-primary)]"
 );
 
 const REMOVE_CLASS = cn(
   ROW_ICON_BUTTON_CLASS,
-  "group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-400"
+  "group-hover:opacity-100 hover:bg-[var(--tone-danger-fill)] hover:text-[var(--tone-danger)]"
 );
 
 /**
@@ -139,7 +136,7 @@ function DfcBadge({ isFlexibleLand }: { readonly isFlexibleLand: boolean }) {
       className={cn(
         "shrink-0 text-[0.6875rem] font-bold leading-none px-1 py-0.5 rounded",
         isFlexibleLand
-          ? "bg-emerald-600/20 text-emerald-400"
+          ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
           : "bg-[var(--surface-hover)] text-[var(--text-secondary)]"
       )}
       title={isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}
@@ -279,7 +276,7 @@ export function CardListItem({
           <CardRoleExplanation card={card} />
           {card.price !== null && (
             <span
-              className="shrink-0 text-[0.6875rem] font-medium px-1 py-0.5 rounded bg-emerald-600/20 text-emerald-400 leading-none"
+              className="shrink-0 text-[0.6875rem] font-medium px-1 py-0.5 rounded bg-[var(--tone-success-fill)] text-[var(--tone-success)] leading-none"
               title={t("priceLabel", {
                 price: formatUsdPrice(locale, card.price),
               })}
@@ -289,18 +286,16 @@ export function CardListItem({
           )}
           <DeckCardOwnershipBadge card={card} />
           {format && isGameChangerInFormat(card, format) && (
-            <span title={t("gameChanger")}>
-              <Zap className="w-3 h-3 text-amber-400" />
-            </span>
+            <CardWarning
+              icon={Zap}
+              label={t("gameChanger")}
+              className="text-[var(--tone-warning)]"
+            />
           )}
-          {card.isBanned && (
-            <span title={t("banned")}>
-              <AlertTriangle className="w-3 h-3 text-red-500" />
-            </span>
-          )}
+          {card.isBanned && <CardWarning icon={XCircle} label={t("banned")} />}
           {showNotes && card.notes && (
             <span title={card.notes} className="line-row:hidden">
-              <FileText className="h-3 w-3 text-amber-400" aria-hidden="true" />
+              <FileText className="h-3 w-3 text-[var(--text-primary)]" aria-hidden="true" />
               <span className="sr-only">{card.notes}</span>
             </span>
           )}
@@ -333,7 +328,7 @@ export function CardListItem({
             <button
               type="button"
               onClick={() => onMoveToMaybeboard(card.id)}
-              className={MOVE_TO_MAYBEBOARD_CLASS}
+              className={MOVE_CLASS}
               aria-label={t("moveNamedToMaybeboard", { name: localizedName })}
               title={tBuilder("zoneMoveTargets.toMaybeboard")}
             >
@@ -344,7 +339,7 @@ export function CardListItem({
             <button
               type="button"
               onClick={() => onMoveToSideboard(card.id)}
-              className={MOVE_TO_SIDEBOARD_CLASS}
+              className={MOVE_CLASS}
               aria-label={t("moveNamedToSideboard", { name: localizedName })}
               title={tBuilder("zoneMoveTargets.toSideboard")}
             >
