@@ -41,13 +41,15 @@ export interface PreconVersion {
 /** The stored versions. Order is the order they were recorded. */
 export type Catalogue = readonly PreconVersion[];
 
-/** What the catalogue page shows of a version: the count of its cards, not the cards. */
+/** What the catalogue page shows of a version: the count of its cards, not the cards, and its commander's printing. */
 export interface PreconSummary extends Omit<
   PreconVersion,
   "cards" | "commanderOracleId"
 > {
   /** Copies counted, the commander included. */
   readonly cardCount: number;
+  /** The first printing of the command zone, which addresses its picture; `null` without one. */
+  readonly commanderPrintingId: string | null;
 }
 
 /** Why a list was not stored. The previous catalogue is unchanged. */
@@ -96,6 +98,8 @@ export function summaryOf({
   return {
     ...shown,
     cardCount: cards.reduce((sum, { quantity }) => sum + quantity, 0),
+    commanderPrintingId:
+      cards.find(({ zone }) => zone === "commander")?.scryfallId ?? null,
   };
 }
 
