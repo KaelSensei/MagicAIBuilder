@@ -1070,7 +1070,7 @@
     "makePrivate": "Make deck private",
     "makePublic": "Make deck public",
     "view": "View",
-    "noUsername": "No username set"
+    "chooseUsername": "Choose a username"
   },
   "rejectedRule": {
     "invalid_structure": "The AI returned an invalid deck structure.",

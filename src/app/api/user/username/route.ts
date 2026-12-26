@@ -6,17 +6,47 @@ import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { withRequestLog } from "@/lib/api/route-kit";
+import { readOwnUsername } from "@/lib/social/own-username";
 import { usernameFilter } from "@/lib/social/username-filter";
+import {
+  USERNAME_CHARACTERS,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+} from "@/lib/social/username-rule";
 
 const usernameSchema = z.object({
   username: z
     .string()
-    .min(3)
-    .max(30)
-    .regex(/^[a-zA-Z0-9_-]+$/, {
+    .min(USERNAME_MIN_LENGTH)
+    .max(USERNAME_MAX_LENGTH)
+    .regex(USERNAME_CHARACTERS, {
       message: "Username can only contain letters, numbers, hyphens and underscores",
     }),
 });
+
+/** GET /api/user/username — the signed-in player's username, null while none is chosen. */
+export async function GET() {
+  return withRequestLog(
+    { message: "Username read completed", context: "GET /api/user/username" },
+    readUsername
+  );
+}
+
+async function readUsername(): Promise<NextResponse> {
+  try {
+    const result = await requireAuth();
+    if (result.error) return result.error;
+
+    const account = await readOwnUsername(result.session.user.id);
+    return NextResponse.json({ username: account?.username ?? null });
+  } catch (error) {
+    logger.error(
+      error instanceof Error ? error : String(error),
+      "GET /api/user/username"
+    );
+    return NextResponse.json({ error: "Failed to read username" }, { status: 500 });
+  }
+}
 
 // PATCH /api/user/username — claim or update username
 export async function PATCH(request: Request) {

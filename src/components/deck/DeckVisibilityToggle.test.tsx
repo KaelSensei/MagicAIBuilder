@@ -7,7 +7,7 @@
  * (`localePrefix: "as-needed"`, English at the root).
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupMsw } from "@/test/msw";
@@ -135,6 +135,60 @@ describe("DeckVisibilityToggle", () => {
       const link = screen.getByRole("link", { name: "View" });
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    });
+  });
+
+  // A public deck of a player without a username is on no profile. The notice
+  // said so and led nowhere: no screen let the player choose one.
+  describe("the username a public deck's profile needs", () => {
+    /** The route answering what the player chose, and how often it was asked. */
+    function ownUsername(username: string | null): { readonly asked: number } {
+      const calls = { asked: 0 };
+      server.use(
+        http.get("*/api/user/username", () => {
+          calls.asked += 1;
+          return HttpResponse.json({ username });
+        })
+      );
+      return calls;
+    }
+
+    it("leads a player without one to the place where they choose it", async () => {
+      ownUsername(null);
+      renderWithProviders(
+        <DeckVisibilityToggle deckId="deck-1" initialIsPublic />,
+        { locale: "fr" }
+      );
+
+      expect(
+        await screen.findByRole("link", {
+          name: "Choisir un nom d’utilisateur",
+        })
+      ).toHaveAttribute("href", "/fr/settings/account#username");
+    });
+
+    it("asks nothing of a player who has one", async () => {
+      const calls = ownUsername("kael");
+      renderWithProviders(
+        <DeckVisibilityToggle deckId="deck-1" initialIsPublic />
+      );
+
+      await waitFor(() => expect(calls.asked).toBe(1));
+      await act(() => Promise.resolve());
+      expect(
+        screen.getAllByRole("link").map((link) => link.textContent)
+      ).toEqual(["View"]);
+    });
+
+    it("does not look the username up for a private deck", async () => {
+      const calls = ownUsername(null);
+      renderWithProviders(
+        <DeckVisibilityToggle deckId="deck-1" initialIsPublic={false} />
+      );
+
+      await act(() => Promise.resolve());
+      expect(calls.asked).toBe(0);
+      expect(screen.queryByRole("link")).not.toBeInTheDocument();
     });
   });
 

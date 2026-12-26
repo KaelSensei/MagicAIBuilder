@@ -1466,7 +1466,7 @@
     "makePrivate": "Rendre le deck privé",
     "makePublic": "Rendre le deck public",
     "view": "Voir",
-    "noUsername": "Aucun nom d’utilisateur défini"
+    "chooseUsername": "Choisir un nom d’utilisateur"
   },
   "rejectedRule": {
     "invalid_structure": "L’IA a renvoyé une liste de deck mal formée.",

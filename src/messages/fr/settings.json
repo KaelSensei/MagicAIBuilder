@@ -58,6 +58,25 @@
       "body": "Vos decks, votre collection et tout ce qui était lié au compte ont disparu, et ce navigateur est déconnecté. Vos autres appareils le seront à leur prochaine utilisation du site.",
       "delay": "Une de vos pages publiques peut rester visible une minute au plus.",
       "home": "Retour à l’accueil"
+    },
+    "username": {
+      "heading": "Nom d’utilisateur",
+      "explain": "Votre page publique présente vos decks publics. Son adresse se termine par votre nom d’utilisateur.",
+      "changeMovesPage": "Si vous le changez, les liens vers votre ancienne page ne fonctionneront plus.",
+      "label": "Votre nom d’utilisateur",
+      "rules": "De {min} à {max} caractères : lettres sans accent, chiffres, tirets et tirets bas. Les majuscules deviennent des minuscules.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Votre nom d’utilisateur est {username}.",
+      "viewPage": "Voir ma page publique",
+      "refused": {
+        "length": "Il faut de {min} à {max} caractères.",
+        "characters": "Seulement des lettres sans accent, des chiffres, des tirets et des tirets bas.",
+        "taken": "Un autre joueur a déjà ce nom d’utilisateur. Choisissez-en un autre.",
+        "invalid": "Ce nom d’utilisateur n’est pas accepté. Vérifiez les règles ci-dessous.",
+        "signed-out": "Vous n’êtes plus connecté. Reconnectez-vous, puis réessayez.",
+        "failed": "Votre nom d’utilisateur n’a pas pu être enregistré. Réessayez dans un instant."
+      }
     }
   },
   "notifications": {
