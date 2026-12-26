@@ -9,7 +9,10 @@
  * @module collection/import/save-import
  */
 import { parseCollectionCard } from "@/lib/collection/parse";
-import { useCollectionStore, whileCollectionSyncs } from "@/lib/collection/store";
+import {
+  useCollectionStore,
+  whileCollectionSyncs,
+} from "@/lib/collection/store";
 import type { CollectionCard } from "@/lib/collection/types";
 import {
   fetchCollection,
@@ -40,7 +43,11 @@ export function saveImport(plan: ImportPlan): Promise<SavedImport> {
     if (answer.status === "saved" && owned === null) {
       useCollectionStore.setState({ loadError: true });
     }
-    if (owned !== null && mayBeStored(answer) && holdsEveryChange(owned, plan)) {
+    if (
+      owned !== null &&
+      mayBeStored(answer) &&
+      holdsEveryChange(owned, plan)
+    ) {
       const { created, changed } = plan;
       return {
         status: "saved",
@@ -65,12 +72,21 @@ function mayBeStored({ status }: ImportAnswer): boolean {
   return status === "failed" || status === "collection-changed";
 }
 
+/** Reads the stored collection and shows it on the page. @returns it. @throws when it could not be read */
+export async function showStoredCollection(): Promise<
+  readonly CollectionCard[]
+> {
+  const rows = await fetchCollection();
+  useCollectionStore.getState().hydrateCollection(rows);
+  return parsedRows(rows);
+}
+
 /** Shows the stored collection on the page. @returns it, or null when it could not be read */
-async function refreshCollection(): Promise<readonly CollectionCard[] | null> {
+export async function refreshCollection(): Promise<
+  readonly CollectionCard[] | null
+> {
   try {
-    const rows = await fetchCollection();
-    useCollectionStore.getState().hydrateCollection(rows);
-    return parsedRows(rows);
+    return await showStoredCollection();
   } catch {
     return null;
   }

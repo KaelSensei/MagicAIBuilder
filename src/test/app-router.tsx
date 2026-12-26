@@ -6,17 +6,22 @@
  * @module test/app-router
  */
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import type { ReactElement, ReactNode } from "react";
 import { vi } from "vitest";
 
 /**
  * @param props.push - receives each address the component asks to go to
+ * @param props.path - the page's address with its locale, for a component that
+ *   reads it; none by default
  */
 export function AppRouter({
   push = vi.fn(),
+  path = null,
   children,
 }: {
   readonly push?: (href: string) => void;
+  readonly path?: string | null;
   readonly children: ReactNode;
 }): ReactElement {
   const router = {
@@ -30,7 +35,9 @@ export function AppRouter({
   };
   return (
     <AppRouterContext.Provider value={router}>
-      {children}
+      <PathnameContext.Provider value={path}>
+        {children}
+      </PathnameContext.Provider>
     </AppRouterContext.Provider>
   );
 }

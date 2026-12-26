@@ -13,6 +13,9 @@ import type { OwnedRow } from "./import-plan";
 /** The part of a stored row an import compares: which card, and how many. */
 export type StoredCount = Pick<OwnedRow, "scryfallId" | "foil" | "quantity">;
 
+/** Which row of a player's collection: a printing in one finish. */
+export type OwnedCard = Pick<OwnedRow, "scryfallId" | "foil">;
+
 /** One player's collection rows, inside one transaction. */
 export interface CollectionRows {
   /** Every row of the player's collection. */
@@ -21,6 +24,8 @@ export interface CollectionRows {
   readonly create: (cards: readonly NewOwnedCard[]) => Promise<void>;
   /** Sets the count of rows the player holds; their other columns stay. */
   readonly setCounts: (changes: readonly CountChange[]) => Promise<void>;
+  /** Removes rows the player holds; one that is no longer there refuses them all. */
+  readonly remove: (cards: readonly OwnedCard[]) => Promise<void>;
 }
 
 /**

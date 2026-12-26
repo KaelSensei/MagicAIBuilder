@@ -86,6 +86,16 @@ function rowsOf(
         });
         if (count !== ids.length) throw new CollectionChangedError();
       }),
+    remove: (cards) =>
+      forEachSequential(chunksOf(cards), async (chunk) => {
+        const { count } = await collectionCard.deleteMany({
+          where: {
+            userId,
+            OR: chunk.map(({ scryfallId, foil }) => ({ scryfallId, foil })),
+          },
+        });
+        if (count !== chunk.length) throw new CollectionChangedError();
+      }),
   };
 }
 
