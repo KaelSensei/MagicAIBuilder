@@ -155,6 +155,7 @@ describe("buildSitemap", () => {
     const paths = [
       "/",
       "/rules/game-changers",
+      "/whats-new",
       "/deck/deck-1",
       "/u/kael",
       "/commanders/atraxa/decks",

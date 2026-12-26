@@ -1,0 +1,15 @@
+{
+  "title": "Nouveautés",
+  "intro": "Ce que chaque version de MagicAIBuilder vous a apporté, de la plus récente à la plus ancienne.",
+  "version": "Version {version}",
+  "kind": {
+    "new": "Nouveau",
+    "improved": "Mieux",
+    "fixed": "Corrigé"
+  },
+  "filter": {
+    "label": "Changements à afficher",
+    "all": "Tous"
+  },
+  "feed": "Suivre dans un lecteur de flux (Atom)"
+}
