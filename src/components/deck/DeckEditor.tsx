@@ -19,12 +19,13 @@ import { CardPanelSlot } from "@/components/deck/CardPanelSlot";
 import { CardPanelToggle } from "@/components/deck/CardPanelToggle";
 import { CompanionZone } from "@/components/deck/CompanionZone";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
-import { DeckDisplayButton } from "@/components/deck/DeckDisplaySheetSlot";
+import { DeckDisplayChoice } from "@/components/deck/DeckDisplaySheetSlot";
 import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
 import { MainZoneContent } from "@/components/deck/MainZoneContent";
 import { MainZoneToolbar } from "@/components/deck/MainZoneToolbar";
 import { SecondaryZoneContentSlot } from "@/components/deck/SecondaryZoneContentSlot";
 import { DeckZoneTabs } from "@/components/deck/DeckZoneTabs";
+import type { DisplaySheetState } from "@/components/deck/ZoneControls";
 import { useCardFocusKeeper } from "@/components/deck/use-card-focus-keeper";
 import { cn } from "@/components/ui/utils";
 import {
@@ -67,7 +68,19 @@ interface DeckEditorProps {
    * statistics can set it; the editor's own otherwise.
    */
   readonly filterState?: DeckFilterState;
+  /**
+   * The phone's sheet of the main zone's controls (I-117), which the page's
+   * toolbar opens; closed for good when the page has no such toolbar.
+   */
+  readonly display?: DisplaySheetState;
 }
+
+/** The sheet of a page without a button to open it. */
+const NO_DISPLAY_SHEET: DisplaySheetState = {
+  isOpen: false,
+  onClose: () => undefined,
+  buttonRef: { current: null },
+};
 
 /**
  * The open deck: its command zone, its three zones, the filter over them, and
@@ -110,6 +123,7 @@ function DeckEditorPanel({
   onActiveZoneChange,
   startPanel,
   filterState: filterStateProp,
+  display = NO_DISPLAY_SHEET,
 }: DeckEditorPanelProps) {
   const t = useTranslations("builder");
   const viewMode = useShownDeckView();
@@ -140,14 +154,8 @@ function DeckEditorPanel({
   // The button that opens the zone leaves the page: its tab takes the focus.
   const openZoneOfMatches = (zone: DeckZone) => {
     flushSync(() => setActiveZone(zone));
-    tabsRef.current
-      ?.querySelector<HTMLElement>("[aria-pressed=true]")
-      ?.focus();
+    tabsRef.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
   };
-
-  // The phone's sheet of the main zone's controls (I-117)
-  const [isDisplayOpen, setIsDisplayOpen] = useState(false);
-  const displayButtonRef = useRef<HTMLButtonElement>(null);
 
   const focusKeeper = useCardFocusKeeper();
   const cardInView = useCardInView();
@@ -278,8 +286,7 @@ function DeckEditorPanel({
       {/* Zone tabs: Main / Sideboard / Considering. `relative` keeps the layout
           buttons' `sr-only` labels, which are absolute, inside this bar's own
           scroll: outside it, they made the whole panel scroll sideways on a phone.
-          There the tabs have a scroll of their own, so that the button at the end
-          of the line stays in view. The tabs' margin keeps the rest at the end of
+          There the tabs have a scroll of their own. The tabs' margin keeps the rest at the end of
           its line, the view buttons too when they wrap. */}
       <div className="relative flex min-h-12 flex-wrap items-center gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 max-sm:min-h-0 max-sm:gap-0 max-sm:px-1 max-sm:py-0 md:px-4">
         <DeckZoneTabs
@@ -310,22 +317,13 @@ function DeckEditorPanel({
             <DeckLayoutControls />
           </div>
         )}
-        {activeZone === "main" && (
-          <DeckDisplayButton
-            ref={displayButtonRef}
-            onClick={() => setIsDisplayOpen(true)}
-          />
-        )}
+        {activeZone === "main" && <DeckDisplayChoice />}
       </div>
 
       {/* Sort and group for the main zone, and the filter for every one */}
       <MainZoneToolbar
         deckId={deck.id}
-        display={{
-          isOpen: isDisplayOpen,
-          onClose: () => setIsDisplayOpen(false),
-          buttonRef: displayButtonRef,
-        }}
+        display={display}
         groupKeys={foldableKeys}
         zone={activeZone}
         cards={uniqueCards}
@@ -371,7 +369,9 @@ function DeckEditorPanel({
               clearCompanion={clearCompanion}
               onMoveToMaybeboard={moveToMaybeboard}
               onMoveToSideboard={(id) => void moveCardToZone(id, "sideboard")}
-              onChangeCategory={(id, category) => void updateCardCategory(id, category)}
+              onChangeCategory={(id, category) =>
+                void updateCardCategory(id, category)
+              }
               picking={selection}
             />
           )}

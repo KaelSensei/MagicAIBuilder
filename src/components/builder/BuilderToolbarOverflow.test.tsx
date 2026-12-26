@@ -29,7 +29,7 @@ function press(name: string) {
   fireEvent.click(target);
 }
 
-// I-117 requirement 3.2: below `sm` the secondary toolbar actions move into
+// I-117 requirement 3.2: on a tablet the secondary toolbar actions move into
 // one overflow menu; owner decision 2026-12-21, they are moved, not removed.
 describe("BuilderToolbarOverflow", () => {
   it("keeps the secondary actions out of sight until the player opens it", () => {
@@ -157,10 +157,10 @@ describe("BuilderToolbarOverflow", () => {
   });
 
   // Owner decision 2026-12-21: 44 px for primary actions on touch.
-  it("shows on a phone and on a tablet, with a 44 px target on a coarse pointer", () => {
+  it("shows on a tablet alone, with a 44 px target on a coarse pointer", () => {
     const trigger = renderOverflow();
 
     expect(trigger).toHaveClass("[@media(pointer:coarse)]:min-h-11");
-    expect(trigger.parentElement).toHaveClass("sm:max-md:hidden", "lg:hidden");
+    expect(trigger.parentElement).toHaveClass("max-md:hidden", "lg:hidden");
   });
 });

@@ -8,6 +8,7 @@ import {
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
 import type { DragEndEvent } from "@dnd-kit/core";
@@ -37,7 +38,10 @@ import { SearchBar } from "@/components/search/SearchBar";
 import { SearchFilters } from "@/components/search/SearchFilters";
 import { SearchResults } from "@/components/search/SearchResults";
 import { searchWaitingFor } from "@/components/builder/search-waiting-for";
-import { QuickAddPaletteHost } from "@/components/search/QuickAddPaletteHost";
+import {
+  QuickAddButton,
+  QuickAddPaletteHost,
+} from "@/components/search/QuickAddPaletteHost";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckEditor } from "@/components/deck/DeckEditor";
 import { useOnboardingContext } from "@/components/onboarding/OnboardingProvider";
@@ -129,7 +133,7 @@ import {
 } from "@/components/builder/builder-classes";
 import { BuilderColorSearchPicker } from "@/components/builder/BuilderColorSearchPicker";
 import { CompanionPickHint } from "@/components/builder/CompanionPickHint";
-import { BuilderMobileTabBar } from "@/components/builder/BuilderMobileTabBar";
+import { BuilderPhoneControls } from "@/components/builder/BuilderPhoneControls";
 import { BuilderPanelPairBar } from "@/components/builder/BuilderPanelPairBar";
 import {
   panelsLayoutClass,
@@ -525,6 +529,12 @@ export default function BuilderPage() {
   const nameButtonRef = useRef<HTMLButtonElement>(null);
 
   const [showPlaytest, setShowPlaytest] = useState(false);
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
+  // What the phone's toolbar reaches: the display sheet, the statistics, and the title bar's Share.
+  const [showDisplay, setShowDisplay] = useState(false);
+  const layoutButtonRef = useRef<HTMLButtonElement>(null);
+  const statsPanelRef = useRef<HTMLElement>(null);
+  const shareButtonRef = useRef<HTMLButtonElement>(null);
   const [printingCard, setPrintingCard] = useState<ScryfallCard | null>(null);
 
   // State for changing the printing/edition of an existing deck card
@@ -932,8 +942,9 @@ export default function BuilderPage() {
     commitDeckName(nameInputRef.current?.value ?? nameInput);
   };
 
-  // I-117 requirement 3.2: inside "More actions" on a phone and a tablet, inline elsewhere.
-  const secondaryToolbarActions = (
+  // I-117 requirement 3.2: in the phone's More sheet, inside "More actions" on a tablet, inline
+  // elsewhere. A phone has quick add in its toolbar, so its sheet passes none.
+  const secondaryToolbarActions = (quickAdd?: ReactNode) => (
     <>
       {deckId !== GUEST_DECK_ID && (
         <button
@@ -951,22 +962,7 @@ export default function BuilderPage() {
       <DeleteDeckButton deckId={deckId} departure={departure} />
       {/* Bulk edit — edit deck as plain text */}
       <BulkEditButton deck={deck} className={TITLE_ACTION_CLASS} />
-      <QuickAddPaletteHost
-        scope={{
-          legality: getFormatConfig(deck.format).scryfallLegality,
-          identityClause: identityScope.clause,
-        }}
-        onAdd={handleAddToZone}
-        zone={activeZone}
-        builder={{
-          // The description search keeps no text for "Clear the card search".
-          searchText: describeActive ? "" : searchText,
-          searchResults: searchResults.cards,
-          onAddResult: handleCardClick,
-          onOpenSearch: showSearchField,
-          onShowDeck: () => showPanel("deck"),
-        }}
-      />
+      {quickAdd}
       {/* Shortcut list — reachable without "?", which a player can turn off */}
       <KeyboardShortcutsTrigger
         className={TITLE_ACTION_CLASS}
@@ -983,6 +979,10 @@ export default function BuilderPage() {
         />
       )}
     </>
+  );
+
+  const quickAddButton = (
+    <QuickAddButton onPress={() => setShowQuickAdd(true)} />
   );
 
   const startPanel = startPanelWanted && !deckHoldsACard(deck) && (
@@ -1144,18 +1144,19 @@ export default function BuilderPage() {
                 deckId={deckId}
                 initialShareEnabled={deck.shareEnabled}
                 labelClassName="hidden sm:inline"
+                triggerRef={shareButtonRef}
               />
             )}
             <div className="hidden items-center gap-0.5 sm:max-md:flex lg:flex">
-              {secondaryToolbarActions}
+              {secondaryToolbarActions(quickAddButton)}
             </div>
             <BuilderToolbarOverflow>
-              {secondaryToolbarActions}
+              {secondaryToolbarActions(quickAddButton)}
             </BuilderToolbarOverflow>
           </div>
         </div>
 
-        {/* 3-panel layout — desktop: side by side; tablet: two of them; phone: tabbed */}
+        {/* 3-panel layout — desktop: side by side; tablet: two of them; phone: one, over its toolbar */}
         <div
           ref={keepPanelScroll}
           className={panelsLayoutClass(panelsOnScreen.beside)}
@@ -1338,6 +1339,11 @@ export default function BuilderPage() {
                 activeZone={activeZone}
                 onActiveZoneChange={setActiveZone}
                 filterState={filterState}
+                display={{
+                  isOpen: showDisplay,
+                  onClose: () => setShowDisplay(false),
+                  buttonRef: layoutButtonRef,
+                }}
                 startPanel={startPanel}
               />
             </MotionFeatures>
@@ -1358,9 +1364,13 @@ export default function BuilderPage() {
           </motion.div>
 
           {/* Panel 3: Stats (280px on desktop, full-width on mobile) */}
-          <motion.div
+          <motion.section
+            ref={statsPanelRef}
+            aria-label={t("phoneToolbar.statistics")}
+            // The phone's More sheet moves the focus here; Tab does not stop.
+            tabIndex={-1}
             className={cn(
-              "flex w-[300px] shrink-0 flex-col overflow-y-auto border-[var(--line)] bg-[var(--background)] md:border-l",
+              "flex w-[300px] outline-none shrink-0 flex-col overflow-y-auto border-[var(--line)] bg-[var(--background)] md:border-l",
               FLAT_PANELS_CLASS,
               MOBILE_PANEL_CLASS,
               "max-lg:w-full",
@@ -1483,13 +1493,35 @@ export default function BuilderPage() {
                 deckAnalysisCards are in the command zone, not drawn. */}
             <DrawOddsPanelSlot deck={deck} />
             <OpeningSimulationSlot deck={deck} />
-          </motion.div>
+          </motion.section>
 
-          {/* The bar under the panels: a phone's tabs, a tablet's pairs */}
-          <BuilderMobileTabBar
+          {/* The bar under the panels: a phone's toolbar, a tablet's pairs */}
+          <BuilderPhoneControls
+            deckId={deckId}
             activePanel={panelsOnScreen.phonePanel}
-            onSelect={showPanel}
-          />
+            onShowPanel={showPanel}
+            statsPanelRef={statsPanelRef}
+            onQuickAdd={() => setShowQuickAdd(true)}
+            onLayout={() => {
+              // The sheet lays out the main deck only.
+              setActiveZone("main");
+              setShowDisplay(true);
+            }}
+            layoutButtonRef={layoutButtonRef}
+            onPlaytest={() => setShowPlaytest(true)}
+            onExport={() => setShowExport(true)}
+            onShare={
+              deckId === GUEST_DECK_ID
+                ? undefined
+                : () => {
+                    // The title bar's own button, so that one popover holds the link.
+                    shareButtonRef.current?.focus();
+                    shareButtonRef.current?.click();
+                  }
+            }
+          >
+            {secondaryToolbarActions()}
+          </BuilderPhoneControls>
           <BuilderPanelPairBar
             beside={panelsOnScreen.beside}
             onSelect={choosePair}
@@ -1501,6 +1533,26 @@ export default function BuilderPage() {
           comboData={comboData}
         />
       </BuilderFrame>
+
+      {/* Quick add, for the title bar's button, the phone's toolbar and Ctrl/Cmd+K */}
+      <QuickAddPaletteHost
+        open={showQuickAdd}
+        onOpenChange={setShowQuickAdd}
+        scope={{
+          legality: getFormatConfig(deck.format).scryfallLegality,
+          identityClause: identityScope.clause,
+        }}
+        onAdd={handleAddToZone}
+        zone={activeZone}
+        builder={{
+          // The description search keeps no text for "Clear the card search".
+          searchText: describeActive ? "" : searchText,
+          searchResults: searchResults.cards,
+          onAddResult: handleCardClick,
+          onOpenSearch: showSearchField,
+          onShowDeck: () => showPanel("deck"),
+        }}
+      />
 
       {/* Toast notifications */}
 

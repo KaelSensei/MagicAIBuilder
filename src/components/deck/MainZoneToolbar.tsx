@@ -10,8 +10,8 @@
  * builder's first load holds the buttons only (`perf-budgets.json`, I-71 slice
  * 7).
  *
- * On a phone the bar itself never shows: its controls are in the sheet that the
- * button beside the zone tabs opens (I-117), so that the cards keep the height.
+ * On a phone the bar itself never shows: its controls are in the sheet that
+ * Layout, in the page's toolbar, opens (I-117), so that the cards keep the height.
  * The filter's chips stay beside the selection bar, so a player can filter the
  * deck, close the fields, then select among the cards left.
  *

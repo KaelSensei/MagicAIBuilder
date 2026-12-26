@@ -1,6 +1,6 @@
 /**
- * The deck's display controls on a phone (I-117): one button beside the zone
- * tabs opens a sheet with the sort, the grouping, the view, the filter and the
+ * The deck's display controls on a phone (I-117): Layout, in the builder's
+ * toolbar, opens a sheet with the sort, the grouping, the view, the filter and the
  * selection, which take three bars on a wider screen.
  *
  * Sociable: the real editor, toolbar, sheet, filter and stores, inside a real
@@ -23,7 +23,7 @@ import { createInMemoryDeckApi } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { deckDisplaySheetCode } from "./DeckDisplaySheetSlot";
-import { DeckEditor } from "./DeckEditor";
+import { EditorUnderToolbar } from "./testing/editor-under-toolbar";
 import { deckFilterBarCode } from "./MainZoneToolbar";
 import { mainSelectionBarCode } from "./MainSelectionBarSlot";
 
@@ -58,13 +58,16 @@ function openEditor(
 ) {
   return renderWithProviders(
     <DndContext>
-      <DeckEditor deck={aDeck({ cards: [...cards] })} onRemoveCard={vi.fn()} />
+      <EditorUnderToolbar
+        deck={aDeck({ cards: [...cards] })}
+        onRemoveCard={vi.fn()}
+      />
     </DndContext>,
     { locale }
   );
 }
 
-const displayButton = (name = "Deck view"): HTMLElement =>
+const displayButton = (name = "Layout"): HTMLElement =>
   screen.getByRole("button", { name });
 
 /** Opens the sheet, and answers what is inside it. */
@@ -224,17 +227,18 @@ describe("the button of the deck's display sheet", () => {
     act(() => useDeckStore.getState().setSortDirection("desc"));
     openEditor(CARDS, "fr");
 
-    expect(displayButton("Affichage du deck")).toHaveAccessibleDescription(
+    expect(displayButton("Affichage")).toHaveAccessibleDescription(
       "CMC (décroissant) · Par type"
     );
   });
 
-  it("leaves with the main deck, the only zone it lays out", async () => {
+  it("says nothing of the main deck's sort over another zone", async () => {
+    act(() => useDeckStore.getState().setSortDirection("desc"));
     openEditor();
 
     await userEvent.click(screen.getByRole("button", { name: /^Sideboard/ }));
 
-    expect(screen.queryByRole("button", { name: "Deck view" })).toBeNull();
+    expect(displayButton()).toHaveAccessibleDescription("");
   });
 });
 

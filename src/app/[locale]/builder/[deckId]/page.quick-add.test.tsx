@@ -1,5 +1,5 @@
 /**
- * Smoke of quick add (I-37) on the real builder page: Ctrl+K or the toolbar's Quick add button
+ * Smoke of quick add (I-37) on the real builder page: Ctrl+K or the title bar's Quick add button
  * opens the palette, a card name runs its Scryfall query, and Enter adds the card to the main deck
  * through the page's own add action, so the deck's copy limit and zone rules apply.
  *
@@ -83,6 +83,11 @@ async function openGuestDeck() {
   return userEvent.setup();
 }
 
+/** The title bar's button; the phone's toolbar has one of its own (`page.phone-toolbar.test.tsx`). */
+function titleBarButton(): HTMLElement {
+  return screen.getByTitle("Ctrl+K or ⌘K");
+}
+
 /** Types "Sol Ring" in the open palette, waits for its row, and adds it with Enter. */
 async function addSolRing(user: ReturnType<typeof userEvent.setup>) {
   await user.type(
@@ -132,10 +137,10 @@ describe("quick add on the builder page", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens from the toolbar's Quick add button and adds Sol Ring to the main deck", async () => {
+  it("opens from the title bar's Quick add button and adds Sol Ring to the main deck", async () => {
     const user = await openGuestDeck();
 
-    await user.click(screen.getByRole("button", { name: "Quick add" }));
+    await user.click(titleBarButton());
     await addSolRing(user);
 
     await waitFor(() => expect(mainDeck()).toEqual([["Sol Ring", 1]]));
@@ -171,7 +176,7 @@ describe("quick add's commands on the builder page", () => {
 
   it("opens the export, whose close gives the focus back to the page", async () => {
     const user = await openGuestDeck();
-    const opener = screen.getByRole("button", { name: "Quick add" });
+    const opener = titleBarButton();
     opener.focus();
     await runCommand(user, "export");
 

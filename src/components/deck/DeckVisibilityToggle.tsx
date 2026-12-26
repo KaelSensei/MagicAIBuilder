@@ -69,7 +69,8 @@ export function DeckVisibilityToggle({
           isPublic ? t("visibility.makePrivate") : t("visibility.makePublic")
         }
         className={cn(
-          "relative w-9 h-5 rounded-full transition-colors duration-200 shrink-0",
+          // The box around the switch makes it a 44 px target under a thumb.
+          "relative w-9 h-5 rounded-full transition-colors duration-200 shrink-0 [@media(pointer:coarse)]:before:absolute [@media(pointer:coarse)]:before:-inset-3",
           isPublic ? "bg-[var(--tone-success)]" : "bg-[var(--border)]",
           loading && "opacity-60 cursor-not-allowed"
         )}

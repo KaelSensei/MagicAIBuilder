@@ -13,6 +13,7 @@ import {
   openDeckInListView,
   suppressOnboarding,
   waitForBuilder,
+  showPhoneStatistics,
 } from "./helpers";
 
 const PHONE = { width: 360, height: 780 } as const;
@@ -95,7 +96,7 @@ test("the deck's total shows in dollars and in euros, and a missing price is cou
   await page.screenshot({ path: testInfo.outputPath("totals-desktop.png") });
 
   await page.setViewportSize(PHONE);
-  await page.getByRole("button", { name: "Stats", exact: true }).click();
+  await showPhoneStatistics(page);
   if ((await button.getAttribute("aria-expanded")) === "false") {
     await button.click();
   }

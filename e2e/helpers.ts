@@ -51,18 +51,15 @@ export function visibleText(page: Page, text: string | RegExp): Locator {
  * `page.goto`.
  */
 export async function suppressOnboarding(page: Page): Promise<void> {
-  await page.addInitScript(
-    (dismissed) => {
-      try {
-        for (const [key, value] of Object.entries(dismissed)) {
-          window.localStorage.setItem(key, value);
-        }
-      } catch {
-        // localStorage may be unavailable — nothing to do
+  await page.addInitScript((dismissed) => {
+    try {
+      for (const [key, value] of Object.entries(dismissed)) {
+        window.localStorage.setItem(key, value);
       }
-    },
-    ONBOARDING_DISMISSED
-  );
+    } catch {
+      // localStorage may be unavailable — nothing to do
+    }
+  }, ONBOARDING_DISMISSED);
 }
 
 /**
@@ -105,7 +102,10 @@ export async function openBuilder(page: Page): Promise<void> {
   // resolves to the header button *and* every matching deck card. page.click
   // silently takes the first, so a run could open an existing deck, pass
   // waitForURL and its assertions, and create nothing at all.
-  await page.getByRole("banner").getByRole("button", { name: "New Deck", exact: true }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "New Deck", exact: true })
+    .click();
   await page.waitForURL(/\/builder\//);
   await page
     .getByRole("link", { name: "Back to my decks" })
@@ -118,13 +118,16 @@ export async function openBuilder(page: Page): Promise<void> {
  * only on the loaded branch, never on "Loading deck…" (see {@link openBuilder}).
  */
 export async function waitForBuilder(page: Page): Promise<void> {
-  await page.getByRole("link", { name: "Back to my decks" }).waitFor({ state: "visible" });
+  await page
+    .getByRole("link", { name: "Back to my decks" })
+    .waitFor({ state: "visible" });
 }
 
 /** The names of the deck's display controls, by the reader's language. */
 const DECK_VIEW_WORDS = {
   en: {
     controls: "Deck view",
+    layout: "Layout",
     list: "List view",
     grid: "Grid view",
     stacks: "Stacks view",
@@ -133,6 +136,7 @@ const DECK_VIEW_WORDS = {
   },
   fr: {
     controls: "Affichage du deck",
+    layout: "Affichage",
     list: "Vue liste",
     grid: "Vue grille",
     stacks: "Vue en piles",
@@ -143,7 +147,8 @@ const DECK_VIEW_WORDS = {
 
 /**
  * Opens the phone's sheet of the deck's display controls (I-117): the sort, the
- * grouping, the view, "Find a card" and "Select several". Only below 640 px.
+ * grouping, the view, "Find a card" and "Select several", from Layout in the
+ * toolbar. Only below 640 px.
  *
  * @returns the open sheet
  */
@@ -151,11 +156,46 @@ export async function openDeckDisplaySheet(
   page: Page,
   locale: keyof typeof DECK_VIEW_WORDS = "en"
 ): Promise<Locator> {
-  const name = DECK_VIEW_WORDS[locale].controls;
-  await page.getByRole("button", { name, exact: true }).click();
-  const sheet = page.getByRole("dialog", { name });
+  const { controls, layout } = DECK_VIEW_WORDS[locale];
+  await page.getByRole("button", { name: layout, exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: controls });
   await sheet.waitFor();
   return sheet;
+}
+
+/** The words of the phone toolbar's More sheet, by the reader's language. */
+const MORE_WORDS = {
+  en: { more: "More", sheet: "More actions", statistics: "Statistics" },
+  fr: { more: "Plus", sheet: "Plus d’actions", statistics: "Statistiques" },
+} as const;
+
+/**
+ * Opens the More sheet of the builder's phone toolbar (I-37 slice 7): what a
+ * player does with the deck beside editing it. Only below 768 px.
+ *
+ * @returns the open sheet
+ */
+export async function openMoreSheet(
+  page: Page,
+  locale: keyof typeof MORE_WORDS = "en"
+): Promise<Locator> {
+  const words = MORE_WORDS[locale];
+  await page.getByRole("button", { name: words.more, exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: words.sheet });
+  await sheet.waitFor();
+  return sheet;
+}
+
+/** Shows the statistics on a phone, from the More sheet. */
+export async function showPhoneStatistics(
+  page: Page,
+  locale: keyof typeof MORE_WORDS = "en"
+): Promise<void> {
+  const sheet = await openMoreSheet(page, locale);
+  await sheet
+    .getByRole("button", { name: MORE_WORDS[locale].statistics })
+    .click();
+  await sheet.waitFor({ state: "detached" });
 }
 
 /**
@@ -215,7 +255,10 @@ export function switchToDeckListView(page: Page): Promise<void> {
  *   set before the first `goto`.
  * @param deckId A deck the Playwright user owns.
  */
-export async function openDeckInListView(page: Page, deckId: string): Promise<void> {
+export async function openDeckInListView(
+  page: Page,
+  deckId: string
+): Promise<void> {
   await suppressOnboarding(page);
   await page.goto(`/builder/${deckId}`);
   await waitForBuilder(page);
@@ -542,7 +585,9 @@ export async function addCollectionCardThroughApi(
 ): Promise<string> {
   const added = await request.post("/api/collection", { data: card });
   if (!added.ok()) {
-    throw new Error(`collection add failed: ${added.status()} ${await added.text()}`);
+    throw new Error(
+      `collection add failed: ${added.status()} ${await added.text()}`
+    );
   }
   const body: unknown = await added.json();
   if (!isRecord(body) || typeof body.id !== "string") {
@@ -570,12 +615,20 @@ export async function deleteCollectionCardsThroughApi(
   if (names.size === 0) return;
   const loaded = await getThroughApi(request, "/api/collection");
   if (!loaded.ok()) {
-    throw new Error(`collection load failed: ${loaded.status()} ${await loaded.text()}`);
+    throw new Error(
+      `collection load failed: ${loaded.status()} ${await loaded.text()}`
+    );
   }
   const rows: unknown = await loaded.json();
-  if (!Array.isArray(rows)) throw new Error("collection response was not a list");
+  if (!Array.isArray(rows))
+    throw new Error("collection response was not a list");
   for (const row of rows) {
-    if (!isRecord(row) || typeof row.id !== "string" || typeof row.name !== "string") continue;
+    if (
+      !isRecord(row) ||
+      typeof row.id !== "string" ||
+      typeof row.name !== "string"
+    )
+      continue;
     if (!names.has(row.name)) continue;
     const deleted = await request.delete(`/api/collection/${row.id}`, {
       maxRetries: IDEMPOTENT_MAX_RETRIES,
@@ -618,7 +671,9 @@ export async function seedPublicDeck(
     data: { username },
   });
   if (!claimed.ok()) {
-    throw new Error(`username claim failed: ${claimed.status()} ${await claimed.text()}`);
+    throw new Error(
+      `username claim failed: ${claimed.status()} ${await claimed.text()}`
+    );
   }
 
   const deckName = `Public Deck ${username}`;
@@ -626,7 +681,9 @@ export async function seedPublicDeck(
     data: { name: deckName, format: "commander", targetBracket: 3 },
   });
   if (!created.ok()) {
-    throw new Error(`deck create failed: ${created.status()} ${await created.text()}`);
+    throw new Error(
+      `deck create failed: ${created.status()} ${await created.text()}`
+    );
   }
   const deck = (await created.json()) as { id: string };
 

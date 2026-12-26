@@ -294,10 +294,15 @@
     "atCopyLimit": "{name} is already at its copy limit for {format}. Nothing was added.",
     "file": "Files can't be dropped here. To add cards from a file, use Import."
   },
-  "mobileTabs": {
+  "phoneToolbar": {
+    "label": "Deck toolbar",
     "search": "Search",
     "deck": "Deck",
-    "stats": "Stats"
+    "layout": "Layout",
+    "undo": "Undo",
+    "more": "More",
+    "statistics": "Statistics",
+    "onScreen": "{panel, select, search {Search} stats {Statistics} other {Deck}} on screen"
   },
   "panelPairs": {
     "label": "Panels on screen",
