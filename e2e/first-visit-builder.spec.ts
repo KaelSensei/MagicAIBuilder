@@ -116,11 +116,16 @@ for (const height of [600, 800]) {
       // The last line of the body scrolls clear of the footer.
       await bulkEdit.getByRole("heading").hover();
       await page.mouse.wheel(0, 2_000);
-      const count = await bulkEdit.getByText(/^\d+ lines?$/).boundingBox();
-      const cancel = await bulkEdit
-        .getByRole("button", { name: "Cancel" })
-        .boundingBox();
-      expect(count && cancel && count.y + count.height <= cancel.y).toBe(true);
+      // The wheel's scroll takes a few frames, so the lines are measured until it is done.
+      await expect(async () => {
+        const count = await bulkEdit.getByText(/^\d+ lines?$/).boundingBox();
+        const cancel = await bulkEdit
+          .getByRole("button", { name: "Cancel" })
+          .boundingBox();
+        expect(count && cancel && count.y + count.height <= cancel.y).toBe(
+          true
+        );
+      }).toPass({ timeout: 5_000 });
       await bulkEdit.getByRole("button", { name: "Cancel" }).click();
 
       await page.getByRole("button", { name: "Export", exact: true }).click();

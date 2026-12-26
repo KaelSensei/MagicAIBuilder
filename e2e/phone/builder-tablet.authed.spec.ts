@@ -250,6 +250,14 @@ test(
     await field.fill("elves");
     const row = page.getByRole("button", { name: /^Remove / }).last();
     await row.scrollIntoViewIfNeeded();
+    // The browser sends the scroll event with the next frame. Turned before it, the builder has no
+    // place noted and nothing to put back; a player cannot be that fast.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        })
+    );
 
     for (const viewport of [TABLET, PHONE, TABLET]) {
       await page.setViewportSize(viewport);
