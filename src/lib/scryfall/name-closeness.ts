@@ -21,7 +21,7 @@ import type { ScryfallCard } from "./types";
 const LETTERS_PER_MISTAKE = 4;
 
 /** A name's front face without case, accents, ligatures or punctuation, its words one space apart. */
-function foldName(name: string): string {
+export function foldName(name: string): string {
   return stripDiacritics(spellOutLigatures(scryfallCollectionLookupName(name)))
     .toLowerCase()
     .replaceAll("'", "")
