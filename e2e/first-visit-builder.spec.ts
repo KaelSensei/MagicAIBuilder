@@ -156,7 +156,7 @@ test("the Commander search ends with the pick, and Undo brings back a replaced c
   await pick.click();
   await page.getByTestId("search-input").fill("Talrand");
   await page
-    .getByRole("button", { name: "Add Talrand, Sky Summoner to deck" })
+    .getByRole("button", { name: "Choose Talrand, Sky Summoner as commander" })
     .click();
   await expect(commander(page, "Talrand, Sky Summoner")).toBeVisible();
 
@@ -171,7 +171,7 @@ test("the Commander search ends with the pick, and Undo brings back a replaced c
   // Another commander is a press away, and one Undo takes it back.
   await pick.click();
   await page
-    .getByRole("button", { name: "Add Gandalf the Grey to deck" })
+    .getByRole("button", { name: "Choose Gandalf the Grey as commander" })
     .click();
   await expect(commander(page, "Gandalf the Grey")).toBeVisible();
   await page.keyboard.press("Control+z");

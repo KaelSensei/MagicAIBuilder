@@ -44,7 +44,6 @@
     "fieldNamed": "Note sur {name}",
     "hint": "Ctrl+Entrée pour enregistrer · Échap pour annuler"
   },
-  "addNamedToDeck": "Ajouter {name} au deck",
   "addToZone": "Ajouter {name} à",
   "add": "Ajouter",
   "zoneGroup": "Ajouter {name} à une zone",
@@ -72,5 +71,11 @@
     "add": "Ajouter un exemplaire de {name}",
     "remove": "Retirer un exemplaire de {name}"
   },
-  "addedFlash": "{name} ajouté à la zone {zone}"
+  "addedFlash": "{name} ajouté à la zone {zone}",
+  "press": {
+    "printing": "Choisir l’édition de {name}",
+    "commander": "Choisir {name} comme commandant",
+    "partner": "Choisir {name} comme partenaire",
+    "companion": "Choisir {name} comme compagnon"
+  }
 }

@@ -1281,6 +1281,7 @@ export default function BuilderPage() {
                 totalCards={searchResults.totalCards}
                 collectionOnly={searchResults.collectionOnly}
                 onCardClick={handleCardClick}
+                press={searchPick ?? "printing"}
                 onAddToMaybeboard={addToMaybeboard}
                 onAddToZone={handleAddToZone}
                 draggable={true}

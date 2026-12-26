@@ -71,10 +71,10 @@ describe("CardGrid — a double-faced card", () => {
     );
   });
 
-  it("offers one flip control named after the hidden face; the add button follows the shown face", () => {
+  it("offers one flip control named after the hidden face; the press names the shown face", () => {
     const onCardClick = renderGrid([DELVER]);
     expect(
-      screen.getByRole("button", { name: "Add Delver of Secrets to deck" })
+      screen.getByRole("button", { name: "Choose a printing of Delver of Secrets" })
     ).toBeInTheDocument();
 
     fireEvent.click(
@@ -85,19 +85,19 @@ describe("CardGrid — a double-faced card", () => {
       screen.getByRole("button", { name: "Show front: Delver of Secrets" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Add Insectile Aberration to deck" })
+      screen.getByRole("button", { name: "Choose a printing of Insectile Aberration" })
     ).toBeInTheDocument();
     expect(onCardClick).not.toHaveBeenCalled();
   });
 
-  it("adds the whole card, not the shown face, when the flipped card is clicked", () => {
+  it("hands over the whole card, not the shown face, when the flipped card is clicked", () => {
     const onCardClick = renderGrid([DELVER]);
     fireEvent.click(
       screen.getByRole("button", { name: "Turn over: Insectile Aberration" })
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Add Insectile Aberration to deck" })
+      screen.getByRole("button", { name: "Choose a printing of Insectile Aberration" })
     );
 
     expect(onCardClick).toHaveBeenCalledTimes(1);
@@ -201,4 +201,28 @@ describe("CardGrid — the quick-add-to-collection button", () => {
       "[@media(hover:none)]:opacity-100"
     );
   });
+});
+
+describe("CardGrid — what a press says", () => {
+  it.each([
+    ["en", undefined, "Choose a printing of Sol Ring"],
+    ["fr", undefined, "Choisir l’édition de Sol Ring"],
+    ["fr", "commander", "Choisir Sol Ring comme commandant"],
+    ["fr", "partner", "Choisir Sol Ring comme partenaire"],
+    ["fr", "companion", "Choisir Sol Ring comme compagnon"],
+  ] as const)(
+    "names the result's press in %s for %s: %s",
+    (locale, press, name) => {
+      renderWithProviders(
+        <CardGrid
+          cards={[aScryfallCard({ name: "Sol Ring" })]}
+          onCardClick={vi.fn()}
+          press={press}
+        />,
+        { session: null, locale }
+      );
+
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+  );
 });
