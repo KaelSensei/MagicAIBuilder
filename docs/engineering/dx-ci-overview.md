@@ -53,16 +53,38 @@ Three workflows run on every push to `main` and every PR targeting `dev`, `stagi
 
 ### `ci.yml` — Main pipeline (required on `main`)
 
+Four kinds of job share the work, and a last one gives the verdict. Each job that works starts with `pnpm install --frozen-lockfile`.
+
 ```
-pnpm install --frozen-lockfile
-→ pnpm audit --prod --audit-level=high       (blocks)
-→ pnpm audit --prod --audit-level=moderate   (report only)
-→ pnpm lint                                  (eslint flat config; any warning fails)
-→ pnpm arch                                  (dependency-cruiser; a cycle or a new boundary violation fails)
-→ npx tsc --noEmit
-→ pnpm test:coverage                         (vitest; fails under a layer floor in src/modules/)
-→ pnpm build
-→ node scripts/check-bundle-budget.mjs       (gzip first-load JS per key route against perf-budgets.json)
+checks     Audit, ESLint, Architecture, tsc
+           → pnpm audit --prod --audit-level=high       (blocks)
+           → pnpm audit --prod --audit-level=moderate   (report only)
+           → pnpm lint                                  (eslint flat config; any warning fails)
+           → pnpm arch                                  (dependency-cruiser; a cycle or a new boundary violation fails)
+           → npx tsc --noEmit
+test       Unit tests (1) to (4), side by side
+           → vitest run --config vitest.shard.config.ts --shard=<n>/4
+           → upload .vitest-reports/ (results and coverage of the shard)
+coverage   Merged coverage, after the four shards
+           → pnpm test:coverage --merge-reports         (runs no test; fails under a layer floor in src/modules/)
+build      Production build
+           → pnpm build
+           → node scripts/check-bundle-budget.mjs       (gzip first-load JS per key route against perf-budgets.json)
+ci         Lint, Typecheck, Test, Build, after all of the above
+           → fails unless every job above ended as "success"
+```
+
+- **The required check is the last job.** It has `if: always()`, because GitHub skips a job whose `needs` failed, and [a skipped required check counts as passing](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks). A failed, cancelled or skipped job therefore fails it. When you add a job to `ci.yml`, add it to that job's `needs`; `scripts/ci-required-check.test.ts` fails otherwise. Do not rename it: branch protection and the merge scripts wait for its exact name.
+- **When it is red**, open the job it names in its log. A failing test is printed by its shard.
+- **Shards.** Vitest splits the test files, not the tests, by a hash of their path. The number of shards is the length of the `shard` list in `ci.yml`. No shard checks a coverage floor; the merge checks them on the whole suite.
+- **Coverage figures.** The suite's totals (`Test Files`, `Tests`) and the `All files` line are in the log of "Merged coverage", step "Merge the reports and check the coverage floors". The same lines are still in the `sonar.yml` run, which runs the suite in one piece.
+
+To reproduce the split on a few folders, with no `.vitest-reports/` left from an earlier run (the merge reads every file in it):
+
+```bash
+npx vitest run --config vitest.shard.config.ts --shard=1/2 src/modules/combos
+npx vitest run --config vitest.shard.config.ts --shard=2/2 src/modules/combos
+pnpm test:coverage --merge-reports --coverage.include='src/modules/combos/**'
 ```
 
 ### `sonar.yml` — Quality analysis (advisory)
