@@ -9,7 +9,7 @@
     "action": "Piocher la main de départ"
   },
   "keepDrill": {
-    "open": "Exercice : garder ou mulligan",
+    "open": "Exercice : garder ou mulligan",
     "openHint": "Jugez des mains de départ de ce deck, puis voyez l’avis du guide.",
     "tooFewCards": "L’exercice distribue des mains de sept cartes. Ajoutez d’abord des cartes au deck principal.",
     "heading": "Main {number} : {stage, select, freeSeven {main de sept gratuite} other {première main de sept}}",

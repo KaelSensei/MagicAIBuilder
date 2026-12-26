@@ -192,7 +192,9 @@ describe("the sources of the glossary", () => {
       sources.flatMap((source) => {
         if (source.kind === "code") return [source.file];
         if (source.kind === "page") {
-          return [`src/app/[locale]${source.path}/page.tsx`];
+          // `methods.test.ts` checks the anchors, where a path has one.
+          const [path] = source.path.split("#");
+          return [`src/app/[locale]${path}/page.tsx`];
         }
         return [];
       })

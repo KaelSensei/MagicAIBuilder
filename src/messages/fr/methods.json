@@ -1,0 +1,33 @@
+{
+  "title": "Comment nos chiffres sont calculés",
+  "link": "Nos méthodes",
+  "intro": "Ce que compte chaque chiffre de MagicAIBuilder, sur quel total, et ce qu’il ne vous dit pas. Les limites et les réglages sont lus dans le code du site : cette page le suit donc. Les règles et les articles cités sont en anglais.",
+  "contents": "Sur cette page",
+  "evidenceIntro": "À côté de chaque chiffre, un mot dit sur quoi il repose :",
+  "evidence": {
+    "computed": "Calculé",
+    "data": "Données",
+    "community": "Communauté"
+  },
+  "parts": {
+    "counted": "Ce qui est compté",
+    "outOf": "Sur un total de",
+    "threshold": "Quand il n’y a pas de chiffre",
+    "limits": "Ce que le chiffre ne dit pas",
+    "shownIn": "Où le voir"
+  },
+  "sources": "Sources pour {name}",
+  "corpus": {
+    "title": "D’où viennent les données",
+    "suppliers": "Les données derrière les chiffres viennent de :"
+  },
+  "versions": {
+    "title": "Versions de cette page",
+    "item": "Version {version, number}, {date}"
+  },
+  "cite": {
+    "title": "Comment citer cette page",
+    "intro": "Indiquez la version : une méthode peut changer.",
+    "line": "MagicAIBuilder, « Comment nos chiffres sont calculés », version {version, number}, {date}, {url}"
+  }
+}

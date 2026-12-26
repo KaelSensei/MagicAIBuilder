@@ -14,6 +14,18 @@ import { Footer } from "./Footer";
 
 describe("Footer", () => {
   it.each([
+    ["en", "Our methods", "/methods"],
+    ["fr", "Nos méthodes", "/fr/methods"],
+  ] as const)(
+    "leads to how the figures are computed, in the reader's language: %s",
+    (locale, name, href) => {
+      renderWithIntl(<Footer />, { locale });
+
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  );
+
+  it.each([
     ["en", "Glossary", "/help/glossary"],
     ["fr", "Glossaire", "/fr/help/glossary"],
   ] as const)(

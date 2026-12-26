@@ -220,7 +220,7 @@ const EVERY_SHELL_BY_CLASS = new Map<string, EveryShellRule>(
 );
 
 /** "Beyond ±2% the decision is clear; within ±2% it is a judgment call." */
-const CLEAR_MARGIN_PCT = 2;
+export const CLEAR_MARGIN_PCT = 2;
 
 /** Rows keyed by `lands:ramp`, built once for constant-time lookup. */
 const ROWS_BY_CLASS = new Map<string, BracketRow>(

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { alternatesFor, servedLocaleFor } from "./alternates";
-import type { IndexedFixedPagePath } from "./index-policy";
+import { isOfferedIn, type IndexedFixedPagePath } from "./index-policy";
 import { SITE_PREVIEW_IMAGE, type PreviewImage } from "./social-preview";
 
 /**
@@ -35,6 +35,7 @@ export const FIXED_PAGE_NAMESPACES = [
   "apiChangelog",
   "precons",
   "installHelp",
+  "methods",
   "whatsNew",
 ] as const;
 
@@ -109,6 +110,7 @@ export function fixedPageMetadata(
  * `generateMetadata` for a fixed-text page offered to search engines: its
  * title and description, its canonical address and its version in each
  * served locale plus `x-default` (I-34 5.2), the set the sitemap also uses.
+ * In a language it is not offered in yet (`isOfferedIn`), `noindex` instead.
  *
  * @param namespace The page's entry under `metadata`, holding `title` and
  *   `description`.
@@ -125,10 +127,10 @@ export function indexedPageMetadata(
 
   return async (props) => {
     const { locale } = await props.params;
+    const text = await fixedText(props);
 
-    return {
-      ...(await fixedText(props)),
-      alternates: alternatesFor(locale, path),
-    };
+    return isOfferedIn(servedLocaleFor(locale), path)
+      ? { ...text, alternates: alternatesFor(locale, path) }
+      : { ...text, robots: { index: false } };
   };
 }
