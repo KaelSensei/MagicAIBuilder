@@ -13,49 +13,11 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/Input";
-import { OutboundLink } from "@/components/ui/OutboundLink";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
-import { Link } from "@/i18n/navigation";
-import {
-  termsMatching,
-  type LocalizedTerm,
-  type TermLink,
-} from "@/lib/glossary/term";
-import { ruleHref } from "@/modules/rules-reference";
+import { termsMatching, type LocalizedTerm } from "@/lib/glossary/term";
+import { SourceLink } from "./SourceLink";
 
 const FILTER_ID = "glossary-filter";
-
-const LINK_CLASS = `inline-flex min-h-6 items-center ${TOUCH_MIN_HEIGHT} text-[var(--text-primary)] underline decoration-[var(--border)] underline-offset-4`;
-
-/** One source: a rule or a page of this site, or a page of another. */
-function SourceLink({ link }: { readonly link: TermLink }) {
-  const t = useTranslations("glossary");
-
-  switch (link.kind) {
-    case "rule":
-      return (
-        <Link href={ruleHref(link.rule)} className={LINK_CLASS}>
-          {t("rule", { rule: link.rule })}
-        </Link>
-      );
-    case "page":
-      return (
-        <Link href={link.path} className={LINK_CLASS}>
-          {link.label}
-        </Link>
-      );
-    case "web":
-      return (
-        <OutboundLink href={link.url} className={LINK_CLASS}>
-          {link.label}
-        </OutboundLink>
-      );
-    default: {
-      const exhaustive: never = link;
-      return exhaustive;
-    }
-  }
-}
 
 /** One word, at the anchor other pages lead to. */
 function TermSection({ term }: { readonly term: LocalizedTerm }) {

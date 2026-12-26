@@ -46,7 +46,9 @@ export function calculateAverageRating(ratings: readonly DeckRating[]): number {
 }
 
 // ─── Histogram ────────────────────────────────────────────────────────────
-export function buildRatingHistogram(ratings: readonly DeckRating[]): RatingHistogram {
+export function buildRatingHistogram(
+  ratings: readonly DeckRating[]
+): RatingHistogram {
   const hist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   for (const r of ratings) {
     const star = r.rating as keyof RatingHistogram;
@@ -58,10 +60,14 @@ export function buildRatingHistogram(ratings: readonly DeckRating[]): RatingHist
 }
 
 // ─── Quality badges ────────────────────────────────────────────────────────
-const HIGHLY_RATED_MIN_AVG = 4.5;
-const HIGHLY_RATED_MIN_COUNT = 10;
-const LOW_RATED_MAX_AVG = 2;
-const LOW_RATED_MIN_COUNT = 5;
+/** The lowest average that earns the "Community Favourite" badge. */
+export const HIGHLY_RATED_MIN_AVG = 4.5;
+/** The fewest ratings that badge needs, so that a few friends cannot give it. */
+export const HIGHLY_RATED_MIN_COUNT = 10;
+/** The "Needs Work" badge needs an average below this. */
+export const LOW_RATED_MAX_AVG = 2;
+/** The fewest ratings the "Needs Work" badge needs. */
+export const LOW_RATED_MIN_COUNT = 5;
 
 export function isHighlyRated(ratings: readonly DeckRating[]): boolean {
   return (
@@ -77,7 +83,9 @@ export function isLowRated(ratings: readonly DeckRating[]): boolean {
   );
 }
 
-export function getDeckQualityBadge(ratings: readonly DeckRating[]): QualityBadge {
+export function getDeckQualityBadge(
+  ratings: readonly DeckRating[]
+): QualityBadge {
   if (isHighlyRated(ratings)) return "highly_rated";
   if (isLowRated(ratings)) return "low_rated";
   return null;

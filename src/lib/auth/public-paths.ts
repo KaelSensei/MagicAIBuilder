@@ -38,6 +38,7 @@ const PUBLIC_EXACT_PAGE_PATHS: ReadonlySet<string> = new Set([
   "/",
   "/builder/guest",
   "/help/glossary", // the site's words, linked from both footers (I-64 slice 2)
+  "/methods", // how the figures are computed, linked from both footers (I-34 7.1)
   "/api-changelog",
   "/account-deleted", // where a deleted account's browser lands, signed out (I-38)
   "/install", // install help, linked from the landing page (I-40 slice 3)

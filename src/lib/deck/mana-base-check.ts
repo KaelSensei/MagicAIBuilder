@@ -67,7 +67,7 @@ export const MANA_BASE_SOURCE_URLS: Readonly<Record<ManaBaseSource, string>> = {
 };
 
 /** Karsten's "cheap": a mana value of 2 or less [2]. */
-const CHEAP_MAX_MANA_VALUE = 2;
+export const CHEAP_MAX_MANA_VALUE = 2;
 
 /** A reference further than this from the formula's target is called out (requirement 2.3). */
 const NOTABLE_GAP_LANDS = 2;
