@@ -1982,5 +1982,8 @@
     "none": "Aucun prix en {currency} chez Scryfall",
     "source": "Prix indicatifs de Scryfall, pas une offre de vente. Relevés le {date}. Aucun des deux montants n’est converti à partir de l’autre.",
     "stored": "La valeur totale ci-dessus additionne les prix en dollars enregistrés avec chaque carte : elle peut donc différer."
+  },
+  "guest": {
+    "defaultName": "Deck invité"
   }
 }

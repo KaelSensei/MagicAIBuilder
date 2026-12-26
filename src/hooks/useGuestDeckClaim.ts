@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import { useShownDeckName } from "@/hooks/useShownDeckName";
 import {
   claimGuestDeck,
   declineGuestClaim,
@@ -48,6 +49,7 @@ export function useGuestDeckClaim({
   const { status } = useSession();
   const [state, setState] = useState<GuestDeckClaimState>(HIDDEN);
   const saving = useRef(false);
+  const shownName = useShownDeckName();
 
   useEffect(() => {
     if (status !== "authenticated") {
@@ -75,7 +77,10 @@ export function useGuestDeckClaim({
     }
     saving.current = true;
     setState({ kind: "saving", deck: claimable.summary });
-    const outcome = await claimGuestDeck(claimable.deck);
+    const outcome = await claimGuestDeck(
+      claimable.deck,
+      shownName(claimable.deck.name)
+    );
     saving.current = false;
     if (outcome.kind === "failed") {
       setState({ kind: "failed", deck: claimable.summary });
@@ -83,7 +88,7 @@ export function useGuestDeckClaim({
     }
     setState(outcome);
     onSaved?.(outcome.deckId);
-  }, [onSaved]);
+  }, [onSaved, shownName]);
 
   const decline = useCallback(() => {
     const claimable = readClaimableGuestDeck();
