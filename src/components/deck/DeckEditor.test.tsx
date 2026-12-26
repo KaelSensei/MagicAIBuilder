@@ -690,6 +690,37 @@ describe("characterization: DeckEditor commands", () => {
       expect(storedDeck()?.commander).toEqual(thrasios);
     });
 
+    // CR 903.5c: a companion must stay in the commander's colour identity too.
+    // Its tile said so by a red ring alone (I-49 requirement 2.5).
+    it.each([
+      ["writes the reason under", "outside", ["B", "R"], 1],
+      ["writes nothing under", "within", ["G", "U"], 0],
+    ])(
+      "%s the tile of a companion %s the commander's colour identity",
+      (_says, _where, colorIdentity, labels) => {
+        const companion = deckCard("Lurrus, a test companion", {
+          typeLine: "Legendary Creature — Cat Nightmare",
+          colorIdentity,
+          category: "companion",
+          zone: "sideboard",
+        });
+        const thrasios = deckCard(THRASIOS.name, {
+          ...THRASIOS,
+          colorIdentity: ["G", "U"],
+          category: "commander",
+        });
+        renderEditor(talrandDeck({ commander: thrasios, companion }));
+
+        const tile = document.querySelector<HTMLElement>(
+          `[data-deck-card="${companion.id}"]`
+        );
+        if (tile === null) throw new Error("the companion has no tile");
+        expect(
+          within(tile).queryAllByText("Outside commander color identity")
+        ).toHaveLength(labels);
+      }
+    );
+
     it("clears the companion through the store in one request: its row and the deck's companion id together", async () => {
       const keruga = deckCard("Keruga, the Macrosage", {
         manaCost: "{5}{G/U}{G/U}",

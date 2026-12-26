@@ -113,7 +113,7 @@ export const StackCard = memo(function StackCard({
       isUncovered={isUncovered}
       className={cn(HOLDABLE_CARD_CLASS, picking.isOn && "select-none")}
       frameClassName={cn(
-        actions.isViolation && "border-red-500/60",
+        actions.isViolation && "border-[var(--tone-danger)]",
         picking.ids.has(card.id) && "ring-2 ring-inset ring-[var(--accent)]",
         isDragging && "opacity-40"
       )}

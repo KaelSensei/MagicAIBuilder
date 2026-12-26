@@ -121,7 +121,7 @@ export function QuickAddCollectionButton({
         ref={badgeRef}
         tabIndex={-1}
         className={cn(
-          "inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-green-400 bg-green-400/15 border border-green-400/30 rounded px-1.5 py-0.5",
+          "inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-[var(--tone-success)] bg-[var(--tone-success-fill)] border border-[var(--tone-success-border)] rounded px-1.5 py-0.5",
           className
         )}
         title={t("owned", { count: owned })}

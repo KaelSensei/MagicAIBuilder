@@ -38,7 +38,8 @@ interface DeckRatingPanelProps {
 }
 
 const BADGE_STYLES: Record<NonNullable<QualityBadge>, string> = {
-  highly_rated: "text-amber-400 border-amber-400/30 bg-amber-400/10",
+  highly_rated:
+    "text-[var(--tone-warning)] border-[var(--tone-warning-border)] bg-[var(--tone-warning-fill)]",
   low_rated:
     "text-[var(--text-secondary)] border-[var(--line)] bg-[var(--surface)]",
 };

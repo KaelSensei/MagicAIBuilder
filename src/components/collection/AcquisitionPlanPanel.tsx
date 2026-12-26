@@ -8,6 +8,7 @@ import { formatAcquisitionCsv } from "@/lib/collection/acquisition-csv";
 import { summarizeAcquisitionPlan } from "@/lib/collection/acquisition-plan-summary";
 import { downloadTextFile } from "@/lib/download-text-file";
 import { formatUsdPrice } from "@/i18n/number-format";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import { fieldShellClassName } from "@/components/ui/Input";
 import { cn } from "@/components/ui/utils";
 import { DeckBuilderLink } from "./DeckBuilderLink";
@@ -166,7 +167,7 @@ export function AcquisitionPlanPanel() {
             </label>
           )}
           {state.status === "loading" && <output className="block text-sm text-[var(--text-secondary)]">{t("loading")}</output>}
-          {state.status === "error" && <p role="alert" className="text-sm text-red-400">{t("error")}</p>}
+          {state.status === "error" && <ErrorLine className="text-sm">{t("error")}</ErrorLine>}
           {state.status === "ready" && state.plan.deckCount === 0 && (
             <p className="text-sm text-[var(--text-secondary)]">{t("noDecks")}</p>
           )}

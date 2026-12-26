@@ -99,6 +99,18 @@ describe("DeckReportQueue", () => {
     ).toBeInTheDocument();
   });
 
+  // I-49 requirement 2.5: an error has an icon of its own beside its words.
+  it("shows the error icon when the reports cannot be read", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(null, { status: 500 })
+    );
+
+    renderWithIntl(<DeckReportQueue />);
+
+    const notice = await screen.findByRole("alert");
+    expect(notice.querySelector("[data-status='error']")).toBeInTheDocument();
+  });
+
   it("shows a restricted-access message when the API forbids the viewer", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(null, { status: 403 })

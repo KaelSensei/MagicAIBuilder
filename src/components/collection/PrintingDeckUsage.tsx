@@ -119,7 +119,7 @@ export function PrintingDeckUsage({ scryfallId, cardName, compact = false }: Pri
           </Dialog.Description>
           {state.status === "loading" && <output className="block text-sm text-[var(--text-secondary)]">{t("loading")}</output>}
           {state.status === "error" && (
-            <div role="alert" className="text-sm text-red-400">
+            <div role="alert" className="text-sm text-[var(--tone-danger)]">
               {t("error")}
               <button type="button" onClick={() => setAttempt((value) => value + 1)} className="ml-2 underline">{t("retry")}</button>
             </div>

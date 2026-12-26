@@ -57,7 +57,7 @@ export function DeleteCommentButton({
         onClick={ask}
         aria-haspopup="dialog"
         aria-busy={asking && dialog.status === "loading"}
-        className="text-xs text-[var(--text-secondary)] hover:text-red-400 disabled:opacity-50"
+        className="text-xs text-[var(--text-secondary)] hover:text-[var(--tone-danger)] disabled:opacity-50"
       >
         {t("delete")}
       </button>

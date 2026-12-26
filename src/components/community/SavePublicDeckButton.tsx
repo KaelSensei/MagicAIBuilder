@@ -19,6 +19,7 @@ import {
   savePublicDeck,
 } from "@/lib/community/community-client";
 import type { SavedDeckFolder } from "@/lib/community/deck-folders";
+import { ErrorLine } from "@/components/ui/ErrorLine";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 
 interface Props {
@@ -63,7 +64,7 @@ export function SavePublicDeckButton({ deckId, isSignedIn, isOwner }: Props) {
 
   if (status === "saved" && !open)
     return (
-      <span className="inline-flex items-center gap-1 text-xs text-green-400">
+      <span className="inline-flex items-center gap-1 text-xs text-[var(--tone-success)]">
         <Check className="h-3.5 w-3.5" />
         {t("saved")}
       </span>
@@ -111,12 +112,10 @@ export function SavePublicDeckButton({ deckId, isSignedIn, isOwner }: Props) {
                 </select>
               </label>
               {status === "error" && (
-                <p role="alert" className="mt-2 text-xs text-red-300">
-                  {t("failed")}
-                </p>
+                <ErrorLine className="mt-2">{t("failed")}</ErrorLine>
               )}
               {status === "saved" ? (
-                <p className="mt-3 flex items-center gap-1 text-xs text-green-400">
+                <p className="mt-3 flex items-center gap-1 text-xs text-[var(--tone-success)]">
                   <Check className="h-3.5 w-3.5" />
                   {t("saved")}
                 </p>

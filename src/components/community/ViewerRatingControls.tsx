@@ -60,7 +60,7 @@ export function ViewerRatingControls({
             type="button"
             onClick={() => void onRemove()}
             disabled={saving}
-            className="text-xs text-[var(--text-secondary)] underline hover:text-red-400 disabled:opacity-60"
+            className="text-xs text-[var(--text-secondary)] underline hover:text-[var(--tone-danger)] disabled:opacity-60"
           >
             {t("removeRating")}
           </button>
