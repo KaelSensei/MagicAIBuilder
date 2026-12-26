@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ImportDialog } from "./ImportDialog";
 import { CardLookupError } from "@/lib/deck/card-lookup-error";
 import { logger } from "@/lib/logger";
+import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
 
 // Answers as the real store does when the deck takes the card.
 const addCard = vi.hoisted(() => vi.fn(async () => ({ kind: "added" })));
@@ -35,7 +36,9 @@ vi.mock(import("@/components/deck/ImportFromUrlTab"), () => ({
 // Scryfall knows no name close to one not found: `ImportDialog.did-you-mean.test.tsx` covers the offers.
 setupMsw(
   http.get("*/cards/named", () => HttpResponse.json({ object: "error", status: 404 }, { status: 404 })),
-  http.get("*/cards/autocomplete", () => HttpResponse.json({ object: "catalog", total_values: 0, data: [] }))
+  http.get("*/cards/autocomplete", () => HttpResponse.json({ object: "catalog", total_values: 0, data: [] })),
+  // Nor one printed in French: see `ImportDialog.french-names.test.tsx`.
+  http.get("*/api/cache/search", () => HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE }))
 );
 
 beforeEach(() => {

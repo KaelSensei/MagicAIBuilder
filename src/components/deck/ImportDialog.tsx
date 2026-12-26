@@ -3,7 +3,7 @@
 // Pages render it through `ImportDialogSlot`, which loads this module on demand.
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Loader2 } from "lucide-react";
 import { decklistAsItsFormatReadsIt } from "@/lib/deck/decklist-command-zone";
@@ -11,7 +11,11 @@ import { decklistExample } from "@/lib/deck/decklist-example";
 import { getFormatConfig } from "@/lib/deck/formats";
 import { parseTextDecklist } from "@/lib/deck/import";
 import { foundCopiesByZone } from "@/lib/deck/import-corrections";
-import { lookUpDecklist, type DecklistLookup } from "@/lib/deck/import-lookup";
+import type { DecklistLookup } from "@/lib/deck/import-lookup";
+import {
+  lookUpPastedList,
+  type PrintedNamesReading,
+} from "@/lib/deck/import-printed-names";
 import { decklistLines } from "@/lib/deck/import-printings";
 import { useDeckStore } from "@/lib/deck/store";
 import { logger } from "@/lib/logger";
@@ -23,6 +27,7 @@ import { ImportIntoHeldDeck } from "@/components/deck/ImportIntoHeldDeck";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { ImportNote } from "@/components/deck/ImportNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
+import { ImportReadNames } from "@/components/deck/ImportReadNames";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import { ImportZeroCopyLines } from "@/components/deck/ImportZeroCopyLines";
@@ -57,7 +62,11 @@ import {
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { useResetAfterClose } from "@/hooks/useResetAfterClose";
 import { getDuplicateImportedNames } from "@/lib/import/import-preview";
-import { buildScryfallNameIndex } from "@/lib/scryfall/name-index";
+import { toScryfallLang } from "@/lib/scryfall/localized";
+import {
+  buildScryfallNameIndex,
+  normalizeImportedName,
+} from "@/lib/scryfall/name-index";
 
 type ImportTab = "text" | "url";
 
@@ -95,6 +104,9 @@ const OUTCOME_STATUS: Readonly<Record<ImportStatus, Status | null>> = {
 
 type ParsedImport = ReturnType<typeof parseTextDecklist>;
 
+/** What the pasted list named in the player's language; null before its preview. */
+type Reading = PrintedNamesReading<ParsedImport> | null;
+
 /**
  * The dialog's state after an import: a warning when a name went unfound, a line fell back from
  * its printing to its name, the deck refused a card or some of its copies, or nothing was added.
@@ -115,9 +127,11 @@ function importedStatus(
 /** The list as the import will add it: a card taken for a misspelt line stands in its line. */
 function TextImportPreview({
   preview: { list: preview, lookup },
+  reading,
   joinsOpenDeck,
 }: {
   readonly preview: ImportPreviewState<ParsedImport>;
+  readonly reading: Reading;
   readonly joinsOpenDeck: boolean;
 }) {
   const t = useTranslations("deck");
@@ -139,6 +153,7 @@ function TextImportPreview({
         </p>
       )}
       <p>{t("import.url.zones", foundCopiesByZone(preview, lookup))}</p>
+      <ImportReadNames names={reading?.readNames ?? []} />
       {duplicateNames.length > 0 && (
         <ImportNote>
           {t("import.url.duplicates", { names: duplicateNames.join(", ") })}
@@ -171,15 +186,22 @@ function TextImportFeedback({
   status,
   message,
   lookup,
+  reading,
   shortfall,
 }: {
   readonly status: ImportStatus;
   readonly message: string;
   readonly lookup: DecklistLookup | null;
+  readonly reading: Reading;
   readonly shortfall: ImportShortfall;
 }) {
   const t = useTranslations("deck");
-  const missingNames = lookup?.missingNames ?? [];
+  const unresolved = lookup?.missingNames ?? [];
+  // Several cards bear the name: it waits for the player's choice rather than being unknown.
+  const isShared = (name: string) =>
+    reading?.sharedNames.has(normalizeImportedName(name));
+  const sharedNames = unresolved.filter(isShared);
+  const missingNames = unresolved.filter((name) => !isShared(name));
   const outcome = OUTCOME_STATUS[status];
   return (
     <>
@@ -207,6 +229,16 @@ function TextImportFeedback({
               <li key={name}>{name}</li>
             ))}
           </ul>
+        </ImportNote>
+      )}
+      {sharedNames.length > 0 && (
+        <ImportNote role="alert" className="text-sm">
+          <p className="break-words">
+            {t("import.sharedNames", {
+              count: sharedNames.length,
+              names: sharedNames.join(", "),
+            })}
+          </p>
         </ImportNote>
       )}
       <ImportPrintingFallbacks lines={lookup?.fallbacks ?? []} />
@@ -281,14 +313,14 @@ export function ImportDialog({
   returnFocusFallback,
 }: ImportDialogProps) {
   const t = useTranslations("deck");
+  const lang = toScryfallLang(useLocale());
   const focusReturn = useDialogFocusReturn(returnFocusFallback);
   const [activeTab, setActiveTab] = useState<ImportTab>("text");
   const [text, setText] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [message, setMessage] = useState("");
   const [shortfall, setShortfall] = useState(NO_SHORTFALL);
-  const [preview, setPreview] =
-    useState<ImportPreviewState<ParsedImport> | null>(null);
+  const [preview, setPreview] = useState<Reading>(null);
   // As of the preview: the new deck is the open one by the time the import runs.
   const [joinsOpenDeck, setJoinsOpenDeck] = useState(true);
   const previewRequest = useRef(0);
@@ -362,21 +394,20 @@ export function ImportDialog({
       setMessage(t("import.noCardsFound"));
       return;
     }
-    const lines = decklistLines(parsed);
-    const names = new Set(lines.map((line) => line.name));
+    const names = new Set(decklistLines(parsed).map((line) => line.name));
     setStatus("validating");
     setMessage(t("import.validating", { count: names.size }));
     const requestId = ++previewRequest.current;
     try {
-      const found = await lookUpDecklist(lines);
+      const found = await lookUpPastedList(parsed, lang);
       if (requestId !== previewRequest.current) return;
-      setPreview({ list: parsed, lookup: found });
+      setPreview(found);
       setJoinsOpenDeck(!newDeck);
       setStatus("idle");
       setMessage("");
     } catch (err) {
       if (requestId !== previewRequest.current) return;
-      // Only the card lookup can fail here, and `lookUpDecklist` reports any
+      // Only the card lookup can fail here, and `lookUpPastedList` reports any
       // Scryfall failure (timeout, network, 5xx) as a CardLookupError, so the
       // lookup sentence fits whatever was thrown. The thrown text is
       // diagnostic and goes to the log (I-01).
@@ -535,6 +566,7 @@ export function ImportDialog({
               {corrected && (
                 <TextImportPreview
                   preview={corrected}
+                  reading={preview}
                   joinsOpenDeck={joinsOpenDeck}
                 />
               )}
@@ -542,6 +574,7 @@ export function ImportDialog({
                 status={status}
                 message={message}
                 lookup={lookup}
+                reading={preview}
                 shortfall={shortfall}
               />
               <ImportCardOffers

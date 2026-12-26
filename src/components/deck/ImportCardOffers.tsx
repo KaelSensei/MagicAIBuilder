@@ -18,6 +18,7 @@ import { cn } from "@/components/ui/utils";
 import type { LineId, UnfoundLine } from "@/lib/deck/import-corrections";
 import { namesPrinting, printedLineText } from "@/lib/deck/import-printings";
 import { printingText } from "@/lib/deck/line-printing";
+import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { CardOffer } from "./use-import-corrections";
 
 interface ImportCardOffersProps {
@@ -26,7 +27,7 @@ interface ImportCardOffersProps {
   readonly answered: boolean;
   /** The import is running: what it adds is settled. */
   readonly disabled: boolean;
-  readonly onToggle: (id: LineId) => void;
+  readonly onToggle: (id: LineId, card: ScryfallCard) => void;
 }
 
 /** A line's text as written, without its count. */
@@ -64,7 +65,7 @@ function OfferRow({
           })}
           aria-describedby={printingUsed && noteId}
           disabled={disabled}
-          onClick={() => onToggle(line.id)}
+          onClick={() => onToggle(line.id, card)}
           className={cn(
             TOUCH_MIN_HEIGHT,
             // A long card name wraps inside its button, which grows with it.
@@ -107,7 +108,9 @@ export function ImportCardOffers({
     <>
       <p aria-live="polite" className="sr-only">
         {answered && offers.length > 0
-          ? t("arrived", { count: offers.length })
+          ? t("arrived", {
+              count: new Set(offers.map(({ line }) => line.id)).size,
+            })
           : ""}
       </p>
       {offers.length > 0 && (
@@ -116,7 +119,7 @@ export function ImportCardOffers({
           <ul className="mt-2 flex flex-col gap-2">
             {offers.map((offer) => (
               <OfferRow
-                key={offer.line.id}
+                key={`${offer.line.id} ${offer.card.id}`}
                 offer={offer}
                 disabled={disabled}
                 onToggle={onToggle}

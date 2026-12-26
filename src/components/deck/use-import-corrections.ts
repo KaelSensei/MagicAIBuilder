@@ -25,6 +25,7 @@ import type { DecklistLookup } from "@/lib/deck/import-lookup";
 import type { PrintingRef } from "@/lib/deck/exports/printing";
 import { findCloseCard } from "@/lib/scryfall/close-name";
 import { logScryfallLookupFailure } from "@/lib/scryfall/log-lookup-failure";
+import { normalizeImportedName } from "@/lib/scryfall/name-index";
 import { frontOfReversible } from "@/lib/scryfall/reversible";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
@@ -39,6 +40,11 @@ const MAX_LINES_ASKED = 12;
 export interface ImportPreviewState<List extends PreviewedList> {
   readonly list: List;
   readonly lookup: DecklistLookup;
+  /**
+   * The cards that share a name, by `normalizeImportedName`: a line with that name is offered each
+   * of them, and Scryfall is not asked again.
+   */
+  readonly sharedNames?: ReadonlyMap<string, readonly ScryfallCard[]>;
 }
 
 /** A card offered for one line of the list. */
@@ -58,8 +64,8 @@ export interface ImportCorrections<List extends PreviewedList> {
   readonly answered: boolean;
   /** The preview with the taken cards in their lines; null when there is no preview. */
   readonly corrected: ImportPreviewState<List> | null;
-  /** Takes the card offered for a line, or gives the line back. */
-  readonly toggle: (id: LineId) => void;
+  /** Takes a card offered for a line, in place of another one, or gives the line back. */
+  readonly toggle: (id: LineId, card: ScryfallCard) => void;
 }
 
 /** What is known of the offers of one lookup; another lookup starts from nothing. */
@@ -67,13 +73,13 @@ interface OfferState {
   readonly of: DecklistLookup | null;
   readonly cardByName: ReadonlyMap<string, ScryfallCard>;
   readonly answered: boolean;
-  readonly taken: ReadonlySet<LineId>;
+  readonly taken: ReadonlyMap<LineId, ScryfallCard>;
 }
 
 const NO_OFFERS: Omit<OfferState, "of"> = {
   cardByName: new Map(),
   answered: false,
-  taken: new Set(),
+  taken: new Map(),
 };
 
 /** The state update that changes what is known of the offers of one lookup, whatever stood before. */
@@ -87,11 +93,21 @@ function offersOf(
   };
 }
 
-/** The lines that may get an offer: the first dozen not found. */
+/** The cards that share a line's name; undefined when Scryfall is to be asked for a close one. */
+function cardsSharing(
+  { name }: UnfoundLine,
+  { sharedNames }: ImportPreviewState<PreviewedList>
+): readonly ScryfallCard[] | undefined {
+  return sharedNames?.get(normalizeImportedName(name));
+}
+
+/** The lines Scryfall is asked a close name for: the first dozen it does not know. */
 function linesAsked(
   preview: ImportPreviewState<PreviewedList>
 ): readonly UnfoundLine[] {
-  return unfoundLines(preview.list, preview.lookup).slice(0, MAX_LINES_ASKED);
+  return unfoundLines(preview.list, preview.lookup)
+    .filter((line) => !cardsSharing(line, preview))
+    .slice(0, MAX_LINES_ASKED);
 }
 
 /**
@@ -152,35 +168,34 @@ export function useImportCorrections<List extends PreviewedList>(
     return () => wanted.abort();
   }, [preview, asking]);
 
-  const toggle = (id: LineId) =>
+  const toggle = (id: LineId, card: ScryfallCard) =>
     setState(
       offersOf(lookup, (known) => {
-        const next = new Set(known.taken);
-        if (!next.delete(id)) next.add(id);
+        const next = new Map(known.taken);
+        if (next.get(id) === card) next.delete(id);
+        else next.set(id, card);
         return { taken: next };
       })
     );
 
   if (!preview) return { offers: [], answered, corrected: null, toggle };
 
-  const offers = linesAsked(preview).flatMap((line): CardOffer[] => {
-    const card = cardByName.get(line.name);
-    if (!card) return [];
-    const printingUsed = printingUsedInstead(line, card, preview.lookup);
-    return [{ line, card, taken: taken.has(line.id), printingUsed }];
+  const asked = new Set(linesAsked(preview).map((line) => line.id));
+  const offers = unfoundLines(preview.list, preview.lookup).flatMap((line) => {
+    const close = asked.has(line.id) ? cardByName.get(line.name) : undefined;
+    const cards = cardsSharing(line, preview) ?? (close ? [close] : []);
+    return cards.map((card): CardOffer => {
+      const printingUsed = printingUsedInstead(line, card, preview.lookup);
+      return { line, card, taken: taken.get(line.id) === card, printingUsed };
+    });
   });
-  const corrections = new Map(
-    offers
-      .filter((offer) => offer.taken)
-      .map(({ line, card }) => [line.id, card])
-  );
-  const list = correctList(preview.list, corrections);
+  const list = correctList(preview.list, taken);
   return {
     offers,
     answered,
     corrected: {
       list,
-      lookup: correctLookup(list, preview.lookup, corrections),
+      lookup: correctLookup(list, preview.lookup, taken),
     },
     toggle,
   };
