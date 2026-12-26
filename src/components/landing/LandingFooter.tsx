@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { OutboundLink } from "@/components/ui/OutboundLink";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 
 /** The footer's text links: the Scryfall credit, the release notes and the install help. */
 const FOOTER_LINK_CLASS =
@@ -33,10 +34,16 @@ export function LandingFooter() {
       <div className="mx-auto grid max-w-[78rem] gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-16">
         <div className="flex flex-col items-start gap-2">
           <p>{t("footer.copyright")}</p>
-          <Link href="/whats-new" className={FOOTER_LINK_CLASS}>
+          <Link
+            href="/whats-new"
+            className={`${FOOTER_LINK_CLASS} [@media(pointer:coarse)]:inline-flex ${TOUCH_MIN_HEIGHT} items-center`}
+          >
             {whatsNew("title")}
           </Link>
-          <Link href="/install" className={FOOTER_LINK_CLASS}>
+          <Link
+            href="/install"
+            className={`${FOOTER_LINK_CLASS} [@media(pointer:coarse)]:inline-flex ${TOUCH_MIN_HEIGHT} items-center`}
+          >
             {t("footer.installApp")}
           </Link>
         </div>

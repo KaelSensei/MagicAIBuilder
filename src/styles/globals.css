@@ -331,6 +331,30 @@ select:not([multiple], [size]) {
   background-repeat: no-repeat;
 }
 
+/*
+ * On a touch screen every field writes at 16 px or more: below that, Safari on
+ * an iPhone enlarges the page when the field takes the focus, and leaves it
+ * enlarged (I-117 requirement 6.4). Outside the layers on purpose, like the
+ * rule above: a field's own `text-sm` must not win. `max()` keeps a larger
+ * browser font. Never `maximum-scale` instead: it stops people from zooming.
+ */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+
+  /* A hint keeps its size, so it is cut no sooner; Safari reads the field's. */
+  ::placeholder {
+    font-size: 0.875rem;
+  }
+
+  input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+}
+
 /* A card under the pointer rises by 2px: enough to say "this one". */
 .card-image-wrapper {
   transition: transform var(--transition-normal),

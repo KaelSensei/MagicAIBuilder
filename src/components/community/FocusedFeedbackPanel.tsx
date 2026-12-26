@@ -71,7 +71,7 @@ export function FocusedFeedbackPanel({
       </h2>
       {isOwner ? (
         <div className="mt-2 flex flex-col gap-2">
-          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+          <label className="flex [@media(pointer:coarse)]:min-h-11 items-center gap-2 text-xs text-[var(--text-secondary)]">
             <input
               type="checkbox"
               checked={enabled}
@@ -98,7 +98,7 @@ export function FocusedFeedbackPanel({
               type="button"
               onClick={() => void save()}
               disabled={!canSave}
-              className="rounded-[var(--radius-control)] bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+              className="[@media(pointer:coarse)]:min-h-11 rounded-[var(--radius-control)] bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {saving ? labels.saving : labels.save}
             </button>

@@ -9,7 +9,11 @@ import {
   hydrateWithIntl,
   renderToStringWithIntl,
 } from "@/test/hydrate-with-intl";
-import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import {
+  TOUCH_BRAND_LINK,
+  TOUCH_MIN_HEIGHT,
+  TOUCH_MIN_WIDTH,
+} from "@/components/ui/target-size";
 import { renderWithIntl } from "@/test/render-with-intl";
 import {
   IDLE_HEADER_DECK_ACTIONS,
@@ -588,6 +592,18 @@ describe("Header in an installed app", () => {
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", "/");
     }
   );
+
+  // The mark is 24 px. Its link reaches 10 px further on each side and takes the
+  // space back as a margin, so the bar is laid out as before (I-117 6.1).
+  it("makes its home link a thumb's size on a touch screen", async () => {
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+
+    expect(
+      screen.getByRole("link", { name: "MagicAIBuilder home" })
+    ).toHaveClass(...TOUCH_BRAND_LINK.split(" "));
+  });
 
   // With the cover viewport an iPhone in landscape lays the page out 844 px
   // wide, but only 750 px lie between the side insets. The full header does

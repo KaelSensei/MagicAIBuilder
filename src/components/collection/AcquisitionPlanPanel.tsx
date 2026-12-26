@@ -122,7 +122,7 @@ export function AcquisitionPlanPanel() {
         aria-expanded={open}
         aria-controls="collection-acquisition-plan"
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center gap-2 py-3 text-left text-sm font-semibold text-[var(--text-primary)] underline-offset-4 hover:underline"
+        className="flex w-full [@media(pointer:coarse)]:min-h-11 items-center gap-2 py-3 text-left text-sm font-semibold text-[var(--text-primary)] underline-offset-4 hover:underline"
       >
         {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
         {t("title")}
@@ -137,7 +137,7 @@ export function AcquisitionPlanPanel() {
                   type="button"
                   onClick={exportCsv}
                   aria-label={`${t("title")} CSV`}
-                  className="inline-flex items-center gap-1.5 text-xs text-[var(--accent-text)] hover:underline"
+                  className="inline-flex [@media(pointer:coarse)]:min-h-11 items-center gap-1.5 text-xs text-[var(--accent-text)] hover:underline"
                 >
                   <Download className="h-3.5 w-3.5" />
                   {actions("csv")}
@@ -146,7 +146,7 @@ export function AcquisitionPlanPanel() {
               <button
                 type="button"
                 onClick={() => setRefreshKey((value) => value + 1)}
-                className="inline-flex items-center gap-1.5 text-xs text-[var(--accent-text)] hover:underline"
+                className="inline-flex [@media(pointer:coarse)]:min-h-11 items-center gap-1.5 text-xs text-[var(--accent-text)] hover:underline"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 {state.status === "error" ? t("retry") : t("refresh")}
@@ -159,7 +159,7 @@ export function AcquisitionPlanPanel() {
               <select
                 value={selectedDeckId}
                 onChange={(event) => setSelectedDeckId(event.target.value)}
-                className={cn(fieldShellClassName, "min-w-36 px-3 py-1.5 text-xs")}
+                className={cn(fieldShellClassName, "min-w-36 [@media(pointer:coarse)]:min-h-11 px-3 py-1.5 text-xs")}
               >
                 <option value="">{t("allDecks")}</option>
                 {deckOptions.map((deck) => <option key={deck.id} value={deck.id}>{deck.name}</option>)}

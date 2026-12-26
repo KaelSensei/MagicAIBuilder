@@ -7,6 +7,8 @@ import { Layers3, X } from "lucide-react";
 import { z } from "zod";
 import { Link } from "@/i18n/navigation";
 import { DIALOG_CLOSE_TARGET, DIALOG_POSITION } from "@/components/ui/dialog-layout";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 
 const responseSchema = z.object({
   usages: z.array(z.object({
@@ -97,7 +99,11 @@ export function PrintingDeckUsage({ scryfallId, cardName, compact = false }: Pri
         <button
           type="button"
           aria-label={t("title", { name: cardName })}
-          className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+          className={cn(
+            "inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:justify-center",
+            TOUCH_MIN_HEIGHT,
+            compact && TOUCH_MIN_WIDTH
+          )}
         >
           <Layers3 className="h-3.5 w-3.5" />
           {!compact && t("trigger")}
