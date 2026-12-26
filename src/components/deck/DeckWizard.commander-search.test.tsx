@@ -21,7 +21,7 @@ const ENGLISH_ANSWERS: WizardAnswers = {
 };
 
 const FRENCH_ANSWERS: WizardAnswers = {
-  budget: /Budget < 50 \$ par carte/,
+  budget: /Budget Aucune carte à plus de 50 \$/,
   next: "Continuer",
   colour: "Bleu",
   strategy: /Contrôle Contrer et contrôler/,

@@ -1503,7 +1503,7 @@
     "continue": "Continuer",
     "generateDeck": "Générer le deck",
     "budgetTitle": "Quel est votre budget ?",
-    "budgetSubtitle": "Définissez un budget par carte pour votre deck.",
+    "budgetSubtitle": "Le prix le plus élevé d’une carte, pas celui du deck entier.",
     "colorsTitle": "Choisissez vos couleurs",
     "colorsSubtitle": "Sélectionnez une ou plusieurs couleurs pour l’identité de votre Commander.",
     "strategyTitle": "Quel type de deck ?",
@@ -1513,13 +1513,13 @@
     "commanderTitle": "Avez-vous un commandant en tête ?",
     "commanderSubtitle": "Recherchez un commandant spécifique, ou laissez l’IA choisir.",
     "budgetOption": "Budget",
-    "budgetOptionSub": "< 50 $ par carte",
+    "budgetOptionSub": "Aucune carte à plus de 50 $",
     "moderateOption": "Modéré",
-    "moderateOptionSub": "50 $ – 200 $ par carte",
+    "moderateOptionSub": "Aucune carte à plus de 200 $",
     "competitiveOption": "Compétitif",
-    "competitiveOptionSub": "200 $ – 500 $ par carte",
+    "competitiveOptionSub": "Aucune carte à plus de 500 $",
     "noLimitOption": "Sans limite",
-    "noLimitOptionSub": "Aucun plafond par carte",
+    "noLimitOptionSub": "Aucun prix maximal par carte",
     "colorWhite": "Blanc",
     "colorBlue": "Bleu",
     "colorBlack": "Noir",
@@ -1985,5 +1985,94 @@
   },
   "guest": {
     "defaultName": "Deck invité"
+  },
+  "wizardPlan": {
+    "strategies": {
+      "aggro": {
+        "gameplan": "Mettre la pression tôt, garder une courbe de mana basse et transformer cette avance en dégâts de combat mortels.",
+        "firstWin": "Submerger la table au combat",
+        "secondWin": "Achever les adversaires affaiblis par des dégâts directs ou un bonus donné à toute l’équipe"
+      },
+      "control": {
+        "gameplan": "Développer ses ressources en contrôlant la table, puis transformer l’avantage de cartes en victoire inévitable.",
+        "firstWin": "Protéger une menace solide en fin de partie",
+        "secondWin": "Installer un moteur d’avantage, puis conclure une fois la partie stabilisée"
+      },
+      "combo": {
+        "gameplan": "Réunir un combo compact, en s’aidant de la sélection de cartes, des tuteurs et des protections pour agir au bon moment.",
+        "firstWin": "Résoudre le combo principal",
+        "secondWin": "S’appuyer sur un combo de secours en synergie ou sur le moteur du commandant"
+      },
+      "midrange": {
+        "gameplan": "Accumuler de la valeur petit à petit, répondre aux menaces les plus importantes, puis passer de la défense à l’attaque.",
+        "firstWin": "Faire grossir l’avance avec un moteur de valeur répétable",
+        "secondWin": "Gagner au combat avec des menaces efficaces qui grandissent"
+      },
+      "tokens": {
+        "gameplan": "Remplir le champ de bataille de jetons, multiplier leur valeur et protéger l’attaque décisive.",
+        "firstWin": "Submerger les adversaires sous les dégâts de combat des jetons",
+        "secondWin": "Tirer de la création de jetons une victoire hors combat"
+      },
+      "sacrifice": {
+        "gameplan": "Créer des ressources jetables, les sacrifier pour en tirer de la valeur et faire revenir les pièces clés plus vite que les adversaires n’y répondent.",
+        "firstWin": "Drainer la table par des déclenchements de sacrifice répétés",
+        "secondWin": "Répéter un moteur de retour du cimetière jusqu’à l’avantage décisif"
+      },
+      "ramp": {
+        "gameplan": "Prendre de l’avance en mana sur la table et la transformer en menaces de fort impact.",
+        "firstWin": "Résoudre et protéger des menaces hors norme",
+        "secondWin": "Convertir le mana en trop en une carte de fin de partie qui grandit avec lui"
+      },
+      "voltron": {
+        "gameplan": "Développer le commandant, le protéger et atteindre au plus vite des blessures de commandant mortelles.",
+        "firstWin": "Infliger 21 blessures de commandant",
+        "secondWin": "Prévoir une menace évasive de secours si le commandant est neutralisé"
+      },
+      "general": {
+        "gameplan": "Construire autour de {strategy} en gardant une base Commander équilibrée.",
+        "firstWin": "Transformer le thème {strategy} en avantage décisif",
+        "secondWin": "Garder un solide plan de secours au combat"
+      }
+    },
+    "roles": {
+      "lands": "Terrains",
+      "ramp": "Accélération de mana",
+      "cardAdvantage": "Avantage de cartes",
+      "interaction": "Interaction",
+      "boardWipes": "Nettoyages de table",
+      "protection": "Protection",
+      "earlyThreats": "Menaces de début de partie",
+      "comboPieces": "Pièces de combo et tuteurs",
+      "tokenMakers": "Créateurs de jetons",
+      "payoffs": "Cartes qui en profitent",
+      "sacrificeOutlets": "Moyens de sacrifier",
+      "fodder": "Créatures à sacrifier et retours",
+      "enhancements": "Améliorations et évasion"
+    },
+    "constraints": {
+      "colors": "Uniquement des cartes de l’identité de couleur : {colors}",
+      "commander": "Commandant : {name}",
+      "anyCommander": "Un commandant dont l’identité de couleur est exactement : {colors}",
+      "budget": "Aucune carte à plus de {budget} $",
+      "noBudget": "Cartes accessibles de préférence, sans prix maximal"
+    },
+    "brackets": {
+      "1": "Bracket 1 (Exhibition) : le thème et l’ambiance avant la puissance",
+      "2": "Bracket 2 (Battlecruiser) : des parties longues et progressives, avec peu de pression au début",
+      "3": "Bracket 3 (Affrontement) : plus de perturbation, de régularité et de puissance",
+      "4": "Bracket 4 (Haute puissance) : des decks explosifs et bien réglés",
+      "5": "Bracket 5 (Illimité) : aucune restriction, vous jouez pour gagner ; inclut le cEDH"
+    },
+    "rules": {
+      "noGameChangers": "Aucun Game Changer",
+      "anyGameChangers": "Game Changers sans limite",
+      "someGameChangers": "Jusqu’à {max} Game Changers, {fastMana, plural, =0 {dont aucun de mana rapide permanent} other {dont # de mana rapide permanent au plus}} ({cards})",
+      "noTwoCardCombos": "Aucun combo à deux cartes (qui termine la partie, la bloque ou tourne à l’infini)",
+      "noMassLandDenial": "Pas de destruction massive de terrains",
+      "noMultipleExtraTurns": "Pas d’intention d’enchaîner plusieurs tours supplémentaires",
+      "noMassLandDenialOrMultipleExtraTurns": "Ni destruction massive de terrains, ni intention d’enchaîner plusieurs tours supplémentaires",
+      "tutorsAllowed": "Les tuteurs sont autorisés, sauf ceux qui sont des Game Changers",
+      "expectedTurns": "Comptez environ {turns} tours de jeu avant de perdre"
+    }
   }
 }

@@ -462,7 +462,7 @@ async function chooseInFrench(choice: string | RegExp): Promise<void> {
 /** Builds a mono-blue Control deck at bracket 3 in the French wizard, the AI choosing the commander. */
 async function generateDeckInFrench(): Promise<void> {
   renderWizard("fr");
-  await chooseInFrench("Budget < 50 $ par carte");
+  await chooseInFrench("Budget Aucune carte à plus de 50 $");
   await chooseInFrench("Bleu");
   await chooseInFrench(/Contrôle Contrer et contrôler/);
   await chooseInFrench(/Affrontement \(bracket 3\)/);
