@@ -6,6 +6,8 @@ import { useSession } from "next-auth/react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { TOUCH_BRAND_LINK } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 
 /**
  * Landing navigation: the brand, the theme and the way in. A visitor gets
@@ -30,7 +32,10 @@ export function LandingNavbar() {
       <Link
         href="#top"
         aria-label="MagicAIBuilder"
-        className="flex items-center gap-2.5 rounded-[var(--lumen-radius-sm)] text-[var(--text-primary)]"
+        className={cn(
+          "flex items-center gap-2.5 rounded-[var(--lumen-radius-sm)] text-[var(--text-primary)]",
+          TOUCH_BRAND_LINK
+        )}
       >
         <BrandMark className="h-6 w-6" />
         {/* Below `sm` the wordmark is not drawn, so the bar keeps one row at
@@ -54,7 +59,8 @@ export function LandingNavbar() {
                 {t("navbar.signIn")}
               </ButtonLink>
             </li>
-            <li>
+            {/* On a phone the page's first section, just below, starts it. */}
+            <li className="max-sm:hidden">
               <ButtonLink href="/builder/guest">
                 {t("navbar.guestDeck")}
               </ButtonLink>

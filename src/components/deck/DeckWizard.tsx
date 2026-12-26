@@ -14,6 +14,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence } from "framer-motion";
 import { motion } from "@/components/ui/motion";
 import { StatusIcon } from "@/components/ui/StatusIcon";
+import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import {
   ChevronLeft,
   X,
@@ -926,10 +928,10 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ duration: 0.2 }}
-            className="
-              relative w-full max-w-xl bg-[var(--surface)] border border-[var(--line)]
-              rounded-2xl shadow-2xl overflow-hidden max-h-[calc(100vh-2rem)]
-            "
+            className={cn(
+              "relative w-full max-w-xl bg-[var(--surface)] border border-[var(--line)] rounded-2xl shadow-2xl overflow-hidden max-h-[calc(100vh-2rem)]",
+              TOUCH_BUTTONS_INSIDE
+            )}
             style={{ minHeight: 520 }}
           >
             {/* Header */}
@@ -939,7 +941,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
               </Dialog.Title>
               <Dialog.Close
                 onClick={onClose}
-                className="p-1.5 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                className="inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 aria-label={t("wizard.closeWizard")}
               >
                 <X className="w-4 h-4" />

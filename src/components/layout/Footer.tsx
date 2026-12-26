@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { OutboundLink } from "@/components/ui/OutboundLink";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { KeyboardShortcutsModalSlot } from "./KeyboardShortcutsModalSlot";
 import { KeyboardShortcutsTrigger } from "./KeyboardShortcutsTrigger";
 
@@ -36,11 +37,11 @@ export function Footer() {
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/whats-new"
-            className="inline-flex min-h-6 items-center underline hover:text-[var(--text-primary)] transition-colors"
+            className={`inline-flex min-h-6 items-center underline hover:text-[var(--text-primary)] transition-colors ${TOUCH_MIN_HEIGHT}`}
           >
             {whatsNew("title")}
           </Link>
-          <KeyboardShortcutsTrigger />
+          <KeyboardShortcutsTrigger className={TOUCH_MIN_HEIGHT} />
           <KeyboardShortcutsModalSlot />
         </div>
       </div>

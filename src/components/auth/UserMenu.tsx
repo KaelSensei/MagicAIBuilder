@@ -16,7 +16,16 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOnboardingContext } from "@/components/onboarding/OnboardingProvider";
+import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import { afterOfflinePurge } from "@/lib/offline/purge";
+
+/**
+ * The avatar's outline, on the avatar rather than on its button: under a finger
+ * the button is 44 px and the avatar stays 32.
+ */
+const AVATAR_RING_CLASS =
+  "rounded-full ring-1 ring-[var(--line)] transition-shadow group-hover:ring-[var(--border)]";
 
 export function UserMenu() {
   const t = useTranslations("auth");
@@ -49,7 +58,7 @@ export function UserMenu() {
     return (
       <Link
         href="/auth/signin"
-        className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded border border-[var(--line)] hover:border-[var(--border)] transition-colors"
+        className="flex [@media(pointer:coarse)]:min-h-11 items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded border border-[var(--line)] hover:border-[var(--border)] transition-colors"
       >
         <LogIn className="w-3.5 h-3.5" />
         {t("userMenu.signIn")}
@@ -71,7 +80,7 @@ export function UserMenu() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-2 rounded-full ring-1 ring-[var(--line)] hover:ring-[var(--border)] transition-shadow"
+        className="group flex [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center justify-center rounded-full"
         aria-label={t("userMenu.menuLabel")}
       >
         {session.user.image ? (
@@ -80,19 +89,31 @@ export function UserMenu() {
             alt={session.user.name ?? t("userMenu.avatarAlt")}
             width={32}
             height={32}
-            className="rounded-full object-cover"
+            className={cn(AVATAR_RING_CLASS, "object-cover")}
             referrerPolicy="no-referrer"
             unoptimized
           />
         ) : (
-          <div className="w-8 h-8 rounded-full bg-[var(--surface-elevated)] flex items-center justify-center text-[var(--text-primary)] text-xs font-medium">
+          <div
+            className={cn(
+              AVATAR_RING_CLASS,
+              "w-8 h-8 bg-[var(--surface-elevated)] flex items-center justify-center text-[var(--text-primary)] text-xs font-medium"
+            )}
+          >
             {initials}
           </div>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-10 z-50 w-56 bg-[var(--surface)] border border-[var(--line)] rounded-lg shadow-lg py-1">
+        <div
+          className={cn(
+            // The avatar stands on the left of the phone menu and on the right of
+            // the header: the list opens towards the page in both.
+            "absolute left-0 lg:left-auto lg:right-0 top-full mt-2 z-50 w-56 bg-[var(--surface)] border border-[var(--line)] rounded-lg shadow-lg py-1 [@media(pointer:coarse)]:[&_a]:min-h-11",
+            TOUCH_BUTTONS_INSIDE
+          )}
+        >
           <div className="px-4 py-2 border-b border-[var(--line)]">
             <p className="text-sm font-medium text-[var(--text-primary)] truncate">
               {session.user.name}

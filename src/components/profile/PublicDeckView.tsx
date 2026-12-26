@@ -67,7 +67,7 @@ function DeckAuthor({ user }: { readonly user: PublicDeck["user"] }) {
       {user?.username ? (
         <Link
           href={`/u/${user.username}`}
-          className="underline-offset-4 hover:underline"
+          className="inline-flex [@media(pointer:coarse)]:min-h-11 items-center underline-offset-4 hover:underline"
         >
           {name}
         </Link>

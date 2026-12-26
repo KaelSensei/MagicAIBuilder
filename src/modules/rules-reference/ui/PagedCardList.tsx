@@ -68,7 +68,7 @@ export function PagedCardList({
           placeholder={t("searchPlaceholder")}
           value={paged.search}
           onChange={(e) => paged.changeSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 rounded-lg border border-[var(--border)] bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors"
+          className="w-full [@media(pointer:coarse)]:min-h-11 pl-9 pr-4 py-2 rounded-lg border border-[var(--border)] bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors"
         />
       </div>
 

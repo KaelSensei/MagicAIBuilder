@@ -13,6 +13,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { focusRingClassName } from "@/components/ui/focus";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 
 /**
@@ -20,12 +21,13 @@ import { cn } from "@/components/ui/utils";
  * none is given.
  *
  * Sizes: `sm` and `md` are the in-app buttons, `lg` the landing's call to
- * action, `icon` a square around one icon. Pass the caller's classes
+ * action, `icon` a square around one icon. On a touch screen each is at least
+ * 44 px high, and `icon` 44 px wide too (I-117 requirement 6.1). Pass the caller's classes
  * after it through `cn`, so a spacing utility they add replaces the base one.
  * Keyboard focus is the shared `--focus-ring` outline of `focus.ts`.
  */
 export const buttonVariants = cva(
-  `inline-flex items-center justify-center gap-1.5 font-medium transition-colors ${focusRingClassName} disabled:cursor-not-allowed disabled:opacity-50`,
+  `inline-flex items-center justify-center gap-1.5 ${TOUCH_MIN_HEIGHT} font-medium transition-colors ${focusRingClassName} disabled:cursor-not-allowed disabled:opacity-50`,
   {
     variants: {
       variant: {
@@ -40,7 +42,7 @@ export const buttonVariants = cva(
         sm: "rounded-[var(--radius-control)] px-3.5 py-2 text-sm",
         md: "rounded-[var(--radius-control)] px-4 py-2.5 text-sm",
         lg: "rounded-[var(--radius-control)] px-5 py-2.5 text-sm",
-        icon: "rounded-[var(--radius-control)] p-2",
+        icon: `rounded-[var(--radius-control)] p-2 ${TOUCH_MIN_WIDTH}`,
       },
     },
     defaultVariants: {
