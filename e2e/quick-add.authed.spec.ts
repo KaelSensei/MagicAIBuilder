@@ -181,7 +181,7 @@ test("quick add lists the builder's commands and runs them by keyboard", async (
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
 
-  test("the commands open from More actions, fit the screen and reach the search", async ({
+  test("the commands open from the toolbar, fit the screen and reach the search", async ({
     page,
     seededDeck,
   }, testInfo) => {
@@ -192,7 +192,6 @@ test.describe("on a phone", () => {
     });
     await suppressOnboarding(page);
     await page.goto(`/fr/builder/${deckId}`);
-    await page.getByRole("button", { name: "Plus d’actions" }).click();
     await page.getByRole("button", { name: "Ajout rapide" }).click();
     const actions = page.getByRole("group", { name: "Actions" });
     await expect(actions.getByRole("option")).toHaveCount(10);
@@ -211,8 +210,8 @@ test.describe("on a phone", () => {
     await search.tap();
     await expect(page.getByTestId("search-input")).toBeFocused();
     await expect(
-      page.getByRole("button", { name: "Ajout rapide" })
-    ).toHaveCount(0);
+      page.getByRole("button", { name: "Recherche", exact: true })
+    ).toHaveAttribute("aria-pressed", "true");
     await page.screenshot({
       path: testInfo.outputPath("palette-phone-search.png"),
     });

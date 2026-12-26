@@ -6,7 +6,11 @@
  * @module e2e/phone/theme-alternatives.authed
  */
 import { expect, test } from "../fixtures";
-import { suppressOnboarding, waitForBuilder } from "../helpers";
+import {
+  suppressOnboarding,
+  waitForBuilder,
+  showPhoneStatistics,
+} from "../helpers";
 import {
   answerAlternatives,
   DRAGON_DECK,
@@ -26,7 +30,7 @@ test(
     await page.goto(`/builder/${deckId}`);
     await waitForBuilder(page);
     await page.goto(`/fr/builder/${deckId}`);
-    await page.getByRole("button", { name: "Stats", exact: true }).tap();
+    await showPhoneStatistics(page, "fr");
 
     await page.getByRole("button", { name: "Thème", exact: true }).tap();
     await page

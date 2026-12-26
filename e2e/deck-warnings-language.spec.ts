@@ -5,7 +5,7 @@
  * @module e2e/deck-warnings-language
  */
 import { test, expect } from "./fixtures";
-import { suppressOnboarding } from "./helpers";
+import { suppressOnboarding, showPhoneStatistics } from "./helpers";
 
 test("words the deck's warnings and its companion's rule in French, on a phone too", async ({
   page,
@@ -67,7 +67,7 @@ test("words the deck's warnings and its companion's rule in French, on a phone t
     path: testInfo.outputPath("companion-390.png"),
     animations: "disabled",
   });
-  await page.getByRole("button", { name: "Stats", exact: true }).click();
+  await showPhoneStatistics(page, "fr");
   await legality.scrollIntoViewIfNeeded();
   await expect(legality).toBeVisible();
   await legality.locator("..").screenshot({

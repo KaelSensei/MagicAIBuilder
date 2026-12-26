@@ -32,7 +32,7 @@ import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { setScreenWidth } from "@/test/screen-width";
 import { deckDisplaySheetCode } from "./DeckDisplaySheetSlot";
-import { DeckEditor } from "./DeckEditor";
+import { EditorUnderToolbar } from "./testing/editor-under-toolbar";
 import { mainSelectionBarCode } from "./MainSelectionBarSlot";
 import { deckFilterBarCode } from "./MainZoneToolbar";
 import { textViewCode } from "./TextViewSlot";
@@ -83,7 +83,7 @@ const writeText = vi.fn<(text: string) => Promise<void>>();
 function openEditor(deck: Partial<Deck> = {}, locale: TestLocale = "en") {
   return renderWithProviders(
     <DndContext>
-      <DeckEditor deck={{ ...DECK, ...deck }} onRemoveCard={vi.fn()} />
+      <EditorUnderToolbar deck={{ ...DECK, ...deck }} onRemoveCard={vi.fn()} />
     </DndContext>,
     { locale }
   );
@@ -162,7 +162,7 @@ describe("the way to the text", () => {
     setScreenWidth(360);
     useDeckViewPreferencesStore.setState({ viewMode: "list" });
     openEditor();
-    await press("Deck view");
+    await press("Layout");
     const sheet = within(await screen.findByRole("dialog"));
 
     await userEvent.click(sheet.getByRole("button", { name: "Text view" }));
@@ -463,7 +463,7 @@ describe("selecting several cards", () => {
     setScreenWidth(390);
     openEditor();
 
-    await press("Deck view");
+    await press("Layout");
 
     const sheet = within(await screen.findByRole("dialog"));
     expect(sheet.getByRole("button", { name: "Find a card" })).toBeVisible();

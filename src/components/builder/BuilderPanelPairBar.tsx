@@ -2,7 +2,7 @@
 /**
  * The bar under the builder's panels on a tablet held upright, 768 to 1023 px
  * wide, where two panels fit: the search and the deck, or the deck and its
- * stats (I-117 requirement 3.4). A phone has `BuilderMobileTabBar` in its place.
+ * stats (I-117 requirement 3.4). A phone has `BuilderPhoneToolbar` in its place.
  *
  * @module components/builder/BuilderPanelPairBar
  */

@@ -14,6 +14,7 @@ import {
   fixtureCards,
   suppressOnboarding,
   waitForBuilder,
+  showPhoneStatistics,
   type DeckCardSeed,
 } from "./helpers";
 
@@ -129,7 +130,7 @@ test("the same seed gives the same simulated figures, after a reload and on a ph
   await page.setViewportSize(PHONE);
   await page.reload();
   await waitForBuilder(page);
-  await page.getByRole("button", { name: "Stats", exact: true }).click();
+  await showPhoneStatistics(page);
   await openSimulation(page);
   await runWith(page, SEED);
   await expect(handsKept(page)).toHaveText(figures, { useInnerText: true });
@@ -180,7 +181,7 @@ test("a bracket's keep rule changes which hands are kept, and is written beside 
   await page.screenshot({ path: testInfo.outputPath("keep-rule.png") });
 
   await page.setViewportSize(PHONE);
-  await page.getByRole("button", { name: "Stats", exact: true }).click();
+  await showPhoneStatistics(page);
   const rule = page.getByRole("table", {
     name: "Lands a hand of seven is kept with",
   });
@@ -241,7 +242,7 @@ test("the deck is compared with a version saved before ten lands were added", as
   await page.screenshot({ path: testInfo.outputPath("comparison.png") });
 
   await page.setViewportSize(PHONE);
-  await page.getByRole("button", { name: "Stats", exact: true }).click();
+  await showPhoneStatistics(page);
   await drops.scrollIntoViewIfNeeded();
   await expectToFitPhone(page, drops);
   await page.screenshot({ path: testInfo.outputPath("comparison-phone.png") });

@@ -1,19 +1,17 @@
 "use client";
 /**
- * The phone's button for the deck's display controls, and the lazy entry to the
- * sheet it opens (I-117, I-71 slice 7).
+ * The lazy entry to the phone's sheet of the deck's display controls (I-117,
+ * I-71 slice 7), and the line that says what is chosen in it.
  *
- * Deck building (ui). `DeckEditor` puts the button beside the zone tabs, and
- * `MainZoneToolbar`, which holds the filter and the selection, renders the
- * sheet. The sheet's code arrives in a chunk of its own, once the page is idle
+ * Deck building (ui). Layout, in the builder's phone toolbar, opens the sheet;
+ * `DeckEditor` puts the line under the zone tabs, and `MainZoneToolbar`, which
+ * holds the filter and the selection, renders the sheet. The sheet's code arrives in a chunk of its own, once the page is idle
  * or at the first press, and stays out of the builder's first load
  * (`perf-budgets.json`).
  *
  * @module deck/DeckDisplaySheetSlot
  */
-import { Settings2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, type RefObject } from "react";
 import { OnDemandDialog } from "@/components/ui/OnDemandDialog";
 import { onDemandPart } from "@/lib/async/on-demand-part";
 import { DEFAULT_SORT_PREFERENCE } from "@/lib/deck/sort";
@@ -25,38 +23,21 @@ export const deckDisplaySheetCode = onDemandPart("DeckDisplaySheet", () =>
   import("./DeckDisplaySheet").then((module) => module.DeckDisplaySheet)
 );
 
-interface DeckDisplayButtonProps {
-  readonly ref: RefObject<HTMLButtonElement | null>;
-  readonly onClick: () => void;
-}
+/** The id of {@link DeckDisplayChoice}, which describes the button that opens the sheet. */
+export const DECK_DISPLAY_CHOICE_ID = "deck-display-choice";
 
 /**
- * Opens the sheet, on a phone. Under the zone tabs, a line says the sort and the
- * grouping when they are not the default ones: the sheet hides what is chosen.
+ * On a phone, says the sort and the grouping when they are not the default ones:
+ * the sheet hides what is chosen.
  */
-export function DeckDisplayButton({ ref, onClick }: DeckDisplayButtonProps) {
-  const t = useTranslations("builder");
-  const choiceId = useId();
+export function DeckDisplayChoice() {
   return (
-    <>
-      <button
-        ref={ref}
-        type="button"
-        aria-label={t("viewMode.toolbar")}
-        aria-describedby={choiceId}
-        aria-haspopup="dialog"
-        onClick={onClick}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-[var(--text-secondary)] outline-offset-[-2px] sm:hidden"
-      >
-        <Settings2 className="h-4 w-4" aria-hidden="true" />
-      </button>
-      <p
-        id={choiceId}
-        className="basis-full px-2 text-xs text-[var(--text-secondary)] [&:not(:empty)]:pb-1.5 sm:hidden"
-      >
-        <OwnSortAndGrouping />
-      </p>
-    </>
+    <p
+      id={DECK_DISPLAY_CHOICE_ID}
+      className="basis-full px-2 text-xs text-[var(--text-secondary)] [&:not(:empty)]:pb-1.5 sm:hidden"
+    >
+      <OwnSortAndGrouping />
+    </p>
   );
 }
 
