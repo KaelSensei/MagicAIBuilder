@@ -176,6 +176,12 @@ export const PHONE_PAGES: readonly PhonePage[] = [
   },
   { name: "precons", path: "/precons", signedIn: false, topBar: "app-header" },
   {
+    name: "precon comparison in French",
+    path: "/fr/precons/lines/fdc",
+    signedIn: false,
+    topBar: "app-header",
+  },
+  {
     name: "public profile",
     path: `/u/${PROFILE_USERNAME}`,
     signedIn: false,

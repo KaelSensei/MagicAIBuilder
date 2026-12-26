@@ -4,8 +4,8 @@
  * Deck building's neighbour for the sealed list. A correction is a new
  * version; writing a version that already exists fails and the previous
  * version stays. Card identity is the printing, because a precon ships
- * specific printings. The first imported set arrives through I-67 slice 13.
- * This module does not apply upgrades or price the list.
+ * specific printings. The lists themselves are in `published-precons.ts`, which
+ * only the server reads. This module does not apply upgrades or price the list.
  *
  * @module precon/catalogue
  */
@@ -41,6 +41,15 @@ export interface PreconVersion {
 /** The stored versions. Order is the order they were recorded. */
 export type Catalogue = readonly PreconVersion[];
 
+/** What the catalogue page shows of a version: the count of its cards, not the cards. */
+export interface PreconSummary extends Omit<
+  PreconVersion,
+  "cards" | "commanderOracleId"
+> {
+  /** Copies counted, the commander included. */
+  readonly cardCount: number;
+}
+
 /** Why a list was not stored. The previous catalogue is unchanged. */
 export type PreconRejection =
   "existing-version" | "version-gap" | "not-a-precon";
@@ -49,9 +58,6 @@ export type PreconRejection =
 export type RecordPreconResult =
   | { readonly kind: "recorded"; readonly catalogue: Catalogue }
   | { readonly kind: "rejected"; readonly reason: PreconRejection };
-
-/** No lists yet. I-67 slice 13 appends the first dated set. */
-export const PUBLISHED_PRECONS: Catalogue = [];
 
 const ZONES: readonly PreconZone[] = ["main", "commander"];
 const ZONE_VALUES: readonly unknown[] = ZONES;
@@ -74,6 +80,22 @@ export function recordPreconVersion(
   return {
     kind: "recorded",
     catalogue: [...catalogue, copyVersion(candidate)],
+  };
+}
+
+/**
+ * @param version - a stored version
+ * @returns the version without its card lines, so a page can show it without
+ *   sending the browser a list of printing ids
+ */
+export function summaryOf({
+  cards,
+  commanderOracleId: _commander,
+  ...shown
+}: PreconVersion): PreconSummary {
+  return {
+    ...shown,
+    cardCount: cards.reduce((sum, { quantity }) => sum + quantity, 0),
   };
 }
 

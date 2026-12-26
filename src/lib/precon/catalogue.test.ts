@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { recordPreconVersion, type PreconVersion } from "./catalogue";
+import {
+  recordPreconVersion,
+  summaryOf,
+  type PreconVersion,
+} from "./catalogue";
 
 const CARDS = [
   { scryfallId: "commander-printing", quantity: 1, zone: "commander" as const },
@@ -108,5 +112,26 @@ describe("recordPreconVersion", () => {
         })
       )
     ).toEqual({ kind: "rejected", reason: "not-a-precon" });
+  });
+});
+
+describe("summaryOf", () => {
+  it("counts the copies and leaves out the cards and the commander's id", () => {
+    const summary = summaryOf(
+      version({
+        cards: [CARDS[0], { scryfallId: "plains", quantity: 32, zone: "main" }],
+      })
+    );
+
+    expect(summary).toEqual({
+      id: "cmm-eldrazi",
+      version: 1,
+      setCode: "cmm",
+      name: "Eldrazi Unbound",
+      releaseDate: "2023-08-04",
+      sourceUrl: "https://mtgjson.com/sets/cmm/",
+      sourceReadAt: "2026-11-20",
+      cardCount: 33,
+    });
   });
 });
