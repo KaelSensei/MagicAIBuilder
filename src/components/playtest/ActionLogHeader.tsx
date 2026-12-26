@@ -44,14 +44,14 @@ function CopyOutcome({ status }: { readonly status: CopyStatus }) {
   const t = useTranslations("playtest.log");
   if (status === "copied") {
     return (
-      <output className="mb-2 block text-xs text-emerald-300">
+      <output className="mb-2 block text-xs text-[var(--tone-success)]">
         {t("copied")}
       </output>
     );
   }
   if (status === "error") {
     return (
-      <p role="alert" className="mb-2 text-xs text-amber-300">
+      <p role="alert" className="mb-2 text-xs text-[var(--tone-warning)]">
         {t("copyFailed")}
       </p>
     );

@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import * as Sentry from "@sentry/nextjs";
 
 interface ErrorBoundaryProps {
@@ -30,10 +31,7 @@ export default function LocaleError({ error, reset }: ErrorBoundaryProps) {
       className="min-h-screen flex items-center justify-center px-6"
     >
       <div className="max-w-md w-full text-center">
-        <AlertTriangle
-          className="w-10 h-10 mx-auto mb-4 text-amber-400"
-          aria-hidden="true"
-        />
+        <StatusIcon status="error" className="w-10 h-10 mx-auto mb-4" />
 
         <h1 className="text-xl font-semibold text-[var(--text-primary)] mb-2">
           {t("title")}

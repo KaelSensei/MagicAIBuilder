@@ -208,7 +208,7 @@ export function PrintingSelectorModal({
                         {printing.set}
                       </p>
                       {ownedQuantity(printing.id, collectionCards, collectionCardsFoil) > 0 && (
-                        <p className="text-[0.6875rem] text-emerald-400 text-center font-medium">
+                        <p className="text-[0.6875rem] text-[var(--tone-success)] text-center font-medium">
                           {tOwnership("ownedCount", { count: ownedQuantity(printing.id, collectionCards, collectionCardsFoil) })}
                         </p>
                       )}

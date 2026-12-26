@@ -38,7 +38,24 @@ function renderEvidence(landCount: number) {
   return renderWithIntl(<OpeningHandEvidence hand={hand} />);
 }
 
+/** The status icons of the evidence, in reading order. */
+function statusesIn(container: HTMLElement): readonly (string | null)[] {
+  return [...container.querySelectorAll("[data-status]")].map((icon) =>
+    icon.getAttribute("data-status")
+  );
+}
+
 describe("OpeningHandEvidence", () => {
+  it.each([
+    ["land-light", 1, "warn"],
+    ["balanced", 3, "ok"],
+    ["land-heavy", 6, "warn"],
+  ])("marks a %s hand with its own icon", (_status, landCount, icon) => {
+    const { container } = renderEvidence(landCount);
+
+    expect(statusesIn(container)).toEqual([icon]);
+  });
+
   it("recommends a mulligan for a land-light opening hand", () => {
     renderEvidence(1);
 
@@ -106,6 +123,16 @@ describe("OpeningHandEvidence with the Commander keep rules", () => {
     expect(screen.getByText("Keep")).toBeDefined();
     expect(screen.getByText("2 cheap ramp pieces (mana value 2 or less)")).toBeDefined();
     expect(screen.queryByText(/consider a mulligan/i)).toBeNull();
+  });
+
+  it.each([
+    ["a mulligan", [forest("f1"), forest("f2"), ...["a", "b", "c", "d", "e"].map(spell)], "warn"],
+    ["a keep", [forest("f1"), cheapRamp("sol"), cheapRamp("signet"), ...["a", "b", "c", "d"].map(spell)], "ok"],
+    ["a judgment call", [forest("f1"), forest("f2"), forest("f3"), ...["a", "b", "c", "d"].map(spell)], "info"],
+  ])("marks %s with its own icon", (_verdict, hand, icon) => {
+    const { container } = renderKeep(hand);
+
+    expect(statusesIn(container)).toEqual([icon]);
   });
 
   it("explains a coin flip as a judgment call", () => {

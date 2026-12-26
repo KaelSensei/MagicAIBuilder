@@ -85,7 +85,7 @@ export function PlaytestComparisonPanel({
       aria-labelledby="playtest-comparison"
     >
       <div className="mb-2 flex items-center gap-2">
-        <GitCompareArrows className="h-3.5 w-3.5 text-sky-300" />
+        <GitCompareArrows className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
         <h3
           id="playtest-comparison"
           className="text-[0.6875rem] text-[var(--text-secondary)]"
@@ -128,7 +128,7 @@ export function PlaytestComparisonPanel({
         </label>
       </div>
       {isSameVersion && (
-        <p className="mt-2 text-xs text-amber-300">{t("distinct")}</p>
+        <p className="mt-2 text-xs text-[var(--tone-warning)]">{t("distinct")}</p>
       )}
       {comparison?.hasComparableData && (
         <>
@@ -140,7 +140,7 @@ export function PlaytestComparisonPanel({
         </p>
         {(comparison.beforeSessions < MIN_CONFIDENT_COHORT_SIZE ||
           comparison.afterSessions < MIN_CONFIDENT_COHORT_SIZE) && (
-          <p className="mt-1 text-center text-[0.6875rem] text-amber-300/80">{t("earlySignal")}</p>
+          <p className="mt-1 text-center text-[0.6875rem] text-[var(--tone-warning)]">{t("earlySignal")}</p>
         )}
         <div className="mt-2 grid grid-cols-3 gap-2 rounded-md bg-[var(--background)] p-2 text-center">
           <div>
