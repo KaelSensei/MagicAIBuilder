@@ -1,12 +1,14 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccountDataSection } from "@/components/settings/AccountDataSection";
 import { AccountDeletionSection } from "@/components/settings/AccountDeletionSection";
+import { UsernameSection } from "@/components/settings/UsernameSection";
 import { Header } from "@/components/layout/Header";
 import { redirect } from "@/i18n/navigation";
 import { ownershipProofOf } from "@/lib/account-deletion/delete-account";
 import { accountStore } from "@/lib/account-deletion/prisma-account-store";
 import { requireAuth } from "@/lib/auth/helpers";
 import { fixedPageMetadata } from "@/lib/seo/page-metadata";
+import { readOwnUsername } from "@/lib/social/own-username";
 
 export const generateMetadata = fixedPageMetadata("settings.account", {
   // A private page about one account: nothing a search engine should list.
@@ -14,8 +16,8 @@ export const generateMetadata = fixedPageMetadata("settings.account", {
 });
 
 /**
- * Settings → Account: a signed-in player downloads their account archive and
- * deletes their account (I-38 slice 5).
+ * Settings → Account: a signed-in player chooses their username, downloads
+ * their account archive and deletes their account (I-38 slice 5).
  *
  * Private: `/settings` is not a public path (`src/lib/auth/public-paths.ts`),
  * so the middleware sends a signed-out visitor to sign-in. The page does the
@@ -28,12 +30,13 @@ export default async function AccountSettingsPage() {
     return redirect({ href: "/auth/signin", locale: await getLocale() });
   }
   const { user, signedInAt } = session;
-  const [t, proof] = await Promise.all([
+  const [t, proof, account] = await Promise.all([
     getTranslations("settings.account"),
     ownershipProofOf(
       { store: accountStore, now: Date.now },
       { userId: user.id, signedInAt }
     ),
+    readOwnUsername(user.id),
   ]);
   return (
     <div className="flex h-dvh flex-col bg-[var(--bg)] text-[var(--text-primary)]">
@@ -48,6 +51,7 @@ export default async function AccountSettingsPage() {
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">{t("intro")}</p>
         </header>
+        <UsernameSection initialUsername={account?.username ?? null} />
         <AccountDataSection />
         <AccountDeletionSection
           accountId={user.id}

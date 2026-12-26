@@ -35,12 +35,13 @@ export interface ImportRow {
   readonly condition: CardCondition | null;
 }
 
-/** Why a row cannot be imported. The last three are found while its card is looked up. */
+/** Why a row cannot be imported. The last four are found while its card is looked up. */
 export type LeftOutReason =
   | "unreadable-count"
   | "unknown-finish"
   | "not-owned"
   | "ambiguous-printing"
+  | "unknown-printing"
   | "other-card"
   | "not-found";
 

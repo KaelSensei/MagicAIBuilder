@@ -626,3 +626,18 @@ describe("DeckCommentPanel", () => {
     });
   });
 });
+
+// The server's clock and the player's differ: a comment posted a moment ago
+// could read "in 5 seconds".
+describe("the age of a comment", () => {
+  it("is never in the future", async () => {
+    const posted = new Date(Date.now() + 5_000).toISOString();
+    serveStream([thread({ createdAt: posted, updatedAt: posted })]);
+
+    renderWithProviders(
+      <DeckCommentPanel deckId="deck-1" isOwner={false} isSignedIn />
+    );
+
+    expect(await screen.findByText("just now")).toBeInTheDocument();
+  });
+});

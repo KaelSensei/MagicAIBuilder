@@ -105,7 +105,7 @@ export function FocusedFeedbackPanel({
           </div>
         </div>
       ) : (
-        <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">
+        <p className="mt-1 text-sm leading-relaxed wrap-anywhere text-[var(--text-primary)]">
           {question}
         </p>
       )}

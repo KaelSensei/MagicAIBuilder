@@ -33,9 +33,8 @@ test.describe("i18n Locale Routing", () => {
 
   test("invalid locale falls back to default", async ({ page }) => {
     await page.goto("/xx");
-    // Should redirect or render with default locale
-    const lang = await page.getAttribute("html", "lang");
-    expect(lang).toBe("en");
+    // Should redirect or render with default locale. Waits, as the next test does.
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 
   // Only en and fr are routed; the other catalogs are dormant until translated.
@@ -45,7 +44,8 @@ test.describe("i18n Locale Routing", () => {
     const response = await page.goto("/ja");
 
     expect(response?.status()).toBe(404);
-    expect(await page.getAttribute("html", "lang")).toBe("en");
+    // Waits: a page that says "not found" is drawn by the browser, `lang` included.
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("heading", { name: /page not found/i })).toBeVisible();
   });
 
@@ -55,17 +55,15 @@ test.describe("i18n Locale Routing", () => {
     // link below.
     await page.goto("/fr");
 
-    // The "See the whole deck" section links to the deck list whatever the session state.
-    // Scoped to that region and matched exactly, so the locator names one
-    // link; no visibility guard, so a missing link fails the test instead of
-    // skipping its only assertion.
+    // A page open to everyone, so no sign-in stands between the press and the address.
+    // No visibility guard: a missing link fails the test instead of skipping its
+    // only assertion.
     await page
-      .getByRole("region", { name: "Voyez le deck en entier." })
-      .getByRole("link", { name: "Ouvrir mes decks", exact: true })
+      .getByRole("link", { name: "Voir les Game Changers", exact: true })
       .click();
 
     // Web-first assertion: retries until the URL carries the locale prefix,
     // instead of waiting on a network-quiet heuristic.
-    await expect(page).toHaveURL(/\/fr\/decks$/);
+    await expect(page).toHaveURL(/\/fr\/rules\/game-changers/);
   });
 });

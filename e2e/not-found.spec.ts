@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { THEME_STORAGE_KEY } from "@/lib/theme/preference";
 import { suppressOnboarding } from "./helpers";
 
 /**
@@ -62,10 +63,55 @@ test.describe("Not found", () => {
   });
 
   /**
-   * A dormant locale prefix never resolves to the `[locale]` segment, so this
-   * one is served by the same file with no request locale to read. It falls
-   * back to English rather than throwing, and it is the only case that is
-   * server-rendered — `notFound()` from a page is recovered on the client.
+   * An address no page answers had the English document, always dark, with no
+   * header, whatever the player's language and theme. The status is checked
+   * here because only the built app can lose it: a page that streams before it
+   * says "not found" answers 200.
+   */
+  for (const { path, lang, title, library } of [
+    {
+      path: "/fr/collectoin/mes-cartes",
+      lang: "fr",
+      title: "Page introuvable",
+      library: "Retour à mes decks",
+    },
+    {
+      path: "/no-such-page",
+      lang: "en",
+      title: "Page not found",
+      library: "Back to my decks",
+    },
+  ]) {
+    test(`${path}, a mistyped address, keeps the header, the language and the theme`, async ({
+      page,
+    }) => {
+      await page.addInitScript(
+        ([key, value]) => localStorage.setItem(key, value),
+        [
+          THEME_STORAGE_KEY,
+          JSON.stringify({
+            state: { theme: "light", preference: "light" },
+            version: 1,
+          }),
+        ]
+      );
+
+      const response = await page.goto(path);
+
+      expect(response?.status()).toBe(404);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+      await expect(
+        page.getByRole("heading", { level: 1, name: title })
+      ).toBeVisible();
+      await expect(page.getByRole("banner")).toBeVisible();
+      await expect(page.getByRole("link", { name: library })).toBeVisible();
+    });
+  }
+
+  /**
+   * A dormant locale prefix is no locale: the middleware reads the address as
+   * an unknown English one.
    */
   test("a dormant locale prefix falls back to English", async ({ page }) => {
     const response = await page.goto("/ja/decks");

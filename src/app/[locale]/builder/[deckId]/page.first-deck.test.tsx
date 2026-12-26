@@ -155,7 +155,10 @@ async function openGuestBuilder(
 ): Promise<UserEvent> {
   saveGuestDeck({ ...createGuestDeck(), ...saved });
   openBuilder(GUEST_DECK_ID, options);
-  await screen.findByRole("heading", { level: 1, name: "Guest Deck" });
+  await screen.findByRole("heading", {
+    level: 1,
+    name: options?.locale === "fr" ? "Deck invité" : "Guest Deck",
+  });
   return userEvent.setup();
 }
 

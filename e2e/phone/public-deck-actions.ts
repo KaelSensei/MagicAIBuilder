@@ -28,20 +28,21 @@ const ACTIONS = {
 /** Who opens the page: the quiet links differ. */
 export type PublicDeckReader = "visitor" | "owner" | "player";
 
-/**
- * The quiet links each reader has. Another player's second "Save" shares its
- * name with the button above in English, so its component test holds it.
- */
+/** The quiet links each reader has. */
 const QUIET_LINKS = {
   "": {
     visitor: ["Copy link"],
     owner: ["Edit", "Copy link"],
-    player: ["Copy link", "Report deck"],
+    player: ["Copy link", "Save to a folder", "Report deck"],
   },
   "/fr": {
     visitor: ["Copier le lien"],
     owner: ["Modifier", "Copier le lien"],
-    player: ["Copier le lien", "Signaler le deck"],
+    player: [
+      "Copier le lien",
+      "Enregistrer dans un dossier",
+      "Signaler le deck",
+    ],
   },
 } as const satisfies Record<
   string,

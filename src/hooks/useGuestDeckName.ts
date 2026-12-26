@@ -6,6 +6,7 @@
  * @module hooks/useGuestDeckName
  */
 import { useSyncExternalStore } from "react";
+import { useShownDeckName } from "@/hooks/useShownDeckName";
 import { deckHoldsACard } from "@/lib/deck/empty-deck";
 import { loadGuestDeck } from "@/lib/deck/guest-deck";
 
@@ -22,5 +23,7 @@ function readName(): string | null {
 
 /** @returns the name, or `null` without such a deck and while the server renders */
 export function useGuestDeckName(): string | null {
-  return useSyncExternalStore(subscribe, readName, () => null);
+  const shownName = useShownDeckName();
+  const stored = useSyncExternalStore(subscribe, readName, () => null);
+  return stored === null ? null : shownName(stored);
 }

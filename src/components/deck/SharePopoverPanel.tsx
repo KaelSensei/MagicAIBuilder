@@ -6,7 +6,7 @@
  * flag; `SharePopover` drives it with `useShareLink`.
  */
 import { useTranslations } from "next-intl";
-import { CodeXml, Copy, Check, Globe, Lock, Loader2, X } from "lucide-react";
+import { CodeXml, Copy, Check, Link2, Loader2, X } from "lucide-react";
 import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
@@ -78,6 +78,28 @@ function EmbedRow({ onEmbed }: Pick<SharePopoverPanelProps, "onEmbed">) {
   );
 }
 
+/** Whether a share link is live, in words and a tinted icon. */
+function ShareLinkStatus({ isEnabled }: { readonly isEnabled: boolean }) {
+  const t = useTranslations("deck");
+  return (
+    <div className="flex items-center gap-2">
+      {/* Not the globe and padlock of the visibility switch: a link says
+          nothing of whether the deck is public. */}
+      <Link2
+        className={cn(
+          "w-4 h-4",
+          isEnabled
+            ? "text-[var(--accent-text)]"
+            : "text-[var(--text-secondary)]"
+        )}
+      />
+      <span className="text-sm text-[var(--text-primary)]">
+        {isEnabled ? t("share.linkActive") : t("share.noLink")}
+      </span>
+    </div>
+  );
+}
+
 /**
  * A non-modal dialog named "Share deck", drawn under the trigger.
  *
@@ -122,16 +144,7 @@ export function SharePopoverPanel({
       </div>
 
       <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          {isEnabled ? (
-            <Globe className="w-4 h-4 text-[var(--accent-text)]" />
-          ) : (
-            <Lock className="w-4 h-4 text-[var(--text-secondary)]" />
-          )}
-          <span className="text-sm text-[var(--text-primary)]">
-            {isEnabled ? t("share.publicLinkActive") : t("share.private")}
-          </span>
-        </div>
+        <ShareLinkStatus isEnabled={isEnabled} />
         <button
           type="button"
           onClick={isEnabled ? link.revoke : link.enable}
