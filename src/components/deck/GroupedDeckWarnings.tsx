@@ -8,7 +8,8 @@
  * are grouped by their kind (`groupDeckWarnings`) and worded in the player's
  * language (`deckWarningText`); a strategy note that comes already worded, such
  * as the target mismatch (I-77 11.3), joins the strategy group after them.
- * A warning about a rule of the game carries its "Why?" (I-27 slice 3).
+ * A warning about a rule of the game or a bracket carries its "Why?" (I-27
+ * slices 3 and 5).
  *
  * @module deck/GroupedDeckWarnings
  */
@@ -19,6 +20,7 @@ import {
   type Status,
 } from "@/components/ui/StatusIcon";
 import type { DeckWarning } from "@/lib/deck/deck-warning";
+import type { WarningClass } from "@/lib/deck/explained-rules";
 import { groupDeckWarnings } from "@/lib/deck/warning-groups";
 import { deckWarningText } from "./deck-warning-text";
 import { WarningWhy } from "./WarningWhy";
@@ -27,14 +29,14 @@ interface GroupedDeckWarningsProps {
   /** The warnings of `BracketScore.warnings`, grouped by their kind. */
   readonly warnings: readonly DeckWarning[];
   /** Strategy suggestions already in the player's language, listed after the grouped ones. */
-  readonly strategyNotes?: readonly string[];
+  readonly strategyNotes?: readonly WarningLine[];
 }
 
-/** One line of a section. */
-interface WarningLine {
+/** One line of a section, in the player's language. */
+export interface WarningLine {
   readonly text: string;
-  /** The warning's class, whose rule the line can explain; a strategy note has none. */
-  readonly kind?: DeckWarning["kind"];
+  /** The warning's class, whose rule the line can explain. */
+  readonly kind: WarningClass;
 }
 
 interface WarningSectionProps {
@@ -62,7 +64,7 @@ function WarningSection({ title, warnings, status, blocking = false }: WarningSe
           <li key={text} className="text-xs text-[var(--text-secondary)]">
             {text}
             {/* Only Commander decks have a bracket score, and so these warnings. */}
-            {kind && <WarningWhy warning={kind} format="commander" />}
+            <WarningWhy warning={kind} format="commander" />
           </li>
         ))}
       </ul>
@@ -83,10 +85,7 @@ export function GroupedDeckWarnings({
       text: deckWarningText(tWarning, warning),
       kind: warning.kind,
     }));
-  const strategy = [
-    ...linesOf(groups.strategy),
-    ...strategyNotes.map((text) => ({ text })),
-  ];
+  const strategy = [...linesOf(groups.strategy), ...strategyNotes];
   const advice = linesOf(groups.advice);
 
   return (

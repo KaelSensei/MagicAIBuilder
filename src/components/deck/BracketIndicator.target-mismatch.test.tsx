@@ -59,11 +59,17 @@ function termAverage(deck: Deck): number {
   return terms.reduce((sum, term) => sum + term, 0) / terms.length;
 }
 
-/** The texts of the badge's strategy warnings, in order. */
-function strategyWarnings(sectionName: string): readonly (string | null)[] {
+/**
+ * The texts of the badge's strategy warnings, in order. The "Why?" button beside one is left out:
+ * `WarningWhy.test.tsx` covers it.
+ */
+function strategyWarnings(sectionName: string): readonly string[] {
   return within(screen.getByRole("region", { name: sectionName }))
     .getAllByRole("listitem")
-    .map((item) => item.textContent);
+    .map((item) => {
+      const why = within(item).queryByRole("button")?.textContent ?? "";
+      return (item.textContent ?? "").replace(why, "").trim();
+    });
 }
 
 describe("the badge's target warning (I-77 11.3)", () => {
