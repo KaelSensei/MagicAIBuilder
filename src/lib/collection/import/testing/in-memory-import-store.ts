@@ -42,7 +42,11 @@ export function inMemoryImportStore(): InMemoryImportStore {
   };
 
   /** The player's rows on a draft; a row that differs from `start` now was written meanwhile. */
-  const rowsOn = (userId: string, start: Table, draft: Table): CollectionRows => {
+  const rowsOn = (
+    userId: string,
+    start: Table,
+    draft: Table
+  ): CollectionRows => {
     const refuseIfMoved = (key: string): void => {
       if (tableOf(userId).get(key) !== start.get(key)) {
         throw new CollectionChangedError();
@@ -71,6 +75,14 @@ export function inMemoryImportStore(): InMemoryImportStore {
           const row = draft.get(key);
           if (!row) throw new CollectionChangedError();
           draft.set(key, { ...row, quantity: change.to });
+        }
+      },
+      remove: async (cards) => {
+        await interrupt();
+        for (const card of cards) {
+          const key = ownedKey(card);
+          refuseIfMoved(key);
+          if (!draft.delete(key)) throw new CollectionChangedError();
         }
       },
     };

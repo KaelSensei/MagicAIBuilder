@@ -5,12 +5,13 @@
  * Collection context, application. Each change carries the count the preview
  * showed. When one of them is no longer the stored count, the player confirmed a
  * preview that is not true any more, so nothing is written and they are shown
- * the new one. The same check makes a request sent twice harmless.
+ * the new one. The same check makes a request sent twice harmless. A precon's
+ * box is added and taken back through here too (`precon-box/`, I-17).
  *
  * @module collection/import/apply-import
  */
 import { MAX_COLLECTION_ROWS } from "@/lib/collection/row-limits";
-import type { ImportChanges } from "./import-changes";
+import type { CollectionChanges } from "./import-changes";
 import { ownedKey } from "./import-plan";
 import {
   CollectionChangedError,
@@ -44,7 +45,7 @@ export async function applyImport({
 }: {
   readonly store: CollectionImportStore;
   readonly userId: string;
-  readonly changes: ImportChanges;
+  readonly changes: CollectionChanges;
 }): Promise<ImportOutcome> {
   try {
     return await store.atomically(userId, async (rows) => {
@@ -52,11 +53,13 @@ export async function applyImport({
       if (!isAsPreviewed(stored, changes)) {
         return { status: "collection-changed" };
       }
-      if (stored.length + changes.create.length > MAX_COLLECTION_ROWS) {
+      const { length: added } = changes.create;
+      if (added > 0 && stored.length + added > MAX_COLLECTION_ROWS) {
         return { status: "collection-full" };
       }
       await rows.create(changes.create);
       await rows.setCounts(changes.update);
+      await rows.remove(changes.remove ?? []);
       return {
         status: "saved",
         created: changes.create.length,
@@ -71,14 +74,15 @@ export async function applyImport({
   }
 }
 
-/** Whether every new card is still absent, and every changed one still at the count the preview showed. */
+/** Whether every new card is still absent, and every changed or removed one still at the count the preview showed. */
 function isAsPreviewed(
   stored: readonly StoredCount[],
-  { create, update }: ImportChanges
+  { create, update, remove = [] }: CollectionChanges
 ): boolean {
   const counts = new Map(stored.map((row) => [ownedKey(row), row.quantity]));
   return (
     create.every((card) => !counts.has(ownedKey(card))) &&
-    update.every((change) => counts.get(ownedKey(change)) === change.from)
+    update.every((change) => counts.get(ownedKey(change)) === change.from) &&
+    remove.every((card) => counts.get(ownedKey(card)) === card.quantity)
   );
 }

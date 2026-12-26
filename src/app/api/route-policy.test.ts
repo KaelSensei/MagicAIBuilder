@@ -73,6 +73,7 @@ const ROUTE_POLICIES: Readonly<
   "collection/acquisition-plan": { GET: "session" },
   "collection/commitments": { GET: "session" },
   "collection/import": { POST: "session" },
+  "collection/precon": { POST: "session" },
   "collection/usage": { GET: "session" },
   combos: { POST: "public" },
   "community/card-packages": { GET: "public", POST: "session" },

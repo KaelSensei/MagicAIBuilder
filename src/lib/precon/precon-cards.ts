@@ -8,7 +8,7 @@ import type { PlatformCardReader } from "@/lib/scryfall/card-platform-lookup";
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import { buildScryfallImageUrl, getCardImageUri } from "@/lib/scryfall/images";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import type { PreconVersion } from "./catalogue";
+import type { PreconCardLine, PreconVersion } from "./catalogue";
 
 /** The cards read, by printing id. One that could not be read is absent. */
 export type CardsById = ReadonlyMap<string, ScryfallCard>;
@@ -20,10 +20,15 @@ export interface FaceCommander {
   readonly imageUri: string;
 }
 
+/** A list to read the cards of: a whole precon, or a part of one. */
+interface PrintingList {
+  readonly cards: readonly Pick<PreconCardLine, "scryfallId">[];
+}
+
 /** Every distinct printing of the lists, in one read; none when Scryfall refuses it. */
 export async function readPreconCards(
   reader: PlatformCardReader,
-  precons: readonly PreconVersion[]
+  precons: readonly PrintingList[]
 ): Promise<CardsById> {
   const ids = new Set(
     precons.flatMap((precon) => precon.cards.map((card) => card.scryfallId))
