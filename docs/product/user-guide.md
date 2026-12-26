@@ -298,6 +298,12 @@ The editor shows a **short rule summary** where the app encodes it (for example 
 
 **Oathbreaker** has no companions: its rule 906.13 stops every ability that refers to cards outside the game. The builder refuses a new one and says why, and a deck that already holds one keeps it with a warning. You can still play such a card in the deck itself.
 
+### Why a Card or a Deck Is Flagged
+
+A warning about a rule of the game has a small **Why?** beside it: colors outside your commander's, a banned card, a deck of the wrong size, and, when you switch a deck's format, too many copies of a card. Press it and a short explanation opens on the spot, with the numbers of the official rules and the edition they come from. A number opens that rule in a new tab, so your deck stays where it is. For the ban list, the explanation gives the day the list last changed. Press **Why?** again to close it.
+
+**Commander** and **Brawl** have these explanations, except Brawl's ban list. The other formats have rules of their own that are not written yet, so their warnings show no **Why?**.
+
 ### Deck Details
 
 The **Deck details** panel opens the right panel (**More**, then **Statistics**, on a phone). It holds the settings of the deck itself; every change is saved with the deck:
