@@ -24,6 +24,7 @@ import {
   type RulebreakerException,
 } from "@/modules/format-rules";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { basicsOfTheChosenType } from "./colourless-basic-lands";
 import { getFormatConfig } from "./formats";
 import type { Deck } from "./types";
 
@@ -139,7 +140,8 @@ function deckIdentityRule(deck: Deck): DeckIdentityRule {
 
 /**
  * The main-deck cards outside the command zone's colour identity (CR 903.5c),
- * less those a rulebreaker commander admits (CR 903.5e), by name then id.
+ * less those a rulebreaker commander admits (CR 903.5e) and, in Brawl, the
+ * basic lands a colourless commander admits (CR 903.12e), by name then id.
  *
  * @param deck - The deck; only its main zone is checked
  * @returns The violations, empty when the deck has no commander or its format no such rule
@@ -149,9 +151,14 @@ export function getColorIdentityViolations(deck: Deck): readonly ColorIdentityVi
   const rule = deckIdentityRule(deck);
   const mainCards = deck.cards.filter((c) => c.zone === "main");
 
+  const isAdmittedBasic =
+    deck.format === "brawl" && rule.colors.size === 0
+      ? basicsOfTheChosenType(mainCards)
+      : () => false;
+
   const violations: ColorIdentityViolation[] = [];
   for (const c of mainCards) {
-    if (!isOutsideDeckIdentity(rule, c)) continue;
+    if (!isOutsideDeckIdentity(rule, c) || isAdmittedBasic(c)) continue;
     violations.push({ cardId: c.id, cardName: c.name });
   }
   return violations.sort((a, b) => {
