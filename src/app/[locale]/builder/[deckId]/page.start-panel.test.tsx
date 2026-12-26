@@ -52,6 +52,10 @@ vi.mock(
 const SEARCH_ROW_WAIT_MS = 10_000;
 /** The limit for a test that waits for search rows (see `page.test.tsx`). */
 const SEARCH_TEST_TIMEOUT_MS = 30_000;
+/** How long a sample's 100 cards may take to show: over 1 s under the coverage run in CI. */
+const SAMPLE_DECK_WAIT_MS = 10_000;
+/** The limit for the test that opens a sample. */
+const SAMPLE_TEST_TIMEOUT_MS = 30_000;
 
 const TALRAND = aScryfallCard({
   name: "Talrand, Sky Summoner",
@@ -339,24 +343,30 @@ describe("Paste or import a list", () => {
 
 // I-39 requirements 3.1 and 4.2, for a deck nothing has to be kept from.
 describe("Sample: Tramplesaurus Rex", () => {
-  it("seats its commander and its 100 cards in place of the panel, with the focus on the deck's name", async () => {
-    const user = await openGuestBuilder();
+  it(
+    "seats its commander and its 100 cards in place of the panel, with the focus on the deck's name",
+    { timeout: SAMPLE_TEST_TIMEOUT_MS },
+    async () => {
+      const user = await openGuestBuilder();
 
-    await user.click(
-      within(startPanel()).getByRole("button", {
-        name: "Sample: Tramplesaurus Rex",
-      })
-    );
+      await user.click(
+        within(startPanel()).getByRole("button", {
+          name: "Sample: Tramplesaurus Rex",
+        })
+      );
 
-    const name = await screen.findByRole("button", {
-      name: "Tramplesaurus Rex (sample)",
-    });
-    const deck = useDeckStore.getState().decks[GUEST_DECK_ID];
-    expect(deck?.commander?.name).toBe("Ghalta, Primal Hunger");
-    expect(deck && countDeckCards(deck)).toBe(100);
-    expectNoStartPanel();
-    await waitFor(() => expect(name).toHaveFocus());
-  });
+      const name = await screen.findByRole(
+        "button",
+        { name: "Tramplesaurus Rex (sample)" },
+        { timeout: SAMPLE_DECK_WAIT_MS }
+      );
+      const deck = useDeckStore.getState().decks[GUEST_DECK_ID];
+      expect(deck?.commander?.name).toBe("Ghalta, Primal Hunger");
+      expect(deck && countDeckCards(deck)).toBe(100);
+      expectNoStartPanel();
+      await waitFor(() => expect(name).toHaveFocus());
+    }
+  );
 });
 
 // I-39 requirement 1.2: the landing's "Import a list".
