@@ -33,11 +33,14 @@ interface StoredUser {
 }
 
 /** The deck count a `_count` select asks for: every deck, or only public ones. */
-type DeckCountSelect = boolean | { readonly where?: { readonly isPublic?: boolean } };
+type DeckCountSelect =
+  boolean | { readonly where?: { readonly isPublic?: boolean } };
 
 interface UserFindManyArgs {
   readonly select?: {
-    readonly _count?: { readonly select?: { readonly decks?: DeckCountSelect } };
+    readonly _count?: {
+      readonly select?: { readonly decks?: DeckCountSelect };
+    };
   };
 }
 
@@ -88,6 +91,14 @@ describe("sitemap fixed pages", () => {
     expect(urls).toContain(`${siteUrl()}/rules/game-changers`);
   });
 
+  it("lists the release notes, whatever the database holds (I-52)", async () => {
+    storeUsers([]);
+
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls).toContain(`${siteUrl()}/whats-new`);
+  });
+
   it("leaves out the Commander announcement pages, kept out of the index (I-48 5.6)", async () => {
     storeUsers([]);
 
@@ -109,7 +120,10 @@ describe("sitemap profiles", () => {
     // empty as no decks at all.
     storeUsers([
       { username: "kael", decks: [{ isPublic: true }] },
-      { username: "secretive", decks: [{ isPublic: false }, { isPublic: false }] },
+      {
+        username: "secretive",
+        decks: [{ isPublic: false }, { isPublic: false }],
+      },
     ]);
 
     expect(await profileUrls()).toEqual([`${siteUrl()}/u/kael`]);
