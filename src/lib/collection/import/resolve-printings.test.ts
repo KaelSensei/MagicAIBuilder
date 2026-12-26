@@ -77,6 +77,21 @@ describe("resolvePrintings", () => {
     ]);
   });
 
+  it("tells a row whose set and number match nothing from one that gives no number", async () => {
+    const { found, leftOut } = await resolve([
+      aRow({ setCode: "c21", collectorNumber: "9999" }),
+      aRow({ line: 3, setCode: "c21" }),
+      aRow({ line: 4, collectorNumber: "263" }),
+    ]).result;
+
+    expect(found).toEqual([]);
+    expect(leftOut).toEqual([
+      { line: 2, name: "Sol Ring", reason: "unknown-printing" },
+      { line: 3, name: "Sol Ring", reason: "ambiguous-printing" },
+      { line: 4, name: "Sol Ring", reason: "ambiguous-printing" },
+    ]);
+  });
+
   it("reports a row nothing matches, and one that names nothing, as not found", async () => {
     const { leftOut } = await resolve([aRow({ name: "Sol Rign" }), aRow({ line: 3, name: "" })]).result;
 
