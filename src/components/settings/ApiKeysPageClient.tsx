@@ -17,6 +17,8 @@ import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 // into a client component would ship the minting code to the browser.
 import { API_SCOPES } from "@/lib/api/scopes";
 import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
+import { ErrorLine } from "@/components/ui/ErrorLine";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 
 /** Expiry choices offered; `0` means "until revoked". */
@@ -93,13 +95,11 @@ function KeyRow({
     apiKey.expiresAt !== null && new Date(apiKey.expiresAt).getTime() <= Date.now();
 
   return (
-    <li
-      className={cn(
-        "flex flex-wrap items-center gap-3 rounded-lg border border-[var(--line)] p-3",
-        (revoked || expired) && "opacity-60"
-      )}
-    >
-      <div className="min-w-0 flex-1">
+    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-[var(--line)] p-3">
+      {/* Only the key fades: at 60% its status tag would not be readable. */}
+      <div
+        className={cn("min-w-0 flex-1", (revoked || expired) && "opacity-60")}
+      >
         <p className="truncate text-sm font-medium text-[var(--text-primary)]">
           {apiKey.name}
         </p>
@@ -117,12 +117,14 @@ function KeyRow({
       </div>
 
       {revoked && (
-        <span className="shrink-0 rounded bg-red-500/15 px-2 py-0.5 text-[0.6875rem] text-red-300">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[var(--tone-danger-fill)] px-2 py-0.5 text-[0.6875rem] text-[var(--tone-danger)]">
+          <StatusIcon status="error" className="h-3 w-3" />
           {t("apiKeys.revoked")}
         </span>
       )}
       {!revoked && expired && (
-        <span className="shrink-0 rounded bg-amber-500/15 px-2 py-0.5 text-[0.6875rem] text-amber-300">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[var(--tone-warning-fill)] px-2 py-0.5 text-[0.6875rem] text-[var(--tone-warning)]">
+          <StatusIcon status="warn" className="h-3 w-3" />
           {t("apiKeys.expired")}
         </span>
       )}
@@ -133,7 +135,7 @@ function KeyRow({
             <button
               type="button"
               onClick={() => onRevoke(apiKey.id)}
-              className="rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-500 transition-colors"
+              className="rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700 transition-colors"
             >
               {t("apiKeys.confirmRevoke")}
             </button>
@@ -149,7 +151,7 @@ function KeyRow({
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--line)] px-2 py-1 text-xs text-[var(--text-secondary)] hover:border-red-500 hover:text-red-400 transition-colors"
+            className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--line)] px-2 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--tone-danger)] hover:text-[var(--tone-danger)] transition-colors"
             // Revocation is immediate and cannot be undone, so the label names
             // the key rather than saying "revoke" twenty times over.
             aria-label={t("apiKeys.revokeNamed", { name: apiKey.name })}
@@ -220,11 +222,7 @@ export function ApiKeysPageClient() {
         <FreshTokenPanel token={freshToken} onDismiss={dismissFreshToken} />
       )}
 
-      {error && (
-        <p role="alert" className="text-sm text-red-400">
-          {error}
-        </p>
-      )}
+      {error && <ErrorLine className="text-sm">{error}</ErrorLine>}
 
       <form
         onSubmit={submit}

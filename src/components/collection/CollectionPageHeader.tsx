@@ -55,7 +55,7 @@ export function CollectionPageHeader({
               title={t("actions.copyText")}
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-green-400" />
+                <Check className="w-3.5 h-3.5 text-[var(--tone-success)]" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}

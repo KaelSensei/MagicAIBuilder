@@ -89,7 +89,7 @@ export function StackCardActions({
           onClick={() => onRemoveCard(card.id)}
           aria-label={removeLabel}
           title={removeLabel}
-          className={cn(ACTION_CLASS, "hover:text-red-400")}
+          className={cn(ACTION_CLASS, "hover:text-[var(--tone-danger)]")}
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
