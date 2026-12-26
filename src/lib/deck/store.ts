@@ -2399,7 +2399,9 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
 
   setActiveDeck: async (id: string) => {
     if (isGuestDeckId(id)) {
-      const guestDeck = loadGuestDeck() ?? createGuestDeck();
+      // A browser that blocks storage holds the deck in memory only.
+      const guestDeck =
+        loadGuestDeck() ?? get().decks[GUEST_DECK_ID] ?? createGuestDeck();
       set((state) => ({
         activeDeckId: GUEST_DECK_ID,
         decks: { ...state.decks, [GUEST_DECK_ID]: guestDeck },

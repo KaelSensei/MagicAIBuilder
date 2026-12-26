@@ -21,6 +21,8 @@
 
 import { getResponse, http, HttpResponse, type HttpHandler } from "msw";
 import { z } from "zod";
+import { CALLING_ALL_ANGELS } from "@/lib/precon/foundations-commander/calling-all-angels";
+import { TRAMPLESAURUS_REX } from "@/lib/precon/foundations-commander/tramplesaurus-rex";
 import { RECORDED_CATALOG_CARDS } from "@/lib/scryfall/fixtures/catalog-cards-v1";
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import {
@@ -34,6 +36,7 @@ import {
   LIGHTNING_BOLT_NAMED_RECORDED,
   SEARCH_NOT_FOUND_RECORDED,
 } from "@/lib/scryfall/fixtures/e2e-stand-in-v1";
+import { sampleCards } from "@/test/sample-cards";
 import type {
   ScryfallCard,
   ScryfallCollectionIdentifier,
@@ -58,6 +61,16 @@ export const STAND_IN_CARDS: readonly ScryfallCard[] = [
 
 /** Scryfall caps an autocomplete answer at 20 names (https://scryfall.com/docs/api/cards/autocomplete, read 2026-11-12). */
 const AUTOCOMPLETE_LIMIT = 20;
+
+/**
+ * The cards of the sample decks a new player opens (I-39 slice 8), made from
+ * the committed lists. Answered by id in a collection lookup only: they carry
+ * no rules text, cost or price, so no search may offer them.
+ */
+const SAMPLE_DECK_CARDS: readonly ScryfallCard[] = [
+  CALLING_ALL_ANGELS,
+  TRAMPLESAURUS_REX,
+].flatMap(sampleCards);
 
 /** The card's name and each face's name, which Scryfall matches a name against. */
 function namesOf(card: ScryfallCard): readonly string[] {
@@ -389,7 +402,10 @@ function findByIdentifier(
   identifier: ScryfallCollectionIdentifier
 ): ScryfallCard | undefined {
   if (identifier.id !== undefined) {
-    return STAND_IN_CARDS.find((card) => card.id === identifier.id);
+    return (
+      STAND_IN_CARDS.find((card) => card.id === identifier.id) ??
+      SAMPLE_DECK_CARDS.find((card) => card.id === identifier.id)
+    );
   }
   if (identifier.name !== undefined) {
     const name = identifier.name;

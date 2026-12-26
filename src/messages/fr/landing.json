@@ -8,7 +8,10 @@
   "start": {
     "loggedIn": "Ouvrir mes decks",
     "loggedOut": "Créer un deck invité",
-    "note": "Aucun compte requis."
+    "note": "Aucun compte requis.",
+    "import": "Importer une liste",
+    "sample": "Ouvrir un deck d’exemple",
+    "sampleNote": "L’exemple est {name}, un deck officiel Foundations Commander."
   },
   "hero": {
     "heading": "99 cartes, chacune à sa place.",
@@ -41,13 +44,13 @@
     "title": "Goldfisher avant la soirée",
     "description": "Piochez des mains, faites des mulligans London et jouez vos tours, avec les points de vie, les marqueurs et toutes les zones.",
     "detail": "Enregistrez une session, puis comparez deux versions d’un deck tour par tour.",
-    "action": "Ouvrir mes decks"
+    "action": "Ouvrir l’éditeur invité"
   },
   "collect": {
     "title": "Savoir ce que vous possédez",
     "description": "Suivez votre collection par impression et voyez les cartes qui manquent à un deck, avec les prix connus.",
     "detail": "Transformez ce manque en liste d’achat, ou en planches de proxies prêtes à imprimer.",
-    "action": "Ouvrir la collection"
+    "action": "Ouvrir votre collection, avec un compte"
   },
   "share": {
     "title": "Partager le travail",

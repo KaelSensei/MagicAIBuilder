@@ -7,14 +7,16 @@
  *
  * @module components/builder/BuilderFrame
  */
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { GuestDeckNotice } from "@/components/builder/GuestDeckNotice";
 import {
   ShowInDeckContext,
   type ShowInDeck,
 } from "@/components/deck/ShowInDeck";
 import { Header } from "@/components/layout/Header";
+import { GuestDecksAsideSlot } from "@/components/onboarding/GuestDecksAsideSlot";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
+import { useUIStore } from "@/lib/ui/store";
 
 /** Props of {@link BuilderFrame}. */
 export interface BuilderFrameProps {
@@ -27,6 +29,22 @@ export interface BuilderFrameProps {
 }
 
 /**
+ * Opens the import dialog when the address asks for it (`?start=import`, the
+ * landing's "Import a list"), then drops the request from the address so a
+ * reload does not ask again.
+ */
+function useImportOnArrival(): void {
+  const setShowImportModal = useUIStore((state) => state.setShowImportModal);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("start") !== "import") return;
+    url.searchParams.delete("start");
+    window.history.replaceState(window.history.state, "", url);
+    setShowImportModal(true);
+  }, [setShowImportModal]);
+}
+
+/**
  * Lays out an open deck under the site header. `main` leaves the header and
  * the notice out, so the skip link leads to the deck's title bar.
  */
@@ -35,10 +53,16 @@ export function BuilderFrame({
   showInDeck,
   children,
 }: BuilderFrameProps) {
+  useImportOnArrival();
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <Header deckId={deckId} />
-      {deckId === GUEST_DECK_ID && <GuestDeckNotice />}
+      {deckId === GUEST_DECK_ID && (
+        <>
+          <GuestDeckNotice />
+          <GuestDecksAsideSlot />
+        </>
+      )}
       <main id="main-content" className="flex min-h-0 flex-1 flex-col">
         <ShowInDeckContext.Provider value={showInDeck}>
           {children}

@@ -34,6 +34,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import type { Deck } from "@/lib/deck/types";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
 import { useUIStore } from "@/lib/ui/store";
+import { countDeckCards } from "@/lib/deck/deck-size";
 import { aDeckCard } from "@/test/builders/card";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
@@ -73,6 +74,7 @@ setupMsw(
   http.get("/api/meta/:slug/history", () =>
     HttpResponse.json({ report: null, snapshotCount: 0, windowDays: 90 })
   ),
+  http.post("/api/combos", () => HttpResponse.json({ combos: [] })),
   ...scryfallStandInHandlers()
 );
 
@@ -92,11 +94,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Opens the guest builder as a visitor, on the guest deck `saved` in this browser when given. */
-async function openGuestBuilder(
-  saved: Partial<Deck> = {},
-  locale: TestLocale = "en"
-): Promise<UserEvent> {
+/** Renders the guest builder for a visitor, on the guest deck `saved` in this browser. */
+function renderGuestBuilder(saved: Partial<Deck>, locale: TestLocale): void {
   saveGuestDeck({ ...createGuestDeck(), ...saved });
   const router = {
     back: vi.fn(),
@@ -116,6 +115,14 @@ async function openGuestBuilder(
     </AppRouterContext.Provider>,
     { session: null, locale }
   );
+}
+
+/** Opens the guest builder as a visitor, on the guest deck `saved` in this browser when given. */
+async function openGuestBuilder(
+  saved: Partial<Deck> = {},
+  locale: TestLocale = "en"
+): Promise<UserEvent> {
+  renderGuestBuilder(saved, locale);
   await screen.findByRole("heading", { level: 1, name: "Guest Deck" });
   return userEvent.setup();
 }
@@ -164,6 +171,8 @@ describe("an empty builder, on a first visit", () => {
       "Dismiss the start panel",
       "Choose a commander",
       "Paste or import a list",
+      "Sample: Calling All Angels",
+      "Sample: Tramplesaurus Rex",
     ]);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.body).toHaveFocus();
@@ -177,6 +186,8 @@ describe("an empty builder, on a first visit", () => {
       "Masquer le panneau de départ",
       "Choisir un commandant",
       "Coller ou importer une liste",
+      "Exemple : Calling All Angels",
+      "Exemple : Tramplesaurus Rex",
     ]);
   });
 
@@ -263,6 +274,8 @@ describe("Choose a commander", () => {
       "Dismiss the start panel",
       "Search for cards",
       "Paste or import a list",
+      "Sample: Calling All Angels",
+      "Sample: Tramplesaurus Rex",
     ]);
 
     await user.click(
@@ -321,5 +334,43 @@ describe("Paste or import a list", () => {
 
     await waitFor(() => expect(importList).toHaveFocus());
     expect(startPanel()).toBeInTheDocument();
+  });
+});
+
+// I-39 requirements 3.1 and 4.2, for a deck nothing has to be kept from.
+describe("Sample: Tramplesaurus Rex", () => {
+  it("seats its commander and its 100 cards in place of the panel, with the focus on the deck's name", async () => {
+    const user = await openGuestBuilder();
+
+    await user.click(
+      within(startPanel()).getByRole("button", {
+        name: "Sample: Tramplesaurus Rex",
+      })
+    );
+
+    const name = await screen.findByRole("button", {
+      name: "Tramplesaurus Rex (sample)",
+    });
+    const deck = useDeckStore.getState().decks[GUEST_DECK_ID];
+    expect(deck?.commander?.name).toBe("Ghalta, Primal Hunger");
+    expect(deck && countDeckCards(deck)).toBe(100);
+    expectNoStartPanel();
+    await waitFor(() => expect(name).toHaveFocus());
+  });
+});
+
+// I-39 requirement 1.2: the landing's "Import a list".
+describe("arriving to import a list", () => {
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("opens the import dialog once, and drops the request from the address", async () => {
+    window.history.replaceState(null, "", "/builder/guest?start=import");
+
+    renderGuestBuilder({}, "en");
+
+    expect(
+      await screen.findByRole("dialog", { name: "Import Decklist" })
+    ).toBeInTheDocument();
+    expect(window.location.search).toBe("");
   });
 });
