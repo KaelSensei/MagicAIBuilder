@@ -980,13 +980,10 @@
     "title": "分享套牌",
     "editDeck": "Edit",
     "share": "分享",
-    "public": "公开",
-    "publicLinkActive": "公开链接已启用",
-    "private": "私密",
     "disableSharing": "关闭分享",
     "enableSharing": "开启分享",
     "anyoneCanView": "任何拥有此链接的人都可以查看你的套牌。",
-    "enableToGenerate": "开启分享以生成此套牌的只读公开链接。",
+    "enableToGenerate": "Enable sharing to create a read-only link to this deck, for the people you give it to.",
     "copyLink": "复制链接",
     "copiedLink": "已复制！",
     "copyLinkFailed": "The link could not be copied. Copy it from the address bar.",
@@ -1011,7 +1008,10 @@
     "filterLabel": "Category",
     "layout": "Layout",
     "listView": "List view",
-    "cardsView": "Card view"
+    "cardsView": "Card view",
+    "byLink": "By link",
+    "linkActive": "Share link active",
+    "noLink": "No share link"
   },
   "banlist": {
     "deckWarnings": "Deck warnings",

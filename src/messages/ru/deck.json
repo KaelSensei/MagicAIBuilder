@@ -980,13 +980,10 @@
     "title": "Поделиться деком",
     "editDeck": "Edit",
     "share": "Поделиться",
-    "public": "Публичный",
-    "publicLinkActive": "Публичная ссылка активна",
-    "private": "Приватный",
     "disableSharing": "Отключить доступ по ссылке",
     "enableSharing": "Включить доступ по ссылке",
     "anyoneCanView": "Любой, у кого есть эта ссылка, может посмотреть ваш дек.",
-    "enableToGenerate": "Включите доступ по ссылке, чтобы создать публичную ссылку только для чтения на этот дек.",
+    "enableToGenerate": "Enable sharing to create a read-only link to this deck, for the people you give it to.",
     "copyLink": "Скопировать ссылку",
     "copiedLink": "Скопировано!",
     "copyLinkFailed": "The link could not be copied. Copy it from the address bar.",
@@ -1011,7 +1008,10 @@
     "filterLabel": "Category",
     "layout": "Layout",
     "listView": "List view",
-    "cardsView": "Card view"
+    "cardsView": "Card view",
+    "byLink": "By link",
+    "linkActive": "Share link active",
+    "noLink": "No share link"
   },
   "banlist": {
     "deckWarnings": "Deck warnings",

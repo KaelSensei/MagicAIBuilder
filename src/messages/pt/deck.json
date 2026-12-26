@@ -980,13 +980,10 @@
     "title": "Compartilhar o deck",
     "editDeck": "Edit",
     "share": "Compartilhar",
-    "public": "Público",
-    "publicLinkActive": "Link público ativo",
-    "private": "Privado",
     "disableSharing": "Desativar o compartilhamento",
     "enableSharing": "Ativar o compartilhamento",
     "anyoneCanView": "Qualquer pessoa com este link pode ver o seu deck.",
-    "enableToGenerate": "Ative o compartilhamento para gerar um link público somente leitura para este deck.",
+    "enableToGenerate": "Enable sharing to create a read-only link to this deck, for the people you give it to.",
     "copyLink": "Copiar o link",
     "copiedLink": "Copiado!",
     "copyLinkFailed": "The link could not be copied. Copy it from the address bar.",
@@ -1011,7 +1008,10 @@
     "filterLabel": "Category",
     "layout": "Layout",
     "listView": "List view",
-    "cardsView": "Card view"
+    "cardsView": "Card view",
+    "byLink": "By link",
+    "linkActive": "Share link active",
+    "noLink": "No share link"
   },
   "banlist": {
     "deckWarnings": "Deck warnings",

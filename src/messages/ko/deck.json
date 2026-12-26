@@ -980,13 +980,10 @@
     "title": "덱 공유",
     "editDeck": "Edit",
     "share": "공유",
-    "public": "공개",
-    "publicLinkActive": "공개 링크 활성",
-    "private": "비공개",
     "disableSharing": "공유 끄기",
     "enableSharing": "공유 켜기",
     "anyoneCanView": "이 링크가 있는 사람은 누구나 덱을 볼 수 있습니다.",
-    "enableToGenerate": "공유를 켜면 이 덱의 읽기 전용 공개 링크가 생성됩니다.",
+    "enableToGenerate": "Enable sharing to create a read-only link to this deck, for the people you give it to.",
     "copyLink": "링크 복사",
     "copiedLink": "복사됨!",
     "copyLinkFailed": "The link could not be copied. Copy it from the address bar.",
@@ -1011,7 +1008,10 @@
     "filterLabel": "Category",
     "layout": "Layout",
     "listView": "List view",
-    "cardsView": "Card view"
+    "cardsView": "Card view",
+    "byLink": "By link",
+    "linkActive": "Share link active",
+    "noLink": "No share link"
   },
   "banlist": {
     "deckWarnings": "Deck warnings",

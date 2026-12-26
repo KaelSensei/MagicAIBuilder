@@ -980,13 +980,10 @@
     "title": "デッキを共有",
     "editDeck": "Edit",
     "share": "共有",
-    "public": "公開",
-    "publicLinkActive": "公開リンク有効",
-    "private": "非公開",
     "disableSharing": "共有を無効にする",
     "enableSharing": "共有を有効にする",
     "anyoneCanView": "このリンクを知っている人は誰でもデッキを閲覧できます。",
-    "enableToGenerate": "共有を有効にすると、このデッキの読み取り専用の公開リンクが作成されます。",
+    "enableToGenerate": "Enable sharing to create a read-only link to this deck, for the people you give it to.",
     "copyLink": "リンクをコピー",
     "copiedLink": "コピーしました！",
     "copyLinkFailed": "The link could not be copied. Copy it from the address bar.",
@@ -1011,7 +1008,10 @@
     "filterLabel": "Category",
     "layout": "Layout",
     "listView": "List view",
-    "cardsView": "Card view"
+    "cardsView": "Card view",
+    "byLink": "By link",
+    "linkActive": "Share link active",
+    "noLink": "No share link"
   },
   "banlist": {
     "deckWarnings": "Deck warnings",

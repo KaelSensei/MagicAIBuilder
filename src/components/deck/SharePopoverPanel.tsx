@@ -6,7 +6,7 @@
  * flag; `SharePopover` drives it with `useShareLink`.
  */
 import { useTranslations } from "next-intl";
-import { CodeXml, Copy, Check, Globe, Lock, Loader2, X } from "lucide-react";
+import { CodeXml, Copy, Check, Link2, Loader2, X } from "lucide-react";
 import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
@@ -123,13 +123,18 @@ export function SharePopoverPanel({
 
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          {isEnabled ? (
-            <Globe className="w-4 h-4 text-[var(--accent-text)]" />
-          ) : (
-            <Lock className="w-4 h-4 text-[var(--text-secondary)]" />
-          )}
+          {/* Not the globe and padlock of the visibility switch: a link says
+              nothing of whether the deck is public. */}
+          <Link2
+            className={cn(
+              "w-4 h-4",
+              isEnabled
+                ? "text-[var(--accent-text)]"
+                : "text-[var(--text-secondary)]"
+            )}
+          />
           <span className="text-sm text-[var(--text-primary)]">
-            {isEnabled ? t("share.publicLinkActive") : t("share.private")}
+            {isEnabled ? t("share.linkActive") : t("share.noLink")}
           </span>
         </div>
         <button
