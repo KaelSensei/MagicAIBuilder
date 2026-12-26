@@ -28,6 +28,7 @@ import { SavePublicDeckButton } from "@/components/community/SavePublicDeckButto
 import { OfflineDeckButton } from "@/components/offline/OfflineDeckButton";
 import { DataAsOfLine } from "@/components/deck/DataAsOfLine";
 import { DeckDatesLine } from "@/components/deck/DeckDatesLine";
+import { EmbedDeckButton } from "@/components/deck/EmbedDeckButton";
 import { DeckShowcase } from "@/components/deck/DeckShowcase";
 import { DECK_PAGE_CLASS } from "@/components/deck/deck-showcase-layout";
 import { ViewerExportButton } from "@/components/deck/ViewerExportButton";
@@ -166,6 +167,12 @@ export function PublicDeckView({
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
               {deck.isOwner ? <OwnerActions deck={deck} /> : null}
               <CopyPageLinkButton className={QUIET_ACTION_CLASS} />
+              <EmbedDeckButton
+                deckId={deck.id}
+                deckName={deck.name}
+                isOwner={deck.isOwner}
+                className={QUIET_ACTION_CLASS}
+              />
               <SavePublicDeckButton deckId={deck.id} {...viewer} />
               <DeckReportButton deckId={deck.id} {...viewer} />
             </div>

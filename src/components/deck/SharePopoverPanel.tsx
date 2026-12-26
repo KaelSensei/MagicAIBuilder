@@ -1,12 +1,14 @@
 "use client";
 /**
  * The panel of the share popover: the sharing switch and, once a link is live,
- * the link itself with its copy button. Owns no state beyond the clipboard
+ * the link itself with its copy button; under them, the way to the deck's embed
+ * code. Owns no state beyond the clipboard
  * flag; `SharePopover` drives it with `useShareLink`.
  */
 import { useTranslations } from "next-intl";
-import { Copy, Check, Globe, Lock, Loader2, X } from "lucide-react";
+import { CodeXml, Copy, Check, Globe, Lock, Loader2, X } from "lucide-react";
 import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import type { ShareLinkState } from "@/hooks/useShareLink";
@@ -15,6 +17,8 @@ interface SharePopoverPanelProps {
   /** The dialog's element id, which the trigger's `aria-controls` names. */
   readonly id: string;
   readonly link: ShareLinkState;
+  /** Opens the dialog that hands out the deck's embed code. */
+  readonly onEmbed: () => void;
   readonly onClose: () => void;
 }
 
@@ -55,6 +59,25 @@ function ShareLinkRow({ shareUrl }: { readonly shareUrl: string }) {
   );
 }
 
+/** The way to the embed code, which needs a public deck and no share link. */
+function EmbedRow({ onEmbed }: Pick<SharePopoverPanelProps, "onEmbed">) {
+  const t = useTranslations("deck.embed");
+  return (
+    <button
+      type="button"
+      onClick={onEmbed}
+      aria-haspopup="dialog"
+      className={cn(
+        "mt-3 flex w-full items-center gap-2 border-t border-[var(--line)] pt-3 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]",
+        TOUCH_MIN_HEIGHT
+      )}
+    >
+      <CodeXml className="h-4 w-4" aria-hidden="true" />
+      {t("openDeck")}
+    </button>
+  );
+}
+
 /**
  * A non-modal dialog named "Share deck", drawn under the trigger.
  *
@@ -70,6 +93,7 @@ function ShareLinkRow({ shareUrl }: { readonly shareUrl: string }) {
 export function SharePopoverPanel({
   id,
   link,
+  onEmbed,
   onClose,
 }: SharePopoverPanelProps) {
   const t = useTranslations("deck");
@@ -142,6 +166,7 @@ export function SharePopoverPanel({
           {t("share.enableToGenerate")}
         </p>
       )}
+      <EmbedRow onEmbed={onEmbed} />
     </dialog>
   );
 }
