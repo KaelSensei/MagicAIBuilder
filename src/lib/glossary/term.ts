@@ -26,7 +26,7 @@ export const GLOSSARY_PATH = "/help/glossary";
 export type TermBasis = "official" | "product" | "community" | "computed";
 
 /** One text in every served language: a missing one does not compile. */
-type Localized<Text> = Readonly<Record<SupportedLocale, Text>>;
+export type Localized<Text> = Readonly<Record<SupportedLocale, Text>>;
 
 /** A source the reader can open. */
 type SourceLink<Text> =
@@ -79,7 +79,7 @@ export interface LocalizedTerm {
 }
 
 /** `text` with each `{fact}` replaced by its value. A name `facts` does not hold stays as written. */
-function fillFacts(
+export function fillFacts(
   text: string,
   facts: Readonly<Record<string, string>>
 ): string {
@@ -90,7 +90,7 @@ function fillFacts(
 }
 
 /** The source in one language; none for a source the reader cannot open. */
-function linkOf(
+export function linkOf(
   source: TermSource,
   locale: SupportedLocale
 ): readonly TermLink[] {
