@@ -448,7 +448,10 @@ test.describe("Collection page (signed in)", () => {
     await page.goto("/collection");
     // The server's HTML holds the button before React listens to it: a press that lands in between
     // opens nothing (GitHub, #2293, 2026-12-23), so press until the panel is open.
-    const plan = page.getByRole("button", { name: "Acquisition plan" });
+    const plan = page.getByRole("button", {
+      name: "Acquisition plan",
+      exact: true,
+    });
     await expect(async () => {
       if ((await plan.getAttribute("aria-expanded")) !== "true") {
         await plan.click();
