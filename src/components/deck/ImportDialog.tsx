@@ -25,12 +25,14 @@ import { ImportNote } from "@/components/deck/ImportNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
+import { ImportZeroCopyLines } from "@/components/deck/ImportZeroCopyLines";
 import {
   importIntoDeck,
   NO_SHORTFALL,
   planTextImport,
   type DeckImportOutcome,
   type ImportShortfall,
+  type NewImportDeck,
 } from "@/components/deck/deck-import";
 import { useDeckImportActions } from "@/components/deck/use-deck-import-actions";
 import {
@@ -49,7 +51,7 @@ import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import {
   DIALOG_CLOSE_TARGET,
-  DIALOG_FOOTER,
+  DIALOG_FOOTER_IN_PADDING,
   DIALOG_POSITION,
 } from "@/components/ui/dialog-layout";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
@@ -62,6 +64,8 @@ type ImportTab = "text" | "url";
 /** Whether the import dialog is open, and who hears that it should close. */
 export interface ImportDialogProps {
   readonly open: boolean;
+  /** Left out when the list joins the open deck. */
+  readonly newDeck?: NewImportDeck;
   readonly onOpenChange: (open: boolean) => void;
   /**
    * Where focus goes on close when nothing had it as the dialog opened, or when the opener has
@@ -111,8 +115,10 @@ function importedStatus(
 /** The list as the import will add it: a card taken for a misspelt line stands in its line. */
 function TextImportPreview({
   preview: { list: preview, lookup },
+  joinsOpenDeck,
 }: {
   readonly preview: ImportPreviewState<ParsedImport>;
+  readonly joinsOpenDeck: boolean;
 }) {
   const t = useTranslations("deck");
   const duplicateNames = getDuplicateImportedNames(
@@ -138,9 +144,10 @@ function TextImportPreview({
           {t("import.url.duplicates", { names: duplicateNames.join(", ") })}
         </ImportNote>
       )}
-      <ImportIntoHeldDeck plan={plan} />
-      <ImportHeldBasics plan={plan} />
+      {joinsOpenDeck && <ImportIntoHeldDeck plan={plan} />}
+      {joinsOpenDeck && <ImportHeldBasics plan={plan} />}
       <ImportLeftOutTags lines={preview.taggedLines ?? []} />
+      <ImportZeroCopyLines names={preview.zeroCopyNames ?? []} />
       <ul className="mt-2 max-h-32 overflow-y-auto text-[var(--text-secondary)]">
         {preview.cards.map((card, index) => (
           <li
@@ -228,7 +235,12 @@ function TextImportActions({
 }) {
   const t = useTranslations("deck");
   return (
-    <div className={cn(DIALOG_FOOTER, "flex items-center justify-end gap-2")}>
+    <div
+      className={cn(
+        DIALOG_FOOTER_IN_PADDING,
+        "flex items-center justify-end gap-2"
+      )}
+    >
       <Button type="button" variant="secondary" size="sm" onClick={onClose}>
         {status === "done" || status === "warning"
           ? t("import.close")
@@ -258,10 +270,14 @@ function TextImportActions({
   );
 }
 
-/** The import dialog: a decklist pasted, read from files or fetched from a URL, into the open deck. */
+/**
+ * The import dialog: a decklist pasted, read from files or fetched from a URL, into the open deck,
+ * or into `newDeck`, created as the player confirms.
+ */
 export function ImportDialog({
   open,
   onOpenChange,
+  newDeck,
   returnFocusFallback,
 }: ImportDialogProps) {
   const t = useTranslations("deck");
@@ -273,15 +289,17 @@ export function ImportDialog({
   const [shortfall, setShortfall] = useState(NO_SHORTFALL);
   const [preview, setPreview] =
     useState<ImportPreviewState<ParsedImport> | null>(null);
+  // As of the preview: the new deck is the open one by the time the import runs.
+  const [joinsOpenDeck, setJoinsOpenDeck] = useState(true);
   const previewRequest = useRef(0);
   const decklistRef = useRef<HTMLTextAreaElement>(null);
 
   const importActions = useDeckImportActions();
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
-  // The dialog can open before any deck does: a new deck is a Commander deck.
-  const format = useDeckStore(
-    (s) => (activeDeckId ? s.decks[activeDeckId]?.format : null) ?? "commander"
+  const openFormat = useDeckStore((s) =>
+    activeDeckId ? s.decks[activeDeckId]?.format : undefined
   );
+  const format = newDeck?.format ?? openFormat ?? "commander";
   const imported = status === "done" || status === "warning";
   const { offers, answered, corrected, toggle } = useImportCorrections(
     preview,
@@ -292,7 +310,7 @@ export function ImportDialog({
   const handleImport = async () => {
     if (!corrected?.lookup.cards.length) return;
     const { list, lookup: matched } = corrected;
-    if (!activeDeckId) {
+    if (!newDeck && !activeDeckId) {
       setStatus("error");
       setMessage(t("import.noDeckSelected"));
       return;
@@ -301,6 +319,11 @@ export function ImportDialog({
     setStatus("validating");
     setMessage(t("import.parsing"));
     try {
+      if (newDeck && !(await newDeck.create(newDeck.format))) {
+        setStatus("idle");
+        setMessage("");
+        return;
+      }
       const outcome = await importIntoDeck(
         planTextImport(list, matched.cards, matched.printings),
         importActions
@@ -348,6 +371,7 @@ export function ImportDialog({
       const found = await lookUpDecklist(lines);
       if (requestId !== previewRequest.current) return;
       setPreview({ list: parsed, lookup: found });
+      setJoinsOpenDeck(!newDeck);
       setStatus("idle");
       setMessage("");
     } catch (err) {
@@ -447,10 +471,11 @@ export function ImportDialog({
                   next opening starts on the Plain Text tab with empty fields. */}
               <ImportFromUrlTab
                 format={format}
+                newDeck={newDeck}
                 onSuccess={handleClose}
                 onPasteInstead={pasteInstead}
               />
-              <div className={cn(DIALOG_FOOTER, "flex justify-end")}>
+              <div className={cn(DIALOG_FOOTER_IN_PADDING, "flex justify-end")}>
                 <Button
                   type="button"
                   variant="secondary"
@@ -507,7 +532,12 @@ export function ImportDialog({
                 }}
               />
 
-              {corrected && <TextImportPreview preview={corrected} />}
+              {corrected && (
+                <TextImportPreview
+                  preview={corrected}
+                  joinsOpenDeck={joinsOpenDeck}
+                />
+              )}
               <TextImportFeedback
                 status={status}
                 message={message}

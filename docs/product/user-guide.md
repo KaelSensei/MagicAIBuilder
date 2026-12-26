@@ -25,7 +25,7 @@ On mobile devices or with `prefers-reduced-motion`, a clean 2D fallback is shown
 
 **New Deck** in the header, on any page, creates a Commander deck and opens it.
 
-Before your first deck, **My Decks** offers the three ways to start: **Create Deck**, **Import a decklist** and **Build with AI**. **Import a decklist** works like the header's **Import**: it creates a deck named after today's date, in the format chosen in **New deck format**, and opens the import dialog on it.
+Before your first deck, **My Decks** offers the three ways to start: **Create Deck**, **Import a decklist** and **Build with AI**. **Import a decklist** works like the header's **Import**: it opens the import dialog, and once you confirm the import, creates a deck named after today's date, in the format chosen in **New deck format**. Nothing is created when you cancel.
 
 On **My Decks**, each deck shows a bracket tag, in the grid and in the list. **B3** is the target bracket you chose for the deck (hover it to read **Target**); **B3 ⚙** is a bracket you set by hand (**Manual bracket override**). The tag never shows the app's estimate: the builder's bracket badge does. Brackets are Commander's own scale, so a deck of another format has no tag, no bracket filter finds it, and the sort puts it below bracket 1.
 
@@ -252,7 +252,7 @@ In **Text mode**, the whole deck shows as columns of names under your groups, wi
 
 In **List mode**, hover a row, or reach its buttons with Tab, to edit the card in place:
 
-- **−** and **+** around the count change the number of copies. They appear on cards you may run more than once: basic lands, cards whose text allows any number (Relentless Rats), Seven Dwarves (up to 7) and Nazgûl (up to 9). A card allowed once shows only its count, unless it holds extra copies (from an import, say), where **−** brings it back to one. The count never goes below one: use × to remove the card.
+- **−** and **+** around the count change the number of copies. They appear on cards you may run more than once: basic lands, cards whose text allows any number (Relentless Rats), Seven Dwarves (up to 7) and Nazgûl (up to 9). A card allowed once shows only its count, unless it holds extra copies (from an import, say), where **−** brings it back to one. The count never goes below one: use × to remove the card. For a basic land the deck already holds, this row or Bulk Edit is the place to change the number: adding it again from the search adds nothing, and a message says so.
 - The **crown** sets the card as your commander. It appears on cards that can be a commander: a legendary creature, Vehicle or Spacecraft, or a card whose text says it can be your commander. The card leaves the list and replaces your current commander, which leaves the deck. Your partner stays only if the new commander can have one.
 - The **image** icon opens the **printing selector** for that row; the card keeps its count, zone, category and note, and takes the price of the printing you pick, so deck totals and shopping lists follow it. When the printing you pick has no USD price, its row shows no price.
 - The **note** icon (main deck only) opens a private note on the card. Ctrl+Enter (⌘+Enter on a Mac) or clicking away saves it; Esc cancels. Empty the note and save to delete it.
@@ -272,6 +272,10 @@ Commander, Duel Commander, Brawl and Oathbreaker decks have a commander. In Stan
 1. Enable **Commander** mode in the search panel
 2. Search for your commander
 3. Click to set them as commander
+
+The mode ends once the card is in its place, so the next card you press is an ordinary one. To choose
+another commander, enable **Commander** again. **Undo** takes back the last change of commander or
+partner: the ones it replaced or removed return.
 
 #### Partner / Background (second commander slot)
 
@@ -754,6 +758,15 @@ partner. In a format without a commander (Standard, Pioneer, Modern, Legacy, Vin
 those cards join the main deck, as in Bulk Edit. So do the commanders of a deck fetched from its
 address. The preview's counts hold only the cards the import will add.
 
+Headings are read in English and in French, with or without a count: `Commander` or `Commandant`,
+`Sideboard` or `Réserve`, `Considering` or `À considérer`. A card type or a category of the site,
+such as `Lands (37)` or `Terrains`, groups the cards of its zone and is not a card. A line that starts
+with a number of copies is always a card. **Bulk Edit** and a deck fetched from its address read the
+same headings.
+
+A line with 0 copies, such as `0 Island`, adds nothing: the preview names it among the lines left out,
+and so does **Bulk Edit** after the save.
+
 An import keeps the printing its source names:
 
 - a line with a set code and a collector number, in either case:
@@ -808,7 +821,9 @@ a private deck, an empty one, a site that blocks automated access or does not
 answer, or too many imports in a minute. Pasting the list always works.
 
 An import adds to what the deck already holds: `10 Forest` in a deck with 5
-Forest makes 15, and `4 Negate` joins the Negate already there. Basic lands have
+Forest makes 15, and `4 Negate` joins the Negate already there. Two lines for the
+same card in the same zone are added together: the preview names the cards that stand on several
+lines, and the result counts the copies the deck took. Basic lands have
 no copy limit, so importing the same list twice adds them twice: the preview
 names each basic the deck already holds, with the copies held, added and
 reached. Over a deck that holds cards, the preview also names the deck the list

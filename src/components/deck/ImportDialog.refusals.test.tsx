@@ -148,12 +148,12 @@ describe("ImportDialog — cards the deck refuses", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps the success sentence, counting lines rather than copies, when the deck takes every card", async () => {
+  it("keeps the success sentence, counting copies rather than lines, when the deck takes every card", async () => {
     await importDecklist(
-      "Commander\n1 Atraxa, Praetors' Voice\n\nDeck\n1 Sol Ring\n8 Island"
+      "Commander\n1 Atraxa, Praetors' Voice\n\nDeck\n1 Sol Ring\n8 Island\n2 Island"
     );
 
-    const success = await screen.findByText("Successfully imported 3 cards.");
+    const success = await screen.findByText("Successfully imported 12 cards.");
     expect(statusIn(success)).toBe("ok");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -259,7 +259,7 @@ describe("ImportDialog — cards the deck refuses", () => {
     await importDecklist("Deck\n10 Island\n1 Sol Ring\n1 Arcane Signet");
 
     expect(
-      statusIn(await screen.findByText("Successfully imported 3 cards."))
+      statusIn(await screen.findByText("Successfully imported 12 cards."))
     ).toBe("ok");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(
@@ -270,7 +270,7 @@ describe("ImportDialog — cards the deck refuses", () => {
   });
 
   // CR 100.2a: three Negate leave room for one of the four the line asks for.
-  it("counts a line the deck took in part, and says how many of its copies joined, in French", async () => {
+  it("counts only the copies the deck took of a line, and says how many of its copies joined, in French", async () => {
     useDeckStore.setState({
       decks: {
         "deck-1": aDeck({
@@ -284,7 +284,7 @@ describe("ImportDialog — cards the deck refuses", () => {
     await importDecklist("Deck\n4 Negate\n4 Opt", "fr");
 
     expect(
-      statusIn(await screen.findByText("2 cartes importées avec succès."))
+      statusIn(await screen.findByText("5 cartes importées avec succès."))
     ).toBe("warn");
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Cartes ajoutées en moins d’exemplaires que demandé (1) :Negate : 1 sur 4, la limite d’exemplaires en Modern est atteinte"

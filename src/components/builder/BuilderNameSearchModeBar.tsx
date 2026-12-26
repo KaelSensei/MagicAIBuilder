@@ -47,6 +47,7 @@ export function BuilderNameSearchModeBar({
     <div className="flex flex-wrap items-center gap-1">
       <button
         type="button"
+        aria-pressed={commanderMode}
         onClick={onToggleCommander}
         className={cn(
           MODE_CLASS,
@@ -62,6 +63,7 @@ export function BuilderNameSearchModeBar({
       {supportsPartner(deck.pairingType) && (
         <button
           type="button"
+          aria-pressed={partnerMode}
           onClick={onTogglePartner}
           className={cn(
             MODE_CLASS,
@@ -78,6 +80,7 @@ export function BuilderNameSearchModeBar({
       <button
         type="button"
         disabled={!deck.commander}
+        aria-pressed={companionMode}
         onClick={onToggleCompanion}
         className={cn(
           MODE_CLASS,

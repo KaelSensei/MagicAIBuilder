@@ -111,7 +111,12 @@ export function PrintingDeckUsage({ scryfallId, cardName, compact = false }: Pri
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
-        <Dialog.Content className={`${DIALOG_POSITION} sm:w-[min(28rem,calc(100vw-2rem))] sm:max-h-[80vh] overflow-y-auto max-sm:safe-pb-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-2xl`}>
+        <Dialog.Content
+          className={cn(
+            DIALOG_POSITION,
+            "sm:w-[min(28rem,calc(100vw-2rem))] sm:max-h-[80vh] max-sm:safe-pb-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-2xl"
+          )}
+        >
           <div className="mb-2 flex items-start justify-between gap-3">
             <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">
               {t("title", { name: cardName })}

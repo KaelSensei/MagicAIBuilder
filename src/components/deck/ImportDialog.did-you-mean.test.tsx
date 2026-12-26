@@ -386,7 +386,7 @@ describe("ImportDialog: two lines that mean the same card", () => {
     for (const bolt of await offers("Lightning Bolt")) fireEvent.click(bolt);
 
     expect(
-      screen.getByText("Duplicate decisions: Lightning Bolt")
+      screen.getByText("Cards on several lines: Lightning Bolt. Copies for the same zone are added together.")
     ).toBeInTheDocument();
     await confirmImport();
 

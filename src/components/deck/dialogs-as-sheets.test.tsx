@@ -4,8 +4,10 @@
  *
  * jsdom applies no media query, so these tests pin the classes that carry the
  * layout: the phone sheet classes, the `sm:` classes that restore today's
- * centred box, a footer that sticks to the bottom of the scroll container, and
- * a close button big enough for a thumb. Escape still closes each dialog.
+ * centred box, a box that scrolls and a footer that sticks to its bottom at
+ * every width, and a close button big enough for a thumb. Escape still closes
+ * each dialog. `e2e/first-visit-builder.spec.ts` measures the same in a
+ * browser, in windows 600 and 800 px high.
  *
  * Sociable: the real dialogs inside the shared providers; the network is a
  * `fetch` that never answers, so no dialog leaves its loading state.
@@ -113,12 +115,29 @@ describe.each(CASES)("the $name dialog", (dialogCase) => {
     expect(dialog).toHaveClass(dialogCase.desktopWidth);
   });
 
-  it("keeps its actions in a footer stuck to the bottom, above the safe area", () => {
+  // A window can be lower than the dialog at any width: a long import could not be confirmed
+  // with the mouse at 1280x800 (first-visit report of 2026-12-26, defect 1).
+  it("never grows past the window, and scrolls from sm up too", () => {
+    const dialog = openCase(dialogCase, vi.fn());
+
+    expect(dialog.className).toMatch(/(^| )sm:max-h-\S+/);
+    expect(dialog).toHaveClass("overflow-y-auto");
+    expect(dialog).not.toHaveClass("overflow-hidden");
+  });
+
+  it("keeps its actions in a footer stuck to the bottom at every width, above the safe area", () => {
     const dialog = openCase(dialogCase, vi.fn());
 
     const footer = dialog.querySelector(".sticky");
     expect(footer).not.toBeNull();
-    expect(footer).toHaveClass("bottom-0", "max-sm:safe-pb-4", "sm:static");
+    // It sticks inside the dialog's padding, so a padded dialog lowers it by as much: the body
+    // showed again under the buttons.
+    const isPadded = dialog.classList.contains("p-6");
+    expect(footer).toHaveClass(isPadded ? "-bottom-6" : "bottom-0");
+    expect(footer).toHaveClass(
+      isPadded ? "max-sm:safe-pb-6" : "max-sm:safe-pb-4"
+    );
+    expect(footer).not.toHaveClass("sm:static");
     expect(footer?.querySelector("button")).not.toBeNull();
   });
 

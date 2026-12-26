@@ -1,4 +1,5 @@
 // Deck import from text format — with input sanitization
+import { sectionAfterHeading, type DecklistSection } from "./decklist-headings";
 import { splitLineMarks, type MarkedLine, type TaggedLine } from "./line-marks";
 import { splitPrinting, type SourcePrinting } from "./line-printing";
 import type { DeckCard, DeckZone } from "./types";
@@ -25,6 +26,8 @@ export interface ImportResult {
   cards: ImportedCard[];
   /** The lines whose site tags were left out, in order; absent when no line has one. */
   taggedLines?: TaggedLine[];
+  /** The cards of the lines that ask for 0 copies, left out, in order; absent when none does. */
+  zeroCopyNames?: string[];
   errors: string[];
 }
 
@@ -32,7 +35,6 @@ const MAX_LINES = 500;
 const MAX_NAME_LENGTH = 200;
 /** Most copies one decklist line may ask for. */
 export const MAX_QUANTITY = 99;
-const MIN_QUANTITY = 1;
 
 /** Strip HTML tags and control characters from a string */
 function sanitizeName(raw: string): string {
@@ -44,14 +46,7 @@ function sanitizeName(raw: string): string {
     .slice(0, MAX_NAME_LENGTH);
 }
 
-/** Clamp quantity to [1, 99] */
-function clampQuantity(n: number): number {
-  if (!Number.isFinite(n) || n < MIN_QUANTITY) return MIN_QUANTITY;
-  if (n > MAX_QUANTITY) return MAX_QUANTITY;
-  return Math.floor(n);
-}
-
-type ParseState = ImportResult & { section: CommandZoneSlot | DeckZone };
+type ParseState = ImportResult & { section: DecklistSection };
 
 /** The empty command-zone slot the next line of `section` fills, or null for a deck line. */
 function slotToFill(state: ParseState, section = state.section): CommandZoneSlot | null {
@@ -85,30 +80,11 @@ function assignImportCard(
   state.cards.push({ name, quantity, ...(zone && { zone }), ...(printing && { printing }) });
 }
 
-/** The section a heading opens, or null when `heading` is none. */
-function headingSection(heading: string): ParseState["section"] | null {
-  const header = /^(commander|partner|companion|deck|main|main deck|mainboard|99|sideboard|maybeboard|considering)(?:\s*\(\d+\))?:?$/i.exec(heading);
-  if (!header) return null;
-  const section = header[1].toLowerCase();
-  switch (section) {
-    case "commander":
-    case "partner":
-    case "companion":
-    case "sideboard":
-    case "maybeboard":
-      return section;
-    case "considering":
-      return "maybeboard";
-    default:
-      return "main";
-  }
-}
-
 /** Process a single line and mutate state accordingly */
 function processImportLine(line: string, state: ParseState): void {
   const isComment = line.startsWith("//") || line.startsWith("#");
   const heading = isComment ? line.replace(/^[/#]+/, "").trim() : line;
-  const section = headingSection(heading);
+  const section = sectionAfterHeading(heading, state.section);
   if (section) {
     state.section = section;
     return;
@@ -118,11 +94,16 @@ function processImportLine(line: string, state: ParseState): void {
   const match = /^(\d+)[xX]?\s+(\S.*)$/.exec(line);
   const { text, isCommander, tags } = splitLineMarks(match ? match[2] : line);
   const { name: rawName, printing } = splitPrinting(text);
-  const quantity = match ? clampQuantity(Number.parseInt(match[1], 10)) : 1;
+  const quantity = match ? Math.min(Number.parseInt(match[1], 10), MAX_QUANTITY) : 1;
   const name = sanitizeName(rawName);
 
   if (!name) {
     if (match) state.errors.push(`Skipped empty card name on line: ${line.slice(0, 50)}`);
+    return;
+  }
+
+  if (quantity === 0) {
+    state.zeroCopyNames = [...(state.zeroCopyNames ?? []), name];
     return;
   }
 

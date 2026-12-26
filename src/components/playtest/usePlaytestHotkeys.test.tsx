@@ -73,7 +73,7 @@ function BuilderWithPlaytest({ deck }: { readonly deck: Deck }) {
   useKeyboardShortcuts({ searchResults: NO_RESULTS, onAddCard: ignoreCard });
   return (
     <>
-      <QuickAdd scope={COMMANDER_POOL} onAdd={ignoreCard} />
+      <QuickAdd scope={COMMANDER_POOL} onAdd={async () => true} />
       <PlaytestModal deck={deck} onClose={ignoreCard} />
     </>
   );

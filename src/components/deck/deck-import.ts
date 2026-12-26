@@ -9,8 +9,8 @@
  * refused leaves the slot without the card, and the store's own notice says why. A line whose
  * save failed is not counted either: the store has taken its copies back off the deck.
  *
- * The count is one per command-zone card and one per decklist line, whatever the line's
- * quantity, as the import's success sentence has always counted.
+ * The count is the copies the deck took: one for a command-zone card, and for a decklist line as
+ * many as joined, which is what the player reads in the deck's own count.
  *
  * @module components/deck/deck-import
  */
@@ -23,6 +23,7 @@ import {
   type NamedPrintings,
 } from "@/lib/deck/import-printings";
 import type { CardAdditionResult } from "@/lib/deck/card-addition";
+import type { DeckFormat } from "@/lib/deck/formats";
 import type { DeckStore } from "@/lib/deck/store";
 import type { Deck, DeckZone, PrintingChoice } from "@/lib/deck/types";
 import type { UrlImportCard } from "@/lib/import/url-import";
@@ -32,6 +33,17 @@ import {
   normalizeImportedName,
 } from "@/lib/scryfall/name-index";
 import { frontOfReversible } from "@/lib/scryfall/reversible";
+
+/** The deck an import creates, on a page that has none open for the list to join. */
+export interface NewImportDeck {
+  /** The format the list is read in, until its source names another. */
+  readonly format: DeckFormat;
+  /**
+   * Creates the deck and opens it, as the player confirms the import. Answers false, once it has
+   * told the player why, when the deck could not be created.
+   */
+  readonly create: (format: DeckFormat) => Promise<boolean>;
+}
 
 /** A command-zone card Scryfall found. */
 interface PlannedCommandZoneCard {
@@ -87,7 +99,7 @@ export type ShortenedCard = { readonly name: string } & Omit<
 >;
 
 /**
- * What an import did. `imported` counts the cards the deck took, in full or in part, and lists
+ * What an import did. `imported` counts the copies the deck took, and lists
  * the shortened and the refused ones, each name once per list; `no-open-deck` means the deck
  * closed before the import ended.
  */
@@ -118,6 +130,8 @@ type CardOutcome =
 /** One card the import tried to add, and what came of it. */
 interface ImportedCard {
   readonly name: string;
+  /** The copies asked for. */
+  readonly quantity: number;
   readonly outcome: CardOutcome;
 }
 
@@ -242,7 +256,7 @@ export function planUrlImport(
  *
  * @param plan - The cards to add, from {@link planTextImport} or {@link planUrlImport}
  * @param actions - The deck store's actions and a read of the open deck
- * @returns The cards added, shortened and refused, or `no-open-deck` when no deck was open
+ * @returns The copies added, the cards shortened and refused, or `no-open-deck` when no deck was open
  */
 export async function importIntoDeck(
   plan: DeckImportPlan,
@@ -252,12 +266,14 @@ export async function importIntoDeck(
   await forEachSequential(plan.commandZone, async (planned) => {
     imported.push({
       name: planned.card.name,
+      quantity: 1,
       outcome: await seat(planned, actions),
     });
   });
   await forEachSequential(plan.lines, async ({ card, ...addition }) => {
     imported.push({
       name: card.name,
+      quantity: addition.quantity,
       outcome: await actions.addCard(card, addition),
     });
   });
@@ -278,22 +294,22 @@ async function seat(
 }
 
 /**
- * Counts the cards the deck took, adds up the copies of each shortened name (its main-deck and
+ * Counts the copies the deck took, adds up the copies of each shortened name (its main-deck and
  * Considering lines, say), and lists each refused name once, with its first reason.
  */
 function tally(imported: readonly ImportedCard[]): DeckImportOutcome {
   let added = 0;
   const shortened = new Map<string, ShortenedCard>();
   const refused = new Map<string, RefusedCard>();
-  for (const { name, outcome } of imported) {
+  for (const { name, quantity, outcome } of imported) {
     switch (outcome.kind) {
       case "no-open-deck":
         return { kind: "no-open-deck" };
       case "added":
-        added += 1;
+        added += quantity;
         break;
       case "partly-added": {
-        added += 1;
+        added += outcome.copies;
         const earlier = shortened.get(name);
         shortened.set(name, {
           name,
