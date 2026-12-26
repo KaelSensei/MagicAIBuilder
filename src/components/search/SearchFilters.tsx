@@ -4,6 +4,7 @@
 import { useCallback, useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
+import { SelectedMark } from "@/components/ui/SelectedMark";
 import { cn } from "@/components/ui/utils";
 import { inputCls, NumInput, TabButton } from "./SearchFilterControls";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
@@ -142,7 +143,8 @@ export function SearchFilters({
       {/* ── Colors ──
           Each colour, Colorless and Land is a toggle button: the name stays the same and
           aria-pressed carries the state, as the WAI-ARIA APG toggle button asks:
-          https://www.w3.org/WAI/ARIA/apg/patterns/button/ (read 2026-11-12) */}
+          https://www.w3.org/WAI/ARIA/apg/patterns/button/ (read 2026-11-12). A check shows
+          the same state to the eye, whatever colours it tells apart (I-49 requirement 2.6). */}
       <div>
         <p className="text-xs text-[var(--text-secondary)] mb-1.5">
           {tf("colors")}
@@ -156,7 +158,7 @@ export function SearchFilters({
               title={t(`colors.${code}`)}
               onClick={() => toggleColor(code)}
               className={cn(
-                "w-8 h-8 rounded-full transition-all border-2 flex items-center justify-center",
+                "relative w-8 h-8 rounded-full transition-all border-2 flex items-center justify-center",
                 filters.colors.includes(code)
                   ? "border-[var(--accent)] scale-110"
                   : "border-transparent opacity-60 hover:opacity-100"
@@ -170,6 +172,7 @@ export function SearchFilters({
                 height={22}
                 className="w-[22px] h-[22px]"
               />
+              {filters.colors.includes(code) && <SelectedMark />}
             </button>
           ))}
 
@@ -180,7 +183,7 @@ export function SearchFilters({
             title={tf("colorless")}
             onClick={toggleColorless}
             className={cn(
-              "w-8 h-8 rounded-full transition-all border-2 flex items-center justify-center",
+              "relative w-8 h-8 rounded-full transition-all border-2 flex items-center justify-center",
               filters.colorlessFilter
                 ? "border-[var(--accent)] scale-110"
                 : "border-transparent opacity-60 hover:opacity-100"
@@ -194,6 +197,7 @@ export function SearchFilters({
               height={22}
               className="w-[22px] h-[22px]"
             />
+            {filters.colorlessFilter && <SelectedMark />}
           </button>
 
           {/* Lands toggle — t:land, composable with color filter */}
@@ -203,12 +207,15 @@ export function SearchFilters({
             title={tf("landsTitle")}
             onClick={toggleLands}
             className={cn(
-              "px-2 h-8 rounded transition-all border-2 text-xs font-medium",
+              "flex items-center gap-1 px-2 h-8 rounded transition-all border-2 text-xs font-medium",
               filters.landFilter
                 ? "border-[var(--accent)] text-[var(--accent-text)]"
                 : "border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             )}
           >
+            {filters.landFilter && (
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
             {tf("lands")}
           </button>
         </div>

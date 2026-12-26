@@ -34,4 +34,18 @@ describe("BuilderColorSearchPicker", () => {
 
     expect(onToggle).toHaveBeenCalledWith("R");
   });
+
+  // I-49 requirement 2.6: opacity, size and a border's colour are not enough.
+  it("marks the chosen colours with a check, and no other colour", () => {
+    renderWithIntl(
+      <BuilderColorSearchPicker selected={["U", "C"]} onToggle={vi.fn()} />,
+      { locale: "en" }
+    );
+
+    const marked = screen
+      .getAllByRole("button")
+      .filter((toggle) => toggle.querySelector(".lucide-check") !== null)
+      .map((toggle) => toggle.getAttribute("title"));
+    expect(marked).toEqual(["Blue", "Colorless"]);
+  });
 });
