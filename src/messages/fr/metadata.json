@@ -108,12 +108,15 @@
   },
   "preconLine": {
     "title": "{line} : comparer les precons",
-    "description": "Les decks Commander de {line} côte à côte : identité de couleur, taille de la liste et plancher de bracket, avec leur source."
+    "description": "Les decks Commander de {line} côte à côte : identité de couleur, taille de la liste et plancher de bracket, avec leur source.",
+    "imageAlt": "Les decks Commander de {line}",
+    "deckCount": "{count, plural, one {# deck Commander} other {# decks Commander}}"
   },
   "preconDeck": {
     "title": "{name} : la liste complète des cartes",
     "description": "Les {count} cartes de {name}, un deck Commander officiel sorti le {released}. Ouvrez-le comme votre deck, puis voyez ce que vous avez changé.",
-    "descriptionLedBy": "Les {count} cartes de {name}, un deck Commander officiel mené par {commander} et sorti le {released}. Ouvrez-le comme votre deck, puis voyez ce que vous avez changé."
+    "descriptionLedBy": "Les {count} cartes de {name}, un deck Commander officiel mené par {commander} et sorti le {released}. Ouvrez-le comme votre deck, puis voyez ce que vous avez changé.",
+    "imageAlt": "Le deck Commander officiel {name}"
   },
   "installHelp": {
     "title": "Installer l’application",

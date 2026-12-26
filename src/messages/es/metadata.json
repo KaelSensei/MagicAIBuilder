@@ -108,12 +108,15 @@
   },
   "preconLine": {
     "title": "{line}: compare the precons",
-    "description": "The Commander decks of {line} side by side: color identity, list size and bracket floor, each with its source."
+    "description": "The Commander decks of {line} side by side: color identity, list size and bracket floor, each with its source.",
+    "imageAlt": "The Commander decks of {line}",
+    "deckCount": "{count, plural, one {# Commander deck} other {# Commander decks}}"
   },
   "preconDeck": {
     "title": "{name}: the full card list",
     "description": "The {count} cards of {name}, an official Commander deck released on {released}. Open it as your own deck, then see what you changed.",
-    "descriptionLedBy": "The {count} cards of {name}, an official Commander deck led by {commander} and released on {released}. Open it as your own deck, then see what you changed."
+    "descriptionLedBy": "The {count} cards of {name}, an official Commander deck led by {commander} and released on {released}. Open it as your own deck, then see what you changed.",
+    "imageAlt": "The official Commander deck {name}"
   },
   "installHelp": {
     "title": "Install the app",

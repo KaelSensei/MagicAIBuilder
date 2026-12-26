@@ -18,6 +18,8 @@ function version(overrides: Partial<PreconVersion> = {}): PreconVersion {
     setCode: "cmm",
     name: "Eldrazi Unbound",
     commanderOracleId: "zhulodok-oracle",
+    setName: "Commander set",
+    commanders: [{ name: "Its commander", colorIdentity: [] }],
     releaseDate: "2023-08-04",
     sourceUrl: "https://mtgjson.com/sets/cmm/",
     sourceReadAt: "2026-11-20",
@@ -112,6 +114,19 @@ describe("recordPreconVersion", () => {
         })
       )
     ).toEqual({ kind: "rejected", reason: "not-a-precon" });
+  });
+});
+
+describe("a list its link image could not name", () => {
+  it.each([
+    ["set", { setName: " " }],
+    ["commander", { commanders: [] }],
+    ["commander's name", { commanders: [{ name: "", colorIdentity: [] }] }],
+  ])("is refused without its %s", (_missing, overrides) => {
+    expect(recordPreconVersion([], version(overrides))).toEqual({
+      kind: "rejected",
+      reason: "not-a-precon",
+    });
   });
 });
 

@@ -58,6 +58,27 @@ describe("preconDeckMetadata", () => {
     });
   });
 
+  it.each([
+    ["en", "The official Commander deck Keen Engineering"],
+    ["fr", "Le deck Commander officiel Keen Engineering"],
+  ])(
+    "previews with the deck's own image, at the address of its list's version, in %s",
+    async (locale, alt) => {
+      const { openGraph, twitter } = await preconDeckMetadata(locale, DECK);
+
+      const images = [
+        {
+          url: "/og/precons/fdc-keen-engineering?v=1",
+          width: 1200,
+          height: 630,
+          alt,
+        },
+      ];
+      expect(openGraph).toMatchObject({ images });
+      expect(twitter).toMatchObject({ card: "summary_large_image", images });
+    }
+  );
+
   it("leaves the commander out when its card could not be read", async () => {
     const { description } = await preconDeckMetadata("en", {
       ...DECK,

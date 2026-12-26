@@ -18,6 +18,8 @@ const DECK: PreconVersion = {
   setCode: "c16",
   name: "Stalwart Unity",
   commanderOracleId: "commander",
+  setName: "Commander set",
+  commanders: [{ name: "Its commander", colorIdentity: [] }],
   releaseDate: "2016-11-11",
   sourceUrl: "https://mtgjson.com/sets/c16/",
   sourceReadAt: "2026-11-20",

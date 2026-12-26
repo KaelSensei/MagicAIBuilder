@@ -1,15 +1,12 @@
-import type { ReactElement } from "react";
-import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
-import {
-  DeckSocialImage,
-  SiteSocialImage,
-} from "@/components/og/DeckSocialImage";
+import { DeckSocialImage } from "@/components/og/DeckSocialImage";
 import { deckSocialImageLabels } from "@/components/og/deck-social-image-labels";
+import {
+  drawSocialImage,
+  pngResponse,
+} from "@/components/og/draw-social-image";
 import { routing } from "@/i18n/routing";
 import { loadPublicDeckImage } from "@/lib/deck/social-image";
-import { logger } from "@/lib/logger";
-import { DECK_IMAGE_SIZE } from "@/lib/seo/deck-image";
 
 /** Prisma needs Node.js; the free-text `/api/og` this replaces ran on the edge. */
 export const runtime = "nodejs";
@@ -23,18 +20,6 @@ const CACHE_CONTROL = "public, max-age=60, s-maxage=60";
 
 interface Params {
   readonly params: Promise<{ readonly id: string }>;
-}
-
-/**
- * Draws an image to the end, so a drawing that fails can still be replaced:
- * `ImageResponse` draws while it streams, once the status is already sent.
- *
- * @param image - the markup to draw
- * @returns the PNG's bytes
- * @throws what Satori throws for text it cannot shape, Arabic for one
- */
-function draw(image: ReactElement): Promise<ArrayBuffer> {
-  return new ImageResponse(image, DECK_IMAGE_SIZE).arrayBuffer();
 }
 
 /**
@@ -69,21 +54,11 @@ export async function GET(
     }),
   ]);
 
-  const generic = <SiteSocialImage tagline={t("tagline")} />;
-  const png =
-    deck === null
-      ? await draw(generic)
-      : await draw(
-          <DeckSocialImage
-            deck={deck}
-            labels={deckSocialImageLabels(deck, t)}
-          />
-        ).catch((error: unknown) => {
-          logger.error("Could not draw a deck image", "GET /og/deck", error);
-          return draw(generic);
-        });
-
-  return new Response(png, {
-    headers: { "Content-Type": "image/png", "Cache-Control": CACHE_CONTROL },
-  });
+  const { png } = await drawSocialImage(
+    deck && (
+      <DeckSocialImage deck={deck} labels={deckSocialImageLabels(deck, t)} />
+    ),
+    "GET /og/deck"
+  );
+  return pngResponse(png, CACHE_CONTROL);
 }

@@ -19,6 +19,7 @@ export const TRAMPLESAURUS_REX: SealedList = {
     1,
     "Ghalta, Primal Hunger",
   ],
+  commanderColours: ["G"],
   main: [
     ["0cc5faf4-c42b-4bbe-bd1f-92be522330b3", 1, "Arachnogenesis"],
     ["0bb78900-984b-4eb0-b0c1-29eb5cbd6939", 1, "Arasta of the Endless Web"],

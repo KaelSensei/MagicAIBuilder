@@ -39,6 +39,7 @@ This initiative is therefore mostly **data plus editorial**, not new engine work
 1.2 A precon entry names its set, its commander, and its release date.
 1.3 The catalogue is append-only: correcting a list creates a new version, so a player's existing diff never changes under them.
 1.4 Card identity is stored at printing level, because a precon ships specific printings and the price depends on them.
+1.5 _Added 2026-12-26:_ a link to a precon's page, or to its line's comparison, previews with an image of its own, `/og/precons/{id}` and `/og/precons/lines/{set code}`. A precon's shows its name, commanders, colours, set, card count and release; a line's shows its name, its decks' names and colours, their number and their release. Everything printed comes from the catalogue, which therefore records each version's set name and its commanders' names and colour identities. The image is kept a week at the address that names its lists' versions. It is in English, like the deck image; its alt text is in the page's language. It shows no card art, because the catalogue does not hold the artist that [I-36](i36-creator-and-embed-toolkit.md) 3.2 asks to print. An unknown precon gets the site's image.
 
 ### 2. The diff from sealed
 
@@ -63,7 +64,7 @@ This initiative is therefore mostly **data plus editorial**, not new engine work
 ## Data model
 
 ```
-Precon         id, setCode, name, commanderOracleId, releaseDate, sourceUrl, sourceReadAt, version
+Precon         id, setCode, name, commanderOracleId, setName, commanders (name, colorIdentity), releaseDate, sourceUrl, sourceReadAt, version
 PreconCard     preconId, scryfallId, quantity, zone
 UpgradeBundle  id, preconId, band (budget|mid|full), estimatedUsd, curatorNote, sourceUrl, sourceReadAt
 BundleSwap     bundleId, addScryfallId?, removeScryfallId?, reason

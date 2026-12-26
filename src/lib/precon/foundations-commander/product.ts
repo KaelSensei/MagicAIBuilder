@@ -9,6 +9,7 @@
 /** Days are `YYYY-MM-DD`; the source is Wizards' decklists page, which MTGJSON names as its own. */
 export const FOUNDATIONS_COMMANDER = {
   setCode: "fdc",
+  setName: "Foundations Commander",
   releaseDate: "2026-10-02",
   sourceUrl:
     "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists",
