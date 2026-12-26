@@ -15,22 +15,19 @@ import {
   type PreconSignals,
 } from "@/lib/deck/precon-comparison";
 import type { PlatformCardReader } from "@/lib/scryfall/card-platform-lookup";
-import { isScryfallCard } from "@/lib/scryfall/guards";
-import { buildScryfallImageUrl, getCardImageUri } from "@/lib/scryfall/images";
-import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { Combo, DeckComboQuery } from "@/modules/combos";
 import type { Catalogue, PreconVersion } from "./catalogue";
 import { lineSignalsOf } from "./line-signals";
+import {
+  faceCommanderOf,
+  readPreconCards,
+  setNameOf,
+  type CardsById,
+  type FaceCommander,
+} from "./precon-cards";
 
 /** The comparison of a line the catalogue holds. */
 export type ComparedLine = Extract<PreconComparison, { kind: "compared" }>;
-
-/** The face commander of one deck. */
-export interface FaceCommander {
-  /** As printed on the precon's card, or `null` when the card could not be read. */
-  readonly name: string | null;
-  readonly imageUri: string;
-}
 
 /** What the comparison page shows of one line. Plain data: it crosses to the browser. */
 export interface LineComparison {
@@ -59,8 +56,6 @@ export type LoadLineComparison = (
   line: string
 ) => Promise<LineComparison | null>;
 
-type CardsById = ReadonlyMap<string, ScryfallCard>;
-
 /**
  * @param ports - the catalogue, the card reader, the combo lookup and the clock
  * @returns the loader. A card read or a combo lookup that fails never fails the
@@ -73,7 +68,7 @@ export function makeLoadLineComparison(
     const precons = latestVersionsOf(ports.catalogue, line);
     if (precons.length === 0) return null;
 
-    const cards = await readCards(ports.cards, precons);
+    const cards = await readPreconCards(ports.cards, precons);
     const readOn = ports.now().toISOString().slice(0, 10);
     const signals = new Map(
       await Promise.all(
@@ -92,7 +87,7 @@ export function makeLoadLineComparison(
       setName: setNameOf(line, cards),
       listsReadOn: latestDay(precons),
       faces: Object.fromEntries(
-        precons.map((precon) => [precon.id, faceOf(precon, cards)])
+        precons.map((precon) => [precon.id, faceCommanderOf(precon, cards)])
       ),
     };
   };
@@ -105,21 +100,6 @@ export function makeLoadLineComparison(
 export function hasUnavailableCells(comparison: ComparedLine): boolean {
   return comparison.rows.some((row) =>
     row.cells.some((cell) => cell.label === "unavailable")
-  );
-}
-
-/** Every distinct printing of the line, in one read; none when Scryfall refuses it. */
-async function readCards(
-  reader: PlatformCardReader,
-  precons: readonly PreconVersion[]
-): Promise<CardsById> {
-  const ids = new Set(
-    precons.flatMap((precon) => precon.cards.map((card) => card.scryfallId))
-  );
-  const read = await reader.read([...ids]);
-  if (read.kind === "blocked") return new Map();
-  return new Map(
-    read.cards.filter(isScryfallCard).map((card) => [card.id, card])
   );
 }
 
@@ -138,35 +118,10 @@ function comboQueryOf(
   return { commanders, main };
 }
 
-function setNameOf(line: string, cards: CardsById): string | null {
-  for (const card of cards.values()) {
-    if (card.set === line.toLowerCase() && card.set_name) return card.set_name;
-  }
-  return null;
-}
-
 function latestDay(precons: readonly PreconVersion[]): string {
   return precons.reduce(
     (latest, { sourceReadAt }) =>
       sourceReadAt > latest ? sourceReadAt : latest,
     ""
   );
-}
-
-/**
- * The commander the box shows: the one the catalogue names, else the first of
- * the command zone. Its picture is addressed by printing id, so it shows even
- * when the card could not be read.
- */
-function faceOf(precon: PreconVersion, cards: CardsById): FaceCommander {
-  const commandZone = precon.cards.filter((card) => card.zone === "commander");
-  const named = commandZone.find(
-    ({ scryfallId }) =>
-      cards.get(scryfallId)?.oracle_id === precon.commanderOracleId
-  );
-  const { scryfallId } = named ?? commandZone[0] ?? precon.cards[0];
-  const card = cards.get(scryfallId);
-  return card === undefined
-    ? { name: null, imageUri: buildScryfallImageUrl(scryfallId) }
-    : { name: card.name, imageUri: getCardImageUri(card) };
 }

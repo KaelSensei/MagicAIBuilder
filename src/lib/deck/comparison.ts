@@ -182,7 +182,7 @@ function withStoredDefaults(card: ComparableDeckProfileCard) {
  * shortlist, not a game zone. CR 702.139a: a companion starts outside the
  * game, so it is not part of the deck either.
  */
-function playedDeckRows(
+export function playedDeckRows(
   cards: readonly ComparableDeckProfileCard[]
 ): readonly ComparableDeckProfileCard[] {
   const { commanderCard, partnerCard, deckCards } = partitionApiCards(

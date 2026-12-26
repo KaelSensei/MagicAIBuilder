@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { isCommanderSlug } from "@/lib/community/commander-slug";
+import { preconPath } from "@/lib/precon/precon-path";
 import { hreflangPaths, localePath, siteUrl } from "./alternates";
 import { INDEXED_FIXED_PAGE_PATHS, isIndexableProfile } from "./index-policy";
 
@@ -21,7 +22,7 @@ import { INDEXED_FIXED_PAGE_PATHS, isIndexableProfile } from "./index-policy";
  * public and #517 gave a canonical: public decks, public profiles and commander
  * discovery. Those were all missing. The fixed-text pages offered to search
  * engines (`INDEXED_FIXED_PAGE_PATHS`, today the Game Changers page) joined
- * them in I-34.
+ * them in I-34, and the page of each official precon in I-17.
  */
 
 /** A deck the owner marked `isPublic`. */
@@ -44,10 +45,18 @@ export interface CommanderPage {
   readonly updatedAt: Date;
 }
 
+/** An official precon the catalogue publishes (I-17). */
+export interface PreconPage {
+  readonly id: string;
+  /** The day its list was read, `YYYY-MM-DD`: a published list changes only with a new reading. */
+  readonly sourceReadAt: string;
+}
+
 export interface SitemapSources {
   readonly decks: readonly PublicDeck[];
   readonly profiles: readonly PublicProfile[];
   readonly commanders: readonly CommanderPage[];
+  readonly precons: readonly PreconPage[];
   /** Passed in rather than read, so the output is reproducible in tests. */
   readonly now: Date;
 }
@@ -110,6 +119,9 @@ export function buildSitemap(sources: SitemapSources): MetadataRoute.Sitemap {
     // hence "monthly"; 0.5 is the protocol's default priority.
     ...INDEXED_FIXED_PAGE_PATHS.map((path) =>
       entryFor(path, undefined, "monthly", 0.5)
+    ),
+    ...sources.precons.map(({ id, sourceReadAt }) =>
+      entryFor(preconPath(id), new Date(sourceReadAt), "monthly", 0.6)
     ),
     ...sources.decks.map((deck) =>
       entryFor(`/deck/${deck.id}`, deck.updatedAt, "weekly", 0.7)

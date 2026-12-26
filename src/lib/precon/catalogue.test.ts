@@ -116,7 +116,7 @@ describe("recordPreconVersion", () => {
 });
 
 describe("summaryOf", () => {
-  it("counts the copies and leaves out the cards and the commander's id", () => {
+  it("counts the copies and keeps of the cards only the printing of the commander", () => {
     const summary = summaryOf(
       version({
         cards: [CARDS[0], { scryfallId: "plains", quantity: 32, zone: "main" }],
@@ -132,6 +132,7 @@ describe("summaryOf", () => {
       sourceUrl: "https://mtgjson.com/sets/cmm/",
       sourceReadAt: "2026-11-20",
       cardCount: 33,
+      commanderPrintingId: "commander-printing",
     });
   });
 });
