@@ -15,6 +15,7 @@ import { useTranslations } from "next-intl";
 import { Loader2, Package } from "lucide-react";
 import { CardGrid } from "@/components/card/CardGrid";
 import { CardSearchListItem } from "@/components/card/CardSearchListItem";
+import type { SearchPress } from "@/components/card/search-press";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import { useDeckStore } from "@/lib/deck/store";
 import { countCopiesByZone } from "@/lib/deck/zone-source";
@@ -38,6 +39,8 @@ import { SearchViewModeToggle } from "./SearchViewModeToggle";
 interface ResultCardsProps {
   readonly cards: readonly ScryfallCard[];
   readonly onCardClick?: (card: ScryfallCard) => void;
+  /** What `onCardClick` does, which each card says; the printings by default. */
+  readonly press?: SearchPress;
   readonly draggable?: boolean;
   readonly onAddToMaybeboard?: (card: ScryfallCard) => void;
   /** Adds the card; resolves `false` when the deck refused it. */
@@ -182,6 +185,7 @@ export function SearchResults({
 function ResultCards({
   cards,
   onCardClick,
+  press,
   onAddToMaybeboard,
   onAddToZone,
   draggable = false,
@@ -200,6 +204,7 @@ function ResultCards({
       <CardGrid
         cards={cards}
         onCardClick={onCardClick}
+        press={press}
         onAddToMaybeboard={onAddToMaybeboard}
         onAddToZone={onAddToZone}
         zoneCounts={zoneCounts}
@@ -215,6 +220,7 @@ function ResultCards({
           key={card.id}
           card={card}
           onClick={onCardClick}
+          press={press}
           onAddToMaybeboard={onAddToMaybeboard}
           onAddToZone={onAddToZone}
           zoneCounts={zoneCounts}

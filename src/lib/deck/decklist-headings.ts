@@ -54,7 +54,8 @@ const HEADING_WORDS: Readonly<Record<HeadingKind, readonly string[]>> = {
     ...["battle", "battles", "bataille", "batailles"],
     ...["land", "lands", "terrain", "terrains"],
     // The site's own categories.
-    ...["ramp", "rampe"],
+    // "Rampe" was the French word until 0.3.0; lists copied before keep it.
+    ...["ramp", "rampe", "acceleration de mana"],
     ...["card draw", "pioche"],
     ...["removal", "retraits"],
     ...["board wipes", "destructions de masse"],

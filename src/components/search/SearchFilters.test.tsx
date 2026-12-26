@@ -486,7 +486,7 @@ describe("SearchFilters: price, type, keyword and role", () => {
       "Destruction de masse",
       "Tuteur",
       "Pioche",
-      "Rampe",
+      "Accélération de mana",
     ]);
   });
 

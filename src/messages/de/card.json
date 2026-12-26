@@ -44,7 +44,6 @@
     "hint": "Ctrl+Enter to save · Esc to cancel"
   },
   "noText": "No text",
-  "addNamedToDeck": "Add {name} to deck",
   "addToZone": "{name} hinzufügen zu",
   "add": "Add",
   "zoneGroup": "Add {name} to a zone",
@@ -72,5 +71,11 @@
     "add": "Add a copy of {name}",
     "remove": "Remove a copy of {name}"
   },
-  "addedFlash": "{name} added to {zone}"
+  "addedFlash": "{name} added to {zone}",
+  "press": {
+    "printing": "Choose a printing of {name}",
+    "commander": "Choose {name} as commander",
+    "partner": "Choose {name} as partner",
+    "companion": "Choose {name} as companion"
+  }
 }

@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { describeDataAsOf, type DataAsOfFacts } from "@/lib/deck/data-as-of";
 
 /**
@@ -19,14 +19,18 @@ import { describeDataAsOf, type DataAsOfFacts } from "@/lib/deck/data-as-of";
  */
 export function DataAsOfLine({ facts }: { readonly facts: DataAsOfFacts }) {
   const t = useTranslations("dataAsOf");
+  const format = useFormatter();
+  // A stored day has no hour: read and written in UTC, it stays that day everywhere.
+  const day = (isoDate: string) =>
+    format.dateTime(new Date(isoDate), { dateStyle: "long", timeZone: "UTC" });
   const line = describeDataAsOf(facts);
   const rules =
-    line.rules.kind === "dated" ? t("rulesDated", { date: line.rules.isoDate }) : t("rulesAbsent");
+    line.rules.kind === "dated" ? t("rulesDated", { date: day(line.rules.isoDate) }) : t("rulesAbsent");
   const prices =
-    line.prices.kind === "dated" ? t("pricesDated", { date: line.prices.isoDate }) : t("pricesStored");
+    line.prices.kind === "dated" ? t("pricesDated", { date: day(line.prices.isoDate) }) : t("pricesStored");
   const cardData =
     line.cardData.kind === "loaded"
-      ? t("cardDataLoaded", { date: line.cardData.isoDate })
+      ? t("cardDataLoaded", { date: day(line.cardData.isoDate) })
       : t("cardDataPending");
 
   return (

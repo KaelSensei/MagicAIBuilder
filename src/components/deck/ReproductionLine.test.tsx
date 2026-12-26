@@ -49,7 +49,7 @@ describe("ReproductionLine", () => {
     });
     expect(
       screen.getByText(
-        "Anthropic, claude-haiku-4-5. Le même brief ne produirait pas le même plan."
+        "Anthropic, claude-haiku-4-5. Les mêmes consignes ne produiraient pas le même plan."
       )
     ).toBeInTheDocument();
   });
@@ -88,7 +88,7 @@ describe("ReproductionLine", () => {
     });
     expect(
       screen.getByText(
-        "Démo MagicAIBuilder, liste d’exemple. Le même brief produit le même plan."
+        "Démo MagicAIBuilder, liste d’exemple. Les mêmes consignes produisent le même plan."
       )
     ).toBeInTheDocument();
   });

@@ -12,7 +12,7 @@
  */
 
 /** A primary navigation link, named after the section it opens. */
-export type NavDestination = "decks" | "collection" | "rules";
+export type NavDestination = "decks" | "collection" | "precons" | "rules";
 
 interface NavSection {
   readonly destination: NavDestination;
@@ -28,6 +28,7 @@ interface NavSection {
 const NAV_SECTIONS: readonly NavSection[] = [
   { destination: "decks", path: "/decks" },
   { destination: "collection", path: "/collection" },
+  { destination: "precons", path: "/precons" },
   { destination: "rules", path: "/rules" },
 ];
 
