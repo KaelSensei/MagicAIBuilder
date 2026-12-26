@@ -15,11 +15,13 @@ const MAIN_WITHOUT_TARGET = /(?<!`)<main(?=[\s>])(?!\s+id="main-content")/;
 
 /**
  * What has no locale layout above it, hence no skip link: the 404 of an address
- * outside every locale, and the page a player downloads to listen to a deck,
- * a file with nothing to skip, beside the fixture of its expected text.
+ * outside every locale, the deck shown in another site's frame, whose list
+ * follows its title at once, and the page a player downloads to listen to a
+ * deck, a file with nothing to skip, beside the fixture of its expected text.
  */
 const OUTSIDE_THE_LOCALE_LAYOUT: ReadonlySet<string> = new Set([
   "src/app/not-found.tsx",
+  "src/lib/embed/embed-page.ts",
   "src/lib/deck/exports/spoken-text.ts",
   "src/lib/deck/exports/fixtures/spoken-text-v1.ts",
 ]);

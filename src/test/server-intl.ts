@@ -1,6 +1,8 @@
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
+import enBuilder from "@/messages/en/builder.json";
 import enDeck from "@/messages/en/deck.json";
 import enMetadata from "@/messages/en/metadata.json";
+import frBuilder from "@/messages/fr/builder.json";
 import frDeck from "@/messages/fr/deck.json";
 import frMetadata from "@/messages/fr/metadata.json";
 import { testMessages, type TestLocale } from "@/test/intl-catalogs";
@@ -22,12 +24,13 @@ import { testMessages, type TestLocale } from "@/test/intl-catalogs";
 
 /**
  * The served locales' catalogs, as `src/i18n/request.ts` assembles them.
- * Only the namespaces that metadata reads are loaded: `metadata` for titles
- * and descriptions, `deck` for the deck page's social image text.
+ * Only the namespaces that server code under test reads are loaded: `metadata` for titles
+ * and descriptions, `deck` for the deck page's social image text and the deck
+ * embed, `builder` for the names of the categories the embed lists.
  */
 const CATALOGS: ReadonlyMap<string, AbstractIntlMessages> = new Map([
-  ["en", { metadata: enMetadata, deck: enDeck }],
-  ["fr", { metadata: frMetadata, deck: frDeck }],
+  ["en", { metadata: enMetadata, deck: enDeck, builder: enBuilder }],
+  ["fr", { metadata: frMetadata, deck: frDeck, builder: frBuilder }],
 ]);
 
 /** The explicit-locale form of `getTranslations`, the one metadata uses. */

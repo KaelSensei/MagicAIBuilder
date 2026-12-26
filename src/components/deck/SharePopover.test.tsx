@@ -9,10 +9,10 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { setupMsw } from "@/test/msw";
-import { SharePopover } from "./SharePopover";
+import { shareMenuCode, SharePopover } from "./SharePopover";
 
 const DECK_ID = "deck-1";
 const SHARE_URL = "https://magicaibuilder.test/share/abc123XYZABC";
@@ -32,6 +32,9 @@ describe("SharePopover", () => {
       return HttpResponse.json({ success: true });
     })
   );
+
+  // In the app the panel's code is loaded once the builder is idle.
+  beforeAll(() => shareMenuCode.load());
 
   beforeEach(() => {
     sent = [];

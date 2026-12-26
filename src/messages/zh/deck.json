@@ -944,6 +944,33 @@
     "notPublic": "This deck is not public, so it cannot be copied. Its owner can make it public.",
     "failed": "The deck could not be copied. Try again."
   },
+  "embed": {
+    "open": "Embed",
+    "openDeck": "Embed this deck",
+    "title": "Embed this deck",
+    "intro": "Paste this code into a blog post or an article. Your readers see the deck as a list, with a link to its page here. The list follows the deck’s changes.",
+    "publicOnly": "Only a public deck can be shown. If it becomes private, a neutral message replaces the list within a minute.",
+    "theme": "Theme",
+    "themeAuto": "Reader’s own",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "preview": "Preview",
+    "snippet": "Code to paste",
+    "copy": "Copy the code",
+    "copied": "Code copied",
+    "frameTitle": "{deck}, a Magic deck on MagicAIBuilder",
+    "privateDeck": "This deck is private, so it cannot be embedded. Make it public with the switch in the builder, then come back here.",
+    "page": {
+      "viewDeck": "View on MagicAIBuilder",
+      "visitSite": "Go to MagicAIBuilder",
+      "newTab": "(opens in a new tab)",
+      "empty": "This deck has no cards yet.",
+      "unavailable": "This deck is not available",
+      "unavailableHint": "It may have been removed, or its author may no longer share it.",
+      "failed": "This deck cannot be shown right now",
+      "failedHint": "Reload the page in a few minutes."
+    }
+  },
   "share": {
     "title": "分享套牌",
     "editDeck": "Edit",

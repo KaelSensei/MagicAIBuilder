@@ -94,3 +94,78 @@ export function buildSecurityHeaders(options: SecurityHeadersOptions): readonly 
   }
   return headers;
 }
+
+/** The headers of the pages one `source` pattern matches, as `next.config.ts` takes them. */
+export interface SecurityHeaderRule {
+  /** A Next.js route pattern; matched without regard to case. */
+  readonly source: string;
+  readonly headers: readonly SecurityHeader[];
+}
+
+/**
+ * The one address another site may frame, `/embed/deck/{id}` (I-36
+ * requirement 2.8), as a pattern both rules below are built from: a page is
+ * under one rule or the other, never under both and never under neither.
+ */
+const DECK_EMBED_PATH = "embed/deck/[^/]+";
+
+/**
+ * The deck embed's own policy. It is a page of text and one inline style
+ * sheet, so everything else is refused by the browser itself: a script, an
+ * image, a font or a request to anyone, even if a deck's text ever got through
+ * the escaping. That is also what keeps the embed free of tracking.
+ */
+const DECK_EMBED_CONTENT_SECURITY_POLICY = [
+  "default-src 'none'",
+  "style-src 'unsafe-inline'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors *",
+].join("; ");
+
+/**
+ * The deck embed's headers: every page's, with its own policy, open to pages
+ * that isolate themselves (`Cross-Origin-Resource-Policy`), and without
+ * `X-Frame-Options`, which has no value that lets any site frame a page.
+ */
+function buildDeckEmbedHeaders(
+  options: SecurityHeadersOptions
+): readonly SecurityHeader[] {
+  return buildSecurityHeaders(options).flatMap((header) => {
+    switch (header.key) {
+      case "X-Frame-Options":
+        return [];
+      case "Content-Security-Policy":
+        return [{ ...header, value: DECK_EMBED_CONTENT_SECURITY_POLICY }];
+      case "Cross-Origin-Resource-Policy":
+        return [{ ...header, value: "cross-origin" }];
+      default:
+        return [header];
+    }
+  });
+}
+
+/**
+ * The headers of every page: the deck embed's, then everyone else's.
+ *
+ * The second pattern leaves the embed out instead of being overridden by the
+ * first: Next.js lets a later rule replace a header, not remove one, and the
+ * embed must not send `X-Frame-Options` at all.
+ *
+ * @param options - environment flags
+ * @returns the rules for `headers()` in `next.config.ts`
+ */
+export function buildSecurityHeaderRules(
+  options: SecurityHeadersOptions
+): readonly SecurityHeaderRule[] {
+  return [
+    {
+      source: `/(${DECK_EMBED_PATH})`,
+      headers: buildDeckEmbedHeaders(options),
+    },
+    {
+      source: `/((?!${DECK_EMBED_PATH}/?$).*)`,
+      headers: buildSecurityHeaders(options),
+    },
+  ];
+}

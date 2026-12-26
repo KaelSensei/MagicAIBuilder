@@ -1340,6 +1340,33 @@
     "notPublic": "Ce deck n’est pas public : il ne peut pas être copié. Son propriétaire peut le rendre public.",
     "failed": "Impossible de copier le deck. Réessayez."
   },
+  "embed": {
+    "open": "Intégrer",
+    "openDeck": "Intégrer ce deck",
+    "title": "Intégrer ce deck",
+    "intro": "Collez ce code dans un billet de blog ou un article. Vos lecteurs y voient le deck sous forme de liste, avec un lien vers sa page ici. La liste suit les modifications du deck.",
+    "publicOnly": "Seul un deck public peut être affiché. S’il devient privé, un message neutre remplace la liste en moins d’une minute.",
+    "theme": "Thème",
+    "themeAuto": "Celui du lecteur",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "preview": "Aperçu",
+    "snippet": "Code à coller",
+    "copy": "Copier le code",
+    "copied": "Code copié",
+    "frameTitle": "{deck}, un deck Magic sur MagicAIBuilder",
+    "privateDeck": "Ce deck est privé : il ne peut pas être intégré. Rendez-le public avec l’interrupteur de l’éditeur, puis revenez ici.",
+    "page": {
+      "viewDeck": "Voir sur MagicAIBuilder",
+      "visitSite": "Aller sur MagicAIBuilder",
+      "newTab": "(nouvel onglet)",
+      "empty": "Ce deck ne contient encore aucune carte.",
+      "unavailable": "Ce deck n’est pas disponible",
+      "unavailableHint": "Il a peut-être été supprimé, ou son auteur ne le partage plus.",
+      "failed": "Ce deck ne peut pas être affiché pour le moment",
+      "failedHint": "Rechargez la page dans quelques minutes."
+    }
+  },
   "share": {
     "title": "Partager le deck",
     "editDeck": "Modifier",
