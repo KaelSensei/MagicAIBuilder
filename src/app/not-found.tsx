@@ -60,6 +60,8 @@ export default function NotFound() {
             href="/"
             style={{
               display: "inline-block",
+              // 44 px high under a thumb (I-117 requirement 6.1): the 1.75 line plus the padding.
+              lineHeight: "1.75rem",
               padding: "0.5rem 1rem",
               borderRadius: "0.5rem",
               background: "#eceded",

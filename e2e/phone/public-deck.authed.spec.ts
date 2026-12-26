@@ -11,7 +11,7 @@ import {
   deleteDeckThroughApi,
   publishDeckThroughApi,
 } from "../helpers";
-import { LONG_NAMES_DECK, seedPublishedDeck } from "./phone-gate";
+import { LONG_NAMES_DECK, seedPublishedDeck } from "./phone-seeds";
 import { expectActionsFitAPhone, LOCALE_PREFIXES } from "./public-deck-actions";
 
 for (const prefix of LOCALE_PREFIXES) {

@@ -9,6 +9,7 @@ import {
   hydrateWithIntl,
   renderToStringWithIntl,
 } from "@/test/hydrate-with-intl";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { renderWithIntl } from "@/test/render-with-intl";
 import {
   IDLE_HEADER_DECK_ACTIONS,
@@ -268,6 +269,18 @@ describe("Header deck actions and mobile menu (characterization)", () => {
     expect(toggle).toHaveAccessibleName("Open menu");
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(toggle.getAttribute("aria-controls")).toBe(mobileMenu.id);
+  });
+
+  // I-117 requirement 6.1: the way to every page of a phone was 32 px.
+  it("gives the menu button a thumb's size on a touch screen", async () => {
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+
+    expect(screen.getByRole("button", { name: "Open menu" })).toHaveClass(
+      TOUCH_MIN_HEIGHT,
+      TOUCH_MIN_WIDTH
+    );
   });
 
   it("closes the mobile menu on Escape and gives focus back to its toggle (I-117 2.2)", async () => {

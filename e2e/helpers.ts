@@ -517,6 +517,33 @@ export async function publishDeckThroughApi(
 }
 
 /**
+ * Names a deck's commander the way the builder does, so the commander's page
+ * lists the deck once it is public. The command zone has one write path: the
+ * deck PATCH refuses `commanderName`.
+ *
+ * @throws Error when the API refuses the change.
+ */
+export async function setCommanderThroughApi(
+  request: APIRequestContext,
+  deckId: string,
+  commanderName: string
+): Promise<void> {
+  const seated = await request.patch(`/api/decks/${deckId}/command-zone`, {
+    data: {
+      removeCardIds: [],
+      clearCommandSlots: [],
+      addCards: [],
+      commandZone: { commanderName },
+    },
+  });
+  if (!seated.ok()) {
+    throw new Error(
+      `commander change failed: ${seated.status()} ${await seated.text()}`
+    );
+  }
+}
+
+/**
  * Opens a share link for a deck, as its owner.
  *
  * @returns the link's token

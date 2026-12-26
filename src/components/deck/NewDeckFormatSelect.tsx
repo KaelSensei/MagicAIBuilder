@@ -16,6 +16,7 @@
 import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { fieldShellClassName } from "@/components/ui/Input";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { isDeckFormat, type DeckFormat } from "@/lib/deck/formats";
 import { FormatOptions } from "./FormatOptions";
@@ -35,7 +36,7 @@ export function NewDeckFormatSelect({
   const selectId = useId();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex max-w-full items-center gap-2">
       <label
         htmlFor={selectId}
         className="shrink-0 text-sm text-[var(--text-secondary)]"
@@ -48,7 +49,11 @@ export function NewDeckFormatSelect({
         onChange={(event) => {
           if (isDeckFormat(event.target.value)) onChange(event.target.value);
         }}
-        className={cn(fieldShellClassName, "h-9 px-3")}
+        className={cn(
+          fieldShellClassName,
+          "h-9 min-w-0 flex-1 px-3",
+          TOUCH_MIN_HEIGHT
+        )}
       >
         <FormatOptions />
       </select>

@@ -1,7 +1,8 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import { Header } from "@/components/layout/Header";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 
 /**
  * Not-found page for anything inside the localised segment.
@@ -44,12 +45,9 @@ export default async function LocaleNotFound() {
               {t("description")}
             </p>
 
-            <Link
-              href="/decks"
-              className="inline-block px-4 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-sm font-medium transition-colors"
-            >
+            <ButtonLink href="/decks" className={TOUCH_MIN_HEIGHT}>
               {t("backToDecks")}
-            </Link>
+            </ButtonLink>
           </div>
         </main>
       </div>

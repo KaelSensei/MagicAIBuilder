@@ -21,6 +21,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { useCompletionReview } from "@/hooks/useCompletionReview";
 import {
   useCompletionProgress,
@@ -176,7 +177,11 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
             {t("partial", { read: ownedCardsRead, total: ownedCards })}
           </p>
         )}
-        <ButtonLink href={`/builder/${deckId}`} variant="secondary">
+        <ButtonLink
+          href={`/builder/${deckId}`}
+          variant="secondary"
+          className={TOUCH_MIN_HEIGHT}
+        >
           {t("openDeck")}
         </ButtonLink>
       </header>
@@ -222,7 +227,9 @@ function NothingToPropose({ answer }: { readonly answer: CompletionAnswer }) {
   return (
     <div className="space-y-3">
       <p>{t("emptyCollection")}</p>
-      <ButtonLink href="/collection">{t("openCollection")}</ButtonLink>
+      <ButtonLink href="/collection" className={TOUCH_MIN_HEIGHT}>
+        {t("openCollection")}
+      </ButtonLink>
     </div>
   );
 }

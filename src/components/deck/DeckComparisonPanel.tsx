@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ErrorLine } from "@/components/ui/ErrorLine";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import { ArrowLeftRight, Loader2 } from "lucide-react";
 import { fetchDeck } from "@/lib/db/deck-api";
 import {
@@ -73,22 +75,20 @@ export function DeckComparisonPanel({
 
   return (
     <section aria-labelledby="deck-comparison-title">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="min-w-0 flex-1">
-          <h2
-            id="deck-comparison-title"
-            className="font-semibold text-[var(--text-primary)]"
-          >
-            {t("title")}
-          </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {t("description")}
-          </p>
-        </div>
+      <h2
+        id="deck-comparison-title"
+        className="font-semibold text-[var(--text-primary)]"
+      >
+        {t("title")}
+      </h2>
+      <p className="mt-1 text-sm text-[var(--text-secondary)]">
+        {t("description")}
+      </p>
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
         {([{ slot: "first", value: leftId }, { slot: "second", value: rightId }]).map(({ slot, value }) => (
           <label
             key={slot}
-            className="grid gap-1 text-xs text-[var(--text-secondary)]"
+            className="grid min-w-0 gap-1 sm:flex-1 text-xs text-[var(--text-secondary)]"
           >
             {slot === "first" ? t("firstDeck") : t("secondDeck")}
             <select
@@ -104,7 +104,10 @@ export function DeckComparisonPanel({
                   setRightId(event.target.value);
                 }
               }}
-              className="min-w-44 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+              className={cn(
+                "w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]",
+                TOUCH_MIN_HEIGHT
+              )}
             >
               {decks.map((deck) => (
                 <option key={deck.id} value={deck.id}>
@@ -118,12 +121,15 @@ export function DeckComparisonPanel({
           type="button"
           onClick={handleCompare}
           disabled={isLoading || leftId === rightId}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+          className={cn(
+            "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] disabled:cursor-not-allowed disabled:opacity-50",
+            TOUCH_MIN_HEIGHT
+          )}
         >
           {isLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
           ) : (
-            <ArrowLeftRight className="h-4 w-4" />
+            <ArrowLeftRight className="h-4 w-4 shrink-0" />
           )}
           {t("compare")}
         </button>

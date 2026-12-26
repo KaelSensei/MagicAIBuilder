@@ -14,17 +14,25 @@ import type {
   Page,
   TestInfo,
 } from "@playwright/test";
-import { expect, test, type SeededDecks } from "../fixtures";
+import { expect, test } from "../fixtures";
 import {
   addCollectionCardThroughApi,
   type CollectionCardSeed,
-  type DeckSeed,
   deleteCollectionCardsThroughApi,
-  publishDeckThroughApi,
   seedPublicDeck,
   shareDeckThroughApi,
   suppressOnboarding,
 } from "../helpers";
+import { expectControlsFitAThumb, expectNoCutText } from "./phone-controls";
+import {
+  LONG_NAMES_DECK,
+  type PhonePageSeeds,
+  removeSavedFolder,
+  seedCommanderListing,
+  seedDeckToComplete,
+  seedPublishedDeck,
+  seedSavedDeck,
+} from "./phone-seeds";
 
 /** The seeded owner of the public profile the gate checks. */
 const PROFILE_USERNAME = "phonegateowner";
@@ -35,13 +43,6 @@ const PROFILE_USERNAME = "phonegateowner";
  */
 export type PhoneTopBar = "app-header" | "landing-nav" | "none";
 
-/** What a page whose address depends on its data seeds that data with. */
-export interface PhonePageSeeds {
-  readonly request: APIRequestContext;
-  /** Decks created here are deleted after the test. */
-  readonly seededDeck: SeededDecks;
-}
-
 /** A page the gate checks. */
 export interface PhonePage {
   /** Names the test. */
@@ -51,6 +52,13 @@ export interface PhonePage {
   /** Whether the page needs the signed-in project's session. */
   readonly signedIn: boolean;
   readonly topBar: PhoneTopBar;
+  /**
+   * Checks the page in English, then in French, with the size of its controls
+   * and its text; `path` then has no locale.
+   */
+  readonly inBothLanguages?: true;
+  /** Waits for what the page loads once open, or presses what opens its content. */
+  readonly reach?: (page: Page) => Promise<unknown>;
   /** Seeds what the page shows, before it opens. */
   readonly prepare?: (request: APIRequestContext) => Promise<unknown>;
   /** Removes what `prepare` seeded, pass or fail. */
@@ -97,43 +105,12 @@ async function seedCollectionRows(request: APIRequestContext): Promise<void> {
   );
 }
 
-/**
- * The deck behind the public deck's page and the table views: a long deck
- * name, a commander, which stands beside the page's actions and narrows them,
- * a card name that is one long word, and a count of two digits.
- */
-export const LONG_NAMES_DECK: DeckSeed = {
-  name: "Phone Gate Table View of a Deck With a Long Name",
-  cards: [
-    {
-      scryfallId: "00000000-0000-4000-8000-000000000621",
-      name: "Rograkh, Son of Rohgahh",
-      category: "commander",
-      isCommander: true,
-    },
-    {
-      scryfallId: "00000000-0000-4000-8000-000000000622",
-      name: "Asmoranomardicadaistinaculdacar",
-      category: "creature",
-    },
-    {
-      scryfallId: "00000000-0000-4000-8000-000000000623",
-      name: "Mountain",
-      typeLine: "Basic Land — Mountain",
-      category: "land",
-      quantity: 35,
-    },
-  ],
-};
-
-/** Seeds {@link LONG_NAMES_DECK} and makes it public. */
-export async function seedPublishedDeck({
-  request,
-  seededDeck,
-}: PhonePageSeeds): Promise<string> {
-  const deckId = await seededDeck.create(LONG_NAMES_DECK);
-  await publishDeckThroughApi(request, deckId);
-  return deckId;
+/** Compares {@link LONG_NAMES_DECK} with the sealed list, as "What I changed" does. */
+async function compareWithSealedList(page: Page): Promise<void> {
+  const changes = page.locator("#changes");
+  await changes.locator("select").selectOption(LONG_NAMES_DECK.name);
+  await changes.getByRole("button").click();
+  await changes.getByRole("listitem").first().waitFor();
 }
 
 /** Every page the gate blocks on. Add a page here once it passes. */
@@ -145,7 +122,55 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     signedIn: false,
     topBar: "landing-nav",
   },
-  { name: "sign-in", path: "/auth/signin", signedIn: false, topBar: "none" },
+  {
+    name: "sign-in",
+    path: "/auth/signin",
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+  },
+  {
+    name: "sign-up",
+    path: "/auth/signup",
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+  },
+  {
+    name: "install help",
+    path: "/install",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
+  },
+  {
+    name: "API changelog",
+    path: "/api-changelog",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
+  },
+  {
+    name: "page not found",
+    path: "/deck/phone-gate-unknown-deck",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
+  },
+  {
+    name: "offline page with no saved deck",
+    path: "/offline/en",
+    signedIn: false,
+    topBar: "none",
+    reach: (page) => page.getByRole("heading", { level: 1 }).waitFor(),
+  },
+  {
+    name: "offline page with no saved deck in French",
+    path: "/offline/fr",
+    signedIn: false,
+    topBar: "none",
+    reach: (page) => page.getByRole("heading", { level: 1 }).waitFor(),
+  },
   { name: "My Decks", path: "/decks", signedIn: true, topBar: "app-header" },
   { name: "stats", path: "/stats", signedIn: true, topBar: "app-header" },
   {
@@ -180,6 +205,17 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     path: "/fr/precons/fdc-calling-all-angels",
     signedIn: false,
     topBar: "app-header",
+  },
+  {
+    name: "changes in a precon",
+    path: async ({ seededDeck }) => {
+      await seededDeck.create(LONG_NAMES_DECK);
+      return "/precons/fdc-calling-all-angels";
+    },
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: compareWithSealedList,
   },
   {
     name: "precon comparison in French",
@@ -237,6 +273,42 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     path: async (seeds) => `/fr/deck/${await seedPublishedDeck(seeds)}`,
     signedIn: true,
     topBar: "app-header",
+  },
+  {
+    name: "shared deck",
+    path: async ({ request, seededDeck }) => {
+      const deckId = await seededDeck.create(LONG_NAMES_DECK);
+      return `/share/${await shareDeckThroughApi(request, deckId)}`;
+    },
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+  },
+  {
+    // Signed in, so that the vote buttons work.
+    name: "public decks of a commander",
+    path: seedCommanderListing,
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+  },
+  {
+    name: "saved decks",
+    path: seedSavedDeck,
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) => page.getByRole("article").first().waitFor(),
+    cleanUp: removeSavedFolder,
+  },
+  {
+    name: "deck completed from the collection",
+    path: seedDeckToComplete,
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
   },
   {
     name: "table view of a public deck",
@@ -342,7 +414,7 @@ export async function expectTopBarFits(
 /**
  * Opens the header's menu and checks each primary link is visible and inside
  * the window, then that Escape closes the menu and gives focus back to its
- * toggle (I-117 requirements 2.1 and 2.2).
+ * toggle (I-117 requirements 2.1 and 2.2), which is 44 px both ways (6.1).
  */
 async function expectMenuReachesEveryLink(page: Page): Promise<void> {
   // Located by structure, not by name, so a page in any locale can join. The
@@ -350,6 +422,9 @@ async function expectMenuReachesEveryLink(page: Page): Promise<void> {
   const toggle = page
     .getByRole("banner")
     .locator("button[aria-controls]:not([aria-haspopup]):visible");
+  const target = await toggle.boundingBox();
+  const size = Math.min(target?.width ?? 0, target?.height ?? 0);
+  expect.soft(size, "the menu button's size").toBeGreaterThanOrEqual(44);
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
@@ -398,6 +473,26 @@ export async function captureWidths(
   });
 }
 
+/** Runs the gate's checks on one address of a page. */
+async function checkAddress(
+  page: Page,
+  testInfo: TestInfo,
+  phonePage: PhonePage,
+  address: string
+): Promise<void> {
+  await openPhonePage(page, address);
+  await phonePage.reach?.(page);
+  await expectNoHorizontalScroll(page);
+  if (phonePage.inBothLanguages) {
+    await expectControlsFitAThumb(page);
+    await expectNoCutText(page);
+  }
+  await expectTopBarFits(page, phonePage.topBar);
+  await captureWidths(page, testInfo, phonePage);
+  // Still at the tablet width.
+  if (phonePage.inBothLanguages) await expectNoCutText(page);
+}
+
 /**
  * Declares the gate's test for every listed page of one session kind, tagged
  * `@phone` so only the phone projects run it.
@@ -413,19 +508,21 @@ export function definePhoneGateTests({
     test(
       `${phonePage.name} fits a phone`,
       { tag: "@phone" },
-      async ({ page, request, seededDeck }, testInfo) => {
+      async ({ page, request, seededDeck, seededCollection }, testInfo) => {
+        const { path, inBothLanguages } = phonePage;
+        const phone = page.viewportSize();
         await phonePage.prepare?.(request);
         try {
-          const { path } = phonePage;
-          await openPhonePage(
-            page,
+          const address =
             typeof path === "string"
               ? path
-              : await path({ request, seededDeck })
-          );
-          await expectNoHorizontalScroll(page);
-          await expectTopBarFits(page, phonePage.topBar);
-          await captureWidths(page, testInfo, phonePage);
+              : await path({ request, seededDeck, seededCollection });
+          await checkAddress(page, testInfo, phonePage, address);
+          if (inBothLanguages) {
+            if (phone) await page.setViewportSize(phone);
+            const inFrench = { ...phonePage, name: `${phonePage.name} fr` };
+            await checkAddress(page, testInfo, inFrench, `/fr${address}`);
+          }
         } finally {
           await phonePage.cleanUp?.(request);
         }

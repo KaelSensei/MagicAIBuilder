@@ -1,0 +1,157 @@
+/**
+ * The data the phone gate's pages show, seeded through the app's own API: long
+ * names, so a name too long for 360 px shows in the check (I-117).
+ *
+ * @module e2e/phone/phone-seeds
+ */
+import type { APIRequestContext } from "@playwright/test";
+import type { SeededCollection, SeededDecks } from "../fixtures";
+import {
+  getThroughApi,
+  publishDeckThroughApi,
+  setCommanderThroughApi,
+  type DeckSeed,
+} from "../helpers";
+
+/** What a page whose address depends on its data seeds that data with. */
+export interface PhonePageSeeds {
+  readonly request: APIRequestContext;
+  /** Decks created here are deleted after the test. */
+  readonly seededDeck: SeededDecks;
+  /** Collection rows added here are deleted after the test. */
+  readonly seededCollection: SeededCollection;
+}
+
+/**
+ * The deck behind the public deck's page and the table views: a long deck
+ * name, a commander, which stands beside the page's actions and narrows them,
+ * a card name that is one long word, and a count of two digits.
+ */
+export const LONG_NAMES_DECK: DeckSeed = {
+  name: "Phone Gate Table View of a Deck With a Long Name",
+  cards: [
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000621",
+      name: "Rograkh, Son of Rohgahh",
+      category: "commander",
+      isCommander: true,
+    },
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000622",
+      name: "Asmoranomardicadaistinaculdacar",
+      category: "creature",
+    },
+    {
+      scryfallId: "00000000-0000-4000-8000-000000000623",
+      name: "Mountain",
+      typeLine: "Basic Land — Mountain",
+      category: "land",
+      quantity: 35,
+    },
+  ],
+};
+
+/** Seeds {@link LONG_NAMES_DECK} and makes it public. */
+export async function seedPublishedDeck({
+  request,
+  seededDeck,
+}: Pick<PhonePageSeeds, "request" | "seededDeck">): Promise<string> {
+  const deckId = await seededDeck.create(LONG_NAMES_DECK);
+  await publishDeckThroughApi(request, deckId);
+  return deckId;
+}
+
+/** Seeds two public decks of one commander, so the page also offers to compare them. */
+export async function seedCommanderListing(
+  seeds: PhonePageSeeds
+): Promise<string> {
+  for (const deckId of [
+    await seedPublishedDeck(seeds),
+    await seedPublishedDeck(seeds),
+  ]) {
+    await setCommanderThroughApi(
+      seeds.request,
+      deckId,
+      "Rograkh, Son of Rohgahh"
+    );
+  }
+  return "/commanders/rograkh-son-of-rohgahh/decks";
+}
+
+/** The folder of the saved decks page: one long word, which has to wrap. */
+const SAVED_FOLDER = "Phone Gate Kommandeursturnierdeckzusammenstellungen";
+
+const SAVED_FOLDERS_API = "/api/community/deck-folders";
+
+/** Removes the gate's folder of saved decks, if a run left one. */
+export async function removeSavedFolder(
+  request: APIRequestContext
+): Promise<void> {
+  const library: {
+    readonly folders: readonly { readonly id: string; readonly name: string }[];
+  } = await (await getThroughApi(request, SAVED_FOLDERS_API)).json();
+  for (const { id, name } of library.folders) {
+    if (name === SAVED_FOLDER)
+      await request.delete(`${SAVED_FOLDERS_API}/${id}`);
+  }
+}
+
+/** Seeds a public deck saved in a folder. */
+export async function seedSavedDeck(seeds: PhonePageSeeds): Promise<string> {
+  const { request } = seeds;
+  await removeSavedFolder(request);
+  const deckId = await seedPublishedDeck(seeds);
+  const folder: { readonly id: string } = await (
+    await request.post(SAVED_FOLDERS_API, { data: { name: SAVED_FOLDER } })
+  ).json();
+  const saved = await request.post(`/api/community/decks/${deckId}/save`, {
+    data: { folderId: folder.id },
+  });
+  if (!saved.ok()) throw new Error(`save failed: ${saved.status()}`);
+  return "/saved-decks";
+}
+
+/**
+ * Seeds a deck with two free slots and three owned cards for them. The cards
+ * are in the Scryfall stand-in's recorded answers.
+ */
+export async function seedDeckToComplete({
+  seededDeck,
+  seededCollection,
+}: PhonePageSeeds): Promise<string> {
+  for (const card of [
+    { scryfallId: "fc817e07-c1f3-469f-9cf7-0945dea7400f", name: "Sol Ring" },
+    {
+      scryfallId: "daafd816-f7c1-4630-9e5c-a1e5db570a35",
+      name: "Solemn Simulacrum",
+    },
+    {
+      scryfallId: "4f616706-ec97-4923-bb1e-11a69fbaa1f8",
+      name: "Counterspell",
+    },
+  ]) {
+    await seededCollection.add(card);
+  }
+  const deckId = await seededDeck.create({
+    name: LONG_NAMES_DECK.name,
+    cards: [
+      {
+        scryfallId: "1be3ed47-072e-481a-b3d9-dc232ac4b24f",
+        name: "Talrand, Sky Summoner",
+        typeLine: "Legendary Creature — Merfolk Wizard",
+        category: "commander",
+        colorIdentity: ["U"],
+        cmc: 4,
+        isCommander: true,
+      },
+      {
+        scryfallId: "1335d293-3dd2-4f13-bd2c-22181f4528ee",
+        name: "Island",
+        typeLine: "Basic Land — Island",
+        category: "land",
+        quantity: 97,
+      },
+    ],
+  });
+  return `/decks/${deckId}/complete`;
+}
