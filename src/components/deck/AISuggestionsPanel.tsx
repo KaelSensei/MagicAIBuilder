@@ -411,7 +411,10 @@ export function AISuggestionsPanel({
               {error && !denial && (
                 <div className="flex items-start gap-2 text-[var(--tone-danger)] text-xs p-2 bg-[var(--tone-danger-fill)] rounded-lg">
                   <StatusIcon status="error" className="mt-0.5" />
-                  <span>{t("ai.loadFailed")}</span>
+                  <p role="alert">
+                    <span>{t("ai.loadFailed")}</span>{" "}
+                    <span>{t("ai.unavailable")}</span>
+                  </p>
                   <button
                     type="button"
                     onClick={onAnalyze}

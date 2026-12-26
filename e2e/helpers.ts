@@ -29,6 +29,13 @@ const ONBOARDING_DISMISSED = {
 };
 
 /**
+ * How long the builder may take to give up a write the server keeps failing
+ * while it still reads the deck: three more attempts after 1, 2 and 5 seconds
+ * (`src/lib/deck/saving-pause.ts`), then the edit is taken back in words.
+ */
+export const WRITE_GIVEN_UP_MS = 20_000;
+
+/**
  * The text a person can see, on a route that has a `loading.tsx`.
  *
  * While React puts the streamed page in place of the loading one, the document can hold a second,

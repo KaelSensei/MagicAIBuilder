@@ -110,6 +110,7 @@ import { DeckVisibilityToggle } from "@/components/deck/DeckVisibilityToggle";
 import { DeckSaveIndicator } from "@/components/deck/DeckSaveIndicator";
 import { DeckUnavailableState } from "@/components/deck/DeckUnavailableState";
 import { DeleteDeckButton } from "@/components/builder/DeleteDeckButton";
+import { SavingPauseSlot } from "@/components/builder/SavingPauseSlot";
 import { DeckDepartureGate } from "@/components/builder/DeckDepartureGate";
 import { useBuilderPanels } from "@/components/builder/useBuilderPanels";
 import { useDeckDeparture } from "@/components/builder/useDeckDeparture";
@@ -383,6 +384,7 @@ export default function BuilderPage() {
   const loadError = useDeckStore((s) => s.loadError);
   const deckOpenError = useDeckStore((s) => s.deckOpenError);
   const isSyncing = useDeckStore((s) => s.isSyncing);
+  const isSavingPaused = useDeckStore((s) => s.isSavingPaused);
   const deck = decks[deckId] ?? null;
   const activeDeckOpenError =
     deckOpenError?.deckId === deckId ? deckOpenError : null;
@@ -1001,6 +1003,7 @@ export default function BuilderPage() {
   return (
     <DeckDragArea activeZone={activeZone} onDragEnd={handleDragEnd}>
       <BuilderFrame deckId={deckId} showInDeck={showInDeck}>
+        <SavingPauseSlot />
         {/* Deck title bar */}
         <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-1 sm:py-2 md:gap-3 md:px-6">
           {/* Icon-only, so it needs its own accessible name: a screen reader
@@ -1111,7 +1114,11 @@ export default function BuilderPage() {
             // The summary bar says it on a phone, under every panel.
             className="shrink-0 text-[0.8125rem] whitespace-nowrap tabular-nums max-sm:hidden"
           />
-          <DeckSaveIndicator saving={isSyncing} label={t("saving")} />
+          {/* While saving is paused, the notice above says so instead. */}
+          <DeckSaveIndicator
+            saving={isSyncing && !isSavingPaused}
+            label={t("saving")}
+          />
           <div className="ml-auto flex shrink-0 items-center gap-0.5">
             {/* Playtest deck — a primary action: 44 px on a coarse pointer
                 through TITLE_ACTION_CLASS (I-117 requirement 3.2) */}
