@@ -416,7 +416,8 @@ export function PlaytestModal({
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto p-4 md:p-6">
-            <div className="mx-auto max-w-7xl grid gap-4 lg:grid-cols-[20rem_1fr]">
+            {/* `grid-cols-1`: a phone's column with no width of its own grows past the window. */}
+            <div className="mx-auto max-w-7xl grid grid-cols-1 gap-4 lg:grid-cols-[20rem_1fr]">
               {/* Left rail: turn structure and life */}
               <aside>
                 <fieldset

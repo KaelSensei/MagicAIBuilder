@@ -5,7 +5,8 @@
  *   the wheel scrolls what does not fit;
  * - a second press on a basic land says where its number is set;
  * - the "Commander" search ends once a commander is chosen, so the next card joins the deck, and
- *   Undo brings back the commander a deliberate change replaced.
+ *   Undo brings back the commander a deliberate change replaced;
+ * - at 360 px, the playtest keeps everything inside its margins.
  *
  * All in the guest deck, which needs no account. The Scryfall stand-in answers every lookup.
  *
@@ -176,4 +177,37 @@ test("the Commander search ends with the pick, and Undo brings back a replaced c
   await page.keyboard.press("Control+z");
   await expect(commander(page, "Talrand, Sky Summoner")).toBeVisible();
   await expect(commander(page, "Gandalf the Grey")).toHaveCount(0);
+});
+
+test.describe("on a phone, in French", () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test("the playtest keeps everything inside its margins", async ({ page }) => {
+    await suppressOnboarding(page);
+    await page.goto("/fr/builder/guest");
+    await page.getByTitle("Tester ce deck").click();
+    const playtest = page.getByRole("dialog");
+    await playtest
+      .getByRole("button", { name: "Piocher la main de départ" })
+      .click();
+    await expect(
+      playtest.getByRole("button", { name: "Tour suivant" })
+    ).toBeVisible();
+
+    const cut = await playtest.evaluate((dialog) =>
+      Array.from(dialog.querySelectorAll("*")).flatMap((element) => {
+        if (!element.checkVisibility()) return [];
+        const { right, width } = element.getBoundingClientRect();
+        // The page's own margin is 16 px; its full-width frames fill the window.
+        const isFrame = width >= window.innerWidth - 1;
+        const spills =
+          element.matches("button") &&
+          element.scrollWidth > element.clientWidth + 1;
+        return spills || (!isFrame && right > window.innerWidth - 15)
+          ? [`${element.tagName} ${element.textContent}: ${right}`]
+          : [];
+      })
+    );
+    expect(cut).toEqual([]);
+  });
 });
