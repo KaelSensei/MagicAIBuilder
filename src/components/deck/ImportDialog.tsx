@@ -25,6 +25,7 @@ import { ImportNote } from "@/components/deck/ImportNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
+import { ImportZeroCopyLines } from "@/components/deck/ImportZeroCopyLines";
 import {
   importIntoDeck,
   NO_SHORTFALL,
@@ -146,6 +147,7 @@ function TextImportPreview({
       {joinsOpenDeck && <ImportIntoHeldDeck plan={plan} />}
       {joinsOpenDeck && <ImportHeldBasics plan={plan} />}
       <ImportLeftOutTags lines={preview.taggedLines ?? []} />
+      <ImportZeroCopyLines names={preview.zeroCopyNames ?? []} />
       <ul className="mt-2 max-h-32 overflow-y-auto text-[var(--text-secondary)]">
         {preview.cards.map((card, index) => (
           <li

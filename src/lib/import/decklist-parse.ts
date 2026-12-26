@@ -144,7 +144,8 @@ function parseDecklistCard(
 ): UrlImportCard | null {
   const match = /^(\d+)[xX]?\s+(\S.*)$/.exec(line);
   if (!match) return null;
-  const quantity = Math.min(Math.max(1, Number.parseInt(match[1], 10)), 99);
+  const quantity = Math.min(Number.parseInt(match[1], 10), 99);
+  if (quantity === 0) return null;
   const { name, printing, isCommander, tags } = readCardText(match[2]);
   if (!name) return null;
   const section = isCommander ? sectionOfMarked(listedIn, earlier) : listedIn;
@@ -171,7 +172,8 @@ function sectionAfterCard(section: DecklistSection, countedPartner: boolean): De
  *
  * @param text - the site's text; only its first 500 lines are read
  * @returns one entry per counted line, in order, with its section's role and zone and the printing
- *   the line names, `(SET) number`, and the tags left out of its name; lines without a count are skipped
+ *   the line names, `(SET) number`, and the tags left out of its name; lines without a count, or
+ *   with a count of 0, are skipped
  */
 export function parsePlainTextDecklist(text: string): UrlImportCard[] {
   const cards: UrlImportCard[] = [];

@@ -224,9 +224,8 @@ describe("parsePlainTextDecklist", () => {
   });
 
   it("clamps an absurd quantity instead of trusting it", () => {
-    const cards = parsePlainTextDecklist("999 Sol Ring\n0 Counterspell");
+    const cards = parsePlainTextDecklist("999 Sol Ring");
     expect(cards[0].quantity).toBe(99);
-    expect(cards[1].quantity).toBe(1);
   });
 
   it("stops after 500 lines, so a huge paste cannot pin the parser", () => {
@@ -290,6 +289,12 @@ describe("parsePlainTextDecklist", () => {
       { name: "Tymna the Weaver", isPartner: true },
       { name: "Island", quantity: 30, isPartner: false, zone: "main" },
       { name: "Negate", zone: "sideboard" },
+    ]);
+  });
+
+  it("adds no copy of a card listed with 0 copies", () => {
+    expect(parsePlainTextDecklist("0 Island\n1 Sol Ring")).toMatchObject([
+      { name: "Sol Ring", quantity: 1 },
     ]);
   });
 });

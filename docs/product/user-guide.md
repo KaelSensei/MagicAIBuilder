@@ -764,6 +764,9 @@ such as `Lands (37)` or `Terrains`, groups the cards of its zone and is not a ca
 with a number of copies is always a card. **Bulk Edit** and a deck fetched from its address read the
 same headings.
 
+A line with 0 copies, such as `0 Island`, adds nothing: the preview names it among the lines left out,
+and so does **Bulk Edit** after the save.
+
 An import keeps the printing its source names:
 
 - a line with a set code and a collector number, in either case:

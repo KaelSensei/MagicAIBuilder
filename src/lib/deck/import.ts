@@ -26,6 +26,8 @@ export interface ImportResult {
   cards: ImportedCard[];
   /** The lines whose site tags were left out, in order; absent when no line has one. */
   taggedLines?: TaggedLine[];
+  /** The cards of the lines that ask for 0 copies, left out, in order; absent when none does. */
+  zeroCopyNames?: string[];
   errors: string[];
 }
 
@@ -33,7 +35,6 @@ const MAX_LINES = 500;
 const MAX_NAME_LENGTH = 200;
 /** Most copies one decklist line may ask for. */
 export const MAX_QUANTITY = 99;
-const MIN_QUANTITY = 1;
 
 /** Strip HTML tags and control characters from a string */
 function sanitizeName(raw: string): string {
@@ -43,13 +44,6 @@ function sanitizeName(raw: string): string {
     .replaceAll(/[\p{Cc}\p{Cf}\p{Cs}]/gu, "") // controls and invisible formatting, not localized names
     .trim()
     .slice(0, MAX_NAME_LENGTH);
-}
-
-/** Clamp quantity to [1, 99] */
-function clampQuantity(n: number): number {
-  if (!Number.isFinite(n) || n < MIN_QUANTITY) return MIN_QUANTITY;
-  if (n > MAX_QUANTITY) return MAX_QUANTITY;
-  return Math.floor(n);
 }
 
 type ParseState = ImportResult & { section: DecklistSection };
@@ -100,11 +94,16 @@ function processImportLine(line: string, state: ParseState): void {
   const match = /^(\d+)[xX]?\s+(\S.*)$/.exec(line);
   const { text, isCommander, tags } = splitLineMarks(match ? match[2] : line);
   const { name: rawName, printing } = splitPrinting(text);
-  const quantity = match ? clampQuantity(Number.parseInt(match[1], 10)) : 1;
+  const quantity = match ? Math.min(Number.parseInt(match[1], 10), MAX_QUANTITY) : 1;
   const name = sanitizeName(rawName);
 
   if (!name) {
     if (match) state.errors.push(`Skipped empty card name on line: ${line.slice(0, 50)}`);
+    return;
+  }
+
+  if (quantity === 0) {
+    state.zeroCopyNames = [...(state.zeroCopyNames ?? []), name];
     return;
   }
 

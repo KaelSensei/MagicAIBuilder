@@ -15,6 +15,7 @@ import { cn } from "@/components/ui/utils";
 import { useDialogClosing } from "@/hooks/useDialogClosing";
 import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
+import { ImportZeroCopyLines } from "@/components/deck/ImportZeroCopyLines";
 import { decklistExample } from "@/lib/deck/decklist-example";
 import { getFormatConfig } from "@/lib/deck/formats";
 import { deckAsItsFormatReadsIt } from "@/lib/deck/leftover-commander";
@@ -109,8 +110,9 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
   const [typedText, setTypedText] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [message, setMessage] = useState("");
-  // The tags a saved list carried, which the deck does not keep.
+  // What a saved list carried that the deck does not keep: its tags, its lines with 0 copies.
   const [taggedLines, setTaggedLines] = useState<readonly TaggedLine[]>([]);
+  const [zeroCopyNames, setZeroCopyNames] = useState<readonly string[]>([]);
   // Runs once the dialog has closed, or as it reopens before that, so it
   // always opens on the deck as it is, without the text typed before a close.
   const resetContent = useCallback(() => {
@@ -118,6 +120,7 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
     setStatus("idle");
     setMessage("");
     setTaggedLines([]);
+    setZeroCopyNames([]);
   }, []);
   const closing = useDialogClosing(open, onOpenChange, resetContent);
   const focusReturn = useDialogFocusReturn();
@@ -208,9 +211,12 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
 
       setStatus("done");
       setMessage(t("bulkEdit.saved", { count: lineCount }));
-      if (parsed.taggedLines) {
+      const { taggedLines: tagged = [], zeroCopyNames: zeroCopies = [] } =
+        parsed;
+      if (tagged.length > 0 || zeroCopies.length > 0) {
         // Named under the saved line, which stays until the player has read it.
-        setTaggedLines(parsed.taggedLines);
+        setTaggedLines(tagged);
+        setZeroCopyNames(zeroCopies);
         return;
       }
       closing.closeSoon();
@@ -295,6 +301,7 @@ export function BulkEditModal({ deck, open, onOpenChange }: BulkEditModalProps) 
           {/* Status message */}
           {message && <SaveStatusMessage status={status} message={message} />}
           <ImportLeftOutTags lines={taggedLines} />
+          <ImportZeroCopyLines names={zeroCopyNames} />
 
           {/* Actions */}
           <div

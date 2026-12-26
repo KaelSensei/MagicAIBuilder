@@ -126,6 +126,21 @@ describe("BulkEditModal — closing after a save", () => {
     ).toBeInTheDocument();
   });
 
+  it("stays open after a save that left out lines with 0 copies, to name them", async () => {
+    renderOpenDialog();
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "1 Sol Ring\n0 Island" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByText("Saved 1 card successfully.");
+    advance(CLOSE_AFTER_SAVE_MS + RESET_AFTER_CLOSE_MS);
+
+    expect(
+      screen.getByText("Lines with 0 copies, left out: Island")
+    ).toBeInTheDocument();
+  });
+
   it("clears the saved line once it has closed, so the next opening starts afresh", async () => {
     renderOpenDialog();
     await saveWithoutSignet();

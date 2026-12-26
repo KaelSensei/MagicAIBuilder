@@ -373,6 +373,7 @@
       }
     },
     "leftOutTags": "Tags and labels left out, a deck does not keep them ({count, plural, one {# card} other {# cards}}): {tags}",
+    "zeroCopyLines": "Lines with 0 copies, left out: {names}",
     "heldDeck": {
       "joins": "The list joins “{name}”, which already holds cards.",
       "replaces": "The list’s commander or companion takes the place of: {names}."
