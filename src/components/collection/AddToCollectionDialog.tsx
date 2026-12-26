@@ -13,6 +13,7 @@ import { priceUsdOf } from "@/lib/scryfall/price";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal, ModalTitle } from "@/components/ui/Modal";
+import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 
 /**
@@ -242,7 +243,7 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
                 type="button"
                 key={card.id}
                 onClick={() => handleSelect(card)}
-                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-[var(--surface-hover)] transition-colors"
+                className="w-full flex [@media(pointer:coarse)]:min-h-11 items-center gap-2 px-3 py-2 text-sm text-left hover:bg-[var(--surface-hover)] transition-colors"
               >
                 <span className="flex-1 text-[var(--text-primary)] truncate">
                   {card.name}
@@ -267,7 +268,9 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
               <span className="text-xs text-[var(--text-secondary)] w-20">
                 {t("quantity")}
               </span>
-              <div className="flex items-center gap-2">
+              <div
+                className={cn("flex items-center gap-2", TOUCH_BUTTONS_INSIDE)}
+              >
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -293,7 +296,7 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
               <span className="text-xs text-[var(--text-secondary)] w-20">
                 {t("condition")}
               </span>
-              <div className="flex gap-1">
+              <div className={cn("flex flex-wrap gap-1", TOUCH_BUTTONS_INSIDE)}>
                 {CARD_CONDITIONS.map((c) => (
                   <button
                     type="button"
@@ -321,7 +324,7 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
                 type="button"
                 onClick={() => setFoil((f) => !f)}
                 className={cn(
-                  "rounded-[var(--radius-control)] border px-3 py-1 text-xs transition-colors",
+                  "[@media(pointer:coarse)]:min-h-11 rounded-[var(--radius-control)] border px-3 py-1 text-xs transition-colors",
                   foil
                     ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
                     : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)]"

@@ -38,7 +38,7 @@ export function SessionTimeoutPanel({
       <button
         type="button"
         onClick={onRetry}
-        className="flex items-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+        className="flex [@media(pointer:coarse)]:min-h-11 items-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
       >
         <RefreshCw className="h-4 w-4" />
         {t("home.retry")}
@@ -73,7 +73,7 @@ export function LoadFailedPanel({ onRetry }: { readonly onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="flex items-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)]"
+        className="flex [@media(pointer:coarse)]:min-h-11 items-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] shadow-[var(--lumen-shadow-sm)] transition-colors hover:bg-[var(--accent-hover)]"
       >
         <RefreshCw className="h-4 w-4" />
         {t("home.retry")}

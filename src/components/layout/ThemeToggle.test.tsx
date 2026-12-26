@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { useThemeStore } from "@/hooks/useTheme";
+import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
 import { ThemeToggle } from "./ThemeToggle";
 
 describe("ThemeToggle", () => {
@@ -40,5 +41,11 @@ describe("ThemeToggle", () => {
     expect(
       screen.getByRole("button", { name: "Use dark theme" })
     ).toHaveAttribute("data-state", "off");
+  });
+
+  it("gives each choice a thumb's size on a touch screen", () => {
+    renderWithIntl(<ThemeToggle />);
+
+    expect(screen.getByRole("group")).toHaveClass(TOUCH_BUTTONS_INSIDE);
   });
 });
