@@ -12,7 +12,7 @@
  * title is the full date and time in the viewer's locale. The update date reads
  * as relative ("2 days ago") up to {@link RELATIVE_UPDATE_LIMIT_DAYS} days old,
  * then as a date; the creation date always reads as a date. "Now" comes from
- * next-intl's `useNow`, so a provider or a test can fix it.
+ * `useTimeAgo`, which also keeps an update from reading as one to come.
  *
  * The relative text waits for the hydration. The server renders at one instant
  * and the browser hydrates at another, so around a unit boundary they would
@@ -25,9 +25,10 @@
  * @module components/deck/DeckDatesLine
  */
 import type { ReactNode } from "react";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
 import { useHasHydrated } from "@/hooks/useHasHydrated";
+import { useTimeAgo } from "@/hooks/useTimeAgo";
 
 /** A stored instant: a `Date` from the deck store or an ISO string from JSON. */
 export type DeckInstant = Date | string;
@@ -85,7 +86,7 @@ export function DeckDatesLine({
 }: DeckDatesLineProps) {
   const t = useTranslations("deck.dates");
   const format = useFormatter();
-  const now = useNow();
+  const { now, timeAgo } = useTimeAgo();
   const hasHydrated = useHasHydrated();
   const created = toInstant(createdAt);
   const updated = toInstant(updatedAt);
@@ -111,7 +112,7 @@ export function DeckDatesLine({
         <span>
           {hasHydrated && readsAsRelative(updated, now)
             ? t.rich("updatedAgo", {
-                ago: format.relativeTime(updated, now),
+                ago: timeAgo(updated),
                 time: timeOf(updated),
               })
             : t.rich("updatedOn", {

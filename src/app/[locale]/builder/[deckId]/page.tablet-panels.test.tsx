@@ -91,7 +91,10 @@ async function openBuilder(locale: TestLocale = "en"): Promise<UserEvent> {
     </AppRouterContext.Provider>,
     { session: null, locale }
   );
-  await screen.findByRole("heading", { level: 1, name: "Guest Deck" });
+  await screen.findByRole("heading", {
+    level: 1,
+    name: locale === "fr" ? "Deck invité" : "Guest Deck",
+  });
   return userEvent.setup();
 }
 

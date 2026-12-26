@@ -43,8 +43,13 @@ const PRIMER_LINK_CLASS =
  */
 const USER_LINK_REL = "nofollow ugc";
 
-const HEADING_CLASS =
-  "mb-2 mt-5 first:mt-0 font-semibold text-[var(--text-primary)] scroll-mt-20";
+/**
+ * An author's line breaks anywhere when nothing else fits: a web address has no
+ * space to break at, and one line of it made the page wider than a phone.
+ */
+const WRITTEN_TEXT_CLASS = "wrap-anywhere";
+
+const HEADING_CLASS = `${WRITTEN_TEXT_CLASS} mb-2 mt-5 first:mt-0 font-semibold text-[var(--text-primary)] scroll-mt-20`;
 
 /** An author's link, rendered as far as its classification allows it to lead. */
 function PrimerLink({
@@ -170,7 +175,7 @@ export function PrimerBlockView({
       const List = block.ordered ? "ol" : "ul";
       return (
         <List
-          className={`my-2 space-y-1 pl-5 text-sm text-[var(--text-secondary)] ${block.ordered ? "list-decimal" : "list-disc"}`}
+          className={`${WRITTEN_TEXT_CLASS} my-2 space-y-1 pl-5 text-sm text-[var(--text-secondary)] ${block.ordered ? "list-decimal" : "list-disc"}`}
         >
           {keyPrimerSiblings(block.items, primerInlineText).map(
             ({ key, node }) => (
@@ -184,7 +189,9 @@ export function PrimerBlockView({
     }
     case "paragraph":
       return (
-        <p className="my-2 text-sm leading-6 text-[var(--text-secondary)]">
+        <p
+          className={`${WRITTEN_TEXT_CLASS} my-2 text-sm leading-6 text-[var(--text-secondary)]`}
+        >
           <PrimerInlines content={block.content} cards={cards} />
         </p>
       );

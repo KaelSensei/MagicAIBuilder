@@ -1,5 +1,5 @@
 import type { Deck, DeckCard } from "./types";
-import { loadGuestDeck } from "./guest-deck";
+import { DEFAULT_GUEST_DECK_NAME, loadGuestDeck } from "./guest-deck";
 import { cardsFromZoneSource } from "./zone-source";
 import {
   createDeckWithCards,
@@ -17,7 +17,6 @@ const MAX_NAME_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 2000;
 const MAX_TAGS = 20;
 const MAX_TAG_LENGTH = 50;
-const FALLBACK_NAME = "Guest Deck";
 
 /** What the offer shows about the guest deck. */
 export interface GuestDeckSummary {
@@ -136,7 +135,7 @@ function claimCards(deck: Deck): AddCardPayload[] {
  */
 export function createDeckBodyOf(deck: Deck): CreateDeckWithCardsBody {
   return {
-    name: deck.name.trim().slice(0, MAX_NAME_LENGTH) || FALLBACK_NAME,
+    name: deck.name.trim().slice(0, MAX_NAME_LENGTH) || DEFAULT_GUEST_DECK_NAME,
     format: deck.format,
     targetBracket: deck.targetBracket,
     manualBracket: deck.manualBracket,
@@ -247,13 +246,23 @@ async function forgetClaimedGuestDeck(): Promise<void> {
  * deck in the browser, and trying again is safe because the idempotency key
  * returns the deck already written.
  *
+ * The key is made from the deck as it is stored, not from `shownName`, so a
+ * retry in another language returns the same deck.
+ *
  * @param deck - the guest deck to save
+ * @param shownName - the name the player reads on it, which the account keeps
  * @returns the saved deck, or a failure
  */
-export async function claimGuestDeck(deck: Deck): Promise<GuestClaimOutcome> {
+export async function claimGuestDeck(
+  deck: Deck,
+  shownName: string = deck.name
+): Promise<GuestClaimOutcome> {
   const body = createDeckBodyOf(deck);
   try {
-    const saved = await createDeckWithCards(body, guestClaimKey(body));
+    const saved = await createDeckWithCards(
+      { ...body, name: createDeckBodyOf({ ...deck, name: shownName }).name },
+      guestClaimKey(body)
+    );
     await forgetClaimedGuestDeck();
     return { kind: "saved", deckId: saved.id, deckName: saved.name };
   } catch (error) {

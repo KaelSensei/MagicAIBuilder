@@ -70,6 +70,12 @@ interface OpenQuestion extends Question {
   readonly rows: readonly ImportRow[];
 }
 
+/** A row that says which printing it means by its set and number. */
+type NumberedRow = ImportRow & {
+  readonly setCode: string;
+  readonly collectorNumber: string;
+};
+
 type Decision =
   | { readonly kind: "found"; readonly printing: StoredPrinting }
   | { readonly kind: "left-out"; readonly reason: LeftOutReason }
@@ -144,7 +150,13 @@ function settledBy(
   row: ImportRow,
   printing: CatalogPrinting
 ): Decision {
-  if ("name" in ask) return { kind: "left-out", reason: "ambiguous-printing" };
+  if ("name" in ask) {
+    // A name is the last question: a set and number, when given, matched nothing.
+    return {
+      kind: "left-out",
+      reason: namesByNumber(row) ? "unknown-printing" : "ambiguous-printing",
+    };
+  }
   if ("scryfallId" in ask) return { kind: "found", printing };
   const agrees =
     row.name === "" || printingNameKeys(printing).includes(cardNameKey(row.name));
@@ -153,11 +165,16 @@ function settledBy(
     : { kind: "left-out", reason: "other-card" };
 }
 
+/** Whether the row gives both halves of a printing's address. */
+function namesByNumber(row: ImportRow): row is NumberedRow {
+  return row.setCode !== null && row.collectorNumber !== null;
+}
+
 /** What can be asked about a row, the surest question first. */
 function questionsOf(row: ImportRow): readonly Question[] {
   const asks: PrintingAsk[] = [];
   if (row.scryfallId !== null) asks.push({ scryfallId: row.scryfallId });
-  if (row.setCode !== null && row.collectorNumber !== null) {
+  if (namesByNumber(row)) {
     asks.push({ setCode: row.setCode, collectorNumber: row.collectorNumber });
   }
   if (row.name !== "") {

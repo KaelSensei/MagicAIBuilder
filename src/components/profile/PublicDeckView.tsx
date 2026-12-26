@@ -89,7 +89,7 @@ function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
 
   return (
     <header>
-      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance text-[var(--text-primary)] md:text-[2.25rem]">
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance wrap-anywhere text-[var(--text-primary)] md:text-[2.25rem]">
         {deck.name}
       </h1>
       {commanderNames && commanderNames !== deck.name ? (

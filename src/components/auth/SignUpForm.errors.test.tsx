@@ -1,6 +1,6 @@
 /**
- * Characterization of what the sign-up form shows when `POST /api/auth/signup`
- * refuses (master plan ID-01) and what it shows when the answer cannot be read
+ * What the sign-up form shows when `POST /api/auth/signup` refuses, in the
+ * player's language and never in the route's own words (master plan ID-01), and what it shows when the answer cannot be read
  * as JSON (B2-14; server audit §6.10 and S3.19). The callback-URL
  * and Google paths live in `AuthCallbackUrl.test.tsx` and
  * `GoogleSignInFailure.test.tsx`.
@@ -43,7 +43,7 @@ vi.mock(
 );
 
 const ENDPOINT = "/api/auth/signup";
-const GENERIC_ERROR = "Failed to create account";
+const GENERIC_FR = "Échec de la création du compte";
 const UNAVAILABLE_EN =
   "We could not create your account. Try again in a moment.";
 const UNAVAILABLE_FR =
@@ -69,6 +69,30 @@ async function fillValidAccount() {
   await userEvent.type(
     screen.getByLabelText("Password"),
     "correct horse battery"
+  );
+}
+
+/** The same on the French page, submitted. */
+async function submitValidFrenchAccount() {
+  await userEvent.type(screen.getByLabelText("Nom"), "Ada");
+  await userEvent.type(screen.getByLabelText("E-mail"), "ada@example.test");
+  await userEvent.type(
+    screen.getByLabelText("Mot de passe"),
+    "correct horse battery"
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Créer un compte" })
+  );
+}
+
+/** The sign-up route declining with its own English `error` text. */
+function refusal(
+  status: number,
+  error: string,
+  headers: Readonly<Record<string, string>> = {}
+) {
+  return http.post(ENDPOINT, () =>
+    HttpResponse.json({ error }, { status, headers })
   );
 }
 
@@ -107,21 +131,14 @@ async function escapedRejectionsDuring(
 }
 
 describe("SignUpForm — JSON error answers", () => {
-  it("shows the server's message when the email is taken, and lets the player try again", async () => {
-    server.use(
-      http.post(ENDPOINT, () =>
-        HttpResponse.json(
-          { error: "An account with this email already exists" },
-          { status: 409 }
-        )
-      )
-    );
+  it("says the email is taken, and lets the player try again", async () => {
+    server.use(refusal(409, "An account with this email already exists"));
     renderWithProviders(<SignUpForm />);
 
     await submitValidAccount();
 
     expect(
-      await screen.findByText("An account with this email already exists")
+      await screen.findByText("An account with this email already exists.")
     ).toBeVisible();
     expect(
       screen.getByRole("alert").querySelector("[data-status='error']")
@@ -131,6 +148,48 @@ describe("SignUpForm — JSON error answers", () => {
     ).toBeEnabled();
     expect(signIn).not.toHaveBeenCalled();
   });
+
+  // The route answers in English, whatever the page's language.
+  it.each([
+    [
+      "a taken email",
+      refusal(409, "An account with this email already exists"),
+      "Un compte existe déjà avec cet e-mail.",
+    ],
+    [
+      "a refused field",
+      refusal(400, "Invalid input"),
+      "Vérifiez vos informations\u00a0: un nom de 100 caractères au plus, un e-mail comme vous@exemple.com et un mot de passe de 8 à 128 caractères.",
+    ],
+    [
+      "too many tries, with the wait",
+      refusal(429, "Too many signup attempts. Please try again later.", {
+        "Retry-After": "850",
+      }),
+      "Trop d’inscriptions depuis votre connexion. Réessayez dans 15 minutes.",
+    ],
+    [
+      "too many tries, without the wait",
+      refusal(429, "Too many signup attempts. Please try again later."),
+      "Trop d’inscriptions depuis votre connexion. Réessayez plus tard.",
+    ],
+    [
+      "a failure of the site",
+      refusal(500, "Failed to create account"),
+      UNAVAILABLE_FR,
+    ],
+    ["an answer it does not know", refusal(403, "Nope"), GENERIC_FR],
+  ])(
+    "tells a French player about %s in French",
+    async (_case, answer, text) => {
+      server.use(answer);
+      renderWithProviders(<SignUpForm />, { locale: "fr" });
+
+      await submitValidFrenchAccount();
+
+      expect((await screen.findByRole("alert")).textContent).toBe(text);
+    }
+  );
 
   it("shows only the summary of a validation refusal, not its details", async () => {
     server.use(
@@ -148,48 +207,10 @@ describe("SignUpForm — JSON error answers", () => {
 
     await submitValidAccount();
 
-    expect(await screen.findByText("Invalid input")).toBeVisible();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Check your details: a name of at most 100 characters, an email like you@example.com and a password of 8 to 128 characters."
+    );
     expect(screen.queryByText(/expected string/)).not.toBeInTheDocument();
-  });
-
-  it("shows the server's untranslated message as is, even under another locale (pinned; see B2-14)", async () => {
-    server.use(
-      http.post(ENDPOINT, () =>
-        HttpResponse.json(
-          { error: "Failed to create account" },
-          { status: 500 }
-        )
-      )
-    );
-    renderWithProviders(<SignUpForm />, { locale: "fr" });
-
-    await userEvent.type(screen.getByLabelText("Nom"), "Ada");
-    await userEvent.type(screen.getByLabelText("E-mail"), "ada@example.test");
-    await userEvent.type(
-      screen.getByLabelText("Mot de passe"),
-      "correct horse battery"
-    );
-    await userEvent.click(
-      screen.getByRole("button", { name: "Créer un compte" })
-    );
-
-    expect(await screen.findByText("Failed to create account")).toBeVisible();
-  });
-
-  it("falls back to the generic message when the JSON error body has no `error`", async () => {
-    server.use(
-      http.post(ENDPOINT, () =>
-        HttpResponse.json({ message: "nope" }, { status: 400 })
-      )
-    );
-    renderWithProviders(<SignUpForm />);
-
-    await submitValidAccount();
-
-    expect(await screen.findByText(GENERIC_ERROR)).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Create Account" })
-    ).toBeEnabled();
   });
 
   it("clears the previous error when the player submits again", async () => {
@@ -207,7 +228,7 @@ describe("SignUpForm — JSON error answers", () => {
     signIn.mockResolvedValue({ error: "CredentialsSignin" });
     renderWithProviders(<SignUpForm />);
     await submitValidAccount();
-    await screen.findByText("An account with this email already exists");
+    await screen.findByText("An account with this email already exists.");
 
     await userEvent.click(
       screen.getByRole("button", { name: "Create Account" })
@@ -219,7 +240,7 @@ describe("SignUpForm — JSON error answers", () => {
       )
     ).toBeVisible();
     expect(
-      screen.queryByText("An account with this email already exists")
+      screen.queryByText("An account with this email already exists.")
     ).not.toBeInTheDocument();
   });
 });

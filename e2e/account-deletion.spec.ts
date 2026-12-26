@@ -12,44 +12,16 @@
  *
  * @module e2e/account-deletion
  */
-import type { APIRequestContext, Browser, Page } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { createDeckThroughApi, publishDeckThroughApi } from "./helpers";
+import { newPlayer, PASSWORD, signIn } from "./new-player";
 import { expectNoHorizontalScroll } from "./phone/phone-gate";
 
-const PASSWORD = "a-long-test-password";
+/** Where this spec's players sign up from. */
+const ADDRESS = "203.0.113.38";
 const DESKTOP = { width: 1280, height: 900 } as const;
 const NARROW_PHONE = { width: 360, height: 780 } as const;
-
-interface Player {
-  readonly name: string;
-  readonly email: string;
-}
-
-/** Signs a new player up and in, in a browser of their own. */
-async function newPlayer(browser: Browser, player: Player): Promise<Page> {
-  const context = await browser.newContext({ viewport: DESKTOP });
-  const page = await context.newPage();
-  const created = await page.request.post("/api/auth/signup", {
-    data: { ...player, password: PASSWORD },
-    // An address of its own: sign-ups are limited per address, suite-wide.
-    headers: { "x-real-ip": "203.0.113.38" },
-  });
-  expect(created.status(), await created.text()).toBe(201);
-  await signIn(page, player.email);
-  await page.waitForURL(/\/decks$/);
-  // No start panel over the pages of a new account.
-  expect((await page.request.post("/api/user/onboarding")).ok()).toBe(true);
-  return page;
-}
-
-async function signIn(page: Page, email: string): Promise<void> {
-  await page.goto("/auth/signin");
-  await page.fill("#email", email);
-  await page.fill("#password", PASSWORD);
-  // By the keyboard: the button's words follow the language last visited.
-  await page.press("#password", "Enter");
-}
 
 async function comment(
   request: APIRequestContext,
@@ -84,10 +56,12 @@ test("a deleted account is gone, and what others wrote and copied stays", async 
   const leaver = await newPlayer(browser, {
     name: "Ada Partante",
     email: leaverEmail,
+    address: ADDRESS,
   });
   const other = await newPlayer(browser, {
     name: "Grace",
     email: `other-${run}@test.local`,
+    address: ADDRESS,
   });
   const capture = async (page: Page, name: string) => {
     const shot = (size: string, fullPage = false) =>

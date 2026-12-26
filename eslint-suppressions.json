@@ -362,11 +362,6 @@
       "count": 1
     }
   },
-  "src/components/auth/OAuthAccountNotLinked.test.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/components/auth/SignInForm.tsx": {
     "max-lines-per-function": {
       "count": 1
