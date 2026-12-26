@@ -19,6 +19,10 @@ import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
 import type { FollowViewer } from "@/lib/social/follow-rules";
 import type { PublicProfile } from "@/lib/social/public-profile";
+import {
+  imageLoadingAt,
+  LIBRARY_FIRST_SCREEN,
+} from "@/lib/ui/first-screen-images";
 
 interface PublicProfileViewProps {
   readonly profile: PublicProfile;
@@ -104,7 +108,7 @@ export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
           </p>
         ) : (
           <div className={LIBRARY_GRID_CLASS}>
-            {profile.decks.map((deck) => {
+            {profile.decks.map((deck, index) => {
               const commander = deck.cards[0];
               const bracket = printedTargetBracket(deck);
               return (
@@ -118,6 +122,7 @@ export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
                     {commander?.artCropUri ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
+                        {...imageLoadingAt(index, LIBRARY_FIRST_SCREEN)}
                         src={normalizeScryfallImageUrl(commander.artCropUri)}
                         alt={commander.name}
                         className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"

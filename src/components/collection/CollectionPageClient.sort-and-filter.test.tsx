@@ -85,6 +85,32 @@ beforeEach(() => {
 
 afterEach(restoreBrowserStorage);
 
+describe("the images of the grid", () => {
+  it("load at once for the first row, a phone's two cards first, and as the player reaches them for the others", async () => {
+    thePlayerOwns(
+      Array.from({ length: 10 }, (_, index) =>
+        owned(`Card ${index}`, {
+          imageUri: `https://cards.scryfall.io/grid/front/d/0/${index}.webp`,
+        })
+      )
+    );
+    const { user } = await openCollection();
+    await user.click(screen.getByRole("button", { name: "Grid view" }));
+
+    const images = screen.getAllByRole("img", { name: /^Card \d$/ });
+    expect(
+      images.map((image) => [
+        image.getAttribute("loading"),
+        image.getAttribute("fetchpriority"),
+      ])
+    ).toEqual([
+      ...Array.from({ length: 2 }, () => ["eager", "high"]),
+      ...Array.from({ length: 6 }, () => ["eager", null]),
+      ...Array.from({ length: 2 }, () => ["lazy", null]),
+    ]);
+  });
+});
+
 describe("the order of the collection", () => {
   it("puts the most valuable cards first, all copies counted, and unknown prices last", async () => {
     thePlayerOwns(FOUR_CARDS);

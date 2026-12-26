@@ -23,6 +23,7 @@ import type { Deck } from "@/lib/deck/types";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
+import { WHEN_REACHED, type ImageLoading } from "@/lib/ui/first-screen-images";
 import { LibraryBracketTag } from "./LibraryBracketTag";
 import { DeckCardActions } from "./DeckCardActions";
 
@@ -32,6 +33,8 @@ interface HomeDeckCardProps {
   readonly onDuplicate: (e: React.MouseEvent, id: string) => void;
   readonly deletingId: string | null;
   readonly duplicatingId: string | null;
+  /** When the art loads: at once on the first screen, else as the player reaches it. */
+  readonly artLoading?: ImageLoading;
 }
 
 type HomeDeckManaColor = "W" | "U" | "B" | "R" | "G" | "C";
@@ -68,6 +71,7 @@ export function getDeckPresentationManaColors(
  * @param props.onDuplicate Called with the click and the deck id; never navigates.
  * @param props.deletingId The deck whose deletion is in flight, if any.
  * @param props.duplicatingId The deck whose duplication is in flight, if any.
+ * @param props.artLoading When the art loads; lazily unless told otherwise.
  */
 export function HomeDeckCard({
   deck,
@@ -75,6 +79,7 @@ export function HomeDeckCard({
   onDuplicate,
   deletingId,
   duplicatingId,
+  artLoading = WHEN_REACHED,
 }: HomeDeckCardProps) {
   const artUri = deck.commander?.artCropUri;
   const manaColors = useMemo(() => getDeckPresentationManaColors(deck), [deck]);
@@ -98,11 +103,10 @@ export function HomeDeckCard({
           illustration stays whole. 11 / 8 is the ratio of a Scryfall art crop. */}
       <div className="aspect-[11/8] overflow-hidden rounded-[var(--lumen-radius-lg)] bg-[var(--surface-elevated)]">
         {artUri ? (
-          // Lazy: the library lists every deck, and most are below the window.
           // eslint-disable-next-line @next/next/no-img-element -- Scryfall serves the sized WebP already
           <img
             data-testid="deck-art"
-            loading="lazy"
+            {...artLoading}
             src={normalizeScryfallImageUrl(artUri)}
             alt=""
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"

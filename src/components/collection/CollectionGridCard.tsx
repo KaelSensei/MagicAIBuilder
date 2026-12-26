@@ -12,10 +12,16 @@ import { useTranslations } from "next-intl";
 import { Image as ImageIcon } from "lucide-react";
 import { CardImage } from "@/components/card/CardImage";
 import { cn } from "@/components/ui/utils";
+import type { ImageLoading } from "@/lib/ui/first-screen-images";
 import { CollectionQuantityControl } from "./CollectionQuantityControl";
 import { PrintingDeckUsage } from "./PrintingDeckUsage";
 import type { CollectionRowProps } from "./collection-row-props";
 import { useRowPrices } from "./useRowPrices";
+
+interface CollectionGridCardProps extends CollectionRowProps {
+  /** When the image loads; as the player reaches it unless told otherwise. */
+  readonly imageLoading?: ImageLoading;
+}
 
 /** The figure the grid is ordered by, under the card's name. */
 const FIGURE_CLASS = "text-xs text-[var(--text-secondary)] tabular-nums";
@@ -42,7 +48,8 @@ export const CollectionGridCard = memo(function CollectionGridCard({
   onRemove,
   onQuantityChange,
   onOpenPrintings,
-}: CollectionRowProps) {
+  imageLoading,
+}: CollectionGridCardProps) {
   const t = useTranslations("collection");
   const { allCopies, oneCopy } = useRowPrices(card);
   return (
@@ -53,6 +60,7 @@ export const CollectionGridCard = memo(function CollectionGridCard({
             imageUri={card.imageUri}
             name={card.name}
             className="w-full"
+            imageLoading={imageLoading}
           />
         ) : (
           <div className="flex aspect-[488/680] items-center justify-center rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)]">

@@ -126,6 +126,34 @@ async function openLibrary(locale: TestLocale = "en"): Promise<void> {
 }
 
 describe("My Decks beyond one page of the listing", () => {
+  it("loads the first row's art at once, the two decks a phone shows first, and the rest of the library as the player reaches it", async () => {
+    library = library.map((deck) => ({
+      ...deck,
+      cards: [
+        {
+          ...commanderRow(deck.id, ["R"]),
+          artCropUri: `https://cards.scryfall.io/art/front/d/0/${deck.id}.webp`,
+        },
+      ],
+    }));
+    await openLibrary();
+    await waitFor(() => expect(shownDecks()).toHaveLength(LIBRARY_SIZE));
+
+    const art = screen.getAllByTestId("deck-art");
+    expect(
+      art.map((image) => [
+        image.getAttribute("loading"),
+        image.getAttribute("fetchpriority"),
+      ])
+    ).toEqual([
+      ["eager", "high"],
+      ["eager", "high"],
+      ["eager", null],
+      ["eager", null],
+      ...Array.from({ length: LIBRARY_SIZE - 4 }, () => ["lazy", null]),
+    ]);
+  });
+
   it("lists every deck of a 63-deck library and counts them all", async () => {
     await openLibrary();
 

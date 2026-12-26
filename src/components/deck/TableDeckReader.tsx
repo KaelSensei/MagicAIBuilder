@@ -40,7 +40,7 @@ function CommandZone({
             onClick={() => onShow(card)}
             className="block w-full rounded-[var(--radius-card)] text-left"
           >
-            <WholeCard name={card.name} imageUri={card.imageUri} />
+            <WholeCard name={card.name} imageUri={card.imageUri} loadsFirst />
           </button>
           <p className="pt-1.5 text-[0.8125rem] text-[var(--text-secondary)]">
             {/* CR 702.124a: a partner is a commander too. */}
