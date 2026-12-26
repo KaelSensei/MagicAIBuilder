@@ -171,7 +171,9 @@
       "nameTaken": "Vous avez déjà un dossier de ce nom.",
       "folderMissing": "Ce dossier n’existe plus.",
       "signedOut": "Votre session a expiré. Reconnectez-vous pour organiser vos decks."
-    }
+    },
+    "savedDecks": "Decks enregistrés",
+    "officialPrecons": "Precons officiels"
   },
   "comparison": {
     "toggle": "Comparer",

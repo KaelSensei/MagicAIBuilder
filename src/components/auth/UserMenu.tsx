@@ -6,6 +6,8 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
   BarChart3,
+  Bell,
+  Bookmark,
   BookOpen,
   Download,
   KeyRound,
@@ -142,6 +144,15 @@ export function UserMenu() {
           </Link>
 
           <Link
+            href="/saved-decks"
+            onClick={handleClose}
+            className="flex items-center gap-2 px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          >
+            <Bookmark className="w-4 h-4" />
+            {t("userMenu.savedDecks")}
+          </Link>
+
+          <Link
             href="/settings/api-keys"
             onClick={handleClose}
             className="flex items-center gap-2 px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
@@ -157,6 +168,15 @@ export function UserMenu() {
           >
             <UserCog className="w-4 h-4" />
             {t("userMenu.account")}
+          </Link>
+
+          <Link
+            href="/settings/notifications"
+            onClick={handleClose}
+            className="flex items-center gap-2 px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          >
+            <Bell className="w-4 h-4" />
+            {t("userMenu.notifications")}
           </Link>
 
           {/* The install help sits with the settings pages (I-40 requirement 2.5). */}

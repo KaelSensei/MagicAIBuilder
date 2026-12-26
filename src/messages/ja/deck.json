@@ -171,7 +171,9 @@
       "nameTaken": "You already have a folder with this name.",
       "folderMissing": "This folder no longer exists.",
       "signedOut": "Your session has ended. Sign in again to organize your decks."
-    }
+    },
+    "savedDecks": "Saved decks",
+    "officialPrecons": "Official precons"
   },
   "comparison": {
     "toggle": "Compare",

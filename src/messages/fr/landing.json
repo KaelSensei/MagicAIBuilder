@@ -55,9 +55,10 @@
   "share": {
     "title": "Partager le travail",
     "description": "Gardez un deck privé pendant que vous y travaillez. Publiez un lien en lecture seule quand il est prêt.",
-    "detail": "Parcourez les decks de la communauté par commandant, avec la liste des Game Changers et les règles complètes à portée de clic.",
+    "detail": "Ouvrez un deck pour voir les decks publics du même commandant. Les precons officiels, la liste des Game Changers et les règles complètes sont à portée de clic.",
     "gameChangers": "Voir les Game Changers",
-    "rules": "Lire les règles complètes"
+    "rules": "Lire les règles complètes",
+    "precons": "Voir les precons officiels"
   },
   "cta": {
     "heading": "Quel sera votre prochain deck ?"

@@ -55,9 +55,10 @@
   "share": {
     "title": "Share the work",
     "description": "Keep a deck private while you work on it. Publish a read-only link when it is ready.",
-    "detail": "Browse community decks by commander, with the Game Changers list and the comprehensive rules one click away.",
+    "detail": "Open a deck to see public decks with the same commander. The official precons, the Game Changers list and the comprehensive rules are one click away.",
     "gameChangers": "Browse Game Changers",
-    "rules": "Read comprehensive rules"
+    "rules": "Read comprehensive rules",
+    "precons": "Browse the official precons"
   },
   "cta": {
     "heading": "What are you building next?"
