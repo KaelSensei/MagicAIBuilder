@@ -512,7 +512,9 @@ When you open the printing selector, the app looks for printings of that card in
 
 **Your deck shows its cards under their printed names** too, in every view and in the command zone, when a printing exists in your language. Both faces of a double-faced card take theirs.
 
-**Card names stay English in search results, imports and exports.** This is deliberate: deck lists need to stay portable between tools, and searching for a card by its English name has to keep working whatever your interface language is.
+**A card's printed name finds it** when the site is in your language. On the French site, "Elfes de Llanowar" finds Llanowar Elves in the card search, in quick add and in a pasted decklist. The English name is tried first: French names are looked for only when it finds no card. In the card search, that second look does not run while **Collection only** is on.
+
+**Card names stay English in search results and exports, and in what a deck stores.** This is deliberate: deck lists need to stay portable between tools, and searching for a card by its English name has to keep working whatever your interface language is.
 
 ### Recording How a Playtest Went
 
@@ -776,6 +778,11 @@ Headings are read in English and in French, with or without a count: `Commander`
 such as `Lands (37)` or `Terrains`, groups the cards of its zone and is not a card. A line that starts
 with a number of copies is always a card. **Bulk Edit** and a deck fetched from its address read the
 same headings.
+
+On the French site, a pasted line may name its card in French: `1 Contresort`. The preview lists the
+card each French name became before anything is added. When several cards share the name, the preview
+offers them and adds none until you press one. A deck fetched from its address and **Bulk Edit** read
+English names only.
 
 A line with 0 copies, such as `0 Island`, adds nothing: the preview names it among the lines left out,
 and so does **Bulk Edit** after the save.

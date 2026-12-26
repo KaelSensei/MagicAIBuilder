@@ -20,7 +20,7 @@ import { z } from "zod";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck } from "@/lib/deck/types";
 import { logger } from "@/lib/logger";
-import type { ScryfallCard } from "@/lib/scryfall/types";
+import { EMPTY_SEARCH_RESPONSE, type ScryfallCard } from "@/lib/scryfall/types";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
@@ -118,6 +118,10 @@ const api = createInMemoryDeckApi();
 const server = setupMsw(
   ...deckApiHandlers(api),
   http.get("*/cards/named", ({ request }) => namedAnswer(request.url)),
+  // No name here is printed on a French card: that reading has its own suite.
+  http.get("*/api/cache/search", () =>
+    HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
+  ),
   http.get("*/cards/autocomplete", ({ request }) => {
     const start = new URL(request.url).searchParams.get("q") ?? "";
     const data = [...new Set(CATALOG.map(({ name }) => name))].filter((name) =>
