@@ -36,6 +36,7 @@ import type {
   WriteDeck,
 } from "./deck-write-keeper";
 import { DroppedDeckWriteError } from "./deck-write-queue";
+import { standingOf, type HeldWrite } from "./held-write";
 
 /**
  * How long to wait before each new attempt, in ms: a hiccup is over in a
@@ -80,33 +81,11 @@ export interface SavingPause {
   readonly subscribe: (onChange: () => void) => () => void;
 }
 
-/** A write in line, whatever its answer is. */
-interface HeldWrite {
-  /** The rank of the edit among all the edits made, so that an older value never lands last. */
-  readonly order: number;
-  /** The deck, and the version the next attempt carries. */
-  target: DeckWriteTarget;
-  readonly repeatable: boolean;
-  /** Whether an attempt went out whose outcome is unknown. */
-  mayBeSaved: boolean;
-  /** Whether the server already refused a second attempt as stale. */
-  wasStale: boolean;
-  failuresBesideAGoodRead: number;
-  /** Sends the write, and answers its caller when it is saved. */
-  readonly send: (target: DeckWriteTarget) => Promise<void>;
-  /** Answers the caller from the deck read back; false when the deck does not hold the edit. */
-  readonly answerFrom: (deck: ApiDeck) => boolean;
-  readonly giveUp: (error: unknown) => void;
-}
-
 /** An edit, and its rank among all the edits made. */
 interface RankedEdit<Answer> {
   readonly order: number;
   readonly edit: DeckEdit<Answer>;
 }
-
-/** Where a held write stands, once the deck was read back. */
-type Standing = "saved" | "not-saved" | "conflict";
 
 const WORKS: SavingState = { kind: "works" };
 
@@ -123,24 +102,6 @@ function distinct(subjects: Iterable<EditSubject>): readonly EditSubject[] {
     if (!byName.has(key)) byName.set(key, subject);
   }
   return [...byName.values()];
-}
-
-/** Tells whether the write landed, from the deck as the server holds it now. */
-function standingOf(held: HeldWrite, deck: ApiDeck): Standing {
-  if (held.repeatable) return "not-saved";
-  const { deckId, expectedVersion } = held.target;
-  if (expectedVersion === undefined) {
-    // A deck created in this page carries no version until its first write is
-    // answered. The one just read makes the next attempt land at most once.
-    if (held.answerFrom(deck)) return "saved";
-    held.target = { deckId, expectedVersion: deck.version };
-    return "not-saved";
-  }
-  if (deck.version === expectedVersion) return "not-saved";
-  // One version on is this write, or another tab's: the edit itself can tell.
-  return deck.version === expectedVersion + 1 && held.answerFrom(deck)
-    ? "saved"
-    : "conflict";
 }
 
 /** The line of waiting writes, and when each is sent again. */
