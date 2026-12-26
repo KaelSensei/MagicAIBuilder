@@ -6,14 +6,16 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Button } from "./Button";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "./target-size";
 
 /**
  * What every button carries, whatever its variant and size. Keyboard
  * focus is the shared `--focus-ring` outline (design audit S1); it was an
- * `--accent` ring, at 2.76:1 on the dark surface.
+ * `--accent` ring, at 2.76:1 on the dark surface. Under a finger every button
+ * is 44 px high (I-117 requirement 6.1).
  */
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-1.5 font-medium transition-colors outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 [@media(pointer:coarse)]:min-h-11 font-medium transition-colors outline-[var(--focus-ring)] [outline-width:2px] outline-offset-2 focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50";
 
 /** One class list, for the exact form of `toHaveClass`, which takes a single string. */
 function classList(...parts: readonly string[]): string {
@@ -80,6 +82,15 @@ describe("Button", () => {
         "mt-2"
       ),
       { exact: true }
+    );
+  });
+
+  it("is a square a thumb can press when it holds an icon alone", () => {
+    render(<Button size="icon" aria-label="Close" />);
+
+    expect(screen.getByRole("button", { name: "Close" })).toHaveClass(
+      TOUCH_MIN_HEIGHT,
+      TOUCH_MIN_WIDTH
     );
   });
 });

@@ -85,8 +85,8 @@ function CardNameList({ label, names, onChange }: Readonly<CardNameListProps>) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <fieldset className="flex flex-col gap-2">
+    <form onSubmit={handleSubmit} className="min-w-0">
+      <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-1 text-xs font-medium text-[var(--text-secondary)]">
           {label}
         </legend>
@@ -97,7 +97,7 @@ function CardNameList({ label, names, onChange }: Readonly<CardNameListProps>) {
             placeholder={t("home.cardFilter.placeholder")}
             aria-label={label}
             disabled={full}
-            className="min-w-0 flex-1"
+            className="w-full min-w-0 flex-1"
           />
           <button
             type="submit"

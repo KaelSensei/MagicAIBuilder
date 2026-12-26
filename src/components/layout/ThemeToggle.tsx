@@ -9,6 +9,7 @@ import {
   SegmentedControl,
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
+import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
 
 const THEME_OPTIONS = [
   { preference: "light", Icon: Sun },
@@ -56,7 +57,8 @@ function readSystemPrefersDark(): boolean {
  * An explicit light or dark choice stays put; system follows the OS.
  * A segmented control of three icons, each named for screen readers; the
  * chosen one is raised and outlined rather than only recoloured (design audit
- * S3: the chosen icon differed by 1.18:1).
+ * S3: the chosen icon differed by 1.18:1). Each is 28 px for a mouse and 44 px
+ * under a finger (I-117 requirement 6.1).
  *
  * @returns the segmented theme control
  */
@@ -86,7 +88,7 @@ export function ThemeToggle() {
       options={options}
       value={preference}
       onChange={handleSelect}
-      className="bg-transparent"
+      className={`bg-transparent ${TOUCH_BUTTONS_INSIDE}`}
     />
   );
 }

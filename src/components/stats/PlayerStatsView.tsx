@@ -68,7 +68,7 @@ export function PlayerStatsView({
                 id={pickerId}
                 value={year}
                 onChange={(event) => setYear(Number(event.target.value))}
-                className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1"
+                className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 [@media(pointer:coarse)]:min-h-11"
               >
                 {years.map((option) => (
                   <option key={option} value={option}>
@@ -80,7 +80,7 @@ export function PlayerStatsView({
           )}
           <SegmentedControl
             aria-label={t("scope.label")}
-            size="md"
+            size="touch"
             className="border border-[var(--border)]"
             options={[
               { value: "active", label: t("scope.active") },
@@ -97,7 +97,7 @@ export function PlayerStatsView({
           <button
             type="button"
             onClick={() => void query.refetch()}
-            className="rounded border border-[var(--line)] px-3 py-1 hover:border-[var(--border)]"
+            className="rounded border border-[var(--line)] px-3 py-1 [@media(pointer:coarse)]:min-h-11 hover:border-[var(--border)]"
           >
             {t("retry")}
           </button>
