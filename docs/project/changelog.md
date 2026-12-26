@@ -9,9 +9,23 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### 2026-12-25 and 2026-12-26: a new player opens an official deck without an account, five precons have their page, a panel shows the card under the pointer, a tablet has two panels, statuses are told by icon and words, and every page is lighter
+
+- **Sample decks.** The landing page offers a visitor three equal starts: a guest deck, a list to import, a sample. A sample is Calling All Angels or Tramplesaurus Rex, two official lists chosen by us, not a measured level. It opens in one press, signed out or signed in, as a labelled copy. A guest deck that holds cards is set aside in the browser first and can be opened again; an unchanged sample is replaced (I-39 slices 7 and 8, #2354). Decks set aside stay in that browser and are not offered to the account at sign-in.
+- **The five Foundations Commander decks** fill the precon catalogue: 100 cards each, read once from MTGJSON 5.3.0+20261225 under its MIT licence (notice in `LEGAL.md`). Their names and counts equal Wizards' own page, and Scryfall knows the 326 printings, all legal in Commander (I-67 slice 13, partly, #2352).
+- **Each precon has a page**, `/precons/<id>`: the full list, the commander's picture, "Open as my own deck", and "What I changed", which compares a deck the player chooses with the sealed list, by card name (I-17 slice 2, #2355). `/precons/lines/<set code>` puts the decks of one line side by side (I-106 slice 2, #2343).
+- In the builder, a **card panel** (key P) shows the card reached by pointer or keyboard, in every view, from 1024 px (I-37 slice 4, #2350).
+- A tablet held upright (768 to 1023 px) shows two panels, the deck beside the search or the statistics; `/` brings the search back on a phone and a tablet (I-117 slice 8, #2348).
+- Statuses are told by an icon and words as well as a colour, readable in both themes: the deck's panels and warnings (#2344), the import, the wizard and the deck dialogs (#2345), the collection, the community pages and the settings (#2351). The rest is I-49 slice 7.
+- Every page's first load is about 38 kB lighter, compressed: the error recorder arrives once the page is idle, so an error before that is reported without a replay. The builder goes from about 493 to 454 kB, and its budget from 493,600 to 457,700 bytes (I-71 slice 7, #2349).
+- The first images of a profile, My Decks, the collection and both table views load with the page, the others as the reader reaches them (I-71 slice 7, #2353). The time gained was not measured on a real phone.
+- An address that names no file answers 404 instead of 500 (#2346). The fault was seen on the live site and did not show on the test build: check `/sw.js` after the release.
+- Six of the seven SonarCloud findings on release 0.2.0 are cleared (#2347); the seventh asks for an API Next.js still calls experimental.
+- Released: 0.2.0 on 2026-12-25, `dev` to `staging` by #2342 (419 browser tests passed) and `staging` to `main` by #2339, with no migration. By the owner's decision, the production database was not checked for that release.
+
 ## [0.2.0] — 2026-12-25
 
-The first numbered release since 0.1.0: everything below, down to that version. No database migration beyond those already in production.
+The first numbered release since 0.1.0: everything below, down to that version, and #2340 (quick add, no change on screen) and #2341 (the page the server sent stays on screen when the session arrives early). No database migration beyond those already in production.
 
 ### 2026-12-24 and 2026-12-25: Duel Commander is a format, opening hands are simulated and compared with a saved version, the deck shows as a table, a change of copies can be undone, the collection filters by set, quick add opens another deck and runs commands, a deck can be read with no connection, and the pages are lighter
 
