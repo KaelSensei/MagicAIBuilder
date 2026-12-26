@@ -821,7 +821,9 @@ a private deck, an empty one, a site that blocks automated access or does not
 answer, or too many imports in a minute. Pasting the list always works.
 
 An import adds to what the deck already holds: `10 Forest` in a deck with 5
-Forest makes 15, and `4 Negate` joins the Negate already there. Basic lands have
+Forest makes 15, and `4 Negate` joins the Negate already there. Two lines for the
+same card in the same zone are added together: the preview names the cards that stand on several
+lines, and the result counts the copies the deck took. Basic lands have
 no copy limit, so importing the same list twice adds them twice: the preview
 names each basic the deck already holds, with the copies held, added and
 reached. Over a deck that holds cards, the preview also names the deck the list

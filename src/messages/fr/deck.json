@@ -456,8 +456,8 @@
       "cancelPreview": "Annuler l’aperçu",
       "previewSummary": "{name} depuis {source} : {cards, plural, one {# carte} other {# cartes}} dans {zones, plural, one {# zone} other {# zones}}.",
       "commanders": "Commandants : {names}",
-      "duplicates": "Doublons à décider : {names}",
-      "noDuplicates": "Aucun doublon à décider.",
+      "duplicates": "Cartes présentes sur plusieurs lignes : {names}. Les exemplaires d’une même zone sont additionnés.",
+      "noDuplicates": "Aucune carte n’est sur plusieurs lignes.",
       "zones": "Principal {main} · Réserve {sideboard} · À considérer {maybeboard}"
     }
   },

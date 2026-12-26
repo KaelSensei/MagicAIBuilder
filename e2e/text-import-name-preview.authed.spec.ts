@@ -195,7 +195,7 @@ test("an import from My Decks creates its deck in the format chosen, where a Com
     .parse(await (await created).json());
   seededDeck.adopt(deckId);
   await expect(
-    dialog.getByText("Successfully imported 2 cards.")
+    dialog.getByText("Successfully imported 5 cards.")
   ).toBeVisible();
 
   expect(await savedDeck(request, deckId)).toEqual({

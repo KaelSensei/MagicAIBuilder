@@ -75,7 +75,7 @@ test("a pasted list adds its copies to the rows the deck holds, says which were 
   await dialog.getByRole("button", { name: "Import this preview" }).click();
 
   await expect(
-    dialog.getByText("Successfully imported 2 cards.")
+    dialog.getByText("Successfully imported 11 cards.")
   ).toBeVisible();
   await expect(
     dialog.getByText(
