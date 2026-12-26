@@ -145,6 +145,7 @@ export const ROUTE_LIMITS: readonly RouteLimitDeclaration[] = [
   unlimited("user/init"),
   unlimited("user/notification-preferences"),
   unlimited("user/onboarding"),
+  // DELETE counts password attempts with sign-in's limits (`auth/password-attempt.ts`).
   unlimited("user/profile"),
   limited("user/stats", 30),
   unlimited("user/username"),

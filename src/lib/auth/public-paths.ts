@@ -38,6 +38,7 @@ const PUBLIC_EXACT_PAGE_PATHS: ReadonlySet<string> = new Set([
   "/",
   "/builder/guest",
   "/api-changelog",
+  "/account-deleted", // where a deleted account's browser lands, signed out (I-38)
   "/install", // install help, linked from the landing page (I-40 slice 3)
 ]);
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { afterEach, describe, it, expect, vi, beforeEach } from "vitest";
 
 // Set env vars before import
 vi.stubEnv("GOOGLE_CLIENT_ID", "test-google-id");
@@ -45,6 +45,87 @@ describe("edgeAuthConfig.callbacks.jwt", () => {
       user: undefined,
     } as unknown as Parameters<typeof jwtCallback>[0]);
     expect(result.id).toBe("existing-id");
+  });
+});
+
+describe("when a session says its owner signed in", () => {
+  const { jwt, session } = edgeAuthConfig.callbacks;
+  const NOW = Date.UTC(2026, 11, 26, 12);
+  const USER = { id: "user-1", email: "Ada@test.com" };
+  type JwtParams = Parameters<typeof jwt>[0];
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NOW });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** A sign-in through Google with the address Google gives. */
+  function throughGoogle(email: string | null, isVerified = true): JwtParams {
+    return {
+      token: {},
+      user: USER,
+      account: {
+        provider: "google",
+        type: "oidc",
+        providerAccountId: "google-1",
+      },
+      profile: { email, email_verified: isVerified },
+    };
+  }
+
+  it("dates a sign-in with a password", () => {
+    const account = {
+      provider: "credentials",
+      type: "credentials",
+      providerAccountId: "user-1",
+    } as const;
+
+    expect(jwt({ token: {}, user: USER, account })).toMatchObject({
+      signedInAt: NOW,
+    });
+  });
+
+  it("dates a Google sign-in with the account's own address, whatever its case", () => {
+    expect(jwt(throughGoogle("ada@TEST.com"))).toMatchObject({
+      signedInAt: NOW,
+    });
+  });
+
+  // Auth.js links a new Google identity to the account already signed in, so
+  // whoever holds the session could sign in with their own.
+  it.each(["mallory@test.com", null])(
+    "does not date a sign-in with another Google identity (%s)",
+    (email) => {
+      expect(jwt(throughGoogle(email))).not.toHaveProperty("signedInAt");
+    }
+  );
+
+  it("does not date a sign-in whose address Google has not verified", () => {
+    const token = jwt(throughGoogle("ada@test.com", false));
+    expect(token).not.toHaveProperty("signedInAt");
+  });
+
+  it("keeps the date when the token is issued again, instead of moving it", () => {
+    const token = { id: "user-1", signedInAt: NOW - 60_000 };
+    // Auth.js leaves the user out when it only issues the token again.
+    const reissued = { token, user: undefined } as unknown as JwtParams;
+
+    expect(jwt(reissued)).toEqual({ id: "user-1", signedInAt: NOW - 60_000 });
+  });
+
+  it("tells the server's code the date, and nothing for a token without one", () => {
+    const params = (token: Record<string, unknown>) =>
+      ({
+        session: { user: { id: "", name: "Ada" }, expires: "" },
+        token,
+      }) as unknown as Parameters<typeof session>[0];
+
+    expect(session(params({ id: "user-1", signedInAt: NOW }))).toMatchObject({
+      signedInAt: NOW,
+    });
+    expect(session(params({ id: "user-1" }))).not.toHaveProperty("signedInAt");
   });
 });
 

@@ -13,6 +13,10 @@ import { useTranslations } from "next-intl";
 import { Download, Loader2 } from "lucide-react";
 import { downloadTextFile } from "@/lib/download-text-file";
 import { requestAccountArchive } from "./account-archive-request";
+import { minutesFrom } from "./retry-after";
+
+/** The download button's id, where the deletion section links to. */
+export const DOWNLOAD_BUTTON_ID = "account-data-download";
 
 const ARCHIVE_MIME_TYPE = "application/json;charset=utf-8";
 
@@ -23,11 +27,6 @@ type DownloadState =
   | { readonly kind: "failed" };
 
 const IDLE: DownloadState = { kind: "idle" };
-
-/** Rounds a delay up to whole minutes, never below one. */
-function minutesFrom(seconds: number): number {
-  return Math.max(1, Math.ceil(seconds / 60));
-}
 
 /**
  * The section that explains the account archive and downloads it.
@@ -69,6 +68,7 @@ export function AccountDataSection() {
       <p className="text-sm text-[var(--text-secondary)]">{t("free")}</p>
 
       <button
+        id={DOWNLOAD_BUTTON_ID}
         type="button"
         onClick={start}
         disabled={busy}

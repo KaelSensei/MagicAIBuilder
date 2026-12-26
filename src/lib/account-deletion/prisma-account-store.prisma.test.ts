@@ -1,0 +1,169 @@
+// @vitest-environment node
+/**
+ * Runs the account store contract against the Prisma adapter on a real
+ * PostgreSQL, where the foreign keys cascade and the locks do their work.
+ *
+ * Opt-in. It runs only when `CONTRACT_TEST_DATABASE_URL` names a throwaway
+ * database with every migration applied, and it never reads `DATABASE_URL`. It
+ * deletes the users it created, and their rows with them.
+ *
+ * ```
+ * CONTRACT_TEST_DATABASE_URL=postgresql://… npx vitest run src/lib/account-deletion/prisma-account-store.prisma.test.ts
+ * ```
+ */
+import { randomUUID } from "node:crypto";
+import { PrismaClient } from "@prisma/client";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { prismaAccountStore } from "./prisma-account-store";
+import {
+  ACCOUNT_STORE_CONTRACT_CASES,
+  type AccountStoreHarness,
+} from "./testing/account-store-contract";
+
+const databaseUrl = process.env.CONTRACT_TEST_DATABASE_URL;
+
+/** A date in the past, so that a write which sets the edit date shows. */
+const WRITTEN_AT = new Date("2026-01-01T00:00:00.000Z");
+const DATES = { createdAt: WRITTEN_AT, updatedAt: WRITTEN_AT };
+
+/** Refuses to delete the users listed in `"RefusedDeletion"`, as a failing last step would. */
+const REFUSAL_SETUP = [
+  `CREATE TABLE IF NOT EXISTS "RefusedDeletion" ("id" TEXT PRIMARY KEY)`,
+  `CREATE OR REPLACE FUNCTION refuse_deletion() RETURNS trigger AS $$
+     BEGIN
+       IF EXISTS (SELECT 1 FROM "RefusedDeletion" WHERE "id" = OLD."id") THEN
+         RAISE EXCEPTION 'deletion refused by the test';
+       END IF;
+       RETURN OLD;
+     END $$ LANGUAGE plpgsql`,
+  `CREATE OR REPLACE TRIGGER refuse_deletion AFTER DELETE ON "User"
+     FOR EACH ROW EXECUTE FUNCTION refuse_deletion()`,
+];
+const REFUSAL_TEARDOWN = [
+  `DROP TRIGGER IF EXISTS refuse_deletion ON "User"`,
+  `DROP FUNCTION IF EXISTS refuse_deletion()`,
+  `DROP TABLE IF EXISTS "RefusedDeletion"`,
+];
+
+async function runStatements(
+  client: PrismaClient,
+  statements: readonly string[]
+): Promise<void> {
+  for (const statement of statements) await client.$executeRawUnsafe(statement);
+}
+
+function isEdited(updatedAt: Date): boolean {
+  return updatedAt.getTime() !== WRITTEN_AT.getTime();
+}
+
+/** @returns a harness on `client` that records every user it seeds in `seededUsers` */
+function prismaHarness(
+  client: PrismaClient,
+  seededUsers: string[]
+): AccountStoreHarness {
+  return {
+    store: prismaAccountStore(client),
+    seedAccount: async (credentials = {}) => {
+      const user = await client.user.create({
+        data: {
+          email:
+            credentials.email ?? `${randomUUID()}@account-store-contract.test`,
+          password: credentials.passwordHash ?? null,
+        },
+      });
+      seededUsers.push(user.id);
+      return user.id;
+    },
+    seedDeck: async ({ ownerId, shareToken, copyOf }) => {
+      const deck = await client.deck.create({
+        data: {
+          name: "Atraxa",
+          userId: ownerId,
+          shareToken,
+          shareEnabled: shareToken !== undefined,
+          forkedFromDeckId: copyOf?.deckId,
+          forkedFromDeckName: copyOf && "Atraxa",
+          forkedFromUserName: copyOf?.authorName,
+          ...DATES,
+        },
+      });
+      return deck.id;
+    },
+    seedComment: async ({ deckId, authorId, parentId }) => {
+      const comment = await client.deckComment.create({
+        data: { deckId, userId: authorId, parentId, body: "Hello", ...DATES },
+      });
+      return comment.id;
+    },
+    failErasing: async (userId) => {
+      await client.$executeRaw`INSERT INTO "RefusedDeletion" VALUES (${userId})`;
+    },
+    deck: async (deckId) => {
+      const row = await client.deck.findUnique({ where: { id: deckId } });
+      if (!row) return null;
+      return {
+        copiedFromAuthor: row.forkedFromUserName,
+        isMarkedEdited: isEdited(row.updatedAt),
+      };
+    },
+    commentsOn: async (deckId) => {
+      const rows = await client.deckComment.findMany({ where: { deckId } });
+      return new Map(
+        rows.map(({ id, parentId, updatedAt }) => [
+          id,
+          { id, parentId, isMarkedEdited: isEdited(updatedAt) },
+        ])
+      );
+    },
+  };
+}
+
+describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
+  const client = new PrismaClient({ datasourceUrl: databaseUrl });
+  const seededUsers: string[] = [];
+
+  beforeAll(async () => {
+    await client.$connect();
+    await runStatements(client, REFUSAL_SETUP);
+  });
+  afterAll(async () => {
+    await runStatements(client, REFUSAL_TEARDOWN);
+    await client.user.deleteMany({ where: { id: { in: seededUsers } } });
+    await client.$disconnect();
+  });
+
+  it.each(ACCOUNT_STORE_CONTRACT_CASES.map(({ name, run }) => ({ name, run })))(
+    "$name",
+    async ({ run }) => {
+      await run(prismaHarness(client, seededUsers));
+    }
+  );
+
+  it("keeps a reply that was being written when the deletion began", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const leaver = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    const deckId = await harness.seedDeck({ ownerId: other });
+    const opening = await harness.seedComment({ deckId, authorId: leaver });
+
+    let erasing: Promise<unknown> = Promise.resolve();
+    const reply = await client.$transaction(async (tx) => {
+      const row = await tx.deckComment.create({
+        data: {
+          deckId,
+          userId: other,
+          parentId: opening,
+          body: "Wait",
+          ...DATES,
+        },
+      });
+      erasing = harness.store.erase(leaver);
+      // Long enough for the deletion to reach the comment this reply holds.
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return row.id;
+    });
+    await erasing;
+
+    expect([...(await harness.commentsOn(deckId)).keys()]).toEqual([reply]);
+  });
+});
