@@ -11,6 +11,8 @@
  * @module components/settings/account-archive-request
  */
 
+import { retryAfterSeconds } from "./retry-after";
+
 const EXPORT_ENDPOINT = "/api/user/export";
 
 /**
@@ -53,7 +55,7 @@ export async function requestAccountArchive(): Promise<ArchiveAnswer> {
   if (response.status === 429) {
     return {
       kind: "rate-limited",
-      retryAfterSeconds: retryAfterSeconds(response.headers.get("Retry-After")),
+      retryAfterSeconds: retryAfterSeconds(response),
     };
   }
   if (!response.ok) return FAILED;
@@ -66,18 +68,6 @@ export async function requestAccountArchive(): Promise<ArchiveAnswer> {
       attachmentFileName(response.headers.get("Content-Disposition")) ??
       FALLBACK_ARCHIVE_FILE_NAME,
   };
-}
-
-/**
- * Reads the delay of a `Retry-After` header in its delay-seconds form, the
- * one `rateLimitResponse` sends (`src/lib/api/route-kit.ts`). The HTTP-date
- * form (RFC 9110 §10.2.3, https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3,
- * read 2026-11-20) is not sent by this app and reads as unknown.
- */
-function retryAfterSeconds(header: string | null): number | null {
-  if (header === null || !/^\d+$/.test(header.trim())) return null;
-  const seconds = Number(header.trim());
-  return seconds > 0 ? seconds : null;
 }
 
 /** Reads the quoted `filename` of a `Content-Disposition: attachment` header. */
