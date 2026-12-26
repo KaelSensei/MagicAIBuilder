@@ -1,0 +1,24 @@
+{
+  "title": "Glossary",
+  "intro": "The words you meet on MagicAIBuilder, each in one or two sentences.",
+  "filter": {
+    "label": "Find a word",
+    "placeholder": "Bracket, mulligan, proxy…"
+  },
+  "count": "{count, plural, one {# word} other {# words}}",
+  "none": "No word matches. Try another spelling, or a shorter word.",
+  "aliases": "Also: {aliases}",
+  "sources": "Sources for {name}",
+  "rule": "Rule {rule}",
+  "basis": {
+    "official": "Official definition",
+    "product": "Our definition",
+    "community": "Players’ word",
+    "computed": "Calculated figure"
+  },
+  "brackets": {
+    "levels": "{count, plural, one {Bracket} other {Brackets}} {levels}",
+    "limited": "{max, plural, =0 {none} other {up to #}} in {brackets}",
+    "unlimited": "any number in {brackets}"
+  }
+}

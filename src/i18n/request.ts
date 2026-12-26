@@ -16,6 +16,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const builder = (await import(`@/messages/${locale}/builder.json`)).default;
   const deck = (await import(`@/messages/${locale}/deck.json`)).default;
   const landing = (await import(`@/messages/${locale}/landing.json`)).default;
+  const glossary = (await import(`@/messages/${locale}/glossary.json`)).default;
   const onboarding = (await import(`@/messages/${locale}/onboarding.json`))
     .default;
   const search = (await import(`@/messages/${locale}/search.json`)).default;
@@ -54,6 +55,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       auth,
       builder,
       deck,
+      glossary,
       landing,
       onboarding,
       search,
