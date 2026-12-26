@@ -13,6 +13,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import {
   useCompletionWriteTurn,
   type CompletionWrite,
@@ -150,7 +152,10 @@ export function DeckCompletionAddAll({
       {/* Not `disabled`, which would drop the keyboard focus while the write runs. */}
       <Button
         aria-disabled={isBusy}
-        className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+        className={cn(
+          "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+          TOUCH_MIN_HEIGHT
+        )}
         // The second click of a double click may land once "Add" has become "Undo": it is not a new wish.
         onClick={({ detail }) => {
           if (detail < 2) whenIdle(press);

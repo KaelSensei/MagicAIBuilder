@@ -15,6 +15,8 @@ import {
   DeleteFolderDialog,
   RenameFolderDialog,
 } from "@/components/deck/FolderDialogs";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import {
   CommunityApiError,
   deleteSavedDeckFolder,
@@ -48,6 +50,9 @@ async function refusalOf(
   }
 }
 
+/** Both icon buttons, a thumb's size on a touch screen (I-117 requirement 6.1). */
+const ACTION_CLASS = `inline-flex items-center justify-center rounded p-1.5 ${TOUCH_MIN_HEIGHT} ${TOUCH_MIN_WIDTH}`;
+
 /** Two icon buttons named after the folder; each asks in a dialog first. */
 export function SavedFolderActions({
   folder,
@@ -75,12 +80,12 @@ export function SavedFolderActions({
   };
 
   return (
-    <div className="ml-auto flex gap-1">
+    <div className="ml-auto flex shrink-0 gap-1">
       <button
         type="button"
         onClick={() => setAsked("rename")}
         aria-label={t("renameFolder", { name: folder.name })}
-        className="rounded p-1.5 hover:bg-[var(--surface-hover)]"
+        className={cn(ACTION_CLASS, "hover:bg-[var(--surface-hover)]")}
       >
         <Pencil className="h-3.5 w-3.5" />
       </button>
@@ -88,7 +93,10 @@ export function SavedFolderActions({
         type="button"
         onClick={() => setAsked("delete")}
         aria-label={t("deleteFolder", { name: folder.name })}
-        className="rounded p-1.5 text-[var(--tone-danger)] hover:bg-[var(--tone-danger-fill)]"
+        className={cn(
+          ACTION_CLASS,
+          "text-[var(--tone-danger)] hover:bg-[var(--tone-danger-fill)]"
+        )}
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>

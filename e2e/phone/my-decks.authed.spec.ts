@@ -181,3 +181,23 @@ test(
     await expect(seededNames(page)).toHaveCount(DECKS.length);
   }
 );
+
+test(
+  "the French choice of a new deck's format stays inside the page's margin",
+  { tag: "@phone" },
+  async ({ page }) => {
+    await openPhonePage(page, "/fr/decks");
+    const main = page.getByRole("main");
+    const format = await main
+      .getByLabel("Format du nouveau deck")
+      .boundingBox();
+    const title = await main.getByRole("heading", { level: 1 }).boundingBox();
+
+    // The title starts at the page's margin, which is the same on the right.
+    const margin = title?.x ?? 0;
+    expect((format?.x ?? 0) + (format?.width ?? 0)).toBeLessThanOrEqual(
+      (page.viewportSize()?.width ?? 0) - margin
+    );
+    expect(format?.height).toBeGreaterThanOrEqual(TOUCH_TARGET);
+  }
+);

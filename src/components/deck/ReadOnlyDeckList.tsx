@@ -13,6 +13,7 @@
  */
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { useShownReaderView } from "@/hooks/useShownReaderView";
 import { groupByCategory } from "@/lib/deck/category-groups";
@@ -51,7 +52,9 @@ function CategoryButton({
       aria-pressed={pressed}
       onClick={onPress}
       className={cn(
-        "-mb-px flex shrink-0 items-baseline gap-1.5 border-b py-2.5 text-[0.8125rem] transition-colors",
+        "flex shrink-0 items-baseline gap-1.5 border-b lg:-mb-px py-2.5 text-[0.8125rem] transition-colors",
+        TOUCH_MIN_HEIGHT,
+        TOUCH_MIN_WIDTH,
         pressed
           ? "border-[var(--text-primary)] text-[var(--text-primary)]"
           : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -150,7 +153,7 @@ export function ReadOnlyDeckList(props: ReadOnlyDeckListProps) {
         <div
           role="toolbar"
           aria-label={t("filterLabel")}
-          className="flex min-w-0 flex-1 [scrollbar-width:none] gap-x-5 overflow-x-auto lg:flex-wrap lg:overflow-visible"
+          className="flex min-w-0 flex-1 [scrollbar-width:none] gap-x-3 self-end overflow-x-auto sm:gap-x-5 lg:flex-wrap lg:overflow-visible"
         >
           <CategoryButton
             label={t("filterAll")}

@@ -7,6 +7,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { renderWithIntl, type TestLocale } from "@/test/render-with-intl";
 import type { ReadOnlyCard } from "./ReadOnlyCardGroups";
 import { ReadOnlyDeckList } from "./ReadOnlyDeckList";
@@ -245,5 +246,29 @@ describe("ReadOnlyDeckList, an empty deck", () => {
     const { container } = renderList([]);
 
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+// I-117 requirement 6.1: "All" was 15 px wide.
+describe("ReadOnlyDeckList, under a thumb", () => {
+  it("gives each category a thumb's size on a touch screen", () => {
+    renderList();
+
+    const toolbar = screen.getByRole("toolbar");
+    for (const category of within(toolbar).getAllByRole("button")) {
+      expect(category).toHaveClass(TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH);
+    }
+  });
+
+  // The strip that scrolls on a phone cuts what leaves it, so a line pulled one
+  // pixel below it could not be seen: only the text's colour told the choice.
+  it("keeps the chosen category's line inside the strip that scrolls", () => {
+    renderList();
+
+    const all = within(screen.getByRole("toolbar")).getByRole("button", {
+      pressed: true,
+    });
+    expect(all).toHaveClass("border-b", "lg:-mb-px");
+    expect(all).not.toHaveClass("-mb-px");
   });
 });
