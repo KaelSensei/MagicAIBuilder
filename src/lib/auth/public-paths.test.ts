@@ -30,6 +30,14 @@ describe("the page a deleted account lands on", () => {
   });
 });
 
+describe("the release notes page", () => {
+  it("is public in English and in French, and nowhere below that path (I-52 requirement 1.7)", () => {
+    expect(isPublicPagePath("/whats-new")).toBe(true);
+    expect(isPublicPagePath(stripLocalePrefix("/fr/whats-new"))).toBe(true);
+    expect(isPublicPagePath("/whats-new/deck-1")).toBe(false);
+  });
+});
+
 describe("the player statistics page", () => {
   it("needs a session in English and in French (I-60 requirement 2.1)", () => {
     expect(isPublicPagePath("/stats")).toBe(false);

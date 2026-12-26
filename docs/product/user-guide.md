@@ -958,6 +958,19 @@ import) keep working, and Esc still closes dialogs.
 
 ---
 
+## What's New
+
+The **What's new** page tells you what each version of MagicAIBuilder brought: what is new, what is
+better and what is fixed, newest version first, in English and French. Open it from the footer of the
+home page or of **My Decks**; you do not need an account.
+
+- Press **New**, **Better** or **Fixed** to see one kind of change, and **All** to see everything again.
+- The date is the day the version was released.
+- To hear of the next version without coming back to look, press **Follow with a feed reader (Atom)**
+  and give that address to your feed reader. Each language has its own feed.
+
+---
+
 ## Installing the App
 
 MagicAIBuilder can sit on your phone's home screen or among your computer's
