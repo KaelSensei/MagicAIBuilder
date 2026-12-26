@@ -237,6 +237,8 @@ In **Grid mode**, a density picker appears (2 / 3 / 4 / 6 / 8 columns). Default 
 
 This browser remembers the view and the density: every deck opens the way you left the last one, reloads included.
 
+On a screen at least 1024 px wide, the **Card panel** button, beside the zone tabs, opens a panel next to the cards, in every view and every zone. It shows the card you point at, or the one you reach with Tab, and keeps it when the pointer leaves: both faces, the rules text, the price of your printing, whether you own it, its rulings, and its Scryfall and EDHREC pages. Moving over the cards never moves them, and the preview that follows the pointer stays away while the panel is open. Under 1280 px, the panel takes the place of the statistics. Press **P** or the button again to close it; this browser remembers the choice. The **Text** view has nothing to reach with Tab, so the panel follows the pointer alone there.
+
 - Hover a card to see the **remove** button (×) and zone move shortcuts
 - Click any card (including commander) to open the **printing selector**
 
@@ -920,10 +922,10 @@ its own.
 
 ### Single-key shortcuts
 
-**/** (focus the search bar), **?** (list the shortcuts), **Esc** (clear the
-search), the **↑**/**↓** arrow keys and **Enter** (add a search result) work
-without Ctrl or ⌘. They stay silent while a text field, a drop-down, a list or a
-menu has focus, and Enter still presses a focused button or opens a focused
+**/** (focus the search bar), **?** (list the shortcuts), **P** (show or hide the
+card panel), **Esc** (clear the search), the **↑**/**↓** arrow keys and
+**Enter** (add a search result) work without Ctrl or ⌘. They stay silent while a
+text field, a drop-down, a list or a menu has focus, and Enter still presses a focused button or opens a focused
 link. They also wait while an input method (IME) is composing text.
 
 If you use speech input or a screen reader, a stray key can move the focus or

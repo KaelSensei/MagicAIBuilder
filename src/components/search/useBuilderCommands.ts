@@ -25,6 +25,8 @@ import {
   type BuilderShortcut,
   type BuilderShortcutId,
 } from "@/lib/ui/builder-shortcuts";
+import { useBuilderPanelsPreferencesStore } from "@/lib/ui/builder-panels-preferences";
+import { useIsDesktopScreen } from "@/lib/ui/narrow-screen";
 import { useShortcutPreferencesStore } from "@/lib/ui/shortcut-preferences";
 import { useUIStore } from "@/lib/ui/store";
 
@@ -49,7 +51,8 @@ type UnavailableReason =
   | "noResult"
   | "searchEmpty"
   | "keptInBrowser"
-  | "noCardShown";
+  | "noCardShown"
+  | "narrowScreen";
 
 interface CommandAction {
   readonly run: () => void;
@@ -72,6 +75,7 @@ function useCommandActions(
   const canUndo = useDeckStore((s) => s.undoStack.length > 0);
   const isGuestDeck = useDeckStore((s) => isGuestDeckId(s.activeDeckId ?? ""));
   const selectAllCards = useUIStore((s) => s.selectAllCards);
+  const hasRoomForPanel = useIsDesktopScreen();
   const ui = useUIStore.getState();
   const deck = useDeckStore.getState();
   return {
@@ -111,6 +115,10 @@ function useCommandActions(
         selectAllCards?.();
       },
       blockedBy: selectAllCards === null ? "noCardShown" : null,
+    },
+    toggleCardPanel: {
+      run: useBuilderPanelsPreferencesStore.getState().toggleCardPanel,
+      blockedBy: hasRoomForPanel ? null : "narrowScreen",
     },
   };
 }
