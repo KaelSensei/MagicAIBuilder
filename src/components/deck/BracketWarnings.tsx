@@ -18,7 +18,7 @@ import { X } from "lucide-react";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { DeckWarning } from "@/lib/deck/deck-warning";
 import type { TargetMismatch } from "@/lib/deck/target-mismatch";
-import { GroupedDeckWarnings } from "./GroupedDeckWarnings";
+import { GroupedDeckWarnings, type WarningLine } from "./GroupedDeckWarnings";
 
 interface BracketWarningsProps {
   /** The warnings of `BracketScore.warnings`. */
@@ -34,12 +34,15 @@ interface BracketWarningsProps {
 export function BracketWarnings({ warnings, mismatch }: BracketWarningsProps) {
   const t = useTranslations("deck");
   const [dismissed, setDismissed] = useState(false);
-  const strategyNotes = mismatch
+  const strategyNotes: readonly WarningLine[] = mismatch
     ? [
-        t("bracket.targetMismatch", {
-          estimate: mismatch.estimate,
-          target: mismatch.target,
-        }),
+        {
+          text: t("bracket.targetMismatch", {
+            estimate: mismatch.estimate,
+            target: mismatch.target,
+          }),
+          kind: "targetMismatch",
+        },
       ]
     : [];
   const shownCount = warnings.length + strategyNotes.length;

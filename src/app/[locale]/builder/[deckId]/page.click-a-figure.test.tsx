@@ -211,7 +211,7 @@ async function openDeck(locale: TestLocale = "en"): Promise<UserEvent> {
   );
   await screen.findByRole("heading", { level: 1, name: "Guest Deck" });
   // The Game Changers list has answered: the deck's own flag is read against it.
-  await screen.findByRole("button", { name: /Game Changers$/ });
+  await screen.findByRole("button", { name: /\d+ \/ \S+ Game Changers$/ });
   return userEvent.setup();
 }
 

@@ -35,21 +35,25 @@ const WORDINGS: readonly WordingCase[] = [
     warning: { kind: "twoCardCombos", count: 1, bracket: 4 },
     en: "1 infinite 2-card combo detected: Bracket 4 minimum, Brackets 1–3 allow none",
     fr: "1 combo infini à 2 cartes détecté : Bracket 4 minimum, les brackets 1–3 n’en autorisent aucun",
+    why: { en: "Why? Two-card combos", fr: "Pourquoi ? Combos à deux cartes" },
   },
   {
     warning: { kind: "twoCardCombos", count: 3, bracket: 4 },
     en: "3 infinite 2-card combos detected: Bracket 4 minimum, Brackets 1–3 allow none",
     fr: "3 combos infinis à 2 cartes détectés : Bracket 4 minimum, les brackets 1–3 n’en autorisent aucun",
+    why: { en: "Why? Two-card combos", fr: "Pourquoi ? Combos à deux cartes" },
   },
   {
     warning: { kind: "gameChangerFloor", count: 4, bracket: 4 },
     en: "4 Game Changers detected: the deck is Bracket 4 minimum",
     fr: "4 Game Changers détectés : le deck est au minimum en Bracket 4",
+    why: { en: "Why? Game Changers", fr: "Pourquoi ? Game Changers" },
   },
   {
     warning: { kind: "gameChangers", count: 1, names: ["Rhystic Study"] },
     en: "1 Game Changer: Rhystic Study",
     fr: "1 Game Changer : Rhystic Study",
+    why: { en: "Why? Game Changers", fr: "Pourquoi ? Game Changers" },
   },
   {
     warning: {
@@ -59,6 +63,7 @@ const WORDINGS: readonly WordingCase[] = [
     },
     en: "2 Game Changers: Cyclonic Rift, Rhystic Study",
     fr: "2 Game Changers : Cyclonic Rift, Rhystic Study",
+    why: { en: "Why? Game Changers", fr: "Pourquoi ? Game Changers" },
   },
   {
     warning: { kind: "lowRamp", count: 3, advised: ADVISED },

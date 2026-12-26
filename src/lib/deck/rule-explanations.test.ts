@@ -1,6 +1,7 @@
 /**
  * The authored explanations and their sources (I-27 slices 2 and 4), checked against what the
- * repository holds: the bundled Comprehensive Rules and the dated Commander lists.
+ * repository holds: the bundled Comprehensive Rules, the dated Commander lists and the bracket table
+ * the estimate reads (slice 5).
  */
 import { describe, expect, it } from "vitest";
 import enTexts from "@/messages/en/rule-explanations.json";
@@ -11,8 +12,17 @@ import {
 } from "@/modules/rules-reference";
 import { loadComprehensiveRules } from "@/modules/rules-reference/server";
 import { commanderRulesOn } from "@/modules/format-rules";
+import {
+  BRACKET_DEFINITIONS,
+  BRACKET_LEVELS,
+  BRACKET_RULES_SOURCE,
+  PERMANENT_FAST_MANA,
+} from "@/lib/constants/brackets";
 import { ruleToExplain, type ExplainedRule } from "./explained-rules";
 import { ALL_FORMATS, type DeckFormat } from "./formats";
+import { assessed } from "./testing/bracket-assessments";
+import { aBasicLand, cards } from "./testing/bracket-decks";
+import { aDeck } from "@/test/builders/deck";
 import {
   explanationSource,
   explanationText,
@@ -26,6 +36,9 @@ const WARNING_OF = {
   singleton: "copies",
   banList: "banned",
   deckSize: "size",
+  gameChangers: "gameChangers",
+  twoCardCombos: "twoCardCombos",
+  targetBracket: "targetMismatch",
 } as const satisfies Record<ExplainedRule, string>;
 
 const RULES: readonly ExplainedRule[] = [
@@ -33,6 +46,9 @@ const RULES: readonly ExplainedRule[] = [
   "singleton",
   "banList",
   "deckSize",
+  "gameChangers",
+  "twoCardCombos",
+  "targetBracket",
 ];
 
 const EVERY_PAIR = ALL_FORMATS.flatMap((format) =>
@@ -158,4 +174,98 @@ describe("the authored explanations", () => {
     expect(commanderRulesOn("2026-12-13")?.banned).toContain("Griselbrand");
     expect(commanderRulesOn("2026-12-14")?.banned).not.toContain("Griselbrand");
   });
+});
+
+/** Wizards' bracket text the explanations were read against, `YYYY-MM-DD`. */
+const BRACKETS_READ_ON = "2026-12-14";
+
+const BRACKET_RULES = [
+  "gameChangers",
+  "twoCardCombos",
+  "targetBracket",
+] as const;
+
+describe("the explanations of the brackets", () => {
+  const words = {
+    en: (rule: ExplainedRule) => enTexts.commander[rule],
+    fr: (rule: ExplainedRule) => frTexts.commander[rule],
+  };
+  /** The brackets that allow no two-card combo, lowest first. */
+  const comboFree = BRACKET_LEVELS.filter(
+    (level) => BRACKET_DEFINITIONS[level].twoCardCombos === "none"
+  );
+
+  it.each(BRACKET_RULES)("cites Wizards' dated text on %s", (rule) => {
+    expect(explanationSource("commander", rule)).toEqual({
+      kind: "bracketText",
+      ...BRACKET_RULES_SOURCE,
+    });
+  });
+
+  // A new bracket text fails here: read it again, then the texts, and move the date.
+  it("was read against the bracket text the estimate follows", () => {
+    expect(BRACKETS_READ_ON).toBe(BRACKET_RULES_SOURCE.date);
+  });
+
+  it("gives the Game Changer limits the estimate applies", () => {
+    const [none, stillNone, three, four, five] = BRACKET_LEVELS.map(
+      (level) => BRACKET_DEFINITIONS[level]
+    );
+
+    expect([none.maxGameChangers, stillNone.maxGameChangers]).toEqual([0, 0]);
+    expect(three.maxPermanentFastMana).toBe(0);
+    expect(five.maxGameChangers).toBe(Infinity);
+    expect(words.en("gameChangers")).toContain(
+      `Brackets 1 and 2 allow none, Bracket 3 up to ${three.maxGameChangers}, Bracket 4 up to ${four.maxGameChangers} and Bracket 5 any number.`
+    );
+    expect(words.en("gameChangers")).toContain(
+      `none in Bracket 3, up to ${four.maxPermanentFastMana} in Bracket 4.`
+    );
+    expect(words.fr("gameChangers")).toContain(
+      `Les brackets 1 et 2 n’en autorisent aucun, le Bracket 3 jusqu’à ${three.maxGameChangers}, le Bracket 4 jusqu’à ${four.maxGameChangers} et le Bracket 5 autant que vous voulez.`
+    );
+    expect(words.fr("gameChangers")).toContain(
+      `aucun en Bracket 3, jusqu’à ${four.maxPermanentFastMana} en Bracket 4.`
+    );
+  });
+
+  it("takes its example of Permanent Fast Mana from Wizards' category", () => {
+    expect(PERMANENT_FAST_MANA).toContain("Ancient Tomb");
+    expect(words.en("gameChangers")).toContain("such as Ancient Tomb,");
+    expect(words.fr("gameChangers")).toContain("comme Ancient Tomb,");
+  });
+
+  it("names the brackets without two-card combos, and the first that allows them", () => {
+    const last = comboFree.at(-1) ?? 0;
+
+    expect(comboFree).toEqual(BRACKET_LEVELS.slice(0, last));
+    expect(words.en("twoCardCombos")).toContain(
+      `Brackets 1 to ${last} allow none, so with one your deck is at least Bracket ${last + 1}.`
+    );
+    expect(words.fr("twoCardCombos")).toContain(
+      `Les brackets 1 à ${last} n’en autorisent aucun : avec un seul, votre deck est au moins en Bracket ${last + 1}.`
+    );
+  });
+
+  it("says from how many cards our own reading joins the estimate", () => {
+    const readingOf = (count: number) =>
+      assessed(aDeck({ commander: null, cards: cards(count, aBasicLand) }))
+        .heuristicPart.kind;
+
+    expect([readingOf(59), readingOf(60)]).toEqual(["tooFewCards", "scored"]);
+    expect(words.en("targetBracket")).toContain("From 60 cards on");
+    expect(words.fr("targetBracket")).toContain("À partir de 60 cartes");
+  });
+
+  it.each(BRACKET_RULES)(
+    "says on %s that we estimate and that the table decides before the game",
+    (rule) => {
+      expect(words.en(rule)).toMatch(
+        /This is an estimate, not a verdict: your table decides before the game \(Rule 0\)\.$/
+      );
+      expect(words.fr(rule)).toMatch(
+        /C’est une estimation, pas un verdict : votre table décide avant la partie \(règle 0\)\.$/
+      );
+    }
+  );
 });

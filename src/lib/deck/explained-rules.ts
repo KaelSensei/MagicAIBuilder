@@ -17,13 +17,24 @@ import type { FormatSwitchProblem } from "./format-switch";
 import type { DeckFormat } from "./formats";
 import type { LegalityViolationReason } from "./legality";
 
-/** A rule with an authored explanation. */
+/**
+ * A rule with an authored explanation. The last three are Wizards' Commander brackets, a guideline
+ * with no rule in the Comprehensive Rules (I-27 slice 5).
+ */
 export type ExplainedRule =
-  "colorIdentity" | "singleton" | "banList" | "deckSize";
+  | "colorIdentity"
+  | "singleton"
+  | "banList"
+  | "deckSize"
+  | "gameChangers"
+  | "twoCardCombos"
+  | "targetBracket";
 
 /** Every class of warning about a deck, whichever surface draws it. */
 export type WarningClass =
   | DeckWarning["kind"]
+  /** The estimated bracket above the target (`target-mismatch.ts`). */
+  | "targetMismatch"
   | LegalityViolationReason
   | FormatSwitchProblem
   | CommanderRuleId;
@@ -36,17 +47,22 @@ export const RULE_BEHIND_WARNING = {
   bannedCards: "banList",
   incompleteDeck: "deckSize",
   size: "deckSize",
+  gameChangers: "gameChangers",
+  gameChangerFloor: "gameChangers",
+  twoCardCombos: "twoCardCombos",
+  targetMismatch: "targetBracket",
 } as const satisfies Partial<Record<WarningClass, ExplainedRule>>;
 
 /**
  * The rules explained in each format. Brawl plays by Commander's rules with its own changes
  * (CR 903.12a); its ban list is left out, since the dated list this build holds is Commander's.
  * Duel Commander and Oathbreaker follow rules of their own, outside the Comprehensive Rules.
+ * Wizards wrote the brackets for Commander games only (`formatReadsGameChangers`).
  */
 const EXPLAINED_IN: Readonly<
   Partial<Record<DeckFormat, ReadonlySet<ExplainedRule>>>
 > = {
-  commander: new Set(["colorIdentity", "singleton", "banList", "deckSize"]),
+  commander: new Set(Object.values(RULE_BEHIND_WARNING)),
   brawl: new Set(["colorIdentity", "singleton", "deckSize"]),
 };
 

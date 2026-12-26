@@ -1,16 +1,21 @@
 /**
  * Where each authored explanation of a rule comes from, and the shape of its texts (I-27 slices 1,
- * 2 and 4).
+ * 2, 4 and 5).
  *
  * Format-rules context, pure. It loads with the texts, on the first "Why?"
  * (`components/deck/WarningWhy`), never with the builder. The texts are written by a person in
  * `messages/<locale>/rule-explanations.json`; no model and no provider has a part in them. The test
- * beside this file checks each cited rule against the bundled Comprehensive Rules.
+ * beside this file checks each cited rule against the bundled Comprehensive Rules, and each limit of
+ * a bracket against the table the estimate reads (`constants/brackets`).
  *
  * Not responsible for: which warning offers which rule (`explained-rules.ts`).
  *
  * @module deck/rule-explanations
  */
+import {
+  BRACKET_RULES_SOURCE,
+  type BracketRulesSource,
+} from "@/lib/constants/brackets";
 import { COMMANDER_ANNOUNCEMENTS } from "@/modules/format-rules";
 import type { ExplainedRule } from "./explained-rules";
 import type { DeckFormat } from "./formats";
@@ -28,7 +33,9 @@ export type ExplanationSource =
       readonly rules: readonly string[];
     }
   /** Wizards' Commander banned list; `changedOn` is the day, `YYYY-MM-DD`, it last changed. */
-  | { readonly kind: "commanderBanList"; readonly changedOn: string };
+  | { readonly kind: "commanderBanList"; readonly changedOn: string }
+  /** Wizards' text on the Commander brackets, by its date and address. */
+  | ({ readonly kind: "bracketText" } & BracketRulesSource);
 
 /** The edition of the Comprehensive Rules the explanations were read against, `YYYY-MM-DD`. */
 export const RULES_READ_ON = "2026-11-06";
@@ -68,11 +75,20 @@ export function explanationSource(
   format: DeckFormat,
   rule: ExplainedRule
 ): ExplanationSource | null {
-  if (rule === "banList") {
-    return format === "commander" ? commanderBanList() : null;
+  switch (rule) {
+    case "banList":
+      return format === "commander" ? commanderBanList() : null;
+    case "gameChangers":
+    case "twoCardCombos":
+    case "targetBracket":
+      return format === "commander"
+        ? { kind: "bracketText", ...BRACKET_RULES_SOURCE }
+        : null;
+    default: {
+      const rules = CITED_RULES[format]?.[rule];
+      return rules ? { kind: "comprehensiveRules", rules } : null;
+    }
   }
-  const rules = CITED_RULES[format]?.[rule];
-  return rules ? { kind: "comprehensiveRules", rules } : null;
 }
 
 /** The Commander banned list, dated by the last announcement that moved a card on or off it. */

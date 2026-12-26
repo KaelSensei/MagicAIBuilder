@@ -1423,7 +1423,10 @@
       "colorIdentity": "Identité couleur",
       "singleton": "Un exemplaire de chaque carte",
       "banList": "Liste des cartes bannies",
-      "deckSize": "Taille du deck"
+      "deckSize": "Taille du deck",
+      "gameChangers": "Game Changers",
+      "twoCardCombos": "Combos à deux cartes",
+      "targetBracket": "Bracket cible"
     },
     "loading": "Chargement de l’explication…",
     "rule": "Règle {rule}",

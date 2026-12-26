@@ -1,15 +1,17 @@
 "use client";
 /**
- * One authored explanation of a rule and where it comes from (I-27 slices 2 to 4): the numbers of
- * the Comprehensive Rules with their edition, or Wizards' banned list with the day it last changed.
+ * One authored explanation of a rule and where it comes from (I-27 slices 2 to 5): the numbers of
+ * the Comprehensive Rules with their edition, Wizards' banned list with the day it last changed, or
+ * Wizards' dated text on the brackets.
  *
  * Deck building (ui), loaded by `WarningWhy` on the first press. Its links open the site's own
- * rules pages in a new tab, so the deck stays where it is.
+ * rules pages, or Wizards' page, in a new tab, so the deck stays where it is.
  *
  * @module deck/RuleExplanation
  */
 import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { OutboundLink } from "@/components/ui/OutboundLink";
 import { Link } from "@/i18n/navigation";
 import type { ExplainedRule } from "@/lib/deck/explained-rules";
 import type { DeckFormat } from "@/lib/deck/formats";
@@ -44,6 +46,7 @@ export function RuleExplanation({ rule, format, texts }: RuleExplanationProps) {
 
 function SourceLine({ source }: { readonly source: ExplanationSource }) {
   const t = useTranslations("deck.ruleWhy");
+  const tAudit = useTranslations("deck.bracketAudit.floors");
   const day = useCalendarDay();
   switch (source.kind) {
     case "comprehensiveRules":
@@ -63,12 +66,23 @@ function SourceLine({ source }: { readonly source: ExplanationSource }) {
           {t("banList", { date: day(source.changedOn) })}
         </SourceLink>
       );
+    case "bracketText":
+      return (
+        <OutboundLink href={source.url} className={SOURCE_LINK_CLASS}>
+          <NewTabLabel>
+            {tAudit("source", { date: day(source.date) })}
+          </NewTabLabel>
+        </OutboundLink>
+      );
     default: {
       const unreachable: never = source;
       return unreachable;
     }
   }
 }
+
+const SOURCE_LINK_CLASS =
+  "inline-flex items-center underline underline-offset-2 hover:text-[var(--text-primary)] max-lg:min-h-11 [@media(pointer:coarse)]:min-h-11";
 
 /** A link to a rules page of the site, in a new tab; the rules file is large, so no prefetch. */
 function SourceLink({
@@ -78,18 +92,25 @@ function SourceLink({
   readonly href: string;
   readonly children: ReactNode;
 }) {
-  const t = useTranslations("deck.ruleWhy");
   return (
     <Link
       href={href}
       target="_blank"
       prefetch={false}
-      className="inline-flex items-center underline underline-offset-2 hover:text-[var(--text-primary)] max-lg:min-h-11 [@media(pointer:coarse)]:min-h-11"
+      className={SOURCE_LINK_CLASS}
     >
-      <span>
-        {children} <span className="sr-only">{t("opensInNewTab")}</span>
-      </span>
+      <NewTabLabel>{children}</NewTabLabel>
     </Link>
+  );
+}
+
+/** A link's words, then for a screen reader that it opens a new tab. */
+function NewTabLabel({ children }: { readonly children: ReactNode }) {
+  const t = useTranslations("deck.ruleWhy");
+  return (
+    <span>
+      {children} <span className="sr-only">{t("opensInNewTab")}</span>
+    </span>
   );
 }
 
