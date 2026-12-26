@@ -4,7 +4,8 @@
  * Identity (first run), use case. Loaded on the press, with the lists
  * (`useOpenSampleDeck`). A signed-in player gets a new account deck, written
  * in one request. A guest has one open deck: the sample takes its place, and a
- * deck that holds cards is set aside first (`guest-decks-aside.ts`).
+ * deck that holds cards is set aside first (`guest-decks-aside.ts`), unless it
+ * is a sample left as it was opened, which can be opened again.
  *
  * @module onboarding/open-sample-deck
  */
@@ -26,6 +27,7 @@ import type { SealedList } from "@/lib/precon/foundations-commander/sealed-list"
 import { TRAMPLESAURUS_REX } from "@/lib/precon/foundations-commander/tramplesaurus-rex";
 import { sampleDeckCopy, type SampleDeckWords } from "./sample-deck-copy";
 import type { SampleDeckId } from "./sample-decks";
+import { isUnchangedSample, rememberOpenedSample } from "./unchanged-sample";
 
 const LISTS: Readonly<Record<SampleDeckId, SealedList>> = {
   "calling-all-angels": CALLING_ALL_ANGELS,
@@ -92,9 +94,13 @@ async function openInAccount(copy: Deck): Promise<OpenSampleDeckOutcome> {
 
 function openAsGuest(copy: Deck): OpenSampleDeckOutcome {
   const current = openGuestDeck();
-  const kept = current !== null && deckHoldsACard(current) ? current : null;
+  const kept =
+    current !== null && deckHoldsACard(current) && !isUnchangedSample(current)
+      ? current
+      : null;
   if (kept !== null && !setDeckAside(kept)) return { kind: "notKept" };
   showGuestDeck(copy);
+  rememberOpenedSample(copy);
   return {
     kind: "opened",
     deckId: GUEST_DECK_ID,
@@ -119,9 +125,15 @@ export function bringBackDeckAside(deck: Deck): boolean {
   return true;
 }
 
-/** The guest deck on screen, else the one this browser saved. */
+/**
+ * The guest deck on screen, else the one this browser saved. An untouched
+ * sample on screen gives way to the saved deck, which another tab may have
+ * edited since.
+ */
 function openGuestDeck(): Deck | null {
-  return useDeckStore.getState().decks[GUEST_DECK_ID] ?? loadGuestDeck();
+  const shown = useDeckStore.getState().decks[GUEST_DECK_ID];
+  if (shown !== undefined && !isUnchangedSample(shown)) return shown;
+  return loadGuestDeck() ?? shown ?? null;
 }
 
 /** Makes `deck` the guest deck, on screen and in the browser. Its undo history starts afresh. */

@@ -17,6 +17,7 @@ import {
 } from "@/lib/deck/guest-deck";
 import { readDecksAside } from "@/lib/deck/guest-decks-aside";
 import { useDeckStore } from "@/lib/deck/store";
+import type { Deck, DeckCard } from "@/lib/deck/types";
 import { CALLING_ALL_ANGELS } from "@/lib/precon/foundations-commander/calling-all-angels";
 import { aDeckCard } from "@/test/builders/card";
 import { setupMsw } from "@/test/msw";
@@ -48,6 +49,16 @@ const server = setupMsw(
     return HttpResponse.json({ id: "deck-9", name: WORDS.name });
   })
 );
+
+/** The rows with `change` made to the first one. */
+function withFirst(
+  cards: Deck["cards"],
+  change: Partial<DeckCard>
+): DeckCard[] {
+  return cards.map((card, index) =>
+    index === 0 ? { ...card, ...change } : card
+  );
+}
 
 /** The guest's own deck, with one card in it. */
 function keepOwnDeck(): void {
@@ -123,6 +134,99 @@ describe("a guest opens a sample", () => {
     expect(await openSampleDeck(GUEST)).toEqual({ kind: "failed" });
     expect(loadGuestDeck()?.name).toBe("My brew");
     expect(readDecksAside()).toEqual([]);
+  });
+});
+
+describe("a guest opens a sample over a sample", () => {
+  /** The first sample, open in the builder and saved in the browser. */
+  async function openedSample(): Promise<Deck> {
+    await openSampleDeck(GUEST);
+    const deck = useDeckStore.getState().decks[GUEST_DECK_ID];
+    if (!deck) throw new Error("The sample did not open");
+    return deck;
+  }
+
+  function editGuestDeck(deck: Deck): void {
+    useDeckStore.setState((state) => ({
+      decks: { ...state.decks, [GUEST_DECK_ID]: deck },
+    }));
+  }
+
+  it("replaces one they never changed, with nothing set aside", async () => {
+    await openedSample();
+
+    expect(await openSampleDeck(GUEST)).toMatchObject({
+      kind: "opened",
+      setAside: null,
+    });
+    expect(readDecksAside()).toEqual([]);
+  });
+
+  it("replaces one they never changed after a reload too", async () => {
+    await openedSample();
+    useDeckStore.setState(useDeckStore.getInitialState(), true);
+    await useDeckStore.getState().setActiveDeck(GUEST_DECK_ID);
+
+    expect(await openSampleDeck(GUEST)).toMatchObject({ setAside: null });
+    expect(readDecksAside()).toEqual([]);
+  });
+
+  it.each<[string, (deck: Deck) => Partial<Deck>]>([
+    [
+      "a card added",
+      ({ cards }) => ({ cards: [...cards, aDeckCard({ name: "Island" })] }),
+    ],
+    ["a card removed", ({ cards }) => ({ cards: cards.slice(1) })],
+    [
+      "a card moved",
+      ({ cards }) => ({ cards: withFirst(cards, { zone: "sideboard" }) }),
+    ],
+    [
+      "a quantity changed",
+      ({ cards }) => ({ cards: withFirst(cards, { quantity: 2 }) }),
+    ],
+    [
+      "a card's note edited",
+      ({ cards }) => ({ cards: withFirst(cards, { notes: "Keep" }) }),
+    ],
+    ["no commander any more", () => ({ commander: null })],
+    ["a new name", () => ({ name: "Angels" })],
+    ["a new description", () => ({ description: "Mine now." })],
+    ["a tag added", ({ tags }) => ({ tags: [...tags, "budget"] })],
+    ["another format", () => ({ format: "modern" })],
+    ["another target bracket", () => ({ targetBracket: 3 })],
+    ["a bracket set by hand", () => ({ manualBracket: 2 })],
+    ["a budget", () => ({ budget: 5 })],
+  ])("sets it aside when it has %s", async (_, edit) => {
+    const sample = await openedSample();
+    const edited = { ...sample, ...edit(sample) };
+    editGuestDeck(edited);
+
+    expect(await openSampleDeck(GUEST)).toMatchObject({
+      setAside: edited.name,
+    });
+    expect(readDecksAside()).toEqual([edited]);
+  });
+
+  it("sets aside an edit made in another tab, when this one still shows the untouched sample", async () => {
+    const sample = await openedSample();
+    saveGuestDeck({ ...sample, name: "Edited elsewhere" });
+
+    expect(await openSampleDeck(GUEST)).toMatchObject({
+      setAside: "Edited elsewhere",
+    });
+    expect(readDecksAside().map(({ name }) => name)).toEqual([
+      "Edited elsewhere",
+    ]);
+  });
+
+  it("sets it aside when the browser kept no trace of how it was opened", async () => {
+    await openedSample();
+    localStorage.removeItem("magic-ai-builder:guest-sample-opened:v1");
+
+    expect(await openSampleDeck(GUEST)).toMatchObject({
+      setAside: WORDS.name,
+    });
   });
 });
 

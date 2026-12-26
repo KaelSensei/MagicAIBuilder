@@ -6,7 +6,7 @@
  * next-intl's router; MSW stands for Scryfall. Where the cards go is tested in
  * `lib/onboarding/open-sample-deck.test.ts`.
  */
-import { screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -108,6 +108,26 @@ describe("SampleDeckButton", () => {
         [
           "success",
           "The sample Calling All Angels is open, with its 100 cards. Your deck “My brew” is set aside in this browser: open it again from the top of the builder.",
+        ],
+      ])
+    );
+  });
+
+  it("mentions no deck set aside when it replaces a sample left as it was", async () => {
+    const first = renderButton();
+    await userEvent.click(first.button);
+    await waitFor(() => expect(first.push).toHaveBeenCalled());
+    cleanup();
+    useToastStore.setState({ toasts: [] });
+    const second = renderButton();
+
+    await userEvent.click(second.button);
+
+    await waitFor(() =>
+      expect(toasts()).toEqual([
+        [
+          "success",
+          "The sample Calling All Angels is open, with its 100 cards. This copy is yours to edit.",
         ],
       ])
     );
