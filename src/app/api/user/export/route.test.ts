@@ -93,6 +93,8 @@ describe("GET /api/user/export", () => {
     expect(text).not.toContain("Rival review");
     expect(text).not.toContain("Rival comment on your deck");
     expect(text).not.toContain("Rival package");
+    expect(text).not.toContain("Rival problem report");
+    expect(text).not.toContain("Anonymous problem report");
     expect(text).not.toContain(RIVAL);
   });
 
@@ -128,6 +130,7 @@ describe("GET /api/user/export", () => {
       publicDeckFolders: archive.publicDeckFolders.length,
       apiKeys: archive.apiKeys.length,
       reportsFiled: archive.reportsFiled.length,
+      problemReports: archive.problemReports.length,
       aiCalls: archive.aiUsage.calls.length,
     };
     expect(Object.values(counts).every((count) => count === 1)).toBe(true);
