@@ -304,6 +304,8 @@ A warning about a rule of the game has a small **Why?** beside it: colors outsid
 
 **Commander** and **Brawl** have these explanations, except Brawl's ban list. The other formats have rules of their own that are not written yet, so their warnings show no **Why?**.
 
+In a **Commander** deck, **Why?** also stands beside what the brackets say, in the right panel: your Game Changers, a two-card infinite combo, and an estimated bracket above your target. It explains what a bracket is, why such a card or combo moves your deck up, and what your target means, with a link to Wizards' text and its date. Brackets are a guide for the talk before a game, not a rule: the app only estimates, and your table decides (Rule 0). No other format has brackets, so none has these explanations.
+
 ### Deck Details
 
 The **Deck details** panel opens the right panel (**More**, then **Statistics**, on a phone). It holds the settings of the deck itself; every change is saved with the deck:
