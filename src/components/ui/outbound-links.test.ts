@@ -36,6 +36,10 @@ const IN_APP_ANCHORS: Readonly<
     count: 1,
     reason: "the in-page anchor past the header",
   },
+  "src/components/methods/MethodsView.tsx": {
+    count: 1,
+    reason: "the contents' in-page anchors",
+  },
   "src/components/profile/PrimerBlocks.tsx": {
     count: 1,
     reason: "an author's link that the primer classified as same-site",

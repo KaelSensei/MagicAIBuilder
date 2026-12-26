@@ -23,6 +23,7 @@ import enInstall from "@/messages/en/install.json";
 import enGlossary from "@/messages/en/glossary.json";
 import enLanding from "@/messages/en/landing.json";
 import enMetadata from "@/messages/en/metadata.json";
+import enMethods from "@/messages/en/methods.json";
 import enOffline from "@/messages/en/offline.json";
 import enOnboarding from "@/messages/en/onboarding.json";
 import enPlaytestEvidence from "@/messages/en/playtest-evidence.json";
@@ -49,6 +50,7 @@ import frInstall from "@/messages/fr/install.json";
 import frGlossary from "@/messages/fr/glossary.json";
 import frLanding from "@/messages/fr/landing.json";
 import frMetadata from "@/messages/fr/metadata.json";
+import frMethods from "@/messages/fr/methods.json";
 import frOffline from "@/messages/fr/offline.json";
 import frOnboarding from "@/messages/fr/onboarding.json";
 import frPlaytestEvidence from "@/messages/fr/playtest-evidence.json";
@@ -91,6 +93,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     settings: enSettings,
     stats: enStats,
     metadata: enMetadata,
+    methods: enMethods,
     api: enApi,
     install: enInstall,
     offline: enOffline,
@@ -119,6 +122,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     settings: frSettings,
     stats: frStats,
     metadata: frMetadata,
+    methods: frMethods,
     api: frApi,
     install: frInstall,
     offline: frOffline,

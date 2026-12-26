@@ -345,7 +345,7 @@ it("drills in French, on a saved version of the deck too", async () => {
     />,
     { locale: "fr" }
   );
-  await pressDrill(user, "Exercice : garder ou mulligan");
+  await pressDrill(user, "Exercice : garder ou mulligan");
   expect(screen.getByText("Version sauvegardée : v1")).toBeVisible();
   expect(
     screen.getByText("La garder, ou faire le mulligan gratuit ?")

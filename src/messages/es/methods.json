@@ -1,0 +1,33 @@
+{
+  "title": "How our figures are computed",
+  "link": "Our methods",
+  "intro": "What each figure on MagicAIBuilder counts, out of what, and what it does not tell you. Limits and settings are read from the site’s own code, so this page follows it.",
+  "contents": "On this page",
+  "evidenceIntro": "Beside each figure, a word says what it rests on:",
+  "evidence": {
+    "computed": "Computed",
+    "data": "Data",
+    "community": "Community"
+  },
+  "parts": {
+    "counted": "What is counted",
+    "outOf": "Out of",
+    "threshold": "When there is no figure",
+    "limits": "What it does not tell",
+    "shownIn": "Where to see it"
+  },
+  "sources": "Sources for {name}",
+  "corpus": {
+    "title": "Where the data comes from",
+    "suppliers": "The data behind the figures comes from:"
+  },
+  "versions": {
+    "title": "Versions of this page",
+    "item": "Version {version, number}, {date}"
+  },
+  "cite": {
+    "title": "How to cite this page",
+    "intro": "Give the version: a method can change.",
+    "line": "MagicAIBuilder, “How our figures are computed”, version {version, number}, {date}, {url}"
+  }
+}

@@ -5,7 +5,7 @@
  * @module content/glossary/product-terms
  */
 import type { GlossaryTerm } from "@/lib/glossary/term";
-import { EDHREC_FAQ } from "./sources";
+import { EDHREC_FAQ, methodOf } from "./sources";
 
 export const PRODUCT_TERMS: readonly GlossaryTerm[] = [
   {
@@ -127,6 +127,10 @@ export const PRODUCT_TERMS: readonly GlossaryTerm[] = [
     basis: "computed",
     sources: [
       EDHREC_FAQ,
+      methodOf("inclusion", {
+        en: "How this figure is counted",
+        fr: "Comment ce chiffre est compté",
+      }),
       { kind: "code", file: "src/modules/meta-insights/domain/types.ts" },
     ],
   },

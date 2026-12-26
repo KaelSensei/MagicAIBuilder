@@ -18,6 +18,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const deck = (await import(`@/messages/${locale}/deck.json`)).default;
   const landing = (await import(`@/messages/${locale}/landing.json`)).default;
   const glossary = (await import(`@/messages/${locale}/glossary.json`)).default;
+  const methods = (await import(`@/messages/${locale}/methods.json`)).default;
   const onboarding = (await import(`@/messages/${locale}/onboarding.json`))
     .default;
   const search = (await import(`@/messages/${locale}/search.json`)).default;
@@ -66,6 +67,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     commanderRules,
     settings,
     metadata,
+    methods,
     api,
     dataAsOf,
     ruleZero,
