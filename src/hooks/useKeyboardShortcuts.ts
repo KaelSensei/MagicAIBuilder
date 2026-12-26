@@ -7,6 +7,8 @@
 import { useEffect, useCallback } from "react";
 import { useDeckStore } from "@/lib/deck/store";
 import { useUIStore } from "@/lib/ui/store";
+import { useBuilderPanelsPreferencesStore } from "@/lib/ui/builder-panels-preferences";
+import { isDesktopScreen } from "@/lib/ui/narrow-screen";
 import { useShortcutPreferencesStore } from "@/lib/ui/shortcut-preferences";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
@@ -161,7 +163,18 @@ function handleEnterKey(
   addSelectedResult(searchResults, onAddCard);
 }
 
-/** Handle single-key shortcuts (slash, escape, arrows, enter) */
+/**
+ * Opens or closes the card panel, on a screen that has room for it. Ctrl+P and
+ * ⌘P print, a held key would open and close it over and over, and a dialog, such
+ * as the playtest, hides it.
+ */
+function handleCardPanelKey(e: KeyboardEvent): void {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (!isDesktopScreen() || isWithin(e.target, '[role="dialog"]')) return;
+  useBuilderPanelsPreferencesStore.getState().toggleCardPanel();
+}
+
+/** Handle single-key shortcuts (slash, P, escape, arrows, enter) */
 function handleSingleKeyShortcut(
   e: KeyboardEvent,
   searchResults: readonly ScryfallCard[],
@@ -175,6 +188,10 @@ function handleSingleKeyShortcut(
     case "?":
       e.preventDefault();
       useUIStore.getState().setShowKeyboardModal(true);
+      break;
+    case "p":
+    case "P":
+      handleCardPanelKey(e);
       break;
     case "Escape":
       // A dialog that closed on this Escape already consumed it; acting again

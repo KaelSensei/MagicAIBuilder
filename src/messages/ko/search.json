@@ -176,7 +176,8 @@
       "save": "Save the deck now",
       "export": "Export the deck",
       "import": "Import a deck",
-      "selectAllCards": "Select every card of the main deck"
+      "selectAllCards": "Select every card of the main deck",
+      "toggleCardPanel": "Show or hide the card panel"
     },
     "commandWords": {
       "focusSearch": "find focus bar",
@@ -187,14 +188,16 @@
       "save": "force sync",
       "export": "download copy list decklist",
       "import": "paste upload list decklist",
-      "selectAllCards": "all tick"
+      "selectAllCards": "all tick",
+      "toggleCardPanel": "preview hover sidebar image text"
     },
     "commandUnavailable": {
       "nothingToUndo": "Nothing to undo",
       "noResult": "No search result to add",
       "searchEmpty": "The card search is already empty",
       "keptInBrowser": "This deck is kept in your browser as you go",
-      "noCardShown": "No card of the main deck is on screen"
+      "noCardShown": "No card of the main deck is on screen",
+      "narrowScreen": "The card panel needs a wider window"
     }
   }
 }

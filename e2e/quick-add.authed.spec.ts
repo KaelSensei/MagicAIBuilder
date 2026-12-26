@@ -147,7 +147,7 @@ test("quick add lists the builder's commands and runs them by keyboard", async (
 
   await test.step("an empty line lists every command, and one that cannot act says why", async () => {
     await opener.click();
-    await expect(commands.getByRole("option")).toHaveCount(9);
+    await expect(commands.getByRole("option")).toHaveCount(10);
     await expect(
       commands.getByRole("option", { name: /Undo the last deck change/ })
     ).toContainText("Nothing to undo");
@@ -195,7 +195,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Plus d’actions" }).click();
     await page.getByRole("button", { name: "Ajout rapide" }).click();
     const actions = page.getByRole("group", { name: "Actions" });
-    await expect(actions.getByRole("option")).toHaveCount(9);
+    await expect(actions.getByRole("option")).toHaveCount(10);
     await settled(page.getByRole("dialog", { name: "Ajout rapide" }));
     await page.screenshot({ path: testInfo.outputPath("palette-phone.png") });
 

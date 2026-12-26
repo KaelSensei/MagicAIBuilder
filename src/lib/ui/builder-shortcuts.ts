@@ -25,7 +25,8 @@ export type BuilderShortcutId =
   | "export"
   | "import"
   | "quickAdd"
-  | "selectAllCards";
+  | "selectAllCards"
+  | "toggleCardPanel";
 
 /** One shortcut of the builder. */
 export interface BuilderShortcut {
@@ -50,6 +51,7 @@ export const BUILDER_SHORTCUTS: readonly BuilderShortcut[] = [
   { id: "import", keys: ["⌘I", "Ctrl+I"] },
   { id: "quickAdd", keys: ["⌘K", "Ctrl+K"] },
   { id: "selectAllCards", keys: ["⌘A", "Ctrl+A"] },
+  { id: "toggleCardPanel", keys: ["P"] },
 ];
 
 /**
