@@ -3,8 +3,9 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { GLOSSARY_PATH } from "@/lib/glossary/term";
 
-/** The footer's text links: the Scryfall credit, the release notes and the install help. */
+/** The footer's text links: the Scryfall credit, the release notes, the glossary and the install help. */
 const FOOTER_LINK_CLASS =
   "text-[var(--text-primary)] underline decoration-[var(--border)] underline-offset-4";
 
@@ -18,7 +19,7 @@ const DISCLAIMER_TAGS = {
 
 /**
  * Legal attribution for the public landing page, and the links to the release
- * notes (I-52 slice 6) and to the install help: the landing page is the one place every visitor reaches without a
+ * notes (I-52 slice 6), to the glossary (I-64 slice 2) and to the install help: the landing page is the one place every visitor reaches without a
  * session (I-40 requirement 2.5). At the end of a scroll the footer is the
  * screen's bottom edge, so it pads by the bottom safe-area inset (requirement
  * 2.1).
@@ -28,6 +29,7 @@ const DISCLAIMER_TAGS = {
 export function LandingFooter() {
   const t = useTranslations("landing");
   const whatsNew = useTranslations("whatsNew");
+  const glossary = useTranslations("glossary");
 
   return (
     <footer className="border-t border-[var(--line)] px-4 pt-8 safe-pb-8 text-sm text-[var(--text-secondary)] md:px-8">
@@ -39,6 +41,12 @@ export function LandingFooter() {
             className={`${FOOTER_LINK_CLASS} [@media(pointer:coarse)]:inline-flex ${TOUCH_MIN_HEIGHT} items-center`}
           >
             {whatsNew("title")}
+          </Link>
+          <Link
+            href={GLOSSARY_PATH}
+            className={`${FOOTER_LINK_CLASS} [@media(pointer:coarse)]:inline-flex ${TOUCH_MIN_HEIGHT} items-center`}
+          >
+            {glossary("title")}
           </Link>
           <Link
             href="/install"

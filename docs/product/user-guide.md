@@ -595,6 +595,18 @@ A permanent that an undo sends back to your hand takes its own counters with it,
 
 ---
 
+## Glossary
+
+The **Glossary** page explains the words you meet on the site, such as bracket, free mulligan,
+color identity, owned or proxy, each in one or two sentences, in English and French. Open it from the
+footer of the home page or of **My Decks**; you do not need an account.
+
+- Type in **Find a word** to keep the words whose name or other names match, with or without accents.
+- Beside each word you read whose definition it is: official, ours, the players' or a calculated figure.
+- A rule number opens that rule on this site.
+
+---
+
 ## Community Decks
 
 ### Browsing decks for a commander

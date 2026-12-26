@@ -20,6 +20,7 @@ import enDataAsOf from "@/messages/en/data-as-of.json";
 import enDeck from "@/messages/en/deck.json";
 import enDialogs from "@/messages/en/dialogs.json";
 import enInstall from "@/messages/en/install.json";
+import enGlossary from "@/messages/en/glossary.json";
 import enLanding from "@/messages/en/landing.json";
 import enMetadata from "@/messages/en/metadata.json";
 import enOffline from "@/messages/en/offline.json";
@@ -45,6 +46,7 @@ import frDataAsOf from "@/messages/fr/data-as-of.json";
 import frDeck from "@/messages/fr/deck.json";
 import frDialogs from "@/messages/fr/dialogs.json";
 import frInstall from "@/messages/fr/install.json";
+import frGlossary from "@/messages/fr/glossary.json";
 import frLanding from "@/messages/fr/landing.json";
 import frMetadata from "@/messages/fr/metadata.json";
 import frOffline from "@/messages/fr/offline.json";
@@ -74,6 +76,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     builder: enBuilder,
     deck: enDeck,
     dataAsOf: enDataAsOf,
+    glossary: enGlossary,
     landing: enLanding,
     onboarding: enOnboarding,
     search: enSearch,
@@ -101,6 +104,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     builder: frBuilder,
     deck: frDeck,
     dataAsOf: frDataAsOf,
+    glossary: frGlossary,
     landing: frLanding,
     onboarding: frOnboarding,
     search: frSearch,

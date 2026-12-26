@@ -13,6 +13,18 @@ import { renderWithIntl } from "@/test/render-with-intl";
 import { Footer } from "./Footer";
 
 describe("Footer", () => {
+  it.each([
+    ["en", "Glossary", "/help/glossary"],
+    ["fr", "Glossaire", "/fr/help/glossary"],
+  ] as const)(
+    "leads to the glossary in the reader's language: %s",
+    (locale, name, href) => {
+      renderWithIntl(<Footer />, { locale });
+
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  );
+
   // At the end of a scroll the footer is the screen's bottom edge, so in an installed app its
   // last line keeps its 1.5rem above the home indicator.
   it("pads its bottom by the bottom safe-area inset", () => {
