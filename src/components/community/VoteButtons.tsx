@@ -39,8 +39,13 @@ interface VoteButtonsProps {
   readonly className?: string;
 }
 
+/** Both arrows; the outline is always there, so casting a vote moves nothing. */
+const VOTE_BUTTON_CLASS =
+  "rounded border p-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+
 /**
- * Up/down vote control for a public deck.
+ * Up/down vote control for a public deck. The vote already cast has an outline
+ * around its arrow, beside its colour (I-49 requirement 2.5).
  *
  * Clicking the direction already cast clears the vote, which is how every
  * familiar voting UI behaves and avoids needing a separate "remove" affordance.
@@ -103,10 +108,10 @@ export function VoteButtons({
         aria-label={t("upvoteDeck", { name: deckName })}
         aria-pressed={tally.viewerVote === 1}
         className={cn(
-          "p-1 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
+          VOTE_BUTTON_CLASS,
           tally.viewerVote === 1
-            ? "text-green-400 bg-green-500/10"
-            : "text-[var(--text-secondary)] hover:text-green-400"
+            ? "border-current bg-[var(--tone-success-fill)] text-[var(--tone-success)]"
+            : "border-transparent text-[var(--text-secondary)] hover:text-[var(--tone-success)]"
         )}
       >
         <ChevronUp className="w-4 h-4" />
@@ -115,8 +120,8 @@ export function VoteButtons({
       <span
         className={cn(
           "text-sm font-semibold tabular-nums",
-          tally.score > 0 && "text-green-400",
-          tally.score < 0 && "text-red-400",
+          tally.score > 0 && "text-[var(--tone-success)]",
+          tally.score < 0 && "text-[var(--tone-danger)]",
           tally.score === 0 && "text-[var(--text-secondary)]"
         )}
       >
@@ -130,10 +135,10 @@ export function VoteButtons({
         aria-label={t("downvoteDeck", { name: deckName })}
         aria-pressed={tally.viewerVote === -1}
         className={cn(
-          "p-1 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
+          VOTE_BUTTON_CLASS,
           tally.viewerVote === -1
-            ? "text-red-400 bg-red-500/10"
-            : "text-[var(--text-secondary)] hover:text-red-400"
+            ? "border-current bg-[var(--tone-danger-fill)] text-[var(--tone-danger)]"
+            : "border-transparent text-[var(--text-secondary)] hover:text-[var(--tone-danger)]"
         )}
       >
         <ChevronDown className="w-4 h-4" />

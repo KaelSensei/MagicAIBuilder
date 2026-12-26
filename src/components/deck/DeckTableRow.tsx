@@ -150,7 +150,10 @@ function MovesCell({
           type="button"
           onClick={() => onRemoveCard(card.id)}
           aria-label={tCard("removeNamed", { name })}
-          className={cn(DIMMED_ROW_ICON_BUTTON_CLASS, "hover:text-red-400")}
+          className={cn(
+            DIMMED_ROW_ICON_BUTTON_CLASS,
+            "hover:text-[var(--tone-danger)]"
+          )}
         >
           <X className="h-3 w-3" aria-hidden="true" />
         </button>

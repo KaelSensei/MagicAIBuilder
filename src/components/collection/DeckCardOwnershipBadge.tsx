@@ -106,7 +106,7 @@ function OwnedBadge({
     <span
       className={cn(
         BADGE_CLASS,
-        "text-emerald-400 bg-emerald-400/10",
+        "text-[var(--tone-success)] bg-[var(--tone-success-fill)]",
         className
       )}
       title={detail}
@@ -138,7 +138,11 @@ function BuyBadge({
 
   return (
     <span
-      className={cn(BADGE_CLASS, "text-amber-400 bg-amber-400/10", className)}
+      className={cn(
+        BADGE_CLASS,
+        "text-[var(--tone-warning)] bg-[var(--tone-warning-fill)]",
+        className
+      )}
       title={detail}
     >
       <ShoppingCart className="w-2.5 h-2.5" aria-hidden="true" />
