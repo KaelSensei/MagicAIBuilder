@@ -304,6 +304,10 @@
     "search": "Search and deck",
     "stats": "Deck and stats"
   },
+  "cardPanel": {
+    "name": "Card panel",
+    "empty": "Point at a card of the deck, or reach it with Tab, to see it here."
+  },
   "searchFilterPlaceholder": "Filter by name (optional)…",
   "filtersToggle": {
     "show": "Show filters",
