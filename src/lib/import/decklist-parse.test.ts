@@ -224,9 +224,8 @@ describe("parsePlainTextDecklist", () => {
   });
 
   it("clamps an absurd quantity instead of trusting it", () => {
-    const cards = parsePlainTextDecklist("999 Sol Ring\n0 Counterspell");
+    const cards = parsePlainTextDecklist("999 Sol Ring");
     expect(cards[0].quantity).toBe(99);
-    expect(cards[1].quantity).toBe(1);
   });
 
   it("stops after 500 lines, so a huge paste cannot pin the parser", () => {
@@ -269,6 +268,33 @@ describe("parsePlainTextDecklist", () => {
     expect(cards).toMatchObject([
       { name: "Tymna the Weaver", isCommander: false, isPartner: true },
       { name: "Lurrus of the Dream-Den", isCommander: false, isCompanion: true },
+    ]);
+  });
+
+  it("reads French headings, and a card type's as a group of the zone it stands in", () => {
+    const cards = parsePlainTextDecklist(
+      [
+        "Commandants (2)",
+        "1 Thrasios, Triton Hero",
+        "1 Tymna the Weaver",
+        "Terrains (30)",
+        "30 Island",
+        "Réserve",
+        "Éphémères",
+        "1 Negate",
+      ].join("\n")
+    );
+    expect(cards).toMatchObject([
+      { name: "Thrasios, Triton Hero", isCommander: true },
+      { name: "Tymna the Weaver", isPartner: true },
+      { name: "Island", quantity: 30, isPartner: false, zone: "main" },
+      { name: "Negate", zone: "sideboard" },
+    ]);
+  });
+
+  it("adds no copy of a card listed with 0 copies", () => {
+    expect(parsePlainTextDecklist("0 Island\n1 Sol Ring")).toMatchObject([
+      { name: "Sol Ring", quantity: 1 },
     ]);
   });
 });

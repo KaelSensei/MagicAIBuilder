@@ -202,7 +202,7 @@ Sideboard (2)
     expect(result.cards[0].quantity).toBe(99);
   });
 
-  it("clamps quantity below 1 to 1 (default)", () => {
+  it("reads a line without a count as one copy", () => {
     const result = parseTextDecklist("Forest");
     expect(result.cards[0].quantity).toBe(1);
   });
@@ -229,6 +229,48 @@ Sideboard (2)
     const text = "Commander\n1 Atraxa\n\nMainboard\n3 Counterspell";
     const result = parseTextDecklist(text);
     expect(result.cards[0].name).toBe("Counterspell");
+  });
+
+  it("reads a list under the site's French headings, and takes none of them for a card", () => {
+    const result = parseTextDecklist(
+      [
+        "Commandant",
+        "1 Talrand, Sky Summoner",
+        "",
+        "Créatures (1)",
+        "1 Baral, Chief of Compliance",
+        "",
+        "Terrains (30)",
+        "30 Island",
+        "",
+        "Réserve",
+        "1 Negate",
+        "",
+        "À considérer :",
+        "1 Counterspell",
+      ].join("\n")
+    );
+
+    expect(result).toMatchObject({
+      commander: "Talrand, Sky Summoner",
+      partner: null,
+      cards: [
+        { name: "Baral, Chief of Compliance", quantity: 1 },
+        { name: "Island", quantity: 30 },
+        { name: "Negate", quantity: 1, zone: "sideboard" },
+        { name: "Counterspell", quantity: 1, zone: "maybeboard" },
+      ],
+    });
+  });
+
+  it("leaves out a line that asks for 0 copies, and names it", () => {
+    const result = parseTextDecklist(
+      "Commander\n0 Talrand, Sky Summoner\nDeck\n0 Island (MH3) 310\n1 Sol Ring"
+    );
+
+    expect(result.commander).toBeNull();
+    expect(result.cards).toEqual([{ name: "Sol Ring", quantity: 1 }]);
+    expect(result.zeroCopyNames).toEqual(["Talrand, Sky Summoner", "Island"]);
   });
 
   it("recognizes colon-terminated section headings and counted headings", () => {

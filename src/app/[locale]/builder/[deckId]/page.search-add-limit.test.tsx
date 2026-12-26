@@ -1,7 +1,8 @@
 /**
- * An add from the search panel at the card's copy limit (I-37): the player clicks a result's
- * add button or drags the result onto the deck, and the editor says why nothing was added,
- * with the message and the toast a dropped or pasted card at its limit already shows (#1871).
+ * An add from the search panel the deck refuses (I-37): the card is at its copy limit, or it is a
+ * basic land the deck already holds. The player clicks a result's add button or drags the result
+ * onto the deck, and the editor says why nothing was added, with the message and the toast a
+ * dropped or pasted card already shows (#1871).
  *
  * Sociable: the page, the search panel, the deck store and the UI store are real. The guest
  * deck lives in the browser only, so the deck API is never called; MSW serves the shared
@@ -22,7 +23,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DeckCard } from "@/lib/deck/types";
 import { GUEST_DECK_ID, saveGuestDeck } from "@/lib/deck/guest-deck";
 import { useDeckStore } from "@/lib/deck/store";
-import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
+import {
+  EMPTY_SEARCH_RESPONSE,
+  type ScryfallCard,
+} from "@/lib/scryfall/types";
 import { useUIStore } from "@/lib/ui/store";
 import { aDeck } from "@/test/builders/deck";
 import { aDeckCard } from "@/test/builders/card";
@@ -72,16 +76,32 @@ const ARCANE_SIGNET_ROW: DeckCard = aDeckCard({
   category: "ramp",
 });
 
+const ISLAND = aScryfallCard({
+  name: "Island",
+  mana_cost: "",
+  cmc: 0,
+  type_line: "Basic Land — Island",
+  oracle_text: "({T}: Add {U}.)",
+  color_identity: ["U"],
+});
+
+/** What a second press on Island says: why nothing joined, and where its number is set. */
+const ISLAND_HELD =
+  "Island is already in this deck. To change its number, use the + and − of its row in List view, or Bulk Edit. Nothing was added.";
+
 const toasts = recordToasts();
 
+/** The one card the search panel lists. */
+let listed: ScryfallCard = ARCANE_SIGNET;
+
 setupMsw(
-  // The card search lists Arcane Signet, so the panel shows it before anything is typed. The
+  // The card search lists one card, so the panel shows it before anything is typed. The
   // page's Game Changer list (`is:gamechanger`) stays empty.
   http.get("/api/cache/search", ({ request }) => {
     const query = new URL(request.url).searchParams.get("query") ?? "";
     const data = query.includes("is:gamechanger")
       ? EMPTY_SEARCH_RESPONSE
-      : { ...EMPTY_SEARCH_RESPONSE, total_cards: 1, data: [ARCANE_SIGNET] };
+      : { ...EMPTY_SEARCH_RESPONSE, total_cards: 1, data: [listed] };
     return HttpResponse.json({ hit: true, data });
   }),
   http.get("/api/search/translate", () =>
@@ -123,12 +143,17 @@ async function openGuestDeck() {
   return userEvent.setup();
 }
 
-/** Arcane Signet's copies in the guest deck's main deck. */
-function arcaneSignetCopies(): number {
+/** The named card's copies in the guest deck's main deck. */
+function copiesOf(name: string): number {
   const deck = useDeckStore.getState().decks[GUEST_DECK_ID];
   return (deck?.cards ?? [])
-    .filter((card) => card.name === "Arcane Signet" && card.zone === "main")
+    .filter((card) => card.name === name && card.zone === "main")
     .reduce((total, card) => total + card.quantity, 0);
+}
+
+/** Arcane Signet's copies in the guest deck's main deck. */
+function arcaneSignetCopies(): number {
+  return copiesOf("Arcane Signet");
 }
 
 /** The square the dragged result and its drop target share in the drag test. */
@@ -201,6 +226,7 @@ async function dragArcaneSignetOntoMain(
 beforeEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
+  listed = ARCANE_SIGNET;
   useDeckStore.setState(useDeckStore.getInitialState(), true);
   useUIStore.setState(useUIStore.getInitialState(), true);
   // jsdom does not implement scrollTo; framer-motion calls it while measuring the panels' entry.
@@ -282,6 +308,35 @@ describe("adding a search result at its copy limit", () => {
 
       await waitFor(() => expect(arcaneSignetCopies()).toBe(1));
       expect(toasts).not.toHaveBeenCalled();
+    },
+    SEARCH_TEST_TIMEOUT_MS
+  );
+});
+
+// CR 903.5b puts no limit on basic lands. The refusal is the editor's own (`planCardAddition`):
+// a press on a search result must not change a mana base by accident.
+describe("adding a basic land the deck already holds", () => {
+  it(
+    "says where to change its number when the second press adds nothing",
+    async () => {
+      listed = ISLAND;
+      storeGuestDeck([]);
+      const user = await openGuestDeck();
+      const add = await screen.findByRole(
+        "button",
+        { name: "Add Island to the main deck" },
+        { timeout: SEARCH_ROW_WAIT_MS }
+      );
+
+      await user.click(add);
+      await waitFor(() => expect(copiesOf("Island")).toBe(1));
+      expect(toasts).not.toHaveBeenCalled();
+      await user.click(add);
+
+      await waitFor(() =>
+        expect(toasts).toHaveBeenCalledWith("info", ISLAND_HELD)
+      );
+      expect(copiesOf("Island")).toBe(1);
     },
     SEARCH_TEST_TIMEOUT_MS
   );

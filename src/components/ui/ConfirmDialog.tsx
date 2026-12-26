@@ -92,7 +92,9 @@ export function ConfirmDialog({
           {children}
         </div>
         {failure}
-        <div className="flex justify-end gap-2">
+        {/* On screen while a long question scrolls: the form's own bottom padding goes under the
+            buttons, and the sheet already pads the home indicator. */}
+        <div className="sticky safe-bottom-0 -mb-4 flex justify-end gap-2 bg-[var(--surface)] pb-4">
           <Button
             variant="secondary"
             onClick={close}

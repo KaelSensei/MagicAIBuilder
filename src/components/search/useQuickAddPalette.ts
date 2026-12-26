@@ -52,7 +52,8 @@ export interface QuickAddPaletteInput {
   readonly reading: QuickAddReading;
   readonly onReadingChange: (reading: QuickAddReading) => void;
   readonly onTextChange: (text: string) => void;
-  readonly onAdd: (card: ScryfallCard, zone: DeckZone) => void;
+  /** Adds the card; false when the deck refused it, which the caller tells the player. */
+  readonly onAdd: (card: ScryfallCard, zone: DeckZone) => Promise<boolean>;
   /** The zone whose tab is open, which Enter adds to; the main deck by default. */
   readonly zone?: DeckZone;
   /** The builder page's part of its commands; left out, none is listed. */
@@ -110,17 +111,19 @@ export function useQuickAddPalette(
   });
   const active = options[activeIndex];
 
-  function addCard(card: ScryfallCard, zone: DeckZone) {
-    input.onAdd(card, zone);
+  async function addCard(card: ScryfallCard, zone: DeckZone) {
+    const added = await input.onAdd(card, zone);
     setNotice(
-      t("quickAdd.added", { name: card.name, zone: zoneName(zone, zones) })
+      added
+        ? t("quickAdd.added", { name: card.name, zone: zoneName(zone, zones) })
+        : null
     );
   }
 
   function choose(option: QuickAddOption) {
     switch (option.kind) {
       case "card":
-        addCard(option.card, openZone);
+        void addCard(option.card, openZone);
         return;
       case "deck":
         input.onOpenChange(false);
@@ -151,7 +154,7 @@ export function useQuickAddPalette(
     const zone = zoneForQuickAddChord(event, openZone);
     if (!zone || !active) return;
     event.preventDefault();
-    if (active.kind === "card") addCard(active.card, zone);
+    if (active.kind === "card") void addCard(active.card, zone);
     // The zones are for cards: Shift+Enter and Alt+Enter open and run nothing.
     else if (!event.shiftKey && !event.altKey) choose(active);
   }

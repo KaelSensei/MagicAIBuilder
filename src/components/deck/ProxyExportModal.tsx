@@ -28,7 +28,7 @@ import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import {
   DIALOG_CLOSE_TARGET,
-  DIALOG_FOOTER,
+  DIALOG_FOOTER_IN_PADDING,
   DIALOG_POSITION,
 } from "@/components/ui/dialog-layout";
 
@@ -464,8 +464,13 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
             </div>
           )}
 
-          {/* Actions */}
-          <div className={cn(DIALOG_FOOTER, "flex gap-2")}>
+          {/* Actions, and under them what they need */}
+          <div
+            className={cn(
+              DIALOG_FOOTER_IN_PADDING,
+              "flex flex-wrap gap-x-2 gap-y-3 pt-2"
+            )}
+          >
             <button
               type="button"
               onClick={handlePrepare}
@@ -502,11 +507,12 @@ export function ProxyExportModal({ deck, onClose }: ProxyExportModalProps) {
               <Printer className="w-3.5 h-3.5" />
               {t("proxy.print")}
             </button>
+            <p className="w-full text-center text-[0.6875rem] text-[var(--text-secondary)]">
+              {config.includeCardArt
+                ? t("proxy.hintArt")
+                : t("proxy.hintTextOnly")}
+            </p>
           </div>
-
-          <p className="text-[0.6875rem] text-[var(--text-secondary)] text-center">
-            {config.includeCardArt ? t("proxy.hintArt") : t("proxy.hintTextOnly")}
-          </p>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

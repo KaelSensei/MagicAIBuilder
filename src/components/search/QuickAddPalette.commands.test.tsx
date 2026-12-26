@@ -29,7 +29,7 @@ import { QuickAddPalette, type QuickAddPhase } from "./QuickAddPalette";
 const UNDO_CARD = aScryfallCard({ id: "undo-card", name: "Undo" });
 const SOL_RING = aScryfallCard({ id: "sol", name: "Sol Ring" });
 
-const onAdd = vi.fn();
+const onAdd = vi.fn(async () => true);
 const builder = {
   searchText: "",
   searchResults: [],
