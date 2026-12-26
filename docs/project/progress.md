@@ -5,7 +5,7 @@
 | Field         | Value                                  |
 | ------------- | -------------------------------------- |
 | Current Phase | Phase 15 — Internationalization (i18n) |
-| Last Updated  | 2026-12-25                             |
+| Last Updated  | 2026-12-26                             |
 | Status        | 🚀 Active Development                  |
 | Main Branch   | `main`                                 |
 
@@ -35,6 +35,24 @@
 
 ### Latest delivery
 
+- 2026-12-26: release 0.3.0, #2343 to #2377, no migration.
+- 2026-12-26, #2356 to #2377:
+  - #2360 and #2367: "Why?" beside a warning (I-27 slices 1 to 5).
+  - #2361 and #2372: a bought precon joins the collection, and a precon's link has an image (I-17).
+  - #2356: saving pauses while the site is down (I-71 slice 11, partly).
+  - #2365: account deletion (I-38 slices 3 and 5); #2366: the deck embed (I-36 slice 3, partly).
+  - #2368 and #2375: "What's new" (I-52 slice 6) and the glossary (I-64 slice 2, partly).
+  - #2357, #2369 and #2373: the phone's one toolbar, every page in the phone gate, thumb-sized controls (I-37 slice 7, I-117).
+  - #2359, #2363 and #2371: the last statuses by icon and words (I-49 slices 7 and 10).
+  - #2374, #2376 and #2377: the landing's starts and the defects of a first visit (I-39 slice 7).
+- 2026-12-25 and 2026-12-26, #2343 to #2355, on `dev` only:
+  - #2354: a sample deck opens in one press, without an account (I-39 slices 7 and 8).
+  - #2352, #2355 and #2343: five official precons, a page for each, and one line side by side (I-67 slice 13 in part, I-17 slice 2, I-106 slice 2).
+  - #2350 and #2348: the card panel, and two panels on a tablet (I-37 slice 4, I-117 slice 8).
+  - #2344, #2345 and #2351: statuses by icon and words (I-49 slices 4 to 6).
+  - #2349 and #2353: a lighter first load on every page, and the first images early (I-71 slice 7).
+  - #2346 and #2347: a 404 for an unknown file, and SonarCloud findings.
+- 2026-12-25: release 0.2.0 on `main` (#2342, then #2339), no migration.
 - 2026-12-25, #2327 to #2336, on `dev` only:
   - #2329: one deck saved on a device and read with no connection (I-19 slices 2 to 6).
   - #2327: dollars and euros on quick add and on the deck total (I-96 slices 2 and 3).
