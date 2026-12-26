@@ -8,6 +8,7 @@
  */
 import { isRecord } from "@/lib/guards";
 import { logger } from "@/lib/logger";
+import { CollectionRefusal } from "@/lib/collection/request-refusal";
 import type { ImportOutcome } from "./apply-import";
 import { importRequestBody, MAX_IMPORT_BODY_BYTES } from "./import-changes";
 import type { ImportPlan } from "./import-plan";
@@ -26,12 +27,12 @@ export type ImportAnswer =
  * Reads the signed-in player's stored collection rows.
  *
  * @returns the rows as the server sent them, not checked one by one
- * @throws when they could not be read
+ * @throws {CollectionRefusal} when the server refuses, and any other error when it does not answer
  */
 export async function fetchCollection(): Promise<readonly unknown[]> {
   const response = await fetch("/api/collection");
   if (!response.ok) {
-    throw new Error(`Collection read failed (${response.status})`);
+    throw new CollectionRefusal("Collection read", response.status);
   }
   const rows: unknown = await response.json();
   if (!Array.isArray(rows)) throw new Error("Invalid collection payload");

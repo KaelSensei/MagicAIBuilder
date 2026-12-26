@@ -175,4 +175,58 @@ export const IMPORT_STORE_CONTRACT_CASES: readonly ImportStoreContractCase[] = [
       expect(await heldBy(harness, other)).toMatchObject([{ quantity: 2 }]);
     },
   },
+  {
+    name: "removes the player's own row in the finish asked for, and no other",
+    run: async (harness) => {
+      const player = await harness.seedPlayer();
+      const other = await harness.seedPlayer();
+      await harness.seedCard(player, aNewCard());
+      await harness.seedCard(player, aNewCard({ foil: true }));
+      await harness.seedCard(player, OPT);
+      await harness.seedCard(other, aNewCard());
+
+      await harness.store.atomically(player, (rows) =>
+        rows.remove([counts(aNewCard())])
+      );
+
+      expect(await heldBy(harness, player)).toEqual([
+        { ...counts(aNewCard()), foil: true },
+        counts(OPT),
+      ]);
+      expect(await heldBy(harness, other)).toEqual([counts(aNewCard())]);
+    },
+  },
+  {
+    name: "refuses to remove a row that another write changed meanwhile, and keeps that write",
+    run: async (harness) => {
+      const player = await harness.seedPlayer();
+      await harness.seedCard(player, aNewCard({ quantity: 1 }));
+
+      const refused = harness.store.atomically(player, async (rows) => {
+        const seen = await rows.read();
+        await harness.setCountElsewhere(
+          player,
+          counts(aNewCard({ quantity: 3 }))
+        );
+        await rows.remove(seen);
+      });
+
+      await expect(refused).rejects.toBeInstanceOf(CollectionChangedError);
+      expect(await heldBy(harness, player)).toMatchObject([{ quantity: 3 }]);
+    },
+  },
+  {
+    name: "refuses to remove a card the player does not hold, and keeps the others",
+    run: async (harness) => {
+      const player = await harness.seedPlayer();
+      await harness.seedCard(player, OPT);
+
+      const refused = harness.store.atomically(player, (rows) =>
+        rows.remove([counts(OPT), counts(aNewCard())])
+      );
+
+      await expect(refused).rejects.toBeInstanceOf(CollectionChangedError);
+      expect(await heldBy(harness, player)).toEqual([counts(OPT)]);
+    },
+  },
 ];
