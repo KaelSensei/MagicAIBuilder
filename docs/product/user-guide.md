@@ -25,7 +25,7 @@ On mobile devices or with `prefers-reduced-motion`, a clean 2D fallback is shown
 
 **New Deck** in the header, on any page, creates a Commander deck and opens it.
 
-Before your first deck, **My Decks** offers the three ways to start: **Create Deck**, **Import a decklist** and **Build with AI**. **Import a decklist** works like the header's **Import**: it creates a deck named after today's date, in the format chosen in **New deck format**, and opens the import dialog on it.
+Before your first deck, **My Decks** offers the three ways to start: **Create Deck**, **Import a decklist** and **Build with AI**. **Import a decklist** works like the header's **Import**: it opens the import dialog, and once you confirm the import, creates a deck named after today's date, in the format chosen in **New deck format**. Nothing is created when you cancel.
 
 On **My Decks**, each deck shows a bracket tag, in the grid and in the list. **B3** is the target bracket you chose for the deck (hover it to read **Target**); **B3 ⚙** is a bracket you set by hand (**Manual bracket override**). The tag never shows the app's estimate: the builder's bracket badge does. Brackets are Commander's own scale, so a deck of another format has no tag, no bracket filter finds it, and the sort puts it below bracket 1.
 

@@ -25,7 +25,7 @@ import { HomeDeckCard } from "@/components/deck/HomeDeckCard";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { IDLE_HEADER_DECK_ACTIONS } from "@/components/layout/header-deck-actions-state";
-import { useImportIntoNewDeck } from "@/components/layout/use-import-into-new-deck";
+import { useOpenImport } from "@/components/layout/use-import-into-new-deck";
 import { useDeckStore } from "@/lib/deck/store";
 import { useDeckCreateFailureReport } from "@/hooks/useDeckFailureReport";
 import { useDeckDeletion } from "@/hooks/useDeckDeletion";
@@ -100,10 +100,7 @@ export default function DecksPage() {
   );
   // Both imports create their deck in the format chosen beside the buttons.
   const importActions = { ...headerDeckActions, importFormat: newDeckFormat };
-  const importIntoNewDeck = useImportIntoNewDeck(
-    importActions,
-    setHeaderDeckActions
-  );
+  const openImport = useOpenImport(setHeaderDeckActions);
   const { viewMode, sort, chooseViewMode, chooseSort } =
     useDecksListingPreferences();
   const filters = useLibraryFilters();
@@ -313,8 +310,7 @@ export default function DecksPage() {
             <EmptyLibraryPanel
               onCreate={handleNewDeck}
               isCreating={isCreating}
-              onImport={importIntoNewDeck}
-              isImporting={headerDeckActions.isCreatingImportDeck}
+              onImport={openImport}
               onOpenWizard={openWizard}
             />
           </>

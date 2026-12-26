@@ -182,17 +182,18 @@ test("an import from My Decks creates its deck in the format chosen, where a Com
       new URL(response.url()).pathname === "/api/decks"
   );
   await importButton.click();
-  const { id: deckId } = z
-    .object({ id: z.string() })
-    .parse(await (await created).json());
-  seededDeck.adopt(deckId);
 
   const dialog = page.getByRole("dialog", { name: "Import Decklist" });
   await dialog
     .getByRole("textbox")
     .fill("Commander\n1 Talrand, Sky Summoner\n\nDeck\n4 Lightning Bolt");
   await dialog.getByRole("button", { name: "Preview decklist" }).click();
+  // Confirming is what creates the deck.
   await dialog.getByRole("button", { name: "Import this preview" }).click();
+  const { id: deckId } = z
+    .object({ id: z.string() })
+    .parse(await (await created).json());
+  seededDeck.adopt(deckId);
   await expect(
     dialog.getByText("Successfully imported 2 cards.")
   ).toBeVisible();

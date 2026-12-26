@@ -23,6 +23,7 @@ import {
   type NamedPrintings,
 } from "@/lib/deck/import-printings";
 import type { CardAdditionResult } from "@/lib/deck/card-addition";
+import type { DeckFormat } from "@/lib/deck/formats";
 import type { DeckStore } from "@/lib/deck/store";
 import type { Deck, DeckZone, PrintingChoice } from "@/lib/deck/types";
 import type { UrlImportCard } from "@/lib/import/url-import";
@@ -32,6 +33,17 @@ import {
   normalizeImportedName,
 } from "@/lib/scryfall/name-index";
 import { frontOfReversible } from "@/lib/scryfall/reversible";
+
+/** The deck an import creates, on a page that has none open for the list to join. */
+export interface NewImportDeck {
+  /** The format the list is read in, until its source names another. */
+  readonly format: DeckFormat;
+  /**
+   * Creates the deck and opens it, as the player confirms the import. Answers false, once it has
+   * told the player why, when the deck could not be created.
+   */
+  readonly create: (format: DeckFormat) => Promise<boolean>;
+}
 
 /** A command-zone card Scryfall found. */
 interface PlannedCommandZoneCard {

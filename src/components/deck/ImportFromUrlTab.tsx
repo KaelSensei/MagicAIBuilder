@@ -21,6 +21,7 @@ import {
   importIntoDeck,
   NO_SHORTFALL,
   planUrlImport,
+  type NewImportDeck,
 } from "@/components/deck/deck-import";
 import { ImportFormatOffer } from "@/components/deck/ImportFormatOffer";
 import { ImportHeldBasics } from "@/components/deck/ImportHeldBasics";
@@ -81,8 +82,10 @@ const NOTE_BOX_CLASS =
 type ImportStatus = "idle" | "loading" | "preview" | "done" | "error";
 
 interface ImportFromUrlTabProps {
-  /** The open deck's format: one without a commander seats none of the site's. */
+  /** The format of the deck that takes the cards: one without a commander seats none of the site's. */
   readonly format: DeckFormat;
+  /** The deck to create as the player confirms; left out when the cards join the open deck. */
+  readonly newDeck?: NewImportDeck;
   readonly onSuccess?: () => void;
   /** Opens the paste tab, the one way on from a Moxfield refusal (I-39 requirement 2.2). */
   readonly onPasteInstead?: () => void;
@@ -122,6 +125,7 @@ function Verdict({
 
 export function ImportFromUrlTab({
   format,
+  newDeck,
   onSuccess,
   onPasteInstead,
 }: ImportFromUrlTabProps) {
@@ -137,6 +141,8 @@ export function ImportFromUrlTab({
   // The deck as its site gave it, until the player imports it or cancels.
   const [fetchedDeck, setFetchedDeck] = useState<UrlImportResult | null>(null);
   const [takesSiteFormat, setTakesSiteFormat] = useState(false);
+  // As of the preview: the new deck is the open one by the time the import runs.
+  const [joinsOpenDeck, setJoinsOpenDeck] = useState(true);
   // Kept once imported, since the lines that fell back stay listed under the result.
   const [lookup, setLookup] = useState<DecklistLookup | null>(null);
 
@@ -197,7 +203,7 @@ export function ImportFromUrlTab({
 
   const handleImport = async () => {
     if (!url.trim()) return;
-    if (!activeDeckId) {
+    if (!newDeck && !activeDeckId) {
       setStatus("error");
       setMessage(t("import.noDeckSelected"));
       return;
@@ -233,7 +239,10 @@ export function ImportFromUrlTab({
       );
       setFetchedDeck(fetched);
       // A deck with cards was built for its own format, so there the player asks for the change.
-      setTakesSiteFormat(isEmptyDeck(useDeckStore.getState().getActiveDeck()));
+      setTakesSiteFormat(
+        Boolean(newDeck) || isEmptyDeck(useDeckStore.getState().getActiveDeck())
+      );
+      setJoinsOpenDeck(!newDeck);
       setLookup(found);
       setIgnored(buildImportPreview(fetched, found.cards).ignoredNames);
       setStatus("preview");
@@ -251,7 +260,12 @@ export function ImportFromUrlTab({
     setStatus("loading");
     try {
       // First, so that the deck takes the cards by the rules of the format it ends in.
-      if (targetFormat !== format && !(await setFormat(targetFormat))) {
+      if (newDeck) {
+        if (!(await newDeck.create(targetFormat))) {
+          setStatus("preview");
+          return;
+        }
+      } else if (targetFormat !== format && !(await setFormat(targetFormat))) {
         setStatus("error");
         setMessage(t("import.url.sourceFormat.notSaved"));
         return;
@@ -359,8 +373,8 @@ export function ImportFromUrlTab({
               ? t("import.url.duplicates", { names: preview.duplicateNames.join(", ") })
               : t("import.url.noDuplicates")}
           </Verdict>
-          {plan && <ImportIntoHeldDeck plan={plan} />}
-          {plan && <ImportHeldBasics plan={plan} />}
+          {plan && joinsOpenDeck && <ImportIntoHeldDeck plan={plan} />}
+          {plan && joinsOpenDeck && <ImportHeldBasics plan={plan} />}
           <ImportLeftOutTags lines={preview.taggedLines} />
           {offeredFormat && (
             <ImportFormatOffer
