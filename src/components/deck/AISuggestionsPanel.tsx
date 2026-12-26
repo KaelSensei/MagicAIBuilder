@@ -86,7 +86,8 @@ const CUT_BUTTON_COLOURS: SuggestionPickColours = {
   picked: "bg-[var(--border)] text-white",
 };
 
-interface AISuggestionsPanelProps {
+/** What the AI suggestions panel is given: the request, its answer and the player's choices. */
+export interface AISuggestionsPanelProps {
   readonly result: AISuggestionResult | null;
   readonly isLoading: boolean;
   /**
