@@ -60,8 +60,12 @@ export function EdhrecCardRow({ card, inDeck, onAdd }: EdhrecCardRowProps) {
         )}
       </div>
       {inDeck || added ? (
-        <span className="shrink-0 w-5 h-5 rounded-full bg-green-600/20 flex items-center justify-center">
-          <Check className="w-3 h-3 text-green-400" />
+        <span className="shrink-0 w-5 h-5 rounded-full bg-[var(--tone-success-fill)] flex items-center justify-center">
+          <Check
+            className="w-3 h-3 text-[var(--tone-success)]"
+            aria-hidden="true"
+          />
+          <span className="sr-only">{t("ai.added")}</span>
         </span>
       ) : (
         <button

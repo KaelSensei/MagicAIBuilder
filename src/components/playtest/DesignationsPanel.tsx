@@ -219,7 +219,9 @@ function CounterRow({ engine, counter, onDispatch }: CounterRowProps) {
         +1
       </button>
       {lost && (
-        <p className="w-full font-bold text-red-400">{t("poisonLost")}</p>
+        <p className="w-full font-bold text-[var(--tone-danger)]">
+          {t("poisonLost")}
+        </p>
       )}
     </Row>
   );

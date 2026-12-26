@@ -210,7 +210,7 @@ export function RecordResultBar({
       {failed && (
         <span
           role="alert"
-          className="text-xs text-red-400 max-lg:order-1 max-lg:basis-full"
+          className="text-xs text-[var(--tone-danger)] max-lg:order-1 max-lg:basis-full"
         >
           {t("recordFailed")}
         </span>

@@ -60,10 +60,10 @@ const STEP_BUTTON_DISABLED_CLASS = cn(
 const PHONE_STEPPER_CLASS =
   "stacked-row:group-data-[actions=closed]:[&>button]:hidden stacked-row:group-data-[actions=open]:order-1 stacked-row:group-data-[actions=open]:basis-full";
 
-/** "Set as commander": a dimmed row icon button that turns gold under the pointer. */
+/** "Set as commander": a dimmed row icon button in the text colour under the pointer. */
 const SET_AS_COMMANDER_CLASS = cn(
   DIMMED_ROW_ICON_BUTTON_CLASS,
-  "hover:text-amber-400"
+  "hover:text-[var(--text-primary)]"
 );
 
 /**

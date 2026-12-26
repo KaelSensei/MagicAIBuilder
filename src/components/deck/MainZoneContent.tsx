@@ -161,7 +161,7 @@ function DraggableDeckCard({
           showNotes
           className={cn(
             isColorIdentityViolation &&
-              "ring-1 ring-red-500/60 bg-red-500/5 opacity-80 hover:opacity-100"
+              "ring-1 ring-[var(--tone-danger)] bg-[var(--tone-danger-fill)] opacity-80 hover:opacity-100"
           )}
         />
       </div>

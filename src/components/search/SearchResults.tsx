@@ -12,9 +12,10 @@
  */
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, AlertCircle, Package } from "lucide-react";
+import { Loader2, Package } from "lucide-react";
 import { CardGrid } from "@/components/card/CardGrid";
 import { CardSearchListItem } from "@/components/card/CardSearchListItem";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { useDeckStore } from "@/lib/deck/store";
 import { countCopiesByZone } from "@/lib/deck/zone-source";
 import type { DeckZone } from "@/lib/deck/types";
@@ -70,7 +71,7 @@ interface SearchResultsProps extends ResultCardsProps {
 const FRAME_CLASS: Readonly<Record<SearchResultsPhase, string>> = {
   searching:
     "flex items-center justify-center h-40 text-[var(--text-secondary)]",
-  failed: "flex flex-col items-center justify-center h-40 text-red-400 gap-2",
+  failed: "flex flex-col items-center justify-center h-40 text-[var(--tone-danger)] gap-2",
   blocked:
     "flex h-40 flex-col items-center justify-center gap-2 px-6 text-center text-sm text-[var(--text-secondary)]",
   idle: "flex flex-col items-center justify-center min-h-40 px-6 py-4 text-center text-[var(--text-secondary)] text-sm",
@@ -94,7 +95,7 @@ function PhaseIcon({ phase }: { readonly phase: SearchResultsPhase }) {
     case "searching":
       return <Loader2 className="w-5 h-5 animate-spin mr-2" />;
     case "failed":
-      return <AlertCircle className="w-5 h-5" />;
+      return <StatusIcon status="error" className="h-5 w-5" />;
     case "blocked":
       return <Package className="h-5 w-5" aria-hidden="true" />;
     case "idle":

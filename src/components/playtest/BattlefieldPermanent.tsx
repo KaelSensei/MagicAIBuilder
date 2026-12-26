@@ -11,6 +11,10 @@
 import { useTranslations } from "next-intl";
 import { Copy, RotateCcw } from "lucide-react";
 import { useLocalizeDeckCard } from "@/components/card/LocalizedDeckTextContext";
+import {
+  GAIN_BUTTON_CLASS,
+  LOSS_BUTTON_CLASS,
+} from "@/components/playtest/change-tone";
 import { playtestCardAttributes } from "@/components/playtest/key-targets";
 import { PlaytestCardImage } from "@/components/playtest/PlaytestCardImage";
 import { MIN_TARGET_SIZE, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
@@ -46,8 +50,6 @@ const ACTION_CLASS = cn(
 );
 const QUIET_CLASS =
   "bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]";
-const ADD_CLASS = "bg-green-600/20 text-green-300 hover:bg-green-600/40";
-const TAKE_AWAY_CLASS = "bg-red-600/20 text-red-300 hover:bg-red-600/40";
 
 /**
  * The data attributes of one permanent: its test id, whether it is tapped, and the marker the
@@ -132,7 +134,7 @@ function PermanentButtons({
         type="button"
         onClick={() => onAddCounter(card.id, 1)}
         aria-label={t("addCounterTo", { name })}
-        className={cn(ACTION_CLASS, ADD_CLASS)}
+        className={cn(ACTION_CLASS, GAIN_BUTTON_CLASS)}
       >
         +1
       </button>
@@ -140,7 +142,7 @@ function PermanentButtons({
         type="button"
         onClick={() => onAddCounter(card.id, -1)}
         aria-label={t("removeCounterFrom", { name })}
-        className={cn(ACTION_CLASS, TAKE_AWAY_CLASS)}
+        className={cn(ACTION_CLASS, LOSS_BUTTON_CLASS)}
       >
         -1
       </button>
@@ -157,7 +159,7 @@ function PermanentButtons({
         type="button"
         onClick={() => onRemove(card.id)}
         aria-label={t("removeCard", { name })}
-        className={cn(ACTION_CLASS, TAKE_AWAY_CLASS)}
+        className={cn(ACTION_CLASS, LOSS_BUTTON_CLASS)}
       >
         {t("remove")}
       </button>

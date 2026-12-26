@@ -70,6 +70,17 @@ describe("MetaPanel", () => {
     expect(add).toHaveClass("h-10", "w-10");
   });
 
+  it("says in words that a card is added, beside the check that replaces its button", () => {
+    renderWithIntl(
+      <MetaPanel commanderName="Atraxa" deckCardNames={new Set<string>()} onAddCard={vi.fn()} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /meta analysis/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Sol Ring" }));
+
+    expect(screen.getByText("Added")).toBeInTheDocument();
+  });
+
   it("explains when all popular cards are in the deck and restores the list when unfiltered", () => {
     renderWithIntl(
       <MetaPanel commanderName="Atraxa" deckCardNames={new Set(["Sol Ring"])} onAddCard={vi.fn()} />
@@ -126,6 +137,9 @@ describe("MetaPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /meta analysis/i }));
     const error = screen.getByText("EDHREC is temporarily unavailable");
+    expect(
+      error.parentElement?.querySelector("[data-status='error']")
+    ).not.toBeNull();
     const retry = error.parentElement?.querySelector("button");
     expect(retry).not.toBeNull();
 

@@ -92,7 +92,7 @@ export function MetaSourceDisclosure({
       <p
         className={
           stale
-            ? "text-[0.6875rem] text-amber-400"
+            ? "text-[0.6875rem] text-[var(--tone-warning)]"
             : "text-[0.6875rem] text-[var(--text-secondary)]"
         }
       >
@@ -116,7 +116,7 @@ export function MetaSourceDisclosure({
         </p>
       )}
       {health?.status === "unavailable" && (
-        <p className="text-[0.6875rem] text-amber-400">
+        <p className="text-[0.6875rem] text-[var(--tone-warning)]">
           {t("meta.sourceHealthUnavailable", { attempts: health.attempts })}
         </p>
       )}
