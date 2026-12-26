@@ -24,7 +24,8 @@ export function Hero() {
         >
           {t("hero.heading")}
         </h1>
-        <div className="mt-7 flex flex-col gap-6 md:mt-9 md:flex-row md:items-end md:justify-between md:gap-12">
+        {/* Three equal starts leave the text its measure beside them from `xl` only. */}
+        <div className="mt-7 flex flex-col gap-6 md:mt-9 xl:flex-row xl:items-end xl:justify-between xl:gap-12">
           <p className="max-w-[46ch] text-base leading-7 text-pretty text-[var(--text-secondary)] md:text-lg md:leading-8">
             {t("hero.subtitle")}
           </p>

@@ -19,6 +19,7 @@ import { ImportCardOffers } from "@/components/deck/ImportCardOffers";
 import { ImportFromUrlTab } from "@/components/deck/ImportFromUrlTab";
 import { ImportFileButton } from "@/components/deck/ImportFileButton";
 import { ImportHeldBasics } from "@/components/deck/ImportHeldBasics";
+import { ImportIntoHeldDeck } from "@/components/deck/ImportIntoHeldDeck";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { ImportNote } from "@/components/deck/ImportNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
@@ -118,6 +119,7 @@ function TextImportPreview({
     decklistLines(preview),
     buildScryfallNameIndex(lookup.cards)
   );
+  const plan = planTextImport(preview, lookup.cards, lookup.printings);
   return (
     <div className="rounded-lg border border-[var(--line)] bg-[var(--background)] p-3 text-sm text-[var(--text-primary)]">
       <p className="font-semibold">{t("import.url.previewReady")}</p>
@@ -136,9 +138,8 @@ function TextImportPreview({
           {t("import.url.duplicates", { names: duplicateNames.join(", ") })}
         </ImportNote>
       )}
-      <ImportHeldBasics
-        plan={planTextImport(preview, lookup.cards, lookup.printings)}
-      />
+      <ImportIntoHeldDeck plan={plan} />
+      <ImportHeldBasics plan={plan} />
       <ImportLeftOutTags lines={preview.taggedLines ?? []} />
       <ul className="mt-2 max-h-32 overflow-y-auto text-[var(--text-secondary)]">
         {preview.cards.map((card, index) => (
