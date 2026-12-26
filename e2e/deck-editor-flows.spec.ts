@@ -18,6 +18,7 @@ import {
   reloadDeckIntoListView,
   type DeckCardSeed,
   type DeckSeed,
+  WRITE_GIVEN_UP_MS,
 } from "./helpers";
 
 const MAIN_CARD_ID = "00000000-0000-4000-8000-000000000201";
@@ -184,9 +185,9 @@ test.describe("Deck editor add, move, reload and recovery", () => {
       .getByRole("button", { name: "Move Flow Main Card to Considering" })
       .click();
     expect((await rejectedMove).status()).toBe(503);
-    await expect(
-      page.getByText("Could not move card. Try again.")
-    ).toBeVisible();
+    await expect(page.getByText("Could not move card. Try again.")).toBeVisible(
+      { timeout: WRITE_GIVEN_UP_MS }
+    );
     await expect(card).toBeVisible();
 
     await reloadDeckIntoListView(page);
@@ -236,7 +237,7 @@ test.describe("Deck editor add, move, reload and recovery", () => {
     expect((await rejectedRemoval).status()).toBe(503);
     await expect(
       page.getByText("Could not remove card. Please retry.")
-    ).toBeVisible();
+    ).toBeVisible({ timeout: WRITE_GIVEN_UP_MS });
     await expect(card).toBeVisible();
 
     await reloadDeckIntoListView(page);

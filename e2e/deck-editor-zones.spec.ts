@@ -17,6 +17,7 @@ import {
   openDeckInListView,
   reloadDeckIntoListView,
   type DeckSeed,
+  WRITE_GIVEN_UP_MS,
 } from "./helpers";
 
 const MAIN_CARD_ID = "00000000-0000-4000-8000-000000000101";
@@ -165,9 +166,9 @@ test.describe("Deck Editor zones", () => {
       .getByRole("button", { name: "Move Zone Sideboard Card to Considering" })
       .click();
     expect((await rejectedMove).status()).toBe(503);
-    await expect(
-      page.getByText("Could not move card. Try again.")
-    ).toBeVisible();
+    await expect(page.getByText("Could not move card. Try again.")).toBeVisible(
+      { timeout: WRITE_GIVEN_UP_MS }
+    );
     await expect(sideboardCard).toBeVisible();
 
     const loaded = await getThroughApi(request, `/api/decks/${deckId}`);
@@ -202,9 +203,9 @@ test.describe("Deck Editor zones", () => {
     await page
       .getByRole("button", { name: "Move Zone Main Card to Sideboard" })
       .click();
-    await expect(
-      page.getByText("Could not move card. Try again.")
-    ).toBeVisible();
+    await expect(page.getByText("Could not move card. Try again.")).toBeVisible(
+      { timeout: WRITE_GIVEN_UP_MS }
+    );
     await expect(mainCard).toBeVisible();
 
     await reloadDeckIntoListView(page);
@@ -395,7 +396,7 @@ test.describe("Deck Editor zones", () => {
     expect((await rejectedAdd).status()).toBe(503);
     await expect(
       page.getByText("Could not add card. Please retry.")
-    ).toBeVisible();
+    ).toBeVisible({ timeout: WRITE_GIVEN_UP_MS });
     await expect(deckCardRow(page, "Grizzly Bears")).toHaveCount(0);
 
     await reloadDeckIntoListView(page);
