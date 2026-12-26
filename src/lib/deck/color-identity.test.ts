@@ -97,6 +97,70 @@ describe("getColorIdentityViolations", () => {
   });
 });
 
+// CR 903.12e: a commander with no colours lets a Brawl deck hold any number of basic lands of one
+// basic land type, the player's choice. Commander itself has no such exception (CR 903.5d).
+describe("basic lands under a colourless commander", () => {
+  const colourless = makeDeckCard({ id: "cmd", name: "Karn", category: "commander", colorIdentity: [] });
+  const land = (id: string, name: string, overrides: Partial<DeckCard> = {}) =>
+    makeDeckCard({ id, name, typeLine: `Basic Land — ${name}`, colorIdentity: ["U"], ...overrides });
+  const flagged = (cards: DeckCard[], overrides: Partial<Deck> = {}) =>
+    getColorIdentityViolations(
+      makeDeck({ format: "brawl", commander: colourless, cards, ...overrides })
+    ).map(({ cardId }) => cardId);
+
+  it("allows one basic land type in Brawl, its snow basic included", () => {
+    const snow = land("snow", "Snow-Covered Island", { typeLine: "Basic Snow Land — Island" });
+    expect(flagged([land("island", "Island", { quantity: 20 }), snow])).toEqual([]);
+  });
+
+  it("allows the type with the most copies, and flags every other one", () => {
+    const cards = [
+      land("forest", "Forest", { quantity: 3, colorIdentity: ["G"] }),
+      land("island", "Island", { quantity: 9 }),
+      land("island-2", "Island", { quantity: 1 }),
+      land("swamp", "Swamp", { quantity: 9, colorIdentity: ["B"] }),
+    ];
+    expect(flagged(cards)).toEqual(["forest", "swamp"]);
+  });
+
+  it("allows the first type by name when two have as many copies", () => {
+    const cards = [
+      land("swamp", "Swamp", { quantity: 5, colorIdentity: ["B"] }),
+      land("island", "Island", { quantity: 5 }),
+    ];
+    expect(flagged(cards)).toEqual(["swamp"]);
+  });
+
+  it("does not count the basics outside the main deck", () => {
+    const cards = [
+      land("island", "Island", { quantity: 2 }),
+      land("swamp", "Swamp", { quantity: 9, colorIdentity: ["B"], zone: "sideboard" }),
+    ];
+    expect(flagged(cards)).toEqual([]);
+  });
+
+  it("still flags a nonbasic land and a spell of that colour", () => {
+    const cards = [
+      land("island", "Island"),
+      land("tundra", "Tropical Island", { typeLine: "Land — Forest Island" }),
+      makeDeckCard({ id: "ponder", name: "Ponder", typeLine: "Sorcery", colorIdentity: ["U"] }),
+    ];
+    expect(flagged(cards)).toEqual(["ponder", "tundra"]);
+  });
+
+  it("still flags them in Commander, and under a commander with a colour", () => {
+    const island = land("island", "Island");
+    expect(flagged([island], { format: "commander" })).toEqual(["island"]);
+    const red = makeDeckCard({ id: "cmd", name: "Red", category: "commander", colorIdentity: ["R"] });
+    expect(flagged([island], { commander: red })).toEqual(["island"]);
+  });
+
+  it("still flags them when the partner has a colour", () => {
+    const partner = makeDeckCard({ id: "partner", name: "Red", colorIdentity: ["R"] });
+    expect(flagged([land("island", "Island")], { partner })).toEqual(["island"]);
+  });
+});
+
 describe("isCompanionOutsideColorIdentity", () => {
   it("returns false when there is no commander", () => {
     const deck = makeDeck({
