@@ -45,6 +45,7 @@ desktop.ini
 
 # Test & coverage
 coverage/
+.vitest-reports/
 .nyc_output/
 
 # Playwright / E2E

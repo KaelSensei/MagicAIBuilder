@@ -4,18 +4,20 @@
 
 ## What blocks today
 
-| Gate                                                    | Where it runs                                                              | What fails it                                                                                                   |
-| ------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `pnpm audit --prod --audit-level=high`                  | `.github/workflows/ci.yml`                                                 | a high or critical advisory in the production dependency tree                                                   |
-| `pnpm lint` (ESLint 9 flat config, `eslint.config.mjs`) | `ci.yml`; `eslint --fix` on staged files in the pre-commit hook            | any lint error or warning (`--max-warnings 0`)                                                                  |
-| `pnpm arch` (dependency-cruiser)                        | `ci.yml`                                                                   | a cycle or a new boundary violation                                                                             |
-| `npx tsc --noEmit`                                      | `ci.yml`                                                                   | a type error                                                                                                    |
-| `pnpm test:coverage`                                    | `ci.yml`                                                                   | a failing test, or coverage under a layer floor in `src/modules/` (see _Coverage_; no file matches a floor yet) |
-| `pnpm build`                                            | `ci.yml`                                                                   | a build error                                                                                                   |
-| `node scripts/check-bundle-budget.mjs`                  | `ci.yml`, after the build                                                  | a key route's gzip first-load JavaScript over its budget in `perf-budgets.json`, or missing from the build      |
-| Playwright suite in Docker                              | `e2e.yml` on promotion pull requests and nightly on `dev` (see _E2E gate_) | a failing E2E test stops the promotion: `promote.sh land` waits for it. GitHub does not require it              |
+| Gate                                                    | Where it runs                                                              | What fails it                                                                                              |
+| ------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `pnpm audit --prod --audit-level=high`                  | `.github/workflows/ci.yml`                                                 | a high or critical advisory in the production dependency tree                                              |
+| `pnpm lint` (ESLint 9 flat config, `eslint.config.mjs`) | `ci.yml`; `eslint --fix` on staged files in the pre-commit hook            | any lint error or warning (`--max-warnings 0`)                                                             |
+| `pnpm arch` (dependency-cruiser)                        | `ci.yml`                                                                   | a cycle or a new boundary violation                                                                        |
+| `npx tsc --noEmit`                                      | `ci.yml`                                                                   | a type error                                                                                               |
+| Vitest, the whole suite with coverage                   | `ci.yml`, in four shards whose reports are then merged                     | a failing test, or merged coverage under a layer floor in `src/modules/` (see _Coverage_)                  |
+| `pnpm build`                                            | `ci.yml`                                                                   | a build error                                                                                              |
+| `node scripts/check-bundle-budget.mjs`                  | `ci.yml`, after the build                                                  | a key route's gzip first-load JavaScript over its budget in `perf-budgets.json`, or missing from the build |
+| Playwright suite in Docker                              | `e2e.yml` on promotion pull requests and nightly on `dev` (see _E2E gate_) | a failing E2E test stops the promotion: `promote.sh land` waits for it. GitHub does not require it         |
 
 Branch protection, read with `gh api` on 2026-11-10: `main` requires the check `Lint, Typecheck, Test, Build` and an up-to-date branch. `dev` and `staging` have no protection rule; their PRs run the same check, and it must be green before a merge.
+
+**One check, several jobs.** `ci.yml` runs these gates in parallel jobs. `Lint, Typecheck, Test, Build` is its last job: it runs whatever happened to the others, and fails when one of them failed, was cancelled or was skipped. The job graph and the reason are in [dx-ci-overview.md](dx-ci-overview.md#ciyml--main-pipeline-required-on-main).
 
 ## What is reported but does not block
 
@@ -55,7 +57,7 @@ Two figures, with two scopes. They must not be compared. The decision and its re
 
 The Vitest figure is the repository's coverage. By folder, from the same run: `src/lib` about 98% of lines, `src/hooks` about 95%, `src/components` about 75% (32 of 201 files at 0%), `src/app` about 71% (17 of 108 files at 0%). The comment in `vitest.config.ts` keeps this breakdown, and ADR 0010 says how it was derived.
 
-**Floors per layer.** `pnpm test:coverage` fails when `src/modules/*/domain/**` falls under 90% of lines or branches, or `src/modules/*/application/**` under 80%. A floor is checked on all the files its glob matches, across contexts. No file matches yet, so nothing can fail today; a floor binds from the first file a context moves into that layer. The other layers, and the folders that have not moved, have no floor. `pnpm test` and the pre-push hook do not check floors. To check one context locally, narrow the run: `pnpm test:coverage --coverage.include='src/modules/<context>/**' src/modules/<context>`.
+**Floors per layer.** `pnpm test:coverage` fails when `src/modules/*/domain/**` falls under 90% of lines or branches, or `src/modules/*/application/**` under 80%. A floor is checked on all the files its glob matches, across contexts. A floor binds from the first file a context moves into that layer. In CI, the floors apply to the merged coverage of the four shards, never to one shard. The other layers, and the folders that have not moved, have no floor. `pnpm test` and the pre-push hook do not check floors. To check one context locally, narrow the run: `pnpm test:coverage --coverage.include='src/modules/<context>/**' src/modules/<context>`.
 
 ## Mutation testing (advisory)
 
