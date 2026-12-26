@@ -18,12 +18,14 @@ import { formatDeckCount } from "@/lib/deck/deck-size";
 import type { DeckFormat } from "@/lib/deck/formats";
 import {
   formatSwitchReport,
+  type FormatSwitchProblem,
   type FormatSwitchReport,
   type FormatSwitchSize,
 } from "@/lib/deck/format-switch";
 import type { Deck } from "@/lib/deck/types";
 import { deckWarningText } from "./deck-warning-text";
 import { useDeckSizeStateLabel } from "./DeckCardCount";
+import { WarningWhy } from "./WarningWhy";
 
 /** What the preview reads, and what the player answers. */
 export interface FormatSwitchPreviewProps {
@@ -37,13 +39,7 @@ export interface FormatSwitchPreviewProps {
 
 /** One line of the list of what breaks, with a stable key. */
 interface Problem {
-  readonly key:
-    | "size"
-    | "copies"
-    | "colorIdentity"
-    | "companion"
-    | "bannedAsCommander"
-    | "banned";
+  readonly key: FormatSwitchProblem;
   readonly text: string;
 }
 
@@ -85,7 +81,10 @@ export function FormatSwitchPreview({
       {problems.length > 0 && (
         <ul className="list-disc space-y-1 pl-4 text-[var(--text-primary)]">
           {problems.map((problem) => (
-            <li key={problem.key}>{problem.text}</li>
+            <li key={problem.key}>
+              {problem.text}
+              <WarningWhy warning={problem.key} format={target} />
+            </li>
           ))}
         </ul>
       )}
