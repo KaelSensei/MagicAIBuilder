@@ -1,38 +1,63 @@
 "use client";
 
+import { useId } from "react";
+import { Plus, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
+import { SampleDeckButton } from "@/components/onboarding/SampleDeckButton";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { cn } from "@/components/ui/utils";
+import { FIRST_SAMPLE_DECK } from "@/lib/onboarding/sample-decks";
 
 /**
- * The landing's one call to action, drawn twice: a visitor starts a guest
- * deck, and reads that it takes no account; a signed-in player opens their
- * decks. Split from the sections around it so that only this link needs the
- * session in the browser.
+ * The landing's ways in, drawn twice. A visitor has three of equal weight, all
+ * without an account: a blank guest deck, an import into it, a sample deck
+ * (I-39 requirement 1.2). A signed-in player opens their decks, or a sample.
+ * Split from the sections around it so that only these need the session in the
+ * browser.
  *
  * @param props.className - spacing the section adds
  */
 export function StartLink({ className }: { readonly className?: string }) {
-  const t = useTranslations("landing");
+  const t = useTranslations("landing.start");
+  const noteId = useId();
   const { status } = useSession();
   const isLoggedIn = status === "authenticated";
+  const sample = FIRST_SAMPLE_DECK;
 
   return (
-    <div
-      className={cn(
-        "flex shrink-0 flex-wrap items-center gap-x-5 gap-y-3",
-        className
-      )}
-    >
-      <ButtonLink href={isLoggedIn ? "/decks" : "/builder/guest"} size="lg">
-        {isLoggedIn ? t("start.loggedIn") : t("start.loggedOut")}
-      </ButtonLink>
-      {isLoggedIn ? null : (
-        <p className="text-sm text-[var(--text-secondary)]">
-          {t("start.note")}
-        </p>
-      )}
+    <div className={cn("flex shrink-0 flex-col gap-3", className)}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        {isLoggedIn ? (
+          <ButtonLink href="/decks" size="lg">
+            {t("loggedIn")}
+          </ButtonLink>
+        ) : (
+          <>
+            <ButtonLink href="/builder/guest" variant="secondary" size="lg">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t("loggedOut")}
+            </ButtonLink>
+            <ButtonLink
+              href="/builder/guest?start=import"
+              variant="secondary"
+              size="lg"
+            >
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              {t("import")}
+            </ButtonLink>
+          </>
+        )}
+        <SampleDeckButton
+          sample={sample}
+          label={t("sample")}
+          describedBy={noteId}
+        />
+      </div>
+      <p className="max-w-[52ch] text-sm text-[var(--text-secondary)]">
+        {isLoggedIn ? null : `${t("note")} `}
+        <span id={noteId}>{t("sampleNote", { name: sample.name })}</span>
+      </p>
     </div>
   );
 }

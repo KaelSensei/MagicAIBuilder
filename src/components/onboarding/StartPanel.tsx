@@ -1,21 +1,31 @@
 "use client";
 /**
- * The first-run panel of an empty deck: two ways to put cards in it.
+ * The first-run panel of an empty deck: the ways to put cards in it.
  *
  * Identity (`components/onboarding`), rendered by the builder in the place of
  * the empty card list, so it covers nothing and moves nothing when it goes
  * (I-39 functional requirements 3.1 and 3.2). It takes no focus of its own.
- * The builder owns what each action does; opening a sample deck joins them
- * with I-39 slice 8.
+ * The builder owns the search and the import; a sample opens through
+ * `useOpenSampleDeck`.
  *
  * @module onboarding/StartPanel
  */
 import { useId } from "react";
-import { useTranslations } from "next-intl";
-import { ChevronRight, Search, Upload, X, type LucideIcon } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import {
+  ChevronRight,
+  Layers,
+  Search,
+  Upload,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { DIALOG_CLOSE_TARGET } from "@/components/ui/dialog-layout";
 import { focusRingClassName } from "@/components/ui/focus";
 import { cn } from "@/components/ui/utils";
+import { useOpenSampleDeck } from "@/hooks/useOpenSampleDeck";
+import { SAMPLE_DECKS } from "@/lib/onboarding/sample-decks";
+import { FOUNDATIONS_COMMANDER } from "@/lib/precon/foundations-commander/product";
 
 /** What the builder tells the panel, and what it does on each action. */
 export interface StartPanelProps {
@@ -24,6 +34,8 @@ export interface StartPanelProps {
   /** Opens the card search, on commanders when the format has one. */
   readonly onSearch: () => void;
   readonly onImport: () => void;
+  /** A sample took this deck's place, or another deck opened for it. */
+  readonly onSampleOpened: () => void;
   readonly onDismiss: () => void;
 }
 
@@ -74,11 +86,12 @@ function StartAction({ icon: Icon, title, hint, onClick }: StartActionProps) {
   );
 }
 
-/** The panel, a named region with its dismiss button and its two actions. */
+/** The panel, a named region with its dismiss button and its actions. */
 export function StartPanel({
   leadsWithCommander,
   onSearch,
   onImport,
+  onSampleOpened,
   onDismiss,
 }: StartPanelProps) {
   const t = useTranslations("onboarding.startPanel");
@@ -127,7 +140,43 @@ export function StartPanel({
           hint={t("importList.hint")}
           onClick={onImport}
         />
+        <SampleActions onOpened={onSampleOpened} />
       </div>
     </section>
+  );
+}
+
+/** One action per sample deck; each opens its sample in one press. */
+function SampleActions({ onOpened }: { readonly onOpened: () => void }) {
+  const t = useTranslations("onboarding.sample");
+  const format = useFormatter();
+  const { openingId, open } = useOpenSampleDeck();
+  const released = format.dateTime(
+    new Date(FOUNDATIONS_COMMANDER.releaseDate),
+    {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }
+  );
+  return (
+    <>
+      {SAMPLE_DECKS.map((sample) => (
+        <StartAction
+          key={sample.id}
+          icon={Layers}
+          title={
+            openingId === sample.id
+              ? t("opening")
+              : t("open", { name: sample.name })
+          }
+          hint={t(`hint.${sample.id}`, { released })}
+          onClick={() =>
+            void open(sample).then((opened) => {
+              if (opened) onOpened();
+            })
+          }
+        />
+      ))}
+    </>
   );
 }

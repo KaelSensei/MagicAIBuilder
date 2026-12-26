@@ -2,7 +2,7 @@
   "replayed": "Le panneau de départ est de retour. Il s’affiche dans l’éditeur, sur un deck sans carte.",
   "startPanel": {
     "title": "Commencer ce deck",
-    "description": "Il ne contient encore aucune carte. Commencez de l’une de ces deux façons.",
+    "description": "Il ne contient encore aucune carte. Commencez de l’une de ces façons.",
     "dismiss": "Masquer le panneau de départ",
     "chooseCommander": {
       "title": "Choisir un commandant",
@@ -57,5 +57,33 @@
       "saving": "le deck s’enregistre",
       "allDone": "Tout est fait"
     }
+  },
+  "sample": {
+    "open": "Exemple : {name}",
+    "opening": "Ouverture de l’exemple…",
+    "tag": "exemple",
+    "hint": {
+      "calling-all-angels": "Des Anges blancs. Un deck officiel Foundations Commander du {released}, ouvert en copie à vous.",
+      "tramplesaurus-rex": "De grosses créatures vertes. Un deck officiel Foundations Commander du {released}, ouvert en copie à vous."
+    },
+    "note": "Les exemples sont deux decks officiels Foundations Commander que nous avons choisis pour commencer. Vous recevez votre propre copie, à modifier librement.",
+    "deckName": "{name} (exemple)",
+    "deckDescription": "Deck d’exemple : une copie de {name}, un deck officiel Foundations Commander sorti le {released}. Source : {source}, lue le {read}.",
+    "opened": "L’exemple {name} est ouvert, avec ses 100 cartes. Cette copie est à vous.",
+    "openedAside": "L’exemple {name} est ouvert, avec ses 100 cartes. Votre deck « {deck} » est mis de côté dans ce navigateur : rouvrez-le en haut de l’éditeur.",
+    "notKept": "L’exemple {name} n’a pas été ouvert : ce navigateur n’a pas la place de garder votre deck actuel à côté. Rien n’a changé.",
+    "failed": "L’exemple {name} n’a pas pu être ouvert. Rien n’a changé. Réessayez dans un instant."
+  },
+  "aside": {
+    "title": "Decks mis de côté dans ce navigateur",
+    "deck": "{name}, {count, plural, one {# carte} other {# cartes}}",
+    "bringBack": "Rouvrir",
+    "bringBackNamed": "Rouvrir : {name}",
+    "broughtBack": "« {name} » est de nouveau ouvert.",
+    "notKept": "Ce navigateur n’a pas la place de garder les deux decks. Rien n’a changé.",
+    "delete": "Supprimer",
+    "deleteNamed": "Supprimer « {name} »",
+    "deleteWarning": "Ce deck n’est gardé que dans ce navigateur. Sa suppression est définitive.",
+    "close": "Masquer les decks mis de côté"
   }
 }
