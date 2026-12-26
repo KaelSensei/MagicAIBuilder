@@ -1,8 +1,8 @@
 /**
- * The "Why?" of a deck warning (I-27 slices 2 to 4): the rule behind the warning opens in its
- * place, with its number, and the deck stays where it is.
+ * The "Why?" of a deck warning (I-27 slices 2 to 5): the rule behind the warning opens in its
+ * place, with its number or its dated source, and the deck stays where it is.
  *
- * Both cards are recorded printings the Scryfall stand-in calls legal in Commander, so the red
+ * Both cards of `OFF_COLOUR_DECK` are recorded printings the Scryfall stand-in calls legal in Commander, so the red
  * card is reported for its colour alone, in the alert above the card list.
  *
  * @module e2e/warning-why
@@ -12,6 +12,7 @@ import {
   type DeckSeed,
   deckCardRow,
   openDeckInListView,
+  showPhoneStatistics,
   suppressOnboarding,
 } from "./helpers";
 
@@ -116,6 +117,78 @@ for (const width of [1280, 360]) {
     ).toBeLessThanOrEqual(width);
     await page.screenshot({
       path: testInfo.outputPath(`why-fr-${width}.png`),
+      animations: "disabled",
+    });
+  });
+}
+
+/** Three Game Changers, one of them Permanent Fast Mana: Bracket 4 at least, over the target of 3. */
+const GAME_CHANGER_DECK: DeckSeed = {
+  name: "Au-dessus de la cible",
+  cards: ["Cyclonic Rift", "Drannith Magistrate", "Mana Vault"].map(
+    (name, index) => ({
+      scryfallId: `00000000-0000-4000-8000-00000000084${index}`,
+      name,
+    })
+  ),
+};
+
+for (const width of [1280, 360]) {
+  test(`explains a Game Changer and the target bracket in French at ${width} px`, async ({
+    page,
+    seededDeck,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 800 });
+    const deckId = await seededDeck.create(GAME_CHANGER_DECK);
+    await suppressOnboarding(page);
+    await page.goto(`/fr/builder/${deckId}`);
+    if (width === 360) {
+      await showPhoneStatistics(page, "fr");
+    }
+
+    const strategy = page.getByRole("region", {
+      name: "Suggestions stratégiques",
+    });
+    const whyTarget = strategy.getByRole("button", {
+      name: "Pourquoi ? Bracket cible",
+    });
+    await whyTarget.click();
+    await expect(
+      strategy.getByText(/Votre cible est celui que vous avez choisi/)
+    ).toBeVisible();
+    await expect(
+      strategy.getByRole("link", {
+        name: /^Wizards of the Coast, mise à jour bêta .+ 14 décembre 2026/,
+      })
+    ).toHaveAttribute(
+      "href",
+      /commander-brackets-beta-update-december-14-2026/
+    );
+    await strategy.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: testInfo.outputPath(`why-target-fr-${width}.png`),
+      animations: "disabled",
+    });
+    await whyTarget.click();
+
+    // The badge under the panel counts the same cards: its "Why?" is the last one.
+    const whyGameChangers = page
+      .getByRole("button", { name: "Pourquoi ? Game Changers" })
+      .last();
+    if (width === 360) {
+      const box = await whyGameChangers.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+    }
+    await whyGameChangers.click();
+    const limits = page.getByText(/le Bracket 3 jusqu’à 3, le Bracket 4/);
+    await expect(limits).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(width);
+    await limits.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: testInfo.outputPath(`why-game-changers-fr-${width}.png`),
       animations: "disabled",
     });
   });

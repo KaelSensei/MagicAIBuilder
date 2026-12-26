@@ -1,5 +1,12 @@
 "use client";
-// Game Changers count badge with warning
+/**
+ * The deck's Game Changers in the Stats panel: their count against what the target bracket allows,
+ * their names, and what a Game Changer is behind a "Why?" (I-27 slice 5).
+ *
+ * Deck building (ui). The builder shows it only in a format with brackets, which is Commander.
+ *
+ * @module deck/GameChangersBadge
+ */
 import { useTranslations } from "next-intl";
 import { Zap } from "lucide-react";
 import { cn } from "@/components/ui/utils";
@@ -9,6 +16,7 @@ import {
 } from "@/lib/constants/brackets";
 import { minimumBracket, permanentFastManaIn } from "@/lib/deck/bracket-floor";
 import { DeckFigure, PRESSABLE_WORDS_CLASS } from "./ShowInDeck";
+import { WarningWhy } from "./WarningWhy";
 
 interface GameChangersBadgeProps {
   readonly count: number;
@@ -94,7 +102,7 @@ export function GameChangersBadge({
         )}
       />
       <div className="flex-1 min-w-0">
-        <div className="flex items-baseline gap-1.5">
+        <div className="flex flex-wrap items-baseline gap-x-1.5">
           <GameChangersCount
             count={count}
             maxAllowed={maxAllowed}
@@ -111,6 +119,9 @@ export function GameChangersBadge({
                 bracket: floor,
               })}
             </span>
+          )}
+          {count > 0 && (
+            <WarningWhy warning="gameChangers" format="commander" />
           )}
         </div>
         {names.length > 0 && (
