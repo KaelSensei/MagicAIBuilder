@@ -21,6 +21,11 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      spec:
+        description: "Spec files to run, separated by spaces. Empty runs the whole suite."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -29,11 +34,22 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Three shards run side by side, then one job gives the verdict under the name
+# the promotion script waits for. In one job, the suite's 545 tests no longer
+# fitted in 30 minutes (run 51987577111, 2026-12-26).
 jobs:
-  e2e:
-    name: Playwright in Docker
+  suite:
+    name: Browser tests
     runs-on: ubuntu-latest
+    # About 4 minutes to build the stack, then a third of 26 minutes of tests.
     timeout-minutes: 30
+    strategy:
+      # Every shard runs to its end, so one run shows every failing test.
+      fail-fast: false
+      matrix:
+        # To change the number of shards, change this list only: the command
+        # below reads the total from it. Chosen specs need one runner.
+        shard: ${{ fromJSON(inputs.spec && '[1]' || '[1, 2, 3]') }}
 
     steps:
       - name: Checkout
@@ -49,12 +65,16 @@ jobs:
         run: mkdir -p playwright-report test-results
 
       # `--exit-code-from e2e` makes the job's verdict the Playwright exit code,
-      # as in scripts/e2e-pre-push.sh. PLAYWRIGHT_SPEC stays empty (the full
-      # suite) and PLAYWRIGHT_GREP_INVERT keeps its compose default. The
+      # as in scripts/e2e-pre-push.sh. PLAYWRIGHT_GREP_INVERT keeps its compose default. The
       # compose file also sets SCRYFALL_API_BASE_URL to its `scryfall`
       # stand-in service and resolves api.scryfall.com to nowhere, so this job
       # needs no egress to Scryfall and nothing here overrides that.
+      # Playwright's own `--shard` goes through PLAYWRIGHT_SPEC, which the
+      # compose file puts on the command line. The setup projects (warm-up and
+      # sign-in) run in each shard.
       - name: Run the E2E stack
+        env:
+          PLAYWRIGHT_SPEC: ${{ inputs.spec }} --shard=${{ matrix.shard }}/${{ strategy.job-total }}
         run: >
           docker compose -f docker-compose.e2e.yml up
           --build
@@ -65,7 +85,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
@@ -77,3 +97,28 @@ jobs:
       - name: Stop the stack
         if: always()
         run: docker compose -f docker-compose.e2e.yml down -v
+
+  # `if: always()` keeps this job from being skipped when a shard fails: a
+  # skipped check counts as passing. `scripts/ci-required-check.test.ts` pins it.
+  e2e:
+    name: Playwright in Docker
+    needs: [suite]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Require every shard to have succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          if [ -z "$RESULTS" ]; then
+            echo "::error::No job result to check."
+            exit 1
+          fi
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then
+              echo "::error::The browser tests ended as '$result'. The shards' logs have the reason."
+              exit 1
+            fi
+          done
