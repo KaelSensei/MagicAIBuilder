@@ -1,4 +1,5 @@
 // Deck import from text format — with input sanitization
+import { sectionAfterHeading, type DecklistSection } from "./decklist-headings";
 import { splitLineMarks, type MarkedLine, type TaggedLine } from "./line-marks";
 import { splitPrinting, type SourcePrinting } from "./line-printing";
 import type { DeckCard, DeckZone } from "./types";
@@ -51,7 +52,7 @@ function clampQuantity(n: number): number {
   return Math.floor(n);
 }
 
-type ParseState = ImportResult & { section: CommandZoneSlot | DeckZone };
+type ParseState = ImportResult & { section: DecklistSection };
 
 /** The empty command-zone slot the next line of `section` fills, or null for a deck line. */
 function slotToFill(state: ParseState, section = state.section): CommandZoneSlot | null {
@@ -85,30 +86,11 @@ function assignImportCard(
   state.cards.push({ name, quantity, ...(zone && { zone }), ...(printing && { printing }) });
 }
 
-/** The section a heading opens, or null when `heading` is none. */
-function headingSection(heading: string): ParseState["section"] | null {
-  const header = /^(commander|partner|companion|deck|main|main deck|mainboard|99|sideboard|maybeboard|considering)(?:\s*\(\d+\))?:?$/i.exec(heading);
-  if (!header) return null;
-  const section = header[1].toLowerCase();
-  switch (section) {
-    case "commander":
-    case "partner":
-    case "companion":
-    case "sideboard":
-    case "maybeboard":
-      return section;
-    case "considering":
-      return "maybeboard";
-    default:
-      return "main";
-  }
-}
-
 /** Process a single line and mutate state accordingly */
 function processImportLine(line: string, state: ParseState): void {
   const isComment = line.startsWith("//") || line.startsWith("#");
   const heading = isComment ? line.replace(/^[/#]+/, "").trim() : line;
-  const section = headingSection(heading);
+  const section = sectionAfterHeading(heading, state.section);
   if (section) {
     state.section = section;
     return;

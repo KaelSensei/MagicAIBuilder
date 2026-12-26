@@ -12,6 +12,10 @@
  * @module import/decklist-parse
  */
 
+import {
+  sectionAfterHeading,
+  type DecklistSection,
+} from "@/lib/deck/decklist-headings";
 import { splitLineMarks, type MarkedLine } from "@/lib/deck/line-marks";
 import { splitPrinting, type NamedCardText } from "@/lib/deck/line-printing";
 // Type-only, so this creates no runtime edge back to the module importing us.
@@ -120,25 +124,6 @@ function readCardText(cardText: string): NamedCardText & Omit<MarkedLine, "text"
   return { name: stripTrailingSetCodeSuffix(name), printing, ...marks };
 }
 
-type DecklistSection = "main" | "sideboard" | "maybeboard" | "commander" | "partner" | "companion";
-
-function headingSection(heading: string): DecklistSection | undefined {
-  switch (heading) {
-    case "commander": return "commander";
-    case "partner": return "partner";
-    case "companion": return "companion";
-    case "sideboard": return "sideboard";
-    case "considering":
-    case "maybeboard": return "maybeboard";
-    case "deck":
-    case "99":
-    case "main":
-    case "main deck":
-    case "mainboard": return "main";
-    default: return undefined;
-  }
-}
-
 /**
  * The section of a card its line marks as a commander: the first is the commander, the second the
  * partner (CR 702.124a), and any other stays where it is listed.
@@ -197,14 +182,11 @@ export function parsePlainTextDecklist(text: string): UrlImportCard[] {
     const line = rawLine.trim();
     if (!line) continue;
     const isComment = line.startsWith("//") || line.startsWith("#");
-    const headingWithCount = (isComment ? line.replace(/^[/#]+/, "").trim() : line)
-      .toLowerCase()
-      .replace(/:$/, "");
-    const heading = headingWithCount.replace(/\s{0,4}\(\d{1,3}\)$/, "");
-    const nextSection = headingSection(heading);
+    const heading = isComment ? line.replace(/^[/#]+/, "").trim() : line;
+    const nextSection = sectionAfterHeading(heading, section);
     if (nextSection) {
       section = nextSection;
-      countedPartner = nextSection === "commander" && /^commander\s{0,4}\(2\)$/.test(headingWithCount);
+      countedPartner = nextSection === "commander" && /\(2\)\s*:?$/.test(heading);
       continue;
     }
     if (isComment) continue;

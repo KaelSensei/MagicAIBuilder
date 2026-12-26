@@ -271,4 +271,25 @@ describe("parsePlainTextDecklist", () => {
       { name: "Lurrus of the Dream-Den", isCommander: false, isCompanion: true },
     ]);
   });
+
+  it("reads French headings, and a card type's as a group of the zone it stands in", () => {
+    const cards = parsePlainTextDecklist(
+      [
+        "Commandants (2)",
+        "1 Thrasios, Triton Hero",
+        "1 Tymna the Weaver",
+        "Terrains (30)",
+        "30 Island",
+        "Réserve",
+        "Éphémères",
+        "1 Negate",
+      ].join("\n")
+    );
+    expect(cards).toMatchObject([
+      { name: "Thrasios, Triton Hero", isCommander: true },
+      { name: "Tymna the Weaver", isPartner: true },
+      { name: "Island", quantity: 30, isPartner: false, zone: "main" },
+      { name: "Negate", zone: "sideboard" },
+    ]);
+  });
 });

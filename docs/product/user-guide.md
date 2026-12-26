@@ -758,6 +758,12 @@ partner. In a format without a commander (Standard, Pioneer, Modern, Legacy, Vin
 those cards join the main deck, as in Bulk Edit. So do the commanders of a deck fetched from its
 address. The preview's counts hold only the cards the import will add.
 
+Headings are read in English and in French, with or without a count: `Commander` or `Commandant`,
+`Sideboard` or `Réserve`, `Considering` or `À considérer`. A card type or a category of the site,
+such as `Lands (37)` or `Terrains`, groups the cards of its zone and is not a card. A line that starts
+with a number of copies is always a card. **Bulk Edit** and a deck fetched from its address read the
+same headings.
+
 An import keeps the printing its source names:
 
 - a line with a set code and a collector number, in either case:
