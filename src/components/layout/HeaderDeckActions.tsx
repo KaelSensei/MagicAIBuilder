@@ -25,13 +25,23 @@
  * @module layout/HeaderDeckActions
  */
 
-import { useCallback, useRef, type Dispatch, type SetStateAction } from "react";
+import {
+  useCallback,
+  useContext,
+  useRef,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import { SessionContext } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { Loader2, Plus, Upload, type LucideIcon } from "lucide-react";
+import { Loader2, Plus, Upload } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { ImportDialogSlot } from "@/components/deck/ImportDialogSlot";
 import type { HeaderDeckActionsUiState } from "@/components/layout/header-deck-actions-state";
-import { useImportIntoNewDeck } from "@/components/layout/use-import-into-new-deck";
+import {
+  useNewImportDeck,
+  useOpenImport,
+} from "@/components/layout/use-import-into-new-deck";
 import { Button } from "@/components/ui/Button";
 import { useDeckCreateFailureReport } from "@/hooks/useDeckFailureReport";
 import { useHasHydrated } from "@/hooks/useHasHydrated";
@@ -104,26 +114,13 @@ function useNewDeck(pending: boolean, onUiStateChange: UiStateChange) {
   }, [createDeck, onUiStateChange, pending, reportFailure, router, t]);
 }
 
-function ActionIcon({
-  pending,
-  icon: Icon,
-}: {
-  readonly pending: boolean;
-  readonly icon: LucideIcon;
-}) {
-  return pending ? (
-    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-  ) : (
-    <Icon className="h-3.5 w-3.5" />
-  );
-}
-
 /**
  * "Import" and "New Deck" for the header. Both stay quiet: the bar is on every
  * page, and the page below it owns the one primary button.
  *
- * In the builder, "Import" opens the dialog on the current deck. Elsewhere it
- * first creates a deck (see `useImportIntoNewDeck`). "New Deck" creates and opens
+ * In the builder, "Import" opens the dialog on the current deck. Elsewhere the
+ * list goes to a deck created once the player confirms the import (see
+ * `useNewImportDeck`). "New Deck" creates and opens
  * a deck (see `useNewDeck`). `onAction` runs first on every press, so the
  * mobile menu is gone before the action starts; the dialog survives that
  * because the desktop instance hosts it, and its open state is the shared
@@ -137,16 +134,23 @@ export function HeaderDeckActions({
   onAction,
 }: HeaderDeckActionsProps) {
   const t = useTranslations("common");
-  const { importOpen, isCreatingDeck, isCreatingImportDeck } = uiState;
+  const { importOpen, isCreatingDeck, importFormat } = uiState;
   // Before the hydration the buttons have no handler yet (see the module header).
   const waitingForCode = !useHasHydrated();
   const layoutConfig = LAYOUTS[layout];
   const newDeck = useNewDeck(isCreatingDeck, onUiStateChange);
-  const importFromHome = useImportIntoNewDeck(uiState, onUiStateChange);
+  // Read without `useSession`, which throws where no provider is mounted.
+  const signedOut = useContext(SessionContext)?.status === "unauthenticated";
+  const importFromHome = useOpenImport(onUiStateChange, { signedOut });
+  const { newDeck: newImportDeck, forget: forgetImportDeck } =
+    useNewImportDeck(importFormat);
 
   const handleImportOpenChange = useCallback(
-    (open: boolean) => onUiStateChange((s) => ({ ...s, importOpen: open })),
-    [onUiStateChange]
+    (open: boolean) => {
+      if (!open) forgetImportDeck();
+      onUiStateChange((s) => ({ ...s, importOpen: open }));
+    },
+    [forgetImportDeck, onUiStateChange]
   );
   const openImport = useCallback(
     () => handleImportOpenChange(true),
@@ -169,16 +173,17 @@ export function HeaderDeckActions({
         aria-haspopup="dialog"
         aria-expanded={importOpen}
         onClick={press(deckId ? openImport : importFromHome)}
-        disabled={waitingForCode || isCreatingImportDeck}
+        disabled={waitingForCode}
         className={layoutConfig.importClassName}
       >
-        <ActionIcon pending={isCreatingImportDeck} icon={Upload} />
+        <Upload className="h-3.5 w-3.5" />
         {t("nav.import")}
       </Button>
       {layoutConfig.hostsImportDialog && (
         <ImportDialogSlot
           open={importOpen}
           onOpenChange={handleImportOpenChange}
+          newDeck={deckId ? undefined : newImportDeck}
           returnFocusFallback={importButtonElement}
         />
       )}
@@ -188,7 +193,11 @@ export function HeaderDeckActions({
         disabled={waitingForCode || isCreatingDeck}
         className={layoutConfig.newDeckClassName}
       >
-        <ActionIcon pending={isCreatingDeck} icon={Plus} />
+        {isCreatingDeck ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <Plus className="h-3.5 w-3.5" />
+        )}
         {t("nav.newDeck")}
       </Button>
     </>

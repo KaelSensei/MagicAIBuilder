@@ -52,11 +52,19 @@ test.describe("Import from the phone menu", () => {
     await expect(dialog).toBeHidden();
   });
 
-  test("creates one deck and opens exactly one dialog, from home", async ({
+  test("opens exactly one dialog from home, and a cancelled import creates no deck", async ({
     page,
-    seededDeck,
   }) => {
     await suppressOnboarding(page);
+    // The server lets this suite in without an account; a visitor who has none is asked to sign in.
+    await page.route("**/api/auth/session", (route) =>
+      route.fulfill({
+        json: {
+          user: { id: "e2e-player", name: "Player" },
+          expires: "2099-01-01T00:00:00.000Z",
+        },
+      })
+    );
     let deckCreationRequests = 0;
     page.on("request", (request) => {
       if (
@@ -69,18 +77,13 @@ test.describe("Import from the phone menu", () => {
     await page.goto("/decks");
     await expect(page.getByRole("heading", { name: "My Decks" })).toBeVisible();
 
-    const created = page.waitForResponse(
-      (response) =>
-        response.request().method() === "POST" &&
-        new URL(response.url()).pathname === "/api/decks"
-    );
     await tapImportInMenu(page);
-    const createdDeck: { id: string } = await (await created).json();
-    // Created through the header, so the fixture only deletes it.
-    seededDeck.adopt(createdDeck.id);
 
     await expect(importDialog(page)).toBeVisible();
     await expect(importDialog(page)).toHaveCount(1);
-    expect(deckCreationRequests).toBe(1);
+    await importDialog(page).getByRole("textbox").fill("1 Sol Ring");
+    await importDialog(page).getByRole("button", { name: "Cancel" }).click();
+    await expect(importDialog(page)).toBeHidden();
+    expect(deckCreationRequests).toBe(0);
   });
 });

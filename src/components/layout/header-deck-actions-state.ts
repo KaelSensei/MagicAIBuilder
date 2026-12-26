@@ -20,8 +20,6 @@ export interface HeaderDeckActionsUiState {
   readonly importOpen: boolean;
   /** "New Deck" is waiting for the server; the button is disabled meanwhile. */
   readonly isCreatingDeck: boolean;
-  /** "Import" is creating the deck that will receive the list. */
-  readonly isCreatingImportDeck: boolean;
   /**
    * The format of the deck "Import" creates, on a page where the player chooses one; Commander
    * when left out.
@@ -43,5 +41,4 @@ export interface SharedHeaderDeckActions {
 export const IDLE_HEADER_DECK_ACTIONS: HeaderDeckActionsUiState = {
   importOpen: false,
   isCreatingDeck: false,
-  isCreatingImportDeck: false,
 };

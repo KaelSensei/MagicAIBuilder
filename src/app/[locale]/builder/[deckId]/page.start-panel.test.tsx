@@ -255,6 +255,39 @@ describe("Choose a commander", () => {
     }
   );
 
+  it(
+    "ends the commander search with the pick, so the next card pressed replaces nobody",
+    { timeout: SEARCH_TEST_TIMEOUT_MS },
+    async () => {
+      const user = await openGuestBuilder();
+      const commanderSearch = screen.getByRole("button", {
+        name: "Commander",
+      });
+      await user.click(commanderSearch);
+      expect(commanderSearch).toHaveAttribute("aria-pressed", "true");
+      const row = async () => {
+        const [found] = (
+          await screen.findAllByRole(
+            "button",
+            { name: /Talrand/ },
+            { timeout: SEARCH_ROW_WAIT_MS }
+          )
+        ).filter((element) => element.tagName === "BUTTON");
+        if (!found) throw new Error("No search row for Talrand");
+        return found;
+      };
+
+      await user.click(await row());
+
+      await waitFor(() =>
+        expect(
+          useDeckStore.getState().decks[GUEST_DECK_ID]?.commander?.name
+        ).toBe(TALRAND.name)
+      );
+      expect(commanderSearch).toHaveAttribute("aria-pressed", "false");
+    }
+  );
+
   it("leaves the By Set tab for the name search, which has the commander pick", async () => {
     const user = await openGuestBuilder();
     await user.click(

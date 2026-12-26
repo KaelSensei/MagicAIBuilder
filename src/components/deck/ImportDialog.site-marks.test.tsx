@@ -87,6 +87,28 @@ describe("Importing a list copied from another deck site", () => {
     expect(screen.queryByText(/Étiquettes/)).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["en", "Preview decklist", "Lines with 0 copies, left out: Island"],
+    [
+      "fr",
+      "Prévisualiser la liste",
+      "Lignes à 0\u00a0exemplaire, laissées de côté\u00a0: Island",
+    ],
+  ] as const)(
+    "names the lines with 0 copies it leaves out, in %s",
+    async (locale, previewButton, note) => {
+      const user = userEvent.setup();
+      renderDialog(locale);
+      paste("0 Island\n1 Sol Ring");
+
+      await user.click(screen.getByRole("button", { name: previewButton }));
+
+      expect(
+        await screen.findByText(note, { normalizer: (text) => text })
+      ).toBeInTheDocument();
+    }
+  );
+
   it("names the card marked *CMDR* as the commander in the preview", async () => {
     const user = userEvent.setup();
     renderDialog();

@@ -199,7 +199,7 @@ it("shows duplicate card decisions before confirming a pasted list", async () =>
   });
   fireEvent.click(screen.getByRole("button", { name: "Preview decklist" }));
 
-  expect(await screen.findByText("Duplicate decisions: Sol Ring")).toBeInTheDocument();
+  expect(await screen.findByText("Cards on several lines: Sol Ring. Copies for the same zone are added together.")).toBeInTheDocument();
   expect(addCard).not.toHaveBeenCalled();
 });
 
@@ -212,7 +212,7 @@ it("flags a commander repeated in the pasted main deck", async () => {
   });
   fireEvent.click(screen.getByRole("button", { name: "Preview decklist" }));
 
-  expect(await screen.findByText("Duplicate decisions: Atraxa, Praetors' Voice")).toBeInTheDocument();
+  expect(await screen.findByText("Cards on several lines: Atraxa, Praetors' Voice. Copies for the same zone are added together.")).toBeInTheDocument();
 });
 
 it("ignores a validation result that arrives after the dialog closes", async () => {
