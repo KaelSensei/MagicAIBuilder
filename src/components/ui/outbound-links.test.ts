@@ -54,6 +54,10 @@ const IN_APP_ANCHORS: Readonly<
     reason:
       "the offline page, a page of this site outside the localized routes",
   },
+  "src/components/settings/AccountDeletionSection.tsx": {
+    count: 1,
+    reason: "a fragment link to the download button on the same page",
+  },
 };
 
 /** The opening of a raw anchor element. */

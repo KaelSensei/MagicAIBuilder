@@ -15,6 +15,8 @@ interface UserRow {
   readonly emailVerified: Date | null;
   readonly createdAt: Date;
   readonly onboardingDone: boolean;
+  /** Null: every account here signs in with Google. */
+  readonly password: null;
 }
 
 interface UserWhere {
@@ -59,6 +61,7 @@ const { users, userTable, mockAuth } = vi.hoisted(() => {
       emailVerified: data.emailVerified ?? null,
       createdAt: new Date("2026-11-09T00:00:00.000Z"),
       onboardingDone: false,
+      password: null,
     };
     users.set(row.id, row);
     return row;
@@ -100,7 +103,16 @@ const { users, userTable, mockAuth } = vi.hoisted(() => {
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
-  return stubPrisma(await importOriginal(), { user: userTable });
+  const transaction = {
+    user: userTable,
+    deck: { findMany: async () => [] },
+    $executeRaw: async () => 1,
+  };
+  return stubPrisma(await importOriginal(), {
+    user: userTable,
+    $transaction: (work: (tx: typeof transaction) => unknown) =>
+      work(transaction),
+  });
 });
 
 // auth() decodes the session cookie; here a device simply holds its session.
@@ -135,7 +147,12 @@ async function signInWithGoogle(email: string, name: string): Promise<JWT> {
   return edgeAuthConfig.callbacks.jwt({
     token: { name, email, picture: null, sub: user.id },
     user,
-    account: null,
+    account: {
+      provider: "google",
+      type: "oidc",
+      providerAccountId: "google-profile-id",
+    },
+    profile: { email, email_verified: true },
     trigger: "signUp",
   });
 }
@@ -150,6 +167,7 @@ function holdSession(token: JWT): void {
       image: token.picture,
     },
     expires: "2026-11-16T00:00:00.000Z",
+    signedInAt: token.signedInAt,
   });
 }
 
@@ -157,6 +175,7 @@ function deleteAccountRequest(): NextRequest {
   return new NextRequest("http://localhost:3000/api/user/profile", {
     method: "DELETE",
     headers: { cookie: "authjs.session-token=device-token" },
+    body: "{}",
   });
 }
 
@@ -185,6 +204,14 @@ describe("account lifecycle across sign-in, deletion and a still-signed-in devic
     const profile = await response.json();
     expect(profile.email).toBe("kael@test.com");
     expect(profile.id).toBe([...users.keys()][0]);
+    expect(users.size).toBe(1);
+  });
+
+  it("keeps an account whose session was opened days ago, until its owner signs in again", async () => {
+    const token = await signInWithGoogle("kael@test.com", "Kael");
+    holdSession({ ...token, signedInAt: Date.now() - 3 * 24 * 3_600_000 });
+
+    expect((await DELETE(deleteAccountRequest())).status).toBe(403);
     expect(users.size).toBe(1);
   });
 

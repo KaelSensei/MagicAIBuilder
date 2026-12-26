@@ -3,7 +3,6 @@
     "title": "Account",
     "intro": "Your account and the data tied to it.",
     "loading": "Loading your account…",
-    "deletionComing": "Deleting your account will also be possible from this page.",
     "data": {
       "heading": "Download my data",
       "contents": "One JSON file with everything tied to your account: your profile, your decks with their cards, notes, snapshots and folders, your collection, card packages, ratings and reviews, votes, comments, playtests, follows and followers, saved decks, acquisition plans, notification preferences, the names and dates of your API keys (never the keys themselves), the reports you filed and your AI usage.",
@@ -14,6 +13,51 @@
       "rateLimitedLater": "You downloaded your data less than an hour ago. You can download it again later.",
       "failed": "Your data could not be downloaded. Try again in a moment.",
       "retry": "Retry"
+    },
+    "deletion": {
+      "heading": "Delete my account",
+      "irreversible": "The deletion takes effect at once and cannot be undone.",
+      "goesTitle": "What is deleted",
+      "goes": {
+        "decks": "Your profile, your decks (public pages and share links included) and their folders, your collection, card packages and playtests.",
+        "onYourDecks": "The comments, ratings and reviews other players left on your decks.",
+        "elsewhere": "Your own comments, ratings, reviews and votes on other players’ decks, the reports you sent, and who you follow and who follows you.",
+        "apiKeys": "Your API keys, which stop working at once."
+      },
+      "staysTitle": "What stays",
+      "stays": {
+        "replies": "The replies other players wrote to your comments, without your comment.",
+        "copies": "The copies other players made of your decks, without your name. Only a copy of a deck you had already deleted keeps showing it.",
+        "browser": "In this browser: display settings, saved search filters and decks made without an account."
+      },
+      "downloadFirst": "Want to keep a copy? <link>Download your data</link> first: it will not be possible afterwards.",
+      "button": "Delete my account",
+      "google": {
+        "explain": "You sign in with Google, so this account has no password to ask for. To show that it is yours, sign in again with {email}. You then have 10 minutes to delete the account.",
+        "failed": "Google sign-in could not start. Your account still exists. Try again."
+      },
+      "dialog": {
+        "title": "Delete your account for good?",
+        "body": "Your decks, your collection and everything else in your account are deleted at once. This cannot be undone.",
+        "passwordLabel": "Current password",
+        "confirm": "Delete my account",
+        "deleting": "Deleting…"
+      },
+      "failure": {
+        "wrongPassword": "This is not your current password. Your account still exists.",
+        "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}. Your account still exists.",
+        "tooManyAttemptsLater": "Too many attempts. Try again later. Your account still exists.",
+        "signInAgain": "You signed in more than 10 minutes ago. Close this window and sign in with Google again. Your account still exists.",
+        "kept": "The deletion failed. Your account still exists. Try again in a moment.",
+        "signedOut": "You are no longer signed in here, so we cannot say whether your account still exists. Sign in again to find out.",
+        "unknown": "The site did not answer, so we cannot say whether your account still exists. Check your connection, then try again."
+      }
+    },
+    "deleted": {
+      "title": "Your account is deleted",
+      "body": "Your decks, your collection and everything else tied to the account are gone, and this browser is signed out. Other devices are signed out the next time they use the site.",
+      "delay": "A public page of yours can stay visible for up to a minute.",
+      "home": "Back to the home page"
     }
   },
   "notifications": {

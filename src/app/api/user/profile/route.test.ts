@@ -3,22 +3,38 @@ import { NextRequest } from "next/server";
 
 // ─── Mock Prisma ──────────────────────────────────────────────────────────────
 
-const { mockUserFindUnique, mockUserUpsert, mockUserUpdate, mockUserDelete } = vi.hoisted(() => ({
+const {
+  mockUserFindUnique,
+  mockUserUpsert,
+  mockUserUpdate,
+  mockUserDelete,
+  mockDeckFindMany,
+} = vi.hoisted(() => ({
   mockUserFindUnique: vi.fn(),
   mockUserUpsert: vi.fn(),
   mockUserUpdate: vi.fn(),
   mockUserDelete: vi.fn(),
+  mockDeckFindMany: vi.fn(),
 }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const user = {
+    findUnique: mockUserFindUnique,
+    upsert: mockUserUpsert,
+    update: mockUserUpdate,
+    delete: mockUserDelete,
+  };
+  // The deletion's transaction; `prisma-account-store.prisma.test.ts` runs its SQL.
+  const transaction = {
+    user,
+    deck: { findMany: mockDeckFindMany },
+    $executeRaw: async () => 1,
+  };
   return stubPrisma(await importOriginal(), {
-    user: {
-      findUnique: mockUserFindUnique,
-      upsert: mockUserUpsert,
-      update: mockUserUpdate,
-      delete: mockUserDelete,
-    },
+    user,
+    $transaction: (work: (tx: typeof transaction) => unknown) =>
+      work(transaction),
   });
 });
 
@@ -31,6 +47,11 @@ const { mockAuth } = vi.hoisted(() => ({
 vi.mock(import("@/lib/auth/config"), () => ({
   auth: mockAuth,
 }));
+
+// Outside a Next request there is no data cache to purge.
+const { mockRevalidateTag } = vi.hoisted(() => ({ mockRevalidateTag: vi.fn() }));
+
+vi.mock(import("next/cache"), () => ({ revalidateTag: mockRevalidateTag }));
 
 // ─── Import after mocks ──────────────────────────────────────────────────────
 
@@ -55,6 +76,18 @@ function authed() {
   mockUserFindUnique.mockResolvedValueOnce(USER_FIXTURE);
 }
 
+/** A session opened by a sign-in a moment ago, on an account without a password. */
+function authedJustNow() {
+  mockAuth.mockResolvedValueOnce({
+    user: { id: "user-1", name: "Kael", email: "kael@test.com" },
+    signedInAt: Date.now(),
+  });
+  mockUserFindUnique
+    .mockResolvedValueOnce(USER_FIXTURE)
+    .mockResolvedValueOnce({ email: USER_FIXTURE.email, password: null });
+  mockDeckFindMany.mockResolvedValueOnce([{ shareToken: "shared-deck" }]);
+}
+
 function unauthed() {
   mockAuth.mockResolvedValueOnce(null);
 }
@@ -64,6 +97,7 @@ function deleteRequest(cookie?: string): NextRequest {
   return new NextRequest("http://localhost:3000/api/user/profile", {
     method: "DELETE",
     headers: cookie ? { cookie } : {},
+    body: "{}",
   });
 }
 
@@ -313,11 +347,11 @@ describe("PATCH /api/user/profile", () => {
 
 describe("DELETE /api/user/profile", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   it("deletes the current user's account", async () => {
-    authed();
+    authedJustNow();
 
     mockUserDelete.mockResolvedValueOnce({ id: "user-1" });
 
@@ -331,8 +365,40 @@ describe("DELETE /api/user/profile", () => {
     });
   });
 
-  it("signs the browser out over HTTPS by expiring its secure session cookie", async () => {
+  it("refuses the old call without a body, and deletes nothing", async () => {
     authed();
+
+    const res = await DELETE(
+      new NextRequest("http://localhost:3000/api/user/profile", { method: "DELETE" })
+    );
+
+    expect(res.status).toBe(400);
+    expect(mockUserDelete).not.toHaveBeenCalled();
+  });
+
+  it("refuses a session that does not say when it signed in, and deletes nothing", async () => {
+    authed();
+    mockUserFindUnique.mockResolvedValueOnce({ email: USER_FIXTURE.email, password: null });
+
+    const res = await DELETE(deleteRequest("authjs.session-token=jwt"));
+
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ reason: "sign-in-again" });
+    expect(res.headers.getSetCookie()).toEqual([]);
+    expect(mockUserDelete).not.toHaveBeenCalled();
+  });
+
+  it("closes the cached pages of the account's share links", async () => {
+    authedJustNow();
+    mockUserDelete.mockResolvedValueOnce({ id: "user-1" });
+
+    await DELETE(deleteRequest());
+
+    expect(mockRevalidateTag.mock.calls).toEqual([["share-link:shared-deck"]]);
+  });
+
+  it("signs the browser out over HTTPS by expiring its secure session cookie", async () => {
+    authedJustNow();
     mockUserDelete.mockResolvedValueOnce({ id: "user-1" });
 
     const res = await DELETE(deleteRequest("__Secure-authjs.session-token=jwt"));
@@ -345,7 +411,7 @@ describe("DELETE /api/user/profile", () => {
   });
 
   it("signs the browser out over plain HTTP by expiring its session cookie without Secure", async () => {
-    authed();
+    authedJustNow();
     mockUserDelete.mockResolvedValueOnce({ id: "user-1" });
 
     const res = await DELETE(deleteRequest("authjs.session-token=jwt"));
@@ -360,7 +426,7 @@ describe("DELETE /api/user/profile", () => {
   });
 
   it("expires every chunk of a session cookie Auth.js had to split", async () => {
-    authed();
+    authedJustNow();
     mockUserDelete.mockResolvedValueOnce({ id: "user-1" });
 
     const res = await DELETE(
@@ -379,7 +445,7 @@ describe("DELETE /api/user/profile", () => {
   it("records profile deletion latency without account details", async () => {
     const info = vi.spyOn(logger, "info").mockImplementation(() => undefined);
     try {
-      authed();
+      authedJustNow();
       mockUserDelete.mockResolvedValueOnce({ id: "user-1" });
 
       const response = await DELETE(deleteRequest());
@@ -406,7 +472,7 @@ describe("DELETE /api/user/profile", () => {
   });
 
   it("returns 500 when Prisma throws", async () => {
-    authed();
+    authedJustNow();
 
     mockUserDelete.mockRejectedValueOnce(new Error("DB error"));
 
@@ -416,7 +482,7 @@ describe("DELETE /api/user/profile", () => {
   });
 
   it("keeps the session when the deletion fails, because the account still exists", async () => {
-    authed();
+    authedJustNow();
     mockUserDelete.mockRejectedValueOnce(new Error("DB error"));
 
     const res = await DELETE(deleteRequest("__Secure-authjs.session-token=jwt"));
@@ -426,7 +492,7 @@ describe("DELETE /api/user/profile", () => {
   });
 
   it("leaves the browser's other cookies alone when it signs it out", async () => {
-    authed();
+    authedJustNow();
     mockUserDelete.mockResolvedValueOnce({ id: "user-1" });
 
     const res = await DELETE(

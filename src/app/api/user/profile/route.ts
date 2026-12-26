@@ -1,8 +1,8 @@
 /**
  * `/api/user/profile`: the signed-in account's own profile. GET reads it,
- * PATCH changes the display name or avatar URL, DELETE deletes the account
- * and, through the schema's cascades, everything it owns, then signs the
- * calling browser out.
+ * PATCH changes the display name or avatar URL, DELETE deletes the account and
+ * everything it owns once the caller has shown it is theirs, then signs the
+ * calling browser out (`delete-account-handler.ts`).
  *
  * Identity context. Session only (`requireAuth`); no route reads another
  * account's profile here (the public profile is `/api/users/[username]`).
@@ -11,14 +11,21 @@
  *
  * @module api/user/profile
  */
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { accountStore } from "@/lib/account-deletion/prisma-account-store";
 import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/helpers";
-import { expireSessionCookies } from "@/lib/auth/session-cookies";
+import {
+  admitPasswordAttempt,
+  passwordMatches,
+} from "@/lib/auth/password-attempt";
+import { shareLinkCacheTag } from "@/lib/deck/share-link-cache";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { withRequestLog } from "@/lib/api/route-kit";
+import { deleteAccountHandler } from "./delete-account-handler";
 
 const COMPLETED = "Profile request completed";
 
@@ -108,32 +115,24 @@ async function updateProfile(request: Request): Promise<NextResponse> {
   }
 }
 
+const deleteAccount = deleteAccountHandler({
+  requireAuth,
+  store: accountStore,
+  admitAttempt: admitPasswordAttempt,
+  passwordMatches,
+  closeShareLink: (token) => revalidateTag(shareLinkCacheTag(token)),
+  now: Date.now,
+});
+
 /**
- * DELETE /api/user/profile — Delete current user's account and all data, and
- * sign this browser out by expiring its session cookie. A failed deletion
- * keeps the session: the account still exists.
+ * DELETE /api/user/profile — Delete the signed-in account. The body carries the
+ * current password (`{ "password": "…" }`), or `{}` for an account without one,
+ * whose session must come from a sign-in of the last ten minutes. A refused or
+ * failed deletion keeps the account and the session.
  */
 export async function DELETE(request: NextRequest) {
   return withRequestLog(
     { message: COMPLETED, context: "DELETE /api/user/profile" },
     () => deleteAccount(request)
   );
-}
-
-async function deleteAccount(request: NextRequest): Promise<NextResponse> {
-  try {
-    const result = await requireAuth();
-    if (result.error) return result.error;
-
-    await prisma.user.delete({
-      where: { id: result.session.user.id },
-    });
-
-    const response = NextResponse.json({ success: true });
-    expireSessionCookies(request, response);
-    return response;
-  } catch (error) {
-    logger.error(error instanceof Error ? error.message : "unknown", "DELETE /api/user/profile");
-    return NextResponse.json({ error: "Failed to delete account" }, { status: 500 });
-  }
 }

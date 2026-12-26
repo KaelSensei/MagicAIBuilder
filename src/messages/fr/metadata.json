@@ -87,7 +87,7 @@
   "settings": {
     "account": {
       "title": "Compte",
-      "description": "Téléchargez tout ce qui est lié à votre compte dans un seul fichier JSON"
+      "description": "Téléchargez tout ce qui est lié à votre compte, ou supprimez-le"
     },
     "apiKeys": {
       "title": "Clés d’API",
@@ -96,6 +96,10 @@
     "notifications": {
       "title": "Préférences de notification",
       "description": "Choisissez quels événements de la communauté peuvent vous notifier"
+    },
+    "accountDeleted": {
+      "title": "Compte supprimé",
+      "description": "Votre compte MagicAIBuilder a été supprimé."
     }
   },
   "precons": {

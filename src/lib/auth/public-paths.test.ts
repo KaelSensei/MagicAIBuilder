@@ -20,6 +20,16 @@ describe("the install help page", () => {
   });
 });
 
+describe("the page a deleted account lands on", () => {
+  it("is public in English and in French, while the account settings are not (I-38 slice 5)", () => {
+    expect(isPublicPagePath("/account-deleted")).toBe(true);
+    expect(isPublicPagePath(stripLocalePrefix("/fr/account-deleted"))).toBe(
+      true
+    );
+    expect(isPublicPagePath("/settings/account")).toBe(false);
+  });
+});
+
 describe("the player statistics page", () => {
   it("needs a session in English and in French (I-60 requirement 2.1)", () => {
     expect(isPublicPagePath("/stats")).toBe(false);
