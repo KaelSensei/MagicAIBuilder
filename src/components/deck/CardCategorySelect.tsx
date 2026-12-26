@@ -12,6 +12,15 @@ import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext
 import { EDITABLE_CATEGORIES } from "@/lib/deck/editable-categories";
 import type { CardCategory, DeckCard } from "@/lib/deck/types";
 
+/**
+ * A tile is about 107 px wide on a phone, where the field writes at 16 px
+ * (I-117 requirement 6.4): the chevron moves to the edge, so "Créatures" is
+ * whole, and a longer category ends in an ellipsis. `!` because the shared
+ * chevron rule of `globals.css` is outside the layers.
+ */
+const TOUCH_ROOM_CLASS =
+  "text-ellipsis [@media(pointer:coarse)]:pr-5! [@media(pointer:coarse)]:bg-[position:right_0.125rem_center]!";
+
 interface CardCategorySelectProps {
   readonly card: Pick<DeckCard, "id" | "name" | "category">;
   readonly onChangeCategory: (id: string, category: CardCategory) => void;
@@ -37,7 +46,7 @@ export function CardCategorySelect({
         );
         if (category) onChangeCategory(card.id, category);
       }}
-      className={className}
+      className={`${className} ${TOUCH_ROOM_CLASS}`}
     >
       {EDITABLE_CATEGORIES.map((category) => (
         <option key={category} value={category}>

@@ -125,7 +125,7 @@ function PreconVersionArticle({
         <VersionFacts version={version} />
         {/* Another site, so it opens outside an installed app's window (I-40 2.3). */}
         <OutboundLink
-          className="mt-2 inline-block text-sm text-[var(--accent-text)] underline"
+          className="mt-2 inline-flex [@media(pointer:coarse)]:min-h-11 items-center text-sm text-[var(--accent-text)] underline"
           href={version.sourceUrl}
         >
           {t("source")}

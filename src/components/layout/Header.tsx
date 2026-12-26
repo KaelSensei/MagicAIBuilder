@@ -25,7 +25,11 @@ import { useCallback, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Menu, X } from "lucide-react";
-import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import {
+  TOUCH_BRAND_LINK,
+  TOUCH_MIN_HEIGHT,
+  TOUCH_MIN_WIDTH,
+} from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { BrandMark } from "@/components/layout/BrandMark";
@@ -138,7 +142,10 @@ export function Header({
       <Link
         href="/"
         aria-label={t("nav.home")}
-        className="flex items-center gap-2.5 rounded-[var(--lumen-radius-md)] text-[var(--text-primary)]"
+        className={cn(
+          "flex items-center gap-2.5 rounded-[var(--lumen-radius-md)] text-[var(--text-primary)]",
+          TOUCH_BRAND_LINK
+        )}
       >
         <BrandMark className="h-6 w-6" />
         <span className="hidden text-[0.9375rem] font-semibold tracking-tight sm:inline">

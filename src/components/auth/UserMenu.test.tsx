@@ -55,6 +55,20 @@ describe("UserMenu sign-out", () => {
   });
 });
 
+describe("UserMenu list", () => {
+  it("opens towards the page in the phone menu, where the avatar stands on the left (I-117)", async () => {
+    renderMenu("en");
+
+    await userEvent.click(screen.getByRole("button", { name: "User menu" }));
+
+    // The closest positioned box of the entries is the list itself.
+    const list = screen
+      .getByRole("link", { name: "Account" })
+      .closest(".absolute");
+    expect(list).toHaveClass("left-0", "lg:left-auto", "lg:right-0");
+  });
+});
+
 describe("UserMenu links", () => {
   it("leads a signed-in player to their statistics (I-60 slice 2)", async () => {
     renderMenu("fr");

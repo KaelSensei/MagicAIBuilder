@@ -98,6 +98,7 @@ A redesign branch, `feat/ledger-design`, is local, unmerged and owned by another
 6.1 Every control has a hit area of at least 24 by 24 CSS px (WCAG 2.5.8, AA); on `(pointer: coarse)` the target is 44 by 44 px for primary controls and close buttons (WCAG 2.5.5, AAA, Apple's HIG).
 6.2 No action is reachable by hover alone: a control hidden until hover is always shown under `@media (hover: none)` and on focus, as `CommandZoneRemoveButton` does.
 6.3 Card previews that open on hover open on tap on a touch device, and close on a second tap or a tap outside.
+6.4 On a touch screen, the text of a field is 16 px or more, so Safari on an iPhone does not enlarge the page when the field takes the focus; no page forbids a visitor to zoom _(done 2026-12-26: one rule for every field, checked on every page of the gate)_.
 
 ### 7. The gate
 
@@ -146,9 +147,10 @@ Requirement 6.1 also reached, since slice 7 started:
 - the questions before a deletion or a new name (#2285), the collection's import, sort, filter and pages (#2288, #2290), and the figures of the Stats (#2289), 44 px on touch;
 - the deck's warnings, commander, zone tabs and "Deck view" button on a phone, 44 px (#2291), and the cards' actions in the Stacks view (#2296);
 - the view buttons of a public or shared deck (#2317), the controls of the collection's grid (#2320), the rows of quick add (#2321), and the search, tabs, list check and announcement links of the rules pages (#2322), 44 px on touch;
-- the menu button of every page, sign-in and sign-up, the share page and its categories (also on the public deck and precon pages), the votes and filter of a commander's public decks, the comparison of two decks and its copy buttons, saved decks and their folders, the completion page and the not-found pages, 44 px on touch (2026-12-26).
+- the menu button of every page, sign-in and sign-up, the share page and its categories (also on the public deck and precon pages), the votes and filter of a commander's public decks, the comparison of two decks and its copy buttons, saved decks and their folders, the completion page and the not-found pages, 44 px on touch (2026-12-26);
+- the theme buttons and the home link of every page, every shared button, My Decks, the stats, the collection, the landing page, the settings and the game changers search, 44 px on touch; the gate now checks the size of every control on every page of its list, header and open menu included, at 360 and 768 px (2026-12-26).
 
-Open under 6.1: the buttons on a grid tile are 32 px on a touch screen (#2291); the theme buttons of the header are 28 px and its home link 24 px; My Decks, the stats, the collection, the landing page, the settings and the game changers list still have controls of 28 to 42 px (measured 2026-12-26).
+Open under 6.1: the buttons on a grid tile of the builder are 32 px on a touch screen (#2291).
 
 ## Decisions
 

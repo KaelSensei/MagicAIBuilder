@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
 
 /** Props for editing the owned quantity of a collection card. */
 interface CollectionQuantityControlProps {
@@ -40,7 +41,7 @@ export function CollectionQuantityControl({
   }, [draft, onQuantityChange, quantity]);
 
   return (
-    <div className="flex items-center gap-1">
+    <div className={`flex items-center gap-1 ${TOUCH_BUTTONS_INSIDE}`}>
       <button
         type="button"
         aria-label={t("decrease", { name: cardName })}
@@ -62,7 +63,7 @@ export function CollectionQuantityControl({
         onKeyDown={(event) => {
           if (event.key === "Enter") event.currentTarget.blur();
         }}
-        className="h-7 w-12 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--background)] px-1 text-center text-sm text-[var(--text-primary)]"
+        className="h-7 [@media(pointer:coarse)]:h-11 w-12 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--background)] px-1 text-center text-sm text-[var(--text-primary)]"
       />
       <button
         type="button"
