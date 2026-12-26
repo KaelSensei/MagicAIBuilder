@@ -248,8 +248,18 @@ test.describe("on a phone, in French", () => {
   test("the Moxfield form shows the whole username", async ({ page }) => {
     await suppressOnboarding(page);
     await page.goto("/fr/builder/guest");
-    await page.getByRole("button", { name: "Ouvrir le menu" }).click();
-    await page.getByRole("button", { name: "Importer", exact: true }).click();
+    const importList = page.getByRole("button", {
+      name: "Importer",
+      exact: true,
+    });
+    // A press before React has taken over the page's buttons is lost, so it is made again.
+    await expect(async () => {
+      if (!(await importList.isVisible())) {
+        await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+      }
+      await expect(importList).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    await importList.click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "Depuis une URL" }).click();
 
