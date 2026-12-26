@@ -294,10 +294,15 @@
     "atCopyLimit": "{name} a déjà atteint sa limite d’exemplaires en {format}. Rien n’a été ajouté.",
     "file": "Impossible de déposer un fichier ici. Pour ajouter des cartes depuis un fichier, utilisez Importer."
   },
-  "mobileTabs": {
+  "phoneToolbar": {
+    "label": "Barre du deck",
     "search": "Recherche",
     "deck": "Deck",
-    "stats": "Stats"
+    "layout": "Affichage",
+    "undo": "Annuler",
+    "more": "Plus",
+    "statistics": "Statistiques",
+    "onScreen": "{panel, select, search {Recherche affichée} stats {Statistiques affichées} other {Deck affiché}}"
   },
   "panelPairs": {
     "label": "Panneaux affichés",

@@ -161,6 +161,8 @@ the new saved identifier for subsequent edits and removals.
 If the same saved card is already present, an obsolete removal undo is discarded
 without adding another copy or changing its current zone and quantity.
 
+On a phone, the bar at the bottom of the builder has **Search**, **Quick add**, **Layout**, **Undo** and **More**. While the search or the statistics are on screen, **Deck** takes the place of **Layout** and leads back to the deck. **More** holds the statistics, the playtest, sharing, exporting, a comparison with another of your decks, and the deck's other actions.
+
 The deck editor has three tabs:
 
 - **Main** — your main deck: 99 cards beside the commander in Commander, 98 with a partner
@@ -257,7 +259,7 @@ In **List mode**, hover a row, or reach its buttons with Tab, to edit the card i
 
 On a phone, a row shows the card's name over its mana value and price. Tap the **arrow** at the end of the row to open the buttons above; the **×** that removes the card and the button that changes its category stay in view.
 
-On a phone, the sort, the groups, the view, **Find a card**, **Select several** and **Collapse all** are behind the **Deck view** button, at the end of the line of the **Main**, **Sideboard** and **Considering** tabs. When you sort or group the deck another way than the usual one, a line under the tabs says how. The dates of the rules, prices and card data are at the top of the **Stats** tab, and of the statistics column on a wider screen.
+On a phone, the sort, the groups, the view, **Find a card**, **Select several** and **Collapse all** are behind the **Layout** button of the bar at the bottom. When you sort or group the deck another way than the usual one, a line under the tabs says how. The dates of the rules, prices and card data are at the top of the **Stats** tab, and of the statistics column on a wider screen.
 
 On a computer, **Find a card**, **Select several** and **Collapse all** show their icon alone when the sort toolbar has no room for their words, so that it stays on one line. Rest the pointer on an icon to read its name. A tablet or another touch screen has no pointer to rest, so there the words stay and the toolbar may take a second line.
 
@@ -298,7 +300,7 @@ The editor shows a **short rule summary** where the app encodes it (for example 
 
 ### Deck Details
 
-The **Deck details** panel opens the right panel (the **Stats** tab on a phone). It holds the settings of the deck itself; every change is saved with the deck:
+The **Deck details** panel opens the right panel (**More**, then **Statistics**, on a phone). It holds the settings of the deck itself; every change is saved with the deck:
 
 - **Description** — your notes on how the deck plays. Click the pencil to write, or open the line and click the text; an empty description offers a **primer template** (game plan, mulligan guide, win conditions…). It saves when you click **Save**, press Ctrl+Enter (Cmd+Enter on a Mac) or click away; Esc drops your changes. Up to 2,000 characters.
 - **Tags** — short labels such as `casual` or `WIP`. Click **Add tag**, type a tag and press Enter; Tab takes the first suggestion. Click × on a tag to remove it.
@@ -343,7 +345,7 @@ The **color distribution** marks each colour with its mana symbol, in the bar an
 
 **Scryfall's euro prices** show beside its dollar prices in three places: the printing selector, the results of quick add, and the deck total. Each amount is the one Scryfall sends for the non-foil card. When it sends none in a currency, the app says so ("No EUR") rather than showing zero, and it never works one amount out from the other.
 
-For the deck, open **Total in dollars and euros** in the Deck Price panel of the Stats tab. The app then reads today's prices from Scryfall for the deck you play: the commander, the partner and the main deck. It shows both totals, how many cards have no price in each currency, and when the prices were read; it keeps them for up to a day. The dollar total can differ from **Total value**, which adds up the prices stored with your cards. Nothing in your deck changes.
+For the deck, open **Total in dollars and euros** in the Deck Price panel of the statistics. The app then reads today's prices from Scryfall for the deck you play: the commander, the partner and the main deck. It shows both totals, how many cards have no price in each currency, and when the prices were read; it keeps them for up to a day. The dollar total can differ from **Total value**, which adds up the prices stored with your cards. Nothing in your deck changes.
 
 Some screens previously showed a euro sign on those same dollar figures. They were never euros; only the label was wrong, and it has been corrected.
 

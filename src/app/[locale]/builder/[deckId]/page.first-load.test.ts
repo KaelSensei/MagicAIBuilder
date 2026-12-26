@@ -93,7 +93,12 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
   {
     file: "src/components/deck/DeckDisplaySheet.tsx",
     loadedBy: "src/components/deck/DeckDisplaySheetSlot.tsx",
-    shown: "after a press on Deck view beside the zone tabs, on a phone",
+    shown: "after a press on Layout, in the phone's toolbar",
+  },
+  {
+    file: "src/components/builder/BuilderMoreSheet.tsx",
+    loadedBy: "src/components/builder/BuilderMoreSheetSlot.tsx",
+    shown: "after a press on More, in the phone's toolbar",
   },
   {
     file: "src/components/deck/MainSelectionBar.tsx",
@@ -184,7 +189,8 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
   {
     file: "src/components/search/QuickAddPalette.tsx",
     loadedBy: "src/components/search/QuickAddPaletteSlot.tsx",
-    shown: "after a press on Quick add, in the title bar, or on Ctrl/Cmd+K",
+    shown:
+      "after a press on Quick add, in the title bar or the phone's toolbar, or on Ctrl/Cmd+K",
   },
   {
     file: "src/components/ui/layout-motion-features.ts",

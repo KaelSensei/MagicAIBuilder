@@ -11,8 +11,7 @@
  *
  * @module deck/DeckDisplaySheet
  */
-import * as Dialog from "@radix-ui/react-dialog";
-import { CheckSquare, Search, X } from "lucide-react";
+import { CheckSquare, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { CollectionBadgesToggle } from "@/components/deck/CollectionBadgesToggle";
@@ -20,12 +19,7 @@ import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
 import { FoldAllGroupsButton } from "@/components/deck/FoldAllGroupsButton";
 import { GroupButtons, SortButtons } from "@/components/deck/SortGroupToolbar";
 import { ToolbarToggle } from "@/components/deck/ToolbarToggle";
-import {
-  DIALOG_CLOSE_TARGET,
-  DIALOG_POSITION,
-} from "@/components/ui/dialog-layout";
-import { cn } from "@/components/ui/utils";
-import { useDialogFocusReturn } from "@/hooks/useDialogFocusReturn";
+import { PhoneSheet } from "@/components/ui/PhoneSheet";
 
 /** A control of the toolbar that closes the sheet: its bar opens above the cards. */
 export interface SheetToggle {
@@ -126,49 +120,10 @@ export function DeckDisplaySheet({
   onClose,
   ...controls
 }: DeckDisplaySheetProps) {
-  const t = useTranslations("builder");
-  const tCommon = useTranslations("common");
-  const { onOpenAutoFocus, onCloseAutoFocus } = useDialogFocusReturn();
+  const t = useTranslations("builder.viewMode");
   return (
-    <Dialog.Root
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content
-          aria-describedby={undefined}
-          onOpenAutoFocus={onOpenAutoFocus}
-          onCloseAutoFocus={(event) => {
-            // The filter's field or the selection bar has taken the focus.
-            if (document.activeElement !== document.body)
-              event.preventDefault();
-            else onCloseAutoFocus(event);
-          }}
-          className={cn(
-            DIALOG_POSITION,
-            "rounded-t-xl border border-[var(--line)] bg-[var(--surface)] sm:max-w-md sm:rounded-xl"
-          )}
-        >
-          <div className="flex items-center justify-between border-b border-[var(--line)] py-1 pr-2 pl-4">
-            <Dialog.Title className="text-base font-semibold text-[var(--text-primary)]">
-              {t("viewMode.toolbar")}
-            </Dialog.Title>
-            <Dialog.Close
-              aria-label={tCommon("actions.close")}
-              className={cn(
-                DIALOG_CLOSE_TARGET,
-                "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              )}
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </Dialog.Close>
-          </div>
-          <DisplayControls {...controls} />
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <PhoneSheet title={t("toolbar")} onClose={onClose}>
+      <DisplayControls {...controls} />
+    </PhoneSheet>
   );
 }

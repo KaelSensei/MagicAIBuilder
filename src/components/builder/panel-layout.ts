@@ -7,9 +7,11 @@
  *
  * @module components/builder/panel-layout
  */
-import type { BuilderMobilePanel } from "@/components/builder/BuilderMobileTabBar";
 import { cn } from "@/components/ui/utils";
 import type { BesidePanel } from "@/lib/ui/builder-panels-preferences";
+
+/** The builder panel shown on its own below the `md` breakpoint. */
+export type BuilderMobilePanel = "search" | "deck" | "stats";
 
 /** The panels on screen below `lg`. */
 export interface PanelsOnScreen {
@@ -54,7 +56,7 @@ export const STATS_BESIDE_CARD_PANEL_CLASS =
   "lg:max-xl:group-has-[[data-card-panel]]/panels:hidden";
 
 /**
- * Lays the panels out: a column on a phone, over its tab bar;
+ * Lays the panels out: a column on a phone, over its toolbar;
  * {@link tabletPanelsClass} on a tablet; a row from `lg` up.
  */
 export function panelsLayoutClass(beside: BesidePanel): string {

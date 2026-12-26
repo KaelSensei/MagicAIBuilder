@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import type { BuilderMobilePanel } from "@/components/builder/BuilderMobileTabBar";
+import type { BuilderMobilePanel } from "@/components/builder/panel-layout";
 import { focusSearchField } from "@/components/builder/focus-search-field";
 import { useUIStore } from "@/lib/ui/store";
 

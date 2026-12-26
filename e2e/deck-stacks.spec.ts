@@ -167,7 +167,6 @@ test.describe("The Stacks view of a deck", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 700, height: 900 });
-    await page.getByRole("button", { name: "Deck", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Drag Forest to reorder" })
     ).toBeVisible();

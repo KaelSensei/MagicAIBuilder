@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * The builder toolbar's "More actions" overflow, shown below `sm`, and
- * from `md` to `lg`, where the actions on one row left the deck no name.
+ * The builder toolbar's "More actions" overflow, shown from `md` to `lg`,
+ * where the actions on one row left the deck no name. A phone has the More
+ * sheet of its own toolbar in its place (`BuilderPhoneControls`, I-37).
  *
- * At 360 px the toolbar keeps the deck name and at most three actions
- * (I-117 requirement 3.2); the others render inside this disclosure, so a
- * phone keeps every editing tool (owner decision 2026-12-21: moved, not
- * removed). It is a disclosure of plain buttons rather than an ARIA menu,
+ * The bar keeps the deck name and at most three actions (I-117 requirement
+ * 3.2); the others render inside this disclosure (owner decision 2026-12-21:
+ * moved, not removed). It is a disclosure of plain buttons rather than an ARIA menu,
  * because its children are whole controls (dialogs, toggles) and not menu
  * items (WAI-ARIA APG disclosure pattern,
  * https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/, read 2026-12-21).
@@ -105,7 +105,7 @@ export function BuilderToolbarOverflow({
 
   return (
     <div
-      className="relative sm:max-md:hidden lg:hidden"
+      className="relative max-md:hidden lg:hidden"
       onPointerDownCapture={recordInside}
       onFocusCapture={recordInside}
     >

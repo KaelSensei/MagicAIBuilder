@@ -339,7 +339,8 @@ describe("a press on a figure of the statistics", () => {
   it("opens the main deck from another tab and, on a phone, from the Stats", async () => {
     const user = await openDeck();
     await user.click(screen.getByRole("button", { name: /^Sideboard/ }));
-    await user.click(screen.getByRole("button", { name: "Stats" }));
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(await screen.findByRole("button", { name: "Statistics" }));
     const mainTab = screen.getByRole("button", { name: /^Main/, hidden: true });
     expect(isShownOnPhone(mainTab)).toBe(false);
 
