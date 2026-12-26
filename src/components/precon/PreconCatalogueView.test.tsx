@@ -17,6 +17,7 @@ const ELDRAZI: PreconSummary = {
   sourceUrl: "https://mtgjson.com/sets/cmm/",
   sourceReadAt: "2026-11-20",
   cardCount: 2,
+  commanderPrintingId: "aaaaaaaa-0000-4000-8000-000000000001",
 };
 
 describe("PreconCatalogueView", () => {
@@ -61,6 +62,35 @@ describe("PreconCatalogueView", () => {
     const source = screen.getByRole("link", { name: "Source" });
     expect(source).toHaveAttribute("target", "_blank");
     expect(source).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  // I-17 slice 2: the way to the deck's cards, from its name or from a link that says so.
+  it("leads to the deck's own page and shows its commander, the first pictures at once", () => {
+    const decks = ["one", "two", "three", "four"].map((id) => ({
+      ...ELDRAZI,
+      id,
+    }));
+    renderWithIntl(<PreconCatalogueView precons={decks} />);
+
+    expect(
+      screen
+        .getAllByRole("link", { name: "See the full list: Eldrazi Unbound" })
+        .map((link) => link.getAttribute("href"))
+    ).toEqual(decks.map(({ id }) => `/precons/${id}`));
+    const pictures = screen.getAllByRole("img", {
+      name: "The commander of Eldrazi Unbound",
+    });
+    expect(pictures[0]).toHaveAttribute(
+      "src",
+      expect.stringContaining(ELDRAZI.commanderPrintingId ?? "")
+    );
+    expect(pictures[0]).toHaveAttribute("width");
+    expect(pictures.map((picture) => picture.getAttribute("loading"))).toEqual([
+      "eager",
+      "eager",
+      "lazy",
+      "lazy",
+    ]);
   });
 
   // I-106 requirement 3.1: the way in to the comparison, once a line has two decks.

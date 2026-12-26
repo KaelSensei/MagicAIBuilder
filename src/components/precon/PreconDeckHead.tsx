@@ -11,7 +11,7 @@ import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { Link } from "@/i18n/navigation";
 import type { PreconColumn } from "@/lib/deck/precon-comparison";
-import type { FaceCommander } from "@/lib/precon/line-comparison";
+import type { FaceCommander } from "@/lib/precon/precon-cards";
 import { preconAnchorId } from "./precon-anchor";
 
 /** What the head of one deck shows, and how the page focuses it. */

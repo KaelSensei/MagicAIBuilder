@@ -27,6 +27,7 @@ function sources(overrides: Partial<SitemapSources> = {}): SitemapSources {
     decks: [],
     profiles: [],
     commanders: [],
+    precons: [],
     now: AUGUST,
     ...overrides,
   };
@@ -51,6 +52,25 @@ function pageHreflang(path: string): Record<string, string> {
 }
 
 describe("buildSitemap", () => {
+  // I-17 slice 2: each official deck has a page of its own, dated by its source.
+  it("lists each published precon at its address in both languages", () => {
+    const [, ...entries] = buildSitemap(
+      sources({
+        precons: [{ id: "fdc-keen-engineering", sourceReadAt: "2026-12-25" }],
+      })
+    );
+
+    expect(entries).toContainEqual(
+      expect.objectContaining({
+        url: `${siteUrl()}/precons/fdc-keen-engineering`,
+        lastModified: new Date("2026-12-25"),
+        alternates: {
+          languages: pageHreflang("/precons/fdc-keen-engineering"),
+        },
+      })
+    );
+  });
+
   it("never emits a share token, whatever it is given", () => {
     const entries = buildSitemap(
       sources({
@@ -97,7 +117,9 @@ describe("buildSitemap", () => {
     // a thin page that I-34 keeps out of the sitemap (spec §4.5).
     const entries = buildSitemap(
       sources({
-        profiles: [{ username: "lurker", updatedAt: AUGUST, publicDeckCount: 0 }],
+        profiles: [
+          { username: "lurker", updatedAt: AUGUST, publicDeckCount: 0 },
+        ],
       })
     );
 

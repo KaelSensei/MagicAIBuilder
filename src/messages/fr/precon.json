@@ -56,5 +56,42 @@
     "restrictionNotChecked": "{rule} : non vérifié",
     "focusDeckNamed": "Isoler ce deck : {deck}",
     "sealedListNamed": "Dans le catalogue : {deck}"
+  },
+  "seeList": "Voir la liste complète",
+  "seeListNamed": "Voir la liste complète : {deck}",
+  "commanderPicture": "Le commandant de {deck}",
+  "deck": {
+    "ledBy": "Mené par {commander}",
+    "productOf": "Deck officiel de {set}",
+    "open": "Ouvrir comme mon deck",
+    "opening": "Ouverture de votre copie…",
+    "openNote": "Vous recevez votre propre copie, à modifier librement. La liste scellée ne change jamais.",
+    "seeChanges": "Voir ce que j’ai changé",
+    "copyDescription": "Copie de {name}, un deck officiel sorti le {released}. Source : {source}, lue le {read}.",
+    "opened": "Votre copie de {name} est ouverte, avec ses {count} cartes. La liste scellée reste telle quelle.",
+    "openedAside": "Votre copie de {name} est ouverte, avec ses {count} cartes. Votre deck « {deck} » est mis de côté dans ce navigateur : rouvrez-le en haut de l’éditeur.",
+    "notKept": "{name} n’a pas été ouvert : ce navigateur n’a pas la place de garder votre deck actuel à côté. Rien n’a changé.",
+    "failed": "{name} n’a pas pu être ouvert. Rien n’a changé. Réessayez dans un instant.",
+    "unread": "{count, plural, one {# carte de cette liste n’a pas pu être lue} other {# cartes de cette liste n’ont pas pu être lues}} pour le moment. Rechargez la page dans un instant."
+  },
+  "changes": {
+    "title": "Ce que j’ai changé",
+    "intro": "Choisissez votre copie pour la comparer à la liste scellée. Les cartes sont comparées par nom : une autre impression de la même carte n’est pas un changement. La réserve et « À considérer » ne comptent pas.",
+    "yourDeck": "Votre deck",
+    "choose": "Choisissez un deck",
+    "compare": "Comparer à la liste scellée",
+    "comparing": "Comparaison…",
+    "none": "Vous n’avez pas encore de deck à comparer. Ouvrez celui-ci comme votre deck, modifiez-le, puis revenez ici.",
+    "listFailed": "Vos decks n’ont pas pu être lus.",
+    "listShort": "{count, plural, one {# de vos decks n’a pas pu être lu et manque ici.} other {# de vos decks n’ont pas pu être lus et manquent ici.}}",
+    "retry": "Réessayer",
+    "failed": "Votre deck n’a pas pu être comparé. Réessayez dans un instant.",
+    "sealedUnread": "La liste scellée n’a pas pu être lue en entier : rien ne peut être comparé pour le moment. Rechargez la page dans un instant.",
+    "same": "Aucun changement : {deck} contient la liste scellée, carte pour carte.",
+    "resultOf": "Changements dans {deck}",
+    "removed": "Retirées",
+    "added": "Ajoutées",
+    "copyRemoved": "Copier les cartes retirées",
+    "copyAdded": "Copier les cartes ajoutées"
   }
 }
