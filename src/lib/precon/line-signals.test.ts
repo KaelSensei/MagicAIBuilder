@@ -45,6 +45,8 @@ function precon(cards: readonly PreconCardLine[]): PreconVersion {
     setCode: "c16",
     name: "Stalwart Unity",
     commanderOracleId: "kynaios-oracle",
+    setName: "Commander set",
+    commanders: [{ name: "Its commander", colorIdentity: [] }],
     releaseDate: "2016-11-11",
     sourceUrl: "https://mtgjson.com/sets/c16/",
     sourceReadAt: "2026-11-20",

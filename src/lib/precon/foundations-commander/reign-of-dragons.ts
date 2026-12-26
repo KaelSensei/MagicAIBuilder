@@ -19,6 +19,7 @@ export const REIGN_OF_DRAGONS: SealedList = {
     1,
     "Lathliss, Dragon Queen",
   ],
+  commanderColours: ["R"],
   main: [
     ["bedb57f3-bda8-4eba-ba4d-895e38f882f2", 1, "Atsushi, the Blazing Sky"],
     ["40ca082c-22e2-4edd-b4c2-a07032d4e360", 1, "Blasphemous Act"],

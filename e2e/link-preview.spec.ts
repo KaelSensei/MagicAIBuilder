@@ -35,6 +35,67 @@ for (const path of ["/", "/fr/rules/game-changers"]) {
 }
 
 /**
+ * A link to a precon's page, or to its line's comparison, previews with an
+ * image of its own (I-17), named in the page's language and answered outside
+ * any locale. What the image shows is `precon-social-image.test.ts`'s.
+ */
+const PRECON_LINKS = [
+  {
+    path: "/precons/fdc-calling-all-angels",
+    image: "/og/precons/fdc-calling-all-angels?v=1",
+    alt: "The official Commander deck Calling All Angels",
+  },
+  {
+    path: "/fr/precons/fdc-calling-all-angels",
+    image: "/og/precons/fdc-calling-all-angels?v=1",
+    alt: "Le deck Commander officiel Calling All Angels",
+  },
+  {
+    path: "/precons/lines/fdc",
+    image: "/og/precons/lines/fdc?v=1.1.1.1.1",
+    alt: /^The Commander decks of /,
+  },
+  {
+    path: "/fr/precons/lines/fdc",
+    image: "/og/precons/lines/fdc?v=1.1.1.1.1",
+    alt: /^Les decks Commander de /,
+  },
+] as const;
+
+for (const link of PRECON_LINKS) {
+  test(`a link to ${link.path} previews with an image of its own`, async ({
+    page,
+    request,
+  }) => {
+    await page.goto(link.path);
+
+    const address = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute("content");
+    const { pathname, search } = new URL(address ?? "");
+    expect(pathname + search).toBe(link.image);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+      "content",
+      address ?? ""
+    );
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+      "content",
+      link.alt
+    );
+
+    const image = await request.get(link.image);
+    expect(image.status()).toBe(200);
+    expect(image.headers()["content-type"]).toBe("image/png");
+    expect(image.headers()["cache-control"]).toBe(
+      "public, max-age=604800, s-maxage=604800"
+    );
+    const unknown = await request.get("/og/precons/no-such-deck");
+    expect(unknown.status()).toBe(200);
+    expect(await image.body()).not.toEqual(await unknown.body());
+  });
+}
+
+/**
  * The oEmbed endpoint (I-46 requirement 2.7) on the built app. Its own JSON, not
  * the site's "not found" page, shows that next-intl did not rewrite the address
  * to a locale path.

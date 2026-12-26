@@ -22,7 +22,9 @@ export function DeckSocialImage({
     labels.byAuthor,
     labels.facts.join(" · "),
     labels.forkedFrom,
-  ].filter((line): line is string => Boolean(line));
+  ]
+    .filter((line): line is string => Boolean(line))
+    .map((text) => ({ text }));
 
   return (
     <SocialImage

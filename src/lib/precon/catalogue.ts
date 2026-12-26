@@ -10,6 +10,8 @@
  * @module precon/catalogue
  */
 
+import type { FIVE_COLORS } from "@/lib/mana/colors";
+
 /** Where a precon card sits: the command zone or the main deck. */
 export type PreconZone = "main" | "commander";
 
@@ -21,15 +23,33 @@ export interface PreconCardLine {
   readonly zone: PreconZone;
 }
 
+/** One of the five colours of Magic (CR 105.1). */
+export type PreconColour = (typeof FIVE_COLORS)[number];
+
+/** A commander of the box, as far as the precon is named and coloured by it. */
+export interface PreconCommander {
+  /** Its English name, as printed. */
+  readonly name: string;
+  /** CR 903.4. Empty for a colourless commander. */
+  readonly colorIdentity: readonly PreconColour[];
+}
+
 /** One immutable version of a precon list. */
 export interface PreconVersion {
   readonly id: string;
   /** 1 for the first stored list. A correction is the next integer. */
   readonly version: number;
   readonly setCode: string;
+  /** The set's name, which names the product line too. */
+  readonly setName: string;
   readonly name: string;
   /** Oracle id of the face commander. The list itself stays at printing level. */
   readonly commanderOracleId: string;
+  /**
+   * The command zone by name, the face commander first. Written down, so that
+   * a precon is shown without reading a card.
+   */
+  readonly commanders: readonly PreconCommander[];
   /** Release day, `YYYY-MM-DD`. */
   readonly releaseDate: string;
   readonly sourceUrl: string;
@@ -44,7 +64,7 @@ export type Catalogue = readonly PreconVersion[];
 /** What the catalogue page shows of a version: the count of its cards, not the cards, and its commander's printing. */
 export interface PreconSummary extends Omit<
   PreconVersion,
-  "cards" | "commanderOracleId"
+  "cards" | "commanderOracleId" | "commanders" | "setName"
 > {
   /** Copies counted, the commander included. */
   readonly cardCount: number;
@@ -93,6 +113,8 @@ export function recordPreconVersion(
 export function summaryOf({
   cards,
   commanderOracleId: _commander,
+  commanders: _commanders,
+  setName: _setName,
   ...shown
 }: PreconVersion): PreconSummary {
   return {
@@ -131,8 +153,11 @@ function isPreconVersion(value: PreconVersion): boolean {
   return (
     isLabel(value.id) &&
     isLabel(value.setCode) &&
+    isLabel(value.setName) &&
     isLabel(value.name) &&
     isLabel(value.commanderOracleId) &&
+    value.commanders.length > 0 &&
+    value.commanders.every(({ name }) => isLabel(name)) &&
     Number.isInteger(value.version) &&
     value.version >= 1 &&
     isCalendarDate(value.releaseDate) &&

@@ -51,14 +51,30 @@ const DETAIL_LINE: CSSProperties = {
   color: INK.muted,
 };
 
+/** The same line, for a text worth a second one before it is cut. */
+const DETAIL_TWO_LINES: CSSProperties = {
+  display: "block",
+  lineClamp: 2,
+  wordBreak: "break-word",
+  fontSize: DETAIL_LINE.fontSize,
+  color: DETAIL_LINE.color,
+};
+
+/** A muted line under the name. */
+export interface SocialImageDetail {
+  readonly text: string;
+  /** How many lines it may fill before it is cut; one unless said. */
+  readonly lines?: 2;
+}
+
 /** What a link image says of its subject. */
 export interface SocialImageProps {
   /** Printed large, on two lines at most. */
   readonly name: string;
   /** Its colours, in WUBRG order. Empty for a colourless subject. */
   readonly colorIdentity: readonly (typeof FIVE_COLORS)[number][];
-  /** The muted lines under the name, each cut on its own line. */
-  readonly details: readonly string[];
+  /** The muted lines under the name, each cut on its own. */
+  readonly details: readonly SocialImageDetail[];
 }
 
 /**
@@ -98,9 +114,12 @@ export function SocialImage({
           {name}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {details.map((line) => (
-            <div key={line} style={DETAIL_LINE}>
-              {line}
+          {details.map(({ text, lines }) => (
+            <div
+              key={text}
+              style={lines === 2 ? DETAIL_TWO_LINES : DETAIL_LINE}
+            >
+              {text}
             </div>
           ))}
         </div>
