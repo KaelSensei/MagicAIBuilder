@@ -121,6 +121,47 @@ const HAND_ROLLED_PROVIDER_BANS = [
   },
 ];
 
+/**
+ * Raw Tailwind status hues in a class, such as `text-red-400` or `hover:bg-green-500/10`, as an
+ * esquery regex (which cannot contain a `/`, hence `\u002F`). `bg-red-600`, `bg-red-600/80` and
+ * `bg-red-700` pass: they are the fill under white text of a delete button
+ * (docs/design/design-system.md, "Status").
+ */
+const RAW_STATUS_HUE = String.raw`/(^|[\s:!])(?!bg-red-(600(\u002F80)?|700)(\s|$))(text|bg|border|border-[trblxyse]|ring|outline|fill|stroke|divide|decoration|shadow|accent|caret|placeholder|from|via|to)-(red|orange|amber|yellow|lime|green|emerald|sky|blue|rose)-\d{2,3}/`;
+
+const STATUS_HUE_MESSAGE =
+  "Write a status with its token, such as `text-[var(--tone-danger)]`, and draw its icon with `StatusIcon` (docs/design/design-system.md, I-49 requirement 3.2). A colour that is no status has a token of its own.";
+
+/** `no-restricted-syntax` entries for I-49 requirement 3.2: no raw status hue in a component. */
+const RAW_STATUS_HUE_BANS = [
+  {
+    selector: `Literal[value=${RAW_STATUS_HUE}]`,
+    message: STATUS_HUE_MESSAGE,
+  },
+  {
+    selector: `TemplateElement[value.raw=${RAW_STATUS_HUE}]`,
+    message: STATUS_HUE_MESSAGE,
+  },
+];
+
+/**
+ * The files the hue ban lets through. The list only shrinks: I-49 requirement 3.2 ends with none.
+ * `src/test/status-hue-lint.test.ts` fails when a file here no longer needs its place.
+ */
+const STATUS_HUE_EXCEPTIONS = [
+  // A rating, not a status: its gold waits for a token of its own.
+  "src/components/community/RatingHistogramBars.tsx",
+  "src/components/community/StarRating.tsx",
+  // Bracket colours, and how sure a bracket's figures are: I-49 slice 10.
+  "src/components/deck/BracketCountValue.tsx",
+  "src/components/deck/DeckWizard.tsx",
+  "src/components/deck/bracket-badge-styles.ts",
+  // Statuses still to move: `feat/i37-phone-toolbar` was changing the file (2026-12-26).
+  "src/components/ui/Toast.tsx",
+  // Four kinds of evidence, each with its name written, not a status.
+  "src/modules/meta-insights/ui/RecommendationProvenance.tsx",
+];
+
 /** Every TypeScript module under `src/`; combine with `ignores: TEST_FILES`. */
 const SOURCE_FILES = ["src/**/*.{ts,tsx}"];
 
@@ -311,6 +352,19 @@ const eslintConfig = [
         { assertionStyle: "never" },
       ],
     },
+  },
+
+  // Status colours (I-49 requirement 3.2). A raw hue has no icon, no words and
+  // no measured contrast behind it. Test files are out: some name a class on
+  // purpose. `src/test/status-hue-lint.test.ts` pins the ban.
+  {
+    files: [
+      "src/app/**/*.{ts,tsx}",
+      "src/components/**/*.{ts,tsx}",
+      "src/modules/**/*.{ts,tsx}",
+    ],
+    ignores: [...TEST_FILES, ...STATUS_HUE_EXCEPTIONS],
+    rules: { "no-restricted-syntax": ["error", ...RAW_STATUS_HUE_BANS] },
   },
 
   // Import boundaries, phase 1 (ADR 0007). The blocks run from general to

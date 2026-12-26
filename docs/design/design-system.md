@@ -39,7 +39,7 @@ Write a status with its token: `text-[var(--tone-danger)]` for its words, `bg-[v
 
 A status is never told by its hue alone. Draw its icon with `StatusIcon` (`src/components/ui/StatusIcon.tsx`), which has a shape for each: a check for good, an "i" for information, a triangle for a warning, a crossed circle for an error. A screen reader does not hear it, so write the word beside it, in an `sr-only` text when the figure is enough for the eye. Bracket colours come from `src/components/deck/bracket-badge-styles.ts` and the number is always there.
 
-Components that have not moved yet still write Tailwind names (I-49 slices 5 to 7). `@theme` maps them onto the tones, so `text-red-400`, `text-amber-400`, `text-green-400`, `text-blue-400` and `text-fuchsia-400` are readable in both themes. The mapped shades are 200 to 500, depending on the hue. `red-600` and `red-700` are fills under white text.
+`pnpm lint` rejects a raw Tailwind status hue, such as `text-red-400`, in a component (`RAW_STATUS_HUE_BANS` in `eslint.config.mjs`). The few files it lets through are listed there with their reason: the star ratings, the bracket colours, the kinds of evidence and the toasts. For them `@theme` still maps the Tailwind names onto the tones, for shades 200 to 500 depending on the hue. `red-600` and `red-700` are fills under white text and stay allowed as `bg-red-600`, `bg-red-600/80` and `bg-red-700`.
 
 ### Mana
 
