@@ -620,6 +620,17 @@ A public deck's page and a share link show the deck in four views; the icons bes
 - Without an account, the page offers to create one or sign in, then brings you back to the deck. Saving a public deck works the same way.
 - A share link also opens decks that are not public. Those cannot be copied: the page says so, and only the deck's owner can make it public.
 
+### Showing a deck on another site
+
+**Embed** on a public deck's page gives a short code to paste in a blog post or an article. Readers there see the deck as a plain list, with a link to its page here. As the deck's owner, you also find it in the builder, under **Share**, then **Embed this deck**.
+
+- Choose the theme before you copy: **Light**, **Dark**, or **Reader's own**, which follows each reader's device. The preview shows the result. The list is in the language you use on the site.
+- The list has the commander, the companion and the main deck by category, with quantities. The Sideboard and Considering are left out, as in the card count.
+- The list follows the deck: a change shows within a minute.
+- Only a public deck can be embedded. If you make it private or delete it, a message that names no deck replaces the list within a minute, everywhere the code was pasted.
+- The list sets no cookie, runs no script and loads nothing from another site.
+- Some sites remove frames from what you paste. Look for a block named "HTML" or "Embed" in their editor.
+
 ### Voting
 
 Each deck has an up/down arrow. Voting says "this deck belongs near the top of the list" — it is a separate signal from the 1–5 stars, which say "this deck is good".

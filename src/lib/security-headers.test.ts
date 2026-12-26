@@ -1,5 +1,13 @@
+// @vitest-environment node
+import { readdirSync } from "node:fs";
+import { join, sep } from "node:path";
+import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server";
 import { describe, it, expect } from "vitest";
-import { buildContentSecurityPolicy, buildSecurityHeaders } from "./security-headers";
+import {
+  buildContentSecurityPolicy,
+  buildSecurityHeaderRules,
+  buildSecurityHeaders,
+} from "./security-headers";
 
 function directive(csp: string, name: string): string | undefined {
   return csp
@@ -72,5 +80,105 @@ describe("buildSecurityHeaders", () => {
   it("does not send HSTS from the dev server, where there is no TLS to pin", () => {
     const dev = buildSecurityHeaders({ isDev: true });
     expect(dev.find((h) => h.key === "Strict-Transport-Security")).toBeUndefined();
+  });
+});
+
+/** The headers Next.js puts on an address, matched by its own route matcher. */
+async function headersServedAt(path: string): Promise<Headers> {
+  const response = await unstable_getResponseFromNextConfig({
+    url: `https://site.example${path}`,
+    nextConfig: {
+      headers: async () =>
+        buildSecurityHeaderRules({ isDev: false }).map((rule) => ({
+          source: rule.source,
+          headers: [...rule.headers],
+        })),
+    },
+  });
+  return response.headers;
+}
+
+/** An address of every page and route handler under `src/app`, with sample parameters. */
+function everyServedAddress(): readonly string[] {
+  const root = join(process.cwd(), "src", "app");
+  return readdirSync(root, { recursive: true, encoding: "utf8" })
+    .map((file) => file.split(sep).join("/"))
+    .filter((file) => /(^|\/)(page\.tsx|route\.tsx?)$/.test(file))
+    .map((file) =>
+      `/${file}`
+        .replace(/\/(page|route)\.tsx?$/, "")
+        .replace("/[locale]", "/fr")
+        .replaceAll(/\/\([^)]+\)/g, "")
+        .replaceAll(/\[[^\]]+\]+/g, "sample")
+    );
+}
+
+const DECK_EMBED = "/embed/deck/sample";
+
+describe("which pages another site may frame", () => {
+  it("lets any site frame the deck embed, and only through the modern header", async () => {
+    const headers = await headersServedAt(DECK_EMBED);
+
+    expect(
+      directive(headers.get("Content-Security-Policy") ?? "", "frame-ancestors")
+    ).toBe("frame-ancestors *");
+    expect(headers.has("X-Frame-Options")).toBe(false);
+    expect(headers.get("Cross-Origin-Resource-Policy")).toBe("cross-origin");
+  });
+
+  it("gives the deck embed no script, no request and no form, whatever its text holds", async () => {
+    const headers = await headersServedAt(DECK_EMBED);
+
+    expect(headers.get("Content-Security-Policy")).toBe(
+      "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *"
+    );
+  });
+
+  it("keeps the other hardening headers on the deck embed", async () => {
+    const headers = await headersServedAt(DECK_EMBED);
+
+    expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(headers.get("Referrer-Policy")).toBe(
+      "strict-origin-when-cross-origin"
+    );
+    expect(headers.get("Strict-Transport-Security")).toContain("max-age=");
+  });
+
+  it("keeps every other page and route of the app out of any frame", async () => {
+    const addresses = everyServedAddress().filter(
+      (address) => address !== DECK_EMBED
+    );
+    expect(addresses).toContain("/fr/deck/sample");
+    expect(addresses).toContain("/embed/discord/deck/sample");
+
+    const framable: string[] = [];
+    for (const address of addresses) {
+      const headers = await headersServedAt(address);
+      const policy = headers.get("Content-Security-Policy") ?? "";
+      const refused =
+        directive(policy, "frame-ancestors") === "frame-ancestors 'none'" &&
+        headers.get("X-Frame-Options") === "DENY" &&
+        headers.get("Cross-Origin-Resource-Policy") === "same-origin";
+      if (!refused) framable.push(address);
+    }
+    expect(framable).toEqual([]);
+  });
+
+  it.each([
+    "/",
+    "/embed",
+    "/embed/deck",
+    "/embed/deck/sample/edit",
+    "/embed/decks/sample",
+    "/fr/embed/deck/sample",
+    "/deck/embed/deck/sample",
+    "/settings/account",
+  ])("keeps %s out of any frame", async (path) => {
+    const headers = await headersServedAt(path);
+
+    expect(headers.get("X-Frame-Options")).toBe("DENY");
+    expect(headers.get("Content-Security-Policy")).toBe(
+      buildContentSecurityPolicy({ isDev: false })
+    );
   });
 });

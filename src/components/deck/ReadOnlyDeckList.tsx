@@ -15,9 +15,9 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/utils";
 import { useShownReaderView } from "@/hooks/useShownReaderView";
+import { groupByCategory } from "@/lib/deck/category-groups";
 import { OnDemandView } from "./OnDemandView";
 import {
-  groupCards,
   ImageGroup,
   TextGroup,
   useCategoryName,
@@ -136,7 +136,7 @@ export function ReadOnlyDeckList(props: ReadOnlyDeckListProps) {
   const t = useTranslations("deck.share");
   const categoryName = useCategoryName();
   const [category, setCategory] = useState<string>(ALL);
-  const groups = useMemo(() => groupCards(cards), [cards]);
+  const groups = useMemo(() => groupByCategory(cards), [cards]);
   const isFiltered = category !== ALL;
   const shown = isFiltered
     ? groups.filter((group) => group.id === category)
