@@ -538,16 +538,59 @@ function sendChangedRow(
   );
 }
 
+/** New values of the deck's own fields, as the store holds them. */
+type DeckFieldPatch = Partial<Pick<Deck, DeckDetailField | "tags" | "format">>;
+
+/** A save of the deck's own fields that has not been answered. */
+interface UnsavedDeckFields {
+  readonly deckId: string;
+  readonly patch: DeckFieldPatch;
+  wasRefused: boolean;
+}
+
+/** Oldest first, so that the newest value of a field wins. */
+const unsavedDeckFields = new Set<UnsavedDeckFields>();
+
 /** Saves one of the deck's own fields. */
-function sendDeckField(
+async function sendDeckField(
   deckId: string,
   part: DeckPart,
-  patch: deckApi.DeckMetadataPatch
-): Promise<deckApi.VersionedAnswer> {
-  return sendEdit(
-    { deckId, subject: { part }, whilePaused: "held", repeatable: true },
-    () => deckApi.updateDeck(deckId, patch),
-    sendAtOnce
+  patch: DeckFieldPatch
+): Promise<void> {
+  const save: UnsavedDeckFields = { deckId, patch, wasRefused: false };
+  unsavedDeckFields.add(save);
+  try {
+    await sendEdit(
+      { deckId, subject: { part }, whilePaused: "held", repeatable: true },
+      () => deckApi.updateDeck(deckId, patch),
+      sendAtOnce
+    );
+  } catch (error) {
+    save.wasRefused = true;
+    throw error;
+  } finally {
+    unsavedDeckFields.delete(save);
+  }
+}
+
+/**
+ * Reads a deck again to put it on screen, with the values of its own fields
+ * that are still being saved: they may wait for minutes (`saving-pause.ts`),
+ * and the older values the server holds would take them off the screen, then
+ * be what the next tag is added to.
+ */
+async function readDeckAgain(deckId: string): Promise<Deck> {
+  const savingBefore = [...unsavedDeckFields];
+  const apiDeck = await deckApi.fetchDeck(deckId);
+  // One saved during the read may be missing from what was read.
+  const unsaved = [...new Set([...savingBefore, ...unsavedDeckFields])].filter(
+    (save) => save.deckId === deckId && !save.wasRefused
+  );
+  return apiDeckToStoreDeck(
+    unsaved.reduce<deckApi.ApiDeck>(
+      (deck, { patch }) => ({ ...deck, ...patch }),
+      apiDeck
+    )
   );
 }
 
@@ -574,10 +617,10 @@ const UNDO_NEEDS_ITS_DECK_TOAST = {
  */
 async function reloadAfterConflict(deckId: string): Promise<void> {
   try {
-    const apiDeck = await deckApi.fetchDeck(deckId);
+    const deck = await readDeckAgain(deckId);
     if (!useDeckStore.getState().decks[deckId]) return;
     useDeckStore.setState((state) => ({
-      decks: { ...state.decks, [deckId]: apiDeckToStoreDeck(apiDeck) },
+      decks: { ...state.decks, [deckId]: deck },
       undoStack: state.undoStack.filter((action) => action.deckId !== deckId),
     }));
     useToastStore.getState().add("warning", CONFLICT_TOAST);
@@ -1263,7 +1306,7 @@ interface DeckDetailEdit<Field extends DeckDetailField> {
   readonly field: Field;
   readonly value: Deck[Field];
   /** The same change, as the request carries it. */
-  readonly patch: deckApi.DeckMetadataPatch;
+  readonly patch: DeckFieldPatch;
   /** What a failure tells the player, while the deck is still held. */
   readonly failureToast: ToastMessage;
   /** The store action, for the log. */
@@ -2330,9 +2373,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     if (!activeDeckId) return;
     set({ isSyncing: true });
     try {
-      const apiDeck = await deckApi.fetchDeck(activeDeckId);
+      const fullDeck = await readDeckAgain(activeDeckId);
       if (!get().decks[activeDeckId]) return;
-      const fullDeck = apiDeckToStoreDeck(apiDeck);
       set((state) => ({
         decks: { ...state.decks, [activeDeckId]: fullDeck },
         // The previous undo entries name cards that the server just replaced.

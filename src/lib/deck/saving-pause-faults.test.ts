@@ -234,3 +234,68 @@ describe("saving pause — two values of one part of the deck, sent together", (
     expect(saved()?.tags).toEqual(["goblins", "budget"]);
   });
 });
+
+describe("saving pause — a deck reloaded while a typed value waits", () => {
+  const OTHER_ID = "deck-2";
+
+  /** Leaves an added card, a name and a tag waiting, on a deck another tab changed. */
+  async function waitOnAChangedDeck(): Promise<readonly Promise<unknown>[]> {
+    api.addCard.mockRejectedValueOnce(DOWN);
+    const adding = store().addCard(card("Island"));
+    await untilPaused();
+    const typing = [
+      store().renameDeck(DECK_ID, "Typed name"),
+      store().addTag(DECK_ID, "goblins"),
+      store().setFormat("modern"),
+    ];
+    seed({ version: 9, description: "From the other tab" });
+    return [adding, ...typing];
+  }
+
+  it("keeps it on screen after a conflict, as the site saves it", async () => {
+    const edits = await waitOnAChangedDeck();
+
+    pause.keeper.retry();
+    await Promise.all(edits);
+    await untilWorks();
+
+    const typed = {
+      name: "Typed name",
+      tags: ["goblins"],
+      format: "modern",
+      description: "From the other tab",
+    };
+    expect(saved()).toMatchObject(typed);
+    expect(deckOnScreen()).toMatchObject(typed);
+    expect(shown()).toEqual(["Sol Ring", "Arcane Signet"]);
+  });
+
+  it("keeps it on screen when the page reloads the deck", async () => {
+    const edits = await waitOnAChangedDeck();
+
+    await store().reloadActiveDeck();
+
+    expect(deckOnScreen()).toMatchObject({
+      name: "Typed name",
+      tags: ["goblins"],
+      format: "modern",
+      description: "From the other tab",
+    });
+    pause.keeper.retry();
+    await Promise.all(edits);
+    await untilWorks();
+  });
+
+  it("leaves another deck's values as the site holds them", async () => {
+    const edits = await waitOnAChangedDeck();
+    api.seedDeck({ ...emptyApiDeck(OTHER_ID, "Other"), version: 1 });
+    await store().setActiveDeck(OTHER_ID);
+
+    await store().reloadActiveDeck();
+
+    expect(store().decks[OTHER_ID].name).toBe("Other");
+    pause.keeper.retry();
+    await Promise.all(edits);
+    await untilWorks();
+  });
+});
