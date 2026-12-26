@@ -98,6 +98,24 @@ describe("TableDeckView, the deck", () => {
     });
   });
 
+  it("loads the command zone's images first, without waiting for the layout", () => {
+    renderTable([
+      ...CARDS.filter(({ name }) => !name.startsWith("Lurrus")),
+      aRow("Lurrus of the Dream-Den", {
+        category: "companion",
+        imageUri:
+          "https://cards.scryfall.io/grid/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp",
+      }),
+    ]);
+
+    const cards = screen.getAllByRole("img");
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card).toHaveAttribute("loading", "eager");
+      expect(card).toHaveAttribute("fetchpriority", "high");
+    }
+  });
+
   it("lists the main deck by category with the copies of each counted", () => {
     renderTable();
 
