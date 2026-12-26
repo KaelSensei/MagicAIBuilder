@@ -13,6 +13,8 @@ import { http, HttpResponse } from "msw";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { aiSuggestionsPanelCode } from "@/components/deck/AISuggestionsPanelSlot";
+import { drawOddsPanelCode } from "@/components/deck/DrawOddsPanelSlot";
 import { manaBaseCheckPanelCode } from "@/components/deck/ManaBaseCheckPanelSlot";
 import type { DeckFormat } from "@/lib/deck/formats";
 import {
@@ -156,7 +158,13 @@ async function switchFormat(from: string, to: DeckFormat): Promise<void> {
 
 describe("a deck whose format has no commander", () => {
   // The panel loads on demand: every run reads the page with it, fast machine or slow.
-  beforeAll(() => manaBaseCheckPanelCode.load());
+  beforeAll(() =>
+  Promise.all([
+    aiSuggestionsPanelCode.load(),
+    drawOddsPanelCode.load(),
+    manaBaseCheckPanelCode.load(),
+  ])
+);
 
   it.each<DeckFormat>([
     "standard",

@@ -157,6 +157,16 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Simulated Opening Hands, in the Stats panel",
   },
   {
+    file: "src/components/deck/AISuggestionsPanel.tsx",
+    loadedBy: "src/components/deck/AISuggestionsPanelSlot.tsx",
+    shown: "in the Stats panel, under the deck's details and its bracket",
+  },
+  {
+    file: "src/components/deck/DrawOddsPanel.tsx",
+    loadedBy: "src/components/deck/DrawOddsPanelSlot.tsx",
+    shown: "near the end of the Stats panel, far below its first screen",
+  },
+  {
     file: "src/components/deck/ShoppingListModal.tsx",
     loadedBy: "src/components/deck/ShoppingListModalSlot.tsx",
     shown: "after a press on Shopping list, in the collection panel",
