@@ -156,6 +156,22 @@ describe("describing an item to a moderator", () => {
     });
   });
 
+  it("gives no address for a comment on a private deck, but keeps its words", async () => {
+    expect(await describeOne({ type: "comment", id: "comment-2" })).toEqual({
+      name: "Secret brew",
+      text: "Hidden words",
+      author: "ben",
+      path: null,
+      isPublic: false,
+    });
+  });
+
+  it("gives no address for a share link that was turned off", async () => {
+    expect(
+      await describeOne({ type: "shareLink", id: "deck-private" })
+    ).toMatchObject({ path: null, isPublic: false });
+  });
+
   it("leaves out an item that was deleted", async () => {
     expect(await describeOne({ type: "deck", id: "gone" })).toBeUndefined();
   });
