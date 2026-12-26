@@ -206,12 +206,27 @@ describe("Header deck actions and mobile menu (characterization)", () => {
       ["Collection", "/collection"],
       ["Precons", "/precons"],
       ["Rules", "/rules/game-changers"],
+      ["Report a problem", expect.stringMatching(/^\/report-problem\?page=/)],
     ]);
     expect(
       await menu.findByRole("button", { name: "Import" })
     ).toBeInTheDocument();
     expect(menu.getByRole("button", { name: "New Deck" })).toBeInTheDocument();
     expect(menu.getByText("user menu")).toBeInTheDocument();
+  });
+
+  it("leads from the full bar to the report form, by an icon with a name (I-52)", async () => {
+    page.pathname = "/collection";
+    const { Header } = await import("./Header");
+
+    renderWithIntl(React.createElement(Header));
+
+    const link = screen.getByRole("link", { name: "Report a problem" });
+    expect(link).toHaveAttribute("href", "/report-problem?page=%2Fcollection");
+    expect(link).toHaveClass(
+      "[@media(pointer:coarse)]:min-h-11",
+      "[@media(pointer:coarse)]:min-w-11"
+    );
   });
 
   // Changed by I-40 slice 2: below `lg` the full bar, and the switch in it, is
@@ -432,6 +447,7 @@ describe("Header current page", () => {
       ["Collection", null],
       ["Precons", null],
       ["Rules", null],
+      ["Report a problem", null],
     ]);
   });
 
@@ -529,7 +545,7 @@ describe("Header current page", () => {
     const links = screen
       .getAllByRole("navigation", { name: "My Decks" })
       .flatMap((navigation) => within(navigation).getAllByRole("link"));
-    expect(links).toHaveLength(8);
+    expect(links).toHaveLength(9);
     for (const link of links) {
       expect(link.className).not.toMatch(HIDES_FOCUS_OUTLINE);
     }

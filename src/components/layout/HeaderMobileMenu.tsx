@@ -15,6 +15,7 @@
 import type { Dispatch, Ref, SetStateAction } from "react";
 import { useTranslations } from "next-intl";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { ReportProblemLink } from "@/components/bug-report/ReportProblemLink";
 import type { HeaderDeckActionsUiState } from "@/components/layout/header-deck-actions-state";
 import { HeaderDeckActionsSlot } from "@/components/layout/HeaderDeckActionsSlot";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
@@ -61,6 +62,7 @@ export function HeaderMobileMenu({
   onClose,
 }: HeaderMobileMenuProps) {
   const t = useTranslations("common");
+  const problemReport = useTranslations("problemReport");
   const current = currentNavDestination(usePathname());
 
   if (!open) return null;
@@ -71,7 +73,8 @@ export function HeaderMobileMenu({
         id={id}
         ref={ref}
         aria-label={t("nav.myDecks")}
-        className="flex flex-col gap-1 p-4">
+        className="flex flex-col gap-1 p-4"
+      >
         <Link
           href="/decks"
           aria-current={ariaCurrentPage(current, "decks")}
@@ -104,6 +107,9 @@ export function HeaderMobileMenu({
         >
           {t("nav.rules")}
         </Link>
+        <ReportProblemLink onClick={onClose} className={MENU_LINK_CLASS}>
+          {problemReport("title")}
+        </ReportProblemLink>
         <hr className="my-2 border-[var(--line)]" />
         <HeaderDeckActionsSlot
           deckId={deckId}

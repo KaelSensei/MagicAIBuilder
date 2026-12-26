@@ -18,4 +18,19 @@ describe("LocaleError", () => {
       "error"
     );
   });
+
+  it("leads to the report form with the error's reference code and its record", () => {
+    const error = Object.assign(new Error("render failed"), {
+      digest: "2338841203",
+    });
+
+    renderWithIntl(<LocaleError error={error} reset={vi.fn()} />);
+
+    const href = screen
+      .getByRole("link", { name: "Report a problem" })
+      .getAttribute("href");
+    expect(href).toMatch(
+      /^\/report-problem\?page=%2F&error=2338841203&event=[0-9a-f]{32}$/
+    );
+  });
 });

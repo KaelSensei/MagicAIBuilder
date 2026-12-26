@@ -13,6 +13,7 @@
 import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, CopyPlus, Link2 } from "lucide-react";
+import { ReportProblemLine } from "@/components/bug-report/ReportProblemLine";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
@@ -310,6 +311,7 @@ export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
           </div>
         </DeckShowcase>
       </main>
+      <ReportProblemLine className="px-4 pb-8 md:px-6" />
     </div>
   );
 }
