@@ -58,7 +58,7 @@ test.describe("Copying someone else's deck", () => {
     await page.goto(`/fr/share/${token}`);
     await page.waitForLoadState("networkidle");
     const copyButton = page.getByRole("button", {
-      name: "Créer une branche de ce deck",
+      name: "Copier ce deck",
     });
 
     await copyButton.click();
@@ -95,9 +95,7 @@ test.describe("Copying someone else's deck", () => {
     await page.goto(`/fr/share/${token}`);
     await page.waitForLoadState("networkidle");
 
-    await page
-      .getByRole("button", { name: "Créer une branche de ce deck" })
-      .click();
+    await page.getByRole("button", { name: "Copier ce deck" }).click();
     const signUp = page.getByRole("link", { name: "Créer un compte" });
     await expect(signUp).toBeVisible();
     await expectAnswerFits(page, testInfo, "share-visitor");

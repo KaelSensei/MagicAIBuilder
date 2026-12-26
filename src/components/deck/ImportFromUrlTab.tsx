@@ -63,9 +63,9 @@ const SOURCE_LABELS: Record<string, string> = {
  * behind a Cloudflare managed challenge: a public deck's text export answers
  * 403 with `cf-mitigated: challenge` to the app's User-Agent, every time. So
  * listing it promises an import that cannot happen — the same reason the
- * roadmap already records MTGGoldfish as blocked. Detection stays on purpose,
- * so a pasted TappedOut URL is named and explained rather than dismissed as
- * "Source not recognised".
+ * roadmap already records MTGGoldfish as blocked. Detection stays on purpose:
+ * a pasted TappedOut URL is told at once that the site blocks the app, and how
+ * to paste the list instead, rather than dismissed as "Source not recognised".
  */
 const BLOCKED_SOURCES: ReadonlySet<string> = new Set(["tappedout"]);
 
@@ -343,7 +343,12 @@ export function ImportFromUrlTab({
       </div>
 
       {/* Source badge */}
-      {detected && (
+      {detected && BLOCKED_SOURCES.has(detected.source) && (
+        <Verdict status="warn">
+          {urlImportFailureMessage(tImport, "source_blocked", SOURCES_LIST)}
+        </Verdict>
+      )}
+      {detected && !BLOCKED_SOURCES.has(detected.source) && (
         <Verdict status="ok">
           {t("import.url.detected", {
             source: SOURCE_LABELS[detected.source] ?? detected.source,

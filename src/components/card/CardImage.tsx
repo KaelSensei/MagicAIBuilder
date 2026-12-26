@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { motion } from "@/components/ui/motion";
 import {
   CARD_BACK_URL,
   normalizeScryfallImageUrl,
@@ -170,21 +169,6 @@ export function CardImage({
             )}
           </div>
         </div>
-      )}
-
-      {/* Add indicator */}
-      {showOverlay && isHovered && onClick && (
-        <motion.div
-          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[var(--accent)] flex items-center justify-center shadow-lg pointer-events-none"
-          initial={{ opacity: 0, scale: 0.7 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.7 }}
-          transition={{ duration: 0.15 }}
-        >
-          <span className="text-[var(--on-accent)] text-base font-bold leading-none">
-            +
-          </span>
-        </motion.div>
       )}
     </>
   );

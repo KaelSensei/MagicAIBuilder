@@ -304,6 +304,18 @@ describe("DecksPage states (characterization)", () => {
     ).toBeNull();
   });
 
+  it("leads to the saved decks and the precons, even with no deck yet", async () => {
+    signedInWith([]);
+
+    render(<DecksPage />);
+
+    expect(
+      (await screen.findAllByRole("link")).map((link) =>
+        link.getAttribute("href")
+      )
+    ).toEqual(expect.arrayContaining(["/saved-decks", "/precons"]));
+  });
+
   it("shows the empty state to a signed-in player with no deck", async () => {
     signedInWith([]);
 

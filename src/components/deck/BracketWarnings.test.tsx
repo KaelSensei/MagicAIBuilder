@@ -68,7 +68,7 @@ const WORDINGS: readonly WordingCase[] = [
   {
     warning: { kind: "lowRamp", count: 3, advised: ADVISED },
     en: "Low ramp count (3): 8–12 recommended",
-    fr: "Peu de cartes de rampe (3) : 8 à 12 recommandées",
+    fr: "Peu de cartes d’accélération de mana (3) : 8 à 12 recommandées",
   },
   {
     warning: { kind: "lowDraw", count: 4, advised: ADVISED },

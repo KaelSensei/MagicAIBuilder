@@ -101,6 +101,19 @@ describe("UserMenu links", () => {
     ).toHaveAttribute("href", "/stats");
   });
 
+  it.each([
+    ["Decks enregistrés", "/saved-decks"],
+    ["Notifications", "/settings/notifications"],
+  ])("leads a signed-in player to %s", async (name, href) => {
+    renderMenu("fr");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Menu utilisateur" })
+    );
+
+    expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+  });
+
   it("the menu links to /settings/account (I-38 slice 5)", async () => {
     renderMenu("en");
 

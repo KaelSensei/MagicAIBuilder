@@ -34,7 +34,7 @@ test.describe("Card Search Flow", () => {
 
     // Debounced search then Scryfall round-trip — wait for a result card to render
     await expect(
-      page.getByRole("button", { name: /Add .* to deck/i }).first()
+      page.getByRole("button", { name: /^Choose a printing of / }).first()
     ).toBeVisible({ timeout: 15000 });
   });
 

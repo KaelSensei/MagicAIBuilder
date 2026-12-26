@@ -46,10 +46,10 @@ describe("CommanderIdentityChip", () => {
     );
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Seulement les cartes aux couleurs de votre commandant"
+      "Aux couleurs du commandant"
     );
     expect(
-      screen.getByRole("button", { name: "Afficher toutes les couleurs" })
+      screen.getByRole("button", { name: "Voir toutes les couleurs" })
     ).toBeInTheDocument();
   });
 

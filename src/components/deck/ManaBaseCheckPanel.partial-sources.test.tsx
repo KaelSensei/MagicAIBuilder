@@ -121,7 +121,7 @@ describe("ManaBaseCheckPanel: partial sources (I-58 requirement 3.5)", () => {
 
     expect(
       screen.getByText(
-        "Rampe de terrain à deux manas : 1 × 0,75, hors du compte : Karsten ne compte ces cartes que pour les sorts de valeur de mana 3 ou plus, et Llanowar Elves coûte 1 (Rampant Growth)."
+        "Accélération par terrain à deux manas : 1 × 0,75, hors du compte : Karsten ne compte ces cartes que pour les sorts de valeur de mana 3 ou plus, et Llanowar Elves coûte 1 (Rampant Growth)."
       )
     ).toBeInTheDocument();
   });

@@ -26,12 +26,12 @@
     "missing": "Aucun prix en {currency} chez Scryfall"
   },
   "rulings": {
-    "show": "Afficher les rulings",
-    "loading": "Chargement des rulings…",
-    "title": "Rulings Oracle",
+    "show": "Afficher les précisions de règles",
+    "loading": "Chargement des précisions de règles…",
+    "title": "Précisions de règles",
     "offline": "Enregistré hors ligne",
-    "empty": "Aucun ruling publié pour cette carte.",
-    "error": "Les rulings sont indisponibles.",
+    "empty": "Aucune précision de règles publiée pour cette carte.",
+    "error": "Les précisions de règles sont indisponibles.",
     "retry": "Réessayer"
   },
   "note": {
@@ -44,7 +44,6 @@
     "fieldNamed": "Note sur {name}",
     "hint": "Ctrl+Entrée pour enregistrer · Échap pour annuler"
   },
-  "addNamedToDeck": "Ajouter {name} au deck",
   "addToZone": "Ajouter {name} à",
   "add": "Ajouter",
   "zoneGroup": "Ajouter {name} à une zone",
@@ -72,5 +71,11 @@
     "add": "Ajouter un exemplaire de {name}",
     "remove": "Retirer un exemplaire de {name}"
   },
-  "addedFlash": "{name} ajouté à la zone {zone}"
+  "addedFlash": "{name} ajouté à la zone {zone}",
+  "press": {
+    "printing": "Choisir l’édition de {name}",
+    "commander": "Choisir {name} comme commandant",
+    "partner": "Choisir {name} comme partenaire",
+    "companion": "Choisir {name} comme compagnon"
+  }
 }

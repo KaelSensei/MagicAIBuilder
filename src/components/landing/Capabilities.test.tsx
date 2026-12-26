@@ -39,6 +39,7 @@ describe("Capabilities", () => {
     ).toEqual([
       ["Open the guest builder", "/builder/guest"],
       ["Open your collection, with an account", "/collection"],
+      ["Browse the official precons", "/precons"],
       ["Browse Game Changers", "/rules/game-changers"],
       ["Read comprehensive rules", "/rules/comprehensive"],
     ]);

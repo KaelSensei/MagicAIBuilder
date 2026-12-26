@@ -18,7 +18,7 @@ describe("DataAsOfLine", () => {
     renderWithIntl(<DataAsOfLine facts={TODAY} />);
 
     const line = screen.getByRole("note", { name: "Data as of" });
-    expect(line).toHaveTextContent("Rules: 2026-08-07");
+    expect(line).toHaveTextContent("Rules: August 7, 2026");
     expect(line).toHaveTextContent("Prices: USD stored with each card");
     expect(line).toHaveTextContent("Card data: not loaded from the daily file");
     expect(line.textContent).not.toContain("0.00");
@@ -28,7 +28,7 @@ describe("DataAsOfLine", () => {
     renderWithIntl(<DataAsOfLine facts={TODAY} />, { locale: "fr" });
 
     expect(screen.getByRole("note", { name: "Données en date du" })).toHaveTextContent(
-      "Règles : 2026-08-07"
+      "Règles du 7 août 2026 · Prix en dollars, enregistrés avec chaque carte · Données des cartes : date non enregistrée"
     );
   });
 
@@ -55,7 +55,7 @@ describe("DataAsOfLine", () => {
     );
 
     const line = screen.getByRole("note", { name: "Data as of" });
-    expect(line).toHaveTextContent("Prices: USD stored on 2026-11-01");
-    expect(line).toHaveTextContent("Card data: loaded on 2026-11-02");
+    expect(line).toHaveTextContent("Prices: USD stored on November 1, 2026");
+    expect(line).toHaveTextContent("Card data: loaded on November 2, 2026");
   });
 });

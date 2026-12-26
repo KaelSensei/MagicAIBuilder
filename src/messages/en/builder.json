@@ -265,11 +265,12 @@
   },
   "guest": {
     "title": "Guest deck.",
-    "description": "Saved in this browser only. Once you have an account, you can save it there and open it anywhere.",
+    "description": "Saved in this browser only.",
     "anotherTabTitle": "This guest deck is already open in another tab.",
     "anotherTabDescription": "Create an account to work across tabs without risking your changes.",
     "createAccount": "Create account",
-    "dismiss": "Dismiss guest deck notice"
+    "dismiss": "Dismiss guest deck notice",
+    "withAccount": "Once you have an account, you can save it there and open it anywhere."
   },
   "loading": "Loading deck…",
   "saving": "Saving…",
