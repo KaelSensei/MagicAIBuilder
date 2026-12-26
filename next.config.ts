@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import createNextIntlPlugin from "next-intl/plugin";
-import { buildSecurityHeaders } from "./src/lib/security-headers";
+import { buildSecurityHeaderRules } from "./src/lib/security-headers";
 
 /**
  * Settings for the Docker E2E stack only (`docker-compose.e2e.yml`), which builds
@@ -48,17 +48,12 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return [
-      {
-        source: "/(.*)",
-        // CSP, HSTS, COOP/CORP and the classic hardening set — see the module
-        // for the host allowlist. X-XSS-Protection was dropped: the auditor is
-        // gone from every evergreen browser and a CSP supersedes it.
-        headers: [
-          ...buildSecurityHeaders({ isDev: process.env.NODE_ENV !== "production" }),
-        ],
-      },
-    ];
+    // CSP, HSTS, COOP/CORP and the classic hardening set, and the one page
+    // other sites may frame: see the module. X-XSS-Protection was dropped: the
+    // auditor is gone from every evergreen browser and a CSP supersedes it.
+    return buildSecurityHeaderRules({
+      isDev: process.env.NODE_ENV !== "production",
+    }).map(({ source, headers }) => ({ source, headers: [...headers] }));
   },
   ...e2eDevelopmentBuild,
 };

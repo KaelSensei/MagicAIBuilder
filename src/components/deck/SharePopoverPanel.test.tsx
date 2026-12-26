@@ -28,6 +28,7 @@ describe("SharePopoverPanel", () => {
       <SharePopoverPanel
         id="share"
         link={LIVE_LINK}
+        onEmbed={() => undefined}
         onClose={() => undefined}
       />
     );

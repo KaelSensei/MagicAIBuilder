@@ -10,9 +10,11 @@
 import { useTranslations } from "next-intl";
 import { ManaCostDisplay } from "@/components/card/ManaSymbol";
 import type { CommandSlotFlags } from "@/lib/deck/bulk-edit-command-zone";
-import { CATEGORY_ORDER } from "@/lib/deck/categories";
+import {
+  builtInCategory,
+  type CategoryGroup,
+} from "@/lib/deck/category-groups";
 import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
-import { CARD_CATEGORIES, type CardCategory } from "@/lib/deck/types";
 import { WholeCard } from "./WholeCard";
 
 /** What the list reads from a card row, public or shared. */
@@ -38,18 +40,8 @@ export interface ReadOnlyDeck {
   readonly format: string;
 }
 
-/** One category with at least one card. */
-export interface CardGroup {
-  /** The category as the rows store it; {@link useCategoryName} names it. */
-  readonly id: string;
-  readonly count: number;
-  readonly cards: readonly ReadOnlyCard[];
-}
-
-/** The app's own category under this id, or undefined for a typed name. */
-function builtInCategory(id: string): CardCategory | undefined {
-  return CARD_CATEGORIES.find((category) => category === id);
-}
+/** One category with at least one card; {@link useCategoryName} names it. */
+export type CardGroup = CategoryGroup<ReadOnlyCard>;
 
 /**
  * Names a category in the reader's language, with the builder's own words; a
@@ -61,32 +53,6 @@ export function useCategoryName(): (id: string) => string {
     const category = builtInCategory(id);
     return category === undefined ? id : t(category);
   };
-}
-
-/**
- * The cards by category, each with its copies counted: the app's categories in
- * `CATEGORY_ORDER`, then the typed ones as they come. A companion has no group,
- * because `CATEGORY_ORDER` leaves it to the page.
- */
-export function groupCards(
-  cards: readonly ReadOnlyCard[]
-): readonly CardGroup[] {
-  const byCategory = new Map<string, ReadOnlyCard[]>();
-  for (const card of cards) {
-    const group = byCategory.get(card.category);
-    if (group) group.push(card);
-    else byCategory.set(card.category, [card]);
-  }
-
-  const typed = [...byCategory.keys()].filter(
-    (id) => builtInCategory(id) === undefined
-  );
-  return [...CATEGORY_ORDER, ...typed].flatMap((id) => {
-    const group = byCategory.get(id);
-    if (!group) return [];
-    const count = group.reduce((sum, card) => sum + card.quantity, 0);
-    return [{ id, count, cards: group }];
-  });
 }
 
 /** A category's name and its number of cards, on a hairline. */
