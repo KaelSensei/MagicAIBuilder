@@ -88,7 +88,7 @@ export function SavedFolderActions({
         type="button"
         onClick={() => setAsked("delete")}
         aria-label={t("deleteFolder", { name: folder.name })}
-        className="rounded p-1.5 text-red-300 hover:bg-red-500/10"
+        className="rounded p-1.5 text-[var(--tone-danger)] hover:bg-[var(--tone-danger-fill)]"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>

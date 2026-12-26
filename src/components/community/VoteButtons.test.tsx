@@ -57,6 +57,19 @@ describe("VoteButtons", () => {
     );
   });
 
+  // I-49 requirement 2.5: the arrow's green or red was the only sign on screen
+  // of the vote already cast.
+  it("outlines the arrow of the viewer's own vote, and only that one", () => {
+    renderButtons({ viewerVote: -1 });
+
+    expect(screen.getByRole("button", { name: /downvote/i })).toHaveClass(
+      "border-current"
+    );
+    expect(screen.getByRole("button", { name: /upvote/i })).not.toHaveClass(
+      "border-current"
+    );
+  });
+
   it("posts an upvote and adopts the returned tally", async () => {
     renderButtons();
 

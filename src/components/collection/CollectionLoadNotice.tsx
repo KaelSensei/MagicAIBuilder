@@ -9,10 +9,11 @@
  */
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { cardSurfaceClassName } from "@/components/ui/Card";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import { useCallbackToThisPage } from "@/hooks/useCallbackToThisPage";
 import { authPageHref } from "@/lib/auth/callback-url";
@@ -31,13 +32,10 @@ function CollectionNotice({
       role="alert"
       className={cn(
         cardSurfaceClassName,
-        "flex flex-wrap items-center gap-3 border-amber-500/30 p-4 text-sm"
+        "flex flex-wrap items-center gap-3 border-[var(--tone-warning-border)] p-4 text-sm"
       )}
     >
-      <AlertTriangle
-        className="h-5 w-5 shrink-0 text-amber-400"
-        aria-hidden="true"
-      />
+      <StatusIcon status="warn" className="h-5 w-5" />
       <span>{message}</span>
       {children}
     </div>

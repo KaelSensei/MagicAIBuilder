@@ -126,7 +126,7 @@ export function DeckCardActions({
         label={t("card.delete", { name: deck.name })}
         isBusy={isDeleting}
         icon={<Trash2 className="h-3.5 w-3.5" />}
-        hoverTone="hover:bg-[var(--surface-hover)] hover:text-red-400"
+        hoverTone="hover:bg-[var(--surface-hover)] hover:text-[var(--tone-danger)]"
         onClick={(e) => onDelete(e, deck.id)}
       />
     </div>

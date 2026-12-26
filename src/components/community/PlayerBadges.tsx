@@ -9,9 +9,12 @@ interface PlayerBadgesProps {
 }
 
 const BADGE_STYLES: Record<PlayerBadge, string> = {
-  community_builder: "text-blue-400 border-blue-400/30 bg-blue-400/10",
-  highly_rated: "text-amber-400 border-amber-400/30 bg-amber-400/10",
-  trending: "text-green-400 border-green-400/30 bg-green-400/10",
+  community_builder:
+    "text-[var(--tone-info)] border-[var(--tone-info-border)] bg-[var(--tone-info-fill)]",
+  highly_rated:
+    "text-[var(--tone-warning)] border-[var(--tone-warning-border)] bg-[var(--tone-warning-fill)]",
+  trending:
+    "text-[var(--tone-success)] border-[var(--tone-success-border)] bg-[var(--tone-success-fill)]",
 };
 
 const BADGE_LABEL_KEYS: Record<PlayerBadge, string> = {

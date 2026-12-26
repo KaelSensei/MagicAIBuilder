@@ -88,6 +88,8 @@ describe("SuggestionAlternatives", () => {
       name: /cannot add off-color stone/i,
     });
     expect(button).toBeDisabled();
+    // I-49 requirement 2.5: it showed the "+" of a card that can be added, on red.
+    expect(button.querySelector("[data-status='error']")).toBeInTheDocument();
     fireEvent.click(button);
     expect(onAdd).not.toHaveBeenCalled();
   });

@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Folder, FolderPlus, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import {
   createSavedDeckFolder,
   fetchSavedDeckLibrary,
@@ -107,13 +108,14 @@ export function SavedDeckLibrary() {
       {state === "error" && (
         <div
           role="alert"
-          className="flex items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          className="flex items-center gap-2 rounded-lg border border-[var(--tone-danger-border)] bg-[var(--tone-danger-fill)] px-4 py-3 text-sm text-[var(--tone-danger)]"
         >
+          <StatusIcon status="error" />
           <span>{t("failed")}</span>
           <button
             type="button"
             onClick={retry}
-            className="font-semibold hover:underline"
+            className="ml-auto font-semibold hover:underline"
           >
             {t("retry")}
           </button>

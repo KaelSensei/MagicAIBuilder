@@ -137,7 +137,7 @@ export function DeleteDeckButton({
         onClick={openDialog}
         aria-label={t("button")}
         title={t("button")}
-        className={cn(TITLE_ACTION_CLASS, "hover:text-red-400")}
+        className={cn(TITLE_ACTION_CLASS, "hover:text-[var(--tone-danger)]")}
       >
         <Trash2 className="h-3 w-3" aria-hidden="true" />
         <span className="hidden sm:inline">{t("buttonLabel")}</span>

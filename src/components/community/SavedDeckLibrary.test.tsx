@@ -22,6 +22,18 @@ const SAVED_DECK = {
 describe("SavedDeckLibrary", () => {
   beforeEach(() => vi.restoreAllMocks());
 
+  // I-49 requirement 2.5: an error has an icon of its own beside its words.
+  it("shows the error icon when the saved decks cannot be read", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(null, { status: 500 })
+    );
+
+    renderWithIntl(<SavedDeckLibrary />);
+
+    const notice = await screen.findByRole("alert");
+    expect(notice.querySelector("[data-status='error']")).toBeInTheDocument();
+  });
+
   it("moves a saved deck into a personal folder", async () => {
     const fetchMock = vi
       .spyOn(globalThis, "fetch")

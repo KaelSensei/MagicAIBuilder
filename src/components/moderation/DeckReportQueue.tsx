@@ -12,6 +12,7 @@
 import { useEffect, useState } from "react";
 import { Check, ExternalLink, Flag, Loader2, ShieldX, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { StatusIcon } from "@/components/ui/StatusIcon";
 import { Link } from "@/i18n/navigation";
 import type { ReportReason } from "@/lib/community/community-contracts";
 
@@ -113,7 +114,7 @@ export function DeckReportQueue() {
   if (state === "forbidden")
     return (
       <div className="flex items-center gap-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5">
-        <ShieldX className="h-5 w-5 text-red-300" />
+        <ShieldX className="h-5 w-5 text-[var(--tone-danger)]" />
         <p>{t("forbidden")}</p>
       </div>
     );
@@ -123,13 +124,14 @@ export function DeckReportQueue() {
       {state === "error" && (
         <div
           role="alert"
-          className="flex items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          className="flex items-center gap-2 rounded-lg border border-[var(--tone-danger-border)] bg-[var(--tone-danger-fill)] px-4 py-3 text-sm text-[var(--tone-danger)]"
         >
+          <StatusIcon status="error" />
           <span>{t("failed")}</span>
           <button
             type="button"
             onClick={() => void load()}
-            className="font-semibold hover:underline"
+            className="ml-auto font-semibold hover:underline"
           >
             {t("retry")}
           </button>
@@ -137,7 +139,7 @@ export function DeckReportQueue() {
       )}
       {reports.length === 0 && state === "ready" ? (
         <div className="py-16 text-center">
-          <Check className="mx-auto mb-3 h-7 w-7 text-green-400" />
+          <Check className="mx-auto mb-3 h-7 w-7 text-[var(--tone-success)]" />
           <h2 className="font-semibold">{t("emptyTitle")}</h2>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             {t("emptyDescription")}
@@ -152,8 +154,8 @@ export function DeckReportQueue() {
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Flag className="h-4 w-4 text-amber-300" />
-                  <span className="rounded bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-200">
+                  <Flag className="h-4 w-4 text-[var(--tone-warning)]" />
+                  <span className="rounded bg-[var(--tone-warning-fill)] px-2 py-0.5 text-xs font-medium text-[var(--tone-warning)]">
                     {t(`reasons.${report.reason}`)}
                   </span>
                   <span className="text-xs text-[var(--text-secondary)]">
