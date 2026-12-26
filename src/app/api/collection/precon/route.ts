@@ -15,20 +15,12 @@ import { preconBoxHandler } from "./handle-precon-box";
 /** The store gives its transaction 45 seconds. */
 export const maxDuration = 60;
 
-const REQUESTS_PER_MINUTE = 10;
-const MINUTE_MS = 60_000;
-
 const changeBox = preconBoxHandler({
   requireAuth,
   store: collectionImportStore,
   catalogue: PUBLISHED_PRECONS,
   cards: platformCardsFromCache,
-  admit: (userId) =>
-    checkRateLimit(
-      `collection-precon:${userId}`,
-      REQUESTS_PER_MINUTE,
-      MINUTE_MS
-    ),
+  admit: (userId) => checkRateLimit("collection-precon", userId),
 });
 
 export async function POST(request: Request): Promise<Response> {

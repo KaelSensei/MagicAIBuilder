@@ -16,10 +16,6 @@
 import { NextResponse } from "next/server";
 import { rateLimitResponse } from "@/lib/api/route-kit";
 import { requireAuth } from "@/lib/auth/helpers";
-import {
-  SOCIAL_WRITE_WINDOW_MS,
-  SOCIAL_WRITES_PER_PLAYER,
-} from "@/lib/community/social-write-limits";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { followUseCasePorts } from "@/lib/social/follow-server";
@@ -76,11 +72,7 @@ async function changeFollow(
   if (authResult.error) return authResult.error;
   const followerId = authResult.session.user.id;
 
-  const budget = checkRateLimit(
-    `community-follow:${followerId}`,
-    SOCIAL_WRITES_PER_PLAYER.follow,
-    SOCIAL_WRITE_WINDOW_MS
-  );
+  const budget = await checkRateLimit("community-follow", followerId);
   if (!budget.allowed) return rateLimitResponse(budget, "Too many follows");
 
   if (!isUsername(username)) {

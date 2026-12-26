@@ -16,7 +16,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { toJsonPayload } from "@/lib/db/json-payload";
 import { logger } from "@/lib/logger";
-import type { checkRateLimit } from "@/lib/rate-limit";
+import type { RateLimitDecision } from "@/lib/rate-limit";
 import {
   MAX_CARD_CACHE_BYTES,
   MAX_CARD_CACHE_ROWS,
@@ -135,7 +135,7 @@ export type ReadThrough<T> = {
 /** Where a miss is filled from, and who may cause one. */
 export type FillSource<T> = {
   /** Spends one unit of the caller's fill budget; called only on a miss. */
-  readonly allowFill: () => ReturnType<typeof checkRateLimit>;
+  readonly allowFill: () => Promise<RateLimitDecision>;
   /** The server's own request to Scryfall. */
   readonly fetchOwnCopy: () => Promise<UpstreamResult<T>>;
 };
@@ -300,7 +300,7 @@ export async function readThrough<T>(
     logDbError(cache, "read", error);
   }
 
-  const budget = source.allowFill();
+  const budget = await source.allowFill();
   if (!budget.allowed) {
     return {
       outcome: { kind: "throttled", retryAfterMs: budget.retryAfterMs },

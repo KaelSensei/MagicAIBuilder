@@ -57,7 +57,7 @@ beforeEach(async () => {
   const handle = collectionImportHandler({
     store: collection.store,
     requireAuth: () => Promise.resolve({ session: { user: { id: PLAYER_ID } } }),
-    admit: () => ({ allowed: true }),
+    admit: async () => ({ allowed: true }),
   });
   server.use(
     http.get("*/api/collection", () => HttpResponse.json(collection.rowsOf(PLAYER_ID).map((row, index) => aCollectionCard({ ...row, id: `row-${index}` })))),

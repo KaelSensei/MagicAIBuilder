@@ -101,7 +101,7 @@ describe("DELETE /api/user/profile", () => {
   });
 
   it("answers 429 and when to come back after too many wrong passwords", async () => {
-    for (let count = 0; count < 10; count++) await send({ password: "wrong" });
+    for (let count = 0; count < 5; count++) await send({ password: "wrong" });
 
     const response = await send({ password: PASSWORD });
 

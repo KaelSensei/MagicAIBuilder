@@ -31,7 +31,7 @@ let asked: string[][];
 
 function post(
   body: unknown,
-  admit: PreconBoxPorts["admit"] = () => ({ allowed: true })
+  admit: PreconBoxPorts["admit"] = async () => ({ allowed: true })
 ): Promise<Response> {
   const handle = preconBoxHandler({
     requireAuth,
@@ -274,7 +274,7 @@ describe("what the route refuses", () => {
   });
 
   it("answers 429 to a player who asks too often", async () => {
-    const response = await post(ADD, () => ({
+    const response = await post(ADD, async () => ({
       allowed: false,
       retryAfterMs: 1_000,
     }));

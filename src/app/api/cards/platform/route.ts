@@ -11,21 +11,13 @@ import { NextResponse } from "next/server";
 import { rateLimitResponse } from "@/lib/api/route-kit";
 import { logger } from "@/lib/logger";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import {
-  PLATFORM_READ_WINDOW_MS,
-  PLATFORM_READS_PER_CLIENT,
-  platformResponse,
-} from "@/lib/scryfall/platform-response";
+import { platformResponse } from "@/lib/scryfall/platform-response";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
 import { platformSetsFromScryfall } from "@/lib/scryfall/platform-set-reader";
 
 /** Platform facts for the requested printings. */
 export async function GET(request: Request): Promise<NextResponse> {
-  const budget = checkRateLimit(
-    `cards-platform:${getClientIp(request)}`,
-    PLATFORM_READS_PER_CLIENT,
-    PLATFORM_READ_WINDOW_MS
-  );
+  const budget = await checkRateLimit("cards-platform", getClientIp(request));
   if (!budget.allowed) return rateLimitResponse(budget, "Too many requests");
 
   try {

@@ -24,6 +24,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RATE_LIMITS } from "@/lib/rate-limit/limits";
 import { likeMatches } from "@/test/postgres-like";
 
 const HTTP_VERBS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
@@ -632,8 +633,7 @@ describe("a caller with no session", () => {
 
   it("GET /api/cards/platform (public): a client past its budget gets 429 with Retry-After", async () => {
     const { GET } = await import("@/app/api/cards/platform/route");
-    const { PLATFORM_READS_PER_CLIENT } =
-      await import("@/lib/scryfall/platform-response");
+    const allowed = RATE_LIMITS["cards-platform"].requests;
     // No id, so each request within the budget ends with a 400 before any
     // read. The budget is per client address, so this client has its own.
     const read = () =>
@@ -644,11 +644,11 @@ describe("a caller with no session", () => {
       );
 
     const responses = await Promise.all(
-      Array.from({ length: PLATFORM_READS_PER_CLIENT + 1 }, read)
+      Array.from({ length: allowed + 1 }, read)
     );
 
     expect(responses.map((response) => response.status)).toEqual([
-      ...Array.from({ length: PLATFORM_READS_PER_CLIENT }, () => 400),
+      ...Array.from({ length: allowed }, () => 400),
       429,
     ]);
     expect(responses.at(-1)?.headers.get("retry-after")).not.toBeNull();

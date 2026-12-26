@@ -59,7 +59,10 @@ export interface DeleteAccountHandlerPorts extends Pick<
     | { readonly session?: never; readonly error: NextResponse }
   >;
   /** Counts one password attempt, with sign-in's counters, or refuses it. */
-  readonly admitAttempt: (email: string, request: Request) => AttemptAdmission;
+  readonly admitAttempt: (
+    email: string,
+    request: Request
+  ) => Promise<AttemptAdmission>;
   /** Drops the cached page of a share link whose deck is gone. */
   readonly closeShareLink: (token: string) => void;
 }

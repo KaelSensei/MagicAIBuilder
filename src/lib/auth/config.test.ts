@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // ─── Hoist mocks ─────────────────────────────────────────────────────────────
 
@@ -222,15 +222,79 @@ describe("Credentials authorize", () => {
     expect(mockCompare).not.toHaveBeenCalled();
   });
 
-  it("does no password check once the address is rate-limited", async () => {
-    const attempt = { email: "limited@test.com", password: "secret" };
-    // 10 attempts per address fill the 15-minute window.
-    await Promise.all(Array.from({ length: 10 }, () => authorize(attempt)));
-    vi.clearAllMocks();
+  // I-61 requirement 8.3: wrong passwords in a row for one address wait longer and longer.
+  describe("per address", () => {
+    const FREE_FAILURES = 5;
+    const FIRST_WAIT_MS = 15_000;
 
-    expect(await authorize(attempt)).toBeNull();
-    expect(mockFindUnique).not.toHaveBeenCalled();
-    expect(mockCompare).not.toHaveBeenCalled();
+    async function fail(count: number, email: string, request?: Request): Promise<void> {
+      for (let sent = 0; sent < count; sent += 1) {
+        await authorize({ email, password: "wrong" }, request);
+      }
+      vi.clearAllMocks();
+    }
+
+    /** One attempt with the account's own password. */
+    async function signInAs(email: string, request?: Request): Promise<boolean> {
+      mockFindUnique.mockResolvedValueOnce({ id: "u4", email, password: "hashed", name: null, image: null });
+      mockCompare.mockResolvedValueOnce(true);
+      const user = await authorize({ email, password: "correct" }, request);
+      mockFindUnique.mockReset();
+      mockCompare.mockReset();
+      return user !== null;
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("does no lookup and no password check while an address waits, known or not", async () => {
+      await fail(FREE_FAILURES, "limited@test.com");
+
+      expect(await authorize({ email: "limited@test.com", password: "secret" })).toBeNull();
+      expect(mockFindUnique).not.toHaveBeenCalled();
+      expect(mockCompare).not.toHaveBeenCalled();
+    });
+
+    it("opens again after 15 seconds, and after twice as long for the next failure", async () => {
+      await fail(FREE_FAILURES, "waits@test.com");
+      vi.advanceTimersByTime(FIRST_WAIT_MS);
+      await fail(1, "waits@test.com");
+
+      vi.advanceTimersByTime(FIRST_WAIT_MS);
+      expect(await signInAs("waits@test.com")).toBe(false);
+      vi.advanceTimersByTime(FIRST_WAIT_MS);
+      expect(await signInAs("waits@test.com")).toBe(true);
+    });
+
+    it("starts the count again after a sign-in", async () => {
+      await fail(FREE_FAILURES - 1, "resets@test.com");
+      expect(await signInAs("resets@test.com")).toBe(true);
+      await fail(FREE_FAILURES - 1, "resets@test.com");
+
+      expect(await signInAs("resets@test.com")).toBe(true);
+    });
+
+    // I-61 requirement 8.5: a stranger's failures must not slow the owner.
+    it("lets the owner in from their own network while a stranger is slowed", async () => {
+      const home = requestFrom("198.51.100.20");
+      expect(await signInAs("owner@test.com", home)).toBe(true);
+      await fail(FREE_FAILURES, "owner@test.com", requestFrom("203.0.113.20"));
+
+      expect(await signInAs("owner@test.com", requestFrom("203.0.113.21"))).toBe(false);
+      expect(await signInAs("owner@test.com", home)).toBe(true);
+    });
+
+    it("slows guesses from the owner's network too", async () => {
+      const home = requestFrom("198.51.100.21");
+      expect(await signInAs("shared-home@test.com", home)).toBe(true);
+      await fail(FREE_FAILURES, "shared-home@test.com", home);
+
+      expect(await signInAs("shared-home@test.com", home)).toBe(false);
+    });
   });
 
   // I-61 requirement 8.2: password attempts across all addresses share one
@@ -257,6 +321,16 @@ describe("Credentials authorize", () => {
       expect(mockCompare).not.toHaveBeenCalled();
     });
 
+    it("does not count sign-ins that succeed", async () => {
+      const shop = requestFrom("203.0.113.5");
+      for (let player = 0; player < 60; player += 1) {
+        const email = `shop-${player}@test.com`;
+        mockFindUnique.mockResolvedValueOnce({ id: email, email, password: "hashed", name: null, image: null });
+        mockCompare.mockResolvedValueOnce(true);
+        expect(await authorize({ email, password: "correct" }, shop)).not.toBeNull();
+      }
+    });
+
     it("still signs a player in from another IP while one IP is refused", async () => {
       await spray(51, requestFrom("203.0.113.2"), "other-ip");
       const account = { id: "u3", email: "player@test.com", name: "Player", image: null };
@@ -277,10 +351,10 @@ describe("Credentials authorize", () => {
       await Promise.all(Array.from({ length: 10 }, () => authorize(victim, refusedRequest)));
       vi.clearAllMocks();
 
-      // The address still has its 10 attempts, and no more than those.
+      // The address still has its 5 free failures, and no more than those, even sent at once.
       const ownRequest = requestFrom("198.51.100.3");
       await Promise.all(Array.from({ length: 11 }, () => authorize(victim, ownRequest)));
-      expect(mockCompare).toHaveBeenCalledTimes(10);
+      expect(mockCompare).toHaveBeenCalledTimes(5);
     });
 
     it("serves the IP again once 15 minutes have passed", async () => {

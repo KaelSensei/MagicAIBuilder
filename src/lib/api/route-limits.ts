@@ -1,229 +1,307 @@
 /**
- * The rate limit declared for every API route.
+ * The rate limit each verb of every API route spends.
  *
- * Production safety (I-05). The edge middleware does not see `/api`, and the
- * in-memory limiter is the only limit a route has. A route that is not in
- * this list can ship with no declared limit. `routeLimitGaps` is the check:
- * every route file is here, a route that calls `checkRateLimit` is `limited`,
- * and a route that does not is `unlimited`.
+ * Production safety (I-05). The edge middleware does not see `/api`, so the
+ * limit a handler checks is the only one it has. This list is the declaration
+ * and `routeLimitGaps` compares it with the route files: a route or a verb
+ * missing here fails the test, and so does a write that is open without a
+ * reason. The numbers are in `lib/rate-limit/limits.ts`.
  *
- * The numbers are the arguments those routes pass to `checkRateLimit`, read
- * on 2026-11-20. Changing a route's numbers without changing this list leaves
- * the declaration stale; the call-or-not check still holds.
- * Not responsible for: the shared store M2 asks for, or enforcing the limit.
+ * Shared kernel, data and pure functions. Not responsible for enforcing a
+ * limit: `checkRateLimit` does.
  *
  * @module api/route-limits
  */
+import type { RateLimitName } from "@/lib/rate-limit/limits";
 
-/** A counted limit: this many requests per window. */
-export interface CountedLimit {
+/** The verbs a route file can answer, reads first. */
+export const HTTP_VERBS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
+
+/** One of {@link HTTP_VERBS}. */
+export type HttpVerb = (typeof HTTP_VERBS)[number];
+
+/** The verb checks these limits, each on its own. */
+export interface LimitedVerb {
   readonly kind: "limited";
-  /** How many requests the window allows. At least 1. */
-  readonly requests: number;
-  /** Window length in milliseconds. At least 1. */
-  readonly windowMs: number;
+  readonly limits: readonly RateLimitName[];
 }
 
-/** The route calls no limiter. The declaration says so on purpose. */
-export interface UnlimitedRoute {
-  readonly kind: "unlimited";
+/** A read nobody counts. */
+export interface OpenRead {
+  readonly kind: "open-read";
 }
 
-/** Whether a route is limited, and to what. */
-export type RouteLimit = CountedLimit | UnlimitedRoute;
-
-/** One route's declared limit. `route` is its folder under `src/app/api`. */
-export interface RouteLimitDeclaration {
-  readonly route: string;
-  readonly limit: RouteLimit;
+/** A write nobody counts, and why that is acceptable. */
+export interface OpenWrite {
+  readonly kind: "open-write";
+  readonly why: string;
 }
+
+/** What one verb of a route declares. */
+export type VerbLimit = LimitedVerb | OpenRead | OpenWrite;
+
+/** What each verb of each route declares, by the route's folder under `src/app/api`. */
+export type RouteLimits = Readonly<
+  Record<string, Readonly<Partial<Record<HttpVerb, VerbLimit>>>>
+>;
 
 /** A route file as the inventory read it. */
 export interface RouteOnDisk {
   readonly route: string;
-  /** True when the file calls `checkRateLimit`. */
-  readonly callsLimiter: boolean;
+  readonly verbs: readonly HttpVerb[];
+  /** The limits the file checks, or the module it leaves that to. */
+  readonly checkedLimits: readonly string[];
 }
 
-/** One way the registry and the route files disagree. */
+/** One way the declaration and the route files disagree. */
 export type RouteLimitGap =
-  | { readonly kind: "missing-declaration"; readonly route: string }
-  | { readonly kind: "unknown-route"; readonly route: string }
-  | { readonly kind: "duplicate-declaration"; readonly route: string }
-  | { readonly kind: "limiter-not-declared"; readonly route: string }
-  | { readonly kind: "declared-limiter-not-called"; readonly route: string };
-
-/** One minute, the window most of these routes use. */
-const PER_MINUTE = 60_000;
-
-function limited(
-  route: string,
-  requests: number,
-  windowMs: number = PER_MINUTE
-): RouteLimitDeclaration {
-  return { route, limit: { kind: "limited", requests, windowMs } };
-}
-
-function unlimited(route: string): RouteLimitDeclaration {
-  return { route, limit: { kind: "unlimited" } };
-}
-
-/**
- * Every API route and the limit it declares.
- *
- * A new route fails `routeLimitGaps` until it is added here. A limited row
- * names the count and the window the handler passes to `checkRateLimit`.
- */
-export const ROUTE_LIMITS: readonly RouteLimitDeclaration[] = [
-  unlimited("ai/allowance"),
-  limited("ai/build", 5),
-  limited("ai/suggest", 10),
-  unlimited("auth/[...nextauth]"),
-  limited("auth/signup", 5, 15 * PER_MINUTE),
-  // Per address, and again per account when the sender has one.
-  limited("bug-reports", 5, 15 * PER_MINUTE),
-  limited("cache/cards", 120),
-  limited("cache/search", 60),
-  limited("cards/platform", 6),
-  unlimited("collection"),
-  unlimited("collection/[id]"),
-  unlimited("collection/acquisition-plan"),
-  unlimited("collection/commitments"),
-  limited("collection/import", 10),
-  limited("collection/precon", 10),
-  unlimited("collection/usage"),
-  limited("combos", 30),
-  unlimited("community/card-packages"),
-  unlimited("community/card-packages/[packageId]/apply"),
-  unlimited("community/card-packages/[packageId]/preview"),
-  unlimited("community/commanders/[slug]/decks"),
-  unlimited("community/deck-folders"),
-  unlimited("community/deck-folders/[folderId]"),
-  limited("community/decks/[id]/comments", 10),
-  limited("community/decks/[id]/comments/[commentId]", 10),
-  limited("community/decks/[id]/ratings", 10),
-  unlimited("community/decks/[id]/save"),
-  limited("community/decks/[id]/vote", 30),
-  limited("community/users/[username]/follow", 30),
-  unlimited("deck-folders"),
-  unlimited("deck-folders/[folderId]"),
-  limited("deck/[id]", 60),
-  unlimited("decks"),
-  unlimited("decks/[id]"),
-  unlimited("decks/[id]/acquisition-intent"),
-  unlimited("decks/[id]/cards"),
-  unlimited("decks/[id]/cards/[cardId]"),
-  unlimited("decks/[id]/command-zone"),
-  limited("decks/[id]/completion", 6),
-  unlimited("decks/[id]/duplicate"),
-  unlimited("decks/[id]/folder"),
-  unlimited("decks/[id]/fork"),
-  unlimited("decks/[id]/legality"),
-  unlimited("decks/[id]/playtest-sessions"),
-  unlimited("decks/[id]/rule-zero"),
-  unlimited("decks/[id]/share"),
-  unlimited("decks/[id]/snapshots"),
-  unlimited("decks/[id]/snapshots/[snapshotId]"),
-  unlimited("decks/[id]/snapshots/[snapshotId]/restore"),
-  unlimited("decks/folders"),
-  unlimited("decks/rules-changes"),
-  unlimited("decks/search"),
-  unlimited("health"),
-  limited("import/moxfield-user", 10),
-  limited("import/url", 10),
-  limited("meta/[commanderSlug]", 30),
-  limited("meta/[commanderSlug]/history", 30),
-  unlimited("moderation/reports"),
-  limited("precons/lines/[line]/comparison", 6),
-  limited("proxy-card-image", 300),
-  limited("reports", 10),
-  unlimited("rules/commander"),
-  limited("search/translate", 10),
-  unlimited("share/[token]"),
-  unlimited("user/api-keys"),
-  unlimited("user/api-keys/[id]"),
-  limited("user/export", 1, 60 * PER_MINUTE),
-  unlimited("user/init"),
-  unlimited("user/notification-preferences"),
-  unlimited("user/onboarding"),
-  // DELETE counts password attempts with sign-in's limits (`auth/password-attempt.ts`).
-  unlimited("user/profile"),
-  limited("user/stats", 30),
-  unlimited("user/username"),
-  unlimited("users/[username]"),
-  unlimited("v1/collection"),
-  unlimited("v1/decks"),
-  unlimited("v1/decks/[id]"),
-  unlimited("v1/openapi"),
-];
-
-function gapRank(kind: RouteLimitGap["kind"]): number {
-  switch (kind) {
-    case "missing-declaration":
-      return 0;
-    case "unknown-route":
-      return 1;
-    case "duplicate-declaration":
-      return 2;
-    case "limiter-not-declared":
-      return 3;
-    case "declared-limiter-not-called":
-      return 4;
-    default: {
-      const unhandled: never = kind;
-      return unhandled;
+  | {
+      readonly kind:
+        "missing-declaration" | "unknown-verb" | "write-without-reason";
+      readonly route: string;
+      readonly verb: HttpVerb;
     }
-  }
+  | {
+      readonly kind: "limit-not-declared" | "declared-limit-not-checked";
+      readonly route: string;
+      readonly limit: string;
+    };
+
+const OPEN_READ: OpenRead = { kind: "open-read" };
+
+const OWN_ROWS =
+  "Private rows of the signed-in player, which the editors save at each change. What is missing is a cap on their number (I-05 M3), not a rate.";
+const ONE_OWN_ROW =
+  "One small row of the player's own, written over at each call.";
+const REVOKING = "Taking a leaked key back must never have to wait.";
+const DELETING_A_COMMENT = "Removes one's own words, once each.";
+const MODERATOR = "Behind the moderator role.";
+
+function limited(...limits: readonly RateLimitName[]): LimitedVerb {
+  return { kind: "limited", limits };
+}
+
+function openWrite(why: string): OpenWrite {
+  return { kind: "open-write", why };
 }
 
 /**
- * Where the registry and the route files disagree.
+ * Every API route, and what each of its verbs declares.
  *
- * A route file with no row is `missing-declaration`. A row with no file is
- * `unknown-route`. A repeated row is `duplicate-declaration`. A file that
- * calls `checkRateLimit` while its row is `unlimited` is
- * `limiter-not-declared`; the opposite is `declared-limiter-not-called`.
+ * Sign-in and the deletion of an account also slow down per e-mail
+ * (`PASSWORD_SLOWDOWN`, enforced by `lib/auth/password-attempt.ts`).
+ */
+export const ROUTE_LIMITS: RouteLimits = {
+  "ai/allowance": { GET: OPEN_READ },
+  "ai/build": { POST: limited("ai-build") },
+  "ai/suggest": { POST: limited("ai-suggest") },
+  "auth/[...nextauth]": { GET: OPEN_READ, POST: limited("sign-in-client") },
+  "auth/signup": { POST: limited("signup") },
+  "bug-reports": { POST: limited("bug-report-address", "bug-report-account") },
+  "cache/cards": { GET: limited("cache-fill-cards") },
+  "cache/search": { GET: limited("cache-fill-search") },
+  "cards/platform": { GET: limited("cards-platform") },
+  collection: { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "collection/[id]": {
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "collection/acquisition-plan": { GET: OPEN_READ },
+  "collection/commitments": { GET: OPEN_READ },
+  "collection/import": { POST: limited("collection-import") },
+  "collection/precon": { POST: limited("collection-precon") },
+  "collection/usage": { GET: OPEN_READ },
+  combos: { POST: limited("combos") },
+  "community/card-packages": {
+    GET: OPEN_READ,
+    POST: limited("community-package"),
+  },
+  "community/card-packages/[packageId]/apply": { POST: openWrite(OWN_ROWS) },
+  "community/card-packages/[packageId]/preview": { POST: openWrite(OWN_ROWS) },
+  "community/commanders/[slug]/decks": { GET: OPEN_READ },
+  "community/deck-folders": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "community/deck-folders/[folderId]": {
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "community/decks/[id]/comments": {
+    GET: OPEN_READ,
+    POST: limited("community-comment"),
+  },
+  "community/decks/[id]/comments/[commentId]": {
+    PATCH: limited("community-comment"),
+    DELETE: openWrite(DELETING_A_COMMENT),
+  },
+  "community/decks/[id]/ratings": {
+    GET: OPEN_READ,
+    POST: limited("community-rating"),
+    DELETE: limited("community-rating"),
+  },
+  "community/decks/[id]/save": {
+    POST: openWrite(ONE_OWN_ROW),
+    DELETE: openWrite(ONE_OWN_ROW),
+  },
+  "community/decks/[id]/vote": {
+    GET: OPEN_READ,
+    POST: limited("community-vote"),
+    DELETE: limited("community-vote"),
+  },
+  "community/users/[username]/follow": {
+    POST: limited("community-follow"),
+    DELETE: limited("community-follow"),
+  },
+  "deck-folders": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "deck-folders/[folderId]": {
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "deck/[id]": { GET: limited("deck-read") },
+  decks: { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "decks/[id]": {
+    GET: OPEN_READ,
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/acquisition-intent": { GET: OPEN_READ, PUT: openWrite(OWN_ROWS) },
+  "decks/[id]/cards": {
+    POST: openWrite(OWN_ROWS),
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/cards/[cardId]": {
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/command-zone": { PATCH: openWrite(OWN_ROWS) },
+  "decks/[id]/completion": { GET: limited("deck-completion") },
+  "decks/[id]/duplicate": { POST: openWrite(OWN_ROWS) },
+  "decks/[id]/folder": { PATCH: openWrite(OWN_ROWS) },
+  "decks/[id]/fork": { POST: openWrite(OWN_ROWS) },
+  "decks/[id]/legality": { GET: OPEN_READ },
+  "decks/[id]/playtest-sessions": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "decks/[id]/rule-zero": {
+    GET: OPEN_READ,
+    POST: openWrite(OWN_ROWS),
+    PATCH: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/share": {
+    POST: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/snapshots": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "decks/[id]/snapshots/[snapshotId]": {
+    GET: OPEN_READ,
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/snapshots/[snapshotId]/restore": { POST: openWrite(OWN_ROWS) },
+  "decks/folders": { PATCH: openWrite(OWN_ROWS) },
+  "decks/rules-changes": { GET: OPEN_READ },
+  "decks/search": { GET: OPEN_READ },
+  health: { GET: OPEN_READ },
+  "import/moxfield-user": { POST: limited("import") },
+  "import/url": { POST: limited("import") },
+  "meta/[commanderSlug]": { GET: limited("meta") },
+  "meta/[commanderSlug]/history": { GET: limited("meta-history") },
+  "moderation/reports": { GET: OPEN_READ, PATCH: openWrite(MODERATOR) },
+  "precons/lines/[line]/comparison": { GET: limited("precon-comparison") },
+  "proxy-card-image": { GET: limited("proxy-card-image") },
+  reports: { POST: limited("community-report") },
+  "rules/commander": { GET: OPEN_READ },
+  "search/translate": { GET: OPEN_READ, POST: limited("search-translate") },
+  "share/[token]": { GET: OPEN_READ },
+  "user/api-keys": { GET: OPEN_READ, POST: limited("api-key-create") },
+  "user/api-keys/[id]": { DELETE: openWrite(REVOKING) },
+  "user/export": { GET: limited("account-export") },
+  "user/init": { GET: OPEN_READ },
+  "user/notification-preferences": {
+    GET: OPEN_READ,
+    PATCH: openWrite(ONE_OWN_ROW),
+  },
+  "user/onboarding": {
+    GET: OPEN_READ,
+    POST: openWrite(ONE_OWN_ROW),
+    DELETE: openWrite(ONE_OWN_ROW),
+  },
+  "user/profile": {
+    GET: OPEN_READ,
+    PATCH: limited("profile-change"),
+    DELETE: limited("sign-in-client"),
+  },
+  "user/stats": { GET: limited("player-stats") },
+  "user/username": { GET: OPEN_READ, PATCH: limited("username-change") },
+  "users/[username]": { GET: OPEN_READ },
+  "v1/collection": { GET: limited("api-key") },
+  "v1/decks": { GET: limited("api-key") },
+  "v1/decks/[id]": { GET: limited("api-key") },
+  "v1/openapi": { GET: OPEN_READ },
+};
+
+/**
+ * Where the declaration and the route files disagree.
  *
  * @param routes - the route files on disk
- * @param declarations - the registry, usually {@link ROUTE_LIMITS}
- * @returns the gaps, ordered by route then kind
+ * @param declared - the declaration, usually {@link ROUTE_LIMITS}
+ * @returns the gaps, in the order of the files, then the declarations with no file
  */
 export function routeLimitGaps(
   routes: readonly RouteOnDisk[],
-  declarations: readonly RouteLimitDeclaration[]
+  declared: RouteLimits
 ): readonly RouteLimitGap[] {
-  const declared = new Map<string, RouteLimit>();
-  const gaps: RouteLimitGap[] = [];
-  for (const declaration of declarations) {
-    if (declared.has(declaration.route)) {
-      gaps.push({ kind: "duplicate-declaration", route: declaration.route });
-      continue;
-    }
-    declared.set(declaration.route, declaration.limit);
-  }
+  const onDisk = new Map(routes.map((file) => [file.route, file.verbs]));
+  return [
+    ...routes.flatMap((file) => [
+      ...verbGaps(file, declared),
+      ...limitGaps(file, declared),
+    ]),
+    ...Object.entries(declared).flatMap(([route, verbs]) =>
+      declaredVerbs(verbs)
+        .filter((verb) => !onDisk.get(route)?.includes(verb))
+        .map((verb) => ({ kind: "unknown-verb", route, verb }) as const)
+    ),
+  ];
+}
 
-  const onDisk = new Set(routes.map((route) => route.route));
-  for (const route of routes) {
-    const limit = declared.get(route.route);
-    if (limit === undefined) {
-      gaps.push({ kind: "missing-declaration", route: route.route });
-      continue;
-    }
-    if (route.callsLimiter && limit.kind === "unlimited") {
-      gaps.push({ kind: "limiter-not-declared", route: route.route });
-    } else if (!route.callsLimiter && limit.kind === "limited") {
-      gaps.push({ kind: "declared-limiter-not-called", route: route.route });
-    }
-  }
-  for (const route of declared.keys()) {
-    if (!onDisk.has(route)) {
-      gaps.push({ kind: "unknown-route", route });
-    }
-  }
+/** The limits a route declares over all its verbs, each once. */
+export function limitsOf(verbs: RouteLimits[string]): readonly RateLimitName[] {
+  const limits = declaredVerbs(verbs).flatMap((verb) => {
+    const declaration = verbs[verb];
+    return declaration?.kind === "limited" ? declaration.limits : [];
+  });
+  return [...new Set(limits)];
+}
 
-  return gaps.sort(
-    (left, right) =>
-      left.route.localeCompare(right.route) ||
-      gapRank(left.kind) - gapRank(right.kind)
-  );
+function declaredVerbs(verbs: RouteLimits[string]): readonly HttpVerb[] {
+  return HTTP_VERBS.filter((verb) => verbs[verb] !== undefined);
+}
+
+function verbGaps(
+  { route, verbs }: RouteOnDisk,
+  declared: RouteLimits
+): readonly RouteLimitGap[] {
+  return verbs.flatMap((verb): readonly RouteLimitGap[] => {
+    const declaration = declared[route]?.[verb];
+    if (!declaration) return [{ kind: "missing-declaration", route, verb }];
+    return verb !== "GET" && declaration.kind === "open-read"
+      ? [{ kind: "write-without-reason", route, verb }]
+      : [];
+  });
+}
+
+function limitGaps(
+  { route, checkedLimits }: RouteOnDisk,
+  declared: RouteLimits
+): readonly RouteLimitGap[] {
+  const expected = new Set<string>(limitsOf(declared[route] ?? {}));
+  const checked = new Set(checkedLimits);
+  return [
+    ...[...checked]
+      .filter((limit) => !expected.has(limit))
+      .map((limit) => ({ kind: "limit-not-declared", route, limit }) as const),
+    ...[...expected]
+      .filter((limit) => !checked.has(limit))
+      .map(
+        (limit) =>
+          ({ kind: "declared-limit-not-checked", route, limit }) as const
+      ),
+  ];
 }
