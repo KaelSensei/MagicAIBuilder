@@ -20,6 +20,14 @@ describe("the glossary", () => {
   });
 });
 
+describe("the methods page", () => {
+  it("is public in English and in French, and nowhere below that path (I-34 7.1)", () => {
+    expect(isPublicPagePath("/methods")).toBe(true);
+    expect(isPublicPagePath(stripLocalePrefix("/fr/methods"))).toBe(true);
+    expect(isPublicPagePath("/methods/draft")).toBe(false);
+  });
+});
+
 describe("the install help page", () => {
   it("is public in English and in French, and nowhere below that path (I-40 slice 3)", () => {
     expect(isPublicPagePath("/install")).toBe(true);

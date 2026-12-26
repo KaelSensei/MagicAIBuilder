@@ -6,6 +6,7 @@
  */
 import { BRACKET_RULES_SOURCE } from "@/lib/constants/brackets";
 import type { TermSource } from "@/lib/glossary/term";
+import { METHODS_PATH } from "@/lib/methods/method";
 
 /** Wizards' Commander page: what brackets and Game Changers are. */
 export const COMMANDER_FORMAT: TermSource = {
@@ -56,6 +57,14 @@ export const EDHREC_FAQ: TermSource = {
     fr: "EDHREC : questions et réponses",
   },
 };
+
+/** How this site computes a figure a term is about. */
+export function methodOf(
+  id: string,
+  label: { readonly en: string; readonly fr: string }
+): TermSource {
+  return { kind: "page", path: `${METHODS_PATH}#${id}`, label };
+}
 
 /** This site's page of the Game Changers and of the Commander banned list. */
 export const CARD_LISTS: TermSource = {
