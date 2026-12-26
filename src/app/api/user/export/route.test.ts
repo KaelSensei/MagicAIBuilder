@@ -95,6 +95,7 @@ describe("GET /api/user/export", () => {
     expect(text).not.toContain("Rival package");
     expect(text).not.toContain("Rival problem report");
     expect(text).not.toContain("Anonymous problem report");
+    expect(text).not.toContain("Rival report about you");
     expect(text).not.toContain(RIVAL);
   });
 
@@ -103,7 +104,7 @@ describe("GET /api/user/export", () => {
 
     const archive = accountArchiveSchema.parse(await (await GET()).json());
 
-    expect(archive.schemaVersion).toBe(1);
+    expect(archive.schemaVersion).toBe(2);
     expect(archive.generatedAt).toBe(new Date(clock).toISOString());
     expect(archive.profile).toMatchObject({ id: PLAYER, username: "kael" });
     expect(archive.decks.map((deck) => deck.cards.length)).toEqual([2]);
@@ -135,6 +136,25 @@ describe("GET /api/user/export", () => {
     };
     expect(Object.values(counts).every((count) => count === 1)).toBe(true);
     expect(archive.notificationPreferences?.mentions).toBe(false);
+  });
+
+  // I-38 slice 8: a report names any public item, with the reference its reporter was given.
+  it("carries the report the caller filed, with what it says and its reference", async () => {
+    signInAs(PLAYER);
+
+    const archive = accountArchiveSchema.parse(await (await GET()).json());
+
+    expect(archive.reportsFiled).toEqual([
+      expect.objectContaining({
+        reference: "R-0PLAYER1",
+        targetType: "comment",
+        targetId: "comment-theirs",
+        reason: "harassment",
+        explanation: "It insults another player.",
+        goodFaith: true,
+        status: "pending",
+      }),
+    ]);
   });
 
   it("holds no key named like a password, hash, token or secret, and no credential value", async () => {

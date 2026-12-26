@@ -19,7 +19,7 @@ The export is free on every plan: there is no plan check (I-38 requirement 10.1)
 
 The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema.ts`. Every object in it is strict, so the route test fails if the archive carries a field the schema does not publish. Dates are ISO 8601 strings in UTC.
 
-`schemaVersion` is `1`. It moves by one when a field is removed or changes meaning. Adding a section or a field does not move it, so a reader should ignore fields it does not know.
+`schemaVersion` is `2`. Version 2 names what a report is about by `targetType` and `targetId`, where version 1 had a `deckId` (I-38 slice 8). It moves by one when a field is removed or changes meaning. Adding a section or a field does not move it, so a reader should ignore fields it does not know.
 
 | Section                           | Holds                                                                                                                    |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -36,7 +36,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `savedDecks`, `publicDeckFolders` | Saved public decks and the folders they are filed in                                                                     |
 | `notificationPreferences`         | The four event switches, or `null` before the account ever set them                                                      |
 | `apiKeys`                         | Each key's name, scopes and dates                                                                                        |
-| `reportsFiled`                    | Deck reports the account filed, with their status                                                                        |
+| `reportsFiled`                    | Reports the account filed on any public item: the item, the reason, the explanation, the status and the reference given  |
 | `problemReports`                  | Problem reports the account sent to the team (I-52): the texts, the attached deck id if any, and the listed context      |
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
 
@@ -56,12 +56,13 @@ No credential leaves in the archive. The reader names its columns in a `select` 
 
 Some models are excluded on purpose, each with its reason in `src/lib/account-export/archive-coverage.ts`:
 
-| Excluded                | Why                                                                                             |
-| ----------------------- | ----------------------------------------------------------------------------------------------- |
-| `Account`               | OAuth links; the rows hold the provider's access, refresh and id tokens                         |
-| `Session`               | Session tokens; sessions are JWTs today, so the table is empty in practice                      |
-| `VerificationToken`     | One-time sign-in tokens keyed by email                                                          |
-| `DeckReport.reviewedBy` | A moderator's review of another player's report; decisions get their own model in I-38 slice 10 |
+| Excluded            | Why                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| `Account`           | OAuth links; the rows hold the provider's access, refresh and id tokens                         |
+| `Session`           | Session tokens; sessions are JWTs today, so the table is empty in practice                      |
+| `VerificationToken` | One-time sign-in tokens keyed by email                                                          |
+| `Report.reviewedBy` | A moderator's review of another player's report; decisions get their own model in I-38 slice 10 |
+| `DeckReport`        | Retired by `Report`, which holds its rows; a later release drops it                             |
 
 ## The guard
 
