@@ -176,7 +176,8 @@
       "save": "Enregistrer le deck maintenant",
       "export": "Exporter le deck",
       "import": "Importer un deck",
-      "selectAllCards": "Sélectionner toutes les cartes du deck principal"
+      "selectAllCards": "Sélectionner toutes les cartes du deck principal",
+      "toggleCardPanel": "Afficher ou masquer la fiche de la carte"
     },
     "commandWords": {
       "focusSearch": "chercher trouver barre",
@@ -187,14 +188,16 @@
       "save": "sauvegarder sauver forcer",
       "export": "télécharger copier liste decklist",
       "import": "coller charger liste decklist",
-      "selectAllCards": "tout tous cocher"
+      "selectAllCards": "tout tous cocher",
+      "toggleCardPanel": "panneau aperçu survol image texte"
     },
     "commandUnavailable": {
       "nothingToUndo": "Rien à annuler",
       "noResult": "Aucun résultat de recherche à ajouter",
       "searchEmpty": "La recherche de cartes est déjà vide",
       "keptInBrowser": "Ce deck est gardé dans ce navigateur au fur et à mesure",
-      "noCardShown": "Aucune carte du deck principal à l'écran"
+      "noCardShown": "Aucune carte du deck principal à l'écran",
+      "narrowScreen": "La fiche demande une fenêtre plus large"
     }
   }
 }

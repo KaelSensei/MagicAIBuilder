@@ -304,6 +304,10 @@
     "search": "Recherche et deck",
     "stats": "Deck et stats"
   },
+  "cardPanel": {
+    "name": "Fiche de la carte",
+    "empty": "Survolez une carte du deck, ou atteignez-la avec Tab, pour la voir ici."
+  },
   "searchFilterPlaceholder": "Filtrer par nom (facultatif)…",
   "filtersToggle": {
     "show": "Afficher les filtres",

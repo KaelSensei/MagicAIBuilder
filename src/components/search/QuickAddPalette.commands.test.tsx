@@ -17,11 +17,13 @@ import type { DeckZone } from "@/lib/deck/types";
 import type { QuickAddReading } from "@/lib/search/quick-add-query";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { BUILDER_SHORTCUTS } from "@/lib/ui/builder-shortcuts";
+import { useBuilderPanelsPreferencesStore } from "@/lib/ui/builder-panels-preferences";
 import { useShortcutPreferencesStore } from "@/lib/ui/shortcut-preferences";
 import { useUIStore } from "@/lib/ui/store";
 import { aDeckCard } from "@/test/builders/card";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import type { TestLocale } from "@/test/render";
+import { setScreenWidth } from "@/test/screen-width";
 import { QuickAddPalette, type QuickAddPhase } from "./QuickAddPalette";
 
 const UNDO_CARD = aScryfallCard({ id: "undo-card", name: "Undo" });
@@ -126,6 +128,7 @@ describe("the list of commands", () => {
       "Ctrl+E",
       "Ctrl+I",
       "Ctrl+A",
+      "P",
     ]);
     expect(highlighted()).toBeNull();
   });
@@ -315,6 +318,27 @@ describe("running a command", () => {
 
     await waitFor(() => expect(selectAll).toHaveBeenCalledTimes(1));
     expect(builder.onShowDeck).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens the card panel, and closes it at the next run", async () => {
+    const isOpen = () =>
+      useBuilderPanelsPreferencesStore.getState().isCardPanelOpen;
+    const user = await openWith("card panel");
+    await user.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(isOpen()).toBe(true));
+
+    await user.click(screen.getByRole("button", { name: "Opener" }));
+    await user.click(screen.getByRole("option", { name: /card panel/ }));
+    await waitFor(() => expect(isOpen()).toBe(false));
+  });
+
+  it("says that the card panel needs a wider window under 1024 px", async () => {
+    setScreenWidth(1023);
+    await openWith("card panel");
+    expect(commands()[0]).toHaveAttribute("aria-disabled", "true");
+    expect(commands()[0]).toHaveTextContent(
+      "The card panel needs a wider window"
+    );
   });
 });
 

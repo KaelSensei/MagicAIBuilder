@@ -3,7 +3,7 @@
  *
  * Community context, pure. A mention resolves to the deck row it names, and links to that row's
  * stored printing on Scryfall. The destination is built from the row's Scryfall id only after
- * {@link isScryfallId} accepts it, so nothing the author typed inside the brackets, and no
+ * {@link scryfallPrintingUrl} accepts it, so nothing the author typed inside the brackets, and no
  * malformed stored value, reaches an `href`. Names outside the deck resolve to nothing: the
  * renderer shows them as plain text and the owner's editor preview lists them.
  * Not responsible for: parsing (`primer-markdown`), resolving names through Scryfall (I-36
@@ -11,7 +11,7 @@
  *
  * @module community/primer-card-links
  */
-import { isScryfallId } from "@/lib/scryfall/scryfall-id";
+import { scryfallPrintingUrl } from "@/lib/scryfall/card-links";
 import {
   primerCardMentions,
   type PrimerBlock,
@@ -40,14 +40,6 @@ export interface PrimerCardTarget {
 
 /** The deck's linkable cards by lower-case name, front-face name included. */
 export type PrimerCardIndex = ReadonlyMap<string, PrimerCardTarget>;
-
-/**
- * Scryfall answers `/card/<id>` with a permanent redirect to the printing's page
- * (`/card/<set>/<number>/<slug>`), so a row's id is enough to link it. Checked on 2026-11-20:
- * `https://scryfall.com/card/fc817e07-c1f3-469f-9cf7-0945dea7400f` → 301
- * `https://scryfall.com/card/trc/499/sol-ring`.
- */
-const SCRYFALL_CARD_PAGE = "https://scryfall.com/card/";
 
 /** Scryfall joins the faces of a double-faced card's name with ` // `. */
 const FACE_SEPARATOR = " // ";
@@ -115,11 +107,11 @@ export function unresolvedPrimerCardNames(
 }
 
 function cardTarget(card: PrimerDeckCard): PrimerCardTarget | null {
-  const id = card.scryfallId ?? "";
-  if (!isScryfallId(id)) return null;
+  const href = scryfallPrintingUrl(card.scryfallId);
+  if (href === null) return null;
   return {
     name: card.name,
-    href: `${SCRYFALL_CARD_PAGE}${id.toLowerCase()}`,
+    href,
     imageUri: card.imageUri,
   };
 }

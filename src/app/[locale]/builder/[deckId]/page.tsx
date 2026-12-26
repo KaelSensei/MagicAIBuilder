@@ -134,6 +134,7 @@ import { BuilderPanelPairBar } from "@/components/builder/BuilderPanelPairBar";
 import {
   panelsLayoutClass,
   panelVisibilityClass,
+  STATS_BESIDE_CARD_PANEL_CLASS,
 } from "@/components/builder/panel-layout";
 import { keepPanelScroll } from "@/components/builder/keep-panel-scroll";
 import { BuilderFrame } from "@/components/builder/BuilderFrame";
@@ -1362,7 +1363,8 @@ export default function BuilderPage() {
               FLAT_PANELS_CLASS,
               MOBILE_PANEL_CLASS,
               "max-lg:w-full",
-              panelVisibilityClass("stats", panelsOnScreen)
+              panelVisibilityClass("stats", panelsOnScreen),
+              STATS_BESIDE_CARD_PANEL_CLASS
             )}
             onFocus={() => showPanel("stats")}
             initial={{ opacity: 0, x: 20 }}

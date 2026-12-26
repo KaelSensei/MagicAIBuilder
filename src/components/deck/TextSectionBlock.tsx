@@ -27,10 +27,13 @@ export const HEADING_CLASS =
 
 /** One card: its copies, its name and the details asked for. */
 function Line({ line }: { readonly line: TextLine }) {
-  const { quantity, name, manaCost, costInWords, price } = line;
+  const { id, quantity, name, manaCost, costInWords, price } = line;
   return (
     // `relative` holds the words for screen readers, so they never widen the page.
-    <li className="relative flex items-baseline gap-2 py-0.5 text-[0.8125rem] text-[var(--text-primary)]">
+    <li
+      data-deck-card={id}
+      className="relative flex items-baseline gap-2 py-0.5 text-[0.8125rem] text-[var(--text-primary)]"
+    >
       <span className="min-w-4 shrink-0 text-right text-[var(--text-secondary)] tabular-nums">
         {quantity}
       </span>{" "}
