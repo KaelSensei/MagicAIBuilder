@@ -29,6 +29,16 @@ const PAGE = "src/app/[locale]/builder/[deckId]/page.tsx";
 
 const ON_DEMAND: readonly OnDemandPartFiles[] = [
   {
+    file: "src/lib/onboarding/open-sample-deck.ts",
+    loadedBy: "src/hooks/useOpenSampleDeck.ts",
+    shown: "after a press on a sample deck",
+  },
+  {
+    file: "src/components/onboarding/GuestDecksAside.tsx",
+    loadedBy: "src/components/onboarding/GuestDecksAsideSlot.tsx",
+    shown: "at the top of the guest builder, once a deck was set aside",
+  },
+  {
     file: "src/components/deck/BracketAuditDialog.tsx",
     loadedBy: "src/components/deck/BracketAuditDialogSlot.tsx",
     shown: "after a press on the bracket badge's audit button",

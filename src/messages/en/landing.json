@@ -8,7 +8,10 @@
   "start": {
     "loggedIn": "Open my decks",
     "loggedOut": "Start a guest deck",
-    "note": "No account needed."
+    "note": "No account needed.",
+    "import": "Import a list",
+    "sample": "Open a sample deck",
+    "sampleNote": "The sample is {name}, an official Foundations Commander deck."
   },
   "hero": {
     "heading": "Ninety-nine cards, each for a reason.",
@@ -41,13 +44,13 @@
     "title": "Goldfish before game night",
     "description": "Draw hands, take London mulligans and play out turns, with life, counters and every zone in place.",
     "detail": "Record a session, then compare two versions of a deck turn by turn.",
-    "action": "Open my decks"
+    "action": "Open the guest builder"
   },
   "collect": {
     "title": "Know what you own",
     "description": "Track your collection by printing and see which cards a deck still needs, with the prices we know.",
     "detail": "Turn the gap into a shopping list, or into proxy sheets ready to print.",
-    "action": "Open collection"
+    "action": "Open your collection, with an account"
   },
   "share": {
     "title": "Share the work",

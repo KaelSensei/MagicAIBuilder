@@ -14,7 +14,9 @@ import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { motion } from "@/components/ui/motion";
 import { Layers, Loader2, Plus, Upload } from "lucide-react";
+import { SampleDeckButton } from "@/components/onboarding/SampleDeckButton";
 import { Button } from "@/components/ui/Button";
+import { SAMPLE_DECKS } from "@/lib/onboarding/sample-decks";
 
 /** Props of {@link EmptyLibraryPanel}. */
 export interface EmptyLibraryPanelProps {
@@ -30,8 +32,8 @@ export interface EmptyLibraryPanelProps {
 /**
  * The library holds no deck: it says so, and offers the three ways to start
  * that the toolbar and the header already offer, "Create Deck" first (I-13
- * AC-13-05, design audit S11). "Import a decklist" runs the header's own
- * import, so the header's one import dialog opens. When it closes, focus goes
+ * AC-13-05, design audit S11), then the sample decks (I-39 requirement 4.1).
+ * "Import a decklist" runs the header's own import, so the header's one import dialog opens. When it closes, focus goes
  * back to the header's desktop "Import", the dialog's trigger, at `md` widths
  * and up. Below `md` that button is hidden by CSS, so focus falls to `<body>`;
  * a fallback target is a follow-up.
@@ -99,6 +101,7 @@ export function EmptyLibraryPanel({
       >
         {t("controls.buildWithAI")}
       </Button>
+      <SampleDecks />
       {/* I-39 requirement 4.1: a player knows what the AI builder is before they open it. */}
       <p
         id={aiNoteId}
@@ -107,5 +110,29 @@ export function EmptyLibraryPanel({
         {t("home.aiBuilderNote")}
       </p>
     </motion.section>
+  );
+}
+
+/** The sample decks, one press each, with a line that says what they are. */
+function SampleDecks() {
+  const t = useTranslations("onboarding.sample");
+  const noteId = useId();
+  return (
+    <>
+      {SAMPLE_DECKS.map((sample) => (
+        <SampleDeckButton
+          key={sample.id}
+          sample={sample}
+          label={t("open", { name: sample.name })}
+          describedBy={noteId}
+        />
+      ))}
+      <p
+        id={noteId}
+        className="w-full text-[0.8125rem] text-[var(--text-secondary)]"
+      >
+        {t("note")}
+      </p>
+    </>
   );
 }

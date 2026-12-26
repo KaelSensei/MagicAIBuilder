@@ -2,7 +2,7 @@
   "replayed": "The start panel is back. It shows in the builder on a deck with no cards.",
   "startPanel": {
     "title": "Start this deck",
-    "description": "It holds no card yet. Start in one of these two ways.",
+    "description": "It holds no card yet. Start in one of these ways.",
     "dismiss": "Dismiss the start panel",
     "chooseCommander": {
       "title": "Choose a commander",
@@ -57,5 +57,33 @@
       "saving": "the deck is being saved",
       "allDone": "Everything is done"
     }
+  },
+  "sample": {
+    "open": "Sample: {name}",
+    "opening": "Opening the sample…",
+    "tag": "sample",
+    "hint": {
+      "calling-all-angels": "White Angels. An official Foundations Commander deck of {released}, opened as your own copy.",
+      "tramplesaurus-rex": "Big green creatures. An official Foundations Commander deck of {released}, opened as your own copy."
+    },
+    "note": "The samples are two official Foundations Commander decks we chose to start with. You get your own copy to edit.",
+    "deckName": "{name} (sample)",
+    "deckDescription": "Sample deck: a copy of {name}, an official Foundations Commander deck released on {released}. Source: {source}, read on {read}.",
+    "opened": "The sample {name} is open, with its 100 cards. This copy is yours to edit.",
+    "openedAside": "The sample {name} is open, with its 100 cards. Your deck “{deck}” is set aside in this browser: open it again from the top of the builder.",
+    "notKept": "The sample {name} was not opened: this browser has no room to keep your current deck beside it. Nothing changed.",
+    "failed": "The sample {name} could not be opened. Nothing changed. Try again in a moment."
+  },
+  "aside": {
+    "title": "Decks set aside in this browser",
+    "deck": "{name}, {count, plural, one {# card} other {# cards}}",
+    "bringBack": "Open again",
+    "bringBackNamed": "Open again: {name}",
+    "broughtBack": "“{name}” is open again.",
+    "notKept": "This browser has no room to keep both decks. Nothing changed.",
+    "delete": "Delete",
+    "deleteNamed": "Delete “{name}”",
+    "deleteWarning": "This deck is kept in this browser only. Deleting it cannot be undone.",
+    "close": "Hide the decks set aside"
   }
 }

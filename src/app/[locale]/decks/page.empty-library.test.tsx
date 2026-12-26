@@ -4,7 +4,8 @@
  *
  * The empty library offered one button, "Create Deck". It now offers the
  * three ways to start a deck that the toolbar and the header already offer: a
- * new deck, an import and the deck wizard (I-13 AC-13-05, design audit S11).
+ * new deck, an import and the deck wizard (I-13 AC-13-05, design audit S11),
+ * then the sample decks (I-39 requirement 4.1).
  *
  * The real page, header, deck wizard, import dialog, deck store and deck API
  * client run; MSW serves the deck list, the folders and `POST /api/decks`, and
@@ -18,9 +19,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { importDialogCode } from "@/components/deck/ImportDialogSlot";
 import { useToastStore } from "@/hooks/useToast";
 import { useDeckStore } from "@/lib/deck/store";
+import { CALLING_ALL_ANGELS } from "@/lib/precon/foundations-commander/calling-all-angels";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
+import { sampleCards } from "@/test/sample-cards";
 
 // next-intl's router builds on these exports; only the router itself is replaced.
 vi.mock(import("next/navigation"), async (importOriginal) => ({
@@ -111,6 +114,8 @@ it("offers a new deck, an import and the deck wizard", async () => {
     "Create Deck",
     "Import a decklist",
     "Build with AI",
+    "Sample: Calling All Angels",
+    "Sample: Tramplesaurus Rex",
   ]);
 });
 
@@ -121,6 +126,8 @@ it("names its actions in French, as the toolbar and the import dialog do", async
     "Créer un deck",
     "Importer une liste de deck",
     "Construire avec l’IA",
+    "Exemple : Calling All Angels",
+    "Exemple : Tramplesaurus Rex",
   ]);
 });
 
@@ -169,6 +176,42 @@ it("opens the deck wizard from Build with AI", async () => {
   expect(
     await screen.findByRole("heading", { name: "What's your budget?" })
   ).toBeInTheDocument();
+});
+
+// I-39 requirements 4.2 and 4.3: a new account deck, labelled a sample.
+it("opens a sample as a new deck of the player's", async () => {
+  server.use(
+    http.post("https://api.scryfall.com/cards/collection", () =>
+      HttpResponse.json({
+        object: "list",
+        not_found: [],
+        data: sampleCards(CALLING_ALL_ANGELS),
+      })
+    )
+  );
+  const user = userEvent.setup();
+  openEmptyLibrary();
+  const sample = within(await emptyLibrary()).getByRole("button", {
+    name: "Sample: Calling All Angels",
+  });
+  expect(sample).toHaveAccessibleDescription(
+    "The samples are two official Foundations Commander decks we chose to start with. You get your own copy to edit."
+  );
+
+  await user.click(sample);
+
+  await waitFor(() =>
+    expect(toastTexts()).toEqual([
+      "The sample Calling All Angels is open, with its 100 cards. This copy is yours to edit.",
+    ])
+  );
+  expect(creations).toEqual([
+    expect.objectContaining({
+      name: "Calling All Angels (sample)",
+      commanderName: "Giada, Font of Hope",
+      tags: ["sample"],
+    }),
+  ]);
 });
 
 describe("Import a decklist", () => {
