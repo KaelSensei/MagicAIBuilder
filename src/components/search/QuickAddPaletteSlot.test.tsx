@@ -9,14 +9,14 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { renderInBuilder } from "@/components/search/testing/render-in-builder";
 import { holdCode } from "@/lib/async/testing/held-code";
-import { QuickAddPaletteHost } from "./QuickAddPaletteHost";
+import { QuickAdd } from "@/components/search/testing/quick-add";
 import { quickAddPaletteCode } from "./QuickAddPaletteSlot";
 
 it("keeps what is typed right after Ctrl+K while its code arrives, goes on from it, and Escape gives focus back", async () => {
   const releaseCode = holdCode(quickAddPaletteCode);
   const user = userEvent.setup();
   renderInBuilder(
-    <QuickAddPaletteHost
+    <QuickAdd
       scope={{ legality: "commander", identityClause: "" }}
       onAdd={vi.fn()}
     />

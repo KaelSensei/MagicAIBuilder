@@ -21,6 +21,8 @@ interface SharePopoverProps {
   readonly initialShareEnabled: boolean;
   /** Classes for the trigger's text label, e.g. to hide it on narrow screens. */
   readonly labelClassName?: string;
+  /** The trigger, for a control elsewhere on the page that presses it. */
+  readonly triggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
 /** Closes the popover on Escape and on a pointer press outside `ref`. */
@@ -64,6 +66,7 @@ export function SharePopover({
   deckId,
   initialShareEnabled,
   labelClassName,
+  triggerRef,
 }: SharePopoverProps) {
   const t = useTranslations("deck");
   const dialogId = useId();
@@ -82,6 +85,7 @@ export function SharePopover({
   return (
     <div className="relative" ref={ref}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={toggleOpen}
         aria-label={t("share.share")}
