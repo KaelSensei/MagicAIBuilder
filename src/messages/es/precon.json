@@ -56,5 +56,42 @@
     "restrictionNotChecked": "{rule}: not checked",
     "focusDeckNamed": "Focus this deck: {deck}",
     "sealedListNamed": "In the catalogue: {deck}"
+  },
+  "seeList": "See the full list",
+  "seeListNamed": "See the full list: {deck}",
+  "commanderPicture": "The commander of {deck}",
+  "deck": {
+    "ledBy": "Led by {commander}",
+    "productOf": "Official deck of {set}",
+    "open": "Open as my own deck",
+    "opening": "Opening your copy…",
+    "openNote": "You get your own copy to edit. The sealed list never changes.",
+    "seeChanges": "See what I changed",
+    "copyDescription": "Copy of {name}, an official deck released on {released}. Source: {source}, read on {read}.",
+    "opened": "Your copy of {name} is open, with its {count} cards. The sealed list stays as it is.",
+    "openedAside": "Your copy of {name} is open, with its {count} cards. Your deck “{deck}” is set aside in this browser: open it again from the top of the builder.",
+    "notKept": "{name} was not opened: this browser has no room to keep your current deck beside it. Nothing changed.",
+    "failed": "{name} could not be opened. Nothing changed. Try again in a moment.",
+    "unread": "{count, plural, one {# card of this list could not be read} other {# cards of this list could not be read}} right now. Reload the page in a moment."
+  },
+  "changes": {
+    "title": "What I changed",
+    "intro": "Choose your copy to compare it with the sealed list. Cards are compared by name: another printing of the same card is no change. The sideboard and Considering are left out.",
+    "yourDeck": "Your deck",
+    "choose": "Choose a deck",
+    "compare": "Compare with the sealed list",
+    "comparing": "Comparing…",
+    "none": "You have no deck to compare yet. Open this one as your own, change it, then come back here.",
+    "listFailed": "Your decks could not be read.",
+    "listShort": "{count, plural, one {# of your decks could not be read and is missing here.} other {# of your decks could not be read and are missing here.}}",
+    "retry": "Try again",
+    "failed": "Your deck could not be compared. Try again in a moment.",
+    "sealedUnread": "The sealed list could not be read whole, so nothing can be compared right now. Reload the page in a moment.",
+    "same": "No change: {deck} holds the sealed list, card for card.",
+    "resultOf": "Changes in {deck}",
+    "removed": "Taken out",
+    "added": "Added",
+    "copyRemoved": "Copy the cards taken out",
+    "copyAdded": "Copy the cards added"
   }
 }

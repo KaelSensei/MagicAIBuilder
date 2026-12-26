@@ -21,7 +21,7 @@ import { useToastStore } from "@/hooks/useToast";
 import { countDeckCards } from "@/lib/deck/deck-size";
 import { forgetDeckAside, readDecksAside } from "@/lib/deck/guest-decks-aside";
 import type { Deck } from "@/lib/deck/types";
-import { bringBackDeckAside } from "@/lib/onboarding/open-sample-deck";
+import { bringBackDeckAside } from "@/lib/precon/open-working-copy";
 
 /** The list; hidden for the visit once closed, and gone when no deck is aside. */
 export function GuestDecksAside() {

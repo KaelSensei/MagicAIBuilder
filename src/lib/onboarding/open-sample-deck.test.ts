@@ -19,15 +19,16 @@ import { readDecksAside } from "@/lib/deck/guest-decks-aside";
 import { useDeckStore } from "@/lib/deck/store";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { CALLING_ALL_ANGELS } from "@/lib/precon/foundations-commander/calling-all-angels";
+import { bringBackDeckAside } from "@/lib/precon/open-working-copy";
 import { aDeckCard } from "@/test/builders/card";
 import { setupMsw } from "@/test/msw";
 import { sampleCards } from "@/test/sample-cards";
-import { bringBackDeckAside, openSampleDeck } from "./open-sample-deck";
+import { openSampleDeck } from "./open-sample-deck";
 
 const WORDS = {
   name: "Calling All Angels (sample)",
   description: "Sample deck.",
-  tag: "sample",
+  tags: ["sample"],
 };
 const GUEST = {
   id: "calling-all-angels",

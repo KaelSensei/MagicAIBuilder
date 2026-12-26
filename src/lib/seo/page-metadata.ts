@@ -44,6 +44,7 @@ export type MetadataNamespace =
   | "commanderDecks"
   | "deck"
   | "manifest"
+  | "preconDeck"
   | "preconLine"
   | "profile"
   | "rules.announcement"

@@ -27,7 +27,7 @@ export interface OtherDeckSummary {
 /** The listing without the open deck, the most recently updated first. */
 function otherDecksByLatest(
   decks: readonly ApiDeck[],
-  openDeckId: string
+  openDeckId: string | null
 ): readonly OtherDeckSummary[] {
   return decks
     .filter((deck) => deck.id !== openDeckId)
@@ -59,13 +59,13 @@ export interface OtherDecksReading {
 /**
  * Lists the player's other decks.
  *
- * @param openDeckId - the deck open in the editor, left out of the list
+ * @param openDeckId - the deck open in the editor, left out of the list; `null` lists them all
  * @param reading - whether and how often the listing is read
  * @returns the decks once read; how many could not be read, 0 when the list is
  *   complete; the load state; and `retry`, which reads the listing again
  */
 export function useOtherDecks(
-  openDeckId: string,
+  openDeckId: string | null,
   reading: OtherDecksReading = {}
 ) {
   const query = useQuery({
