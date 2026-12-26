@@ -163,7 +163,7 @@ it("renders the empty state for a commander nobody has published a deck for", as
   await renderListing("nobody-has-this-commander");
 
   expect(
-    screen.getByRole("heading", { name: "nobody has this commander decks" })
+    screen.getByRole("heading", { name: "Nobody Has This Commander decks" })
   ).toBeInTheDocument();
   expect(
     screen.getByText("No public decks for this commander yet.")
@@ -259,7 +259,7 @@ it("keeps an empty listing out of the index, with no canonical URL", async () =>
   expect(metadata.robots).toEqual({ index: false });
   expect(metadata.alternates).toBeUndefined();
   expect(metadata.title).toBe(
-    "Decks nobody has this commander"
+    "Decks Nobody Has This Commander"
   );
 });
 
@@ -390,4 +390,15 @@ it("keeps an unavailable listing from producing a not-found title", async () => 
   const metadata = await generateMetadata(pageParams(ATRAXA_SLUG));
 
   expect(metadata.title).toBe("Commander decks unavailable");
+});
+
+it.each([
+  ["giada-font-of-hope", "Giada Font of Hope"],
+  ["the-ur-dragon", "The Ur Dragon"],
+])("writes %s as a name when no deck spells it", async (slug, name) => {
+  stubMatch([]);
+
+  expect(await generateMetadata(pageParams(slug, "fr"))).toMatchObject({
+    title: `Decks ${name}`,
+  });
 });

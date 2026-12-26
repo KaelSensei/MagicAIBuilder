@@ -39,3 +39,32 @@ test(
     }
   }
 );
+
+test(
+  "the last entry of the account list can be reached, and the pages it names open",
+  { tag: "@phone" },
+  async ({ page }) => {
+    await suppressOnboarding(page);
+    await page.goto("/fr/decks");
+    await page.getByRole("button", { name: "Ouvrir le menu" }).tap();
+    await page.getByRole("button", { name: "Menu utilisateur" }).tap();
+
+    const signOut = page.getByRole("button", { name: "Se déconnecter" });
+    await signOut.scrollIntoViewIfNeeded();
+    await expect(signOut).toBeInViewport({ ratio: 1 });
+
+    await page.getByRole("link", { name: "Notifications", exact: true }).tap();
+    await expect(
+      page.getByRole("heading", { name: "Préférences de notification" })
+    ).toBeVisible();
+
+    await page.goto("/fr/decks");
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: "Decks enregistrés" })
+      .tap();
+    await expect(
+      page.getByRole("heading", { name: "Decks publics enregistrés" })
+    ).toBeVisible();
+  }
+);

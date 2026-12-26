@@ -171,7 +171,9 @@
       "nameTaken": "You already have a folder with this name.",
       "folderMissing": "This folder no longer exists.",
       "signedOut": "Your session has ended. Sign in again to organize your decks."
-    }
+    },
+    "savedDecks": "Saved decks",
+    "officialPrecons": "Official precons"
   },
   "comparison": {
     "toggle": "Compare",
@@ -1550,7 +1552,7 @@
     "continue": "Continue",
     "generateDeck": "Generate Deck",
     "budgetTitle": "What's your budget?",
-    "budgetSubtitle": "Set a per-card spending limit for your deck.",
+    "budgetSubtitle": "The most one card may cost, not the price of the whole deck.",
     "colorsTitle": "Choose your colors",
     "colorsSubtitle": "Select one or more colors for your Commander identity.",
     "strategyTitle": "What kind of deck?",
@@ -1560,13 +1562,13 @@
     "commanderTitle": "Do you have a commander in mind?",
     "commanderSubtitle": "Search for a specific commander, or let the AI choose.",
     "budgetOption": "Budget",
-    "budgetOptionSub": "< $50 per card",
+    "budgetOptionSub": "No card over $50",
     "moderateOption": "Moderate",
-    "moderateOptionSub": "$50 – $200 per card",
+    "moderateOptionSub": "No card over $200",
     "competitiveOption": "Competitive",
-    "competitiveOptionSub": "$200 – $500 per card",
+    "competitiveOptionSub": "No card over $500",
     "noLimitOption": "No Limit",
-    "noLimitOptionSub": "No per-card cap",
+    "noLimitOptionSub": "No price cap per card",
     "colorWhite": "White",
     "colorBlue": "Blue",
     "colorBlack": "Black",
@@ -1985,5 +1987,94 @@
   },
   "guest": {
     "defaultName": "Guest Deck"
+  },
+  "wizardPlan": {
+    "strategies": {
+      "aggro": {
+        "gameplan": "Apply pressure early, keep the curve low, and convert tempo into lethal combat damage.",
+        "firstWin": "Overwhelm the table through combat",
+        "secondWin": "Finish weakened opponents with reach or an overrun effect"
+      },
+      "control": {
+        "gameplan": "Develop resources while controlling the table, then turn card advantage into an inevitable finish.",
+        "firstWin": "Protect a resilient late-game threat",
+        "secondWin": "Lock in an advantage engine and close after stabilizing"
+      },
+      "combo": {
+        "gameplan": "Assemble a compact combo while using selection, tutors, and protection to pick the right window.",
+        "firstWin": "Resolve the primary combo",
+        "secondWin": "Use a synergistic backup combo or commander engine"
+      },
+      "midrange": {
+        "gameplan": "Build incremental value, answer the most important threats, and pivot from defense to pressure.",
+        "firstWin": "Snowball a repeatable value engine",
+        "secondWin": "Win combat with efficient, scalable threats"
+      },
+      "tokens": {
+        "gameplan": "Build a wide token board, multiply its value, and protect the decisive attack.",
+        "firstWin": "Overwhelm opponents with token combat damage",
+        "secondWin": "Convert token creation into a non-combat payoff"
+      },
+      "sacrifice": {
+        "gameplan": "Create disposable resources, sacrifice them for value, and recur key pieces faster than opponents can answer them.",
+        "firstWin": "Drain the table through repeated sacrifice triggers",
+        "secondWin": "Loop a recursion engine for decisive value"
+      },
+      "ramp": {
+        "gameplan": "Accelerate ahead of the table and turn the mana advantage into high-impact threats.",
+        "firstWin": "Resolve and protect oversized threats",
+        "secondWin": "Convert excess mana into a scalable finisher"
+      },
+      "voltron": {
+        "gameplan": "Develop the commander, protect it, and reach lethal commander damage efficiently.",
+        "firstWin": "Deal 21 commander damage",
+        "secondWin": "Use an evasive backup threat if the commander is contained"
+      },
+      "general": {
+        "gameplan": "Build around {strategy} while maintaining a balanced Commander shell.",
+        "firstWin": "Turn the {strategy} theme into a decisive advantage",
+        "secondWin": "Use a resilient combat-based backup plan"
+      }
+    },
+    "roles": {
+      "lands": "Lands",
+      "ramp": "Ramp",
+      "cardAdvantage": "Card advantage",
+      "interaction": "Interaction",
+      "boardWipes": "Board wipes",
+      "protection": "Protection",
+      "earlyThreats": "Early threats",
+      "comboPieces": "Combo pieces and tutors",
+      "tokenMakers": "Token makers",
+      "payoffs": "Payoffs",
+      "sacrificeOutlets": "Sacrifice outlets",
+      "fodder": "Fodder and recursion",
+      "enhancements": "Enhancements and evasion"
+    },
+    "constraints": {
+      "colors": "{colors} color identity only",
+      "commander": "Use {name} as commander",
+      "anyCommander": "Choose a commander with exactly {colors} color identity",
+      "budget": "${budget} maximum per card",
+      "noBudget": "Favor accessible cards; no price cap"
+    },
+    "brackets": {
+      "1": "Bracket 1 (Exhibition): theme and flavour over power",
+      "2": "Bracket 2 (Battlecruiser): longer, incremental games with low early pressure",
+      "3": "Bracket 3 (Clash): more disruption, consistency and power",
+      "4": "Bracket 4 (High-Power): explosive, well-tuned decks",
+      "5": "Bracket 5 (Unlimited): no restrictions, you are trying to win; includes cEDH"
+    },
+    "rules": {
+      "noGameChangers": "No Game Changers",
+      "anyGameChangers": "Unlimited Game Changers",
+      "someGameChangers": "Up to {max} Game Changers, {fastMana, plural, =0 {none of them Permanent Fast Mana} other {at most # of them Permanent Fast Mana}} ({cards})",
+      "noTwoCardCombos": "No two-card combos (game-ending, lockout or infinite)",
+      "noMassLandDenial": "No mass land denial",
+      "noMultipleExtraTurns": "No intent to take multiple extra turns",
+      "noMassLandDenialOrMultipleExtraTurns": "No mass land denial or intent to take multiple extra turns",
+      "tutorsAllowed": "Tutors are allowed unless they are Game Changers",
+      "expectedTurns": "Expect to play about {turns} turns before you lose"
+    }
   }
 }

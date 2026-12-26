@@ -69,7 +69,7 @@ async function pressFork(locale: TestLocale = "en"): Promise<void> {
   openSharePage(locale);
   await userEvent.click(
     screen.getByRole("button", {
-      name: locale === "fr" ? "Créer une branche de ce deck" : "Fork this deck",
+      name: locale === "fr" ? "Copier ce deck" : "Fork this deck",
     })
   );
 }
@@ -190,7 +190,7 @@ describe("copying a shared deck", () => {
     );
 
     await userEvent.click(
-      screen.getByRole("button", { name: "Créer une branche de ce deck" })
+      screen.getByRole("button", { name: "Copier ce deck" })
     );
 
     expect(

@@ -151,7 +151,7 @@ test.describe("Export of a deck by a visitor", () => {
     await expect(
       dialog.getByRole("button", { name: "Copier pour MTGO" })
     ).toHaveCount(0);
-    const withheld = dialog.getByText(/^Non proposés ici : MTG Arena, MTGO,/);
+    const withheld = dialog.getByText(/^Non proposés ici\s: MTG Arena, MTGO,/);
     await withheld.scrollIntoViewIfNeeded();
     await expect(withheld).toBeInViewport();
     await testInfo.attach("export dialog", {

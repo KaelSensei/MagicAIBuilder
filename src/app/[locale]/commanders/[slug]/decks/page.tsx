@@ -62,9 +62,39 @@ const fetchCommanderDecksForViewer = cache(
   }
 );
 
+/** Words a card name writes in lowercase, unless they open it. */
+const LOWERCASE_NAME_WORDS: ReadonlySet<string> = new Set([
+  "a",
+  "an",
+  "and",
+  "at",
+  "for",
+  "from",
+  "in",
+  "of",
+  "on",
+  "the",
+  "to",
+  "with",
+]);
+
+/** `giada-font-of-hope` → `Giada Font of Hope`. */
+function nameFromSlug(slug: string): string {
+  return slug
+    .split("-")
+    .filter((word) => word !== "")
+    .map((word, index) =>
+      index > 0 && LOWERCASE_NAME_WORDS.has(word)
+        ? word
+        : word.charAt(0).toUpperCase() + word.slice(1)
+    )
+    .join(" ");
+}
+
 /**
  * The commander's name as its decks spell it, or, for a commander nobody has
- * published a deck for yet, as read back from the slug.
+ * published a deck for yet, as read back from the slug. The slug has lost the
+ * capitals, commas and accents: the capitals come back, the rest cannot.
  *
  * @param listing The discovery read's answer.
  * @param slug The route's commander slug.
@@ -74,7 +104,7 @@ function commanderNameFor(
   listing: CommanderDecksResponse,
   slug: string
 ): string {
-  return listing.commanderName ?? slug.replaceAll("-", " ");
+  return listing.commanderName ?? nameFromSlug(slug);
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

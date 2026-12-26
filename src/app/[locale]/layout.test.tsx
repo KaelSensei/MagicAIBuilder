@@ -92,11 +92,11 @@ it("titles and describes the site in French under /fr", async () => {
       template: "%s | MagicAIBuilder",
     },
     description:
-      "Créez des decks Commander avec le scoring de bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
+      "Créez des decks Commander avec l’estimation du bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
     openGraph: {
       title: "MagicAIBuilder : créateur de decks Commander",
       description:
-        "Créez des decks Commander avec le scoring de bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
+        "Créez des decks Commander avec l’estimation du bracket en direct, des suggestions par IA et l’intégration de Scryfall.",
     },
   });
 });

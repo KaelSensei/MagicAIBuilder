@@ -9,6 +9,7 @@ describe("currentNavDestination", () => {
   it.each([
     ["/decks", "decks"],
     ["/collection", "collection"],
+    ["/precons", "precons"],
     ["/rules/game-changers", "rules"],
   ] as const)(
     "finds the page a link opens: %s is %s",
@@ -19,6 +20,7 @@ describe("currentNavDestination", () => {
 
   it.each([
     ["/decks/abc", "decks"],
+    ["/precons/lines/fic", "precons"],
     ["/rules", "rules"],
     ["/rules/comprehensive", "rules"],
   ] as const)(

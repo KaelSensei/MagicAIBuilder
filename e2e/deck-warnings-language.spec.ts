@@ -58,7 +58,7 @@ test("words the deck's warnings and its companion's rule in French, on a phone t
     name: "Suggestions stratégiques",
   });
   await expect(
-    strategy.getByText(/^Peu de terrains \(0\) : 33 à 38 recommandés$/)
+    strategy.getByText(/^Peu de terrains \(0\)\s: 33 à 38 recommandés$/)
   ).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });

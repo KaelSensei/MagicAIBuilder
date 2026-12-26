@@ -79,6 +79,7 @@ describe("the landing page, signed out", () => {
       ["Import a list", "/builder/guest?start=import"],
       ["Open the guest builder", "/builder/guest"],
       ["Open your collection, with an account", "/collection"],
+      ["Browse the official precons", "/precons"],
       ["Browse Game Changers", "/rules/game-changers"],
       ["Read comprehensive rules", "/rules/comprehensive"],
       ["Start a guest deck", "/builder/guest"],
@@ -88,6 +89,17 @@ describe("the landing page, signed out", () => {
       ["Install the app", "/install"],
       ["Scryfall", "https://scryfall.com"],
     ]);
+  });
+
+  // Community decks have no page of their own: they open from a deck, by its commander.
+  it("says where the community's decks are read", () => {
+    renderSignedOut("fr");
+
+    expect(
+      screen.getByText(
+        /Ouvrez un deck pour voir les decks publics du même commandant/
+      )
+    ).toBeInTheDocument();
   });
 
   it("has these buttons and no other, none of which needs an account", () => {
