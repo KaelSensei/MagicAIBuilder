@@ -35,6 +35,9 @@ function toFirstVersion(list: SealedList): PreconVersion {
     version: 1,
     name: list.name,
     commanderOracleId: list.commanderOracleId,
+    commanders: [
+      { name: list.commander[2], colorIdentity: list.commanderColours },
+    ],
     ...FOUNDATIONS_COMMANDER,
     cards: cardLinesOf(list),
   };

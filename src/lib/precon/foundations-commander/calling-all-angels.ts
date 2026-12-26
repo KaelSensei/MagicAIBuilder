@@ -15,6 +15,7 @@ export const CALLING_ALL_ANGELS: SealedList = {
   name: "Calling All Angels",
   commanderOracleId: "48e6d3d8-2f27-4017-acdd-40bce8cdbc02",
   commander: ["4ebc7622-08a1-4f43-92dd-8675d395e8f6", 1, "Giada, Font of Hope"],
+  commanderColours: ["W"],
   main: [
     ["1c9a58d6-e1d8-4f9a-816f-d5ba7c84ca3e", 1, "Always Watching"],
     ["3a3f00d5-5847-4fc8-8c76-81ea11ce4376", 1, "Angel of the Ruins"],

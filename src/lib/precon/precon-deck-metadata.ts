@@ -11,13 +11,11 @@ import {
   localePath,
   servedLocaleFor,
 } from "@/lib/seo/alternates";
-import {
-  metadataTranslations,
-  sitePreviewImage,
-} from "@/lib/seo/page-metadata";
+import { DECK_IMAGE_SIZE } from "@/lib/seo/deck-image";
+import { metadataTranslations } from "@/lib/seo/page-metadata";
 import { socialPreview } from "@/lib/seo/social-preview";
 import type { PreconDeck } from "./precon-deck";
-import { preconPath } from "./precon-path";
+import { preconImagePath, preconPath } from "./precon-path";
 
 /**
  * @param locale - the `[locale]` segment as the route supplies it
@@ -29,10 +27,9 @@ export async function preconDeckMetadata(
   { summary, commander }: Pick<PreconDeck, "summary" | "commander">
 ): Promise<Metadata> {
   const served = servedLocaleFor(locale);
-  const [t, format, image] = await Promise.all([
+  const [t, format] = await Promise.all([
     metadataTranslations(locale, "preconDeck"),
     getFormatter({ locale: served }),
-    sitePreviewImage(locale),
   ]);
   const facts = {
     name: summary.name,
@@ -55,7 +52,11 @@ export async function preconDeckMetadata(
       title: { name: summary.name, phrase: (name) => t("title", { name }) },
       description,
       url: localePath(served, path),
-      image,
+      image: {
+        url: preconImagePath(summary),
+        ...DECK_IMAGE_SIZE,
+        alt: t("imageAlt", { name: summary.name }),
+      },
     }),
   };
 }

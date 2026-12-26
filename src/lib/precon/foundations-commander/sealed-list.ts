@@ -6,7 +6,7 @@
  *
  * @module precon/foundations-commander/sealed-list
  */
-import type { PreconCardLine } from "@/lib/precon/catalogue";
+import type { PreconCardLine, PreconColour } from "@/lib/precon/catalogue";
 
 /** One printing: its Scryfall id, how many copies, and the card's English name. */
 export type SealedLine = readonly [
@@ -24,6 +24,8 @@ export interface SealedList {
   readonly commanderOracleId: string;
   /** The face commander, in the command zone. */
   readonly commander: SealedLine;
+  /** Its colour identity (CR 903.4), in WUBRG order. */
+  readonly commanderColours: readonly PreconColour[];
   /** The other 99 cards. */
   readonly main: readonly SealedLine[];
 }

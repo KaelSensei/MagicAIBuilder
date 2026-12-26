@@ -31,6 +31,8 @@ const KEEN: PreconVersion = {
   setCode: "fdc",
   name: "Keen Engineering",
   commanderOracleId: "sai-oracle",
+  setName: "Commander set",
+  commanders: [{ name: "Its commander", colorIdentity: [] }],
   releaseDate: "2026-10-02",
   sourceUrl: "https://example.com/list",
   sourceReadAt: "2026-12-25",
