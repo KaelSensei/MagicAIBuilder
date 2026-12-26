@@ -10,8 +10,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useUIStore } from "@/lib/ui/store";
+import { useBuilderPanelsPreferencesStore } from "@/lib/ui/builder-panels-preferences";
 import { useShortcutPreferencesStore } from "@/lib/ui/shortcut-preferences";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { setScreenWidth } from "@/test/screen-width";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -558,6 +560,61 @@ describe("useKeyboardShortcuts", () => {
       const event = pressOnPage("Enter", { isComposing: true });
       expect(onAddCard).not.toHaveBeenCalled();
       expect(event.defaultPrevented).toBe(false);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // P — the card panel (I-37 requirement 12.2)
+  // -------------------------------------------------------------------------
+  describe("P", () => {
+    const isPanelOpen = () =>
+      useBuilderPanelsPreferencesStore.getState().isCardPanelOpen;
+
+    beforeEach(() => {
+      useBuilderPanelsPreferencesStore.setState({ isCardPanelOpen: false });
+    });
+
+    it("opens the card panel, then closes it, with Caps Lock too", () => {
+      mount();
+      pressOnPage("p");
+      expect(isPanelOpen()).toBe(true);
+      pressOnPage("P");
+      expect(isPanelOpen()).toBe(false);
+    });
+
+    it.each([
+      ["Ctrl+P, which prints", { ctrlKey: true }],
+      ["⌘P, which prints on macOS", { metaKey: true }],
+      ["Alt+P", { altKey: true }],
+      ["the repeats of a held key", { repeat: true }],
+    ])("does nothing on %s", (_label, options) => {
+      mount();
+      const event = pressOnPage("p", options);
+      expect(isPanelOpen()).toBe(false);
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it("does nothing under 1024 px, where the panel has no room", () => {
+      setScreenWidth(1023);
+      mount();
+      pressOnPage("p");
+      expect(isPanelOpen()).toBe(false);
+    });
+
+    it("does nothing in a dialog, which hides the panel, nor in a text field", () => {
+      mount();
+      pressInside(makeItemInside("dialog", "button"), "p");
+      pressInside(makeInput("text"), "p");
+      expect(isPanelOpen()).toBe(false);
+    });
+
+    it("does nothing once the player turned the single keys off", () => {
+      act(() =>
+        useShortcutPreferencesStore.getState().setSingleKeyShortcutsEnabled(false)
+      );
+      mount();
+      pressOnPage("p");
+      expect(isPanelOpen()).toBe(false);
     });
   });
 

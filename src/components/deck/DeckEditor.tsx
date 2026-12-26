@@ -13,7 +13,10 @@ import { useTranslations } from "next-intl";
 import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
 import { ColorIdentityBanner } from "@/components/deck/ColorIdentityBanner";
 import { useSelectAllCommand } from "@/hooks/useSelectAllCommand";
+import { useCardInView } from "@/components/deck/card-in-view";
 import { selectAllOnShortcut } from "@/components/deck/card-picking";
+import { CardPanelSlot } from "@/components/deck/CardPanelSlot";
+import { CardPanelToggle } from "@/components/deck/CardPanelToggle";
 import { CompanionZone } from "@/components/deck/CompanionZone";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckDisplayButton } from "@/components/deck/DeckDisplaySheetSlot";
@@ -147,6 +150,7 @@ function DeckEditorPanel({
   const displayButtonRef = useRef<HTMLButtonElement>(null);
 
   const focusKeeper = useCardFocusKeeper();
+  const cardInView = useCardInView();
 
   // Cards split by zone
   const mainCards = uniqueCards.filter((c) => c.zone === "main");
@@ -215,9 +219,11 @@ function DeckEditorPanel({
   return (
     <div
       className={cn("flex flex-col h-full", className)}
-      // Not a control: it reads the keys of the controls inside it. A `div`
-      // means nothing to a screen reader, with `none` or without a role.
+      // Not a control: it reads the keys of the controls inside it, and which
+      // card the pointer or the focus reaches. A `div` means nothing to a
+      // screen reader, with `none` or without a role.
       role="none"
+      {...cardInView}
       onKeyDown={selectAll ? selectAllOnShortcut(selectAll) : undefined}
     >
       {/* Commander zone */}
@@ -227,6 +233,7 @@ function DeckEditorPanel({
             // Two commanders share the line from `xl` up; narrower, one name would cut the other.
             <div className="flex flex-col divide-y divide-[var(--line)] xl:flex-row xl:divide-x xl:divide-y-0">
               <ColorIdentityBanner
+                cardId={deck.commander.id}
                 name={deck.commander.name}
                 colorIdentity={deck.commander.colorIdentity}
                 artUri={deck.commander.artCropUri}
@@ -235,6 +242,7 @@ function DeckEditorPanel({
               />
               {hasPartner && deck.partner && (
                 <ColorIdentityBanner
+                  cardId={deck.partner.id}
                   name={deck.partner.name}
                   colorIdentity={deck.partner.colorIdentity}
                   artUri={deck.partner.artCropUri}
@@ -271,8 +279,9 @@ function DeckEditorPanel({
           buttons' `sr-only` labels, which are absolute, inside this bar's own
           scroll: outside it, they made the whole panel scroll sideways on a phone.
           There the tabs have a scroll of their own, so that the button at the end
-          of the line stays in view. */}
-      <div className="relative flex min-h-12 flex-wrap items-center justify-between gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 max-sm:min-h-0 max-sm:gap-0 max-sm:px-1 max-sm:py-0 md:px-4">
+          of the line stays in view. The tabs' margin keeps the rest at the end of
+          its line, the view buttons too when they wrap. */}
+      <div className="relative flex min-h-12 flex-wrap items-center gap-2 overflow-x-auto border-b border-[var(--line)] px-3 py-2 max-sm:min-h-0 max-sm:gap-0 max-sm:px-1 max-sm:py-0 md:px-4">
         <DeckZoneTabs
           ref={tabsRef}
           tally={tally}
@@ -281,6 +290,8 @@ function DeckEditorPanel({
           onSelect={setActiveZone}
         />
 
+        <CardPanelToggle />
+
         {/* View mode toggle — only relevant for main zone. A named toolbar: the
             search panel has its own "List view" button, so without the name a
             screen reader hears the same button twice (TT-11). */}
@@ -288,7 +299,7 @@ function DeckEditorPanel({
           <div
             role="toolbar"
             aria-label={t("viewMode.toolbar")}
-            className="flex items-center gap-0.5 ml-auto max-sm:hidden"
+            className="flex items-center gap-0.5 max-sm:hidden"
           >
             <DeckCardCount
               cardCount={tally.main.total}
@@ -336,44 +347,47 @@ function DeckEditorPanel({
           https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum, read 2026-12-22).
           A press between the controls focuses the list, so that Ctrl+A reaches
           the deck; Tab does not stop here, hence no outline. */}
-      <div
-        ref={setDeckPanelRef}
-        tabIndex={-1}
-        {...focusKeeper}
-        className="flex-1 outline-none scroll-pt-10 overflow-y-auto p-3 md:p-4 [@media(pointer:coarse)]:scroll-pt-14"
-      >
-        {activeZone === "main" && startPanel}
-        {activeZone === "main" && !startPanel && (
-          <MainZoneContent
-            deck={deck}
-            mainCards={sortedMainCards}
-            viewMode={viewMode}
-            gridCols={gridCols}
-            cardGroups={cardGroups}
+      <div className="flex min-h-0 flex-1">
+        <div
+          ref={setDeckPanelRef}
+          tabIndex={-1}
+          {...focusKeeper}
+          className="min-w-0 flex-1 outline-none scroll-pt-10 overflow-y-auto p-3 md:p-4 [@media(pointer:coarse)]:scroll-pt-14"
+        >
+          {activeZone === "main" && startPanel}
+          {activeZone === "main" && !startPanel && (
+            <MainZoneContent
+              deck={deck}
+              mainCards={sortedMainCards}
+              viewMode={viewMode}
+              gridCols={gridCols}
+              cardGroups={cardGroups}
+              matches={isOn ? matches : undefined}
+              violationCardIds={violationCardIds}
+              onRemoveCard={onRemoveCard}
+              onCardClick={onCardClick}
+              clearCommander={clearCommander}
+              setPartner={setPartner}
+              clearCompanion={clearCompanion}
+              onMoveToMaybeboard={moveToMaybeboard}
+              onMoveToSideboard={(id) => void moveCardToZone(id, "sideboard")}
+              onChangeCategory={(id, category) => void updateCardCategory(id, category)}
+              picking={selection}
+            />
+          )}
+          <SecondaryZoneContentSlot
+            zone={activeZone}
+            format={deck.format}
+            cards={openZoneCards}
             matches={isOn ? matches : undefined}
-            violationCardIds={violationCardIds}
+            viewMode={sideViewMode}
+            gridCols={gridCols}
             onRemoveCard={onRemoveCard}
             onCardClick={onCardClick}
-            clearCommander={clearCommander}
-            setPartner={setPartner}
-            clearCompanion={clearCompanion}
-            onMoveToMaybeboard={moveToMaybeboard}
-            onMoveToSideboard={(id) => void moveCardToZone(id, "sideboard")}
-            onChangeCategory={(id, category) => void updateCardCategory(id, category)}
-            picking={selection}
+            moveCardToZone={moveCardToZone}
           />
-        )}
-        <SecondaryZoneContentSlot
-          zone={activeZone}
-          format={deck.format}
-          cards={openZoneCards}
-          matches={isOn ? matches : undefined}
-          viewMode={sideViewMode}
-          gridCols={gridCols}
-          onRemoveCard={onRemoveCard}
-          onCardClick={onCardClick}
-          moveCardToZone={moveCardToZone}
-        />
+        </div>
+        <CardPanelSlot deck={deck} />
       </div>
     </div>
   );

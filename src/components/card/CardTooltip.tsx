@@ -8,6 +8,7 @@ import type { DeckCard } from "@/lib/deck/types";
 import { useLocalizedDeckText } from "@/components/card/LocalizedDeckTextContext";
 import { formatUsdPrice } from "@/i18n/number-format";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
+import { useIsCardPanelShown } from "@/lib/ui/builder-panels-preferences";
 
 const TOOLTIP_WIDTH = 223;
 const TOOLTIP_HEIGHT = 334; // image 310 + price row
@@ -18,12 +19,55 @@ interface CardTooltipProps {
   readonly children: React.ReactNode;
 }
 
-export function CardTooltip({ card, children }: CardTooltipProps) {
+interface Position {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * The preview itself. It gives way to the card panel, which shows the same card
+ * larger and in place (I-37 requirement 6.1); only the row under the pointer
+ * draws one, so opening the panel draws no other row again.
+ */
+function CardPreview({
+  card,
+  pos,
+}: {
+  readonly card: DeckCard;
+  readonly pos: Position;
+}) {
   const locale = useLocale();
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   // The translated printing's own image when the deck surface has one —
   // a French viewer sees the French card, not English art with a caption.
   const localized = useLocalizedDeckText(card.name);
+  if (useIsCardPanelShown()) return null;
+  return createPortal(
+    <div
+      className="pointer-events-none fixed z-9999 overflow-hidden rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--lumen-shadow-lg)]"
+      style={{ left: pos.x, top: pos.y, width: TOOLTIP_WIDTH, height: TOOLTIP_HEIGHT }}
+    >
+      <Image
+        src={normalizeScryfallImageUrl(localized?.imageUri ?? card.imageUri)}
+        alt={localized?.name ?? card.name}
+        width={223}
+        height={310}
+        unoptimized
+      />
+      {card.price != null && (
+        <div className="p-2 bg-(--surface) text-xs text-(--text-secondary)">
+          <span className="text-(--accent-text)">
+            {formatUsdPrice(locale, card.price)}
+          </span>
+        </div>
+      )}
+    </div>,
+    document.body
+  );
+}
+
+/** Shows a card's image and price beside the pointer that rests on `children`. */
+export function CardTooltip({ card, children }: CardTooltipProps) {
+  const [pos, setPos] = useState<Position | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const computePos = useCallback((e: React.MouseEvent) => {
@@ -64,31 +108,7 @@ export function CardTooltip({ card, children }: CardTooltipProps) {
   return (
     <>
       {trigger}
-      {pos &&
-        createPortal(
-          <div
-            className="pointer-events-none fixed z-9999 overflow-hidden rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--lumen-shadow-lg)]"
-            style={{ left: pos.x, top: pos.y, width: TOOLTIP_WIDTH, height: TOOLTIP_HEIGHT }}
-          >
-            <Image
-              src={normalizeScryfallImageUrl(
-                localized?.imageUri ?? card.imageUri
-              )}
-              alt={localized?.name ?? card.name}
-              width={223}
-              height={310}
-              unoptimized
-            />
-            {card.price != null && (
-              <div className="p-2 bg-(--surface) text-xs text-(--text-secondary)">
-                <span className="text-(--accent-text)">
-                  {formatUsdPrice(locale, card.price)}
-                </span>
-              </div>
-            )}
-          </div>,
-          document.body
-        )}
+      {pos && <CardPreview card={card} pos={pos} />}
     </>
   );
 }

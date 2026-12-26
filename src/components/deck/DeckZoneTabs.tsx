@@ -35,7 +35,7 @@ export function DeckZoneTabs({
   return (
     <div
       ref={ref}
-      className="flex items-center gap-0 max-sm:min-w-0 max-sm:flex-1 max-sm:overflow-x-auto"
+      className="mr-auto flex items-center gap-0 max-sm:min-w-0 max-sm:flex-1 max-sm:overflow-x-auto"
     >
       {ZONES_IN_TAB_ORDER.map((zone) => (
         <DeckZoneTab
