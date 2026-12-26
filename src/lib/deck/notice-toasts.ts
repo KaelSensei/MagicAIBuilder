@@ -19,6 +19,10 @@ import { getFormatConfig, type DeckFormat } from "@/lib/deck/formats";
 /** The catalogue key of each notice the deck store raises. */
 export type DeckNoticeToastKey =
   | "deck.sync.saved"
+  | "deck.sync.savingPaused"
+  | "deck.sync.editRefusedPaused"
+  | "deck.sync.savingRecovered"
+  | "deck.sync.savingRecoveredPartly"
   | "deck.undo.applied"
   | "deck.undo.ambiguousPrinting"
   | "deck.undo.copyLimit"
@@ -46,6 +50,10 @@ export interface DeckNoticeToast {
 /** The notices whose message needs no value. */
 export const DECK_NOTICE_TOASTS = {
   saved: { key: "deck.sync.saved" },
+  savingPaused: { key: "deck.sync.savingPaused" },
+  editRefusedPaused: { key: "deck.sync.editRefusedPaused" },
+  savingRecovered: { key: "deck.sync.savingRecovered" },
+  savingRecoveredPartly: { key: "deck.sync.savingRecoveredPartly" },
   undoApplied: { key: "deck.undo.applied" },
   undoAmbiguousPrinting: { key: "deck.undo.ambiguousPrinting" },
   undoCopyLimit: { key: "deck.undo.copyLimit" },

@@ -34,6 +34,15 @@ import {
   listingFailure,
 } from "@/lib/deck/deck-library-merge";
 import { readDeckLibrary } from "@/lib/deck/deck-library-read";
+import {
+  addedRowIn,
+  changedRowIn,
+  deckWriteKeeper,
+  removedRowIn,
+  type DeckEdit,
+  type DeckPart,
+  type WriteDeck,
+} from "@/lib/deck/deck-write-keeper";
 import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
 import * as deckApi from "@/lib/db/deck-api";
 import {
@@ -440,6 +449,108 @@ const deckWrites = createDeckWriteQueue(
   isStaleDeckRefusal
 );
 
+/** Sends a write that waits for no other: the deck's own fields carry no version. */
+const sendAtOnce = <Answer>(
+  deckId: string,
+  write: WriteDeck<Answer>
+): Promise<Answer> => write({ deckId });
+
+/**
+ * Sends one edit, through the installed keeper when there is one, so that the
+ * edit waits while the site cannot save. A guest deck is saved in this browser
+ * and has nothing to wait for.
+ */
+function sendEdit<Answer extends deckApi.VersionedAnswer>(
+  edit: DeckEdit<Answer>,
+  write: WriteDeck<Answer>,
+  enqueue: (
+    deckId: string,
+    write: WriteDeck<Answer>
+  ) => Promise<Answer> = deckWrites.send
+): Promise<Answer> {
+  const keeper = isGuestDeckId(edit.deckId) ? undefined : deckWriteKeeper();
+  return keeper
+    ? keeper.keep(edit, write, enqueue)
+    : enqueue(edit.deckId, write);
+}
+
+/** Saves a new row. */
+function sendAddedRow(
+  deckId: string,
+  payload: deckApi.AddCardPayload
+): Promise<deckApi.ApiDeckCard & deckApi.VersionedAnswer> {
+  return sendEdit(
+    {
+      deckId,
+      subject: { card: payload.name },
+      whilePaused: "refused",
+      savedIn: addedRowIn(payload, (rowId) =>
+        uniqueDeckCards(useDeckStore.getState().decks[deckId]).some(
+          ({ id }) => id === rowId
+        )
+      ),
+    },
+    (target) => deckApi.addCard(target, payload)
+  );
+}
+
+/** Removes a row. */
+function sendRemovedRow(
+  deckId: string,
+  { id, name }: Pick<DeckCard, "id" | "name">
+): Promise<deckApi.VersionedAnswer> {
+  return sendEdit(
+    {
+      deckId,
+      subject: { card: name },
+      whilePaused: "refused",
+      savedIn: removedRowIn(id),
+    },
+    (target) => deckApi.removeCard(target, id)
+  );
+}
+
+/** The new values of some of a row's columns. */
+interface RowChange {
+  readonly cardId: string;
+  readonly columns: Readonly<Record<string, unknown>>;
+}
+
+/** Saves some columns of a row the deck holds. */
+function sendChangedRow(
+  deckId: string,
+  { cardId, columns }: RowChange,
+  write: WriteDeck<deckApi.VersionedAnswer> = (target) =>
+    patchCardRow(target, cardId, columns)
+): Promise<deckApi.VersionedAnswer> {
+  const { [deckId]: deck } = useDeckStore.getState().decks;
+  const row =
+    deck && uniqueDeckCards(deck).find((card) => card.id === cardId);
+  return sendEdit(
+    {
+      deckId,
+      subject: { card: row?.name ?? "" },
+      // A note is typed: it waits with the others instead of being typed again.
+      whilePaused: "notes" in columns ? "held" : "refused",
+      savedIn: changedRowIn(cardId, columns),
+    },
+    write
+  );
+}
+
+/** Saves one of the deck's own fields. */
+function sendDeckField(
+  deckId: string,
+  part: DeckPart,
+  patch: deckApi.DeckMetadataPatch
+): Promise<deckApi.VersionedAnswer> {
+  return sendEdit(
+    { deckId, subject: { part }, whilePaused: "held", repeatable: true },
+    () => deckApi.updateDeck(deckId, patch),
+    sendAtOnce
+  );
+}
+
 /** The conflict message, translated by the toast container in the player's locale. */
 const CONFLICT_TOAST = { key: "deck.sync.conflictReloaded" } as const;
 
@@ -759,6 +870,8 @@ export interface DeckStore {
   decks: Record<string, Deck>;
   activeDeckId: string | null;
   isSyncing: boolean;
+  /** Whether edits wait because the site cannot save them; `saving-pause.ts` keeps it. */
+  isSavingPaused: boolean;
   /** Why the last deck listing failed, in whole or in part, or null when it succeeded. */
   loadError: string | null;
   /** The player's decks missing from `decks`: a page of the last listing failed. 0 when all are there. */
@@ -1102,11 +1215,13 @@ async function sendCommandZoneChange(
   deckId: string,
   edit: CommandZoneEdit
 ): Promise<deckApi.CommandZoneSaved> {
-  const saved = await deckWrites.send(deckId, ({ expectedVersion }) =>
-    deckApi.changeCommandZone(deckId, {
-      ...commandZoneRequest(edit),
-      expectedVersion,
-    })
+  const saved = await sendEdit(
+    { deckId, subject: { part: "commandZone" }, whilePaused: "refused" },
+    ({ expectedVersion }) =>
+      deckApi.changeCommandZone(deckId, {
+        ...commandZoneRequest(edit),
+        expectedVersion,
+      })
   );
   set((state) => ({
     decks: withSavedCommandRows(state.decks, deckId, saved.cards),
@@ -1213,7 +1328,7 @@ async function saveDeckDetail<Field extends DeckDetailField>(
   }));
   store.set({ isSyncing: true });
   try {
-    await deckApi.updateDeck(edit.deckId, edit.patch);
+    await sendDeckField(edit.deckId, edit.field, edit.patch);
     save.succeeded();
   } catch (err) {
     logger.error("Unexpected error", edit.action, err);
@@ -1295,7 +1410,7 @@ async function saveFormat(
   pendingFormatWrites += 1;
   set({ isSyncing: true });
   try {
-    await deckApi.updateDeck(change.deckId, { format: change.attempted });
+    await sendDeckField(change.deckId, "format", { format: change.attempted });
     return true;
   } catch (err) {
     logger.error("Unexpected error", "setFormat", err);
@@ -1446,7 +1561,7 @@ async function saveDeckTags(
   }));
   const settleWrite = beginWrite(set);
   try {
-    await deckApi.updateDeck(deckId, { tags });
+    await sendDeckField(deckId, "tags", { tags });
   } catch (err) {
     logger.error("Unexpected error", operation, err);
     restoreTagsAfterFailedSave(set, get(), {
@@ -1507,9 +1622,7 @@ async function undoAddition(
   // Counted, so the commitment index reads again once the undo is saved.
   const settleWrite = beginWrite(set);
   try {
-    await deckWrites.send(activeDeckId, (target) =>
-      deckApi.removeCard(target, card.id)
-    );
+    await sendRemovedRow(activeDeckId, card);
   } catch (err) {
     logger.error("Unexpected error", "undo:ADD_CARD", err);
     if (!get().decks[activeDeckId]) return;
@@ -1561,9 +1674,7 @@ async function undoRemoval(
   // Counted, so the commitment index reads again once the undo is saved.
   const settleWrite = beginWrite(set);
   try {
-    const saved = await deckWrites.send(activeDeckId, (target) =>
-      deckApi.addCard(target, restoredCardPayload(last.card))
-    );
+    const saved = await sendAddedRow(activeDeckId, restoredCardPayload(last.card));
     set((state) => {
       const currentDeck = state.decks[activeDeckId];
       if (!currentDeck) return state;
@@ -1710,9 +1821,10 @@ async function stepCopies(
   write.promise = (async () => {
     await previousWrite?.promise;
     try {
-      await deckWrites.send(deckId, (target) =>
-        patchCardRow(target, cardId, { quantity: newQty })
-      );
+      await sendChangedRow(deckId, {
+        cardId,
+        columns: { quantity: newQty },
+      });
       write.confirmedQuantity = newQty;
     } catch (err) {
       logger.error("Unexpected error", "updateCardQuantity", err);
@@ -1812,8 +1924,10 @@ async function saveCardCategory(
 
   const write = pending.tail.then(async () => {
     try {
-      await deckWrites.send(deckId, (target) =>
-        deckApi.updateCardCategory(target, cardId, category)
+      await sendChangedRow(
+        deckId,
+        { cardId, columns: { category } },
+        (target) => deckApi.updateCardCategory(target, cardId, category)
       );
       pending.confirmedCategory = category;
       return true;
@@ -2118,6 +2232,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
   decks: {},
   activeDeckId: null,
   isSyncing: false,
+  isSavingPaused: false,
   loadError: null,
   unlistedDeckCount: 0,
   isLibraryWhole: false,
@@ -2189,6 +2304,9 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       confirmGuestSave(get().decks[activeDeckId]);
       return;
     }
+    // Reading the deck back now would take the waiting edits off the screen and
+    // call the deck saved: the player's order to save sends them again instead.
+    if (deckWriteKeeper()?.retry()) return;
     set({ isSyncing: true });
     try {
       const apiDeck = await deckApi.fetchDeck(activeDeckId);
@@ -2719,9 +2837,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       }));
 
       try {
-        const saved = await deckWrites.send(activeDeckId, (target) =>
-          deckApi.addCard(target, addCardPayload(deckCard))
-        );
+        const saved = await sendAddedRow(activeDeckId, addCardPayload(deckCard));
         // Update the card's local id to the DB-generated CUID for future ops
         set((state) => ({
           decks: {
@@ -2822,9 +2938,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       }));
 
       try {
-        const saved = await deckWrites.send(activeDeckId, (target) =>
-          deckApi.addCard(target, addCardPayload(enriched))
-        );
+        const saved = await sendAddedRow(activeDeckId, addCardPayload(enriched));
         set((state) => ({
           decks: {
             ...state.decks,
@@ -2891,9 +3005,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     pendingCardAdditionsAndRemovals += 1;
     set({ isSyncing: true });
     try {
-      await deckWrites.send(activeDeckId, (target) =>
-        deckApi.removeCard(target, cardId)
-      );
+      await sendRemovedRow(activeDeckId, removedCard);
     } catch (err) {
       logger.error("Unexpected error", "removeCard", err);
       set((state) => {
@@ -2974,9 +3086,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }));
     const settleWrite = beginWrite(set);
     try {
-      await deckWrites.send(activeDeckId, (target) =>
-        patchCardRow(target, cardId, swapped)
-      );
+      await sendChangedRow(activeDeckId, {
+        cardId,
+        columns: { ...swapped },
+      });
     } catch (err) {
       logger.error("Unexpected error", "swapCardPrinting", err);
       set((state) => {
@@ -3036,8 +3149,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     set({ isSyncing: true });
     const write = pending.tail.then(async () => {
       try {
-        await deckWrites.send(activeDeckId, (target) =>
-          deckApi.updateCardNotes(target, cardId, notes)
+        await sendChangedRow(
+          activeDeckId,
+          { cardId, columns: { notes } },
+          (target) => deckApi.updateCardNotes(target, cardId, notes)
         );
         pending.confirmedNotes = notes;
       } catch (err) {
@@ -3114,8 +3229,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     set({ isSyncing: true });
     const write = pending.tail.then(async () => {
       try {
-        await deckWrites.send(activeDeckId, (target) =>
-          deckApi.updateCardZone(target, cardId, zone)
+        await sendChangedRow(
+          activeDeckId,
+          { cardId, columns: { zone } },
+          (target) => deckApi.updateCardZone(target, cardId, zone)
         );
         pending.confirmedZone = zone;
         if (recordUndo && persistedZone !== zone) {
@@ -3210,9 +3327,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       await Promise.all(
         removedCards.map(async (removedCard) => {
           try {
-            await deckWrites.send(activeDeckId, (target) =>
-              deckApi.removeCard(target, removedCard.id)
-            );
+            await sendRemovedRow(activeDeckId, removedCard);
           } catch (err) {
             logger.error("Unexpected error", "bulkRemoveCards", err);
             const followingCardIds = new Set(
@@ -3327,9 +3442,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }));
 
     try {
-      const saved = await deckWrites.send(activeDeckId, (target) =>
-        deckApi.addCard(target, addCardPayload(deckCard))
-      );
+      const saved = await sendAddedRow(activeDeckId, addCardPayload(deckCard));
       // Update id to DB-generated id
       set((state) => ({
         decks: {
@@ -3389,9 +3502,10 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }));
 
     try {
-      await deckWrites.send(activeDeckId, (target) =>
-        deckApi.removeCard(target, cardId)
-      );
+      await sendRemovedRow(activeDeckId, {
+        id: cardId,
+        name: removedCard?.name ?? "",
+      });
     } catch (err) {
       logger.error("Unexpected error", "removeFromMaybeboard", err);
       const restoredCard = get().decks[activeDeckId] ? removedCard : null;
