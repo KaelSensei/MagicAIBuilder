@@ -199,3 +199,38 @@ describe("saving pause — a first attempt that lands late", () => {
     expect(recordedToasts(toasts)).toEqual([]);
   });
 });
+
+describe("saving pause — two values of one part of the deck, sent together", () => {
+  it.each([2, 3])(
+    "keeps the last of %i names when the first could not be saved",
+    async (count) => {
+      const names = ["First", "Second", "Third"].slice(0, count);
+      api.updateDeck.mockRejectedValueOnce(DOWN);
+
+      const renames = names.map((name) => store().renameDeck(DECK_ID, name));
+      await untilPaused();
+      pause.keeper.retry();
+      await Promise.all(renames);
+      await untilWorks();
+
+      expect(deckOnScreen().name).toBe(names.at(-1));
+      expect(saved()?.name).toBe(names.at(-1));
+      expect(onRecovered.mock.calls).toEqual([[true]]);
+    }
+  );
+
+  it("keeps both tags when the save of the first failed", async () => {
+    api.updateDeck.mockRejectedValueOnce(DOWN);
+
+    const edits = [
+      store().addTag(DECK_ID, "goblins"),
+      store().addTag(DECK_ID, "budget"),
+    ];
+    await untilPaused();
+    pause.keeper.retry();
+    await Promise.all(edits);
+    await untilWorks();
+
+    expect(saved()?.tags).toEqual(["goblins", "budget"]);
+  });
+});

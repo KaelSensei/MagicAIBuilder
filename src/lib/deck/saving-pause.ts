@@ -90,11 +90,22 @@ interface RankedEdit<Answer> {
   readonly edit: DeckEdit<Answer>;
 }
 
+/** A first attempt on its way, and what it changes. */
+interface RunningAttempt {
+  readonly changes: string;
+  readonly attempt: Promise<unknown>;
+}
+
 const WORKS: SavingState = { kind: "works" };
 
 /** Has the browser ask, in its own words, before the page is left. */
 function askBeforeLeaving(event: BeforeUnloadEvent): void {
   event.preventDefault();
+}
+
+/** What an edit changes, the same text for two edits of one value. */
+function changesOf({ deckId, subject }: DeckEdit<unknown>): string {
+  return JSON.stringify([deckId, subject]);
 }
 
 /** Each subject once, in order. */
@@ -114,7 +125,7 @@ class SavingPauseLine implements SavingPause {
   /** Every edit sent and not settled, held or not, by its rank. */
   private readonly unsaved = new Map<number, EditSubject>();
   /** The first attempts still running, by rank. */
-  private readonly running = new Map<number, Promise<unknown>>();
+  private readonly running = new Map<number, RunningAttempt>();
   private edits = 0;
   private phase: "works" | "paused" | "resuming" = "works";
   private current: SavingState = WORKS;
@@ -232,7 +243,21 @@ class SavingPauseLine implements SavingPause {
   /** Waits for the attempts older than `order`: were one to fail, its value would land last. */
   private async olderAttempts(order: number): Promise<void> {
     const older = [...this.running].filter(([rank]) => rank < order);
-    await Promise.allSettled(older.map(([, attempt]) => attempt));
+    await Promise.allSettled(older.map(([, { attempt }]) => attempt));
+  }
+
+  /**
+   * The attempt still running at an older value of what the edit changes. Sent
+   * beside one that fails, the newer value would be saved first and the older
+   * one, sent again, would replace it.
+   */
+  private olderValue(
+    order: number,
+    changes: string
+  ): Promise<unknown> | undefined {
+    return [...this.running].find(
+      ([rank, running]) => rank < order && running.changes === changes
+    )?.[1].attempt;
   }
 
   private async drain(): Promise<void> {
@@ -297,11 +322,17 @@ class SavingPauseLine implements SavingPause {
     write: WriteDeck<Answer>,
     target: DeckWriteTarget
   ): Promise<Answer> {
+    const changes = changesOf(ranked.edit);
+    const olderValue = () => this.olderValue(ranked.order, changes);
+    // Asked again each time: a value that waited too may be on its way since.
+    for (let older = olderValue(); older; older = olderValue()) {
+      await Promise.allSettled([older]);
+    }
     if (this.line.length > 0) {
       return this.hold(ranked, write, { target, mayBeSaved: false });
     }
     const attempt = write(target);
-    this.running.set(ranked.order, attempt);
+    this.running.set(ranked.order, { changes, attempt });
     try {
       return await attempt;
     } catch (error) {
