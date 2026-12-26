@@ -18,27 +18,37 @@ function isSameDeck(one: Deck, other: Deck): boolean {
   return one.createdAt.getTime() === other.createdAt.getTime();
 }
 
-/** The stored decks. Throws when the browser blocks storage or the value is not ours. */
-function readStored(): readonly Deck[] {
+/** One stored entry, as it stands in storage, and its deck when this version can read it. */
+interface StoredEntry {
+  readonly raw: unknown;
+  readonly deck: Deck | null;
+}
+
+/** The stored entries. Throws when the browser blocks storage or the value is not ours. */
+function readStored(): readonly StoredEntry[] {
   const value = window.localStorage.getItem(DECKS_ASIDE_STORAGE_KEY);
   if (value === null) return [];
   const parsed: unknown = JSON.parse(value);
   if (!Array.isArray(parsed)) throw new TypeError("Not a list of guest decks");
-  return parsed.flatMap((entry: unknown) => {
-    const deck = typeof entry === "string" ? deserializeGuestDeck(entry) : null;
-    return deck ?? [];
-  });
+  return parsed.map((raw: unknown) => ({
+    raw,
+    deck: typeof raw === "string" ? deserializeGuestDeck(raw) : null,
+  }));
 }
 
-function write(decks: readonly Deck[]): void {
-  if (decks.length === 0) {
+/** Every stored entry but `deck`'s, word for word: one this version cannot read stays too. */
+function entriesWithout(deck: Deck): readonly unknown[] {
+  return readStored()
+    .filter((entry) => entry.deck === null || !isSameDeck(entry.deck, deck))
+    .map(({ raw }) => raw);
+}
+
+function write(entries: readonly unknown[]): void {
+  if (entries.length === 0) {
     window.localStorage.removeItem(DECKS_ASIDE_STORAGE_KEY);
     return;
   }
-  window.localStorage.setItem(
-    DECKS_ASIDE_STORAGE_KEY,
-    JSON.stringify(decks.map(serializeGuestDeck))
-  );
+  window.localStorage.setItem(DECKS_ASIDE_STORAGE_KEY, JSON.stringify(entries));
 }
 
 /** @returns whether this browser holds a deck aside, without reading the decks */
@@ -53,7 +63,7 @@ export function hasDecksAside(): boolean {
 /** @returns the decks set aside, oldest first; none when they cannot be read */
 export function readDecksAside(): readonly Deck[] {
   try {
-    return readStored();
+    return readStored().flatMap(({ deck }) => deck ?? []);
   } catch {
     return [];
   }
@@ -67,7 +77,7 @@ export function readDecksAside(): readonly Deck[] {
  */
 export function setDeckAside(deck: Deck): boolean {
   try {
-    write([...readStored().filter((kept) => !isSameDeck(kept, deck)), deck]);
+    write([...entriesWithout(deck), serializeGuestDeck(deck)]);
     return true;
   } catch {
     return false;
@@ -77,7 +87,7 @@ export function setDeckAside(deck: Deck): boolean {
 /** Drops one deck from those set aside. Does nothing when storage is blocked. */
 export function forgetDeckAside(deck: Deck): void {
   try {
-    write(readStored().filter((kept) => !isSameDeck(kept, deck)));
+    write(entriesWithout(deck));
   } catch {
     // Unreadable storage: the deck stays listed, which loses nothing.
   }

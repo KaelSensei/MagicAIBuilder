@@ -24,6 +24,8 @@ function guestDeck(name: string, createdAt: string): Deck {
 const MINE = guestDeck("Mine", "2026-12-01T10:00:00.000Z");
 const OTHER = guestDeck("Other", "2026-12-02T10:00:00.000Z");
 
+const KEY = "magic-ai-builder:guest-decks-aside:v1";
+
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
@@ -57,6 +59,19 @@ describe("guest decks set aside", () => {
     });
 
     expect(setDeckAside(MINE)).toBe(false);
+  });
+
+  it("keeps an entry this version cannot read, as it was", () => {
+    const unreadable = ['{"id":"guest","schema":2}', { schema: 3 }];
+    localStorage.setItem(KEY, JSON.stringify(unreadable));
+
+    setDeckAside(MINE);
+    setDeckAside(OTHER);
+    forgetDeckAside(MINE);
+    expect(readDecksAside()).toEqual([OTHER]);
+    forgetDeckAside(OTHER);
+
+    expect(JSON.parse(localStorage.getItem(KEY) ?? "null")).toEqual(unreadable);
   });
 
   it("refuses to write over a value it cannot read", () => {
