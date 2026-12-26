@@ -33,6 +33,7 @@ import enRuleZero from "@/messages/en/rule-zero.json";
 import enSearch from "@/messages/en/search.json";
 import enSettings from "@/messages/en/settings.json";
 import enStats from "@/messages/en/stats.json";
+import enWhatsNew from "@/messages/en/whats-new.json";
 import frApi from "@/messages/fr/api.json";
 import frAuth from "@/messages/fr/auth.json";
 import frBuilder from "@/messages/fr/builder.json";
@@ -57,6 +58,7 @@ import frRuleZero from "@/messages/fr/rule-zero.json";
 import frSearch from "@/messages/fr/search.json";
 import frSettings from "@/messages/fr/settings.json";
 import frStats from "@/messages/fr/stats.json";
+import frWhatsNew from "@/messages/fr/whats-new.json";
 
 /**
  * The locales a test can render under: the two `src/i18n/routing.ts` serves
@@ -90,6 +92,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     install: enInstall,
     offline: enOffline,
     dialogs: enDialogs,
+    whatsNew: enWhatsNew,
   },
   fr: {
     common: frCommon,
@@ -116,6 +119,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     install: frInstall,
     offline: frOffline,
     dialogs: frDialogs,
+    whatsNew: frWhatsNew,
   },
 };
 

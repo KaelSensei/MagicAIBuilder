@@ -118,5 +118,9 @@
   "installHelp": {
     "title": "Install the app",
     "description": "Add MagicAIBuilder to your home screen or computer, step by step, with Safari, Chrome or Edge."
+  },
+  "whatsNew": {
+    "title": "What’s new",
+    "description": "What each version of MagicAIBuilder brought to players, in plain words: what is new, better and fixed."
   }
 }
