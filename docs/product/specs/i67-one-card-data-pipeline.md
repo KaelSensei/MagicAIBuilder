@@ -210,38 +210,38 @@ Readers: `getOracle(key)`, `getPrinting(scryfallId)`, `printingsOf(oracleKey)`, 
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                                      | Depends on                                                               |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 0   | Spike and decisions: one Default Cards load on a Hobby function against Supabase in Ireland, measured; runner chosen; contact URL; free database space (with I-59 slice 0) | — (owner; spike code is thrown away)                                     |
-| 1   | Bulk reader: index read, streamed download and parse, line guards, hashes, `CardSource` interface, fixtures; no writes                                                     | —                                                                        |
-| 2   | `CardOracle`, `CardPrinting`, `CardSet` (with `/sets`), `CardRelation`; staging, gates, atomic diff, run report, owner page                                                | 1                                                                        |
-| 3   | Scheduled run: `card-data` job with lease, catch-up, dry run, 36-hour alert                                                                                                | 0, 2; I-63 slice 5 if the runner is the job route                        |
-| 4   | `CardDataChange`, catalogue and contract test, cursors, consumer harness, retention                                                                                        | 2                                                                        |
-| 5   | `CardPrice` for every printing, `prices.published`                                                                                                                         | 2, 4                                                                     |
-| 6   | Rulings: `CardRuling`, `RulingText`, `rulings.changed`                                                                                                                     | 1, 4                                                                     |
-| 7   | Oracle Tags: `CardTag`, `CardTagging`, the kill switch, `tags.changed`; no display                                                                                         | 1, 4                                                                     |
-| 8   | Migrations: daily read, merges rewritten, deletes flagged, report                                                                                                          | 2, 4                                                                     |
-| 9   | Local reads, first wave: cards by key, the CDN-cached lists, sets; card cache cut to 200 rows                                                                              | 2                                                                        |
-| 10  | Local name index and printing lists for imports, the wizard, packages, AI checks and the selector                                                                          | 2, 5                                                                     |
-| 11  | Conformance: daily sample, count checks, `conformance.failed`, weekly terms hash                                                                                           | 3, 4                                                                     |
-| 12  | `imageVersion`, `imageStatus`, derived WebP URLs, `image.updated`                                                                                                          | 2; the I-05 WebP item merged                                             |
-| 13  | MTGJSON: Meta, DeckList, new Commander decks into I-17's catalogue, sealed contents, MIT notice                                                                            | 2, 4; I-17 slice 1's model                                               |
-| 14  | French names per Oracle card from All Cards, weekly (Later)                                                                                                                | 2; open question 5                                                       |
-| 15  | Exit drill: MTGJSON adapter in CI with a difference report (Later)                                                                                                         | 2, 13                                                                    |
-| 16  | Image mirror through `/cards/manifest` (Parked)                                                                                                                            | 12; **Blocked** on Scryfall requiring it or the owner's storage decision |
+| #   | Slice                                                                                                                                                                                                                                                                                               | Depends on                                                               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 0   | Spike and decisions: one Default Cards load on a Hobby function against Supabase in Ireland, measured; runner chosen; contact URL; free database space (with I-59 slice 0)                                                                                                                          | — (owner; spike code is thrown away)                                     |
+| 1   | Bulk reader: index read, streamed download and parse, line guards, hashes, `CardSource` interface, fixtures; no writes                                                                                                                                                                              | —                                                                        |
+| 2   | `CardOracle`, `CardPrinting`, `CardSet` (with `/sets`), `CardRelation`; staging, gates, atomic diff, run report, owner page                                                                                                                                                                         | 1                                                                        |
+| 3   | Scheduled run: `card-data` job with lease, catch-up, dry run, 36-hour alert                                                                                                                                                                                                                         | 0, 2; I-63 slice 5 if the runner is the job route                        |
+| 4   | `CardDataChange`, catalogue and contract test, cursors, consumer harness, retention                                                                                                                                                                                                                 | 2                                                                        |
+| 5   | `CardPrice` for every printing, `prices.published`                                                                                                                                                                                                                                                  | 2, 4                                                                     |
+| 6   | Rulings: `CardRuling`, `RulingText`, `rulings.changed`                                                                                                                                                                                                                                              | 1, 4                                                                     |
+| 7   | Oracle Tags: `CardTag`, `CardTagging`, the kill switch, `tags.changed`; no display                                                                                                                                                                                                                  | 1, 4                                                                     |
+| 8   | Migrations: daily read, merges rewritten, deletes flagged, report                                                                                                                                                                                                                                   | 2, 4                                                                     |
+| 9   | Local reads, first wave: cards by key, the CDN-cached lists, sets; card cache cut to 200 rows                                                                                                                                                                                                       | 2                                                                        |
+| 10  | Local name index and printing lists for imports, the wizard, packages, AI checks and the selector                                                                                                                                                                                                   | 2, 5                                                                     |
+| 11  | Conformance: daily sample, count checks, `conformance.failed`, weekly terms hash                                                                                                                                                                                                                    | 3, 4                                                                     |
+| 12  | `imageVersion`, `imageStatus`, derived WebP URLs, `image.updated`                                                                                                                                                                                                                                   | 2; the I-05 WebP item merged                                             |
+| 13  | MTGJSON: Meta, DeckList, new Commander decks into I-17's catalogue, sealed contents, MIT notice _(partly done 2026-12-26, #2352: the five Foundations Commander decks, read once from MTGJSON, and its MIT notice in `LEGAL.md`; the scheduled read, the sealed contents and the tables stay open)_ | 2, 4; I-17 slice 1's model                                               |
+| 14  | French names per Oracle card from All Cards, weekly (Later)                                                                                                                                                                                                                                         | 2; open question 5                                                       |
+| 15  | Exit drill: MTGJSON adapter in CI with a difference report (Later)                                                                                                                                                                                                                                  | 2, 13                                                                    |
+| 16  | Image mirror through `/cards/manifest` (Parked)                                                                                                                                                                                                                                                     | 12; **Blocked** on Scryfall requiring it or the owner's storage decision |
 
 Slices 1, 2 and 4 can start today in sequence; 5 to 10 follow in parallel. Scheduled agents must not pick slice 3 before slice 0's runner choice is committed.
 
 **What each slice unblocks.** The integrator copies these edges into the consumers' tables.
 
-| I-67 slice | Unblocks                                                                                                                                                            |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I-67 slice | Unblocks                                                                                                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2          | I-29 slice 1 (keys), I-54 slice 1, I-58 slice 5, I-19's token item, I-18 slice 1, I-40 slice 8; the `DeckCard.oracleId` backfill for I-37 slice 12 with no API call; I-101 slice 1 (added 2026-11-12) |
-| 4          | I-48 slices 6 and 9's evidence, I-42 slice 6, I-57 slice 3's set check, I-59 slice 10, recompute on change for I-54, I-58 and I-65                                  |
+| 4          | I-48 slices 6 and 9's evidence, I-42 slice 6, I-57 slice 3's set check, I-59 slice 10, recompute on change for I-54, I-58 and I-65                                                                    |
 | 5          | I-32 slice 2, I-59 slice 3, I-57 slice 13, I-58 slice 10, I-29 slice 9, I-53's price rules, I-44's balance view, I-101 slice 3 (added 2026-11-12)                                                     |
-| 6, 7       | I-47 slices 3 and 4; I-54 slice 2's Tagger clauses, I-65 slice 8 and I-37 slice 18, still blocked for display on the licence                                        |
-| 9, 10      | I-66 moves 2 and 11; I-57 slice 3 and I-62's imports resolved locally; I-02 slice 8's card check without the 2-a-second limit                                       |
-| 11, 12, 13 | I-48 1.6 and I-42 2.4; I-05's "derive from `scryfallId`" and I-19's image freshness; I-17 slice 1's import and I-29 slice 6's precons                               |
+| 6, 7       | I-47 slices 3 and 4; I-54 slice 2's Tagger clauses, I-65 slice 8 and I-37 slice 18, still blocked for display on the licence                                                                          |
+| 9, 10      | I-66 moves 2 and 11; I-57 slice 3 and I-62's imports resolved locally; I-02 slice 8's card check without the 2-a-second limit                                                                         |
+| 11, 12, 13 | I-48 1.6 and I-42 2.4; I-05's "derive from `scryfallId`" and I-19's image freshness; I-17 slice 1's import and I-29 slice 6's precons                                                                 |
 
 ### Re-pointed ownership
 
@@ -591,22 +591,22 @@ Then the missing price is labelled unknown and is not shown as zero
 
 The player-visible outcome is: every initiative that needs cards, printings, prices, rulings or tags reads them from one set of versioned local tables, filled once a day from Scryfall's bulk files and MTGJSON's deck lists by one scheduled ingest, and learns what changed from one typed change log. A broken file leaves yesterday's data live, a daily check compares the tables with Scryfall's API, and no public card page, download or API comes from them.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -661,6 +661,7 @@ Sixteen specs hold at least seventeen slices or items that wait for "the daily j
 **User story.** As a player, I want one daily copy of card data, so that bans, printings and prices do not depend on a browser cache.
 
 **Acceptance.**
+
 - A bulk file is read once, hashed, and skipped if that hash was loaded.
 - A file that fails its count check is not published.
 - Search still goes to Scryfall. This pipeline is not a second public card database.
@@ -682,4 +683,3 @@ Sixteen specs hold at least seventeen slices or items that wait for "the daily j
 A daily run loads Scryfall's four files into local tables, one transaction per file; a Game Changer change reaches I-48 as a typed event the next morning; a deck load, an import and the printing selector read local rows with no Scryfall call; a broken file leaves yesterday's data live and alerts the owner; and no public card page, download or API comes from the tables.
 
 ---
-
