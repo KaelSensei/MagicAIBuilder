@@ -10,6 +10,7 @@ import {
   BRACKETS_LAUNCH,
   CARD_LISTS,
   COMMANDER_FORMAT,
+  methodOf,
 } from "./sources";
 
 export const BRACKET_TERMS: readonly GlossaryTerm[] = [
@@ -22,7 +23,14 @@ export const BRACKET_TERMS: readonly GlossaryTerm[] = [
       fr: "L’un des {bracketCount} niveaux de Wizards pour réunir des decks Commander qui veulent le même genre de partie : {bracketNames} (noms traduits par nous). Il aide à en parler avant de jouer ; ce n’est pas une règle du jeu.",
     },
     basis: "official",
-    sources: [COMMANDER_FORMAT, BRACKETS],
+    sources: [
+      COMMANDER_FORMAT,
+      BRACKETS,
+      methodOf("bracket-estimate", {
+        en: "How we estimate a bracket",
+        fr: "Comment nous estimons un bracket",
+      }),
+    ],
   },
   {
     id: "game-changer",

@@ -64,13 +64,13 @@ import type { Deck } from "./types";
  * The highest bracket the heuristic terms can read (I-77 1.3). Only an
  * official floor puts a list at Bracket 5.
  */
-const HEURISTIC_CEILING = 4;
+export const HEURISTIC_CEILING = 4;
 
 /**
  * Below this many cards the heuristic reads noise, so only the floors set the
  * estimate (I-77 2.6, the cut Nerd Leagues uses).
  */
-const HEURISTIC_MINIMUM_CARDS = 60;
+export const HEURISTIC_MINIMUM_CARDS = 60;
 
 /**
  * The floor rows that set the estimate (method version 2). Extra turns are
@@ -144,9 +144,7 @@ function permanentFastManaRow(stats: DeckStats): BracketFloorRow {
 }
 
 /** Each combo's cards in name order; the combos of the same cards once, in name order too. */
-function comboPairs(
-  combos: readonly Combo[]
-): readonly (readonly string[])[] {
+function comboPairs(combos: readonly Combo[]): readonly (readonly string[])[] {
   const pairs = new Map(
     combos.map(({ cards }) => {
       const pair = sortedUniqueNames(cards);

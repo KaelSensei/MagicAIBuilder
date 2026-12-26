@@ -75,7 +75,7 @@ export interface OpeningHandLandFigures {
  * The last turn the land drops look at: turn 7, as many turns as an opening
  * hand holds cards, so the table matches the spread's 0 to 7.
  */
-const LAST_LAND_DROP_TURN = 7;
+export const LAST_LAND_DROP_TURN = 7;
 
 /**
  * The chance that an opening seven holds exactly `lands` lands: the

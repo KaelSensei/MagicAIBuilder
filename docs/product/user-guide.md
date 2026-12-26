@@ -611,6 +611,19 @@ footer of the home page or of **My Decks**; you do not need an account.
 
 ---
 
+## Our methods
+
+The **Our methods** page says how each figure of the site is computed, such as the estimated bracket,
+the draw odds or the price of a deck, in English and French. Open it from the footer of the home page or
+of **My Decks**; you do not need an account.
+
+- For each figure you read what is counted, out of what, when there is no figure, what it does not tell and
+  its sources.
+- A word beside its name says what it rests on: computed by us, data from someone else, or the community.
+- At the end, the page says where the data comes from, lists its versions and gives a line to cite it.
+
+---
+
 ## Community Decks
 
 ### Browsing decks for a commander

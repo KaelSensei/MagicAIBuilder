@@ -7,6 +7,7 @@
  * out of the sitemap. robots.txt never disallows it, because a crawler has to
  * fetch the page to read its `noindex`.
  */
+import { routing, type SupportedLocale } from "@/i18n/routing";
 
 /**
  * The fixed-text pages offered to search engines, by locale-free path. Each
@@ -18,12 +19,31 @@
  */
 export const INDEXED_FIXED_PAGE_PATHS = [
   "/help/glossary",
+  "/methods",
   "/rules/game-changers",
   "/whats-new",
 ] as const;
 
 /** The path of a fixed-text page offered to search engines. */
 export type IndexedFixedPagePath = (typeof INDEXED_FIXED_PAGE_PATHS)[number];
+
+/**
+ * Pages whose French no French reader has reviewed yet (I-34 5.3). Take a path
+ * out once its French is reviewed: the French page is then offered as well.
+ */
+const FRENCH_AWAITING_REVIEW: ReadonlySet<string> =
+  new Set<IndexedFixedPagePath>(["/methods"]);
+
+/**
+ * Whether a page is offered to search engines in a language. While it is not,
+ * readers still open it there: it declares `noindex`, and neither the sitemap
+ * nor its version in the default language names it as an alternate.
+ *
+ * @param path The page's locale-free path.
+ */
+export function isOfferedIn(locale: SupportedLocale, path: string): boolean {
+  return locale === routing.defaultLocale || !FRENCH_AWAITING_REVIEW.has(path);
+}
 
 /** The fewest public decks a profile lists before it is offered for indexing. */
 const MIN_PUBLIC_DECKS_TO_INDEX_PROFILE = 1;

@@ -125,6 +125,20 @@ describe("siteUrl", () => {
   });
 });
 
+describe("a page whose French is not reviewed yet (I-34 5.3)", () => {
+  it("is offered in English alone, and every other page in both languages", () => {
+    expect(hreflangPaths("/methods")).toEqual({
+      en: "/methods",
+      "x-default": "/methods",
+    });
+    expect(Object.keys(hreflangPaths("/help/glossary"))).toEqual([
+      "en",
+      "fr",
+      "x-default",
+    ]);
+  });
+});
+
 describe("alternatesFor", () => {
   it("accepts a served locale segment", () => {
     expect(alternatesFor("fr", "/decks").canonical).toBe("/fr/decks");
