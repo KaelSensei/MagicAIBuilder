@@ -998,6 +998,32 @@ by themselves when space runs low, and private browsing windows may refuse to sa
 
 ---
 
+## Your Account and Your Data
+
+Open **Account** from the user menu.
+
+**Download my data** saves one JSON file with everything tied to your account. It is free, once an
+hour.
+
+**Delete my account** deletes the account for good. Nothing can bring it back, so download your data
+first if you want a copy.
+
+1. Read what is deleted and what stays, then press **Delete my account**.
+2. Type your current password and confirm. If you sign in with Google, your account has no password:
+   sign in with Google again first, then confirm within 10 minutes.
+3. You are signed out, and a page says that the account is deleted. If the deletion fails, the
+   dialog says whether your account still exists.
+
+Your profile, decks, collection, comments, ratings and API keys are deleted at once. A public page
+can stay visible for up to a minute. Other players keep what is theirs: the replies they wrote to
+your comments stay, without your comment, and so do the copies they made of your decks, without your
+name. A copy of a deck you had deleted before your account still shows it.
+
+This browser forgets the deck saved for offline and the playtests of the account. It keeps the
+display settings, the saved search filters and the decks made without an account.
+
+---
+
 ## Troubleshooting
 
 **Cards not showing prices:** Prices come from Scryfall, and some printings have none. A price cannot be typed in: pick a printing that has one, in the deck or in the collection.

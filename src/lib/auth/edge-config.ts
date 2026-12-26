@@ -14,9 +14,34 @@
  * @module auth/edge-config
  */
 import "server-only";
-import type { NextAuthConfig } from "next-auth";
+import type { Account, NextAuthConfig, Profile, User } from "next-auth";
 import Google from "next-auth/providers/google";
 import { isPublicPagePath, stripLocalePrefix } from "./public-paths";
+
+/** What Auth.js knows of a sign-in when it issues the token. */
+interface SignIn {
+  readonly user: Pick<User, "email">;
+  readonly account?: Account | null;
+  readonly profile?: Profile;
+}
+
+/**
+ * Whether this sign-in shows that the account's owner is there.
+ *
+ * Auth.js links a new Google identity to the account that is already signed in
+ * (`handleLoginOrRegister` in @auth/core 0.41.3, read 2026-12-26). Whoever
+ * holds the session could therefore sign in with a Google account of their
+ * own, so only the address the account was opened with counts, once Google has
+ * verified it.
+ */
+function provesOwnership({ user, account, profile }: SignIn): boolean {
+  if (account?.provider !== "google") return true;
+  return (
+    profile?.email_verified === true &&
+    typeof profile.email === "string" &&
+    profile.email.toLowerCase() === user.email?.toLowerCase()
+  );
+}
 
 /**
  * Edge-compatible auth config, run by the middleware and extended by config.ts.
@@ -44,15 +69,22 @@ export const edgeAuthConfig = {
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
+    jwt({ token, user, account, profile }) {
+      // Only a sign-in has a user; a token issued again keeps its date.
       if (user) {
         token.id = user.id;
+        if (provesOwnership({ user, account, profile })) {
+          token.signedInAt = Date.now();
+        }
       }
       return token;
     },
     session({ session, token }) {
       if (token?.id) {
         session.user.id = token.id as string;
+      }
+      if (typeof token?.signedInAt === "number") {
+        session.signedInAt = token.signedInAt;
       }
       return session;
     },

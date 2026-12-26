@@ -19,9 +19,14 @@ export type SavedGameStorage = Pick<
   "getItem" | "setItem" | "removeItem"
 >;
 
+/** What the storage keys of one account's games start with. */
+function keyPrefixOf(accountId: string): string {
+  return `magic-ai-builder:saved-playtest:${accountId}:`;
+}
+
 /** The storage key of a slot. */
 function keyOf({ accountId, deckId }: SavedGameSlot): string {
-  return `magic-ai-builder:saved-playtest:${accountId}:${deckId}`;
+  return `${keyPrefixOf(accountId)}${deckId}`;
 }
 
 /** This browser's local storage, or null on the server. */
@@ -67,4 +72,19 @@ export function createBrowserSavedGameStore(
       withStorage((held) => held.removeItem(keyOf(slot)));
     },
   };
+}
+
+/**
+ * Deletes every game this browser holds for an account, once the account
+ * itself is deleted. Never throws: storage that cannot be read shows nothing.
+ */
+export function forgetSavedGames(accountId: string): void {
+  try {
+    const { localStorage } = window;
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(keyPrefixOf(accountId)))
+      .forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // Blocked storage: nothing there is readable.
+  }
 }

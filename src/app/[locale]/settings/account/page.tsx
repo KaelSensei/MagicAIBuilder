@@ -1,6 +1,11 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AccountDataSection } from "@/components/settings/AccountDataSection";
+import { AccountDeletionSection } from "@/components/settings/AccountDeletionSection";
 import { Header } from "@/components/layout/Header";
+import { redirect } from "@/i18n/navigation";
+import { ownershipProofOf } from "@/lib/account-deletion/delete-account";
+import { accountStore } from "@/lib/account-deletion/prisma-account-store";
+import { requireAuth } from "@/lib/auth/helpers";
 import { fixedPageMetadata } from "@/lib/seo/page-metadata";
 
 export const generateMetadata = fixedPageMetadata("settings.account", {
@@ -9,15 +14,27 @@ export const generateMetadata = fixedPageMetadata("settings.account", {
 });
 
 /**
- * Settings → Account: a signed-in player downloads their account archive
- * (I-38 slice 5, export half). Account deletion arrives here with I-38
- * slice 3 and I-61 slice 3; until then the page only says so.
+ * Settings → Account: a signed-in player downloads their account archive and
+ * deletes their account (I-38 slice 5).
  *
  * Private: `/settings` is not a public path (`src/lib/auth/public-paths.ts`),
- * so the middleware sends a signed-out visitor to sign-in.
+ * so the middleware sends a signed-out visitor to sign-in. The page does the
+ * same for a device whose account was deleted from another one: the middleware
+ * reads the token only, not the account.
  */
 export default async function AccountSettingsPage() {
-  const t = await getTranslations("settings.account");
+  const { session } = await requireAuth();
+  if (!session) {
+    return redirect({ href: "/auth/signin", locale: await getLocale() });
+  }
+  const { user, signedInAt } = session;
+  const [t, proof] = await Promise.all([
+    getTranslations("settings.account"),
+    ownershipProofOf(
+      { store: accountStore, now: Date.now },
+      { userId: user.id, signedInAt }
+    ),
+  ]);
   return (
     <div className="flex h-dvh flex-col bg-[var(--bg)] text-[var(--text-primary)]">
       <Header />
@@ -32,9 +49,11 @@ export default async function AccountSettingsPage() {
           <p className="text-sm text-[var(--text-secondary)]">{t("intro")}</p>
         </header>
         <AccountDataSection />
-        <p className="text-sm text-[var(--text-secondary)]">
-          {t("deletionComing")}
-        </p>
+        <AccountDeletionSection
+          accountId={user.id}
+          email={user.email ?? ""}
+          proof={proof}
+        />
       </main>
     </div>
   );
