@@ -15,6 +15,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Check, CopyPlus, Link2 } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Button } from "@/components/ui/Button";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import { useDeckFork, type DeckForkState } from "@/hooks/useDeckFork";
 import { useStoredFormatName } from "@/hooks/useStoredFormatName";
 import { usePageLinkCopy } from "@/hooks/usePageLinkCopy";
@@ -130,9 +132,9 @@ function ForkButton({ deckId }: { readonly deckId: string }) {
       <Button
         onClick={() => void fork()}
         disabled={state.status === "copying" || state.status === "copied"}
-        className="w-full"
+        className={cn("w-full", TOUCH_MIN_HEIGHT)}
       >
-        <Icon className="h-4 w-4" aria-hidden="true" />
+        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
         {t(FORK_LABEL[state.status])}
       </Button>
       {state.status === "refused" ? (
@@ -152,12 +154,12 @@ function CopyLinkButton() {
       <Button
         variant="secondary"
         onClick={() => void copyLink()}
-        className="mt-2 w-full"
+        className={cn("mt-2 w-full", TOUCH_MIN_HEIGHT)}
       >
         {copied ? (
-          <Check className="h-4 w-4" aria-hidden="true" />
+          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
         ) : (
-          <Link2 className="h-4 w-4" aria-hidden="true" />
+          <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
         )}
         {copied ? t("copiedLink") : t("copyLink")}
       </Button>

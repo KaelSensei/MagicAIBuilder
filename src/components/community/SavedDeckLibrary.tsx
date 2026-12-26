@@ -16,6 +16,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Folder, FolderPlus, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusIcon } from "@/components/ui/StatusIcon";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import {
   createSavedDeckFolder,
   fetchSavedDeckLibrary,
@@ -115,7 +117,10 @@ export function SavedDeckLibrary() {
           <button
             type="button"
             onClick={retry}
-            className="ml-auto font-semibold hover:underline"
+            className={cn(
+              "ml-auto font-semibold hover:underline",
+              TOUCH_MIN_HEIGHT
+            )}
           >
             {t("retry")}
           </button>
@@ -130,14 +135,20 @@ export function SavedDeckLibrary() {
           // (WCAG 2.2 SC 1.3.1 and 4.1.2).
           aria-label={t("newFolderLabel")}
           placeholder={t("newFolderPlaceholder")}
-          className="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+          className={cn(
+            "min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm",
+            TOUCH_MIN_HEIGHT
+          )}
         />
         <button
           type="button"
           onClick={() => void createFolder()}
-          className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]"
+          className={cn(
+            "inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]",
+            TOUCH_MIN_HEIGHT
+          )}
         >
-          <FolderPlus className="h-4 w-4" />
+          <FolderPlus className="h-4 w-4 shrink-0" />
           {t("createFolder")}
         </button>
       </div>
@@ -151,8 +162,10 @@ export function SavedDeckLibrary() {
             section.savedDecks.length > 0 && (
               <section key={section.id || "unfiled"} className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <Folder className="h-4 w-4 text-[var(--accent-text)]" />
-                  <h2 className="font-semibold">{section.name}</h2>
+                  <Folder className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
+                  <h2 className="min-w-0 font-semibold wrap-anywhere">
+                    {section.name}
+                  </h2>
                   <span className="text-xs text-[var(--text-secondary)]">
                     {section.savedDecks.length}
                   </span>

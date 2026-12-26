@@ -25,6 +25,8 @@ import { useCallback, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Menu, X } from "lucide-react";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { BrandMark } from "@/components/layout/BrandMark";
 import {
@@ -164,7 +166,11 @@ export function Header({
           aria-expanded={menuOpen}
           aria-controls={menuId}
           onClick={() => setMenuOpen((open) => !open)}
-          className="rounded-[var(--radius-control)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
+          className={cn(
+            "inline-flex items-center justify-center rounded-[var(--radius-control)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] lg:hidden",
+            TOUCH_MIN_HEIGHT,
+            TOUCH_MIN_WIDTH
+          )}
           aria-label={t("menu.open")}
         >
           {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}

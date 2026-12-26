@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
 import { CopyByHand } from "@/components/ui/CopyByHand";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import {
   comparisonSectionText,
@@ -41,7 +43,11 @@ export function ComparisonCopyButton({
         onClick={() => void copy(text)}
         aria-label={name}
         title={name}
-        className="shrink-0 rounded p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+        className={cn(
+          "inline-flex shrink-0 items-center justify-center rounded p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]",
+          TOUCH_MIN_HEIGHT,
+          TOUCH_MIN_WIDTH
+        )}
       >
         {copied ? (
           <Check className="h-3.5 w-3.5" aria-hidden="true" />

@@ -13,6 +13,7 @@
 import { useCallback, useState } from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { useToastStore } from "@/hooks/useToast";
 import { logger } from "@/lib/logger";
@@ -40,8 +41,7 @@ interface VoteButtonsProps {
 }
 
 /** Both arrows; the outline is always there, so casting a vote moves nothing. */
-const VOTE_BUTTON_CLASS =
-  "rounded border p-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+const VOTE_BUTTON_CLASS = `inline-flex items-center justify-center rounded border p-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${TOUCH_MIN_HEIGHT} ${TOUCH_MIN_WIDTH}`;
 
 /**
  * Up/down vote control for a public deck. The vote already cast has an outline
