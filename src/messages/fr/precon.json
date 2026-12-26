@@ -93,5 +93,27 @@
     "added": "Ajoutées",
     "copyRemoved": "Copier les cartes retirées",
     "copyAdded": "Copier les cartes ajoutées"
+  },
+  "bought": {
+    "action": "J’ai acheté ce precon",
+    "adding": "Ajout…",
+    "note": "{count, plural, one {La carte rejoint} other {Les # cartes rejoignent}} votre collection dans les impressions de la boîte, en non foil : la liste ne dit pas lesquelles sont foil.",
+    "guestAction": "Se connecter pour ajouter ce precon",
+    "guestNote": "Vous avez acheté ce precon ? Une collection demande un compte. Une fois connecté, vous revenez sur cette page.",
+    "added": "{count, plural, one {# carte ajoutée} other {# cartes ajoutées}} à votre collection.",
+    "undo": "Annuler cet ajout",
+    "undoing": "Annulation…",
+    "undoNote": "Vous pouvez annuler tant que vous restez sur cette page.",
+    "takenBack": "{count, plural, =0 {Plus rien à retirer : votre collection avait déjà changé.} one {# carte retirée de votre collection.} other {# cartes retirées de votre collection.}}",
+    "secondTitle": "Ajouter une deuxième boîte ?",
+    "secondText": "Votre collection contient déjà {count, plural, one {la carte} other {les # cartes}} de {name}, dans ces impressions. Ne les ajoutez à nouveau que si vous possédez une autre boîte.",
+    "secondConfirm": "Ajouter une autre boîte",
+    "addFailed": "La boîte n’a pas été ajoutée. Rien n’a changé. Réessayez dans un instant.",
+    "undoFailed": "La boîte n’a pas été retirée. Rien n’a changé. Réessayez dans un instant.",
+    "changed": "Votre collection a changé entre-temps : rien n’a été fait. Réessayez.",
+    "full": "Votre collection n’a pas la place pour cette boîte. Rien n’a été ajouté.",
+    "unknown": "Impossible de vérifier si votre collection a changé. Regardez-la avant de réessayer.",
+    "signedOut": "Votre session a expiré. Rien n’a changé.",
+    "signIn": "Se connecter"
   }
 }

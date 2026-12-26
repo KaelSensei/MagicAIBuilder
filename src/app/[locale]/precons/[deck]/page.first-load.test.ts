@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { dynamicTargetsOf, staticGraphOf } from "@/test/first-load-graph";
 
 const OPENING = "src/lib/precon/open-working-copy.ts";
+const SAVING = "src/lib/collection/precon-box/save-box.ts";
 
 describe("the precon page's first load", () => {
   const button = staticGraphOf("src/components/precon/OpenPreconButton.tsx");
@@ -16,6 +17,14 @@ describe("the precon page's first load", () => {
   it("reaches the opening of a copy through a dynamic import only", () => {
     expect(button.has(OPENING)).toBe(false);
     expect(dynamicTargetsOf(button).has(OPENING)).toBe(true);
+  });
+
+  it("reaches the write of a box to the collection through a dynamic import only", () => {
+    const bought = staticGraphOf("src/components/precon/BoughtPrecon.tsx");
+
+    expect(bought.has(SAVING)).toBe(false);
+    expect(dynamicTargetsOf(bought).has(SAVING)).toBe(true);
+    expect(bought.has("src/lib/collection/store.ts")).toBe(false);
   });
 
   it("carries neither the deck store nor the published lists", () => {
