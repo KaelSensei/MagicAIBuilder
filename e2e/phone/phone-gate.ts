@@ -23,7 +23,11 @@ import {
   shareDeckThroughApi,
   suppressOnboarding,
 } from "../helpers";
-import { expectControlsFitAThumb, expectNoCutText } from "./phone-controls";
+import {
+  expectControlsFitAThumb,
+  expectFieldsKeepThePageStill,
+  expectNoCutText,
+} from "./phone-controls";
 import {
   LONG_NAMES_DECK,
   type PhonePageSeeds,
@@ -53,8 +57,8 @@ export interface PhonePage {
   readonly signedIn: boolean;
   readonly topBar: PhoneTopBar;
   /**
-   * Checks the page in English, then in French, with the size of its controls
-   * and its text; `path` then has no locale.
+   * Checks the page in English, then in French, and that none of its text is
+   * cut; `path` then has no locale.
    */
   readonly inBothLanguages?: true;
   /** Waits for what the page loads once open, or presses what opens its content. */
@@ -443,6 +447,7 @@ async function expectMenuReachesEveryLink(page: Page): Promise<void> {
   expect(unreachable).toEqual([]);
   // The account menu may add its own links after the primary ones.
   expect(await links.count()).toBeGreaterThanOrEqual(PRIMARY_LINK_COUNT);
+  await expectControlsFitAThumb(page);
 
   await page.keyboard.press("Escape");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -483,13 +488,13 @@ async function checkAddress(
   await openPhonePage(page, address);
   await phonePage.reach?.(page);
   await expectNoHorizontalScroll(page);
-  if (phonePage.inBothLanguages) {
-    await expectControlsFitAThumb(page);
-    await expectNoCutText(page);
-  }
+  await expectControlsFitAThumb(page);
+  await expectFieldsKeepThePageStill(page);
+  if (phonePage.inBothLanguages) await expectNoCutText(page);
   await expectTopBarFits(page, phonePage.topBar);
   await captureWidths(page, testInfo, phonePage);
   // Still at the tablet width.
+  await expectControlsFitAThumb(page);
   if (phonePage.inBothLanguages) await expectNoCutText(page);
 }
 

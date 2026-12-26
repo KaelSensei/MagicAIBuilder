@@ -481,7 +481,7 @@ export default function DecksPage() {
               <button
                 type="button"
                 onClick={retryInitialization}
-                className="shrink-0 rounded-[var(--radius-control)] border border-[var(--line)] px-3 py-2"
+                className="shrink-0 [@media(pointer:coarse)]:min-h-11 rounded-[var(--radius-control)] border border-[var(--line)] px-3 py-2"
               >
                 {t("home.retry")}
               </button>

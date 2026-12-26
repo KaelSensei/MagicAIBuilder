@@ -44,6 +44,7 @@ import {
   StatusIcon,
   type Status,
 } from "@/components/ui/StatusIcon";
+import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import {
   DIALOG_CLOSE_TARGET,
@@ -432,7 +433,10 @@ export function ImportDialog({
             ]}
             value={activeTab}
             onChange={setActiveTab}
-            className="w-fit border border-[var(--line)]"
+            className={cn(
+              "w-fit border border-[var(--line)]",
+              TOUCH_BUTTONS_INSIDE
+            )}
           />
 
           {/* URL tab */}

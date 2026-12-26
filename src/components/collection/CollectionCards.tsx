@@ -155,7 +155,7 @@ function CardList({ rows, ...row }: CardRowsProps) {
   return (
     <div className={cn(cardSurfaceClassName, "overflow-x-auto")}>
       <div className="space-y-1 sm:min-w-[40rem]">
-        <div className="hidden grid-cols-[1fr_120px_80px_80px_100px_40px] gap-2 sm:grid border-b border-[var(--line)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+        <div className="hidden grid-cols-[1fr_120px_80px_80px_100px_40px] [@media(pointer:coarse)]:grid-cols-[1fr_144px_48px_56px_96px_44px] gap-2 sm:grid border-b border-[var(--line)] px-3 py-2 text-xs text-[var(--text-secondary)]">
           <span>{t("listHeaders.card")}</span>
           <span>{t("listHeaders.qty")}</span>
           <span>{t("listHeaders.foil")}</span>

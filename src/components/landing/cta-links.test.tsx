@@ -101,6 +101,19 @@ describe("LandingNavbar", () => {
     expect(signIn).toHaveClass(...classesOf(NAVBAR_QUIET_LINK));
   });
 
+  // At 360 px the theme's three 44 px choices and two buttons do not share one
+  // row; the page's first section starts the same guest deck (I-117 2.3, 6.1).
+  it("leaves the guest deck to the page's first section on a phone", () => {
+    renderLanding(<LandingNavbar />, null);
+
+    expect(
+      screen.getByRole("link", { name: "Guest deck" }).closest("li")
+    ).toHaveClass("max-sm:hidden");
+    expect(
+      screen.getByRole("link", { name: "Sign in" }).closest("li")
+    ).not.toHaveClass("max-sm:hidden");
+  });
+
   it("sends a signed-in player to their decks with the bar's button, and drops the sign-in link", () => {
     renderLanding(<LandingNavbar />, SIGNED_IN);
 

@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { DeckSheet } from "./DeckSheet";
 
 const LINK_CLASS =
-  "rounded-sm text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:decoration-[var(--text-primary)]";
+  "inline-flex [@media(pointer:coarse)]:min-h-11 items-center rounded-sm text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:decoration-[var(--text-primary)]";
 
 const SECTION_HEADING_CLASS =
   "text-3xl leading-tight font-medium tracking-[-0.03em] text-balance text-[var(--text-primary)] md:text-[2.75rem]";
