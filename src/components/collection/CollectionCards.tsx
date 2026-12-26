@@ -25,6 +25,7 @@ import {
   type CollectionSortKey,
 } from "@/lib/collection/collection-view";
 import type { CollectionCard } from "@/lib/collection/types";
+import { imageLoadingAt, type FirstScreen } from "@/lib/ui/first-screen-images";
 import { CollectionGridCard } from "./CollectionGridCard";
 import { CollectionListRow } from "./CollectionListRow";
 import { CollectionPager } from "./CollectionPager";
@@ -131,11 +132,19 @@ interface CardRowsProps extends CollectionRowActions {
   readonly orderedBy: CollectionSortKey;
 }
 
+/** The grid below: two columns on a phone, whose screen ends in the first row, and eight at most. */
+const GRID_FIRST_SCREEN: FirstScreen = { onAPhone: 2, inTheWidestRow: 8 };
+
 function CardGrid({ rows, ...row }: CardRowsProps) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-      {rows.map((card) => (
-        <CollectionGridCard key={card.id} card={card} {...row} />
+      {rows.map((card, index) => (
+        <CollectionGridCard
+          key={card.id}
+          card={card}
+          imageLoading={imageLoadingAt(index, GRID_FIRST_SCREEN)}
+          {...row}
+        />
       ))}
     </div>
   );

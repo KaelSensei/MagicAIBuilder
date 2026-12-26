@@ -67,6 +67,10 @@ import {
 import type { DeckFormat } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
 import { filterDecksByQuery, sortDecks } from "@/lib/deck/deck-listing";
+import {
+  imageLoadingAt,
+  LIBRARY_FIRST_SCREEN,
+} from "@/lib/ui/first-screen-images";
 
 const SKELETON_KEYS = ["sk-1", "sk-2", "sk-3", "sk-4"] as const;
 
@@ -372,7 +376,7 @@ export default function DecksPage() {
     }
     return (
       <div className={LIBRARY_GRID_CLASS}>
-        {visibleDecks.map((deck) => (
+        {visibleDecks.map((deck, index) => (
           <HomeDeckCard
             key={deck.id}
             deck={deck}
@@ -380,6 +384,7 @@ export default function DecksPage() {
             onDuplicate={handleDuplicateDeck}
             deletingId={deletingId}
             duplicatingId={duplicatingId}
+            artLoading={imageLoadingAt(index, LIBRARY_FIRST_SCREEN)}
           />
         ))}
         {/* The next deck's place in the grid, the size of a deck's art. */}
