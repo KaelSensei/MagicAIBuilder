@@ -28,6 +28,7 @@ export const FIXED_PAGE_NAMESPACES = [
   "rules.comprehensive",
   "rules.gameChangers",
   "settings.account",
+  "settings.accountDeleted",
   "settings.apiKeys",
   "settings.notifications",
   "apiChangelog",

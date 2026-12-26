@@ -15,6 +15,9 @@ import { downloadTextFile } from "@/lib/download-text-file";
 import { requestAccountArchive } from "./account-archive-request";
 import { minutesFrom } from "./retry-after";
 
+/** The download button's id, where the deletion section links to. */
+export const DOWNLOAD_BUTTON_ID = "account-data-download";
+
 const ARCHIVE_MIME_TYPE = "application/json;charset=utf-8";
 
 type DownloadState =
@@ -65,6 +68,7 @@ export function AccountDataSection() {
       <p className="text-sm text-[var(--text-secondary)]">{t("free")}</p>
 
       <button
+        id={DOWNLOAD_BUTTON_ID}
         type="button"
         onClick={start}
         disabled={busy}
