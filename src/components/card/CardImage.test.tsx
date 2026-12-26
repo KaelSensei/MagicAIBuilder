@@ -33,4 +33,23 @@ describe("CardImage", () => {
     await user.unhover(screen.getByAltText("Sol Ring"));
     expect(overlay()).toHaveClass("opacity-0");
   });
+
+  // First visit, defects 16 and 24: a press opens the printings, and on a phone
+  // the mark, drawn after a tap, covered the "..." of a search result.
+  it("promises no add under the pointer: a press does not add the card", async () => {
+    const user = userEvent.setup();
+    render(
+      <CardImage
+        name="Sol Ring"
+        imageUri="/sol-ring.webp"
+        showOverlay
+        onClick={() => undefined}
+        actionName={(name) => `Choose a printing of ${name}`}
+      />
+    );
+
+    await user.hover(screen.getByAltText("Sol Ring"));
+
+    expect(screen.queryByText("+")).toBeNull();
+  });
 });

@@ -104,12 +104,12 @@ test.describe("Verifiable natural-language search", () => {
 
     await query.fill(EDITED_QUERY);
     await page.getByRole("button", { name: "Search this query" }).click();
-    await expect(page.getByRole("button", { name: "Add Brainstorm to deck" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Choose a printing of Brainstorm" })).toBeVisible();
     expect(scryfallQueries).toEqual([EDITED_QUERY]);
     expect(cardPosts).toEqual([]);
 
     await page.getByRole("button", { name: "Back to syntax search" }).click();
     await expect(page.getByTestId("search-input")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Add Brainstorm to deck" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Choose a printing of Brainstorm" })).toBeVisible();
   });
 });

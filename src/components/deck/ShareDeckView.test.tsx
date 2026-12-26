@@ -524,7 +524,7 @@ describe("ShareDeckView against computeDeckStats", () => {
       "CMC moy.",
       "Terrains",
       "Créatures",
-      "Rampe",
+      "Accélération de mana",
       "Pioche",
       "Retrait",
       "Game Changers",

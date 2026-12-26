@@ -9,7 +9,7 @@
     "enchantment": "Enchantements",
     "planeswalker": "Planeswalkers",
     "land": "Terrains",
-    "ramp": "Rampe",
+    "ramp": "Accélération de mana",
     "draw": "Pioche",
     "removal": "Retraits",
     "boardWipe": "Destructions de masse",
@@ -44,14 +44,14 @@
       "comboFloorSkipped": "Combos à deux cartes : non vérifiés. La recherche de combos commence quand le commandant et le deck principal comptent ensemble {minimum, number} cartes différentes.",
       "tooFewCards": "Cette liste a {count, plural, one {# carte} other {# cartes}} : trop peu de cartes pour la partie heuristique, donc seules les règles officielles ci-dessus fixent l'estimation.",
       "term": {
-        "ramp": "rampe",
+        "ramp": "accélération de mana",
         "draw": "pioche",
         "removal": "retrait",
         "winSpeed": "vitesse de victoire",
         "avgCmc": "valeur de mana moyenne"
       },
       "termReads": {
-        "ramp": "Le terme {term} vaut {score} avec {value, plural, one {# carte de rampe} other {# cartes de rampe}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
+        "ramp": "Le terme {term} vaut {score} avec {value, plural, one {# carte d’accélération de mana} other {# cartes d’accélération de mana}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
         "draw": "Le terme {term} vaut {score} avec {value, plural, one {# carte de pioche} other {# cartes de pioche}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
         "removal": "Le terme {term} vaut {score} avec {value, plural, one {# carte de retrait} other {# cartes de retrait}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
         "boardWipes": "Le terme {term} vaut {score} avec {value, plural, one {# destruction de masse} other {# destructions de masse}} ; à {bound, number} ou moins, il vaudrait {wouldRead}.",
@@ -83,7 +83,7 @@
       "cancel": "Annuler"
     }
   },
-  "searchCommander": "Recherchez un commandant ci-dessus",
+  "searchCommander": "Aucun commandant. Choisissez-en un dans la recherche.",
   "searchPartner": "Recherchez un {partnerLabel}",
   "zones": {
     "main": "Principal",
@@ -123,7 +123,7 @@
     "rename": "Cliquer pour renommer",
     "confirmRename": "Enregistrer le nom",
     "duplicate": "Dupliquer le deck",
-    "bulkEdit": "Édition groupée",
+    "bulkEdit": "Modifier en texte",
     "playtest": "Tester ce deck",
     "export": "Exporter le deck",
     "resizePanel": "Largeur du panneau de recherche",
@@ -135,7 +135,7 @@
   },
   "actionLabels": {
     "duplicate": "Dupliquer",
-    "bulkEdit": "Édition groupée",
+    "bulkEdit": "Modifier en texte",
     "playtest": "Tester",
     "export": "Exporter",
     "moreActions": "Plus d’actions"
@@ -265,11 +265,12 @@
   },
   "guest": {
     "title": "Deck invité.",
-    "description": "Enregistré uniquement dans ce navigateur. Avec un compte, vous pourrez l’y enregistrer et l’ouvrir partout.",
+    "description": "Enregistré uniquement dans ce navigateur.",
     "anotherTabTitle": "Ce deck invité est déjà ouvert dans un autre onglet.",
     "anotherTabDescription": "Créez un compte pour travailler sur plusieurs onglets sans risquer vos modifications.",
     "createAccount": "Créer un compte",
-    "dismiss": "Fermer le message du deck invité"
+    "dismiss": "Fermer le message du deck invité",
+    "withAccount": "Avec un compte, vous pourrez l’y enregistrer et l’ouvrir partout."
   },
   "loading": "Chargement du deck…",
   "saving": "Enregistrement…",
@@ -292,7 +293,7 @@
     "unreadableLink": "Ce lien n’est pas une carte que nous savons lire. Déposez ou collez une carte de Scryfall ou d’EDHREC, ou un nom de carte.",
     "lookupFailed": "La recherche de la carte n’a pas répondu ou n’a trouvé aucune carte. Rien n’a été ajouté.",
     "atCopyLimit": "{name} a déjà atteint sa limite d’exemplaires en {format}. Rien n’a été ajouté.",
-    "basicLandHeld": "{name} est déjà dans ce deck. Pour en changer le nombre, utilisez les boutons + et − de sa ligne en vue liste, ou l’édition groupée. Rien n’a été ajouté.",
+    "basicLandHeld": "{name} est déjà dans ce deck. Pour en changer le nombre, utilisez les boutons + et − de sa ligne en vue liste, ou « Modifier en texte ». Rien n’a été ajouté.",
     "file": "Impossible de déposer un fichier ici. Pour ajouter des cartes depuis un fichier, utilisez Importer."
   },
   "phoneToolbar": {

@@ -354,7 +354,7 @@ describe("DeckDetailsPanel", () => {
 
       expect(
         within(target).getByRole("button", { pressed: true })
-      ).toHaveAccessibleName("Bracket 2 : Croiseur de bataille");
+      ).toHaveAccessibleName("Bracket 2 : Battlecruiser");
       expect(
         within(target).getByRole("button", { name: "Bracket 3 : Affrontement" })
       ).toBeInTheDocument();

@@ -118,7 +118,7 @@ describe("GeneratedDeckCorrections", () => {
         locale: "fr",
         bracket: 2,
         limit: 0,
-        text: "Retrait de Rhystic Study : un Game Changer, et le Bracket 2 (Croiseur de bataille) n’en autorise aucun",
+        text: "Retrait de Rhystic Study : un Game Changer, et le Bracket 2 (Battlecruiser) n’en autorise aucun",
       },
       {
         locale: "fr",

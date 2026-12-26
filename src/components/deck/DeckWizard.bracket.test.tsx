@@ -24,14 +24,14 @@ interface StepLabels {
 /** Wizard labels needed to walk to the bracket step, per locale. */
 const STEP_LABELS: Readonly<Record<TestLocale, StepLabels>> = {
   en: {
-    budget: "Budget < $50 per card",
+    budget: "Budget No card over $50",
     next: "Continue",
     color: "Blue",
     strategy: /Control Counter and control/,
     bracketTitle: "Power level?",
   },
   fr: {
-    budget: "Budget < 50 $ par carte",
+    budget: "Budget Aucune carte à plus de 50 $",
     next: "Continuer",
     color: "Bleu",
     strategy: /Contrôle Contrer et contrôler/,
@@ -104,7 +104,7 @@ describe("DeckWizard bracket step", () => {
     ).toHaveTextContent("Ni Game Changers");
     expect(
       screen.getByRole("button", {
-        name: /Catégorie 2 : Croiseur de bataille \(bracket 2\)/,
+        name: /Catégorie 2 : Battlecruiser \(bracket 2\)/,
       })
     ).toHaveTextContent("Ni Game Changers");
     expect(

@@ -211,11 +211,16 @@ describe("selecting several cards of the main deck", () => {
     await press("Sélectionner Sol Ring");
 
     await press("Catégorie");
-    await userEvent.click(await screen.findByRole("button", { name: "Rampe" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Accélération de mana" })
+    );
 
     await waitFor(() =>
       expect(toasts()).toEqual([
-        ["success", "9 cartes sont maintenant dans la catégorie Rampe."],
+        [
+          "success",
+          "9 cartes sont maintenant dans la catégorie Accélération de mana.",
+        ],
       ])
     );
   });

@@ -157,7 +157,7 @@ test(
     await expect(playtest.getByText("Champ de bataille (0)")).toBeVisible();
     await expect(
       playtest.getByText(
-        /^Annulé : « Vous avez déplacé Fixture Card \d+ de votre main vers le champ de bataille »$/
+        /^Annulé\s: «\sVous avez déplacé Fixture Card \d+ de votre main vers le champ de bataille\s»$/
       )
     ).toBeInViewport({ ratio: 1 });
     expect(await badControls(playtest)).toEqual([]);
@@ -169,7 +169,7 @@ test(
     await redo.click();
     await expect(playtest.getByText("Champ de bataille (1)")).toBeVisible();
     await expect(bar.getByRole("status")).toHaveText(
-      /^Rétabli : « Vous avez déplacé Fixture Card \d+ de votre main vers le champ de bataille »$/
+      /^Rétabli\s: «\sVous avez déplacé Fixture Card \d+ de votre main vers le champ de bataille\s»$/
     );
     await expect(redo).toBeDisabled();
 
@@ -222,8 +222,8 @@ test(
     expect(saved.ok(), await saved.text()).toBe(true);
     await openPhonePage(page, `/fr/builder/${deckId}`);
     await showPhoneStatistics(page, "fr");
-    await page.getByRole("button", { name: "Liste des snapshots" }).click();
-    const play = page.getByRole("button", { name: "Tester ce snapshot" });
+    await page.getByRole("button", { name: "Liste des versions" }).click();
+    const play = page.getByRole("button", { name: "Tester cette version" });
     await expect(play).toBeVisible();
     const box = await play.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(TOUCH_TARGET);
@@ -300,7 +300,7 @@ test(
       playtest.getByText("Vous faites un mulligan, mais le guide garde.")
     ).toBeInViewport({ ratio: 1 });
     await expect(
-      playtest.getByText(/^Bracket 3, première main de sept : \+7,2/)
+      playtest.getByText(/^Bracket 3, première main de sept\s: \+7,2/)
     ).toBeVisible();
     expect(await badControls(playtest)).toEqual([]);
     await expectNoHorizontalScroll(page);
@@ -315,7 +315,7 @@ test(
     await playtest.getByRole("button", { name: "Terminer l’exercice" }).click();
 
     await expect(
-      playtest.getByText(/^1 sur 2 réponses comme le guide : 50/)
+      playtest.getByText(/^1 sur 2 réponses comme le guide\s: 50/)
     ).toBeVisible();
     expect(await badControls(playtest)).toEqual([]);
     await expectNoHorizontalScroll(page);

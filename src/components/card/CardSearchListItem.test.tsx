@@ -1,5 +1,5 @@
 /**
- * A search result's row in list view. Its add icon is revealed on hover only
+ * A search result's row in list view. Its arrow is revealed on hover only
  * where the device can hover; a touch user sees it at once, and a keyboard
  * user sees it when the row has focus (I-117 requirement 6.2).
  *
@@ -13,12 +13,33 @@ import { renderWithProviders } from "@/test/render";
 import { aScryfallCard } from "@/test/builders/scryfall";
 
 describe("CardSearchListItem", () => {
-  it("shows the add icon on a touch screen and hides it until hover or focus only where the device can hover", () => {
+  it("says that a press opens the printings, or fills the place searched for", () => {
+    const { rerender } = renderWithProviders(
+      <CardSearchListItem card={aScryfallCard({ name: "Sol Ring" })} />
+    );
+    expect(screen.getByRole("button")).toHaveAccessibleDescription(
+      "Choose a printing of Sol Ring"
+    );
+
+    rerender(
+      <CardSearchListItem
+        card={aScryfallCard({ name: "Sol Ring" })}
+        press="commander"
+      />
+    );
+    expect(screen.getByRole("button")).toHaveAccessibleDescription(
+      "Choose Sol Ring as commander"
+    );
+  });
+
+  it("shows the row's arrow on a touch screen and hides it until hover or focus only where the device can hover", () => {
     renderWithProviders(
       <CardSearchListItem card={aScryfallCard({ name: "Sol Ring" })} />
     );
 
-    const icon = screen.getByRole("button").querySelector("svg.lucide-plus");
+    const icon = screen
+      .getByRole("button")
+      .querySelector("svg.lucide-chevron-right");
     expect(icon).not.toBeNull();
     expect(icon).not.toHaveClass("opacity-0");
     expect(icon).toHaveClass(

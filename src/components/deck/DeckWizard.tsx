@@ -33,13 +33,13 @@ import { useLocalizedCardText } from "@/hooks/useLocalizedCardText";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { getListedImageUri } from "@/lib/scryfall/images";
 import type { BracketLevel } from "@/lib/deck/types";
-import { createDeckPlan } from "@/lib/ai/deck-plan";
 import { deckBuildFailureMessageKey } from "@/lib/ai/build-failure";
 import { buildStepMessageKey, type BuildStep } from "@/lib/ai/build-step";
 import type { BuildRequest } from "@/app/api/ai/build/types";
 import type { ShownBuildVerdict } from "@/lib/ai/build-verdict";
 import { BuildVerdictPanel } from "./BuildVerdictPanel";
 import { CommanderOnlyDeckButton } from "./CommanderOnlyDeckButton";
+import { DeckWizardPlan } from "./DeckWizardPlan";
 import { OwnedCommanderPicker } from "./OwnedCommanderPicker";
 import { ReproductionLine } from "./ReproductionLine";
 import { UnfinishedDeckNotice } from "./UnfinishedDeckNotice";
@@ -515,73 +515,6 @@ function StepCommander({
       >
         {t("wizard.skipLetAI")}
       </button>
-    </div>
-  );
-}
-
-function StepPlan({ request }: { readonly request: BuildRequest }) {
-  const t = useTranslations("deck");
-  const plan = createDeckPlan(request);
-
-  return (
-    <div className="grid gap-3 w-full max-w-lg mx-auto sm:grid-cols-2">
-      <section className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4 sm:col-span-2">
-        <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
-          {t("wizard.planGameplan")}
-        </h3>
-        <p className="text-sm leading-relaxed text-[var(--text-primary)]">
-          {plan.gameplan}
-        </p>
-      </section>
-
-      <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-        <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
-          {t("wizard.planWinConditions")}
-        </h3>
-        <ul className="space-y-2 text-sm text-[var(--text-primary)]">
-          {plan.winConditions.map((condition) => (
-            <li key={condition} className="flex gap-2">
-              <span className="text-[var(--accent-text)]">•</span>
-              <span>{condition}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-        <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
-          {t("wizard.planRoles")}
-        </h3>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-          {plan.roles.map(({ role, target }) => (
-            <div
-              key={role}
-              className="flex justify-between gap-2 text-[var(--text-secondary)]"
-            >
-              <span>{role}</span>
-              <span className="font-medium text-[var(--text-primary)]">
-                {target}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:col-span-2">
-        <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
-          {t("wizard.planConstraints")}
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          {plan.constraints.map((constraint) => (
-            <span
-              key={constraint}
-              className="rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--background)] px-2.5 py-1 text-xs text-[var(--text-secondary)]"
-            >
-              {constraint}
-            </span>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
@@ -1091,7 +1024,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                         onComplete={onComplete}
                       />
                     )}
-                    {step === 6 && <StepPlan request={buildRequest()} />}
+                    {step === 6 && <DeckWizardPlan request={buildRequest()} />}
                   </motion.div>
                 </AnimatePresence>
               )}

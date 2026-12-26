@@ -92,6 +92,7 @@ export function Capabilities() {
           description={t("share.description")}
           detail={t("share.detail")}
           links={[
+            { label: t("share.precons"), href: "/precons" },
             { label: t("share.gameChangers"), href: "/rules/game-changers" },
             { label: t("share.rules"), href: "/rules/comprehensive" },
           ]}

@@ -176,4 +176,21 @@ describe("ImportFromUrlTab when the deck cannot be imported", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/Failed to fetch/)).not.toBeInTheDocument();
   });
+
+  it("says a TappedOut address cannot be read as soon as it is typed, and gives the way out", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<ImportFromUrlTab format="commander" />, { locale: "fr" });
+
+    await user.type(
+      screen.getByRole("textbox", { name: /publicId moxfield/ }),
+      "https://tappedout.net/mtg-decks/my-deck/"
+    );
+
+    expect(
+      screen.getByText(
+        "Ce site bloque les accès automatiques. Ouvrez le deck dans votre navigateur, copiez sa liste, puis collez-la dans l’onglet Texte brut."
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/TappedOut détecté/)).not.toBeInTheDocument();
+  });
 });

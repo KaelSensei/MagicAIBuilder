@@ -34,6 +34,7 @@ import { useDecksListingPreferences } from "@/hooks/useDecksListingPreferences";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { DeckListTable } from "@/components/deck/DeckListTable";
 import { DecksHomeActions } from "@/components/deck/DecksHomeActions";
+import { DecksHomeLinks } from "@/components/deck/DecksHomeLinks";
 import { DecksHomeControls } from "@/components/deck/DecksHomeControls";
 import { DeckComparisonPanel } from "@/components/deck/DeckComparisonPanel";
 import { useLibraryCardSearch } from "@/hooks/useLibraryCardSearch";
@@ -441,6 +442,7 @@ export default function DecksPage() {
               />
             </div>
           </div>
+          <DecksHomeLinks />
           {/* The search, the view and the sort belong to the two screens that have decks. */}
           {hasDecksToSearch && (
             <div className="flex flex-wrap items-center gap-2">

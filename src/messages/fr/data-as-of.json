@@ -1,9 +1,9 @@
 {
   "label": "Données en date du",
-  "rulesDated": "Règles : {date}",
+  "rulesDated": "Règles du {date}",
   "rulesAbsent": "Date des règles : non enregistrée",
-  "pricesStored": "Prix : USD enregistrés avec chaque carte",
-  "pricesDated": "Prix : USD enregistrés le {date}",
-  "cardDataPending": "Données des cartes : pas chargées depuis le fichier quotidien",
-  "cardDataLoaded": "Données des cartes : chargées le {date}"
+  "pricesStored": "Prix en dollars, enregistrés avec chaque carte",
+  "pricesDated": "Prix en dollars, enregistrés le {date}",
+  "cardDataPending": "Données des cartes : date non enregistrée",
+  "cardDataLoaded": "Données des cartes chargées le {date}"
 }

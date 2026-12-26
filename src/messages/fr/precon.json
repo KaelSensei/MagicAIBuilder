@@ -23,7 +23,7 @@
       "playStyles": "Styles de jeu",
       "routes": "Comment il gagne",
       "pilotLoad": "Difficulté de pilotage",
-      "bracketFloors": "Plancher de bracket",
+      "bracketFloors": "Bracket minimum",
       "priceVsSealed": "Valeur à l'unité et prix scellé",
       "firstBundleCost": "Coût d'une première amélioration"
     },

@@ -28,3 +28,15 @@ export const FLAT_PANELS_CLASS =
  * panels, so the end of its content stops there.
  */
 export const MOBILE_PANEL_CLASS = "max-lg:min-h-0 max-lg:flex-1";
+
+/**
+ * How the search panel scrolls. On a phone its controls took all but 140 px of
+ * the panel, less than one card, so there the whole panel scrolls and the
+ * results get its full height. From `md` up the results scroll under controls
+ * that stay.
+ */
+export const SEARCH_PANEL_SCROLL_CLASS =
+  "overflow-hidden max-md:overflow-y-auto";
+
+/** The results in that panel. */
+export const SEARCH_RESULTS_SCROLL_CLASS = "md:flex-1 md:overflow-y-auto";

@@ -126,7 +126,7 @@ describe("the bracket audit — in French", () => {
     );
 
     const ramp = within(audit).getByRole("listitem", {
-      name: "Rampe, note 2",
+      name: "Accélération de mana, note 2",
     });
     const gameChangers = within(audit).getByRole("listitem", {
       name: "Game Changers",
@@ -158,8 +158,12 @@ describe("the bracket audit — in French", () => {
         "Valeur de mana moyenne : 3,65 face aux seuils 2,5 / 3 / 3,5 ; plus c'est bas, plus c'est fort ; une valeur égale à un seuil le franchit."
       ).length
     ).toBeGreaterThan(0);
-    const ramp = within(audit).getByRole("listitem", { name: "Rampe, note 2" });
-    expect(definitionOf(ramp, "Cartes de rampe")).toHaveTextContent(
+    const ramp = within(audit).getByRole("listitem", {
+      name: "Accélération de mana, note 2",
+    });
+    expect(
+      definitionOf(ramp, "Cartes d’accélération de mana")
+    ).toHaveTextContent(
       "Compté par nos règles sur le texte Oracle : categories/ramp."
     );
     expect(definitionOf(ramp, "Valeur de mana moyenne")).toHaveTextContent(
@@ -194,7 +198,9 @@ describe("the bracket audit — in French", () => {
         "Retrait, chaque destruction de masse comptant pour 1,5 : 6 face aux seuils 4 / 7 / 10 ; plus il y en a, plus c'est fort ; une valeur égale à un seuil ne le franchit pas."
       )
     ).toBeInTheDocument();
-    const ramp = within(audit).getByRole("listitem", { name: "Rampe, note 2" });
+    const ramp = within(audit).getByRole("listitem", {
+      name: "Accélération de mana, note 2",
+    });
     expect(definitionOf(ramp, "Valeur de mana moyenne")).toHaveTextContent(
       "D'après les informations imprimées sur les cartes (Scryfall), sans date enregistrée."
     );
