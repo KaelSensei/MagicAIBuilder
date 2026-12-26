@@ -35,7 +35,11 @@
 
 ### Latest delivery
 
-- 2026-12-26: release 0.3.0, #2343 to #2377, no migration.
+- 2026-12-26: release 0.3.0, #2343 to #2384, no migration; #2385 (test only) is on `dev`.
+- 2026-12-26, evening, #2378 to #2385:
+  - #2384: a card is found by its French name (I-11); #2382: the methods page (I-34 slice 3).
+  - #2380: the last defects of a first visit.
+  - #2378 and #2383: the required check and the browser suite run in parallel.
 - 2026-12-26, #2356 to #2377:
   - #2360 and #2367: "Why?" beside a warning (I-27 slices 1 to 5).
   - #2361 and #2372: a bought precon joins the collection, and a precon's link has an image (I-17).
