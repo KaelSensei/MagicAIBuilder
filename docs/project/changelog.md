@@ -9,9 +9,43 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-26
+
+No database migration.
+
+### 2026-12-26: a warning explains its rule, a precon joins the collection in one press, saving waits while the site is down, a player deletes their account, a public deck shows on another site, the site has a glossary and a "What's new" page, every control is a thumb's size, and the defects of a first visit are fixed
+
+- **"Why?"** beside a warning explains the rule behind it, with its number and source: colour identity, singleton, deck size, ban list, in Commander and Brawl (I-27 slices 1 to 4, #2360), then the brackets, the Game Changers and the target bracket (slice 5, #2367). The French texts await a second reader (slice 6).
+- **"I bought this precon"** adds a box's cards to the collection, in its printings; one undo takes back only what the box added (I-17, #2361). A link to a precon or to its line previews with an image of its own (#2372).
+- **Saving pauses while the site is down.** The last edit stays on screen and is sent again; more clicks are refused in words; nothing is saved twice (I-71 slice 11, partly, #2356).
+- **Account deletion** in the settings, with the password or a recent Google sign-in as proof. Other players keep their replies and their copies, without the deleted name (I-38 slice 5, and 3 partly, #2365). A Google deletion was not tried with a real Google account.
+- **Embed.** `/embed/deck/<id>` shows a public deck in another site's page: no script, no cookie, no tracking. It is the one address that can be framed (I-36 slice 3, partly, #2366).
+- **Glossary**, `/help/glossary`: 21 words, each with whose definition it is and its source (I-64 slice 2, partly, #2375). **What's new**, `/whats-new`, with an Atom feed (I-52 slice 6, #2368).
+- **On a phone**, one bar holds Search, Quick add, Layout, Undo and More (I-37 slice 7, #2357). Every page a visitor or a player can open is in the phone gate, in English and French, and `/api-changelog` no longer answers 404 (I-117 slices 6 and 7, #2369). Controls are 44 px and field text 16 px on touch screens, so Safari does not zoom the page (#2373). Checked in browsers set to phone sizes, not on a real iPhone.
+- **Statuses** of the search, card rows, the playtest, sign-in and toasts are told by icon and words (I-49 slice 7, #2359 and #2371); a chosen colour filter carries a check (slice 10, #2363).
+- **The landing page's three starts** have one size, and an import names the guest deck it joins and the commander it replaces (I-39 slice 7, #2374).
+- **First-visit defects**, found by walking the site as a new player. In the import and the builder (#2376): tall dialogs scroll, a cancelled import leaves no empty deck, French headings are read, a line of 0 copies is left out and named, the Commander search ends with the pick, and Undo brings the previous commander back. On the account and the pages (#2377): a username is chosen in the settings, sign-in and sign-up errors are in the player's language, a mistyped address shows the site's own page, and a deck shared by link is no longer called public.
+- **Rules.** A colourless Brawl commander admits basic lands of one type (CR 903.12e, #2364).
+- **Collection.** The deck's panel no longer shows a number of proxies the site does not know, and long card names wrap (#2371).
+- The AI suggestions and the draw odds load on demand (I-71 slice 7, #2362). Unit tests wait up to five seconds for a page to settle (#2358, #2367). `git-prune.sh` plans and asks before it deletes (#2370).
+
+### 2026-12-25 and 2026-12-26: a new player opens an official deck without an account, five precons have their page, a panel shows the card under the pointer, a tablet has two panels, statuses are told by icon and words, and every page is lighter
+
+- **Sample decks.** The landing page offers a visitor three equal starts: a guest deck, a list to import, a sample. A sample is Calling All Angels or Tramplesaurus Rex, two official lists chosen by us, not a measured level. It opens in one press, signed out or signed in, as a labelled copy. A guest deck that holds cards is set aside in the browser first and can be opened again; an unchanged sample is replaced (I-39 slices 7 and 8, #2354). Decks set aside stay in that browser and are not offered to the account at sign-in.
+- **The five Foundations Commander decks** fill the precon catalogue: 100 cards each, read once from MTGJSON 5.3.0+20261225 under its MIT licence (notice in `LEGAL.md`). Their names and counts equal Wizards' own page, and Scryfall knows the 326 printings, all legal in Commander (I-67 slice 13, partly, #2352).
+- **Each precon has a page**, `/precons/<id>`: the full list, the commander's picture, "Open as my own deck", and "What I changed", which compares a deck the player chooses with the sealed list, by card name (I-17 slice 2, #2355). `/precons/lines/<set code>` puts the decks of one line side by side (I-106 slice 2, #2343).
+- In the builder, a **card panel** (key P) shows the card reached by pointer or keyboard, in every view, from 1024 px (I-37 slice 4, #2350).
+- A tablet held upright (768 to 1023 px) shows two panels, the deck beside the search or the statistics; `/` brings the search back on a phone and a tablet (I-117 slice 8, #2348).
+- Statuses are told by an icon and words as well as a colour, readable in both themes: the deck's panels and warnings (#2344), the import, the wizard and the deck dialogs (#2345), the collection, the community pages and the settings (#2351). The rest is I-49 slice 7.
+- Every page's first load is about 38 kB lighter, compressed: the error recorder arrives once the page is idle, so an error before that is reported without a replay. The builder goes from about 493 to 454 kB, and its budget from 493,600 to 457,700 bytes (I-71 slice 7, #2349).
+- The first images of a profile, My Decks, the collection and both table views load with the page, the others as the reader reaches them (I-71 slice 7, #2353). The time gained was not measured on a real phone.
+- An address that names no file answers 404 instead of 500 (#2346). The fault was seen on the live site and did not show on the test build: check `/sw.js` after the release.
+- Six of the seven SonarCloud findings on release 0.2.0 are cleared (#2347); the seventh asks for an API Next.js still calls experimental.
+- Released: 0.2.0 on 2026-12-25, `dev` to `staging` by #2342 (419 browser tests passed) and `staging` to `main` by #2339, with no migration. By the owner's decision, the production database was not checked for that release.
+
 ## [0.2.0] — 2026-12-25
 
-The first numbered release since 0.1.0: everything below, down to that version. No database migration beyond those already in production.
+The first numbered release since 0.1.0: everything below, down to that version, and #2340 (quick add, no change on screen) and #2341 (the page the server sent stays on screen when the session arrives early). No database migration beyond those already in production.
 
 ### 2026-12-24 and 2026-12-25: Duel Commander is a format, opening hands are simulated and compared with a saved version, the deck shows as a table, a change of copies can be undone, the collection filters by set, quick add opens another deck and runs commands, a deck can be read with no connection, and the pages are lighter
 

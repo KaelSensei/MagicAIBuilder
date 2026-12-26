@@ -29,6 +29,11 @@
 import type { Release } from "@/lib/whats-new/release-note";
 import { RELEASE_0_1_0 } from "./v0-1-0";
 import { RELEASE_0_2_0 } from "./v0-2-0";
+import { RELEASE_0_3_0 } from "./v0-3-0";
 
 /** Every release that brought something to players, newest first. */
-export const RELEASES: readonly Release[] = [RELEASE_0_2_0, RELEASE_0_1_0];
+export const RELEASES: readonly Release[] = [
+  RELEASE_0_3_0,
+  RELEASE_0_2_0,
+  RELEASE_0_1_0,
+];

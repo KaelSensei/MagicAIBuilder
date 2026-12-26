@@ -106,14 +106,14 @@ PreconComparison  lineId, decks[], rows[]{row, cells[]}
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                       | Depends on                    |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| 1   | `comparePrecons` read model: colour identity, sealed list size and the I-77 floors the sealed list trips; `notComputedYet` cells for the rest Done (#1655). | I-17 slice 1; I-77 slice 1    |
-| 2   | The signed-out comparison page per product line, with entry points from the catalogue; English and French                                                   | 1                             |
-| 3   | Play styles and the route line                                                                                                                              | 2; I-54 slice 2; I-65 slice 3 |
-| 4   | Pilot load band with its factors                                                                                                                            | 2; I-99 slice 3               |
-| 5   | Singles value against sealed price, and the first bundle's cost                                                                                             | 2; I-32 slice 2; I-17 slice 5 |
-| 6   | Entry points from I-39's sample decks and I-54's next steps                                                                                                 | 2; I-39 4.2; I-54 slice 3     |
+| #   | Slice                                                                                                                                                                                                                     | Depends on                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| 1   | `comparePrecons` read model: colour identity, sealed list size and the I-77 floors the sealed list trips; `notComputedYet` cells for the rest Done (#1655).                                                               | I-17 slice 1; I-77 slice 1    |
+| 2   | The signed-out comparison page per product line, with entry points from the catalogue; English and French _(done 2026-12-25, #2343: `/precons/lines/<set code>`; its first line, Foundations Commander, came with #2352)_ | 1                             |
+| 3   | Play styles and the route line                                                                                                                                                                                            | 2; I-54 slice 2; I-65 slice 3 |
+| 4   | Pilot load band with its factors                                                                                                                                                                                          | 2; I-99 slice 3               |
+| 5   | Singles value against sealed price, and the first bundle's cost                                                                                                                                                           | 2; I-32 slice 2; I-17 slice 5 |
+| 6   | Entry points from I-39's sample decks and I-54's next steps                                                                                                                                                               | 2; I-39 4.2; I-54 slice 3     |
 
 No slice can start now: slice 1 waits for I-17 slice 1's catalogue and I-77 slice 1's floors.
 
@@ -332,7 +332,7 @@ This file is the record from the start; nothing was moved from the roadmap, whos
 ### Scope
 
 - [ ] `comparePrecons`, a read model over the catalogue with labelled cells and `notComputedYet` (slice 1).
-- [ ] The signed-out comparison page per product line (slice 2); play styles and the route line (slice 3).
+- [ ] The signed-out comparison page per product line (slice 2); play styles and the route line (slice 3). Slice 2 is done (#2343, first line in #2352).
 - [ ] Later: the pilot load band (slice 4); singles value against sealed price and the first bundle's cost (slice 5); entry points from the first run and the commander finder (slice 6).
 - [ ] Added 2026-11-20 (nineteenth pass), for slice 5 and open question 2: Wizards' MSRP may be shown as "list price at release (Wizards, date)", in USD only and never converted ([I-96](i96-two-labelled-prices-and-no-conversion.md)); it is never called a market price and no ratio is drawn from it. Until [I-32](i32-seller-handoff-and-affiliate-carts.md) has a market source, MSRP is the only sealed figure. Wizards lists "Commander Deck: $74.99" and "Collector's Edition Commander Deck: $159.99" for Star Trek ([Collecting Star Trek](https://magic.wizards.com/en/news/feature/collecting-star-trek), 2026-10-20), while market prices for the same decks disagree by source and date (search summary); read 2026-11-20. A Collector's Edition is an edition of the same list ([I-17](i17-precon-path-and-tiered-upgrades.md)'s line), so a line shows four decks with two editions each.
 - [ ] Added 2026-11-20 (nineteenth pass), evidence for the gift buyer: a non-playing parent asks Archidekt's forum for "a good Christmas present for my son" (13 years old, a $100 limit; [thread 18116662](https://archidekt.com/forum/thread/18116662), read 2026-11-20), and the replies point to a precon and two budget lists. Building a whole deck as a gift is [I-108](i108-decks-built-for-someone-else-the-brief-and-the-handover.md)'s.
