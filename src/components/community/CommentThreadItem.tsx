@@ -84,7 +84,7 @@ export function CommentThreadItem({
           onCancel={() => setMode("read")}
         />
       ) : (
-        <p className="text-sm text-[var(--text-secondary)] whitespace-pre-wrap">
+        <p className="text-sm text-[var(--text-secondary)] whitespace-pre-wrap wrap-anywhere">
           {comment.body}
         </p>
       )}
