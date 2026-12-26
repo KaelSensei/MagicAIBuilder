@@ -108,7 +108,9 @@ export function UserMenu() {
       {open && (
         <div
           className={cn(
-            "absolute right-0 top-full mt-2 z-50 w-56 bg-[var(--surface)] border border-[var(--line)] rounded-lg shadow-lg py-1 [@media(pointer:coarse)]:[&_a]:min-h-11",
+            // The avatar stands on the left of the phone menu and on the right of
+            // the header: the list opens towards the page in both.
+            "absolute left-0 lg:left-auto lg:right-0 top-full mt-2 z-50 w-56 bg-[var(--surface)] border border-[var(--line)] rounded-lg shadow-lg py-1 [@media(pointer:coarse)]:[&_a]:min-h-11",
             TOUCH_BUTTONS_INSIDE
           )}
         >
