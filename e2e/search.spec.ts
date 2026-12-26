@@ -123,6 +123,31 @@ test.describe("Card Search Flow", () => {
     ).toHaveCount(0);
   });
 
+  // I-49 requirement 2.6: a chosen colour is not told by its border's colour,
+  // its size or its opacity alone. The unit tests find the check in the button;
+  // this one checks that the search panel does not clip it.
+  test("a chosen colour carries a whole check mark, in the filters and in By Color", async ({
+    page,
+  }) => {
+    await openBuilder(page);
+    const checkOn = (color: string) =>
+      page.getByRole("button", { name: color, exact: true }).locator("svg");
+
+    await page.getByText("Show filters").click();
+    await page.getByRole("button", { name: "Blue", exact: true }).click();
+    await expect(checkOn("Blue")).toBeInViewport({ ratio: 1 });
+    await expect(checkOn("Red")).toHaveCount(0);
+
+    // The deck's "Group By Color" button has the same name.
+    await page
+      .getByRole("group", { name: "Search mode" })
+      .getByRole("button", { name: "By Color", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Red", exact: true }).click();
+    await expect(checkOn("Red")).toBeInViewport({ ratio: 1 });
+    await expect(checkOn("Blue")).toHaveCount(0);
+  });
+
   // I-04 accessibility bundle 5 (WCAG 2.2 SC 2.4.7): the turn-over button of
   // a double-faced card stayed at opacity 0 until a pointer hovered the card.
   // The unit tests read its classes; this one reads what Chromium draws.

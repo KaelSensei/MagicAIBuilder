@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { SelectedMark } from "@/components/ui/SelectedMark";
 import { cn } from "@/components/ui/utils";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
 
@@ -40,7 +41,7 @@ export function BuilderColorSearchPicker({
             key={code}
             onClick={() => onToggle(code)}
             className={cn(
-              "w-9 h-9 rounded-full transition-all border-2 p-0.5",
+              "relative w-9 h-9 rounded-full transition-all border-2 p-0.5",
               selected.includes(code)
                 ? "border-[var(--accent)] scale-110"
                 : "border-transparent opacity-50 hover:opacity-100"
@@ -54,6 +55,7 @@ export function BuilderColorSearchPicker({
               alt={label}
               className="w-full h-full"
             />
+            {selected.includes(code) && <SelectedMark />}
           </button>
         );
       })}

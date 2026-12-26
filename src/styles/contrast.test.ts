@@ -32,6 +32,10 @@ import { contrastRatio, relativeLuminance } from "@/lib/a11y/palette";
  * nothing may depend on seeing it, and it is held only to stay fainter than
  * `--border`.
  *
+ * `--accent` is also the fill of a chosen toggle's mark (`ui/SelectedMark`), a
+ * state indicator, so it is held to 3:1 on the four surfaces as well (I-49
+ * requirement 3.5). Its check is `--on-accent`, measured above.
+ *
  * `--focus-ring` draws the keyboard focus outline of every control, so it is
  * held to the same 3:1 on the same four surfaces (WCAG 2.2 SC 1.4.11 and
  * 2.4.7). Focus used to be drawn in `--accent`, which measured 2.76:1 on the
@@ -109,16 +113,25 @@ const CHROME_TOKENS = [
 ] as const;
 
 /** The status colours; a bracket borrows one of them. */
-const STATUS_ON_SURFACES = (
-  [
-    "--tone-success",
-    "--tone-info",
-    "--tone-warning",
-    "--tone-danger",
-    "--tone-special",
-  ] as const
-).flatMap((toneToken) =>
+const TONES = [
+  "--tone-success",
+  "--tone-info",
+  "--tone-warning",
+  "--tone-danger",
+  "--tone-special",
+] as const;
+
+const STATUS_ON_SURFACES = TONES.flatMap((toneToken) =>
   SURFACE_TOKENS.map((surfaceToken) => [toneToken, surfaceToken] as const)
+);
+
+/**
+ * The builder's bracket badge writes the number of the bracket it shows, and the
+ * target's when they differ, on the tint of the bracket shown (I-49 requirement
+ * 3.4). It lies on the `--background` of the stats panel.
+ */
+const BRACKET_NUMBERS_ON_BADGES = TONES.flatMap((numberToken) =>
+  TONES.map((badgeToken) => [numberToken, badgeToken] as const)
 );
 
 /** The status colours that have a fill and an outline for a notice. */
@@ -140,6 +153,9 @@ const TEXT_ON_FILLS = TONES_WITH_FILL.flatMap((toneToken) =>
     )
   )
 );
+
+/** The share of its tone in the bracket badge's tint: the `/10` of `BRACKET_BG`. */
+const BRACKET_BADGE_SHARE = 0.1;
 
 /** The share of its tone in a `-fill` token, from 0 to 1. */
 function fillShare(toneToken: string): number {
@@ -235,6 +251,38 @@ describe.each(THEMES)("$name theme tokens", ({ selector }) => {
         ratio,
         `${textToken} on ${toneToken}-fill over ${surfaceToken} (${fill}) is ${ratio.toFixed(2)}:1`
       ).toBeGreaterThanOrEqual(MIN_RATIO);
+    }
+  );
+
+  it.each(BRACKET_NUMBERS_ON_BADGES)(
+    "keeps a bracket number in %s readable on a badge tinted with %s",
+    (numberToken, badgeToken) => {
+      const number = colour(numberToken);
+      const badge = paintedOver(
+        colour(badgeToken),
+        colour("--background"),
+        BRACKET_BADGE_SHARE
+      );
+      const ratio = contrastRatio(number, badge);
+
+      expect(
+        ratio,
+        `${numberToken} (${number}) on a ${badgeToken} badge (${badge}) is ${ratio.toFixed(2)}:1`
+      ).toBeGreaterThanOrEqual(MIN_RATIO);
+    }
+  );
+
+  it.each(SURFACE_TOKENS)(
+    "draws the mark of a chosen toggle at 3:1 against %s",
+    (surfaceToken) => {
+      const mark = colour("--accent");
+      const background = colour(surfaceToken);
+      const ratio = contrastRatio(mark, background);
+
+      expect(
+        ratio,
+        `--accent (${mark}) on ${surfaceToken} (${background}) is ${ratio.toFixed(2)}:1`
+      ).toBeGreaterThanOrEqual(MIN_BOUNDARY_RATIO);
     }
   );
 
