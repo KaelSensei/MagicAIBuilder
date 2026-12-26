@@ -39,6 +39,8 @@ Write a status with its token: `text-[var(--tone-danger)]` for its words, `bg-[v
 
 A status is never told by its hue alone. Draw its icon with `StatusIcon` (`src/components/ui/StatusIcon.tsx`), which has a shape for each: a check for good, an "i" for information, a triangle for a warning, a crossed circle for an error. A screen reader does not hear it, so write the word beside it, in an `sr-only` text when the figure is enough for the eye. Bracket colours come from `src/components/deck/bracket-badge-styles.ts` and the number is always there.
 
+A chosen toggle is not told by a border's colour, a size or an opacity alone either. It shows a check: `SelectedMark` (`src/components/ui/SelectedMark.tsx`) on the corner of a picture, or Lucide's `Check` before a word. A filled background does as well, as on the filters' Any, All and Exact buttons.
+
 `pnpm lint` rejects a raw Tailwind status hue, such as `text-red-400`, in a component (`RAW_STATUS_HUE_BANS` in `eslint.config.mjs`). The few files it lets through are listed there with their reason: the star ratings, the bracket colours, the kinds of evidence and the toasts. For them `@theme` still maps the Tailwind names onto the tones, for shades 200 to 500 depending on the hue. `red-600` and `red-700` are fills under white text and stay allowed as `bg-red-600`, `bg-red-600/80` and `bg-red-700`.
 
 ### Mana
@@ -114,6 +116,7 @@ One indicator: a 2 px solid outline in `--focus-ring`, 2 px outside the control.
 | `rules-tab-styles.ts` (rules reference)             | Tabs: words on a hairline, a 2 px bar under the open one                            |
 | `layout/RouteSkeleton`, `deck/DeckShowcaseSkeleton` | The loading state of a page: its own columns and hairlines, empty, so nothing moves |
 | `deck/LibraryTool`                                  | A tool that opens under the library's toolbar when it is asked for                  |
+| `ui/SelectedMark`                                   | The check on the corner of a chosen picture toggle, such as a mana symbol           |
 | `deck/FilterToggle`                                 | One choice of a filter that takes several, such as a colour or a commander          |
 | `deck/DeckFilterBar`                                | A filter over a list on screen: its fields, its count, and a chip per active filter |
 | `deck/BulkSelectBar`                                | What acts on the ticked cards of a zone: select all, move, delete, done             |
@@ -133,13 +136,13 @@ Icons are Lucide, in the text's colour. An icon does not decorate a title.
 
 ## What the tests enforce
 
-| Test                                   | Fails when                                                                                                                                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/styles/contrast.test.ts`          | A text or a tone is under 4.5:1 on a surface or on a `-fill`, or `--border` or `--focus-ring` under 3:1, on any surface of a theme; a chrome token has a hue; `--line` is as strong as `--border` |
-| `src/styles/chrome-policy.test.ts`     | A component writes white on the accent fill, uses a violet, purple or indigo class, a `Sparkles` icon or an emoji, or reads a `var()` that `globals.css` does not define                          |
-| `src/styles/accent-not-text.test.ts`   | `--accent` colours a text. It is a fill; `--accent-text` is for copy                                                                                                                              |
-| `src/styles/focus-ring-policy.test.ts` | A component draws its own focus ring                                                                                                                                                              |
-| `src/styles/lumen-tokens.test.ts`      | A radius or a shadow token leaves the values above                                                                                                                                                |
-| `src/i18n/messages.test.ts`            | A locale file contains an em dash                                                                                                                                                                 |
+| Test                                   | Fails when                                                                                                                                                                                                                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/styles/contrast.test.ts`          | A text or a tone is under 4.5:1 on a surface or on a `-fill`, or `--border`, `--focus-ring` or the `--accent` of a mark under 3:1, on any surface of a theme; a bracket's number is under 4.5:1 on its badge; a chrome token has a hue; `--line` is as strong as `--border` |
+| `src/styles/chrome-policy.test.ts`     | A component writes white on the accent fill, uses a violet, purple or indigo class, a `Sparkles` icon or an emoji, or reads a `var()` that `globals.css` does not define                                                                                                    |
+| `src/styles/accent-not-text.test.ts`   | `--accent` colours a text. It is a fill; `--accent-text` is for copy                                                                                                                                                                                                        |
+| `src/styles/focus-ring-policy.test.ts` | A component draws its own focus ring                                                                                                                                                                                                                                        |
+| `src/styles/lumen-tokens.test.ts`      | A radius or a shadow token leaves the values above                                                                                                                                                                                                                          |
+| `src/i18n/messages.test.ts`            | A locale file contains an em dash                                                                                                                                                                                                                                           |
 
 The policy test exists because nothing else reports these: white on the accent fill cannot be read in the dark theme, and an undefined `var()` paints nothing while TypeScript and Tailwind stay silent. Violet, sparkles and emoji are the look this design replaced, and the test keeps them out.
