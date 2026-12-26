@@ -9,18 +9,14 @@ export const RELEASE_0_3_0: Release = {
       kind: "new",
       text: {
         en: "Try the site without an account: open a sample Commander deck in one press, start your own or import a list.",
-        fr: "Essayez le site sans compte : ouvrez un deck Commander d’exemple en un geste, commencez le vôtre ou importez une liste.",
-      },
-      link: {
-        href: "/",
-        label: { en: "Choose a start", fr: "Choisir un départ" },
+        fr: "Essayez le site sans compte : ouvrez un deck Commander d’exemple en un geste, commencez le vôtre ou importez une liste.",
       },
     },
     {
       kind: "new",
       text: {
         en: "Each precon has its page: read its full list, open it as your own deck and see what you have changed since.",
-        fr: "Chaque deck préconstruit a sa page : lisez sa liste, ouvrez-le comme votre deck et voyez ce que vous y avez changé.",
+        fr: "Chaque deck préconstruit a sa page : lisez sa liste, ouvrez-le comme votre deck et voyez ce que vous y avez changé.",
       },
       link: {
         href: "/precons",
@@ -31,14 +27,14 @@ export const RELEASE_0_3_0: Release = {
       kind: "new",
       text: {
         en: "You bought a precon? One press adds all its cards to your collection, and another takes them back.",
-        fr: "Vous avez acheté un précon ? Un geste ajoute toutes ses cartes à votre collection, un autre les retire.",
+        fr: "Vous avez acheté un précon ? Un geste ajoute toutes ses cartes à votre collection, un autre les retire.",
       },
     },
     {
       kind: "new",
       text: {
         en: "“Why?” explains a warning beside your deck: colour identity, banned cards, brackets, Game Changers.",
-        fr: "« Pourquoi ? » explique un avertissement à côté de votre deck : identité de couleur, cartes bannies, brackets, Game Changers.",
+        fr: "« Pourquoi ? » explique un avertissement à côté de votre deck : identité de couleur, cartes bannies, brackets, Game Changers.",
       },
     },
     {
@@ -95,7 +91,7 @@ export const RELEASE_0_3_0: Release = {
       kind: "fixed",
       text: {
         en: "Importing a list creates a deck only once you confirm, and reads French headings such as “Terrains”.",
-        fr: "Importer une liste ne crée un deck qu’une fois l’import confirmé, et reconnaît les titres français comme « Terrains ».",
+        fr: "Importer une liste ne crée un deck qu’une fois l’import confirmé, et reconnaît les titres français comme « Terrains ».",
       },
     },
     {
