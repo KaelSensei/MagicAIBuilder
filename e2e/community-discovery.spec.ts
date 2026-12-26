@@ -1,6 +1,11 @@
 import type { APIRequestContext } from "@playwright/test";
 import { test, expect, type SeededDecks } from "./fixtures";
-import { suppressOnboarding, visibleText } from "./helpers";
+import {
+  publishDeckThroughApi,
+  setCommanderThroughApi,
+  suppressOnboarding,
+  visibleText,
+} from "./helpers";
 
 /**
  * Seeds a public deck whose commanderName is set the way setCommander sets it,
@@ -14,21 +19,8 @@ async function seedCommanderDeck(
   commanderName: string
 ): Promise<string> {
   const id = await seededDeck.create({ name });
-
-  // The command zone has one write path; the deck PATCH refuses commanderName.
-  const seated = await request.patch(`/api/decks/${id}/command-zone`, {
-    data: {
-      removeCardIds: [],
-      clearCommandSlots: [],
-      addCards: [],
-      commandZone: { commanderName },
-    },
-  });
-  expect(seated.ok(), await seated.text()).toBe(true);
-  const published = await request.patch(`/api/decks/${id}`, {
-    data: { isPublic: true },
-  });
-  expect(published.ok(), await published.text()).toBe(true);
+  await setCommanderThroughApi(request, id, commanderName);
+  await publishDeckThroughApi(request, id);
   return id;
 }
 

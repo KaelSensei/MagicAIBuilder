@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { aDeckCard } from "@/test/builders/card";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { renderWithProviders } from "@/test/render";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { DeckComparisonPanel } from "./DeckComparisonPanel";
@@ -176,5 +177,41 @@ describe("DeckComparisonPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Compare decks" }));
 
     expect(await screen.findByText("$2.00 → $1.00")).toBeDefined();
+  });
+
+  // I-117 requirements 1.2 and 6.1: beside two long deck names the title had no
+  // room left, on a tablet and in a commander page's column, and lay under the
+  // first choice; the controls were 36 and 38 px high.
+  it("keeps its title out of the row of its choices, which share the width, a thumb high", async () => {
+    mockFetchDeck.mockResolvedValue({
+      cards: [aDeckCard({ id: "ring", name: "Sol Ring" })],
+    });
+    renderWithProviders(
+      <DeckComparisonPanel
+        decks={[
+          { id: "deck-a", name: "Control" },
+          { id: "deck-b", name: "Midrange" },
+        ]}
+      />
+    );
+    const compare = screen.getByRole("button", { name: "Compare decks" });
+
+    const choices = screen.getAllByRole("combobox");
+    expect(compare.parentElement).toContainElement(choices[0]);
+    expect(compare.parentElement).not.toContainElement(
+      screen.getByRole("heading", { name: "Compare decks" })
+    );
+    for (const choice of choices) {
+      expect(choice.closest("label")).toHaveClass("min-w-0", "sm:flex-1");
+    }
+    for (const control of [compare, ...choices]) {
+      expect(control).toHaveClass(TOUCH_MIN_HEIGHT);
+    }
+
+    fireEvent.click(compare);
+    const copies = await screen.findAllByRole("button", { name: /^Copy/ });
+    for (const copy of copies) {
+      expect(copy).toHaveClass(TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH);
+    }
   });
 });

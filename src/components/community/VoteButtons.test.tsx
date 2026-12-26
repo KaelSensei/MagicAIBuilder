@@ -3,6 +3,7 @@ import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { recordToasts } from "@/test/toast-recorder";
 import { recordedToasts } from "@/test/toast-text";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { VoteButtons } from "./VoteButtons";
 
 const raised = recordToasts();
@@ -42,6 +43,15 @@ describe("VoteButtons", () => {
   it("shows the current score", () => {
     renderButtons();
     expect(screen.getByText("3")).toBeDefined();
+  });
+
+  // I-117 requirement 6.1: two arrows of 26 px stood side by side with a link.
+  it("gives each arrow a thumb's size on a touch screen", () => {
+    renderButtons();
+
+    for (const arrow of screen.getAllByRole("button")) {
+      expect(arrow).toHaveClass(TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH);
+    }
   });
 
   it("marks the viewer's own vote as pressed", () => {
