@@ -127,7 +127,10 @@ async function openGuestBuilder(
   locale: TestLocale = "en"
 ): Promise<UserEvent> {
   renderGuestBuilder(saved, locale);
-  await screen.findByRole("heading", { level: 1, name: "Guest Deck" });
+  await screen.findByRole("heading", {
+    level: 1,
+    name: locale === "fr" ? "Deck invité" : "Guest Deck",
+  });
   return userEvent.setup();
 }
 
@@ -212,6 +215,23 @@ describe("an empty builder, on a first visit", () => {
     await openGuestBuilder({ cards: [aDeckCard({ name: "Sol Ring" })] });
 
     expectNoStartPanel();
+  });
+
+  it("names a guest deck nobody named in the player's language, and renames it from there", async () => {
+    renderGuestBuilder({}, "fr");
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Deck invité" })
+    );
+
+    expect(screen.getByDisplayValue("Deck invité")).toBeInTheDocument();
+    await user.keyboard("{Enter}");
+    expect(
+      await screen.findByRole("button", { name: "Deck invité" })
+    ).toBeInTheDocument();
+    // Left as it was, the default stays the stored one, so it follows a change of language.
+    expect(useDeckStore.getState().getActiveDeck()?.name).toBe("Guest Deck");
   });
 
   it("leaves the sideboard and considering tabs to their own lists", async () => {
