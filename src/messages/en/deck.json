@@ -1132,6 +1132,7 @@
     "addCommanderHint": "Add a commander to get suggestions",
     "retry": "Retry",
     "loadFailed": "The suggestions could not be loaded.",
+    "unavailable": "The AI may be unavailable for a few minutes. Your deck and everything else on this page still work.",
     "limits": {
       "buildAllowanceExhausted": "Monthly AI deck builds used up ({limit}). They reset on {date}. You can still build a deck by hand.",
       "suggestAllowanceExhausted": "Monthly AI suggestions used up ({limit}). They reset on {date}. Everything else keeps working.",
@@ -1716,7 +1717,29 @@
     "updatedAgo": "Updated <time>{ago}</time>",
     "updatedOn": "Updated <time>{date}</time>"
   },
+  "savingPause": {
+    "title": "Saving is paused",
+    "explanation": "The site could not save your last changes. They stay on this page and are sent again on their own: keep this page open.",
+    "unsaved": "Not saved yet: {names}",
+    "more": "{count, plural, one {# other change} other {# other changes}}",
+    "retry": "Try again now",
+    "retrying": "Trying again…",
+    "parts": {
+      "name": "the deck’s name",
+      "description": "the description",
+      "targetBracket": "the target bracket",
+      "manualBracket": "the manual bracket",
+      "budget": "the budget",
+      "tags": "the tags",
+      "format": "the format",
+      "commandZone": "the command zone"
+    }
+  },
   "sync": {
+    "savingPaused": "Saving is paused: your last changes are not saved yet. Keep this page open, they are sent again on their own.",
+    "editRefusedPaused": "Saving is paused, so this change was not made. Make it again once saving works.",
+    "savingRecovered": "Saving works again. All your changes are saved.",
+    "savingRecoveredPartly": "Saving works again, but at least one change could not be saved. Check your deck.",
     "conflictReloaded": "This deck was changed elsewhere (another tab or device). It has been reloaded; redo your last change if you still want it.",
     "guestNotKept": "Your browser refused to store this deck. It stays here until you close the page: export it to keep it.",
     "refreshFailed": "Could not refresh deck. Please retry.",

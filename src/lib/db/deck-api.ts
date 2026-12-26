@@ -345,6 +345,7 @@ export async function updateDeck(
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(patch),
+    signal: AbortSignal.timeout(DECK_WRITE_TIMEOUT_MS),
   });
   if (!res.ok) await handleApiError(res, "updateDeck");
   return res.json();

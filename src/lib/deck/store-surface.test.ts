@@ -35,6 +35,7 @@ const STATE_FIELDS = [
   "gameChangerNames",
   "groupBy",
   "isLibraryWhole",
+  "isSavingPaused",
   "isSyncing",
   "loadError",
   "notAsCommanderNames",
