@@ -141,7 +141,7 @@ export function ToastContainer() {
   const { polite, assertive } = byAnnouncement(toasts);
 
   return (
-    <div className="fixed safe-bottom-4 safe-right-4 z-[9999] flex flex-col pointer-events-none">
+    <div className="fixed safe-bottom-4 safe-right-4 z-[9999] flex flex-col pointer-events-none max-md:[body:has([data-phone-toolbar])_&]:mb-32">
       <div className="flex flex-col gap-2" aria-live="polite">
         <AnimatePresence>
           {polite.map((toast) => (

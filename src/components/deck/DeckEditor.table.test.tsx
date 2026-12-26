@@ -27,7 +27,7 @@ import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { setScreenWidth } from "@/test/screen-width";
 import { deckDisplaySheetCode } from "./DeckDisplaySheetSlot";
-import { DeckEditor } from "./DeckEditor";
+import { EditorUnderToolbar } from "./testing/editor-under-toolbar";
 import { mainSelectionBarCode } from "./MainSelectionBarSlot";
 import { deckFilterBarCode } from "./MainZoneToolbar";
 import { deckTableViewCode } from "./DeckTableViewSlot";
@@ -102,7 +102,7 @@ function OpenDeck() {
   return (
     <DndContext>
       {deck && (
-        <DeckEditor
+        <EditorUnderToolbar
           deck={deck}
           onRemoveCard={(id) => void removeCard(id)}
           onCardClick={onCardClick}
@@ -239,7 +239,7 @@ describe("the way to the table", () => {
     setScreenWidth(390);
     useDeckViewPreferencesStore.setState({ viewMode: "list" });
     openEditor();
-    await press("Deck view");
+    await press("Layout");
     const sheet = within(await screen.findByRole("dialog"));
 
     await userEvent.click(sheet.getByRole("button", { name: "Table view" }));

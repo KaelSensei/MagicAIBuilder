@@ -10,9 +10,9 @@ import {
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { QuickAdd } from "@/components/search/testing/quick-add";
 import { renderInBuilder } from "@/components/search/testing/render-in-builder";
 import { setupMsw } from "@/test/msw";
-import { QuickAddPaletteHost } from "./QuickAddPaletteHost";
 import { quickAddPaletteCode } from "./QuickAddPaletteSlot";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
@@ -61,7 +61,7 @@ describe("QuickAddPaletteHost", () => {
 
   it("opens with Ctrl+K and does not search a one-letter line", async () => {
     const user = userEvent.setup();
-    renderInBuilder(<QuickAddPaletteHost scope={SIMIC} onAdd={vi.fn()} />);
+    renderInBuilder(<QuickAdd scope={SIMIC} onAdd={vi.fn()} />);
 
     await user.keyboard("{Control>}k{/Control}");
     expect(screen.getByRole("dialog", { name: "Quick add" })).toBeTruthy();
@@ -73,7 +73,7 @@ describe("QuickAddPaletteHost", () => {
 
   it("starts on the line, and typing replaces what an earlier opening left", async () => {
     const user = userEvent.setup();
-    renderInBuilder(<QuickAddPaletteHost scope={SIMIC} onAdd={vi.fn()} />);
+    renderInBuilder(<QuickAdd scope={SIMIC} onAdd={vi.fn()} />);
     const line = () => screen.getByRole("combobox", { name: "Quick add" });
 
     await user.keyboard("{Control>}k{/Control}s");
@@ -86,7 +86,7 @@ describe("QuickAddPaletteHost", () => {
   it("runs the name query inside the commander's colours and adds on Enter", async () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
-    renderInBuilder(<QuickAddPaletteHost scope={SIMIC} onAdd={onAdd} />);
+    renderInBuilder(<QuickAdd scope={SIMIC} onAdd={onAdd} />);
 
     await user.click(screen.getByRole("button", { name: "Quick add" }));
     await user.type(screen.getByRole("combobox", { name: "Quick add" }), "Sol");
@@ -109,7 +109,7 @@ describe("QuickAddPaletteHost", () => {
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
     );
     const user = userEvent.setup();
-    renderInBuilder(<QuickAddPaletteHost scope={SIMIC} onAdd={vi.fn()} />);
+    renderInBuilder(<QuickAdd scope={SIMIC} onAdd={vi.fn()} />);
 
     await user.keyboard("{Meta>}k{/Meta}");
     expect(screen.getByRole("dialog", { name: "Quick add" })).toBeTruthy();
@@ -120,7 +120,7 @@ describe("QuickAddPaletteHost", () => {
 
   it("stays closed for Ctrl+K on macOS and for Ctrl+Shift+K elsewhere", async () => {
     const user = userEvent.setup();
-    renderInBuilder(<QuickAddPaletteHost scope={SIMIC} onAdd={vi.fn()} />);
+    renderInBuilder(<QuickAdd scope={SIMIC} onAdd={vi.fn()} />);
 
     await user.keyboard("{Control>}{Shift>}k{/Shift}{/Control}");
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -146,7 +146,7 @@ describe("QuickAddPaletteHost", () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
     renderInBuilder(
-      <QuickAddPaletteHost
+      <QuickAdd
         scope={{ legality: "commander", identityClause: "" }}
         onAdd={onAdd}
       />

@@ -23,7 +23,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import { useUIStore } from "@/lib/ui/store";
 import { useShortcutPreferencesStore } from "@/lib/ui/shortcut-preferences";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
-import { QuickAddPaletteHost } from "@/components/search/QuickAddPaletteHost";
+import { QuickAdd } from "@/components/search/testing/quick-add";
 import { quickAddPaletteCode } from "@/components/search/QuickAddPaletteSlot";
 import type { Deck, DeckCard } from "@/lib/deck/types";
 import { aDeckCard } from "@/test/builders/card";
@@ -73,7 +73,7 @@ function BuilderWithPlaytest({ deck }: { readonly deck: Deck }) {
   useKeyboardShortcuts({ searchResults: NO_RESULTS, onAddCard: ignoreCard });
   return (
     <>
-      <QuickAddPaletteHost scope={COMMANDER_POOL} onAdd={ignoreCard} />
+      <QuickAdd scope={COMMANDER_POOL} onAdd={ignoreCard} />
       <PlaytestModal deck={deck} onClose={ignoreCard} />
     </>
   );

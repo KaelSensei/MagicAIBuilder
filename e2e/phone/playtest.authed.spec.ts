@@ -13,7 +13,12 @@
  */
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { fixtureCards, showDeckAs, type DeckCardSeed } from "../helpers";
+import {
+  fixtureCards,
+  showDeckAs,
+  showPhoneStatistics,
+  type DeckCardSeed,
+} from "../helpers";
 import { expectNoHorizontalScroll, openPhonePage } from "./phone-gate";
 
 const TOUCH_TARGET = 44;
@@ -216,7 +221,7 @@ test(
     });
     expect(saved.ok(), await saved.text()).toBe(true);
     await openPhonePage(page, `/fr/builder/${deckId}`);
-    await page.getByRole("button", { name: "Stats", exact: true }).click();
+    await showPhoneStatistics(page, "fr");
     await page.getByRole("button", { name: "Liste des snapshots" }).click();
     const play = page.getByRole("button", { name: "Tester ce snapshot" });
     await expect(play).toBeVisible();

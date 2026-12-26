@@ -13,7 +13,7 @@
  * on its cards.
  *
  * It also checks the end of the three zones, as a list and as a grid: the last
- * card stops above the Search / Deck / Stats bar.
+ * card stops above the toolbar.
  *
  * @module e2e/phone/builder-list.authed
  */
@@ -23,6 +23,7 @@ import {
   openDeckDisplaySheet,
   openDeckInListView,
   showDeckAs,
+  showPhoneStatistics,
   type DeckCardSeed,
   type DeckSeed,
 } from "../helpers";
@@ -208,7 +209,7 @@ for (const prefix of LOCALE_PREFIXES) {
         for (const { name, quantity = 1, price } of ROWS) {
           const row = rowOf(page, prefix, name);
           await expectLegibleName(row, name);
-          // The list ends above the tab bar: showing the name can leave the
+          // The list ends above the toolbar: showing the name can leave the
           // price, on the line below it, past that end.
           await row.scrollIntoViewIfNeeded();
           await expect(
@@ -306,10 +307,11 @@ const LONG_DECK: DeckSeed = {
  * @returns the controls of that card, by name, that end under the bar
  */
 async function hiddenAtTheEnd(lastCard: Locator): Promise<readonly string[]> {
-  const tab = lastCard
-    .page()
-    .getByRole("button", { name: /^(Deck|Search and deck)$/ });
-  const barTop = (await tab.boundingBox())?.y ?? 0;
+  // The bar on screen: a phone's toolbar, or a tablet's pairs.
+  const bar = lastCard.page().getByRole("group", {
+    name: /^(Deck toolbar|Barre du deck|Panels on screen|Panneaux affichés)$/,
+  });
+  const barTop = (await bar.boundingBox())?.y ?? 0;
   return lastCard.evaluate((card, limit) => {
     let pane = card.parentElement;
     while (pane && getComputedStyle(pane).overflowY !== "auto") {
@@ -344,7 +346,7 @@ const TAB_BAR_SCREENS = [
 
 for (const { width, height, view, hasRowActions } of TAB_BAR_SCREENS) {
   test(
-    `the last card of each zone stops above the tab bar at ${width} px, ${view} view`,
+    `the last card of each zone stops above the toolbar at ${width} px, ${view} view`,
     { tag: "@phone" },
     async ({ page, seededDeck }, testInfo) => {
       const deckId = await seededDeck.create(LONG_DECK);
@@ -399,7 +401,7 @@ test(
 /** The filter's words, by the prefix of the locale's addresses. */
 const FILTER_WORDS = {
   "": {
-    display: "Deck view",
+    display: "Layout",
     toggle: "Find a card",
     text: "Name, type or rules text",
     more: "More filters",
@@ -412,7 +414,7 @@ const FILTER_WORDS = {
     clear: "Clear all",
   },
   "/fr": {
-    display: "Affichage du deck",
+    display: "Affichage",
     toggle: "Trouver une carte",
     text: "Nom, type ou texte de règles",
     more: "Plus de filtres",
@@ -602,7 +604,7 @@ for (const prefix of LOCALE_PREFIXES) {
           path: testInfo.outputPath(`builder-select-${width}.png`),
         });
 
-        // The last card stays above the tab bar with the selection bar shown.
+        // The last card stays above the toolbar with the selection bar shown.
         await expect
           .poll(() => hiddenAtTheEnd(boxes.last().locator("xpath=..")))
           .toEqual([]);
@@ -642,7 +644,7 @@ test(
     const deckId = await seededDeck.create(DECK);
     await page.setViewportSize({ width: 360, height: 780 });
     await openDeckInListView(page, deckId);
-    await page.getByRole("button", { name: "Stats", exact: true }).tap();
+    await showPhoneStatistics(page);
 
     const removal = page.getByRole("button", {
       name: /^Show in the deck: Removal\b/,
@@ -773,14 +775,12 @@ for (const { width, height, rows } of ROWS_ON_OPENING) {
         .locator("xpath=../../..");
       await waitUntilAtRest(lines.first());
       const seen = await lines.evaluateAll(
-        (all, tabBarTop) =>
-          all.filter((line) => line.getBoundingClientRect().bottom <= tabBarTop)
-            .length,
-        (
-          await page
-            .getByRole("button", { name: "Deck", exact: true })
-            .boundingBox()
-        )?.y ?? 0
+        (all, toolbarTop) =>
+          all.filter(
+            (line) => line.getBoundingClientRect().bottom <= toolbarTop
+          ).length,
+        (await page.getByRole("group", { name: "Deck toolbar" }).boundingBox())
+          ?.y ?? 0
       );
       expect(seen).toBeGreaterThanOrEqual(rows);
       await expectNoHorizontalScroll(page);
@@ -814,7 +814,7 @@ test(
     await expect(sheet).toHaveCount(0);
     await expect(page.getByText("Price (ascending) · Ungrouped")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Deck view", exact: true })
+      page.getByRole("button", { name: "Layout", exact: true })
     ).toBeFocused();
   }
 );
