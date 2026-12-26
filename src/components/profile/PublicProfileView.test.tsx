@@ -114,6 +114,50 @@ describe("PublicProfileView deck art", () => {
   });
 });
 
+describe("PublicProfileView deck art, as the page opens", () => {
+  it("loads the first row's art at once, the two decks a phone shows first, and the others as the visitor reaches them", () => {
+    const decks = Array.from({ length: 6 }, (_, index) => ({
+      id: `deck-${index}`,
+      name: `Deck ${index}`,
+      description: null,
+      format: "commander",
+      targetBracket: 3,
+      commanderId: null,
+      isAIGenerated: false,
+      createdAt: "2026-08-23T12:00:00Z",
+      updatedAt: "2026-08-23T12:00:00Z",
+      cards: [
+        {
+          name: "Atraxa",
+          imageUri: "",
+          artCropUri: `https://cards.scryfall.io/art/front/d/0/${index}.webp`,
+        },
+      ],
+    }));
+    renderWithIntl(
+      <PublicProfileView
+        profile={{ ...makeProfile(), decks }}
+        viewer="visitor"
+      />
+    );
+
+    const art = screen.getAllByRole("img", { name: "Atraxa" });
+    expect(
+      art.map((image) => [
+        image.getAttribute("loading"),
+        image.getAttribute("fetchpriority"),
+      ])
+    ).toEqual([
+      ["eager", "high"],
+      ["eager", "high"],
+      ["eager", null],
+      ["eager", null],
+      ["lazy", null],
+      ["lazy", null],
+    ]);
+  });
+});
+
 // The deck tile badge was the English literal "✦ AI" under every locale.
 describe("PublicProfileView AI badge", () => {
   it("marks an AI-generated deck in French", () => {
