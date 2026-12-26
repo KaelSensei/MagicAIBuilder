@@ -2,9 +2,11 @@ import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import enBuilder from "@/messages/en/builder.json";
 import enDeck from "@/messages/en/deck.json";
 import enMetadata from "@/messages/en/metadata.json";
+import enPrecon from "@/messages/en/precon.json";
 import frBuilder from "@/messages/fr/builder.json";
 import frDeck from "@/messages/fr/deck.json";
 import frMetadata from "@/messages/fr/metadata.json";
+import frPrecon from "@/messages/fr/precon.json";
 import { testMessages, type TestLocale } from "@/test/intl-catalogs";
 
 /**
@@ -26,11 +28,28 @@ import { testMessages, type TestLocale } from "@/test/intl-catalogs";
  * The served locales' catalogs, as `src/i18n/request.ts` assembles them.
  * Only the namespaces that server code under test reads are loaded: `metadata` for titles
  * and descriptions, `deck` for the deck page's social image text and the deck
- * embed, `builder` for the names of the categories the embed lists.
+ * embed, `precon` for the precons' link images, `builder` for the names of the
+ * categories the embed lists.
  */
 const CATALOGS: ReadonlyMap<string, AbstractIntlMessages> = new Map([
-  ["en", { metadata: enMetadata, deck: enDeck, builder: enBuilder }],
-  ["fr", { metadata: frMetadata, deck: frDeck, builder: frBuilder }],
+  [
+    "en",
+    {
+      metadata: enMetadata,
+      deck: enDeck,
+      builder: enBuilder,
+      precon: enPrecon,
+    },
+  ],
+  [
+    "fr",
+    {
+      metadata: frMetadata,
+      deck: frDeck,
+      builder: frBuilder,
+      precon: frPrecon,
+    },
+  ],
 ]);
 
 /** The explicit-locale form of `getTranslations`, the one metadata uses. */

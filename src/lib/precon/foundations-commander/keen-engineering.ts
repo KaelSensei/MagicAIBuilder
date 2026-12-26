@@ -19,6 +19,7 @@ export const KEEN_ENGINEERING: SealedList = {
     1,
     "Sai, Master Thopterist",
   ],
+  commanderColours: ["U"],
   main: [
     ["8764ca43-bbbb-43b5-895b-c7049cc76580", 1, "All Is Dust"],
     ["77c699c3-c534-4ffa-bcaf-63c221e49243", 1, "Broodstar"],

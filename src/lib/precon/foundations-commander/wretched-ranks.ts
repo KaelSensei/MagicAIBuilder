@@ -15,6 +15,7 @@ export const WRETCHED_RANKS: SealedList = {
   name: "Wretched Ranks",
   commanderOracleId: "0dd894cb-1968-471c-af08-ea7ec5ce8428",
   commander: ["909e62fa-4585-495e-812b-5df56af24610", 1, "Ghoulcaller Gisa"],
+  commanderColours: ["B"],
   main: [
     ["33c01126-1918-4c67-8ee8-14ffc1325b97", 1, "Army of the Damned"],
     ["58c50444-3660-4039-ae18-278b92d32132", 1, "Ayara, First of Locthwain"],

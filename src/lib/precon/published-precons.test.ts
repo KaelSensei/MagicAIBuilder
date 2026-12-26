@@ -17,13 +17,17 @@ const BASIC_LANDS: ReadonlySet<string> = new Set(Object.values(BASIC_LAND_FOR));
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-/** Wizards' decklists page, read 2026-12-25: the face commander and the basic lands of each deck. */
+/**
+ * Wizards' decklists page, read 2026-12-25: the face commander and the basic
+ * lands of each deck; the commander's colour identity from Scryfall, read
+ * 2026-12-26.
+ */
 const PRINTED = [
-  ["Calling All Angels", "Giada, Font of Hope", "Plains", 32],
-  ["Keen Engineering", "Sai, Master Thopterist", "Island", 34],
-  ["Wretched Ranks", "Ghoulcaller Gisa", "Swamp", 33],
-  ["Reign of Dragons", "Lathliss, Dragon Queen", "Mountain", 32],
-  ["Tramplesaurus Rex", "Ghalta, Primal Hunger", "Forest", 32],
+  ["Calling All Angels", "Giada, Font of Hope", "Plains", 32, "W"],
+  ["Keen Engineering", "Sai, Master Thopterist", "Island", 34, "U"],
+  ["Wretched Ranks", "Ghoulcaller Gisa", "Swamp", 33, "B"],
+  ["Reign of Dragons", "Lathliss, Dragon Queen", "Mountain", 32, "R"],
+  ["Tramplesaurus Rex", "Ghalta, Primal Hunger", "Forest", 32, "G"],
 ] as const;
 
 describe("the published precons", () => {
@@ -41,6 +45,20 @@ describe("the published precons", () => {
         sourceReadAt: "2026-12-25",
       });
     }
+  });
+
+  it("name their set, their commander and its colours, so that nothing else is read to show them", () => {
+    expect(
+      PUBLISHED_PRECONS.map(({ setName, commanders }) => ({
+        setName,
+        commanders,
+      }))
+    ).toEqual(
+      PRINTED.map(([, name, , , colour]) => ({
+        setName: "Foundations Commander",
+        commanders: [{ name, colorIdentity: [colour] }],
+      }))
+    );
   });
 
   it("are versions the catalogue accepts, one after another", () => {
