@@ -1,0 +1,13 @@
+{
+  "commander": {
+    "colorIdentity": "L’identité couleur d’une carte réunit les couleurs des symboles de mana de son coût et de son texte de règles, plus celles que son propre texte ou son indicateur de couleur lui donne. Toutes ces couleurs doivent aussi figurer dans l’identité couleur de votre commandant. Pour un terrain qui a un type de terrain de base, comme Île, la couleur de son mana compte aussi. Exemple : Bosh, Iron Golem n’a aucune couleur dans son coût, mais le symbole de mana rouge de son texte rend son identité couleur rouge.",
+    "singleton": "Toutes les cartes d’un deck Commander doivent avoir un nom anglais différent : vous jouez donc un seul exemplaire de chaque carte. Les terrains de base font exception : vous pouvez en jouer autant que vous voulez. Quelques autres cartes disent dans leur propre texte qu’un deck peut en contenir plus, et le texte d’une carte l’emporte sur la règle générale.",
+    "banList": "Certaines cartes sont interdites dans un deck Commander, quel que soit votre commandant. Wizards of the Coast, l’éditeur de Magic, publie cette liste et la met à jour. Une carte peut en sortir : Griselbrand était bannie jusqu’au 14 décembre 2026.",
+    "deckSize": "Un deck Commander contient exactement 100 cartes, et votre commandant en fait partie. Avec deux commandants, les deux comptent. Vous pouvez continuer à construire avec un autre nombre : il doit seulement être juste au moment de jouer."
+  },
+  "brawl": {
+    "colorIdentity": "L’identité couleur d’une carte réunit les couleurs des symboles de mana de son coût et de son texte de règles, plus celles que son propre texte ou son indicateur de couleur lui donne. Toutes ces couleurs doivent aussi figurer dans l’identité couleur de votre commandant. Pour un terrain qui a un type de terrain de base, comme Île, la couleur de son mana compte aussi. Une exception en Brawl : si votre commandant n’a aucune couleur, vous pouvez jouer des terrains de base d’un seul type, à votre choix.",
+    "singleton": "Toutes les cartes d’un deck Brawl doivent avoir un nom anglais différent : vous jouez donc un seul exemplaire de chaque carte. Les terrains de base font exception : vous pouvez en jouer autant que vous voulez. Quelques autres cartes disent dans leur propre texte qu’un deck peut en contenir plus, et le texte d’une carte l’emporte sur la règle générale.",
+    "deckSize": "Un deck Brawl contient exactement 60 cartes, et votre commandant en fait partie. Vous pouvez continuer à construire avec un autre nombre : il doit seulement être juste au moment de jouer."
+  }
+}

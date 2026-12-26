@@ -10,6 +10,7 @@ import { cn } from "@/components/ui/utils";
 import type { CommanderRuleIssue } from "@/lib/deck/commander-rules-check";
 import { FORMAT_CONFIG, type DeckFormat } from "@/lib/deck/formats";
 import { CommanderRulesSection } from "./CommanderRulesSection";
+import { WarningWhy } from "./WarningWhy";
 
 interface BanlistAlertProps {
   /** The deck's format, whose ban list names the cards. Commander when left out. */
@@ -117,6 +118,7 @@ export function BanlistAlert({
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     {t("banlist.bannedExplanation", { format: formatName })}
                   </p>
+                  <WarningWhy warning="banned" format={format} />
                   <ul className="text-xs text-[var(--tone-danger)] mt-1 space-y-0.5">
                     {bannedCards.map((name) => (
                       <li key={name}>• {name}</li>
@@ -135,6 +137,7 @@ export function BanlistAlert({
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     {t("banlist.colorIdentityExplanation")}
                   </p>
+                  <WarningWhy warning="colorIdentity" format={format} />
                   <ul className="text-xs text-[var(--tone-warning)] mt-1 space-y-0.5">
                     {colorViolations.map((name) => (
                       <li key={name}>• {name}</li>

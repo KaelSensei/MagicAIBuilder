@@ -81,6 +81,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "above the card list, once the page is there",
   },
   {
+    file: "src/components/deck/RuleExplanation.tsx",
+    loadedBy: "src/components/deck/WarningWhy.tsx",
+    shown: "after a press on the Why? of a deck warning",
+  },
+  {
     file: "src/components/onboarding/FirstBuildChecklist.tsx",
     loadedBy: "src/components/onboarding/FirstBuildChecklistSlot.tsx",
     shown: "under the cards of a guest's deck, or of a player's only deck",

@@ -14,6 +14,8 @@ interface WordingCase {
   readonly warning: DeckWarning;
   readonly en: string;
   readonly fr: string;
+  /** The "Why?" after the sentence, for a warning about a rule that is explained (I-27). */
+  readonly why?: { readonly en: string; readonly fr: string };
 }
 
 const WORDINGS: readonly WordingCase[] = [
@@ -21,11 +23,13 @@ const WORDINGS: readonly WordingCase[] = [
     warning: { kind: "bannedCards", names: ["Griselbrand", "Mana Crypt"] },
     en: "Banned cards in deck: Griselbrand, Mana Crypt",
     fr: "Cartes bannies dans le deck : Griselbrand, Mana Crypt",
+    why: { en: "Why? Ban list", fr: "Pourquoi ? Liste des cartes bannies" },
   },
   {
     warning: { kind: "colorIdentity", names: ["Lightning Bolt"] },
     en: "Color identity violations: Lightning Bolt",
     fr: "Hors de l’identité couleur du commandant : Lightning Bolt",
+    why: { en: "Why? Color identity", fr: "Pourquoi ? Identité couleur" },
   },
   {
     warning: { kind: "twoCardCombos", count: 1, bracket: 4 },
@@ -75,6 +79,7 @@ const WORDINGS: readonly WordingCase[] = [
     warning: { kind: "incompleteDeck", count: 60, deckSize: 100 },
     en: "Deck has only 60/100 cards",
     fr: "Le deck ne compte que 60 cartes sur 100",
+    why: { en: "Why? Deck size", fr: "Pourquoi ? Taille du deck" },
   },
   {
     warning: { kind: "companionBanned", format: "commander" },
@@ -190,18 +195,22 @@ const WORDINGS: readonly WordingCase[] = [
 ];
 
 describe("BracketWarnings: the player's language", () => {
-  it.each(WORDINGS)("words it in French: $fr", ({ warning, fr }) => {
+  it.each(WORDINGS)("words it in French: $fr", ({ warning, fr, why }) => {
     renderWithIntl(<BracketWarnings warnings={[warning]} mismatch={null} />, {
       locale: "fr",
     });
 
-    expect(screen.getByRole("listitem").textContent).toBe(fr);
+    expect(screen.getByRole("listitem").textContent).toBe(
+      why ? `${fr} ${why.fr}` : fr
+    );
   });
 
-  it.each(WORDINGS)("words it in English: $en", ({ warning, en }) => {
+  it.each(WORDINGS)("words it in English: $en", ({ warning, en, why }) => {
     renderWithIntl(<BracketWarnings warnings={[warning]} mismatch={null} />);
 
-    expect(screen.getByRole("listitem").textContent).toBe(en);
+    expect(screen.getByRole("listitem").textContent).toBe(
+      why ? `${en} ${why.en}` : en
+    );
   });
 });
 

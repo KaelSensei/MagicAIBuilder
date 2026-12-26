@@ -91,13 +91,40 @@ describe("DeckProblems: the server's legality verdict", () => {
         .map((item) => item.textContent)
     ).toEqual([
       "Lightning BoltNot legal in Commander",
-      "Mana CryptBanned in Commander",
+      "Mana CryptBanned in Commander Why? Ban list",
     ]);
     expect(
       within(panel).getByText(
         "Scryfall's Commander list, card data of Dec 22, 2026, 1:30 AM"
       )
     ).toBeInTheDocument();
+  });
+
+  it("explains the ban list once and the color identity once, beside the first card each concerns", async () => {
+    serverAnswers(
+      aLegalityVerdict(
+        { name: "Lightning Bolt", reason: "banned" },
+        { name: "Mana Crypt", reason: "banned" }
+      )
+    );
+    const user = userEvent.setup();
+    renderProblems({
+      stats: { colorIdentityViolations: ["Lightning Bolt", "Mana Crypt"] },
+    });
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "2 cards are not legal in Commander",
+      })
+    );
+    const [first, second] = screen.getAllByRole("listitem");
+
+    expect(
+      within(first)
+        .getAllByRole("button")
+        .map((button) => button.textContent)
+    ).toEqual(["Why? Ban list", "Why? Color identity"]);
+    expect(within(second).queryByRole("button")).toBeNull();
   });
 
   // Duel Commander rule 304.2: such a card "may be in the 99" (I-42 requirement 3.3).

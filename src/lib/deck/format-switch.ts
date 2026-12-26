@@ -56,6 +56,15 @@ export interface FormatBans {
   readonly notAsCommander: ReadonlySet<string>;
 }
 
+/** The kinds of problem a switch can bring, one per line of the preview. */
+export type FormatSwitchProblem =
+  | "size"
+  | "copies"
+  | "colorIdentity"
+  | "companion"
+  | "bannedAsCommander"
+  | "banned";
+
 /** Everything the editor would report once the deck is in the target format. */
 export interface FormatSwitchReport {
   readonly size: FormatSwitchSize;
