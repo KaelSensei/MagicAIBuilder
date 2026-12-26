@@ -10,6 +10,7 @@ import {
 } from "@/lib/scryfall/images";
 import { cn } from "@/components/ui/utils";
 import type { CardFace } from "@/lib/deck/types";
+import type { ImageLoading } from "@/lib/ui/first-screen-images";
 import { CardFlip } from "./CardFlip";
 import { ManaCostDisplay } from "./ManaSymbol";
 
@@ -30,6 +31,11 @@ interface CardImageProps {
    */
   readonly cardFaces?: [CardFace, CardFace];
   readonly isFlexibleLand?: boolean;
+  /**
+   * When a one-faced card's image loads: at once on the first screen, else, as
+   * by default, when the reader comes near it.
+   */
+  readonly imageLoading?: ImageLoading;
 }
 
 /**
@@ -77,6 +83,7 @@ export function CardImage({
   actionName,
   cardFaces,
   isFlexibleLand = false,
+  imageLoading,
 }: CardImageProps & CardImageAction) {
   // Hooks must be called unconditionally — before any early returns
   const [isHovered, setIsHovered] = useState(false);
@@ -134,6 +141,7 @@ export function CardImage({
   const surface = (
     <>
       <Image
+        {...imageLoading}
         src={src}
         alt={name}
         width={223}
