@@ -21,6 +21,18 @@ describe("Footer", () => {
     expect(screen.getByRole("contentinfo")).toHaveClass("pt-6", "safe-pb-6");
   });
 
+  it.each([
+    ["en", "What’s new", "/whats-new"],
+    ["fr", "Nouveautés", "/fr/whats-new"],
+  ] as const)(
+    "leads to the release notes in the player's language: %s",
+    (locale, name, href) => {
+      renderWithIntl(<Footer />, { locale });
+
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  );
+
   it("opens the keyboard shortcut list from its button", async () => {
     renderWithIntl(<Footer />);
 

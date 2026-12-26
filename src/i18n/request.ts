@@ -43,6 +43,8 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const install = (await import(`@/messages/${locale}/install.json`)).default;
   const offline = (await import(`@/messages/${locale}/offline.json`)).default;
   const dialogs = (await import(`@/messages/${locale}/dialogs.json`)).default;
+  const whatsNew = (await import(`@/messages/${locale}/whats-new.json`))
+    .default;
 
   return {
     locale,
@@ -71,6 +73,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       install,
       offline,
       dialogs,
+      whatsNew,
     },
   };
 });
