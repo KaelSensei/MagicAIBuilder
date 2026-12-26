@@ -509,10 +509,9 @@ describe("ShareDeckView against computeDeckStats", () => {
 
   it("names every line of the Stats panel in French, the price per card included", () => {
     const shared = { ...sharedDeckOf(DECK), budget: 5 };
-    renderWithProviders(
-      <ShareDeckView token={TOKEN} deck={shared} />,
-      { locale: "fr" }
-    );
+    renderWithProviders(<ShareDeckView token={TOKEN} deck={shared} />, {
+      locale: "fr",
+    });
 
     const panel = screen.getByRole("heading", { name: "Stats" }).parentElement;
     const labels = [...(panel?.children ?? [])]
@@ -657,9 +656,7 @@ describe("ShareDeckView of a deck without brackets", () => {
   it.each(["modern", "oathbreaker"])(
     "says nothing of either on a %s deck",
     (format) => {
-      renderWithIntl(
-        <ShareDeckView token={TOKEN} deck={sharedIn(format)} />
-      );
+      renderWithIntl(<ShareDeckView token={TOKEN} deck={sharedIn(format)} />);
 
       expect(screen.queryByText(/bracket/i)).toBeNull();
       expect(screen.queryByText(/game changers?$/i)).toBeNull();

@@ -58,10 +58,9 @@ function serverRefuses(status: number, error: string): void {
 /** Opens the share page in a locale, at the address the app gives it there. */
 function openSharePage(locale: TestLocale = "en"): void {
   pathname.current = `${locale === "fr" ? "/fr" : ""}/share/abc123XYZ-_0`;
-  renderWithProviders(
-    <ShareDeckView deck={deck} token="abc123XYZ-_0" />,
-    { locale }
-  );
+  renderWithProviders(<ShareDeckView deck={deck} token="abc123XYZ-_0" />, {
+    locale,
+  });
 }
 
 /** Opens the share page in a locale and presses its copy button. */

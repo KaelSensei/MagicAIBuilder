@@ -46,8 +46,7 @@ export const EXCLUDED_USER_RELATIONS: Readonly<Record<string, string>> = {
     "Session rows hold session tokens, which are credentials. Sessions are JWTs today, so the table is empty in practice.",
   "DeckReport.user":
     "Retired table: its rows were copied into Report, which is exported (I-38 slice 8). A later release drops it.",
-  "DeckReport.reviewedBy":
-    "Retired table, as DeckReport.user.",
+  "DeckReport.reviewedBy": "Retired table, as DeckReport.user.",
   "Report.reviewedBy":
     "A moderator's review of another player's report: the row is that player's report, not the moderator's own content. Decisions get their own model in I-38 slice 10.",
 };
