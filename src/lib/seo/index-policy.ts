@@ -16,7 +16,10 @@
  * Rules page is absent: it reproduces Wizards' text, so it asks not to be
  * indexed (I-34 slice 2).
  */
-export const INDEXED_FIXED_PAGE_PATHS = ["/rules/game-changers"] as const;
+export const INDEXED_FIXED_PAGE_PATHS = [
+  "/rules/game-changers",
+  "/whats-new",
+] as const;
 
 /** The path of a fixed-text page offered to search engines. */
 export type IndexedFixedPagePath = (typeof INDEXED_FIXED_PAGE_PATHS)[number];
