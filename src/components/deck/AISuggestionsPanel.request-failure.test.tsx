@@ -1,8 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useAISuggestions } from "@/hooks/useAISuggestions";
+import { useAISuggestions, type Archetype } from "@/hooks/useAISuggestions";
 import { computeDeckStats } from "@/lib/deck/stats";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
@@ -26,6 +27,7 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
  */
 function SuggestionsHarness() {
   const ai = useAISuggestions();
+  const [archetype, setArchetype] = useState<Archetype | null>(null);
   const deck = aDeck({
     commander: aDeckCard({ id: "c1", name: "Atraxa, Praetors' Voice" }),
   });
@@ -36,8 +38,12 @@ function SuggestionsHarness() {
       error={ai.error}
       denial={ai.denial}
       onAnalyze={() => {
-        void ai.analyze(deck, computeDeckStats(deck), null);
+        void ai.analyze(deck, computeDeckStats(deck), null, {
+          archetypeOverride: archetype ?? undefined,
+        });
       }}
+      archetypeOverride={archetype}
+      onArchetypeChange={setArchetype}
       onAddCard={vi.fn()}
       onRemoveCard={vi.fn()}
     />
@@ -90,6 +96,63 @@ describe("AISuggestionsPanel when the suggestions request fails", () => {
     expect(await screen.findByText(LOAD_FAILED.en)).toBeInTheDocument();
     expect(screen.queryByText("Failed to fetch")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: RETRY })).toBeInTheDocument();
+  });
+
+  it.each([
+    {
+      locale: "en",
+      unavailable:
+        "The AI may be unavailable for a few minutes. Your deck and everything else on this page still work.",
+    },
+    {
+      locale: "fr",
+      unavailable:
+        "L’IA est peut-être indisponible pour quelques minutes. Votre deck et tout le reste de cette page fonctionnent toujours.",
+    },
+  ] as const)(
+    "announces that only the AI is out, and that the rest still works ($locale)",
+    async ({ locale, unavailable }) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(new Response(null, { status: 503 }))
+      );
+
+      await askForSuggestions(locale);
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(LOAD_FAILED[locale]);
+      expect(alert).toHaveTextContent(unavailable);
+    }
+  );
+
+  it("keeps the suggestions already on screen when asking again fails", async () => {
+    const events = [
+      { type: "analysis", content: "Short on ramp.", provider: "mock" },
+      { type: "done" },
+    ];
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(
+            events.map((event) => `${JSON.stringify(event)}\n`).join("")
+          )
+        )
+        .mockResolvedValue(new Response(null, { status: 503 }))
+    );
+    renderWithProviders(<SuggestionsHarness />, { locale: "en" });
+    await userEvent.click(screen.getByRole("button", { name: "Analyze Deck" }));
+    expect(await screen.findByText("Short on ramp.")).toBeInTheDocument();
+
+    // Another archetype asks for another answer, which fails.
+    await userEvent.click(screen.getByRole("button", { name: "Tokens" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: /re-?analyze/i })
+    );
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByText("Short on ramp.")).toBeInTheDocument();
   });
 
   it("asks again when the player presses Retry", async () => {

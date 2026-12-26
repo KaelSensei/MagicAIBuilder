@@ -1132,6 +1132,7 @@
     "addCommanderHint": "Ajoutez un commandant pour obtenir des suggestions",
     "retry": "Réessayer",
     "loadFailed": "Les suggestions n'ont pas pu être chargées.",
+    "unavailable": "L’IA est peut-être indisponible pour quelques minutes. Votre deck et tout le reste de cette page fonctionnent toujours.",
     "limits": {
       "buildAllowanceExhausted": "Constructions IA du mois épuisées ({limit}). Elles se renouvellent le {date}. Vous pouvez toujours construire un deck à la main.",
       "suggestAllowanceExhausted": "Suggestions IA du mois épuisées ({limit}). Elles se renouvellent le {date}. Tout le reste fonctionne normalement.",

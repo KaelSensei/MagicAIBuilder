@@ -736,6 +736,7 @@
     "addCommanderHint": "Add a commander to get suggestions",
     "retry": "Retry",
     "loadFailed": "The suggestions could not be loaded.",
+    "unavailable": "The AI may be unavailable for a few minutes. Your deck and everything else on this page still work.",
     "limits": {
       "buildAllowanceExhausted": "Monthly AI deck builds used up ({limit}). They reset on {date}. You can still build a deck by hand.",
       "suggestAllowanceExhausted": "Monthly AI suggestions used up ({limit}). They reset on {date}. Everything else keeps working.",
