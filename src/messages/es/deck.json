@@ -1750,7 +1750,8 @@
   "dates": {
     "created": "Created <time>{date}</time>",
     "updatedAgo": "Updated <time>{ago}</time>",
-    "updatedOn": "Updated <time>{date}</time>"
+    "updatedOn": "Updated <time>{date}</time>",
+    "justNow": "just now"
   },
   "savingPause": {
     "title": "Saving is paused",

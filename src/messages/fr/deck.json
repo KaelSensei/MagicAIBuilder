@@ -1750,7 +1750,8 @@
   "dates": {
     "created": "Créé le <time>{date}</time>",
     "updatedAgo": "Mis à jour <time>{ago}</time>",
-    "updatedOn": "Mis à jour le <time>{date}</time>"
+    "updatedOn": "Mis à jour le <time>{date}</time>",
+    "justNow": "à l’instant"
   },
   "savingPause": {
     "title": "Enregistrement en pause",

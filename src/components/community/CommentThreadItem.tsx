@@ -1,7 +1,8 @@
 "use client";
 // One comment with its nested replies — recursive.
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useTimeAgo } from "@/hooks/useTimeAgo";
 import type { DeckCommentThread } from "@/lib/community/comments";
 import type { WriteFailure } from "@/lib/community/write-failure";
 import { CommentForm } from "./CommentForm";
@@ -39,7 +40,7 @@ export function CommentThreadItem({
   focusAfterDelete,
 }: CommentThreadItemProps) {
   const t = useTranslations("deck.comments");
-  const format = useFormatter();
+  const { timeAgo } = useTimeAgo();
   const [mode, setMode] = useState<"read" | "reply" | "edit">("read");
   const [saving, setSaving] = useState(false);
 
@@ -70,7 +71,7 @@ export function CommentThreadItem({
           </span>
         )}
         <span className="text-xs text-[var(--text-secondary)]">
-          {format.relativeTime(new Date(comment.createdAt))}
+          {timeAgo(new Date(comment.createdAt))}
           {wasEdited && ` · ${t("edited")}`}
         </span>
       </div>
