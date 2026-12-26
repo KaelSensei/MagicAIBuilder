@@ -152,3 +152,50 @@ describe("saving pause — an answer that makes no sense", () => {
     expect(savedNames()).toEqual(["Sol Ring", "Arcane Signet", "Island"]);
   });
 });
+
+describe("saving pause — a first attempt that lands late", () => {
+  it("does not bring a removed card back when it lands between the read and the second attempt", async () => {
+    let land: () => Promise<unknown> = async () => undefined;
+    api.removeCard.mockImplementationOnce(async (...request) => {
+      land = () => api.removeCard(...request);
+      throw CUT;
+    });
+    const removing = store().removeCard("sol");
+    await untilPaused();
+    api.removeCard.mockImplementationOnce(async (...request) => {
+      await land();
+      return api.removeCard(...request);
+    });
+
+    pause.keeper.retry();
+    await removing;
+    await untilWorks();
+
+    expect(savedNames()).toEqual(["Arcane Signet"]);
+    expect(shown()).toEqual(["Arcane Signet"]);
+    expect(recordedToasts(toasts)).toEqual([]);
+    expect(onRecovered.mock.calls).toEqual([[true]]);
+  });
+
+  it("does not add a card twice when it lands between the read and the second attempt", async () => {
+    let land: () => Promise<unknown> = async () => undefined;
+    api.addCard.mockImplementationOnce(async (...request) => {
+      land = () => api.addCard(...request);
+      throw CUT;
+    });
+    const adding = store().addCard(card("Island"));
+    await untilPaused();
+    api.addCard.mockImplementationOnce(async (...request) => {
+      await land();
+      return api.addCard(...request);
+    });
+
+    pause.keeper.retry();
+    await adding;
+    await untilWorks();
+
+    expect(savedNames()).toEqual(["Sol Ring", "Arcane Signet", "Island"]);
+    expect(shown()).toEqual(["Sol Ring", "Arcane Signet", "Island"]);
+    expect(recordedToasts(toasts)).toEqual([]);
+  });
+});

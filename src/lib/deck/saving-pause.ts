@@ -24,7 +24,6 @@
 import type { ApiDeck } from "@/lib/db/deck-api";
 import {
   DeckApiError,
-  isStaleDeckRefusal,
   mayHaveBeenSaved,
   type VersionedAnswer,
 } from "@/lib/db/deck-api-answer";
@@ -36,7 +35,11 @@ import type {
   WriteDeck,
 } from "./deck-write-keeper";
 import { DroppedDeckWriteError } from "./deck-write-queue";
-import { standingOf, type HeldWrite } from "./held-write";
+import {
+  mayComeFromTheFirstAttempt,
+  standingOf,
+  type HeldWrite,
+} from "./held-write";
 
 /**
  * How long to wait before each new attempt, in ms: a hiccup is over in a
@@ -206,8 +209,12 @@ class SavingPauseLine implements SavingPause {
       return true;
     } catch (error) {
       // The first attempt landed between the read and this one: read again, once.
-      if (isStaleDeckRefusal(error) && held.mayBeSaved && !held.wasStale) {
-        held.wasStale = true;
+      if (
+        mayComeFromTheFirstAttempt(error) &&
+        held.mayBeSaved &&
+        !held.wasReadAgain
+      ) {
+        held.wasReadAgain = true;
         return this.settle(held);
       }
       if (mayHaveBeenSaved(error)) {
@@ -271,7 +278,7 @@ class SavingPauseLine implements SavingPause {
         target,
         mayBeSaved,
         repeatable: edit.repeatable === true,
-        wasStale: false,
+        wasReadAgain: false,
         failuresBesideAGoodRead: 0,
         send: async (next) => resolve(await write(next)),
         answerFrom: (deck) => {
