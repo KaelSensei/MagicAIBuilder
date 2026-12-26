@@ -15,14 +15,23 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
+# Three parts run side by side, then one job gives the verdict:
+#
+#   checks ─────────────────────┐
+#   test (4 shards) → coverage ─┼─→ ci, "Lint, Typecheck, Test, Build"
+#   build ──────────────────────┘
+#
+# In one job, the tests alone took 16 to 25 minutes (2026-12-26).
+# `scripts/ci-required-check.test.ts` pins this graph.
 jobs:
-  ci:
-    name: Lint, Typecheck, Test, Build
+  checks:
+    name: Audit, ESLint, Architecture, tsc
     runs-on: ubuntu-latest
-    # The job takes 12 to 15 minutes on a normal runner. On a slow one the tests
-    # alone took 17 (2026-12-22), and 20 cut the build of two green PRs. They took
-    # 25 on 2026-12-26, and 30 cut the build of a third.
-    timeout-minutes: 45
+    # 2 to 3 minutes.
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -72,10 +81,114 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    # A shard should take 5 to 9 minutes, by the test timings of 2026-12-26.
+    timeout-minutes: 25
+    strategy:
+      # Every shard runs to its end, so one run shows every failing test.
+      fail-fast: false
+      matrix:
+        # To change the number of shards, change this list only: the command
+        # below reads the total from it.
+        shard: [1, 2, 3, 4]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # No `version:` here on purpose — see the note in the job `checks`.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # No floor is checked here: a shard sees a quarter of the tests. The job
+      # `coverage` checks them on the merged report (vitest.shard.config.ts).
       - name: Test with coverage
-        run: pnpm test:coverage
+        run: npx vitest run --config vitest.shard.config.ts --shard=${{ matrix.shard }}/${{ strategy.job-total }}
         env:
           DATABASE_URL: postgresql://user:pass@localhost:5432/test
+
+      # `.vitest-reports` is a dot-directory, which upload-artifact skips by
+      # default. A missing report is an error: the merge would accept the other
+      # shards' without a word. `overwrite` lets a re-run replace its own.
+      - name: Upload the shard's report
+        uses: actions/upload-artifact@v7
+        with:
+          name: vitest-blob-${{ matrix.shard }}
+          path: .vitest-reports/
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  coverage:
+    name: Merged coverage
+    needs: [test]
+    runs-on: ubuntu-latest
+    # Runs no test: it reads the shards' reports.
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # No `version:` here on purpose — see the note in the job `checks`.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download the shards' reports
+        uses: actions/download-artifact@v8
+        with:
+          pattern: vitest-blob-*
+          path: .vitest-reports
+          merge-multiple: true
+
+      # With vitest.config.ts, so its floors apply to the whole suite's
+      # coverage. Prints the suite's totals and the "All files" line.
+      - name: Merge the reports and check the coverage floors
+        run: pnpm test:coverage --merge-reports
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    # 3 to 4 minutes.
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # No `version:` here on purpose — see the note in the job `checks`.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Build
         run: pnpm build
@@ -88,3 +201,39 @@ jobs:
       # without a retry. Raise a budget in that file, with the reason in the PR.
       - name: Bundle budget
         run: node scripts/check-bundle-budget.mjs
+
+  # The check that branch protection on `main` requires and that the merge
+  # scripts wait for, by this exact name. It passes only when every job above
+  # succeeded.
+  #
+  # `if: always()` is what makes it safe. Without it, GitHub skips this job as
+  # soon as a job it needs fails or is cancelled, and a skipped required check
+  # counts as passing: a red pull request could then merge. So it always runs,
+  # and refuses every result but "success": failure, cancelled and skipped.
+  # Add each new job of this file to `needs`.
+  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+  # (read on 2026-12-26)
+  ci:
+    name: Lint, Typecheck, Test, Build
+    needs: [checks, test, coverage, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Require every job to have succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$NEEDS"
+          if [ -z "$RESULTS" ]; then
+            echo "::error::No job result to check."
+            exit 1
+          fi
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then
+              echo "::error::A job this check needs ended as '$result'. Its log has the reason."
+              exit 1
+            fi
+          done
