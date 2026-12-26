@@ -114,6 +114,10 @@ describe("middleware matcher", () => {
     expect(runsMiddleware("/embed/discord/deck/deck-1")).toBe(false);
   });
 
+  it("leaves the deck embed to readers of other sites, who have no session here", () => {
+    expect(runsMiddleware("/embed/deck/deck-1")).toBe(false);
+  });
+
   it("still runs on a page that merely starts with embed", () => {
     expect(runsMiddleware("/embeds")).toBe(true);
     expect(runsMiddleware("/fr/embed/discord/deck/deck-1")).toBe(true);
