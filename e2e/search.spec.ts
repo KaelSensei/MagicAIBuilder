@@ -130,12 +130,14 @@ test.describe("Card Search Flow", () => {
     page,
   }) => {
     await openBuilder(page);
+    // Not 1: a check drawn at a fraction of a pixel measured 0.9999986 with nothing hidden.
+    const whole = { ratio: 0.999 };
     const checkOn = (color: string) =>
       page.getByRole("button", { name: color, exact: true }).locator("svg");
 
     await page.getByText("Show filters").click();
     await page.getByRole("button", { name: "Blue", exact: true }).click();
-    await expect(checkOn("Blue")).toBeInViewport({ ratio: 1 });
+    await expect(checkOn("Blue")).toBeInViewport(whole);
     await expect(checkOn("Red")).toHaveCount(0);
 
     // The deck's "Group By Color" button has the same name.
@@ -144,7 +146,7 @@ test.describe("Card Search Flow", () => {
       .getByRole("button", { name: "By Color", exact: true })
       .click();
     await page.getByRole("button", { name: "Red", exact: true }).click();
-    await expect(checkOn("Red")).toBeInViewport({ ratio: 1 });
+    await expect(checkOn("Red")).toBeInViewport(whole);
     await expect(checkOn("Blue")).toHaveCount(0);
   });
 
