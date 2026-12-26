@@ -23,6 +23,8 @@ function precon(overrides: Partial<PreconVersion> = {}): PreconVersion {
     setCode: "fdc",
     name: "Foundations deck",
     commanderOracleId: "commander-oracle",
+    setName: "Commander set",
+    commanders: [{ name: "Its commander", colorIdentity: [] }],
     releaseDate: "2024-11-15",
     sourceUrl: "https://mtgjson.com/sets/fdc/",
     sourceReadAt: "2026-11-20",
