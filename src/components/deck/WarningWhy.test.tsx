@@ -15,6 +15,7 @@ import enTexts from "@/messages/en/rule-explanations.json";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { BanlistAlert } from "./BanlistAlert";
 import { BracketWarnings } from "./BracketWarnings";
+import { GameChangersBadge } from "./GameChangersBadge";
 import { RuleExplanation } from "./RuleExplanation";
 import { WarningWhy, type ExplanationCode } from "./WarningWhy";
 
@@ -89,6 +90,26 @@ describe("the Why? of a warning", () => {
         name: /^Wizards of the Coast's banned list, last changed on December 14, 2026/,
       })
     ).toHaveAttribute("href", "/rules/changes/2026-12-14");
+  });
+
+  it("dates Wizards' bracket text and links to it, in French", async () => {
+    renderWithIntl(<WarningWhy warning="targetMismatch" format="commander" />, {
+      locale: "fr",
+    });
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Pourquoi ? Bracket cible" })
+    );
+
+    expect(await screen.findByText(/^Un bracket, de 1 à 5, dit/)).toBeVisible();
+    const link = screen.getByRole("link", {
+      name: "Wizards of the Coast, mise à jour bêta des Commander Brackets du 14 décembre 2026 (s’ouvre dans un nouvel onglet)",
+    });
+    expect(link).toHaveAttribute(
+      "href",
+      "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026"
+    );
+    expect(link).toHaveAttribute("target", "_blank");
   });
 
   it("offers nothing where no explanation was written", () => {
@@ -168,5 +189,46 @@ describe("the warnings that carry a Why?", () => {
     );
     const text = await within(alert).findByText(/^A Commander deck holds/);
     expect(text.closest("[aria-live]")).toHaveAttribute("aria-live", "off");
+  });
+
+  it("are the combos, the Game Changers and the target under the bracket, not the strategy advice", () => {
+    renderWithIntl(
+      <BracketWarnings
+        mismatch={{ estimate: 4, target: 2 }}
+        warnings={[
+          { kind: "twoCardCombos", count: 1, bracket: 4 },
+          { kind: "gameChangerFloor", count: 4, bracket: 4 },
+          { kind: "lowLands", count: 30, advised: { min: 33, max: 38 } },
+        ]}
+      />
+    );
+
+    expect(names(document.body)).toEqual([
+      "Why? Two-card combos",
+      "Why? Game Changers",
+      "Why? Target bracket",
+    ]);
+  });
+
+  it("are the Game Changers counted beside the bracket, once the deck has one", async () => {
+    const { rerender } = renderWithIntl(
+      <GameChangersBadge count={0} targetBracket={2} />
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+
+    rerender(
+      <GameChangersBadge
+        count={1}
+        names={["Rhystic Study"]}
+        targetBracket={2}
+      />
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Why? Game Changers" })
+    );
+
+    expect(
+      await screen.findByText(/Brackets 1 and 2 allow none, Bracket 3 up to 3/)
+    ).toBeVisible();
   });
 });
