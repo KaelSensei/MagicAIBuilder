@@ -25,6 +25,8 @@ export interface AuthenticatedSession {
     createdAt: Date;
     onboardingDone: boolean;
   };
+  /** When the owner last signed in on this device; see `Session.signedInAt`. */
+  signedInAt?: number;
 }
 
 /** The user columns a resolved session exposes. */
@@ -151,7 +153,7 @@ export async function requireAuth(): Promise<
     };
   }
 
-  return { session: { user } };
+  return { session: { user, signedInAt: session.signedInAt } };
 }
 
 /**

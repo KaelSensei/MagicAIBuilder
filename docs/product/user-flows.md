@@ -33,11 +33,11 @@ JWT-based (default NextAuth). Each API route checks `auth()` server-side. Unauth
 
 ### User Profile
 
-| Action         | Endpoint                   | Details                              |
-| -------------- | -------------------------- | ------------------------------------ |
-| View profile   | `GET /api/user/profile`    | Name, email, image, joined date      |
-| Update profile | `PATCH /api/user/profile`  | Name, image                          |
-| Delete account | `DELETE /api/user/profile` | Cascade delete all decks, collection |
+| Action         | Endpoint                   | Details                                                                                                                                                                                                          |
+| -------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| View profile   | `GET /api/user/profile`    | Name, email, image, joined date                                                                                                                                                                                  |
+| Update profile | `PATCH /api/user/profile`  | Name, image                                                                                                                                                                                                      |
+| Delete account | `DELETE /api/user/profile` | From Settings → Account, with the current password, or a Google sign-in of the last 10 minutes when there is none. Deletes everything the account owns; other players' replies and copies stay, without its name |
 
 ---
 
