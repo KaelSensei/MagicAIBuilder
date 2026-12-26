@@ -13,18 +13,15 @@ import {
   ruleToExplain,
   type WarningClass,
 } from "./explained-rules";
+import { ALL_FORMATS } from "./formats";
 
 const COMPANION = "the companion's own row says what its rule asks for";
 const STRATEGY = "advice about strategy, not a rule of the game";
-const BRACKET = "brackets and Game Changers are I-27 slice 5";
 
 /** The classes with no explanation, each with the reason. `tsc` refuses a class missing here. */
 const NOT_EXPLAINED: Readonly<
   Record<Exclude<WarningClass, keyof typeof RULE_BEHIND_WARNING>, string>
 > = {
-  twoCardCombos: BRACKET,
-  gameChangerFloor: BRACKET,
-  gameChangers: BRACKET,
   lowRamp: STRATEGY,
   lowDraw: STRATEGY,
   lowLands: STRATEGY,
@@ -74,8 +71,28 @@ describe("the warnings that explain their rule", () => {
     ["bannedCards", "banList"],
     ["incompleteDeck", "deckSize"],
     ["size", "deckSize"],
+    ["gameChangers", "gameChangers"],
+    ["gameChangerFloor", "gameChangers"],
+    ["twoCardCombos", "twoCardCombos"],
+    ["targetMismatch", "targetBracket"],
   ] as const)("explains %s in a Commander deck by %s", (warning, rule) => {
     expect(ruleToExplain(warning, "commander")).toBe(rule);
+  });
+
+  // Wizards describes the brackets for Commander games only (`formatReadsGameChangers`).
+  it("explains the brackets in Commander alone", () => {
+    const explaining = ALL_FORMATS.filter((format) =>
+      (
+        [
+          "gameChangers",
+          "gameChangerFloor",
+          "twoCardCombos",
+          "targetMismatch",
+        ] as const
+      ).some((warning) => ruleToExplain(warning, format) !== null)
+    );
+
+    expect(explaining).toEqual(["commander"]);
   });
 
   it("explains nothing about a class left out on purpose", () => {

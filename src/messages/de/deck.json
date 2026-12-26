@@ -1027,7 +1027,10 @@
       "colorIdentity": "Color identity",
       "singleton": "One copy of each card",
       "banList": "Ban list",
-      "deckSize": "Deck size"
+      "deckSize": "Deck size",
+      "gameChangers": "Game Changers",
+      "twoCardCombos": "Two-card combos",
+      "targetBracket": "Target bracket"
     },
     "loading": "Loading the explanation…",
     "rule": "Rule {rule}",
