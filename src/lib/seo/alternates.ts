@@ -5,6 +5,7 @@ import {
   type SupportedLocale,
 } from "@/i18n/routing";
 import { SITE_ORIGIN } from "@/lib/site-origin";
+import { isOfferedIn } from "./index-policy";
 
 /**
  * Canonical and hreflang URLs for the two served locales.
@@ -39,9 +40,7 @@ import { SITE_ORIGIN } from "@/lib/site-origin";
 export function siteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_BASE_URL?.trim();
   const base =
-    configured === undefined || configured === ""
-      ? SITE_ORIGIN
-      : configured;
+    configured === undefined || configured === "" ? SITE_ORIGIN : configured;
 
   return withoutTrailingSlashes(base);
 }
@@ -76,8 +75,8 @@ export function localePath(locale: SupportedLocale, path: string): string {
 }
 
 /**
- * The hreflang set for one page: its path in each served locale, plus
- * `x-default` pointing at the default locale.
+ * The hreflang set for one page: its path in each served locale it is offered
+ * in (`isOfferedIn`), plus `x-default` pointing at the default locale.
  *
  * Page metadata and the sitemap both build from this, so they always declare
  * the same set. A sitemap that disagreed with the page's own
@@ -90,7 +89,7 @@ export function hreflangPaths(path: string): Readonly<Record<string, string>> {
   const languages: Record<string, string> = {};
 
   for (const served of SUPPORTED_LOCALES) {
-    languages[served] = localePath(served, path);
+    if (isOfferedIn(served, path)) languages[served] = localePath(served, path);
   }
 
   // Dormant locales are absent on purpose: advertising a language that is not
