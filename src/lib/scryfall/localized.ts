@@ -17,8 +17,8 @@
  *    printings too, where they are simply the English text again. `isLocalized`
  *    therefore keys off `lang`, not off the presence of the fields.
  *
- * Card *names* stay searchable in English elsewhere in the app — this module
- * governs display only.
+ * This module governs display only: a name typed or pasted in the viewer's
+ * language is found by `printed-names.ts`.
  *
  * @module scryfall/localized
  */
