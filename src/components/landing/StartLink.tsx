@@ -27,7 +27,8 @@ export function StartLink({ className }: { readonly className?: string }) {
 
   return (
     <div className={cn("flex shrink-0 flex-col gap-3", className)}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      {/* One track size for all, the widest label's: equal weight is equal size. */}
+      <div className="grid gap-3 sm:w-fit lg:auto-cols-fr lg:grid-flow-col">
         {isLoggedIn ? (
           <ButtonLink href="/decks" size="lg">
             {t("loggedIn")}

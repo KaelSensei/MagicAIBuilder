@@ -24,6 +24,7 @@ import {
 } from "@/components/deck/deck-import";
 import { ImportFormatOffer } from "@/components/deck/ImportFormatOffer";
 import { ImportHeldBasics } from "@/components/deck/ImportHeldBasics";
+import { ImportIntoHeldDeck } from "@/components/deck/ImportIntoHeldDeck";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { ImportNote } from "@/components/deck/ImportNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
@@ -358,6 +359,7 @@ export function ImportFromUrlTab({
               ? t("import.url.duplicates", { names: preview.duplicateNames.join(", ") })
               : t("import.url.noDuplicates")}
           </Verdict>
+          {plan && <ImportIntoHeldDeck plan={plan} />}
           {plan && <ImportHeldBasics plan={plan} />}
           <ImportLeftOutTags lines={preview.taggedLines} />
           {offeredFormat && (
