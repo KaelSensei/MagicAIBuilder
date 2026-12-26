@@ -59,7 +59,7 @@ function serverRefuses(status: number, error: string): void {
 function openSharePage(locale: TestLocale = "en"): void {
   pathname.current = `${locale === "fr" ? "/fr" : ""}/share/abc123XYZ-_0`;
   renderWithProviders(
-    <ShareDeckView deck={deck} tableHref="/share/abc123XYZ-_0/table" />,
+    <ShareDeckView deck={deck} token="abc123XYZ-_0" />,
     { locale }
   );
 }

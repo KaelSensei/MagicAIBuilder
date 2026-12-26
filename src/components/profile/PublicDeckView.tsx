@@ -23,7 +23,7 @@ import { CopyPageLinkButton } from "./CopyPageLinkButton";
 import { PublicDeckPrimer } from "./PublicDeckPrimer";
 import { PublicDeckActions } from "./PublicDeckActions";
 import { FocusedFeedbackPanel } from "@/components/community/FocusedFeedbackPanel";
-import { DeckReportButton } from "@/components/community/DeckReportButton";
+import { ReportButton } from "@/components/community/ReportButton";
 import { SavePublicDeckButton } from "@/components/community/SavePublicDeckButton";
 import { OfflineDeckButton } from "@/components/offline/OfflineDeckButton";
 import { DataAsOfLine } from "@/components/deck/DataAsOfLine";
@@ -174,7 +174,9 @@ export function PublicDeckView({
                 className={QUIET_ACTION_CLASS}
               />
               <SavePublicDeckButton deckId={deck.id} {...viewer} />
-              <DeckReportButton deckId={deck.id} {...viewer} />
+              {deck.isOwner ? null : (
+                <ReportButton target={{ type: "deck", id: deck.id }} />
+              )}
             </div>
           </>
         }

@@ -48,39 +48,77 @@
   },
   "moderation": {
     "eyebrow": "Sécurité de la communauté",
-    "title": "File des signalements de decks",
+    "title": "File des signalements",
     "description": "Examinez les signalements du plus ancien au plus récent. Les décisions restent privées et sont conservées dans l’historique de modération.",
     "loading": "Chargement des signalements…",
     "forbidden": "Un accès modérateur est nécessaire pour consulter cette file.",
     "failed": "La file des signalements n’a pas pu être mise à jour.",
     "retry": "Réessayer",
     "emptyTitle": "File traitée",
-    "emptyDescription": "Aucun signalement de deck n’est en attente.",
-    "context": "Deck de {owner}, signalé par {reporter}",
+    "emptyDescription": "Aucun signalement n’est en attente.",
     "unknown": "utilisateur inconnu",
     "dismiss": "Rejeter",
     "review": "Marquer comme traité",
-    "reasons": {
-      "spam": "Spam",
-      "harassment": "Harcèlement",
-      "illegal_content": "Contenu illégal",
-      "other": "Autre"
-    }
+    "kinds": {
+      "deck": "Deck",
+      "comment": "Commentaire",
+      "review": "Avis",
+      "profile": "Joueur",
+      "package": "Paquet de cartes",
+      "shareLink": "Lien de partage"
+    },
+    "deleted": "Ce contenu a été supprimé.",
+    "notPublic": "N’est plus public",
+    "noPage": "Aucune page ne montre ce paquet : cherchez-le dans les paquets de cartes, dans les statistiques du constructeur.",
+    "author": "Par {author}",
+    "reportCount": "{count, plural, one {1 signalement} other {{count} signalements}}",
+    "moreReports": "{count, plural, one {1 autre signalement n’est pas affiché} other {{count} autres signalements ne sont pas affichés}} ici. Clôturez ceux-ci pour voir la suite.",
+    "reportedBy": "{reference}, de {reporter}",
+    "noExplanation": "Aucune explication n’a été donnée."
   },
   "report": {
-    "action": "Signaler le deck",
-    "title": "Signaler ce deck",
-    "close": "Fermer le signalement",
+    "action": {
+      "deck": "Signaler le deck",
+      "comment": "Signaler le commentaire",
+      "review": "Signaler l’avis",
+      "profile": "Signaler le joueur",
+      "package": "Signaler le paquet",
+      "shareLink": "Signaler le deck"
+    },
+    "title": {
+      "deck": "Signaler ce deck",
+      "comment": "Signaler ce commentaire",
+      "review": "Signaler cet avis",
+      "profile": "Signaler ce joueur",
+      "package": "Signaler ce paquet de cartes",
+      "shareLink": "Signaler ce deck"
+    },
+    "accountRequired": "Il faut un compte pour envoyer un signalement. Vous reviendrez ensuite sur cette page.",
+    "intro": "Votre signalement est transmis aux modérateurs. L’auteur ne voit pas qui l’a envoyé.",
     "reason": "Motif",
+    "chooseReason": "Choisissez un motif",
+    "categories": {
+      "illegal": "Contraire à la loi",
+      "rules": "Contraire aux règles du site"
+    },
     "reasons": {
       "spam": "Spam",
       "harassment": "Harcèlement",
       "illegal_content": "Contenu illégal",
       "other": "Autre"
     },
+    "explanation": "Quel est le problème ?",
+    "explanationHint": "Dites ce que vous avez vu et où. Si c’est contraire à la loi, citez la loi si vous la connaissez.",
+    "explanationMissing": "Expliquez le problème avant d’envoyer le signalement.",
+    "goodFaith": "Je crois de bonne foi que ce que j’écris ici est exact et complet.",
     "submit": "Envoyer le signalement",
     "submitting": "Envoi…",
     "submitted": "Signalement envoyé",
+    "reference": "Votre référence : {reference}",
+    "alreadyClosed": "Un modérateur a déjà clos votre précédent signalement à ce sujet. Celui-ci n’a pas été ajouté.",
+    "close": "Fermer",
+    "missing": "Ce contenu n’est plus public ou a été supprimé. Le signalement n’a pas été envoyé.",
+    "own": "Vous ne pouvez pas signaler ce que vous avez écrit.",
     "failed": "Impossible d’envoyer le signalement. Réessayez."
   },
   "home": {

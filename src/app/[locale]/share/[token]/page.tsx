@@ -24,5 +24,5 @@ export default async function SharePage({ params }: Params) {
     notFound();
   }
 
-  return <ShareDeckView deck={deck} tableHref={`/share/${token}/table`} />;
+  return <ShareDeckView deck={deck} token={token} />;
 }
