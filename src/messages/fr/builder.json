@@ -265,11 +265,12 @@
   },
   "guest": {
     "title": "Deck invité.",
-    "description": "Enregistré uniquement dans ce navigateur. Avec un compte, vous pourrez l’y enregistrer et l’ouvrir partout.",
+    "description": "Enregistré uniquement dans ce navigateur.",
     "anotherTabTitle": "Ce deck invité est déjà ouvert dans un autre onglet.",
     "anotherTabDescription": "Créez un compte pour travailler sur plusieurs onglets sans risquer vos modifications.",
     "createAccount": "Créer un compte",
-    "dismiss": "Fermer le message du deck invité"
+    "dismiss": "Fermer le message du deck invité",
+    "withAccount": "Avec un compte, vous pourrez l’y enregistrer et l’ouvrir partout."
   },
   "loading": "Chargement du deck…",
   "saving": "Enregistrement…",

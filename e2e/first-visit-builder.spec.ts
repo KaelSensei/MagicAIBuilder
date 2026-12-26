@@ -6,7 +6,8 @@
  * - a second press on a basic land says where its number is set;
  * - the "Commander" search ends once a commander is chosen, so the next card joins the deck, and
  *   Undo brings back the commander a deliberate change replaced;
- * - at 360 px, the playtest and the Moxfield form keep everything inside their margins.
+ * - at 360 px, the playtest and the Moxfield form keep everything inside their margins, and the
+ *   search leaves its results the room of a card.
  *
  * All in the guest deck, which needs no account. The Scryfall stand-in answers every lookup.
  *
@@ -209,6 +210,34 @@ test.describe("on a phone, in French", () => {
       })
     );
     expect(cut).toEqual([]);
+  });
+
+  test("the search shows a result almost whole, and whole after a scroll", async ({
+    page,
+  }) => {
+    await suppressOnboarding(page);
+    await page.goto("/fr/builder/guest");
+    await page.getByRole("button", { name: "Recherche", exact: true }).click();
+    await page.getByRole("button", { name: "Commandant", exact: true }).click();
+    const field = page.getByTestId("search-input");
+    await field.fill("Talrand");
+    await page
+      .getByRole("button", {
+        name: "Choisir Talrand, Sky Summoner comme commandant",
+      })
+      .click();
+    // The deck, and its commander, are on another screen of the phone.
+    await expect(page.getByText("Aux couleurs du commandant")).toBeVisible();
+
+    await field.fill("Solemn");
+    const result = page.getByRole("button", {
+      name: "Choisir l’édition de Solemn Simulacrum",
+    });
+    await expect(result).toBeInViewport({ ratio: 0.75 });
+
+    // The panel scrolls, not the results alone, so the card fits whole.
+    await result.evaluate((card) => card.scrollIntoView({ block: "end" }));
+    await expect(result).toBeInViewport({ ratio: 1 });
   });
 
   test("the Moxfield form shows the whole username", async ({ page }) => {

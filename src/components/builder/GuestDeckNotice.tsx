@@ -59,7 +59,15 @@ export function GuestDeckNotice() {
         <strong className="text-[var(--text-primary)]">
           {anotherTabOpen ? t("anotherTabTitle") : t("title")}
         </strong>{" "}
-        {anotherTabOpen ? t("anotherTabDescription") : t("description")}
+        {anotherTabOpen ? (
+          t("anotherTabDescription")
+        ) : (
+          <>
+            {t("description")}{" "}
+            {/* On a phone this line took the room of the search results; the button says the rest. */}
+            <span className="max-sm:sr-only">{t("withAccount")}</span>
+          </>
+        )}
       </p>
       <Link
         href={authPageHref("/auth/signup", guestBuilder)}

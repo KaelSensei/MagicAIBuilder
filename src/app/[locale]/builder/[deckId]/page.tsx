@@ -135,6 +135,8 @@ import { CommanderIdentityChip } from "@/components/search/CommanderIdentityChip
 import {
   FLAT_PANELS_CLASS,
   MOBILE_PANEL_CLASS,
+  SEARCH_PANEL_SCROLL_CLASS,
+  SEARCH_RESULTS_SCROLL_CLASS,
   TITLE_ACTION_CLASS,
 } from "@/components/builder/builder-classes";
 import { BuilderColorSearchPicker } from "@/components/builder/BuilderColorSearchPicker";
@@ -1163,7 +1165,8 @@ export default function BuilderPage() {
             // inline `width` beat `max-lg:w-full` and left a 300 px column on a phone.
             style={searchPanelStyle(searchPanelWidth)}
             className={cn(
-              "relative flex shrink-0 flex-col overflow-hidden bg-[var(--background)]",
+              "relative flex shrink-0 flex-col bg-[var(--background)]",
+              SEARCH_PANEL_SCROLL_CLASS,
               "lg:w-[var(--search-w)] lg:min-w-[220px] lg:max-w-[520px]",
               MOBILE_PANEL_CLASS,
               "max-lg:z-20 max-lg:w-full md:max-lg:border-r md:max-lg:border-[var(--line)]",
@@ -1176,7 +1179,7 @@ export default function BuilderPage() {
           >
             <div
               ref={searchControlsRef}
-              className="space-y-3 border-b border-[var(--line)] p-4"
+              className="space-y-2 border-b border-[var(--line)] p-3 md:space-y-3 md:p-4"
             >
               {/* Search mode tabs */}
               <SegmentedControl
@@ -1273,7 +1276,7 @@ export default function BuilderPage() {
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto">
+            <div className={SEARCH_RESULTS_SCROLL_CLASS}>
               <SearchResults
                 cards={searchResults.cards}
                 isLoading={searchLoading}

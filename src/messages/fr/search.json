@@ -24,10 +24,10 @@
   "clearSet": "Retirer l'édition sélectionnée",
   "setsAvailable": "{count, plural, one {# édition disponible} other {# éditions disponibles}}, tapez pour rechercher",
   "identityScope": {
-    "scoped": "Seulement les cartes aux couleurs de votre commandant",
-    "widened": "Cartes de toutes les couleurs",
-    "widen": "Afficher toutes les couleurs",
-    "narrow": "Seulement les couleurs de mon commandant"
+    "scoped": "Aux couleurs du commandant",
+    "widened": "Toutes les couleurs",
+    "widen": "Voir toutes les couleurs",
+    "narrow": "Couleurs du commandant"
   },
   "collectionOnly": {
     "signedOut": "Connectez-vous et ajoutez des cartes à votre collection pour ne voir que les cartes que vous possédez.",
