@@ -12,6 +12,14 @@ describe("the API changelog page", () => {
   });
 });
 
+describe("the glossary", () => {
+  it("is public in English and in French, and nothing else under /help is yet (I-64 requirement 3.1)", () => {
+    expect(isPublicPagePath("/help/glossary")).toBe(true);
+    expect(isPublicPagePath(stripLocalePrefix("/fr/help/glossary"))).toBe(true);
+    expect(isPublicPagePath("/help")).toBe(false);
+  });
+});
+
 describe("the install help page", () => {
   it("is public in English and in French, and nowhere below that path (I-40 slice 3)", () => {
     expect(isPublicPagePath("/install")).toBe(true);
