@@ -993,6 +993,20 @@
     "colorIdentityExplanation": "These cards contain mana symbols outside your commander's color identity.",
     "colorIdentityAction": "Replace each card with one inside the commander's colors."
   },
+  "ruleWhy": {
+    "open": "Why?",
+    "about": {
+      "colorIdentity": "Color identity",
+      "singleton": "One copy of each card",
+      "banList": "Ban list",
+      "deckSize": "Deck size"
+    },
+    "loading": "Loading the explanation…",
+    "rule": "Rule {rule}",
+    "edition": "Comprehensive Rules of {date}",
+    "banList": "Wizards of the Coast's banned list, last changed on {date}",
+    "opensInNewTab": "(opens in a new tab)"
+  },
   "cardLegality": {
     "title": "Card legality",
     "checking": "Checking card legality…",

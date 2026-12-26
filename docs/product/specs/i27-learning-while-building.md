@@ -63,6 +63,8 @@ So I-03 already explains **what the product computed**. This initiative explains
 | 5   | Bracket and Game Changers explanations                                                    | 3          |
 | 6   | French review and locale gating                                                           | 2          |
 
+**Slices 1 to 4 built (2026-12-26).** The warning classes and the rules behind them are in `src/lib/deck/explained-rules.ts`; its test lists every class left out, with the reason. The sources are in `src/lib/deck/rule-explanations.ts`, whose test checks each cited rule against the bundled Comprehensive Rules, and the texts are in `src/messages/<locale>/rule-explanations.json`. "Why?" (`WarningWhy`) stands in the deck alert, the legality verdict, the bracket's legality errors and the format switch preview, the only surface that reports extra copies. Commander has the four rules (colour identity, singleton, ban list, deck size) and Brawl the first, second and fourth. Duel Commander, Oathbreaker and the constructed formats show no "Why?" until their own rules are written.
+
 Slice 1 is deliberately first: a coverage test that fails when a new warning class ships without an explanation is what keeps this initiative from decaying into half-written help text.
 
 ## Open questions
@@ -74,8 +76,6 @@ Slice 1 is deliberately first: a coverage test that fails when a new warning cla
 ## Feature contract (Full, 2026-11-11)
 
 The roadmap entry is a link. This section is the player contract. The engineering slices above, if this file already had them, stay the build plan.
-
-
 
 ### Summary and problem
 
@@ -285,22 +285,22 @@ Then the player sees an empty state that names what is missing, and the page doe
 
 The player-visible outcome is: a new Commander player can understand _why_ the product flags something, in the moment, without leaving the deck.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -338,4 +338,3 @@ The beginner audience is the largest in Commander and the one the category serve
 Every warning class the product raises can be explained in place, from an authored, sourced note, without leaving the deck.
 
 ---
-
