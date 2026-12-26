@@ -2,7 +2,8 @@
  * What a first visit to the builder ran into (test session of 2026-12-26):
  *
  * - the import, bulk edit and proxy dialogs keep their buttons on screen in a low window, and
- *   the wheel scrolls what does not fit.
+ *   the wheel scrolls what does not fit;
+ * - a second press on a basic land says where its number is set.
  *
  * All in the guest deck, which needs no account. The Scryfall stand-in answers every lookup.
  *
@@ -122,3 +123,19 @@ for (const height of [600, 800]) {
     });
   });
 }
+
+// The refusal is deliberate (`planCardAddition` in src/lib/deck/card-addition.ts).
+test("a second press on a basic land says where its number is set", async ({
+  page,
+}) => {
+  await openGuestBuilder(page);
+  await searchFor(page, "Island");
+  await addToMain(page, "Island").click();
+  await expect(page.getByText(/^1 \/ 100/)).toBeVisible();
+
+  await addToMain(page, "Island").click();
+
+  await expect(
+    page.getByText(/^Island is already in this deck\./)
+  ).toBeVisible();
+});

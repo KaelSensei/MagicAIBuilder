@@ -30,7 +30,7 @@ import { logger } from "@/lib/logger";
 import { useUIStore } from "@/lib/ui/store";
 import { useBracketScore } from "@/hooks/useBracketScore";
 import { useCardSearchResults } from "@/hooks/useCardSearchResults";
-import { useCopyLimitNotice } from "@/hooks/useCopyLimitNotice";
+import { useAddCardWithNotice } from "@/hooks/useAddCardWithNotice";
 import { useDeckDuplication } from "@/hooks/useDeckDuplication";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { Header } from "@/components/layout/Header";
@@ -360,8 +360,7 @@ export default function BuilderPage() {
   const { data: sessionData, status: sessionStatus } = useSession();
 
   const setActiveDeck = useDeckStore((s) => s.setActiveDeck);
-  const addCard = useDeckStore((s) => s.addCard);
-  const noticeCopyLimit = useCopyLimitNotice();
+  const addCard = useAddCardWithNotice();
   const removeCard = useDeckStore((s) => s.removeCard);
   const setCommander = useDeckStore((s) => s.setCommander);
   const setPartner = useDeckStore((s) => s.setPartner);
@@ -804,16 +803,12 @@ export default function BuilderPage() {
     [addCard, activeZone]
   );
 
-  // A search result the deck already holds at its copy limit adds nothing; say why (I-37).
   const addFromSearch = useCallback(
     async (searchCard: ScryfallCard, zone: DeckZone): Promise<boolean> => {
       const result = await addCard(searchCard, { zone });
-      if (result.kind === "at-copy-limit") {
-        noticeCopyLimit(searchCard.name, result.format);
-      }
       return result.kind === "added";
     },
-    [addCard, noticeCopyLimit]
+    [addCard]
   );
 
   const dropSearchCard = useCallback(
