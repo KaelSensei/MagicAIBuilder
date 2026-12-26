@@ -151,7 +151,14 @@ describe("middleware matcher", () => {
     expect(runsMiddleware("/ogre")).toBe(true);
   });
 
+  // I-117: `/api-changelog` answered 404 in English, whose address has no locale prefix.
+  it("still runs on a page that merely starts with api", () => {
+    expect(runsMiddleware("/api-changelog")).toBe(true);
+    expect(runsMiddleware("/fr/api-changelog")).toBe(true);
+  });
+
   it("still skips the API and static files", () => {
+    expect(runsMiddleware("/api")).toBe(false);
     expect(runsMiddleware("/api/deck/deck-1")).toBe(false);
     expect(runsMiddleware("/og-image.svg")).toBe(false);
   });
