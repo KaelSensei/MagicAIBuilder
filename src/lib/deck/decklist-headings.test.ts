@@ -27,6 +27,8 @@ describe("sectionAfterHeading", () => {
     ["Considering", "maybeboard"],
     ["À considérer", "maybeboard"],
     ["Maybeboard", "maybeboard"],
+    ["Rampe", "main"],
+    ["Accélération de mana (10)", "main"],
   ])("%s opens the %s section", (heading, section) => {
     expect(sectionAfterHeading(heading, "main")).toBe(section);
   });
