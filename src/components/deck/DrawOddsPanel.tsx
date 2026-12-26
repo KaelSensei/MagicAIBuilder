@@ -226,7 +226,8 @@ function QuestionInputs({ question }: { readonly question: DrawOddsQuestion }) {
   );
 }
 
-interface DrawOddsPanelProps {
+/** What the draw odds panel is given. */
+export interface DrawOddsPanelProps {
   /** The deck asked about: its cards, and its format for the turn draws. */
   readonly deck: Pick<Deck, "cards" | "format">;
 }
