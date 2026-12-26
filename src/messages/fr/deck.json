@@ -1861,7 +1861,7 @@
     },
     "partial": "{read, plural, one {# de vos {total} cartes différentes a été lue} other {# de vos {total} cartes différentes ont été lues}}. Les autres n'ont pas été prises en compte.",
     "loading": "Lecture de votre collection. La première fois peut prendre quelques secondes.",
-    "full": "Ce deck a déjà toutes ses cartes.",
+    "full": "Ce deck compte déjà {count, plural, one {# carte} other {# cartes}} : il n’y a plus de place à remplir.",
     "none": "Aucune carte que vous possédez ne comble ce qui manque à ce deck.",
     "allKeptOut": "Une règle écarte les cartes que vous possédez et qui feraient ce qui manque à ce deck. La liste en bas de page donne les raisons.",
     "emptyCollection": "Votre collection est vide : il n'y a rien à proposer.",

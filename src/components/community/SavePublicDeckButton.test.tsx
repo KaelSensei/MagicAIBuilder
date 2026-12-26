@@ -77,9 +77,9 @@ describe("SavePublicDeckButton", () => {
       <SavePublicDeckButton deckId="deck-1" isSignedIn isOwner={false} />
     );
 
-    expect(screen.getByRole("button", { name: "Save to a folder" })).toHaveClass(
-      "[@media(pointer:coarse)]:min-h-11"
-    );
+    expect(
+      screen.getByRole("button", { name: "Save to a folder" })
+    ).toHaveClass("[@media(pointer:coarse)]:min-h-11");
   });
 
   it("stays hidden for anonymous viewers and deck owners", () => {
@@ -90,9 +90,13 @@ describe("SavePublicDeckButton", () => {
         isOwner={false}
       />
     );
-    expect(screen.queryByRole("button", { name: "Save to a folder" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Save to a folder" })
+    ).toBeNull();
     anonymous.unmount();
     renderWithIntl(<SavePublicDeckButton deckId="deck-1" isSignedIn isOwner />);
-    expect(screen.queryByRole("button", { name: "Save to a folder" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Save to a folder" })
+    ).toBeNull();
   });
 });

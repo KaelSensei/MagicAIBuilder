@@ -429,12 +429,38 @@ describe("the proposal", () => {
 });
 
 describe("with nothing to propose", () => {
+  // "All its cards" stood under "Cards you own: 32 of 100": the deck was full,
+  // the player's binder was not.
   it.each([
+    ["en", "This deck already holds 101 cards: there is no slot to fill."],
     [
-      "the deck is full",
-      { openSlots: 0 },
-      "This deck already has all its cards.",
+      "fr",
+      "Ce deck compte déjà 101 cartes : il n’y a plus de place à remplir.",
     ],
+  ] as const)(
+    "says how many cards a full deck holds, not that they are all owned (%s)",
+    async (locale, text) => {
+      answers(
+        anAnswer({
+          lines: [],
+          shortfalls: [],
+          openSlots: 0,
+          deck: aDeck({
+            commander: aDeckCard({ id: "talrand" }),
+            cards: [
+              aDeckCard({ id: "island", quantity: 100 }),
+              aDeckCard({ id: "aside", quantity: 5, zone: "sideboard" }),
+            ],
+          }),
+        })
+      );
+      open(locale);
+
+      expect(await screen.findByText(text)).toBeInTheDocument();
+    }
+  );
+
+  it.each([
     ["the collection is empty", { ownedCards: 0 }, /Your collection is empty/],
     ["no owned card fits", {}, /No card you own fills/],
   ])("says that %s", async (_case, overrides, text) => {

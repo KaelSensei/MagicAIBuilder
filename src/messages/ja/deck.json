@@ -1861,7 +1861,7 @@
     },
     "partial": "{read} of your {total} different cards {read, plural, one {was} other {were}} read. The others were not considered.",
     "loading": "Reading your collection. The first time can take a few seconds.",
-    "full": "This deck already has all its cards.",
+    "full": "This deck already holds {count, plural, one {# card} other {# cards}}: there is no slot to fill.",
     "none": "No card you own fills what this deck lacks.",
     "allKeptOut": "A rule keeps out the cards you own that would do what this deck lacks. The list at the end of this page gives the reasons.",
     "emptyCollection": "Your collection is empty, so there is nothing to propose.",
