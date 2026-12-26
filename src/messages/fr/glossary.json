@@ -1,0 +1,24 @@
+{
+  "title": "Glossaire",
+  "intro": "Les mots que vous croisez sur MagicAIBuilder, chacun en une ou deux phrases. Les règles et les articles cités sont en anglais.",
+  "filter": {
+    "label": "Chercher un mot",
+    "placeholder": "Bracket, mulligan, proxy…"
+  },
+  "count": "{count, plural, one {# mot} other {# mots}}",
+  "none": "Aucun mot ne correspond. Essayez une autre orthographe, ou un mot plus court.",
+  "aliases": "Aussi : {aliases}",
+  "sources": "Sources pour {name}",
+  "rule": "Règle {rule}",
+  "basis": {
+    "official": "Définition officielle",
+    "product": "Notre définition",
+    "community": "Mot des joueurs",
+    "computed": "Chiffre calculé"
+  },
+  "brackets": {
+    "levels": "{count, plural, one {bracket} other {brackets}} {levels}",
+    "limited": "{max, plural, =0 {aucune} other {# au plus}} en {brackets}",
+    "unlimited": "sans limite en {brackets}"
+  }
+}

@@ -1,10 +1,12 @@
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import enBuilder from "@/messages/en/builder.json";
 import enDeck from "@/messages/en/deck.json";
+import enGlossary from "@/messages/en/glossary.json";
 import enMetadata from "@/messages/en/metadata.json";
 import enPrecon from "@/messages/en/precon.json";
 import frBuilder from "@/messages/fr/builder.json";
 import frDeck from "@/messages/fr/deck.json";
+import frGlossary from "@/messages/fr/glossary.json";
 import frMetadata from "@/messages/fr/metadata.json";
 import frPrecon from "@/messages/fr/precon.json";
 import { testMessages, type TestLocale } from "@/test/intl-catalogs";
@@ -29,7 +31,8 @@ import { testMessages, type TestLocale } from "@/test/intl-catalogs";
  * Only the namespaces that server code under test reads are loaded: `metadata` for titles
  * and descriptions, `deck` for the deck page's social image text and the deck
  * embed, `precon` for the precons' link images, `builder` for the names of the
- * categories the embed lists.
+ * categories the embed lists, `glossary` for the bracket limits the glossary
+ * page words.
  */
 const CATALOGS: ReadonlyMap<string, AbstractIntlMessages> = new Map([
   [
@@ -39,6 +42,7 @@ const CATALOGS: ReadonlyMap<string, AbstractIntlMessages> = new Map([
       deck: enDeck,
       builder: enBuilder,
       precon: enPrecon,
+      glossary: enGlossary,
     },
   ],
   [
@@ -48,6 +52,7 @@ const CATALOGS: ReadonlyMap<string, AbstractIntlMessages> = new Map([
       deck: frDeck,
       builder: frBuilder,
       precon: frPrecon,
+      glossary: frGlossary,
     },
   ],
 ]);
