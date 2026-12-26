@@ -5,6 +5,8 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
 import { authPageHref, sanitizeCallbackUrl } from "@/lib/auth/callback-url";
 import { afterOfflinePurge } from "@/lib/offline/purge";
 import { AuthPageShell } from "./AuthPageShell";
@@ -82,7 +84,10 @@ export function SignInForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] text-sm"
+            className={cn(
+              "w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] text-sm",
+              TOUCH_MIN_HEIGHT
+            )}
             placeholder={t("signIn.emailPlaceholder")}
           />
         </div>
@@ -101,7 +106,10 @@ export function SignInForm() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] text-sm"
+            className={cn(
+              "w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] text-sm",
+              TOUCH_MIN_HEIGHT
+            )}
             placeholder={t("signIn.authInputHint")}
             minLength={8}
           />
@@ -110,7 +118,10 @@ export function SignInForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-2.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className={cn(
+            "w-full py-2.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+            TOUCH_MIN_HEIGHT
+          )}
         >
           {loading ? t("signIn.submitting") : t("signIn.submit")}
         </button>

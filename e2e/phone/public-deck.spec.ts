@@ -4,7 +4,7 @@
  * @module e2e/phone/public-deck
  */
 import { test } from "../fixtures";
-import { seedPublishedDeck } from "./phone-gate";
+import { seedPublishedDeck } from "./phone-seeds";
 import { expectActionsFitAPhone, LOCALE_PREFIXES } from "./public-deck-actions";
 
 for (const prefix of LOCALE_PREFIXES) {

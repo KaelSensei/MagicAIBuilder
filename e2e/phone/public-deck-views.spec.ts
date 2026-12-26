@@ -8,7 +8,8 @@
  */
 import { expect, test } from "../fixtures";
 import { chooseReaderView, suppressOnboarding } from "../helpers";
-import { expectNoHorizontalScroll, seedPublishedDeck } from "./phone-gate";
+import { expectNoHorizontalScroll } from "./phone-gate";
+import { seedPublishedDeck } from "./phone-seeds";
 
 const TOUCH_TARGET = 44;
 

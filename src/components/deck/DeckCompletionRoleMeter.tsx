@@ -18,7 +18,7 @@ export function DeckCompletionRoleMeter({
   const t = useTranslations("deck.completion");
   if (meter.length === 0) return null;
   return (
-    <table className="w-full max-w-xl text-sm">
+    <table className="w-full max-w-xl text-sm [&_:is(th,td):not(:last-child)]:pr-3">
       <caption className="text-left font-semibold">{t("meter.title")}</caption>
       <thead>
         <tr className="text-left text-[var(--text-secondary)]">

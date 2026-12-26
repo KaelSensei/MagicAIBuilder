@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { SavedDeckLibrary } from "./SavedDeckLibrary";
 
@@ -32,6 +33,37 @@ describe("SavedDeckLibrary", () => {
 
     const notice = await screen.findByRole("alert");
     expect(notice.querySelector("[data-status='error']")).toBeInTheDocument();
+  });
+
+  // I-117 requirements 1.1 and 6.1: one long word in a folder's name made a
+  // 360 px page 469 px wide, and its two buttons were 26 px.
+  it("wraps a folder's long name and gives its controls a thumb's size", async () => {
+    const name = "Kommandeursturnierdeckzusammenstellungen";
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        folders: [{ id: "folder-1", name, savedDecks: [SAVED_DECK] }],
+        unfiled: [],
+      })
+    );
+
+    renderWithIntl(<SavedDeckLibrary />);
+
+    expect(await screen.findByRole("heading", { name })).toHaveClass(
+      "min-w-0",
+      "wrap-anywhere"
+    );
+    for (const action of screen.getAllByRole("button", {
+      name: new RegExp(name),
+    })) {
+      expect(action).toHaveClass(TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH);
+    }
+    for (const control of [
+      screen.getByRole("textbox"),
+      screen.getByRole("combobox"),
+      screen.getByRole("button", { name: "Create folder" }),
+    ]) {
+      expect(control).toHaveClass(TOUCH_MIN_HEIGHT);
+    }
   });
 
   it("moves a saved deck into a personal folder", async () => {

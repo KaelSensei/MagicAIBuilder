@@ -18,6 +18,7 @@ import type { CommanderDeckSummary } from "@/lib/community/discovery-types";
 import { filterDiscoveryDecks } from "@/lib/community/discovery-filter";
 import { cardSurfaceClassName } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { PublicDeckComparison } from "./PublicDeckComparison";
 
@@ -36,7 +37,10 @@ const AVERAGE_RATING_FORMAT: Readonly<NumberFormatOptions> = {
 /** The rows a laptop shows as the page opens; a phone shows three. */
 const ROWS_ON_OPENING = 5;
 
-/** One row of the discovery listing. */
+/**
+ * One row of the discovery listing. On a phone the rating stands under the
+ * deck's name, which takes the whole width and wraps (I-117 requirement 1.1).
+ */
 function DeckRow({
   deck,
   canVote,
@@ -76,40 +80,45 @@ function DeckRow({
         fetchPriority={loadsFirst ? "high" : undefined}
       />
 
-      <div className="min-w-0 flex-1">
-        <Link
-          href={`/deck/${deck.id}`}
-          className="block truncate font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-text)]"
-        >
-          {deck.name}
-        </Link>
-        <p className="text-xs text-[var(--text-secondary)] truncate">
-          {authorName} · {t("cards", { count: deck.cardCount })}
-        </p>
-      </div>
-
-      <div className="text-right shrink-0">
-        {deck.ratingCount > 0 ? (
-          <>
-            <p className="flex items-center justify-end gap-1 text-sm text-[var(--text-primary)]">
-              <Star className="w-3.5 h-3.5 text-[var(--tone-warning)]" aria-hidden="true" />
-              {format.number(deck.averageRating, AVERAGE_RATING_FORMAT)}
-            </p>
-            <p className="text-[0.6875rem] text-[var(--text-secondary)]">
-              {t("ratedBy", { count: deck.ratingCount })}
-            </p>
-          </>
-        ) : (
-          <p className="text-[0.6875rem] text-[var(--text-secondary)]">
-            {t("unrated")}
+      <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-4">
+        <div className="min-w-0 flex-1">
+          <Link
+            href={`/deck/${deck.id}`}
+            className="block font-medium wrap-anywhere sm:truncate text-[var(--text-primary)] transition-colors hover:text-[var(--accent-text)]"
+          >
+            {deck.name}
+          </Link>
+          <p className="text-xs text-[var(--text-secondary)] wrap-anywhere sm:truncate">
+            {authorName} · {t("cards", { count: deck.cardCount })}
           </p>
-        )}
+        </div>
 
-        {deck.badge === "highly_rated" && (
-          <span className="mt-1 inline-block rounded bg-[var(--tone-warning-fill)] px-2 py-0.5 text-[0.6875rem] font-medium text-[var(--tone-warning)]">
-            {tRatings("badgeHighlyRated")}
-          </span>
-        )}
+        <div className="mt-1 shrink-0 sm:mt-0 sm:text-right">
+          {deck.ratingCount > 0 ? (
+            <>
+              <p className="flex items-center gap-1 sm:justify-end text-sm text-[var(--text-primary)]">
+                <Star
+                  className="w-3.5 h-3.5 text-[var(--tone-warning)]"
+                  aria-hidden="true"
+                />
+                {format.number(deck.averageRating, AVERAGE_RATING_FORMAT)}
+              </p>
+              <p className="text-[0.6875rem] text-[var(--text-secondary)]">
+                {t("ratedBy", { count: deck.ratingCount })}
+              </p>
+            </>
+          ) : (
+            <p className="text-[0.6875rem] text-[var(--text-secondary)]">
+              {t("unrated")}
+            </p>
+          )}
+
+          {deck.badge === "highly_rated" && (
+            <span className="mt-1 inline-block rounded bg-[var(--tone-warning-fill)] px-2 py-0.5 text-[0.6875rem] font-medium text-[var(--tone-warning)]">
+              {tRatings("badgeHighlyRated")}
+            </span>
+          )}
+        </div>
       </div>
     </li>
   );
@@ -163,7 +172,7 @@ export function CommanderDecksView({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("filterPlaceholder")}
               aria-label={t("filterPlaceholder")}
-              className="w-full pl-10"
+              className={cn("w-full pl-10", TOUCH_MIN_HEIGHT)}
             />
           </div>
           <PublicDeckComparison decks={visibleDecks} />

@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { CommanderDeckSummary } from "@/lib/community/discovery-types";
 import { CARD_BACK_URL } from "@/lib/scryfall/images";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { CommanderDecksView } from "./CommanderDecksView";
 
@@ -187,5 +188,39 @@ describe("CommanderDecksView commander art", () => {
       ...Array<string>(5).fill("high"),
       ...Array<null>(2).fill(null),
     ]);
+  });
+});
+
+// I-117 requirement 1.1: beside its rating, a deck's name had 83 px on a phone
+// and none once the deck had the quality badge.
+describe("CommanderDecksView on a phone", () => {
+  it("puts the rating and its badge under the deck's name, which wraps", () => {
+    renderWithIntl(
+      <CommanderDecksView
+        commanderName="Atraxa"
+        decks={[makeDeck({ badge: "highly_rated" })]}
+        canVote={false}
+      />
+    );
+
+    const name = screen.getByRole("link", { name: "Atraxa counters" });
+    const rating = screen.getByText("Community Favourite").parentElement;
+    expect(name).toHaveClass("wrap-anywhere", "sm:truncate");
+    expect(name).not.toHaveClass("truncate");
+    expect(rating?.parentElement).toContainElement(name);
+    expect(rating?.parentElement).toHaveClass("sm:flex");
+    expect(rating?.parentElement).not.toHaveClass("flex");
+  });
+
+  it("gives the filter a thumb's height on a touch screen", () => {
+    renderWithIntl(
+      <CommanderDecksView
+        commanderName="Atraxa"
+        decks={[makeDeck()]}
+        canVote={false}
+      />
+    );
+
+    expect(screen.getByRole("searchbox")).toHaveClass(TOUCH_MIN_HEIGHT);
   });
 });
