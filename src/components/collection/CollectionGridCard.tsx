@@ -87,7 +87,7 @@ export const CollectionGridCard = memo(function CollectionGridCard({
         />
       </div>
       {/* On a touch screen the controls, right under the image, say the name. */}
-      <p className="mt-2 truncate text-xs font-medium text-[var(--text-primary)] [@media(pointer:coarse)]:hidden">
+      <p className="mt-2 text-xs break-words font-medium text-[var(--text-primary)] [@media(pointer:coarse)]:hidden">
         {card.name}
       </p>
       {orderedBy === "value" && <p className={FIGURE_CLASS}>{allCopies}</p>}
