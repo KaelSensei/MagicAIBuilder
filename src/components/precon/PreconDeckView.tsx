@@ -19,6 +19,7 @@ import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { Link } from "@/i18n/navigation";
 import type { PreconDeck } from "@/lib/precon/precon-deck";
+import { BoughtPrecon } from "./BoughtPrecon";
 import { CALENDAR_DAY } from "./calendar-day";
 import { OpenPreconButton } from "./OpenPreconButton";
 import { PreconChanges } from "./PreconChanges";
@@ -47,6 +48,9 @@ export function PreconDeckView({ deck }: { readonly deck: PreconDeck }) {
         actions={
           <>
             <OpenPreconButton summary={summary} list={list} />
+            <div className="mt-3">
+              <BoughtPrecon summary={summary} list={list} />
+            </div>
             <ButtonLink
               href={`#${CHANGES_ID}`}
               variant="secondary"

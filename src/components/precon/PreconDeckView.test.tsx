@@ -63,7 +63,7 @@ async function renderPage({
 }: PageOptions = {}) {
   const push = vi.fn();
   renderWithProviders(
-    <AppRouter push={push}>
+    <AppRouter push={push} path={`/${locale}/precons/fdc-keen-engineering`}>
       <PreconDeckView deck={deck ?? (await keenEngineering())} />
     </AppRouter>,
     { session, locale }

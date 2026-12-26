@@ -14,7 +14,7 @@
  * @module collection/import/import-changes
  */
 import type { CardCondition } from "@/lib/collection/types";
-import type { ImportPlan, PlannedChange } from "./import-plan";
+import type { ImportPlan, OwnedRow, PlannedChange } from "./import-plan";
 
 /** The largest body one import may send, in bytes: under Vercel's 4.5 MB, headers aside. */
 export const MAX_IMPORT_BODY_BYTES = 4_400_000;
@@ -42,6 +42,15 @@ export interface CountChange {
 export interface ImportChanges {
   readonly create: readonly NewOwnedCard[];
   readonly update: readonly CountChange[];
+}
+
+/** One write to a player's collection: what an import writes, and the rows it takes away. */
+export interface CollectionChanges extends ImportChanges {
+  /** Rows to remove, each with the count the player saw. A file import never removes one. */
+  readonly remove?: readonly Pick<
+    OwnedRow,
+    "scryfallId" | "foil" | "quantity"
+  >[];
 }
 
 /** {@link ImportChanges} as `POST /api/collection/import` receives it. */
