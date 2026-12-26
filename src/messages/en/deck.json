@@ -376,6 +376,9 @@
     },
     "leftOutTags": "Tags and labels left out, a deck does not keep them ({count, plural, one {# card} other {# cards}}): {tags}",
     "zeroCopyLines": "Lines with 0 copies, left out: {names}",
+    "readNames": "{count, plural, one {# name read} other {# names read}} in your language:",
+    "readName": "{typed}: {card}",
+    "sharedNames": "{count, plural, one {This name belongs} other {These names belong}} to several cards. Nothing is imported without your choice: {names}",
     "heldDeck": {
       "joins": "The list joins “{name}”, which already holds cards.",
       "replaces": "The list’s commander or companion takes the place of: {names}."

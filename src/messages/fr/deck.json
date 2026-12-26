@@ -376,6 +376,9 @@
     },
     "leftOutTags": "Étiquettes laissées de côté, un deck ne les garde pas ({count, plural, one {# carte} other {# cartes}}) : {tags}",
     "zeroCopyLines": "Lignes à 0 exemplaire, laissées de côté : {names}",
+    "readNames": "{count, plural, one {# nom français reconnu} other {# noms français reconnus}} :",
+    "readName": "{typed} : {card}",
+    "sharedNames": "{count, plural, one {Ce nom désigne} other {Ces noms désignent}} plusieurs cartes. Rien n’est importé sans votre choix : {names}",
     "heldDeck": {
       "joins": "La liste rejoint « {name} », qui contient déjà des cartes.",
       "replaces": "Le commandant ou le compagnon de la liste prend la place de : {names}."
