@@ -1,6 +1,7 @@
 "use client";
 /**
- * The "save deck" control of a public deck page: opens a small panel that
+ * The "Save to a folder" control of a public deck page, beside the plain "Save"
+ * of `PublicDeckActions`, which files the deck nowhere: opens a small panel that
  * lists the viewer's folders, then bookmarks the deck in the chosen one or
  * unfiled.
  *
@@ -75,7 +76,7 @@ export function SavePublicDeckButton({ deckId, isSignedIn, isOwner }: Props) {
       <button
         type="button"
         onClick={() => void show()}
-        className={`flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-text)] ${TOUCH_MIN_HEIGHT}`}
+        className={`flex items-center gap-1.5 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--accent-text)] ${TOUCH_MIN_HEIGHT}`}
       >
         <Bookmark className="h-3.5 w-3.5" />
         {t("saveDeck")}
