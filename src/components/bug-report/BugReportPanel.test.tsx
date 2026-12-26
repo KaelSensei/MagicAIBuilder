@@ -51,15 +51,17 @@ function openForm({
   search = "",
   signedIn = false,
   locale = "en",
+  build = "3041ae6",
 }: {
   readonly search?: string;
   readonly signedIn?: boolean;
   readonly locale?: TestLocale;
+  readonly build?: string;
 } = {}) {
   window.history.replaceState(null, "", `/report-problem${search}`);
   renderWithProviders(
     <AppRouter path="/report-problem">
-      <BugReportPanel build="3041ae6" />
+      <BugReportPanel build={build} />
     </AppRouter>,
     { session: signedIn ? PLAYER : null, locale }
   );
@@ -243,6 +245,15 @@ describe("the report form", () => {
     );
 
     expect(description()).toHaveValue("");
+  });
+
+  it("says in the player's language that the site's version is not known", () => {
+    openForm({ locale: "fr", build: "unknown" });
+
+    expect(
+      screen.getAllByRole("definition").map(({ textContent }) => textContent)
+    ).toContain("Non reconnu");
+    expect(screen.queryByText("unknown")).not.toBeInTheDocument();
   });
 
   it("is in French on the French page", () => {

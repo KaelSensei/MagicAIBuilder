@@ -17,7 +17,7 @@
  * (1,280 px) only: My Decks and the menu lead there on narrower screens. The
  * way to report a problem is an icon in the full bar (I-52 requirement 2.1);
  * between `lg` and `xl` it takes the room of the wordmark, beside the brand
- * mark that stays (not measured again). With `viewport-fit=cover`, an iPhone in
+ * mark that stays. With `viewport-fit=cover`, an iPhone in
  * landscape lays the page out 844 px wide with only 750 px between its side
  * insets, so an `md` switch clipped "Sign In" and the language switch there
  * (I-40 slice 2). The menu carries the language switch for every width below.

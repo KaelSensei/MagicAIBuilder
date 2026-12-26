@@ -330,10 +330,7 @@ describe("Header deck actions and mobile menu (characterization)", () => {
       name: "My Decks",
     });
     const inMenu = within(mobileMenu);
-    // The account menu and the switch are inert stand-ins here, so the last
-    // control is the menu's last deck action.
-    const buttons = await inMenu.findAllByRole("button");
-    const last = buttons[buttons.length - 1];
+    const last = inMenu.getByRole("link", { name: "Report a problem" });
     last.focus();
 
     await userEvent.tab();

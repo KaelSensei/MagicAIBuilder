@@ -9,7 +9,11 @@
  */
 import { useId } from "react";
 import { useTranslations } from "next-intl";
-import type { BugReport, BugReportContext } from "@/lib/bug-report/bug-report";
+import {
+  UNKNOWN_BUILD,
+  type BugReport,
+  type BugReportContext,
+} from "@/lib/bug-report/bug-report";
 import type { DeviceSummary } from "@/lib/bug-report/device-summary";
 
 type Field = Exclude<keyof BugReport, "context"> | keyof BugReportContext;
@@ -63,7 +67,10 @@ function useRows(report: BugReport): Readonly<Record<Field, Row>> {
     browserMajor: [t("sent.browserMajor"), browserMajor?.toString() ?? null],
     os: [t("sent.os"), os === "other" ? t("sent.other") : SYSTEM_NAMES[os]],
     viewport: [t("sent.viewport"), t(`sent.viewports.${context.viewport}`)],
-    build: [t("sent.build"), context.build],
+    build: [
+      t("sent.build"),
+      context.build === UNKNOWN_BUILD ? t("sent.other") : context.build,
+    ],
     reference: [t("sent.reference"), report.reference],
   };
 }

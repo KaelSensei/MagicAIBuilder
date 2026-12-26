@@ -107,9 +107,6 @@ export function HeaderMobileMenu({
         >
           {t("nav.rules")}
         </Link>
-        <ReportProblemLink onClick={onClose} className={MENU_LINK_CLASS}>
-          {problemReport("title")}
-        </ReportProblemLink>
         <hr className="my-2 border-[var(--line)]" />
         <HeaderDeckActionsSlot
           deckId={deckId}
@@ -124,6 +121,11 @@ export function HeaderMobileMenu({
           <UserMenu />
           <LocaleSwitcher />
         </div>
+        {/* Below the account: above it, the link would push the end of the
+            account's list off a 640 px screen. */}
+        <ReportProblemLink onClick={onClose} className={MENU_LINK_CLASS}>
+          {problemReport("title")}
+        </ReportProblemLink>
       </nav>
     </div>
   );
