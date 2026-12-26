@@ -1,7 +1,8 @@
 "use client";
 /**
  * The cards the server's legality verdict names (I-42 slice 2, requirement 2.3): a count that
- * opens the list, and on each card everything held against it, so that no other list names it.
+ * opens the list, and on each card everything held against it, so that no other list names it. The rule
+ * behind a verdict is explained once, beside the first card it concerns (I-27 slice 3).
  *
  * Deck building (ui), inside `DeckLegalityPanel`.
  *
@@ -11,11 +12,12 @@ import { useId, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { StatusIcon } from "@/components/ui/StatusIcon";
-import { FORMAT_CONFIG } from "@/lib/deck/formats";
+import { FORMAT_CONFIG, type DeckFormat } from "@/lib/deck/formats";
 import type { CheckedDeckLegality } from "@/lib/deck/legality";
 import type { ReportedCard } from "@/lib/deck/legality-report";
 import { LEGALITY_ROW } from "./legality-row";
 import { LegalitySourceLine } from "./LegalitySourceLine";
+import { WarningWhy } from "./WarningWhy";
 
 /** The illegal cards: a count that opens the list. */
 export function IllegalCards({
@@ -37,6 +39,11 @@ export function IllegalCards({
     (card) => card.violation.reason === "unverified"
   ).length;
   const illegal = cards.length - unverified;
+  // The last write of a key wins, so the cards are read backwards.
+  const firstOfReason = new Map(
+    cards.toReversed().map((card) => [card.violation.reason, card])
+  );
+  const firstOutsideIdentity = cards.find((card) => card.outsideIdentity);
   const summary = [
     illegal > 0 && t("illegal", { count: illegal, format }),
     unverified > 0 && t("unverified", { count: unverified }),
@@ -80,7 +87,9 @@ export function IllegalCards({
             <IllegalCard
               key={card.violation.name}
               card={card}
-              format={format}
+              format={verdict.format}
+              explainsReason={card === firstOfReason.get(card.violation.reason)}
+              explainsIdentity={card === firstOutsideIdentity}
             />
           ))}
         </ul>
@@ -98,23 +107,37 @@ export function IllegalCards({
 function IllegalCard({
   card,
   format,
+  explainsReason,
+  explainsIdentity,
 }: {
   readonly card: ReportedCard;
-  readonly format: string;
+  readonly format: DeckFormat;
+  /** Whether this card carries the "Why?" of its verdict. */
+  readonly explainsReason: boolean;
+  /** Whether this card carries the "Why?" of the colour identity. */
+  readonly explainsIdentity: boolean;
 }) {
   const t = useTranslations("deck.cardLegality");
   const tRules = useTranslations("commanderRules");
-  const reason = useReasonText(card, format);
+  const reason = useReasonText(card, FORMAT_CONFIG[format].label);
   return (
     <li>
       <span className="block font-medium text-[var(--text-primary)]">
         {card.violation.name}
       </span>
-      <span className="block text-[var(--text-secondary)]">{reason}</span>
+      <div className="text-[var(--text-secondary)]">
+        {reason}
+        {explainsReason && (
+          <WarningWhy warning={card.violation.reason} format={format} />
+        )}
+      </div>
       {card.outsideIdentity && (
-        <span className="block text-[var(--text-secondary)]">
+        <div className="text-[var(--text-secondary)]">
           {t("outsideIdentity")}
-        </span>
+          {explainsIdentity && (
+            <WarningWhy warning="colorIdentity" format={format} />
+          )}
+        </div>
       )}
       {card.brokenRules.map((rule) => (
         <span key={rule} className="block text-[var(--text-secondary)]">

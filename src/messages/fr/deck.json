@@ -1389,6 +1389,20 @@
     "colorIdentityExplanation": "Ces cartes contiennent des symboles de mana hors de l’identité couleur de votre commandant.",
     "colorIdentityAction": "Remplacez chaque carte par une carte dans les couleurs du commandant."
   },
+  "ruleWhy": {
+    "open": "Pourquoi ?",
+    "about": {
+      "colorIdentity": "Identité couleur",
+      "singleton": "Un exemplaire de chaque carte",
+      "banList": "Liste des cartes bannies",
+      "deckSize": "Taille du deck"
+    },
+    "loading": "Chargement de l’explication…",
+    "rule": "Règle {rule}",
+    "edition": "Règles complètes du {date}",
+    "banList": "Liste des cartes bannies de Wizards of the Coast, modifiée pour la dernière fois le {date}",
+    "opensInNewTab": "(s’ouvre dans un nouvel onglet)"
+  },
   "cardLegality": {
     "title": "Légalité des cartes",
     "checking": "Vérification de la légalité des cartes…",

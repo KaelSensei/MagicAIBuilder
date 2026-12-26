@@ -1,0 +1,13 @@
+{
+  "commander": {
+    "colorIdentity": "A card's color identity is the colors of the mana symbols in its cost and its rules text, plus any color its own text or color indicator gives it. All of those colors must also be in your commander's color identity. For a land with a basic land type, such as Island, the color of its mana counts too. Example: Bosh, Iron Golem has no color in its cost, but the red mana symbol in its text makes its color identity red.",
+    "singleton": "Every card in a Commander deck must have a different English name, so you play one copy of each card. Basic lands are the exception: you can play as many as you like. A few other cards say in their own text that a deck can hold more copies of them, and a card's text wins over the general rule.",
+    "banList": "Some cards are not allowed in a Commander deck, whatever your commander is. Wizards of the Coast, which makes Magic, publishes that list and updates it. A card can leave it: Griselbrand was banned until December 14, 2026.",
+    "deckSize": "A Commander deck holds exactly 100 cards, and your commander is one of them. With two commanders, both count. You can keep building with another number: it only has to be right when you play."
+  },
+  "brawl": {
+    "colorIdentity": "A card's color identity is the colors of the mana symbols in its cost and its rules text, plus any color its own text or color indicator gives it. All of those colors must also be in your commander's color identity. For a land with a basic land type, such as Island, the color of its mana counts too. One exception in Brawl: if your commander has no color, you can play basic lands of one type of your choice.",
+    "singleton": "Every card in a Brawl deck must have a different English name, so you play one copy of each card. Basic lands are the exception: you can play as many as you like. A few other cards say in their own text that a deck can hold more copies of them, and a card's text wins over the general rule.",
+    "deckSize": "A Brawl deck holds exactly 60 cards, and your commander is one of them. You can keep building with another number: it only has to be right when you play."
+  }
+}

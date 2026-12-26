@@ -8,6 +8,7 @@
  * are grouped by their kind (`groupDeckWarnings`) and worded in the player's
  * language (`deckWarningText`); a strategy note that comes already worded, such
  * as the target mismatch (I-77 11.3), joins the strategy group after them.
+ * A warning about a rule of the game carries its "Why?" (I-27 slice 3).
  *
  * @module deck/GroupedDeckWarnings
  */
@@ -20,6 +21,7 @@ import {
 import type { DeckWarning } from "@/lib/deck/deck-warning";
 import { groupDeckWarnings } from "@/lib/deck/warning-groups";
 import { deckWarningText } from "./deck-warning-text";
+import { WarningWhy } from "./WarningWhy";
 
 interface GroupedDeckWarningsProps {
   /** The warnings of `BracketScore.warnings`, grouped by their kind. */
@@ -28,9 +30,16 @@ interface GroupedDeckWarningsProps {
   readonly strategyNotes?: readonly string[];
 }
 
+/** One line of a section. */
+interface WarningLine {
+  readonly text: string;
+  /** The warning's class, whose rule the line can explain; a strategy note has none. */
+  readonly kind?: DeckWarning["kind"];
+}
+
 interface WarningSectionProps {
   readonly title: string;
-  readonly warnings: readonly string[];
+  readonly warnings: readonly WarningLine[];
   readonly status: Exclude<Status, "ok">;
   readonly blocking?: boolean;
 }
@@ -49,9 +58,11 @@ function WarningSection({ title, warnings, status, blocking = false }: WarningSe
         {title} ({warnings.length})
       </h3>
       <ul className="space-y-1 pl-5">
-        {warnings.map((warning) => (
-          <li key={warning} className="text-xs text-[var(--text-secondary)]">
-            {warning}
+        {warnings.map(({ text, kind }) => (
+          <li key={text} className="text-xs text-[var(--text-secondary)]">
+            {text}
+            {/* Only Commander decks have a bracket score, and so these warnings. */}
+            {kind && <WarningWhy warning={kind} format="commander" />}
           </li>
         ))}
       </ul>
@@ -67,16 +78,22 @@ export function GroupedDeckWarnings({
   const t = useTranslations("deck");
   const tWarning = useTranslations("deck.deckWarning");
   const groups = groupDeckWarnings(warnings);
-  const textsOf = (group: readonly DeckWarning[]) =>
-    group.map((warning) => deckWarningText(tWarning, warning));
-  const strategy = [...textsOf(groups.strategy), ...strategyNotes];
-  const advice = textsOf(groups.advice);
+  const linesOf = (group: readonly DeckWarning[]): readonly WarningLine[] =>
+    group.map((warning) => ({
+      text: deckWarningText(tWarning, warning),
+      kind: warning.kind,
+    }));
+  const strategy = [
+    ...linesOf(groups.strategy),
+    ...strategyNotes.map((text) => ({ text })),
+  ];
+  const advice = linesOf(groups.advice);
 
   return (
     <div className="space-y-2.5">
       <WarningSection
         title={t("bracket.warningGroups.legality")}
-        warnings={textsOf(groups.legality)}
+        warnings={linesOf(groups.legality)}
         status="error"
         blocking
       />
