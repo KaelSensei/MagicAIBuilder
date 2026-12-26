@@ -79,7 +79,7 @@ export function Capabilities() {
           title={t("playtest.title")}
           description={t("playtest.description")}
           detail={t("playtest.detail")}
-          links={[{ label: t("playtest.action"), href: "/decks" }]}
+          links={[{ label: t("playtest.action"), href: "/builder/guest" }]}
         />
         <Capability
           title={t("collect.title")}

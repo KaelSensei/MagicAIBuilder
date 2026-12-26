@@ -990,6 +990,7 @@ export default function BuilderPage() {
       leadsWithCommander={leadsWithCommander}
       onSearch={() => startSearching(leadsWithCommander ? "commander" : null)}
       onImport={() => setShowImportModal(true)}
+      onSampleOpened={() => deckNameButton()?.focus()}
       onDismiss={() => {
         dismissStartPanel();
         deckNameButton()?.focus();

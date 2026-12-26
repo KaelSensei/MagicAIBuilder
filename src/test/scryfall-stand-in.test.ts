@@ -4,6 +4,7 @@ import {
   GRIZZLY_BEARS_PRINTINGS_RECORDED,
   LIGHTNING_BOLT_NAMED_RECORDED,
 } from "@/lib/scryfall/fixtures/e2e-stand-in-v1";
+import { TRAMPLESAURUS_REX } from "@/lib/precon/foundations-commander/tramplesaurus-rex";
 import { setupMsw } from "@/test/msw";
 import {
   answerScryfallRequest,
@@ -38,6 +39,18 @@ function postCollection(identifiers: readonly unknown[]): Promise<Response> {
     body: JSON.stringify({ identifiers }),
   });
 }
+
+describe("the stand-in's sample decks", () => {
+  it("finds every printing of a sample's list by id, and offers none in a search", async () => {
+    const lines = [TRAMPLESAURUS_REX.commander, ...TRAMPLESAURUS_REX.main];
+
+    const found = await postCollection(lines.map(([id]) => ({ id })));
+
+    expect(await names(found)).toEqual(lines.map(([, , name]) => name));
+    const searched = await search({ q: "Ghalta, Primal Hunger" });
+    expect(searched.status).toBe(404);
+  });
+});
 
 describe("the stand-in's card search", () => {
   it("answers the builder's name search with the recorded card", async () => {

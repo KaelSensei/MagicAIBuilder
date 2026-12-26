@@ -1,7 +1,7 @@
 /**
  * Pins the classes of the landing's call-to-action links, drawn by the shared
- * button variants (master plan P1-50, audit com S-11): one filled button per
- * section, and quiet links beside it. `toHaveClass` is a superset check, so
+ * button variants (master plan P1-50, audit com S-11): at most one filled
+ * button per section, and quiet ones beside it. `toHaveClass` is a superset check, so
  * inert classes the shared base adds are tolerated.
  *
  * Sociable: the real Auth.js `SessionProvider` takes the session as a prop.
@@ -30,8 +30,8 @@ const SIGNED_IN: Session = {
 };
 
 /**
- * The filled button of the hero and of the closing call to action: the one
- * primary action, in `--accent` with its own label colour. Its focus is the
+ * The filled button of the hero and of the closing call to action, for a
+ * signed-in player: the one primary action, in `--accent` with its own label colour. Its focus is the
  * shared `--focus-ring` outline of the button (design audit S1).
  */
 const CALL_TO_ACTION =
@@ -54,14 +54,18 @@ function renderLanding(ui: ReactElement, session: Session | null) {
 }
 
 describe("Hero", () => {
-  it("offers a visitor the guest deck as the one filled button, and says it takes no account", () => {
+  // I-39 requirement 1.2: three starts of equal visual weight, so none is filled.
+  it("offers a visitor three starts and fills none of them", () => {
     renderLanding(<Hero />, null);
 
-    const start = screen.getByRole("link", { name: "Start a guest deck" });
-    expect(start).toHaveAttribute("href", "/builder/guest");
-    expect(start).toHaveClass(...classesOf(CALL_TO_ACTION));
-    expect(screen.getByText("No account needed.")).toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toEqual([start]);
+    const starts = [
+      screen.getByRole("link", { name: "Start a guest deck" }),
+      screen.getByRole("link", { name: "Import a list" }),
+      screen.getByRole("button", { name: "Open a sample deck" }),
+    ];
+    for (const start of starts) {
+      expect(start).not.toHaveClass("bg-[var(--accent)]");
+    }
   });
 
   it("sends a signed-in player to their decks with the same button, without the visitor's note", () => {
@@ -70,7 +74,7 @@ describe("Hero", () => {
     const start = screen.getByRole("link", { name: "Open my decks" });
     expect(start).toHaveAttribute("href", "/decks");
     expect(start).toHaveClass(...classesOf(CALL_TO_ACTION));
-    expect(screen.queryByText("No account needed.")).not.toBeInTheDocument();
+    expect(screen.queryByText(/No account needed/)).not.toBeInTheDocument();
   });
 });
 
@@ -81,7 +85,7 @@ describe("FinalCta", () => {
     const start = screen.getByRole("link", { name: "Open my decks" });
     expect(start).toHaveAttribute("href", "/decks");
     expect(start).toHaveClass(...classesOf(CALL_TO_ACTION));
-    expect(start.parentElement).toHaveClass("mt-8");
+    expect(start.parentElement?.parentElement).toHaveClass("mt-8");
   });
 });
 

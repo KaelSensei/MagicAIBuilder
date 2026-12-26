@@ -11,6 +11,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders, type TestLocale } from "@/test/render";
+import { AppRouter } from "@/test/app-router";
 import { StartPanel } from "./StartPanel";
 
 function renderPanel(
@@ -18,13 +19,16 @@ function renderPanel(
   locale: TestLocale = "en"
 ): void {
   renderWithProviders(
-    <StartPanel
-      leadsWithCommander={leadsWithCommander}
-      onSearch={vi.fn()}
-      onImport={vi.fn()}
-      onDismiss={vi.fn()}
-    />,
-    { locale }
+    <AppRouter>
+      <StartPanel
+        leadsWithCommander={leadsWithCommander}
+        onSearch={vi.fn()}
+        onImport={vi.fn()}
+        onSampleOpened={vi.fn()}
+        onDismiss={vi.fn()}
+      />
+    </AppRouter>,
+    { locale, session: null }
   );
 }
 
@@ -59,8 +63,32 @@ describe("StartPanel", () => {
     ).toHaveAccessibleDescription(
       "Look up any card by name and add it to the deck."
     );
-    expect(screen.queryByText(/commander/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /commander/i })
+    ).not.toBeInTheDocument();
   });
+
+  it.each([
+    {
+      locale: "en",
+      name: "Sample: Tramplesaurus Rex",
+      hint: "Big green creatures. An official Foundations Commander deck of October 2, 2026, opened as your own copy.",
+    },
+    {
+      locale: "fr",
+      name: "Exemple : Tramplesaurus Rex",
+      hint: "De grosses créatures vertes. Un deck officiel Foundations Commander du 2 octobre 2026, ouvert en copie à vous.",
+    },
+  ] as const)(
+    "says what a sample is and where it comes from, in $locale",
+    ({ locale, name, hint }) => {
+      renderPanel(true, locale);
+
+      expect(screen.getByRole("button", { name })).toHaveAccessibleDescription(
+        hint
+      );
+    }
+  );
 
   it("gives its dismiss button a 44 px target on a coarse pointer", () => {
     renderPanel(true);

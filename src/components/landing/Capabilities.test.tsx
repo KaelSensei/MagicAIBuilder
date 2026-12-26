@@ -29,7 +29,7 @@ describe("Capabilities", () => {
     ]);
   });
 
-  it("leads each journey to the page that does it", () => {
+  it("leads each journey to a page that works signed out, or says it takes an account", () => {
     renderWithIntl(<Capabilities />);
 
     expect(
@@ -37,8 +37,8 @@ describe("Capabilities", () => {
         .getAllByRole("link")
         .map((link) => [link.textContent, link.getAttribute("href")])
     ).toEqual([
-      ["Open my decks", "/decks"],
-      ["Open collection", "/collection"],
+      ["Open the guest builder", "/builder/guest"],
+      ["Open your collection, with an account", "/collection"],
       ["Browse Game Changers", "/rules/game-changers"],
       ["Read comprehensive rules", "/rules/comprehensive"],
     ]);
