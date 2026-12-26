@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { Link } from "@/i18n/navigation";
+import { GLOSSARY_PATH } from "@/lib/glossary/term";
 import { KeyboardShortcutsModalSlot } from "./KeyboardShortcutsModalSlot";
 import { KeyboardShortcutsTrigger } from "./KeyboardShortcutsTrigger";
 
@@ -20,13 +21,15 @@ const LINK_TAG = {
 
 /**
  * Legal footer, at the bottom of the deck library, with the way to the release
- * notes (I-52 slice 6) and to the keyboard shortcuts. At the end of a scroll it
+ * notes (I-52 slice 6), to the glossary (I-64 slice 2) and to the keyboard
+ * shortcuts. At the end of a scroll it
  * is the screen's bottom edge, so it pads by the bottom safe-area inset and its
  * last line stays above the home indicator (I-40 requirement 2.1).
  */
 export function Footer() {
   const t = useTranslations("common");
   const whatsNew = useTranslations("whatsNew");
+  const glossary = useTranslations("glossary");
 
   return (
     <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-6 pt-6 safe-pb-6 mt-auto">
@@ -40,6 +43,12 @@ export function Footer() {
             className={`inline-flex min-h-6 items-center underline hover:text-[var(--text-primary)] transition-colors ${TOUCH_MIN_HEIGHT}`}
           >
             {whatsNew("title")}
+          </Link>
+          <Link
+            href={GLOSSARY_PATH}
+            className={`inline-flex min-h-6 items-center underline hover:text-[var(--text-primary)] transition-colors ${TOUCH_MIN_HEIGHT}`}
+          >
+            {glossary("title")}
           </Link>
           <KeyboardShortcutsTrigger className={TOUCH_MIN_HEIGHT} />
           <KeyboardShortcutsModalSlot />

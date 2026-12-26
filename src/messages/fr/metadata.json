@@ -118,6 +118,10 @@
     "descriptionLedBy": "Les {count} cartes de {name}, un deck Commander officiel mené par {commander} et sorti le {released}. Ouvrez-le comme votre deck, puis voyez ce que vous avez changé.",
     "imageAlt": "Le deck Commander officiel {name}"
   },
+  "glossary": {
+    "title": "Glossaire",
+    "description": "Bracket, Game Changer, identité couleur, mulligan gratuit, proxy : les mots du Commander et de MagicAIBuilder, expliqués en une ou deux phrases simples."
+  },
   "installHelp": {
     "title": "Installer l’application",
     "description": "Ajoutez MagicAIBuilder à votre écran d’accueil ou à votre ordinateur, étape par étape, avec Safari, Chrome ou Edge."

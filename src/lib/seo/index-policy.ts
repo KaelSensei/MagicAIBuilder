@@ -17,6 +17,7 @@
  * indexed (I-34 slice 2).
  */
 export const INDEXED_FIXED_PAGE_PATHS = [
+  "/help/glossary",
   "/rules/game-changers",
   "/whats-new",
 ] as const;

@@ -21,7 +21,7 @@ import { INDEXED_FIXED_PAGE_PATHS, isIndexableProfile } from "./index-policy";
  * What belongs here instead is the surfaces the middleware already treats as
  * public and #517 gave a canonical: public decks, public profiles and commander
  * discovery. Those were all missing. The fixed-text pages offered to search
- * engines (`INDEXED_FIXED_PAGE_PATHS`: the Game Changers page, the release notes) joined
+ * engines (`INDEXED_FIXED_PAGE_PATHS`) joined
  * them in I-34, and the page of each official precon in I-17.
  */
 
@@ -115,9 +115,9 @@ export function buildSitemap(sources: SitemapSources): MetadataRoute.Sitemap {
     entryFor("/", sources.now, "weekly", 1),
     // A fixed page's text has no stored date, and the Game Changers page reads
     // its two lists live from Scryfall, so these entries state none, the
-    // release notes included. Wizards changes those lists a few times a year
-    // (`GAME_CHANGERS_LIST_SOURCE`), hence "monthly"; 0.5 is the protocol's
-    // default priority.
+    // release notes and the glossary included. Wizards changes those lists a
+    // few times a year (`GAME_CHANGERS_LIST_SOURCE`), hence "monthly"; 0.5 is
+    // the protocol's default priority.
     ...INDEXED_FIXED_PAGE_PATHS.map((path) =>
       entryFor(path, undefined, "monthly", 0.5)
     ),

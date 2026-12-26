@@ -11,6 +11,18 @@ import { renderWithIntl } from "@/test/render-with-intl";
 import { LandingFooter } from "./LandingFooter";
 
 describe("LandingFooter", () => {
+  it.each([
+    ["en", "Glossary", "/help/glossary"],
+    ["fr", "Glossaire", "/fr/help/glossary"],
+  ] as const)(
+    "leads to the glossary in the reader's language: %s",
+    (locale, name, href) => {
+      renderWithIntl(<LandingFooter />, { locale });
+
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  );
+
   it("leads a signed-out visitor to the install help", () => {
     renderWithIntl(<LandingFooter />);
 
