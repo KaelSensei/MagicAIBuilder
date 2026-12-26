@@ -12,7 +12,7 @@ import { CALLING_ALL_ANGELS } from "./calling-all-angels";
 import { KEEN_ENGINEERING } from "./keen-engineering";
 import { FOUNDATIONS_COMMANDER } from "./product";
 import { REIGN_OF_DRAGONS } from "./reign-of-dragons";
-import type { SealedLine, SealedList } from "./sealed-list";
+import { cardLinesOf, type SealedList } from "./sealed-list";
 import { TRAMPLESAURUS_REX } from "./tramplesaurus-rex";
 import { WRETCHED_RANKS } from "./wretched-ranks";
 
@@ -36,16 +36,6 @@ function toFirstVersion(list: SealedList): PreconVersion {
     name: list.name,
     commanderOracleId: list.commanderOracleId,
     ...FOUNDATIONS_COMMANDER,
-    cards: [
-      { ...printingOf(list.commander), zone: "commander" },
-      ...list.main.map((line) => ({
-        ...printingOf(line),
-        zone: "main" as const,
-      })),
-    ],
+    cards: cardLinesOf(list),
   };
-}
-
-function printingOf([scryfallId, quantity]: SealedLine) {
-  return { scryfallId, quantity };
 }

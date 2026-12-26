@@ -6,6 +6,7 @@
  *
  * @module precon/foundations-commander/sealed-list
  */
+import type { PreconCardLine } from "@/lib/precon/catalogue";
 
 /** One printing: its Scryfall id, how many copies, and the card's English name. */
 export type SealedLine = readonly [
@@ -25,4 +26,19 @@ export interface SealedList {
   readonly commander: SealedLine;
   /** The other 99 cards. */
   readonly main: readonly SealedLine[];
+}
+
+/** @returns the list's lines as the catalogue stores them, the commander first */
+export function cardLinesOf({
+  commander,
+  main,
+}: SealedList): readonly PreconCardLine[] {
+  return [
+    { ...printingOf(commander), zone: "commander" },
+    ...main.map((line) => ({ ...printingOf(line), zone: "main" as const })),
+  ];
+}
+
+function printingOf([scryfallId, quantity]: SealedLine) {
+  return { scryfallId, quantity };
 }
